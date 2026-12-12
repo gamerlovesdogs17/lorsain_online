@@ -102,7 +102,7 @@ export async function scheduleNationalAssemblyGeneralElection(
       campaignClosesAt: campaignCloses,
       votingOpensAt: votingOpens,
       votingClosesAt: votingCloses,
-      title: `${prefix} — ${c.id}`,
+      title: `${prefix} — ${c.name}`,
       seats: c.seats,
     });
 

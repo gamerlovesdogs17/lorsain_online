@@ -33,13 +33,19 @@ export default async function LawsPage() {
         </p>
       </div>
 
-      <nav className="lo-laws-toc" aria-label="Law categories">
-        {categories.map((category) => (
-          <a key={category} href={`#law-${slugify(category)}`}>
-            {category}
-          </a>
-        ))}
-      </nav>
+      <div className="lo-card" style={{ marginBottom: 16 }}>
+        <p style={{ margin: "0 0 8px", fontSize: "0.85rem", color: "var(--color-text-muted)" }}>
+          Browse by title category. Alternatives listed under each topic are what the Assembly can
+          enact — no hidden coefficients are shown here.
+        </p>
+        <nav className="lo-laws-toc" aria-label="Law categories">
+          {categories.map((category) => (
+            <a key={category} href={`#law-${slugify(category)}`} className="lo-btn lo-btn-ghost lo-btn-compact">
+              {category}
+            </a>
+          ))}
+        </nav>
+      </div>
 
       {categories.map((category) => {
         const provisions = byCategory[category] ?? [];

@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { GameShell } from "@/components/shell/GameShell";
+import { InstitutionalSubnav } from "@/components/shell/InstitutionalSubnav";
+import { ASSEMBLY_SUBNAV } from "@/components/shell/nav-config";
 import { Hemicycle } from "@/components/assembly/Hemicycle";
 
 type Party = {
@@ -121,6 +123,34 @@ export default function AssemblyPage() {
           {snap.occupiedSeats}/{snap.totalSeats} seated · Majority {snap.majorityThreshold}
           {snap.vacantSeats > 0 ? ` · ${snap.vacantSeats} vacant` : ""}
         </p>
+      </div>
+
+      <InstitutionalSubnav items={ASSEMBLY_SUBNAV} label="Assembly sections" />
+
+      <div className="lo-card" style={{ marginBottom: 16 }}>
+        <h2 style={{ fontSize: "1rem", marginBottom: 8 }}>Leadership</h2>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 16 }}>
+          <div>
+            <div style={{ fontSize: "0.75rem", color: "var(--color-text-muted)" }}>Speaker</div>
+            <div style={{ fontWeight: 600 }}>
+              {snap.speaker ? (
+                <Link href={`/politicians/${snap.speaker.slug}`}>{snap.speaker.fullName}</Link>
+              ) : (
+                <em>Vacant</em>
+              )}
+            </div>
+          </div>
+          <div>
+            <div style={{ fontSize: "0.75rem", color: "var(--color-text-muted)" }}>President of the Republic</div>
+            <div style={{ fontWeight: 600 }}>
+              {snap.president ? (
+                <Link href={`/politicians/${snap.president.slug}`}>{snap.president.fullName}</Link>
+              ) : (
+                <em>Vacant</em>
+              )}
+            </div>
+          </div>
+        </div>
       </div>
 
       <div className="lo-assembly-layout">

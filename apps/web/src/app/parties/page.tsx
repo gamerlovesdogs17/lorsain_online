@@ -3,14 +3,18 @@ import { getLiveGameDateLabel } from "@/lib/live-world";
 import { and, eq, isNull } from "@lorsain/db/drizzle";
 import { GameShell } from "@/components/shell/GameShell";
 import { getCurrentAccount } from "@/lib/auth-session";
+import { getShellPlayer } from "@/lib/owned-politician";
 import { getDb } from "@/lib/db";
 import { accountOwnership, parties, partyMemberships, politicians } from "@lorsain/db/schema";
 import { partyAssetUrl } from "@/lib/party-images";
+import { getCanonicalPartyPlatform } from "@lorsain/content/party-platforms";
+import { CANON_ISSUES } from "@lorsain/content/issues";
 
 export const dynamic = "force-dynamic";
 
 export default async function PartiesPage() {
   const account = await getCurrentAccount().catch(() => null);
+  const shellPlayer = account ? await getShellPlayer(account.id, account.username) : null;
   const db = getDb();
 
   const partyRows = await db.select().from(parties).where(isNull(parties.dissolvedAt));
@@ -22,6 +26,17 @@ export default async function PartiesPage() {
   for (const m of activeMemberships) {
     countByParty.set(m.partyId, (countByParty.get(m.partyId) ?? 0) + 1);
   }
+
+  const leaders = await db
+    .select({
+      partyId: partyMemberships.partyId,
+      fullName: politicians.fullName,
+      slug: politicians.slug,
+    })
+    .from(partyMemberships)
+    .innerJoin(politicians, eq(partyMemberships.politicianId, politicians.id))
+    .where(and(isNull(partyMemberships.leftAt), eq(partyMemberships.role, "leader")));
+  const leaderByParty = new Map(leaders.map((l) => [l.partyId, l]));
 
   let myPartyId: string | null = null;
   if (account) {
@@ -45,95 +60,76 @@ export default async function PartiesPage() {
   const sorted = [...partyRows].sort((a, b) => b.assemblySeats - a.assemblySeats);
 
   return (
-    <GameShell
-      gameDateLabel={await getLiveGameDateLabel()}
-      player={
-        account
-          ? {
-              fullName: account.username,
-              initials: account.username.slice(0, 2).toUpperCase(),
-              partyShort: null,
-              partyColor: "#5a7d8c",
-              constituencyLabel: null,
-            }
-          : null
-      }
-    >
+    <GameShell gameDateLabel={await getLiveGameDateLabel()} player={shellPlayer}>
       <div className="lo-page-title">
         <p className="lo-eyebrow">Institutions</p>
         <h1>Political parties</h1>
         <p className="lo-page-sub">
-          Membership parties, leadership, and caucuses. Independents may sit unaffiliated or with
-          the Independent grouping.
+          Membership parties, leadership, and caucuses. Independents may sit unaffiliated or with the
+          Independent grouping.
         </p>
       </div>
 
-      <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-        {sorted.map((p) => (
-          <Link
-            key={p.id}
-            href={`/parties/${p.canonId}`}
-            className="lo-card"
-            style={{
-              display: "flex",
-              gap: 12,
-              alignItems: "center",
-              textDecoration: "none",
-              color: "inherit",
-              borderLeft: `4px solid ${p.colorHex}`,
-            }}
-          >
-            {partyAssetUrl(p.logoKey) ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={partyAssetUrl(p.logoKey)!}
-                alt=""
-                width={40}
-                height={40}
-                className="lo-party-logo lo-party-logo--sm"
-              />
-            ) : (
-              <div
-                className="lo-party-logo lo-party-logo--sm lo-party-logo--fallback"
-                style={{ background: p.colorHex }}
-                aria-hidden
-              >
-                {p.shortName.slice(0, 3)}
-              </div>
-            )}
-            <div style={{ minWidth: 0, flex: 1 }}>
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  gap: 12,
-                  flexWrap: "wrap",
-                  alignItems: "center",
-                }}
-              >
-                <div>
-                  <strong style={{ fontFamily: "var(--font-serif)", fontSize: "1.1rem" }}>
-                    {p.name}
-                  </strong>
-                  <p
-                    style={{
-                      margin: "4px 0 0",
-                      fontSize: "0.85rem",
-                      color: "var(--color-text-muted)",
-                    }}
-                  >
-                    {p.shortName} · {p.assemblySeats} seats · {countByParty.get(p.id) ?? 0} active
-                    members
-                    {myPartyId === p.id ? " · your party" : ""}
-                  </p>
-                </div>
-                <span className="lo-btn lo-btn-ghost" style={{ pointerEvents: "none" }}>
-                  Open
-                </span>
-              </div>
-            </div>
-          </Link>
-        ))}
+      <div className="lo-card" style={{ overflowX: "auto" }}>
+        <table className="lo-table">
+          <thead>
+            <tr>
+              <th>Party</th>
+              <th>Chair</th>
+              <th>Members</th>
+              <th>Assembly</th>
+              <th>Stances</th>
+            </tr>
+          </thead>
+          <tbody>
+            {sorted.map((p) => {
+              const leader = leaderByParty.get(p.id);
+              const platform = getCanonicalPartyPlatform(p.canonId);
+              const ranked = CANON_ISSUES.map((issue) => ({
+                label: issue.name,
+                value: platform[issue.id] ?? 0,
+              }))
+                .sort((a, b) => Math.abs(b.value) - Math.abs(a.value))
+                .slice(0, 3);
+              const stanceChips = ranked.map(
+                (s) => `${s.label} ${s.value > 0 ? "+" : ""}${s.value.toFixed(1)}`,
+              );
+              return (
+                <tr key={p.id} style={myPartyId === p.id ? { background: "var(--color-accent-soft)" } : undefined}>
+                  <td>
+                    <Link href={`/parties/${p.canonId}`} style={{ display: "inline-flex", gap: 8, alignItems: "center" }}>
+                      {(() => {
+                        const logo = partyAssetUrl(p.logoKey);
+                        return logo ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={logo} alt="" width={22} height={22} style={{ borderRadius: 3 }} />
+                        ) : (
+                          <span className="lo-party-dot" style={{ background: p.colorHex }} />
+                        );
+                      })()}
+                      <span>
+                        <strong>{p.name}</strong>{" "}
+                        <span style={{ color: "var(--color-text-muted)" }}>({p.shortName})</span>
+                      </span>
+                    </Link>
+                  </td>
+                  <td>
+                    {leader ? (
+                      <Link href={`/politicians/${leader.slug}`}>{leader.fullName}</Link>
+                    ) : (
+                      <span style={{ color: "var(--color-text-muted)" }}>—</span>
+                    )}
+                  </td>
+                  <td>{countByParty.get(p.id) ?? 0}</td>
+                  <td>{p.assemblySeats}</td>
+                  <td style={{ fontSize: "0.8rem", color: "var(--color-text-muted)" }}>
+                    {stanceChips.length ? stanceChips.join(" · ") : "—"}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
       </div>
     </GameShell>
   );

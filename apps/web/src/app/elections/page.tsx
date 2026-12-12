@@ -18,12 +18,15 @@ import { elections, electionWindows } from "@lorsain/db/schema";
 import { deriveStatus } from "@/lib/elections";
 import { ScheduleNationalElection } from "@/components/elections/ScheduleNationalElection";
 import { getCurrentAccount } from "@/lib/auth-session";
+import { getShellPlayer } from "@/lib/owned-politician";
 import { WORLD_CONFIG } from "@lorsain/content/world-config";
 import { getLiveGameDate } from "@/lib/live-world";
 import { constituencyDisplayName } from "@lorsain/content/geographic-names";
 import { isAdminRole } from "@lorsain/db/services/admin";
 
 export const dynamic = "force-dynamic";
+
+type SearchParams = Promise<{ constituency?: string; province?: string; cycle?: string; q?: string }>;
 
 function statusLabel(status: string): string {
   return status.replaceAll("_", " ");
@@ -36,11 +39,18 @@ function formatRealInstant(value: Date | string | null | undefined): string {
   return `${d.toISOString().slice(0, 16).replace("T", " ")} UTC`;
 }
 
-export default async function ElectionsPage() {
+function raceTitle(constituencyId: string | null, rawTitle: string): string {
+  if (constituencyId) return constituencyDisplayName(constituencyId);
+  return rawTitle.replace(/\s*—\s*C\d+\s*$/i, "").trim() || rawTitle;
+}
+
+export default async function ElectionsPage({ searchParams }: { searchParams?: SearchParams }) {
+  const sp = (await searchParams) ?? {};
   const gameDate = await getLiveGameDate();
   const daysAsm = daysBetween(gameDate, NEXT_ASSEMBLY_ELECTION);
   const daysPres = daysBetween(gameDate, NEXT_PRESIDENTIAL_ELECTION);
   const account = await getCurrentAccount().catch(() => null);
+  const player = account ? await getShellPlayer(account.id, account.username) : null;
   const db = getDb();
 
   const live = await db
@@ -49,6 +59,8 @@ export default async function ElectionsPage() {
       status: elections.status,
       constituencyId: elections.constituencyId,
       resolvedAt: elections.resolvedAt,
+      resultSummary: elections.resultSummary,
+      electionType: elections.electionType,
       title: electionWindows.title,
       seats: electionWindows.seats,
       filingOpensAt: electionWindows.filingOpensAt,
@@ -57,14 +69,83 @@ export default async function ElectionsPage() {
       campaignClosesAt: electionWindows.campaignClosesAt,
       votingOpensAt: electionWindows.votingOpensAt,
       votingClosesAt: electionWindows.votingClosesAt,
+      scheduledAt: elections.scheduledAt,
     })
     .from(elections)
     .innerJoin(electionWindows, eq(elections.id, electionWindows.electionId))
     .orderBy(desc(elections.scheduledAt))
-    .limit(20);
+    .limit(500);
+
+  type Race = (typeof live)[number] & { cycleId: string | null };
+  const races: Race[] = live.map((e) => {
+    const summary =
+      e.resultSummary && typeof e.resultSummary === "object"
+        ? (e.resultSummary as Record<string, unknown>)
+        : {};
+    const cycleId = typeof summary.nationalCycleId === "string" ? summary.nationalCycleId : null;
+    return { ...e, cycleId };
+  });
+
+  const filterConstituency = sp.constituency?.trim() || null;
+  const filterProvince = sp.province?.trim() || null;
+  const filterCycle = sp.cycle?.trim() || null;
+  const filterQ = sp.q?.trim().toLowerCase() || null;
+
+  let filtered = races;
+  if (filterCycle) filtered = filtered.filter((r) => r.cycleId === filterCycle);
+  if (filterConstituency) {
+    filtered = filtered.filter((r) => r.constituencyId === filterConstituency);
+  }
+  if (filterProvince) {
+    const ids = new Set(
+      CANON_CONSTITUENCIES.filter((c) => c.plurality_province_id === filterProvince).map((c) => c.id),
+    );
+    filtered = filtered.filter((r) => r.constituencyId && ids.has(r.constituencyId));
+  }
+  if (filterQ) {
+    filtered = filtered.filter((r) => {
+      const label = raceTitle(r.constituencyId, r.title).toLowerCase();
+      return label.includes(filterQ) || (r.constituencyId ?? "").toLowerCase().includes(filterQ);
+    });
+  }
+
+  const cycles = new Map<
+    string,
+    { cycleId: string; races: Race[]; openedAt: Date | null; resolvedCount: number }
+  >();
+  for (const r of races) {
+    if (!r.cycleId) continue;
+    const cur = cycles.get(r.cycleId) ?? {
+      cycleId: r.cycleId,
+      races: [],
+      openedAt: r.scheduledAt,
+      resolvedCount: 0,
+    };
+    cur.races.push(r);
+    if (r.resolvedAt) cur.resolvedCount += 1;
+    if (r.scheduledAt && (!cur.openedAt || r.scheduledAt < cur.openedAt)) cur.openedAt = r.scheduledAt;
+    cycles.set(r.cycleId, cur);
+  }
+  const cycleList = [...cycles.values()].sort((a, b) => {
+    const at = a.openedAt?.getTime() ?? 0;
+    const bt = b.openedAt?.getTime() ?? 0;
+    return bt - at;
+  });
+
+  const orphanRaces = filtered.filter((r) => !r.cycleId);
+  const activeCycleId = filterCycle || cycleList[0]?.cycleId || null;
+  const activeCycle = activeCycleId ? cycles.get(activeCycleId) : null;
+  const cycleRaces = (activeCycle?.races ?? []).filter((r) => {
+    if (filterConstituency && r.constituencyId !== filterConstituency) return false;
+    if (filterQ) {
+      const label = raceTitle(r.constituencyId, r.title).toLowerCase();
+      if (!label.includes(filterQ)) return false;
+    }
+    return true;
+  });
 
   return (
-    <GameShell gameDateLabel={formatGameDate(gameDate)}>
+    <GameShell gameDateLabel={formatGameDate(gameDate)} player={player}>
       <div className="lo-page-title">
         <p className="lo-eyebrow">Elections</p>
         <h1>Electoral calendar</h1>
@@ -72,14 +153,16 @@ export default async function ElectionsPage() {
           {CONSTITUENCY_COUNT} Assembly constituencies across {PROVINCE_COUNT} regions. Capital{" "}
           {CANON_COUNTRY.capital}.{" "}
           <Link href="/elections/polling">Polling desk</Link>
+          {" · "}
+          <Link href="/executive/campaigns">Presidential campaigns</Link>
         </p>
       </div>
 
       <div className="lo-card" style={{ marginBottom: 16 }}>
         <h2 style={{ fontSize: "1rem", marginBottom: 8 }}>National Assembly general election</h2>
         <p style={{ margin: "0 0 12px", fontSize: "0.85rem", color: "var(--color-text-muted)" }}>
-          Full STV contest across all {WORLD_CONFIG.institutions.constituencyCount} constituencies (
-          {WORLD_CONFIG.institutions.assemblySeats} seats).
+          One national event opens {WORLD_CONFIG.institutions.constituencyCount} constituency races (
+          {WORLD_CONFIG.institutions.assemblySeats} seats, STV).
         </p>
         {account && isAdminRole(account.role) ? (
           <ScheduleNationalElection />
@@ -90,17 +173,111 @@ export default async function ElectionsPage() {
         )}
       </div>
 
-      <div className="lo-card" style={{ marginBottom: 16 }}>
-        <h2 style={{ fontSize: "1rem", marginBottom: 8 }}>Open contests</h2>
-        <p style={{ margin: "0 0 12px", fontSize: "0.85rem", color: "var(--color-text-muted)" }}>
-          National races and single-constituency by-elections. Presidential contests are listed under
-          Executive. Real-world filing and voting windows are shown in UTC.
-        </p>
-        {live.length === 0 ? (
-          <p style={{ margin: "0 0 12px", color: "var(--color-text-muted)" }}>No contests opened yet.</p>
-        ) : (
-          <ul style={{ margin: "0 0 12px", paddingLeft: 18 }}>
-            {live.map((e) => {
+      {cycleList.length > 0 ? (
+        <div className="lo-card" style={{ marginBottom: 16 }}>
+          <h2 style={{ fontSize: "1rem", marginBottom: 8 }}>National cycles</h2>
+          <ul style={{ margin: 0, paddingLeft: 18 }}>
+            {cycleList.map((c) => {
+              const stage =
+                c.resolvedCount === c.races.length
+                  ? "resolved"
+                  : c.resolvedCount > 0
+                    ? "partial results"
+                    : "open";
+              const missing = CONSTITUENCY_COUNT - c.races.length;
+              return (
+                <li key={c.cycleId} style={{ marginBottom: 8 }}>
+                  <Link href={`/elections?cycle=${encodeURIComponent(c.cycleId)}`}>
+                    National Assembly general election
+                  </Link>
+                  <div style={{ fontSize: "0.8rem", color: "var(--color-text-muted)" }}>
+                    {c.races.length} of {CONSTITUENCY_COUNT} constituency races · {statusLabel(stage)}
+                    {missing > 0 ? ` · ${missing} constituencies not yet scheduled` : ""}
+                    {c.openedAt ? ` · opened ${formatRealInstant(c.openedAt)}` : ""}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ) : null}
+
+      {activeCycle ? (
+        <div className="lo-card" style={{ marginBottom: 16 }}>
+          <h2 style={{ fontSize: "1rem", marginBottom: 8 }}>
+            Constituency races
+            {activeCycleId ? " in selected national cycle" : ""}
+          </h2>
+          <p style={{ margin: "0 0 12px", fontSize: "0.85rem", color: "var(--color-text-muted)" }}>
+            {cycleRaces.length} races shown. Every constituency in the cycle is listed — use search or
+            the map to jump to a seat.
+          </p>
+          <form method="get" className="lo-election-filters" style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 12 }}>
+            {activeCycleId ? <input type="hidden" name="cycle" value={activeCycleId} /> : null}
+            <input
+              className="lo-input"
+              name="q"
+              defaultValue={sp.q ?? ""}
+              placeholder="Search constituency…"
+              aria-label="Search constituency"
+              style={{ flex: "1 1 180px", minWidth: 0 }}
+            />
+            <button type="submit" className="lo-btn lo-btn-ghost lo-btn-compact">
+              Filter
+            </button>
+            <Link href="/elections" className="lo-btn lo-btn-ghost lo-btn-compact">
+              Clear
+            </Link>
+          </form>
+          {cycleRaces.length === 0 ? (
+            <p style={{ margin: 0, color: "var(--color-text-muted)" }}>No races match this filter.</p>
+          ) : (
+            <div className="lo-const-table" role="table" aria-label="Constituency races">
+              <div className="lo-const-head" role="row">
+                <span role="columnheader">Constituency</span>
+                <span role="columnheader">Seats</span>
+                <span role="columnheader">Stage</span>
+                <span role="columnheader">Voting closes</span>
+              </div>
+              {cycleRaces.map((e) => {
+                const status = e.resolvedAt
+                  ? "resolved"
+                  : deriveStatus({
+                      electionId: e.id,
+                      filingOpensAt: e.filingOpensAt,
+                      filingClosesAt: e.filingClosesAt,
+                      campaignOpensAt: e.campaignOpensAt,
+                      campaignClosesAt: e.campaignClosesAt,
+                      votingOpensAt: e.votingOpensAt,
+                      votingClosesAt: e.votingClosesAt,
+                      title: e.title,
+                      seats: e.seats,
+                    });
+                return (
+                  <div key={e.id} className="lo-const-row" role="row">
+                    <span role="cell">
+                      <Link href={`/campaign/${e.id}`}>{raceTitle(e.constituencyId, e.title)}</Link>
+                    </span>
+                    <span role="cell">{e.seats}</span>
+                    <span role="cell">{statusLabel(status)}</span>
+                    <span role="cell">{e.resolvedAt ? "—" : formatRealInstant(e.votingClosesAt)}</span>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      ) : null}
+
+      {orphanRaces.length > 0 ? (
+        <div className="lo-card" style={{ marginBottom: 16 }}>
+          <h2 style={{ fontSize: "1rem", marginBottom: 8 }}>Other contests</h2>
+          <p style={{ margin: "0 0 12px", fontSize: "0.85rem", color: "var(--color-text-muted)" }}>
+            By-elections and contests outside a national cycle. Presidential races are under{" "}
+            <Link href="/executive/campaigns">Executive campaigns</Link>.
+          </p>
+          <ul style={{ margin: 0, paddingLeft: 18 }}>
+            {orphanRaces.map((e) => {
               const status = e.resolvedAt
                 ? "resolved"
                 : deriveStatus({
@@ -116,21 +293,23 @@ export default async function ElectionsPage() {
                   });
               return (
                 <li key={e.id} style={{ marginBottom: 8 }}>
-                  <Link href={`/campaign/${e.id}`}>{e.title}</Link>
+                  <Link href={`/campaign/${e.id}`}>{raceTitle(e.constituencyId, e.title)}</Link>
                   <div style={{ fontSize: "0.8rem", color: "var(--color-text-muted)" }}>
-                    {e.constituencyId
-                      ? constituencyDisplayName(e.constituencyId)
-                      : "National contest"}{" "}
-                    · {statusLabel(status)}
-                    {e.resolvedAt ? " · results published" : ""}
-                    {!e.resolvedAt ? ` · voting closes ${formatRealInstant(e.votingClosesAt)}` : ""}
+                    {statusLabel(status)}
+                    {!e.resolvedAt ? ` · voting closes ${formatRealInstant(e.votingClosesAt)}` : " · results published"}
                   </div>
                 </li>
               );
             })}
           </ul>
-        )}
-      </div>
+        </div>
+      ) : null}
+
+      {cycleList.length === 0 && orphanRaces.length === 0 ? (
+        <div className="lo-card" style={{ marginBottom: 16 }}>
+          <p style={{ margin: 0, color: "var(--color-text-muted)" }}>No contests opened yet.</p>
+        </div>
+      ) : null}
 
       <div className="lo-card" style={{ marginBottom: 16 }}>
         <h2 style={{ fontSize: "1rem", marginBottom: 8 }}>In-game calendar</h2>
