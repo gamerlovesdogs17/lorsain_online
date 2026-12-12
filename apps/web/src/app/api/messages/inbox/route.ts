@@ -67,6 +67,10 @@ export async function GET(request: Request) {
   const nextCursor =
     rows.length > limit ? page[page.length - 1]?.sentAt?.toISOString() ?? null : null;
 
+  const { getApprovedPortraitUrls } = await import("@/lib/portraits-batch");
+  const portraitIds = page.flatMap((m) => [m.senderId, m.recipientId]);
+  const portraits = await getApprovedPortraitUrls(portraitIds, { variant: "80w" });
+
   return NextResponse.json({
     messages: page.map((m) => ({
       ...m,
@@ -74,6 +78,8 @@ export async function GET(request: Request) {
       body: undefined,
       direction: m.senderId === me.id ? "out" : "in",
       unread: m.recipientId === me.id && !m.readAt,
+      senderPortraitUrl: portraits.get(m.senderId) ?? null,
+      recipientPortraitUrl: portraits.get(m.recipientId) ?? null,
     })),
     nextCursor,
   });

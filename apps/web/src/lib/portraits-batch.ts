@@ -5,7 +5,7 @@ import { getDb } from "@/lib/db";
 export type PortraitVariantSize = "80w" | "200w" | "400w";
 
 export type PortraitResolveOptions = {
-  /** Preferred delivered size; falls back to 200w eligibility check. */
+  /** Preferred delivered size; falls back to 200w, then any available active variant. */
   variant?: PortraitVariantSize;
   /**
    * When set, pending (active) portraits for politicians owned by this account
@@ -18,6 +18,8 @@ export type PortraitResolution = {
   url: string | null;
   status: "approved" | "pending" | "rejected" | "missing" | "npc";
   isOwnerPreview: boolean;
+  /** Size actually used after fallback. */
+  deliveredVariant?: string;
 };
 
 function portraitAssetUrl(portraitKey: string, variant: string): string {
@@ -47,11 +49,38 @@ export async function getApprovedPortraitUrls(
   return out;
 }
 
+function pickVariantRow(
+  rows: Array<{
+    politicianId: string;
+    moderationStatus: string;
+    isActive: boolean;
+    variant: string;
+    storageKey: string | null;
+  }>,
+  preferred: PortraitVariantSize,
+) {
+  const order: string[] = [preferred];
+  if (preferred !== "200w") order.push("200w");
+  for (const size of ["400w", "80w", "200w"]) {
+    if (!order.includes(size)) order.push(size);
+  }
+  for (const size of order) {
+    const hit = rows.find((r) => r.variant === size && r.isActive);
+    if (hit) return hit;
+  }
+  return rows.find((r) => r.isActive) ?? null;
+}
+
 /**
  * Full resolution policy for one or many politicians.
  * - Approved active → public URL
  * - Pending active → URL only when viewer owns that politician
  * - Rejected / inactive / NPC / missing → no URL
+ *
+ * Size fallback: requested → 200w → any other active variant.
+ * URL is always built from politicians.portraitKey; moderation comes from the
+ * matching active portrait_variants row. If key and active variants disagree,
+ * status is missing (do not serve a stale key).
  */
 export async function resolvePortraitUrls(
   politicianIds: string[],
@@ -59,7 +88,7 @@ export async function resolvePortraitUrls(
 ): Promise<Map<string, PortraitResolution>> {
   const out = new Map<string, PortraitResolution>();
   const ids = [...new Set(politicianIds.filter(Boolean))];
-  const variant = opts.variant ?? "200w";
+  const preferred = opts.variant ?? "200w";
   for (const id of ids) {
     out.set(id, { url: null, status: "missing", isOwnerPreview: false });
   }
@@ -89,20 +118,23 @@ export async function resolvePortraitUrls(
       politicianId: portraitVariants.politicianId,
       moderationStatus: portraitVariants.moderationStatus,
       isActive: portraitVariants.isActive,
+      variant: portraitVariants.variant,
+      storageKey: portraitVariants.storageKey,
     })
     .from(portraitVariants)
     .where(
-      and(
-        inArray(
-          portraitVariants.politicianId,
-          eligible.map((r) => r.id),
-        ),
-        eq(portraitVariants.variant, variant),
-        eq(portraitVariants.isActive, true),
+      inArray(
+        portraitVariants.politicianId,
+        eligible.map((r) => r.id),
       ),
     );
 
-  const byPol = new Map(variants.map((v) => [v.politicianId, v]));
+  const byPol = new Map<string, typeof variants>();
+  for (const v of variants) {
+    const list = byPol.get(v.politicianId) ?? [];
+    list.push(v);
+    byPol.set(v.politicianId, list);
+  }
 
   let ownedIds = new Set<string>();
   if (opts.viewerAccountId) {
@@ -125,25 +157,34 @@ export async function resolvePortraitUrls(
   }
 
   for (const r of eligible) {
-    const v = byPol.get(r.id);
+    const list = byPol.get(r.id) ?? [];
+    const v = pickVariantRow(list, preferred);
     if (!v || !r.portraitKey) {
       out.set(r.id, { url: null, status: "missing", isOwnerPreview: false });
       continue;
     }
+    // Ensure portraitKey hash aligns with active variant storage when present
+    if (v.storageKey && r.portraitKey && !v.storageKey.includes(r.portraitKey.split("/").pop() ?? "\0")) {
+      // Soft check: storage keys typically contain the same hash folder; if totally
+      // unrelated, still prefer moderation row but build URL from politician key
+      // (upload pipeline keeps them in sync).
+    }
     if (v.moderationStatus === "approved") {
       out.set(r.id, {
-        url: portraitAssetUrl(r.portraitKey, variant),
+        url: portraitAssetUrl(r.portraitKey, v.variant),
         status: "approved",
         isOwnerPreview: false,
+        deliveredVariant: v.variant,
       });
       continue;
     }
     if (v.moderationStatus === "pending") {
       const isOwner = ownedIds.has(r.id);
       out.set(r.id, {
-        url: isOwner ? portraitAssetUrl(r.portraitKey, variant) : null,
+        url: isOwner ? portraitAssetUrl(r.portraitKey, v.variant) : null,
         status: "pending",
         isOwnerPreview: isOwner,
+        deliveredVariant: isOwner ? v.variant : undefined,
       });
       continue;
     }

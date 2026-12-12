@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
+import { PoliticianPortrait } from "@/components/ui/PoliticianPortrait";
 
 type Row = {
   id: string;
@@ -15,6 +16,8 @@ type Row = {
   senderSlug: string;
   recipientName: string;
   recipientSlug: string;
+  senderPortraitUrl?: string | null;
+  recipientPortraitUrl?: string | null;
 };
 
 export function InboxClient() {
@@ -56,33 +59,49 @@ export function InboxClient() {
           {rows.map((m) => {
             const otherName = m.direction === "in" ? m.senderName : m.recipientName;
             const otherSlug = m.direction === "in" ? m.senderSlug : m.recipientSlug;
+            const portraitUrl =
+              m.direction === "in" ? m.senderPortraitUrl : m.recipientPortraitUrl;
+            const initials = otherName
+              .split(/\s+/)
+              .map((p) => p[0])
+              .join("")
+              .slice(0, 2)
+              .toUpperCase();
             return (
               <li key={m.id}>
                 <Link
                   href={`/messages/${m.id}`}
-                  className="lo-card"
                   style={{
-                    display: "block",
+                    display: "flex",
+                    gap: 12,
+                    alignItems: "flex-start",
                     textDecoration: "none",
                     color: "inherit",
                     opacity: m.unread ? 1 : 0.92,
-                    borderLeft: m.unread ? "3px solid var(--color-accent)" : undefined,
+                    padding: "10px 0",
+                    borderBottom: "1px solid var(--color-border)",
+                    borderLeft: m.unread ? "3px solid var(--color-accent)" : "3px solid transparent",
+                    paddingLeft: 8,
                   }}
                 >
-                  <div style={{ display: "flex", justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}>
-                    <strong style={{ fontFamily: "var(--font-serif)" }}>{otherName}</strong>
-                    <span style={{ fontSize: "0.75rem", color: "var(--color-text-muted)" }}>
-                      {m.channel.toUpperCase()} · {new Date(m.sentAt).toLocaleString()}
-                    </span>
+                  <PoliticianPortrait
+                    fullName={otherName}
+                    initials={initials || "?"}
+                    portraitUrl={portraitUrl ?? null}
+                    size={36}
+                  />
+                  <div style={{ minWidth: 0, flex: 1 }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}>
+                      <strong style={{ fontFamily: "var(--font-serif)" }}>{otherName}</strong>
+                      <span style={{ fontSize: "0.75rem", color: "var(--color-text-muted)" }}>
+                        {m.channel.toUpperCase()} · {new Date(m.sentAt).toLocaleString()}
+                      </span>
+                    </div>
+                    <p style={{ margin: "4px 0 0", fontSize: "0.85rem", color: "var(--color-text-muted)" }}>
+                      {m.subject ? `${m.subject} — ` : ""}
+                      {m.preview}
+                    </p>
                   </div>
-                  <p style={{ margin: "4px 0 0", fontSize: "0.85rem", color: "var(--color-text-muted)" }}>
-                    {m.subject ? `${m.subject}  -  ` : ""}
-                    {m.preview}
-                  </p>
-                  <p style={{ margin: "4px 0 0", fontSize: "0.75rem" }}>
-                    <span style={{ color: "var(--color-text-subtle)" }}>with </span>
-                    <span>{otherSlug}</span>
-                  </p>
                 </Link>
               </li>
             );
