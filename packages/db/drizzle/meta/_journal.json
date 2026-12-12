@@ -92,6 +92,13 @@
       "when": 1797630000000,
       "tag": "0012_phase5b1_stats_tick_unique",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797640000000,
+      "tag": "0013_party_branding",
+      "breakpoints": true
     }
   ]
 }

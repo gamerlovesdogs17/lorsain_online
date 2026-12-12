@@ -15,6 +15,8 @@ export const parties = pgTable("parties", {
   founderAccountId: uuid("founder_account_id").references(() => accounts.id, { onDelete: "set null" }),
   description: text("description"),
   logoKey: text("logo_key"),
+  /** Wide party page banner (object storage key). */
+  bannerKey: text("banner_key"),
   assemblySeats: integer("assembly_seats").notNull().default(0),
 });
 

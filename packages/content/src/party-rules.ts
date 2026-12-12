@@ -22,7 +22,8 @@ export type PartyLeadershipPermission =
   | "nominate_candidates"
   | "issue_party_comms"
   | "set_whip"
-  | "call_leadership_election";
+  | "call_leadership_election"
+  | "manage_branding";
 
 const RULE_META: Record<
   NominationRuleId,
@@ -88,8 +89,9 @@ export const ROLE_PERMISSIONS: Record<string, PartyLeadershipPermission[]> = {
     "issue_party_comms",
     "set_whip",
     "call_leadership_election",
+    "manage_branding",
   ],
-  deputy: ["issue_party_comms", "nominate_candidates"],
+  deputy: ["issue_party_comms", "nominate_candidates", "manage_branding"],
   whip: ["set_whip", "issue_party_comms"],
   spokesperson: ["issue_party_comms"],
   member: [],

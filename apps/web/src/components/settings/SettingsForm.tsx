@@ -54,8 +54,8 @@ export function SettingsForm({
     <div className="lo-card" style={{ maxWidth: 520 }}>
       <h2 style={{ fontSize: "1rem" }}>Notifications</h2>
       <p style={{ fontSize: "0.85rem", color: "var(--color-text-muted)" }}>
-        Invite-only community may skip outbound email. Preferences are stored for when email is
-        enabled.
+        Email delivery depends on host configuration. Preferences are stored and apply when outbound
+        email is enabled.
       </p>
       <label className="lo-check">
         <input type="checkbox" checked={emailNotifications} onChange={(e) => setEmailNotifications(e.target.checked)} />
@@ -63,7 +63,7 @@ export function SettingsForm({
       </label>
       <label className="lo-check">
         <input type="checkbox" checked={tickSummaryEmail} onChange={(e) => setTickSummaryEmail(e.target.checked)} />
-        Tick summary emails
+        Monthly summary emails
       </label>
       <label className="lo-check">
         <input type="checkbox" checked={messageEmail} onChange={(e) => setMessageEmail(e.target.checked)} />

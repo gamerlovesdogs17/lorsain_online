@@ -5,6 +5,7 @@ import { GameShell } from "@/components/shell/GameShell";
 import { getCurrentAccount } from "@/lib/auth-session";
 import { getDb } from "@/lib/db";
 import { accountOwnership, parties, partyMemberships, politicians } from "@lorsain/db/schema";
+import { partyAssetUrl } from "@/lib/party-images";
 
 export const dynamic = "force-dynamic";
 
@@ -62,8 +63,8 @@ export default async function PartiesPage() {
         <p className="lo-eyebrow">Institutions</p>
         <h1>Political parties</h1>
         <p className="lo-page-sub">
-          Canonical Terena parties  -  membership, leadership, and caucuses. Independents may sit
-          unaffiliated or with the Independent grouping.
+          Membership parties, leadership, and caucuses. Independents may sit unaffiliated or with
+          the Independent grouping.
         </p>
       </div>
 
@@ -74,24 +75,62 @@ export default async function PartiesPage() {
             href={`/parties/${p.canonId}`}
             className="lo-card"
             style={{
-              display: "block",
+              display: "flex",
+              gap: 12,
+              alignItems: "center",
               textDecoration: "none",
               color: "inherit",
               borderLeft: `4px solid ${p.colorHex}`,
             }}
           >
-            <div style={{ display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
-              <div>
-                <strong style={{ fontFamily: "var(--font-serif)", fontSize: "1.1rem" }}>{p.name}</strong>
-                <p style={{ margin: "4px 0 0", fontSize: "0.85rem", color: "var(--color-text-muted)" }}>
-                  {p.shortName} · {p.assemblySeats} seats · {countByParty.get(p.id) ?? 0} active
-                  members
-                  {myPartyId === p.id ? " · your party" : ""}
-                </p>
+            {partyAssetUrl(p.logoKey) ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={partyAssetUrl(p.logoKey)!}
+                alt=""
+                width={40}
+                height={40}
+                className="lo-party-logo lo-party-logo--sm"
+              />
+            ) : (
+              <div
+                className="lo-party-logo lo-party-logo--sm lo-party-logo--fallback"
+                style={{ background: p.colorHex }}
+                aria-hidden
+              >
+                {p.shortName.slice(0, 3)}
               </div>
-              <span className="lo-btn lo-btn-ghost" style={{ pointerEvents: "none" }}>
-                Open
-              </span>
+            )}
+            <div style={{ minWidth: 0, flex: 1 }}>
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  gap: 12,
+                  flexWrap: "wrap",
+                  alignItems: "center",
+                }}
+              >
+                <div>
+                  <strong style={{ fontFamily: "var(--font-serif)", fontSize: "1.1rem" }}>
+                    {p.name}
+                  </strong>
+                  <p
+                    style={{
+                      margin: "4px 0 0",
+                      fontSize: "0.85rem",
+                      color: "var(--color-text-muted)",
+                    }}
+                  >
+                    {p.shortName} · {p.assemblySeats} seats · {countByParty.get(p.id) ?? 0} active
+                    members
+                    {myPartyId === p.id ? " · your party" : ""}
+                  </p>
+                </div>
+                <span className="lo-btn lo-btn-ghost" style={{ pointerEvents: "none" }}>
+                  Open
+                </span>
+              </div>
             </div>
           </Link>
         ))}

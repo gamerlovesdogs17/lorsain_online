@@ -4,17 +4,13 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import type { CanonParty } from "@lorsain/content/parties";
 import type { CanonConstituency } from "@lorsain/content/geography";
-
-const BACKGROUNDS = [
-  { id: "trade_union_organiser", label: "Trade union organiser" },
-  { id: "local_council_veteran", label: "Local council veteran" },
-  { id: "academic_adviser", label: "Academic adviser" },
-  { id: "journalist_communicator", label: "Journalist / communicator" },
-] as const;
+import { BACKGROUND_ARCHETYPES, GENDER_OPTIONS } from "@lorsain/types";
 
 type Props = {
   parties: Array<Pick<CanonParty, "id" | "name" | "short" | "color" | "factions">>;
-  constituencies: Array<Pick<CanonConstituency, "id" | "name" | "district_number" | "plurality_province_name" | "seats">>;
+  constituencies: Array<
+    Pick<CanonConstituency, "id" | "name" | "district_number" | "plurality_province_name" | "seats">
+  >;
 };
 
 export function CreatePoliticianForm({ parties, constituencies }: Props) {
@@ -34,7 +30,7 @@ export function CreatePoliticianForm({ parties, constituencies }: Props) {
     const payload = {
       fullName: String(fd.get("fullName") ?? "").trim(),
       birthYear: Number(fd.get("birthYear")),
-      gender: String(fd.get("gender") ?? "") || undefined,
+      gender: String(fd.get("gender") ?? ""),
       partyId: String(fd.get("partyId") ?? ""),
       factionId: String(fd.get("factionId") ?? "") || undefined,
       homeConstituencyId: String(fd.get("homeConstituencyId") ?? ""),
@@ -57,7 +53,7 @@ export function CreatePoliticianForm({ parties, constituencies }: Props) {
       router.push(`/politicians/${data.politician.slug}`);
       router.refresh();
     } catch {
-      setError("Network error  -  is the database running?");
+      setError("Network error. Check that the service is available.");
       setPending(false);
     }
   }
@@ -75,8 +71,17 @@ export function CreatePoliticianForm({ parties, constituencies }: Props) {
           <input name="birthYear" type="number" required min={1940} max={2008} defaultValue={1978} />
         </label>
         <label className="lo-field">
-          <span>Gender (optional)</span>
-          <input name="gender" maxLength={40} />
+          <span>Gender</span>
+          <select name="gender" required defaultValue="">
+            <option value="" disabled>
+              Select gender
+            </option>
+            {GENDER_OPTIONS.map((g) => (
+              <option key={g.id} value={g.id}>
+                {g.label}
+              </option>
+            ))}
+          </select>
         </label>
       </div>
 
@@ -84,7 +89,9 @@ export function CreatePoliticianForm({ parties, constituencies }: Props) {
         <span>Party</span>
         <select name="partyId" value={partyId} onChange={(e) => setPartyId(e.target.value)} required>
           {parties.map((p) => (
-            <option key={p.id} value={p.id}>{p.name} ({p.short})</option>
+            <option key={p.id} value={p.id}>
+              {p.name} ({p.short})
+            </option>
           ))}
         </select>
       </label>
@@ -93,9 +100,11 @@ export function CreatePoliticianForm({ parties, constituencies }: Props) {
         <label className="lo-field">
           <span>Faction (optional)</span>
           <select name="factionId" defaultValue="">
-            <option value=""> - </option>
+            <option value="">None</option>
             {factions.map((f) => (
-              <option key={f.id} value={f.id}>{f.name}</option>
+              <option key={f.id} value={f.id}>
+                {f.name}
+              </option>
             ))}
           </select>
         </label>
@@ -104,7 +113,9 @@ export function CreatePoliticianForm({ parties, constituencies }: Props) {
       <label className="lo-field">
         <span>Home constituency</span>
         <select name="homeConstituencyId" required defaultValue="">
-          <option value="" disabled>Select constituency</option>
+          <option value="" disabled>
+            Select constituency
+          </option>
           {constituencies.map((c) => (
             <option key={c.id} value={c.id}>
               {c.name} · {c.plurality_province_name} · {c.seats} seats
@@ -115,9 +126,11 @@ export function CreatePoliticianForm({ parties, constituencies }: Props) {
 
       <label className="lo-field">
         <span>Background</span>
-        <select name="background" required defaultValue={BACKGROUNDS[0].id}>
-          {BACKGROUNDS.map((b) => (
-            <option key={b.id} value={b.id}>{b.label}</option>
+        <select name="background" required defaultValue={BACKGROUND_ARCHETYPES[0].id}>
+          {BACKGROUND_ARCHETYPES.map((b) => (
+            <option key={b.id} value={b.id}>
+              {b.label}
+            </option>
           ))}
         </select>
       </label>
@@ -127,7 +140,11 @@ export function CreatePoliticianForm({ parties, constituencies }: Props) {
         <textarea name="bio" maxLength={500} rows={3} />
       </label>
 
-      {error ? <p className="lo-form-error" role="alert">{error}</p> : null}
+      {error ? (
+        <p className="lo-form-error" role="alert">
+          {error}
+        </p>
+      ) : null}
       <button type="submit" className="lo-btn lo-btn-primary" disabled={pending}>
         {pending ? "Creating…" : "Enter politics"}
       </button>

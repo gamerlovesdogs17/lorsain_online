@@ -2,9 +2,11 @@ import Link from "next/link";
 import { getLiveGameDateLabel } from "@/lib/live-world";
 import { notFound } from "next/navigation";
 import { and, eq, isNull } from "@lorsain/db/drizzle";
+import { isAdminRole } from "@lorsain/db/services/admin";
 import { GameShell } from "@/components/shell/GameShell";
 import { PartyActions } from "@/components/parties/PartyActions";
 import { PartyLeadershipPanel } from "@/components/parties/PartyLeadershipPanel";
+import { PartyBrandingPanel } from "@/components/parties/PartyBrandingPanel";
 import { DefaultPortrait } from "@/components/ui/DefaultPortrait";
 import { getCurrentAccount } from "@/lib/auth-session";
 import { getDb } from "@/lib/db";
@@ -16,8 +18,9 @@ import {
   politicians,
 } from "@lorsain/db/schema";
 import { getPartyById } from "@lorsain/content/parties";
-import { getNominationRule, isJoinableParty } from "@lorsain/content/party-rules";
+import { getNominationRule, isJoinableParty, roleHasPermission } from "@lorsain/content/party-rules";
 import { initialsFromName } from "@/lib/slug";
+import { partyAssetUrl } from "@/lib/party-images";
 
 export const dynamic = "force-dynamic";
 
@@ -68,6 +71,11 @@ export default async function PartyDetailPage({ params }: Props) {
 
   const nomination = canon ? getNominationRule(canon) : null;
   const joinable = canon ? isJoinableParty(canon.id) : false;
+  const canBrand =
+    Boolean(account && isAdminRole(account.role)) ||
+    (myRole ? roleHasPermission(myRole, "manage_branding") : false);
+  const logoUrl = partyAssetUrl(party.logoKey);
+  const bannerUrl = partyAssetUrl(party.bannerKey);
 
   return (
     <GameShell
@@ -84,16 +92,45 @@ export default async function PartyDetailPage({ params }: Props) {
           : null
       }
     >
-      <div className="lo-page-title">
-        <p className="lo-eyebrow" style={{ color: party.colorHex }}>
-          {party.shortName}
-        </p>
-        <h1>{party.name}</h1>
-        <p className="lo-page-sub">
-          {party.assemblySeats} Assembly seats
-          {canon?.position ? ` · ${canon.position}` : ""}
-          {nomination ? ` · ${nomination.label}` : ""}
-        </p>
+      {bannerUrl ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={bannerUrl}
+          alt=""
+          className="lo-party-banner"
+        />
+      ) : (
+        <div
+          className="lo-party-banner lo-party-banner--fallback"
+          style={{ background: `linear-gradient(120deg, ${party.colorHex} 0%, color-mix(in srgb, ${party.colorHex} 35%, #1a1a1e) 100%)` }}
+          aria-hidden
+        />
+      )}
+
+      <div className="lo-page-title" style={{ display: "flex", gap: 14, alignItems: "flex-start" }}>
+        {logoUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={logoUrl} alt="" className="lo-party-logo" width={64} height={64} />
+        ) : (
+          <div
+            className="lo-party-logo lo-party-logo--fallback"
+            style={{ background: party.colorHex }}
+            aria-hidden
+          >
+            {party.shortName.slice(0, 3)}
+          </div>
+        )}
+        <div style={{ minWidth: 0 }}>
+          <p className="lo-eyebrow" style={{ color: party.colorHex }}>
+            {party.shortName}
+          </p>
+          <h1>{party.name}</h1>
+          <p className="lo-page-sub">
+            {party.assemblySeats} Assembly seats
+            {canon?.position ? ` · ${canon.position}` : ""}
+            {nomination ? ` · ${nomination.label}` : ""}
+          </p>
+        </div>
       </div>
 
       <div className="lo-card" style={{ marginBottom: 16, borderLeft: `4px solid ${party.colorHex}` }}>
@@ -101,16 +138,23 @@ export default async function PartyDetailPage({ params }: Props) {
         <p style={{ margin: "0 0 12px", fontSize: "0.9rem", color: "var(--color-text-muted)" }}>
           {party.description?.trim() ||
             canon?.factions.map((f) => f.name).join(" · ") ||
-            "Canonical party  -  membership rules apply equally to human and NPC politicians."}
+            "Membership rules apply equally to human and NPC politicians."}
         </p>
         {joinable ? (
           <PartyActions partyId={party.id} isMember={isMember} canJoin={Boolean(ownedId)} />
         ) : (
           <p style={{ margin: 0, fontSize: "0.85rem", color: "var(--color-text-muted)" }}>
-            Independents are not a joinable membership party  -  candidates self-nominate.
+            Independents are not a joinable membership party. Candidates self-nominate.
           </p>
         )}
       </div>
+
+      <PartyBrandingPanel
+        partyId={party.id}
+        colorHex={party.colorHex}
+        description={party.description}
+        canEdit={canBrand}
+      />
 
       {joinable ? (
         <PartyLeadershipPanel
@@ -122,19 +166,19 @@ export default async function PartyDetailPage({ params }: Props) {
             role: m.role,
             isNpc: m.isNpc,
           }))}
-          nominationLabel={nomination?.label ?? " - "}
+          nominationLabel={nomination?.label ?? "Not set"}
         />
       ) : null}
 
       {factions.length > 0 ? (
         <div className="lo-card" style={{ marginBottom: 16 }}>
-          <h2 style={{ fontSize: "1rem", marginBottom: 8 }}>Factions & caucuses</h2>
+          <h2 style={{ fontSize: "1rem", marginBottom: 8 }}>Factions and caucuses</h2>
           <ul style={{ margin: 0, paddingLeft: 18 }}>
             {factions.map((f) => (
               <li key={f.id} style={{ marginBottom: 6 }}>
                 <strong>{f.name}</strong>
                 {f.description ? (
-                  <span style={{ color: "var(--color-text-muted)" }}>  -  {f.description}</span>
+                  <span style={{ color: "var(--color-text-muted)" }}> · {f.description}</span>
                 ) : null}
               </li>
             ))}
@@ -147,14 +191,23 @@ export default async function PartyDetailPage({ params }: Props) {
         {members.length === 0 ? (
           <p style={{ margin: 0, color: "var(--color-text-muted)" }}>No active members yet.</p>
         ) : (
-          <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 10 }}>
+          <ul
+            style={{
+              listStyle: "none",
+              margin: 0,
+              padding: 0,
+              display: "flex",
+              flexDirection: "column",
+              gap: 10,
+            }}
+          >
             {members.map((m) => (
               <li key={m.id} style={{ display: "flex", alignItems: "center", gap: 10 }}>
                 <DefaultPortrait
                   initials={initialsFromName(m.fullName)}
                   partyColor={party.colorHex}
                   size={36}
-                  label={`${m.fullName} default portrait`}
+                  label={`${m.fullName} portrait`}
                 />
                 <div style={{ minWidth: 0 }}>
                   <Link href={`/politicians/${m.slug}`} style={{ fontWeight: 600 }}>
@@ -173,7 +226,7 @@ export default async function PartyDetailPage({ params }: Props) {
 
       <p style={{ marginTop: 16 }}>
         <Link href="/parties" className="lo-btn lo-btn-ghost">
-          ← All parties
+          All parties
         </Link>
       </p>
     </GameShell>

@@ -106,7 +106,6 @@ export default async function CampaignPage({ params }: Props) {
         <h1>{windows.title}</h1>
         <p className="lo-page-sub">
           {placeLabel} · {windows.seats} seat(s) · {status}
-          {summary?.engineeringFixture ? " · engineering fixture election" : ""}
         </p>
       </div>
 

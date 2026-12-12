@@ -27,7 +27,7 @@ import { politicianActionAllowances, campaignActionLog } from "@lorsain/db/schem
 import { sql } from "@lorsain/db/drizzle";
 import { resolveAllowanceWhilePaused } from "@/lib/action-allowance-pause";
 
-/** Phase 2 MVP election type: single-constituency Assembly STV contest. */
+/** Single-constituency Assembly STV contest (by-election). */
 export const MVP_ELECTION_TYPE = "assembly_stv_constituency";
 
 export async function createConstituencyElection(opts: {

@@ -32,5 +32,7 @@ describe("canonical party rules", () => {
     expect(roleHasPermission("member", "appoint_officers")).toBe(false);
     expect(roleHasPermission("whip", "nominate_candidates")).toBe(false);
     expect(roleHasPermission("deputy", "nominate_candidates")).toBe(true);
+    expect(roleHasPermission("leader", "manage_branding")).toBe(true);
+    expect(roleHasPermission("member", "manage_branding")).toBe(false);
   });
 });

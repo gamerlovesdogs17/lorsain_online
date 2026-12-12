@@ -716,3 +716,38 @@
 }
 .lo-admin-nav a { color: var(--color-text-muted); text-decoration: none; }
 .lo-admin-nav a:hover { color: var(--color-accent); }
+
+.lo-party-banner {
+  width: 100%;
+  max-height: 180px;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  margin-bottom: 14px;
+  display: block;
+  border: 1px solid var(--color-border-fine);
+}
+.lo-party-banner--fallback {
+  height: 96px;
+  border: 0;
+}
+.lo-party-logo {
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 1px solid var(--color-border-fine);
+}
+.lo-party-logo--sm {
+  width: 40px;
+  height: 40px;
+}
+.lo-party-logo--fallback {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}

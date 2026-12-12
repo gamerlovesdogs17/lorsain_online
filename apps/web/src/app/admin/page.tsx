@@ -7,6 +7,7 @@ import { AdminInvites } from "@/components/admin/AdminInvites";
 import { AdminStaff } from "@/components/admin/AdminStaff";
 import { AdminWorldTiming } from "@/components/admin/AdminWorldTiming";
 import { AdminOpsOverview } from "@/components/admin/AdminOpsOverview";
+import { AdminPartyBranding } from "@/components/admin/AdminPartyBranding";
 import { getCurrentAccount } from "@/lib/auth-session";
 import { getDb } from "@/lib/db";
 import { isAdminRole, isBootstrapUsername, loadAdminDashboard } from "@lorsain/db/services/admin";
@@ -101,6 +102,7 @@ export default async function AdminPage() {
       <nav className="lo-admin-nav" aria-label="Admin sections">
         <a href="#ops">Operations</a>
         <a href="#world-timing">World timing</a>
+        <a href="#party-branding">Party branding</a>
         <a href="#population">Population</a>
         <a href="#reports">Reports</a>
         <a href="#appeals">Appeals</a>
@@ -117,6 +119,11 @@ export default async function AdminPage() {
       <section className="lo-admin-section" id="world-timing">
         <h2>World timing and registration</h2>
         <AdminWorldTiming />
+      </section>
+
+      <section className="lo-admin-section" id="party-branding">
+        <h2>Party branding</h2>
+        <AdminPartyBranding />
       </section>
 
       <section className="lo-admin-section" id="population">

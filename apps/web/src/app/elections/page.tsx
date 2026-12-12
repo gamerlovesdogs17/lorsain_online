@@ -16,11 +16,12 @@ import {
 import { getDb } from "@/lib/db";
 import { elections, electionWindows } from "@lorsain/db/schema";
 import { deriveStatus } from "@/lib/elections";
-import { CreateMvpElection } from "@/components/elections/CreateMvpElection";
 import { ScheduleNationalElection } from "@/components/elections/ScheduleNationalElection";
 import { getCurrentAccount } from "@/lib/auth-session";
 import { WORLD_CONFIG } from "@lorsain/content/world-config";
 import { getLiveGameDate } from "@/lib/live-world";
+import { constituencyDisplayName } from "@lorsain/content/geographic-names";
+import { isAdminRole } from "@lorsain/db/services/admin";
 
 export const dynamic = "force-dynamic";
 
@@ -77,11 +78,9 @@ export default async function ElectionsPage() {
         <h2 style={{ fontSize: "1rem", marginBottom: 8 }}>National Assembly general election</h2>
         <p style={{ margin: "0 0 12px", fontSize: "0.85rem", color: "var(--color-text-muted)" }}>
           Full STV contest across all {WORLD_CONFIG.institutions.constituencyCount} constituencies (
-          {WORLD_CONFIG.institutions.assemblySeats} seats). Staff may schedule a cycle for the closed
-          community.
+          {WORLD_CONFIG.institutions.assemblySeats} seats).
         </p>
-        {account &&
-        (account.role === "owner" || account.role === "admin" || account.role === "moderator") ? (
+        {account && isAdminRole(account.role) ? (
           <ScheduleNationalElection />
         ) : (
           <p style={{ margin: 0, fontSize: "0.85rem", color: "var(--color-text-muted)" }}>
@@ -118,7 +117,10 @@ export default async function ElectionsPage() {
                 <li key={e.id} style={{ marginBottom: 8 }}>
                   <Link href={`/campaign/${e.id}`}>{e.title}</Link>
                   <div style={{ fontSize: "0.8rem", color: "var(--color-text-muted)" }}>
-                    Constituency {e.constituencyId} · {statusLabel(status)}
+                    {e.constituencyId
+                      ? constituencyDisplayName(e.constituencyId)
+                      : "National contest"}{" "}
+                    · {statusLabel(status)}
                     {e.resolvedAt ? " · results published" : ""}
                     {!e.resolvedAt ? ` · voting closes ${formatRealInstant(e.votingClosesAt)}` : ""}
                   </div>
@@ -127,7 +129,6 @@ export default async function ElectionsPage() {
             })}
           </ul>
         )}
-        {account ? <CreateMvpElection /> : null}
       </div>
 
       <div className="lo-card" style={{ marginBottom: 16 }}>

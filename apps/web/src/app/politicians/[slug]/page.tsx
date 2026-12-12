@@ -21,6 +21,7 @@ import {
   offices,
 } from "@lorsain/db/schema";
 import { getConstituency } from "@lorsain/content/geography";
+import { backgroundLabel, genderLabel } from "@lorsain/types";
 import { initialsFromName } from "@/lib/slug";
 import { ReportPortraitButton } from "@/components/moderation/ReportPortraitButton";
 
@@ -242,7 +243,11 @@ export default async function PoliticianProfilePage({ params }: Props) {
         <dl className="lo-dl">
           <div>
             <dt>Background</dt>
-            <dd>{politician.backgroundArchetype?.replaceAll("_", " ") ?? " - "}</dd>
+            <dd>{backgroundLabel(politician.backgroundArchetype)}</dd>
+          </div>
+          <div>
+            <dt>Gender</dt>
+            <dd>{genderLabel(politician.gender)}</dd>
           </div>
           <div>
             <dt>Portrait</dt>

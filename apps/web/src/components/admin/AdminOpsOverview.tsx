@@ -140,10 +140,9 @@ export function AdminOpsOverview() {
       <p style={{ margin: "0 0 10px", fontSize: "0.82rem", color: "var(--color-text-muted)" }}>
         In-game {snap.timing.gameDate} · tick {snap.timing.tickIndex}
         {snap.timing.lastTickWorker ? ` · worker ${snap.timing.lastTickWorker}` : " · no worker tick yet"}
-        {" · "}AUTH_MODE {snap.env.authMode}
         {snap.timing.storedRegistrationMode == null
-          ? " · registration stored unset (env fallback may still force invites)"
-          : ` · stored ${snap.timing.storedRegistrationMode}`}
+          ? ` · registration uses environment fallback (${snap.env.authMode})`
+          : ` · registration stored as ${snap.timing.storedRegistrationMode}`}
       </p>
 
       <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginBottom: 14 }}>

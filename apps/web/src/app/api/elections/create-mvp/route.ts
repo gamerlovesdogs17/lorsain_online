@@ -9,9 +9,8 @@ const Body = z.object({
   title: z.string().max(120).optional(),
 });
 
-/** Dev/admin helper to open the Phase 2 MVP single-constituency STV election. */
+/** Staff helper to open a single-constituency Assembly by-election. */
 export async function POST(request: Request) {
-  // Belt-and-suspenders: never honor the player-create bypass in production.
   if (process.env.NODE_ENV === "production" && process.env.ALLOW_PLAYER_ELECTION_CREATE === "true") {
     return NextResponse.json(
       { error: "ALLOW_PLAYER_ELECTION_CREATE is forbidden in production" },
@@ -24,10 +23,7 @@ export async function POST(request: Request) {
   const __suspended = rejectIfSuspended(account);
   if (__suspended) return __suspended;
   const canCreate =
-    account.role === "owner" ||
-    account.role === "admin" ||
-    account.role === "moderator" ||
-    process.env.NODE_ENV !== "production";
+    account.role === "owner" || account.role === "admin" || account.role === "moderator";
   if (!canCreate) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
