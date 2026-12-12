@@ -216,6 +216,10 @@ async function maybeAdvanceScheduledTick(): Promise<{
   if (meta.worldInitialized !== true) {
     return { advanced: false, reason: "world_not_initialized" };
   }
+  // Awaiting official launch blocks political progression even if paused is absent/false.
+  if (!meta.officialStartedAt) {
+    return { advanced: false, reason: "awaiting_launch" };
+  }
   if (meta.paused === true) {
     return { advanced: false, reason: "world_paused" };
   }
@@ -258,6 +262,9 @@ async function maybeAdvanceScheduledTick(): Promise<{
   const { advanceStatisticsForTick, recoverPendingStatistics } = await import(
     "@lorsain/db/services/statistics-authoritative"
   );
+  const { recoverPendingMonthlyPolitical } = await import(
+    "@lorsain/db/services/monthly-political-ledger"
+  );
 
   // Complete any unfinished statistical month BEFORE claiming a new calendar tick.
   // Never overwrite a prior pendingStatisticsTick with a newer one.
@@ -268,16 +275,42 @@ async function maybeAdvanceScheduledTick(): Promise<{
     return { advanced: false, reason: "stats_recovery_failed" };
   }
 
+  try {
+    await recoverPendingMonthlyPolitical(db);
+  } catch (err) {
+    console.error("[sim-worker] monthly political recovery failed; calendar will not advance", err);
+    return { advanced: false, reason: "monthly_political_recovery_failed" };
+  }
+
   const claimed = await db.transaction(async (tx) => {
     await tx.execute(sql`select id from world_state where id = ${ws.id} for update`);
     const fresh = (await tx.select().from(worldState).where(eq(worldState.id, ws.id)).limit(1))[0];
     if (!fresh) return null;
     const freshMeta = readMeta(fresh.metadata) as TickMeta;
+    if (!freshMeta.officialStartedAt) return { awaiting_launch: true as const };
     if (freshMeta.paused === true) return { paused: true as const };
     if (fresh.tickIndex !== ws.tickIndex) return { lost: true as const };
     if (freshMeta.pendingStatisticsTick != null) {
       return { stats_pending: true as const };
     }
+    if ((freshMeta as { pendingMonthlyPoliticalTick?: number }).pendingMonthlyPoliticalTick != null) {
+      return { monthly_pending: true as const };
+    }
+
+    const priorLedger =
+      freshMeta &&
+      typeof freshMeta === "object" &&
+      (freshMeta as { monthlyPoliticalLedger?: Record<string, unknown> }).monthlyPoliticalLedger
+        ? {
+            ...((freshMeta as { monthlyPoliticalLedger?: Record<string, unknown> })
+              .monthlyPoliticalLedger ?? {}),
+          }
+        : {};
+    priorLedger[String(nextTick)] = {
+      tickIndex: nextTick,
+      gameDate: nextDate,
+      steps: { polls: false, salience: false, npc: false, platforms: false },
+    };
 
     const nextMeta = {
       ...freshMeta,
@@ -289,6 +322,10 @@ async function maybeAdvanceScheduledTick(): Promise<{
       // Mark stats pending until observation write commits for this tick.
       pendingStatisticsTick: nextTick,
       pendingStatisticsGameDate: nextDate,
+      // Durable monthly political ledger — cleared only after all steps succeed.
+      pendingMonthlyPoliticalTick: nextTick,
+      pendingMonthlyPoliticalGameDate: nextDate,
+      monthlyPoliticalLedger: priorLedger,
     };
 
     const [row] = await tx
@@ -307,11 +344,17 @@ async function maybeAdvanceScheduledTick(): Promise<{
   if (!claimed || "paused" in claimed) {
     return { advanced: false, reason: "world_paused" };
   }
+  if ("awaiting_launch" in claimed) {
+    return { advanced: false, reason: "awaiting_launch" };
+  }
   if ("lost" in claimed) {
     return { advanced: false, reason: "lost_race" };
   }
   if ("stats_pending" in claimed) {
     return { advanced: false, reason: "stats_pending" };
+  }
+  if ("monthly_pending" in claimed) {
+    return { advanced: false, reason: "monthly_political_pending" };
   }
 
   try {
@@ -336,18 +379,31 @@ async function maybeAdvanceScheduledTick(): Promise<{
   }
 
   try {
-    const { ensureMonthlyPolls } = await import("@lorsain/db/services/polling-authoritative");
-    const { advanceIssueSalienceFromStats } = await import(
-      "@lorsain/db/services/opinion-authoritative"
+    const { markMonthlyPoliticalPending, processMonthlyPoliticalSystems } = await import(
+      "@lorsain/db/services/monthly-political-ledger"
     );
-    const { runMonthlyNpcAgentPass } = await import(
-      "@lorsain/db/services/npc-agents-authoritative"
-    );
-    await ensureMonthlyPolls(db);
-    await advanceIssueSalienceFromStats(db);
-    await runMonthlyNpcAgentPass(db);
+    await markMonthlyPoliticalPending(db, claimed.tickIndex, claimed.gameDate);
+    const monthly = await processMonthlyPoliticalSystems(db, {
+      tickIndex: claimed.tickIndex,
+      gameDate: claimed.gameDate,
+    });
+    if (!monthly.ok) {
+      console.error("[sim-worker] monthly political systems incomplete", monthly);
+      return {
+        advanced: false,
+        reason: "monthly_political_incomplete",
+        tickIndex: claimed.tickIndex,
+        gameDate: claimed.gameDate,
+      };
+    }
   } catch (err) {
-    console.error("[sim-worker] monthly polls/salience/npc update failed (non-fatal)", err);
+    console.error("[sim-worker] monthly political systems failed; ledger retained", err);
+    return {
+      advanced: false,
+      reason: "monthly_political_failed",
+      tickIndex: claimed.tickIndex,
+      gameDate: claimed.gameDate,
+    };
   }
 
   return {
@@ -639,10 +695,15 @@ async function processLoop() {
       return;
     }
 
-    // Pause gate: players may still act via web; worker must not advance time or NPCs.
+    // Pause / awaiting-launch gate: players may still act via web; worker must not
+    // advance time, resolve competitive politics, or run NPC progression.
     const pauseRows = await db.select({ metadata: worldState.metadata }).from(worldState).limit(1);
     const pauseMeta = readMeta(pauseRows[0]?.metadata);
     await touchWorkerHeartbeat();
+    if (!(pauseMeta as { officialStartedAt?: string }).officialStartedAt) {
+      noteWait("awaiting_launch");
+      return;
+    }
     if ((pauseMeta as { paused?: boolean }).paused === true) {
       noteWait("world_paused");
       return;
@@ -654,11 +715,16 @@ async function processLoop() {
     await refreshElectionStatuses();
     const electionsResolved = await processDueElections();
     const legislativeResolved = await resolveDueLegislativeVotes(db);
+    const { processDuePartyContests } = await import(
+      "@lorsain/db/services/nomination-rules-authoritative"
+    );
+    const contests = await processDuePartyContests(db);
     const exec = await processExecutiveMaintenance();
     const population = await processPopulationInactivity();
     const ticks = await catchUpMissedTicks();
     console.log(
       `[sim-worker] poll commands=${pendingCount} elections=${electionsResolved} legislativeVotes=${legislativeResolved} ` +
+        `partyContests=${contests.leadership}+${contests.nominations} ` +
         `presAssumptions=${exec.assumptions} instVotes=${exec.institutionalResolved} npcSign=${exec.signed} npcBills=${exec.npcBills} ` +
         `inactivityNotice=${population.noticed} inactivityRetire=${population.retired} ` +
         `ticksAdvanced=${ticks} cadence=24h_after_official_start`,

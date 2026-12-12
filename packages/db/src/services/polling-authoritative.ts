@@ -1,33 +1,99 @@
-import { desc, eq, gte, sql } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, sql } from "drizzle-orm";
 import { CANON_POLLSTERS } from "@lorsain/content/pollsters";
 import { CANON_PARTIES } from "@lorsain/content/parties";
-import { mulberry32 } from "@lorsain/sim-core";
+import { allCanonicalPartyPlatforms } from "@lorsain/content/party-platforms";
+import { listVoterBlocConstituencyIds } from "@lorsain/content/voter-blocs";
+import { mulberry32, nationalPartyClimateFromBlocs } from "@lorsain/sim-core";
 import type { Database } from "../index";
-import { publishedPolls, worldState } from "../schema";
+import {
+  issueSalience,
+  parties,
+  partyPlatformPositions,
+  publishedPolls,
+  worldState,
+} from "../schema";
+import { politicalCalendarActive } from "./monthly-political-ledger";
 
 function clampShare(n: number) {
   return Math.max(0.005, Math.min(0.55, n));
 }
 
-/** Approximate national party climate from seat share + light noise (hidden exacts never published). */
-function latentNationalShares(seed: number): Record<string, number> {
-  const rnd = mulberry32(seed >>> 0);
-  const raw: Record<string, number> = {};
-  let sum = 0;
-  for (const p of CANON_PARTIES) {
-    const base = Math.max(0.02, p.assembly_seats / 420);
-    const v = base * (0.85 + rnd() * 0.3);
-    raw[p.id] = v;
-    sum += v;
+function monthsBetween(a: string, b: string): number {
+  // game dates are YYYY-MM-DD; approximate month distance
+  const [ay, am] = a.split("-").map(Number);
+  const [by, bm] = b.split("-").map(Number);
+  if (!ay || !am || !by || !bm) return 99;
+  return Math.abs((ay - by) * 12 + (am - bm));
+}
+
+async function loadPersistentElectorateShares(
+  db: Database,
+  seed: number,
+): Promise<Record<string, number>> {
+  const [ws] = await db.select().from(worldState).limit(1);
+  const gameDate = ws?.gameDate ?? "2028-01-01";
+  const meta = (ws?.metadata ?? {}) as Record<string, unknown>;
+
+  const partyRows = await db.select({ id: parties.id, canonId: parties.canonId }).from(parties);
+  const platformsByCanon: Record<string, Record<string, number>> = allCanonicalPartyPlatforms();
+  const uuidToCanon = Object.fromEntries(partyRows.map((p) => [p.id, p.canonId]));
+
+  if (partyRows.length) {
+    const rows = await db
+      .select()
+      .from(partyPlatformPositions)
+      .where(inArray(partyPlatformPositions.partyId, partyRows.map((p) => p.id)));
+    const byUuid = new Map<string, Record<string, number>>();
+    for (const r of rows) {
+      const cur = byUuid.get(r.partyId) ?? {};
+      cur[r.issueId] = Number(r.position);
+      byUuid.set(r.partyId, cur);
+    }
+    for (const [uuid, positions] of byUuid) {
+      const canon = uuidToCanon[uuid];
+      if (canon && Object.keys(positions).length) platformsByCanon[canon] = positions;
+    }
   }
-  const out: Record<string, number> = {};
-  for (const [k, v] of Object.entries(raw)) out[k] = v / (sum || 1);
-  return out;
+
+  const salienceRows = await db
+    .select()
+    .from(issueSalience)
+    .where(
+      and(
+        eq(issueSalience.geographyLevel, "national"),
+        eq(issueSalience.geographyId, "TER"),
+        eq(issueSalience.gameDate, gameDate),
+      ),
+    );
+  const nationalSalience = Object.fromEntries(
+    salienceRows.map((r) => [r.issueId, Number(r.value)]),
+  );
+
+  // Stratified sample of constituencies for worker memory budget
+  const sample = listVoterBlocConstituencyIds().filter((_, i) => i % 2 === 0);
+  return nationalPartyClimateFromBlocs({
+    partyPlatforms: platformsByCanon,
+    climate: {
+      nationalSalience,
+      governmentPerformance:
+        typeof meta.governmentPerformance === "number" ? meta.governmentPerformance : 0,
+      partyEnv:
+        meta.partyEnv && typeof meta.partyEnv === "object"
+          ? (meta.partyEnv as Record<string, number>)
+          : {},
+      issueClimate:
+        meta.issueClimate && typeof meta.issueClimate === "object"
+          ? (meta.issueClimate as Record<string, number>)
+          : {},
+    },
+    seed,
+    constituencyIds: sample,
+  });
 }
 
 function samplePoll(
   pollsterId: string,
-  gameDate: string,
+  latent: Record<string, number>,
   seed: number,
 ): {
   pollsterName: string;
@@ -39,7 +105,6 @@ function samplePoll(
   const pollster = CANON_POLLSTERS.find((p) => p.id === pollsterId);
   if (!pollster) return null;
   const rnd = mulberry32((seed ^ pollsterId.length * 9973) >>> 0);
-  const latent = latentNationalShares(seed);
   const sampleSize =
     pollster.sampleSizeMin +
     Math.floor(rnd() * Math.max(1, pollster.sampleSizeMax - pollster.sampleSizeMin));
@@ -67,64 +132,71 @@ function samplePoll(
 
 /**
  * Publish at most a few national polls for the current game month.
- * Idempotent per (pollster, gameDate). Never called from page refresh alone —
- * worker or explicit ensureMonthlyPolls.
+ * Idempotent per (pollster, gameDate). Worker / monthly ledger only — never page load.
  */
 export async function ensureMonthlyPolls(db: Database) {
   const [ws] = await db.select().from(worldState).limit(1);
   if (!ws) return { published: 0 };
-  const meta = (ws.metadata ?? {}) as Record<string, unknown>;
-  if (meta.paused === true) return { published: 0 };
-
-  const existing = await db
-    .select({ id: publishedPolls.id })
-    .from(publishedPolls)
-    .where(eq(publishedPolls.gameDate, ws.gameDate))
-    .limit(1);
-  if (existing[0]) return { published: 0 };
+  if (!politicalCalendarActive(ws.metadata)) {
+    return { published: 0, reason: "calendar_inactive" as const };
+  }
 
   const national = CANON_POLLSTERS.filter((p) => p.scope === "national").slice(0, 4);
   const seed = Number(ws.tickIndex) * 10007 + ws.gameDate.length;
+  const latent = await loadPersistentElectorateShares(db, seed);
+
   let published = 0;
   for (let i = 0; i < national.length; i++) {
     const p = national[i]!;
-    const drawn = samplePoll(p.id, ws.gameDate, seed + i * 17);
+    // Exactly-once per pollster+gameDate
+    const existing = await db
+      .select({ id: publishedPolls.id })
+      .from(publishedPolls)
+      .where(and(eq(publishedPolls.pollsterId, p.id), eq(publishedPolls.gameDate, ws.gameDate)))
+      .limit(1);
+    if (existing[0]) continue;
+
+    const drawn = samplePoll(p.id, latent, seed + i * 17);
     if (!drawn) continue;
-    await db.insert(publishedPolls).values({
-      pollsterId: p.id,
-      pollsterName: drawn.pollsterName,
-      scope: "national",
-      geographyId: "TER",
-      fieldworkStart: ws.gameDate,
-      fieldworkEnd: ws.gameDate,
-      sampleSize: drawn.sampleSize,
-      method: drawn.method,
-      results: drawn.results,
-      undecidedPct: String(drawn.undecidedPct),
-      gameDate: ws.gameDate,
-    });
-    published += 1;
+    try {
+      await db.insert(publishedPolls).values({
+        pollsterId: p.id,
+        pollsterName: drawn.pollsterName,
+        scope: "national",
+        geographyId: "TER",
+        fieldworkStart: ws.gameDate,
+        fieldworkEnd: ws.gameDate,
+        sampleSize: drawn.sampleSize,
+        method: drawn.method,
+        results: drawn.results,
+        undecidedPct: String(drawn.undecidedPct),
+        gameDate: ws.gameDate,
+      });
+      published += 1;
+    } catch {
+      // Unique race / partial recovery — treat as already published
+    }
   }
   return { published };
 }
 
+/** Read-only listing — does not generate polls. */
 export async function listPublishedPolls(
   db: Database,
   opts: { limit?: number; pollsterId?: string } = {},
 ) {
-  await ensureMonthlyPolls(db);
   const limit = Math.min(opts.limit ?? 40, 100);
   const rows = opts.pollsterId
     ? await db
         .select()
         .from(publishedPolls)
         .where(eq(publishedPolls.pollsterId, opts.pollsterId))
-        .orderBy(desc(publishedPolls.gameDate), desc(publishedPolls.createdAt))
+        .orderBy(desc(publishedPolls.fieldworkEnd), desc(publishedPolls.createdAt))
         .limit(limit)
     : await db
         .select()
         .from(publishedPolls)
-        .orderBy(desc(publishedPolls.gameDate), desc(publishedPolls.createdAt))
+        .orderBy(desc(publishedPolls.fieldworkEnd), desc(publishedPolls.createdAt))
         .limit(limit);
 
   return rows.map((r) => ({
@@ -145,25 +217,29 @@ export async function listPublishedPolls(
 
 /**
  * Average of polls in the last `windowMonths` game months.
- * Weight ∝ sampleSize * quality * recency decay.
+ * Recency uses actual fieldworkEnd dates, not array position alone.
  */
 export async function pollingAverage(db: Database, windowMonths = 3) {
-  const polls = await listPublishedPolls(db, { limit: 60 });
+  const [ws] = await db.select().from(worldState).limit(1);
+  const asOf = ws?.gameDate ?? "2099-12-01";
+  const polls = await listPublishedPolls(db, { limit: 80 });
   if (polls.length === 0) return { average: {} as Record<string, number>, n: 0, methodology: "" };
 
   const byPollsterQuality = Object.fromEntries(CANON_POLLSTERS.map((p) => [p.id, p.quality]));
   const weighted: Record<string, number> = {};
   let wSum = 0;
-  const recent = polls.slice(0, Math.max(8, windowMonths * 4));
-  recent.forEach((poll, idx) => {
+  const recent = polls.filter((poll) => monthsBetween(asOf, poll.fieldworkEnd) <= windowMonths);
+
+  for (const poll of recent) {
     const quality = byPollsterQuality[poll.pollsterId] ?? 0.7;
-    const recency = 1 / (1 + idx * 0.15);
+    const ageMonths = monthsBetween(asOf, poll.fieldworkEnd);
+    const recency = 1 / (1 + ageMonths * 0.35);
     const w = poll.sampleSize * quality * recency;
     wSum += w;
     for (const [party, share] of Object.entries(poll.results)) {
       weighted[party] = (weighted[party] ?? 0) + share * w;
     }
-  });
+  }
   const average: Record<string, number> = {};
   if (wSum > 0) {
     for (const [k, v] of Object.entries(weighted)) average[k] = Number((v / wSum).toFixed(4));
@@ -172,7 +248,7 @@ export async function pollingAverage(db: Database, windowMonths = 3) {
     average,
     n: recent.length,
     methodology:
-      "Weighted mean of recent national polls by sample size, pollster quality and recency decay.",
+      "Weighted mean of recent national polls by sample size, pollster quality and fieldwork-date recency.",
   };
 }
 
@@ -182,4 +258,9 @@ export async function countPollsSince(db: Database, gameDate: string) {
     .from(publishedPolls)
     .where(gte(publishedPolls.gameDate, gameDate));
   return Number(row?.n ?? 0);
+}
+
+/** Test/helper: latent national shares from the persistent electorate model. */
+export async function latentNationalSharesForTest(db: Database, seed = 1) {
+  return loadPersistentElectorateShares(db, seed);
 }

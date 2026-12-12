@@ -17,7 +17,7 @@ type RawPollster = {
   name: string;
   scope: string;
   method: string;
-  sample_size_range?: [number, number];
+  sample_size_range?: number[] | [number, number];
   sampleSizeMin?: number;
   sampleSizeMax?: number;
   quality: number;
@@ -42,7 +42,7 @@ function normalize(raw: RawPollster): CanonPollster {
 }
 
 export const CANON_POLLSTERS: CanonPollster[] = (
-  (pollstersJson as { pollsters: RawPollster[] }).pollsters ?? []
+  (pollstersJson as unknown as { pollsters: RawPollster[] }).pollsters ?? []
 ).map(normalize);
 
 export function getPollsterById(id: string): CanonPollster | undefined {

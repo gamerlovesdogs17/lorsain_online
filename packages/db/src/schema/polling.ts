@@ -35,6 +35,7 @@ export const publishedPolls = pgTable(
     index("published_polls_date_idx").on(t.gameDate),
     index("published_polls_pollster_idx").on(t.pollsterId),
     index("published_polls_election_idx").on(t.electionId),
+    uniqueIndex("published_polls_pollster_date_uidx").on(t.pollsterId, t.gameDate),
   ],
 );
 

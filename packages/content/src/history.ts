@@ -23,7 +23,7 @@ export type TimelineEvent = {
   year: number;
   title: string;
   scope?: string;
-  importance?: string;
+  importance?: string | number;
   summary?: string;
 };
 
@@ -68,7 +68,7 @@ export const PRESIDENTIAL_ADMINISTRATIONS: PresidentialAdministration[] = (
 }));
 
 export const TERENA_HISTORY_TIMELINE: TimelineEvent[] = (
-  (terenaTimelineJson as { timeline: TimelineEvent[] }).timeline ?? []
+  (terenaTimelineJson as unknown as { timeline: TimelineEvent[] }).timeline ?? []
 ).map((e) => ({
   year: e.year,
   title: e.title,
@@ -78,7 +78,7 @@ export const TERENA_HISTORY_TIMELINE: TimelineEvent[] = (
 }));
 
 export const WORLD_HISTORY_TIMELINE: TimelineEvent[] = (
-  (worldTimelineJson as { timeline: TimelineEvent[] }).timeline ?? []
+  (worldTimelineJson as unknown as { timeline: TimelineEvent[] }).timeline ?? []
 ).map((e) => ({
   year: e.year,
   title: e.title,

@@ -3,6 +3,7 @@ import {
   index,
   integer,
   jsonb,
+  numeric,
   pgTable,
   text,
   timestamp,
@@ -103,6 +104,86 @@ export const partyLeadershipCandidacies = pgTable(
     declaredAt: timestamp("declared_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [uniqueIndex("leadership_cand_uidx").on(t.contestId, t.politicianId)],
+);
+
+/** Ranked ballots for party leadership contests (RCV / IRV). */
+export const partyLeadershipBallots = pgTable(
+  "party_leadership_ballots",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    contestId: uuid("contest_id")
+      .notNull()
+      .references(() => partyLeadershipContests.id, { onDelete: "cascade" }),
+    voterPoliticianId: uuid("voter_politician_id")
+      .notNull()
+      .references(() => politicians.id, { onDelete: "cascade" }),
+    ranking: jsonb("ranking").notNull().default([]),
+    weight: numeric("weight").notNull().default("1"),
+    castAt: timestamp("cast_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("leadership_ballot_uidx").on(t.contestId, t.voterPoliticianId)],
+);
+
+/**
+ * Contested party nomination for a specific election (membership / convention RCV).
+ * Distinct from party_nominations approval rows.
+ */
+export const partyNominationContests = pgTable(
+  "party_nomination_contests",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    electionId: uuid("election_id")
+      .notNull()
+      .references(() => elections.id, { onDelete: "cascade" }),
+    partyId: uuid("party_id")
+      .notNull()
+      .references(() => parties.id, { onDelete: "cascade" }),
+    status: text("status").notNull().default("open"),
+    method: text("method").notNull(),
+    opensAt: timestamp("opens_at", { withTimezone: true }).notNull().defaultNow(),
+    closesAt: timestamp("closes_at", { withTimezone: true }),
+    resolvedAt: timestamp("resolved_at", { withTimezone: true }),
+    winnerPoliticianId: uuid("winner_politician_id").references(() => politicians.id, {
+      onDelete: "set null",
+    }),
+    result: jsonb("result").notNull().default({}),
+  },
+  (t) => [
+    uniqueIndex("party_nom_contest_uidx").on(t.electionId, t.partyId),
+    index("party_nom_contest_status_idx").on(t.status),
+  ],
+);
+
+export const partyNominationContestants = pgTable(
+  "party_nomination_contestants",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    contestId: uuid("contest_id")
+      .notNull()
+      .references(() => partyNominationContests.id, { onDelete: "cascade" }),
+    politicianId: uuid("politician_id")
+      .notNull()
+      .references(() => politicians.id, { onDelete: "cascade" }),
+    filedAt: timestamp("filed_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("party_nom_contestant_uidx").on(t.contestId, t.politicianId)],
+);
+
+export const partyNominationBallots = pgTable(
+  "party_nomination_ballots",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    contestId: uuid("contest_id")
+      .notNull()
+      .references(() => partyNominationContests.id, { onDelete: "cascade" }),
+    voterPoliticianId: uuid("voter_politician_id")
+      .notNull()
+      .references(() => politicians.id, { onDelete: "cascade" }),
+    ranking: jsonb("ranking").notNull().default([]),
+    weight: numeric("weight").notNull().default("1"),
+    castAt: timestamp("cast_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("party_nom_ballot_uidx").on(t.contestId, t.voterPoliticianId)],
 );
 
 /** Hidden electorate + campaign momentum per election (scoped; not full world dump). */

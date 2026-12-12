@@ -61,6 +61,13 @@ export {
   supportFromVoterBlocs,
   electorateStateFromBlocs,
   sampleBallotsFromSupport,
+  nationalPartyClimateFromBlocs,
+  ideologyFromIssuePositions,
+  ideologicalFit,
+  blocCandidateUtility,
+  softmaxSupport,
   type BlocCandidate,
+  type ElectorateClimate,
+  type IdeologyVector,
 } from "./voter-blocs-electorate";
 export { assemblyTermTicks } from "./time";

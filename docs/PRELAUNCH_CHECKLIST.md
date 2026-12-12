@@ -1,5 +1,7 @@
 # Pre-launch checklist (Phase 5C)
 
+Migrations through `0017_phase5c_nomination_contests` required before deploy. Worker must not advance while `officialStartedAt` is unset (awaiting launch).
+
 ## Before deploy
 
 - [ ] Review this SHA on GitHub

@@ -1,8 +1,34 @@
 import { and, eq, isNull } from "drizzle-orm";
 import { CANON_ISSUES } from "@lorsain/content/issues";
+import { getCanonicalPartyPlatform } from "@lorsain/content/party-platforms";
 import { roleHasPermission } from "@lorsain/content/party-rules";
 import type { Database } from "../index";
 import { partyMemberships, partyPlatformPositions, parties } from "../schema";
+
+/** Seed missing platform rows from canonical party positions. Idempotent. */
+export async function ensureCanonicalPartyPlatforms(db: Database) {
+  const partyRows = await db.select({ id: parties.id, canonId: parties.canonId }).from(parties);
+  let inserted = 0;
+  for (const party of partyRows) {
+    const existing = await db
+      .select({ issueId: partyPlatformPositions.issueId })
+      .from(partyPlatformPositions)
+      .where(eq(partyPlatformPositions.partyId, party.id));
+    const have = new Set(existing.map((r) => r.issueId));
+    const canon = getCanonicalPartyPlatform(party.canonId);
+    for (const [issueId, position] of Object.entries(canon)) {
+      if (have.has(issueId)) continue;
+      await db.insert(partyPlatformPositions).values({
+        partyId: party.id,
+        issueId,
+        position: String(position),
+        summary: "Canonical founding platform",
+      });
+      inserted += 1;
+    }
+  }
+  return { inserted, parties: partyRows.length };
+}
 
 export async function listPartyPlatform(db: Database, partyId: string) {
   const rows = await db

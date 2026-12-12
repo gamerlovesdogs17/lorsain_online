@@ -15,6 +15,8 @@ export type LiveWorldMeta = {
   nextTickDueAt?: string | null;
   registrationMode?: "open" | "invite" | "closed";
   worldInitialized?: boolean;
+  workerHeartbeatAt?: string | null;
+  workerHeartbeatId?: string | null;
 };
 
 export type { RegistrationMode };

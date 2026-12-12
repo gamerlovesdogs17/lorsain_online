@@ -29,7 +29,10 @@
     "./services/opinion-authoritative": "./src/services/opinion-authoritative.ts",
     "./services/polling-authoritative": "./src/services/polling-authoritative.ts",
     "./services/party-platform-authoritative": "./src/services/party-platform-authoritative.ts",
-    "./services/npc-agents-authoritative": "./src/services/npc-agents-authoritative.ts"
+    "./services/npc-agents-authoritative": "./src/services/npc-agents-authoritative.ts",
+    "./services/electorate-rebuild": "./src/services/electorate-rebuild.ts",
+    "./services/nomination-rules-authoritative": "./src/services/nomination-rules-authoritative.ts",
+    "./services/monthly-political-ledger": "./src/services/monthly-political-ledger.ts"
   },
   "scripts": {
     "generate": "drizzle-kit generate",

@@ -86,10 +86,40 @@ export async function POST(request: Request) {
     .limit(1);
   if (!cand[0]) return NextResponse.json({ error: "File candidacy first" }, { status: 400 });
 
-  const status =
-    rule.nominationAuthority === "leader" || rule.nominationAuthority === "self"
-      ? "approved"
-      : "pending_ballot";
+  // Membership / convention parties: open a real nomination contest and file contestant
+  if (rule.nominationAuthority === "membership_ballot" || rule.nominationAuthority === "convention") {
+    const {
+      ensureNominationContest,
+      fileNominationContestant,
+    } = await import("@lorsain/db/services/nomination-rules-authoritative");
+    const contest = await ensureNominationContest(db, {
+      electionId: parsed.data.electionId,
+      partyId: parsed.data.partyId,
+    });
+    if (!contest.ok) {
+      return NextResponse.json({ error: contest.error }, { status: 400 });
+    }
+    const filed = await fileNominationContestant(db, {
+      contestId: contest.contest.id,
+      politicianId: parsed.data.politicianId,
+    });
+    if (!filed.ok) {
+      return NextResponse.json({ error: filed.error }, { status: 400 });
+    }
+    await db.insert(auditLog).values({
+      eventType: "party_nomination_contest_filed",
+      actorAccountId: account.id,
+      targetEntity: "election",
+      targetId: parsed.data.electionId,
+      payload: { contestId: contest.contest.id, rule: rule.ruleId },
+    });
+    return NextResponse.json(
+      { ok: true, contestId: contest.contest.id, status: "pending_ballot" },
+      { status: 201 },
+    );
+  }
+
+  const status = "approved";
 
   const existing = await db
     .select()

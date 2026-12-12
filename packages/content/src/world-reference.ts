@@ -34,19 +34,20 @@ export type InterestOrganization = {
   leanPartyIds?: string[];
 };
 
+type RawCountry = {
+  id: string;
+  name: string;
+  region?: string;
+  government?: string;
+  power_tier?: string;
+  alignment?: string;
+  relation_with_terena?: string | number;
+  population?: number;
+  population_millions?: number;
+};
+
 export const WORLD_COUNTRIES: WorldCountry[] = (
-  (countriesJson as {
-    countries: Array<{
-      id: string;
-      name: string;
-      region?: string;
-      government?: string;
-      power_tier?: string;
-      alignment?: string;
-      relation_with_terena?: string;
-      population?: number;
-    }>;
-  }).countries ?? []
+  (countriesJson as unknown as { countries: RawCountry[] }).countries ?? []
 ).map((c) => ({
   id: c.id,
   name: c.name,
@@ -54,12 +55,13 @@ export const WORLD_COUNTRIES: WorldCountry[] = (
   government: c.government,
   powerTier: c.power_tier,
   alignment: c.alignment,
-  relationWithTerena: c.relation_with_terena,
-  population: c.population,
+  relationWithTerena:
+    c.relation_with_terena == null ? undefined : String(c.relation_with_terena),
+  population: c.population ?? c.population_millions,
 }));
 
 export const WORLD_LEADERS: WorldLeader[] = (
-  (leadersJson as {
+  (leadersJson as unknown as {
     leaders: Array<{
       id: string;
       country_id: string;
@@ -77,7 +79,7 @@ export const WORLD_LEADERS: WorldLeader[] = (
 }));
 
 export const TERENA_ORGANIZATIONS: InterestOrganization[] = (
-  (organizationsJson as {
+  (organizationsJson as unknown as {
     organizations: Array<{
       id: string;
       name: string;

@@ -27,6 +27,7 @@
     "./world-reference": "./src/world-reference.ts",
     "./voter-blocs": "./src/voter-blocs.ts",
     "./nomination-rules-pack": "./src/nomination-rules-pack.ts",
+    "./party-platforms": "./src/party-platforms.ts",
     "./cities": "./src/cities.ts",
     "./world/*": "./world/*"
   },

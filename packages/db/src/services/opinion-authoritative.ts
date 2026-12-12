@@ -193,5 +193,12 @@ export async function setPoliticianPosition(
       note: note ?? null,
     });
   }
+  // Refresh open-election electorates so position changes affect support
+  try {
+    const { rebuildElectionsForPolitician } = await import("./electorate-rebuild");
+    await rebuildElectionsForPolitician(db, politicianId);
+  } catch {
+    // Electorate rebuild is best-effort outside election windows
+  }
   return { ok: true as const, position: clamped };
 }

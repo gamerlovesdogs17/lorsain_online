@@ -1,11 +1,12 @@
 import { NextResponse } from "next/server";
 import { and, eq, isNull } from "@lorsain/db/drizzle";
 import { z } from "zod";
-import { auditLog, politicalEndorsements } from "@lorsain/db/schema";
+import { auditLog, politicalEndorsements, politicians, worldState } from "@lorsain/db/schema";
 import { getCurrentAccount } from "@/lib/auth-session";
 import { rejectIfSuspended } from "@/lib/account-gates";
 import { getOwnedPolitician } from "@/lib/owned-politician";
 import { getDb } from "@/lib/db";
+import { recordHumanNpcInteraction } from "@lorsain/db/services/npc-agents-authoritative";
 
 const Body = z.object({
   toPoliticianId: z.string().uuid(),
@@ -84,6 +85,24 @@ export async function POST(request: Request) {
     targetId: parsed.data.toPoliticianId,
     payload: { endorsementId: row[0]?.id },
   });
+
+  const [target] = await db
+    .select({ isNpc: politicians.isNpc })
+    .from(politicians)
+    .where(eq(politicians.id, parsed.data.toPoliticianId))
+    .limit(1);
+  if (target?.isNpc) {
+    const [ws] = await db.select({ gameDate: worldState.gameDate }).from(worldState).limit(1);
+    await recordHumanNpcInteraction(db, {
+      humanPoliticianId: me.id,
+      npcPoliticianId: parsed.data.toPoliticianId,
+      kind: "endorsement",
+      summary: "Received a public endorsement from a human politician.",
+      affinityDelta: 0.2,
+      accountId: account.id,
+      gameDate: ws?.gameDate ?? "2028-01-01",
+    });
+  }
 
   return NextResponse.json({ ok: true, id: row[0]?.id }, { status: 201 });
 }

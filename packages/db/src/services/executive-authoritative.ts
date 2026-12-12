@@ -206,6 +206,12 @@ export async function createPresidentialElection(
     }
 
     return { ok: true as const, electionId: el!.id };
+  }).then(async (result) => {
+    if (result.ok) {
+      const { rebuildElectionElectorate } = await import("./electorate-rebuild");
+      await rebuildElectionElectorate(db, result.electionId);
+    }
+    return result;
   });
 }
 
@@ -247,6 +253,10 @@ export async function filePresidentialCandidacy(
       partyId: opts.partyId ?? null,
     })
     .returning();
+
+  const { rebuildElectionElectorate } = await import("./electorate-rebuild");
+  await rebuildElectionElectorate(db, opts.electionId);
+
   return { ok: true as const, candidacyId: row!.id };
 }
 
