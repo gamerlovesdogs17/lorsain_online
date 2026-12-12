@@ -1,9 +1,9 @@
 # Phase 6.3 Completion Report — Simulation Timing & Stakeholder Release
 
 **Baseline:** Phase 6.2 RC `598d222`  
-**Implementation tip:** *(set at push)*  
-**Final RC tip:** *(set after master push)*  
-**Deploy:** Authorized for stakeholder testing only — world calendar **must remain paused / awaiting launch**. Invitations **not** sent. Not an official launch.
+**Implementation tip:** `a5558e5`  
+**Final RC tip:** `a5558e5` (on `master`; do not start calendar)  
+**Deploy:** Code pushed. **Render manual deploy still required** (dashboard login not available to the agent). Live site currently healthy on prior revision with `awaiting_launch`. Invitations **not** sent. Not an official launch.
 
 ---
 
@@ -102,8 +102,10 @@ Package results (local):
 | Item | Status |
 | --- | --- |
 | Production build | **Green** (local) |
-| Push to `master` | Required before Render manual deploy |
-| Render deploy | See post-push section |
+| Push to `master` | **Done** (`a5558e5`) |
+| Render deploy | **Blocked** — agent lacks Render dashboard session / API key. Operator: Manual Deploy latest commit on `lorsain-web` then `lorsain-worker` |
+| Live health (pre-redeploy) | `https://lorsain-web.onrender.com/api/health` → `ok` / `db: up` |
+| Live world status (pre-redeploy) | `awaiting_launch` — calendar **not** started |
 | World calendar started / resumed | **Forbidden / not done** |
 | Invitations | **Not sent** |
 | QA fixtures in production | **Not seeded** |
@@ -123,7 +125,7 @@ Package results (local):
 1. Manual `advance_tick` still advances one **calendar month** (admin/dev), not one processing hour.
 2. Some secondary admin/debug surfaces may still show technical timestamps.
 3. Presidential/ministerial agenda deep matrix remains partially verified.
-4. Live deploy verification fields filled after Render manual deploy.
+4. Live deploy of `a5558e5` awaits operator Manual Deploy on Render (auto-deploy remains off).
 
 ---
 
