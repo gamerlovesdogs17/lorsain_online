@@ -342,22 +342,78 @@ export default async function AgendaPage() {
 
   const decisions = items.filter((i) => i.urgent);
   const rest = items.filter((i) => !i.urgent);
+  const roleHints: string[] = [];
+  if (executiveBlock?.office.isPresident) roleHints.push("President");
+  else if (executiveBlock?.office.minister) roleHints.push(executiveBlock.office.minister.portfolioName);
+  if (seatLabel) roleHints.push(`Assembly · ${seatLabel}`);
+  if (partyName) roleHints.push(partyName);
+  if (!owned) roleHints.push("No politician yet");
+  else if (!seatLabel && !executiveBlock) roleHints.push("Unelected politician");
+
+  const electionItems = items.filter((i) => i.kind === "Election" || i.kind === "Candidacy");
+  const legislativeItems = items.filter(
+    (i) => i.kind === "Vote" || i.kind === "Legislation" || i.kind.toLowerCase().includes("bill"),
+  );
+  const otherPending = decisions.filter(
+    (i) => !electionItems.includes(i) && !legislativeItems.includes(i),
+  );
+
+  function renderList(list: AgendaItem[], empty: string) {
+    if (!list.length) return <p className="lo-agenda-empty">{empty}</p>;
+    return (
+      <ul className="lo-agenda-list">
+        {list.map((item, i) => (
+          <li
+            key={`${item.kind}-${item.title}-${i}`}
+            className={item.urgent ? "lo-agenda-item is-urgent" : "lo-agenda-item"}
+          >
+            <span className="lo-agenda-kind">{item.kind}</span>
+            {item.href ? (
+              <Link href={item.href} className="lo-agenda-title">
+                {item.title}
+              </Link>
+            ) : (
+              <span className="lo-agenda-title">{item.title}</span>
+            )}
+            <span className="lo-agenda-detail">{item.detail}</span>
+          </li>
+        ))}
+      </ul>
+    );
+  }
 
   return (
-    <GameShell
-      gameDateLabel={formatGameDate(gameDate)}
-      player={shellPlayer}
-    >
+    <GameShell gameDateLabel={formatGameDate(gameDate)} player={shellPlayer}>
       {owned ? <BeginnerTutorial auto /> : null}
-      <div className="lo-page-title">
-        <p className="lo-eyebrow">Personal</p>
-        <h1>Agenda</h1>
-        <p className="lo-page-sub">
-          {owned ? owned.fullName : account.username}
-          {partyName ? ` · ${partyName}` : ""}
-          {seatLabel ? ` · ${seatLabel}` : homeLabel ? ` · Home: ${homeLabel}` : ""}
-          {!account.emailVerified ? " · email not verified" : ""}
-        </p>
+
+      <div className="lo-inst-banner lo-agenda-identity">
+        <div>
+          <p className="lo-eyebrow">Personal political workspace</p>
+          <h1>Agenda</h1>
+          <p className="lo-page-sub" style={{ margin: 0 }}>
+            {owned ? owned.fullName : account.username}
+            {roleHints.length ? ` · ${roleHints.join(" · ")}` : ""}
+            {!account.emailVerified ? " · email not verified" : ""}
+          </p>
+          <p className="lo-muted" style={{ margin: "8px 0 0" }}>
+            What needs attention, what you can do, and what comes next
+            {homeLabel && !seatLabel ? ` · Home constituency ${homeLabel}` : ""}.
+          </p>
+        </div>
+        <div className="lo-inst-banner-meta">
+          {owned ? (
+            <Link href={`/politicians/${owned.slug}`} className="lo-btn lo-btn-ghost lo-btn-compact">
+              Your profile
+            </Link>
+          ) : (
+            <Link href="/create" className="lo-btn lo-btn-primary lo-btn-compact">
+              Create politician
+            </Link>
+          )}
+          <Link href="/messages" className="lo-btn lo-btn-ghost lo-btn-compact">
+            Messages{unread.length ? ` (${unread.length})` : ""}
+          </Link>
+        </div>
       </div>
 
       {openVotes.length > 0 ? (
@@ -370,75 +426,29 @@ export default async function AgendaPage() {
 
       <div className="lo-agenda-grid">
         <section className="lo-agenda-main">
-          <h2 className="lo-agenda-heading">Pending</h2>
-          {decisions.length === 0 && rest.length === 0 ? (
-            <p className="lo-agenda-empty">No open items. The political calendar is quiet for now.</p>
-          ) : (
-            <ul className="lo-agenda-list">
-              {[...decisions, ...rest].map((item, i) => (
-                <li key={`${item.kind}-${i}`} className={item.urgent ? "lo-agenda-item is-urgent" : "lo-agenda-item"}>
-                  <span className="lo-agenda-kind">{item.kind}</span>
-                  {item.href ? (
-                    <Link href={item.href} className="lo-agenda-title">
-                      {item.title}
-                    </Link>
-                  ) : (
-                    <span className="lo-agenda-title">{item.title}</span>
-                  )}
-                  <span className="lo-agenda-detail">{item.detail}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-
-        <aside className="lo-agenda-side">
-          <TerenaGuide variant={owned && !seatLabel ? "unelected" : "agenda"} />
-          <section className="lo-agenda-panel">
-            <h2 className="lo-agenda-heading">Office</h2>
-            {owned ? (
-              <>
-                <p className="lo-agenda-panel-lead">
-                  <Link href={`/politicians/${owned.slug}`}>{owned.fullName}</Link>
-                </p>
-                <p className="lo-agenda-meta">
-                  {seatLabel ? `Assembly ${seatLabel}` : "Not currently holding an Assembly seat"}
-                </p>
-                <p className="lo-agenda-meta">
-                  Political actions available each in-game month:{" "}
-                  {WORLD_CONFIG.actions.standardActionsPerTick}
-                </p>
-              </>
-            ) : (
-              <p className="lo-agenda-meta">No politician linked to this account.</p>
+          <section className="lo-card" style={{ marginBottom: 12 }}>
+            <h2 className="lo-agenda-heading">Urgent actions</h2>
+            {renderList(
+              [...otherPending, ...decisions.filter((d) => legislativeItems.includes(d) || electionItems.includes(d))],
+              "Nothing urgent right now.",
             )}
-            <div className="lo-agenda-actions">
-              {!owned ? (
-                <Link href="/create" className="lo-btn lo-btn-primary">
-                  Create politician
-                </Link>
-              ) : (
-                <>
-                  <Link href="/assembly" className="lo-btn lo-btn-ghost">
-                    Assembly
-                  </Link>
-                  <Link href="/assembly/bills" className="lo-btn lo-btn-ghost">
-                    Bills
-                  </Link>
-                  <Link href="/executive" className="lo-btn lo-btn-ghost">
-                    Executive
-                  </Link>
-                  <Link href="/messages" className="lo-btn lo-btn-ghost">
-                    Messages{unread.length ? ` (${unread.length})` : ""}
-                  </Link>
-                </>
-              )}
-            </div>
           </section>
 
+          <section className="lo-card" style={{ marginBottom: 12 }}>
+            <h2 className="lo-agenda-heading">Electoral deadlines & races</h2>
+            {renderList(electionItems, "No open electoral items for you.")}
+          </section>
+
+          {seatLabel || legislativeItems.length ? (
+            <section className="lo-card" style={{ marginBottom: 12 }}>
+              <h2 className="lo-agenda-heading">Legislative responsibilities</h2>
+              {renderList(legislativeItems, "No open legislative business for your seat.")}
+            </section>
+          ) : null}
+
           {executiveBlock ? (
-            <section className="lo-agenda-panel">
-              <h2 className="lo-agenda-heading">Executive developments</h2>
+            <section className="lo-card" style={{ marginBottom: 12 }}>
+              <h2 className="lo-agenda-heading">Executive responsibilities</h2>
               <p className="lo-agenda-panel-lead">
                 {executiveBlock.office.isPresident
                   ? "Office of the President"
@@ -459,30 +469,113 @@ export default async function AgendaPage() {
               )}
               {executiveBlock.programme[0] ? (
                 <p className="lo-agenda-meta">Programme: {executiveBlock.programme[0].title}</p>
-              ) : (
-                <p className="lo-agenda-meta">No programme items recorded</p>
-              )}
-              {executiveBlock.proposedCoalitions[0] ? (
-                <p className="lo-agenda-meta">
-                  Proposed agreement: {executiveBlock.proposedCoalitions[0].title}
-                </p>
               ) : null}
               <div className="lo-agenda-actions">
-                <Link href="/executive" className="lo-btn lo-btn-ghost">
+                <Link href="/executive" className="lo-btn lo-btn-ghost lo-btn-compact">
                   Presidential office
                 </Link>
-                <Link href="/executive/cabinet" className="lo-btn lo-btn-ghost">
+                <Link href="/executive/cabinet" className="lo-btn lo-btn-ghost lo-btn-compact">
                   Cabinet
                 </Link>
               </div>
             </section>
           ) : null}
 
+          <section className="lo-card" style={{ marginBottom: 12 }}>
+            <h2 className="lo-agenda-heading">Communications & notices</h2>
+            {unread.length === 0 && recentNotes.length === 0 ? (
+              <p className="lo-agenda-empty">No unread messages or notices.</p>
+            ) : (
+              <ul className="lo-agenda-list">
+                {unread.map((m) => (
+                  <li key={m.id} className="lo-agenda-item is-urgent">
+                    <span className="lo-agenda-kind">Message</span>
+                    <Link href="/messages" className="lo-agenda-title">
+                      {m.subject?.trim() || "Untitled message"}
+                    </Link>
+                    <span className="lo-agenda-detail">Unread inbox item</span>
+                  </li>
+                ))}
+                {rest
+                  .filter((i) => i.kind === "Notice" || i.kind === "Endorsements")
+                  .map((item, i) => (
+                    <li key={`note-${i}`} className="lo-agenda-item">
+                      <span className="lo-agenda-kind">{item.kind}</span>
+                      {item.href ? (
+                        <Link href={item.href} className="lo-agenda-title">
+                          {item.title}
+                        </Link>
+                      ) : (
+                        <span className="lo-agenda-title">{item.title}</span>
+                      )}
+                      <span className="lo-agenda-detail">{item.detail}</span>
+                    </li>
+                  ))}
+              </ul>
+            )}
+          </section>
+
+          {!seatLabel && owned ? (
+            <section className="lo-card">
+              <h2 className="lo-agenda-heading">Participation opportunities</h2>
+              <p className="lo-agenda-meta">
+                You are not currently holding an Assembly seat. Focus on party work, campaigns, and
+                public politics.
+              </p>
+              <div className="lo-agenda-actions">
+                <Link href="/elections" className="lo-btn lo-btn-primary lo-btn-compact">
+                  Elections
+                </Link>
+                <Link href="/parties" className="lo-btn lo-btn-ghost lo-btn-compact">
+                  Parties
+                </Link>
+                <Link href="/issues" className="lo-btn lo-btn-ghost lo-btn-compact">
+                  Your positions
+                </Link>
+              </div>
+            </section>
+          ) : null}
+        </section>
+
+        <aside className="lo-agenda-side">
           <section className="lo-agenda-panel">
-            <h2 className="lo-agenda-heading">Calendar</h2>
-            <p className="lo-agenda-meta">
-              Republic of Terena · in-game calendar
-            </p>
+            <h2 className="lo-agenda-heading">Office & identity</h2>
+            {owned ? (
+              <>
+                <p className="lo-agenda-panel-lead">
+                  <Link href={`/politicians/${owned.slug}`}>{owned.fullName}</Link>
+                </p>
+                <p className="lo-agenda-meta">
+                  {seatLabel ? `Assembly ${seatLabel}` : "Not currently holding an Assembly seat"}
+                </p>
+                <p className="lo-agenda-meta">
+                  Actions each in-game month: {WORLD_CONFIG.actions.standardActionsPerTick}
+                </p>
+              </>
+            ) : (
+              <p className="lo-agenda-meta">No politician linked to this account.</p>
+            )}
+            <div className="lo-agenda-actions">
+              {owned ? (
+                <>
+                  <Link href="/assembly" className="lo-btn lo-btn-ghost lo-btn-compact">
+                    Assembly
+                  </Link>
+                  <Link href="/parties" className="lo-btn lo-btn-ghost lo-btn-compact">
+                    Parties
+                  </Link>
+                </>
+              ) : (
+                <Link href="/create" className="lo-btn lo-btn-primary lo-btn-compact">
+                  Create politician
+                </Link>
+              )}
+            </div>
+          </section>
+
+          <section className="lo-agenda-panel">
+            <h2 className="lo-agenda-heading">Political calendar</h2>
+            <p className="lo-agenda-meta">In-game Terena calendar (not real-world deadlines)</p>
             <p className="lo-agenda-meta">
               Next Assembly election: {formatGameDate(NEXT_ASSEMBLY_ELECTION)}
               {Number.isFinite(daysToAssembly) ? ` (${daysToAssembly} in-game days)` : ""}
@@ -496,6 +589,13 @@ export default async function AgendaPage() {
               {WORLD_CONFIG.simulation.assemblyTermYears}y
             </p>
           </section>
+
+          <details className="lo-agenda-panel">
+            <summary className="lo-agenda-heading" style={{ cursor: "pointer" }}>
+              Orientation guide
+            </summary>
+            <TerenaGuide variant={owned && !seatLabel ? "unelected" : "agenda"} />
+          </details>
 
           <form action={signOut}>
             <button type="submit" className="lo-btn lo-btn-ghost">

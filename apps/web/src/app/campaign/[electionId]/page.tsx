@@ -3,25 +3,28 @@ import { notFound } from "next/navigation";
 import { and, eq, isNull } from "@lorsain/db/drizzle";
 import { GameShell } from "@/components/shell/GameShell";
 import { CampaignPanel } from "@/components/campaign/CampaignPanel";
+import { ElectionStageTrack } from "@/components/elections/ElectionStageTrack";
 import { getCurrentAccount } from "@/lib/auth-session";
 import { getOwnedPolitician, getShellPlayer } from "@/lib/owned-politician";
 import { getApprovedPortraitUrls } from "@/lib/portraits-batch";
-import { PoliticianPortrait } from "@/components/ui/PoliticianPortrait";
-import { initialsFromName } from "@/lib/slug";
+import { PoliticianIdentity } from "@/components/ui/PoliticianIdentity";
 import { getDb } from "@/lib/db";
 import {
   candidacies,
   elections,
   electionWindows,
+  parties,
+  partyMemberships,
   politicians,
   worldState,
 } from "@lorsain/db/schema";
 import { deriveStatus, publicPoll } from "@/lib/elections";
 import { formatGameDate } from "@lorsain/sim-core";
-import { formatElectionStage, formatRealDeadline, labelRealWorldDeadline } from "@/lib/format-display";
+import { formatElectionStage, formatRealDeadline, labelGameCalendar } from "@/lib/format-display";
 import { SCENARIO_START_DATE } from "@lorsain/content/scenario";
 import { getConstituency } from "@lorsain/content/geography";
 import { ElectoralMap } from "@/components/maps/ElectoralMap";
+import { initialsFromName } from "@/lib/slug";
 
 export const dynamic = "force-dynamic";
 
@@ -54,7 +57,7 @@ export default async function CampaignPage({ params }: Props) {
     : undefined;
   const placeLabel = constituency
     ? `${constituency.name} · ${constituency.plurality_province_name}`
-    : null;
+    : "National contest";
 
   const cands = await db
     .select({
@@ -62,9 +65,17 @@ export default async function CampaignPage({ params }: Props) {
       fullName: politicians.fullName,
       slug: politicians.slug,
       place: candidacies.finishedPlace,
+      partyShort: parties.shortName,
+      partyColor: parties.colorHex,
+      partyCanon: parties.canonId,
     })
     .from(candidacies)
     .innerJoin(politicians, eq(candidacies.politicianId, politicians.id))
+    .leftJoin(
+      partyMemberships,
+      and(eq(partyMemberships.politicianId, politicians.id), isNull(partyMemberships.leftAt)),
+    )
+    .leftJoin(parties, eq(partyMemberships.partyId, parties.id))
     .where(and(eq(candidacies.electionId, electionId), isNull(candidacies.withdrewAt)));
 
   const isCandidate = me ? cands.some((c) => c.politicianId === me.id) : false;
@@ -84,24 +95,37 @@ export default async function CampaignPage({ params }: Props) {
     engineeringFixture?: boolean;
   } | null;
 
+  const totalTally = summary?.finalTallies
+    ? Object.values(summary.finalTallies).reduce((a, b) => a + b, 0)
+    : 0;
+
   return (
     <GameShell gameDateLabel={formatGameDate(gameDate)} player={shellPlayer}>
-      <div className="lo-inst-banner">
+      <div className="lo-inst-banner" data-institution="elections">
         <div>
-          <p className="lo-eyebrow">Campaign</p>
+          <p className="lo-eyebrow">Electoral contest</p>
           <h1>{windows.title}</h1>
           <p className="lo-page-sub" style={{ margin: 0 }}>
-            {placeLabel} · {windows.seats} seat(s) · {formatElectionStage(status)}
+            {placeLabel} · {windows.seats} seat{windows.seats === 1 ? "" : "s"} ·{" "}
+            {formatElectionStage(status)}
+          </p>
+          <p className="lo-muted" style={{ margin: "8px 0 0" }}>
+            {labelGameCalendar(formatGameDate(gameDate))}
           </p>
         </div>
         <div className="lo-inst-banner-meta">
           <span className="lo-pill">{formatElectionStage(status)}</span>
+          <Link href="/elections" className="lo-btn lo-btn-ghost lo-btn-compact">
+            National elections
+          </Link>
         </div>
       </div>
 
+      <ElectionStageTrack status={status} />
+
       <div className="lo-campaign-layout">
         <section className="lo-campaign-map-wrap lo-card">
-          <h2 style={{ fontSize: "0.85rem", marginBottom: 8 }}>Constituency map</h2>
+          <h2 style={{ fontSize: "0.95rem", marginTop: 0 }}>Electoral geography</h2>
           <ElectoralMap
             initialMode="constituencies"
             selectedId={election.constituencyId ?? undefined}
@@ -109,93 +133,144 @@ export default async function CampaignPage({ params }: Props) {
           <p className="lo-map-caption">{placeLabel}</p>
         </section>
 
-        <aside>
+        <aside className="lo-campaign-side">
           <div className="lo-card" style={{ marginBottom: 12 }}>
-            <h2 style={{ fontSize: "0.85rem", marginBottom: 8 }}>Real-world deadlines</h2>
-            <p style={{ margin: 0, fontSize: "0.9rem" }}>
-              {labelRealWorldDeadline(`Filing — ${formatRealDeadline(windows.filingClosesAt, { withCountdown: true })}`)}
-            </p>
-            <p style={{ margin: "6px 0 0", fontSize: "0.9rem" }}>
-              {labelRealWorldDeadline(`Campaign — ${formatRealDeadline(windows.campaignClosesAt, { withCountdown: true })}`)}
-            </p>
-            <p style={{ margin: "6px 0 0", fontSize: "0.9rem" }}>
-              {labelRealWorldDeadline(`Voting — ${formatRealDeadline(windows.votingClosesAt, { withCountdown: true })}`)}
-            </p>
+            <h2 style={{ fontSize: "0.95rem", marginTop: 0 }}>Real-world deadlines</h2>
+            <dl className="lo-deadline-dl">
+              <div>
+                <dt>Filing</dt>
+                <dd>{formatRealDeadline(windows.filingClosesAt, { withCountdown: true })}</dd>
+              </div>
+              <div>
+                <dt>Campaign</dt>
+                <dd>{formatRealDeadline(windows.campaignClosesAt, { withCountdown: true })}</dd>
+              </div>
+              <div>
+                <dt>Voting</dt>
+                <dd>{formatRealDeadline(windows.votingClosesAt, { withCountdown: true })}</dd>
+              </div>
+            </dl>
           </div>
 
           <div className="lo-card" style={{ marginBottom: 12 }}>
-            <h2 style={{ fontSize: "0.85rem", marginBottom: 8 }}>Candidates</h2>
-            <ul style={{ margin: 0, padding: 0, listStyle: "none" }}>
-              {cands.map((c) => (
-                <li
-                  key={c.politicianId}
-                  style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 8 }}
-                >
-                  <PoliticianPortrait
-                    fullName={c.fullName}
-                    initials={initialsFromName(c.fullName)}
-                    partyColor="#5a7d8c"
-                    portraitUrl={portraitUrls.get(c.politicianId) ?? null}
-                    size={32}
-                  />
-                  <span>
-                    <Link href={`/politicians/${c.slug}`}>{c.fullName}</Link>
-                    {c.place ? ` · place ${c.place}` : ""}
-                    {summary?.elected?.includes(c.politicianId) ? " · elected" : ""}
-                  </span>
-                </li>
-              ))}
-            </ul>
+            <h2 style={{ fontSize: "0.95rem", marginTop: 0 }}>
+              Candidates ({cands.length})
+            </h2>
             {cands.length === 0 ? (
-              <p style={{ margin: 0, color: "var(--color-text-muted)" }}>No filings yet.</p>
-            ) : null}
+              <p className="lo-muted" style={{ margin: 0 }}>
+                No filings yet.
+              </p>
+            ) : (
+              <ul className="lo-candidate-list">
+                {cands.map((c) => {
+                  const elected = summary?.elected?.includes(c.politicianId);
+                  const tally = summary?.finalTallies?.[c.politicianId];
+                  const share =
+                    typeof tally === "number" && totalTally > 0 ? tally / totalTally : null;
+                  return (
+                    <li key={c.politicianId} className="lo-candidate-row">
+                      <PoliticianIdentity
+                        fullName={c.fullName}
+                        initials={initialsFromName(c.fullName)}
+                        slug={c.slug}
+                        partyColor={c.partyColor ?? "#5a7d8c"}
+                        partyShort={c.partyShort}
+                        portraitUrl={portraitUrls.get(c.politicianId) ?? null}
+                        size="md"
+                        subtitle={
+                          elected
+                            ? "Elected"
+                            : c.place
+                              ? `Place ${c.place}`
+                              : share != null
+                                ? `${(share * 100).toFixed(1)}%`
+                                : null
+                        }
+                      />
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
           </div>
 
           {poll ? (
             <div className="lo-card" style={{ marginBottom: 12 }}>
-              <h2 style={{ fontSize: "0.85rem", marginBottom: 8 }}>Polling (imperfect)</h2>
-              <p style={{ margin: "0 0 8px", fontSize: "0.8rem", color: "var(--color-text-muted)" }}>
-                MoE ±{poll.marginOfError} pts  -  not official results.
+              <h2 style={{ fontSize: "0.95rem", marginTop: 0 }}>Published polling</h2>
+              <p className="lo-muted" style={{ marginTop: 0 }}>
+                Imperfect estimate only (MoE ±{poll.marginOfError} pts). Not official results or
+                hidden electorate truth.
               </p>
-              <ul style={{ margin: 0, paddingLeft: 18, fontSize: "0.9rem" }}>
+              <ul className="lo-poll-bars">
                 {poll.candidates
                   .slice()
                   .sort((a, b) => b.share - a.share)
-                  .map((c) => (
-                    <li key={c.politicianId}>
-                      {c.fullName}: {(c.share * 100).toFixed(1)}%
-                    </li>
-                  ))}
+                  .map((c) => {
+                    const meta = cands.find((x) => x.politicianId === c.politicianId);
+                    return (
+                      <li key={c.politicianId}>
+                        <div className="lo-poll-bar-label">
+                          <span>{c.fullName}</span>
+                          <span className="lo-tabular">{(c.share * 100).toFixed(1)}%</span>
+                        </div>
+                        <div className="lo-assembly-bar-track">
+                          <div
+                            className="lo-assembly-bar-fill"
+                            style={{
+                              width: `${Math.max(2, c.share * 100)}%`,
+                              background: meta?.partyColor ?? "var(--color-accent)",
+                            }}
+                          />
+                        </div>
+                      </li>
+                    );
+                  })}
               </ul>
             </div>
           ) : null}
 
           {account && me ? (
             <div className="lo-card" style={{ marginBottom: 12 }}>
-              <CampaignPanel
-                electionId={electionId}
-                status={status}
-                isCandidate={isCandidate}
-              />
+              <CampaignPanel electionId={electionId} status={status} isCandidate={isCandidate} />
             </div>
           ) : null}
 
           {status === "resolved" && summary ? (
             <div className="lo-card" style={{ borderColor: "var(--color-accent)" }}>
-              <h2 style={{ fontSize: "1.05rem", fontFamily: "var(--font-serif)" }}>
+              <h2 style={{ fontSize: "1.05rem", fontFamily: "var(--font-serif)", marginTop: 0 }}>
                 Official results
               </h2>
-              <p style={{ margin: "0 0 8px", color: "var(--color-text-muted)", fontSize: "0.85rem" }}>
-                Droop quota {summary.quota} · {windows.seats} seat(s)
+              <p className="lo-muted">
+                Droop quota {summary.quota} · {windows.seats} seat{windows.seats === 1 ? "" : "s"}
               </p>
-              <ol>
+              <ol className="lo-results-list">
                 {(summary.elected ?? []).map((pid) => {
                   const c = cands.find((x) => x.politicianId === pid);
                   const tally = summary.finalTallies?.[pid];
+                  const share =
+                    typeof tally === "number" && totalTally > 0 ? tally / totalTally : null;
                   return (
                     <li key={pid}>
-                      {c?.fullName ?? pid}
-                      {typeof tally === "number" ? ` · ${tally.toFixed(1)}` : ""}
+                      {c ? (
+                        <PoliticianIdentity
+                          fullName={c.fullName}
+                          initials={initialsFromName(c.fullName)}
+                          slug={c.slug}
+                          partyColor={c.partyColor ?? "#5a7d8c"}
+                          partyShort={c.partyShort}
+                          portraitUrl={portraitUrls.get(pid) ?? null}
+                          size="sm"
+                          subtitle={
+                            share != null
+                              ? `${tally!.toFixed(1)} · ${(share * 100).toFixed(1)}%`
+                              : typeof tally === "number"
+                                ? tally.toFixed(1)
+                                : "Elected"
+                          }
+                        />
+                      ) : (
+                        pid
+                      )}
                     </li>
                   );
                 })}
@@ -204,12 +279,6 @@ export default async function CampaignPage({ params }: Props) {
           ) : null}
         </aside>
       </div>
-
-      <p style={{ marginTop: 16 }}>
-        <Link href="/elections" className="lo-btn lo-btn-ghost">
-          ← Elections
-        </Link>
-      </p>
     </GameShell>
   );
 }
