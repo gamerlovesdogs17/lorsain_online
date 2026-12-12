@@ -2,7 +2,7 @@
 
 **Status:** Release candidate ready. Auto-deploy remains disabled.  
 **Baseline:** Phase 7 RC `debdaf9`  
-**Final tip:** `fce3a40`  
+**Final tip:** `e456daa`  
 
 ## 1. Historical statistical reconciliation
 
@@ -52,11 +52,11 @@ Cabinet UI: portfolio cards with portrait, party, remit, vacancy state, appointm
 ## 3. Leadership contest preparation
 
 - Opening a contest is **not** pause-gated (preparation).
-- Casting ballots is pause-gated (`423` with explanation).
-- Workflow script: admin preference toggle persists; unauthorized contest open returns `403` with message (expected without `call_leadership_election`); ballot path documented.
+- Casting ballots is blocked while the world is **paused** or **`awaiting_launch`** (`423` with distinct explanations). Competitive resolution uses the same gate; prep remains ungated.
+- Workflow script: admin preference toggle persists; unauthorized contest open returns `403` with message (expected without `call_leadership_election`); ballot path asserts `423` under awaiting launch.
 - World remained `awaiting_launch` throughout.
 
-Evidence: `docs/qa/phase71/workflow-results.json`.
+Evidence: `docs/qa/phase71/workflow-results.json`; unit test `leadership-contest-pause.unit.test.ts`.
 
 ## 4–6. Browser / visual verification
 

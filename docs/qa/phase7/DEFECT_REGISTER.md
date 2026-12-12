@@ -9,7 +9,7 @@ Status key: **implemented** · **tested** · **visually inspected** · **partial
 | Public vs settings profile | Owner auto-edit | implemented | tested + visual | workflows + profile shots |
 | Assembly IA | Directory-first | implemented | visually inspected | assembly screenshots |
 | Cabinet vacancies | Canon ministers not seeded | partially verified | implemented + tested + visual | OFFICEHOLDER_REGISTER + cabinet shot |
-| Leadership contests | Prep vs ballot unclear | implemented | partially verified | open=403 unauthorized; ballot gate unit-tested |
+| Leadership contests | Prep vs ballot / awaiting_launch | implemented | tested | open prep ungated; ballots 423 for paused + awaiting_launch |
 | advance_tick label | Hourly confusion | implemented | — | AdminWorldTiming copy |
 | Stats discontinuity | Drift + blend | implemented (blend) | **reworked** calibrated v4 | stats-diagnostics + DB peek continuity 0 |
 | Province map coloring | Missing aggregation | implemented | visually inspected | elections screenshots |
