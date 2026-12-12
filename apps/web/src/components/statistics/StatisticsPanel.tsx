@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { formatGameDate } from "@lorsain/sim-core";
 import { provinceDisplayName } from "@lorsain/content/geographic-names";
+import { formatMarks, formatMarksFromBillions } from "@lorsain/content/world-config";
 
 type Props = { baseline: Record<string, unknown> };
 
@@ -125,15 +126,17 @@ function formatValue(indicator: string, value: number, unit: string): string {
   }
   if (
     ["gdp", "gov_revenue", "gov_expenditure", "budget_balance", "national_debt"].includes(indicator) ||
-    u.includes("billion")
+    u.includes("billion marks") ||
+    u.includes("billion currency")
   ) {
-    const abs = Math.abs(value);
-    const formatted = abs >= 100 ? abs.toFixed(0) : abs.toFixed(1);
-    const signed = value < 0 ? `-${formatted}` : formatted;
-    return `${signed} billion currency units`;
+    return formatMarksFromBillions(value);
   }
-  if (["gdp_per_capita", "household_income"].includes(indicator) || u.includes("currency units")) {
-    return `${Math.round(value).toLocaleString("en-GB")} currency units`;
+  if (
+    ["gdp_per_capita", "household_income"].includes(indicator) ||
+    u === "marks" ||
+    u.includes("currency units")
+  ) {
+    return formatMarks(value);
   }
   if (indicator === "carbon_emissions" || u.includes("megatonne")) {
     return `${value.toFixed(1)} megatonnes`;

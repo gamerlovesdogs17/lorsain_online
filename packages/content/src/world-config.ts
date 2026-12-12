@@ -133,9 +133,53 @@ export const WORLD_CONFIG = {
     /** Real days of inactivity before permanent retirement is eligible. */
     inactivityRetirementRealDays: 30,
   },
+
+  /**
+   * Official currency of Terena. Macro fiscal indicators (GDP, debt, budget)
+   * are stored as billions of marks; household/per-capita figures as marks.
+   * Invented for the online rebuild — the single-player sim used generic
+   * "currency units" only.
+   */
+  currency: {
+    code: "TMK",
+    name: "mark",
+    plural: "marks",
+    formalName: "Terena mark",
+  },
 } as const;
 
 export type WorldConfig = typeof WORLD_CONFIG;
+
+/** Unit string for macro aggregates stored as billions of marks. */
+export const CURRENCY_MACRO_UNIT = "billion marks";
+
+/** Unit string for per-capita / household figures stored as marks. */
+export const CURRENCY_UNIT = "marks";
+
+/**
+ * Format a macro value stored as billions of marks.
+ * ≥1000 billion → trillion scale (e.g. 1120 → "1.12 trillion marks").
+ */
+export function formatMarksFromBillions(billions: number): string {
+  if (!Number.isFinite(billions)) return "Not available";
+  const plural = WORLD_CONFIG.currency.plural;
+  const abs = Math.abs(billions);
+  const sign = billions < 0 ? "-" : "";
+  if (abs >= 1000) {
+    const trillions = abs / 1000;
+    const formatted = trillions >= 10 ? trillions.toFixed(1) : trillions.toFixed(2);
+    return `${sign}${formatted} trillion ${plural}`;
+  }
+  const formatted = abs >= 100 ? abs.toFixed(0) : abs.toFixed(1);
+  return `${sign}${formatted} billion ${plural}`;
+}
+
+/** Format an amount already denominated in marks (not billions). */
+export function formatMarks(amount: number): string {
+  if (!Number.isFinite(amount)) return "Not available";
+  const plural = WORLD_CONFIG.currency.plural;
+  return `${Math.round(amount).toLocaleString("en-GB")} ${plural}`;
+}
 
 /** Human-readable summary for UI / docs. */
 export function describeTimeMapping(): string {

@@ -44,4 +44,18 @@ describe("WORLD_CONFIG provisional defaults", () => {
     expect(describeTimeMapping()).toMatch(/48 real days/);
     expect(describeTimeMapping()).toMatch(/60 real days/);
   });
+
+  it("defines the Terena mark and formats macro debt in trillions", async () => {
+    const { formatMarksFromBillions, formatMarks, CURRENCY_MACRO_UNIT, CURRENCY_UNIT } =
+      await import("./world-config");
+    expect(WORLD_CONFIG.currency.plural).toBe("marks");
+    expect(WORLD_CONFIG.currency.formalName).toBe("Terena mark");
+    expect(CURRENCY_MACRO_UNIT).toBe("billion marks");
+    expect(CURRENCY_UNIT).toBe("marks");
+    expect(formatMarksFromBillions(1120)).toBe("1.12 trillion marks");
+    expect(formatMarksFromBillions(1840)).toBe("1.84 trillion marks");
+    expect(formatMarksFromBillions(620)).toBe("620 billion marks");
+    expect(formatMarksFromBillions(-12.5)).toBe("-12.5 billion marks");
+    expect(formatMarks(42_500)).toBe("42,500 marks");
+  });
 });

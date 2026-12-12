@@ -2,6 +2,7 @@ import { and, asc, desc, eq, sql } from "drizzle-orm";
 import type { Database } from "../index";
 import { statisticObservations, worldState } from "../schema";
 import economyBaseline from "@lorsain/content/economy/terena-2028";
+import { CURRENCY_MACRO_UNIT, CURRENCY_UNIT } from "@lorsain/content/world-config";
 import {
   deriveServiceOutcomes,
   economyRuntimeFromScenario,
@@ -12,6 +13,12 @@ import {
   type EconomyRuntime,
   type ServiceOutcomes,
 } from "@lorsain/sim-core/economy";
+
+/** Synthetic pre-launch chart history; dropped once live simulation series is long enough. */
+const SCENARIO_HISTORY_SOURCE = "scenario_history";
+const SCENARIO_HISTORY_MONTHS = 36;
+/** When this many distinct live simulation months exist, delete scenario_history rows. */
+const SCENARIO_HISTORY_PHASE_OUT_LIVE_MONTHS = 24;
 
 const NATIONAL_INDICATORS: Array<{
   indicator: string;
@@ -229,17 +236,17 @@ function deriveRealisticNational(runtime: EconomyRuntime, services: ServiceOutco
   const carbon = BASELINE.carbonMt * (n.outputIndex / 100) * (1 - (services.environmentalQuality - 100) * 0.004);
 
   return [
-    { indicator: "gdp", label: "Gross domestic product", unit: "billion currency units", value: gdp },
+    { indicator: "gdp", label: "Gross domestic product", unit: CURRENCY_MACRO_UNIT, value: gdp },
     { indicator: "gdp_growth", label: "Real GDP growth", unit: "percent a year", value: gdpGrowthYoY },
     { indicator: "unemployment_rate", label: "Unemployment rate", unit: "percent", value: unemployment },
     { indicator: "inflation_rate", label: "Consumer price inflation", unit: "percent a year", value: inflationYoY },
-    { indicator: "gdp_per_capita", label: "GDP per capita", unit: "currency units", value: gdpPerCapita },
-    { indicator: "household_income", label: "Median household income", unit: "currency units", value: householdIncome },
+    { indicator: "gdp_per_capita", label: "GDP per capita", unit: CURRENCY_UNIT, value: gdpPerCapita },
+    { indicator: "household_income", label: "Median household income", unit: CURRENCY_UNIT, value: householdIncome },
     { indicator: "poverty_rate", label: "Poverty rate", unit: "percent", value: poverty },
-    { indicator: "gov_revenue", label: "Government revenue", unit: "billion currency units", value: revenue },
-    { indicator: "gov_expenditure", label: "Government expenditure", unit: "billion currency units", value: expenditure },
-    { indicator: "budget_balance", label: "Budget balance", unit: "billion currency units", value: balance },
-    { indicator: "national_debt", label: "National debt", unit: "billion currency units", value: debt },
+    { indicator: "gov_revenue", label: "Government revenue", unit: CURRENCY_MACRO_UNIT, value: revenue },
+    { indicator: "gov_expenditure", label: "Government expenditure", unit: CURRENCY_MACRO_UNIT, value: expenditure },
+    { indicator: "budget_balance", label: "Budget balance", unit: CURRENCY_MACRO_UNIT, value: balance },
+    { indicator: "national_debt", label: "National debt", unit: CURRENCY_MACRO_UNIT, value: debt },
     { indicator: "population", label: "Population", unit: "millions of people", value: population },
     {
       indicator: "population_growth",
@@ -323,7 +330,7 @@ function buildObservationRows(opts: {
     push(
       "gdp",
       "Provincial economic output (scaled share)",
-      "billion currency units",
+      CURRENCY_MACRO_UNIT,
       gdpShare,
       "province",
       provinceId,
@@ -344,6 +351,99 @@ function buildObservationRows(opts: {
   return rows;
 }
 
+function addGameMonths(iso: string, delta: number): string {
+  const parts = iso.split("-").map(Number);
+  const y = parts[0] ?? 2028;
+  const m = parts[1] ?? 1;
+  const total = y * 12 + (m - 1) + delta;
+  const ny = Math.floor(total / 12);
+  const nm = (total % 12) + 1;
+  return `${String(ny).padStart(4, "0")}-${String(nm).padStart(2, "0")}-01`;
+}
+
+/**
+ * Seed ~36 months of pre-launch national chart history via processEconomyMonth,
+ * then phase those rows out once live simulation has enough months.
+ * Does not mutate world economyRuntime or calendar ticks.
+ */
+export async function ensureScenarioHistoryCharts(db: Database) {
+  const [ws] = await db.select().from(worldState).limit(1);
+  if (!ws) return { seeded: 0, phasedOut: false as const };
+
+  const [liveCountRow] = await db
+    .select({
+      n: sql<number>`count(distinct ${statisticObservations.gameDate})::int`,
+    })
+    .from(statisticObservations)
+    .where(
+      and(
+        eq(statisticObservations.indicator, "gdp_growth"),
+        eq(statisticObservations.geographyLevel, "national"),
+        eq(statisticObservations.geographyId, "TER"),
+        eq(statisticObservations.source, "simulation"),
+      ),
+    );
+  const liveMonths = Number(liveCountRow?.n ?? 0);
+
+  if (liveMonths >= SCENARIO_HISTORY_PHASE_OUT_LIVE_MONTHS) {
+    await db
+      .delete(statisticObservations)
+      .where(eq(statisticObservations.source, SCENARIO_HISTORY_SOURCE));
+    return { seeded: 0, phasedOut: true as const };
+  }
+
+  const existing = await db
+    .select({ id: statisticObservations.id })
+    .from(statisticObservations)
+    .where(
+      and(
+        eq(statisticObservations.source, SCENARIO_HISTORY_SOURCE),
+        eq(statisticObservations.indicator, "gdp_growth"),
+        eq(statisticObservations.geographyLevel, "national"),
+      ),
+    )
+    .limit(1);
+  if (existing[0]) return { seeded: 0, phasedOut: false as const };
+
+  const startDate = addGameMonths(ws.gameDate, -(SCENARIO_HISTORY_MONTHS + 1));
+  const scen = scenario();
+  let runtime = economyRuntimeFromScenario(scen);
+  let gameDate = startDate;
+  const allRows: ObservationRow[] = [];
+
+  for (let t = 1; t <= SCENARIO_HISTORY_MONTHS; t++) {
+    gameDate = addGameMonths(gameDate, 1);
+    const rng = makeSeededRng(`scenario-history:${ws.id}:${t}`);
+    const step = processEconomyMonth({
+      runtime,
+      scenario: scen,
+      gameDate,
+      rng,
+      pendingPolicy: [],
+      policyState: {},
+    });
+    runtime = step.runtime;
+    const rows = buildObservationRows({
+      runtime,
+      services: step.services,
+      gameDate,
+      tickIndex: -t,
+      source: SCENARIO_HISTORY_SOURCE,
+    });
+    allRows.push(...rows);
+  }
+
+  if (allRows.length) {
+    // Chunk inserts to keep payloads reasonable.
+    const CHUNK = 400;
+    for (let i = 0; i < allRows.length; i += CHUNK) {
+      await db.insert(statisticObservations).values(allRows.slice(i, i + CHUNK)).onConflictDoNothing();
+    }
+  }
+
+  return { seeded: allRows.length, phasedOut: false as const };
+}
+
 /** Seed baseline observations once for the current game date if none exist. */
 export async function ensureBaselineStatistics(db: Database) {
   const [ws] = await db.select().from(worldState).limit(1);
@@ -360,33 +460,46 @@ export async function ensureBaselineStatistics(db: Database) {
       ),
     )
     .limit(1);
-  if (existing[0]) return { seeded: 0 };
+  let seeded = 0;
+  if (!existing[0]) {
+    const meta = readMeta(ws.metadata);
+    const runtime = ensureRuntime(meta);
+    const policyState = (meta.policyState ?? {}) as Record<string, number>;
+    const services = deriveServiceOutcomes(runtime.national, policyState);
+    const rows = buildObservationRows({
+      runtime,
+      services,
+      gameDate: ws.gameDate,
+      tickIndex: Number(ws.tickIndex),
+      source: "canonical_baseline",
+    });
 
-  const meta = readMeta(ws.metadata);
-  const runtime = ensureRuntime(meta);
-  const policyState = (meta.policyState ?? {}) as Record<string, number>;
-  const services = deriveServiceOutcomes(runtime.national, policyState);
-  const rows = buildObservationRows({
-    runtime,
-    services,
-    gameDate: ws.gameDate,
-    tickIndex: Number(ws.tickIndex),
-    source: "canonical_baseline",
-  });
+    await db.transaction(async (tx) => {
+      if (rows.length) {
+        await tx.insert(statisticObservations).values(rows).onConflictDoNothing();
+      }
+      const nextMeta = {
+        ...meta,
+        economyRuntime: runtime,
+        lastStatisticsTick: Number(ws.tickIndex),
+      };
+      await tx.update(worldState).set({ metadata: nextMeta }).where(eq(worldState.id, ws.id));
+    });
+    seeded = rows.length;
+  }
 
-  await db.transaction(async (tx) => {
-    if (rows.length) {
-      await tx.insert(statisticObservations).values(rows).onConflictDoNothing();
-    }
-    const nextMeta = {
-      ...meta,
-      economyRuntime: runtime,
-      lastStatisticsTick: Number(ws.tickIndex),
-    };
-    await tx.update(worldState).set({ metadata: nextMeta }).where(eq(worldState.id, ws.id));
-  });
+  // Migrate stored unit labels if an older baseline used generic "currency units".
+  await db
+    .update(statisticObservations)
+    .set({ unit: CURRENCY_MACRO_UNIT })
+    .where(eq(statisticObservations.unit, "billion currency units"));
+  await db
+    .update(statisticObservations)
+    .set({ unit: CURRENCY_UNIT })
+    .where(eq(statisticObservations.unit, "currency units"));
 
-  return { seeded: rows.length };
+  await ensureScenarioHistoryCharts(db);
+  return { seeded };
 }
 
 /**
