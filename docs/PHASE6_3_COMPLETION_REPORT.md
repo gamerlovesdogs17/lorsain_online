@@ -2,7 +2,7 @@
 
 **Baseline:** Phase 6.2 RC `598d222`  
 **Implementation tip:** `a5558e5`  
-**Final RC tip:** `a5558e5` (on `master`; do not start calendar)  
+**Final RC tip:** `b992121` (on `master`; do not start calendar)  
 **Deploy:** Code pushed. **Render manual deploy still required** (dashboard login not available to the agent). Live site currently healthy on prior revision with `awaiting_launch`. Invitations **not** sent. Not an official launch.
 
 ---
@@ -102,7 +102,7 @@ Package results (local):
 | Item | Status |
 | --- | --- |
 | Production build | **Green** (local) |
-| Push to `master` | **Done** (`a5558e5`) |
+| Push to `master` | **Done** (`b992121`) |
 | Render deploy | **Blocked** — agent lacks Render dashboard session / API key. Operator: Manual Deploy latest commit on `lorsain-web` then `lorsain-worker` |
 | Live health (pre-redeploy) | `https://lorsain-web.onrender.com/api/health` → `ok` / `db: up` |
 | Live world status (pre-redeploy) | `awaiting_launch` — calendar **not** started |
