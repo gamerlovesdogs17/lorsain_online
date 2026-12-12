@@ -1,7 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
+import {
+  DEFAULT_PLAYER_TIMEZONE,
+  PLAYER_TIMEZONE_OPTIONS,
+  normalizePlayerTimezone,
+} from "@/lib/player-time";
 
 export function SettingsForm({
   username,
@@ -14,16 +19,35 @@ export function SettingsForm({
   const [tickSummaryEmail, setTickSummaryEmail] = useState(Boolean(initial.tickSummaryEmail));
   const [messageEmail, setMessageEmail] = useState(Boolean(initial.messageEmail));
   const [dataSaving, setDataSaving] = useState(Boolean(initial.dataSaving));
+  const [timezone, setTimezone] = useState(
+    normalizePlayerTimezone(initial.timezone ?? DEFAULT_PLAYER_TIMEZONE),
+  );
+  const [tzQuery, setTzQuery] = useState("");
   const [confirmUsername, setConfirmUsername] = useState("");
   const [status, setStatus] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  const zones = useMemo(() => {
+    const q = tzQuery.trim().toLowerCase();
+    if (!q) return PLAYER_TIMEZONE_OPTIONS;
+    return PLAYER_TIMEZONE_OPTIONS.filter(
+      (z) => z.label.toLowerCase().includes(q) || z.id.toLowerCase().includes(q),
+    );
+  }, [tzQuery]);
+
   async function save() {
     setError(null);
+    setStatus(null);
     const res = await fetch("/api/account/settings", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ emailNotifications, tickSummaryEmail, messageEmail, dataSaving }),
+      body: JSON.stringify({
+        emailNotifications,
+        tickSummaryEmail,
+        messageEmail,
+        dataSaving,
+        timezone,
+      }),
     });
     if (!res.ok) {
       setError("Could not save settings");
@@ -34,7 +58,11 @@ export function SettingsForm({
 
   async function deleteAccount() {
     setError(null);
-    if (!window.confirm("Permanently delete this account? Your character will be retired, not converted to an NPC.")) {
+    if (
+      !window.confirm(
+        "Permanently delete this account? Your character will be retired, not converted to an NPC.",
+      )
+    ) {
       return;
     }
     const res = await fetch("/api/account/delete", {
@@ -52,21 +80,65 @@ export function SettingsForm({
 
   return (
     <div className="lo-card" style={{ maxWidth: 520 }}>
-      <h2 style={{ fontSize: "1rem" }}>Notifications</h2>
+      <h2 style={{ fontSize: "1rem" }}>Timezone</h2>
+      <p style={{ fontSize: "0.85rem", color: "var(--color-text-muted)" }}>
+        Deadlines and message times use your preference. Simulation timing stays on UTC and is not
+        affected. Default is Central Time (America/Chicago), including CST/CDT.
+      </p>
+      <label className="lo-field">
+        <span>Search timezones</span>
+        <input
+          className="lo-input"
+          value={tzQuery}
+          onChange={(e) => setTzQuery(e.target.value)}
+          placeholder="Chicago, London, Tokyo…"
+        />
+      </label>
+      <label className="lo-field">
+        <span>Display timezone</span>
+        <select
+          className="lo-input"
+          value={timezone}
+          onChange={(e) => setTimezone(normalizePlayerTimezone(e.target.value))}
+        >
+          {zones.map((z) => (
+            <option key={z.id} value={z.id}>
+              {z.label}
+            </option>
+          ))}
+          {!zones.some((z) => z.id === timezone) ? (
+            <option value={timezone}>{timezone}</option>
+          ) : null}
+        </select>
+      </label>
+
+      <h2 style={{ fontSize: "1rem", marginTop: "1.25rem" }}>Notifications</h2>
       <p style={{ fontSize: "0.85rem", color: "var(--color-text-muted)" }}>
         Email delivery depends on host configuration. Preferences are stored and apply when outbound
         email is enabled.
       </p>
       <label className="lo-check">
-        <input type="checkbox" checked={emailNotifications} onChange={(e) => setEmailNotifications(e.target.checked)} />
+        <input
+          type="checkbox"
+          checked={emailNotifications}
+          onChange={(e) => setEmailNotifications(e.target.checked)}
+        />
         Enable email notifications
       </label>
       <label className="lo-check">
-        <input type="checkbox" checked={tickSummaryEmail} onChange={(e) => setTickSummaryEmail(e.target.checked)} />
+        <input
+          type="checkbox"
+          checked={tickSummaryEmail}
+          onChange={(e) => setTickSummaryEmail(e.target.checked)}
+        />
         Monthly summary emails
       </label>
       <label className="lo-check">
-        <input type="checkbox" checked={messageEmail} onChange={(e) => setMessageEmail(e.target.checked)} />
+        <input
+          type="checkbox"
+          checked={messageEmail}
+          onChange={(e) => setMessageEmail(e.target.checked)}
+        />
         Message emails
       </label>
 

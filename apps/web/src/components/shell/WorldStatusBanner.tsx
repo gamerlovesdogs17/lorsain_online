@@ -117,6 +117,12 @@ export function WorldStatusBanner() {
           Next month: {dueMs == null ? "unscheduled" : formatRemaining(dueMs)}
         </span>
       ) : null}
+      {data.status === "paused" ? (
+        <span className="lo-world-status-meta">World paused — deadlines frozen</span>
+      ) : null}
+      {data.status === "awaiting_launch" ? (
+        <span className="lo-world-status-meta">Awaiting simulation start</span>
+      ) : null}
       {data.authenticated ? (
         <span className="lo-world-status-meta">
           Actions:{" "}

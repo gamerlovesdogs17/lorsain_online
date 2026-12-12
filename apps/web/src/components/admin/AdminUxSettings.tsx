@@ -120,10 +120,11 @@ export function AdminUxSettings() {
       <hr style={{ border: 0, borderTop: "1px solid var(--color-border)", margin: "16px 0" }} />
       <h3 style={{ fontSize: "0.95rem", margin: "0 0 8px" }}>Ideological change penalties</h3>
       <p className="lo-field-hint" style={{ marginTop: 0 }}>
-        These control artificial costs imposed specifically because a position or platform was
-        changed (distinct from becoming less aligned with voters by holding an unpopular view). Both
-        default off. Enabling them only activates a penalty calculation if one is implemented —
-        Phase 6.1 audited mutation paths and found none to preserve beyond this gate.
+        Ideology-change penalty enforcement is currently reserved for future penalty mechanics. No
+        artificial cost is applied by the present simulation when these toggles are on or off.
+        Natural voter alignment from held positions still applies. Both flags default off
+        (missing metadata → disabled) and can be enabled independently so a future mechanic can hook
+        in without a schema change.
       </p>
       <label className="lo-field" style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
         <input

@@ -5,9 +5,17 @@
  */
 
 export const WORLD_CONFIG = {
-  /** Real-world scheduled simulation tick cadence. */
+  /**
+   * Real-world scheduled simulation tick cadence.
+   *
+   * Phase 6.2 verification: kept at 24h/tick so that 1 tick = 1 in-game month and
+   * ~1 real day ≈ 1 in-game month (presidential term ≈ 60 real days). A 1h tick
+   * would require either fractional monthsPerTick or a 24-tick month accumulator —
+   * not applied here to avoid changing established term lengths without a dedicated
+   * stakeholder timing change order.
+   */
   tick: {
-    /** One scheduled simulation tick per real day (playtesting default). */
+    /** One scheduled simulation tick per real day (authoritative playtesting default). */
     realIntervalHours: 24,
     /** Cron-style wall clock for production ticks (UTC). Dev may override. */
     scheduledAtUtc: "00:00",

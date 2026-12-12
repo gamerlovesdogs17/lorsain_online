@@ -1,9 +1,19 @@
 /**
  * Player-facing date, deadline, and status formatters.
  * Distinguish real-world timestamps from Terena in-game calendar labels.
+ *
+ * Prefer formatPlayerDateTime / formatPlayerDeadline from player-time.ts for UI.
+ * These helpers remain for compatibility and default to America/Chicago presentation
+ * without UTC abbreviations in normal player copy.
  */
 
-const REAL_TZ = "UTC";
+import {
+  DEFAULT_PLAYER_TIMEZONE,
+  formatExactLocal,
+  formatPlayerDateTime,
+  formatPlayerDeadline,
+  normalizePlayerTimezone,
+} from "./player-time";
 
 function asDate(value: Date | string | number | null | undefined): Date | null {
   if (value == null) return null;
@@ -11,56 +21,56 @@ function asDate(value: Date | string | number | null | undefined): Date | null {
   return Number.isNaN(d.getTime()) ? null : d;
 }
 
-/** Real-world instant → "15 Dec 2026, 18:29 UTC" */
-export function formatRealDateTime(value: Date | string | number | null | undefined): string {
-  const d = asDate(value);
-  if (!d) return "—";
-  const date = new Intl.DateTimeFormat("en-GB", {
-    timeZone: REAL_TZ,
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  }).format(d);
-  const time = new Intl.DateTimeFormat("en-GB", {
-    timeZone: REAL_TZ,
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-  }).format(d);
-  return `${date}, ${time} ${REAL_TZ}`;
-}
-
-/** Real-world date only → "15 Dec 2026" */
-export function formatRealDate(value: Date | string | number | null | undefined): string {
-  const d = asDate(value);
-  if (!d) return "—";
-  return new Intl.DateTimeFormat("en-GB", {
-    timeZone: REAL_TZ,
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  }).format(d);
-}
-
-/** Deadline with optional relative countdown. */
-export function formatRealDeadline(
+/** Real-world instant — readable local form (default Central Time). */
+export function formatRealDateTime(
   value: Date | string | number | null | undefined,
-  opts?: { now?: Date; withCountdown?: boolean },
+  opts?: { timeZone?: string; worldPaused?: boolean; awaitingLaunch?: boolean },
+): string {
+  return formatPlayerDateTime(value, {
+    timeZone: normalizePlayerTimezone(opts?.timeZone ?? DEFAULT_PLAYER_TIMEZONE),
+    worldPaused: opts?.worldPaused,
+    awaitingLaunch: opts?.awaitingLaunch,
+  });
+}
+
+/** Real-world date only → "December 15, 2026" */
+export function formatRealDate(
+  value: Date | string | number | null | undefined,
+  opts?: { timeZone?: string },
 ): string {
   const d = asDate(value);
   if (!d) return "—";
-  const base = formatRealDateTime(d);
-  if (!opts?.withCountdown) return base;
-  const now = opts.now ?? new Date();
-  const ms = d.getTime() - now.getTime();
-  if (ms <= 0) return `${base} (closed)`;
-  const hours = Math.floor(ms / 3_600_000);
-  if (hours < 48) {
-    const m = Math.floor((ms % 3_600_000) / 60_000);
-    return `${base} (${hours}h ${m}m remaining)`;
+  const tz = normalizePlayerTimezone(opts?.timeZone ?? DEFAULT_PLAYER_TIMEZONE);
+  return new Intl.DateTimeFormat("en-US", {
+    timeZone: tz,
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+  }).format(d);
+}
+
+/** Deadline with optional relative countdown; respects world pause / awaiting launch. */
+export function formatRealDeadline(
+  value: Date | string | number | null | undefined,
+  opts?: {
+    now?: Date;
+    withCountdown?: boolean;
+    timeZone?: string;
+    worldPaused?: boolean;
+    awaitingLaunch?: boolean;
+    verb?: string;
+  },
+): string {
+  if (opts?.awaitingLaunch) return "Awaiting simulation start";
+  if (opts?.worldPaused) return "World paused";
+  if (opts?.withCountdown) {
+    return formatPlayerDeadline(value, {
+      now: opts.now,
+      timeZone: opts.timeZone,
+      verb: opts.verb,
+    });
   }
-  const days = Math.floor(hours / 24);
-  return `${base} (${days}d remaining)`;
+  return formatExactLocal(value, opts?.timeZone ?? DEFAULT_PLAYER_TIMEZONE);
 }
 
 const ELECTION_STAGES: Record<string, string> = {
