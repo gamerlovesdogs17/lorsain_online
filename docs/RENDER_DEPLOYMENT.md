@@ -137,6 +137,15 @@ Existing services stay in place (do **not** create replacements).
 
 Do not reset `lorsain-db`. Do not enable auto-deploy. Do not add services.
 
+## Phase 5C release candidate (manual, calendar-preserving)
+
+1. Keep the world paused or awaiting launch. Do not unpause from deploy hooks.
+2. Apply migrations `0014_phase5c_opinion`, `0015_phase5c_polling_platforms`, `0016_phase5c_npc_agents`.
+3. Deploy web + worker from the approved Phase 5C SHA (same commit both services).
+4. Confirm worker heartbeat (`workerHeartbeatAt` in world metadata) updates while the worker runs.
+5. Smoke `/history`, `/issues`, `/elections/polling`, `/statistics` and open registration.
+6. Official start only after [PRELAUNCH_CHECKLIST.md](PRELAUNCH_CHECKLIST.md) passes.
+
 ## Phase 5B.1 final corrections (manual, calendar-preserving)
 
 1. Optional but recommended: ops-pause with `DATABASE_URL=… node scripts/ops-pause-world.mjs` so deadlines freeze while services restart.

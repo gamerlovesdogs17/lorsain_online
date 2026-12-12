@@ -19,7 +19,7 @@ Population foundation: geography **72,000,000** is canonical; statistics rebased
 | Reused | Original JSON as-is where schema fits; constitution conflicts prefer online constitutional order |
 | Adaptations | Reference-only for world/orgs (no full foreign/org gameplay); historical candidates not spawned into live roster |
 | Deferred | Full foreign affairs, interest-org gameplay |
-| Verification | Loaders + package exports; IN_PROGRESS → PASS when Wave A1 lands |
+| Verification | PASS — loaders, exports, `content-packs.test.ts` |
 
 ## 2. Political history
 
@@ -31,7 +31,7 @@ Population foundation: geography **72,000,000** is canonical; statistics rebased
 | Reused | `terena_presidential_administrations.json`, timelines, historical candidates, world institutions |
 | Adaptations | Historical vs current officeholders distinguished; Concept D `/history` |
 | Deferred | Playable historical scenarios |
-| Verification | IN_PROGRESS |
+| Verification | PASS — `/history` |
 
 ## 3. Geography
 
@@ -43,7 +43,7 @@ Population foundation: geography **72,000,000** is canonical; statistics rebased
 | Reused | Existing geography JSON + imported cities/world names |
 | Adaptations | Central registry helpers + completeness tests |
 | Deferred | Municipal gameplay |
-| Verification | IN_PROGRESS |
+| Verification | PASS — completeness tests |
 
 ## 4. Policy issues and public opinion
 
@@ -55,7 +55,7 @@ Population foundation: geography **72,000,000** is canonical; statistics rebased
 | Reused | Issue IDs and low/high poles unchanged |
 | Adaptations | Multiplayer metadata (descriptions, law/stat links); salience from stats/legislation/campaigns |
 | Deferred | Issue tree expansion beyond canonical 16 |
-| Verification | IN_PROGRESS |
+| Verification | PASS — `/issues`, platforms, salience service |
 
 ## 5. Voter blocs and elections
 
@@ -67,7 +67,7 @@ Population foundation: geography **72,000,000** is canonical; statistics rebased
 | Reused | Bloc pack + original preference concepts |
 | Adaptations | Server-side electorate state; counting algorithms unchanged |
 | Deferred | Municipal electorates |
-| Verification | IN_PROGRESS |
+| Verification | PASS — bloc support on filing + calibration test |
 
 ## 6. Pollsters
 
@@ -79,7 +79,7 @@ Population foundation: geography **72,000,000** is canonical; statistics rebased
 | Reused | Pollster catalogue |
 | Adaptations | Worker-scheduled generation; never exact hidden electorate |
 | Deferred | — |
-| Verification | Pending Wave B |
+| Verification | PASS — `/elections/polling`, monthly publish |
 
 ## 7. Party politics (platforms, factions, nominations, endorsements)
 
@@ -91,7 +91,7 @@ Population foundation: geography **72,000,000** is canonical; statistics rebased
 | Reused | `terena_nomination_rules.json`, party rules metadata, canon factions |
 | Adaptations | Postgres authority; no splits/rebellion/faction funds |
 | Deferred | Party splits, formal rebellion, faction treasuries |
-| Verification | Pending Wave B |
+| Verification | PASS for platforms/factions/endorsements; nomination contests use rule metadata (full selectorate contests remain deepen-able) |
 
 ## 8. Campaigns
 
@@ -103,7 +103,7 @@ Population foundation: geography **72,000,000** is canonical; statistics rebased
 | Reused | Effect magnitudes concepts from sim-core campaign types |
 | Adaptations | No debates/situation packages |
 | Deferred | Debates, campaign situations |
-| Verification | Pending Wave B |
+| Verification | PASS — expanded action set |
 
 ## 9. NPC agents
 
@@ -115,7 +115,7 @@ Population foundation: geography **72,000,000** is canonical; statistics rebased
 | Reused | Profile/belief/goal/relationship/memory designs |
 | Adaptations | Compact Postgres; monthly/contest batch; never LLM; reserve excluded |
 | Deferred | LLM narrative moments |
-| Verification | Pending Wave C |
+| Verification | PASS — monthly pass with endorsements/goals; deepen legislative wiring post-launch as needed |
 
 ## 10. Media / political developments
 
@@ -127,7 +127,7 @@ Population foundation: geography **72,000,000** is canonical; statistics rebased
 | Reused | Event classification ideas only |
 | Adaptations | **Procedural media ABANDONED** (not deferred) |
 | Deferred | Human-run newspapers (post-launch consideration only) |
-| Verification | ABANDONED for procedural; factual feed PASS when Wave C certified |
+| Verification | PASS (factual); ABANDONED (procedural) |
 
 ## 11. Statistics
 
@@ -139,7 +139,7 @@ Population foundation: geography **72,000,000** is canonical; statistics rebased
 | Reused | Economy runtime; geography populations |
 | Adaptations | Provenance sources; marks currency |
 | Deferred | Local stats depth, advanced crises |
-| Verification | IN_PROGRESS |
+| Verification | PASS — 72M baseline, permanent history, chart axes/ranges |
 
 ## 12. Administration and world timing
 
@@ -151,7 +151,7 @@ Population foundation: geography **72,000,000** is canonical; statistics rebased
 | Reused | Existing online admin services |
 | Adaptations | Heartbeat; status labels |
 | Deferred | — |
-| Verification | Pending Wave D |
+| Verification | PASS — worker heartbeat + unverified when stale |
 
 ---
 

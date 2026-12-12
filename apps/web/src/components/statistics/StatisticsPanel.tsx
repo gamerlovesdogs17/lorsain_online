@@ -177,17 +177,49 @@ function Sparkline({ points, stroke }: { points: Point[]; stroke: string }) {
   const max = Math.max(...values);
   const span = Math.max(0.01, max - min);
   const w = 640;
-  const h = 160;
+  const h = 180;
+  const padL = 48;
+  const padR = 12;
+  const padT = 12;
+  const padB = 28;
+  const innerW = w - padL - padR;
+  const innerH = h - padT - padB;
   const path = points
     .map((p, i) => {
-      const x = (i / (points.length - 1)) * w;
-      const y = h - ((p.value - min) / span) * (h - 8) - 4;
+      const x = padL + (i / (points.length - 1)) * innerW;
+      const y = padT + innerH - ((p.value - min) / span) * innerH;
       return `${i === 0 ? "M" : "L"}${x.toFixed(1)},${y.toFixed(1)}`;
     })
     .join(" ");
+  const yTicks = [max, (max + min) / 2, min];
+  const startLabel = formatPoliticalDate(points[0]!.gameDate);
+  const endLabel = formatPoliticalDate(points.at(-1)!.gameDate);
   return (
     <svg viewBox={`0 0 ${w} ${h}`} width="100%" height={h} role="img" aria-label="Indicator history">
+      {yTicks.map((v, i) => {
+        const y = padT + (i / 2) * innerH;
+        return (
+          <g key={i}>
+            <line x1={padL} x2={w - padR} y1={y} y2={y} stroke="rgba(0,0,0,0.08)" />
+            <text x={padL - 6} y={y + 3} textAnchor="end" fontSize="10" fill="currentColor">
+              {Object.is(v, -0) || Object.is(v, 0) ? "0" : v.toFixed(1)}
+            </text>
+          </g>
+        );
+      })}
       <path d={path} fill="none" stroke={stroke} strokeWidth="2.4" />
+      {points.map((p, i) => {
+        const x = padL + (i / (points.length - 1)) * innerW;
+        const y = padT + innerH - ((p.value - min) / span) * innerH;
+        const label = `${formatPoliticalDate(p.gameDate)}: ${Object.is(p.value, -0) || Object.is(p.value, 0) ? "0" : p.value.toFixed(2)}`;
+        return <circle key={i} cx={x} cy={y} r={3} fill={stroke}><title>{label}</title></circle>;
+      })}
+      <text x={padL} y={h - 8} fontSize="10" fill="currentColor">
+        {startLabel}
+      </text>
+      <text x={w - padR} y={h - 8} textAnchor="end" fontSize="10" fill="currentColor">
+        {endLabel}
+      </text>
     </svg>
   );
 }
@@ -200,6 +232,7 @@ export function StatisticsPanel({ baseline }: Props) {
   const [provinces, setProvinces] = useState<string[]>([]);
   const [chartIndicator, setChartIndicator] = useState("gdp_growth");
   const [category, setCategory] = useState<CategoryId>("economy");
+  const [rangeMonths, setRangeMonths] = useState(60);
 
   useEffect(() => {
     fetch("/api/statistics/latest")
@@ -248,14 +281,17 @@ export function StatisticsPanel({ baseline }: Props) {
   }, [rows]);
 
   const chartPoints = useMemo(() => {
+    let pts: Point[];
     if (geographyLevel === "province") {
       const key = ["conditions", "employment", "housing"].includes(chartIndicator)
         ? chartIndicator
         : "conditions";
-      return series[key] ?? [];
+      pts = series[key] ?? [];
+    } else {
+      pts = series[chartIndicator] ?? [];
     }
-    return series[chartIndicator] ?? [];
-  }, [series, chartIndicator, geographyLevel]);
+    return pts.slice(-rangeMonths);
+  }, [series, chartIndicator, geographyLevel, rangeMonths]);
 
   const periodNote = useMemo(() => {
     if (chartPoints.length < 2) return null;
@@ -311,7 +347,24 @@ export function StatisticsPanel({ baseline }: Props) {
               ))}
             </select>
           </label>
+          <label className="lo-field">
+            <span>Range</span>
+            <select
+              className="lo-input"
+              value={rangeMonths}
+              onChange={(e) => setRangeMonths(Number(e.target.value))}
+            >
+              <option value={12}>12 months</option>
+              <option value={36}>36 months</option>
+              <option value={60}>60 months</option>
+              <option value={180}>Full series</option>
+            </select>
+          </label>
         </div>
+        <p className="lo-muted" style={{ marginTop: 8, fontSize: "0.8rem" }}>
+          Charts use persisted observations. Early months may include modeled pre-launch estimates
+          distinct from live multiplayer advances. Currency is the Terena mark.
+        </p>
 
         <h2 style={{ fontSize: "1.15rem", marginTop: "1.1rem", marginBottom: "0.35rem" }}>
           {LABELS[chartIndicator] ?? "Selected indicator"}

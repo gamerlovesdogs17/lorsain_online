@@ -601,6 +601,28 @@ async function processPopulationInactivity() {
   return { noticed: notices.noticed, markedInactive: notices.markedInactive, retired: retirements.retired };
 }
 
+async function touchWorkerHeartbeat(extra: Record<string, unknown> = {}) {
+  try {
+    const rows = await db.select().from(worldState).limit(1);
+    const ws = rows[0];
+    if (!ws) return;
+    const meta = readMeta(ws.metadata);
+    await db
+      .update(worldState)
+      .set({
+        metadata: {
+          ...meta,
+          ...extra,
+          workerHeartbeatAt: new Date().toISOString(),
+          workerHeartbeatId: WORKER_ID,
+        },
+      })
+      .where(eq(worldState.id, ws.id));
+  } catch {
+    /* non-fatal */
+  }
+}
+
 async function processLoop() {
   if (loopRunning) {
     console.warn("[sim-worker] overlapping poll skipped");
@@ -620,6 +642,7 @@ async function processLoop() {
     // Pause gate: players may still act via web; worker must not advance time or NPCs.
     const pauseRows = await db.select({ metadata: worldState.metadata }).from(worldState).limit(1);
     const pauseMeta = readMeta(pauseRows[0]?.metadata);
+    await touchWorkerHeartbeat();
     if ((pauseMeta as { paused?: boolean }).paused === true) {
       noteWait("world_paused");
       return;

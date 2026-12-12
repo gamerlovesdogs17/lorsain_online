@@ -430,6 +430,10 @@ Open to a small invited cohort. Gather real-world gameplay data. Fix bugs. Harde
 
 ---
 
+## Phase 5C — Pre-launch political depth (complete for RC)
+
+See [PRELAUNCH_LEGACY_PARITY.md](PRELAUNCH_LEGACY_PARITY.md), [PHASE5C_COMPLETION_REPORT.md](PHASE5C_COMPLETION_REPORT.md), and [PRELAUNCH_CHECKLIST.md](PRELAUNCH_CHECKLIST.md). Content packs, issues, voter blocs, polling, party platforms, NPC agents, and certification artifacts land on `master` for owner review. Deploy remains manual; world start remains stakeholder-controlled.
+
 ## Phase 5+ — Later Expansions
 
 These features are designed but explicitly deferred. Each is its own vertical slice when prioritised.

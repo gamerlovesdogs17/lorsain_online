@@ -28,13 +28,13 @@ Baselines are fictional Terena January 2028 reference values. Derived rates are 
 | gdp_growth | percent a year | derived | 12-month output change |
 | unemployment_rate | percent | 5.8 | inverse employment index |
 | inflation_rate | percent a year | 2.4 | 12-month price change |
-| gdp_per_capita | marks | ~38170 | GDP / population |
+| gdp_per_capita | marks | ~25556 | GDP / population (72M foundation) |
 | household_income | marks | 42500 | real wage index |
 | poverty_rate | percent | 11.2 | wages + unemployment |
 | gov_revenue / gov_expenditure | billion marks | 620 / 648 | output + fiscal pressure |
 | budget_balance | billion marks | revenue − expenditure | Identically revenue minus expenditure |
 | national_debt | billion marks | 1120 (shown as 1.12 trillion marks) | baseline debt path + accumulated deficits |
-| population | millions of people | 48.2 | births − deaths + migration compound |
+| population | millions of people | 72.0 | Geography-canonical; births − deaths + migration compound |
 | birth_rate / death_rate | per 1,000 residents | 11.4 / 8.9 | Baseline demographic rates (not yet endogenous) |
 | net_migration | people a year | 95,000 | Baseline migration (not yet endogenous) |
 | violent / property / homicide rates | per 100,000 residents | 780 / 2100 / 1.6 | crime index + labour conditions |

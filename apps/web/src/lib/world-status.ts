@@ -21,6 +21,8 @@ export type PublicWorldStatus = {
   serverNow: string;
   actionsPerTick: number;
   pausedActivitiesNote: string | null;
+  workerHeartbeatAt: string | null;
+  workerHealthy: boolean | null;
 };
 
 const PAUSED_NOTE =
@@ -57,11 +59,23 @@ export async function getPublicWorldStatus(): Promise<PublicWorldStatus> {
   const nextTickDueAt =
     typeof meta.nextTickDueAt === "string" ? meta.nextTickDueAt : null;
 
-  const status = deriveWorldLifecycleStatus({
+  const workerHeartbeatAt =
+    typeof meta.workerHeartbeatAt === "string" ? meta.workerHeartbeatAt : null;
+  const heartbeatAgeMs = workerHeartbeatAt
+    ? serverNow.getTime() - new Date(workerHeartbeatAt).getTime()
+    : null;
+  const workerHealthy =
+    heartbeatAgeMs == null ? null : Number.isFinite(heartbeatAgeMs) && heartbeatAgeMs < 120_000;
+
+  let status = deriveWorldLifecycleStatus({
     officialStartedAt,
     paused,
     nextTickDueAt: paused ? null : nextTickDueAt,
   });
+  // A scheduled deadline alone does not prove the worker is alive.
+  if (status === "running" && workerHealthy === false) {
+    status = "unverified";
+  }
 
   const gameDate = ws?.gameDate ?? null;
 
@@ -77,5 +91,7 @@ export async function getPublicWorldStatus(): Promise<PublicWorldStatus> {
     serverNow: serverNow.toISOString(),
     actionsPerTick: WORLD_CONFIG.actions.standardActionsPerTick,
     pausedActivitiesNote: status === "paused" ? PAUSED_NOTE : null,
+    workerHeartbeatAt,
+    workerHealthy,
   };
 }

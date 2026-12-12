@@ -12,19 +12,26 @@ export function TerenaGuide({ variant = "create" }: { variant?: "create" | "agen
           Prime Minister.
         </p>
         <ol className="lo-onboard-steps">
-          <li>Choose a home constituency and party affiliation.</li>
-          <li>Build a career through statements, endorsements, campaigns, and legislation.</li>
-          <li>Political actions replenish each in-game month (about one real day while the world runs).</li>
+          <li>Create a politician, then join a party and faction.</li>
           <li>
-            Federal office is not required to play. Party work and public politics remain available.
+            Set <Link href="/issues">policy positions</Link>, publish statements, and seek
+            endorsements.
           </li>
+          <li>
+            Prepare for nominations under your party&apos;s rules and file when{" "}
+            <Link href="/elections">elections</Link> open.
+          </li>
+          <li>Five political actions replenish each in-game month (about one real day while running).</li>
+          <li>Office is not required. Party work, campaigns and public politics remain available.</li>
         </ol>
         <p className="lo-onboard-meta">
-          <Link href="/assembly">See the Chamber</Link>
+          <Link href="/assembly">Assembly</Link>
           {" · "}
-          <Link href="/parties">Browse parties</Link>
+          <Link href="/parties">Parties</Link>
           {" · "}
-          <Link href="/elections">Electoral calendar</Link>
+          <Link href="/elections/polling">Polling</Link>
+          {" · "}
+          <Link href="/history">History</Link>
         </p>
       </aside>
     );
@@ -39,9 +46,14 @@ export function TerenaGuide({ variant = "create" }: { variant?: "create" | "agen
             <Link href="/messages">Communicate</Link> with colleagues. In-character political talk and
             out-of-character coordination stay distinct.
           </li>
-          <li>Publish statements, endorse allies, and join party contests.</li>
           <li>
-            File for candidacy when <Link href="/elections">elections</Link> open.
+            Set positions on <Link href="/issues">issues</Link>, publish statements, and endorse
+            allies.
+          </li>
+          <li>Join a faction and take part in party nomination contests under party rules.</li>
+          <li>
+            File for candidacy when <Link href="/elections">elections</Link> open. Check{" "}
+            <Link href="/elections/polling">polling</Link> before you campaign.
           </li>
           <li>Follow Assembly and executive business even without a seat.</li>
         </ul>

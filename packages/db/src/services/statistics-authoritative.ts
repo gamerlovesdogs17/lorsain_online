@@ -155,12 +155,14 @@ type ObservationRow = {
 };
 
 /** Fictional Terena 2028 baselines — documented in STATISTICS_INDICATOR_REGISTRY.md */
+/** Canonical population matches geography (72M), not the earlier 48.2M stats-only figure. */
 const BASELINE = {
   gdpBillion: 1840,
-  populationMillions: 48.2,
+  populationMillions: 72.0,
   unemploymentPct: 5.8,
   inflationYoYPct: 2.4,
-  gdpPerCapita: 38_170,
+  /** 1840e9 / 72e6 ≈ 25556 marks */
+  gdpPerCapita: 25_556,
   householdIncome: 42_500,
   povertyRatePct: 11.2,
   govRevenueBillion: 620,
