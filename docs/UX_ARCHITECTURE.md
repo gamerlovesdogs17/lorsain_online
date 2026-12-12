@@ -13,7 +13,7 @@ Core UX principles:
 
 - **Civic legibility first.** Every screen should feel like it belongs to a functioning democratic institution, not a game lobby.
 - **Multiplayer-aware.** Presence, activity indicators, and real-time updates are ambient features, not edge-case modals.
-- **Role-contextual, not single-player shell assumptions.** The same screen renders differently for a Backbencher vs. a Prime Minister vs. a first-time observer. The global shell adapts without replacing itself.
+- **Role-contextual, not single-player shell assumptions.** The same screen renders differently for a Backbencher vs. a President vs. a first-time observer. The global shell adapts without replacing itself.
 - **Progressive disclosure.** The game is deep. Complexity is revealed as players earn access, not dumped at character creation.
 - **Accessibility by default.** Minimum WCAG 2.1 AA throughout, AA+ aspirational on critical paths (login, voting, inboxes).
 

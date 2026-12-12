@@ -11,7 +11,7 @@ const PARTIES = [
 ];
 
 const POLITICIANS = [
-  { id: 'p1',  name: 'Mira Voss',      party: 'labour',   role: 'Prime Minister',        initials: 'MV', isPlayer: true,  age: 48, region: 'Caldenmoor',  approval: 54, influence: 82, loyalty: 71 },
+  { id: 'p1',  name: 'Mira Voss',      party: 'labour',   role: 'President',              initials: 'MV', isPlayer: true,  age: 48, region: 'Caldenmoor',  approval: 54, influence: 82, loyalty: 71 },
   { id: 'p2',  name: 'Daren Halcott',  party: 'civic',    role: 'Leader of Opposition',  initials: 'DH', isPlayer: false, age: 55, region: 'Stenvale',    approval: 41, influence: 76, loyalty: 88 },
   { id: 'p3',  name: 'Sofía Reyne',    party: 'national', role: 'Deputy Party Leader',   initials: 'SR', isPlayer: false, age: 51, region: 'Ashmore',     approval: 38, influence: 64, loyalty: 79 },
   { id: 'p4',  name: 'Tobias Wren',    party: 'regional', role: 'Regional Bloc Lead',    initials: 'TW', isPlayer: false, age: 44, region: 'Vethmark',    approval: 47, influence: 58, loyalty: 65 },
@@ -37,7 +37,7 @@ const ASSEMBLY = {
   events: [
     { date: 'Tue 14 Jan', type: 'vote',   title: 'Infrastructure Renewal Act — 2nd Reading Vote' },
     { date: 'Wed 15 Jan', type: 'debate', title: 'Education Funding (Supplementary Estimate)' },
-    { date: 'Thu 16 Jan', type: 'pmq',    title: 'Prime Minister\'s Questions' },
+    { date: 'Thu 16 Jan', type: 'debate', title: 'Assembly Questions to Ministers' },
     { date: 'Mon 20 Jan', type: 'debate', title: 'Trade Agreement (Velmoor Accord) — Ratification' },
   ],
 };

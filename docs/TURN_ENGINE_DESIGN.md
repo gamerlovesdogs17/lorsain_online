@@ -267,7 +267,7 @@ POLITICAL ACTIONS (limited per tick)
 | Backbench MP | 3 |
 | Opposition frontbench / spokesperson | 4 |
 | Cabinet minister | 4 (different available types) |
-| Prime Minister / President | 5 (different available types) |
+| President | 5 (different available types) |
 | Out-of-office (candidate / party member) | 2 |
 
 Actions are **not transferable** between characters. Unused actions are **not banked** by default (this is OPEN — see §5.3).

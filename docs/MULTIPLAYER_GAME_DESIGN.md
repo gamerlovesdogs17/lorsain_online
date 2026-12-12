@@ -239,16 +239,16 @@ A simplified **policy state vector** tracks Terena's position on key dimensions 
 
 ## 9. Executive, Cabinet, and Coalitions
 
-### 9.1 Government formation
+### 9.1 Executive formation (presidential system)
 
-After an Assembly election, a government must be formed. The **President nominates a Prime Minister** (the leader of the largest party, by convention, or whomever can command confidence — the President uses a scripted decision tree with some randomness if an NPC). The Prime Minister then forms a cabinet.
+Terena has **no Prime Minister**. The **President** is directly elected and heads the executive, appointing ministers within constitutional and political constraints. The Assembly separately controls legislation. After Assembly elections, the practical question is whether the President can assemble a workable **legislative majority** (same party, formal coalition, or confidence-and-supply) for the executive programme.
 
-**Coalition negotiations:** If no single party has a majority, coalition negotiations occur. This is a **player-driven process** (or NPC-scripted if no human players are involved):
+**Coalition / majority negotiations:** If the President's party lacks an Assembly majority, negotiations occur. This is a **player-driven process** (or NPC-scripted if no human leaders are involved):
 
-- Party leaders (human or NPC) can send negotiation messages, propose coalition agreements (structured as a set of policy commitments), and accept or reject offers.
-- A coalition agreement, once agreed and ratified by parliamentary groups, defines the government's programme and cabinet seat allocation.
-- **Launch-essential (simplified):** Basic coalition negotiation UI, agreement document, cabinet appointment screen.
-- **Later:** Formal coalition council, coalition breakdown mechanics, minority government confidence-and-supply.
+- Party leaders (human or NPC) can send negotiation messages, propose support agreements (structured policy commitments), and accept or reject offers.
+- An agreement, once ratified by Assembly groups, defines legislative cooperation and may include cabinet seat allocations.
+- **Launch-essential (simplified):** Basic negotiation UI, agreement document, cabinet appointment screen.
+- **Later:** Formal coalition council, breakdown mechanics, minority confidence-and-supply depth.
 
 ### 9.2 Cabinet
 
@@ -258,11 +258,11 @@ Cabinet members hold **ministerial portfolios** (Finance, Interior, Foreign Affa
 - A **departmental brief** (flavour text + a summary of key pending issues).
 - **Ministerial actions** available per turn tick (see [TURN_ENGINE_DESIGN.md](TURN_ENGINE_DESIGN.md)).
 
-If the Prime Minister is a human player, they appoint human or NPC politicians as ministers. If the PM is an NPC, the appointment is simulated.
+If the President is a human player, they appoint human or NPC politicians as ministers. If the President is an NPC, appointments are simulated.
 
-### 9.3 Vote of no confidence
+### 9.3 Censure and confidence
 
-Any Assembly Member may table a motion of no confidence in the Government. If passed by a simple majority, the Government falls and a new government must be formed (or, if none can be formed within a constitutional window, the President dissolves the Assembly triggering new elections).
+Assembly members may table **ministerial censure** or related confidence instruments consistent with Terena constitutional rules. Outcomes can force resignations, reshape the cabinet, or escalate toward early elections when constitutionally available. Exact censure/confidence procedure remains aligned with canon and is refined in Phase 5.
 
 ---
 
@@ -305,7 +305,7 @@ Real people have lives. The game must handle inactivity gracefully without break
 
 ### 12.2 NPC mode and return
 
-A character in NPC mode is simulated as a full NPC — it may win elections, hold office, and act in the world. If the original player returns and wishes to reclaim their character, they submit a reclaim request. If the character currently holds a **major office** (PM, President, Minister), reclaim is deferred until the next natural handover opportunity (end of government, election, etc.). If the character holds no major office, reclaim is immediate.
+A character in NPC mode is simulated as a full NPC — it may win elections, hold office, and act in the world. If the original player returns and wishes to reclaim their character, they submit a reclaim request. If the character currently holds a **major office** (President, Minister, Assembly leadership), reclaim is deferred until the next natural handover opportunity (end of term, election, resignation, etc.). If the character holds no major office, reclaim is immediate.
 
 ### 12.3 Account deletion
 

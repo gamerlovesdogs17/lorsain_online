@@ -206,10 +206,10 @@ When a decision is resolved:
 | Backbench MP | 3 |
 | Opposition frontbench / spokesperson | 4 |
 | Cabinet minister | 4 |
-| Prime Minister / President | 5 |
+| President | 5 |
 | Out-of-office | 2 |
 
-**Options for each number**: ±1 from the working assumption. The relative ordering (PM > minister > frontbench > backbench > out-of-office) is probably correct; the absolute numbers need playtesting.
+**Options for each number**: ±1 from the working assumption. The relative ordering (President > minister > frontbench > backbench > out-of-office) is probably correct; the absolute numbers need playtesting.
 
 **Open sub-questions:**
 - Do unused actions bank? (Working assumption: no. Prevents "action dump" but punishes irregular play patterns.)
