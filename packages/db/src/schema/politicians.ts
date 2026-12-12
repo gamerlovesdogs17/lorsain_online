@@ -1,4 +1,14 @@
-import { boolean, date, index, jsonb, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import {
+  boolean,
+  date,
+  index,
+  jsonb,
+  pgTable,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+} from "drizzle-orm/pg-core";
 import { accounts } from "./accounts";
 
 export const politicians = pgTable(
@@ -19,11 +29,13 @@ export const politicians = pgTable(
     retiredAt: timestamp("retired_at", { withTimezone: true }),
     npcTraits: jsonb("npc_traits"),
     npcArchetype: text("npc_archetype"),
+    /** Stable canonical NPC identity (e.g. NPC013). Unique when present. */
     canonSeedId: text("canon_seed_id"),
   },
   (t) => [
     index("politicians_slug_idx").on(t.slug),
     index("politicians_is_npc_idx").on(t.isNpc),
+    uniqueIndex("politicians_canon_seed_uidx").on(t.canonSeedId),
   ],
 );
 

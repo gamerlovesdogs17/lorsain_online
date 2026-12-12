@@ -1,7 +1,17 @@
 /**
  * Multi-seat STV with Droop quota — deterministic and testable.
- * Surplus transferred at keep-value weight; ties broken by stable candidateOrder.
+ * Weighted Inclusive Gregory surplus transfer.
+ *
+ * Public API uses number-based types for backward compatibility.
+ * Internally delegates to countStvExact (exact BigInt rationals, DEF-011/DEF-012 clean).
+ *
+ * Re-exports countStvExact and assertStvResultConservation for callers that want
+ * the full rational API with step-level conservation guarantees.
  */
+
+import { countStvExact, assertStvResultConservation } from "./stv-exact";
+import type { ExactStvInput, ExactStvResult, ExactStvOptions } from "./stv-exact";
+import type { Uint32Source } from "./em-types";
 
 export type StvCandidateId = string;
 
@@ -25,107 +35,155 @@ export type StvResult = {
   quota: number;
   elected: StvCandidateId[];
   eliminated: StvCandidateId[];
+  /** Votes credited when the candidate was elected or eliminated (not a post-hoc recount). */
   finalTallies: Record<StvCandidateId, number>;
   rounds: StvRoundEvent[];
 };
 
-function droopQuota(totalVotes: number, seats: number): number {
-  return Math.floor(totalVotes / (seats + 1)) + 1;
+// Re-export exact/rational API for callers that want step-level archiving.
+export type {
+  ExactStvInput,
+  ExactStvResult,
+  ExactStvOptions,
+};
+export { countStvExact, assertStvResultConservation };
+
+// ---------------------------------------------------------------------------
+// Helpers
+// ---------------------------------------------------------------------------
+
+/** Convert "num/den" rational string to nearest IEEE float. */
+function rationalToFloat(s: string): number {
+  if (!s) return 0;
+  const slash = s.indexOf("/");
+  if (slash < 0) return Number(s);
+  const num = Number(s.slice(0, slash));
+  const den = Number(s.slice(slash + 1));
+  return den !== 0 ? num / den : 0;
 }
 
-export function countStv(input: StvInput): StvResult {
+/** Simple seeded Mulberry32 PRNG — deterministic fallback for internal lots. */
+function makeSeedRng(seed = 0xdeadbeef): Uint32Source {
+  let s = seed >>> 0;
+  return {
+    nextUint32(): number {
+      s += 0x6d2b79f5;
+      let z = s;
+      z = Math.imul(z ^ (z >>> 15), z | 1);
+      z ^= z + Math.imul(z ^ (z >>> 7), z | 61);
+      return (z ^ (z >>> 14)) >>> 0;
+    },
+  };
+}
+
+/** Build the compact rounds array from exact STV steps. */
+function stepsToRounds(exact: ExactStvResult): StvRoundEvent[] {
+  const rounds: StvRoundEvent[] = [];
+  for (const step of exact.steps) {
+    if (step.action === "complete") break;
+
+    if (step.action === "elect_surplus" && step.electedId) {
+      if (step.tieResolution?.method === "legal_lot") {
+        rounds.push({
+          type: "tie_break",
+          candidateId: step.electedId,
+          reason: "highest_votes_legal_lot",
+        });
+      }
+      rounds.push({
+        type: "elect",
+        candidateId: step.electedId,
+        votes: rationalToFloat(step.totalsBefore[step.electedId] ?? "0"),
+        surplus: rationalToFloat(step.surplus ?? "0"),
+      });
+    } else if (step.action === "elect_remaining" && step.electedIds) {
+      for (const id of step.electedIds) {
+        rounds.push({
+          type: "elect",
+          candidateId: id,
+          votes: rationalToFloat(step.totalsBefore[id] ?? "0"),
+          surplus: 0,
+        });
+      }
+    } else if (step.action === "eliminate" && step.eliminatedId) {
+      if (step.tieResolution?.method === "legal_lot") {
+        rounds.push({
+          type: "tie_break",
+          candidateId: step.eliminatedId,
+          reason: "lowest_votes_legal_lot",
+        });
+      } else if (step.tieResolution?.method === "previous_count_totals") {
+        rounds.push({
+          type: "tie_break",
+          candidateId: step.eliminatedId,
+          reason: "lowest_votes_stable_order",
+        });
+      } else if (step.tieResolution?.method === "first_preferences") {
+        rounds.push({
+          type: "tie_break",
+          candidateId: step.eliminatedId,
+          reason: "lowest_first_preferences",
+        });
+      }
+      rounds.push({
+        type: "eliminate",
+        candidateId: step.eliminatedId,
+        votes: rationalToFloat(step.totalsBefore[step.eliminatedId] ?? "0"),
+      });
+    }
+  }
+  return rounds;
+}
+
+/** Build finalTallies from exact STV steps. */
+function buildFinalTallies(exact: ExactStvResult): Record<string, number> {
+  const tallies: Record<string, number> = Object.fromEntries(
+    exact.candidateIds.map((id) => [id, 0]),
+  );
+  for (const step of exact.steps) {
+    if (step.action === "elect_surplus" && step.electedId) {
+      tallies[step.electedId] = rationalToFloat(step.totalsBefore[step.electedId] ?? "0");
+    } else if (step.action === "elect_remaining" && step.electedIds) {
+      for (const id of step.electedIds) {
+        tallies[id] = rationalToFloat(step.totalsBefore[id] ?? "0");
+      }
+    } else if (step.action === "eliminate" && step.eliminatedId) {
+      tallies[step.eliminatedId] = rationalToFloat(step.totalsBefore[step.eliminatedId] ?? "0");
+    }
+  }
+  return tallies;
+}
+
+// ---------------------------------------------------------------------------
+// Public API
+// ---------------------------------------------------------------------------
+
+export function countStv(input: StvInput, rng?: Uint32Source): StvResult {
   const seats = input.seats;
   if (seats < 1) throw new Error("seats must be >= 1");
 
   const candidates = [...new Set(input.candidateOrder)];
-  const orderIndex = new Map(candidates.map((c, i) => [c, i]));
 
-  type WB = { ranking: StvCandidateId[]; weight: number };
-  let ballots: WB[] = input.ballots.map((b) => ({
-    ranking: [...new Set(b.ranking.filter((id) => candidates.includes(id)))],
-    weight: b.weight ?? 1,
-  }));
-
-  const totalWeight = ballots.reduce((s, b) => s + b.weight, 0);
-  const quota = droopQuota(totalWeight, seats);
-
-  const elected: StvCandidateId[] = [];
-  const eliminated: StvCandidateId[] = [];
-  const active = new Set(candidates);
-  const rounds: StvRoundEvent[] = [];
-
-  const topOf = (b: WB, pool: Set<StvCandidateId>) => {
-    for (const id of b.ranking) if (pool.has(id)) return id;
-    return null;
+  const exactInput: ExactStvInput = {
+    candidateIds: candidates,
+    seats,
+    ballots: input.ballots.map((b, i) => ({
+      id: `ballot_${i}`,
+      rankings: [...new Set(b.ranking.filter((id) => candidates.includes(id)))],
+      weight: String(b.weight ?? 1),
+    })),
   };
 
-  const talliesOf = (pool: Set<StvCandidateId>) => {
-    const t = new Map<StvCandidateId, number>();
-    for (const c of pool) t.set(c, 0);
-    for (const b of ballots) {
-      const top = topOf(b, pool);
-      if (top) t.set(top, (t.get(top) ?? 0) + b.weight);
-    }
-    return t;
+  const exactOptions: ExactStvOptions = { rng: rng ?? makeSeedRng() };
+  const exact = countStvExact(exactInput, exactOptions);
+
+  return {
+    quota: rationalToFloat(exact.quota),
+    elected: exact.elected,
+    eliminated: exact.eliminated,
+    finalTallies: buildFinalTallies(exact),
+    rounds: stepsToRounds(exact),
   };
-
-  while (elected.length < seats && active.size > 0) {
-    if (active.size <= seats - elected.length) {
-      for (const c of [...active].sort((a, b) => orderIndex.get(a)! - orderIndex.get(b)!)) {
-        const votes = talliesOf(active).get(c) ?? 0;
-        elected.push(c);
-        active.delete(c);
-        rounds.push({ type: "elect", candidateId: c, votes, surplus: 0 });
-      }
-      break;
-    }
-
-    const tallies = talliesOf(active);
-    const winners = [...tallies.entries()]
-      .filter(([, v]) => v >= quota)
-      .sort((a, b) => b[1] - a[1] || orderIndex.get(a[0])! - orderIndex.get(b[0])!);
-
-    if (winners.length > 0) {
-      const [cid, votes] = winners[0]!;
-      const surplus = Math.max(0, votes - quota);
-      // Transfer surplus from ballots currently for cid, then remove cid
-      if (surplus > 0 && votes > 0) {
-        const keep = quota / votes;
-        const transfer = 1 - keep;
-        ballots = ballots.map((b) => {
-          if (topOf(b, active) !== cid) return b;
-          return { ranking: b.ranking, weight: b.weight * transfer };
-        });
-      }
-      elected.push(cid);
-      active.delete(cid);
-      rounds.push({ type: "elect", candidateId: cid, votes, surplus });
-      continue;
-    }
-
-    let min = Infinity;
-    let losers: StvCandidateId[] = [];
-    for (const [cid, v] of tallies) {
-      if (v < min) {
-        min = v;
-        losers = [cid];
-      } else if (v === min) losers.push(cid);
-    }
-    losers.sort((a, b) => orderIndex.get(b)! - orderIndex.get(a)!);
-    const loser = losers[0]!;
-    if (losers.length > 1) {
-      rounds.push({ type: "tie_break", candidateId: loser, reason: "lowest_votes_stable_order" });
-    }
-    eliminated.push(loser);
-    active.delete(loser);
-    rounds.push({ type: "eliminate", candidateId: loser, votes: min });
-  }
-
-  const finalTallies: Record<string, number> = {};
-  const last = talliesOf(new Set(candidates));
-  for (const c of candidates) finalTallies[c] = last.get(c) ?? 0;
-
-  return { quota, elected, eliminated, finalTallies, rounds };
 }
 
 export function countIrv(ballots: StvBallot[], candidateOrder: StvCandidateId[]): StvResult {

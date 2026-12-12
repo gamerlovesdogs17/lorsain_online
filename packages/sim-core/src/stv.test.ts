@@ -43,4 +43,24 @@ describe("STV Droop", () => {
     };
     expect(countStv(input)).toEqual(countStv(input));
   });
+
+  it("DEF-012: exact-quota election does not leak full ballot weights", () => {
+    // 3 ballots, 1 seat → Droop quota = floor(3/2)+1 = 2
+    // A has exactly 2 first prefs
+    const r = countStv({
+      seats: 1,
+      ballots: [
+        { ranking: ["A", "B"] },
+        { ranking: ["A", "B"] },
+        { ranking: ["B", "A"] },
+      ],
+      candidateOrder: ["A", "B"],
+    });
+    expect(r.quota).toBe(2);
+    expect(r.elected).toEqual(["A"]);
+    expect(r.finalTallies.A).toBe(2);
+    // B must not inherit both A ballots at full weight after exact-quota elect
+    const electRound = r.rounds.find((x) => x.type === "elect" && x.candidateId === "A");
+    expect(electRound && electRound.type === "elect" && electRound.surplus).toBe(0);
+  });
 });

@@ -125,110 +125,193 @@ A deployed application where a small group of testers can register, create polit
 
 ---
 
-## Phase 2 — Active Campaigns and Legislature
+## Phase 2A — Election MVP *(Delivered — 2026-12-11)*
 
 ### Objective
-Human players can actively campaign for election, win seats, and participate in Assembly votes. The game loop is closed: campaign → election → office → legislate → next election.
+Human players can register, create politicians, campaign, and participate in a complete Assembly STV election cycle. The first multiplayer game loop closes: party → campaign → election → office. Visual identity: Concept D.
+
+### Status
+**Conditionally accepted** by independent review (2026-12-11). See [PHASE2_INDEPENDENT_REVIEW.md](PHASE2_INDEPENDENT_REVIEW.md) for defect register (DEF-001–DEF-016) and acceptance conditions.
 
 ### Gameplay Delivered
 - **Campaign actions:** canvassing, rally events, media appearances. Each costs action points; tick-resolved effects on electorate opinion model.
-- **Action point system:** per-tick limits by office (backbencher: 3, frontbench: 4, minister: 4, PM/President: 5, out-of-office: 2).
-- **Electorate opinion model:** expanded — local issues, campaign momentum, media sentiment, national events.
-- **Bill lifecycle:** introduce → first reading → committee → second reading → vote → enacted/failed.
+- **Action point system:** 5 standard actions per tick (flat MVP; office-scaled tables deferred to playtest).
+- **Electorate opinion model:** constituency-level ideology + campaign momentum + diminishing returns.
+- **STV Assembly election (one-constituency MVP):** full count pipeline in `sim-core`; filing → campaign → poll → resolve → office → history.
+- **Party mechanics:** membership, leadership contests, vacancies, permissions, independents non-joinable.
+- **Communications:** threads, read/reply, pagination, IC/OOC, blocks, mute, report hooks.
+- **Public / party statements:** endorsed; party channel gated by `issue_party_comms`.
+- **Endorsements and alliances:** no artificial human friendship scores.
+- **Hidden electorate:** not exposed via any client HTTP endpoint.
+- **Out-of-office play loop (MVP):** party staff roles, spokesperson actions, member lobbying.
+- **Concept D UI:** party, messages, profile, campaign, elections, home — Concept D shell applied across all screens.
+
+### Backend / Infrastructure Delivered
+- Campaign action commands in `sim-core`; electorate model; STV + RCV counts server-side in worker.
+- Worker scheduling and deadline recovery; manual tick support.
+- Phase 2 migrations: `0002_phase2_actions.sql`, `0003_phase2_communications.sql`, `0004_phase2_politics.sql`.
+- Central config: `WORLD_CONFIG` tick cadence, action economy, campaign windows.
+
+### Exit Criteria — PASSED (local/technical)
+- [x] At least one human player can campaign and win an Assembly seat against NPC competition.
+- [x] Electoral map visible; seat transition recorded.
+- [x] All Phase 2A Vitest tests pass (content 13/13, sim-core 20/20, db 10/10, web 8/8).
+- [x] All Phase 2A screens pass visual QA at five viewports.
+- [x] Hidden electorate leak test: PASS.
+
+### Blocked (not Phase 2A scope)
+- External email (Resend): BLOCKED — pre-alpha gate.
+- Hosting / staging: DEFERRED.
+- External tester invites: BLOCKED — requires explicit stakeholder authorisation.
+
+---
+
+## Phase 2B — Canon Integrity + Live Assembly
+
+### Objective
+Resolve all Critical and High severity defects from the independent review. Align implementation with the Terena constitutional canon. Deliver a live-read Assembly view (composition, session display) alongside the corrected simulation configuration.
+
+### Gameplay Delivered
+- **Canon corrections visible to players:** correct presidential term length in any countdown/timeline UI; dual term display (presidential 60 real days / Assembly 48 real days).
+- **Live Assembly composition:** seat count per party, current session display, historical results (read-only until Phase 2C voting).
+- **Electoral map updates** after each election result.
+
+### Backend / Infrastructure
+- Fix `presidentialTermYears: 5` in `world-config.ts` (DEF-001, CR-001).
+- Update `time.test.ts` to assert 60-tick presidential term (DEF-005).
+- Add `assemblyTermYears: 4` comment/constant (CR-002).
+- Add canonical constants `assemblySeats: 420` and `constituencyCount: 48` to `WORLD_CONFIG` (CR-009).
+- Resolve all DEF-001 through DEF-011 documentation corrections.
+- Create `docs/CANON_RECONCILIATION.md` (DEF-012).
+- Confirm GitHub repository visibility matches stakeholder decision (DEF-016 — stakeholder action).
+
+### UI / Visual Polish
+- Electoral map: political colour overlay updates after each election.
+- Assembly composition panel: seat counts per party; majority indicator.
+
+### Exit Criteria for Phase 2B
+- [x] `presidentialTermYears === 5`; presidential term ticks === 60 (tests pass).
+- [x] Worker poll interval separated from daily UTC tick; prod acceleration rejected.
+- [x] Shared `resolveElectionAuthoritative` service; admin-only HTTP override.
+- [x] Campaign idempotency + atomic action spend.
+- [x] Filing-order-invariant candidate support; proportional ballot generation; exact-quota STV fix.
+- [x] Canonical 420-seat `assembly_seats` + starting figures seed; live Assembly page.
+- [ ] All DEF-001 through DEF-016 resolved or explicitly deferred with owner and date.
+- [x] `CANON_RECONCILIATION.md` created; CR-001 presidential term corrected.
+- [ ] Live Assembly composition view passes visual QA (populated screenshots).
+- [ ] Party nomination enforcement complete (partial — schema present).
+- [x] Exact rational STV module + 35 exactness tests (`stv-exact.ts`); historical constituency fixture recount still open.
+- [x] Local migrate/seed: 420 occupied Assembly seats verified.
+
+---
+
+## Phase 2C — Legislature
+
+### Objective
+Elected Assembly members can introduce and vote on bills. The legislative game loop closes: office → legislate → bill enacted/failed → next term. This is the last sub-phase before Phase 3.
+
+### Gameplay Delivered
+- **Bill lifecycle:** introduce → first reading → committee → second reading → vote → **presidential signature** → enacted / returned / reconsidered.
+  - Presidential signature stage included per canon (CR-006); NPC President signs or returns if no human President.
 - **Assembly voting:** 24-hour open vote window; human players vote via UI; NPCs vote per whip/ideology.
 - **Whip system:** party whip sets binding/advisory instruction; compliance tracked; rebellion score.
 - **Faction creation:** minimum 3 members; joint statements; endorsement of internal candidates.
-- **Party leadership elections:** triggered by resignation or no-confidence; campaign phase + vote phase.
+- **Party leadership elections:** full member ballot counting UI (Phase 2A opened contests; Phase 2C completes counting UI).
 - **Vote of no confidence:** any Assembly member may table; resolved at next tick.
-- **Out-of-office play loop (MVP):** party staff roles, spokesperson actions, member lobbying, statement campaigns.
 - **Mentor NPC for new players:** assigned for first two election cycles; contextual tooltips.
 
 ### Backend / Infrastructure
-- Campaign action command types in `sim-core`.
-- Electorate model: constituency-level ideology distribution + issue salience + campaign effect accumulator.
-- Election campaign window: 5–7 real days with per-day tick during campaign period (may require variable cadence — see OD-010 and [TURN_ENGINE_DESIGN.md §5](TURN_ENGINE_DESIGN.md)).
-- STV full count run server-side in sim worker; output: elected candidates per constituency.
-- RCV (IRV) full count for presidential elections.
-- Bill status machine server-side; vote window scheduling.
-- Whip broadcast: SSE push to all party members when whip instruction issued.
+- Bill status machine server-side; vote window scheduling; presidential signature state.
+- Whip broadcast: SSE push to all party members when instruction issued.
 - Rebellion score tracking in `politicians` table.
-- Faction table in DB; joint statement as a first-class content type.
+- Faction table in DB; joint statement as first-class content type.
 
 ### UI / Visual Polish
-- Campaign action panel: submit canvass, rally, media appearance with constituency/region selector.
-- Action point usage indicator (turns remaining this tick).
 - Assembly vote UI: open/closed window, your vote, running tally, whip instruction indicator.
 - Electorate poll display: smoothed poll with margin of error; no raw ground truth shown.
 - Faction management screen.
-- Bill detail page: readings status, committee referral, vote record.
-- Election results broadcast screen (see [VISUAL_REFERENCE_STUDY.md](VISUAL_REFERENCE_STUDY.md) broadcast design patterns).
-- Electoral map: political overlay updates after each election.
+- Bill detail page: readings status, committee referral, vote record, presidential signature status.
+- Election results broadcast screen (see [VISUAL_REFERENCE_STUDY.md](VISUAL_REFERENCE_STUDY.md) broadcast patterns).
 
 ### Performance Measurement
-- Election results screen cold load < 100 KB (heavy data, but mostly text).
-- Electoral map initial load < 150 KB (geometry cached; only colour overlay transmitted).
-- Post-tick SSE notification delivery latency < 2 s measured in integration test.
+- Election results screen cold load < 100 KB.
+- Electoral map initial load < 150 KB (geometry cached; colour overlay only).
+- Post-tick SSE notification delivery latency < 2 s.
 - Sim worker tick time at 420 NPCs + 50 human players < 30 seconds wall-clock.
 
 ### QA
-- Vitest: campaign effect model tests; STV full count edge cases (ported from `elections.hardening.test.ts`); bill status machine transitions.
+- Vitest: campaign effect model; STV full count edge cases (ported from `elections.hardening.test.ts`); bill status machine transitions; presidential signature state.
 - NPC regression suite: given identical seed state, NPC action selection is deterministic.
-- Playwright E2E: full campaign cycle — submit canvass action → tick fires → electorate opinion changes → election resolves → character elected.
-- Visual QA: all Phase 2 screens at four breakpoints; election results screen in populated and empty states.
+- Playwright E2E: canvass → tick → electorate changes → election resolves → character elected → introduces bill → Assembly votes → President signs → enacted.
+- Visual QA: all Phase 2C screens at four breakpoints; bill detail in populated / empty states.
 - Load test: 500 simultaneous campaign action submissions before tick fires.
 
-### Exit Criteria for Phase 2
-- [ ] At least one human player can campaign and win an Assembly seat against NPC competition.
-- [ ] Bill lifecycle completes end-to-end (introduce → vote → enacted).
+### Exit Criteria for Phase 2C
+- [ ] At least one human player can introduce a bill, see it voted on, and see it enacted (or returned by NPC President).
+- [ ] Bill lifecycle state machine passes all Vitest transitions.
 - [ ] Electoral map updates correctly after election.
-- [ ] All Phase 2 Vitest tests pass, including hardening tests ported from legacy.
+- [ ] All Phase 2B + 2C Vitest tests pass, including hardening tests ported from legacy.
 - [ ] All new screens pass visual QA.
 
 ---
 
-## Phase 3 — Government, Coalitions, and Executive Play
+## Phase 3 — Presidential Executive
+
+> **Important:** Terena is a **presidential system**. There is **no Prime Minister**. The President is directly elected and appoints ministers without parliamentary confidence in those appointments. This phase implements the canonical presidential executive as defined in MULTIPLAYER_GAME_DESIGN.md §9 and CANON_RECONCILIATION.md. Any reference to "PM nomination" or "parliamentary government formation" in earlier versions of this document was erroneous and has been corrected.
+
+### Prerequisite
+All Phase 2B and 2C exit criteria must be satisfied. All OPEN items in CANON_RECONCILIATION.md CR-001 through CR-010 must be resolved or explicitly deferred.
 
 ### Objective
-Human players can form governments, hold cabinet posts, and experience the full executive gameplay loop including coalition negotiation, ministerial actions, and vote of no confidence.
+Human players can hold the presidency, appoint a cabinet, pursue an executive programme, and experience individual ministerial censure, presidential bill signature, and eventual executive transition.
 
 ### Gameplay Delivered
-- **Government formation:** President nominates PM (human or NPC); PM forms cabinet from Assembly members.
-- **Coalition negotiation:** structured proposal/counter-proposal; agreement document with policy commitments; ratified by parliamentary groups.
-- **Ministerial actions:** per-tick policy lever adjustments within budget and coalition agreement constraints.
-- **Government programme:** legislative agenda set by coalition agreement; tracked against enacted bills.
-- **Vote of no confidence:** full flow — table, debate window (24 h), vote, government falls.
-- **Cabinet appointment / dismissal:** PM can appoint/dismiss ministers; triggers SSE notification to affected players.
-- **NPC shadow PM:** if no human is PM, coalition formation and cabinet composition are simulated.
+- **Presidential executive formation:** elected President (human or NPC shadow) directly appoints ministers from eligible politicians. No PM layer. No parliamentary investiture of the cabinet.
+- **Legislative majority strategy:** President must negotiate confidence-and-supply or formal coalition agreement with Assembly groups to advance a legislative programme. This is a **player-driven negotiation** (or NPC-scripted), not an automatic formation.
+- **Coalition / supply agreement:** structured proposal/counter-proposal; agreement document with policy commitments; ratified by parliamentary groups (not a government investiture vote).
+- **Ministerial actions:** per-tick policy lever adjustments within budget and agreement constraints.
+- **Government programme:** legislative agenda tracked against enacted bills.
+- **Individual ministerial censure:** any Assembly member may table censure against a specific minister. If passed, minister is dismissed; President may appoint a replacement. Distinct from full confidence motion.
+- **Full executive confidence motion:** table → 24h debate window → vote → if passed, President must reshuffle cabinet or face constitutional resolution (early elections where available).
+- **Presidential bill signature / veto:** bills from Phase 2C pass to President for signature. Human President may sign or return; returned bills go back for Assembly reconsideration.
+- **Cabinet appointment / dismissal:** President issues `cabinet_appointment` or `cabinet_dismissal` command — immediate, not tick-resolved; triggers SSE notification to affected players and all Assembly members.
+- **Constitutional Court placeholder:** Presidential nomination of Court justices (subject to Assembly confirmation) is in scope for Phase 3 as a gameplay action even if Court adjudication is deferred to Phase 5+.
+- **NPC shadow President:** if no human holds the presidency, executive formation and cabinet composition are simulated.
 - **Player reclaim flow:** dormant character re-activation; major-office deferral logic.
 
 ### Backend / Infrastructure
-- Government formation workflow: state machine (pending → forming → governing → fallen).
-- Coalition agreement as a structured document in DB (policy commitments, cabinet allocations, ratification votes).
+- Executive formation workflow: state machine (pending → forming → governing → fallen).
+- Presidential negotiation workspace: message thread + proposal document for legislative agreements.
 - Ministerial policy lever table: `minister_actions` recording each adjustment and its effect on policy state vector.
 - Policy state vector: tracks Terena's position on 8–12 policy dimensions; updated each tick by enacted legislation and ministerial actions.
-- Cabinet appointment: immediate command (not tick-resolved); triggers notifications.
-- Confidence motion: scheduled for next tick after tabling; vote window 24 h.
+- `cabinet_appointment` / `cabinet_dismissal`: immediate commands, permission guard `role === PRESIDENT`.
+- Individual censure motion: separate from confidence motion; scheduled for next tick after tabling; vote window 24 h.
+- Court nomination: `court_nomination` command issued by President; `court_confirmation` vote by Assembly.
+- Presidential assumption date anchor: January 20 (see `WORLD_CONFIG.institutions.presidentialAssumptionDay`).
 
 ### UI / Visual Polish
-- Coalition negotiation workspace: message thread + proposal document editor.
+- Presidential negotiation workspace: message thread + legislative agreement editor.
 - Cabinet display: ministerial portraits with portfolio labels; real-time update on appointment/dismissal.
-- Government programme tracker: coalition commitments vs enacted bills.
+- Government programme tracker: legislative commitments vs enacted bills.
 - Ministerial action panel (ministers only): available policy levers with current/proposed values.
-- Policy state dashboard: Terena's position on key dimensions (shown as descriptive ranges, not raw numbers).
+- Policy state dashboard: Terena's position on key dimensions (descriptive ranges, not raw numbers).
+- Concept D visual direction applies to all Phase 3 screens.
 
 ### Performance Measurement
-- Coalition workspace initial load < 50 KB.
-- Cabinet display with 20 ministers: portrait grid loads within LCP budget (portraits served from CDN, lazy loaded below fold).
-- Policy state dashboard: computed server-side; response < 20 KB.
+- Presidential workspace initial load < 50 KB.
+- Cabinet display with 20 ministers: portrait grid within LCP budget (CDN, lazy below fold).
+- Policy state dashboard: server-side; response < 20 KB.
 
 ### QA
-- Vitest: government formation state machine; coalition ratification logic; confidence motion resolution; policy vector update.
-- Playwright E2E: PM character forms coalition → appoints cabinet → ministers take actions → confidence motion fails → government survives.
-- Visual QA: cabinet display at all breakpoints with 0, 5, 10, and 20 ministers (empty/populated states).
+- Vitest: executive formation state machine; individual censure resolution; confidence motion resolution; bill signature state; policy vector update; `cabinet_appointment` permission guard.
+- Playwright E2E: President appoints cabinet → minister takes actions → Assembly tables individual censure → censure fails → government survives; second path: censure passes → minister dismissed → President appoints replacement.
+- Visual QA: cabinet display at all breakpoints with 0, 5, 10, and 20 ministers.
 
 ### Exit Criteria for Phase 3
-- [ ] A human PM can form a coalition government and govern for at least one full legislative term in staging.
-- [ ] Vote of no confidence resolves correctly and triggers new government formation.
+- [ ] A human President can appoint a cabinet and govern for at least one full legislative term in staging.
+- [ ] Individual ministerial censure resolves correctly (both pass and fail paths).
+- [ ] Presidential bill signature / veto cycle completes end-to-end.
+- [ ] `cabinet_appointment` command rejected if issuer is not President.
 - [ ] All Phase 3 tests pass.
 - [ ] Cabinet display passes visual QA in all portrait population states.
 

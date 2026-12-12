@@ -1,6 +1,10 @@
 /**
  * Hidden electorate model — client APIs must never expose raw support vectors.
  * Polls are noisy observations of the same underlying state.
+ *
+ * Ballot generation uses proportional first-preference sampling (DEF-010 fix):
+ * first preferences track support shares across seeds; lower ranks are
+ * support-biased without collapsing into a single national ranking.
  */
 
 import type { StvBallot } from "./stv";
@@ -26,7 +30,7 @@ function clamp01(n: number) {
   return Math.max(0, Math.min(1, n));
 }
 
-function mulberry32(a: number) {
+export function mulberry32(a: number) {
   return function () {
     let t = (a += 0x6d2b79f5);
     t = Math.imul(t ^ (t >>> 15), t | 1);
@@ -40,6 +44,47 @@ export function normalizeSupport(support: Record<string, number>): Record<string
   const out: Record<string, number> = {};
   for (const [k, v] of Object.entries(support)) out[k] = Math.max(0, v) / sum;
   return out;
+}
+
+/**
+ * Deterministic initial support for a newly filed candidate.
+ * Independent of filing wall-clock order: keyed only by election seed + politician id.
+ */
+export function initialCandidateSupport(seed: number, politicianId: string, baseline = 0.1): number {
+  const rnd = mulberry32((seed ^ hashString(politicianId)) >>> 0);
+  return baseline * (0.85 + rnd() * 0.3);
+}
+
+function hashString(s: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+/**
+ * Rebuild baseline support for a candidate set. Each id's weight depends only
+ * on (seed, id) — filing order cannot create artificial advantages (DEF-005).
+ * Intended for the filing window before campaign adjustments apply.
+ */
+export function baselineSupportForCandidates(candidateIds: string[], seed: number): Record<string, number> {
+  const next: Record<string, number> = {};
+  for (const id of candidateIds) {
+    next[id] = initialCandidateSupport(seed, id, 0.1);
+  }
+  return normalizeSupport(next);
+}
+
+/** @deprecated Prefer baselineSupportForCandidates with the full field. */
+export function admitCandidateSupport(
+  support: Record<string, number>,
+  candidateId: string,
+  seed: number,
+): Record<string, number> {
+  const ids = [...new Set([...Object.keys(support), candidateId])];
+  return baselineSupportForCandidates(ids, seed);
 }
 
 const ACTION_EFFECT: Record<CampaignActionType, number> = {
@@ -64,7 +109,6 @@ export function applyCampaignEffect(
   const boost = diminished * (0.7 + state.salience * 0.6);
   const next = { ...state.support };
   next[candidateId] = (next[candidateId] ?? 0.01) + boost;
-  // Mild drain from rivals
   for (const k of Object.keys(next)) {
     if (k !== candidateId) next[k] = Math.max(0.001, (next[k] ?? 0) * (1 - boost * 0.15));
   }
@@ -74,7 +118,20 @@ export function applyCampaignEffect(
   };
 }
 
-/** Generate synthetic ranked ballots from hidden support (for STV counting). */
+function sampleWeighted(ids: string[], weights: number[], rnd: () => number): string {
+  const total = weights.reduce((s, w) => s + w, 0) || 1;
+  let r = rnd() * total;
+  for (let i = 0; i < ids.length; i++) {
+    r -= weights[i]!;
+    if (r <= 0) return ids[i]!;
+  }
+  return ids[ids.length - 1]!;
+}
+
+/**
+ * Generate ranked ballots with proportional first preferences.
+ * Subsequent ranks: residual support-weighted sampling without replacement.
+ */
 export function generateHiddenBallots(
   state: ElectorateState,
   candidateOrder: string[],
@@ -83,16 +140,34 @@ export function generateHiddenBallots(
   const rnd = mulberry32(state.seed >>> 0);
   const support = normalizeSupport(state.support);
   const ballots: StvBallot[] = [];
+
   for (let i = 0; i < ballotCount; i++) {
-    // Sample first preference proportional to support, then random remaining order biased by support
-    const scores = candidateOrder.map((id) => ({
-      id,
-      s: (support[id] ?? 0.001) * (0.85 + rnd() * 0.3),
-    }));
-    scores.sort((a, b) => b.s - a.s);
-    ballots.push({ ranking: scores.map((x) => x.id) });
+    const remaining = [...candidateOrder];
+    const ranking: string[] = [];
+    while (remaining.length > 0) {
+      const weights = remaining.map((id) => Math.max(0.0001, support[id] ?? 0.0001));
+      const pick = sampleWeighted(remaining, weights, rnd);
+      ranking.push(pick);
+      const idx = remaining.indexOf(pick);
+      remaining.splice(idx, 1);
+    }
+    ballots.push({ ranking });
   }
   return ballots;
+}
+
+/** Empirical first-preference shares from generated ballots (for tests). */
+export function firstPreferenceShares(ballots: StvBallot[]): Record<string, number> {
+  const counts: Record<string, number> = {};
+  for (const b of ballots) {
+    const first = b.ranking[0];
+    if (!first) continue;
+    counts[first] = (counts[first] ?? 0) + 1;
+  }
+  const n = ballots.length || 1;
+  const shares: Record<string, number> = {};
+  for (const [k, v] of Object.entries(counts)) shares[k] = v / n;
+  return shares;
 }
 
 /** Imperfect poll — never returns exact hidden shares. */

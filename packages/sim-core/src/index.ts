@@ -25,17 +25,28 @@ export {
 export {
   countStv,
   countIrv,
+  countStvExact,
+  assertStvResultConservation,
   type StvBallot,
   type StvInput,
   type StvResult,
   type StvCandidateId,
   type StvRoundEvent,
+  type ExactStvInput,
+  type ExactStvResult,
+  type ExactStvOptions,
 } from "./stv";
 export {
   applyCampaignEffect,
   generateHiddenBallots,
   pollFromHidden,
   normalizeSupport,
+  admitCandidateSupport,
+  baselineSupportForCandidates,
+  initialCandidateSupport,
+  firstPreferenceShares,
+  mulberry32,
   type ElectorateState,
   type CampaignActionType,
 } from "./electorate";
+export { assemblyTermTicks } from "./time";

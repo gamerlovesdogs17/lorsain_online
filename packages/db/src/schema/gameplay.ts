@@ -1,5 +1,16 @@
 import {
-  bigserial, boolean, index, integer, jsonb, numeric, pgTable, smallint, text, timestamp, uuid,
+  bigserial,
+  boolean,
+  index,
+  integer,
+  jsonb,
+  numeric,
+  pgTable,
+  smallint,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
 } from "drizzle-orm/pg-core";
 import { accounts } from "./accounts";
 import { politicians } from "./politicians";
@@ -50,27 +61,48 @@ export const candidacies = pgTable("candidacies", {
   finishedPlace: smallint("finished_place"),
 });
 
+/**
+ * Legislative bill. Narrative text (body) is political expression only.
+ * Structured policy levers live in `provisions` and are the only mechanical effects.
+ */
 export const bills = pgTable("bills", {
   id: uuid("id").primaryKey().defaultRandom(),
   title: text("title").notNull(),
   shortCode: text("short_code").notNull().unique(),
+  summary: text("summary"),
   body: text("body"),
   introducedBy: uuid("introduced_by").notNull().references(() => politicians.id),
-  jurisdiction: text("jurisdiction").notNull(),
+  jurisdiction: text("jurisdiction").notNull().default("national"),
   status: text("status").notNull().default("introduced"),
+  /** Structured policy provisions — never inferred from free text. */
+  provisions: jsonb("provisions").notNull().default([]),
+  voteOpensAt: timestamp("vote_opens_at", { withTimezone: true }),
+  voteClosesAt: timestamp("vote_closes_at", { withTimezone: true }),
+  threshold: text("threshold").notNull().default("simple_majority"),
+  yesCount: integer("yes_count").notNull().default(0),
+  noCount: integer("no_count").notNull().default(0),
+  abstainCount: integer("abstain_count").notNull().default(0),
+  presidentialDecision: text("presidential_decision"),
+  presidentialNote: text("presidential_note"),
   introducedAt: timestamp("introduced_at", { withTimezone: true }).notNull().defaultNow(),
   resolvedAt: timestamp("resolved_at", { withTimezone: true }),
   metadata: jsonb("metadata").notNull().default({}),
 });
 
-export const billVotes = pgTable("bill_votes", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  billId: uuid("bill_id").notNull().references(() => bills.id, { onDelete: "cascade" }),
-  politicianId: uuid("politician_id").notNull().references(() => politicians.id, { onDelete: "cascade" }),
-  vote: text("vote").notNull(),
-  votedAt: timestamp("voted_at", { withTimezone: true }).notNull().defaultNow(),
-  round: smallint("round").notNull().default(1),
-});
+export const billVotes = pgTable(
+  "bill_votes",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    billId: uuid("bill_id").notNull().references(() => bills.id, { onDelete: "cascade" }),
+    politicianId: uuid("politician_id")
+      .notNull()
+      .references(() => politicians.id, { onDelete: "cascade" }),
+    vote: text("vote").notNull(), // yes | no | abstain
+    votedAt: timestamp("voted_at", { withTimezone: true }).notNull().defaultNow(),
+    round: smallint("round").notNull().default(1),
+  },
+  (t) => [uniqueIndex("bill_vote_round_uidx").on(t.billId, t.politicianId, t.round)],
+);
 
 export const portraitVariants = pgTable("portrait_variants", {
   id: uuid("id").primaryKey().defaultRandom(),

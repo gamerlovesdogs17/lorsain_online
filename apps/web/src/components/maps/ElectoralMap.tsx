@@ -12,11 +12,13 @@ type Mode = "provinces" | "constituencies";
 
 type Props = {
   initialMode?: Mode;
+  /** Pre-select a constituency/province id (e.g. campaign focus). */
+  selectedId?: string;
 };
 
-export function ElectoralMap({ initialMode = "provinces" }: Props) {
+export function ElectoralMap({ initialMode = "provinces", selectedId }: Props) {
   const [mode, setMode] = useState<Mode>(initialMode);
-  const [active, setActive] = useState<string | null>(null);
+  const [active, setActive] = useState<string | null>(selectedId ?? null);
 
   const provinceSelected = useMemo(
     () => PROVINCE_MAP_PATHS.find((p) => p.id === active) ?? null,

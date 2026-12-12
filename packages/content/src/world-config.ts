@@ -18,14 +18,31 @@ export const WORLD_CONFIG = {
 
   /**
    * Simulation calendar mapping.
-   * 1 real day (1 tick) → 1 in-game month → 4-year term ≈ 48 real days.
+   * 1 real day (1 tick) → 1 in-game month.
+   *
+   * Under this mapping:
+   *   Presidential term (ART_III — 5 years): 5 × 12 = 60 ticks ≈ 60 real days.
+   *   Assembly term (canon — 4 years):        4 × 12 = 48 ticks ≈ 48 real days.
+   *
+   * Note: an earlier version of this file incorrectly used presidentialTermYears: 4.
+   * Corrected 2026-12-11 per independent review (PHASE2_INDEPENDENT_REVIEW.md DEF-001).
    */
   simulation: {
     monthsPerTick: 1,
-    presidentialTermYears: 4,
-    /** Derived: 4 × 12 = 48 ticks ≈ 48 real days. */
+    /** Canon: Terena Constitution ART_III — 5-year presidential term. */
+    presidentialTermYears: 5,
+    /** Derived: 5 × 12 = 60 ticks ≈ 60 real days per presidential term. */
     get ticksPerPresidentialTerm() {
       return this.presidentialTermYears * 12;
+    },
+    /**
+     * Assembly term — canon: 4 years.
+     * 4 × 12 = 48 ticks ≈ 48 real days. Distinct from presidential term.
+     * Assembly elections and presidential elections are on separate cycles.
+     */
+    assemblyTermYears: 4 as const,
+    get ticksPerAssemblyTerm() {
+      return this.assemblyTermYears * 12;
     },
   },
 
@@ -84,10 +101,12 @@ export type WorldConfig = typeof WORLD_CONFIG;
 
 /** Human-readable summary for UI / docs. */
 export function describeTimeMapping(): string {
-  const ticks = WORLD_CONFIG.simulation.ticksPerPresidentialTerm;
+  const presidentTicks = WORLD_CONFIG.simulation.ticksPerPresidentialTerm;
+  const assemblyTicks = WORLD_CONFIG.simulation.ticksPerAssemblyTerm;
   return (
     `1 simulation tick / ${WORLD_CONFIG.tick.realIntervalHours}h real · ` +
     `${WORLD_CONFIG.simulation.monthsPerTick} in-game month(s) per tick · ` +
-    `${WORLD_CONFIG.simulation.presidentialTermYears}-year term ≈ ${ticks} real days`
+    `presidential term ${WORLD_CONFIG.simulation.presidentialTermYears} years ≈ ${presidentTicks} real days · ` +
+    `assembly term ${WORLD_CONFIG.simulation.assemblyTermYears} years ≈ ${assemblyTicks} real days`
   );
 }

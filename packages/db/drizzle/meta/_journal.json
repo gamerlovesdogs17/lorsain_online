@@ -36,6 +36,13 @@
       "when": 1797047180879,
       "tag": "0004_phase2_politics",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797460000000,
+      "tag": "0005_phase2b_assembly",
+      "breakpoints": true
     }
   ]
 }

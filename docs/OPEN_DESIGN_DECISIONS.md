@@ -133,13 +133,24 @@ When a decision is resolved:
 
 ### OD-011: In-Game to Real-Time Mapping
 
-**Status**: ~~Open~~ → ✅ **PROVISIONAL PLAYTEST DEFAULT** (2026-12-11)  
+**Status**: ~~Open~~ → ✅ **PROVISIONAL PLAYTEST DEFAULT — UPDATED 2026-12-11** (canon correction applied)  
 **Owner**: Game designer  
-**Chosen (provisional)**: **1 real day (1 tick) = 1 in-game month** → 4-year presidential term ≈ **48 real days**.  
-**Fairness note**: Campaign/vote windows remain **real-time institutional deadlines**, not forced onto tick fire, so players in different timezones can participate. Default campaign window = **7 real days** (~15% of a 48-tick term); open vote windows = **36 real hours**.  
+**Chosen (provisional)**: **1 real day (1 tick) = 1 in-game month**.
+
+Time mapping under this default:
+
+| Term | Duration (canon) | Ticks (1 month/tick) | Real days |
+|---|---|---|---|
+| Presidential term (ART_III) | **5 years** | **60 ticks** | **≈ 60 real days** |
+| Assembly term | **4 years** | **48 ticks** | **≈ 48 real days** |
+
+> **Correction notice (2026-12-11):** An earlier version of this entry recorded "4-year presidential term ≈ 48 real days." This was erroneous. The Terena constitution (ART_III) mandates a **5-year** presidential term. The 48-day figure applies to the **Assembly term**, not the presidential term. All documents and code updated via independent review pass. See [PHASE2_INDEPENDENT_REVIEW.md](PHASE2_INDEPENDENT_REVIEW.md) DEF-001, DEF-003 and [CANON_RECONCILIATION.md](CANON_RECONCILIATION.md) CR-001, CR-010.
+
+**Fairness note**: Campaign/vote windows remain **real-time institutional deadlines**, not forced onto tick fire, so players in different timezones can participate. Default campaign window = **7 real days** (~12% of a 60-tick presidential term; ~15% of a 48-tick Assembly term); open vote windows = **36 real hours**.  
+**Sequencing note**: Phase 2B corrects config and tests; Phase 2C delivers the full legislature; Phase 3 delivers presidential executive. No Phase 3 implementation has begun.  
 **Centralized in**: `WORLD_CONFIG.simulation` + `WORLD_CONFIG.institutions`  
 **Not irreversible** — if campaigns feel too short/long after playtest, retune months-per-tick or window lengths without rewriting feature code.  
-**Reference**: [TURN_ENGINE_DESIGN.md §5.2](TURN_ENGINE_DESIGN.md) · [PHASE2_CHECKPOINT.md](PHASE2_CHECKPOINT.md)
+**Reference**: [TURN_ENGINE_DESIGN.md §5.2](TURN_ENGINE_DESIGN.md) · [PHASE2_CHECKPOINT.md](PHASE2_CHECKPOINT.md) · [CANON_RECONCILIATION.md](CANON_RECONCILIATION.md)
 
 ---
 
@@ -270,9 +281,11 @@ When a decision is resolved:
 
 ### OD-B02: Repository Visibility
 
-**Status**: ✅ **RESOLVED** — 2026-12-11  
+**Status**: ✅ **RESOLVED** — 2026-12-11 · ⚠️ **DISCREPANCY — STAKEHOLDER ACTION REQUIRED**  
 **Chosen**: **Private during development**  
 **Owner**: Human stakeholder
+
+> **Action required (2026-12-11):** Independent review accessed the GitHub repository as **publicly visible**, which contradicts the stakeholder-approved private setting. No code changes have been made by the reviewer or the AI. The stakeholder must **verify and correct the GitHub repository visibility setting** if it has drifted from private to public. See [PHASE2_INDEPENDENT_REVIEW.md](PHASE2_INDEPENDENT_REVIEW.md) DEF-016. Do not change visibility without explicit stakeholder confirmation.
 
 ---
 
@@ -303,7 +316,7 @@ When a decision is resolved:
 | OD-B02 | Repository visibility | Private during development | 2026-12-11 |
 | OD-B03 | License | Proprietary | 2026-12-11 |
 | OD-010 | Tick cadence | 1 tick / real day (provisional playtest) | 2026-12-11 |
-| OD-011 | Time mapping | 1 real day = 1 in-game month; 48-day term (provisional) | 2026-12-11 |
+| OD-011 | Time mapping | 1 real day = 1 in-game month; presidential 60 real days (5 yr); Assembly 48 real days (4 yr) — corrected 2026-12-11 | 2026-12-11 |
 | OD-012 | Action economy | 5 actions/tick flat MVP; no banking (provisional) | 2026-12-11 |
 | OD-013 | Election windows | 7-day campaign; 36h open votes (provisional) | 2026-12-11 |
 | OD-003 | Queue backend | Postgres `sim_commands` (Redis deferred) | 2026-12-11 |

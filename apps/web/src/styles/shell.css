@@ -116,3 +116,76 @@
 
 .lo-map-toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
 .lo-map-path-const { fill: #c5d4d8; stroke: #3d5c66; stroke-width: 0.6; }
+
+/* Agenda — dense actionable composition (Concept D) */
+.lo-agenda-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(220px, 0.85fr);
+  gap: var(--space-5);
+  align-items: start;
+}
+.lo-agenda-heading {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  margin: 0 0 10px;
+}
+.lo-agenda-list { list-style: none; margin: 0; padding: 0; }
+.lo-agenda-item {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
+  gap: 2px 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--color-border-fine);
+}
+.lo-agenda-item.is-urgent .lo-agenda-kind { color: var(--color-accent); }
+.lo-agenda-kind {
+  grid-row: 1 / span 2;
+  align-self: start;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  padding-top: 3px;
+}
+.lo-agenda-title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  text-decoration: none;
+}
+.lo-agenda-title:hover { color: var(--color-accent); }
+.lo-agenda-detail { font-size: 0.8rem; color: var(--color-text-muted); }
+.lo-agenda-empty { margin: 0; color: var(--color-text-muted); font-size: 0.9rem; }
+.lo-agenda-panel {
+  padding: 14px 0 18px;
+  border-bottom: 1px solid var(--color-border-fine);
+}
+.lo-agenda-panel-lead { margin: 0 0 6px; font-size: 1rem; font-weight: 600; }
+.lo-agenda-meta { margin: 0 0 4px; font-size: 0.82rem; color: var(--color-text-muted); }
+.lo-agenda-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+@media (max-width: 839px) {
+  .lo-agenda-grid { grid-template-columns: 1fr; }
+  .lo-agenda-item { grid-template-columns: 1fr; }
+  .lo-agenda-kind { grid-row: auto; }
+}
+
+/* Campaign map + context — keep map prominent without monopolizing viewport */
+.lo-campaign-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(260px, 0.9fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+.lo-campaign-map-wrap { max-height: min(52vh, 480px); overflow: hidden; }
+.lo-campaign-map-wrap .lo-map-svg { max-height: min(52vh, 480px); }
+@media (max-width: 899px) {
+  .lo-campaign-layout { grid-template-columns: 1fr; }
+  .lo-campaign-map-wrap { max-height: min(36vh, 320px); }
+}
+
+/* Bill document */
+.lo-bill-doc .lo-card { background: var(--color-bg-surface); }

@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
+  admitCandidateSupport,
   applyCampaignEffect,
+  firstPreferenceShares,
   generateHiddenBallots,
   normalizeSupport,
   pollFromHidden,
@@ -51,5 +53,30 @@ describe("electorate + STV pipeline", () => {
     const result = countStv({ seats: 1, ballots, candidateOrder: order });
     expect(result.elected.length).toBe(1);
     expect(order).toContain(result.elected[0]);
+  });
+
+  it("DEF-010: first preferences track support proportions (not 100% for leader)", () => {
+    const order = ["a", "b"];
+    const state = {
+      support: normalizeSupport({ a: 0.6, b: 0.4 }),
+      salience: 0.5,
+      seed: 12345,
+    };
+    const ballots = generateHiddenBallots(state, order, 5000);
+    const shares = firstPreferenceShares(ballots);
+    // Must not collapse to 100/0 (old multiplicative-score bug)
+    expect(shares.a).toBeGreaterThan(0.52);
+    expect(shares.a).toBeLessThan(0.68);
+    expect(shares.b).toBeGreaterThan(0.32);
+    expect(shares.b).toBeLessThan(0.48);
+  });
+
+  it("filing-order admitCandidateSupport is deterministic and order-stable after normalize", () => {
+    const seed = 42;
+    const ab = admitCandidateSupport(admitCandidateSupport({}, "a", seed), "b", seed);
+    const ba = admitCandidateSupport(admitCandidateSupport({}, "b", seed), "a", seed);
+    // Relative deterministic shares — not wall-clock dependent
+    expect(ab.a).toBeCloseTo(ba.a, 5);
+    expect(ab.b).toBeCloseTo(ba.b, 5);
   });
 });

@@ -6,6 +6,8 @@ import { getCurrentAccount, destroySession } from "@/lib/auth-session";
 import { getDb } from "@/lib/db";
 import {
   accountOwnership,
+  assemblySeats,
+  bills,
   candidacies,
   electionWindows,
   elections,
@@ -15,6 +17,7 @@ import {
   partyMemberships,
   politicalEndorsements,
   politicians,
+  worldState,
 } from "@lorsain/db/schema";
 import { formatGameDate, daysBetween } from "@lorsain/sim-core";
 import {
@@ -23,8 +26,9 @@ import {
   NEXT_PRESIDENTIAL_ELECTION,
   SCENARIO_START_DATE,
 } from "@lorsain/content/scenario";
-import { describeTimeMapping, WORLD_CONFIG } from "@lorsain/content/world-config";
+import { WORLD_CONFIG } from "@lorsain/content/world-config";
 import { deriveStatus } from "@/lib/elections";
+import { getConstituency } from "@lorsain/content/geography";
 
 export const dynamic = "force-dynamic";
 
@@ -33,6 +37,14 @@ async function signOut() {
   await destroySession();
   redirect("/");
 }
+
+type AgendaItem = {
+  kind: string;
+  title: string;
+  detail: string;
+  href?: string;
+  urgent?: boolean;
+};
 
 export default async function AgendaPage() {
   let account = null as Awaited<ReturnType<typeof getCurrentAccount>>;
@@ -44,13 +56,22 @@ export default async function AgendaPage() {
   if (!account) redirect("/login");
 
   const db = getDb();
-  let owned: { id: string; fullName: string; slug: string } | null = null;
+  const ws = await db.select().from(worldState).limit(1);
+  const gameDate = ws[0]?.gameDate ?? SCENARIO_START_DATE;
+
+  let owned: {
+    id: string;
+    fullName: string;
+    slug: string;
+    homeConstituencyId: string | null;
+  } | null = null;
   try {
     const rows = await db
       .select({
         id: politicians.id,
         fullName: politicians.fullName,
         slug: politicians.slug,
+        homeConstituencyId: politicians.homeConstituencyId,
       })
       .from(accountOwnership)
       .innerJoin(politicians, eq(accountOwnership.politicianId, politicians.id))
@@ -64,10 +85,11 @@ export default async function AgendaPage() {
   const unread =
     owned != null
       ? await db
-          .select({ id: messages.id })
+          .select({ id: messages.id, subject: messages.subject, sentAt: messages.sentAt })
           .from(messages)
           .where(and(eq(messages.recipientId, owned.id), isNull(messages.readAt)))
-          .limit(5)
+          .orderBy(desc(messages.sentAt))
+          .limit(8)
       : [];
 
   const recentNotes = await db
@@ -96,16 +118,23 @@ export default async function AgendaPage() {
     .limit(8);
 
   let partyName: string | null = null;
+  let partyShort: string | null = null;
+  let partyColor: string | null = null;
   let myCandidacies: { electionId: string; title: string }[] = [];
-  let endorsementsIn: number = 0;
+  let endorsementsIn = 0;
+  let seatLabel: string | null = null;
+  let openVotes: { id: string; title: string; shortCode: string }[] = [];
+
   if (owned) {
     const mem = await db
-      .select({ name: parties.name })
+      .select({ name: parties.name, short: parties.shortName, color: parties.colorHex })
       .from(partyMemberships)
       .innerJoin(parties, eq(partyMemberships.partyId, parties.id))
       .where(and(eq(partyMemberships.politicianId, owned.id), isNull(partyMemberships.leftAt)))
       .limit(1);
     partyName = mem[0]?.name ?? null;
+    partyShort = mem[0]?.short ?? null;
+    partyColor = mem[0]?.color ?? null;
 
     const cands = await db
       .select({ electionId: candidacies.electionId, title: electionWindows.title })
@@ -126,130 +155,220 @@ export default async function AgendaPage() {
       )
       .limit(20);
     endorsementsIn = endo.length;
+
+    const seat = await db
+      .select({
+        seatId: assemblySeats.id,
+        constituencyId: assemblySeats.constituencyId,
+      })
+      .from(assemblySeats)
+      .where(and(eq(assemblySeats.politicianId, owned.id), isNull(assemblySeats.vacatedAt)))
+      .limit(1);
+    if (seat[0]) {
+      const c = getConstituency(seat[0].constituencyId);
+      seatLabel = `${seat[0].seatId}${c ? ` · District ${c.district_number}` : ""}`;
+    }
+
+    openVotes = await db
+      .select({ id: bills.id, title: bills.title, shortCode: bills.shortCode })
+      .from(bills)
+      .where(eq(bills.status, "voting"))
+      .limit(6);
   }
 
-  const daysToAssembly = daysBetween(SCENARIO_START_DATE, NEXT_ASSEMBLY_ELECTION);
-  const daysToPres = daysBetween(SCENARIO_START_DATE, NEXT_PRESIDENTIAL_ELECTION);
+  const daysToAssembly = daysBetween(gameDate, NEXT_ASSEMBLY_ELECTION);
+  const daysToPres = daysBetween(gameDate, NEXT_PRESIDENTIAL_ELECTION);
+  const homeName = owned?.homeConstituencyId
+    ? getConstituency(owned.homeConstituencyId)
+    : null;
+
+  const items: AgendaItem[] = [];
+  for (const m of unread) {
+    items.push({
+      kind: "Correspondence",
+      title: m.subject?.trim() || "Political message",
+      detail: "Unread",
+      href: "/messages",
+      urgent: true,
+    });
+  }
+  for (const v of openVotes) {
+    items.push({
+      kind: "Legislative vote",
+      title: `${v.shortCode}: ${v.title}`,
+      detail: "Floor vote open — cast your vote",
+      href: `/assembly/bills/${v.id}`,
+      urgent: true,
+    });
+  }
+  for (const c of myCandidacies) {
+    items.push({
+      kind: "Campaign",
+      title: c.title,
+      detail: "Active candidacy",
+      href: `/campaign/${c.electionId}`,
+      urgent: true,
+    });
+  }
+  for (const e of openElections) {
+    const status = deriveStatus({
+      electionId: e.id,
+      filingOpensAt: e.filingOpensAt,
+      filingClosesAt: e.filingClosesAt,
+      campaignOpensAt: e.campaignOpensAt,
+      campaignClosesAt: e.campaignClosesAt,
+      votingOpensAt: e.votingOpensAt,
+      votingClosesAt: e.votingClosesAt,
+      title: e.title,
+      seats: 1,
+    });
+    const cName = e.constituencyId ? getConstituency(e.constituencyId) : null;
+    items.push({
+      kind: "Election",
+      title: e.title,
+      detail: `${status}${cName ? ` · District ${cName.district_number}` : e.constituencyId ? ` · ${e.constituencyId}` : ""}`,
+      href: `/campaign/${e.id}`,
+      urgent: status === "campaign" || status === "filing" || status === "voting",
+    });
+  }
+  if (endorsementsIn > 0) {
+    items.push({
+      kind: "Endorsements",
+      title: `${endorsementsIn} active endorsement${endorsementsIn === 1 ? "" : "s"}`,
+      detail: "Support received",
+      href: owned ? `/politicians/${owned.slug}` : undefined,
+    });
+  }
+  for (const n of recentNotes.slice(0, 4)) {
+    items.push({
+      kind: "Notice",
+      title: n.type.replaceAll("_", " "),
+      detail: "Unread notification",
+    });
+  }
+  if (!owned) {
+    items.push({
+      kind: "Opportunity",
+      title: "Enter public life",
+      detail: "Create a politician to join parties, campaigns, and the Assembly",
+      href: "/create",
+      urgent: true,
+    });
+  }
+
+  const decisions = items.filter((i) => i.urgent);
+  const rest = items.filter((i) => !i.urgent);
 
   return (
     <GameShell
-      gameDateLabel={formatGameDate(SCENARIO_START_DATE)}
+      gameDateLabel={formatGameDate(gameDate)}
       player={{
         fullName: owned?.fullName ?? account.username,
         initials: (owned?.fullName ?? account.username).slice(0, 2).toUpperCase(),
-        partyShort: partyName?.slice(0, 3).toUpperCase() ?? null,
-        partyColor: "#5a7d8c",
-        constituencyLabel: null,
+        partyShort: partyShort,
+        partyColor: partyColor ?? "#5a7d8c",
+        constituencyLabel: seatLabel ?? homeName?.id ?? null,
       }}
     >
       <div className="lo-page-title">
         <p className="lo-eyebrow">Personal</p>
         <h1>Agenda</h1>
         <p className="lo-page-sub">
-          Signed in as {account.username}
-          {account.emailVerified ? "" : " · email not verified yet"}
+          {owned ? owned.fullName : account.username}
           {partyName ? ` · ${partyName}` : ""}
+          {seatLabel ? ` · ${seatLabel}` : ""}
+          {!account.emailVerified ? " · email not verified" : ""}
         </p>
       </div>
 
-      <div className="lo-card" style={{ marginBottom: 16 }}>
-        <h2 style={{ fontSize: "1rem", marginBottom: 8 }}>Your developments</h2>
-        <ul style={{ margin: 0, paddingLeft: 18, fontSize: "0.9rem", color: "var(--color-text-secondary)" }}>
-          {unread.length > 0 ? (
-            <li>
-              {unread.length} unread message{unread.length === 1 ? "" : "s"} —{" "}
-              <Link href="/messages">open inbox</Link>
-            </li>
+      <div className="lo-agenda-grid">
+        <section className="lo-agenda-main">
+          <h2 className="lo-agenda-heading">Pending</h2>
+          {decisions.length === 0 && rest.length === 0 ? (
+            <p className="lo-agenda-empty">No open items. The political calendar is quiet for now.</p>
           ) : (
-            <li>
-              No unread messages — <Link href="/messages">inbox</Link>
-            </li>
+            <ul className="lo-agenda-list">
+              {[...decisions, ...rest].map((item, i) => (
+                <li key={`${item.kind}-${i}`} className={item.urgent ? "lo-agenda-item is-urgent" : "lo-agenda-item"}>
+                  <span className="lo-agenda-kind">{item.kind}</span>
+                  {item.href ? (
+                    <Link href={item.href} className="lo-agenda-title">
+                      {item.title}
+                    </Link>
+                  ) : (
+                    <span className="lo-agenda-title">{item.title}</span>
+                  )}
+                  <span className="lo-agenda-detail">{item.detail}</span>
+                </li>
+              ))}
+            </ul>
           )}
-          {endorsementsIn > 0 ? <li>{endorsementsIn} active endorsement(s) received</li> : null}
-          {myCandidacies.map((c) => (
-            <li key={c.electionId}>
-              Campaigning: {c.title} — <Link href={`/campaign/${c.electionId}`}>campaign desk</Link>
-            </li>
-          ))}
-          {openElections.slice(0, 4).map((e) => {
-            const status = e.resolvedAt
-              ? "resolved"
-              : deriveStatus({
-                  electionId: e.id,
-                  filingOpensAt: e.filingOpensAt,
-                  filingClosesAt: e.filingClosesAt,
-                  campaignOpensAt: e.campaignOpensAt,
-                  campaignClosesAt: e.campaignClosesAt,
-                  votingOpensAt: e.votingOpensAt,
-                  votingClosesAt: e.votingClosesAt,
-                  title: e.title,
-                  seats: 1,
-                });
-            return (
-              <li key={e.id}>
-                Election {e.constituencyId} · {status} —{" "}
-                <Link href={`/campaign/${e.id}`}>{e.title}</Link>
-              </li>
-            );
-          })}
-          {recentNotes.slice(0, 3).map((n) => (
-            <li key={n.id}>Notification: {n.type.replaceAll("_", " ")}</li>
-          ))}
-          {!owned ? (
-            <li>Create a politician to enter parties, campaigns, and elections.</li>
-          ) : (
-            <li>
-              Actions replenish each tick ({WORLD_CONFIG.actions.standardActionsPerTick} standard).{" "}
-              <Link href="/parties">Parties</Link> · <Link href="/elections">Elections</Link>
-            </li>
-          )}
-        </ul>
-      </div>
+        </section>
 
-      <div className="lo-card" style={{ marginBottom: 16 }}>
-        <h2 style={{ fontSize: "1rem", marginBottom: 8 }}>Institutional calendar</h2>
-        <p style={{ margin: 0, fontSize: "0.88rem", color: "var(--color-text-muted)" }}>
-          Scenario {CANON_SCENARIO.id} · Assembly election in {daysToAssembly} game-days (
-          {formatGameDate(NEXT_ASSEMBLY_ELECTION)}); presidential in {daysToPres} (
-          {formatGameDate(NEXT_PRESIDENTIAL_ELECTION)}). {describeTimeMapping()}.
-        </p>
-      </div>
+        <aside className="lo-agenda-side">
+          <section className="lo-agenda-panel">
+            <h2 className="lo-agenda-heading">Office</h2>
+            {owned ? (
+              <>
+                <p className="lo-agenda-panel-lead">
+                  <Link href={`/politicians/${owned.slug}`}>{owned.fullName}</Link>
+                </p>
+                <p className="lo-agenda-meta">
+                  {seatLabel ? `Assembly ${seatLabel}` : "Not currently holding an Assembly seat"}
+                </p>
+                <p className="lo-agenda-meta">
+                  Actions / tick: {WORLD_CONFIG.actions.standardActionsPerTick}
+                </p>
+              </>
+            ) : (
+              <p className="lo-agenda-meta">No politician linked to this account.</p>
+            )}
+            <div className="lo-agenda-actions">
+              {!owned ? (
+                <Link href="/create" className="lo-btn lo-btn-primary">
+                  Create politician
+                </Link>
+              ) : (
+                <>
+                  <Link href="/assembly" className="lo-btn lo-btn-ghost">
+                    Assembly
+                  </Link>
+                  <Link href="/assembly/bills" className="lo-btn lo-btn-ghost">
+                    Bills
+                  </Link>
+                  <Link href="/messages" className="lo-btn lo-btn-ghost">
+                    Messages{unread.length ? ` (${unread.length})` : ""}
+                  </Link>
+                </>
+              )}
+            </div>
+          </section>
 
-      <div className="lo-card">
-        <h2 style={{ fontSize: "1rem", marginBottom: 8 }}>Your politician</h2>
-        {owned ? (
-          <p style={{ margin: "0 0 12px", fontSize: "0.88rem", color: "var(--color-text-muted)" }}>
-            <Link href={`/politicians/${owned.slug}`}>{owned.fullName}</Link>
-          </p>
-        ) : (
-          <p style={{ margin: "0 0 12px", fontSize: "0.88rem", color: "var(--color-text-muted)" }}>
-            No politician yet. Create one to enter public life.
-          </p>
-        )}
-        <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-          {!owned ? (
-            <Link href="/create" className="lo-btn lo-btn-primary">
-              Create politician
-            </Link>
-          ) : (
-            <>
-              <Link href={`/politicians/${owned.slug}`} className="lo-btn lo-btn-primary">
-                View profile
-              </Link>
-              <Link href="/parties" className="lo-btn lo-btn-ghost">
-                Parties
-              </Link>
-              <Link href="/messages" className="lo-btn lo-btn-ghost">
-                Messages
-              </Link>
-            </>
-          )}
+          <section className="lo-agenda-panel">
+            <h2 className="lo-agenda-heading">Calendar</h2>
+            <p className="lo-agenda-meta">
+              Scenario {CANON_SCENARIO.id}
+            </p>
+            <p className="lo-agenda-meta">
+              Next Assembly election: {formatGameDate(NEXT_ASSEMBLY_ELECTION)}
+              {Number.isFinite(daysToAssembly) ? ` (${daysToAssembly} mo)` : ""}
+            </p>
+            <p className="lo-agenda-meta">
+              Next presidential election: {formatGameDate(NEXT_PRESIDENTIAL_ELECTION)}
+              {Number.isFinite(daysToPres) ? ` (${daysToPres} mo)` : ""}
+            </p>
+            <p className="lo-agenda-meta">
+              Presidential term {WORLD_CONFIG.simulation.presidentialTermYears}y · Assembly{" "}
+              {WORLD_CONFIG.simulation.assemblyTermYears}y
+            </p>
+          </section>
+
           <form action={signOut}>
             <button type="submit" className="lo-btn lo-btn-ghost">
               Sign out
             </button>
           </form>
-        </div>
+        </aside>
       </div>
     </GameShell>
   );

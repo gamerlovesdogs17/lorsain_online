@@ -1,67 +1,113 @@
 import { GameShell } from "@/components/shell/GameShell";
 import { Hemicycle } from "@/components/assembly/Hemicycle";
-import { CANON_PARTIES, ASSEMBLY_SEAT_TOTAL, MAJORITY_THRESHOLD } from "@lorsain/content/parties";
 import { formatGameDate } from "@lorsain/sim-core";
-import { CANON_SCENARIO, SCENARIO_START_DATE } from "@lorsain/content/scenario";
+import { getLiveAssemblySnapshot } from "@/lib/assembly";
+import Link from "next/link";
 
-export default function AssemblyPage() {
-  const parties = CANON_PARTIES.map((p) => ({
+export const dynamic = "force-dynamic";
+
+export default async function AssemblyPage() {
+  const live = await getLiveAssemblySnapshot();
+  const parties = live.parties.map((p) => ({
     id: p.short,
     color: p.color,
-    seats: p.assembly_seats,
+    seats: p.seats,
   }));
 
-  const govBloc = CANON_PARTIES.filter((p) => ["LAB", "GRN", "PM"].includes(p.short));
-  const govSeats = govBloc.reduce((s, p) => s + p.assembly_seats, 0);
-  const shortfall = MAJORITY_THRESHOLD - govSeats;
+  const largest = live.parties[0];
+  const opposition = live.parties.slice(1);
+  const oppositionSeats = opposition.reduce((s, p) => s + p.seats, 0);
 
   return (
-    <GameShell gameDateLabel={formatGameDate(SCENARIO_START_DATE)}>
+    <GameShell gameDateLabel={formatGameDate(live.gameDate)}>
       <div className="lo-page-title">
         <p className="lo-eyebrow">National Assembly of Terena</p>
         <h1>The Chamber</h1>
         <p className="lo-page-sub">
-          {ASSEMBLY_SEAT_TOTAL} seats · Majority {MAJORITY_THRESHOLD} · Scenario {CANON_SCENARIO.id} ·
-          Term ends {formatGameDate(CANON_SCENARIO.assembly.term_end)}
+          {live.occupiedSeats}/{live.totalSeats} seated · Majority {live.majorityThreshold}
+          {live.vacantSeats > 0 ? ` · ${live.vacantSeats} vacant` : ""} · Live institutional membership
         </p>
       </div>
 
       <div className="lo-stage">
         <div className="lo-stage-header">
           <span>National Assembly · Republic of Terena</span>
-          <span>{formatGameDate(SCENARIO_START_DATE)}</span>
+          <span>{formatGameDate(live.gameDate)}</span>
         </div>
-        <Hemicycle parties={parties} />
-        <p className="lo-stage-note">
-          Government bloc (LAB + GRN + PM): <strong>{govSeats}</strong> ·
-          {shortfall > 0
-            ? <> {shortfall} short of majority</>
-            : <> at or above majority</>}
-        </p>
+        {parties.length > 0 ? (
+          <Hemicycle parties={parties} />
+        ) : (
+          <p className="lo-stage-note">
+            Assembly seats are not seeded yet. Run the canonical seed to load the 420-member chamber.
+          </p>
+        )}
         <div className="lo-stage-legend">
-          {CANON_PARTIES.map((p) => (
-            <span key={p.id} className="lo-legend-item">
+          {live.parties.map((p) => (
+            <span key={p.canonId} className="lo-legend-item">
               <span className="lo-party-dot" style={{ background: p.color }} />
-              {p.short} <strong>{p.assembly_seats}</strong>
+              {p.short} <strong>{p.seats}</strong>
             </span>
           ))}
         </div>
       </div>
 
-      <div className="lo-card" style={{ marginTop: 16 }}>
-        <h2 style={{ fontSize: "0.85rem", marginBottom: 8 }}>Seat composition</h2>
-        <div className="lo-seat-bar" aria-hidden>
-          {CANON_PARTIES.map((p) => (
-            <div
-              key={p.id}
-              title={`${p.name}: ${p.assembly_seats}`}
-              style={{ flex: `0 0 ${(p.assembly_seats / ASSEMBLY_SEAT_TOTAL) * 100}%`, background: p.color }}
-            />
-          ))}
-        </div>
-        <p style={{ margin: "10px 0 0", fontSize: "0.8rem", color: "var(--color-text-muted)" }}>
-          Read-only composition from canon seed. Live vote queues and bill lifecycle arrive in a later Phase 1 slice.
-        </p>
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
+          gap: 16,
+          marginTop: 16,
+        }}
+      >
+        <section className="lo-card">
+          <h2 style={{ fontSize: "0.85rem", marginBottom: 8 }}>Leadership</h2>
+          <p style={{ margin: 0, fontSize: "0.9rem" }}>
+            Speaker:{" "}
+            {live.speaker ? (
+              <Link href={`/politicians/${live.speaker.slug}`}>{live.speaker.fullName}</Link>
+            ) : (
+              <em>vacant</em>
+            )}
+          </p>
+          <p style={{ margin: "6px 0 0", fontSize: "0.9rem" }}>
+            President:{" "}
+            {live.president ? (
+              <Link href={`/politicians/${live.president.slug}`}>{live.president.fullName}</Link>
+            ) : (
+              <em>vacant</em>
+            )}
+          </p>
+        </section>
+
+        <section className="lo-card">
+          <h2 style={{ fontSize: "0.85rem", marginBottom: 8 }}>Balance</h2>
+          {largest ? (
+            <p style={{ margin: 0, fontSize: "0.9rem" }}>
+              Largest party: <strong>{largest.short}</strong> ({largest.seats}) · Others{" "}
+              {oppositionSeats}
+              {largest.seats >= live.majorityThreshold
+                ? " · holds majority"
+                : ` · ${live.majorityThreshold - largest.seats} short of majority alone`}
+            </p>
+          ) : (
+            <p style={{ margin: 0, fontSize: "0.9rem" }}>No seated parties.</p>
+          )}
+          <p style={{ margin: "8px 0 0", fontSize: "0.8rem", color: "var(--color-text-muted)" }}>
+            Composition is read from live assembly_seats. Party seat totals update after elections,
+            resignations, and vacancies — not from static scenario constants.
+          </p>
+        </section>
+
+        <section className="lo-card">
+          <h2 style={{ fontSize: "0.85rem", marginBottom: 8 }}>Legislative business</h2>
+          <p style={{ margin: 0, fontSize: "0.9rem" }}>
+            <Link href="/assembly/bills">Bills &amp; votes</Link>
+          </p>
+          <p style={{ margin: "6px 0 0", fontSize: "0.8rem", color: "var(--color-text-muted)" }}>
+            Eligible members may introduce legislation. Presidential signature completes the ordinary
+            bill lifecycle (Phase 2C).
+          </p>
+        </section>
       </div>
     </GameShell>
   );

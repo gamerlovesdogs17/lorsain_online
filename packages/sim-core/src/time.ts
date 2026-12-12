@@ -71,6 +71,11 @@ export function presidentialTermTicks(): number {
   return WORLD_CONFIG.simulation.ticksPerPresidentialTerm;
 }
 
+/** Assembly term in ticks. Canon: 4 years × 12 months/tick = 48 ticks ≈ 48 real days. */
+export function assemblyTermTicks(): number {
+  return WORLD_CONFIG.simulation.ticksPerAssemblyTerm;
+}
+
 /** Schedule helpers for institutional deadlines anchored in real time. */
 export function addRealDaysIso(from = new Date(), days: number): string {
   return new Date(from.getTime() + days * 86_400_000).toISOString();

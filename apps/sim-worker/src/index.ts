@@ -1,29 +1,19 @@
 /**
- * Simulation worker — Phase 2.
- * Processes pending sim_commands idempotently, advances world_state,
- * and resolves elections whose voting windows have closed (offline-safe).
- * Restart-safe: unfinished work remains pending until claimed.
- * Dev: WORKER_INTERVAL_MS / MANUAL_TICK=1 for accelerated/manual progression.
- * Production never enables DEV_FAST_ELECTIONS / accelerated ticks for ordinary users.
+ * Simulation worker — Phase 2B hardening.
+ *
+ * CRITICAL (DEF-001): Worker poll interval ≠ simulation tick advance.
+ * - Poll frequently for due elections / commands.
+ * - Advance the in-game calendar only when a scheduled daily tick is due (UTC),
+ *   or via authorized manual_tick / advance_tick commands in non-production.
+ *
+ * DEF-002: Unknown command types fail (not silent success).
+ * DEF-003: Stranded "processing" commands older than STALE_MS are requeued.
  */
 import { createDb } from "@lorsain/db";
-import {
-  candidacies,
-  electionElectorates,
-  electionWindows,
-  elections,
-  officeHolders,
-  simCommands,
-  worldState,
-} from "@lorsain/db/schema";
-import {
-  advanceGameDateByTicks,
-  countStv,
-  generateHiddenBallots,
-  normalizeSupport,
-  pollFromHidden,
-  type ElectorateState,
-} from "@lorsain/sim-core";
+import { elections, electionWindows, simCommands, worldState } from "@lorsain/db/schema";
+import { resolveElectionAuthoritative } from "@lorsain/db/services/resolve-election";
+import { advanceGameDateByTicks, nextScheduledTickAfter } from "@lorsain/sim-core";
+import { WORLD_CONFIG } from "@lorsain/content/world-config";
 import { and, eq, isNull, lt, ne } from "drizzle-orm";
 
 const url = process.env.DATABASE_URL;
@@ -32,146 +22,160 @@ if (!url) {
   process.exit(1);
 }
 
-if (process.env.NODE_ENV === "production" && process.env.DEV_FAST_ELECTIONS === "true") {
+const isProd = process.env.NODE_ENV === "production";
+
+if (isProd && process.env.DEV_FAST_ELECTIONS === "true") {
   console.error("[sim-worker] DEV_FAST_ELECTIONS must not be enabled in production");
+  process.exit(1);
+}
+if (isProd && process.env.ALLOW_ACCELERATED_TICKS === "true") {
+  console.error("[sim-worker] ALLOW_ACCELERATED_TICKS must not be enabled in production");
   process.exit(1);
 }
 
 const db = createDb(url);
-const INTERVAL_MS = Number(process.env.WORKER_INTERVAL_MS ?? 5000);
-const MANUAL_ONLY = process.env.MANUAL_TICK === "1";
 
-async function advanceWorld() {
-  const ws = await db.select().from(worldState).limit(1);
-  if (!ws[0]) return null;
-  const nextTick = ws[0].tickIndex + 1;
-  const nextDate = advanceGameDateByTicks(ws[0].gameDate, 1);
-  await db
+/** How often the worker wakes to poll — NOT how often the world advances. */
+const POLL_INTERVAL_MS = Number(process.env.WORKER_POLL_INTERVAL_MS ?? process.env.WORKER_INTERVAL_MS ?? 5000);
+const STALE_COMMAND_MS = Number(process.env.STALE_COMMAND_MS ?? 5 * 60_000);
+const MAX_CATCHUP_TICKS = Number(process.env.MAX_CATCHUP_TICKS ?? (isProd ? 3 : 24));
+const ALLOW_MANUAL_TICKS = !isProd || process.env.ALLOW_ADMIN_MANUAL_TICKS === "true";
+const WORKER_ID = process.env.WORKER_ID ?? `worker-${process.pid}-${Date.now().toString(36)}`;
+
+let loopRunning = false;
+
+type TickMeta = {
+  tickLockUntil?: string;
+  tickLockHolder?: string;
+  nextTickDueAt?: string;
+};
+
+function readMeta(raw: unknown): TickMeta {
+  if (raw && typeof raw === "object") return raw as TickMeta;
+  return {};
+}
+
+/** Requeue stranded processing commands (DEF-003). */
+async function recoverStaleCommands() {
+  const cutoff = new Date(Date.now() - STALE_COMMAND_MS);
+  const result = await db
+    .update(simCommands)
+    .set({ status: "pending", errorMessage: "requeued_after_stale_processing" })
+    .where(and(eq(simCommands.status, "processing"), lt(simCommands.createdAt, cutoff)))
+    .returning({ id: simCommands.id });
+  if (result.length) {
+    console.warn(`[sim-worker] requeued ${result.length} stale processing command(s)`);
+  }
+}
+
+/**
+ * Advance at most one scheduled daily tick if due.
+ * Uses optimistic lock via metadata.tickLockUntil + expected tickIndex.
+ */
+async function maybeAdvanceScheduledTick(): Promise<{
+  advanced: boolean;
+  tickIndex?: number;
+  gameDate?: string;
+  reason?: string;
+}> {
+  const rows = await db.select().from(worldState).limit(1);
+  const ws = rows[0];
+  if (!ws) return { advanced: false, reason: "no_world" };
+
+  const meta = readMeta(ws.metadata);
+  const now = new Date();
+
+  // Determine due time: prefer persisted nextTickDueAt, else derive from lastTickAt / schedule
+  let dueAt: Date;
+  if (meta.nextTickDueAt) {
+    dueAt = new Date(meta.nextTickDueAt);
+  } else if (ws.lastTickAt) {
+    dueAt = nextScheduledTickAfter(new Date(ws.lastTickAt));
+  } else {
+    dueAt = nextScheduledTickAfter(new Date(ws.realEpochStartedAt));
+  }
+
+  if (now.getTime() < dueAt.getTime()) {
+    return { advanced: false, reason: "not_due", tickIndex: ws.tickIndex, gameDate: ws.gameDate };
+  }
+
+  // Active lock held by another worker?
+  if (meta.tickLockUntil && meta.tickLockHolder && meta.tickLockHolder !== WORKER_ID) {
+    if (new Date(meta.tickLockUntil).getTime() > now.getTime()) {
+      return { advanced: false, reason: "locked" };
+    }
+  }
+
+  const lockUntil = new Date(now.getTime() + 60_000).toISOString();
+  const nextTick = ws.tickIndex + 1;
+  const nextDate = advanceGameDateByTicks(ws.gameDate, 1);
+  const nextDue = nextScheduledTickAfter(now).toISOString();
+
+  const claimed = await db
     .update(worldState)
     .set({
       tickIndex: nextTick,
       gameDate: nextDate,
-      lastTickAt: new Date().toISOString(),
+      lastTickAt: now.toISOString(),
+      metadata: {
+        ...meta,
+        tickLockHolder: WORKER_ID,
+        tickLockUntil: lockUntil,
+        nextTickDueAt: nextDue,
+        lastTickWorker: WORKER_ID,
+      },
     })
-    .where(eq(worldState.id, ws[0].id));
-  return { tickIndex: nextTick, gameDate: nextDate };
+    .where(and(eq(worldState.id, ws.id), eq(worldState.tickIndex, ws.tickIndex)))
+    .returning({ tickIndex: worldState.tickIndex, gameDate: worldState.gameDate });
+
+  if (!claimed[0]) {
+    return { advanced: false, reason: "lost_race" };
+  }
+
+  return {
+    advanced: true,
+    tickIndex: claimed[0].tickIndex,
+    gameDate: claimed[0].gameDate,
+  };
 }
 
-/** Resolve elections past voting close — does not require any player online. */
+/** Catch up a bounded number of missed daily ticks. */
+async function catchUpMissedTicks() {
+  let advanced = 0;
+  for (let i = 0; i < MAX_CATCHUP_TICKS; i++) {
+    const result = await maybeAdvanceScheduledTick();
+    if (!result.advanced) break;
+    advanced += 1;
+    console.log(`[sim-worker] daily tick → ${result.tickIndex} ${result.gameDate}`);
+  }
+  return advanced;
+}
+
 async function processDueElections() {
   const now = new Date();
   const due = await db
-    .select({
-      electionId: electionWindows.electionId,
-      seats: electionWindows.seats,
-      votingClosesAt: electionWindows.votingClosesAt,
-    })
+    .select({ electionId: electionWindows.electionId })
     .from(electionWindows)
     .innerJoin(elections, eq(electionWindows.electionId, elections.id))
-    .where(and(lt(electionWindows.votingClosesAt, now), isNull(elections.resolvedAt), ne(elections.status, "resolved")))
+    .where(
+      and(
+        lt(electionWindows.votingClosesAt, now),
+        isNull(elections.resolvedAt),
+        ne(elections.status, "resolved"),
+        ne(elections.status, "counting"),
+      ),
+    )
     .limit(10);
 
   let resolved = 0;
   for (const row of due) {
-    try {
-      // Optimistic claim
-      const claimed = await db
-        .update(elections)
-        .set({ status: "counting" })
-        .where(and(eq(elections.id, row.electionId), isNull(elections.resolvedAt)))
-        .returning({ id: elections.id, officeId: elections.officeId, simSeed: elections.simSeed, constituencyId: elections.constituencyId });
-      if (!claimed[0]) continue;
-
-      const election = claimed[0];
-      const cands = await db
-        .select({
-          id: candidacies.id,
-          politicianId: candidacies.politicianId,
-        })
-        .from(candidacies)
-        .where(and(eq(candidacies.electionId, row.electionId), isNull(candidacies.withdrewAt)));
-
-      const order = cands.map((c) => c.politicianId);
-      const elec = await db
-        .select()
-        .from(electionElectorates)
-        .where(eq(electionElectorates.electionId, row.electionId))
-        .limit(1);
-      const state = (elec[0]?.hiddenState ?? {
-        support: Object.fromEntries(order.map((id) => [id, 1 / Math.max(1, order.length)])),
-        salience: 0.5,
-        seed: election.simSeed ?? 1,
-      }) as ElectorateState;
-
-      const support = { ...state.support };
-      for (const id of order) support[id] = support[id] ?? 0.05;
-      const normalized = { ...state, support: normalizeSupport(support) };
-      const ballots = generateHiddenBallots(normalized, order, 2000);
-      const result = countStv({ seats: row.seats, ballots, candidateOrder: order });
-
-      let place = 1;
-      for (const pid of result.elected) {
-        await db
-          .update(candidacies)
-          .set({ finishedPlace: place, votesReceived: Math.round((result.finalTallies[pid] ?? 0) * 10) })
-          .where(and(eq(candidacies.electionId, row.electionId), eq(candidacies.politicianId, pid)));
-        place += 1;
-      }
-      for (const c of cands) {
-        if (!result.elected.includes(c.politicianId)) {
-          await db
-            .update(candidacies)
-            .set({
-              finishedPlace: place,
-              votesReceived: Math.round((result.finalTallies[c.politicianId] ?? 0) * 10),
-            })
-            .where(eq(candidacies.id, c.id));
-          place += 1;
-        }
-      }
-
-      if (election.officeId) {
-        for (const pid of result.elected) {
-          await db.insert(officeHolders).values({
-            politicianId: pid,
-            officeId: election.officeId,
-            assumedAt: new Date(),
-            assumptionReason: "election",
-          });
-        }
-      }
-
-      const poll = pollFromHidden(normalized, order);
-      await db
-        .update(elections)
-        .set({
-          status: "resolved",
-          resolvedAt: new Date(),
-          resultSummary: {
-            quota: result.quota,
-            elected: result.elected,
-            rounds: result.rounds.slice(0, 40),
-            finalPoll: poll.shares,
-            moe: poll.marginOfError,
-            seats: row.seats,
-            constituencyId: election.constituencyId,
-            processedBy: "sim-worker",
-          },
-        })
-        .where(eq(elections.id, row.electionId));
-      resolved += 1;
-    } catch (err) {
-      console.error("[sim-worker] election resolve failed", row.electionId, err);
-      await db
-        .update(elections)
-        .set({ status: "awaiting_count" })
-        .where(and(eq(elections.id, row.electionId), isNull(elections.resolvedAt)));
-    }
+    const result = await resolveElectionAuthoritative(db, row.electionId, WORKER_ID);
+    if (result.ok && !result.alreadyResolved) resolved += 1;
+    if (!result.ok) console.error("[sim-worker] election resolve failed", row.electionId, result.error);
   }
   return resolved;
 }
 
-/** Advance derived election status labels without resolving. */
 async function refreshElectionStatuses() {
   const open = await db
     .select({
@@ -202,6 +206,8 @@ async function refreshElectionStatuses() {
 }
 
 async function processPendingCommands() {
+  await recoverStaleCommands();
+
   const pending = await db
     .select()
     .from(simCommands)
@@ -218,38 +224,84 @@ async function processPendingCommands() {
       if (!claimed[0]) continue;
 
       if (cmd.type === "manual_tick" || cmd.type === "advance_tick") {
-        const advanced = await advanceWorld();
+        if (!ALLOW_MANUAL_TICKS) {
+          await db
+            .update(simCommands)
+            .set({
+              status: "failed",
+              processedAt: new Date(),
+              errorMessage: "manual ticks forbidden in this environment",
+            })
+            .where(eq(simCommands.id, cmd.id));
+          continue;
+        }
+        // Manual ticks force one calendar advance regardless of schedule (dev/admin only)
+        const rows = await db.select().from(worldState).limit(1);
+        const ws = rows[0];
+        if (!ws) throw new Error("no world");
+        const nextTick = ws.tickIndex + 1;
+        const nextDate = advanceGameDateByTicks(ws.gameDate, 1);
+        const now = new Date();
+        await db
+          .update(worldState)
+          .set({
+            tickIndex: nextTick,
+            gameDate: nextDate,
+            lastTickAt: now.toISOString(),
+            metadata: {
+              ...readMeta(ws.metadata),
+              nextTickDueAt: nextScheduledTickAfter(now).toISOString(),
+              lastManualTick: true,
+              lastTickWorker: WORKER_ID,
+            },
+          })
+          .where(and(eq(worldState.id, ws.id), eq(worldState.tickIndex, ws.tickIndex)));
         await db
           .update(simCommands)
           .set({
             status: "done",
             processedAt: new Date(),
-            result: { ok: true, type: cmd.type, ...advanced },
+            result: { ok: true, type: cmd.type, tickIndex: nextTick, gameDate: nextDate },
           })
           .where(eq(simCommands.id, cmd.id));
         continue;
       }
 
       if (cmd.type === "resolve_election") {
-        // Only resolves elections whose voting window has already closed.
-        const count = await processDueElections();
-        await db
-          .update(simCommands)
-          .set({
-            status: "done",
-            processedAt: new Date(),
-            result: { ok: true, type: cmd.type, resolved: count },
-          })
-          .where(eq(simCommands.id, cmd.id));
+        const payload = (cmd.payload ?? {}) as { electionId?: string };
+        if (payload.electionId) {
+          const result = await resolveElectionAuthoritative(db, payload.electionId, WORKER_ID);
+          await db
+            .update(simCommands)
+            .set({
+              status: result.ok ? "done" : "failed",
+              processedAt: new Date(),
+              result,
+              errorMessage: result.ok ? null : result.error,
+            })
+            .where(eq(simCommands.id, cmd.id));
+        } else {
+          const count = await processDueElections();
+          await db
+            .update(simCommands)
+            .set({
+              status: "done",
+              processedAt: new Date(),
+              result: { ok: true, type: cmd.type, resolved: count },
+            })
+            .where(eq(simCommands.id, cmd.id));
+        }
         continue;
       }
 
+      // DEF-002: unknown types must fail
       await db
         .update(simCommands)
         .set({
-          status: "done",
+          status: "failed",
           processedAt: new Date(),
-          result: { ok: true, type: cmd.type },
+          errorMessage: `unknown_command_type:${cmd.type}`,
+          result: { ok: false, type: cmd.type },
         })
         .where(eq(simCommands.id, cmd.id));
     } catch (err) {
@@ -267,42 +319,34 @@ async function processPendingCommands() {
   return pending.length;
 }
 
-async function processTick() {
-  const pendingCount = await processPendingCommands();
-  await refreshElectionStatuses();
-  const electionsResolved = await processDueElections();
-  let advanced = null as Awaited<ReturnType<typeof advanceWorld>>;
-  if (!MANUAL_ONLY) {
-    advanced = await advanceWorld();
+async function processLoop() {
+  if (loopRunning) {
+    console.warn("[sim-worker] overlapping poll skipped");
+    return;
   }
-  console.log(
-    `[sim-worker] commands=${pendingCount} elections=${electionsResolved} tick=${advanced?.tickIndex ?? "manual"} date=${advanced?.gameDate ?? "-"}`,
-  );
+  loopRunning = true;
+  try {
+    const pendingCount = await processPendingCommands();
+    await refreshElectionStatuses();
+    const electionsResolved = await processDueElections();
+    const ticks = await catchUpMissedTicks();
+    console.log(
+      `[sim-worker] poll commands=${pendingCount} elections=${electionsResolved} ticksAdvanced=${ticks} schedule=${WORLD_CONFIG.tick.scheduledAtUtc} UTC`,
+    );
+  } finally {
+    loopRunning = false;
+  }
 }
 
 console.log(
-  "[sim-worker] starting — interval",
-  INTERVAL_MS,
-  "ms",
-  MANUAL_ONLY ? "(manual ticks only)" : "(auto advance)",
+  `[sim-worker] starting worker=${WORKER_ID} poll=${POLL_INTERVAL_MS}ms ` +
+    `dailyTick@${WORLD_CONFIG.tick.scheduledAtUtc}UTC prod=${isProd} manualTicks=${ALLOW_MANUAL_TICKS}`,
 );
 
-if (MANUAL_ONLY) {
-  await processPendingCommands();
-  await refreshElectionStatuses();
-  await processDueElections();
-  setInterval(() => {
-    processPendingCommands()
-      .then(() => refreshElectionStatuses())
-      .then(() => processDueElections())
-      .catch((err) => console.error("[sim-worker]", err));
-  }, INTERVAL_MS);
-} else {
-  await processTick();
-  setInterval(() => {
-    processTick().catch((err) => console.error("[sim-worker]", err));
-  }, INTERVAL_MS);
-}
+await processLoop();
+setInterval(() => {
+  processLoop().catch((err) => console.error("[sim-worker]", err));
+}, POLL_INTERVAL_MS);
 
 process.on("SIGINT", () => {
   console.log("[sim-worker] shutdown");

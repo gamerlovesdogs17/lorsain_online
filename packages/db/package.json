@@ -9,7 +9,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./schema": "./src/schema/index.ts",
-    "./drizzle": "./src/drizzle.ts"
+    "./drizzle": "./src/drizzle.ts",
+    "./services/resolve-election": "./src/services/resolve-election.ts"
   },
   "scripts": {
     "generate": "drizzle-kit generate",
@@ -21,6 +22,7 @@
   },
   "dependencies": {
     "@lorsain/content": "workspace:*",
+    "@lorsain/sim-core": "workspace:*",
     "@lorsain/types": "workspace:*",
     "drizzle-orm": "^0.40.1",
     "postgres": "^3.4.5",

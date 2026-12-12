@@ -4,17 +4,14 @@ import {
   electionElectorates,
   electionWindows,
   elections,
-  officeHolders,
   offices,
   partyMemberships,
-  partyNominations,
   politicians,
   worldState,
 } from "@lorsain/db/schema";
 import {
+  baselineSupportForCandidates,
   applyCampaignEffect,
-  generateHiddenBallots,
-  countStv,
   normalizeSupport,
   pollFromHidden,
   type CampaignActionType,
@@ -27,6 +24,8 @@ import { WORLD_CONFIG } from "@lorsain/content/world-config";
 import { getConstituency } from "@lorsain/content/geography";
 import { getDb } from "@/lib/db";
 import { politicianActionAllowances, campaignActionLog } from "@lorsain/db/schema";
+import { resolveElectionAuthoritative } from "@lorsain/db/services/resolve-election";
+import { sql } from "@lorsain/db/drizzle";
 
 /** Phase 2 MVP election type: single-constituency Assembly STV contest. */
 export const MVP_ELECTION_TYPE = "assembly_stv_constituency";
@@ -85,6 +84,16 @@ export async function createConstituencyElection(opts: {
     officeId = created[0]!.id;
   }
 
+  // Deterministic seed from world tick + constituency (DEF-006) — not Date.now()
+  const wsSeed = await db.select().from(worldState).limit(1);
+  const worldTick = wsSeed[0]?.tickIndex ?? 0;
+  let h = 2166136261 ^ worldTick;
+  for (let i = 0; i < opts.constituencyId.length; i++) {
+    h ^= opts.constituencyId.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  const simSeed = (h >>> 0) % 1_000_000_000;
+
   const el = await db
     .insert(elections)
     .values({
@@ -93,7 +102,7 @@ export async function createConstituencyElection(opts: {
       constituencyId: opts.constituencyId,
       scheduledAt: votingCloses,
       status: "filing",
-      simSeed: (Date.now() % 1_000_000) ^ opts.constituencyId.charCodeAt(1),
+      simSeed,
     })
     .returning();
 
@@ -157,15 +166,25 @@ export async function ensureActionAllowance(politicianId: string) {
 
 export async function spendAction(politicianId: string, cost: number) {
   const allowance = await ensureActionAllowance(politicianId);
-  if (allowance.spent + cost > allowance.granted) {
+  const db = getDb();
+  // Atomic conditional spend — prevents concurrent overspend (DEF-007 family)
+  const updated = await db
+    .update(politicianActionAllowances)
+    .set({
+      spent: sql`${politicianActionAllowances.spent} + ${cost}`,
+      updatedAt: new Date(),
+    })
+    .where(
+      and(
+        eq(politicianActionAllowances.id, allowance.id),
+        sql`${politicianActionAllowances.spent} + ${cost} <= ${politicianActionAllowances.granted}`,
+      ),
+    )
+    .returning({ spent: politicianActionAllowances.spent, granted: politicianActionAllowances.granted });
+  if (!updated[0]) {
     return { ok: false as const, reason: "no_actions" };
   }
-  const db = getDb();
-  await db
-    .update(politicianActionAllowances)
-    .set({ spent: allowance.spent + cost, updatedAt: new Date() })
-    .where(eq(politicianActionAllowances.id, allowance.id));
-  return { ok: true as const, remaining: allowance.granted - allowance.spent - cost };
+  return { ok: true as const, remaining: updated[0].granted - updated[0].spent };
 }
 
 export async function fileCandidacy(opts: {
@@ -214,7 +233,11 @@ export async function fileCandidacy(opts: {
     })
     .returning();
 
-  // Init hidden support entry
+  // Rebuild baselines from the full field — filing order invariant (DEF-005)
+  const field = await db
+    .select({ politicianId: candidacies.politicianId })
+    .from(candidacies)
+    .where(and(eq(candidacies.electionId, opts.electionId), isNull(candidacies.withdrewAt)));
   const elec = await db
     .select()
     .from(electionElectorates)
@@ -222,15 +245,18 @@ export async function fileCandidacy(opts: {
     .limit(1);
   if (elec[0]) {
     const state = elec[0].hiddenState as ElectorateState;
-    const support = { ...(state.support ?? {}) };
-    support[opts.politicianId] = support[opts.politicianId] ?? 0.08 + Math.random() * 0.05;
+    const seed = state.seed ?? election.simSeed ?? 1;
+    const support = baselineSupportForCandidates(
+      field.map((c) => c.politicianId),
+      seed,
+    );
     await db
       .update(electionElectorates)
       .set({
         hiddenState: {
           ...state,
-          support: normalizeSupport(support),
-          seed: state.seed ?? election.simSeed ?? 1,
+          support,
+          seed,
           salience: state.salience ?? 0.55,
         },
         updatedAt: new Date(),
@@ -248,6 +274,17 @@ export async function runCampaignAction(opts: {
   idempotencyKey: string;
 }) {
   const db = getDb();
+
+  // Fast idempotent short-circuit before any mutation
+  const priorKey = await db
+    .select({ id: campaignActionLog.id })
+    .from(campaignActionLog)
+    .where(eq(campaignActionLog.idempotencyKey, opts.idempotencyKey))
+    .limit(1);
+  if (priorKey[0]) {
+    return { ok: true as const, remainingActions: undefined, duplicate: true as const };
+  }
+
   const win = await db
     .select()
     .from(electionWindows)
@@ -270,10 +307,7 @@ export async function runCampaignAction(opts: {
     .limit(1);
   if (!cand[0]) return { ok: false as const, error: "Not a candidate" };
 
-  const spent = await spendAction(opts.politicianId, WORLD_CONFIG.actions.defaultActionCost);
-  if (!spent.ok) return { ok: false as const, error: "No actions remaining this tick" };
-
-  const prior = await db
+  const priorSameType = await db
     .select()
     .from(campaignActionLog)
     .where(
@@ -284,147 +318,108 @@ export async function runCampaignAction(opts: {
       ),
     );
 
-  const ws = await db.select().from(worldState).limit(1);
+  const cost = WORLD_CONFIG.actions.defaultActionCost;
+
   try {
-    await db.insert(campaignActionLog).values({
-      electionId: opts.electionId,
-      politicianId: opts.politicianId,
-      actionType: opts.action,
-      cost: WORLD_CONFIG.actions.defaultActionCost,
-      tickIndex: ws[0]?.tickIndex ?? 0,
-      idempotencyKey: opts.idempotencyKey,
-      payload: {},
+    const remaining = await db.transaction(async (tx) => {
+      const ws = await tx.select().from(worldState).limit(1);
+      const tick = ws[0]?.tickIndex ?? 0;
+
+      // DEF-004: claim idempotency key first inside the transaction
+      try {
+        await tx.insert(campaignActionLog).values({
+          electionId: opts.electionId,
+          politicianId: opts.politicianId,
+          actionType: opts.action,
+          cost,
+          tickIndex: tick,
+          idempotencyKey: opts.idempotencyKey,
+          payload: {},
+        });
+      } catch {
+        return { duplicate: true as const, remaining: undefined as number | undefined };
+      }
+
+      await ensureActionAllowance(opts.politicianId);
+      const allowance = await tx
+        .select()
+        .from(politicianActionAllowances)
+        .where(
+          and(
+            eq(politicianActionAllowances.politicianId, opts.politicianId),
+            eq(politicianActionAllowances.tickIndex, tick),
+          ),
+        )
+        .limit(1);
+      if (!allowance[0]) throw new Error("missing allowance");
+
+      const spentRows = await tx
+        .update(politicianActionAllowances)
+        .set({
+          spent: sql`${politicianActionAllowances.spent} + ${cost}`,
+          updatedAt: new Date(),
+        })
+        .where(
+          and(
+            eq(politicianActionAllowances.id, allowance[0].id),
+            sql`${politicianActionAllowances.spent} + ${cost} <= ${politicianActionAllowances.granted}`,
+          ),
+        )
+        .returning({
+          spent: politicianActionAllowances.spent,
+          granted: politicianActionAllowances.granted,
+        });
+      if (!spentRows[0]) {
+        throw new Error("no_actions");
+      }
+
+      const elec = await tx
+        .select()
+        .from(electionElectorates)
+        .where(eq(electionElectorates.electionId, opts.electionId))
+        .limit(1);
+      if (elec[0]) {
+        const state = elec[0].hiddenState as ElectorateState;
+        const next = applyCampaignEffect(
+          {
+            support: state.support ?? {},
+            salience: state.salience ?? 0.55,
+            seed: state.seed ?? 1,
+          },
+          opts.politicianId,
+          opts.action,
+          priorSameType.length,
+        );
+        await tx
+          .update(electionElectorates)
+          .set({ hiddenState: next, updatedAt: new Date() })
+          .where(eq(electionElectorates.electionId, opts.electionId));
+      }
+
+      return {
+        duplicate: false as const,
+        remaining: spentRows[0].granted - spentRows[0].spent,
+      };
     });
-  } catch {
-    return { ok: false as const, error: "Duplicate action" };
-  }
 
-  const elec = await db
-    .select()
-    .from(electionElectorates)
-    .where(eq(electionElectorates.electionId, opts.electionId))
-    .limit(1);
-  if (elec[0]) {
-    const state = elec[0].hiddenState as ElectorateState;
-    const next = applyCampaignEffect(
-      {
-        support: state.support ?? {},
-        salience: state.salience ?? 0.55,
-        seed: state.seed ?? 1,
-      },
-      opts.politicianId,
-      opts.action,
-      prior.length,
-    );
-    await db
-      .update(electionElectorates)
-      .set({ hiddenState: next, updatedAt: new Date() })
-      .where(eq(electionElectorates.electionId, opts.electionId));
+    if (remaining.duplicate) {
+      return { ok: true as const, remainingActions: remaining.remaining, duplicate: true as const };
+    }
+    return { ok: true as const, remainingActions: remaining.remaining };
+  } catch (err) {
+    if (err instanceof Error && err.message === "no_actions") {
+      return { ok: false as const, error: "No actions remaining this tick" };
+    }
+    // Unique violation on idempotency key under race
+    return { ok: true as const, remainingActions: undefined, duplicate: true as const };
   }
-
-  return { ok: true as const, remainingActions: spent.remaining };
 }
 
+/** Prefer worker-owned resolution; this path uses the same authoritative service. */
 export async function resolveElection(electionId: string) {
   const db = getDb();
-  const el = await db.select().from(elections).where(eq(elections.id, electionId)).limit(1);
-  const election = el[0];
-  if (!election) throw new Error("missing election");
-  if (election.resolvedAt) return election;
-
-  const win = await db
-    .select()
-    .from(electionWindows)
-    .where(eq(electionWindows.electionId, electionId))
-    .limit(1);
-  const windows = win[0];
-  if (!windows) throw new Error("missing windows");
-  if (Date.now() < windows.votingClosesAt.getTime()) {
-    throw new Error("Voting still open");
-  }
-
-  const cands = await db
-    .select({
-      id: candidacies.id,
-      politicianId: candidacies.politicianId,
-      fullName: politicians.fullName,
-    })
-    .from(candidacies)
-    .innerJoin(politicians, eq(candidacies.politicianId, politicians.id))
-    .where(and(eq(candidacies.electionId, electionId), isNull(candidacies.withdrewAt)));
-
-  const order = cands.map((c) => c.politicianId);
-  const elec = await db
-    .select()
-    .from(electionElectorates)
-    .where(eq(electionElectorates.electionId, electionId))
-    .limit(1);
-  const state = (elec[0]?.hiddenState ?? {
-    support: Object.fromEntries(order.map((id) => [id, 1 / Math.max(1, order.length)])),
-    salience: 0.5,
-    seed: election.simSeed ?? 1,
-  }) as ElectorateState;
-
-  // Ensure all candidates present in support
-  const support = { ...state.support };
-  for (const id of order) support[id] = support[id] ?? 0.05;
-  const normalized = { ...state, support: normalizeSupport(support) };
-
-  const ballots = generateHiddenBallots(normalized, order, 2000);
-  const result = countStv({ seats: windows.seats, ballots, candidateOrder: order });
-
-  let place = 1;
-  for (const pid of result.elected) {
-    await db
-      .update(candidacies)
-      .set({ finishedPlace: place, votesReceived: Math.round((result.finalTallies[pid] ?? 0) * 10) })
-      .where(and(eq(candidacies.electionId, electionId), eq(candidacies.politicianId, pid)));
-    place += 1;
-  }
-  for (const c of cands) {
-    if (!result.elected.includes(c.politicianId)) {
-      await db
-        .update(candidacies)
-        .set({
-          finishedPlace: place,
-          votesReceived: Math.round((result.finalTallies[c.politicianId] ?? 0) * 10),
-        })
-        .where(eq(candidacies.id, c.id));
-      place += 1;
-    }
-  }
-
-  // Office transition for winners (career continues for losers — no deletion)
-  if (election.officeId) {
-    for (const pid of result.elected) {
-      await db.insert(officeHolders).values({
-        politicianId: pid,
-        officeId: election.officeId,
-        assumedAt: new Date(),
-        assumptionReason: "election",
-      });
-    }
-  }
-
-  const poll = pollFromHidden(normalized, order);
-  await db
-    .update(elections)
-    .set({
-      status: "resolved",
-      resolvedAt: new Date(),
-      resultSummary: {
-        quota: result.quota,
-        elected: result.elected,
-        rounds: result.rounds.slice(0, 40),
-        // Public poll snapshot only — not raw hidden support
-        finalPoll: poll.shares,
-        moe: poll.marginOfError,
-        seats: windows.seats,
-        constituencyId: election.constituencyId,
-      },
-    })
-    .where(eq(elections.id, electionId));
-
+  const result = await resolveElectionAuthoritative(db, electionId, "web-admin");
+  if (!result.ok) throw new Error(result.error);
   return (await db.select().from(elections).where(eq(elections.id, electionId)).limit(1))[0]!;
 }
 
