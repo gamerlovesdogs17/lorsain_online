@@ -7,6 +7,7 @@ import {
   CANON_COUNTRY,
   PROVINCE_COUNT,
   CONSTITUENCY_COUNT,
+  getConstituency,
 } from "@lorsain/content/geography";
 import { formatGameDate, daysBetween } from "@lorsain/sim-core";
 import {
@@ -14,7 +15,7 @@ import {
   NEXT_PRESIDENTIAL_ELECTION,
 } from "@lorsain/content/scenario";
 import { getDb } from "@/lib/db";
-import { assemblySeats, elections, electionWindows, parties } from "@lorsain/db/schema";
+import { accounts, assemblySeats, elections, electionWindows, parties } from "@lorsain/db/schema";
 import { deriveStatus } from "@/lib/elections";
 import { ScheduleNationalElection } from "@/components/elections/ScheduleNationalElection";
 import { ElectionStageTrack } from "@/components/elections/ElectionStageTrack";
@@ -24,6 +25,8 @@ import { getLiveGameDate } from "@/lib/live-world";
 import { constituencyDisplayName } from "@lorsain/content/geographic-names";
 import { isAdminRole } from "@lorsain/db/services/admin";
 import { formatElectionStage, formatRealDateTime } from "@/lib/format-display";
+import { showAdminControlsFromSettings } from "@/lib/admin-ui-preference";
+import { formatElectionTitle } from "@/lib/display-names";
 
 export const dynamic = "force-dynamic";
 
@@ -40,8 +43,7 @@ function formatRealInstant(value: Date | string | null | undefined): string {
 }
 
 function raceTitle(constituencyId: string | null, rawTitle: string): string {
-  if (constituencyId) return constituencyDisplayName(constituencyId);
-  return rawTitle.replace(/\s* - \s*C\d+\s*$/i, "").trim() || rawTitle;
+  return formatElectionTitle(rawTitle, constituencyId);
 }
 
 export default async function ElectionsPage({ searchParams }: { searchParams?: SearchParams }) {
@@ -210,8 +212,44 @@ export default async function ElectionsPage({ searchParams }: { searchParams?: S
       if (best.short) legendMap.set(best.short, best.color);
     }
   }
-  // Overlay open-race tint hint via status: leave representation colors as primary
+
+  // Province-layer fills: seat-weighted plurality using each constituency's
+  // plurality province (documented approximation when boundaries cross).
+  const provinceTallies = new Map<string, Map<string, { n: number; color: string; short: string }>>();
+  for (const row of seatPartyRows) {
+    if (!row.constituencyId || !row.color) continue;
+    const c = getConstituency(row.constituencyId);
+    const pid = c?.plurality_province_id;
+    if (!pid) continue;
+    const weight = Math.max(1, c?.seats ?? 1);
+    const bag = provinceTallies.get(pid) ?? new Map();
+    const cur = bag.get(row.color) ?? { n: 0, color: row.color, short: row.short ?? "" };
+    cur.n += weight;
+    bag.set(row.color, cur);
+    provinceTallies.set(pid, bag);
+  }
+  for (const [pid, bag] of provinceTallies) {
+    let best: { n: number; color: string; short: string } | null = null;
+    for (const v of bag.values()) {
+      if (!best || v.n > best.n) best = v;
+    }
+    if (best) {
+      fillById[pid] = best.color;
+      if (best.short) legendMap.set(best.short, best.color);
+    }
+  }
+
   const legend = [...legendMap.entries()].slice(0, 8).map(([label, color]) => ({ label, color }));
+
+  let showAdminChrome = false;
+  if (account && isAdminRole(account.role)) {
+    const [settingsRow] = await db
+      .select({ settings: accounts.settings })
+      .from(accounts)
+      .where(eq(accounts.id, account.id))
+      .limit(1);
+    showAdminChrome = showAdminControlsFromSettings(settingsRow?.settings);
+  }
 
   const selectedConstituency = filterConstituency;
   const selectedRace =
@@ -267,7 +305,7 @@ export default async function ElectionsPage({ searchParams }: { searchParams?: S
         </p>
       ) : null}
 
-      {account && isAdminRole(account.role) ? (
+      {showAdminChrome ? (
         <div className="lo-card" style={{ marginBottom: 16 }}>
           <ScheduleNationalElection />
         </div>
@@ -277,7 +315,9 @@ export default async function ElectionsPage({ searchParams }: { searchParams?: S
         <section className="lo-card">
           <h2 style={{ marginBottom: 8 }}>Map</h2>
           <p className="lo-meta" style={{ marginTop: 0 }}>
-            Colored by sitting plurality party. Select a district to open its race.
+            Colored by sitting Assembly plurality. Constituency view uses seat plurality;
+            province view aggregates seats by plurality province (seat-weighted). Select a
+            district to open its race.
           </p>
           <ElectionsMapNav
             raceByConstituency={raceByConstituency}

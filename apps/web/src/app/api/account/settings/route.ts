@@ -12,6 +12,8 @@ const FlatSettingsSchema = z.object({
   messageEmail: z.boolean().optional(),
   dataSaving: z.boolean().optional(),
   timezone: z.string().min(1).max(80).optional(),
+  /** Presentation-only: admins may hide contextual admin chrome. Default true. */
+  showAdminControls: z.boolean().optional(),
   notifyMessages: z.boolean().optional(),
   notifyThreads: z.boolean().optional(),
   notifyModeration: z.boolean().optional(),
@@ -37,6 +39,9 @@ export async function GET() {
     settings.timezone = "America/Chicago";
   } else {
     settings.timezone = normalizePlayerTimezone(settings.timezone);
+  }
+  if (typeof settings.showAdminControls !== "boolean") {
+    settings.showAdminControls = true;
   }
   return NextResponse.json({ settings });
 }

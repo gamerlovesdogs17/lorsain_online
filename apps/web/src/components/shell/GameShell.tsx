@@ -126,14 +126,15 @@ export function GameShell({ children, player = null, gameDateLabel }: Props) {
       <header className="lo-nav">
         <div className="lo-nav-inner">
           <Link className="lo-brand" href={brandHref}>
-            <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden>
-              <path
-                d="M11 2 C6.5 2 3 6 3 11 L3 13 L19 13 L19 11 C19 6 15.5 2 11 2Z"
-                stroke="currentColor"
-                strokeWidth="1.5"
-              />
-              <line x1="1" y1="16" x2="21" y2="16" stroke="currentColor" strokeWidth="1.5" />
-            </svg>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/brand/lorsain-mark.svg"
+              width={22}
+              height={22}
+              alt=""
+              aria-hidden
+              className="lo-brand-mark"
+            />
             <span className="lo-brand-name">Lorsain</span>
           </Link>
           <nav aria-label="Primary" style={{ flex: 1, minWidth: 0 }}>

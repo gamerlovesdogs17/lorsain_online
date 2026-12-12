@@ -11,14 +11,21 @@ import {
 export function SettingsForm({
   username,
   initial,
+  isAdmin = false,
+  adminPath = "/admin",
 }: {
   username: string;
   initial: Record<string, unknown>;
+  isAdmin?: boolean;
+  adminPath?: string;
 }) {
   const [emailNotifications, setEmailNotifications] = useState(Boolean(initial.emailNotifications));
   const [tickSummaryEmail, setTickSummaryEmail] = useState(Boolean(initial.tickSummaryEmail));
   const [messageEmail, setMessageEmail] = useState(Boolean(initial.messageEmail));
   const [dataSaving, setDataSaving] = useState(Boolean(initial.dataSaving));
+  const [showAdminControls, setShowAdminControls] = useState(
+    initial.showAdminControls === false ? false : true,
+  );
   const [timezone, setTimezone] = useState(
     normalizePlayerTimezone(initial.timezone ?? DEFAULT_PLAYER_TIMEZONE),
   );
@@ -47,6 +54,7 @@ export function SettingsForm({
         messageEmail,
         dataSaving,
         timezone,
+        ...(isAdmin ? { showAdminControls } : {}),
       }),
     });
     if (!res.ok) {
@@ -147,6 +155,27 @@ export function SettingsForm({
         <input type="checkbox" checked={dataSaving} onChange={(e) => setDataSaving(e.target.checked)} />
         Data-saving mode (skip portrait fetches)
       </label>
+
+      {isAdmin ? (
+        <>
+          <h2 style={{ fontSize: "1rem", marginTop: "1.25rem" }}>Administrator interface</h2>
+          <p style={{ fontSize: "0.85rem", color: "var(--color-text-muted)" }}>
+            Presentation only — your permissions are unchanged. When disabled, contextual admin
+            controls are hidden on ordinary gameplay pages so you can play like an ordinary player.
+          </p>
+          <label className="lo-check">
+            <input
+              type="checkbox"
+              checked={showAdminControls}
+              onChange={(e) => setShowAdminControls(e.target.checked)}
+            />
+            Show administrator controls
+          </label>
+          <p style={{ fontSize: "0.82rem", marginTop: 8 }}>
+            <Link href={adminPath}>Open administration</Link>
+          </p>
+        </>
+      ) : null}
 
       <button type="button" className="lo-btn lo-btn-primary" style={{ marginTop: 12 }} onClick={save}>
         Save preferences

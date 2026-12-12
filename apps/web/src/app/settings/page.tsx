@@ -76,6 +76,8 @@ export default async function SettingsPage() {
       <SettingsForm
         username={row?.username ?? account.username}
         initial={(row?.settings ?? {}) as Record<string, unknown>}
+        isAdmin={staffAdmin}
+        adminPath={getAdminPath()}
       />
     </GameShell>
   );

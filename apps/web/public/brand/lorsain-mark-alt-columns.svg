@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Lorsain columns concept">
+  <rect x="4" y="4" width="56" height="56" rx="12" fill="#182941"/>
+  <rect x="14" y="20" width="6" height="28" fill="#5a7d8c"/>
+  <rect x="29" y="16" width="6" height="32" fill="#eef2f8"/>
+  <rect x="44" y="20" width="6" height="28" fill="#5a7d8c"/>
+  <rect x="12" y="46" width="40" height="4" fill="#c9a227"/>
+  <path d="M18 16 H46" stroke="#c9a227" stroke-width="2" stroke-linecap="round"/>
+</svg>
