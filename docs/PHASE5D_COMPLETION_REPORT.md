@@ -1,6 +1,7 @@
 # Phase 5D Completion Report
 
 **Status:** RC ready for stakeholder review (no deploy, no calendar start, no invites).  
+**Final SHA:** `2683c2f`  
 **Scope:** Player experience, navigation, and visual overhaul (Concept D preserved).
 
 ## Delivered waves
