@@ -2,7 +2,7 @@
 
 **Status:** Release candidate ready. Auto-deploy remains disabled.  
 **Baseline:** Phase 7 RC `debdaf9`  
-**Final tip:** `e456daa`  
+**Final tip:** `7c7818f`  
 
 ## 1. Historical statistical reconciliation
 
