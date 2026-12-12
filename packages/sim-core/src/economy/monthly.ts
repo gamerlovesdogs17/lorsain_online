@@ -3,7 +3,7 @@
  * Operates on EconomyRuntime + scenario + pending policy sources (no SimState).
  */
 import type { PolicyItem } from "@lorsain/content/legislature";
-import { allocateEconomicShockId, allocateLaggedEffectId } from "./state.js";
+import { allocateEconomicShockId, allocateLaggedEffectId } from "./state";
 import {
   HISTORY_MONTHS,
   addIndexDelta,
@@ -12,14 +12,14 @@ import {
   lagKindForIssue,
   lagMonths,
   policyIndexDelta,
-} from "./policy.js";
+} from "./policy";
 import type {
   CanonicalEconomyScenario,
   EconomyLagKind,
   EconomyRuntime,
   EconomySectorId,
   NationalEconomyIndices,
-} from "./types.js";
+} from "./types";
 
 export type EconomyRng = { float01: (stream: string) => number };
 

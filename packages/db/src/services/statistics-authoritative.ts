@@ -11,7 +11,7 @@ import {
   processEconomyMonth,
   type EconomyRuntime,
   type ServiceOutcomes,
-} from "@lorsain/sim-core";
+} from "@lorsain/sim-core/economy";
 
 const NATIONAL_INDICATORS: Array<{
   indicator: string;

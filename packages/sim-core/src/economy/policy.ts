@@ -1,6 +1,6 @@
 import type { PolicyItem } from "@lorsain/content/legislature";
 import { optionForPolicyItem, provisionForPolicyItem } from "@lorsain/content/legislature";
-import type { EconomyLagKind, NationalEconomyIndices } from "./types.js";
+import type { EconomyLagKind, NationalEconomyIndices } from "./types";
 
 export const INDEX_FLOOR = 40;
 export const INDEX_CEIL = 160;

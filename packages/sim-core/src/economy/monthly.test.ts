@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import economyJson from "@lorsain/content/economy/terena-2028";
-import { economyRuntimeFromScenario } from "./types.js";
-import { loadCanonicalEconomyScenario } from "./scenario.js";
-import { makeSeededRng, processEconomyMonth } from "./monthly.js";
-import { INDEX_CEIL, INDEX_FLOOR } from "./policy.js";
+import { economyRuntimeFromScenario } from "./types";
+import { loadCanonicalEconomyScenario } from "./scenario";
+import { makeSeededRng, processEconomyMonth } from "./monthly";
+import { INDEX_CEIL, INDEX_FLOOR } from "./policy";
 
 describe("processEconomyMonth", () => {
   it("advances national and provincial indices deterministically", () => {

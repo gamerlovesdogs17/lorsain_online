@@ -1,12 +1,12 @@
-import { isIsoDate } from "../calendar.js";
-import { parseCanonicalAllocatedId } from "../ids.js";
+import { isIsoDate } from "../calendar";
+import { parseCanonicalAllocatedId } from "../ids";
 import {
   emptyEconomyRuntime,
   type EconomyRuntime,
   type NationalEconomyIndices,
   type RegionalEconomyIndices,
-} from "./types.js";
-import { clampFiscal, clampIndex } from "./policy.js";
+} from "./types";
+import { clampFiscal, clampIndex } from "./policy";
 
 function isRecord(v: unknown): v is Record<string, unknown> {
   return v !== null && typeof v === "object" && !Array.isArray(v);

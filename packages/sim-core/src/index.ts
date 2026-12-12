@@ -58,4 +58,3 @@ export {
   type CampaignActionType,
 } from "./electorate";
 export { assemblyTermTicks } from "./time";
-export * from "./economy";

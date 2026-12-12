@@ -70,7 +70,7 @@ Evidence as of commits through Slice 6 on `master`. **No Render deploy. No produ
 | Requirement | Status | Notes |
 |---|---|---|
 | Writing gate covers API/worker/db/player strings + placeholders | Implemented | `pnpm check:writing` |
-| Hemicycle screenshots | Script ready | `pnpm qa:hemicycle` → `docs/qa/phase5b1/` (requires local web) |
+| Hemicycle screenshots | Captured | `docs/qa/phase5b1/` (Speaker dais present; center-seat label selector may differ) |
 
 ## Explicit non-goals (this pass)
 

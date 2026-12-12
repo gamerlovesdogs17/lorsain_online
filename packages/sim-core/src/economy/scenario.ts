@@ -2,8 +2,8 @@ import type {
   CanonicalEconomyScenario,
   EconomySectorId,
   ProvinceEconomicProfile,
-} from "./types.js";
-import { ECONOMY_SECTORS } from "./types.js";
+} from "./types";
+import { ECONOMY_SECTORS } from "./types";
 
 type RawEconomyJson = {
   as_of?: string;
