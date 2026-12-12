@@ -2,7 +2,7 @@
 
 **Baseline:** Phase 6 RC `cb70a2a`  
 **Implementation tip:** `8daca92`  
-**Final RC tip:** `b649e5d`  
+**Final RC tip:** `ed86cfd`  
 **Deploy:** Not performed (per mandate).
 
 ## Requirement status
