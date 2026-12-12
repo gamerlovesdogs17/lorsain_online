@@ -1,31 +1,56 @@
 import { describe, expect, it } from "vitest";
+import {
+  deriveWorldLifecycleStatus,
+  resolveRegistrationMode,
+} from "./world-timing-authoritative";
 
-/**
- * Pure helpers mirroring world-timing metadata semantics for pause / registration.
- * Full DB integrity tests remain in integration suites when DATABASE_URL is set.
- */
-function readTiming(meta: Record<string, unknown>) {
-  const mode = meta.registrationMode;
-  return {
-    paused: meta.paused === true,
-    registrationMode:
-      mode === "invite" || mode === "closed" || mode === "open" ? mode : "open",
-    firstStart: !meta.officialStartedAt,
-  };
-}
-
-describe("world timing metadata", () => {
-  it("defaults registration to open", () => {
-    expect(readTiming({}).registrationMode).toBe("open");
+describe("resolveRegistrationMode", () => {
+  it("honours explicit database open over AUTH_MODE invite", () => {
+    expect(resolveRegistrationMode("open", "invite")).toBe("open");
   });
 
-  it("treats paused flag strictly", () => {
-    expect(readTiming({ paused: true }).paused).toBe(true);
-    expect(readTiming({ paused: "yes" }).paused).toBe(false);
+  it("uses AUTH_MODE only when database mode is unset", () => {
+    expect(resolveRegistrationMode(undefined, "invite")).toBe("invite");
+    expect(resolveRegistrationMode(null, "closed")).toBe("closed");
   });
 
-  it("detects first official start", () => {
-    expect(readTiming({ paused: true }).firstStart).toBe(true);
-    expect(readTiming({ officialStartedAt: "2028-01-01T00:00:00.000Z" }).firstStart).toBe(false);
+  it("defaults to open when neither is set", () => {
+    expect(resolveRegistrationMode(undefined, undefined)).toBe("open");
+  });
+});
+
+describe("deriveWorldLifecycleStatus", () => {
+  it("distinguishes awaiting launch from running and paused", () => {
+    expect(
+      deriveWorldLifecycleStatus({
+        officialStartedAt: null,
+        paused: false,
+        nextTickDueAt: null,
+      }),
+    ).toBe("awaiting_launch");
+    expect(
+      deriveWorldLifecycleStatus({
+        officialStartedAt: "2028-01-01T00:00:00.000Z",
+        paused: true,
+        nextTickDueAt: "2028-01-02T00:00:00.000Z",
+      }),
+    ).toBe("paused");
+    expect(
+      deriveWorldLifecycleStatus({
+        officialStartedAt: "2028-01-01T00:00:00.000Z",
+        paused: false,
+        nextTickDueAt: "2028-01-02T00:00:00.000Z",
+      }),
+    ).toBe("running");
+  });
+
+  it("does not report running without a due time", () => {
+    expect(
+      deriveWorldLifecycleStatus({
+        officialStartedAt: "2028-01-01T00:00:00.000Z",
+        paused: false,
+        nextTickDueAt: null,
+      }),
+    ).toBe("unverified");
   });
 });

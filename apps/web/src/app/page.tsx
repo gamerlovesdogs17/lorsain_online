@@ -4,7 +4,8 @@ import { ASSEMBLY_SEAT_TOTAL, MAJORITY_THRESHOLD } from "@lorsain/content/partie
 import { CANON_COUNTRY, PROVINCE_COUNT, CONSTITUENCY_COUNT } from "@lorsain/content/geography";
 import { formatGameDate, daysBetween } from "@lorsain/sim-core";
 import { getLiveAssemblySnapshot } from "@/lib/assembly";
-import { getLiveGameDate, getLiveWorldRow, getRegistrationMode, readWorldMeta } from "@/lib/live-world";
+import { getLiveGameDate, getRegistrationMode } from "@/lib/live-world";
+import { getPublicWorldStatus } from "@/lib/world-status";
 import { getCurrentAccount } from "@/lib/auth-session";
 import { PoliticalNewsFeed } from "@/components/news/PoliticalNewsFeed";
 import { NEXT_ASSEMBLY_ELECTION, NEXT_PRESIDENTIAL_ELECTION } from "@lorsain/content/scenario";
@@ -15,12 +16,10 @@ export default async function HomePage() {
   const account = await getCurrentAccount().catch(() => null);
   const gameDate = await getLiveGameDate();
   const snap = await getLiveAssemblySnapshot();
-  const ws = await getLiveWorldRow();
-  const meta = readWorldMeta(ws?.metadata);
+  const worldStatus = await getPublicWorldStatus();
   const regMode = await getRegistrationMode();
   const daysToAssembly = daysBetween(gameDate, NEXT_ASSEMBLY_ELECTION);
   const daysToPres = daysBetween(gameDate, NEXT_PRESIDENTIAL_ELECTION);
-  const paused = meta.paused === true;
 
   return (
     <GameShell gameDateLabel={formatGameDate(gameDate)}>
@@ -35,9 +34,9 @@ export default async function HomePage() {
 
       <div className="lo-card" style={{ marginBottom: 20 }}>
         <p style={{ margin: "0 0 8px", color: "var(--color-text-muted)", fontSize: "0.9rem" }}>
-          In-game date {formatGameDate(gameDate)}
-          {paused ? " (world paused)" : ""}. Next Assembly election in {daysToAssembly} in-game
-          days; presidential election in {daysToPres} in-game days.
+          In-game date {formatGameDate(gameDate)} ({worldStatus.label.toLowerCase()}). Next
+          Assembly election in {daysToAssembly} in-game days; presidential election in {daysToPres}{" "}
+          in-game days.
         </p>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
           {account ? (

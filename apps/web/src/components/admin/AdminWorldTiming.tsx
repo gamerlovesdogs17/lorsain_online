@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
 type Timing = {
@@ -10,7 +11,29 @@ type Timing = {
   officialStartedAt: string | null;
   nextTickDueAt: string | null;
   registrationMode: "open" | "invite" | "closed";
+  storedRegistrationMode: "open" | "invite" | "closed" | null;
+  lifecycleStatus: "awaiting_launch" | "paused" | "running" | "unverified";
+  lastTickWorker: string | null;
 };
+
+function lifecycleLabel(status: Timing["lifecycleStatus"]): string {
+  switch (status) {
+    case "awaiting_launch":
+      return "Awaiting official launch";
+    case "paused":
+      return "World paused";
+    case "running":
+      return "World running";
+    case "unverified":
+      return "Status unverified";
+  }
+}
+
+function modeLabel(mode: "open" | "invite" | "closed"): string {
+  if (mode === "open") return "Open";
+  if (mode === "invite") return "Invite-only";
+  return "Closed";
+}
 
 export function AdminWorldTiming() {
   const [timing, setTiming] = useState<Timing | null>(null);
@@ -24,8 +47,10 @@ export function AdminWorldTiming() {
     const res = await fetch("/api/admin/world-timing");
     if (!res.ok) return;
     const data = await res.json();
-    setTiming(data.timing);
-    if (data.timing?.registrationMode) setMode(data.timing.registrationMode);
+    const t = data.timing as Timing;
+    setTiming(t);
+    if (t?.storedRegistrationMode) setMode(t.storedRegistrationMode);
+    else if (t?.registrationMode) setMode(t.registrationMode);
   }, []);
 
   useEffect(() => {
@@ -42,28 +67,70 @@ export function AdminWorldTiming() {
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
-      setError(data.error ?? "Failed");
+      setError(typeof data.error === "string" ? data.error : "Failed");
       return;
     }
-    setStatus(JSON.stringify(data));
+    if (action === "registration_mode") {
+      const effective = data.registrationMode ?? data.timing?.registrationMode;
+      const stored = data.storedRegistrationMode ?? data.timing?.storedRegistrationMode;
+      setStatus(
+        `Registration saved. Stored: ${modeLabel(stored ?? mode)}. Players experience: ${modeLabel(effective ?? mode)}.`,
+      );
+    } else {
+      setStatus(typeof data.ok === "boolean" ? "Done." : JSON.stringify(data));
+    }
     setPassword("");
     await load();
   }
 
+  const envFallback =
+    timing &&
+    timing.storedRegistrationMode == null &&
+    timing.registrationMode === "invite";
+
   return (
     <div className="lo-card">
-      <h2 style={{ fontSize: "1rem" }}>World timing</h2>
       {timing ? (
-        <p style={{ fontSize: "0.85rem", color: "var(--color-text-muted)" }}>
-          Date {timing.gameDate} · tick {timing.tickIndex} ·{" "}
-          {timing.paused ? `Paused (${timing.pauseReason ?? "no reason"})` : "Running"}
-          {timing.officialStartedAt ? ` · started ${timing.officialStartedAt}` : " · not officially started"}
-          {timing.nextTickDueAt ? ` · next month ${timing.nextTickDueAt}` : ""}
-          · registration {timing.registrationMode}
-        </p>
+        <div style={{ marginBottom: 12 }}>
+          <p style={{ margin: "0 0 6px", fontSize: "0.95rem" }}>
+            <strong>{lifecycleLabel(timing.lifecycleStatus)}</strong>
+            {" · "}
+            In-game {timing.gameDate} · tick {timing.tickIndex}
+          </p>
+          <p style={{ margin: 0, fontSize: "0.82rem", color: "var(--color-text-muted)" }}>
+            {timing.lifecycleStatus === "awaiting_launch"
+              ? "Not officially started. Resume / official start begins the calendar."
+              : timing.lifecycleStatus === "paused"
+                ? `Paused${timing.pauseReason ? `: ${timing.pauseReason}` : ""}.`
+                : timing.lifecycleStatus === "running"
+                  ? `Next month due ${timing.nextTickDueAt ?? "unscheduled"}.`
+                  : "Timing could not be verified. Do not treat the world as running."}
+            {timing.lastTickWorker ? ` · last worker ${timing.lastTickWorker}` : ""}
+          </p>
+          <p style={{ margin: "8px 0 0", fontSize: "0.82rem" }}>
+            Players experience registration:{" "}
+            <strong>{modeLabel(timing.registrationMode)}</strong>
+            {timing.storedRegistrationMode == null
+              ? " (no database setting  -  using environment fallback)"
+              : ` (stored as ${modeLabel(timing.storedRegistrationMode)})`}
+          </p>
+          {envFallback ? (
+            <p className="lo-form-error" style={{ marginTop: 8 }} role="status">
+              Registration still requires invites until you save Open below. The panel used to show
+              Open by default even when players still needed tokens.
+            </p>
+          ) : null}
+          <p style={{ margin: "6px 0 0", fontSize: "0.78rem" }}>
+            <Link href="/register" target="_blank">
+              Open /register
+            </Link>{" "}
+            to verify what ordinary players see.
+          </p>
+        </div>
       ) : (
         <p>Loading…</p>
       )}
+
       <label className="lo-field">
         <span>Reason (audited)</span>
         <input className="lo-input" value={reason} onChange={(e) => setReason(e.target.value)} />
@@ -78,7 +145,8 @@ export function AdminWorldTiming() {
           autoComplete="current-password"
         />
       </label>
-      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 8 }}>
         <button
           type="button"
           className="lo-btn lo-btn-primary"
@@ -95,6 +163,42 @@ export function AdminWorldTiming() {
         >
           Resume / official start
         </button>
+      </div>
+
+      <div
+        style={{
+          marginTop: 16,
+          paddingTop: 12,
+          borderTop: "1px solid var(--color-border-fine)",
+          display: "flex",
+          gap: 8,
+          flexWrap: "wrap",
+          alignItems: "end",
+        }}
+      >
+        <label className="lo-field">
+          <span>Registration mode</span>
+          <select
+            className="lo-input"
+            value={mode}
+            onChange={(e) => setMode(e.target.value as typeof mode)}
+          >
+            <option value="open">Open (no invite)</option>
+            <option value="invite">Invite-only</option>
+            <option value="closed">Closed</option>
+          </select>
+        </label>
+        <button
+          type="button"
+          className="lo-btn lo-btn-primary"
+          disabled={!reason.trim() || !password}
+          onClick={() => run("registration_mode", { mode })}
+        >
+          Save registration mode
+        </button>
+      </div>
+
+      <div style={{ marginTop: 12, display: "flex", gap: 8, flexWrap: "wrap" }}>
         <button
           type="button"
           className="lo-btn lo-btn-ghost"
@@ -130,30 +234,22 @@ export function AdminWorldTiming() {
         </button>
       </div>
       <p style={{ fontSize: "0.78rem", color: "var(--color-text-muted)", marginTop: 8 }}>
-        Preview lists matching records without deleting. Clear removes only non-enacted bills
-        sponsored by NPCs that match seed provenance markers. Enacted laws and player bills are
-        never removed. Prefer <code>pnpm ops:pause-world</code> for maintenance; rewind requires
-        stakeholder approval and <code>ALLOW_WORLD_REWIND=YES</code>.
+        Preview lists matching records without deleting. Clear removes only non-enacted NPC seed
+        bills. Enacted laws and player bills are never removed.
       </p>
-      <div style={{ marginTop: 12, display: "flex", gap: 8, flexWrap: "wrap", alignItems: "end" }}>
-        <label className="lo-field">
-          <span>Registration mode</span>
-          <select className="lo-input" value={mode} onChange={(e) => setMode(e.target.value as typeof mode)}>
-            <option value="open">Open</option>
-            <option value="invite">Invite-only</option>
-            <option value="closed">Closed</option>
-          </select>
-        </label>
-        <button
-          type="button"
-          className="lo-btn lo-btn-ghost"
-          disabled={!reason.trim() || !password}
-          onClick={() => run("registration_mode", { mode })}
+
+      {status ? (
+        <pre
+          style={{
+            marginTop: 10,
+            fontSize: "0.78rem",
+            whiteSpace: "pre-wrap",
+            color: "var(--color-text-secondary, #2e2e36)",
+          }}
         >
-          Save registration mode
-        </button>
-      </div>
-      {status ? <p style={{ fontSize: "0.8rem" }}>{status}</p> : null}
+          {status}
+        </pre>
+      ) : null}
       {error ? (
         <p className="lo-form-error" role="alert">
           {error}

@@ -3,8 +3,12 @@ import { GameShell } from "@/components/shell/GameShell";
 import { getLiveGameDateLabel } from "@/lib/live-world";
 import { getDb } from "@/lib/db";
 import { worldState } from "@lorsain/db/schema";
-import { LEGISLATIVE_PROVISIONS } from "@lorsain/content/legislature";
-import { operativeOptionLabel } from "@lorsain/db/services/operative-law";
+import {
+  LEGISLATIVE_PROVISIONS,
+  listProvisionCategories,
+  provisionsByCategory,
+} from "@lorsain/content/legislature";
+import { operativeOptionId, operativeOptionLabel } from "@lorsain/db/services/operative-law";
 
 export const dynamic = "force-dynamic";
 
@@ -12,13 +16,8 @@ export default async function LawsPage() {
   const gameDateLabel = await getLiveGameDateLabel();
   const [ws] = await getDb().select().from(worldState).limit(1);
   const meta = (ws?.metadata ?? {}) as Record<string, unknown>;
-
-  const byCategory = new Map<string, (typeof LEGISLATIVE_PROVISIONS)[number][]>();
-  for (const p of LEGISLATIVE_PROVISIONS) {
-    const list = byCategory.get(p.category) ?? [];
-    list.push(p);
-    byCategory.set(p.category, list);
-  }
+  const byCategory = provisionsByCategory();
+  const categories = listProvisionCategories();
 
   return (
     <GameShell gameDateLabel={gameDateLabel}>
@@ -26,30 +25,75 @@ export default async function LawsPage() {
         <p className="lo-eyebrow">Statute book</p>
         <h1>Current laws</h1>
         <p className="lo-page-sub">
-          Operative legal positions for Terena. Founding provisions apply until replaced by enacted
-          legislation.{" "}
+          Each topic shows the rule in force today, then the main alternatives the Assembly can
+          enact. Founding baselines apply until replaced.{" "}
           <Link href="/assembly/bills/new">Draft a bill</Link>
+          {" · "}
+          <Link href="/assembly">Assembly</Link>
         </p>
       </div>
-      {[...byCategory.entries()].map(([category, provisions]) => (
-        <section key={category} className="lo-card" style={{ marginBottom: 14 }}>
-          <h2 style={{ fontSize: "1rem" }}>{category}</h2>
-          <ul style={{ margin: 0, paddingLeft: 18 }}>
-            {provisions.map((p) => {
-              const op = operativeOptionLabel(meta, p.id);
-              return (
-                <li key={p.id} style={{ marginBottom: 8 }}>
-                  <strong>{p.currentLawLabel}</strong>
-                  <div style={{ fontSize: "0.85rem", color: "var(--color-text-muted)" }}>
-                    {op.label}
-                    {op.founding ? " (founding)" : op.lawTitle ? ` - ${op.lawTitle}` : ""}
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      ))}
+
+      <nav className="lo-laws-toc" aria-label="Law categories">
+        {categories.map((category) => (
+          <a key={category} href={`#law-${slugify(category)}`}>
+            {category}
+          </a>
+        ))}
+      </nav>
+
+      {categories.map((category) => {
+        const provisions = byCategory[category] ?? [];
+        return (
+          <section
+            key={category}
+            id={`law-${slugify(category)}`}
+            className="lo-card lo-laws-section"
+          >
+            <h2>{category}</h2>
+            <div className="lo-laws-list">
+              {provisions.map((p) => {
+                const current = operativeOptionLabel(meta, p.id);
+                const currentId = operativeOptionId(meta, p.id);
+                const alternatives = p.options.filter((o) => o.id !== currentId);
+                return (
+                  <article key={p.id} className="lo-law-row">
+                    <header className="lo-law-row-head">
+                      <h3>{p.currentLawLabel}</h3>
+                      <span className="lo-law-badge">
+                        {current.founding ? "Founding" : "Enacted"}
+                      </span>
+                    </header>
+                    <p className="lo-law-current">
+                      <span className="lo-law-kicker">In force</span>
+                      {current.label}
+                      {current.lawTitle ? (
+                        <span className="lo-law-source"> · {current.lawTitle}</span>
+                      ) : null}
+                    </p>
+                    {alternatives.length > 0 ? (
+                      <p className="lo-law-alts">
+                        <span className="lo-law-kicker">Other options</span>
+                        {alternatives.map((o) => o.label).join(" · ")}
+                      </p>
+                    ) : null}
+                  </article>
+                );
+              })}
+            </div>
+          </section>
+        );
+      })}
+
+      <p className="lo-field-hint" style={{ marginTop: 8 }}>
+        {LEGISLATIVE_PROVISIONS.length} statutory topics across {categories.length} categories.
+      </p>
     </GameShell>
   );
+}
+
+function slugify(value: string): string {
+  return value
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
 }

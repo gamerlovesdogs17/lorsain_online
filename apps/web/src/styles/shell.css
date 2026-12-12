@@ -635,3 +635,84 @@
 .lo-world-status--awaiting_launch .lo-world-status-badge { color: #3d5a80; }
 .lo-world-status--unverified .lo-world-status-badge,
 .lo-world-status--unknown .lo-world-status-badge { color: #6b6b73; }
+
+.lo-laws-toc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin: 0 0 18px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--color-border-fine);
+}
+.lo-laws-toc a {
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+  text-decoration: none;
+}
+.lo-laws-toc a:hover { color: var(--color-accent); }
+.lo-laws-section { margin-bottom: 14px; }
+.lo-laws-section > h2 {
+  margin: 0 0 10px;
+  font-size: 1rem;
+}
+.lo-laws-list { display: grid; gap: 12px; }
+.lo-law-row {
+  padding-top: 10px;
+  border-top: 1px solid var(--color-border-fine);
+}
+.lo-law-row:first-child { padding-top: 0; border-top: 0; }
+.lo-law-row-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+.lo-law-row-head h3 {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 650;
+}
+.lo-law-badge {
+  flex-shrink: 0;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+.lo-law-current {
+  margin: 0 0 4px;
+  font-size: 0.88rem;
+  color: var(--color-text-primary);
+}
+.lo-law-alts {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: var(--color-text-muted);
+}
+.lo-law-kicker {
+  display: inline-block;
+  margin-right: 8px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+.lo-law-source { color: var(--color-text-muted); font-weight: 400; }
+.lo-admin-section { margin-bottom: 22px; }
+.lo-admin-section > h2 {
+  margin: 0 0 10px;
+  font-size: 1.05rem;
+}
+.lo-admin-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin: 0 0 18px;
+  font-size: 0.8rem;
+}
+.lo-admin-nav a { color: var(--color-text-muted); text-decoration: none; }
+.lo-admin-nav a:hover { color: var(--color-accent); }

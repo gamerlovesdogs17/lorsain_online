@@ -26,6 +26,12 @@ import {
 
 export type RegistrationMode = "open" | "invite" | "closed";
 
+export type WorldLifecycleStatus =
+  | "awaiting_launch"
+  | "paused"
+  | "running"
+  | "unverified";
+
 export type WorldTiming = {
   worldId: string;
   gameDate: string;
@@ -35,9 +41,60 @@ export type WorldTiming = {
   pauseReason: string | null;
   officialStartedAt: string | null;
   nextTickDueAt: string | null;
+  /** What players currently experience. */
   registrationMode: RegistrationMode;
+  /** Explicit DB value, or null when falling back to AUTH_MODE / default. */
+  storedRegistrationMode: RegistrationMode | null;
+  lifecycleStatus: WorldLifecycleStatus;
+  lastTickWorker: string | null;
   deadlineFreeze: Record<string, number>;
 };
+
+/**
+ * Precedence: explicit DB setting (including open) → AUTH_MODE env → open.
+ */
+export function resolveRegistrationMode(
+  metaMode: unknown,
+  envAuthMode: string | undefined | null,
+): RegistrationMode {
+  if (metaMode === "open" || metaMode === "invite" || metaMode === "closed") {
+    return metaMode;
+  }
+  const env = (envAuthMode ?? "").trim().toLowerCase();
+  if (env === "invite") return "invite";
+  if (env === "closed") return "closed";
+  if (env === "open") return "open";
+  return "open";
+}
+
+export function deriveWorldLifecycleStatus(input: {
+  officialStartedAt: string | null;
+  paused: boolean;
+  nextTickDueAt: string | null;
+}): WorldLifecycleStatus {
+  if (!input.officialStartedAt) return "awaiting_launch";
+  if (input.paused) return "paused";
+  if (
+    typeof input.nextTickDueAt !== "string" ||
+    !Number.isFinite(Date.parse(input.nextTickDueAt))
+  ) {
+    return "unverified";
+  }
+  return "running";
+}
+
+export function lifecycleStatusLabel(status: WorldLifecycleStatus): string {
+  switch (status) {
+    case "awaiting_launch":
+      return "Awaiting official launch";
+    case "paused":
+      return "World paused";
+    case "running":
+      return "World running";
+    case "unverified":
+      return "World status unverified";
+  }
+}
 
 type Meta = Record<string, unknown>;
 
@@ -48,17 +105,31 @@ function readMeta(raw: unknown): Meta {
 function asTiming(row: typeof worldState.$inferSelect): WorldTiming {
   const meta = readMeta(row.metadata);
   const mode = meta.registrationMode;
+  const storedRegistrationMode: RegistrationMode | null =
+    mode === "invite" || mode === "closed" || mode === "open" ? mode : null;
+  const officialStartedAt =
+    typeof meta.officialStartedAt === "string" ? meta.officialStartedAt : null;
+  const paused = meta.paused === true;
+  const nextTickDueAt =
+    typeof meta.nextTickDueAt === "string" ? meta.nextTickDueAt : null;
   return {
     worldId: row.id,
     gameDate: row.gameDate,
     tickIndex: row.tickIndex,
-    paused: meta.paused === true,
+    paused,
     pausedAt: typeof meta.pausedAt === "string" ? meta.pausedAt : null,
     pauseReason: typeof meta.pauseReason === "string" ? meta.pauseReason : null,
-    officialStartedAt: typeof meta.officialStartedAt === "string" ? meta.officialStartedAt : null,
-    nextTickDueAt: typeof meta.nextTickDueAt === "string" ? meta.nextTickDueAt : null,
-    registrationMode:
-      mode === "invite" || mode === "closed" || mode === "open" ? mode : "open",
+    officialStartedAt,
+    nextTickDueAt,
+    storedRegistrationMode,
+    registrationMode: resolveRegistrationMode(mode, process.env.AUTH_MODE),
+    lifecycleStatus: deriveWorldLifecycleStatus({
+      officialStartedAt,
+      paused,
+      nextTickDueAt: paused ? null : nextTickDueAt,
+    }),
+    lastTickWorker:
+      typeof meta.lastTickWorker === "string" ? meta.lastTickWorker : null,
     deadlineFreeze:
       meta.deadlineFreeze && typeof meta.deadlineFreeze === "object"
         ? (meta.deadlineFreeze as Record<string, number>)
@@ -99,7 +170,14 @@ export async function setRegistrationMode(
     targetId: row.id,
     payload: { mode, reason: reason.trim() },
   });
-  return { ok: true as const, mode };
+  const timing = await getWorldTiming(db);
+  return {
+    ok: true as const,
+    mode,
+    storedRegistrationMode: timing.storedRegistrationMode,
+    registrationMode: timing.registrationMode,
+    timing,
+  };
 }
 
 async function collectDeadlineRows(tx: Database, nowMs: number, meta: Meta) {

@@ -6,6 +6,7 @@ import { AdminBootstrap } from "@/components/admin/AdminBootstrap";
 import { AdminInvites } from "@/components/admin/AdminInvites";
 import { AdminStaff } from "@/components/admin/AdminStaff";
 import { AdminWorldTiming } from "@/components/admin/AdminWorldTiming";
+import { AdminOpsOverview } from "@/components/admin/AdminOpsOverview";
 import { getCurrentAccount } from "@/lib/auth-session";
 import { getDb } from "@/lib/db";
 import { isAdminRole, isBootstrapUsername, loadAdminDashboard } from "@lorsain/db/services/admin";
@@ -97,6 +98,27 @@ export default async function AdminPage() {
         </div>
       </div>
 
+      <nav className="lo-admin-nav" aria-label="Admin sections">
+        <a href="#ops">Operations</a>
+        <a href="#world-timing">World timing</a>
+        <a href="#population">Population</a>
+        <a href="#reports">Reports</a>
+        <a href="#appeals">Appeals</a>
+        <a href="#staff">Staff</a>
+        <a href="#invites">Invites</a>
+        <a href="#audit">Audit</a>
+      </nav>
+
+      <section className="lo-admin-section" id="ops">
+        <h2>Operations</h2>
+        <AdminOpsOverview />
+      </section>
+
+      <section className="lo-admin-section" id="world-timing">
+        <h2>World timing and registration</h2>
+        <AdminWorldTiming />
+      </section>
+
       <section className="lo-admin-section" id="population">
         <h2>Population</h2>
         <div className="lo-card">
@@ -152,11 +174,6 @@ export default async function AdminPage() {
             username: a.username,
           }))}
         />
-      </section>
-
-      <section className="lo-admin-section" id="world-timing">
-        <h2>World timing</h2>
-        <AdminWorldTiming />
       </section>
 
       <section className="lo-admin-section" id="staff">
