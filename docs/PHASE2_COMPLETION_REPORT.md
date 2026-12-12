@@ -1,51 +1,43 @@
-# Phase 2 Completion Report — Revised (conditional)
+# Phase 2 Completion Report — Checkpoint
 
-> Status: **NOT COMPLETE** — Phase 2 remains conditionally accepted pending remaining 2B/2C items.  
+> Status: **NOT CERTIFIED**  
 > Updated: 2026-12-11  
-> Do **not** treat this document as certification. Stakeholder review required before Phase 3.
+> Phase 2A: accepted milestone. Phase 2B integrity/math: largely PASS. Phase 2C: core legislature PASS; UX/lifecycle/perf incomplete.
 
-## Summary
+**Stop for stakeholder review. Do not begin Phase 3. Do not invite external testers.**
 
-Phase 2A (single-constituency election MVP) remains an accepted engineering milestone.
+## What is green
 
-Phase 2B integrity hardening and canonical Assembly population have landed in code and local seed verification:
+- Constitutional terms (President 5y/60 ticks; Assembly 4y/48)
+- Canonical 530 figures / 420 live Assembly seats
+- Exact rational STV + **historical 2026 recount 48/48**
+- Shared atomic election resolution + failure injection + dual-connection races
+- Campaign idempotency / action spend concurrency
+- Legislative state machine, 280 override, separate override votes, policy ledger
+- Worker daily tick separation; legislative due-vote resolution; claim-based command recovery
+- Threshold tests; db integrity suite **20 passed**; content **21**; recount **2**
 
-- Presidential term corrected to **5 years / 60 ticks**; Assembly **4 years / 48 ticks**.
-- Sim-worker poll ≠ daily UTC tick; production acceleration rejected; stale command recovery.
-- Shared `resolveElectionAuthoritative` service; public resolve route admin-only.
-- Campaign idempotency + atomic spend; filing-order-invariant baselines; proportional ballots; exact-quota STV fix.
-- Canonical seed: **530** figures, **420** occupied `assembly_seats`, President + Speaker office holders.
-- Live `/assembly` reads membership from DB.
-- Phase 2C vertical slice: bill introduce → vote → NPC votes → resolve → presidential sign/return; provisions-only policy effects.
-- Agenda composition rebuilt toward Concept D density.
-
-## Still FAIL / BLOCKED / DEFERRED
+## What is not PASS
 
 | Item | Class |
 |------|--------|
-| Full rational election-math port + historical fixture recounts | IN PROGRESS |
-| Concurrent resolution / campaign DB race integration tests | FAIL (not yet run) |
-| Concept D visual parity (campaign map, messages, results, bill polish) | PARTIAL |
-| Populated multi-viewport visual QA screenshots for 2B/2C | FAIL |
-| Production network performance re-measure | FAIL |
-| Integrated two-human multiplayer lifecycle demo | FAIL |
-| Committees / debate / whip UI | DEFERRED |
-| External email / staging / private repo visibility | BLOCKED (stakeholder) |
-| External testers | **FORBIDDEN** until gates clear |
+| Populated Concept D visual QA (all required screens/viewports) | **FAIL** (not captured this pass) |
+| Production compressed network re-measure | **FAIL** |
+| Full two-human browser/HTTP lifecycle demo (20 steps) | **FAIL** |
+| 500 concurrent campaign load test | **DEFERRED** |
+| Dual OS-process worker tick race harness | **DEFERRED** |
+| Committee/debate/amendment/whip polished UI | **PARTIAL** |
+| External Resend / staging / secrets / backups | **BLOCKED** |
+| GitHub private visibility | **BLOCKED** (stakeholder) |
 
-## Local verification (2026-12-11)
+## Evidence index
 
-```
-pnpm --filter @lorsain/sim-core test  → 25 passed
-pnpm --filter @lorsain/content test   → 18 passed
-pnpm db:migrate                       → 0005_phase2b_assembly applied
-pnpm db:seed                          → 420 seats occupied; president=NPC001 speaker=NPC002
-```
+- `docs/qa/phase2b/ASSEMBLY_2026_RECOUNT.md`
+- `docs/qa/phase2b/CONCURRENCY_AND_FAILURE.md`
+- `docs/PHASE2B_HARDENING_REPORT.md`
+- `docs/PHASE2C_LEGISLATIVE_REPORT.md`
+- `docs/CANON_RECONCILIATION.md`
 
 ## Repository visibility
 
-Approved posture: **private**. Independent review reported the GitHub repository as public. Restore intended visibility in GitHub settings. The agent will not change repository visibility.
-
-## Next
-
-Continue Phase 2B/2C until the independent-review completion criteria are met, then present a revised certification and **stop for stakeholder review**. Do not begin substantial Phase 3 executive implementation.
+Approved posture remains **private**. Do not change visibility automatically. Restore via GitHub settings if still public.

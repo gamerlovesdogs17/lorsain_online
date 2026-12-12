@@ -47,6 +47,10 @@ export const elections = pgTable("elections", {
   status: text("status").notNull().default("upcoming"),
   simSeed: integer("sim_seed"),
   resultSummary: jsonb("result_summary"),
+  /** Lease for counting claim — stale counting rows may be reclaimed after expiry. */
+  countingClaimedAt: timestamp("counting_claimed_at", { withTimezone: true }),
+  countingClaimedBy: text("counting_claimed_by"),
+  countingLeaseUntil: timestamp("counting_lease_until", { withTimezone: true }),
 });
 
 export const candidacies = pgTable("candidacies", {
@@ -163,6 +167,8 @@ export const simCommands = pgTable("sim_commands", {
   payload: jsonb("payload").notNull().default({}),
   status: text("status").notNull().default("pending"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  /** Set when status → processing; stale recovery uses this, not createdAt. */
+  claimedAt: timestamp("claimed_at", { withTimezone: true }),
   processedAt: timestamp("processed_at", { withTimezone: true }),
   errorMessage: text("error_message"),
   result: jsonb("result"),

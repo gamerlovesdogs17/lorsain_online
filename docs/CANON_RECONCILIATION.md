@@ -61,6 +61,19 @@ Status values: **OPEN** (not yet corrected) · **IN_PROGRESS** (correction start
 
 ---
 
+## CR-011 — Constitutional override threshold
+
+| Field | Detail |
+|---|---|
+| **Source** | ART_V — two thirds of authorized Assembly membership (420 → **280**). Absolute majority **211**. |
+| **MP Implementation** | `@lorsain/content/thresholds` — `CONSTITUTIONAL_OVERRIDE_THRESHOLD = 280`. Prior placeholder `ceil(211*1.5)=317` removed. |
+| **Discrepancy** | Was incorrectly 317. |
+| **Required correction** | Done. |
+| **Tests** | `thresholds.test.ts`; legislature integrity. |
+| **Status** | **FIXED** |
+
+---
+
 ## CR-004 — Presidential appointment of ministers
 
 | Field | Detail |

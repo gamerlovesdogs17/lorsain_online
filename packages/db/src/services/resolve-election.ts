@@ -1,8 +1,13 @@
 /**
- * Authoritative election resolution — shared by sim-worker and authorized admin paths.
- * DEF-008 / DEF-009: single service, optimistic status claim, transactional seat updates.
+ * Authoritative election resolution — claim/finalize protocol.
+ *
+ * 1. Exclusive lease claim (status → counting + lease timestamp)
+ * 2. Pure computation outside the institutional write txn
+ * 3. Single transaction applies candidacies + seats + offices + party totals + resolved status
+ * 4. On failure before finalize: release claim (awaiting_count) — no partial institutional writes
+ * 5. Stale counting leases can be reclaimed by another worker
  */
-import { and, asc, eq, inArray, isNull, ne, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, lt, ne, or, sql } from "drizzle-orm";
 import type { Database } from "../index";
 import {
   assemblySeatHistory,
@@ -26,15 +31,40 @@ export type ResolveElectionResult =
   | { ok: true; electionId: string; elected: string[]; alreadyResolved?: boolean }
   | { ok: false; error: string };
 
+export type ResolveElectionOptions = {
+  /** Test hook: throw after claim, before institutional writes. */
+  injectFailureAfterClaim?: boolean;
+  /** Test hook: throw inside finalization transaction after N writes (1-based). */
+  injectFailureAfterWrite?: number;
+  leaseMs?: number;
+};
+
+const DEFAULT_LEASE_MS = 5 * 60_000;
+
+async function releaseClaim(db: Database, electionId: string) {
+  await db
+    .update(elections)
+    .set({
+      status: "awaiting_count",
+      countingClaimedAt: null,
+      countingClaimedBy: null,
+      countingLeaseUntil: null,
+    })
+    .where(and(eq(elections.id, electionId), isNull(elections.resolvedAt)));
+}
+
 /**
  * Atomically claim + resolve an election whose voting window has closed.
- * Safe under concurrent worker + HTTP callers: only one claim of status→counting succeeds.
  */
 export async function resolveElectionAuthoritative(
   db: Database,
   electionId: string,
   processedBy: string,
+  opts: ResolveElectionOptions = {},
 ): Promise<ResolveElectionResult> {
+  const leaseMs = opts.leaseMs ?? DEFAULT_LEASE_MS;
+  const now = new Date();
+
   const el = await db.select().from(elections).where(eq(elections.id, electionId)).limit(1);
   const election = el[0];
   if (!election) return { ok: false, error: "missing election" };
@@ -49,20 +79,32 @@ export async function resolveElectionAuthoritative(
     .limit(1);
   const windows = win[0];
   if (!windows) return { ok: false, error: "missing windows" };
-  if (Date.now() < windows.votingClosesAt.getTime()) {
+  if (now.getTime() < windows.votingClosesAt.getTime()) {
     return { ok: false, error: "Voting still open" };
   }
 
-  // Optimistic claim — must still be unresolved and not already counting by another worker
+  const leaseUntil = new Date(now.getTime() + leaseMs);
+
+  // Claim: free path OR reclaim expired counting lease
   const claimed = await db
     .update(elections)
-    .set({ status: "counting" })
+    .set({
+      status: "counting",
+      countingClaimedAt: now,
+      countingClaimedBy: processedBy,
+      countingLeaseUntil: leaseUntil,
+    })
     .where(
       and(
         eq(elections.id, electionId),
         isNull(elections.resolvedAt),
-        ne(elections.status, "counting"),
-        ne(elections.status, "resolved"),
+        or(
+          and(ne(elections.status, "counting"), ne(elections.status, "resolved")),
+          and(
+            eq(elections.status, "counting"),
+            or(isNull(elections.countingLeaseUntil), lt(elections.countingLeaseUntil, now)),
+          ),
+        ),
       ),
     )
     .returning({
@@ -82,6 +124,11 @@ export async function resolveElectionAuthoritative(
   }
 
   try {
+    if (opts.injectFailureAfterClaim) {
+      throw new Error("injected_failure_after_claim");
+    }
+
+    // Freeze field (stable order by politicianId)
     const cands = await db
       .select({
         id: candidacies.id,
@@ -89,7 +136,8 @@ export async function resolveElectionAuthoritative(
         partyId: candidacies.partyId,
       })
       .from(candidacies)
-      .where(and(eq(candidacies.electionId, electionId), isNull(candidacies.withdrewAt)));
+      .where(and(eq(candidacies.electionId, electionId), isNull(candidacies.withdrewAt)))
+      .orderBy(asc(candidacies.politicianId));
 
     const order = cands.map((c) => c.politicianId);
     const partyByPolitician = new Map(cands.map((c) => [c.politicianId, c.partyId]));
@@ -111,168 +159,225 @@ export async function resolveElectionAuthoritative(
     const normalized = { ...state, support: normalizeSupport(support) };
     const ballots = generateHiddenBallots(normalized, order, 2000);
     const result = countStv({ seats: windows.seats, ballots, candidateOrder: order });
+    const poll = pollFromHidden(normalized, order);
 
-    let place = 1;
-    for (const pid of result.elected) {
-      await db
-        .update(candidacies)
-        .set({ finishedPlace: place, votesReceived: Math.round((result.finalTallies[pid] ?? 0) * 10) })
-        .where(and(eq(candidacies.electionId, electionId), eq(candidacies.politicianId, pid)));
-      place += 1;
-    }
-    for (const c of cands) {
-      if (!result.elected.includes(c.politicianId)) {
-        await db
+    // --- Single institutional finalization transaction ---
+    let writeStep = 0;
+    const bump = () => {
+      writeStep += 1;
+      if (opts.injectFailureAfterWrite && writeStep === opts.injectFailureAfterWrite) {
+        throw new Error(`injected_failure_after_write_${writeStep}`);
+      }
+    };
+
+    await db.transaction(async (tx) => {
+      // Re-verify claim still ours and unresolved
+      const live = await tx
+        .select({
+          status: elections.status,
+          resolvedAt: elections.resolvedAt,
+          claimedBy: elections.countingClaimedBy,
+        })
+        .from(elections)
+        .where(eq(elections.id, electionId))
+        .limit(1);
+      if (!live[0] || live[0].resolvedAt || live[0].claimedBy !== processedBy) {
+        throw new Error("lost_claim");
+      }
+
+      let place = 1;
+      for (const pid of result.elected) {
+        await tx
           .update(candidacies)
           .set({
             finishedPlace: place,
-            votesReceived: Math.round((result.finalTallies[c.politicianId] ?? 0) * 10),
+            votesReceived: Math.round((result.finalTallies[pid] ?? 0) * 10),
           })
-          .where(eq(candidacies.id, c.id));
+          .where(and(eq(candidacies.electionId, electionId), eq(candidacies.politicianId, pid)));
         place += 1;
+        bump();
       }
-    }
+      for (const c of cands) {
+        if (!result.elected.includes(c.politicianId)) {
+          await tx
+            .update(candidacies)
+            .set({
+              finishedPlace: place,
+              votesReceived: Math.round((result.finalTallies[c.politicianId] ?? 0) * 10),
+            })
+            .where(eq(candidacies.id, c.id));
+          place += 1;
+          bump();
+        }
+      }
 
-    const now = new Date();
-    const constituencyId = claimed[0].constituencyId;
+      const finishAt = new Date();
+      const constituencyId = claimed[0].constituencyId;
 
-    /**
-     * Constituency Assembly STV: replace that constituency's seats with winners.
-     * Engineering MVP elections are full multi-seat constituency contests, not silent by-elections.
-     */
-    if (constituencyId && result.elected.length > 0) {
-      const seats = await db
-        .select()
-        .from(assemblySeats)
-        .where(eq(assemblySeats.constituencyId, constituencyId))
-        .orderBy(asc(assemblySeats.seatIndex));
+      if (constituencyId && result.elected.length > 0) {
+        const seats = await tx
+          .select()
+          .from(assemblySeats)
+          .where(eq(assemblySeats.constituencyId, constituencyId))
+          .orderBy(asc(assemblySeats.seatIndex));
 
-      if (seats.length > 0) {
-        // History for vacated occupants
-        for (const seat of seats) {
-          if (seat.politicianId && seat.assumedAt) {
-            await db.insert(assemblySeatHistory).values({
-              seatId: seat.id,
-              politicianId: seat.politicianId,
-              partyId: seat.partyId,
-              assumedAt: seat.assumedAt,
-              vacatedAt: now,
-              vacancyReason: "election",
-              sourceElectionId: electionId,
-            });
-            if (claimed[0].officeId) {
-              await db
-                .update(officeHolders)
-                .set({ vacatedAt: now })
-                .where(
-                  and(
-                    eq(officeHolders.politicianId, seat.politicianId),
-                    eq(officeHolders.officeId, claimed[0].officeId),
-                    isNull(officeHolders.vacatedAt),
-                  ),
-                );
+        if (seats.length > 0) {
+          for (const seat of seats) {
+            if (seat.politicianId && seat.assumedAt) {
+              await tx.insert(assemblySeatHistory).values({
+                seatId: seat.id,
+                politicianId: seat.politicianId,
+                partyId: seat.partyId,
+                assumedAt: seat.assumedAt,
+                vacatedAt: finishAt,
+                vacancyReason: "election",
+                sourceElectionId: electionId,
+              });
+              bump();
+              if (claimed[0].officeId) {
+                await tx
+                  .update(officeHolders)
+                  .set({ vacatedAt: finishAt })
+                  .where(
+                    and(
+                      eq(officeHolders.politicianId, seat.politicianId),
+                      eq(officeHolders.officeId, claimed[0].officeId),
+                      isNull(officeHolders.vacatedAt),
+                    ),
+                  );
+                bump();
+              }
             }
           }
-        }
 
-        // Assign winners to seats in election order (seatIndex ascending)
-        const winners = result.elected.slice(0, seats.length);
-        for (let i = 0; i < seats.length; i++) {
-          const seat = seats[i]!;
-          const winnerId = winners[i] ?? null;
-          const partyId = winnerId ? (partyByPolitician.get(winnerId) ?? null) : null;
-          await db
-            .update(assemblySeats)
-            .set({
-              politicianId: winnerId,
-              partyId,
-              assumedAt: winnerId ? now : null,
-              vacatedAt: winnerId ? null : now,
-              sourceElectionId: electionId,
-              updatedAt: now,
-            })
-            .where(eq(assemblySeats.id, seat.id));
+          const winners = result.elected.slice(0, seats.length);
+          for (let i = 0; i < seats.length; i++) {
+            const seat = seats[i]!;
+            const winnerId = winners[i] ?? null;
+            // Prevent double occupancy: vacate any other seat held by winner
+            if (winnerId) {
+              const other = await tx
+                .select()
+                .from(assemblySeats)
+                .where(
+                  and(
+                    eq(assemblySeats.politicianId, winnerId),
+                    ne(assemblySeats.id, seat.id),
+                    isNull(assemblySeats.vacatedAt),
+                  ),
+                );
+              for (const o of other) {
+                await tx
+                  .update(assemblySeats)
+                  .set({
+                    politicianId: null,
+                    partyId: null,
+                    vacatedAt: finishAt,
+                    updatedAt: finishAt,
+                  })
+                  .where(eq(assemblySeats.id, o.id));
+                bump();
+              }
+            }
+            const partyId = winnerId ? (partyByPolitician.get(winnerId) ?? null) : null;
+            await tx
+              .update(assemblySeats)
+              .set({
+                politicianId: winnerId,
+                partyId,
+                assumedAt: winnerId ? finishAt : null,
+                vacatedAt: winnerId ? null : finishAt,
+                sourceElectionId: electionId,
+                updatedAt: finishAt,
+              })
+              .where(eq(assemblySeats.id, seat.id));
+            bump();
 
-          if (winnerId && claimed[0].officeId) {
-            await db.insert(officeHolders).values({
-              politicianId: winnerId,
-              officeId: claimed[0].officeId,
-              assumedAt: now,
+            if (winnerId && claimed[0].officeId) {
+              await tx.insert(officeHolders).values({
+                politicianId: winnerId,
+                officeId: claimed[0].officeId,
+                assumedAt: finishAt,
+                assumptionReason: "election",
+              });
+              bump();
+            }
+          }
+
+          const partyRows = await tx.select({ id: parties.id }).from(parties);
+          for (const p of partyRows) {
+            const [{ count }] = await tx
+              .select({ count: sql<number>`count(*)::int` })
+              .from(assemblySeats)
+              .where(and(eq(assemblySeats.partyId, p.id), isNull(assemblySeats.vacatedAt)));
+            await tx.update(parties).set({ assemblySeats: count }).where(eq(parties.id, p.id));
+            bump();
+          }
+        } else if (claimed[0].officeId) {
+          await tx
+            .update(officeHolders)
+            .set({ vacatedAt: finishAt })
+            .where(
+              and(eq(officeHolders.officeId, claimed[0].officeId!), isNull(officeHolders.vacatedAt)),
+            );
+          bump();
+          for (const pid of result.elected) {
+            await tx.insert(officeHolders).values({
+              politicianId: pid,
+              officeId: claimed[0].officeId!,
+              assumedAt: finishAt,
               assumptionReason: "election",
             });
+            bump();
           }
         }
-
-        // Refresh party seat totals from live Assembly
-        const partyRows = await db.select({ id: parties.id }).from(parties);
-        for (const p of partyRows) {
-          const [{ count }] = await db
-            .select({ count: sql<number>`count(*)::int` })
-            .from(assemblySeats)
-            .where(and(eq(assemblySeats.partyId, p.id), isNull(assemblySeats.vacatedAt)));
-          await db.update(parties).set({ assemblySeats: count }).where(eq(parties.id, p.id));
-        }
       } else if (claimed[0].officeId) {
-        // No seat map yet — fall back to office_holders only (pre-seed environments)
-        await db
+        await tx
           .update(officeHolders)
-          .set({ vacatedAt: now })
+          .set({ vacatedAt: finishAt })
           .where(
             and(eq(officeHolders.officeId, claimed[0].officeId!), isNull(officeHolders.vacatedAt)),
           );
+        bump();
         for (const pid of result.elected) {
-          await db.insert(officeHolders).values({
+          await tx.insert(officeHolders).values({
             politicianId: pid,
             officeId: claimed[0].officeId!,
-            assumedAt: now,
+            assumedAt: finishAt,
             assumptionReason: "election",
           });
+          bump();
         }
       }
-    } else if (claimed[0].officeId) {
-      await db
-        .update(officeHolders)
-        .set({ vacatedAt: now })
-        .where(
-          and(eq(officeHolders.officeId, claimed[0].officeId!), isNull(officeHolders.vacatedAt)),
-        );
-      for (const pid of result.elected) {
-        await db.insert(officeHolders).values({
-          politicianId: pid,
-          officeId: claimed[0].officeId!,
-          assumedAt: now,
-          assumptionReason: "election",
-        });
-      }
-    }
 
-    const poll = pollFromHidden(normalized, order);
-    await db
-      .update(elections)
-      .set({
-        status: "resolved",
-        resolvedAt: now,
-        resultSummary: {
-          quota: result.quota,
-          elected: result.elected,
-          rounds: result.rounds.slice(0, 40),
-          finalTallies: result.finalTallies,
-          finalPoll: poll.shares,
-          moe: poll.marginOfError,
-          seats: windows.seats,
-          constituencyId,
-          processedBy,
-          engineeringFixture: claimed[0].electionType === "assembly_stv_constituency",
-        },
-      })
-      .where(eq(elections.id, electionId));
+      await tx
+        .update(elections)
+        .set({
+          status: "resolved",
+          resolvedAt: finishAt,
+          countingClaimedAt: null,
+          countingClaimedBy: null,
+          countingLeaseUntil: null,
+          resultSummary: {
+            quota: result.quota,
+            elected: result.elected,
+            rounds: result.rounds.slice(0, 40),
+            finalTallies: result.finalTallies,
+            finalPoll: poll.shares,
+            moe: poll.marginOfError,
+            seats: windows.seats,
+            constituencyId,
+            processedBy,
+            engineeringFixture: claimed[0].electionType === "assembly_stv_constituency",
+          },
+        })
+        .where(eq(elections.id, electionId));
+      bump();
+    });
 
     return { ok: true, electionId, elected: result.elected };
   } catch (err) {
-    await db
-      .update(elections)
-      .set({ status: "awaiting_count" })
-      .where(and(eq(elections.id, electionId), isNull(elections.resolvedAt)));
+    await releaseClaim(db, electionId);
     return {
       ok: false,
       error: err instanceof Error ? err.message : String(err),
@@ -280,7 +385,6 @@ export async function resolveElectionAuthoritative(
   }
 }
 
-/** Vacate + reassign helper for tests. */
 export async function countOccupiedAssemblySeats(db: Database): Promise<number> {
   const [{ count }] = await db
     .select({ count: sql<number>`count(*)::int` })

@@ -12,9 +12,10 @@
 import { createDb } from "@lorsain/db";
 import { elections, electionWindows, simCommands, worldState } from "@lorsain/db/schema";
 import { resolveElectionAuthoritative } from "@lorsain/db/services/resolve-election";
+import { resolveDueLegislativeVotes } from "@lorsain/db/services/legislature";
 import { advanceGameDateByTicks, nextScheduledTickAfter } from "@lorsain/sim-core";
 import { WORLD_CONFIG } from "@lorsain/content/world-config";
-import { and, eq, isNull, lt, ne } from "drizzle-orm";
+import { and, eq, isNull, lt, ne, or, sql } from "drizzle-orm";
 
 const url = process.env.DATABASE_URL;
 if (!url) {
@@ -55,13 +56,26 @@ function readMeta(raw: unknown): TickMeta {
   return {};
 }
 
-/** Requeue stranded processing commands (DEF-003). */
+/** Requeue stranded processing commands using claim lease, not createdAt (DEF-003). */
 async function recoverStaleCommands() {
   const cutoff = new Date(Date.now() - STALE_COMMAND_MS);
   const result = await db
     .update(simCommands)
-    .set({ status: "pending", errorMessage: "requeued_after_stale_processing" })
-    .where(and(eq(simCommands.status, "processing"), lt(simCommands.createdAt, cutoff)))
+    .set({
+      status: "pending",
+      claimedAt: null,
+      errorMessage: "requeued_after_stale_processing",
+    })
+    .where(
+      and(
+        eq(simCommands.status, "processing"),
+        or(
+          and(sql`${simCommands.claimedAt} is not null`, lt(simCommands.claimedAt, cutoff)),
+          // Legacy rows without claimedAt: fall back to createdAt only if very old
+          and(isNull(simCommands.claimedAt), lt(simCommands.createdAt, cutoff)),
+        ),
+      ),
+    )
     .returning({ id: simCommands.id });
   if (result.length) {
     console.warn(`[sim-worker] requeued ${result.length} stale processing command(s)`);
@@ -218,7 +232,7 @@ async function processPendingCommands() {
     try {
       const claimed = await db
         .update(simCommands)
-        .set({ status: "processing" })
+        .set({ status: "processing", claimedAt: new Date() })
         .where(and(eq(simCommands.id, cmd.id), eq(simCommands.status, "pending")))
         .returning({ id: simCommands.id });
       if (!claimed[0]) continue;
@@ -329,9 +343,10 @@ async function processLoop() {
     const pendingCount = await processPendingCommands();
     await refreshElectionStatuses();
     const electionsResolved = await processDueElections();
+    const legislativeResolved = await resolveDueLegislativeVotes(db);
     const ticks = await catchUpMissedTicks();
     console.log(
-      `[sim-worker] poll commands=${pendingCount} elections=${electionsResolved} ticksAdvanced=${ticks} schedule=${WORLD_CONFIG.tick.scheduledAtUtc} UTC`,
+      `[sim-worker] poll commands=${pendingCount} elections=${electionsResolved} legislativeVotes=${legislativeResolved} ticksAdvanced=${ticks} schedule=${WORLD_CONFIG.tick.scheduledAtUtc} UTC`,
     );
   } finally {
     loopRunning = false;

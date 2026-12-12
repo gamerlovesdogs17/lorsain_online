@@ -1,0 +1,790 @@
+/**
+ * Authoritative legislative service — shared by web routes and sim-worker.
+ * Narrative text ≠ mechanical effects. Only validated POLICY_LEVERS apply.
+ */
+import { and, desc, eq, isNull, lt, sql } from "drizzle-orm";
+import type { Database } from "../index";
+import {
+  assemblySeats,
+  billAmendments,
+  billDebateMessages,
+  billReferrals,
+  bills,
+  billVersions,
+  committees,
+  legislativeBallots,
+  legislativeVotes,
+  offices,
+  officeHolders,
+  parties,
+  partyMemberships,
+  POLICY_LEVERS,
+  policyEffectLedger,
+  politicians,
+  whipInstructions,
+  worldState,
+  type PolicyLeverId,
+} from "../schema";
+import {
+  ABSOLUTE_MAJORITY,
+  CONSTITUTIONAL_OVERRIDE_THRESHOLD,
+  billPassed,
+  type VoteThresholdKind,
+} from "@lorsain/content/thresholds";
+
+export type PolicyProvision = {
+  lever: PolicyLeverId | string;
+  delta: number;
+  note?: string;
+};
+
+const LEGAL_TRANSITIONS: Record<string, string[]> = {
+  draft: ["introduced"],
+  introduced: ["in_committee", "failed"],
+  in_committee: ["committee_reported", "failed"],
+  committee_reported: ["floor", "failed"],
+  floor: ["voting", "failed"],
+  voting: ["passed_assembly", "failed"],
+  passed_assembly: ["enacted", "returned"],
+  returned: ["override_voting", "failed", "expired"],
+  override_voting: ["enacted", "failed"],
+  enacted: [],
+  failed: [],
+  expired: [],
+};
+
+export function canTransition(from: string, to: string): boolean {
+  return (LEGAL_TRANSITIONS[from] ?? []).includes(to);
+}
+
+export function validateProvisions(
+  provisions: PolicyProvision[],
+): { ok: true; provisions: PolicyProvision[] } | { ok: false; error: string } {
+  const allowed = new Set<string>(POLICY_LEVERS);
+  const out: PolicyProvision[] = [];
+  for (const p of provisions) {
+    if (!allowed.has(p.lever)) {
+      return { ok: false, error: `Unknown policy lever: ${p.lever}` };
+    }
+    if (!Number.isFinite(p.delta) || Math.abs(p.delta) > 1) {
+      return { ok: false, error: `Delta out of range for ${p.lever} (max ±1)` };
+    }
+    out.push({ lever: p.lever, delta: p.delta, note: p.note });
+  }
+  return { ok: true, provisions: out };
+}
+
+export async function isSittingMember(db: Database, politicianId: string): Promise<boolean> {
+  const seat = await db
+    .select({ id: assemblySeats.id })
+    .from(assemblySeats)
+    .where(and(eq(assemblySeats.politicianId, politicianId), isNull(assemblySeats.vacatedAt)))
+    .limit(1);
+  return Boolean(seat[0]);
+}
+
+export async function getPresidentId(db: Database): Promise<string | null> {
+  const off = await db
+    .select({ id: offices.id })
+    .from(offices)
+    .where(eq(offices.officeType, "president"))
+    .limit(1);
+  if (!off[0]) return null;
+  const hold = await db
+    .select({ politicianId: officeHolders.politicianId })
+    .from(officeHolders)
+    .where(and(eq(officeHolders.officeId, off[0].id), isNull(officeHolders.vacatedAt)))
+    .limit(1);
+  return hold[0]?.politicianId ?? null;
+}
+
+export async function introduceBill(
+  db: Database,
+  opts: {
+    politicianId: string;
+    title: string;
+    summary?: string;
+    body?: string;
+    provisions?: PolicyProvision[];
+  },
+) {
+  if (!(await isSittingMember(db, opts.politicianId))) {
+    return { ok: false as const, error: "Only sitting Assembly members may introduce bills" };
+  }
+  const validated = validateProvisions(opts.provisions ?? []);
+  if (!validated.ok) return validated;
+
+  const ws = await db.select().from(worldState).limit(1);
+  const tick = ws[0]?.tickIndex ?? 0;
+  const base = opts.title
+    .toUpperCase()
+    .replace(/[^A-Z0-9]+/g, "")
+    .slice(0, 8);
+  let code = `B-${base || "BILL"}-${tick}`;
+  const clash = await db.select({ id: bills.id }).from(bills).where(eq(bills.shortCode, code)).limit(1);
+  if (clash[0]) code = `${code}-${Date.now().toString(36).slice(-4)}`;
+
+  return db.transaction(async (tx) => {
+    const [row] = await tx
+      .insert(bills)
+      .values({
+        title: opts.title.trim(),
+        shortCode: code,
+        summary: opts.summary?.trim() || null,
+        body: opts.body?.trim() || null,
+        introducedBy: opts.politicianId,
+        jurisdiction: "national",
+        status: "introduced",
+        provisions: validated.provisions,
+        threshold: "absolute_majority",
+      })
+      .returning();
+    await tx.insert(billVersions).values({
+      billId: row!.id,
+      version: 1,
+      title: row!.title,
+      summary: row!.summary,
+      body: row!.body,
+      provisions: validated.provisions,
+      createdBy: opts.politicianId,
+      note: "Introduction",
+    });
+    return { ok: true as const, bill: row! };
+  });
+}
+
+export async function referBillToCommittee(
+  db: Database,
+  opts: { billId: string; committeeId: string },
+) {
+  const bill = (await db.select().from(bills).where(eq(bills.id, opts.billId)).limit(1))[0];
+  if (!bill || !canTransition(bill.status, "in_committee")) {
+    return { ok: false as const, error: "Bill not eligible for committee referral" };
+  }
+  await db.transaction(async (tx) => {
+    await tx.insert(billReferrals).values({
+      billId: opts.billId,
+      committeeId: opts.committeeId,
+    });
+    await tx.update(bills).set({ status: "in_committee" }).where(eq(bills.id, opts.billId));
+  });
+  return { ok: true as const };
+}
+
+export async function reportFromCommittee(
+  db: Database,
+  opts: {
+    billId: string;
+    recommendation: "advance" | "amend" | "kill";
+    report?: string;
+  },
+) {
+  const bill = (await db.select().from(bills).where(eq(bills.id, opts.billId)).limit(1))[0];
+  if (!bill || bill.status !== "in_committee") {
+    return { ok: false as const, error: "Bill not in committee" };
+  }
+  const next = opts.recommendation === "kill" ? "failed" : "committee_reported";
+  await db.transaction(async (tx) => {
+    await tx
+      .update(billReferrals)
+      .set({
+        reportedAt: new Date(),
+        report: opts.report ?? null,
+        recommendation: opts.recommendation,
+      })
+      .where(and(eq(billReferrals.billId, opts.billId), isNull(billReferrals.reportedAt)));
+    await tx
+      .update(bills)
+      .set({
+        status: next,
+        resolvedAt: next === "failed" ? new Date() : null,
+      })
+      .where(eq(bills.id, opts.billId));
+  });
+  return { ok: true as const };
+}
+
+export async function scheduleFloor(
+  db: Database,
+  opts: { billId: string },
+) {
+  const bill = (await db.select().from(bills).where(eq(bills.id, opts.billId)).limit(1))[0];
+  if (!bill || !canTransition(bill.status, "floor")) {
+    // Allow introduced → floor when committees deferred in MVP fixture
+    if (bill && (bill.status === "introduced" || bill.status === "committee_reported")) {
+      await db.update(bills).set({ status: "floor" }).where(eq(bills.id, opts.billId));
+      return { ok: true as const };
+    }
+    return { ok: false as const, error: "Bill not ready for floor" };
+  }
+  await db.update(bills).set({ status: "floor" }).where(eq(bills.id, opts.billId));
+  return { ok: true as const };
+}
+
+export async function openLegislativeVote(
+  db: Database,
+  opts: {
+    billId: string;
+    purpose: "passage" | "override" | "amendment";
+    closesAt: Date;
+    opensAt?: Date;
+    thresholdKind?: VoteThresholdKind;
+    billVersion?: number;
+    amendmentId?: string;
+  },
+) {
+  const bill = (await db.select().from(bills).where(eq(bills.id, opts.billId)).limit(1))[0];
+  if (!bill) return { ok: false as const, error: "missing bill" };
+
+  let expectedStatus = "floor";
+  let nextStatus = "voting";
+  let threshold: VoteThresholdKind = opts.thresholdKind ?? "absolute_majority";
+  if (opts.purpose === "override") {
+    expectedStatus = "returned";
+    nextStatus = "override_voting";
+    threshold = "constitutional_override";
+  } else if (opts.purpose === "amendment") {
+    if (!["in_committee", "floor", "committee_reported"].includes(bill.status)) {
+      return { ok: false as const, error: "Bill not amendable in current status" };
+    }
+  } else if (!canTransition(bill.status, "voting") && bill.status !== "floor" && bill.status !== "introduced") {
+    return { ok: false as const, error: "Bill not eligible to open passage vote" };
+  }
+
+  const opensAt = opts.opensAt ?? new Date();
+  return db.transaction(async (tx) => {
+    const [vote] = await tx
+      .insert(legislativeVotes)
+      .values({
+        billId: opts.billId,
+        purpose: opts.purpose,
+        billVersion: opts.billVersion ?? 1,
+        thresholdKind: threshold,
+        status: "open",
+        opensAt,
+        closesAt: opts.closesAt,
+        metadata: opts.amendmentId ? { amendmentId: opts.amendmentId } : {},
+      })
+      .returning();
+
+    if (opts.purpose === "passage") {
+      await tx
+        .update(bills)
+        .set({
+          status: "voting",
+          voteOpensAt: opensAt,
+          voteClosesAt: opts.closesAt,
+          threshold,
+        })
+        .where(eq(bills.id, opts.billId));
+    } else if (opts.purpose === "override") {
+      await tx
+        .update(bills)
+        .set({ status: "override_voting", voteOpensAt: opensAt, voteClosesAt: opts.closesAt })
+        .where(eq(bills.id, opts.billId));
+    }
+
+    void expectedStatus;
+    void nextStatus;
+    return { ok: true as const, vote: vote! };
+  });
+}
+
+export async function castLegislativeBallot(
+  db: Database,
+  opts: {
+    voteId: string;
+    politicianId: string;
+    vote: "yes" | "no" | "abstain";
+  },
+) {
+  if (!(await isSittingMember(db, opts.politicianId))) {
+    return { ok: false as const, error: "Not a sitting member" };
+  }
+  const vote = (await db.select().from(legislativeVotes).where(eq(legislativeVotes.id, opts.voteId)).limit(1))[0];
+  if (!vote || vote.status !== "open") return { ok: false as const, error: "Vote not open" };
+  const now = Date.now();
+  if (now < vote.opensAt.getTime()) return { ok: false as const, error: "Vote not yet open" };
+  if (now > vote.closesAt.getTime()) return { ok: false as const, error: "Vote closed" };
+
+  const whip = await db
+    .select()
+    .from(whipInstructions)
+    .innerJoin(partyMemberships, and(
+      eq(partyMemberships.partyId, whipInstructions.partyId),
+      eq(partyMemberships.politicianId, opts.politicianId),
+      isNull(partyMemberships.leftAt),
+    ))
+    .where(eq(whipInstructions.voteId, opts.voteId))
+    .limit(1);
+  const followed = whip[0] ? whip[0].whip_instructions.recommendation === opts.vote : null;
+
+  try {
+    await db
+      .insert(legislativeBallots)
+      .values({
+        voteId: opts.voteId,
+        politicianId: opts.politicianId,
+        vote: opts.vote,
+        followedWhip: followed,
+      })
+      .onConflictDoUpdate({
+        target: [legislativeBallots.voteId, legislativeBallots.politicianId],
+        set: { vote: opts.vote, votedAt: new Date(), followedWhip: followed },
+      });
+  } catch (err) {
+    return { ok: false as const, error: err instanceof Error ? err.message : "ballot failed" };
+  }
+  return { ok: true as const };
+}
+
+/** Dimension-aware NPC vote — not mere sum of deltas. */
+export function npcEvaluateProvisions(opts: {
+  ideology: Record<string, number>;
+  provisions: PolicyProvision[];
+  partyShort: string | null;
+  whip?: string | null;
+}): "yes" | "no" | "abstain" {
+  const LEVER_AXIS: Record<string, keyof typeof opts.ideology | string> = {
+    welfare_generosity: "economic",
+    tax_progressivity: "economic",
+    labor_protection: "economic",
+    housing_support: "economic",
+    climate_ambition: "green",
+    policing_intensity: "authority",
+    immigration_openness: "nationalism",
+    defense_spending: "authority",
+    institutional_reform: "social",
+    executive_authority: "authority",
+  };
+  let score = 0;
+  for (const p of opts.provisions) {
+    const axis = LEVER_AXIS[p.lever] ?? "economic";
+    const lean = opts.ideology[axis] ?? 0;
+    // Positive delta on welfare aligns with left (positive economic in canon LAB sense ~ +)
+    // Map: higher economic ideology → prefer higher welfare/labor; lower → oppose
+    if (axis === "economic") score += lean * p.delta;
+    else if (axis === "green") score += (opts.ideology.green ?? 0) * p.delta;
+    else if (axis === "authority") score += (opts.ideology.authority ?? 0) * p.delta;
+    else if (axis === "nationalism") score += -(opts.ideology.nationalism ?? 0) * p.delta; // openness vs nationalism
+    else score += lean * p.delta * 0.5;
+  }
+  if (opts.partyShort === "LAB" || opts.partyShort === "GRN") score += 0.08;
+  if (opts.partyShort === "NU" || opts.partyShort === "PM") score -= 0.05;
+  if (opts.whip === "yes") score += 0.25;
+  if (opts.whip === "no") score -= 0.25;
+  if (opts.whip === "abstain") return Math.abs(score) < 0.2 ? "abstain" : score > 0 ? "yes" : "no";
+  if (Math.abs(score) < 0.08) return "abstain";
+  return score > 0 ? "yes" : "no";
+}
+
+export async function applyNpcBallots(db: Database, voteId: string) {
+  const vote = (await db.select().from(legislativeVotes).where(eq(legislativeVotes.id, voteId)).limit(1))[0];
+  if (!vote || vote.status !== "open") return { applied: 0 };
+  const bill = (await db.select().from(bills).where(eq(bills.id, vote.billId)).limit(1))[0];
+  const provisions = (bill?.provisions ?? []) as PolicyProvision[];
+
+  const members = await db
+    .select({
+      politicianId: assemblySeats.politicianId,
+      isNpc: politicians.isNpc,
+      traits: politicians.npcTraits,
+    })
+    .from(assemblySeats)
+    .innerJoin(politicians, eq(assemblySeats.politicianId, politicians.id))
+    .where(and(isNull(assemblySeats.vacatedAt), sql`${assemblySeats.politicianId} is not null`));
+
+  const existing = await db
+    .select({ politicianId: legislativeBallots.politicianId })
+    .from(legislativeBallots)
+    .where(eq(legislativeBallots.voteId, voteId));
+  const voted = new Set(existing.map((v) => v.politicianId));
+
+  let applied = 0;
+  for (const m of members) {
+    if (!m.politicianId || !m.isNpc || voted.has(m.politicianId)) continue;
+    const mem = await db
+      .select({ short: parties.shortName, partyId: parties.id })
+      .from(partyMemberships)
+      .innerJoin(parties, eq(partyMemberships.partyId, parties.id))
+      .where(and(eq(partyMemberships.politicianId, m.politicianId), isNull(partyMemberships.leftAt)))
+      .limit(1);
+    const whip = mem[0]
+      ? await db
+          .select()
+          .from(whipInstructions)
+          .where(
+            and(
+              eq(whipInstructions.voteId, voteId),
+              eq(whipInstructions.partyId, mem[0].partyId),
+            ),
+          )
+          .limit(1)
+      : [];
+    const traits = (m.traits ?? {}) as { ideology?: Record<string, number> };
+    const choice = npcEvaluateProvisions({
+      ideology: traits.ideology ?? {},
+      provisions,
+      partyShort: mem[0]?.short ?? null,
+      whip: whip[0]?.recommendation ?? null,
+    });
+    await db.insert(legislativeBallots).values({
+      voteId,
+      politicianId: m.politicianId,
+      vote: choice,
+      followedWhip: whip[0] ? whip[0].recommendation === choice : null,
+    });
+    applied += 1;
+  }
+  return { applied };
+}
+
+export async function resolveLegislativeVote(db: Database, voteId: string) {
+  const vote = (await db.select().from(legislativeVotes).where(eq(legislativeVotes.id, voteId)).limit(1))[0];
+  if (!vote) return { ok: false as const, error: "missing vote" };
+  if (vote.status === "resolved") return { ok: true as const, alreadyResolved: true, vote };
+  if (vote.status !== "open") return { ok: false as const, error: "not open" };
+  if (Date.now() < vote.closesAt.getTime()) {
+    return { ok: false as const, error: "Vote still open" };
+  }
+
+  await applyNpcBallots(db, voteId);
+
+  const ballots = await db
+    .select()
+    .from(legislativeBallots)
+    .where(eq(legislativeBallots.voteId, voteId));
+  const yes = ballots.filter((b) => b.vote === "yes").length;
+  const no = ballots.filter((b) => b.vote === "no").length;
+  const abstain = ballots.filter((b) => b.vote === "abstain").length;
+  const kind = vote.thresholdKind as VoteThresholdKind;
+  const passed = billPassed(yes, no, kind);
+
+  return db.transaction(async (tx) => {
+    const [updated] = await tx
+      .update(legislativeVotes)
+      .set({
+        status: "resolved",
+        yesCount: yes,
+        noCount: no,
+        abstainCount: abstain,
+        passed,
+        resolvedAt: new Date(),
+      })
+      .where(and(eq(legislativeVotes.id, voteId), eq(legislativeVotes.status, "open")))
+      .returning();
+    if (!updated) {
+      return { ok: true as const, alreadyResolved: true, vote };
+    }
+
+    const bill = (await tx.select().from(bills).where(eq(bills.id, vote.billId)).limit(1))[0]!;
+    if (vote.purpose === "passage") {
+      await tx
+        .update(bills)
+        .set({
+          yesCount: yes,
+          noCount: no,
+          abstainCount: abstain,
+          status: passed ? "passed_assembly" : "failed",
+          resolvedAt: passed ? null : new Date(),
+        })
+        .where(eq(bills.id, bill.id));
+    } else if (vote.purpose === "override") {
+      if (passed) {
+        await enactBillTx(tx, bill.id);
+      } else {
+        await tx
+          .update(bills)
+          .set({ status: "failed", resolvedAt: new Date() })
+          .where(eq(bills.id, bill.id));
+      }
+    } else if (vote.purpose === "amendment") {
+      const amendmentId = (vote.metadata as { amendmentId?: string })?.amendmentId;
+      if (amendmentId) {
+        await tx
+          .update(billAmendments)
+          .set({
+            status: passed ? "adopted" : "rejected",
+            resolvedAt: new Date(),
+          })
+          .where(eq(billAmendments.id, amendmentId));
+        if (passed) {
+          const amd = (
+            await tx.select().from(billAmendments).where(eq(billAmendments.id, amendmentId)).limit(1)
+          )[0];
+          if (amd) {
+            const versions = await tx
+              .select({ version: billVersions.version })
+              .from(billVersions)
+              .where(eq(billVersions.billId, bill.id))
+              .orderBy(desc(billVersions.version))
+              .limit(1);
+            const nextVer = (versions[0]?.version ?? 1) + 1;
+            const provisions = [
+              ...((bill.provisions ?? []) as PolicyProvision[]),
+              ...((amd.provisionsDelta ?? []) as PolicyProvision[]),
+            ];
+            const body = amd.bodyDelta ? `${bill.body ?? ""}\n\n${amd.bodyDelta}` : bill.body;
+            await tx
+              .update(bills)
+              .set({ body, provisions, status: bill.status === "voting" ? "floor" : bill.status })
+              .where(eq(bills.id, bill.id));
+            await tx.insert(billVersions).values({
+              billId: bill.id,
+              version: nextVer,
+              title: bill.title,
+              summary: bill.summary,
+              body,
+              provisions,
+              note: `Amendment adopted: ${amd.title}`,
+              createdBy: amd.sponsorId,
+            });
+          }
+        }
+      }
+    }
+
+    return {
+      ok: true as const,
+      vote: updated,
+      passed,
+      yes,
+      no,
+      abstain,
+      threshold: kind === "constitutional_override" ? CONSTITUTIONAL_OVERRIDE_THRESHOLD : ABSOLUTE_MAJORITY,
+    };
+  });
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+async function enactBillTx(tx: any, billId: string) {
+  const bill = (await tx.select().from(bills).where(eq(bills.id, billId)).limit(1))[0];
+  if (!bill) throw new Error("missing bill");
+  if (bill.status === "enacted") return; // idempotent
+
+  const provisions = (bill.provisions ?? []) as PolicyProvision[];
+  for (const p of provisions) {
+    const key = `${bill.shortCode}:${p.lever}:${p.delta}`;
+    await tx
+      .insert(policyEffectLedger)
+      .values({
+        billId: bill.id,
+        billShortCode: bill.shortCode,
+        lever: String(p.lever),
+        delta: String(p.delta),
+        idempotencyKey: key,
+      })
+      .onConflictDoNothing();
+  }
+
+  const ws = await tx.select().from(worldState).limit(1);
+  if (ws[0]) {
+    const meta = (ws[0].metadata ?? {}) as Record<string, unknown>;
+    const policy = { ...((meta.policyState ?? {}) as Record<string, number>) };
+    const ledger = await tx
+      .select()
+      .from(policyEffectLedger)
+      .where(eq(policyEffectLedger.billId, bill.id));
+    for (const row of ledger) {
+      policy[row.lever] = (policy[row.lever] ?? 0) + Number(row.delta);
+    }
+    const enacted = Array.isArray(meta.enactedBills) ? [...(meta.enactedBills as string[])] : [];
+    if (!enacted.includes(bill.shortCode)) enacted.push(bill.shortCode);
+    await tx
+      .update(worldState)
+      .set({ metadata: { ...meta, policyState: policy, enactedBills: enacted } })
+      .where(eq(worldState.id, ws[0].id));
+  }
+
+  await tx
+    .update(bills)
+    .set({
+      status: "enacted",
+      presidentialDecision: bill.presidentialDecision ?? "signed_or_overridden",
+      resolvedAt: new Date(),
+    })
+    .where(eq(bills.id, billId));
+}
+
+export async function presidentialReview(
+  db: Database,
+  opts: {
+    billId: string;
+    actorPoliticianId: string | null;
+    decision: "sign" | "return";
+    note?: string;
+    allowNpc?: boolean;
+  },
+) {
+  const bill = (await db.select().from(bills).where(eq(bills.id, opts.billId)).limit(1))[0];
+  if (!bill || bill.status !== "passed_assembly") {
+    return { ok: false as const, error: "Bill not awaiting presidential review" };
+  }
+  const presidentId = await getPresidentId(db);
+  if (!presidentId) return { ok: false as const, error: "No president in office" };
+
+  if (opts.actorPoliticianId) {
+    if (opts.actorPoliticianId !== presidentId) {
+      return { ok: false as const, error: "Only the President may sign or return bills" };
+    }
+  } else if (!opts.allowNpc) {
+    return { ok: false as const, error: "Presidential actor required" };
+  }
+
+  if (opts.decision === "sign") {
+    await db.transaction(async (tx) => {
+      await tx
+        .update(bills)
+        .set({
+          presidentialDecision: "signed",
+          presidentialNote: opts.note ?? "Signed by the President",
+        })
+        .where(eq(bills.id, opts.billId));
+      await enactBillTx(tx, opts.billId);
+    });
+    const updated = (await db.select().from(bills).where(eq(bills.id, opts.billId)).limit(1))[0]!;
+    return { ok: true as const, bill: updated };
+  }
+
+  const [updated] = await db
+    .update(bills)
+    .set({
+      status: "returned",
+      presidentialDecision: "returned",
+      presidentialNote: opts.note ?? "Returned with objections",
+    })
+    .where(eq(bills.id, opts.billId))
+    .returning();
+  return { ok: true as const, bill: updated! };
+}
+
+export async function npcPresidentialDecision(db: Database, billId: string) {
+  const bill = (await db.select().from(bills).where(eq(bills.id, billId)).limit(1))[0];
+  if (!bill) return { ok: false as const, error: "missing" };
+  const presidentId = await getPresidentId(db);
+  const pol = presidentId
+    ? (await db.select().from(politicians).where(eq(politicians.id, presidentId)).limit(1))[0]
+    : null;
+  const ideology = ((pol?.npcTraits as { ideology?: Record<string, number> })?.ideology) ?? {};
+  const choice = npcEvaluateProvisions({
+    ideology,
+    provisions: (bill.provisions ?? []) as PolicyProvision[],
+    partyShort: null,
+  });
+  return presidentialReview(db, {
+    billId,
+    actorPoliticianId: null,
+    decision: choice === "no" ? "return" : "sign",
+    note: choice === "no" ? "Returned with objections" : "Signed by the President",
+    allowNpc: true,
+  });
+}
+
+export async function resolveDueLegislativeVotes(db: Database) {
+  const now = new Date();
+  const due = await db
+    .select({ id: legislativeVotes.id })
+    .from(legislativeVotes)
+    .where(and(eq(legislativeVotes.status, "open"), lt(legislativeVotes.closesAt, now)))
+    .limit(20);
+  let n = 0;
+  for (const v of due) {
+    const r = await resolveLegislativeVote(db, v.id);
+    if (r.ok) n += 1;
+  }
+  return n;
+}
+
+export async function ensureDefaultCommittees(db: Database) {
+  const defaults = [
+    { name: "Committee on Finance and Economy", shortName: "Finance" },
+    { name: "Committee on Justice and Constitution", shortName: "Justice" },
+    { name: "Committee on Social Policy", shortName: "Social" },
+    { name: "Committee on Foreign Affairs", shortName: "Foreign" },
+  ];
+  for (const c of defaults) {
+    await db.insert(committees).values(c).onConflictDoNothing();
+  }
+}
+
+export async function postDebateMessage(
+  db: Database,
+  opts: { billId: string; authorId: string; body: string; replyToId?: string },
+) {
+  if (!opts.body.trim()) return { ok: false as const, error: "Empty message" };
+  const [row] = await db
+    .insert(billDebateMessages)
+    .values({
+      billId: opts.billId,
+      authorId: opts.authorId,
+      body: opts.body.trim(),
+      replyToId: opts.replyToId ?? null,
+    })
+    .returning();
+  return { ok: true as const, message: row! };
+}
+
+export async function issueWhip(
+  db: Database,
+  opts: {
+    voteId: string;
+    partyId: string;
+    issuedBy: string;
+    recommendation: "yes" | "no" | "abstain" | "free";
+    note?: string;
+  },
+) {
+  const mem = await db
+    .select()
+    .from(partyMemberships)
+    .where(
+      and(
+        eq(partyMemberships.politicianId, opts.issuedBy),
+        eq(partyMemberships.partyId, opts.partyId),
+        isNull(partyMemberships.leftAt),
+      ),
+    )
+    .limit(1);
+  if (!mem[0] || !["leader", "whip", "floor_leader"].includes(mem[0].role)) {
+    return { ok: false as const, error: "Not authorized to issue whip instructions" };
+  }
+  const [row] = await db
+    .insert(whipInstructions)
+    .values({
+      voteId: opts.voteId,
+      partyId: opts.partyId,
+      issuedBy: opts.issuedBy,
+      recommendation: opts.recommendation,
+      note: opts.note ?? null,
+    })
+    .returning();
+  return { ok: true as const, instruction: row! };
+}
+
+export async function proposeAmendment(
+  db: Database,
+  opts: {
+    billId: string;
+    sponsorId: string;
+    title: string;
+    bodyDelta?: string;
+    provisionsDelta?: PolicyProvision[];
+  },
+) {
+  if (!(await isSittingMember(db, opts.sponsorId))) {
+    return { ok: false as const, error: "Only sitting members may propose amendments" };
+  }
+  const validated = validateProvisions(opts.provisionsDelta ?? []);
+  if (!validated.ok) return validated;
+  const [row] = await db
+    .insert(billAmendments)
+    .values({
+      billId: opts.billId,
+      sponsorId: opts.sponsorId,
+      title: opts.title,
+      bodyDelta: opts.bodyDelta ?? null,
+      provisionsDelta: validated.provisions,
+    })
+    .returning();
+  return { ok: true as const, amendment: row! };
+}

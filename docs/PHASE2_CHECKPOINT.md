@@ -1,12 +1,14 @@
 # Phase 2 Development Checkpoint
 
-**Updated:** 2026-12-11  
-**Authority:** Phase 1 conditional approval + Phase 2 authorization  
+**Updated:** 2026-12-11 (2B/2C integrity pass)  
+**Certification:** **NOT CERTIFIED** — see [PHASE2_COMPLETION_REPORT.md](PHASE2_COMPLETION_REPORT.md)  
+**Phase 2A:** accepted engineering milestone  
+**Phase 2B:** historical STV recount PASS; atomic resolution + concurrency PASS  
+**Phase 2C:** authoritative legislature + 280 override PASS; UI/lifecycle/perf incomplete  
+**Do not begin Phase 3. Do not invite external testers.**  
 **Visual identity:** Concept D — Contemporary Political Strategy  
-**Roadmap:** [IMPLEMENTATION_ROADMAP.md](IMPLEMENTATION_ROADMAP.md) Phase 2  
-**Launch cut:** Phase 1 + Phase 2 MVP (campaign + ≥1 human-participation election cycle)  
-**Repo / license:** Private · Proprietary  
-**Completion report:** [PHASE2_COMPLETION_REPORT.md](PHASE2_COMPLETION_REPORT.md)
+**Roadmap:** [IMPLEMENTATION_ROADMAP.md](IMPLEMENTATION_ROADMAP.md)  
+**Repo / license:** Private · Proprietary (visibility is stakeholder action)
 
 ---
 
@@ -35,7 +37,7 @@ Time helpers: `packages/sim-core/src/time.ts`
 | Domain | Default | Notes |
 |---|---|---|
 | Real-world tick | 1 / day (UTC schedule) | Dev: accelerated `WORKER_INTERVAL_MS`; `MANUAL_TICK=1` |
-| Simulation time | 1 tick = 1 in-game month | 4-year term ≈ 48 real days |
+| Simulation time | 1 tick = 1 in-game month | President 5y≈60 ticks; Assembly 4y≈48 ticks |
 | Action replenishment | 5 actions / tick; no banking | Flat MVP; office scaling later |
 | Institutional deadlines | Campaign 7 real days; filing 3; open votes 36h | **Not** tied to tick fire |
 | Communication | Real-time | Independent of tick |
