@@ -57,11 +57,27 @@ function assertSafeDatabase(url) {
   return { host, dbName };
 }
 
-/** Tiny 1×1 webp bytes for portrait storage keys (licensed placeholder — not AI). */
+/** Tiny 1×1 webp fallback if fixture assets are missing. */
 const TINY_WEBP = Buffer.from(
   "UklGRiQAAABXRUJQVlA4IBgAAAAwAQCdASoBAAEAAwA0JaQAA3AA/vuUAAA=",
   "base64",
 );
+
+const FIXTURE_PORTRAIT_ROOT = path.join(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "..",
+  "docs",
+  "qa",
+  "phase62",
+  "fixture-portraits",
+);
+
+function loadFixtureWebp(personKey, variant) {
+  const size = variant.replace("w", "");
+  const p = path.join(FIXTURE_PORTRAIT_ROOT, `${personKey}-${size}w.webp`);
+  if (fs.existsSync(p)) return fs.readFileSync(p);
+  return TINY_WEBP;
+}
 
 function portraitKey(politicianId, hash) {
   return `portraits/${politicianId}/${hash}`;
@@ -157,9 +173,10 @@ async function setPositions(sql, politicianId, map) {
   }
 }
 
-async function setPortraitState(sql, { politicianId, accountId, status, hashSuffix }) {
+async function setPortraitState(sql, { politicianId, accountId, status, hashSuffix, personKey }) {
   const hash = createHash("sha256").update(`${politicianId}:${hashSuffix}:${STAMP}`).digest("hex").slice(0, 16);
   const key = portraitKey(politicianId, hash);
+  const fixtureKey = personKey ?? ({ a: "ava", b: "bram", c: "cora" }[hashSuffix] ?? "ava");
   await sql`update politicians set portrait_key = ${key} where id = ${politicianId}`;
   await sql`
     update portrait_variants set is_active = false
@@ -170,6 +187,7 @@ async function setPortraitState(sql, { politicianId, accountId, status, hashSuff
     ["200w", 200],
     ["400w", 400],
   ]) {
+    const bytes = loadFixtureWebp(fixtureKey, variant);
     const storageKey = `${key}/${variant}.webp`;
     await sql`
       insert into portrait_variants (
@@ -177,20 +195,20 @@ async function setPortraitState(sql, { politicianId, accountId, status, hashSuff
         file_size_bytes, uploaded_by, moderation_status, is_active
       ) values (
         ${politicianId}, ${variant}, ${storageKey}, 'image/webp', ${w}, ${w},
-        ${TINY_WEBP.length}, ${accountId}, ${status}, true
+        ${bytes.length}, ${accountId}, ${status}, true
       )
       on conflict (storage_key) do update set
         moderation_status = excluded.moderation_status,
         is_active = true,
-        uploaded_by = excluded.uploaded_by
+        uploaded_by = excluded.uploaded_by,
+        file_size_bytes = excluded.file_size_bytes
     `;
   }
-  // Write tiny asset beside local storage if present
   const assetDir = path.join(root, "storage", "portraits", politicianId, hash);
   try {
     fs.mkdirSync(assetDir, { recursive: true });
     for (const v of ["80w", "200w", "400w"]) {
-      fs.writeFileSync(path.join(assetDir, `${v}.webp`), TINY_WEBP);
+      fs.writeFileSync(path.join(assetDir, `${v}.webp`), loadFixtureWebp(fixtureKey, v));
     }
   } catch {
     // storage dir optional in CI
@@ -343,7 +361,7 @@ async function main() {
     }
   }
 
-  // Contested election + candidates
+  // Contested election + candidates + windows (required for /campaign/[id])
   let electionId;
   const openEl = await sql`
     select id from elections
@@ -359,6 +377,40 @@ async function main() {
       returning id
     `;
     electionId = ins[0].id;
+  }
+  const winExists = await sql`
+    select election_id from election_windows where election_id = ${electionId} limit 1
+  `;
+  if (!winExists[0]) {
+    await sql`
+      insert into election_windows (
+        election_id,
+        filing_opens_at, filing_closes_at,
+        campaign_opens_at, campaign_closes_at,
+        voting_opens_at, voting_closes_at,
+        title, seats
+      ) values (
+        ${electionId},
+        now() - interval '21 days', now() - interval '14 days',
+        now() - interval '14 days', now() + interval '7 days',
+        now() + interval '7 days', now() + interval '10 days',
+        ${`Phase 6.2 fixture race (${STAMP})`},
+        1
+      )
+    `;
+  }
+  const electorateExists = await sql`
+    select election_id from election_electorates where election_id = ${electionId} limit 1
+  `;
+  if (!electorateExists[0]) {
+    await sql`
+      insert into election_electorates (election_id, constituency_id, hidden_state)
+      values (
+        ${electionId},
+        'C001',
+        ${sql.json({ seed: 61001, salience: 0.55, support: {} })}
+      )
+    `;
   }
   for (const key of ["a", "b"]) {
     const polId = created[key].politicianId;
