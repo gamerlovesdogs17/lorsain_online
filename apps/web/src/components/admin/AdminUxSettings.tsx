@@ -6,6 +6,8 @@ type UxSettings = {
   portraitPublishMode: "require_approval" | "publish_immediate";
   relocationPenaltyEnabled: boolean;
   relocationPenaltyStrength: number;
+  personalIdeologyChangePenaltyEnabled: boolean;
+  partyPlatformChangePenaltyEnabled: boolean;
 };
 
 export function AdminUxSettings() {
@@ -55,8 +57,9 @@ export function AdminUxSettings() {
   return (
     <div className="lo-card">
       <p className="lo-field-hint" style={{ marginTop: 0 }}>
-        Portrait moderation and relocation policy. Changes use locked world metadata so they survive
-        worker heartbeats. Relocation penalty stays off unless explicitly enabled.
+        Portrait moderation, relocation policy, and ideology-change penalties. Changes use locked
+        world metadata so they apply immediately without a redeploy. Missing flags default to
+        disabled. Natural voter alignment from held positions is never gated by these toggles.
       </p>
       <label className="lo-field">
         <span>Confirm with your password</span>
@@ -113,6 +116,48 @@ export function AdminUxSettings() {
           }
         />
       </label>
+
+      <hr style={{ border: 0, borderTop: "1px solid var(--color-border)", margin: "16px 0" }} />
+      <h3 style={{ fontSize: "0.95rem", margin: "0 0 8px" }}>Ideological change penalties</h3>
+      <p className="lo-field-hint" style={{ marginTop: 0 }}>
+        These control artificial costs imposed specifically because a position or platform was
+        changed (distinct from becoming less aligned with voters by holding an unpopular view). Both
+        default off. Enabling them only activates a penalty calculation if one is implemented —
+        Phase 6.1 audited mutation paths and found none to preserve beyond this gate.
+      </p>
+      <label className="lo-field" style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+        <input
+          type="checkbox"
+          checked={settings.personalIdeologyChangePenaltyEnabled}
+          onChange={(e) =>
+            setSettings({
+              ...settings,
+              personalIdeologyChangePenaltyEnabled: e.target.checked,
+            })
+          }
+        />
+        <span style={{ fontWeight: 400 }}>
+          Enable personal ideological change penalties (off by default — players may refine
+          positions freely)
+        </span>
+      </label>
+      <label className="lo-field" style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+        <input
+          type="checkbox"
+          checked={settings.partyPlatformChangePenaltyEnabled}
+          onChange={(e) =>
+            setSettings({
+              ...settings,
+              partyPlatformChangePenaltyEnabled: e.target.checked,
+            })
+          }
+        />
+        <span style={{ fontWeight: 400 }}>
+          Enable party platform change penalties (off by default — authorized editors may update
+          platforms freely)
+        </span>
+      </label>
+
       <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
         <button
           type="button"

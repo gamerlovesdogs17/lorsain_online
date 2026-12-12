@@ -29,6 +29,8 @@
     "./services/opinion-authoritative": "./src/services/opinion-authoritative.ts",
     "./services/polling-authoritative": "./src/services/polling-authoritative.ts",
     "./services/party-platform-authoritative": "./src/services/party-platform-authoritative.ts",
+    "./services/faction-platform-authoritative": "./src/services/faction-platform-authoritative.ts",
+    "./services/ideology-change-penalties": "./src/services/ideology-change-penalties.ts",
     "./services/npc-agents-authoritative": "./src/services/npc-agents-authoritative.ts",
     "./services/electorate-rebuild": "./src/services/electorate-rebuild.ts",
     "./services/nomination-rules-authoritative": "./src/services/nomination-rules-authoritative.ts",

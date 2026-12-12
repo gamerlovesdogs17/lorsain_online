@@ -112,6 +112,8 @@ export async function setPartyPlatformPosition(
     )
     .limit(1);
 
+  const previous = existing[0] ? Number(existing[0].position) : null;
+
   if (existing[0]) {
     await db
       .update(partyPlatformPositions)
@@ -131,5 +133,17 @@ export async function setPartyPlatformPosition(
       updatedByPoliticianId: opts.politicianId,
     });
   }
+
+  const { worldState } = await import("../schema");
+  const [ws] = await db.select({ metadata: worldState.metadata }).from(worldState).limit(1);
+  const { maybeApplyPartyPlatformChangePenalty } = await import("./ideology-change-penalties");
+  await maybeApplyPartyPlatformChangePenalty({
+    meta: ws?.metadata,
+    partyId: opts.partyId,
+    issueId: opts.issueId,
+    previous,
+    next: clamped,
+  });
+
   return { ok: true as const, position: clamped };
 }

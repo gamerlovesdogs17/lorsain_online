@@ -1,4 +1,5 @@
 import { and, desc, eq } from "drizzle-orm";
+// delete via db.delete — drizzle query API
 import { CANON_ISSUES } from "@lorsain/content/issues";
 import type { Database } from "../index";
 import { issueSalience, politicianPolicyPositions, statisticObservations, worldState } from "../schema";
@@ -160,6 +161,7 @@ export async function setPoliticianPosition(
   issueId: string,
   position: number,
   note?: string | null,
+  opts?: { isInitialSet?: boolean },
 ) {
   if (!CANON_ISSUES.some((i) => i.id === issueId)) {
     return { ok: false as const, error: "unknown_issue" };
@@ -175,6 +177,8 @@ export async function setPoliticianPosition(
       ),
     )
     .limit(1);
+
+  const previous = existing[0] ? Number(existing[0].position) : null;
 
   if (existing[0]) {
     await db
@@ -193,7 +197,20 @@ export async function setPoliticianPosition(
       note: note ?? null,
     });
   }
-  // Refresh open-election electorates so position changes affect support
+
+  const [ws] = await db.select({ metadata: worldState.metadata }).from(worldState).limit(1);
+  const { maybeApplyPersonalIdeologyChangePenalty } = await import("./ideology-change-penalties");
+  await maybeApplyPersonalIdeologyChangePenalty({
+    meta: ws?.metadata,
+    politicianId,
+    issueId,
+    previous,
+    next: clamped,
+    isInitialSet: opts?.isInitialSet === true || previous == null,
+  });
+
+  // Natural consequence: refresh open-election electorates so *held* positions affect support.
+  // This is not an artificial change-of-ideology penalty.
   try {
     const { rebuildElectionsForPolitician } = await import("./electorate-rebuild");
     await rebuildElectionsForPolitician(db, politicianId);
@@ -201,4 +218,51 @@ export async function setPoliticianPosition(
     // Electorate rebuild is best-effort outside election windows
   }
   return { ok: true as const, position: clamped };
+}
+
+/** Explicit unset: delete a persisted personal position (distinct from neutral 0). */
+export async function clearPoliticianPosition(
+  db: Database,
+  politicianId: string,
+  issueId: string,
+  opts?: { isInitialSet?: boolean },
+) {
+  if (!CANON_ISSUES.some((i) => i.id === issueId)) {
+    return { ok: false as const, error: "unknown_issue" };
+  }
+  const existing = await db
+    .select()
+    .from(politicianPolicyPositions)
+    .where(
+      and(
+        eq(politicianPolicyPositions.politicianId, politicianId),
+        eq(politicianPolicyPositions.issueId, issueId),
+      ),
+    )
+    .limit(1);
+  const previous = existing[0] ? Number(existing[0].position) : null;
+  if (existing[0]) {
+    await db
+      .delete(politicianPolicyPositions)
+      .where(eq(politicianPolicyPositions.id, existing[0].id));
+  }
+
+  const [ws] = await db.select({ metadata: worldState.metadata }).from(worldState).limit(1);
+  const { maybeApplyPersonalIdeologyChangePenalty } = await import("./ideology-change-penalties");
+  await maybeApplyPersonalIdeologyChangePenalty({
+    meta: ws?.metadata,
+    politicianId,
+    issueId,
+    previous,
+    next: null,
+    isInitialSet: opts?.isInitialSet === true,
+  });
+
+  try {
+    const { rebuildElectionsForPolitician } = await import("./electorate-rebuild");
+    await rebuildElectionsForPolitician(db, politicianId);
+  } catch {
+    // best-effort
+  }
+  return { ok: true as const, position: null as null };
 }

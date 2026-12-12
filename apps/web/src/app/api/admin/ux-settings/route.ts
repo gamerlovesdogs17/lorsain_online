@@ -9,6 +9,16 @@ type UxSettings = {
   relocationPenaltyEnabled: boolean;
   /** Bounded haircut 0.05–0.25 when enabled. */
   relocationPenaltyStrength: number;
+  /**
+   * Artificial costs for changing personal issue positions.
+   * Missing metadata → disabled. Natural voter alignment still applies.
+   */
+  personalIdeologyChangePenaltyEnabled: boolean;
+  /**
+   * Artificial costs for changing official party platforms.
+   * Missing metadata → disabled.
+   */
+  partyPlatformChangePenaltyEnabled: boolean;
 };
 
 function clampStrength(raw: unknown): number {
@@ -23,6 +33,9 @@ function fromMeta(meta: Record<string, unknown>): UxSettings {
     portraitPublishMode: mode === "publish_immediate" ? "publish_immediate" : "require_approval",
     relocationPenaltyEnabled: meta.relocationPenaltyEnabled === true,
     relocationPenaltyStrength: clampStrength(meta.relocationPenaltyStrength),
+    // Explicit true only — missing/legacy DBs default to disabled
+    personalIdeologyChangePenaltyEnabled: meta.personalIdeologyChangePenaltyEnabled === true,
+    partyPlatformChangePenaltyEnabled: meta.partyPlatformChangePenaltyEnabled === true,
   };
 }
 
@@ -55,6 +68,8 @@ export async function POST(request: Request) {
     body.portraitPublishMode === "publish_immediate" ? "publish_immediate" : "require_approval";
   const relocationPenaltyEnabled = body.relocationPenaltyEnabled === true;
   const relocationPenaltyStrength = clampStrength(body.relocationPenaltyStrength);
+  const personalIdeologyChangePenaltyEnabled = body.personalIdeologyChangePenaltyEnabled === true;
+  const partyPlatformChangePenaltyEnabled = body.partyPlatformChangePenaltyEnabled === true;
 
   try {
     const result = await updateWorldMetadata(getDb(), (meta) => ({
@@ -62,6 +77,8 @@ export async function POST(request: Request) {
       portraitPublishMode,
       relocationPenaltyEnabled,
       relocationPenaltyStrength,
+      personalIdeologyChangePenaltyEnabled,
+      partyPlatformChangePenaltyEnabled,
     }));
     if (!result.ok) {
       return NextResponse.json({ error: result.error }, { status: 500 });
