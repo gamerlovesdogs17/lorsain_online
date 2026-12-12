@@ -10,6 +10,8 @@ import { PartyContestsPanel } from "@/components/parties/PartyContestsPanel";
 import { PartyBrandingPanel } from "@/components/parties/PartyBrandingPanel";
 import { PartyPlatformPanel } from "@/components/parties/PartyPlatformPanel";
 import { FactionJoinButtons } from "@/components/parties/FactionJoinButtons";
+import { CaucusPlatformPanel } from "@/components/parties/CaucusPlatformPanel";
+import { listPartyPlatform } from "@lorsain/db/services/party-platform-authoritative";
 import { PoliticianIdentity } from "@/components/ui/PoliticianIdentity";
 import { getCurrentAccount } from "@/lib/auth-session";
 import { getShellPlayer } from "@/lib/owned-politician";
@@ -88,6 +90,16 @@ export default async function PartyDetailPage({ params }: Props) {
   const bannerUrl = partyAssetUrl(party.bannerKey);
   const shellPlayer = account ? await getShellPlayer(account.id, account.username) : null;
   const portraitUrls = await getApprovedPortraitUrls(members.map((m) => m.id));
+  const partyPlatformRows = await listPartyPlatform(db, party.id);
+  const partyPlatformMap: Record<string, number> = {};
+  for (const row of partyPlatformRows) partyPlatformMap[row.issueId] = Number(row.position);
+  const canEditCaucus =
+    Boolean(account && isAdminRole(account.role)) ||
+    (myRole
+      ? myRole === "leader" ||
+        roleHasPermission(myRole, "manage_branding") ||
+        roleHasPermission(myRole, "issue_party_comms")
+      : false);
 
   const officialByRole = new Map(members.filter((m) => LEADERSHIP_ROLES.includes(m.role as (typeof LEADERSHIP_ROLES)[number])).map((m) => [m.role, m]));
 
@@ -187,8 +199,9 @@ export default async function PartyDetailPage({ params }: Props) {
             <section className="lo-card">
               <h2>Factions and caucuses</h2>
               <p className="lo-muted">
-                Organizational descriptions from party records. These are not derived membership
-                ideology averages and are not an official parallel platform.
+                Official caucus platforms are organizational and informational. They are distinct
+                from the parent party platform and from derived member averages. They do not drive
+                electorate simulation in Phase 6.1.
               </p>
               {isMember ? (
                 <FactionJoinButtons factions={factions.map((f) => ({ id: f.id, name: f.name }))} />
@@ -196,15 +209,38 @@ export default async function PartyDetailPage({ params }: Props) {
               <ul className="lo-faction-list">
                 {factions.map((f) => {
                   const count = members.filter((m) => m.factionId === f.id).length;
+                  const leaders = members.filter(
+                    (m) => m.factionId === f.id && LEADERSHIP_ROLES.includes(m.role as (typeof LEADERSHIP_ROLES)[number]),
+                  );
                   return (
                     <li key={f.id}>
-                      <strong>{f.name}</strong>
-                      <span className="lo-muted">
-                        {" "}
-                        · {count} member{count === 1 ? "" : "s"}
-                        {f.share != null ? ` · listed share ${f.share}%` : ""}
-                        {f.description ? ` · ${f.description}` : ""}
-                      </span>
+                      <div style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
+                        {leaders[0] ? (
+                          <PoliticianIdentity
+                            fullName={leaders[0].fullName}
+                            initials={initialsFromName(leaders[0].fullName)}
+                            slug={leaders[0].slug}
+                            partyColor={party.colorHex}
+                            portraitUrl={portraitUrls.get(leaders[0].id) ?? null}
+                            size="md"
+                          />
+                        ) : null}
+                        <div style={{ flex: 1 }}>
+                          <strong>{f.name}</strong>
+                          <span className="lo-muted">
+                            {" "}
+                            · {count} member{count === 1 ? "" : "s"}
+                            {f.share != null ? ` · listed share ${f.share}%` : ""}
+                            {f.description ? ` · ${f.description}` : ""}
+                          </span>
+                          <CaucusPlatformPanel
+                            factionId={f.id}
+                            factionName={f.name}
+                            canEdit={canEditCaucus}
+                            partyPlatform={partyPlatformMap}
+                          />
+                        </div>
+                      </div>
                     </li>
                   );
                 })}

@@ -56,3 +56,24 @@ export const partyPlatformPositions = pgTable(
     index("party_platform_party_idx").on(t.partyId),
   ],
 );
+
+/**
+ * Official caucus/faction platform positions.
+ * Organizational/informational in Phase 6.1 — does not feed electorate rebuild.
+ */
+export const factionPlatformPositions = pgTable(
+  "faction_platform_positions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    factionId: uuid("faction_id").notNull(),
+    issueId: text("issue_id").notNull(),
+    position: numeric("position").notNull(),
+    summary: text("summary"),
+    updatedByPoliticianId: uuid("updated_by_politician_id"),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("faction_platform_faction_issue_uidx").on(t.factionId, t.issueId),
+    index("faction_platform_faction_idx").on(t.factionId),
+  ],
+);

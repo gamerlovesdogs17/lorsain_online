@@ -132,6 +132,20 @@ export async function POST(request: Request) {
       return created;
     });
 
+    // Persist explicitly selected creation stances outside the ownership txn.
+    // isInitialSet: never apply ideology-change penalties during character creation.
+    if (input.positions && Object.keys(input.positions).length > 0) {
+      const { setPoliticianPosition } = await import(
+        "@lorsain/db/services/opinion-authoritative"
+      );
+      for (const [issueId, position] of Object.entries(input.positions)) {
+        if (typeof position !== "number" || !Number.isFinite(position)) continue;
+        await setPoliticianPosition(db, politician.id, issueId, position, undefined, {
+          isInitialSet: true,
+        });
+      }
+    }
+
     return NextResponse.json({
       politician: {
         id: politician.id,

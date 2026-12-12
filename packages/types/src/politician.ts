@@ -67,6 +67,13 @@ export const CreatePoliticianSchema = z.object({
   homeConstituencyId: z.string().regex(/^C\d{3}$/),
   background: BackgroundArchetypeSchema,
   bio: z.string().max(500).optional(),
+  /**
+   * Optional initial personal positions (internal −1..+1).
+   * Null/omitted issues stay unset. Never triggers ideology-change penalties.
+   */
+  positions: z
+    .record(z.string(), z.number().min(-1).max(1))
+    .optional(),
 });
 export type CreatePoliticianInput = z.infer<typeof CreatePoliticianSchema>;
 

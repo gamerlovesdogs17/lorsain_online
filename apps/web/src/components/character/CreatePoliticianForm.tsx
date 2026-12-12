@@ -1,11 +1,13 @@
 "use client";
 
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
 import type { CanonParty } from "@lorsain/content/parties";
 import type { CanonConstituency } from "@lorsain/content/geography";
 import { BACKGROUND_ARCHETYPES, GENDER_OPTIONS } from "@lorsain/types";
 import { GeographyHomePicker } from "@/components/maps/GeographyHomePicker";
+import { StanceEditor } from "@/components/ideology/StanceEditor";
+import { OrientationSummary } from "@/components/ideology/OrientationSummary";
 
 type Props = {
   parties: Array<Pick<CanonParty, "id" | "name" | "short" | "color" | "factions">>;
@@ -23,10 +25,51 @@ export function CreatePoliticianForm({ parties, constituencies }: Props) {
   const [gender, setGender] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const [ideologyDraft, setIdeologyDraft] = useState<Record<string, number | null>>({});
+  const [partyPreset, setPartyPreset] = useState<Record<string, number> | null>(null);
 
   const selected = useMemo(() => parties.find((p) => p.id === partyId), [parties, partyId]);
   const factions = selected?.factions ?? [];
   const home = constituencies.find((c) => c.id === homeConstituencyId);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      if (!partyId) {
+        setPartyPreset(null);
+        return;
+      }
+      try {
+        const res = await fetch(`/api/parties/${partyId}/platform`);
+        if (!res.ok) {
+          if (!cancelled) setPartyPreset(null);
+          return;
+        }
+        const data = await res.json();
+        const preset: Record<string, number> = {};
+        for (const row of data.platform ?? []) {
+          if (row?.issueId != null && Number.isFinite(Number(row.position))) {
+            preset[row.issueId] = Number(row.position);
+          }
+        }
+        if (!cancelled) setPartyPreset(Object.keys(preset).length ? preset : null);
+      } catch {
+        if (!cancelled) setPartyPreset(null);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [partyId]);
+
+  const onDraftChange = useCallback((draft: Record<string, number | null>) => {
+    setIdeologyDraft(draft);
+  }, []);
+
+  const setPositionsCount = useMemo(
+    () => Object.values(ideologyDraft).filter((v) => v != null && Number.isFinite(v)).length,
+    [ideologyDraft],
+  );
 
   const checklist = [
     { ok: fullName.trim().length >= 2, label: "Choose a name" },
@@ -34,14 +77,20 @@ export function CreatePoliticianForm({ parties, constituencies }: Props) {
     { ok: Boolean(homeConstituencyId), label: "Choose a home constituency" },
     { ok: Boolean(partyId), label: "Pick a party" },
     { ok: Boolean(background), label: "Select a background" },
+    { ok: true, label: `Ideology (${setPositionsCount} positions — optional)` },
   ];
-  const ready = checklist.every((c) => c.ok);
+  const ready = checklist.slice(0, 5).every((c) => c.ok);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError(null);
     setPending(true);
     const fd = new FormData(e.currentTarget);
+    const positions: Record<string, number> = {};
+    for (const [id, v] of Object.entries(ideologyDraft)) {
+      if (v == null || !Number.isFinite(v)) continue;
+      positions[id] = v;
+    }
     const payload = {
       fullName: String(fd.get("fullName") ?? "").trim(),
       birthYear: Number(fd.get("birthYear")),
@@ -51,6 +100,7 @@ export function CreatePoliticianForm({ parties, constituencies }: Props) {
       homeConstituencyId: String(fd.get("homeConstituencyId") ?? ""),
       background: String(fd.get("background") ?? ""),
       bio: String(fd.get("bio") ?? "") || undefined,
+      positions: Object.keys(positions).length ? positions : undefined,
     };
 
     try {
@@ -120,10 +170,11 @@ export function CreatePoliticianForm({ parties, constituencies }: Props) {
         <section className="lo-create-section" id="create-home">
           <h2 className="lo-create-step">2. Home constituency</h2>
           <p className="lo-create-lede">
-            Your first constituency  -  its electorate decides early races. Explore all 48 districts on
+            Your first constituency — its electorate decides early races. Explore all 48 districts on
             the map ({constituencies.length} listed).
           </p>
           <GeographyHomePicker value={homeConstituencyId} onChange={setHomeConstituencyId} />
+          <input type="hidden" name="homeConstituencyId" value={homeConstituencyId} />
         </section>
 
         <section className="lo-create-section" id="create-party">
@@ -186,6 +237,28 @@ export function CreatePoliticianForm({ parties, constituencies }: Props) {
           </label>
         </section>
 
+        <section className="lo-create-section" id="create-ideology">
+          <h2 className="lo-create-step">5. Political ideology</h2>
+          <p className="lo-create-lede">
+            Establish broad orientations and detailed positions before entering the arena. Presets
+            fill a draft you can edit. Leaving issues unset is allowed — they are not treated as
+            neutral zero. Creation never triggers ideology-change penalties.
+          </p>
+          <div style={{ marginBottom: 12 }}>
+            <OrientationSummary positions={ideologyDraft} compact />
+          </div>
+          <StanceEditor
+            initialPositions={{}}
+            onSave={async () => ({ ok: true })}
+            partyPreset={partyPreset}
+            draftOnly
+            onDraftChange={onDraftChange}
+            personalChangePenaltyEnabled={false}
+            title="Your starting positions"
+            description="Apply a party platform or broad preset, then customize individual issues. Nothing persists until you create the politician."
+          />
+        </section>
+
         {error ? (
           <p className="lo-form-error" role="alert">
             {error}
@@ -214,6 +287,10 @@ export function CreatePoliticianForm({ parties, constituencies }: Props) {
             <dd>
               {BACKGROUND_ARCHETYPES.find((b) => b.id === background)?.label ?? " - "}
             </dd>
+          </div>
+          <div>
+            <dt>Positions set</dt>
+            <dd>{setPositionsCount} of 16</dd>
           </div>
         </dl>
         <ul className="lo-create-checklist">

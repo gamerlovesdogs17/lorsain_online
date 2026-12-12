@@ -134,6 +134,13 @@
       "when": 1797690000000,
       "tag": "0018_phase5d_relocation_penalty",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1797700000000,
+      "tag": "0019_phase61_faction_platforms",
+      "breakpoints": true
     }
   ]
 }
