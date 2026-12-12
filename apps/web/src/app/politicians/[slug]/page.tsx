@@ -4,31 +4,43 @@ import { notFound } from "next/navigation";
 import { and, alias, desc, eq, isNull } from "@lorsain/db/drizzle";
 import { GameShell } from "@/components/shell/GameShell";
 import { PoliticianPortrait } from "@/components/ui/PoliticianPortrait";
+import { PartyIdentity } from "@/components/ui/PartyIdentity";
+import { PoliticianIdentity } from "@/components/ui/PoliticianIdentity";
 import { PoliticianActions } from "@/components/politicians/PoliticianActions";
 import { BioEditor } from "@/components/politicians/BioEditor";
 import { RelocateHome } from "@/components/politicians/RelocateHome";
 import { StatementComposer } from "@/components/statements/StatementComposer";
+import { PolicyPositionsPanel } from "@/components/issues/PolicyPositionsPanel";
+import { OrientationSummary } from "@/components/ideology/OrientationSummary";
+import { PlatformTable } from "@/components/ideology/PlatformTable";
 import { getCurrentAccount } from "@/lib/auth-session";
 import { getShellPlayer } from "@/lib/owned-politician";
 import { getDb } from "@/lib/db";
-import { resolvePortraitUrl } from "@/lib/portraits-batch";
-import { formatRealDate } from "@/lib/format-display";
+import { resolvePortraitUrl, getApprovedPortraitUrls } from "@/lib/portraits-batch";
+import { formatMembershipRole, formatRealDate } from "@/lib/format-display";
 import { worldState } from "@lorsain/db/schema";
 import { readMeta } from "@lorsain/db/services/world-metadata";
+import { getPoliticianPositions } from "@lorsain/db/services/opinion-authoritative";
 import {
   accountOwnership,
   politicians,
   parties,
   partyMemberships,
+  partyFactions,
   politicalEndorsements,
   politicalAlliances,
   politicalStatements,
   officeHolders,
   offices,
+  candidacies,
+  elections,
+  electionWindows,
+  bills,
 } from "@lorsain/db/schema";
 import { getConstituency } from "@lorsain/content/geography";
 import { backgroundLabel, genderLabel } from "@lorsain/types";
 import { initialsFromName } from "@/lib/slug";
+import { partyAssetUrl } from "@/lib/party-images";
 import { ReportPortraitButton } from "@/components/moderation/ReportPortraitButton";
 
 export const dynamic = "force-dynamic";
@@ -37,133 +49,174 @@ type Props = { params: Promise<{ slug: string }> };
 
 export default async function PoliticianProfilePage({ params }: Props) {
   const { slug } = await params;
-  let account = null as Awaited<ReturnType<typeof getCurrentAccount>>;
-  try {
-    account = await getCurrentAccount();
-  } catch {
-    account = null;
-  }
+  const account = await getCurrentAccount().catch(() => null);
+  const db = getDb();
 
-  let politician: typeof politicians.$inferSelect | null = null;
-  let party: { shortName: string; colorHex: string; name: string } | null = null;
-  let isOwner = false;
-  let endorsements: { fromName: string; statement: string | null }[] = [];
-  let alliances: { peerName: string; label: string }[] = [];
-  let statements: { body: string; audience: string; createdAt: Date }[] = [];
-  let heldOffices: { name: string }[] = [];
-  let canPartyComms = false;
-
-  try {
-    const db = getDb();
-    const rows = await db.select().from(politicians).where(eq(politicians.slug, slug)).limit(1);
-    politician = rows[0] ?? null;
-    if (politician) {
-      const mem = await db
-        .select({
-          shortName: parties.shortName,
-          colorHex: parties.colorHex,
-          name: parties.name,
-          role: partyMemberships.role,
-        })
-        .from(partyMemberships)
-        .innerJoin(parties, eq(partyMemberships.partyId, parties.id))
-        .where(
-          and(eq(partyMemberships.politicianId, politician.id), isNull(partyMemberships.leftAt)),
-        )
-        .limit(1);
-      party = mem[0] ?? null;
-
-      if (account) {
-        const owned = await db
-          .select({ id: accountOwnership.id })
-          .from(accountOwnership)
-          .where(
-            and(
-              eq(accountOwnership.accountId, account.id),
-              eq(accountOwnership.politicianId, politician.id),
-              isNull(accountOwnership.releasedAt),
-            ),
-          )
-          .limit(1);
-        isOwner = Boolean(owned[0]);
-        if (isOwner && mem[0]) {
-          canPartyComms = ["leader", "deputy", "whip", "spokesperson"].includes(mem[0].role);
-        }
-      }
-
-      const fromPol = alias(politicians, "from_pol");
-      endorsements = await db
-        .select({
-          fromName: fromPol.fullName,
-          statement: politicalEndorsements.statement,
-        })
-        .from(politicalEndorsements)
-        .innerJoin(fromPol, eq(politicalEndorsements.fromPoliticianId, fromPol.id))
-        .where(
-          and(
-            eq(politicalEndorsements.toPoliticianId, politician.id),
-            isNull(politicalEndorsements.withdrawnAt),
-          ),
-        )
-        .limit(12);
-
-      const peerA = alias(politicians, "peer_a");
-      const peerB = alias(politicians, "peer_b");
-      const allianceRows = await db
-        .select({
-          aId: politicalAlliances.politicianAId,
-          bId: politicalAlliances.politicianBId,
-          aName: peerA.fullName,
-          bName: peerB.fullName,
-          label: politicalAlliances.label,
-        })
-        .from(politicalAlliances)
-        .innerJoin(peerA, eq(politicalAlliances.politicianAId, peerA.id))
-        .innerJoin(peerB, eq(politicalAlliances.politicianBId, peerB.id))
-        .where(
-          and(
-            isNull(politicalAlliances.endedAt),
-            // match either side  -  filtered in JS
-          ),
-        )
-        .limit(40);
-      alliances = allianceRows
-        .filter((r) => r.aId === politician!.id || r.bId === politician!.id)
-        .map((r) => ({
-          peerName: r.aId === politician!.id ? r.bName : r.aName,
-          label: r.label,
-        }))
-        .slice(0, 8);
-
-      statements = await db
-        .select({
-          body: politicalStatements.body,
-          audience: politicalStatements.audience,
-          createdAt: politicalStatements.createdAt,
-        })
-        .from(politicalStatements)
-        .where(
-          and(
-            eq(politicalStatements.authorPoliticianId, politician.id),
-            isNull(politicalStatements.removedAt),
-            eq(politicalStatements.audience, "public"),
-          ),
-        )
-        .orderBy(desc(politicalStatements.createdAt))
-        .limit(8);
-
-      heldOffices = await db
-        .select({ name: offices.name })
-        .from(officeHolders)
-        .innerJoin(offices, eq(officeHolders.officeId, offices.id))
-        .where(and(eq(officeHolders.politicianId, politician.id), isNull(officeHolders.vacatedAt)))
-        .limit(5);
-    }
-  } catch {
-    notFound();
-  }
-
+  const rows = await db.select().from(politicians).where(eq(politicians.slug, slug)).limit(1);
+  const politician = rows[0];
   if (!politician) notFound();
+
+  const mem = await db
+    .select({
+      partyId: parties.id,
+      shortName: parties.shortName,
+      colorHex: parties.colorHex,
+      name: parties.name,
+      canonId: parties.canonId,
+      logoKey: parties.logoKey,
+      role: partyMemberships.role,
+      factionId: partyMemberships.factionId,
+    })
+    .from(partyMemberships)
+    .innerJoin(parties, eq(partyMemberships.partyId, parties.id))
+    .where(and(eq(partyMemberships.politicianId, politician.id), isNull(partyMemberships.leftAt)))
+    .limit(1);
+  const party = mem[0] ?? null;
+
+  let factionName: string | null = null;
+  if (party?.factionId) {
+    const f = await db
+      .select({ name: partyFactions.name })
+      .from(partyFactions)
+      .where(eq(partyFactions.id, party.factionId))
+      .limit(1);
+    factionName = f[0]?.name ?? null;
+  }
+
+  let isOwner = false;
+  let canPartyComms = false;
+  if (account) {
+    const owned = await db
+      .select({ id: accountOwnership.id })
+      .from(accountOwnership)
+      .where(
+        and(
+          eq(accountOwnership.accountId, account.id),
+          eq(accountOwnership.politicianId, politician.id),
+          isNull(accountOwnership.releasedAt),
+        ),
+      )
+      .limit(1);
+    isOwner = Boolean(owned[0]);
+    if (isOwner && party) {
+      canPartyComms = ["leader", "deputy", "whip", "spokesperson"].includes(party.role);
+    }
+  }
+
+  const fromPol = alias(politicians, "from_pol");
+  const endorsementRows = await db
+    .select({
+      fromId: fromPol.id,
+      fromName: fromPol.fullName,
+      fromSlug: fromPol.slug,
+      statement: politicalEndorsements.statement,
+    })
+    .from(politicalEndorsements)
+    .innerJoin(fromPol, eq(politicalEndorsements.fromPoliticianId, fromPol.id))
+    .where(
+      and(
+        eq(politicalEndorsements.toPoliticianId, politician.id),
+        isNull(politicalEndorsements.withdrawnAt),
+      ),
+    )
+    .limit(12);
+
+  const peerA = alias(politicians, "peer_a");
+  const peerB = alias(politicians, "peer_b");
+  const allianceRows = await db
+    .select({
+      aId: politicalAlliances.politicianAId,
+      bId: politicalAlliances.politicianBId,
+      aName: peerA.fullName,
+      bName: peerB.fullName,
+      aSlug: peerA.slug,
+      bSlug: peerB.slug,
+      label: politicalAlliances.label,
+    })
+    .from(politicalAlliances)
+    .innerJoin(peerA, eq(politicalAlliances.politicianAId, peerA.id))
+    .innerJoin(peerB, eq(politicalAlliances.politicianBId, peerB.id))
+    .where(isNull(politicalAlliances.endedAt))
+    .limit(40);
+  const alliances = allianceRows
+    .filter((r) => r.aId === politician.id || r.bId === politician.id)
+    .map((r) =>
+      r.aId === politician.id
+        ? { id: r.bId, name: r.bName, slug: r.bSlug, label: r.label }
+        : { id: r.aId, name: r.aName, slug: r.aSlug, label: r.label },
+    )
+    .slice(0, 8);
+
+  const statements = await db
+    .select({
+      body: politicalStatements.body,
+      audience: politicalStatements.audience,
+      createdAt: politicalStatements.createdAt,
+    })
+    .from(politicalStatements)
+    .where(
+      and(
+        eq(politicalStatements.authorPoliticianId, politician.id),
+        isNull(politicalStatements.removedAt),
+        eq(politicalStatements.audience, "public"),
+      ),
+    )
+    .orderBy(desc(politicalStatements.createdAt))
+    .limit(8);
+
+  const heldOffices = await db
+    .select({
+      name: offices.name,
+      assumedAt: officeHolders.assumedAt,
+      vacatedAt: officeHolders.vacatedAt,
+      reason: officeHolders.assumptionReason,
+    })
+    .from(officeHolders)
+    .innerJoin(offices, eq(officeHolders.officeId, offices.id))
+    .where(eq(officeHolders.politicianId, politician.id))
+    .orderBy(desc(officeHolders.assumedAt))
+    .limit(12);
+
+  const currentOffices = heldOffices.filter((o) => !o.vacatedAt);
+
+  const raceHistory = await db
+    .select({
+      electionId: candidacies.electionId,
+      title: electionWindows.title,
+      place: candidacies.finishedPlace,
+      votes: candidacies.votesReceived,
+      declaredAt: candidacies.declaredAt,
+      withdrewAt: candidacies.withdrewAt,
+      resolvedAt: elections.resolvedAt,
+    })
+    .from(candidacies)
+    .innerJoin(elections, eq(candidacies.electionId, elections.id))
+    .leftJoin(electionWindows, eq(electionWindows.electionId, elections.id))
+    .where(eq(candidacies.politicianId, politician.id))
+    .orderBy(desc(candidacies.declaredAt))
+    .limit(12);
+
+  const sponsored = await db
+    .select({
+      id: bills.id,
+      title: bills.title,
+      shortCode: bills.shortCode,
+      status: bills.status,
+      introducedAt: bills.introducedAt,
+    })
+    .from(bills)
+    .where(eq(bills.introducedBy, politician.id))
+    .orderBy(desc(bills.introducedAt))
+    .limit(10);
+
+  const positions = await getPoliticianPositions(db, politician.id);
+  const positionMap = Object.fromEntries(positions.map((p) => [p.issueId, p.position]));
+
+  const relatedIds = [
+    ...endorsementRows.map((e) => e.fromId),
+    ...alliances.map((a) => a.id),
+  ];
+  const relatedPortraits = await getApprovedPortraitUrls(relatedIds);
 
   const constituency = politician.homeConstituencyId
     ? getConstituency(politician.homeConstituencyId)
@@ -175,160 +228,279 @@ export default async function PoliticianProfilePage({ params }: Props) {
   });
   const showPublicPortrait = portrait.status === "approved";
   const showOwnerPending = portrait.isOwnerPreview && portrait.status === "pending";
-
   const shellPlayer = account ? await getShellPlayer(account.id, account.username) : null;
-  const ws = await getDb().select({ metadata: worldState.metadata }).from(worldState).limit(1);
+  const ws = await db.select({ metadata: worldState.metadata }).from(worldState).limit(1);
   const penaltyEnabled = readMeta(ws[0]?.metadata).relocationPenaltyEnabled === true;
+  const logoUrl = partyAssetUrl(party?.logoKey);
 
   return (
     <GameShell gameDateLabel={await getLiveGameDateLabel()} player={shellPlayer}>
-      <div className="lo-inst-banner lo-profile-banner">
-        <div className="lo-profile-hero" style={{ margin: 0, background: "transparent", border: "none", boxShadow: "none" }}>
-          <PoliticianPortrait
-            fullName={politician.fullName}
-            initials={initials}
-            partyColor={color}
-            portraitUrl={portrait.url}
-            size={112}
-            moderationHint={showOwnerPending ? "pending" : null}
-          />
-          <div style={{ minWidth: 0 }}>
-            <p className="lo-eyebrow">{politician.isNpc ? "NPC dossier" : "Politician dossier"}</p>
-            <h1 style={{ fontSize: "1.85rem", margin: "4px 0" }}>{politician.fullName}</h1>
-            <p className="lo-page-sub" style={{ margin: 0 }}>
-              {[
-                party?.name,
-                constituency ? `${constituency.name} · ${constituency.plurality_province_name}` : null,
-                heldOffices[0]?.name,
-              ]
-                .filter(Boolean)
-                .join(" · ")}
-            </p>
+      <header className="lo-profile-dossier" style={{ ["--party-color" as string]: color }}>
+        <PoliticianPortrait
+          fullName={politician.fullName}
+          initials={initials}
+          partyColor={color}
+          portraitUrl={portrait.url}
+          size={120}
+          moderationHint={showOwnerPending ? "pending" : null}
+        />
+        <div className="lo-profile-dossier-main">
+          <p className="lo-eyebrow">{politician.isNpc ? "NPC dossier" : "Politician dossier"}</p>
+          <h1>{politician.fullName}</h1>
+          <div className="lo-profile-affiliations">
+            {party ? (
+              <PartyIdentity
+                name={party.name}
+                shortName={party.shortName}
+                colorHex={party.colorHex}
+                canonId={party.canonId}
+                logoUrl={logoUrl}
+                size="sm"
+                subtitle={formatMembershipRole(party.role)}
+              />
+            ) : (
+              <span className="lo-pill">Independent</span>
+            )}
+            {factionName ? <span className="lo-pill">Caucus: {factionName}</span> : null}
+            {currentOffices.map((o) => (
+              <span key={o.name} className="lo-pill">
+                {o.name}
+              </span>
+            ))}
           </div>
+          <p className="lo-page-sub" style={{ margin: "8px 0 0" }}>
+            {constituency
+              ? `Home · ${constituency.name} · ${constituency.plurality_province_name}`
+              : "No home constituency set"}
+          </p>
         </div>
-        <div className="lo-inst-banner-meta">
-          {party?.shortName ? <span className="lo-pill" style={{ borderColor: color }}>{party.shortName}</span> : null}
-          {heldOffices.slice(0, 2).map((o) => (
-            <span key={o.name} className="lo-pill">{o.name}</span>
-          ))}
-        </div>
-      </div>
-
-      <nav className="lo-bill-nav" aria-label="Profile sections">
-        <a href="#identity" className="lo-bill-nav-link">Identity</a>
-        <a href="#record" className="lo-bill-nav-link">Record</a>
-        <a href="#statements" className="lo-bill-nav-link">Statements</a>
-      </nav>
-
-      <div className="lo-agenda-grid">
-      <div className="lo-card" id="identity" style={{ marginBottom: 16 }}>
-        <h2 style={{ fontSize: "1rem", marginBottom: 8 }}>Identity</h2>
-        <dl className="lo-dl">
-          <div>
-            <dt>Background</dt>
-            <dd>{backgroundLabel(politician.backgroundArchetype)}</dd>
-          </div>
-          <div>
-            <dt>Gender</dt>
-            <dd>{genderLabel(politician.gender)}</dd>
-          </div>
-          <div>
-            <dt>Portrait</dt>
-            <dd>
-              {showPublicPortrait
-                ? "Approved portrait"
-                : showOwnerPending
-                  ? "Pending moderation (visible only to you)"
-                  : "Default portrait"}
-            </dd>
-          </div>
-          {!isOwner ? (
-            <div>
-              <dt>Bio</dt>
-              <dd>{politician.bio?.trim() || "No public bio yet."}</dd>
-            </div>
-          ) : null}
-        </dl>
-        {isOwner ? <BioEditor initialBio={politician.bio?.trim() ?? ""} /> : null}
-        {isOwner ? (
-          <RelocateHome currentId={politician.homeConstituencyId} penaltyEnabled={penaltyEnabled} />
-        ) : null}
-        <div style={{ marginTop: 16, display: "flex", gap: 10, flexWrap: "wrap", alignItems: "flex-start" }}>
-          <Link href="/agenda" className="lo-btn lo-btn-ghost">
-            ← Agenda
-          </Link>
+        <div className="lo-profile-dossier-actions">
           {isOwner ? (
-            <Link href={`/politicians/${slug}/portrait`} className="lo-btn lo-btn-primary">
-              Customize portrait
-            </Link>
+            <>
+              <Link href={`/politicians/${slug}/portrait`} className="lo-btn lo-btn-primary lo-btn-compact">
+                Portrait
+              </Link>
+              <Link href="/issues" className="lo-btn lo-btn-ghost lo-btn-compact">
+                Edit positions
+              </Link>
+            </>
           ) : null}
           {!isOwner && account && showPublicPortrait ? (
             <ReportPortraitButton politicianId={politician.id} />
           ) : null}
+          {!isOwner && account ? <PoliticianActions politicianId={politician.id} slug={slug} /> : null}
         </div>
-        {!isOwner && account ? (
-          <PoliticianActions politicianId={politician.id} slug={slug} />
-        ) : null}
-      </div>
+      </header>
 
-      {isOwner ? <StatementComposer canPartyComms={canPartyComms} /> : null}
+      <nav className="lo-bill-nav" aria-label="Profile sections">
+        <a href="#overview" className="lo-bill-nav-link">
+          Overview
+        </a>
+        <a href="#positions" className="lo-bill-nav-link">
+          Positions
+        </a>
+        <a href="#career" className="lo-bill-nav-link">
+          Career
+        </a>
+        <a href="#electoral" className="lo-bill-nav-link">
+          Electoral
+        </a>
+        <a href="#legislative" className="lo-bill-nav-link">
+          Legislative
+        </a>
+        <a href="#activity" className="lo-bill-nav-link">
+          Activity
+        </a>
+        <a href="#relationships" className="lo-bill-nav-link">
+          Relationships
+        </a>
+      </nav>
 
-      <aside id="record">
-      <div className="lo-card" style={{ marginBottom: 16 }}>
-        <h2 style={{ fontSize: "1rem", marginBottom: 8 }}>Endorsements</h2>
-        {endorsements.length === 0 ? (
-          <p style={{ margin: 0, color: "var(--color-text-muted)", fontSize: "0.85rem" }}>
-            No public endorsements yet.
-          </p>
-        ) : (
-          <ul style={{ margin: 0, paddingLeft: 18 }}>
-            {endorsements.map((e, i) => (
-              <li key={i} style={{ marginBottom: 6 }}>
-                <strong>{e.fromName}</strong>
-                {e.statement ? `  -  “${e.statement}”` : ""}
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
+      <div className="lo-profile-layout">
+        <div className="lo-profile-primary">
+          <section className="lo-card" id="overview">
+            <h2>Overview</h2>
+            <dl className="lo-dl">
+              <div>
+                <dt>Background</dt>
+                <dd>{backgroundLabel(politician.backgroundArchetype)}</dd>
+              </div>
+              <div>
+                <dt>Gender</dt>
+                <dd>{genderLabel(politician.gender)}</dd>
+              </div>
+              <div>
+                <dt>Portrait</dt>
+                <dd>
+                  {showPublicPortrait
+                    ? "Approved portrait"
+                    : showOwnerPending
+                      ? "Pending moderation (visible only to you)"
+                      : "Default portrait"}
+                </dd>
+              </div>
+              {!isOwner ? (
+                <div>
+                  <dt>Bio</dt>
+                  <dd>{politician.bio?.trim() || "No public bio yet."}</dd>
+                </div>
+              ) : null}
+            </dl>
+            {isOwner ? <BioEditor initialBio={politician.bio?.trim() ?? ""} /> : null}
+            {isOwner ? (
+              <RelocateHome currentId={politician.homeConstituencyId} penaltyEnabled={penaltyEnabled} />
+            ) : null}
+          </section>
 
-      <div className="lo-card" style={{ marginBottom: 16 }}>
-        <h2 style={{ fontSize: "1rem", marginBottom: 8 }}>Alliances</h2>
-        {alliances.length === 0 ? (
-          <p style={{ margin: 0, color: "var(--color-text-muted)", fontSize: "0.85rem" }}>
-            No declared alliances.
-          </p>
-        ) : (
-          <ul style={{ margin: 0, paddingLeft: 18 }}>
-            {alliances.map((a, i) => (
-              <li key={i}>
-                {a.peerName} · {a.label}
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-      </aside>
-      </div>
+          <section className="lo-card" id="positions">
+            <h2>Political positions</h2>
+            {isOwner ? (
+              <PolicyPositionsPanel />
+            ) : Object.keys(positionMap).length ? (
+              <>
+                <OrientationSummary positions={positionMap} />
+                <div style={{ marginTop: 14 }}>
+                  <PlatformTable positions={positionMap} hideUnset />
+                </div>
+              </>
+            ) : (
+              <p className="lo-muted">No detailed personal positions published yet.</p>
+            )}
+          </section>
 
-      <div className="lo-card" id="statements">
-        <h2 style={{ fontSize: "1rem", marginBottom: 8 }}>Public statements</h2>
-        {statements.length === 0 ? (
-          <p style={{ margin: 0, color: "var(--color-text-muted)", fontSize: "0.85rem" }}>
-            No public statements yet.
-          </p>
-        ) : (
-          <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 12 }}>
-            {statements.map((s, i) => (
-              <li key={i} style={{ borderLeft: `3px solid ${color}`, paddingLeft: 12 }}>
-                <p style={{ margin: 0 }}>{s.body}</p>
-                <p style={{ margin: "4px 0 0", fontSize: "0.75rem", color: "var(--color-text-muted)" }}>
-                  {formatRealDate(s.createdAt)} · {s.audience}
-                </p>
-              </li>
-            ))}
-          </ul>
-        )}
+          <section className="lo-card" id="career">
+            <h2>Political career</h2>
+            {heldOffices.length === 0 ? (
+              <p className="lo-muted">No office record on file.</p>
+            ) : (
+              <ol className="lo-career-timeline">
+                {heldOffices.map((o) => (
+                  <li key={`${o.name}-${o.assumedAt.toISOString()}`}>
+                    <strong>{o.name}</strong>
+                    <span className="lo-muted">
+                      {formatRealDate(o.assumedAt)}
+                      {o.vacatedAt ? ` – ${formatRealDate(o.vacatedAt)}` : " – present"}
+                      {o.reason ? ` · ${o.reason.replaceAll("_", " ")}` : ""}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </section>
+
+          <section className="lo-card" id="electoral">
+            <h2>Electoral history</h2>
+            {raceHistory.length === 0 ? (
+              <p className="lo-muted">No candidacies recorded.</p>
+            ) : (
+              <ul className="lo-agenda-list">
+                {raceHistory.map((r) => (
+                  <li key={r.electionId} className="lo-agenda-item">
+                    <Link href={`/campaign/${r.electionId}`} className="lo-agenda-title">
+                      {r.title ?? "Election"}
+                    </Link>
+                    <span className="lo-agenda-detail">
+                      {[
+                        r.withdrewAt ? "Withdrew" : r.resolvedAt ? "Resolved" : "Active",
+                        r.place != null ? `Place ${r.place}` : null,
+                        r.votes != null ? `${r.votes} votes` : null,
+                        formatRealDate(r.declaredAt),
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+
+          <section className="lo-card" id="legislative">
+            <h2>Legislative record</h2>
+            {sponsored.length === 0 ? (
+              <p className="lo-muted">No sponsored bills on record.</p>
+            ) : (
+              <ul className="lo-agenda-list">
+                {sponsored.map((b) => (
+                  <li key={b.id} className="lo-agenda-item">
+                    <span className="lo-agenda-kind">{b.shortCode}</span>
+                    <Link href={`/assembly/bills/${b.id}`} className="lo-agenda-title">
+                      {b.title}
+                    </Link>
+                    <span className="lo-agenda-detail">
+                      {b.status.replaceAll("_", " ")} · {formatRealDate(b.introducedAt)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+
+          <section className="lo-card" id="activity">
+            <h2>Public statements</h2>
+            {isOwner ? <StatementComposer canPartyComms={canPartyComms} /> : null}
+            {statements.length === 0 ? (
+              <p className="lo-muted">No public statements yet.</p>
+            ) : (
+              <ul className="lo-statement-list">
+                {statements.map((s, i) => (
+                  <li key={i} style={{ borderLeft: `3px solid ${color}` }}>
+                    <p style={{ margin: 0 }}>{s.body}</p>
+                    <p className="lo-muted" style={{ margin: "4px 0 0", fontSize: "0.75rem" }}>
+                      {formatRealDate(s.createdAt)} · {s.audience}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </div>
+
+        <aside className="lo-profile-secondary" id="relationships">
+          <section className="lo-card">
+            <h2>Endorsements</h2>
+            {endorsementRows.length === 0 ? (
+              <p className="lo-muted">No public endorsements yet.</p>
+            ) : (
+              <ul className="lo-rel-list">
+                {endorsementRows.map((e) => (
+                  <li key={e.fromId}>
+                    <PoliticianIdentity
+                      fullName={e.fromName}
+                      initials={initialsFromName(e.fromName)}
+                      slug={e.fromSlug}
+                      portraitUrl={relatedPortraits.get(e.fromId) ?? null}
+                      size="sm"
+                      subtitle={e.statement}
+                    />
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+
+          <section className="lo-card">
+            <h2>Alliances</h2>
+            {alliances.length === 0 ? (
+              <p className="lo-muted">No declared alliances.</p>
+            ) : (
+              <ul className="lo-rel-list">
+                {alliances.map((a) => (
+                  <li key={a.id}>
+                    <PoliticianIdentity
+                      fullName={a.name}
+                      initials={initialsFromName(a.name)}
+                      slug={a.slug}
+                      portraitUrl={relatedPortraits.get(a.id) ?? null}
+                      size="sm"
+                      subtitle={a.label}
+                    />
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </aside>
       </div>
     </GameShell>
   );

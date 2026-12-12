@@ -10,10 +10,11 @@ import { PartyContestsPanel } from "@/components/parties/PartyContestsPanel";
 import { PartyBrandingPanel } from "@/components/parties/PartyBrandingPanel";
 import { PartyPlatformPanel } from "@/components/parties/PartyPlatformPanel";
 import { FactionJoinButtons } from "@/components/parties/FactionJoinButtons";
-import { PoliticianPortrait } from "@/components/ui/PoliticianPortrait";
+import { PoliticianIdentity } from "@/components/ui/PoliticianIdentity";
 import { getCurrentAccount } from "@/lib/auth-session";
 import { getShellPlayer } from "@/lib/owned-politician";
 import { getApprovedPortraitUrls } from "@/lib/portraits-batch";
+import { formatMembershipRole } from "@/lib/format-display";
 import { getDb } from "@/lib/db";
 import {
   accountOwnership,
@@ -26,10 +27,13 @@ import { getPartyById } from "@lorsain/content/parties";
 import { getNominationRule, isJoinableParty, roleHasPermission } from "@lorsain/content/party-rules";
 import { initialsFromName } from "@/lib/slug";
 import { partyAssetUrl } from "@/lib/party-images";
+import { ElectoralMap } from "@/components/maps/ElectoralMap";
 
 export const dynamic = "force-dynamic";
 
 type Props = { params: Promise<{ canonId: string }> };
+
+const LEADERSHIP_ROLES = ["leader", "deputy", "whip", "spokesperson", "chair", "treasurer"] as const;
 
 export default async function PartyDetailPage({ params }: Props) {
   const { canonId } = await params;
@@ -50,11 +54,12 @@ export default async function PartyDetailPage({ params }: Props) {
       slug: politicians.slug,
       isNpc: politicians.isNpc,
       role: partyMemberships.role,
+      factionId: partyMemberships.factionId,
     })
     .from(partyMemberships)
     .innerJoin(politicians, eq(partyMemberships.politicianId, politicians.id))
     .where(and(eq(partyMemberships.partyId, party.id), isNull(partyMemberships.leftAt)))
-    .limit(40);
+    .limit(80);
 
   let ownedId: string | null = null;
   let isMember = false;
@@ -83,188 +88,207 @@ export default async function PartyDetailPage({ params }: Props) {
   const bannerUrl = partyAssetUrl(party.bannerKey);
   const shellPlayer = account ? await getShellPlayer(account.id, account.username) : null;
   const portraitUrls = await getApprovedPortraitUrls(members.map((m) => m.id));
-  const officials = members.filter((m) =>
-    ["leader", "deputy", "whip", "spokesperson", "chair", "treasurer"].includes(m.role),
-  );
+
+  const officialByRole = new Map(members.filter((m) => LEADERSHIP_ROLES.includes(m.role as (typeof LEADERSHIP_ROLES)[number])).map((m) => [m.role, m]));
 
   return (
     <GameShell gameDateLabel={await getLiveGameDateLabel()} player={shellPlayer}>
-      <div className="lo-inst-banner" style={{ borderColor: party.colorHex }}>
+      <header
+        className="lo-party-dossier-header"
+        style={{ ["--party-color" as string]: party.colorHex }}
+      >
         {logoUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={logoUrl} alt="" width={72} height={72} style={{ borderRadius: 6 }} />
+          <img src={logoUrl} alt="" width={88} height={88} className="lo-party-dossier-logo" />
         ) : (
-          <div
-            style={{
-              width: 72,
-              height: 72,
-              borderRadius: 6,
-              background: party.colorHex,
-              color: "#fff",
-              display: "grid",
-              placeItems: "center",
-              fontWeight: 700,
-            }}
-          >
+          <div className="lo-party-dossier-mark" style={{ background: party.colorHex }}>
             {party.shortName.slice(0, 3)}
           </div>
         )}
-        <div>
+        <div className="lo-party-dossier-main">
           <p className="lo-eyebrow" style={{ color: party.colorHex }}>
             {party.shortName}
           </p>
           <h1>{party.name}</h1>
           <p className="lo-page-sub" style={{ margin: 0 }}>
             {party.assemblySeats} Assembly seats · {members.length} active members
-            {canon?.position ? ` · ${canon.position}` : ""}
             {nomination ? ` · ${nomination.label}` : ""}
           </p>
+          <p className="lo-muted" style={{ margin: "8px 0 0", maxWidth: "62ch" }}>
+            {party.description?.trim() ||
+              canon?.position ||
+              "Political organization of the Republic of Terena."}
+          </p>
         </div>
-      </div>
+        <div className="lo-party-dossier-actions">
+          {joinable ? (
+            <PartyActions partyId={party.id} isMember={isMember} canJoin={Boolean(ownedId)} />
+          ) : (
+            <p className="lo-muted" style={{ margin: 0, maxWidth: "28ch" }}>
+              Independents are not a joinable membership party.
+            </p>
+          )}
+          <Link href="/parties" className="lo-btn lo-btn-ghost lo-btn-compact">
+            All parties
+          </Link>
+        </div>
+      </header>
+
       {bannerUrl ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={bannerUrl} alt="" className="lo-party-banner" style={{ marginBottom: 16 }} />
       ) : null}
 
-      <div className="lo-card" style={{ marginBottom: 16, borderLeft: `4px solid ${party.colorHex}` }}>
-        <h2 style={{ fontSize: "1rem", marginBottom: 8 }}>Organization</h2>
-        <p style={{ margin: "0 0 12px", fontSize: "0.9rem", color: "var(--color-text-muted)" }}>
-          {party.description?.trim() ||
-            canon?.factions.map((f) => f.name).join(" · ") ||
-            "Membership rules apply equally to human and NPC politicians."}
-        </p>
-        {joinable ? (
-          <PartyActions partyId={party.id} isMember={isMember} canJoin={Boolean(ownedId)} />
-        ) : (
-          <p style={{ margin: 0, fontSize: "0.85rem", color: "var(--color-text-muted)" }}>
-            Independents are not a joinable membership party. Candidates self-nominate.
-          </p>
-        )}
-      </div>
+      <div className="lo-party-layout">
+        <div className="lo-party-primary">
+          <section className="lo-card">
+            <h2>Leadership</h2>
+            <div className="lo-leadership-grid">
+              {LEADERSHIP_ROLES.map((role) => {
+                const m = officialByRole.get(role);
+                return (
+                  <div key={role} className="lo-leadership-slot">
+                    <p className="lo-label">{formatMembershipRole(role)}</p>
+                    {m ? (
+                      <PoliticianIdentity
+                        fullName={m.fullName}
+                        initials={initialsFromName(m.fullName)}
+                        slug={m.slug}
+                        partyColor={party.colorHex}
+                        portraitUrl={portraitUrls.get(m.id) ?? null}
+                        size="lg"
+                        subtitle={m.isNpc ? "NPC" : "Player"}
+                      />
+                    ) : (
+                      <p className="lo-muted" style={{ margin: 0 }}>
+                        Vacant
+                      </p>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </section>
 
-      <PartyBrandingPanel
-        partyId={party.id}
-        colorHex={party.colorHex}
-        description={party.description}
-        canEdit={canBrand}
-      />
+          {party.assemblySeats > 0 ? (
+            <section className="lo-card">
+              <h2>Assembly representation</h2>
+              <p className="lo-muted">
+                Metric: current Assembly seat total for this party ({party.assemblySeats}). Map shows
+                national constituency geography for context — not estimated vote share.
+              </p>
+              <div className="lo-campaign-map-wrap">
+                <ElectoralMap initialMode="constituencies" />
+              </div>
+            </section>
+          ) : null}
 
-      <PartyPlatformPanel partyId={party.id} canEdit={canBrand} />
+          {factions.length > 0 ? (
+            <section className="lo-card">
+              <h2>Factions and caucuses</h2>
+              <p className="lo-muted">
+                Organizational descriptions from party records. These are not derived membership
+                ideology averages and are not an official parallel platform.
+              </p>
+              {isMember ? (
+                <FactionJoinButtons factions={factions.map((f) => ({ id: f.id, name: f.name }))} />
+              ) : null}
+              <ul className="lo-faction-list">
+                {factions.map((f) => {
+                  const count = members.filter((m) => m.factionId === f.id).length;
+                  return (
+                    <li key={f.id}>
+                      <strong>{f.name}</strong>
+                      <span className="lo-muted">
+                        {" "}
+                        · {count} member{count === 1 ? "" : "s"}
+                        {f.share != null ? ` · listed share ${f.share}%` : ""}
+                        {f.description ? ` · ${f.description}` : ""}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          ) : null}
 
-      {joinable ? (
-        <PartyLeadershipPanel
-          partyId={party.id}
-          myRole={myRole}
-          members={members.map((m) => ({
-            id: m.id,
-            fullName: m.fullName,
-            role: m.role,
-            isNpc: m.isNpc,
-          }))}
-          nominationLabel={nomination?.label ?? "Not set"}
-        />
-      ) : null}
-
-      {joinable ? (
-        <PartyContestsPanel
-          partyId={party.id}
-          myPoliticianId={ownedId}
-          isMember={isMember}
-        />
-      ) : null}
-
-      {factions.length > 0 ? (
-        <div className="lo-card" style={{ marginBottom: 16 }}>
-          <h2 style={{ fontSize: "1rem", marginBottom: 8 }}>Factions and caucuses</h2>
-          {isMember ? (
-            <FactionJoinButtons
-              factions={factions.map((f) => ({ id: f.id, name: f.name }))}
+          {joinable ? (
+            <PartyLeadershipPanel
+              partyId={party.id}
+              myRole={myRole}
+              members={members.map((m) => ({
+                id: m.id,
+                fullName: m.fullName,
+                role: m.role,
+                isNpc: m.isNpc,
+              }))}
+              nominationLabel={nomination?.label ?? "Not set"}
             />
           ) : null}
-          <ul style={{ margin: 0, paddingLeft: 18 }}>
-            {factions.map((f) => (
-              <li key={f.id} style={{ marginBottom: 6 }}>
-                <strong>{f.name}</strong>
-                {f.description ? (
-                  <span style={{ color: "var(--color-text-muted)" }}> · {f.description}</span>
-                ) : null}
-              </li>
-            ))}
-          </ul>
-        </div>
-      ) : null}
 
-      {officials.length > 0 ? (
-        <div className="lo-card" style={{ marginBottom: 16 }}>
-          <h2 style={{ fontSize: "1rem", marginBottom: 12 }}>Party officials</h2>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(180px, 1fr))", gap: 12 }}>
-            {officials.map((m) => (
-              <Link
-                key={m.id}
-                href={`/politicians/${m.slug}`}
-                style={{ display: "flex", gap: 10, alignItems: "center", textDecoration: "none", color: "inherit" }}
-              >
-                <PoliticianPortrait
-                  fullName={m.fullName}
-                  initials={initialsFromName(m.fullName)}
-                  partyColor={party.colorHex}
-                  portraitUrl={portraitUrls.get(m.id) ?? null}
-                  size={48}
-                />
-                <span>
-                  <strong style={{ display: "block" }}>{m.fullName}</strong>
-                  <span style={{ fontSize: "0.78rem", color: "var(--color-text-muted)" }}>{m.role}</span>
-                </span>
-              </Link>
-            ))}
-          </div>
-        </div>
-      ) : null}
+          {joinable ? (
+            <PartyContestsPanel
+              partyId={party.id}
+              myPoliticianId={ownedId}
+              isMember={isMember}
+            />
+          ) : null}
 
-      <div className="lo-card">
-        <h2 style={{ fontSize: "1rem", marginBottom: 12 }}>Members</h2>
-        {members.length === 0 ? (
-          <p style={{ margin: 0, color: "var(--color-text-muted)" }}>No active members yet.</p>
-        ) : (
-          <ul
-            style={{
-              listStyle: "none",
-              margin: 0,
-              padding: 0,
-              display: "flex",
-              flexDirection: "column",
-              gap: 10,
-            }}
-          >
-            {members.map((m) => (
-              <li key={m.id} style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                <PoliticianPortrait
-                  fullName={m.fullName}
-                  initials={initialsFromName(m.fullName)}
-                  partyColor={party.colorHex}
-                  portraitUrl={portraitUrls.get(m.id) ?? null}
-                  size={36}
-                />
-                <div style={{ minWidth: 0 }}>
-                  <Link href={`/politicians/${m.slug}`} style={{ fontWeight: 600 }}>
-                    {m.fullName}
-                  </Link>
-                  <div style={{ fontSize: "0.8rem", color: "var(--color-text-muted)" }}>
-                    {m.role}
-                    {m.isNpc ? " · NPC" : " · player"}
-                  </div>
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
+          <section className="lo-card">
+            <h2>Membership</h2>
+            {members.length === 0 ? (
+              <p className="lo-muted">No active members yet.</p>
+            ) : (
+              <ul className="lo-rel-list">
+                {members.map((m) => (
+                  <li key={m.id}>
+                    <PoliticianIdentity
+                      fullName={m.fullName}
+                      initials={initialsFromName(m.fullName)}
+                      slug={m.slug}
+                      partyColor={party.colorHex}
+                      portraitUrl={portraitUrls.get(m.id) ?? null}
+                      size="sm"
+                      subtitle={`${formatMembershipRole(m.role)}${m.isNpc ? " · NPC" : " · player"}`}
+                    />
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </div>
+
+        <aside className="lo-party-secondary">
+          <PartyPlatformPanel partyId={party.id} canEdit={canBrand} />
+          <PartyBrandingPanel
+            partyId={party.id}
+            colorHex={party.colorHex}
+            description={party.description}
+            canEdit={canBrand}
+          />
+          <section className="lo-card">
+            <h2>Organization</h2>
+            <dl className="lo-dl">
+              <div>
+                <dt>Abbreviation</dt>
+                <dd>{party.shortName}</dd>
+              </div>
+              <div>
+                <dt>Assembly seats</dt>
+                <dd className="lo-tabular">{party.assemblySeats}</dd>
+              </div>
+              <div>
+                <dt>Active members</dt>
+                <dd className="lo-tabular">{members.length}</dd>
+              </div>
+              <div>
+                <dt>Nomination</dt>
+                <dd>{nomination?.label ?? "—"}</dd>
+              </div>
+            </dl>
+          </section>
+        </aside>
       </div>
-
-      <p style={{ marginTop: 16 }}>
-        <Link href="/parties" className="lo-btn lo-btn-ghost">
-          All parties
-        </Link>
-      </p>
     </GameShell>
   );
 }
