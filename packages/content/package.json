@@ -20,7 +20,15 @@
     "./constitution": "./terena/terena_constitution.json",
     "./constitution/amendments": "./src/constitution/amendment-catalogue.ts",
     "./constitution/order": "./src/constitution/constitutionalOrder.ts",
-    "./constitution/changes": "./src/constitution/constitutionChanges.ts"
+    "./constitution/changes": "./src/constitution/constitutionChanges.ts",
+    "./issues": "./src/issues.ts",
+    "./pollsters": "./src/pollsters.ts",
+    "./history": "./src/history.ts",
+    "./world-reference": "./src/world-reference.ts",
+    "./voter-blocs": "./src/voter-blocs.ts",
+    "./nomination-rules-pack": "./src/nomination-rules-pack.ts",
+    "./cities": "./src/cities.ts",
+    "./world/*": "./world/*"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

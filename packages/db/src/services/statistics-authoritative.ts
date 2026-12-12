@@ -14,11 +14,14 @@ import {
   type ServiceOutcomes,
 } from "@lorsain/sim-core/economy";
 
-/** Synthetic pre-launch chart history; dropped once live simulation series is long enough. */
+/**
+ * Observation provenance (`source` column):
+ * - `canonical_baseline` — scenario start snapshot
+ * - `scenario_history` — modeled pre-launch estimates (retained permanently)
+ * - `simulation` — live multiplayer monthly advances
+ */
 const SCENARIO_HISTORY_SOURCE = "scenario_history";
 const SCENARIO_HISTORY_MONTHS = 36;
-/** When this many distinct live simulation months exist, delete scenario_history rows. */
-const SCENARIO_HISTORY_PHASE_OUT_LIVE_MONTHS = 24;
 
 const NATIONAL_INDICATORS: Array<{
   indicator: string;
@@ -362,35 +365,13 @@ function addGameMonths(iso: string, delta: number): string {
 }
 
 /**
- * Seed ~36 months of pre-launch national chart history via processEconomyMonth,
- * then phase those rows out once live simulation has enough months.
+ * Seed ~36 months of modeled pre-launch chart history via processEconomyMonth.
+ * Retained permanently and labeled `scenario_history` (not live multiplayer events).
  * Does not mutate world economyRuntime or calendar ticks.
  */
 export async function ensureScenarioHistoryCharts(db: Database) {
   const [ws] = await db.select().from(worldState).limit(1);
-  if (!ws) return { seeded: 0, phasedOut: false as const };
-
-  const [liveCountRow] = await db
-    .select({
-      n: sql<number>`count(distinct ${statisticObservations.gameDate})::int`,
-    })
-    .from(statisticObservations)
-    .where(
-      and(
-        eq(statisticObservations.indicator, "gdp_growth"),
-        eq(statisticObservations.geographyLevel, "national"),
-        eq(statisticObservations.geographyId, "TER"),
-        eq(statisticObservations.source, "simulation"),
-      ),
-    );
-  const liveMonths = Number(liveCountRow?.n ?? 0);
-
-  if (liveMonths >= SCENARIO_HISTORY_PHASE_OUT_LIVE_MONTHS) {
-    await db
-      .delete(statisticObservations)
-      .where(eq(statisticObservations.source, SCENARIO_HISTORY_SOURCE));
-    return { seeded: 0, phasedOut: true as const };
-  }
+  if (!ws) return { seeded: 0 };
 
   const existing = await db
     .select({ id: statisticObservations.id })
@@ -403,7 +384,7 @@ export async function ensureScenarioHistoryCharts(db: Database) {
       ),
     )
     .limit(1);
-  if (existing[0]) return { seeded: 0, phasedOut: false as const };
+  if (existing[0]) return { seeded: 0 };
 
   const startDate = addGameMonths(ws.gameDate, -(SCENARIO_HISTORY_MONTHS + 1));
   const scen = scenario();
@@ -434,14 +415,13 @@ export async function ensureScenarioHistoryCharts(db: Database) {
   }
 
   if (allRows.length) {
-    // Chunk inserts to keep payloads reasonable.
     const CHUNK = 400;
     for (let i = 0; i < allRows.length; i += CHUNK) {
       await db.insert(statisticObservations).values(allRows.slice(i, i + CHUNK)).onConflictDoNothing();
     }
   }
 
-  return { seeded: allRows.length, phasedOut: false as const };
+  return { seeded: allRows.length };
 }
 
 /** Seed baseline observations once for the current game date if none exist. */

@@ -441,10 +441,12 @@ These features are designed but explicitly deferred. Each is its own vertical sl
 | Senate (if added to canon) | [OPEN_DESIGN_DECISIONS.md](OPEN_DESIGN_DECISIONS.md) | Post-beta |
 | Advanced NPC personality modelling (LLM narrative moments) | [TURN_ENGINE_DESIGN.md §7](TURN_ENGINE_DESIGN.md) | Post-beta |
 | Faction funds and formal rebellion mechanics | [MULTIPLAYER_GAME_DESIGN.md §5.3](MULTIPLAYER_GAME_DESIGN.md) | Post-beta |
-| Press conference / media interview system | [MULTIPLAYER_GAME_DESIGN.md §6.2](MULTIPLAYER_GAME_DESIGN.md) | Post-beta |
 | Animated portraits / higher-resolution variants | [PORTRAIT_SYSTEM_DESIGN.md](PORTRAIT_SYSTEM_DESIGN.md) | Post-beta |
-| Economic simulation layer | [LEGACY_REUSE_AUDIT.md §8](LEGACY_REUSE_AUDIT.md) | Post-beta |
+| Economic simulation layer depth / crises | [LEGACY_REUSE_AUDIT.md §8](LEGACY_REUSE_AUDIT.md) | Post-beta |
 | Public API for third-party election trackers | — | Post-beta |
+| Human-run newspapers / player media orgs | [PRELAUNCH_LEGACY_PARITY.md](PRELAUNCH_LEGACY_PARITY.md) | Post-launch consideration |
+
+**Abandoned (not deferred):** original procedural media system (auto-generated articles, outlet narratives, fabricated interviews/press conferences). See [PRELAUNCH_LEGACY_PARITY.md](PRELAUNCH_LEGACY_PARITY.md) §10.
 
 ---
 

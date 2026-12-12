@@ -61,6 +61,16 @@ Baselines are fictional Terena January 2028 reference values. Derived rates are 
 | Constituency / municipal | Unavailable |
 | Cross-country | Unavailable |
 
+## Observation provenance (`source`)
+
+| Source | Meaning |
+|---|---|
+| `canonical_baseline` | Scenario-start snapshot for the current game date |
+| `scenario_history` | Modeled pre-launch monthly estimates for charts (retained permanently; not live multiplayer events) |
+| `simulation` | Observations written during actual multiplayer monthly advances |
+
+Do not delete `scenario_history` when live months accumulate. UI must distinguish modeled history from live simulation.
+
 ## Integrity
 
 - Unique key: `(indicator, geography_level, geography_id, game_date, tick_index)`
@@ -68,6 +78,7 @@ Baselines are fictional Terena January 2028 reference values. Derived rates are 
 - Calendar claim is refused while a pending statistical period remains.
 - Observation write clears the pending marker only after a successful commit.
 - Concurrent workers serialize on `world_state` row lock.
+- Canonical national population foundation is **72.0 million** (geography); derived per-capita uses the same foundation.
 
 Validate offline: `pnpm validate:stats-30y`.
 Local chart QA (never Render): `QA_STATS_SEED=1 pnpm exec node scripts/seed-stats-history-qa.mjs`.

@@ -159,8 +159,8 @@ A character may leave a party and sit as an Independent. Independents have full 
 
 - Characters may issue **public statements** (short text, up to 500 characters) that appear in a public feed filtered by party, region, or topic.
 - Statements can be **endorsed** (liked) by other characters, boosting their visibility in the feed.
-- Statements can generate **media events** (NPCs and the simulation react to them based on content classification).
-- **Launch-essential:** Statement posting, feed, endorsement. **Later:** Press conference (richer format), media interview system.
+- Statements may affect NPC relationships and issue salience through rule-based reactions. They do not generate procedural news articles.
+- **Launch-essential:** Statement posting, feed, endorsement. **Abandoned:** procedural press conferences / media interview generation (see PRELAUNCH_LEGACY_PARITY.md).
 
 ### 6.3 Whip communications
 
@@ -413,8 +413,8 @@ The live roster targets **~530 active political figures** (humans + active NPCs)
 - Provinces and local government tier
 - Senate (if added to canon)
 - Faction funds and formal rebellion mechanics
-- Press conference / media interview system
 - Animated portraits / higher-resolution variants
+- Human-run newspapers (player media organizations)
 - Full coalition council with breakdown triggers
 - Minority government confidence-and-supply mechanics
 - Advanced NPC personality modelling (LLM-assisted narrative moments)

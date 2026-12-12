@@ -1,0 +1,52 @@
+{
+  "content_version": "0.3.1-predev",
+  "status": "approved",
+  "country_id": "TER",
+  "office": "OFFICE_PRESIDENT",
+  "manifest_role": "authoritative.presidential_eligibility",
+  "not_final_gameplay_law": false,
+  "rules": {
+    "minimum_age": 35,
+    "age_measured_on": "presidential_election_day",
+    "citizenship": "terenan_citizen",
+    "residency": "at_least_10_cumulative_years_residency_in_terena_before_election_day",
+    "term_limit_elected": 2,
+    "party_nomination": "must_satisfy_applicable_party_nomination_rule_or_qualify_as_independent_under_election_law",
+    "incompatible_offices_while_serving_as_president": [
+      "national_assembly_member",
+      "provincial_governor",
+      "cabinet_minister",
+      "constitutional_court_judge",
+      "active_military_commission"
+    ],
+    "may_campaign_while_holding": {
+      "national_assembly_member": true,
+      "cabinet_minister": true,
+      "provincial_governor": true,
+      "constitutional_court_judge": false,
+      "active_military_commission": false
+    },
+    "vacate_incompatible_office": "at_assumption_of_presidential_office_not_at_candidacy_filing",
+    "must_resign_before_candidacy_filing": [
+      "constitutional_court_judge",
+      "active_military_commission"
+    ],
+    "disqualifications_to_run": [
+      "final_legal_judgment_for_treason_or_serious_public_corruption_where_judgment_or_statute_explicitly_includes_disqualification_from_national_office",
+      "active_legal_disqualification_from_holding_national_office",
+      "uncompleted_disqualifying_criminal_sentence_where_canonical_law_specifies_ineligibility"
+    ],
+    "notes_on_disqualification": "Do not treat ordinary criminal conviction as automatic presidential ban unless the judgment or statute explicitly creates national-office disqualification."
+  },
+  "derived_from_constitution": {
+    "term_years": 5,
+    "term_limit_elected": 2,
+    "election": "national_rcv"
+  },
+  "notes": [
+    "Canonical gameplay law for TERENA_2028 (Phase 0b).",
+    "Sitting Assembly members, provincial governors, and cabinet ministers MAY seek the presidency without resigning; incompatible offices vacate only upon assumption of the presidency.",
+    "Constitutional Court judges and active-duty commissioned military officers may NOT run while serving; they must resign or retire before formal candidacy filing.",
+    "Runtime systems must evaluate eligibility from this data rather than hardcoded presidential assumptions."
+  ]
+}
