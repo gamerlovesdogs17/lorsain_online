@@ -1,6 +1,8 @@
 # Phase 5E Completion Report
 
 **Status:** Release candidate pushed for stakeholder review. **No deploy, no calendar start, no invites.**  
+**Correction SHA:** `d618eb6` (no-AI imagery)  
+**Prior Concept E SHA:** `387acb2` / tip `52ab82d`  
 **Correction:** Strict ban on AI-generated developer imagery (licensed photography + manual vectors + canonical maps).  
 **Concept:** **E** (navy / steel blue / gold). Concept D teal paper look is superseded.
 
