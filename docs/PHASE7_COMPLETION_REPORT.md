@@ -2,7 +2,7 @@
 
 **Status:** Release candidate ready for stakeholder review (auto-deploy remains disabled).  
 **Baseline:** Phase 6.3 RC `f4d90d5`  
-**Final tip:** `bd7acae`  
+**Final tip:** `3c3ebe7`  
 
 ## Scope preserved
 
