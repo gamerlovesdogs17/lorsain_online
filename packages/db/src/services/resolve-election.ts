@@ -59,12 +59,27 @@ async function releaseClaim(db: Database, electionId: string) {
 /**
  * Atomically claim + resolve an election whose voting window has closed.
  */
+/** Claim identities that must never count elections (HTTP/admin abuse surface). */
+const FORBIDDEN_RESOLVERS = new Set(["web-admin", "http-admin", "admin-http", "admin-override"]);
+
+/** True when a caller identity is banned from resolving elections (admin HTTP abuse). */
+export function isForbiddenElectionResolver(processedBy: string): boolean {
+  return FORBIDDEN_RESOLVERS.has(processedBy) || processedBy.startsWith("http-admin:");
+}
+
 export async function resolveElectionAuthoritative(
   db: Database,
   electionId: string,
   processedBy: string,
   opts: ResolveElectionOptions = {},
 ): Promise<ResolveElectionResult> {
+  if (isForbiddenElectionResolver(processedBy)) {
+    return {
+      ok: false,
+      error: "Forbidden resolver — election counting is worker-owned; admin cannot invent results",
+    };
+  }
+
   const leaseMs = opts.leaseMs ?? DEFAULT_LEASE_MS;
   const now = new Date();
 

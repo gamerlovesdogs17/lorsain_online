@@ -1,0 +1,8 @@
+{
+  "file": "render.yaml",
+  "validatedAt": "2026-12-12T14:28:45.261Z",
+  "tool": "scripts/validate-render-blueprint.mjs (local static — Render CLI unavailable)",
+  "errors": [],
+  "warnings": [],
+  "ok": true
+}

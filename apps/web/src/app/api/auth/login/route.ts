@@ -5,6 +5,7 @@ import { accounts } from "@lorsain/db/schema";
 import { getDb } from "@/lib/db";
 import { verifyPassword } from "@/lib/password";
 import { createSession } from "@/lib/auth-session";
+import { loginDeniedReason } from "@/lib/auth/login-policy";
 
 export async function POST(request: Request) {
   let body: unknown;
@@ -30,7 +31,8 @@ export async function POST(request: Request) {
       .limit(1);
     const account = rows[0];
 
-    if (!account || account.isBanned) {
+    if (loginDeniedReason(account ?? null)) {
+      // Same response for missing/banned — avoid account enumeration.
       return NextResponse.json({ error: "Invalid credentials" }, { status: 401 });
     }
 

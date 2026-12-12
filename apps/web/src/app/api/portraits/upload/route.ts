@@ -3,6 +3,7 @@ import { and, eq } from "@lorsain/db/drizzle";
 import { fileTypeFromBuffer } from "file-type";
 import { portraitVariants, politicians } from "@lorsain/db/schema";
 import { getCurrentAccount } from "@/lib/auth-session";
+import { rejectIfSuspended } from "@/lib/account-gates";
 import { getDb } from "@/lib/db";
 import { getObjectStorage } from "@/lib/storage";
 import { encodePortraitVariants, type CropRect } from "@/lib/portraits/encode";
@@ -35,6 +36,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Database unavailable" }, { status: 503 });
   }
   if (!account) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const __suspended = rejectIfSuspended(account);
+  if (__suspended) return __suspended;
   if (!account.emailVerified) {
     return NextResponse.json({ error: "Email verification required" }, { status: 403 });
   }

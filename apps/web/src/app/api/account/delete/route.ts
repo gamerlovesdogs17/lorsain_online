@@ -21,7 +21,7 @@ export async function POST(request: Request) {
       confirmUsername: String(body.confirmUsername ?? ""),
     });
     await destroySession().catch(() => null);
-    return NextResponse.json({ ok: true, ...result });
+    return NextResponse.json({ ...result, ok: true });
   } catch (err) {
     if (err instanceof ModerationError) {
       const status = err.code === "not_found" ? 404 : err.code === "conflict" ? 409 : 400;

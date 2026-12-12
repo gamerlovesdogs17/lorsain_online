@@ -14,6 +14,7 @@ import { WORLD_CONFIG } from "@lorsain/content/world-config";
 import type { Database } from "../index";
 import {
   accountOwnership,
+  accounts,
   assemblySeatHistory,
   assemblySeats,
   auditLog,
@@ -24,6 +25,7 @@ import {
   courtNominations,
   elections,
   ministerialCensureMotions,
+  notifications,
   officeHolders,
   offices,
   parties,
@@ -89,6 +91,16 @@ export class HumanBecomesNpcError extends Error {
 /** Simulation may act only for on-stage NPCs — never for humans, even if inactive. */
 export function maySimulateAsNpc(p: HumanNpcGuardInput): boolean {
   return p.isNpc === true && (p.activityStatus ?? "active") === "active";
+}
+
+/**
+ * Reserve NPCs are off-stage: excluded from elections, appointments, and NPC simulation.
+ * Retired figures are likewise ineligible.
+ */
+export function isEligibleForElectionOrAppointment(p: HumanNpcGuardInput): boolean {
+  const status = p.activityStatus ?? "active";
+  if (status === "reserve" || status === "retired") return false;
+  return true;
 }
 
 export function figuresCountTowardSoftTarget(p: HumanNpcGuardInput): boolean {
@@ -859,4 +871,156 @@ export async function onHumanTemporaryInactivity(
     .update(politicians)
     .set({ activityStatus: "inactive", updatedAt: new Date(), isNpc: false })
     .where(and(eq(politicians.id, opts.politicianId), eq(politicians.isNpc, false)));
+}
+
+function inactivityCutoff(realDays: number, now: Date): Date {
+  return new Date(now.getTime() - realDays * 86_400_000);
+}
+
+type IdleHumanRow = {
+  politicianId: string;
+  accountId: string;
+  activityStatus: PoliticianActivityStatus;
+  lastLoginAt: Date | null;
+  accountCreatedAt: Date;
+};
+
+async function listIdleOwnedHumans(
+  db: PopulationDb,
+  cutoff: Date,
+): Promise<IdleHumanRow[]> {
+  const rows = await db
+    .select({
+      politicianId: politicians.id,
+      accountId: accounts.id,
+      activityStatus: politicians.activityStatus,
+      lastLoginAt: accounts.lastLoginAt,
+      accountCreatedAt: accounts.createdAt,
+    })
+    .from(accountOwnership)
+    .innerJoin(politicians, eq(accountOwnership.politicianId, politicians.id))
+    .innerJoin(accounts, eq(accountOwnership.accountId, accounts.id))
+    .where(
+      and(
+        isNull(accountOwnership.releasedAt),
+        eq(politicians.isNpc, false),
+        inArray(politicians.activityStatus, ["active", "inactive"]),
+        isNull(accounts.deletedAt),
+        sql`coalesce(${accounts.lastLoginAt}, ${accounts.createdAt}) < ${cutoff}`,
+      ),
+    )
+    .limit(100);
+  return rows;
+}
+
+/**
+ * Worker hook: after `WORLD_CONFIG.population.inactivityNoticeRealDays` without login,
+ * mark temporary inactivity (no population change) and notify the account once per window.
+ * Never converts humans to NPCs.
+ */
+export async function processInactivityNotices(
+  db: PopulationDb,
+  now: Date = new Date(),
+): Promise<{ noticed: number; markedInactive: number }> {
+  const days = WORLD_CONFIG.population.inactivityNoticeRealDays;
+  const cutoff = inactivityCutoff(days, now);
+  const idle = await listIdleOwnedHumans(db, cutoff);
+  let noticed = 0;
+  let markedInactive = 0;
+
+  for (const row of idle) {
+    assertHumanNeverBecomesNpc(
+      { isNpc: false, activityStatus: row.activityStatus },
+      { isNpc: false, activityStatus: "inactive" },
+    );
+
+    if (row.activityStatus === "active") {
+      await onHumanTemporaryInactivity(db, { politicianId: row.politicianId });
+      markedInactive += 1;
+    }
+
+    const recent = await db
+      .select({ id: notifications.id })
+      .from(notifications)
+      .where(
+        and(
+          eq(notifications.accountId, row.accountId),
+          eq(notifications.type, "inactivity_notice"),
+          sql`${notifications.createdAt} > ${cutoff}`,
+        ),
+      )
+      .limit(1);
+    if (recent[0]) continue;
+
+    await db.insert(notifications).values({
+      accountId: row.accountId,
+      type: "inactivity_notice",
+      payload: {
+        politicianId: row.politicianId,
+        noticeRealDays: days,
+        retirementRealDays: WORLD_CONFIG.population.inactivityRetirementRealDays,
+        message:
+          "Your character has been marked inactive due to absence. Log in to return. " +
+          "Extended absence may permanently retire the character (offices are not auto-restored).",
+      },
+    });
+    await db.insert(auditLog).values({
+      eventType: "population.inactivity_notice",
+      actorAccountId: row.accountId,
+      targetEntity: "politician",
+      targetId: row.politicianId,
+      payload: { noticeRealDays: days },
+    });
+    noticed += 1;
+  }
+
+  return { noticed, markedInactive };
+}
+
+/**
+ * Worker hook: after `WORLD_CONFIG.population.inactivityRetirementRealDays` without login,
+ * permanently retire the human character and restore a reserve NPC (never flip isNpc).
+ */
+export async function processInactivityRetirements(
+  db: PopulationDb,
+  now: Date = new Date(),
+): Promise<{ retired: number }> {
+  const days = WORLD_CONFIG.population.inactivityRetirementRealDays;
+  const cutoff = inactivityCutoff(days, now);
+  const idle = await listIdleOwnedHumans(db, cutoff);
+  let retired = 0;
+
+  for (const row of idle) {
+    assertHumanNeverBecomesNpc(
+      { isNpc: false, activityStatus: row.activityStatus },
+      { isNpc: false, activityStatus: "retired" },
+    );
+    try {
+      await onHumanCharacterRetired(db, {
+        politicianId: row.politicianId,
+        reason: "inactivity_retirement",
+      });
+      await db.insert(notifications).values({
+        accountId: row.accountId,
+        type: "inactivity_retirement",
+        payload: {
+          politicianId: row.politicianId,
+          retirementRealDays: days,
+          message:
+            "Your character was retired after extended inactivity. You may reactivate the original character later; offices are not auto-restored.",
+        },
+      });
+      retired += 1;
+    } catch (err) {
+      await db.insert(auditLog).values({
+        eventType: "population.inactivity_retirement_failed",
+        actorAccountId: row.accountId,
+        targetEntity: "politician",
+        targetId: row.politicianId,
+        payload: { error: err instanceof Error ? err.message : String(err) },
+      });
+    }
+  }
+
+  return { retired };
 }

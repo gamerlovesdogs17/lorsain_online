@@ -15,6 +15,7 @@
     "db:generate": "pnpm --filter @lorsain/db generate",
     "db:migrate": "node scripts/db-migrate.mjs",
     "db:studio": "pnpm --filter @lorsain/db studio",
+    "prod:init": "node scripts/prod-init.mjs",
     "seed": "pnpm --filter @lorsain/db seed",
     "generate:maps": "node scripts/generate-province-map.mjs",
     "overflow:probe": "node scripts/overflow-probe.mjs",
@@ -34,6 +35,9 @@
     "qa:phase4": "node scripts/qa-phase4-screenshots.mjs",
     "qa:phase4-bench": "node scripts/qa-phase4-bench.mjs",
     "test:e2e-executive-http": "node scripts/e2e-executive-http.mjs",
+    "qa:phase5a-bench": "node scripts/qa-phase5a-process-bench.mjs",
+    "qa:phase5a-backup": "node scripts/qa-phase5a-backup-restore.mjs",
+    "validate:blueprint": "node scripts/validate-render-blueprint.mjs",
     "qa:perf": "node scripts/qa-phase1-perf.mjs"
   },
   "engines": {

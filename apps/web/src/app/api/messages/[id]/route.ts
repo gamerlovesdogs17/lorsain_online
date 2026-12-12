@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { and, alias, asc, eq, or } from "@lorsain/db/drizzle";
 import { messages, politicians } from "@lorsain/db/schema";
 import { getCurrentAccount } from "@/lib/auth-session";
+import { rejectIfSuspended } from "@/lib/account-gates";
 import { getOwnedPolitician } from "@/lib/owned-politician";
 import { getDb } from "@/lib/db";
 
@@ -11,6 +12,8 @@ export async function GET(_req: Request, { params }: Params) {
   const { id } = await params;
   const account = await getCurrentAccount().catch(() => null);
   if (!account) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const __suspended = rejectIfSuspended(account);
+  if (__suspended) return __suspended;
   const me = await getOwnedPolitician(account.id);
   if (!me) return NextResponse.json({ error: "No owned politician" }, { status: 403 });
 

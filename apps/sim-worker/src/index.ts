@@ -1,5 +1,5 @@
 /**
- * Simulation worker — Phase 2B hardening.
+ * Simulation worker — Phase 2B hardening + Phase 5A production guards.
  *
  * CRITICAL (DEF-001): Worker poll interval ≠ simulation tick advance.
  * - Poll frequently for due elections / commands.
@@ -8,6 +8,10 @@
  *
  * DEF-002: Unknown command types fail (not silent success).
  * DEF-003: Stranded "processing" commands older than STALE_MS are requeued.
+ *
+ * Phase 5A: Refuse tick advance when world is not initialized.
+ * Inactivity notice/retire hooks use WORLD_CONFIG.population real-day windows.
+ * Reserve NPCs are excluded from election/appointment simulation queries.
  */
 import { createDb } from "@lorsain/db";
 import { bills, elections, electionWindows, simCommands, worldState } from "@lorsain/db/schema";
@@ -23,6 +27,10 @@ import {
   ensureDefaultPortfolios,
   resolveDueInstitutionalVotes,
 } from "@lorsain/db/services/executive";
+import {
+  processInactivityNotices,
+  processInactivityRetirements,
+} from "@lorsain/db/services/population";
 import { advanceGameDateByTicks, nextScheduledTickAfter } from "@lorsain/sim-core";
 import { WORLD_CONFIG } from "@lorsain/content/world-config";
 import { and, eq, isNull, lt, ne, or, sql } from "drizzle-orm";
@@ -54,16 +62,31 @@ const ALLOW_MANUAL_TICKS = !isProd || process.env.ALLOW_ADMIN_MANUAL_TICKS === "
 const WORKER_ID = process.env.WORKER_ID ?? `worker-${process.pid}-${Date.now().toString(36)}`;
 
 let loopRunning = false;
+let lastUninitWarnAt = 0;
 
 type TickMeta = {
   tickLockUntil?: string;
   tickLockHolder?: string;
   nextTickDueAt?: string;
+  worldInitialized?: boolean;
 };
 
 function readMeta(raw: unknown): TickMeta {
   if (raw && typeof raw === "object") return raw as TickMeta;
   return {};
+}
+
+async function checkWorldInitialized(): Promise<{
+  ready: boolean;
+  reason?: string;
+}> {
+  const rows = await db.select({ id: worldState.id, metadata: worldState.metadata }).from(worldState).limit(1);
+  if (!rows[0]) return { ready: false, reason: "no_world_state" };
+  const meta = readMeta(rows[0].metadata);
+  if (meta.worldInitialized !== true) {
+    return { ready: false, reason: "world_not_initialized" };
+  }
+  return { ready: true };
 }
 
 /** Requeue stranded processing commands using claim lease, not createdAt (DEF-003). */
@@ -107,6 +130,10 @@ async function maybeAdvanceScheduledTick(): Promise<{
   if (!ws) return { advanced: false, reason: "no_world" };
 
   const meta = readMeta(ws.metadata);
+  if (meta.worldInitialized !== true) {
+    return { advanced: false, reason: "world_not_initialized" };
+  }
+
   const now = new Date();
 
   // Determine due time: prefer persisted nextTickDueAt, else derive from lastTickAt / schedule
@@ -143,6 +170,7 @@ async function maybeAdvanceScheduledTick(): Promise<{
       lastTickAt: now.toISOString(),
       metadata: {
         ...meta,
+        worldInitialized: true,
         tickLockHolder: WORKER_ID,
         tickLockUntil: lockUntil,
         nextTickDueAt: nextDue,
@@ -259,6 +287,18 @@ async function processPendingCommands() {
             .where(eq(simCommands.id, cmd.id));
           continue;
         }
+        const ready = await checkWorldInitialized();
+        if (!ready.ready) {
+          await db
+            .update(simCommands)
+            .set({
+              status: "failed",
+              processedAt: new Date(),
+              errorMessage: `world_not_initialized:${ready.reason}`,
+            })
+            .where(eq(simCommands.id, cmd.id));
+          continue;
+        }
         // Manual ticks force one calendar advance regardless of schedule (dev/admin only)
         const rows = await db.select().from(worldState).limit(1);
         const ws = rows[0];
@@ -274,6 +314,7 @@ async function processPendingCommands() {
             lastTickAt: now.toISOString(),
             metadata: {
               ...readMeta(ws.metadata),
+              worldInitialized: true,
               nextTickDueAt: nextScheduledTickAfter(now).toISOString(),
               lastManualTick: true,
               lastTickWorker: WORKER_ID,
@@ -361,6 +402,7 @@ async function processExecutiveMaintenance() {
   }
 
   // Autonomous NPC legislative initiation — at most one per poll when tick advanced recently
+  // pickNpcLegislativeInitiator already excludes reserve NPCs
   let npcBills = 0;
   const chance = Number(process.env.NPC_BILL_INITIATION_CHANCE ?? "0.08");
   if (Math.random() < chance) {
@@ -382,6 +424,13 @@ async function processExecutiveMaintenance() {
   };
 }
 
+/** Phase 5A: inactivity notice (7d) and retire (30d) from WORLD_CONFIG.population. */
+async function processPopulationInactivity() {
+  const notices = await processInactivityNotices(db);
+  const retirements = await processInactivityRetirements(db);
+  return { noticed: notices.noticed, markedInactive: notices.markedInactive, retired: retirements.retired };
+}
+
 async function processLoop() {
   if (loopRunning) {
     console.warn("[sim-worker] overlapping poll skipped");
@@ -389,15 +438,30 @@ async function processLoop() {
   }
   loopRunning = true;
   try {
+    const ready = await checkWorldInitialized();
+    if (!ready.ready) {
+      const now = Date.now();
+      if (now - lastUninitWarnAt > 60_000) {
+        console.warn(
+          `[sim-worker] refusing to advance — ${ready.reason}. ` +
+            `Run migrations then \`pnpm prod:init\` (or local \`pnpm db:seed\`) before starting the worker.`,
+        );
+        lastUninitWarnAt = now;
+      }
+      return;
+    }
+
     const pendingCount = await processPendingCommands();
     await refreshElectionStatuses();
     const electionsResolved = await processDueElections();
     const legislativeResolved = await resolveDueLegislativeVotes(db);
     const exec = await processExecutiveMaintenance();
+    const population = await processPopulationInactivity();
     const ticks = await catchUpMissedTicks();
     console.log(
       `[sim-worker] poll commands=${pendingCount} elections=${electionsResolved} legislativeVotes=${legislativeResolved} ` +
         `presAssumptions=${exec.assumptions} instVotes=${exec.institutionalResolved} npcSign=${exec.signed} npcBills=${exec.npcBills} ` +
+        `inactivityNotice=${population.noticed} inactivityRetire=${population.retired} ` +
         `ticksAdvanced=${ticks} schedule=${WORLD_CONFIG.tick.scheduledAtUtc} UTC`,
     );
   } finally {
@@ -407,7 +471,9 @@ async function processLoop() {
 
 console.log(
   `[sim-worker] starting worker=${WORKER_ID} poll=${POLL_INTERVAL_MS}ms ` +
-    `dailyTick@${WORLD_CONFIG.tick.scheduledAtUtc}UTC prod=${isProd} manualTicks=${ALLOW_MANUAL_TICKS}`,
+    `dailyTick@${WORLD_CONFIG.tick.scheduledAtUtc}UTC prod=${isProd} manualTicks=${ALLOW_MANUAL_TICKS} ` +
+    `inactivityNoticeDays=${WORLD_CONFIG.population.inactivityNoticeRealDays} ` +
+    `inactivityRetireDays=${WORLD_CONFIG.population.inactivityRetirementRealDays}`,
 );
 
 await processLoop();

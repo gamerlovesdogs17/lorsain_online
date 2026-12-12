@@ -13,6 +13,7 @@ import {
   onHumanCharacterCreated,
 } from "@lorsain/db/services/population";
 import { getCurrentAccount } from "@/lib/auth-session";
+import { rejectIfSuspended } from "@/lib/account-gates";
 import { getDb } from "@/lib/db";
 import { slugifyName } from "@/lib/slug";
 
@@ -26,6 +27,8 @@ export async function POST(request: Request) {
   if (!account) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
+  const __suspended = rejectIfSuspended(account);
+  if (__suspended) return __suspended;
   if (!account.emailVerified) {
     return NextResponse.json({ error: "Email verification required" }, { status: 403 });
   }

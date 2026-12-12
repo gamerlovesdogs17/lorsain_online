@@ -3,6 +3,7 @@ import { desc, sql } from "@lorsain/db/drizzle";
 import { scheduleNationalAssemblyGeneralElection } from "@lorsain/db/services/national-elections";
 import { elections } from "@lorsain/db/schema";
 import { getCurrentAccount } from "@/lib/auth-session";
+import { rejectIfSuspended } from "@/lib/account-gates";
 import { getDb } from "@/lib/db";
 
 /**
@@ -14,6 +15,8 @@ export async function POST(request: Request) {
   if (!account) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
+  const __suspended = rejectIfSuspended(account);
+  if (__suspended) return __suspended;
   if (account.role !== "admin" && account.role !== "moderator") {
     return NextResponse.json({ error: "Admin or moderator required" }, { status: 403 });
   }

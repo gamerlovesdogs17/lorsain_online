@@ -54,20 +54,22 @@ When a decision is resolved:
 
 ### OD-001b: Always-on Worker vs Render Cron
 
-**Status**: ~~Open~~ → ⚠️ **PROVISIONAL — retain Starter worker; Cron viable as cost-down path**  
-**Owner**: Engineering lead  
-**Resolved (provisional)**: **2026-12-12** — Phase 3 benches show election/RCV and legislative drain are cheap (5k-ballot IRV ≈ 5 ms; DB 19 MB; process RSS ≪ 512 MB). Institutional claim/lease recovery is already Postgres-idempotent, so a Cron-triggered runner **can** preserve correctness if cadence ≤ open-vote windows (recommend ≤ 15–30 min + daily tick).  
-**Launch preference**: Keep **Starter worker ($7)** for invite-only launch (simpler timely drain of votes/elections/NPC executive). Cron remains the lower-cost alternative (~$13.55/mo if worker removed) once a dedicated Cron entrypoint is production-hardened.  
-**Criterion met for feasibility**: Yes under small-community load; not yet switched to Cron-only.
+**Status**: ~~Open~~ → ✅ **RESOLVED FOR LAUNCH — always-on Starter worker; Cron deferred**  
+**Owner**: Engineering lead + stakeholder  
+**Resolved**: **2026-12-12 (Phase 5A)** — **Launch with always-on Starter worker** (`lorsain-worker`, `0.5c-512mb`, ~$7 → stack **~$20.55/mo**). Blueprint: [`render.yaml`](../render.yaml). Worker poll **15 s** (`WORKER_POLL_INTERVAL_MS=15000`).  
+**Rationale**: Phase 3/5A benches fit the 512 MB / 0.5 CPU envelope; institutional vote/election/NPC executive drain needs reliable timely wakeups. Cron is **feasible** (Postgres claim/lease is idempotent; ≤15–30 min cadence + daily tick) but **deferred** — cold-start and coarse cadence add risk for modest savings (~$13.55/mo without worker).  
+**Not irreversible**: Revisit Cron-only after a production-hardened Cron entrypoint and stakeholder cost review.  
+**Reference**: [HOSTING_AND_COST_MODEL.md §3](HOSTING_AND_COST_MODEL.md) · [FINAL_OPTIMIZATION_REPORT.md](FINAL_OPTIMIZATION_REPORT.md) · [RENDER_DEPLOYMENT.md](RENDER_DEPLOYMENT.md)
 
 ---
 
 ### OD-002: Object Storage and CDN Provider
 
-**Status**: ~~Open~~ → ⚠️ **PROVISIONAL — no R2 required**  
-**Owner**: Engineering lead  
-**Resolved (provisional)**: **2026-12-12** — Prefer **Render persistent disk** (~1 GB) or a **PostgreSQL-backed portrait adapter**. Cloudflare R2 / paid CDN **not required** for initial deploy. Keep storage interface abstracted.  
-**Reference**: [HOSTING_AND_COST_MODEL.md](HOSTING_AND_COST_MODEL.md) · [PORTRAIT_SYSTEM_DESIGN.md](PORTRAIT_SYSTEM_DESIGN.md)
+**Status**: ~~Open~~ → ✅ **RESOLVED FOR LAUNCH — Render persistent disk (not R2)**  
+**Owner**: Engineering lead + stakeholder  
+**Resolved**: **2026-12-12 (Phase 5A)** — Human portraits on a **Render persistent disk** attached to `lorsain-web`: **1 GB**, mount **`/var/data/portraits`**, env **`PORTRAIT_STORAGE_ROOT=/var/data/portraits`** (absolute path). Cloudflare R2 / paid CDN **not required**. NPC portraits remain CSS defaults (0 image bytes).  
+**Ops notes**: Disk-backed web = single instance + brief downtime on each deploy; daily disk snapshots (~7 days); size can grow but not shrink. Storage interface remains abstracted for a future adapter if needed.  
+**Reference**: [`render.yaml`](../render.yaml) · [HOSTING_AND_COST_MODEL.md](HOSTING_AND_COST_MODEL.md) · [PORTRAIT_SYSTEM_DESIGN.md](PORTRAIT_SYSTEM_DESIGN.md) · [BACKUP_AND_RECOVERY.md](BACKUP_AND_RECOVERY.md)
 
 ---
 
@@ -323,7 +325,8 @@ Time mapping under this default:
 | OD-003 | Queue backend | Postgres `sim_commands` (Redis not required) | 2026-12-11 |
 | OD-004 | Auth / email | Invite-only preferred; email transports optional | 2026-12-12 |
 | OD-001 | Hosting | Render sole paid provider; $25/mo ceiling; do not purchase yet | 2026-12-12 |
-| OD-002 | Portraits | Render disk or PG adapter (R2 not required) | 2026-12-12 |
+| OD-001b | Worker vs Cron | Launch with always-on Starter worker (~$20.55); Cron deferred | 2026-12-12 |
+| OD-002 | Portraits | Render persistent disk 1 GB @ `/var/data/portraits` (R2 not required) | 2026-12-12 |
 | — | Database engine | PostgreSQL 16 + Drizzle | Phase 0 planning |
 | — | Image format for portraits | WebP | Phase 0 planning |
 | — | Server-side image library | Sharp (Node.js / libvips) | Phase 0 planning |

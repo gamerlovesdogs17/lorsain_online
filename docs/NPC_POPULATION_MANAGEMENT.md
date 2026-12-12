@@ -123,4 +123,4 @@ A returning player may reclaim the **original** character only. Offices stay vac
 | Create path | `apps/web/src/app/api/commands/create-politician/route.ts` |
 | Tests | `packages/db/src/services/population.integrity.test.ts` · `packages/content/src/world-config.test.ts` |
 
-Automated inactivity **jobs** (notice at 7 real days, retire at 30) are specified here and configured, but **not** a Phase 4 foundation deliverable beyond the constants and service hooks. Do not start Phase 5. Do not purchase hosting.
+Automated inactivity **jobs** (notice at 7 real days, retire at 30) are hooked in the sim-worker via `processInactivityNotices` / `processInactivityRetirements` (Phase 5A). Constants remain in `WORLD_CONFIG.population`. See [PRODUCTION_INITIALIZATION.md](PRODUCTION_INITIALIZATION.md).

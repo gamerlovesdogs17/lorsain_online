@@ -13,7 +13,22 @@ import {
   offices,
   politicians,
 } from "../schema";
-import { resolveElectionAuthoritative, countOccupiedAssemblySeats } from "./resolve-election";
+import {
+  resolveElectionAuthoritative,
+  countOccupiedAssemblySeats,
+  isForbiddenElectionResolver,
+} from "./resolve-election";
+
+describe("admin election abuse guards (no DB)", () => {
+  it("rejects undocumented admin/HTTP resolver identities", () => {
+    expect(isForbiddenElectionResolver("web-admin")).toBe(true);
+    expect(isForbiddenElectionResolver("http-admin")).toBe(true);
+    expect(isForbiddenElectionResolver("http-admin:ops")).toBe(true);
+    expect(isForbiddenElectionResolver("admin-override")).toBe(true);
+    expect(isForbiddenElectionResolver("worker-1")).toBe(false);
+    expect(isForbiddenElectionResolver("sim-worker")).toBe(false);
+  });
+});
 
 const url = process.env.DATABASE_URL;
 
@@ -147,5 +162,12 @@ describe.runIf(Boolean(url))("resolve-election integrity", () => {
     const second = await resolveElectionAuthoritative(db, electionId, "worker-2");
     expect(second.ok).toBe(true);
     if (second.ok) expect(second.alreadyResolved).toBe(true);
+  });
+
+  it("refuses web-admin resolver so admins cannot invent results via HTTP path", async () => {
+    const { electionId } = await createFixtureElection(`admin-abuse-${Date.now()}`);
+    const result = await resolveElectionAuthoritative(db, electionId, "web-admin");
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.error).toMatch(/Forbidden resolver|worker-owned/i);
   });
 });

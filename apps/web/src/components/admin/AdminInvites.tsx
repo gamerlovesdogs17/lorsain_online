@@ -20,6 +20,8 @@ export function AdminInvites({ invites }: { invites: AdminInviteRow[] }) {
   const [token, setToken] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
+  const [revokeTarget, setRevokeTarget] = useState<string | null>(null);
+  const [confirmPassword, setConfirmPassword] = useState("");
 
   async function create() {
     setPending(true);
@@ -42,12 +44,16 @@ export function AdminInvites({ invites }: { invites: AdminInviteRow[] }) {
   }
 
   async function revoke(inviteId: string) {
+    if (!confirmPassword.trim()) {
+      setError("Enter your password to revoke an invite");
+      return;
+    }
     setBusy(inviteId);
     setError(null);
     const res = await fetch("/api/admin/invites", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "revoke", inviteId }),
+      body: JSON.stringify({ action: "revoke", inviteId, confirmPassword }),
     });
     const data = await res.json().catch(() => ({}));
     setBusy(null);
@@ -55,6 +61,8 @@ export function AdminInvites({ invites }: { invites: AdminInviteRow[] }) {
       setError(typeof data.error === "string" ? data.error : "Revoke failed");
       return;
     }
+    setRevokeTarget(null);
+    setConfirmPassword("");
     router.refresh();
   }
 
@@ -110,14 +118,50 @@ export function AdminInvites({ invites }: { invites: AdminInviteRow[] }) {
                 <td>{inv.revokedAt ? "revoked" : "active"}</td>
                 <td>
                   {!inv.revokedAt ? (
-                    <button
-                      type="button"
-                      className="lo-btn lo-btn-ghost"
-                      disabled={busy === inv.id}
-                      onClick={() => void revoke(inv.id)}
-                    >
-                      Revoke
-                    </button>
+                    revokeTarget === inv.id ? (
+                      <div style={{ display: "flex", flexDirection: "column", gap: 6, minWidth: 180 }}>
+                        <input
+                          type="password"
+                          autoComplete="current-password"
+                          placeholder="Confirm password"
+                          value={confirmPassword}
+                          onChange={(e) => setConfirmPassword(e.target.value)}
+                        />
+                        <div style={{ display: "flex", gap: 6 }}>
+                          <button
+                            type="button"
+                            className="lo-btn lo-btn-primary"
+                            disabled={busy === inv.id}
+                            onClick={() => void revoke(inv.id)}
+                          >
+                            Confirm revoke
+                          </button>
+                          <button
+                            type="button"
+                            className="lo-btn lo-btn-ghost"
+                            onClick={() => {
+                              setRevokeTarget(null);
+                              setConfirmPassword("");
+                            }}
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        className="lo-btn lo-btn-ghost"
+                        disabled={busy === inv.id}
+                        onClick={() => {
+                          setRevokeTarget(inv.id);
+                          setConfirmPassword("");
+                          setError(null);
+                        }}
+                      >
+                        Revoke
+                      </button>
+                    )
                   ) : null}
                 </td>
               </tr>

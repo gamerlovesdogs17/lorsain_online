@@ -9,6 +9,7 @@ import {
 } from "@lorsain/db/schema";
 import { and, isNull } from "@lorsain/db/drizzle";
 import { getCurrentAccount } from "@/lib/auth-session";
+import { rejectIfSuspended } from "@/lib/account-gates";
 import { getOwnedPolitician } from "@/lib/owned-politician";
 import { getDb } from "@/lib/db";
 import {
@@ -50,6 +51,8 @@ export async function POST(request: Request, { params }: Params) {
   const { id: billId } = await params;
   const account = await getCurrentAccount().catch(() => null);
   if (!account) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const __suspended = rejectIfSuspended(account);
+  if (__suspended) return __suspended;
   const me = await getOwnedPolitician(account.id);
   if (!me) return NextResponse.json({ error: "No owned politician" }, { status: 403 });
 

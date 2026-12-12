@@ -7,12 +7,15 @@ import {
   auditLog,
 } from "@lorsain/db/schema";
 import { getCurrentAccount } from "@/lib/auth-session";
+import { rejectIfSuspended } from "@/lib/account-gates";
 import { getDb } from "@/lib/db";
 import { getObjectStorage } from "@/lib/storage";
 
 export async function POST(request: Request) {
   const account = await getCurrentAccount().catch(() => null);
   if (!account) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const __suspended = rejectIfSuspended(account);
+  if (__suspended) return __suspended;
   if (account.role !== "moderator" && account.role !== "admin") {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }

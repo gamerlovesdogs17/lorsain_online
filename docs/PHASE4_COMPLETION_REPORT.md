@@ -136,7 +136,7 @@ Phase 4 completes closed-beta feature readiness for the invite-only Terena commu
 ## Open / deferred (non-blocking for local Phase 4)
 
 1. Outbound email transport (invite-only community does not require it).
-2. Automated inactivity Cron jobs (hooks ready).
+2. Automated inactivity jobs — Phase 5A worker hooks (`processInactivityNotices` / `processInactivityRetirements`).
 3. Full Playwright moderation journey automation.
 4. Stakeholder closed-beta readiness review (**required before Phase 5**).
 

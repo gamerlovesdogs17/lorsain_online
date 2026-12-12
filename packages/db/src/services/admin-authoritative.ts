@@ -104,6 +104,17 @@ export async function grantAdminRole(
     return { alreadyAdmin: true };
   }
 
+  // Bootstrap once: refuse if any other admin already exists.
+  const existingAdmins = await db
+    .select({ n: count() })
+    .from(accounts)
+    .where(eq(accounts.role, "admin"));
+  if (Number(existingAdmins[0]?.n ?? 0) > 0) {
+    throw new AdminDeniedError(
+      "Admin bootstrap already completed — an admin account already exists",
+    );
+  }
+
   await db
     .update(accounts)
     .set({ role: "admin", updatedAt: new Date() })

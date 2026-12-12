@@ -36,6 +36,10 @@ import {
   isSittingMember,
   npcEvaluateProvisions,
 } from "./legislature-authoritative";
+import {
+  isEligibleForElectionOrAppointment,
+  maySimulateAsNpc,
+} from "./population-authoritative";
 
 export const DEFAULT_PORTFOLIOS = [
   { id: "finance", name: "Minister of Finance", sortOrder: 1, levers: ["tax_progressivity", "housing_support"] },
@@ -94,11 +98,18 @@ export async function assertPresidentialEligibility(
   politicianId: string,
 ): Promise<{ ok: true } | { ok: false; error: string }> {
   const pol = await db
-    .select({ id: politicians.id, isNpc: politicians.isNpc })
+    .select({
+      id: politicians.id,
+      isNpc: politicians.isNpc,
+      activityStatus: politicians.activityStatus,
+    })
     .from(politicians)
     .where(eq(politicians.id, politicianId))
     .limit(1);
   if (!pol[0]) return { ok: false, error: "Unknown politician" };
+  if (!isEligibleForElectionOrAppointment(pol[0])) {
+    return { ok: false, error: "Reserve or retired politicians cannot stand for election" };
+  }
 
   const terms = await countElectedPresidentialTerms(db, politicianId);
   if (terms >= WORLD_CONFIG.institutions.presidentialTermLimit) {
@@ -346,6 +357,20 @@ export async function appointMinister(
   }
   if (opts.appointeeId === presidentId) {
     return { ok: false as const, error: "President cannot hold a ministerial portfolio" };
+  }
+
+  const appointee = await db
+    .select({
+      id: politicians.id,
+      isNpc: politicians.isNpc,
+      activityStatus: politicians.activityStatus,
+    })
+    .from(politicians)
+    .where(eq(politicians.id, opts.appointeeId))
+    .limit(1);
+  if (!appointee[0]) return { ok: false as const, error: "Unknown appointee" };
+  if (!isEligibleForElectionOrAppointment(appointee[0])) {
+    return { ok: false as const, error: "Reserve or retired politicians cannot be appointed" };
   }
 
   await ensureDefaultPortfolios(db);
@@ -831,7 +856,9 @@ export async function resolveMinisterialCensure(
     );
   const result = await resolveInstitutionalVote(db, motion.voteId);
   if (!result.ok) return result;
-  return { ok: true as const, passed: Boolean(result.passed ?? result.vote?.passed) };
+  const passed =
+    "passed" in result ? Boolean(result.passed) : Boolean(result.vote && "passed" in result.vote && result.vote.passed);
+  return { ok: true as const, passed };
 }
 
 export async function nominateCourtJustice(
@@ -945,7 +972,8 @@ export async function confirmCourtNomination(
     .where(and(eq(institutionalVotes.id, nom.voteId), eq(institutionalVotes.status, "open")));
   const result = await resolveInstitutionalVote(db, nom.voteId);
   if (!result.ok) return result;
-  return { ok: true as const, nomination: nom, passed: Boolean(result.passed) };
+  const passed = "passed" in result ? Boolean(result.passed) : false;
+  return { ok: true as const, nomination: nom, passed };
 }
 
 export async function resolveDueInstitutionalVotes(db: Database) {
@@ -1072,11 +1100,25 @@ export async function npcIntroducePriorityBill(
 
 export async function pickNpcLegislativeInitiator(db: Database): Promise<string | null> {
   const rows = await db
-    .select({ id: assemblySeats.politicianId })
+    .select({
+      id: assemblySeats.politicianId,
+      isNpc: politicians.isNpc,
+      activityStatus: politicians.activityStatus,
+    })
     .from(assemblySeats)
     .innerJoin(politicians, eq(assemblySeats.politicianId, politicians.id))
-    .where(and(isNull(assemblySeats.vacatedAt), eq(politicians.isNpc, true)))
+    .where(
+      and(
+        isNull(assemblySeats.vacatedAt),
+        eq(politicians.isNpc, true),
+        // Reserve NPCs are off-stage — never pick for elections/appointments/simulation.
+        eq(politicians.activityStatus, "active"),
+      ),
+    )
     .orderBy(desc(politicians.id))
     .limit(5);
-  return rows[0]?.id ?? null;
+  for (const row of rows) {
+    if (row.id && maySimulateAsNpc(row)) return row.id;
+  }
+  return null;
 }

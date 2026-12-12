@@ -79,6 +79,9 @@ describe.runIf(Boolean(url))("admin integrity (live Postgres)", () => {
   }
 
   it("bootstraps the named username once and writes audit", async () => {
+    // Clear prior admins so this suite can exercise a fresh one-time claim.
+    await db.update(accounts).set({ role: "player", updatedAt: new Date() }).where(eq(accounts.role, "admin"));
+
     const account = await insertAccount("boot");
     process.env.ADMIN_BOOTSTRAP_USERNAME = account.username;
 
@@ -113,6 +116,19 @@ describe.runIf(Boolean(url))("admin integrity (live Postgres)", () => {
       grantAdminRole(db, { id: account.id, username: account.username, role: "player" }),
     ).rejects.toThrow(AdminDeniedError);
     const reloaded = await db.select().from(accounts).where(eq(accounts.id, account.id)).limit(1);
+    expect(reloaded[0]?.role).toBe("player");
+  });
+
+  it("bootstrap once — refuses a second distinct account when an admin already exists", async () => {
+    // Seed an admin directly so prior suite rows do not matter.
+    await insertAccount("existingadm", "admin");
+    const claimant = await insertAccount("secondboot");
+    process.env.ADMIN_BOOTSTRAP_USERNAME = claimant.username;
+    await expect(
+      grantAdminRole(db, { id: claimant.id, username: claimant.username, role: "player" }),
+    ).rejects.toThrow(/already completed|already exists/i);
+
+    const reloaded = await db.select().from(accounts).where(eq(accounts.id, claimant.id)).limit(1);
     expect(reloaded[0]?.role).toBe("player");
   });
 

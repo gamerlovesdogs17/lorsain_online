@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { createInvite, listInvites, revokeInvite } from "@lorsain/db/services/admin";
 import { getDb } from "@/lib/db";
-import { adminFail, requireAdminRequest } from "@/lib/admin-api";
+import { adminFail, requireAdminPasswordConfirm, requireAdminRequest } from "@/lib/admin-api";
 
 const CreateBody = z.object({
   note: z.string().max(200).optional(),
@@ -13,6 +13,7 @@ const CreateBody = z.object({
 const RevokeBody = z.object({
   inviteId: z.string().uuid(),
   action: z.literal("revoke"),
+  confirmPassword: z.string().min(1),
 });
 
 export async function GET() {
@@ -32,6 +33,8 @@ export async function POST(request: Request) {
   const body = await request.json().catch(() => null);
   const revoke = RevokeBody.safeParse(body);
   if (revoke.success) {
+    const reauth = await requireAdminPasswordConfirm(gate.actor, revoke.data.confirmPassword);
+    if (!reauth.ok) return reauth.response;
     try {
       await revokeInvite(getDb(), gate.actor, revoke.data.inviteId);
       return NextResponse.json({ ok: true });

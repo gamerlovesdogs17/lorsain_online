@@ -9,6 +9,7 @@ import { getDb } from "@/lib/db";
 import { formatGameDate } from "@lorsain/sim-core";
 import { SCENARIO_START_DATE } from "@lorsain/content/scenario";
 import { isBootstrapUsername, loadAdminDashboard } from "@lorsain/db/services/admin";
+import { getAdminPath } from "@/lib/admin-path";
 
 export const dynamic = "force-dynamic";
 export const metadata = {
@@ -44,7 +45,9 @@ export default async function AdminPage() {
         <div className="lo-page-title">
           <p className="lo-eyebrow">Operations</p>
           <h1>Administration</h1>
-          <p className="lo-page-sub">Unlisted panel · individual account · bootstrap once.</p>
+          <p className="lo-page-sub">
+            Unlisted panel ({getAdminPath()}) · individual account · bootstrap once · role-gated APIs.
+          </p>
         </div>
         <AdminBootstrap />
       </GameShell>
@@ -64,7 +67,8 @@ export default async function AdminPage() {
         <p className="lo-eyebrow">Operations</p>
         <h1>Administration</h1>
         <p className="lo-page-sub">
-          Secondary staff tools. Population repairs never convert humans into NPCs.
+          Secondary staff tools at {getAdminPath()}. Population repairs never convert humans into
+          NPCs. Admins cannot invent election results or force-resolve contests via HTTP.
         </p>
       </div>
 

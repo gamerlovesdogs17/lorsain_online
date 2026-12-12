@@ -15,6 +15,8 @@ export type SessionAccount = {
   email: string;
   emailVerified: boolean;
   role: string;
+  /** ISO timestamp when a temporary suspension ends; null if not suspended. */
+  suspendedUntil?: string | null;
 };
 
 export async function createSession(accountId: string, meta?: { userAgent?: string; ipAddress?: string }) {
@@ -78,6 +80,8 @@ export async function getCurrentAccount(): Promise<SessionAccount | null> {
       emailVerified: accounts.emailVerified,
       role: accounts.role,
       isBanned: accounts.isBanned,
+      deletedAt: accounts.deletedAt,
+      suspendedUntil: accounts.suspendedUntil,
       expiresAt: sessions.expiresAt,
     })
     .from(sessions)
@@ -86,7 +90,7 @@ export async function getCurrentAccount(): Promise<SessionAccount | null> {
     .limit(1);
 
   const row = rows[0];
-  if (!row || row.isBanned) return null;
+  if (!row || row.isBanned || row.deletedAt) return null;
 
   return {
     id: row.id,
@@ -94,5 +98,6 @@ export async function getCurrentAccount(): Promise<SessionAccount | null> {
     email: row.email,
     emailVerified: row.emailVerified,
     role: row.role,
+    suspendedUntil: row.suspendedUntil ? row.suspendedUntil.toISOString() : null,
   };
 }

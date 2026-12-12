@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { and, eq } from "@lorsain/db/drizzle";
 import { portraitVariants, politicians } from "@lorsain/db/schema";
 import { getCurrentAccount } from "@/lib/auth-session";
+import { rejectIfSuspended } from "@/lib/account-gates";
 import { getDb } from "@/lib/db";
 import { requireOwnedPolitician } from "@/lib/portraits/ownership";
 
@@ -13,6 +14,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Database unavailable" }, { status: 503 });
   }
   if (!account) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const __suspended = rejectIfSuspended(account);
+  if (__suspended) return __suspended;
 
   let body: { politicianId?: string };
   try {

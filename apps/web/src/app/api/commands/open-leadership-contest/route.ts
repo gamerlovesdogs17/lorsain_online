@@ -3,6 +3,7 @@ import { and, eq, isNull } from "@lorsain/db/drizzle";
 import { z } from "zod";
 import { auditLog, partyLeadershipContests, partyMemberships } from "@lorsain/db/schema";
 import { getCurrentAccount } from "@/lib/auth-session";
+import { rejectIfSuspended } from "@/lib/account-gates";
 import { getOwnedPolitician } from "@/lib/owned-politician";
 import { requirePartyPermission } from "@/lib/party-authz";
 import { getDb } from "@/lib/db";
@@ -15,7 +16,10 @@ const Body = z.object({
 
 export async function POST(request: Request) {
   const account = await getCurrentAccount().catch(() => null);
-  if (!account?.emailVerified) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!account) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const __suspended = rejectIfSuspended(account);
+  if (__suspended) return __suspended;
+  if (!account.emailVerified) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const me = await getOwnedPolitician(account.id);
   if (!me) return NextResponse.json({ error: "No owned politician" }, { status: 403 });
 

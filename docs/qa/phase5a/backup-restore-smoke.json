@@ -1,0 +1,38 @@
+{
+  "capturedAt": "2026-12-12T14:26:39.341Z",
+  "method": "in-database snapshot table (logical subset proof)",
+  "note": "Full pg_dump/pg_restore remains the production procedure in BACKUP_AND_RECOVERY.md",
+  "sourceCounts": {
+    "politicians": 897,
+    "accounts": 161,
+    "elections": 221,
+    "audit_log": 149,
+    "assembly_seats": 420
+  },
+  "restoredRows": [
+    {
+      "kind": "accounts",
+      "n": 161
+    },
+    {
+      "kind": "assembly_seats",
+      "n": 420
+    },
+    {
+      "kind": "audit_log",
+      "n": 149
+    },
+    {
+      "kind": "elections",
+      "n": 221
+    },
+    {
+      "kind": "politicians",
+      "n": 897
+    }
+  ],
+  "fingerprint": "587390f0179337c6",
+  "portraitRoot": ".data/portraits",
+  "portraitRootExists": true,
+  "ok": true
+}

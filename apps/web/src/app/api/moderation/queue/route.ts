@@ -2,11 +2,14 @@ import { NextResponse } from "next/server";
 import { eq, desc } from "@lorsain/db/drizzle";
 import { contentReports, politicians, accounts } from "@lorsain/db/schema";
 import { getCurrentAccount } from "@/lib/auth-session";
+import { rejectIfSuspended } from "@/lib/account-gates";
 import { getDb } from "@/lib/db";
 
 export async function GET() {
   const account = await getCurrentAccount().catch(() => null);
   if (!account) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const __suspended = rejectIfSuspended(account);
+  if (__suspended) return __suspended;
   if (account.role !== "moderator" && account.role !== "admin") {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }

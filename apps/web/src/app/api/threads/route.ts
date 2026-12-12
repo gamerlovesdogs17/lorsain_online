@@ -5,12 +5,15 @@ import {
   listThreadsForPolitician,
 } from "@lorsain/db/services/communications";
 import { getCurrentAccount } from "@/lib/auth-session";
+import { rejectIfSuspended } from "@/lib/account-gates";
 import { getDb } from "@/lib/db";
 import { getOwnedPolitician } from "@/lib/owned-politician";
 
 export async function GET() {
   const account = await getCurrentAccount().catch(() => null);
   if (!account) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const __suspended = rejectIfSuspended(account);
+  if (__suspended) return __suspended;
   const me = await getOwnedPolitician(account.id);
   if (!me) return NextResponse.json({ error: "No owned politician" }, { status: 403 });
 
@@ -21,6 +24,8 @@ export async function GET() {
 export async function POST(request: Request) {
   const account = await getCurrentAccount().catch(() => null);
   if (!account) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const __suspended = rejectIfSuspended(account);
+  if (__suspended) return __suspended;
   const me = await getOwnedPolitician(account.id);
   if (!me) return NextResponse.json({ error: "No owned politician" }, { status: 403 });
 

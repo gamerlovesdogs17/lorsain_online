@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { CONTENT_REPORT_CATEGORIES, auditLog, contentReports } from "@lorsain/db/schema";
 import { getCurrentAccount } from "@/lib/auth-session";
+import { rejectIfSuspended } from "@/lib/account-gates";
 import { getDb } from "@/lib/db";
 
 const Body = z.object({
@@ -14,7 +15,10 @@ const Body = z.object({
 
 export async function POST(request: Request) {
   const account = await getCurrentAccount().catch(() => null);
-  if (!account?.emailVerified) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!account) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const __suspended = rejectIfSuspended(account);
+  if (__suspended) return __suspended;
+  if (!account.emailVerified) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const parsed = Body.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Validation failed" }, { status: 400 });

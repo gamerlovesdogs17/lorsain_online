@@ -24,7 +24,6 @@ import { WORLD_CONFIG } from "@lorsain/content/world-config";
 import { getConstituency } from "@lorsain/content/geography";
 import { getDb } from "@/lib/db";
 import { politicianActionAllowances, campaignActionLog } from "@lorsain/db/schema";
-import { resolveElectionAuthoritative } from "@lorsain/db/services/resolve-election";
 import { sql } from "@lorsain/db/drizzle";
 
 /** Phase 2 MVP election type: single-constituency Assembly STV contest. */
@@ -415,12 +414,14 @@ export async function runCampaignAction(opts: {
   }
 }
 
-/** Prefer worker-owned resolution; this path uses the same authoritative service. */
-export async function resolveElection(electionId: string) {
-  const db = getDb();
-  const result = await resolveElectionAuthoritative(db, electionId, "web-admin");
-  if (!result.ok) throw new Error(result.error);
-  return (await db.select().from(elections).where(eq(elections.id, electionId)).limit(1))[0]!;
+/**
+ * @deprecated HTTP/admin resolve is disabled. Counting is worker-owned only.
+ * Kept as a hard-fail stub so callers cannot invent results via the web process.
+ */
+export async function resolveElection(_electionId: string): Promise<never> {
+  throw new Error(
+    "Election resolution is worker-owned; admin/web HTTP resolve is forbidden",
+  );
 }
 
 export async function publicPoll(electionId: string) {

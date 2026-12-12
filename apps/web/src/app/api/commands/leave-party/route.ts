@@ -10,11 +10,14 @@ import {
 } from "@lorsain/db/schema";
 import { addRealDaysIso } from "@lorsain/sim-core";
 import { getCurrentAccount } from "@/lib/auth-session";
+import { rejectIfSuspended } from "@/lib/account-gates";
 import { getDb } from "@/lib/db";
 
 export async function POST(request: Request) {
   const account = await getCurrentAccount().catch(() => null);
   if (!account) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const __suspended = rejectIfSuspended(account);
+  if (__suspended) return __suspended;
   if (!account.emailVerified) {
     return NextResponse.json({ error: "Email verification required" }, { status: 403 });
   }

@@ -374,7 +374,16 @@ Communications, moderation, player experience polish, and **NPC population manag
 
 ---
 
-## Phase 5 — Closed Beta and Hardening
+## Phase 5A — Deployment Hardening (local, no purchase)
+
+> Status: **local PASS** — see [PHASE5A_COMPLETION_REPORT.md](PHASE5A_COMPLETION_REPORT.md)  
+> Do **not** apply `render.yaml` or invite external testers until stakeholder approval (Phase 5B).
+
+Delivered: production guards, security review, idempotent `pnpm prod:init`, always-on worker Blueprint (~$20.55/mo), health checks, backup docs, honest process benches.
+
+---
+
+## Phase 5B / Phase 5 — Closed Beta and Hardening
 
 ### Objective
 Open to a small invited cohort. Gather real-world gameplay data. Fix bugs. Harden performance and stability.

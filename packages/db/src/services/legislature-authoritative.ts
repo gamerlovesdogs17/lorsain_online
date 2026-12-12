@@ -31,6 +31,7 @@ import {
   billPassed,
   type VoteThresholdKind,
 } from "@lorsain/content/thresholds";
+import { maySimulateAsNpc } from "./population-authoritative";
 
 export type PolicyProvision = {
   lever: PolicyLeverId | string;
@@ -467,6 +468,7 @@ export async function applyNpcBallots(db: Database, voteId: string) {
     .select({
       politicianId: assemblySeats.politicianId,
       isNpc: politicians.isNpc,
+      activityStatus: politicians.activityStatus,
       traits: politicians.npcTraits,
     })
     .from(assemblySeats)
@@ -481,7 +483,8 @@ export async function applyNpcBallots(db: Database, voteId: string) {
 
   let applied = 0;
   for (const m of members) {
-    if (!m.politicianId || !m.isNpc || voted.has(m.politicianId)) continue;
+    // Reserve / retired NPCs never cast simulated ballots
+    if (!m.politicianId || !maySimulateAsNpc(m) || voted.has(m.politicianId)) continue;
     const mem = await db
       .select({ short: parties.shortName, partyId: parties.id })
       .from(partyMemberships)

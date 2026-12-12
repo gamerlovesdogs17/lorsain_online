@@ -102,6 +102,16 @@ export async function getSittingPresidentId(): Promise<string | null> {
 export async function getApiActor() {
   const account = await getCurrentAccount().catch(() => null);
   if (!account) return { ok: false as const, status: 401 as const, error: "Unauthorized" };
+  if (account.suspendedUntil) {
+    const until = Date.parse(account.suspendedUntil);
+    if (!Number.isNaN(until) && until > Date.now()) {
+      return {
+        ok: false as const,
+        status: 403 as const,
+        error: "Account temporarily suspended",
+      };
+    }
+  }
   const me = await getOwnedPolitician(account.id);
   if (!me) return { ok: false as const, status: 403 as const, error: "No owned politician" };
   return { ok: true as const, account, me };

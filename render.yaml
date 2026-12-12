@@ -1,0 +1,88 @@
+# Lorsain Online — production Blueprint (Phase 5A)
+# Do NOT apply until stakeholder approval (Phase 5B).
+# Spec: https://render.com/docs/blueprint-spec
+# Pricing (2026): web/worker 0.5c-512mb = $7 each; postgres 0.1c-256mb = $6;
+#   diskSizeGB:1 ≈ $0.30; web portrait disk 1 GB ≈ $0.25 → ~$20.55/mo (+ taxes/overages).
+# Region: ohio (single region for private networking).
+# autoDeployTrigger: off — manual deploys only.
+
+databases:
+  - name: lorsain-db
+    plan: 0.1c-256mb
+    region: ohio
+    databaseName: lorsain
+    user: lorsain
+    diskSizeGB: 1
+    # Public network access disabled by default for new DBs; keep internal-only.
+    ipAllowList: []
+
+services:
+  - type: web
+    name: lorsain-web
+    runtime: node
+    plan: 0.5c-512mb
+    region: ohio
+    rootDir: .
+    buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm --filter @lorsain/web... build
+    preDeployCommand: corepack enable && pnpm install --frozen-lockfile && node scripts/db-migrate.mjs
+    # Runs once after the first successful deploy — idempotent; no-op if already initialized.
+    initialDeployHook: pnpm prod:init
+    startCommand: pnpm --filter @lorsain/web start
+    healthCheckPath: /api/health
+    autoDeployTrigger: off
+    disk:
+      name: portraits
+      mountPath: /var/data/portraits
+      sizeGB: 1
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: AUTH_MODE
+        value: invite
+      - key: PORTRAIT_STORAGE_ROOT
+        value: /var/data/portraits
+      - key: DB_POOL_MAX
+        value: "3"
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: lorsain-db
+          property: connectionString
+      - key: SESSION_SECRET
+        generateValue: true
+      # Set after first deploy to the public https://… hostname (Render dashboard).
+      - key: APP_BASE_URL
+        sync: false
+      - key: ADMIN_BOOTSTRAP_USERNAME
+        sync: false
+      - key: ADMIN_PATH
+        value: /admin
+      - key: EMAIL_TRANSPORT
+        value: console
+      - key: ALLOW_CONSOLE_EMAIL
+        value: "false"
+
+  - type: worker
+    name: lorsain-worker
+    runtime: node
+    plan: 0.5c-512mb
+    region: ohio
+    rootDir: .
+    buildCommand: corepack enable && pnpm install --frozen-lockfile
+    # Migrations run only on web preDeploy to avoid races.
+    startCommand: pnpm --filter @lorsain/sim-worker start
+    autoDeployTrigger: off
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DB_POOL_MAX
+        value: "2"
+      - key: WORKER_POLL_INTERVAL_MS
+        value: "15000"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: lorsain-db
+          property: connectionString
+      - key: WORKER_ID
+        generateValue: true

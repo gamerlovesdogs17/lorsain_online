@@ -54,36 +54,34 @@ Do **not** provision or purchase infrastructure until stakeholder review. This d
 
 ---
 
-## 3. Target Render configuration (do not purchase yet)
+## 3. Finalized Render Blueprint costs (Phase 5A — do not purchase yet)
 
-| Component | Plan | Est. monthly |
+Source of truth: [`render.yaml`](../render.yaml). Region **ohio**. Manual deploys only (`autoDeployTrigger: off`). Health check: `/api/health`.
+
+| Component | Blueprint plan | Est. monthly |
 |---|---|---|
 | Hobby workspace | $0 | $0 |
-| Starter web service | $7 | $7.00 |
-| Starter simulation worker | $7 | $7.00 |
-| Basic managed PostgreSQL (256 MB) | $6 | $6.00 |
-| ~1 GB database storage | ~$0.30 | $0.30 |
-| ~1 GB persistent portrait disk | ~$0.25 | $0.25 |
+| Web `lorsain-web` | `0.5c-512mb` (Starter) | $7.00 |
+| Worker `lorsain-worker` (always on) | `0.5c-512mb` (Starter) | $7.00 |
+| Postgres `lorsain-db` | `0.1c-256mb` | $6.00 |
+| Database storage | `diskSizeGB: 1` | ~$0.30 |
+| Portrait disk on web | 1 GB @ `/var/data/portraits` | ~$0.25 |
 | **Estimated fixed total** | | **~$20.55** |
 
-Headroom under $25: ~$4.45 for storage growth / overages.
+Headroom under $25: ~$4.45 for storage growth / overages / short-lived recovery DBs.
 
-### 3.1 Cron-only worker alternative (investigate)
+**Pools:** web `DB_POOL_MAX=3`, worker `DB_POOL_MAX=2`. Worker poll: `WORKER_POLL_INTERVAL_MS=15000`.
 
-Replace the always-on Starter worker ($7) with **Render Cron Jobs** that invoke a short-lived worker process (or authenticated HTTP tick endpoint) on a schedule aligned to the daily tick.
+### 3.1 OD-001b — launch with always-on worker (Cron deferred)
 
-| Requirement | How Cron mode must satisfy it |
-|---|---|
-| Timely institutional resolution | Cron cadence ≤ institutional deadlines (daily tick + vote close windows); overdue work drained on each run |
-| Deterministic scheduling | World clock / `nextTickDueAt` remains source of truth; Cron only wakes a runner |
-| Persistence | All claims, tallies, and effects already in Postgres |
-| Restart recovery | Existing claim/lease + stale reclaim paths; Cron run is idempotent |
-| Cost | Potentially **$0–few dollars** vs $7 always-on |
+| Option | Est. monthly stack | Launch? |
+|---|---|---|
+| **Always-on Starter worker** (chosen) | **~$20.55** | **Yes — Phase 5A decision** |
+| Cron-triggered runner (no always-on worker) | ~$13.55 | Deferred — cost-down path only |
 
-**Risks**: Cron jitter; missed near-deadline vote resolution if interval too coarse; cold start latency.  
-**Decision (provisional, Phase 3)**: Benchmarks show workloads fit the 512 MB / 0.5 CPU envelope with headroom. **Launch with Starter worker ($7)** for simplest timely institutional drain. Cron remains a validated cost-down path (≤15–30 min cadence + daily tick) that can drop recurring cost toward ~$13.55/mo without Redis/R2. Tracked as **OD-001b**.
+**Decision (finalized for launch, Phase 5A):** Keep the **always-on Starter worker (~$7 / ~$20.55 total)**. Institutional votes, elections, and NPC executive drain need reliable wakeups; Cron cold-start and coarse cadence add risk for modest savings. Blueprint provisions **worker only** (never both Cron and worker). Cron remains a documented later option (≤15–30 min cadence + daily tick) once a dedicated entrypoint is production-hardened — tracked as **OD-001b**.
 
-Do **not** purchase either option until stakeholder review.
+Do **not** purchase until Phase 5B stakeholder approval. See [RENDER_DEPLOYMENT.md](RENDER_DEPLOYMENT.md) · [FINAL_OPTIMIZATION_REPORT.md](FINAL_OPTIMIZATION_REPORT.md).
 
 ---
 
@@ -91,7 +89,7 @@ Do **not** purchase either option until stakeholder review.
 
 | Service | Status |
 |---|---|
-| Cloudflare R2 / paid CDN | **Not required** — Render disk or PG-backed portraits + local/static assets |
+| Cloudflare R2 / paid CDN | **Not required** — Render persistent disk for human portraits + local/static assets |
 | Redis | **Not required** — Postgres queues/sessions/rate limits |
 | Paid email (Resend etc.) | **Not required** for invite-only mode; keep as **optional** transport |
 | Paid monitoring (Sentry Team etc.) | **Not required** |
@@ -153,7 +151,7 @@ Optimize queries, pool sizes (`DB_POOL_MAX`), NPC batching, history growth, and 
 ## 9. Open decisions
 
 See [OPEN_DESIGN_DECISIONS.md](OPEN_DESIGN_DECISIONS.md):
-- **OD-001** Render sole provider (provisional).
-- **OD-001b** Always-on worker vs Cron.
-- **OD-002** Portrait storage: Render disk vs PG adapter (not R2).
+- **OD-001** Render sole provider (provisional; do not purchase yet).
+- **OD-001b** ~~Open~~ → **Launch with always-on Starter worker; Cron deferred** (Phase 5A).
+- **OD-002** ~~Open~~ → **Render persistent disk** for human portraits (Phase 5A; not R2).
 - **OD-004** Invite-only vs optional email transports.

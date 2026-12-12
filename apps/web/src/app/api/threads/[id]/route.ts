@@ -6,6 +6,7 @@ import {
   postToThread,
 } from "@lorsain/db/services/communications";
 import { getCurrentAccount } from "@/lib/auth-session";
+import { rejectIfSuspended } from "@/lib/account-gates";
 import { getDb } from "@/lib/db";
 import { getOwnedPolitician } from "@/lib/owned-politician";
 
@@ -14,6 +15,8 @@ type Ctx = { params: Promise<{ id: string }> };
 export async function GET(_request: Request, ctx: Ctx) {
   const account = await getCurrentAccount().catch(() => null);
   if (!account) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const __suspended = rejectIfSuspended(account);
+  if (__suspended) return __suspended;
   const me = await getOwnedPolitician(account.id);
   if (!me) return NextResponse.json({ error: "No owned politician" }, { status: 403 });
   const { id } = await ctx.params;
@@ -40,6 +43,8 @@ export async function GET(_request: Request, ctx: Ctx) {
 export async function POST(request: Request, ctx: Ctx) {
   const account = await getCurrentAccount().catch(() => null);
   if (!account) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const __suspended = rejectIfSuspended(account);
+  if (__suspended) return __suspended;
   const me = await getOwnedPolitician(account.id);
   if (!me) return NextResponse.json({ error: "No owned politician" }, { status: 403 });
   const { id } = await ctx.params;
