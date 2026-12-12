@@ -16,6 +16,8 @@ export const PRIMARY_NAV: NavItem[] = [
   { href: "/elections", label: "Elections", available: true },
   { href: "/laws", label: "Laws", available: true },
   { href: "/constitution", label: "Constitution", available: true },
+  { href: "/issues", label: "Issues", available: true },
+  { href: "/history", label: "History", available: true },
   { href: "/statistics", label: "Statistics", available: true },
 ];
 
@@ -27,6 +29,8 @@ export const PUBLIC_NAV: NavItem[] = [
   { href: "/elections", label: "Elections", available: true },
   { href: "/laws", label: "Laws", available: true },
   { href: "/constitution", label: "Constitution", available: true },
+  { href: "/issues", label: "Issues", available: true },
+  { href: "/history", label: "History", available: true },
   { href: "/statistics", label: "Statistics", available: true },
   { href: "/login", label: "Sign in", available: true },
   { href: "/register", label: "Register", available: true },

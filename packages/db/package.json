@@ -25,7 +25,8 @@
     "./services/constitution": "./src/services/constitution-authoritative.ts",
     "./services/npc-bill-cleanup": "./src/services/npc-bill-cleanup.ts",
     "./services/pause-action-gate": "./src/services/pause-action-gate.ts",
-    "./services/world-metadata": "./src/services/world-metadata.ts"
+    "./services/world-metadata": "./src/services/world-metadata.ts",
+    "./services/opinion-authoritative": "./src/services/opinion-authoritative.ts"
   },
   "scripts": {
     "generate": "drizzle-kit generate",

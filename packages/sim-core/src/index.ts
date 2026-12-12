@@ -57,4 +57,10 @@ export {
   type ElectorateState,
   type CampaignActionType,
 } from "./electorate";
+export {
+  supportFromVoterBlocs,
+  electorateStateFromBlocs,
+  sampleBallotsFromSupport,
+  type BlocCandidate,
+} from "./voter-blocs-electorate";
 export { assemblyTermTicks } from "./time";

@@ -14,6 +14,7 @@ import {
   applyCampaignEffect,
   normalizeSupport,
   pollFromHidden,
+  supportFromVoterBlocs,
   type CampaignActionType,
   type ElectorateState,
   addRealDaysIso,
@@ -23,9 +24,10 @@ import {
 import { WORLD_CONFIG } from "@lorsain/content/world-config";
 import { getConstituency } from "@lorsain/content/geography";
 import { getDb } from "@/lib/db";
-import { politicianActionAllowances, campaignActionLog } from "@lorsain/db/schema";
+import { politicianActionAllowances, campaignActionLog, parties } from "@lorsain/db/schema";
 import { sql } from "@lorsain/db/drizzle";
 import { resolveAllowanceWhilePaused } from "@/lib/action-allowance-pause";
+import { inArray } from "@lorsain/db/drizzle";
 
 /** Single-constituency Assembly STV contest (by-election). */
 export const MVP_ELECTION_TYPE = "assembly_stv_constituency";
@@ -277,10 +279,35 @@ export async function fileCandidacy(opts: {
   if (elec[0]) {
     const state = elec[0].hiddenState as ElectorateState;
     const seed = state.seed ?? election.simSeed ?? 1;
-    const support = baselineSupportForCandidates(
+    const constituencyId = elec[0].constituencyId ?? election.constituencyId ?? null;
+    let support = baselineSupportForCandidates(
       field.map((c) => c.politicianId),
       seed,
     );
+    if (constituencyId) {
+      const fieldRows = await db
+        .select({
+          politicianId: candidacies.politicianId,
+          partyId: candidacies.partyId,
+        })
+        .from(candidacies)
+        .where(and(eq(candidacies.electionId, opts.electionId), isNull(candidacies.withdrewAt)));
+      const partyIds = fieldRows.map((r) => r.partyId).filter((id): id is string => Boolean(id));
+      const partyRows =
+        partyIds.length > 0
+          ? await db.select().from(parties).where(inArray(parties.id, partyIds))
+          : [];
+      const canonByUuid = Object.fromEntries(partyRows.map((p) => [p.id, p.canonId]));
+      const blocSupport = supportFromVoterBlocs({
+        constituencyId,
+        seed,
+        candidates: fieldRows.map((r) => ({
+          id: r.politicianId,
+          partyId: r.partyId ? (canonByUuid[r.partyId] as string | null) : null,
+        })),
+      });
+      if (blocSupport) support = blocSupport;
+    }
     await db
       .update(electionElectorates)
       .set({
@@ -289,6 +316,7 @@ export async function fileCandidacy(opts: {
           support,
           seed,
           salience: state.salience ?? 0.55,
+          model: constituencyId ? "voter_blocs" : "flat",
         },
         updatedAt: new Date(),
       })

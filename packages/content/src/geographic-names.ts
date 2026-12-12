@@ -133,3 +133,11 @@ export function listNamedCities(): Array<{ id: string; name: string; provinceId:
     provinceId: c.province_id,
   }));
 }
+
+export function listNamedRivers(): Array<{ id: string; name: string }> {
+  return geoExtra.rivers.map((r) => ({ id: r.id, name: r.name }));
+}
+
+export function listNamedRoutes(): Array<{ id: string; name: string }> {
+  return geoExtra.routes.map((r) => ({ id: r.id, name: r.name }));
+}

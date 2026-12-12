@@ -7,9 +7,20 @@ import {
   PROVINCE_COUNT,
   getProvince,
 } from "./geography";
-import { constituencyDisplayName, provinceDisplayName } from "./geographic-names";
+import {
+  cityDisplayName,
+  constituencyDisplayName,
+  listNamedCities,
+  listNamedConstituencies,
+  listNamedProvinces,
+  listNamedRivers,
+  listNamedRoutes,
+  provinceDisplayName,
+} from "./geographic-names";
 import { ASSEMBLY_SEAT_TOTAL, CANON_PARTIES, MAJORITY_THRESHOLD } from "./parties";
 import { PROVINCE_MAP_PATHS, CONSTITUENCY_MAP_PATHS } from "./map-paths";
+import { CANON_CITIES } from "./cities";
+import { WORLD_COUNTRIES, countryDisplayName } from "./world-reference";
 
 describe("canon geography", () => {
   it("has 21 geographic units (20 provinces + Federal District)", () => {
@@ -75,5 +86,25 @@ describe("constituency map paths", () => {
     expect(CONSTITUENCY_MAP_PATHS).toHaveLength(48);
     expect(CONSTITUENCY_MAP_PATHS.every((p) => p.d.length > 10)).toBe(true);
     expect(CONSTITUENCY_MAP_PATHS.reduce((s, p) => s + p.seats, 0)).toBe(420);
+  });
+});
+
+describe("geographic naming registry completeness", () => {
+  it("lists provinces, constituencies, cities, rivers and routes with real names", () => {
+    expect(listNamedProvinces()).toHaveLength(21);
+    expect(listNamedConstituencies()).toHaveLength(48);
+    expect(listNamedCities().length).toBeGreaterThanOrEqual(18);
+    expect(listNamedRivers().length).toBeGreaterThanOrEqual(5);
+    expect(listNamedRoutes().length).toBeGreaterThanOrEqual(5);
+    expect(listNamedCities().every((c) => c.name.length > 1 && !/^C\d/i.test(c.name))).toBe(true);
+    expect(listNamedRivers().every((r) => r.name.length > 1)).toBe(true);
+    expect(CANON_CITIES).toHaveLength(18);
+    expect(cityDisplayName(CANON_CITIES[0]!.id)).toBe(CANON_CITIES[0]!.name);
+  });
+
+  it("names world countries for reference pages", () => {
+    expect(WORLD_COUNTRIES.length).toBeGreaterThanOrEqual(40);
+    expect(countryDisplayName(WORLD_COUNTRIES[0]!.id)).toBe(WORLD_COUNTRIES[0]!.name);
+    expect(countryDisplayName("nope")).toBe("Unknown country");
   });
 });
