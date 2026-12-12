@@ -1,0 +1,18 @@
+{
+  "generatedAt": "2026-12-12T13:25:00.000Z",
+  "purpose": "Concept D chamber visual correction — radial wedges retained; center seat label removed; dais restored",
+  "manifest": [
+    {
+      "route": "/assembly",
+      "viewport": "1440x900",
+      "file": "docs/qa/phase2/final/screenshots/assembly-chamber-1440x900.png",
+      "notes": "Desktop chamber: Concept D stage gradient, 8-row geometry, radial party wedges, Speaker's Dais label, no center seat-count"
+    },
+    {
+      "route": "/assembly",
+      "viewport": "390x844",
+      "file": "docs/qa/phase2/final/screenshots/assembly-chamber-390x844.png",
+      "notes": "Mobile chamber: same geometry/presentation, responsive scale, dais visible"
+    }
+  ]
+}

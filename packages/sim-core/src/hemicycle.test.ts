@@ -14,7 +14,7 @@ const FULL = [
 describe("hemicycle", () => {
   it("rows sum to 420", () => {
     expect(HEMICYCLE_ROWS.reduce((s, r) => s + r.count, 0)).toBe(420);
-    expect(HEMICYCLE_ROWS).toHaveLength(10);
+    expect(HEMICYCLE_ROWS).toHaveLength(8);
   });
 
   it("emits exactly 420 dots matching live party seats", () => {

@@ -45,10 +45,17 @@ export default async function AssemblyPage() {
             <span>{formatGameDate(live.gameDate)}</span>
           </div>
           {parties.length > 0 ? (
-            <Hemicycle parties={parties} totalLabel={live.occupiedSeats} />
+            <div className="lo-hemicycle-container">
+              <Hemicycle parties={parties} />
+            </div>
           ) : (
             <p className="lo-stage-note">Assembly seats are not seeded yet.</p>
           )}
+          <div className="lo-stage-floor-arc" aria-hidden="true" />
+          <p className="lo-speaker-label">
+            Speaker&apos;s Dais
+            {live.speaker ? ` — ${live.speaker.fullName}` : " — vacant"}
+          </p>
           <div className="lo-stage-legend">
             {live.parties.map((p) => (
               <span key={p.canonId} className="lo-legend-item">
