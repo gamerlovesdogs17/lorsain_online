@@ -6,6 +6,7 @@ import { isAdminRole } from "@lorsain/db/services/admin";
 import { GameShell } from "@/components/shell/GameShell";
 import { PartyActions } from "@/components/parties/PartyActions";
 import { PartyLeadershipPanel } from "@/components/parties/PartyLeadershipPanel";
+import { PartyContestsPanel } from "@/components/parties/PartyContestsPanel";
 import { PartyBrandingPanel } from "@/components/parties/PartyBrandingPanel";
 import { PartyPlatformPanel } from "@/components/parties/PartyPlatformPanel";
 import { FactionJoinButtons } from "@/components/parties/FactionJoinButtons";
@@ -171,6 +172,14 @@ export default async function PartyDetailPage({ params }: Props) {
             isNpc: m.isNpc,
           }))}
           nominationLabel={nomination?.label ?? "Not set"}
+        />
+      ) : null}
+
+      {joinable ? (
+        <PartyContestsPanel
+          partyId={party.id}
+          myPoliticianId={ownedId}
+          isMember={isMember}
         />
       ) : null}
 

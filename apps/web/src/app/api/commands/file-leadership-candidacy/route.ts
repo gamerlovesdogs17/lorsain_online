@@ -1,0 +1,44 @@
+import { NextResponse } from "next/server";
+import { z } from "zod";
+import { auditLog } from "@lorsain/db/schema";
+import { fileLeadershipCandidacy } from "@lorsain/db/services/nomination-rules-authoritative";
+import { getCurrentAccount } from "@/lib/auth-session";
+import { rejectIfSuspended } from "@/lib/account-gates";
+import { getOwnedPolitician } from "@/lib/owned-politician";
+import { getDb } from "@/lib/db";
+
+const Body = z.object({
+  contestId: z.string().uuid(),
+});
+
+export async function POST(request: Request) {
+  const account = await getCurrentAccount().catch(() => null);
+  if (!account) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const suspended = rejectIfSuspended(account);
+  if (suspended) return suspended;
+  if (!account.emailVerified) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const me = await getOwnedPolitician(account.id);
+  if (!me) return NextResponse.json({ error: "No owned politician" }, { status: 403 });
+
+  const parsed = Body.safeParse(await request.json().catch(() => null));
+  if (!parsed.success) return NextResponse.json({ error: "Validation failed" }, { status: 400 });
+
+  const db = getDb();
+  const result = await fileLeadershipCandidacy(db, {
+    contestId: parsed.data.contestId,
+    politicianId: me.id,
+  });
+  if (!result.ok) {
+    return NextResponse.json({ error: result.error }, { status: 400 });
+  }
+
+  await db.insert(auditLog).values({
+    eventType: "leadership_candidacy_filed",
+    actorAccountId: account.id,
+    targetEntity: "politician",
+    targetId: me.id,
+    payload: { contestId: parsed.data.contestId, candidacyId: result.candidacyId },
+  });
+
+  return NextResponse.json({ ok: true, candidacyId: result.candidacyId }, { status: 201 });
+}

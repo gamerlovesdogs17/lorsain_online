@@ -50,7 +50,10 @@ export function TerenaGuide({ variant = "create" }: { variant?: "create" | "agen
             Set positions on <Link href="/issues">issues</Link>, publish statements, and endorse
             allies.
           </li>
-          <li>Join a faction and take part in party nomination contests under party rules.</li>
+          <li>
+            Join a faction, file for leadership or nomination contests, and cast ranked ballots on
+            the party page under the party&apos;s selectorate rules.
+          </li>
           <li>
             File for candidacy when <Link href="/elections">elections</Link> open. Check{" "}
             <Link href="/elections/polling">polling</Link> before you campaign.

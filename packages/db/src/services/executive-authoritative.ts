@@ -1223,10 +1223,33 @@ export async function npcIntroducePriorityBill(
     }
   }
 
+  const { npcAgentGoals, npcAgentMemories, npcAgentProfiles } = await import("../schema");
+  const [agentProfile] = await db
+    .select()
+    .from(npcAgentProfiles)
+    .where(eq(npcAgentProfiles.politicianId, opts.politicianId))
+    .limit(1);
+  if (agentProfile?.ideology && typeof agentProfile.ideology === "object") {
+    Object.assign(ideology, agentProfile.ideology as Record<string, number>);
+  }
+  const agentGoals = await db
+    .select({ goalType: npcAgentGoals.goalType })
+    .from(npcAgentGoals)
+    .where(
+      and(eq(npcAgentGoals.politicianId, opts.politicianId), eq(npcAgentGoals.status, "active")),
+    )
+    .limit(8);
+  const recentMem = await db
+    .select({ valence: npcAgentMemories.valence })
+    .from(npcAgentMemories)
+    .where(eq(npcAgentMemories.politicianId, opts.politicianId))
+    .limit(12);
+  const memoryValence = recentMem.reduce((s, r) => s + Number(r.valence), 0);
+
   const pick = chooseNpcIntroduce({
     politicianId: opts.politicianId,
     ideology,
-    ambition,
+    ambition: agentProfile ? Number(agentProfile.ambition) : ambition,
     legislationSkill,
     issueSalience,
     partyPlatformIssueIds: membership[0]?.short ? [`PARTY_${membership[0].short}`] : [],
@@ -1239,6 +1262,8 @@ export async function npcIntroducePriorityBill(
     activeBillCount: openBills.length,
     maxActiveBills: 10,
     seed: `${ws?.id ?? "world"}:${ws?.tickIndex ?? 0}`,
+    goals: agentGoals.map((g) => g.goalType),
+    memoryValence,
   });
 
   if (!pick) {

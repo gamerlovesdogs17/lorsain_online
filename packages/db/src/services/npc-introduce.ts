@@ -30,6 +30,9 @@ export type NpcIntroduceContext = {
   activeBillCount: number;
   maxActiveBills: number;
   seed: string;
+  /** Active agent goals that bias sponsorship */
+  goals?: string[];
+  memoryValence?: number;
 };
 
 function mulberry32(seed: number) {
@@ -109,11 +112,17 @@ export function chooseNpcIntroduce(ctx: NpcIntroduceContext): {
   const definitions = [...LEGISLATIVE_PROVISIONS].sort((a, b) => a.id.localeCompare(b.id));
   if (!definitions.length) return null;
 
+  const seekingOffice = ctx.goals?.includes("seek_office");
+  const seekingInfluence = ctx.goals?.includes("increase_influence");
   const weighted = definitions.map((definition) => {
     let weight = 0.2 + (ctx.issueSalience[definition.issueId] ?? 0.25);
     if (ctx.partyPlatformIssueIds.includes(definition.issueId)) weight += 0.35;
     if (ctx.governingAgendaIssueIds.includes(definition.issueId)) weight += 0.4;
     if (ctx.openProvisionIds.has(definition.id)) weight *= 0.05;
+    // Ambitious NPCs with office/influence goals prefer salient party-platform issues
+    if (seekingOffice && ctx.partyPlatformIssueIds.includes(definition.issueId)) weight += 0.25;
+    if (seekingInfluence) weight += Math.max(0, ctx.memoryValence ?? 0) * 0.05;
+    if (ctx.ambition > 0.65) weight *= 1.1;
     return { definition, weight };
   });
   const total = weighted.reduce((sum, row) => sum + row.weight, 0);

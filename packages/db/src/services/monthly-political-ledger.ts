@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import type { Database } from "../index";
 import { worldState } from "../schema";
 
@@ -14,6 +14,7 @@ export type MonthlyPoliticalLedgerEntry = {
   gameDate: string;
   steps: MonthlyPoliticalSteps;
   completedAt?: string;
+  lastError?: string | null;
 };
 
 type WorldMeta = Record<string, unknown> & {
@@ -83,6 +84,7 @@ export async function recordMonthlyPoliticalStep(
     steps: emptySteps(),
   };
   entry.steps = { ...entry.steps, [step]: true };
+  entry.lastError = null;
   const done =
     entry.steps.polls && entry.steps.salience && entry.steps.npc && entry.steps.platforms;
   if (done) {
@@ -93,7 +95,6 @@ export async function recordMonthlyPoliticalStep(
     }
   }
   ledger[key] = entry;
-  // Bound ledger size
   const keys = Object.keys(ledger)
     .map(Number)
     .sort((a, b) => a - b);
@@ -106,9 +107,26 @@ export async function recordMonthlyPoliticalStep(
   return { complete: done, steps: entry.steps };
 }
 
+async function recordMonthlyPoliticalError(db: Database, tickIndex: number, message: string) {
+  const [ws] = await db.select().from(worldState).limit(1);
+  if (!ws) return;
+  const meta = readMeta(ws.metadata);
+  const ledger = { ...(meta.monthlyPoliticalLedger ?? {}) };
+  const key = String(tickIndex);
+  const entry = ledger[key] ?? {
+    tickIndex,
+    gameDate: meta.pendingMonthlyPoliticalGameDate ?? ws.gameDate,
+    steps: emptySteps(),
+  };
+  entry.lastError = message.slice(0, 400);
+  ledger[key] = entry;
+  meta.monthlyPoliticalLedger = ledger;
+  await db.update(worldState).set({ metadata: meta }).where(eq(worldState.id, ws.id));
+}
+
 /**
  * Run (or recover) polls / salience / NPC / platforms for a tick.
- * Idempotent per step; safe after interruption.
+ * Marks a step complete only after that step succeeds. Failures leave pending work.
  */
 export async function processMonthlyPoliticalSystems(
   db: Database,
@@ -133,31 +151,41 @@ export async function processMonthlyPoliticalSystems(
 
   const results: Record<string, unknown> = {};
 
-  if (!entry.steps.platforms) {
-    const { ensureCanonicalPartyPlatforms } = await import("./party-platform-authoritative");
-    results.platforms = await ensureCanonicalPartyPlatforms(db);
-    await recordMonthlyPoliticalStep(db, tickIndex, "platforms");
+  try {
+    if (!entry.steps.platforms) {
+      const { ensureCanonicalPartyPlatforms } = await import("./party-platform-authoritative");
+      results.platforms = await ensureCanonicalPartyPlatforms(db);
+      await recordMonthlyPoliticalStep(db, tickIndex, "platforms");
+      entry.steps.platforms = true;
+    }
+
+    if (!entry.steps.polls) {
+      const { ensureMonthlyPolls } = await import("./polling-authoritative");
+      results.polls = await ensureMonthlyPolls(db);
+      await recordMonthlyPoliticalStep(db, tickIndex, "polls");
+      entry.steps.polls = true;
+    }
+
+    if (!entry.steps.salience) {
+      const { advanceIssueSalienceFromStats } = await import("./opinion-authoritative");
+      results.salience = await advanceIssueSalienceFromStats(db);
+      await recordMonthlyPoliticalStep(db, tickIndex, "salience");
+      entry.steps.salience = true;
+    }
+
+    if (!entry.steps.npc) {
+      const { runMonthlyNpcAgentPass } = await import("./npc-agents-authoritative");
+      results.npc = await runMonthlyNpcAgentPass(db);
+      await recordMonthlyPoliticalStep(db, tickIndex, "npc");
+      entry.steps.npc = true;
+    }
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    await recordMonthlyPoliticalError(db, tickIndex, message);
+    return { ok: false as const, reason: "step_failed" as const, error: message, tickIndex, results };
   }
 
-  if (!entry.steps.polls) {
-    const { ensureMonthlyPolls } = await import("./polling-authoritative");
-    results.polls = await ensureMonthlyPolls(db);
-    await recordMonthlyPoliticalStep(db, tickIndex, "polls");
-  }
-
-  if (!entry.steps.salience) {
-    const { advanceIssueSalienceFromStats } = await import("./opinion-authoritative");
-    results.salience = await advanceIssueSalienceFromStats(db);
-    await recordMonthlyPoliticalStep(db, tickIndex, "salience");
-  }
-
-  if (!entry.steps.npc) {
-    const { runMonthlyNpcAgentPass } = await import("./npc-agents-authoritative");
-    results.npc = await runMonthlyNpcAgentPass(db);
-    await recordMonthlyPoliticalStep(db, tickIndex, "npc");
-  }
-
-  // Ensure pending flag clears when all steps were already complete (recovery no-op).
+  // Clear pending if everything already done
   const [after] = await db.select().from(worldState).limit(1);
   const afterMeta = readMeta(after?.metadata);
   const afterEntry = afterMeta.monthlyPoliticalLedger?.[String(tickIndex)];
@@ -185,10 +213,18 @@ export async function recoverPendingMonthlyPolitical(db: Database) {
   if (!politicalCalendarActive(ws.metadata)) {
     return { recovered: false as const, reason: "calendar_inactive" as const };
   }
-  await processMonthlyPoliticalSystems(db, {
+  const result = await processMonthlyPoliticalSystems(db, {
     tickIndex: Number(pendingTick),
     gameDate: String(pendingDate),
   });
+  if (!result.ok) {
+    return {
+      recovered: false as const,
+      reason: "step_failed" as const,
+      error: "error" in result ? result.error : undefined,
+      tickIndex: Number(pendingTick),
+    };
+  }
   return { recovered: true as const, tickIndex: Number(pendingTick) };
 }
 
@@ -198,5 +234,3 @@ export async function assertNoPendingMonthlyPolitical(db: Database) {
   const meta = readMeta(ws.metadata);
   return meta.pendingMonthlyPoliticalTick == null;
 }
-
-void and;

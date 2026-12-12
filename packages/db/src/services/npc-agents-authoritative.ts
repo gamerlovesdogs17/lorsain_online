@@ -391,7 +391,22 @@ export async function runMonthlyNpcAgentPass(db: Database) {
   const agents = rotateSlice(allAgents, tick, MONTHLY_DECISION_CAP);
 
   let actions = 0;
+  let reviewed = 0;
   for (const agent of agents) {
+    // Idempotent recovery: skip agents already reviewed this tick
+    const priorReview = await db
+      .select({ id: npcAgentDecisionLog.id })
+      .from(npcAgentDecisionLog)
+      .where(
+        and(
+          eq(npcAgentDecisionLog.politicianId, agent.politicianId),
+          eq(npcAgentDecisionLog.tickIndex, tick),
+          eq(npcAgentDecisionLog.decisionType, "monthly_review"),
+        ),
+      )
+      .limit(1);
+    if (priorReview[0]) continue;
+
     const rnd = mulberry32((hashId(agent.politicianId) ^ tick * 131) >>> 0);
     const ideology = (agent.ideology ?? {}) as Record<string, number>;
 
@@ -544,13 +559,21 @@ export async function runMonthlyNpcAgentPass(db: Database) {
       }
     }
 
+    await db.insert(npcAgentDecisionLog).values({
+      politicianId: agent.politicianId,
+      decisionType: "monthly_review",
+      choice: "complete",
+      gameDate: ws.gameDate,
+      tickIndex: tick,
+    });
     await db
       .update(npcAgentProfiles)
       .set({ updatedAt: new Date() })
       .where(eq(npcAgentProfiles.politicianId, agent.politicianId));
+    reviewed += 1;
   }
 
-  return { reviewed: agents.length, actions, pool: allAgents.length };
+  return { reviewed, actions, pool: allAgents.length, batch: agents.length };
 }
 
 export async function npcAgentStats(db: Database) {

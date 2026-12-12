@@ -1,4 +1,4 @@
-import { and, eq, isNull, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, ne, sql } from "drizzle-orm";
 import { getPartyById } from "@lorsain/content/parties";
 import { getNominationRule } from "@lorsain/content/party-rules";
 import { getNominationRulePack, NOMINATION_RULES_PACK } from "@lorsain/content/nomination-rules-pack";
@@ -7,6 +7,7 @@ import type { Database } from "../index";
 import {
   assemblySeats,
   auditLog,
+  candidacies,
   parties,
   partyLeadershipBallots,
   partyLeadershipCandidacies,
@@ -19,6 +20,89 @@ import {
   politicians,
   worldState,
 } from "../schema";
+
+/** Server-determined selectorate weight — never trust client-supplied weights. */
+export async function selectorateBallotWeight(
+  db: Database,
+  opts: {
+    partyId: string;
+    voterPoliticianId: string;
+    kind: "leadership" | "nomination";
+    method?: string | null;
+  },
+): Promise<{ ok: true; weight: number; electorate: string } | { ok: false; error: string }> {
+  const [party] = await db.select().from(parties).where(eq(parties.id, opts.partyId)).limit(1);
+  if (!party) return { ok: false, error: "party_not_found" };
+  const canon = getPartyById(party.canonId);
+  if (!canon) return { ok: false, error: "unknown_party" };
+  const meta = getNominationRule(canon);
+  const pack = getNominationRulePack(party.canonId);
+
+  const [mem] = await db
+    .select()
+    .from(partyMemberships)
+    .where(
+      and(
+        eq(partyMemberships.partyId, opts.partyId),
+        eq(partyMemberships.politicianId, opts.voterPoliticianId),
+        isNull(partyMemberships.leftAt),
+      ),
+    )
+    .limit(1);
+  if (!mem) return { ok: false, error: "not_eligible" };
+
+  const [seat] = await db
+    .select({ id: assemblySeats.id })
+    .from(assemblySeats)
+    .where(
+      and(eq(assemblySeats.politicianId, opts.voterPoliticianId), isNull(assemblySeats.vacatedAt)),
+    )
+    .limit(1);
+
+  const electorate =
+    opts.kind === "leadership" ? meta.leadershipElectorate : meta.nominationAuthority;
+
+  if (opts.kind === "leadership") {
+    if (meta.leadershipElectorate === "none") {
+      return { ok: false, error: "no_leadership_electorate" };
+    }
+    if (meta.leadershipElectorate === "closed_caucus" && !seat) {
+      return { ok: false, error: "caucus_only" };
+    }
+    // delegates: officers + sitting members weighted higher
+    if (meta.leadershipElectorate === "delegates") {
+      const officer = ["leader", "deputy", "whip", "spokesperson"].includes(mem.role);
+      return { ok: true, weight: officer || seat ? 1.5 : 1, electorate: "delegates" };
+    }
+    return { ok: true, weight: 1, electorate: meta.leadershipElectorate };
+  }
+
+  // Nomination selectorate
+  if (meta.nominationAuthority === "self") {
+    return { ok: false, error: "no_ballot_for_independents" };
+  }
+  const method = opts.method ?? pack?.method ?? "";
+  if (method === "closed_member_rcv" || method.includes("caucus")) {
+    // NU-style: caucus endorsement threshold conceptually — sitting MPs vote with full weight
+    if (!seat && mem.role === "member") {
+      // Registered members still vote in closed RCV after caucus gate; weight 1
+    }
+  }
+  if (method === "weighted_ranked_choice") {
+    const memberW = pack?.memberWeight ?? 0.8;
+    // Affiliate/union delegate share approximated for officers
+    const affiliate = ["whip", "deputy"].includes(mem.role) ? 1 - memberW : 0;
+    return {
+      ok: true,
+      weight: Number((memberW + affiliate).toFixed(3)),
+      electorate: "weighted_members",
+    };
+  }
+  if (method === "weighted_provincial_delegates") {
+    return { ok: true, weight: seat ? 1.25 : 1, electorate: "provincial_delegates" };
+  }
+  return { ok: true, weight: 1, electorate: String(electorate) };
+}
 
 /** Public summary of a party's nomination procedure (no hidden coefficients). */
 export function describePartyNomination(canonPartyId: string) {
@@ -89,14 +173,13 @@ export async function fileLeadershipCandidacy(
   return { ok: true as const, candidacyId: row?.id ?? null };
 }
 
-/** Cast a ranked leadership ballot (members / caucus / delegates approximated as members). */
+/** Cast a ranked leadership ballot. Weight is always server-determined. */
 export async function castLeadershipBallot(
   db: Database,
   opts: {
     contestId: string;
     voterPoliticianId: string;
     ranking: string[];
-    weight?: number;
   },
 ) {
   const [contest] = await db
@@ -110,8 +193,12 @@ export async function castLeadershipBallot(
   if (contest.closesAt && contest.closesAt.getTime() < Date.now()) {
     return { ok: false as const, error: "ballot_deadline_passed" };
   }
-  const okMember = await assertActiveMember(db, contest.partyId, opts.voterPoliticianId);
-  if (!okMember) return { ok: false as const, error: "not_eligible" };
+  const weightRes = await selectorateBallotWeight(db, {
+    partyId: contest.partyId,
+    voterPoliticianId: opts.voterPoliticianId,
+    kind: "leadership",
+  });
+  if (!weightRes.ok) return { ok: false as const, error: weightRes.error };
 
   const cands = await db
     .select({ id: partyLeadershipCandidacies.politicianId })
@@ -127,14 +214,14 @@ export async function castLeadershipBallot(
       contestId: opts.contestId,
       voterPoliticianId: opts.voterPoliticianId,
       ranking,
-      weight: String(opts.weight ?? 1),
+      weight: String(weightRes.weight),
     })
     .onConflictDoUpdate({
       target: [partyLeadershipBallots.contestId, partyLeadershipBallots.voterPoliticianId],
-      set: { ranking, weight: String(opts.weight ?? 1), castAt: new Date() },
+      set: { ranking, weight: String(weightRes.weight), castAt: new Date() },
     });
 
-  return { ok: true as const };
+  return { ok: true as const, weight: weightRes.weight, electorate: weightRes.electorate };
 }
 
 /**
@@ -357,7 +444,6 @@ export async function castNominationBallot(
     contestId: string;
     voterPoliticianId: string;
     ranking: string[];
-    weight?: number;
   },
 ) {
   const [contest] = await db
@@ -371,8 +457,13 @@ export async function castNominationBallot(
   if (contest.closesAt && contest.closesAt.getTime() < Date.now()) {
     return { ok: false as const, error: "ballot_deadline_passed" };
   }
-  const okMember = await assertActiveMember(db, contest.partyId, opts.voterPoliticianId);
-  if (!okMember) return { ok: false as const, error: "not_eligible" };
+  const weightRes = await selectorateBallotWeight(db, {
+    partyId: contest.partyId,
+    voterPoliticianId: opts.voterPoliticianId,
+    kind: "nomination",
+    method: contest.method,
+  });
+  if (!weightRes.ok) return { ok: false as const, error: weightRes.error };
 
   const cands = await db
     .select({ id: partyNominationContestants.politicianId })
@@ -382,22 +473,19 @@ export async function castNominationBallot(
   const ranking = [...new Set(opts.ranking.filter((id) => allowed.has(id)))];
   if (!ranking.length) return { ok: false as const, error: "empty_ranking" };
 
-  const weight =
-    contest.method === "weighted_ranked_choice" ? (opts.weight ?? 1) : (opts.weight ?? 1);
-
   await db
     .insert(partyNominationBallots)
     .values({
       contestId: opts.contestId,
       voterPoliticianId: opts.voterPoliticianId,
       ranking,
-      weight: String(weight),
+      weight: String(weightRes.weight),
     })
     .onConflictDoUpdate({
       target: [partyNominationBallots.contestId, partyNominationBallots.voterPoliticianId],
-      set: { ranking, weight: String(weight), castAt: new Date() },
+      set: { ranking, weight: String(weightRes.weight), castAt: new Date() },
     });
-  return { ok: true as const };
+  return { ok: true as const, weight: weightRes.weight, electorate: weightRes.electorate };
 }
 
 export async function resolveNominationContest(db: Database, contestId: string) {
@@ -470,6 +558,18 @@ export async function resolveNominationContest(db: Database, contestId: string) 
       })
       .where(and(eq(partyNominationContests.id, contestId), isNull(partyNominationContests.resolvedAt)));
 
+    // Mark only the winner approved; other pending nominations for this party+election fail
+    await tx
+      .update(partyNominations)
+      .set({ status: "rejected" })
+      .where(
+        and(
+          eq(partyNominations.electionId, contest.electionId),
+          eq(partyNominations.partyId, contest.partyId),
+          ne(partyNominations.politicianId, winnerId),
+        ),
+      );
+
     await tx
       .insert(partyNominations)
       .values({
@@ -478,7 +578,26 @@ export async function resolveNominationContest(db: Database, contestId: string) 
         politicianId: winnerId,
         status: "approved",
       })
-      .onConflictDoNothing();
+      .onConflictDoUpdate({
+        target: [partyNominations.electionId, partyNominations.politicianId],
+        set: { status: "approved" },
+      });
+
+    // Withdraw non-winner party candidacies so the field matches the nomination result
+    const losers = order.filter((id) => id !== winnerId);
+    if (losers.length) {
+      await tx
+        .update(candidacies)
+        .set({ withdrewAt: new Date() })
+        .where(
+          and(
+            eq(candidacies.electionId, contest.electionId),
+            eq(candidacies.partyId, contest.partyId),
+            inArray(candidacies.politicianId, losers),
+            isNull(candidacies.withdrewAt),
+          ),
+        );
+    }
 
     await tx.insert(auditLog).values({
       eventType: "nomination_contest_resolved",
@@ -489,6 +608,103 @@ export async function resolveNominationContest(db: Database, contestId: string) 
   });
 
   return { ok: true as const, winnerId, result: resultPayload };
+}
+
+export async function getOpenLeadershipContestDetail(db: Database, partyId: string) {
+  const [contest] = await db
+    .select()
+    .from(partyLeadershipContests)
+    .where(
+      and(eq(partyLeadershipContests.partyId, partyId), eq(partyLeadershipContests.status, "open")),
+    )
+    .orderBy(desc(partyLeadershipContests.openedAt))
+    .limit(1);
+  if (!contest) {
+    const [recent] = await db
+      .select()
+      .from(partyLeadershipContests)
+      .where(eq(partyLeadershipContests.partyId, partyId))
+      .orderBy(desc(partyLeadershipContests.openedAt))
+      .limit(1);
+    if (!recent) return null;
+    return loadLeadershipContestView(db, recent);
+  }
+  return loadLeadershipContestView(db, contest);
+}
+
+async function loadLeadershipContestView(
+  db: Database,
+  contest: typeof partyLeadershipContests.$inferSelect,
+) {
+  const contestants = await db
+    .select({
+      politicianId: partyLeadershipCandidacies.politicianId,
+      fullName: politicians.fullName,
+      declaredAt: partyLeadershipCandidacies.declaredAt,
+    })
+    .from(partyLeadershipCandidacies)
+    .innerJoin(politicians, eq(partyLeadershipCandidacies.politicianId, politicians.id))
+    .where(eq(partyLeadershipCandidacies.contestId, contest.id));
+  const ballots = await db
+    .select({
+      voterPoliticianId: partyLeadershipBallots.voterPoliticianId,
+      castAt: partyLeadershipBallots.castAt,
+    })
+    .from(partyLeadershipBallots)
+    .where(eq(partyLeadershipBallots.contestId, contest.id));
+  return {
+    id: contest.id,
+    partyId: contest.partyId,
+    status: contest.status,
+    reason: contest.reason,
+    opensAt: contest.openedAt,
+    closesAt: contest.closesAt,
+    resolvedAt: contest.resolvedAt,
+    winnerPoliticianId: contest.winnerPoliticianId,
+    contestants,
+    ballotCount: ballots.length,
+    ballotsCastBy: ballots.map((b) => b.voterPoliticianId),
+  };
+}
+
+export async function listNominationContestsForParty(db: Database, partyId: string) {
+  const rows = await db
+    .select()
+    .from(partyNominationContests)
+    .where(eq(partyNominationContests.partyId, partyId))
+    .orderBy(desc(partyNominationContests.opensAt))
+    .limit(12);
+  const out = [];
+  for (const c of rows) {
+    const contestants = await db
+      .select({
+        politicianId: partyNominationContestants.politicianId,
+        fullName: politicians.fullName,
+        filedAt: partyNominationContestants.filedAt,
+      })
+      .from(partyNominationContestants)
+      .innerJoin(politicians, eq(partyNominationContestants.politicianId, politicians.id))
+      .where(eq(partyNominationContestants.contestId, c.id));
+    const ballots = await db
+      .select({ voterPoliticianId: partyNominationBallots.voterPoliticianId })
+      .from(partyNominationBallots)
+      .where(eq(partyNominationBallots.contestId, c.id));
+    out.push({
+      id: c.id,
+      electionId: c.electionId,
+      status: c.status,
+      method: c.method,
+      opensAt: c.opensAt,
+      closesAt: c.closesAt,
+      resolvedAt: c.resolvedAt,
+      winnerPoliticianId: c.winnerPoliticianId,
+      result: c.result,
+      contestants,
+      ballotCount: ballots.length,
+      ballotsCastBy: ballots.map((b) => b.voterPoliticianId),
+    });
+  }
+  return out;
 }
 
 /** Resolve due leadership + nomination contests (worker). */

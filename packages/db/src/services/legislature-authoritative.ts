@@ -16,6 +16,10 @@ import {
   legislativeVotes,
   offices,
   officeHolders,
+  npcAgentGoals,
+  npcAgentMemories,
+  npcAgentProfiles,
+  npcAgentRelationships,
   parties,
   partyMemberships,
   POLICY_LEVERS,
@@ -496,12 +500,24 @@ export async function castLegislativeBallot(
   return { ok: true as const };
 }
 
-/** Dimension-aware NPC vote — not mere sum of deltas. */
+export type NpcBallotContext = {
+  /** Active goal types (seek_office, increase_influence, reputation, …) */
+  goals?: string[];
+  /** Mean affinity toward humans / allies (−1..1) */
+  relationshipBias?: number;
+  /** Recent memory valence sum toward legislative topics */
+  memoryValence?: number;
+  partyLoyalty?: number;
+  ambition?: number;
+};
+
+/** Dimension-aware NPC vote — ideology first, then goals/relationships/memories. */
 export function npcEvaluateProvisions(opts: {
   ideology: Record<string, number>;
   provisions: PolicyProvision[];
   partyShort: string | null;
   whip?: string | null;
+  agent?: NpcBallotContext;
 }): "yes" | "no" | "abstain" {
   const LEVER_AXIS: Record<string, keyof typeof opts.ideology | string> = {
     welfare_generosity: "economic",
@@ -531,8 +547,33 @@ export function npcEvaluateProvisions(opts: {
   }
   if (opts.partyShort === "LAB" || opts.partyShort === "GRN") score += 0.08;
   if (opts.partyShort === "NU" || opts.partyShort === "PM") score -= 0.05;
-  if (opts.whip === "yes") score += 0.25;
-  if (opts.whip === "no") score -= 0.25;
+
+  const agent = opts.agent;
+  if (agent) {
+    const loyalty = agent.partyLoyalty ?? 0.5;
+    // High loyalty follows whip more tightly; low loyalty resists
+    const whipMul = 0.15 + loyalty * 0.35;
+    if (opts.whip === "yes") score += whipMul;
+    if (opts.whip === "no") score -= whipMul;
+    if (agent.goals?.includes("seek_office")) {
+      // Office-seekers hew closer to party line when whipped
+      if (opts.whip === "yes") score += 0.12;
+      if (opts.whip === "no") score -= 0.12;
+    }
+    if (agent.goals?.includes("increase_influence")) {
+      score += (agent.relationshipBias ?? 0) * 0.18;
+    }
+    // Memories of human allies / rivals nudge without overriding ideology
+    score += Math.max(-0.2, Math.min(0.2, (agent.memoryValence ?? 0) * 0.08));
+    if ((agent.ambition ?? 0.5) > 0.7 && opts.whip == null) {
+      // Ambitious free agents amplify their ideological conviction
+      score *= 1.08;
+    }
+  } else {
+    if (opts.whip === "yes") score += 0.25;
+    if (opts.whip === "no") score -= 0.25;
+  }
+
   if (opts.whip === "abstain") return Math.abs(score) < 0.2 ? "abstain" : score > 0 ? "yes" : "no";
   if (Math.abs(score) < 0.08) return "abstain";
   return score > 0 ? "yes" : "no";
@@ -590,11 +631,54 @@ export async function applyNpcBallots(db: Database, voteId: string) {
           .limit(1)
       : [];
     const traits = (m.traits ?? {}) as { ideology?: Record<string, number> };
+    const [profile] = await db
+      .select()
+      .from(npcAgentProfiles)
+      .where(eq(npcAgentProfiles.politicianId, m.politicianId))
+      .limit(1);
+    const profileIdeo =
+      profile?.ideology && typeof profile.ideology === "object"
+        ? (profile.ideology as Record<string, number>)
+        : {};
+    const ideology =
+      Object.keys(profileIdeo).length > 0 ? profileIdeo : (traits.ideology ?? {});
+
+    const goals = await db
+      .select({ goalType: npcAgentGoals.goalType })
+      .from(npcAgentGoals)
+      .where(
+        and(eq(npcAgentGoals.politicianId, m.politicianId), eq(npcAgentGoals.status, "active")),
+      )
+      .limit(8);
+    const rels = await db
+      .select({ affinity: npcAgentRelationships.affinity })
+      .from(npcAgentRelationships)
+      .where(eq(npcAgentRelationships.fromPoliticianId, m.politicianId))
+      .limit(40);
+    const relationshipBias =
+      rels.length === 0
+        ? 0
+        : rels.reduce((s, r) => s + Number(r.affinity), 0) / rels.length;
+    const memories = await db
+      .select({ valence: npcAgentMemories.valence, kind: npcAgentMemories.kind })
+      .from(npcAgentMemories)
+      .where(eq(npcAgentMemories.politicianId, m.politicianId))
+      .orderBy(desc(npcAgentMemories.createdAt))
+      .limit(12);
+    const memoryValence = memories.reduce((s, row) => s + Number(row.valence), 0);
+
     const choice = npcEvaluateProvisions({
-      ideology: traits.ideology ?? {},
+      ideology,
       provisions,
       partyShort: mem[0]?.short ?? null,
       whip: whip[0]?.recommendation ?? null,
+      agent: {
+        goals: goals.map((g) => g.goalType),
+        relationshipBias,
+        memoryValence,
+        partyLoyalty: profile ? Number(profile.partyLoyalty) : undefined,
+        ambition: profile ? Number(profile.ambition) : undefined,
+      },
     });
     await db.insert(legislativeBallots).values({
       voteId,

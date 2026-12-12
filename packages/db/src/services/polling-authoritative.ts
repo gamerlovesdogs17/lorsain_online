@@ -173,11 +173,21 @@ export async function ensureMonthlyPolls(db: Database) {
         gameDate: ws.gameDate,
       });
       published += 1;
-    } catch {
-      // Unique race / partial recovery — treat as already published
+    } catch (err) {
+      // Only treat as success when a duplicate row is confirmed present
+      const confirmed = await db
+        .select({ id: publishedPolls.id })
+        .from(publishedPolls)
+        .where(and(eq(publishedPolls.pollsterId, p.id), eq(publishedPolls.gameDate, ws.gameDate)))
+        .limit(1);
+      if (confirmed[0]) continue;
+      const code = (err as { code?: string })?.code;
+      throw new Error(
+        `poll_publish_failed:${p.id}:${ws.gameDate}:${code ?? "unknown"}`,
+      );
     }
   }
-  return { published };
+  return { published, expected: national.length };
 }
 
 /** Read-only listing — does not generate polls. */
