@@ -1,16 +1,18 @@
 import Link from "next/link";
 import { GameShell } from "@/components/shell/GameShell";
 import { getLiveGameDateLabel } from "@/lib/live-world";
-import {
-  LEGISLATIVE_PROVISIONS,
-  foundingOptionId,
-  legislativeProvisionOption,
-} from "@lorsain/content/legislature";
+import { getDb } from "@/lib/db";
+import { worldState } from "@lorsain/db/schema";
+import { LEGISLATIVE_PROVISIONS } from "@lorsain/content/legislature";
+import { operativeOptionLabel } from "@lorsain/db/services/operative-law";
 
 export const dynamic = "force-dynamic";
 
 export default async function LawsPage() {
   const gameDateLabel = await getLiveGameDateLabel();
+  const [ws] = await getDb().select().from(worldState).limit(1);
+  const meta = (ws?.metadata ?? {}) as Record<string, unknown>;
+
   const byCategory = new Map<string, (typeof LEGISLATIVE_PROVISIONS)[number][]>();
   for (const p of LEGISLATIVE_PROVISIONS) {
     const list = byCategory.get(p.category) ?? [];
@@ -24,7 +26,7 @@ export default async function LawsPage() {
         <p className="lo-eyebrow">Statute book</p>
         <h1>Current laws</h1>
         <p className="lo-page-sub">
-          Operative legal baselines for Terena. Founding provisions apply until amended by enacted
+          Operative legal positions for Terena. Founding provisions apply until replaced by enacted
           legislation.{" "}
           <Link href="/assembly/bills/new">Draft a bill</Link>
         </p>
@@ -34,14 +36,13 @@ export default async function LawsPage() {
           <h2 style={{ fontSize: "1rem" }}>{category}</h2>
           <ul style={{ margin: 0, paddingLeft: 18 }}>
             {provisions.map((p) => {
-              const founding = foundingOptionId(p.id);
-              const opt = founding ? legislativeProvisionOption(p.id, founding) : null;
+              const op = operativeOptionLabel(meta, p.id);
               return (
                 <li key={p.id} style={{ marginBottom: 8 }}>
                   <strong>{p.currentLawLabel}</strong>
                   <div style={{ fontSize: "0.85rem", color: "var(--color-text-muted)" }}>
-                    {opt?.label ?? "Founding position"}
-                    {opt?.change ? `. ${opt.change}` : ""}
+                    {op.label}
+                    {op.founding ? " (founding)" : op.lawTitle ? ` — ${op.lawTitle}` : ""}
                   </div>
                 </li>
               );

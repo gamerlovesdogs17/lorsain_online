@@ -1,7 +1,8 @@
 /**
- * Browseable constitutional amendment subjects (Wave B).
- * Full mechanical ratification (order patches) remains deferred; see parity matrix.
+ * Browseable + playable constitutional amendment subjects (Phase 5B.1).
+ * Alternatives may carry orderPatch applied on ratification.
  */
+import type { ConstitutionalOrderState } from "../legislature/constitutionality";
 
 export type AmendmentAlternativeSummary = {
   id: string;
@@ -9,6 +10,8 @@ export type AmendmentAlternativeSummary = {
   proposedClauseText: string;
   mechanicalEffects: string[];
   isFounding: boolean;
+  orderPatch?: Partial<ConstitutionalOrderState>;
+  requiresProvincialRatification?: boolean;
 };
 
 export type AmendmentSubjectSummary = {
@@ -21,7 +24,7 @@ export type AmendmentSubjectSummary = {
   alternatives: AmendmentAlternativeSummary[];
 };
 
-/** Curated subset covering each article for player browsing and future ratification UI. */
+/** Curated subjects covering each article for browsing and live propose/vote gameplay. */
 export const AMENDMENT_SUBJECTS: readonly AmendmentSubjectSummary[] = [
   {
     id: "art1_republic_form",
@@ -44,8 +47,13 @@ export const AMENDMENT_SUBJECTS: readonly AmendmentSubjectSummary[] = [
         label: "Federal constitutional republic",
         proposedClauseText:
           "Terena is a federal constitutional republic. Sovereignty is shared between the national government and the provinces as provided by this Constitution.",
-        mechanicalEffects: ["Strengthens provincial constitutional standing", "Requires provincial ratification"],
+        mechanicalEffects: [
+          "Strengthens provincial constitutional standing",
+          "Requires provincial ratification",
+        ],
         isFounding: false,
+        orderPatch: { provincialCompetence: "strong_devolution" },
+        requiresProvincialRatification: true,
       },
     ],
   },
@@ -114,6 +122,7 @@ export const AMENDMENT_SUBJECTS: readonly AmendmentSubjectSummary[] = [
           "Everyone has the right to freedom of political expression, association, and peaceful assembly, subject only to such limitations as are prescribed by law and necessary in a democratic society.",
         mechanicalEffects: ["Founding civil-liberties baseline"],
         isFounding: true,
+        orderPatch: { civilLiberties: "broad_political_expression" },
       },
       {
         id: "security_qualified",
@@ -122,6 +131,7 @@ export const AMENDMENT_SUBJECTS: readonly AmendmentSubjectSummary[] = [
           "Freedom of political expression, association, and assembly may be limited by law where necessary for national security, public order, or the rights of others, subject to judicial review.",
         mechanicalEffects: ["Qualifies speech rights; affects constitutionality soft warnings"],
         isFounding: false,
+        orderPatch: { civilLiberties: "security_qualified_liberties" },
       },
     ],
   },
@@ -133,4 +143,12 @@ export function amendmentSubjectsByArticle(): Record<string, AmendmentSubjectSum
     (map[s.articleId] ??= []).push(s);
   }
   return map;
+}
+
+export function findAmendmentAlternative(subjectId: string, alternativeId: string) {
+  const subject = AMENDMENT_SUBJECTS.find((s) => s.id === subjectId);
+  if (!subject) return null;
+  const alternative = subject.alternatives.find((a) => a.id === alternativeId);
+  if (!alternative) return null;
+  return { subject, alternative };
 }

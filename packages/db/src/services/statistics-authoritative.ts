@@ -310,6 +310,19 @@ export async function advanceStatisticsForTick(db: Database, tickIndex: number, 
 
   let runtime = ensureRuntime(meta);
   const policyState = (meta.policyState ?? {}) as Record<string, number>;
+  const pendingRaw = Array.isArray(meta.pendingEconomyPolicy)
+    ? (meta.pendingEconomyPolicy as Array<{
+        sourceId: string;
+        policyItems: Array<{
+          issueId: string;
+          provisionId?: string;
+          optionId?: string;
+          direction: number;
+          magnitude: number;
+          fiscalImpact: number | null;
+        }>;
+      }>)
+    : [];
   const worldId = String(ws.id);
   const rng = makeSeededRng(`${worldId}:${tickIndex}`);
   const result = processEconomyMonth({
@@ -317,7 +330,10 @@ export async function advanceStatisticsForTick(db: Database, tickIndex: number, 
     scenario: scenario(),
     gameDate,
     rng,
-    pendingPolicy: [],
+    pendingPolicy: pendingRaw.map((p) => ({
+      sourceId: p.sourceId,
+      policyItems: p.policyItems,
+    })),
     policyState,
   });
   runtime = result.runtime;
@@ -336,6 +352,7 @@ export async function advanceStatisticsForTick(db: Database, tickIndex: number, 
       economyRuntime: runtime,
       lastStatisticsTick: tickIndex,
       serviceOutcomes: result.services,
+      pendingEconomyPolicy: [],
     };
     await tx.update(worldState).set({ metadata: nextMeta }).where(eq(worldState.id, ws.id));
   });

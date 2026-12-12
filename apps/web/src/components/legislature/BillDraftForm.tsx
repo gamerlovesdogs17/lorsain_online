@@ -12,7 +12,11 @@ import {
 
 type Selected = { provisionId: string; optionId: string; label: string; change: string; billTitle: string };
 
-export function BillDraftForm() {
+export function BillDraftForm({
+  currentProvisionOptions = {},
+}: {
+  currentProvisionOptions?: Record<string, string>;
+}) {
   const router = useRouter();
   const categories = useMemo(() => listProvisionCategories(), []);
   const [category, setCategory] = useState(categories[0] ?? "");
@@ -98,7 +102,8 @@ export function BillDraftForm() {
         </label>
         {provisions.map((p) => {
           const founding = foundingOptionId(p.id);
-          const current = founding ? legislativeProvisionOption(p.id, founding) : null;
+          const operativeId = currentProvisionOptions[p.id] ?? founding;
+          const current = operativeId ? legislativeProvisionOption(p.id, operativeId) : null;
           const options = proposalOptionsFor(p.id);
           return (
             <section key={p.id} style={{ marginBottom: 16 }}>

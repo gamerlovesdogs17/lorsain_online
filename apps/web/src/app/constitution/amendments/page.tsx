@@ -1,16 +1,22 @@
 import Link from "next/link";
 import { GameShell } from "@/components/shell/GameShell";
 import { getLiveGameDateLabel } from "@/lib/live-world";
-import {
-  AMENDMENT_SUBJECTS,
-  amendmentSubjectsByArticle,
-} from "@lorsain/content/constitution/amendments";
+import { AmendmentProposePanel } from "@/components/constitution/AmendmentProposePanel";
+import { AMENDMENT_SUBJECTS } from "@lorsain/content/constitution/amendments";
+import { getCurrentAccount } from "@/lib/auth-session";
+import { getOwnedPolitician } from "@/lib/owned-politician";
+import { isSittingAssemblyMember } from "@/lib/legislature";
+import { getDb } from "@/lib/db";
+import { getConstitutionalState } from "@lorsain/db/services/constitution";
 
 export const dynamic = "force-dynamic";
 
 export default async function ConstitutionAmendmentsPage() {
   const gameDateLabel = await getLiveGameDateLabel();
-  const byArticle = amendmentSubjectsByArticle();
+  const account = await getCurrentAccount().catch(() => null);
+  const me = account ? await getOwnedPolitician(account.id) : null;
+  const canPropose = me ? await isSittingAssemblyMember(me.id) : false;
+  const state = await getConstitutionalState(getDb()).catch(() => null);
 
   return (
     <GameShell gameDateLabel={gameDateLabel}>
@@ -18,45 +24,42 @@ export default async function ConstitutionAmendmentsPage() {
         <p className="lo-eyebrow">Supreme law</p>
         <h1>Amendment catalogue</h1>
         <p className="lo-page-sub">
-          Subjects that may be proposed as constitutional amendments. Ratification (Assembly
-          supermajority and, where required, provincial consent) is recorded when a proposal is
-          advanced.{" "}
+          Propose a constitutional amendment for Assembly supermajority. Some alternatives also
+          require provincial ratification before order patches apply.{" "}
           <Link href="/constitution">Read the Constitution</Link>
         </p>
       </div>
 
-      {Object.entries(byArticle).map(([articleId, subjects]) => (
-        <section key={articleId} className="lo-card" style={{ marginBottom: 14 }}>
-          <h2 style={{ fontSize: "1rem" }}>{articleId.replace(/_/g, " ")}</h2>
-          {subjects.map((s) => (
-            <div key={s.id} style={{ marginBottom: 16 }}>
-              <h3 style={{ fontSize: "0.95rem", marginBottom: 6 }}>{s.subject}</h3>
-              <ul style={{ margin: 0, paddingLeft: 18 }}>
-                {s.alternatives.map((a) => (
-                  <li key={a.id} style={{ marginBottom: 8 }}>
-                    <strong>
-                      {a.label}
-                      {a.isFounding ? " (current)" : ""}
-                    </strong>
-                    <div style={{ fontSize: "0.85rem", color: "var(--color-text-muted)" }}>
-                      {a.proposedClauseText}
-                    </div>
-                    {!a.isFounding ? (
-                      <div style={{ fontSize: "0.8rem", marginTop: 4 }}>
-                        Effects: {a.mechanicalEffects.join("; ")}
-                      </div>
-                    ) : null}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </section>
-      ))}
+      {state?.order ? (
+        <div className="lo-card" style={{ marginBottom: 14 }}>
+          <h2 style={{ fontSize: "0.95rem" }}>Live constitutional order</h2>
+          <ul style={{ margin: 0, paddingLeft: 18, fontSize: "0.85rem" }}>
+            <li>Party system: {state.order.partySystem}</li>
+            <li>Civil liberties: {state.order.civilLiberties}</li>
+            <li>Provincial competence: {state.order.provincialCompetence}</li>
+            <li>Local government: {state.order.localGovernment}</li>
+          </ul>
+        </div>
+      ) : null}
+
+      {state?.proposals?.length ? (
+        <div className="lo-card" style={{ marginBottom: 14 }}>
+          <h2 style={{ fontSize: "0.95rem" }}>Active proposals</h2>
+          <ul style={{ margin: 0, paddingLeft: 18, fontSize: "0.85rem" }}>
+            {state.proposals.map((p) => (
+              <li key={p.id}>
+                {p.title} — {p.status}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+
+      <AmendmentProposePanel subjects={[...AMENDMENT_SUBJECTS]} canPropose={canPropose} />
 
       <p style={{ fontSize: "0.8rem", color: "var(--color-text-muted)" }}>
-        Catalogue entries: {AMENDMENT_SUBJECTS.length} subjects. Full ratification workflows ship as
-        proposals clear institutional thresholds.
+        Catalogue entries: {AMENDMENT_SUBJECTS.length} subjects. Full `.orig` archive retains
+        unsupported alternatives for parity documentation.
       </p>
     </GameShell>
   );

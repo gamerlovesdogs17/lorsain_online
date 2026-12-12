@@ -827,6 +827,12 @@ export async function resolveInstitutionalVote(db: Database, voteId: string) {
           confirmedAt: passed ? now : null,
         })
         .where(eq(courtNominations.id, vote.subjectId));
+    } else if (vote.purpose === "constitutional_amendment") {
+      const { applyConstitutionalAssemblyOutcome } = await import("./constitution-authoritative");
+      await applyConstitutionalAssemblyOutcome(tx, {
+        proposalId: vote.subjectId,
+        passed,
+      });
     }
 
     return { ok: true as const, passed, yes, no, abstain, vote: updated };

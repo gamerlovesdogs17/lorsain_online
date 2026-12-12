@@ -32,6 +32,10 @@ import {
   type VoteThresholdKind,
 } from "@lorsain/content/thresholds";
 import { maySimulateAsNpc } from "./population-authoritative";
+import {
+  applyCatalogueProvisionsToMeta,
+  mergeProvisionsById,
+} from "./operative-law";
 
 export type PolicyProvision = {
   /** Legacy lever+delta form (still accepted). */
@@ -101,12 +105,14 @@ export function validateProvisions(
 
 /** Hard-reject constitutionally unavailable catalogue choices; soft warnings are non-blocking. */
 async function rejectIfConstitutionallyUnavailable(
+  db: Database,
   provisions: PolicyProvision[],
 ): Promise<{ ok: true } | { ok: false; error: string }> {
   try {
     const {
       assessBillConstitutionality,
       constitutionalityRejection,
+      FOUNDING_CONSTITUTIONAL_ORDER,
     } = await import("@lorsain/content/legislature");
     const policyItems = provisions
       .filter((p) => p.provisionId && p.optionId)
@@ -119,7 +125,13 @@ async function rejectIfConstitutionallyUnavailable(
         fiscalImpact: p.fiscalImpact ?? null,
       }));
     if (!policyItems.length) return { ok: true };
-    const assessment = assessBillConstitutionality(policyItems);
+    const [ws] = await db.select().from(worldState).limit(1);
+    const meta = (ws?.metadata ?? {}) as Record<string, unknown>;
+    const liveOrder =
+      meta.constitutionalOrder && typeof meta.constitutionalOrder === "object"
+        ? { ...FOUNDING_CONSTITUTIONAL_ORDER, ...(meta.constitutionalOrder as object) }
+        : FOUNDING_CONSTITUTIONAL_ORDER;
+    const assessment = assessBillConstitutionality(policyItems, liveOrder);
     const rejection = constitutionalityRejection(assessment);
     if (rejection) return { ok: false, error: rejection.message };
   } catch {
@@ -168,7 +180,7 @@ export async function introduceBill(
   }
   const validated = validateProvisions(opts.provisions ?? []);
   if (!validated.ok) return validated;
-  const constitutionality = await rejectIfConstitutionallyUnavailable(validated.provisions);
+  const constitutionality = await rejectIfConstitutionallyUnavailable(db, validated.provisions);
   if (!constitutionality.ok) return { ok: false as const, error: constitutionality.error };
 
   const ws = await db.select().from(worldState).limit(1);
@@ -664,10 +676,14 @@ export async function resolveLegislativeVote(db: Database, voteId: string) {
               .orderBy(desc(billVersions.version))
               .limit(1);
             const nextVer = (versions[0]?.version ?? 1) + 1;
-            const provisions = [
-              ...((bill.provisions ?? []) as PolicyProvision[]),
-              ...((amd.provisionsDelta ?? []) as PolicyProvision[]),
-            ];
+            const provisions = mergeProvisionsById(
+              ((bill.provisions ?? []) as PolicyProvision[]) as unknown as Array<
+                Record<string, unknown>
+              >,
+              ((amd.provisionsDelta ?? []) as PolicyProvision[]) as unknown as Array<
+                Record<string, unknown>
+              >,
+            ) as PolicyProvision[];
             const body = amd.bodyDelta ? `${bill.body ?? ""}\n\n${amd.bodyDelta}` : bill.body;
             await tx
               .update(bills)
@@ -708,14 +724,16 @@ async function enactBillTx(tx: any, billId: string) {
 
   const provisions = (bill.provisions ?? []) as PolicyProvision[];
   for (const p of provisions) {
-    const key = `${bill.shortCode}:${p.lever}:${p.delta}`;
+    const key = p.provisionId
+      ? `${bill.shortCode}:${p.provisionId}:${p.optionId ?? "repeal"}`
+      : `${bill.shortCode}:${p.lever}:${p.delta}`;
     await tx
       .insert(policyEffectLedger)
       .values({
         billId: bill.id,
         billShortCode: bill.shortCode,
-        lever: String(p.lever),
-        delta: String(p.delta),
+        lever: String(p.lever ?? p.provisionId ?? "catalogue"),
+        delta: String(p.delta ?? p.direction ?? 0),
         idempotencyKey: key,
       })
       .onConflictDoNothing();
@@ -723,20 +741,31 @@ async function enactBillTx(tx: any, billId: string) {
 
   const ws = await tx.select().from(worldState).limit(1);
   if (ws[0]) {
-    const meta = (ws[0].metadata ?? {}) as Record<string, unknown>;
+    let meta = (ws[0].metadata ?? {}) as Record<string, unknown>;
     const policy = { ...((meta.policyState ?? {}) as Record<string, number>) };
     const ledger = await tx
       .select()
       .from(policyEffectLedger)
       .where(eq(policyEffectLedger.billId, bill.id));
     for (const row of ledger) {
+      if (row.lever === "catalogue") continue;
       policy[row.lever] = (policy[row.lever] ?? 0) + Number(row.delta);
     }
     const enacted = Array.isArray(meta.enactedBills) ? [...(meta.enactedBills as string[])] : [];
     if (!enacted.includes(bill.shortCode)) enacted.push(bill.shortCode);
+
+    const applied = applyCatalogueProvisionsToMeta({
+      meta: { ...meta, policyState: policy, enactedBills: enacted },
+      provisions,
+      lawId: bill.id,
+      lawTitle: bill.title,
+      enactedDate: String(ws[0].gameDate ?? new Date().toISOString().slice(0, 10)),
+    });
+    meta = applied.meta;
+
     await tx
       .update(worldState)
-      .set({ metadata: { ...meta, policyState: policy, enactedBills: enacted } })
+      .set({ metadata: meta })
       .where(eq(worldState.id, ws[0].id));
   }
 
@@ -947,7 +976,7 @@ export async function proposeAmendment(
   }
   const validated = validateProvisions(opts.provisionsDelta ?? []);
   if (!validated.ok) return validated;
-  const constitutionality = await rejectIfConstitutionallyUnavailable(validated.provisions);
+  const constitutionality = await rejectIfConstitutionallyUnavailable(db, validated.provisions);
   if (!constitutionality.ok) return { ok: false as const, error: constitutionality.error };
   const [row] = await db
     .insert(billAmendments)

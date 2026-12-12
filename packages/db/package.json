@@ -19,7 +19,9 @@
     "./services/national-elections": "./src/services/national-assembly-elections.ts",
     "./services/admin": "./src/services/admin-authoritative.ts",
     "./services/world-timing": "./src/services/world-timing-authoritative.ts",
-    "./services/statistics-authoritative": "./src/services/statistics-authoritative.ts"
+    "./services/statistics-authoritative": "./src/services/statistics-authoritative.ts",
+    "./services/operative-law": "./src/services/operative-law.ts",
+    "./services/constitution": "./src/services/constitution-authoritative.ts"
   },
   "scripts": {
     "generate": "drizzle-kit generate",

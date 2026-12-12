@@ -25,7 +25,15 @@ export default async function BillDetailPage({ params }: Params) {
   ]);
   if (!detail) notFound();
   const { bill, author, legislativeVotes, amendments, debate, versions, rollCall } = detail;
-  const provisions = (bill.provisions ?? []) as Array<{ lever: string; delta: number; note?: string }>;
+  const provisions = (bill.provisions ?? []) as Array<{
+    lever?: string;
+    delta?: number;
+    note?: string;
+    provisionId?: string;
+    optionId?: string;
+    label?: string;
+    change?: string;
+  }>;
   const openVote = legislativeVotes.find((v) => v.status === "open") ?? null;
 
   const me = account ? await getOwnedPolitician(account.id) : null;
@@ -145,9 +153,19 @@ export default async function BillDetailPage({ params }: Params) {
                 <ul>
                   {provisions.map((p, i) => (
                     <li key={i}>
-                      <code>{p.lever}</code>: {p.delta > 0 ? "+" : ""}
-                      {p.delta}
-                      {p.note ? `  -  ${p.note}` : ""}
+                      {p.provisionId && p.optionId ? (
+                        <>
+                          <code>{p.provisionId}</code> → <code>{p.optionId}</code>
+                          {p.label ? ` — ${p.label}` : ""}
+                          {p.change ? `. ${p.change}` : p.note ? `. ${p.note}` : ""}
+                        </>
+                      ) : (
+                        <>
+                          <code>{p.lever}</code>: {(p.delta ?? 0) > 0 ? "+" : ""}
+                          {p.delta}
+                          {p.note ? `  -  ${p.note}` : ""}
+                        </>
+                      )}
                     </li>
                   ))}
                 </ul>

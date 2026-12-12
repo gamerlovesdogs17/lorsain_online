@@ -215,6 +215,55 @@ describe.runIf(Boolean(url))("legislature integrity", () => {
     expect(policy.institutional_reform).toBeGreaterThan(0);
   }, 180_000);
 
+  it("enacting a catalogue bill updates operative /laws options", async () => {
+    const member = (
+      await db
+        .select({ id: politicians.id })
+        .from(assemblySeats)
+        .innerJoin(politicians, eq(assemblySeats.politicianId, politicians.id))
+        .where(and(isNull(assemblySeats.vacatedAt), sql`${politicians.isNpc} = true`))
+        .limit(1)
+    )[0]!;
+
+    const intro = await introduceBill(db, {
+      politicianId: member.id,
+      title: "Living Wage Operative Act",
+      provisions: [
+        {
+          provisionId: "PROV_MINIMUM_WAGE",
+          optionId: "living_wage_floor",
+          issueId: "ISS_LABOR",
+          direction: 0.9,
+          magnitude: 0.7,
+          fiscalImpact: 0.1,
+          label: "22 per hour living-wage floor",
+        },
+      ],
+    });
+    expect(intro.ok).toBe(true);
+    if (!intro.ok) return;
+
+    // Skip floor vote noise: jump to presidential review gate.
+    await db
+      .update(bills)
+      .set({ status: "passed_assembly" })
+      .where(eq(bills.id, intro.bill.id));
+
+    const signed = await presidentialReview(db, {
+      billId: intro.bill.id,
+      actorPoliticianId: null,
+      decision: "sign",
+      allowNpc: true,
+    });
+    expect(signed.ok).toBe(true);
+
+    const ws = (await db.select().from(worldState).limit(1))[0]!;
+    const meta = ws.metadata as {
+      currentProvisionOptions?: Record<string, string>;
+    };
+    expect(meta.currentProvisionOptions?.PROV_MINIMUM_WAGE).toBe("living_wage_floor");
+  }, 120_000);
+
   it("failed passage leaves bill failed without policy effects", async () => {
     const member = (
       await db
