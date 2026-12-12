@@ -205,6 +205,9 @@ export async function filePresidentialCandidacy(
   db: Database,
   opts: { electionId: string; politicianId: string; partyId?: string | null },
 ) {
+  const { assertNotPausedForCompetitiveAction } = await import("./pause-action-gate");
+  const pauseGate = await assertNotPausedForCompetitiveAction(db, "file_candidacy");
+  if (!pauseGate.ok) return { ok: false as const, error: pauseGate.error };
   const el = await db.select().from(elections).where(eq(elections.id, opts.electionId)).limit(1);
   if (!el[0] || el[0].electionType !== "presidential_rcv") {
     return { ok: false as const, error: "Not a presidential election" };
@@ -352,6 +355,9 @@ export async function appointMinister(
     appointeeId: string;
   },
 ) {
+  const { assertNotPausedForCompetitiveAction } = await import("./pause-action-gate");
+  const pauseGate = await assertNotPausedForCompetitiveAction(db, "cabinet_appoint");
+  if (!pauseGate.ok) return { ok: false as const, error: pauseGate.error };
   const presidentId = await getPresidentId(db);
   if (!presidentId || presidentId !== opts.actorPoliticianId) {
     return { ok: false as const, error: "Only the sitting President may appoint ministers" };
@@ -435,6 +441,9 @@ export async function dismissMinister(
   db: Database,
   opts: { actorPoliticianId: string; portfolioId: string; reason?: string },
 ) {
+  const { assertNotPausedForCompetitiveAction } = await import("./pause-action-gate");
+  const pauseGate = await assertNotPausedForCompetitiveAction(db, "cabinet_dismiss");
+  if (!pauseGate.ok) return { ok: false as const, error: pauseGate.error };
   const presidentId = await getPresidentId(db);
   if (!presidentId || presidentId !== opts.actorPoliticianId) {
     return { ok: false as const, error: "Only the sitting President may dismiss ministers" };
@@ -646,6 +655,9 @@ export async function castInstitutionalBallot(
   db: Database,
   opts: { voteId: string; politicianId: string; vote: "yes" | "no" | "abstain" },
 ) {
+  const { assertNotPausedForCompetitiveAction } = await import("./pause-action-gate");
+  const pauseGate = await assertNotPausedForCompetitiveAction(db, "institutional_ballot");
+  if (!pauseGate.ok) return { ok: false as const, error: pauseGate.error };
   if (!(await isSittingMember(db, opts.politicianId))) {
     return { ok: false as const, error: "Not a sitting member" };
   }
@@ -717,13 +729,27 @@ export async function applyNpcInstitutionalBallots(db: Database, voteId: string)
       .where(and(eq(partyMemberships.politicianId, m.politicianId), isNull(partyMemberships.leftAt)))
       .limit(1);
     const traits = (m.traits ?? {}) as { ideology?: Record<string, number> };
-    // Synthetic provisions: institutional_reform +1 for confirmation / censure accountability
-    const provisions =
-      vote.purpose === "court_confirmation"
-        ? [{ lever: "institutional_reform" as const, delta: 1 }]
-        : [{ lever: "executive_authority" as const, delta: -1 }];
+    const ideology = traits.ideology ?? {};
+    // Purpose-specific synthetic levers for NPC institutional judgment.
+    let provisions: Array<{ lever: string; delta: number }>;
+    if (vote.purpose === "court_confirmation") {
+      provisions = [{ lever: "institutional_reform", delta: 1 }];
+    } else if (vote.purpose === "constitutional_amendment") {
+      const voteMeta = (vote.metadata ?? {}) as { alternativeId?: string; subjectId?: string };
+      const auth = ideology.authority ?? 0;
+      const social = ideology.social ?? 0;
+      // Conservatism vs reform: higher authority leans against structural upheaval.
+      const reformDelta = voteMeta.alternativeId?.includes("security")
+        ? auth * 0.8
+        : voteMeta.alternativeId?.includes("devolution") || voteMeta.subjectId?.includes("provincial")
+          ? -(auth * 0.3) + (social * 0.2)
+          : -auth * 0.35 + (social + (ideology.economic ?? 0)) * 0.15;
+      provisions = [{ lever: "institutional_reform", delta: reformDelta >= 0 ? 0.4 : -0.4 }];
+    } else {
+      provisions = [{ lever: "executive_authority", delta: -1 }];
+    }
     let choice = npcEvaluateProvisions({
-      ideology: traits.ideology ?? {},
+      ideology,
       provisions,
       partyShort: mem[0]?.short ?? null,
       whip: null,
@@ -738,6 +764,7 @@ export async function applyNpcInstitutionalBallots(db: Database, voteId: string)
       politicianId: m.politicianId,
       vote: choice,
     });
+    voted.add(m.politicianId);
     applied += 1;
   }
   return { applied };
@@ -877,6 +904,9 @@ export async function nominateCourtJustice(
     openHours?: number;
   },
 ) {
+  const { assertNotPausedForCompetitiveAction } = await import("./pause-action-gate");
+  const pauseGate = await assertNotPausedForCompetitiveAction(db, "court_nominate");
+  if (!pauseGate.ok) return { ok: false as const, error: pauseGate.error };
   const presidentId = await getPresidentId(db);
   if (!presidentId || presidentId !== opts.actorPoliticianId) {
     return { ok: false as const, error: "Only the President may nominate Court justices" };

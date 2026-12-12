@@ -7,7 +7,24 @@ import {
   partyMemberships,
   politicians,
 } from "@lorsain/db/schema";
+import { getConstituency } from "@lorsain/content/geography";
 import { getDb } from "@/lib/db";
+
+function constituencyLabel(id: string | null | undefined): string | null {
+  if (!id) return null;
+  const c = getConstituency(id);
+  if (!c) return `District ${id.replace(/^C0*/, "") || id}`;
+  return `District ${c.district_number} · ${c.plurality_province_name}`;
+}
+
+function matchesConstituencyFilter(id: string | null | undefined, needle: string): boolean {
+  if (!needle) return true;
+  if (!id) return false;
+  const n = needle.toLowerCase();
+  if (id.toLowerCase().includes(n)) return true;
+  const label = constituencyLabel(id)?.toLowerCase() ?? "";
+  return label.includes(n);
+}
 
 export async function GET(request: Request) {
   const url = new URL(request.url);
@@ -15,7 +32,7 @@ export async function GET(request: Request) {
   const party = (url.searchParams.get("party") ?? "").trim();
   const constituency = (url.searchParams.get("constituency") ?? "").trim();
   const office = (url.searchParams.get("office") ?? "").trim();
-  const control = (url.searchParams.get("control") ?? "").trim(); // human | npc | all
+  const control = (url.searchParams.get("control") ?? "").trim();
   const page = Math.max(1, Number(url.searchParams.get("page") ?? "1") || 1);
   const pageSize = Math.min(50, Math.max(1, Number(url.searchParams.get("pageSize") ?? "20") || 20));
   const offset = (page - 1) * pageSize;
@@ -28,7 +45,10 @@ export async function GET(request: Request) {
   }
   if (control === "human") filters.push(eq(politicians.isNpc, false));
   if (control === "npc") filters.push(eq(politicians.isNpc, true));
-  if (constituency) filters.push(eq(politicians.homeConstituencyId, constituency));
+
+  // Fetch a wider window when constituency/party post-filters apply.
+  const fetchLimit = constituency || party || office ? Math.min(500, pageSize * 20) : pageSize;
+  const fetchOffset = constituency || party || office ? 0 : offset;
 
   const rows = await db
     .select({
@@ -44,28 +64,26 @@ export async function GET(request: Request) {
     .from(politicians)
     .leftJoin(
       partyMemberships,
-      and(
-        eq(partyMemberships.politicianId, politicians.id),
-        isNull(partyMemberships.leftAt),
-      ),
+      and(eq(partyMemberships.politicianId, politicians.id), isNull(partyMemberships.leftAt)),
     )
     .leftJoin(parties, eq(partyMemberships.partyId, parties.id))
     .where(and(...filters))
     .orderBy(asc(politicians.fullName))
-    .limit(pageSize)
-    .offset(offset);
+    .limit(fetchLimit)
+    .offset(fetchOffset);
 
   let filtered = rows;
   if (party) {
     const needle = party.toLowerCase();
-    filtered = rows.filter(
+    filtered = filtered.filter(
       (r) =>
         r.partyShort?.toLowerCase() === needle ||
         r.partyName?.toLowerCase().includes(needle),
     );
   }
-
-  // Optional office filter (post-filter for simplicity on small pages)
+  if (constituency) {
+    filtered = filtered.filter((r) => matchesConstituencyFilter(r.homeConstituencyId, constituency));
+  }
   if (office) {
     const holders = await db
       .select({ politicianId: officeHolders.politicianId, officeName: offices.name })
@@ -80,22 +98,24 @@ export async function GET(request: Request) {
     filtered = filtered.filter((r) => set.has(r.id));
   }
 
-  const countRows = await db
-    .select({ n: sql<number>`count(*)::int` })
-    .from(politicians)
-    .where(and(...filters));
+  const total = filtered.length;
+  const pageRows =
+    constituency || party || office
+      ? filtered.slice(offset, offset + pageSize)
+      : filtered;
 
   return NextResponse.json({
     page,
     pageSize,
-    total: Number(countRows[0]?.n ?? filtered.length),
-    results: filtered.map((r) => ({
+    total,
+    results: pageRows.map((r) => ({
       id: r.id,
       fullName: r.fullName,
       slug: r.slug,
       isNpc: r.isNpc,
       control: r.isNpc ? "computer" : "human",
       constituencyId: r.homeConstituencyId,
+      constituencyLabel: constituencyLabel(r.homeConstituencyId),
       party: r.partyName
         ? { name: r.partyName, short: r.partyShort, color: r.partyColor }
         : null,

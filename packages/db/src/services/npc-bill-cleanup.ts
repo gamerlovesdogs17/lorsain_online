@@ -18,6 +18,18 @@ export function isPlaceholderNpcBill(bill: CleanupBillCandidate): boolean {
     return true;
   }
   if (/^NPC Legislative Priority/i.test(bill.title)) return true;
+  if (/^NPC Priority Act/i.test(bill.title)) return true;
+  return false;
+}
+
+/** Chamber / QA surfaces: hide fixture and integrity-test bills from ordinary players. */
+export function isNonReleaseBillTitle(title: string, shortCode?: string | null): boolean {
+  if (/fixture/i.test(title)) return true;
+  if (/\b(integrity|load[- ]?test|concurrency)\b/i.test(title)) return true;
+  if (/human president gate/i.test(title)) return true;
+  if (/concurrent presidential race/i.test(title)) return true;
+  if (/gate act$/i.test(title)) return true;
+  if (shortCode && /^B-(RORAMPRE|CONCURRE|FAILEDPS|HUMANPRE)/i.test(shortCode)) return true;
   return false;
 }
 

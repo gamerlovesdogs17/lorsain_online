@@ -1,20 +1,38 @@
 {
-  "generatedAt": "2026-12-12T16:01:10.249Z",
+  "generatedAt": "2026-12-12T16:23:16.033Z",
   "base": "http://127.0.0.1:3010",
   "manifest": [
     {
       "route": "/assembly",
       "viewport": "1440x900",
       "file": "docs/qa/phase5b1/assembly-chamber-1440x900.png",
-      "centerSeatLabelPresent": false,
-      "speakerDaisPresent": true
+      "speakerDaisPresent": true,
+      "membershipDirectoryPresent": true,
+      "gdpLabelPresent": false
     },
     {
       "route": "/assembly",
       "viewport": "390x844",
       "file": "docs/qa/phase5b1/assembly-chamber-390x844.png",
-      "centerSeatLabelPresent": false,
-      "speakerDaisPresent": true
+      "speakerDaisPresent": true,
+      "membershipDirectoryPresent": true,
+      "gdpLabelPresent": false
+    },
+    {
+      "route": "/statistics",
+      "viewport": "1440x900",
+      "file": "docs/qa/phase5b1/statistics-1440x900.png",
+      "speakerDaisPresent": false,
+      "membershipDirectoryPresent": false,
+      "gdpLabelPresent": true
+    },
+    {
+      "route": "/statistics",
+      "viewport": "390x844",
+      "file": "docs/qa/phase5b1/statistics-390x844.png",
+      "speakerDaisPresent": false,
+      "membershipDirectoryPresent": false,
+      "gdpLabelPresent": true
     }
   ]
 }

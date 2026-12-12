@@ -17,7 +17,9 @@
     "./legislature": "./src/legislature/index.ts",
     "./economy/terena-2028": "./terena/terena_economy_2028.json",
     "./constitution": "./terena/terena_constitution.json",
-    "./constitution/amendments": "./src/constitution/amendment-catalogue.ts"
+    "./constitution/amendments": "./src/constitution/amendment-catalogue.ts",
+    "./constitution/order": "./src/constitution/constitutionalOrder.ts",
+    "./constitution/changes": "./src/constitution/constitutionChanges.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

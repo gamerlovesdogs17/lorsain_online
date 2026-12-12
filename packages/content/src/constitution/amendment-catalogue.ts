@@ -1,8 +1,19 @@
 /**
- * Browseable + playable constitutional amendment subjects (Phase 5B.1).
- * Alternatives may carry orderPatch applied on ratification.
+ * Live constitutional amendment catalogue - adapted from the original full subject set.
+ * Alternatives that claim unenforceable mechanics are selectable=false with a short reason.
  */
-import type { ConstitutionalOrderState } from "../legislature/constitutionality";
+import constitutionDoc from "../../terena/terena_constitution.json";
+import {
+  CONSTITUTION_CHANGE_SUBJECTS,
+  constitutionSubjectById,
+  type ConstitutionChangeAlternative,
+  type ConstitutionChangeSubject,
+} from "./constitutionChanges";
+import {
+  emptyConstitutionalOrder,
+  type ConstitutionalOrderState,
+  type ConstitutionalMetricEffects,
+} from "./constitutionalOrder";
 
 export type AmendmentAlternativeSummary = {
   id: string;
@@ -10,8 +21,13 @@ export type AmendmentAlternativeSummary = {
   proposedClauseText: string;
   mechanicalEffects: string[];
   isFounding: boolean;
+  selectable: boolean;
+  unavailableReason?: string;
   orderPatch?: Partial<ConstitutionalOrderState>;
-  requiresProvincialRatification?: boolean;
+  rulePatch?: ConstitutionChangeAlternative["rulePatch"];
+  metricEffects?: ConstitutionalMetricEffects;
+  /** Founding Art XII: every non-founding amendment needs provincial ratification. */
+  requiresProvincialRatification: boolean;
 };
 
 export type AmendmentSubjectSummary = {
@@ -21,121 +37,138 @@ export type AmendmentSubjectSummary = {
   targetClauseId: string;
   subject: string;
   foundingAlternativeId: string;
+  clauseValid: boolean;
+  clauseValidationNote?: string;
   alternatives: AmendmentAlternativeSummary[];
 };
 
-/** Curated subjects covering each article for browsing and live propose/vote gameplay. */
-export const AMENDMENT_SUBJECTS: readonly AmendmentSubjectSummary[] = [
-  {
-    id: "art1_republic_form",
-    articleId: "ARTICLE_I",
-    sectionId: "ARTICLE_I_SECTION_1",
-    targetClauseId: "ART_I_S1_C1",
-    subject: "Form of the republic",
-    foundingAlternativeId: "unitary_republic",
-    alternatives: [
-      {
-        id: "unitary_republic",
-        label: "Unitary constitutional republic",
-        proposedClauseText:
-          "Terena is a unitary constitutional republic. Sovereignty resides in the people and is exercised through the institutions established by this Constitution.",
-        mechanicalEffects: ["Founding baseline", "No change to federal structure"],
-        isFounding: true,
-      },
-      {
-        id: "federal_republic",
-        label: "Federal constitutional republic",
-        proposedClauseText:
-          "Terena is a federal constitutional republic. Sovereignty is shared between the national government and the provinces as provided by this Constitution.",
-        mechanicalEffects: [
-          "Strengthens provincial constitutional standing",
-          "Requires provincial ratification",
-        ],
-        isFounding: false,
-        orderPatch: { provincialCompetence: "strong_devolution" },
-        requiresProvincialRatification: true,
-      },
-    ],
-  },
-  {
-    id: "art3_presidential_term",
-    articleId: "ARTICLE_III",
-    sectionId: "ARTICLE_III_SECTION_1",
-    targetClauseId: "ART_III_S1_C1",
-    subject: "Presidential term length",
-    foundingAlternativeId: "term_five_years",
-    alternatives: [
-      {
-        id: "term_five_years",
-        label: "Five-year presidential term",
-        proposedClauseText: "The President is elected for a term of five years.",
-        mechanicalEffects: ["Founding baseline (60 in-game months)"],
-        isFounding: true,
-      },
-      {
-        id: "term_four_years",
-        label: "Four-year presidential term",
-        proposedClauseText: "The President is elected for a term of four years.",
-        mechanicalEffects: ["Shortens presidential cycle to 48 in-game months"],
-        isFounding: false,
-      },
-    ],
-  },
-  {
-    id: "art5_assembly_size_note",
-    articleId: "ARTICLE_V",
-    sectionId: "ARTICLE_V_SECTION_1",
-    targetClauseId: "ART_V_S1_C1",
-    subject: "Assembly composition reference",
-    foundingAlternativeId: "assembly_420",
-    alternatives: [
-      {
-        id: "assembly_420",
-        label: "Four hundred twenty members",
-        proposedClauseText:
-          "The National Assembly consists of four hundred twenty members elected as provided by law.",
-        mechanicalEffects: ["Founding baseline seat count"],
-        isFounding: true,
-      },
-      {
-        id: "assembly_360",
-        label: "Three hundred sixty members",
-        proposedClauseText:
-          "The National Assembly consists of three hundred sixty members elected as provided by law.",
-        mechanicalEffects: ["Reduces chamber size; requires electoral law alignment"],
-        isFounding: false,
-      },
-    ],
-  },
-  {
-    id: "art8_rights_expression",
-    articleId: "ARTICLE_VIII",
-    sectionId: "ARTICLE_VIII_SECTION_2",
-    targetClauseId: "ART_VIII_S2_C1",
-    subject: "Political expression",
-    foundingAlternativeId: "broad_expression",
-    alternatives: [
-      {
-        id: "broad_expression",
-        label: "Broad political expression",
-        proposedClauseText:
-          "Everyone has the right to freedom of political expression, association, and peaceful assembly, subject only to such limitations as are prescribed by law and necessary in a democratic society.",
-        mechanicalEffects: ["Founding civil-liberties baseline"],
-        isFounding: true,
-        orderPatch: { civilLiberties: "broad_political_expression" },
-      },
-      {
-        id: "security_qualified",
-        label: "Security-qualified expression",
-        proposedClauseText:
-          "Freedom of political expression, association, and assembly may be limited by law where necessary for national security, public order, or the rights of others, subject to judicial review.",
-        mechanicalEffects: ["Qualifies speech rights; affects constitutionality soft warnings"],
-        isFounding: false,
-        orderPatch: { civilLiberties: "security_qualified_liberties" },
-      },
-    ],
-  },
+const ENFORCEABLE_ORDER_KEYS = new Set<string>(Object.keys(emptyConstitutionalOrder()));
+
+const ENFORCEABLE_RULE_KEYS = new Set([
+  "assembly_term_years",
+  "presidential_term_limit",
+  "court_term_years",
+  "veto_override_fraction",
+]);
+
+/** Mechanics we do not yet run in multiplayer - alternatives depending only on these are disabled. */
+const UNSUPPORTED_MECHANICS = [
+  /referendum/i,
+  /national popular vote/i,
+  /interlock/i,
+  /hard[- ]?core/i,
+  /sole legal party designation gameplay/i,
 ];
+
+function clauseExists(articleId: string, sectionId: string, clauseId: string): boolean {
+  const doc = constitutionDoc as {
+    articles?: Array<Record<string, unknown>>;
+    document?: { articles?: Array<Record<string, unknown>> };
+  };
+  const articles = doc.document?.articles ?? doc.articles ?? [];
+  const article = articles.find((a) => a.id === articleId);
+  if (!article) return false;
+  const sections = (article.sections as Array<Record<string, unknown>> | undefined) ?? [];
+  const section = sections.find((s) => s.id === sectionId);
+  if (!section) return false;
+  const clauses = (section.clauses as Array<Record<string, unknown>> | undefined) ?? [];
+  return clauses.some((c) => c.id === clauseId);
+}
+
+function assessAlternative(
+  alt: ConstitutionChangeAlternative,
+  foundingId: string,
+): AmendmentAlternativeSummary {
+  const isFounding = alt.id === foundingId;
+  const orderPatch = alt.orderPatch as Partial<ConstitutionalOrderState> | undefined;
+  const rulePatch = alt.rulePatch;
+
+  let selectable = !isFounding;
+  let unavailableReason: string | undefined;
+
+  if (!isFounding) {
+    const patchKeys = orderPatch ? Object.keys(orderPatch) : [];
+    const unknownOrder = patchKeys.filter((k) => !ENFORCEABLE_ORDER_KEYS.has(k));
+    const ruleKeys = rulePatch ? Object.keys(rulePatch) : [];
+    const unknownRules = ruleKeys.filter((k) => !ENFORCEABLE_RULE_KEYS.has(k));
+
+    if (unknownOrder.length || unknownRules.length) {
+      selectable = false;
+      unavailableReason = "Some advertised institutional effects are not yet enforced in multiplayer.";
+    }
+
+    const effectsText = [...alt.mechanicalEffects, alt.label].join(" ");
+    if (UNSUPPORTED_MECHANICS.some((re) => re.test(effectsText))) {
+      // Referendum / interlock / hard-core paths need dedicated systems.
+      if (
+        /referendum/i.test(effectsText) ||
+        /interlock/i.test(effectsText) ||
+        /hard[- ]?core/i.test(effectsText)
+      ) {
+        selectable = false;
+        unavailableReason =
+          unavailableReason ??
+          "This alternative needs referendum or entrenchment gameplay that is not available yet.";
+      }
+    }
+
+    // Must have at least one enforceable patch or metric effect to ratify honestly.
+    const hasEnforceable =
+      (orderPatch && Object.keys(orderPatch).length > 0) ||
+      (rulePatch && Object.keys(rulePatch).length > 0) ||
+      (alt.metricEffects && Object.keys(alt.metricEffects).length > 0);
+    if (!hasEnforceable) {
+      selectable = false;
+      unavailableReason =
+        "This alternative has no enforceable order, rule, or metric effects and cannot be ratified.";
+    }
+
+    // Claims without any patch backing specific numeric institutions.
+    if (
+      /48 in-game months|four-year presidential|360 members|three hundred sixty/i.test(effectsText) &&
+      !rulePatch?.assembly_term_years &&
+      !orderPatch
+    ) {
+      selectable = false;
+      unavailableReason =
+        "Advertised institutional change is not wired to live term or seat configuration.";
+    }
+  }
+
+  return {
+    id: alt.id,
+    label: alt.label,
+    proposedClauseText: alt.proposedClauseText,
+    mechanicalEffects: alt.mechanicalEffects,
+    isFounding,
+    selectable: isFounding ? false : selectable,
+    unavailableReason: isFounding ? undefined : unavailableReason,
+    orderPatch,
+    rulePatch,
+    metricEffects: alt.metricEffects,
+    requiresProvincialRatification: true,
+  };
+}
+
+function adaptSubject(subject: ConstitutionChangeSubject): AmendmentSubjectSummary {
+  const valid = clauseExists(subject.articleId, subject.sectionId, subject.targetClauseId);
+  return {
+    id: subject.id,
+    articleId: subject.articleId,
+    sectionId: subject.sectionId,
+    targetClauseId: subject.targetClauseId,
+    subject: subject.subject,
+    foundingAlternativeId: subject.foundingAlternativeId,
+    clauseValid: valid,
+    clauseValidationNote: valid
+      ? undefined
+      : "Target clause id does not match the canonical Constitution document.",
+    alternatives: subject.alternatives.map((a) => assessAlternative(a, subject.foundingAlternativeId)),
+  };
+}
+
+export const AMENDMENT_SUBJECTS: readonly AmendmentSubjectSummary[] =
+  CONSTITUTION_CHANGE_SUBJECTS.map(adaptSubject);
 
 export function amendmentSubjectsByArticle(): Record<string, AmendmentSubjectSummary[]> {
   const map: Record<string, AmendmentSubjectSummary[]> = {};
@@ -147,8 +180,22 @@ export function amendmentSubjectsByArticle(): Record<string, AmendmentSubjectSum
 
 export function findAmendmentAlternative(subjectId: string, alternativeId: string) {
   const subject = AMENDMENT_SUBJECTS.find((s) => s.id === subjectId);
-  if (!subject) return null;
+  if (!subject) {
+    const raw = constitutionSubjectById(subjectId);
+    if (!raw) return null;
+    const adapted = adaptSubject(raw);
+    const alternative = adapted.alternatives.find((a) => a.id === alternativeId);
+    if (!alternative) return null;
+    return { subject: adapted, alternative };
+  }
   const alternative = subject.alternatives.find((a) => a.id === alternativeId);
   if (!alternative) return null;
   return { subject, alternative };
 }
+
+export { CONSTITUTION_CHANGE_SUBJECTS } from "./constitutionChanges";
+export {
+  emptyConstitutionalOrder,
+  amendmentThresholds,
+  type ConstitutionalOrderState,
+} from "./constitutionalOrder";

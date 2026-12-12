@@ -1,83 +1,80 @@
-# Phase 5B.1 — Requirements matrix (honest)
+# Phase 5B.1 — Requirements matrix (post integrity review)
 
-Evidence as of commits through Slice 6 on `master`. **No Render deploy. No production rewind.** Stakeholder review gate.
+Evidence through constitutional / stats / pause / assembly integrity corrections. **No Render deploy. No production rewind.**
 
 ## Locked constraints
 
 | Constraint | Status |
 |---|---|
-| Preserve production DB / Concept D / open registration / admin security / $25 ceiling | Preserved (no deploy this pass) |
-| Never rewind production; never auto-deploy | Ops scripts: pause-only default; rewind gated `ALLOW_WORLD_REWIND=YES` |
-| Push after each vertical slice | Done: ops → timing → NPC → stats → legis/constitution → QA/matrix |
+| Preserve production DB / Concept D / open registration / admin security / $25 ceiling | Preserved |
+| Never rewind production; never auto-deploy | Ops pause uses authoritative freeze; rewind still gated |
 
-## Slice status
-
-| Slice | Status | Evidence |
-|---|---|---|
-| 1 Safe ops pause/cleanup | Done | `scripts/ops-pause-world.mjs`; gated rewind; `npc-bill-cleanup.ts`; commit `23f5cf0` |
-| 2 World timing freeze | Done | `deadline-freeze.ts`; worker 24h cadence; `docs/PAUSE_MUTATION_RULES.md`; commit `f8e2682` |
-| 3 Policy NPC legislation | Done | `npc-introduce.ts` + integrity; commit `e4bae5c` |
-| 4 Economy / statistics | Done | `@lorsain/sim-core` economy; tick-unique observations; charts; `pnpm validate:stats-30y` (3×360); commit `8068e42` |
-| 5 Laws / constitution gameplay | Done | `operative-law.ts`; `/laws` operative; constitutional propose/vote/ratify; commit `acef91f` |
-| 6 Writing + visual QA + matrix | Done | Expanded `check:writing`; `pnpm qa:hemicycle` → `docs/qa/phase5b1/`; this matrix |
-
-## Requirement-by-requirement
-
-### Timing & pause
+## Constitution (Art XII)
 
 | Requirement | Status | Notes |
 |---|---|---|
-| Pause freezes deadlines (tick, elections, legislative, institutional) | Implemented | Snapshot remaining ms; restore on resume |
-| 24h cadence after official start | Implemented | Never snap to midnight UTC |
-| Worker idle while paused | Implemented | No catch-up / NPC / inactivity |
-| Players may act while paused | Implemented | Documented allowlist |
+| Assembly ≥ 2/3 authorized membership (280/420) | Implemented | `constitutional_override` |
+| Ratification by ≥ 13 of 21 Provincial Assemblies | Implemented | Always under founding process; tested |
+| Provincial consent only by sitting governor | Implemented | Unauthorized players rejected |
+| One authoritative consent per province + history | Implemented | `provincialVotes` append-only |
+| NPC provincial decisions (ideology) | Implemented | `processNpcProvincialRatifications` |
+| No fabricated 285-yes Assembly ballots | Implemented | Fabrication path removed; ideology ballots only |
+| NPC Assembly votes ideology-aware | Implemented | `applyNpcInstitutionalBallots` purpose branch |
+| Full original amendment catalogue | Implemented | 21 subjects from `constitutionChanges.ts` |
+| Unavailable alternatives disabled with reason | Implemented | Referendum/interlock/unenforced effects |
+| Clause ids validated vs canon Constitution | Implemented | `clauseValid` against document.articles |
+| Operative clause text + public prior-text record | Implemented | `clauseTexts` + `constitutionalClauseRecord` |
+| Enforce patches / rules on ratification | Implemented | order + rule patches + metrics |
+| Do not invent Art XII contradictions | Implemented | Founding process remains 2/3+13 until amended |
 
-### Legislature
-
-| Requirement | Status | Notes |
-|---|---|---|
-| Catalogue drafting + constitutionality | Implemented | Introduce + amend |
-| Enactment updates operative options | Implemented | `currentProvisionOptions` + history |
-| `/laws` shows operative stack | Implemented | |
-| Amendment replace-by-provisionId | Implemented | |
-| NPC policy-driven bills | Implemented | Ideology/salience/feasibility; caps |
-| Economy effects from enacted catalogue | Implemented | `pendingEconomyPolicy` → monthly step |
-
-### Constitution
+## Statistics (§14)
 
 | Requirement | Status | Notes |
 |---|---|---|
-| Full text browser | Implemented | |
-| Propose curated amendment | Implemented | Assembly supermajority institutional vote |
-| Provincial ratification when required | Implemented | Majority of provinces |
-| Apply order patches | Adapted | Curated subjects with patches; full `.orig` set deferred |
-| Referenda / full original subject set | Deferred | Listed in parity doc |
+| National/provincial/sector economy foundation | Implemented | |
+| Realistic units (GDP, unemployment %, inflation %, debt, crime, …) | Implemented | Derived from baselines + indexes |
+| Recoverable exactly-once monthly processing | Implemented | pending ledger + row lock; tested |
+| Concurrent metadata protection | Implemented | `FOR UPDATE` on stats/pause/tick/metadata helpers |
+| Historical charts + province picker | Implemented | `/statistics` prefers realistic series |
 
-### Statistics (§14)
-
-| Requirement | Status | Notes |
-|---|---|---|
-| Real economy monthly engine | Implemented | National + 21 provinces + 6 sectors |
-| Deterministic RNG | Implemented | `worldId:tickIndex` |
-| Tick-integrity observation writes | Implemented | Unique includes `tick_index`; transactional |
-| Derived service outcomes | Implemented | Healthcare/education/safety/etc. |
-| Historical charts + province picker | Implemented | `/statistics` |
-| Constituency/municipal rows | Unavailable | Marked in registry |
-| 30y multi-seed validation | Pass | `pnpm validate:stats-30y` |
-
-### Writing / visual
+## Pause
 
 | Requirement | Status | Notes |
 |---|---|---|
-| Writing gate covers API/worker/db/player strings + placeholders | Implemented | `pnpm check:writing` |
-| Hemicycle screenshots | Captured | `docs/qa/phase5b1/` (Speaker dais present; center-seat label selector may differ) |
+| Allow registration, character creation, communication, browsing, admin | Documented + gated | |
+| Block competitive political actions | Implemented | introduce, ballot, whip, cabinet, candidacy, court, constitution, presidential review |
+| Full deadline freeze (admin = ops) | Implemented | `pauseWorldAuthoritative` |
+| Worker cannot overwrite pause with stale meta | Implemented | Tick claim re-reads under lock |
+| Inactivity excludes paused time | Implemented | `cumulativePausedMs` + in-progress pause |
 
-## Explicit non-goals (this pass)
+## Assembly UI
 
-- Auto-deploy / inviting external beta players
-- Claiming full original single-player parity where marked deferred/unavailable
-- Running rewind or destructive cleanup against production
+| Requirement | Status | Notes |
+|---|---|---|
+| Chamber + leadership side by side; full-width directory | Implemented | |
+| Paginated members; party + district filters | Implemented | |
+| District labels not raw C-codes | Implemented | `District N · Province` |
+| Bill titles above short codes | Implemented | |
+| Hide placeholder NPC bills from chamber snapshot | Implemented | |
 
-## Stakeholder stop
+## Writing
 
-Ready for review. Do not deploy until approved.
+| Requirement | Status | Notes |
+|---|---|---|
+| Mechanical `pnpm check:writing` | Pass | 265 files |
+| Manual review of player-facing surfaces | Partial | Constitution/API pause errors plain language; assembly filter label cleaned; catalogue em dashes removed. Stakeholder spot-check still advised on live notifications/news. |
+
+## Verification
+
+| Item | Status |
+|---|---|
+| Constitution integrity tests | `constitution.integrity.test.ts` (6 passing) |
+| Pause / stats integrity tests | `pause-stats.integrity.test.ts` (5 passing) |
+| Stats 30y multi-seed | `pnpm validate:stats-30y` OK |
+| Screenshots | `docs/qa/phase5b1/` via `pnpm qa:hemicycle` |
+
+## Explicit non-goals this pass
+
+- Auto-deploy / external beta invites
+- Production cleanup / rewind
+- Full referendum / entrenchment interlock gameplay (alternatives disabled until enforced)

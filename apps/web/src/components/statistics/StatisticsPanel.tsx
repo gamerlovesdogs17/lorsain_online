@@ -15,6 +15,25 @@ type Observation = {
 type Point = { gameDate: string; tickIndex: number; value: number };
 
 const LABELS: Record<string, { label: string; unit: string }> = {
+  gdp: { label: "Gross domestic product", unit: "billion currency" },
+  gdp_growth: { label: "Real GDP growth", unit: "% YoY" },
+  unemployment_rate: { label: "Unemployment rate", unit: "%" },
+  inflation_rate: { label: "Consumer price inflation", unit: "% YoY" },
+  gdp_per_capita: { label: "GDP per capita", unit: "currency" },
+  household_income: { label: "Median household income", unit: "currency" },
+  poverty_rate: { label: "Poverty rate", unit: "%" },
+  gov_revenue: { label: "Government revenue", unit: "billion currency" },
+  gov_expenditure: { label: "Government expenditure", unit: "billion currency" },
+  budget_balance: { label: "Budget balance", unit: "billion currency" },
+  national_debt: { label: "National debt", unit: "billion currency" },
+  population: { label: "Population", unit: "millions" },
+  violent_crime_rate: { label: "Violent crime rate", unit: "per 100k" },
+  property_crime_rate: { label: "Property crime rate", unit: "per 100k" },
+  homicide_rate: { label: "Homicide rate", unit: "per 100k" },
+  life_expectancy: { label: "Life expectancy", unit: "years" },
+  educational_attainment: { label: "Tertiary attainment", unit: "%" },
+  housing_affordability: { label: "Housing affordability", unit: "ratio" },
+  carbon_emissions: { label: "Carbon emissions", unit: "Mt" },
   output: { label: "Economic output index", unit: "index" },
   employment: { label: "Employment index", unit: "index" },
   price: { label: "Price level index", unit: "index" },
@@ -32,7 +51,31 @@ const LABELS: Record<string, { label: string; unit: string }> = {
   conditions: { label: "Conditions index", unit: "index" },
 };
 
-const CHART_INDICATORS = ["output", "employment", "price", "confidence", "housing"];
+const CHART_INDICATORS = [
+  "gdp_growth",
+  "unemployment_rate",
+  "inflation_rate",
+  "gdp",
+  "national_debt",
+];
+
+const PRIMARY_TABLE = [
+  "gdp",
+  "gdp_growth",
+  "unemployment_rate",
+  "inflation_rate",
+  "gdp_per_capita",
+  "household_income",
+  "poverty_rate",
+  "budget_balance",
+  "national_debt",
+  "population",
+  "violent_crime_rate",
+  "life_expectancy",
+  "educational_attainment",
+  "housing_affordability",
+  "carbon_emissions",
+];
 
 function Sparkline({ points, stroke }: { points: Point[]; stroke: string }) {
   if (points.length < 2) {
@@ -64,7 +107,7 @@ export function StatisticsPanel({ baseline }: Props) {
   const [geographyId, setGeographyId] = useState("TER");
   const [geographyLevel, setGeographyLevel] = useState("national");
   const [provinces, setProvinces] = useState<string[]>([]);
-  const [chartIndicator, setChartIndicator] = useState("output");
+  const [chartIndicator, setChartIndicator] = useState("gdp_growth");
 
   const national = (baseline.national ?? {}) as Record<string, number>;
   const keyMap: Record<string, string> = {
@@ -108,7 +151,9 @@ export function StatisticsPanel({ baseline }: Props) {
 
   const display =
     rows.length > 0
-      ? rows
+      ? PRIMARY_TABLE.map((id) => rows.find((r) => r.indicator === id)).filter(
+          (r): r is Observation => Boolean(r),
+        )
       : Object.entries(national)
           .filter(([, v]) => typeof v === "number")
           .map(([k, v]) => {

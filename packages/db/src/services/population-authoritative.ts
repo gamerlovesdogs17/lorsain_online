@@ -34,6 +34,7 @@ import {
   partyMemberships,
   politicians,
   presidentialTerms,
+  worldState,
   type PoliticianActivityStatus,
 } from "../schema";
 
@@ -873,8 +874,30 @@ export async function onHumanTemporaryInactivity(
     .where(and(eq(politicians.id, opts.politicianId), eq(politicians.isNpc, false)));
 }
 
-function inactivityCutoff(realDays: number, now: Date): Date {
-  return new Date(now.getTime() - realDays * 86_400_000);
+function inactivityCutoff(realDays: number, now: Date, cumulativePausedMs = 0): Date {
+  // Paused real time does not count toward inactivity windows.
+  const paused = Number.isFinite(cumulativePausedMs) ? Math.max(0, cumulativePausedMs) : 0;
+  return new Date(now.getTime() - realDays * 86_400_000 - paused);
+}
+
+async function readCumulativePausedMs(db: PopulationDb): Promise<number> {
+  const rows = await db.select({ metadata: worldState.metadata }).from(worldState).limit(1);
+  const meta =
+    rows[0]?.metadata && typeof rows[0].metadata === "object"
+      ? (rows[0].metadata as Record<string, unknown>)
+      : {};
+  const stored =
+    typeof meta.cumulativePausedMs === "number" && Number.isFinite(meta.cumulativePausedMs)
+      ? meta.cumulativePausedMs
+      : 0;
+  // Include an in-progress pause so timers do not advance while frozen.
+  if (meta.paused === true && typeof meta.pausedAt === "string") {
+    const started = Date.parse(meta.pausedAt);
+    if (Number.isFinite(started)) {
+      return stored + Math.max(0, Date.now() - started);
+    }
+  }
+  return stored;
 }
 
 type IdleHumanRow = {
@@ -923,7 +946,8 @@ export async function processInactivityNotices(
   now: Date = new Date(),
 ): Promise<{ noticed: number; markedInactive: number }> {
   const days = WORLD_CONFIG.population.inactivityNoticeRealDays;
-  const cutoff = inactivityCutoff(days, now);
+  const pausedMs = await readCumulativePausedMs(db);
+  const cutoff = inactivityCutoff(days, now, pausedMs);
   const idle = await listIdleOwnedHumans(db, cutoff);
   let noticed = 0;
   let markedInactive = 0;
@@ -986,7 +1010,8 @@ export async function processInactivityRetirements(
   now: Date = new Date(),
 ): Promise<{ retired: number }> {
   const days = WORLD_CONFIG.population.inactivityRetirementRealDays;
-  const cutoff = inactivityCutoff(days, now);
+  const pausedMs = await readCumulativePausedMs(db);
+  const cutoff = inactivityCutoff(days, now, pausedMs);
   const idle = await listIdleOwnedHumans(db, cutoff);
   let retired = 0;
 

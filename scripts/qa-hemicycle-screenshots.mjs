@@ -19,22 +19,33 @@ const browser = await chromium.launch();
 const page = await browser.newPage();
 const manifest = [];
 
-for (const vp of viewports) {
-  await page.setViewportSize({ width: vp.width, height: vp.height });
-  await page.goto(`${BASE}/assembly`, { waitUntil: "networkidle", timeout: 60_000 });
-  await page.waitForTimeout(500);
-  const file = path.join(outDir, `assembly-chamber-${vp.name}.png`);
-  await page.screenshot({ path: file, fullPage: true });
-  const hasCenterLabel = await page.locator("text=Assembly seats").count();
-  const hasDais = await page.locator("text=Speaker").count();
-  manifest.push({
-    route: "/assembly",
-    viewport: vp.name,
-    file: path.relative(root, file).replaceAll("\\", "/"),
-    centerSeatLabelPresent: hasCenterLabel > 0,
-    speakerDaisPresent: hasDais > 0,
-  });
-  console.log(`assembly@${vp.name} centerLabel=${hasCenterLabel} dais=${hasDais}`);
+const routes = [
+  { path: "/assembly", prefix: "assembly-chamber" },
+  { path: "/statistics", prefix: "statistics" },
+];
+
+for (const route of routes) {
+  for (const vp of viewports) {
+    await page.setViewportSize({ width: vp.width, height: vp.height });
+    await page.goto(`${BASE}${route.path}`, { waitUntil: "networkidle", timeout: 60_000 });
+    await page.waitForTimeout(700);
+    const file = path.join(outDir, `${route.prefix}-${vp.name}.png`);
+    await page.screenshot({ path: file, fullPage: true });
+    const hasDais = await page.locator("text=Speaker").count();
+    const hasGdp = await page.locator("text=Gross domestic product").count();
+    const hasDirectory = await page.locator("text=Membership directory").count();
+    manifest.push({
+      route: route.path,
+      viewport: vp.name,
+      file: path.relative(root, file).replaceAll("\\", "/"),
+      speakerDaisPresent: hasDais > 0,
+      membershipDirectoryPresent: hasDirectory > 0,
+      gdpLabelPresent: hasGdp > 0,
+    });
+    console.log(
+      `${route.path}@${vp.name} dais=${hasDais} directory=${hasDirectory} gdp=${hasGdp}`,
+    );
+  }
 }
 
 fs.writeFileSync(

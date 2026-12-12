@@ -12,6 +12,7 @@ export default defineConfig({
   },
   resolve: {
     alias: {
+      "@lorsain/sim-core/economy": path.resolve(root, "../sim-core/src/economy/index.ts"),
       "@lorsain/sim-core": path.resolve(root, "../sim-core/src/index.ts"),
       "@lorsain/content/thresholds": path.resolve(root, "../content/src/thresholds.ts"),
       "@lorsain/content/world-config": path.resolve(root, "../content/src/world-config.ts"),
@@ -19,6 +20,22 @@ export default defineConfig({
       "@lorsain/content/geography": path.resolve(root, "../content/src/geography.ts"),
       "@lorsain/content/scenario": path.resolve(root, "../content/src/scenario.ts"),
       "@lorsain/content/starting-figures": path.resolve(root, "../content/src/starting-figures.ts"),
+      "@lorsain/content/economy/terena-2028": path.resolve(
+        root,
+        "../content/terena/terena_economy_2028.json",
+      ),
+      "@lorsain/content/constitution/amendments": path.resolve(
+        root,
+        "../content/src/constitution/amendment-catalogue.ts",
+      ),
+      "@lorsain/content/constitution/order": path.resolve(
+        root,
+        "../content/src/constitution/constitutionalOrder.ts",
+      ),
+      "@lorsain/content/constitution/changes": path.resolve(
+        root,
+        "../content/src/constitution/constitutionChanges.ts",
+      ),
     },
   },
 });

@@ -3,7 +3,7 @@
  * While paused: players may still act; NPCs and time do not advance.
  * Institutional deadlines freeze remaining real time and restore on resume.
  */
-import { and, eq, inArray, isNull, ne } from "drizzle-orm";
+import { and, eq, inArray, isNull, ne, sql } from "drizzle-orm";
 import type { Database } from "../index";
 import {
   auditLog,
@@ -268,20 +268,20 @@ async function applyDeadlineFreeze(
   }
 }
 
-export async function pauseWorld(
+/** Shared authoritative pause (full deadline freeze). Used by admin UI and ops script. */
+export async function pauseWorldAuthoritative(
   db: Database,
-  actor: AdminActor,
-  opts: { reason: string },
+  opts: { reason: string; actorAccountId?: string | null; eventType?: string },
 ) {
-  if (!isAdminRole(actor.role)) throw new AdminDeniedError("Admin only");
   if (!opts.reason.trim()) throw new AdminDeniedError("Reason required", 400);
 
   return db.transaction(async (tx) => {
+    await tx.execute(sql`select id from world_state limit 1 for update`);
     const row = (await tx.select().from(worldState).limit(1))[0];
     if (!row) throw new AdminDeniedError("World not initialized", 503);
     const meta = readMeta(row.metadata);
     if (meta.paused === true) {
-      return { ok: true as const, alreadyPaused: true as const };
+      return { ok: true as const, alreadyPaused: true as const, freezeCount: 0 };
     }
 
     const now = Date.now();
@@ -294,13 +294,26 @@ export async function pauseWorld(
 
     await tx.update(worldState).set({ metadata: meta }).where(eq(worldState.id, row.id));
     await tx.insert(auditLog).values({
-      eventType: "admin.world_paused",
-      actorAccountId: actor.id,
+      eventType: opts.eventType ?? "admin.world_paused",
+      actorAccountId: opts.actorAccountId ?? null,
       targetEntity: "world_state",
       targetId: row.id,
       payload: { reason: opts.reason.trim(), freezeKeys: Object.keys(freeze).length },
     });
     return { ok: true as const, alreadyPaused: false as const, freezeCount: Object.keys(freeze).length };
+  });
+}
+
+export async function pauseWorld(
+  db: Database,
+  actor: AdminActor,
+  opts: { reason: string },
+) {
+  if (!isAdminRole(actor.role)) throw new AdminDeniedError("Admin only");
+  return pauseWorldAuthoritative(db, {
+    reason: opts.reason,
+    actorAccountId: actor.id,
+    eventType: "admin.world_paused",
   });
 }
 
@@ -313,6 +326,7 @@ export async function resumeWorld(
   if (!opts.reason.trim()) throw new AdminDeniedError("Reason required", 400);
 
   return db.transaction(async (tx) => {
+    await tx.execute(sql`select id from world_state limit 1 for update`);
     const row = (await tx.select().from(worldState).limit(1))[0];
     if (!row) throw new AdminDeniedError("World not initialized", 503);
     const meta = readMeta(row.metadata);
@@ -321,6 +335,16 @@ export async function resumeWorld(
     }
 
     const now = Date.now();
+    const pausedAtMs =
+      typeof meta.pausedAt === "string" ? Date.parse(meta.pausedAt) : Number.NaN;
+    const priorPausedMs =
+      typeof meta.cumulativePausedMs === "number" && Number.isFinite(meta.cumulativePausedMs)
+        ? meta.cumulativePausedMs
+        : 0;
+    if (Number.isFinite(pausedAtMs) && pausedAtMs <= now) {
+      meta.cumulativePausedMs = priorPausedMs + (now - pausedAtMs);
+    }
+
     const freeze =
       meta.deadlineFreeze && typeof meta.deadlineFreeze === "object"
         ? (meta.deadlineFreeze as Record<string, number>)

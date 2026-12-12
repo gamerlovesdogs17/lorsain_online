@@ -255,42 +255,58 @@ async function maybeAdvanceScheduledTick(): Promise<{
     ? nextTickDuePlus24h(meta.nextTickDueAt ?? null, now.getTime())
     : nextScheduledTickAfter(now).toISOString();
 
-  const claimed = await db
-    .update(worldState)
-    .set({
-      tickIndex: nextTick,
-      gameDate: nextDate,
-      lastTickAt: now.toISOString(),
-      metadata: {
-        ...meta,
-        worldInitialized: true,
-        tickLockHolder: WORKER_ID,
-        tickLockUntil: lockUntil,
-        nextTickDueAt: nextDue,
-        lastTickWorker: WORKER_ID,
-      },
-    })
-    .where(and(eq(worldState.id, ws.id), eq(worldState.tickIndex, ws.tickIndex)))
-    .returning({ tickIndex: worldState.tickIndex, gameDate: worldState.gameDate });
+  // Re-read under transaction so a concurrent pause cannot be overwritten by stale meta.
+  const claimed = await db.transaction(async (tx) => {
+    await tx.execute(sql`select id from world_state where id = ${ws.id} for update`);
+    const fresh = (await tx.select().from(worldState).where(eq(worldState.id, ws.id)).limit(1))[0];
+    if (!fresh) return null;
+    const freshMeta = readMeta(fresh.metadata) as TickMeta;
+    if (freshMeta.paused === true) return { paused: true as const };
+    if (fresh.tickIndex !== ws.tickIndex) return { lost: true as const };
 
-  if (!claimed[0]) {
+    const nextMeta = {
+      ...freshMeta,
+      worldInitialized: true,
+      tickLockHolder: WORKER_ID,
+      tickLockUntil: lockUntil,
+      nextTickDueAt: nextDue,
+      lastTickWorker: WORKER_ID,
+      // Mark stats pending until observation write commits for this tick.
+      pendingStatisticsTick: nextTick,
+      pendingStatisticsGameDate: nextDate,
+    };
+
+    const [row] = await tx
+      .update(worldState)
+      .set({
+        tickIndex: nextTick,
+        gameDate: nextDate,
+        lastTickAt: now.toISOString(),
+        metadata: nextMeta,
+      })
+      .where(and(eq(worldState.id, fresh.id), eq(worldState.tickIndex, fresh.tickIndex)))
+      .returning({ tickIndex: worldState.tickIndex, gameDate: worldState.gameDate });
+    return row ? { advanced: true as const, ...row } : { lost: true as const };
+  });
+
+  if (!claimed || "paused" in claimed) {
+    return { advanced: false, reason: "world_paused" };
+  }
+  if ("lost" in claimed) {
     return { advanced: false, reason: "lost_race" };
   }
 
-  // Exactly-once stats for this tick (inside the successful advance path).
-  try {
-    const { advanceStatisticsForTick } = await import(
-      "@lorsain/db/services/statistics-authoritative"
-    );
-    await advanceStatisticsForTick(db, claimed[0].tickIndex, claimed[0].gameDate);
-  } catch (err) {
-    console.warn("[sim-worker] statistics advance for tick failed", claimed[0].tickIndex, err);
-  }
+  const { advanceStatisticsForTick, recoverPendingStatistics } = await import(
+    "@lorsain/db/services/statistics-authoritative"
+  );
+  // Recover any earlier interrupted month before writing this one.
+  await recoverPendingStatistics(db);
+  await advanceStatisticsForTick(db, claimed.tickIndex, claimed.gameDate);
 
   return {
     advanced: true,
-    tickIndex: claimed[0].tickIndex,
-    gameDate: claimed[0].gameDate,
+    tickIndex: claimed.tickIndex,
+    gameDate: claimed.gameDate,
   };
 }
 
@@ -492,6 +508,11 @@ async function processExecutiveMaintenance() {
   await ensureDefaultPortfolios(db);
   const assumptions = await applyDuePresidentialAssumptions(db);
   const institutionalResolved = await resolveDueInstitutionalVotes(db);
+  const { resolveDueConstitutionalVotes } = await import(
+    "@lorsain/db/services/constitution"
+  );
+  const constitutional = await resolveDueConstitutionalVotes(db);
+  void constitutional;
 
   const awaiting = await db
     .select({ id: bills.id })

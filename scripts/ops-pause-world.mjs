@@ -1,14 +1,16 @@
 #!/usr/bin/env node
 /**
  * Safe ops: pause the current world without changing calendar, tick, or history.
+ * Uses the same authoritative deadline-freeze path as admin pauseWorld.
  *
  *   DATABASE_URL=... node scripts/ops-pause-world.mjs
  *   DATABASE_URL=... REASON="maintenance" node scripts/ops-pause-world.mjs
- *
- * Does NOT rewind game_date or tick_index. Prefer this over ops:rewind-paused.
  */
-import postgres from "postgres";
+import { createRequire } from "node:module";
+import path from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const url = process.env.DATABASE_URL;
 if (!url) {
   console.error("DATABASE_URL required");
@@ -19,73 +21,44 @@ const reason =
   (process.env.REASON ?? "Ops pause (calendar preserved)").trim() ||
   "Ops pause (calendar preserved)";
 
-const sql = postgres(url, { max: 1 });
-
-const before = await sql`
-  select id, game_date, tick_index, metadata from world_state limit 1
-`;
-
-if (!before[0]) {
-  console.error("No world_state row");
-  await sql.end();
-  process.exit(1);
+try {
+  const { register } = await import("tsx/esm/api");
+  register();
+} catch {
+  /* tsx may already be active via pnpm exec */
 }
 
-const meta = { ...(before[0].metadata ?? {}) };
-const alreadyPaused = meta.paused === true;
-const now = Date.now();
-const freeze = { ...(meta.deadlineFreeze && typeof meta.deadlineFreeze === "object" ? meta.deadlineFreeze : {}) };
+const { createDb } = await import(
+  pathToFileURL(path.join(root, "packages/db/src/index.ts")).href
+);
+const { pauseWorldAuthoritative, getWorldTiming } = await import(
+  pathToFileURL(path.join(root, "packages/db/src/services/world-timing-authoritative.ts")).href
+);
 
-if (!alreadyPaused) {
-  if (typeof meta.nextTickDueAt === "string") {
-    freeze["tick:next"] = Math.max(0, new Date(meta.nextTickDueAt).getTime() - now);
-  }
-  meta.paused = true;
-  meta.pausedAt = new Date(now).toISOString();
-  meta.pauseReason = reason;
-  meta.deadlineFreeze = freeze;
-}
-
-await sql.begin(async (tx) => {
-  if (!alreadyPaused) {
-    await tx`
-      update world_state
-      set metadata = ${sql.json(meta)}
-      where id = ${before[0].id}
-    `;
-  }
-  await tx`
-    insert into audit_log (event_type, actor_account_id, target_entity, target_id, payload)
-    values (
-      'admin.world_paused_ops',
-      null,
-      'world_state',
-      ${before[0].id},
-      ${sql.json({
-        reason,
-        alreadyPaused,
-        gameDate: before[0].game_date,
-        tickIndex: before[0].tick_index,
-        freeze: alreadyPaused ? meta.deadlineFreeze ?? {} : freeze,
-      })}
-    )
-  `;
+const db = createDb(url);
+const before = await getWorldTiming(db);
+const result = await pauseWorldAuthoritative(db, {
+  reason,
+  actorAccountId: null,
+  eventType: "admin.world_paused_ops",
 });
+const after = await getWorldTiming(db);
 
 console.log(
   JSON.stringify(
     {
       ok: true,
-      alreadyPaused,
-      paused: true,
-      gameDate: before[0].game_date,
-      tickIndex: before[0].tick_index,
-      reason,
-      calendarPreserved: true,
+      alreadyPaused: result.alreadyPaused,
+      paused: after.paused,
+      freezeCount: result.freezeCount,
+      gameDate: after.gameDate,
+      tickIndex: after.tickIndex,
+      beforePaused: before.paused,
     },
     null,
     2,
   ),
 );
 
-await sql.end();
+process.exit(0);
+void createRequire;

@@ -175,6 +175,9 @@ export async function introduceBill(
     metadata?: Record<string, unknown>;
   },
 ) {
+  const { assertNotPausedForCompetitiveAction } = await import("./pause-action-gate");
+  const pauseGate = await assertNotPausedForCompetitiveAction(db, "introduce_bill");
+  if (!pauseGate.ok) return { ok: false as const, error: pauseGate.error };
   if (!(await isSittingMember(db, opts.politicianId))) {
     return { ok: false as const, error: "Only sitting Assembly members may introduce bills" };
   }
@@ -281,6 +284,9 @@ export async function scheduleFloor(
   db: Database,
   opts: { billId: string },
 ) {
+  const { assertNotPausedForCompetitiveAction } = await import("./pause-action-gate");
+  const pauseGate = await assertNotPausedForCompetitiveAction(db, "schedule_floor");
+  if (!pauseGate.ok) return { ok: false as const, error: pauseGate.error };
   const bill = (await db.select().from(bills).where(eq(bills.id, opts.billId)).limit(1))[0];
   if (!bill || !canTransition(bill.status, "floor")) {
     // Allow introduced → floor when committees deferred in MVP fixture
@@ -318,6 +324,9 @@ export async function openLegislativeVote(
     openedByPoliticianId?: string;
   },
 ) {
+  const { assertNotPausedForCompetitiveAction } = await import("./pause-action-gate");
+  const pauseGate = await assertNotPausedForCompetitiveAction(db, "open_legislative_vote");
+  if (!pauseGate.ok) return { ok: false as const, error: pauseGate.error };
   const opensAt = opts.opensAt ?? new Date();
 
   try {
@@ -346,7 +355,7 @@ export async function openLegislativeVote(
           return { ok: false as const, error: "Bill not amendable in current status" };
         }
         if (!opts.amendmentId) {
-          return { ok: false as const, error: "amendmentId required for amendment votes" };
+          return { ok: false as const, error: "An amendment reference is required for amendment votes" };
         }
       } else {
         // passage
@@ -444,6 +453,9 @@ export async function castLegislativeBallot(
     vote: "yes" | "no" | "abstain";
   },
 ) {
+  const { assertNotPausedForCompetitiveAction } = await import("./pause-action-gate");
+  const pauseGate = await assertNotPausedForCompetitiveAction(db, "cast_legislative_ballot");
+  if (!pauseGate.ok) return { ok: false as const, error: pauseGate.error };
   if (!(await isSittingMember(db, opts.politicianId))) {
     return { ok: false as const, error: "Not a sitting member" };
   }
@@ -789,6 +801,9 @@ export async function presidentialReview(
     allowNpc?: boolean;
   },
 ) {
+  const { assertNotPausedForCompetitiveAction } = await import("./pause-action-gate");
+  const pauseGate = await assertNotPausedForCompetitiveAction(db, "presidential_review");
+  if (!pauseGate.ok) return { ok: false as const, error: pauseGate.error };
   const bill = (await db.select().from(bills).where(eq(bills.id, opts.billId)).limit(1))[0];
   if (!bill || bill.status !== "passed_assembly") {
     return { ok: false as const, error: "Bill not awaiting presidential review" };
@@ -934,6 +949,9 @@ export async function issueWhip(
     note?: string;
   },
 ) {
+  const { assertNotPausedForCompetitiveAction } = await import("./pause-action-gate");
+  const pauseGate = await assertNotPausedForCompetitiveAction(db, "whip_instruction");
+  if (!pauseGate.ok) return { ok: false as const, error: pauseGate.error };
   const mem = await db
     .select()
     .from(partyMemberships)

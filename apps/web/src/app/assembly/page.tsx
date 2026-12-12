@@ -27,6 +27,14 @@ type Snapshot = {
   bills: { id: string; shortCode: string; title: string; statusLabel: string }[];
 };
 
+type MemberRow = {
+  fullName: string;
+  slug: string;
+  constituencyId: string | null;
+  constituencyLabel: string | null;
+  partyShort: string | null;
+};
+
 function statusLabel(raw: string): string {
   return raw.replaceAll("_", " ").replace(/\b\w/g, (c) => c.toUpperCase());
 }
@@ -35,9 +43,11 @@ export default function AssemblyPage() {
   const [snap, setSnap] = useState<Snapshot | null>(null);
   const [selectedParty, setSelectedParty] = useState<string | null>(null);
   const [memberQ, setMemberQ] = useState("");
-  const [members, setMembers] = useState<
-    { fullName: string; slug: string; constituencyId: string | null; partyShort: string | null }[]
-  >([]);
+  const [constituencyFilter, setConstituencyFilter] = useState("");
+  const [page, setPage] = useState(1);
+  const [total, setTotal] = useState(0);
+  const [members, setMembers] = useState<MemberRow[]>([]);
+  const pageSize = 40;
 
   useEffect(() => {
     fetch("/api/assembly/snapshot")
@@ -47,31 +57,43 @@ export default function AssemblyPage() {
   }, []);
 
   useEffect(() => {
+    setPage(1);
+  }, [memberQ, selectedParty, constituencyFilter]);
+
+  useEffect(() => {
     const params = new URLSearchParams({
       q: memberQ,
-      pageSize: "30",
+      page: String(page),
+      pageSize: String(pageSize),
       office: "Assembly",
     });
     if (selectedParty) params.set("party", selectedParty);
+    if (constituencyFilter.trim()) params.set("constituency", constituencyFilter.trim());
     fetch(`/api/politicians/search?${params}`)
       .then((r) => r.json())
       .then((d) => {
+        setTotal(Number(d.total ?? d.results?.length ?? 0));
         setMembers(
-          (d.results ?? []).map((r: {
-            fullName: string;
-            slug: string;
-            constituencyId: string | null;
-            party: { short: string | null } | null;
-          }) => ({
-            fullName: r.fullName,
-            slug: r.slug,
-            constituencyId: r.constituencyId,
-            partyShort: r.party?.short ?? null,
-          })),
+          (d.results ?? []).map(
+            (r: {
+              fullName: string;
+              slug: string;
+              constituencyId: string | null;
+              constituencyLabel?: string | null;
+              districtLabel?: string | null;
+              party: { short: string | null } | null;
+            }) => ({
+              fullName: r.fullName,
+              slug: r.slug,
+              constituencyId: r.constituencyId,
+              constituencyLabel: r.constituencyLabel ?? r.districtLabel ?? null,
+              partyShort: r.party?.short ?? null,
+            }),
+          ),
         );
       })
       .catch(() => setMembers([]));
-  }, [memberQ, selectedParty]);
+  }, [memberQ, selectedParty, constituencyFilter, page]);
 
   const hemicycleParties = useMemo(
     () => (snap?.parties ?? []).map((p) => ({ id: p.short, color: p.color, seats: p.seats })),
@@ -88,6 +110,7 @@ export default function AssemblyPage() {
 
   const largest = snap.parties[0];
   const selected = snap.parties.find((p) => p.short === selectedParty) ?? null;
+  const pageCount = Math.max(1, Math.ceil(total / pageSize));
 
   return (
     <GameShell gameDateLabel={snap.gameDateLabel}>
@@ -108,10 +131,7 @@ export default function AssemblyPage() {
           </div>
           {hemicycleParties.length > 0 ? (
             <div className="lo-hemicycle-container">
-              <Hemicycle
-                parties={hemicycleParties}
-                onSelectParty={(id) => setSelectedParty(id)}
-              />
+              <Hemicycle parties={hemicycleParties} onSelectParty={(id) => setSelectedParty(id)} />
             </div>
           ) : (
             <p className="lo-stage-note">Assembly seats are not available yet.</p>
@@ -190,9 +210,9 @@ export default function AssemblyPage() {
                 <li key={b.id} className="lo-agenda-item">
                   <span className="lo-agenda-kind">{statusLabel(b.statusLabel)}</span>
                   <Link href={`/assembly/bills/${b.id}`} className="lo-agenda-title">
-                    {b.shortCode}
+                    {b.title}
                   </Link>
-                  <span className="lo-agenda-detail">{b.title}</span>
+                  <span className="lo-agenda-detail">{b.shortCode}</span>
                 </li>
               ))}
               {snap.bills.length === 0 ? (
@@ -200,36 +220,90 @@ export default function AssemblyPage() {
               ) : null}
             </ul>
           </section>
-
-          <section className="lo-agenda-panel">
-            <h2 className="lo-agenda-heading">Members</h2>
-            <label className="lo-field">
-              <span>Search</span>
-              <input
-                className="lo-input"
-                value={memberQ}
-                onChange={(e) => setMemberQ(e.target.value)}
-                aria-label="Search members by name"
-              />
-            </label>
-            <ul className="lo-agenda-list">
-              {members.map((m) => (
-                <li key={m.slug} className="lo-agenda-item">
-                  <Link href={`/politicians/${m.slug}`} className="lo-agenda-title">
-                    {m.fullName}
-                  </Link>
-                  <span className="lo-agenda-detail">
-                    {[m.partyShort, m.constituencyId].filter(Boolean).join(" · ") || "Independent"}
-                  </span>
-                </li>
-              ))}
-              {members.length === 0 ? (
-                <li className="lo-agenda-empty">No members matched.</li>
-              ) : null}
-            </ul>
-          </section>
         </aside>
       </div>
+
+      <section className="lo-card" style={{ marginTop: 18 }}>
+        <h2 style={{ fontSize: "1.05rem", marginBottom: 8 }}>Membership directory</h2>
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
+            gap: 10,
+            marginBottom: 12,
+          }}
+        >
+          <label className="lo-field">
+            <span>Search</span>
+            <input
+              className="lo-input"
+              value={memberQ}
+              onChange={(e) => setMemberQ(e.target.value)}
+              aria-label="Search members by name"
+            />
+          </label>
+          <label className="lo-field">
+            <span>Party</span>
+            <select
+              className="lo-input"
+              value={selectedParty ?? ""}
+              onChange={(e) => setSelectedParty(e.target.value || null)}
+            >
+              <option value="">All parties</option>
+              {snap.parties.map((p) => (
+                <option key={p.short} value={p.short}>
+                  {p.short} · {p.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="lo-field">
+            <span>District</span>
+            <input
+              className="lo-input"
+              value={constituencyFilter}
+              onChange={(e) => setConstituencyFilter(e.target.value)}
+              aria-label="Filter by district number or province"
+            />
+          </label>
+        </div>
+        <ul className="lo-agenda-list">
+          {members.map((m) => (
+            <li key={m.slug} className="lo-agenda-item">
+              <Link href={`/politicians/${m.slug}`} className="lo-agenda-title">
+                {m.fullName}
+              </Link>
+              <span className="lo-agenda-detail">
+                {[m.partyShort, m.constituencyLabel].filter(Boolean).join(" · ") || "Independent"}
+              </span>
+            </li>
+          ))}
+          {members.length === 0 ? (
+            <li className="lo-agenda-empty">No members matched.</li>
+          ) : null}
+        </ul>
+        <div style={{ display: "flex", gap: 8, alignItems: "center", marginTop: 12 }}>
+          <button
+            type="button"
+            className="lo-btn lo-btn-ghost"
+            disabled={page <= 1}
+            onClick={() => setPage((p) => Math.max(1, p - 1))}
+          >
+            Previous
+          </button>
+          <span style={{ fontSize: "0.85rem", color: "var(--color-text-muted)" }}>
+            Page {page} of {pageCount}
+          </span>
+          <button
+            type="button"
+            className="lo-btn lo-btn-ghost"
+            disabled={page >= pageCount}
+            onClick={() => setPage((p) => p + 1)}
+          >
+            Next
+          </button>
+        </div>
+      </section>
     </GameShell>
   );
 }
