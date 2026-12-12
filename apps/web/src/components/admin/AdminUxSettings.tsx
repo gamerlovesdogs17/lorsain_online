@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 type UxSettings = {
   portraitPublishMode: "require_approval" | "publish_immediate";
   relocationPenaltyEnabled: boolean;
+  relocationPenaltyStrength: number;
 };
 
 export function AdminUxSettings() {
@@ -25,7 +26,7 @@ export function AdminUxSettings() {
     load().catch(() => null);
   }, [load]);
 
-  async function save(patch: Partial<UxSettings>) {
+  async function save(patch: UxSettings) {
     if (!window.confirm("Confirm admin setting change?")) return;
     setPending(true);
     setError(null);
@@ -49,11 +50,13 @@ export function AdminUxSettings() {
     return <p style={{ color: "var(--color-text-muted)" }}>Loading UX settings…</p>;
   }
 
+  const strengthPct = Math.round((settings.relocationPenaltyStrength ?? 0.12) * 100);
+
   return (
     <div className="lo-card">
       <p className="lo-field-hint" style={{ marginTop: 0 }}>
-        Portrait moderation and relocation policy. Changes use locked world metadata updates so they
-        survive worker heartbeats. Relocation penalty stays off unless explicitly enabled.
+        Portrait moderation and relocation policy. Changes use locked world metadata so they survive
+        worker heartbeats. Relocation penalty stays off unless explicitly enabled.
       </p>
       <label className="lo-field">
         <span>Confirm with your password</span>
@@ -89,10 +92,26 @@ export function AdminUxSettings() {
           }
         />
         <span style={{ fontWeight: 400 }}>
-          Enable relocation electoral support penalty (temporary local penalty on next contest in the
-          new home  -  currently documented only; engine hook remains off until this flag is on and
-          sim wiring is confirmed)
+          Enable relocation electoral support penalty (temporary local haircut in the new home until
+          that constituency race resolves)
         </span>
+      </label>
+      <label className="lo-field">
+        <span>Penalty strength ({strengthPct}% haircut, safe range 5–25%)</span>
+        <input
+          type="range"
+          min={5}
+          max={25}
+          step={1}
+          value={strengthPct}
+          disabled={!settings.relocationPenaltyEnabled}
+          onChange={(e) =>
+            setSettings({
+              ...settings,
+              relocationPenaltyStrength: Number(e.target.value) / 100,
+            })
+          }
+        />
       </label>
       <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
         <button

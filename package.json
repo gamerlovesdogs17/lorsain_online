@@ -46,7 +46,9 @@
     "qa:hemicycle": "node scripts/qa-hemicycle-screenshots.mjs",
     "qa:perf": "node scripts/qa-phase1-perf.mjs",
     "qa:phase5d": "node scripts/qa-phase5d-screenshots.mjs",
-    "qa:phase5d-workflows": "node scripts/qa-phase5d-workflows.mjs"
+    "qa:phase5d-workflows": "node scripts/qa-phase5d-workflows.mjs",
+    "qa:phase5e": "node scripts/qa-phase5e-screenshots.mjs",
+    "qa:phase5e-acceptance": "node scripts/qa-phase5e-acceptance.mjs"
   },
   "engines": {
     "node": "22.x",

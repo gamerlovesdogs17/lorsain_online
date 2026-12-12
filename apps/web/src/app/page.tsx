@@ -9,7 +9,6 @@ import { getPublicWorldStatus } from "@/lib/world-status";
 import { getCurrentAccount } from "@/lib/auth-session";
 import { getShellPlayer } from "@/lib/owned-politician";
 import { PoliticalNewsFeed } from "@/components/news/PoliticalNewsFeed";
-import { BeginnerTutorial } from "@/components/onboarding/BeginnerTutorial";
 import { NEXT_ASSEMBLY_ELECTION, NEXT_PRESIDENTIAL_ELECTION } from "@lorsain/content/scenario";
 import { getPresidentRecord, getSittingPresidentId } from "@/lib/executive";
 
@@ -26,19 +25,18 @@ export default async function HomePage() {
   const daysToPres = daysBetween(gameDate, NEXT_PRESIDENTIAL_ELECTION);
   const presidentId = await getSittingPresidentId().catch(() => null);
   const president = await getPresidentRecord(presidentId).catch(() => null);
-
   const yearLabel = formatGameDate(gameDate);
+  const maxSeats = Math.max(...snap.parties.map((p) => p.seats), 1);
 
   return (
     <GameShell gameDateLabel={yearLabel} player={player}>
-      <section className="lo-hero">
-        <div className="lo-hero-inner">
+      <section className="lo-hero-e">
+        <div>
           <p className="lo-eyebrow">Republic of Terena</p>
-          <h1 className="lo-hero-brand">Lorsain Online</h1>
-          <p className="lo-hero-year">{yearLabel}</p>
+          <h1>Lorsain Online</h1>
           <p className="lo-hero-tagline">
-            Persistent multiplayer politics. Run for office, build a party, and shape the republic
-            alongside other players.
+            Persistent multiplayer politics in {CANON_COUNTRY.capital}. Contest seats, lead parties,
+            and govern a living republic.
           </p>
           <div className="lo-hero-cta">
             {account ? (
@@ -55,81 +53,75 @@ export default async function HomePage() {
                 <Link href="/login" className="lo-btn lo-btn-ghost">
                   Sign in
                 </Link>
+                <Link href="/help" className="lo-btn lo-btn-ghost">
+                  How it works
+                </Link>
               </>
             )}
             <Link href="/elections" className="lo-btn lo-btn-ghost">
-              Electoral map
+              Elections
             </Link>
           </div>
           <p className="lo-hero-meta">
-            World {worldStatus.label.toLowerCase()}. Next Assembly election in {daysToAssembly}{" "}
-            in-game days; presidential election in {daysToPres} in-game days.
+            {yearLabel} · {worldStatus.label} · Assembly election in {daysToAssembly} days ·
+            presidential in {daysToPres} days
           </p>
         </div>
       </section>
 
-      <section className="lo-home-rise">
-        <h2>Your rise starts in {CANON_COUNTRY.capital}</h2>
-        <p>
-          Every Assembly seat, party chair, and cabinet post is contested by players and NPCs in a
-          living political calendar. Pick a home constituency, pick a side, and climb.
-        </p>
-        <div className="lo-home-rise-actions">
-          <Link href={account ? "/create" : "/register"} className="lo-btn lo-btn-primary">
-            Create your character
-          </Link>
-          <Link href="/parties" className="lo-btn lo-btn-ghost">
-            Explore parties
-          </Link>
-        </div>
-      </section>
-
-      <div className="lo-home-grid">
-        <div className="lo-card">
-          <h2 style={{ fontSize: "1rem", marginBottom: 10 }}>Presidency</h2>
-          {president ? (
-            <p style={{ margin: 0, fontSize: "0.9rem" }}>
+      <div className="lo-home-board">
+        <section className="lo-card">
+          <p className="lo-label">Presidency</p>
+          <h2 style={{ fontFamily: "var(--font-serif)", fontSize: "1.35rem", margin: "6px 0 8px" }}>
+            {president ? (
               <Link href={`/politicians/${president.slug}`}>{president.fullName}</Link>
-              {president.isNpc ? " (NPC)" : ""} · Office of the President
-            </p>
-          ) : (
-            <p style={{ margin: 0, fontSize: "0.85rem", color: "var(--color-text-muted)" }}>
-              No sitting president recorded.
-            </p>
-          )}
-          <p style={{ margin: "10px 0 0", fontSize: "0.8rem" }}>
-            <Link href="/executive">Executive office</Link>
+            ) : (
+              "Vacant"
+            )}
+          </h2>
+          <p className="lo-meta" style={{ margin: "0 0 12px" }}>
+            Sitting head of the executive · {CANON_COUNTRY.capital}
           </p>
-        </div>
-        <div className="lo-card">
-          <h2 style={{ fontSize: "1rem", marginBottom: 10 }}>National Assembly</h2>
-          <p style={{ margin: "0 0 10px", fontSize: "0.85rem", color: "var(--color-text-muted)" }}>
-            {ASSEMBLY_SEAT_TOTAL} seats · majority {MAJORITY_THRESHOLD} · {CONSTITUENCY_COUNT}{" "}
-            constituencies across {PROVINCE_COUNT} regions
+          <Link href="/executive" className="lo-btn lo-btn-ghost lo-btn-compact">
+            Office of the President
+          </Link>
+        </section>
+
+        <section className="lo-card">
+          <p className="lo-label">National Assembly</p>
+          <p className="lo-stat-value" style={{ margin: "4px 0 2px" }}>
+            {ASSEMBLY_SEAT_TOTAL}
           </p>
-          {snap.parties.length === 0 ? (
-            <p style={{ margin: 0, fontSize: "0.85rem", color: "var(--color-text-muted)" }}>
-              Seat data is not available yet.
-            </p>
-          ) : (
-            snap.parties.map((p) => (
-              <div key={p.canonId} className="lo-party-row">
-                <span className="lo-party-dot" style={{ background: p.color }} />
-                <span style={{ flex: 1, minWidth: 0 }}>{p.name}</span>
-                <strong>{p.seats}</strong>
+          <p className="lo-meta" style={{ margin: "0 0 10px" }}>
+            seats · majority {MAJORITY_THRESHOLD} · {CONSTITUENCY_COUNT} constituencies ·{" "}
+            {PROVINCE_COUNT} regions
+          </p>
+          <div className="lo-assembly-bars" aria-label="Party seat composition">
+            {snap.parties.slice(0, 7).map((p) => (
+              <div key={p.short ?? p.name} className="lo-assembly-bar">
+                <span style={{ fontWeight: 600 }}>{p.short ?? p.name}</span>
+                <div className="lo-assembly-bar-track" aria-hidden>
+                  <div
+                    className="lo-assembly-bar-fill"
+                    style={{
+                      width: `${Math.max(4, (p.seats / maxSeats) * 100)}%`,
+                      background: p.color ?? "var(--color-accent)",
+                    }}
+                  />
+                </div>
+                <span className="lo-num">{p.seats}</span>
               </div>
-            ))
-          )}
-          <p style={{ margin: "10px 0 0", fontSize: "0.8rem" }}>
+            ))}
+          </div>
+          <p style={{ margin: "12px 0 0" }}>
             <Link href="/assembly">Open chamber</Link>
+            {" · "}
+            <Link href="/elections">Electoral calendar</Link>
           </p>
-        </div>
+        </section>
       </div>
 
-      <div style={{ marginTop: 20 }}>
-        <PoliticalNewsFeed limit={8} />
-      </div>
-      <BeginnerTutorial auto />
+      <PoliticalNewsFeed limit={6} />
     </GameShell>
   );
 }

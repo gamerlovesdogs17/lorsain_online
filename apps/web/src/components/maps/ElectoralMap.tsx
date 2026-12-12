@@ -24,6 +24,8 @@ type Props = {
   onSelect?: (id: string, mode: Mode) => void;
   /** Hover callback for rich previews. */
   onHover?: (id: string | null, mode: Mode) => void;
+  /** Optional choropleth fills (public data only). */
+  fillById?: Record<string, string>;
   /** Hide toolbar when locked. */
   compact?: boolean;
   className?: string;
@@ -35,6 +37,7 @@ export function ElectoralMap({
   lockMode,
   onSelect,
   onHover,
+  fillById,
   compact = false,
   className,
 }: Props) {
@@ -116,6 +119,7 @@ export function ElectoralMap({
                     ? "lo-map-path is-hover"
                     : "lo-map-path"
               }
+              style={fillById?.[p.id] ? { fill: fillById[p.id] } : undefined}
               tabIndex={0}
               role="button"
               aria-label={p.name}
@@ -152,6 +156,7 @@ export function ElectoralMap({
                     ? "lo-map-path lo-map-path-const is-hover"
                     : "lo-map-path lo-map-path-const"
               }
+              style={fillById?.[c.id] ? { fill: fillById[c.id] } : undefined}
               tabIndex={0}
               role="button"
               aria-label={`${constituencyDisplayName(c.id)}, ${c.seats} seats`}

@@ -7,13 +7,22 @@ import { worldState } from "@lorsain/db/schema";
 type UxSettings = {
   portraitPublishMode: "require_approval" | "publish_immediate";
   relocationPenaltyEnabled: boolean;
+  /** Bounded haircut 0.05–0.25 when enabled. */
+  relocationPenaltyStrength: number;
 };
+
+function clampStrength(raw: unknown): number {
+  const n = typeof raw === "number" ? raw : Number(raw);
+  if (!Number.isFinite(n)) return 0.12;
+  return Math.min(0.25, Math.max(0.05, Math.round(n * 100) / 100));
+}
 
 function fromMeta(meta: Record<string, unknown>): UxSettings {
   const mode = meta.portraitPublishMode;
   return {
     portraitPublishMode: mode === "publish_immediate" ? "publish_immediate" : "require_approval",
     relocationPenaltyEnabled: meta.relocationPenaltyEnabled === true,
+    relocationPenaltyStrength: clampStrength(meta.relocationPenaltyStrength),
   };
 }
 
@@ -45,12 +54,14 @@ export async function POST(request: Request) {
   const portraitPublishMode =
     body.portraitPublishMode === "publish_immediate" ? "publish_immediate" : "require_approval";
   const relocationPenaltyEnabled = body.relocationPenaltyEnabled === true;
+  const relocationPenaltyStrength = clampStrength(body.relocationPenaltyStrength);
 
   try {
     const result = await updateWorldMetadata(getDb(), (meta) => ({
       ...meta,
       portraitPublishMode,
       relocationPenaltyEnabled,
+      relocationPenaltyStrength,
     }));
     if (!result.ok) {
       return NextResponse.json({ error: result.error }, { status: 500 });

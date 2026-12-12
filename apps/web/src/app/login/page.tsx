@@ -14,9 +14,9 @@ export default async function LoginPage() {
         <aside className="lo-auth-visual" aria-hidden={false}>
           <div className="lo-auth-visual-inner">
             <p className="lo-eyebrow">Republic of Terena</p>
-            <h2 className="lo-auth-visual-title">A political simulation in a living republic.</h2>
+            <h2 className="lo-auth-visual-title">Return to the political arena.</h2>
             <p className="lo-auth-visual-copy">
-              Run for office, build a party, pass laws, and work the calendar alongside other players.
+              Campaigns, chamber votes, and cabinet politics continue while you are away.
             </p>
           </div>
         </aside>
@@ -25,8 +25,8 @@ export default async function LoginPage() {
             New to the game? <Link href="/register">Create an account</Link>
           </p>
           <div className="lo-page-title" style={{ borderBottom: "none", marginBottom: 16, paddingBottom: 0 }}>
-            <h1>Welcome back</h1>
-            <p className="lo-page-sub">Sign in to continue your political career.</p>
+            <h1>Sign in</h1>
+            <p className="lo-page-sub">Continue your career in Terena.</p>
           </div>
           <div className="lo-card" style={{ maxWidth: 420, width: "100%" }}>
             <LoginForm />

@@ -61,13 +61,17 @@ export default async function PartiesPage() {
 
   return (
     <GameShell gameDateLabel={await getLiveGameDateLabel()} player={shellPlayer}>
-      <div className="lo-page-title">
-        <p className="lo-eyebrow">Institutions</p>
-        <h1>Political parties</h1>
-        <p className="lo-page-sub">
-          Membership parties, leadership, and caucuses. Independents may sit unaffiliated or with the
-          Independent grouping.
-        </p>
+      <div className="lo-inst-banner">
+        <div>
+          <p className="lo-eyebrow">Politics</p>
+          <h1>Political parties</h1>
+          <p className="lo-page-sub" style={{ margin: 0 }}>
+            Leadership, seats, and orientation across the chamber.
+          </p>
+        </div>
+        <div className="lo-inst-banner-meta">
+          <span className="lo-pill">{sorted.length} parties</span>
+        </div>
       </div>
 
       <div className="lo-card" style={{ overflowX: "auto" }}>
@@ -78,7 +82,7 @@ export default async function PartiesPage() {
               <th>Chair</th>
               <th>Members</th>
               <th>Assembly</th>
-              <th>Stances</th>
+              <th>Orientation</th>
             </tr>
           </thead>
           <tbody>
@@ -91,9 +95,13 @@ export default async function PartiesPage() {
               }))
                 .sort((a, b) => Math.abs(b.value) - Math.abs(a.value))
                 .slice(0, 3);
-              const stanceChips = ranked.map(
-                (s) => `${s.label} ${s.value > 0 ? "+" : ""}${s.value.toFixed(1)}`,
-              );
+              const stanceChips = ranked.map((s) => {
+                const mag = Math.abs(s.value);
+                const intensity =
+                  mag >= 0.7 ? "strongly" : mag >= 0.4 ? "clearly" : "moderately";
+                const side = s.value >= 0 ? "for" : "against";
+                return `${intensity} ${side} ${s.label.toLowerCase()}`;
+              });
               return (
                 <tr key={p.id} style={myPartyId === p.id ? { background: "var(--color-accent-soft)" } : undefined}>
                   <td>

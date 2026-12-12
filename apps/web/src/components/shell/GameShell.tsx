@@ -7,6 +7,7 @@ import { GlobalSearch } from "./GlobalSearch";
 import { NavMegaMenu } from "./NavMegaMenu";
 import { NotificationBell } from "./NotificationBell";
 import { PlayerMenu } from "./PlayerMenu";
+import { ThemeToggle } from "./ThemeToggle";
 import { WorldStatusBanner } from "./WorldStatusBanner";
 import { NAV_GROUPS, PUBLIC_NAV } from "./nav-config";
 import { normalizeShellPlayer, type ShellPlayer } from "./shell-types";
@@ -140,6 +141,7 @@ export function GameShell({ children, player = null, gameDateLabel }: Props) {
           </nav>
           <div className="lo-nav-tools">
             <GlobalSearch />
+            <ThemeToggle />
             {effectivePlayer?.hasPolitician ? <NotificationBell /> : null}
             {effectivePlayer ? <PlayerMenu player={effectivePlayer} /> : (
               <div className="lo-nav-auth">
@@ -191,6 +193,9 @@ export function GameShell({ children, player = null, gameDateLabel }: Props) {
                 ) : null}
                 <div style={{ marginBottom: 12 }}>
                   <GlobalSearch compact />
+                </div>
+                <div style={{ marginBottom: 12 }}>
+                  <ThemeToggle />
                 </div>
                 {drawerItems.map((item) => {
                   const current = pathname === item.href || pathname.startsWith(item.href + "/");

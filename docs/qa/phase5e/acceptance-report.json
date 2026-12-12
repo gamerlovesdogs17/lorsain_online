@@ -1,0 +1,64 @@
+{
+  "capturedAt": "2026-12-12T20:06:32.353Z",
+  "base": "http://127.0.0.1:3010",
+  "database": "postgres://lorsain:***@127.0.0.1:54329/lorsain_phase5d",
+  "passed": 10,
+  "failed": 1,
+  "results": [
+    {
+      "id": "theme_persist_dark",
+      "ok": true,
+      "detail": "data-theme=dark"
+    },
+    {
+      "id": "theme_persist_light",
+      "ok": true,
+      "detail": "data-theme=light"
+    },
+    {
+      "id": "home_no_auto_tutorial",
+      "ok": true,
+      "detail": "tutorial=false"
+    },
+    {
+      "id": "signin_a",
+      "ok": true,
+      "detail": "http://127.0.0.1:3010/agenda"
+    },
+    {
+      "id": "create_page_authenticated",
+      "ok": true,
+      "detail": "http://127.0.0.1:3010/create"
+    },
+    {
+      "id": "create_map_present",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "create_politician_db",
+      "ok": false,
+      "detail": "{}"
+    },
+    {
+      "id": "theme_toggle_click",
+      "ok": true,
+      "detail": "theme=dark"
+    },
+    {
+      "id": "campaign_links_present",
+      "ok": true,
+      "detail": "links=96"
+    },
+    {
+      "id": "constituency_directory_rows",
+      "ok": true,
+      "detail": "rows=96"
+    },
+    {
+      "id": "tutorial_replay",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}
