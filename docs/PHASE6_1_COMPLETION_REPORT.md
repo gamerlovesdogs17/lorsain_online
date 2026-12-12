@@ -2,7 +2,7 @@
 
 **Baseline:** Phase 6 RC `cb70a2a`  
 **Implementation tip:** `8daca92`  
-**Final RC tip:** `c090945` (master after Phase 6.1 push)  
+**Final RC tip:** `4527f4f` (master after Phase 6.1 push; do not deploy)  
 **Deploy:** Not performed (per mandate).
 
 ## Requirement status
