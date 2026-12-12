@@ -25,6 +25,7 @@ import { getConstituency } from "@lorsain/content/geography";
 import { getDb } from "@/lib/db";
 import { politicianActionAllowances, campaignActionLog } from "@lorsain/db/schema";
 import { sql } from "@lorsain/db/drizzle";
+import { resolveAllowanceWhilePaused } from "@/lib/action-allowance-pause";
 
 /** Phase 2 MVP election type: single-constituency Assembly STV contest. */
 export const MVP_ELECTION_TYPE = "assembly_stv_constituency";
@@ -160,18 +161,30 @@ export async function ensureActionAllowance(politicianId: string) {
       ),
     )
     .limit(1);
-  if (existing[0]) return existing[0];
 
-  // While paused, do not invent a replenished tick budget. Reuse the most recent
-  // allowance so remaining actions freeze with the calendar.
-  if (paused) {
+  let latestPrior = null as (typeof existing)[0] | null;
+  if (!existing[0] && paused) {
     const prior = await db
       .select()
       .from(politicianActionAllowances)
       .where(eq(politicianActionAllowances.politicianId, politicianId))
       .orderBy(desc(politicianActionAllowances.tickIndex))
       .limit(1);
-    if (prior[0]) return prior[0];
+    latestPrior = prior[0] ?? null;
+  }
+
+  const decision = resolveAllowanceWhilePaused({
+    paused,
+    currentTick: tick,
+    currentTickRow: existing[0]
+      ? { tickIndex: existing[0].tickIndex, granted: existing[0].granted, spent: existing[0].spent }
+      : null,
+    latestPriorRow: latestPrior
+      ? { tickIndex: latestPrior.tickIndex, granted: latestPrior.granted, spent: latestPrior.spent }
+      : null,
+  });
+  if (decision.action === "use") {
+    return existing[0] ?? latestPrior!;
   }
 
   const granted = standardActionsPerTick();
