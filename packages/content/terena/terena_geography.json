@@ -244,7 +244,8 @@
         }
       ],
       "crosses_province_boundaries": true,
-      "svg_path_id": "C001"
+      "svg_path_id": "C001",
+      "name": "Darsen–Northmarch"
     },
     {
       "id": "C002",
@@ -261,7 +262,8 @@
         }
       ],
       "crosses_province_boundaries": false,
-      "svg_path_id": "C002"
+      "svg_path_id": "C002",
+      "name": "Greater Luren"
     },
     {
       "id": "C003",
@@ -282,7 +284,8 @@
         }
       ],
       "crosses_province_boundaries": true,
-      "svg_path_id": "C003"
+      "svg_path_id": "C003",
+      "name": "Darsen–Varelia Marches"
     },
     {
       "id": "C004",
@@ -303,7 +306,8 @@
         }
       ],
       "crosses_province_boundaries": true,
-      "svg_path_id": "C004"
+      "svg_path_id": "C004",
+      "name": "Southern Darsen"
     },
     {
       "id": "C005",
@@ -328,7 +332,8 @@
         }
       ],
       "crosses_province_boundaries": true,
-      "svg_path_id": "C005"
+      "svg_path_id": "C005",
+      "name": "Darsen Heartland"
     },
     {
       "id": "C006",
@@ -345,7 +350,8 @@
         }
       ],
       "crosses_province_boundaries": false,
-      "svg_path_id": "C006"
+      "svg_path_id": "C006",
+      "name": "Aurel City"
     },
     {
       "id": "C007",
@@ -366,7 +372,8 @@
         }
       ],
       "crosses_province_boundaries": true,
-      "svg_path_id": "C007"
+      "svg_path_id": "C007",
+      "name": "Aurel–Varelia"
     },
     {
       "id": "C008",
@@ -387,7 +394,8 @@
         }
       ],
       "crosses_province_boundaries": true,
-      "svg_path_id": "C008"
+      "svg_path_id": "C008",
+      "name": "Varen Coast"
     },
     {
       "id": "C009",
@@ -408,7 +416,8 @@
         }
       ],
       "crosses_province_boundaries": true,
-      "svg_path_id": "C009"
+      "svg_path_id": "C009",
+      "name": "Varelia–Norval"
     },
     {
       "id": "C010",
@@ -429,7 +438,8 @@
         }
       ],
       "crosses_province_boundaries": true,
-      "svg_path_id": "C010"
+      "svg_path_id": "C010",
+      "name": "Eastern Varelia"
     },
     {
       "id": "C011",
@@ -454,7 +464,8 @@
         }
       ],
       "crosses_province_boundaries": true,
-      "svg_path_id": "C011"
+      "svg_path_id": "C011",
+      "name": "Varelia Triune"
     },
     {
       "id": "C012",
@@ -479,7 +490,8 @@
         }
       ],
       "crosses_province_boundaries": true,
-      "svg_path_id": "C012"
+      "svg_path_id": "C012",
+      "name": "Darsen–Norval"
     },
     {
       "id": "C013",
@@ -500,7 +512,8 @@
         }
       ],
       "crosses_province_boundaries": true,
-      "svg_path_id": "C013"
+      "svg_path_id": "C013",
+      "name": "Norval–Karsen"
     },
     {
       "id": "C014",
@@ -521,7 +534,8 @@
         }
       ],
       "crosses_province_boundaries": true,
-      "svg_path_id": "C014"
+      "svg_path_id": "C014",
+      "name": "Norval–Eastridge"
     },
     {
       "id": "C015",
@@ -554,7 +568,8 @@
         }
       ],
       "crosses_province_boundaries": true,
-      "svg_path_id": "C015"
+      "svg_path_id": "C015",
+      "name": "Greater Norval"
     },
     {
       "id": "C016",
@@ -583,7 +598,8 @@
         }
       ],
       "crosses_province_boundaries": true,
-      "svg_path_id": "C016"
+      "svg_path_id": "C016",
+      "name": "Lyrden Highlands"
     },
     {
       "id": "C017",
@@ -612,7 +628,8 @@
         }
       ],
       "crosses_province_boundaries": true,
-      "svg_path_id": "C017"
+      "svg_path_id": "C017",
+      "name": "Rethvale–Veyra"
     },
     {
       "id": "C018",
@@ -633,7 +650,8 @@
         }
       ],
       "crosses_province_boundaries": true,
-      "svg_path_id": "C018"
+      "svg_path_id": "C018",
+      "name": "Karsen–Eastridge"
     },
     {
       "id": "C019",
@@ -662,7 +680,8 @@
         }
       ],
       "crosses_province_boundaries": true,
-      "svg_path_id": "C019"
+      "svg_path_id": "C019",
+      "name": "Arven Corridor"
     },
     {
       "id": "C020",
@@ -691,7 +710,8 @@
         }
       ],
       "crosses_province_boundaries": true,
-      "svg_path_id": "C020"
+      "svg_path_id": "C020",
+      "name": "Veyra–Shorren"
     },
     {
       "id": "C021",
@@ -720,7 +740,8 @@
         }
       ],
       "crosses_province_boundaries": true,
-      "svg_path_id": "C021"
+      "svg_path_id": "C021",
+      "name": "Shorren–Eastbay"
     },
     {
       "id": "C022",
@@ -749,7 +770,8 @@
         }
       ],
       "crosses_province_boundaries": true,
-      "svg_path_id": "C022"
+      "svg_path_id": "C022",
+      "name": "Northhaven"
     },
     {
       "id": "C023",
@@ -770,7 +792,8 @@
         }
       ],
       "crosses_province_boundaries": true,
-      "svg_path_id": "C023"
+      "svg_path_id": "C023",
+      "name": "Shorren Coast"
     },
     {
       "id": "C024",
@@ -791,7 +814,8 @@
         }
       ],
       "crosses_province_boundaries": true,
-      "svg_path_id": "C024"
+      "svg_path_id": "C024",
+      "name": "Western Aurel"
     },
     {
       "id": "C025",
@@ -812,7 +836,8 @@
         }
       ],
       "crosses_province_boundaries": true,
-      "svg_path_id": "C025"
+      "svg_path_id": "C025",
+      "name": "Aurel–Galar Fringe"
     },
     {
       "id": "C026",
@@ -829,7 +854,8 @@
         }
       ],
       "crosses_province_boundaries": false,
-      "svg_path_id": "C026"
+      "svg_path_id": "C026",
+      "name": "Rethen"
     },
     {
       "id": "C027",
@@ -858,7 +884,8 @@
         }
       ],
       "crosses_province_boundaries": true,
-      "svg_path_id": "C027"
+      "svg_path_id": "C027",
+      "name": "Kedra–Valen Approaches"
     },
     {
       "id": "C028",
@@ -883,7 +910,8 @@
         }
       ],
       "crosses_province_boundaries": true,
-      "svg_path_id": "C028"
+      "svg_path_id": "C028",
+      "name": "Eastbay–Valen"
     },
     {
       "id": "C029",
@@ -900,7 +928,8 @@
         }
       ],
       "crosses_province_boundaries": false,
-      "svg_path_id": "C029"
+      "svg_path_id": "C029",
+      "name": "North Aurel"
     },
     {
       "id": "C030",
@@ -917,7 +946,8 @@
         }
       ],
       "crosses_province_boundaries": false,
-      "svg_path_id": "C030"
+      "svg_path_id": "C030",
+      "name": "Central Aurel"
     },
     {
       "id": "C031",
@@ -934,7 +964,8 @@
         }
       ],
       "crosses_province_boundaries": false,
-      "svg_path_id": "C031"
+      "svg_path_id": "C031",
+      "name": "South Aurel"
     },
     {
       "id": "C032",
@@ -955,7 +986,8 @@
         }
       ],
       "crosses_province_boundaries": true,
-      "svg_path_id": "C032"
+      "svg_path_id": "C032",
+      "name": "Galar–Aurel"
     },
     {
       "id": "C033",
@@ -980,7 +1012,8 @@
         }
       ],
       "crosses_province_boundaries": true,
-      "svg_path_id": "C033"
+      "svg_path_id": "C033",
+      "name": "Aurel–Galar Midland"
     },
     {
       "id": "C034",
@@ -997,7 +1030,8 @@
         }
       ],
       "crosses_province_boundaries": false,
-      "svg_path_id": "C034"
+      "svg_path_id": "C034",
+      "name": "Greater Galar"
     },
     {
       "id": "C035",
@@ -1018,7 +1052,8 @@
         }
       ],
       "crosses_province_boundaries": true,
-      "svg_path_id": "C035"
+      "svg_path_id": "C035",
+      "name": "Southmark–Caldria"
     },
     {
       "id": "C036",
@@ -1039,7 +1074,8 @@
         }
       ],
       "crosses_province_boundaries": true,
-      "svg_path_id": "C036"
+      "svg_path_id": "C036",
+      "name": "Caldria–Southmark"
     },
     {
       "id": "C037",
@@ -1056,7 +1092,8 @@
         }
       ],
       "crosses_province_boundaries": false,
-      "svg_path_id": "C037"
+      "svg_path_id": "C037",
+      "name": "Caldra"
     },
     {
       "id": "C038",
@@ -1073,7 +1110,8 @@
         }
       ],
       "crosses_province_boundaries": false,
-      "svg_path_id": "C038"
+      "svg_path_id": "C038",
+      "name": "Caldria Interior"
     },
     {
       "id": "C039",
@@ -1094,7 +1132,8 @@
         }
       ],
       "crosses_province_boundaries": true,
-      "svg_path_id": "C039"
+      "svg_path_id": "C039",
+      "name": "Caldria–Aurel"
     },
     {
       "id": "C040",
@@ -1115,7 +1154,8 @@
         }
       ],
       "crosses_province_boundaries": true,
-      "svg_path_id": "C040"
+      "svg_path_id": "C040",
+      "name": "Aurel–Caldria"
     },
     {
       "id": "C041",
@@ -1136,7 +1176,8 @@
         }
       ],
       "crosses_province_boundaries": true,
-      "svg_path_id": "C041"
+      "svg_path_id": "C041",
+      "name": "Southmark–Kintal"
     },
     {
       "id": "C042",
@@ -1153,7 +1194,8 @@
         }
       ],
       "crosses_province_boundaries": false,
-      "svg_path_id": "C042"
+      "svg_path_id": "C042",
+      "name": "Eastern Southmark"
     },
     {
       "id": "C043",
@@ -1170,7 +1212,8 @@
         }
       ],
       "crosses_province_boundaries": false,
-      "svg_path_id": "C043"
+      "svg_path_id": "C043",
+      "name": "Southern Southmark"
     },
     {
       "id": "C044",
@@ -1195,7 +1238,8 @@
         }
       ],
       "crosses_province_boundaries": true,
-      "svg_path_id": "C044"
+      "svg_path_id": "C044",
+      "name": "Southmark–Solenne"
     },
     {
       "id": "C045",
@@ -1216,7 +1260,8 @@
         }
       ],
       "crosses_province_boundaries": true,
-      "svg_path_id": "C045"
+      "svg_path_id": "C045",
+      "name": "Greater Solenne"
     },
     {
       "id": "C046",
@@ -1233,7 +1278,8 @@
         }
       ],
       "crosses_province_boundaries": false,
-      "svg_path_id": "C046"
+      "svg_path_id": "C046",
+      "name": "Solenne Coast"
     },
     {
       "id": "C047",
@@ -1250,7 +1296,8 @@
         }
       ],
       "crosses_province_boundaries": false,
-      "svg_path_id": "C047"
+      "svg_path_id": "C047",
+      "name": "Western Miren"
     },
     {
       "id": "C048",
@@ -1267,7 +1314,8 @@
         }
       ],
       "crosses_province_boundaries": false,
-      "svg_path_id": "C048"
+      "svg_path_id": "C048",
+      "name": "Eastern Miren"
     }
   ],
   "cities": [

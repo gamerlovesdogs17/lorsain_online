@@ -32,15 +32,30 @@ export function readWorldMeta(raw: unknown): LiveWorldMeta {
   return {};
 }
 
-export async function getRegistrationMode(): Promise<"open" | "invite" | "closed"> {
-  const ws = await getLiveWorldRow();
-  const meta = readWorldMeta(ws?.metadata);
-  if (meta.registrationMode === "invite" || meta.registrationMode === "closed") {
-    return meta.registrationMode;
+export type RegistrationMode = "open" | "invite" | "closed";
+
+/**
+ * Precedence:
+ * 1. Explicit world metadata registrationMode (including "open")
+ * 2. AUTH_MODE env only when no database setting exists
+ * 3. Open registration by default
+ */
+export function resolveRegistrationMode(
+  metaMode: unknown,
+  envAuthMode: string | undefined | null,
+): RegistrationMode {
+  if (metaMode === "open" || metaMode === "invite" || metaMode === "closed") {
+    return metaMode;
   }
-  // Env override for bootstrap before DB meta exists
-  const env = (process.env.AUTH_MODE ?? "").trim().toLowerCase();
+  const env = (envAuthMode ?? "").trim().toLowerCase();
   if (env === "invite") return "invite";
   if (env === "closed") return "closed";
-  return meta.registrationMode === "open" ? "open" : "open";
+  if (env === "open") return "open";
+  return "open";
+}
+
+export async function getRegistrationMode(): Promise<RegistrationMode> {
+  const ws = await getLiveWorldRow();
+  const meta = readWorldMeta(ws?.metadata);
+  return resolveRegistrationMode(meta.registrationMode, process.env.AUTH_MODE);
 }

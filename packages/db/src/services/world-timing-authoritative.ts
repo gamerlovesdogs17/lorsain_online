@@ -385,12 +385,7 @@ export async function resumeWorld(
   });
 }
 
-/**
- * Narrow audited cleanup of seed / placeholder NPC bills.
- * Requires NPC sponsor, non-enacted status, and placeholder signature.
- * Never deletes enacted laws or human-sponsored legislation.
- */
-export async function clearPlaceholderNpcBills(db: Database, actor: AdminActor | null) {
+async function loadNpcNonEnactedBillCandidates(db: Database) {
   const rows = await db
     .select({
       id: bills.id,
@@ -403,13 +398,33 @@ export async function clearPlaceholderNpcBills(db: Database, actor: AdminActor |
     .innerJoin(politicians, eq(bills.introducedBy, politicians.id))
     .where(and(eq(politicians.isNpc, true), ne(bills.status, "enacted")));
 
-  const candidates = rows.map((r) => ({
+  return rows.map((r) => ({
     id: r.id,
     title: r.title,
     status: r.status,
     isNpcSponsor: r.isNpc === true,
     metadata: (r.metadata ?? {}) as Record<string, unknown>,
   }));
+}
+
+/** Preview-only: list seed NPC bills that would be removed by clearPlaceholderNpcBills. */
+export async function previewPlaceholderNpcBills(db: Database) {
+  const candidates = await loadNpcNonEnactedBillCandidates(db);
+  const toRemove = selectPlaceholderNpcBills(candidates);
+  return {
+    scannedNpcNonEnacted: candidates.length,
+    matched: toRemove.length,
+    bills: toRemove.map((b) => ({ id: b.id, title: b.title, status: b.status })),
+  };
+}
+
+/**
+ * Narrow audited cleanup of seed / placeholder NPC bills.
+ * Requires NPC sponsor, non-enacted status, and placeholder signature.
+ * Never deletes enacted laws or human-sponsored legislation.
+ */
+export async function clearPlaceholderNpcBills(db: Database, actor: AdminActor | null) {
+  const candidates = await loadNpcNonEnactedBillCandidates(db);
   const toRemove = selectPlaceholderNpcBills(candidates);
   if (toRemove.length === 0) {
     return { matched: 0, before: candidates.length, removedIds: [] as string[] };

@@ -7,14 +7,12 @@ import {
   partyMemberships,
   politicians,
 } from "@lorsain/db/schema";
-import { getConstituency } from "@lorsain/content/geography";
+import { constituencyDisplayName } from "@lorsain/content/geographic-names";
 import { getDb } from "@/lib/db";
 
 function constituencyLabel(id: string | null | undefined): string | null {
   if (!id) return null;
-  const c = getConstituency(id);
-  if (!c) return `District ${id.replace(/^C0*/, "") || id}`;
-  return `District ${c.district_number} · ${c.plurality_province_name}`;
+  return constituencyDisplayName(id);
 }
 
 function matchesConstituencyFilter(id: string | null | undefined, needle: string): boolean {

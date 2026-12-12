@@ -3,6 +3,7 @@ import {
   clearPlaceholderNpcBills,
   getWorldTiming,
   pauseWorld,
+  previewPlaceholderNpcBills,
   resumeWorld,
   setRegistrationMode,
 } from "@lorsain/db/services/world-timing";
@@ -10,11 +11,17 @@ import { AdminDeniedError } from "@lorsain/db/services/admin";
 import { requireAdminPasswordConfirm, requireAdminRequest, adminFail } from "@/lib/admin-api";
 import { getDb } from "@/lib/db";
 
-export async function GET() {
+export async function GET(request: Request) {
   const gate = await requireAdminRequest();
   if (!gate.ok) return gate.response;
   try {
-    const timing = await getWorldTiming(getDb());
+    const db = getDb();
+    const timing = await getWorldTiming(db);
+    const url = new URL(request.url);
+    if (url.searchParams.get("preview") === "seed_npc_bills") {
+      const preview = await previewPlaceholderNpcBills(db);
+      return NextResponse.json({ timing, preview });
+    }
     return NextResponse.json({ timing });
   } catch (err) {
     return adminFail(err);

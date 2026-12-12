@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useId, useState } from "react";
 import { DefaultPortrait } from "@/components/ui/DefaultPortrait";
 import { NotificationBell } from "./NotificationBell";
-import { GameClock } from "./GameClock";
+import { WorldStatusBanner } from "./WorldStatusBanner";
 import { PRIMARY_NAV, PUBLIC_NAV } from "./nav-config";
 
 export type ShellPlayer = {
@@ -149,11 +149,9 @@ export function GameShell({ children, player = null, gameDateLabel }: Props) {
           ) : null}
         </div>
       </header>
-      {effectivePlayer ? (
-        <div className="lo-main" style={{ paddingBottom: 0 }}>
-          <GameClock />
-        </div>
-      ) : null}
+      <div className="lo-main" style={{ paddingBottom: 0, paddingTop: 0 }}>
+        <WorldStatusBanner />
+      </div>
       <main className="lo-main">{children}</main>
     </div>
   );

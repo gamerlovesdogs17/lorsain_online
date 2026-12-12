@@ -7,6 +7,10 @@ import {
   PROVINCE_MAP_PATHS,
   PROVINCE_MAP_VIEWBOX,
 } from "@lorsain/content/map-paths";
+import {
+  constituencyDisplayName,
+  provinceDisplayName,
+} from "@lorsain/content/geographic-names";
 
 type Mode = "provinces" | "constituencies";
 
@@ -97,7 +101,7 @@ export function ElectoralMap({ initialMode = "provinces", selectedId }: Props) {
               }
               tabIndex={0}
               role="button"
-              aria-label={`${c.id}, district ${c.districtNumber}, ${c.seats} seats`}
+              aria-label={`${constituencyDisplayName(c.id)}, ${c.seats} seats`}
               aria-pressed={active === c.id}
               onClick={() => setActive(c.id === active ? null : c.id)}
               onKeyDown={(e) => {
@@ -114,11 +118,11 @@ export function ElectoralMap({ initialMode = "provinces", selectedId }: Props) {
       <div className="lo-map-caption" aria-live="polite">
         {mode === "provinces" &&
           (provinceSelected
-            ? `${provinceSelected.name} (${provinceSelected.id})`
+            ? provinceDisplayName(provinceSelected.id)
             : `${PROVINCE_MAP_PATHS.length} geographic units · select a province`)}
         {mode === "constituencies" &&
           (constituencySelected
-            ? `${constituencySelected.id} · District ${constituencySelected.districtNumber} · ${constituencySelected.seats} seats · ${constituencySelected.pluralityProvinceName}${
+            ? `${constituencyDisplayName(constituencySelected.id)} · ${constituencySelected.seats} seats · ${constituencySelected.pluralityProvinceName}${
                 constituencySelected.crossesProvinceBoundaries ? " · crosses provinces" : ""
               } · pop. ${constituencySelected.population.toLocaleString()}`
             : `${CONSTITUENCY_MAP_PATHS.length} STV constituencies · select a district`)}

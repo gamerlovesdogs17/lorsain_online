@@ -151,15 +151,13 @@ export default async function ElectionsPage() {
         <h2 style={{ fontSize: "1rem", marginBottom: 8 }}>Constituency directory</h2>
         <div className="lo-const-table" role="table" aria-label="Assembly constituencies">
           <div className="lo-const-head" role="row">
-            <span role="columnheader">Code</span>
-            <span role="columnheader">District</span>
+            <span role="columnheader">Constituency</span>
             <span role="columnheader">Seats</span>
-            <span role="columnheader">Province</span>
+            <span role="columnheader">Home province</span>
           </div>
           {CANON_CONSTITUENCIES.map((c) => (
             <div key={c.id} className="lo-const-row" role="row">
-              <span role="cell">{c.id}</span>
-              <span role="cell">{c.district_number}</span>
+              <span role="cell">{c.name}</span>
               <span role="cell">{c.seats}</span>
               <span role="cell">{c.plurality_province_name}</span>
             </div>

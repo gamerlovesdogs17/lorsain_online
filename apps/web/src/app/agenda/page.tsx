@@ -170,7 +170,7 @@ export default async function AgendaPage() {
       .limit(1);
     if (seat[0]) {
       const c = getConstituency(seat[0].constituencyId);
-      seatLabel = `${seat[0].seatId}${c ? ` · District ${c.district_number}` : ""}`;
+      seatLabel = c ? c.name : "Assembly seat";
     }
 
     openVotes = await db
@@ -288,7 +288,7 @@ export default async function AgendaPage() {
     items.push({
       kind: "Election",
       title: e.title,
-      detail: `${status}${cName ? ` · District ${cName.district_number}` : e.constituencyId ? ` · ${e.constituencyId}` : ""}`,
+      detail: `${status}${cName ? ` · ${cName.name}` : ""}`,
       href: `/campaign/${e.id}`,
       urgent: status === "campaign" || status === "filing" || status === "voting",
     });
@@ -329,7 +329,7 @@ export default async function AgendaPage() {
         initials: (owned?.fullName ?? account.username).slice(0, 2).toUpperCase(),
         partyShort: partyShort,
         partyColor: partyColor ?? "#5a7d8c",
-        constituencyLabel: seatLabel ?? homeName?.id ?? null,
+        constituencyLabel: seatLabel ?? homeName?.name ?? null,
       }}
     >
       <div className="lo-page-title">

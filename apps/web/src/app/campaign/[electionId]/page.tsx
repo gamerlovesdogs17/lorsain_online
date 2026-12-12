@@ -48,8 +48,8 @@ export default async function CampaignPage({ params }: Props) {
     ? getConstituency(election.constituencyId)
     : undefined;
   const placeLabel = constituency
-    ? `District ${constituency.district_number} · ${constituency.plurality_province_name}`
-    : election.constituencyId;
+    ? `${constituency.name} · ${constituency.plurality_province_name}`
+    : null;
 
   const cands = await db
     .select({

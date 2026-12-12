@@ -1,7 +1,8 @@
 ﻿# Render Deployment Guide
 
 > **Phase 5B only after approval.** This guide does not purchase or apply resources by itself.
-> Fixed cost ≈ **$20.55/mo** under the **$25** ceiling. Concept D preserved. Invite-only.
+> Fixed cost ≈ **$20.55/mo** under the **$25** ceiling. Concept D preserved.
+> Registration mode is controlled in world metadata (default **open**); `AUTH_MODE` is only an env fallback when no database setting exists.
 
 Related: [`render.yaml`](../render.yaml) · [DEPLOYMENT_CHECKLIST.md](DEPLOYMENT_CHECKLIST.md) · [PRODUCTION_INITIALIZATION.md](PRODUCTION_INITIALIZATION.md) · [ADMINISTRATION_AND_PERMISSIONS.md](ADMINISTRATION_AND_PERMISSIONS.md)
 
@@ -47,7 +48,7 @@ Already set by Blueprint (do not override unless you understand them):
 
 - `NODE_ENV=production`
 - `NODE_VERSION=22.14.0`
-- `AUTH_MODE=invite`
+- `AUTH_MODE=invite` (env fallback only; set registration to **open** in Admin → World timing for playtesting)
 - `COOKIE_SECURE=true`
 - `PORTRAIT_STORAGE_ROOT=/var/data/portraits`
 - `DB_POOL_MAX` (3 web / 2 worker)
@@ -144,3 +145,17 @@ Do not reset `lorsain-db`. Do not enable auto-deploy. Do not add services.
 4. Confirm Render env does **not** set `AUTH_DEV_AUTO_VERIFY`.
 5. Smoke: `/assembly`, `/statistics`, `/constitution/amendments`, worker poll without `stats_recovery_failed`.
 6. Resume world only after smoke checks. Do not rewind `game_date` / `tick_index`. Do not raise plan sizes.
+
+## Hosted playtesting corrections (registration, geography, status, seed bills)
+
+Deploy the playtesting SHA manually (auto-deploy remains **off**). Do **not** unpause from this procedure.
+
+1. Push approved commit to `master`.
+2. Render → **lorsain-web** → Manual Deploy → Deploy latest commit. Wait for build + preDeploy.
+3. Render → **lorsain-worker** → Manual Deploy (or Restart if already on the same commit).
+4. Confirm `GET https://lorsain-web.onrender.com/api/health` → `{ ok: true, db: "up" }`.
+5. Confirm `GET https://lorsain-web.onrender.com/api/world/status` shows one of: awaiting launch, paused, running, or unverified (never invent "running" without timing).
+6. **Open registration (authorized admin):** Admin path → World timing → Registration mode **Open** → reason e.g. `hosted playtesting open registration` → confirm password → Save. `/register` must hide the invitation field. Ordinary signup needs no token and no email verification while mode is open.
+7. **Seed NPC bill cleanup (audited):** World timing → **Preview seed NPC bills** → review titles/ids → then **Clear seed NPC bills** with password. Enacted laws and player bills are never removed.
+8. Smoke geography: `/elections` constituency directory shows names (not `C044`); statistics province picker shows Solenne / Federal District of Valen (not `P01` / `FDV`).
+9. Keep the world paused until you explicitly resume. Do not raise plan sizes. Do not reset the database.

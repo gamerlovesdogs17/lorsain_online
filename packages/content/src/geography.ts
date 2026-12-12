@@ -11,6 +11,8 @@ export type CanonProvince = {
 
 export type CanonConstituency = {
   id: string;
+  /** Player-facing constituency name (never lead UI with the id). */
+  name: string;
   district_number: number;
   population: number;
   seats: number;

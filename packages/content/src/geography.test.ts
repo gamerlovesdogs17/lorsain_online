@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
   ASSEMBLY_SEATS_FROM_CONSTITUENCIES,
+  CANON_CONSTITUENCIES,
   CANON_COUNTRY,
   CONSTITUENCY_COUNT,
   PROVINCE_COUNT,
   getProvince,
 } from "./geography";
+import { constituencyDisplayName, provinceDisplayName } from "./geographic-names";
 import { ASSEMBLY_SEAT_TOTAL, CANON_PARTIES, MAJORITY_THRESHOLD } from "./parties";
 import { PROVINCE_MAP_PATHS, CONSTITUENCY_MAP_PATHS } from "./map-paths";
 
@@ -23,6 +25,16 @@ describe("canon geography", () => {
     expect(ASSEMBLY_SEATS_FROM_CONSTITUENCIES).toBe(420);
     expect(CANON_COUNTRY.assembly_seats).toBe(420);
     expect(CANON_COUNTRY.capital).toBe("Valen");
+  });
+
+  it("gives every constituency a distinct player-facing name", () => {
+    const names = CANON_CONSTITUENCIES.map((c) => c.name);
+    expect(names.every((n) => typeof n === "string" && n.length > 2)).toBe(true);
+    expect(new Set(names).size).toBe(48);
+    expect(names.some((n) => /^C\d/i.test(n))).toBe(false);
+    expect(constituencyDisplayName("C044")).toBe("Southmark–Solenne");
+    expect(provinceDisplayName("FDV")).toMatch(/Federal District/);
+    expect(provinceDisplayName("P01")).toBe("Solenne");
   });
 });
 

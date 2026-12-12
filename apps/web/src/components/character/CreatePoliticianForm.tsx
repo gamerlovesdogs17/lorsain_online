@@ -14,7 +14,7 @@ const BACKGROUNDS = [
 
 type Props = {
   parties: Array<Pick<CanonParty, "id" | "name" | "short" | "color" | "factions">>;
-  constituencies: Array<Pick<CanonConstituency, "id" | "district_number" | "plurality_province_name" | "seats">>;
+  constituencies: Array<Pick<CanonConstituency, "id" | "name" | "district_number" | "plurality_province_name" | "seats">>;
 };
 
 export function CreatePoliticianForm({ parties, constituencies }: Props) {
@@ -107,7 +107,7 @@ export function CreatePoliticianForm({ parties, constituencies }: Props) {
           <option value="" disabled>Select constituency</option>
           {constituencies.map((c) => (
             <option key={c.id} value={c.id}>
-              {c.id} · District {c.district_number} · {c.plurality_province_name} · {c.seats} seats
+              {c.name} · {c.plurality_province_name} · {c.seats} seats
             </option>
           ))}
         </select>

@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { formatGameDate } from "@lorsain/sim-core";
+import { provinceDisplayName } from "@lorsain/content/geographic-names";
 
 type Props = { baseline: Record<string, unknown> };
 
@@ -285,7 +286,7 @@ export function StatisticsPanel({ baseline }: Props) {
               <option value="national:TER">Terena (national)</option>
               {provinces.map((id) => (
                 <option key={id} value={`province:${id}`}>
-                  Province {id}
+                  {provinceDisplayName(id)}
                 </option>
               ))}
             </select>

@@ -228,7 +228,7 @@ export default async function PoliticianProfilePage({ params }: Props) {
           <p className="lo-page-sub">
             {[
               party?.name,
-              constituency ? `${constituency.id} · ${constituency.plurality_province_name}` : null,
+              constituency ? `${constituency.name} · ${constituency.plurality_province_name}` : null,
               heldOffices[0]?.name,
             ]
               .filter(Boolean)

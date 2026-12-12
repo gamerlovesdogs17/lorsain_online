@@ -98,17 +98,42 @@ export function AdminWorldTiming() {
         <button
           type="button"
           className="lo-btn lo-btn-ghost"
+          onClick={async () => {
+            setError(null);
+            setStatus(null);
+            const res = await fetch("/api/admin/world-timing?preview=seed_npc_bills");
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) {
+              setError(data.error ?? "Preview failed");
+              return;
+            }
+            const preview = data.preview as {
+              matched: number;
+              scannedNpcNonEnacted: number;
+              bills: Array<{ id: string; title: string; status: string }>;
+            };
+            setStatus(
+              `Preview: ${preview.matched} of ${preview.scannedNpcNonEnacted} NPC non-enacted bills match seed cleanup.\n` +
+                preview.bills.map((b) => `- [${b.status}] ${b.title} (${b.id})`).join("\n"),
+            );
+          }}
+        >
+          Preview seed NPC bills
+        </button>
+        <button
+          type="button"
+          className="lo-btn lo-btn-ghost"
           disabled={!password}
-          onClick={() => run("clear_placeholder_bills", { reason: reason || "clear placeholders" })}
+          onClick={() => run("clear_placeholder_bills", { reason: reason || "clear seed NPC bills" })}
         >
           Clear seed NPC bills
         </button>
       </div>
       <p style={{ fontSize: "0.78rem", color: "var(--color-text-muted)", marginTop: 8 }}>
-        Clear seed NPC bills only removes non-enacted bills sponsored by NPCs that match seed or
-        placeholder provenance. Enacted laws and player bills are never removed. Prefer{" "}
-        <code>pnpm ops:pause-world</code> for maintenance; rewind requires stakeholder approval and{" "}
-        <code>ALLOW_WORLD_REWIND=YES</code>.
+        Preview lists matching records without deleting. Clear removes only non-enacted bills
+        sponsored by NPCs that match seed provenance markers. Enacted laws and player bills are
+        never removed. Prefer <code>pnpm ops:pause-world</code> for maintenance; rewind requires
+        stakeholder approval and <code>ALLOW_WORLD_REWIND=YES</code>.
       </p>
       <div style={{ marginTop: 12, display: "flex", gap: 8, flexWrap: "wrap", alignItems: "end" }}>
         <label className="lo-field">

@@ -64,6 +64,7 @@ export default async function CreatePoliticianPage() {
           }))}
           constituencies={CANON_CONSTITUENCIES.map((c) => ({
             id: c.id,
+            name: c.name,
             district_number: c.district_number,
             plurality_province_name: c.plurality_province_name,
             seats: c.seats,

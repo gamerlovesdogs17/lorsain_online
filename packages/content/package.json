@@ -8,6 +8,7 @@
     "./terena/*": "./terena/*",
     "./parties": "./src/parties.ts",
     "./geography": "./src/geography.ts",
+    "./geographic-names": "./src/geographic-names.ts",
     "./scenario": "./src/scenario.ts",
     "./map-paths": "./src/map-paths.ts",
     "./world-config": "./src/world-config.ts",
