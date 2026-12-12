@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lorsain — Overview · Concept C</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ── CHARACTER IDENTITY MASTHEAD ── -->
+<header class="c-masthead">
+  <div class="c-id-block">
+    <div class="c-id-avatar">
+      MV
+      <span class="avatar-star">★</span>
+    </div>
+    <div class="c-id-info">
+      <div class="c-id-name">Mira Voss</div>
+      <div class="c-id-role">
+        <span class="c-id-party-dot" style="background:#c0392b"></span>
+        Prime Minister · Labour
+      </div>
+    </div>
+  </div>
+
+  <div class="c-masthead-stats">
+    <div class="c-stat-pill approve"><span>Approval</span><strong>54%</strong></div>
+    <div class="c-stat-pill violet"><span>Influence</span><strong>82</strong></div>
+    <div class="c-stat-pill danger"><span>Election</span><strong>93d</strong></div>
+    <div class="c-stat-pill"><span>Seats</span><strong>181</strong></div>
+  </div>
+
+  <nav class="c-masthead-nav">
+    <a class="c-nav-link active" href="index.html">Overview</a>
+    <a class="c-nav-link" href="assembly.html">Assembly</a>
+    <a class="c-nav-link" href="profile.html">Profile</a>
+    <a class="c-nav-link" href="party.html">Party</a>
+    <a class="c-nav-link" href="elections.html">Elections</a>
+  </nav>
+
+  <div class="c-masthead-actions">
+    <a class="c-back-link" href="../index.html">← All Concepts</a>
+  </div>
+</header>
+
+<!-- ── CONTENT ── -->
+<main class="c-page" style="background:var(--paper)">
+
+  <div class="c-page-header">
+    <p class="ph-label">Current Situation · 11 January</p>
+    <h1>Your Political Landscape</h1>
+    <p class="ph-sub">48th Assembly, Third Session · 93 days to general election</p>
+  </div>
+
+  <!-- STAT CARDS -->
+  <div class="c-stats-row">
+    <div class="c-stat-card c-card-accent" style="border-top-color:var(--violet)">
+      <p class="sc-label">Approval Rating</p>
+      <p class="sc-value approve">54%</p>
+      <p class="sc-sub up">↑ +3pp since December</p>
+    </div>
+    <div class="c-stat-card">
+      <p class="sc-label">Coalition Seats</p>
+      <p class="sc-value">181</p>
+      <p class="sc-sub warn">30 short of majority</p>
+    </div>
+    <div class="c-stat-card c-card-accent" style="border-top-color:var(--danger)">
+      <p class="sc-label">Days to Election</p>
+      <p class="sc-value danger">93</p>
+      <p class="sc-sub">14 March general election</p>
+    </div>
+    <div class="c-stat-card">
+      <p class="sc-label">Bills Active</p>
+      <p class="sc-value">14</p>
+      <p class="sc-sub">7 in committee</p>
+    </div>
+  </div>
+
+  <div class="c-grid-asym" style="margin-bottom:20px">
+
+    <!-- PRIMARY -->
+    <div style="display:flex;flex-direction:column;gap:16px">
+
+      <!-- Bill -->
+      <div class="c-card c-card-accent">
+        <div class="c-card-header">
+          <span class="ch-label">Active Legislation</span>
+          <span style="font-size:0.68rem;font-family:var(--font);color:var(--subtle);margin-left:4px">B-0247</span>
+          <span class="c-tag tag-violet" style="margin-left:auto">Second Reading</span>
+        </div>
+        <div class="c-card-body">
+          <h2 style="font-size:1.2rem;font-weight:700;letter-spacing:-0.02em;color:var(--ink);margin-bottom:8px;line-height:1.3">National Infrastructure Renewal Act</h2>
+          <p style="font-family:var(--font-prose);font-size:0.88rem;color:var(--ink-2);line-height:1.65;margin-bottom:16px;font-style:italic">
+            "Authorises £12.4 billion in targeted expenditure for transport networks, energy grid renewal, and nationwide broadband expansion across Terena."
+          </p>
+
+          <!-- Stage -->
+          <div style="margin-bottom:14px">
+            <div style="display:flex;justify-content:space-between;margin-bottom:7px">
+              <span style="font-size:0.65rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--subtle)">Stage 2 of 5</span>
+              <span style="font-size:0.65rem;color:var(--violet)">Second Reading</span>
+            </div>
+            <div class="c-stage-track">
+              <div class="c-stage-step done"></div>
+              <div class="c-stage-step done"></div>
+              <div class="c-stage-step current"></div>
+              <div class="c-stage-step"></div>
+              <div class="c-stage-step"></div>
+            </div>
+          </div>
+
+          <!-- Vote tally -->
+          <div style="margin-bottom:12px">
+            <div class="c-vote-bar" style="margin-bottom:6px;border-radius:5px">
+              <div class="c-vote-for"     style="flex:198"></div>
+              <div class="c-vote-against" style="flex:162"></div>
+              <div class="c-vote-abstain" style="flex:18"></div>
+            </div>
+            <div style="display:flex;gap:16px;font-size:0.72rem">
+              <span style="color:var(--approve)"><strong>198</strong> For</span>
+              <span style="color:var(--danger)"><strong>162</strong> Against</span>
+              <span style="color:var(--muted)"><strong>18</strong> Abstain</span>
+              <span style="color:var(--subtle);margin-left:auto;font-size:0.68rem">Vote: Tue 14 Jan</span>
+            </div>
+          </div>
+
+          <p style="font-size:0.72rem;color:var(--muted)">Sponsored by <strong>Mira Voss</strong> · Co-sponsored by <strong>Asha Brennan</strong> · 7 amendments tabled</p>
+        </div>
+      </div>
+
+      <!-- Party positions -->
+      <div class="c-card">
+        <div class="c-card-header"><h3>Party Positions — B-0247</h3></div>
+        <div class="c-card-body-sm">
+          <div class="c-pos-row">
+            <span class="c-avatar c-avatar-xs" style="background:#c0392b">L</span>
+            <span style="font-weight:600;min-width:120px">Labour</span>
+            <span class="pos-support">Support · 108 votes</span>
+          </div>
+          <div class="c-pos-row">
+            <span class="c-avatar c-avatar-xs" style="background:#1e8449">G</span>
+            <span style="font-weight:600;min-width:120px">Greens</span>
+            <span class="pos-support">Support · 38 votes</span>
+          </div>
+          <div class="c-pos-row">
+            <span class="c-avatar c-avatar-xs" style="background:#7d3c98">P</span>
+            <span style="font-weight:600;min-width:120px">People's Movement</span>
+            <span class="pos-support">Support · 24 votes</span>
+          </div>
+          <div class="c-pos-row">
+            <span class="c-avatar c-avatar-xs" style="background:#d35400">R</span>
+            <span style="font-weight:600;min-width:120px">Regional League</span>
+            <span class="pos-mixed">Mixed · 44 votes</span>
+          </div>
+          <div class="c-pos-row">
+            <span class="c-avatar c-avatar-xs" style="background:#2471a3">C</span>
+            <span style="font-weight:600;min-width:120px">Civic Reform</span>
+            <span class="pos-oppose">Oppose · 90 votes</span>
+          </div>
+          <div class="c-pos-row">
+            <span class="c-avatar c-avatar-xs" style="background:#1a237e">N</span>
+            <span style="font-weight:600;min-width:120px">National Union</span>
+            <span class="pos-oppose">Oppose · 72 votes</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent votes -->
+      <div class="c-card">
+        <div class="c-card-header"><h3>Recent Divisions</h3><a class="ch-action" href="assembly.html">View chamber →</a></div>
+        <div class="c-card-body-sm" style="padding:0">
+          <table class="c-table">
+            <thead><tr><th>Motion</th><th>For</th><th>Against</th><th>Result</th></tr></thead>
+            <tbody>
+              <tr>
+                <td style="font-weight:500">Emergency Housing Amendment</td>
+                <td style="color:var(--approve)">231</td>
+                <td style="color:var(--danger)">178</td>
+                <td><span class="c-tag tag-pass">Passed</span></td>
+              </tr>
+              <tr>
+                <td style="font-weight:500">Tariff Reduction (Schedule 3)</td>
+                <td style="color:var(--approve)">159</td>
+                <td style="color:var(--danger)">243</td>
+                <td><span class="c-tag tag-fail">Failed</span></td>
+              </tr>
+              <tr>
+                <td style="font-weight:500">Constituency Boundary Review</td>
+                <td style="color:var(--approve)">214</td>
+                <td style="color:var(--danger)">189</td>
+                <td><span class="c-tag tag-pass">Passed</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- SIDEBAR -->
+    <div style="display:flex;flex-direction:column;gap:16px">
+
+      <!-- Character capital -->
+      <div class="c-card c-card-accent">
+        <div class="c-card-header"><span class="ch-label">Your Capital</span></div>
+        <div class="c-card-body">
+          <div style="margin-bottom:14px">
+            <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+              <span style="font-size:0.8rem">Influence</span>
+              <span style="font-size:0.72rem;color:var(--violet);font-weight:600">82</span>
+            </div>
+            <div class="c-bar"><div class="c-bar-fill" style="width:82%"></div></div>
+          </div>
+          <div style="margin-bottom:14px">
+            <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+              <span style="font-size:0.8rem">Party Loyalty</span>
+              <span style="font-size:0.72rem;color:var(--violet);font-weight:600">71</span>
+            </div>
+            <div class="c-bar"><div class="c-bar-fill" style="width:71%"></div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+              <span style="font-size:0.8rem">Media Standing</span>
+              <span style="font-size:0.72rem;color:var(--warn);font-weight:600">63</span>
+            </div>
+            <div class="c-bar"><div class="c-bar-fill orange" style="width:63%"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Key relationships (compact) -->
+      <div class="c-card">
+        <div class="c-card-header"><h3>Key Relationships</h3><a class="ch-action" href="profile.html">All →</a></div>
+        <div class="c-card-body" style="display:flex;flex-direction:column;gap:8px">
+          <div class="c-rel-card">
+            <span class="c-avatar c-avatar-xs" style="background:#2471a3">DH</span>
+            <div class="rc-info">
+              <div class="rc-name">Daren Halcott</div>
+              <div class="rc-role">Opposition Leader</div>
+              <div class="c-rel-bar"><div class="c-rel-fill rel-rival" style="width:72%"></div></div>
+            </div>
+            <span class="c-rel-badge rb-rival">Rival</span>
+          </div>
+          <div class="c-rel-card">
+            <span class="c-avatar c-avatar-xs" style="background:#c0392b">AB</span>
+            <div class="rc-info">
+              <div class="rc-name">Asha Brennan</div>
+              <div class="rc-role">Finance Minister</div>
+              <div class="c-rel-bar"><div class="c-rel-fill rel-ally" style="width:88%"></div></div>
+            </div>
+            <span class="c-rel-badge rb-ally">Ally</span>
+          </div>
+          <div class="c-rel-card">
+            <span class="c-avatar c-avatar-xs" style="background:#1e8449">LF</span>
+            <div class="rc-info">
+              <div class="rc-name">Lena Fors</div>
+              <div class="rc-role">Greens Lead</div>
+              <div class="c-rel-bar"><div class="c-rel-fill rel-neutral" style="width:40%"></div></div>
+            </div>
+            <span class="c-rel-badge rb-neutral">Neutral</span>
+          </div>
+          <div class="c-rel-card">
+            <span class="c-avatar c-avatar-xs" style="background:#d35400">TW</span>
+            <div class="rc-info">
+              <div class="rc-name">Tobias Wren</div>
+              <div class="rc-role">Regional Bloc</div>
+              <div class="c-rel-bar"><div class="c-rel-fill rel-wary" style="width:35%"></div></div>
+            </div>
+            <span class="c-rel-badge rb-wary">Wary</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Assembly calendar -->
+      <div class="c-card">
+        <div class="c-card-header"><h3>Upcoming</h3></div>
+        <div class="c-card-body-sm">
+          <div class="c-event">
+            <div class="c-event-date">Tue 14</div>
+            <div><div class="c-event-type">Vote</div><p class="c-event-title">Infrastructure Bill — 2nd Reading</p></div>
+          </div>
+          <div class="c-event">
+            <div class="c-event-date">Wed 15</div>
+            <div><div class="c-event-type">Debate</div><p class="c-event-title">Education Funding Estimate</p></div>
+          </div>
+          <div class="c-event">
+            <div class="c-event-date">Thu 16</div>
+            <div><div class="c-event-type">PMQ</div><p class="c-event-title">Prime Minister's Questions</p></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</main>
+
+<script src="../shared/mock-data.js"></script>
+<script src="../shared/chamber.js"></script>
+</body>
+</html>

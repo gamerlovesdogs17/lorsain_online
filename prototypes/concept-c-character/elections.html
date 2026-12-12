@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lorsain — Elections · Concept C</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="c-masthead">
+  <div class="c-id-block">
+    <div class="c-id-avatar">MV<span class="avatar-star">★</span></div>
+    <div class="c-id-info">
+      <div class="c-id-name">Mira Voss</div>
+      <div class="c-id-role"><span class="c-id-party-dot" style="background:#c0392b"></span>Prime Minister · Labour</div>
+    </div>
+  </div>
+  <div class="c-masthead-stats">
+    <div class="c-stat-pill approve"><span>Approval</span><strong>54%</strong></div>
+    <div class="c-stat-pill violet"><span>Influence</span><strong>82</strong></div>
+    <div class="c-stat-pill danger"><span>Election</span><strong>93d</strong></div>
+  </div>
+  <nav class="c-masthead-nav">
+    <a class="c-nav-link" href="index.html">Overview</a>
+    <a class="c-nav-link" href="assembly.html">Assembly</a>
+    <a class="c-nav-link" href="profile.html">Profile</a>
+    <a class="c-nav-link" href="party.html">Party</a>
+    <a class="c-nav-link active" href="elections.html">Elections</a>
+  </nav>
+  <div class="c-masthead-actions">
+    <a class="c-back-link" href="../index.html">← All Concepts</a>
+  </div>
+</header>
+
+<main class="c-page">
+
+  <div class="c-page-header">
+    <p class="ph-label">Electoral Intelligence</p>
+    <h1>Terena General Election</h1>
+    <p class="ph-sub">14 March · 420 seats · Majority threshold: 211 · No single party on course</p>
+  </div>
+
+  <!-- COUNTDOWN HERO -->
+  <div style="display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:center;padding:28px 32px;background:var(--paper-2);border:1px solid var(--rule);border-radius:8px;border-top:3px solid var(--danger);margin-bottom:24px">
+    <div style="text-align:center;border-right:1px solid var(--rule);padding-right:28px">
+      <p style="font-size:0.65rem;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:var(--danger);margin-bottom:8px">Days Until Election</p>
+      <p style="font-size:4.5rem;font-weight:700;letter-spacing:-0.05em;color:var(--danger);line-height:1">93</p>
+      <p style="font-size:0.72rem;color:var(--muted);margin-top:5px;text-transform:uppercase;letter-spacing:0.06em">14 March</p>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px">
+      <div style="padding:16px;background:var(--paper-3);border-radius:6px;text-align:center">
+        <p style="font-size:0.65rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--subtle);margin-bottom:6px">Your Projection</p>
+        <p style="font-size:2rem;font-weight:700;color:var(--danger);letter-spacing:-0.03em;line-height:1">108</p>
+        <p style="font-size:0.72rem;color:var(--danger);margin-top:3px">↓ −4 from current</p>
+      </div>
+      <div style="padding:16px;background:var(--paper-3);border-radius:6px;text-align:center">
+        <p style="font-size:0.65rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--subtle);margin-bottom:6px">Leading Party</p>
+        <p style="font-size:1.6rem;font-weight:700;color:#2471a3;letter-spacing:-0.02em;line-height:1">Civic 118</p>
+        <p style="font-size:0.72rem;color:var(--approve);margin-top:3px">↑ +20 projected</p>
+      </div>
+      <div style="padding:16px;background:var(--violet-light);border-radius:6px;text-align:center;border:1px solid var(--violet-mid)">
+        <p style="font-size:0.65rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--violet);margin-bottom:6px">Majority Needed</p>
+        <p style="font-size:2rem;font-weight:700;color:var(--violet);letter-spacing:-0.03em;line-height:1">211</p>
+        <p style="font-size:0.72rem;color:var(--muted);margin-top:3px">No single party</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="c-grid-asym">
+
+    <div style="display:flex;flex-direction:column;gap:16px">
+
+      <!-- Projections -->
+      <div class="c-card">
+        <div class="c-card-header"><span class="ch-label">Seat Projections</span><span style="font-size:0.68rem;color:var(--subtle);margin-left:6px">As of 8 January polling average</span></div>
+        <div class="c-card-body">
+          <!-- Visual seat bar -->
+          <div style="display:flex;height:36px;gap:2px;border-radius:5px;overflow:hidden;margin-bottom:16px">
+            <div style="flex:108;background:#c0392b" title="Labour 108"></div>
+            <div style="flex:118;background:#2471a3" title="Civic 118"></div>
+            <div style="flex:79;background:#1a237e" title="National 79"></div>
+            <div style="flex:61;background:#d35400" title="Regional 61"></div>
+            <div style="flex:38;background:#1e8449" title="Greens 38"></div>
+            <div style="flex:16;background:#7d3c98" title="People's 16"></div>
+          </div>
+          <div style="text-align:center;margin-bottom:12px;font-size:0.68rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--violet)">
+            ← Majority threshold at 211 seats →
+          </div>
+        </div>
+        <div>
+          <table class="c-table">
+            <thead><tr><th>Party</th><th>Current</th><th>Projected</th><th>Change</th><th>Margin</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><span style="display:flex;align-items:center;gap:6px"><span style="width:8px;height:8px;border-radius:50%;background:#c0392b;display:inline-block"></span><strong>Labour</strong></span></td>
+                <td>112</td>
+                <td style="color:#c0392b;font-weight:600">108</td>
+                <td style="color:var(--danger)">−4</td>
+                <td style="color:var(--muted)">±12</td>
+              </tr>
+              <tr>
+                <td><span style="display:flex;align-items:center;gap:6px"><span style="width:8px;height:8px;border-radius:50%;background:#2471a3;display:inline-block"></span>Civic Reform</span></td>
+                <td>98</td>
+                <td style="color:#2471a3;font-weight:600">118</td>
+                <td style="color:var(--approve)">+20</td>
+                <td style="color:var(--muted)">±15</td>
+              </tr>
+              <tr>
+                <td><span style="display:flex;align-items:center;gap:6px"><span style="width:8px;height:8px;border-radius:50%;background:#1a237e;display:inline-block"></span>National Union</span></td>
+                <td>87</td>
+                <td style="color:#5c72d8">79</td>
+                <td style="color:var(--danger)">−8</td>
+                <td style="color:var(--muted)">±18</td>
+              </tr>
+              <tr>
+                <td><span style="display:flex;align-items:center;gap:6px"><span style="width:8px;height:8px;border-radius:50%;background:#d35400;display:inline-block"></span>Regional League</span></td>
+                <td>54</td>
+                <td style="color:#d35400">61</td>
+                <td style="color:var(--approve)">+7</td>
+                <td style="color:var(--muted)">±22</td>
+              </tr>
+              <tr>
+                <td><span style="display:flex;align-items:center;gap:6px"><span style="width:8px;height:8px;border-radius:50%;background:#1e8449;display:inline-block"></span>Greens</span></td>
+                <td>42</td>
+                <td style="color:#1e8449">38</td>
+                <td style="color:var(--danger)">−4</td>
+                <td style="color:var(--muted)">±8</td>
+              </tr>
+              <tr>
+                <td><span style="display:flex;align-items:center;gap:6px"><span style="width:8px;height:8px;border-radius:50%;background:#7d3c98;display:inline-block"></span>People's Movement</span></td>
+                <td>27</td>
+                <td style="color:#7d3c98">16</td>
+                <td style="color:var(--danger)">−11</td>
+                <td style="color:var(--muted)">±6</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Key seats -->
+      <div class="c-card">
+        <div class="c-card-header"><h3>Key Marginal Seats</h3></div>
+        <div>
+          <table class="c-table">
+            <thead><tr><th>Constituency</th><th>Incumbent</th><th>Majority</th><th>Trending</th></tr></thead>
+            <tbody>
+              <tr>
+                <td style="font-weight:500">Vethmark Central</td>
+                <td><span style="display:flex;align-items:center;gap:5px"><span style="width:7px;height:7px;border-radius:50%;background:#d35400;display:inline-block"></span>Regional League</span></td>
+                <td style="color:var(--danger);font-weight:600">1.2%</td>
+                <td style="color:#2471a3">→ Civic Reform</td>
+              </tr>
+              <tr>
+                <td style="font-weight:500">Ashmore Harbour</td>
+                <td><span style="display:flex;align-items:center;gap:5px"><span style="width:7px;height:7px;border-radius:50%;background:#1a237e;display:inline-block"></span>National Union</span></td>
+                <td style="color:var(--danger);font-weight:600">0.9%</td>
+                <td style="color:#2471a3">→ Civic Reform</td>
+              </tr>
+              <tr>
+                <td style="font-weight:500">Stenvale Moor</td>
+                <td><span style="display:flex;align-items:center;gap:5px"><span style="width:7px;height:7px;border-radius:50%;background:#2471a3;display:inline-block"></span>Civic Reform</span></td>
+                <td style="color:var(--warn);font-weight:600">1.1%</td>
+                <td style="color:#5c72d8">→ National Union</td>
+              </tr>
+              <tr>
+                <td style="font-weight:500">Dunhollow West</td>
+                <td><span style="display:flex;align-items:center;gap:5px"><span style="width:7px;height:7px;border-radius:50%;background:#c0392b;display:inline-block"></span>Labour</span></td>
+                <td style="color:var(--warn);font-weight:600">2.8%</td>
+                <td style="color:#1e8449">→ Greens</td>
+              </tr>
+              <tr>
+                <td style="font-weight:500">Caldenmoor South</td>
+                <td><span style="display:flex;align-items:center;gap:5px"><span style="width:7px;height:7px;border-radius:50%;background:#c0392b;display:inline-block"></span>Labour</span></td>
+                <td style="color:var(--approve);font-weight:600">3.4%</td>
+                <td style="color:#c0392b">Holding</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- SIDEBAR -->
+    <div style="display:flex;flex-direction:column;gap:16px">
+
+      <!-- Polling -->
+      <div class="c-card">
+        <div class="c-card-header"><h3>Recent Polls (% share)</h3></div>
+        <div>
+          <table class="c-table" style="font-size:0.78rem">
+            <thead>
+              <tr><th>Date</th><th style="color:#c0392b">LAB</th><th style="color:#2471a3">CR</th><th style="color:#5c72d8">NU</th><th style="color:#d35400">RL</th><th style="color:#1e8449">GR</th></tr>
+            </thead>
+            <tbody>
+              <tr><td style="color:var(--violet);font-weight:600">8 Jan</td><td>31</td><td style="color:#2471a3;font-weight:600">34</td><td>21</td><td>8</td><td>5</td></tr>
+              <tr><td style="color:var(--muted)">1 Jan</td><td>32</td><td>33</td><td>21</td><td>7</td><td>6</td></tr>
+              <tr><td style="color:var(--muted)">20 Dec</td><td style="color:#c0392b">33</td><td>31</td><td>22</td><td>8</td><td>5</td></tr>
+              <tr><td style="color:var(--muted)">10 Dec</td><td style="color:#c0392b">34</td><td>30</td><td>23</td><td>7</td><td>5</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Coalition scenarios -->
+      <div class="c-card">
+        <div class="c-card-header"><h3>Coalition Scenarios</h3></div>
+        <div class="c-card-body" style="display:flex;flex-direction:column;gap:10px">
+          <div style="padding:14px;border:1px solid var(--rule);border-radius:6px">
+            <p style="font-size:0.65rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:#c0392b;margin-bottom:5px">Lab + Greens + People's</p>
+            <p style="font-size:1.6rem;font-weight:700;color:var(--ink);letter-spacing:-0.03em;line-height:1">162</p>
+            <p style="font-size:0.72rem;color:var(--danger);margin-top:3px">49 short of majority</p>
+          </div>
+          <div style="padding:14px;border:1px solid var(--rule);border-radius:6px">
+            <p style="font-size:0.65rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:#2471a3;margin-bottom:5px">CR + National Union</p>
+            <p style="font-size:1.6rem;font-weight:700;color:var(--ink);letter-spacing:-0.03em;line-height:1">197</p>
+            <p style="font-size:0.72rem;color:var(--danger);margin-top:3px">14 short of majority</p>
+          </div>
+          <div style="padding:14px;border:1px solid var(--violet-mid);border-radius:6px;background:var(--violet-light)">
+            <p style="font-size:0.65rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--violet);margin-bottom:5px">CR + NU + Regional League</p>
+            <p style="font-size:1.6rem;font-weight:700;color:var(--violet);letter-spacing:-0.03em;line-height:1">258</p>
+            <p style="font-size:0.72rem;color:var(--approve);margin-top:3px">Most likely governing coalition</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Strategy alert -->
+      <div style="padding:16px 18px;background:var(--paper-2);border:1px solid var(--rule);border-left:3px solid var(--danger);border-radius:6px">
+        <p style="font-size:0.65rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--danger);margin-bottom:6px">Your Strategic Position</p>
+        <p style="font-size:0.82rem;color:var(--ink-2);line-height:1.6;font-family:var(--font-prose)">Civic Reform's surge comes largely from your marginals. Without wins in Vethmark and Dunhollow, Labour may not form any viable coalition. The next 93 days are critical.</p>
+      </div>
+
+    </div>
+  </div>
+
+</main>
+
+<script src="../shared/mock-data.js"></script>
+<script src="../shared/chamber.js"></script>
+</body>
+</html>

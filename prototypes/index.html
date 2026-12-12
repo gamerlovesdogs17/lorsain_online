@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lorsain Online — Concept Gallery</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=DM+Serif+Display:ital@0;1&display=swap">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:       #0d0d12;
+  --surface:  #14141c;
+  --border:   #2a2a38;
+  --ink:      #e8e6f0;
+  --muted:    #7878a0;
+  --subtle:   #3a3a52;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Outfit', system-ui, sans-serif;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── Header ── */
+.site-header {
+  padding: 60px 60px 40px;
+  border-bottom: 1px solid var(--border);
+}
+.site-header .eyebrow {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 14px;
+}
+.site-header h1 {
+  font-family: 'DM Serif Display', Georgia, serif;
+  font-size: clamp(2.2rem, 4vw, 3.4rem);
+  font-weight: 400;
+  line-height: 1.1;
+  color: var(--ink);
+  max-width: 640px;
+}
+.site-header h1 em {
+  font-style: italic;
+  color: #9898c8;
+}
+.site-header p.tagline {
+  margin-top: 16px;
+  color: var(--muted);
+  font-size: 1rem;
+  font-weight: 300;
+  max-width: 540px;
+  line-height: 1.6;
+}
+
+/* ── Concepts grid ── */
+.concepts-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  background: var(--border);
+  flex: 1;
+  margin-top: 1px;
+}
+
+.concept-panel {
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Concept A — editorial */
+.concept-a { --c-accent: #0a9090; --c-swatch: #f4f3ef; --c-brand: #1a1a24; }
+/* Concept B — institutional */
+.concept-b { --c-accent: #c9a84c; --c-swatch: #0c1623; --c-brand: #e4d8c0; }
+/* Concept C — character */
+.concept-c { --c-accent: #4350d4; --c-swatch: #1c1c22; --c-brand: #f4f2ed; }
+
+.concept-band {
+  height: 6px;
+  background: var(--c-accent);
+}
+
+.concept-preview {
+  height: 180px;
+  background: var(--c-swatch);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+/* Mini schematic previews */
+.preview-a {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 20px 24px;
+  width: 100%;
+}
+.preview-a .pa-line {
+  height: 2px;
+  background: #1a1a24;
+  opacity: 0.12;
+  border-radius: 1px;
+}
+.preview-a .pa-line.thick { height: 10px; opacity: 0.18; border-radius: 2px; }
+.preview-a .pa-line.accent { background: #0a9090; opacity: 0.6; width: 40%; }
+.preview-a .pa-line.mid { width: 70%; }
+.preview-a .pa-line.short { width: 50%; }
+.preview-a .pa-rule { height: 1px; background: #1a1a24; opacity: 0.08; margin: 4px 0; }
+.preview-a .pa-dots {
+  display: flex; gap: 4px; margin-top: 4px;
+}
+.preview-a .pa-dot {
+  width: 7px; height: 7px; border-radius: 50%; opacity: 0.7;
+}
+
+.preview-b {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 18px;
+}
+.preview-b .pb-arc {
+  width: 130px;
+  height: 65px;
+  border: 2px solid #c9a84c;
+  border-bottom: none;
+  border-radius: 65px 65px 0 0;
+  opacity: 0.5;
+  position: absolute;
+  bottom: 18px;
+}
+.preview-b .pb-arc-2 {
+  width: 100px; height: 50px;
+  border-radius: 50px 50px 0 0;
+  bottom: 18px;
+  opacity: 0.3;
+}
+.preview-b .pb-dots {
+  position: absolute;
+  bottom: 22px;
+  display: flex;
+  gap: 3px;
+  flex-wrap: wrap;
+  width: 140px;
+  justify-content: center;
+}
+.preview-b .pb-dot {
+  width: 5px; height: 5px; border-radius: 50%; opacity: 0.65;
+}
+
+.preview-c {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.preview-c .pc-masthead {
+  background: #1c1c22;
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.preview-c .pc-avatar {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  background: #c0392b;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.6rem; color: #fff; font-weight: 600;
+  font-family: 'Outfit', sans-serif;
+  flex-shrink: 0;
+}
+.preview-c .pc-name { font-size: 0.65rem; color: #e8e6f0; font-weight: 500; }
+.preview-c .pc-role { font-size: 0.55rem; color: #7878a0; }
+.preview-c .pc-body {
+  flex: 1;
+  background: #f4f2ed;
+  padding: 10px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.preview-c .pc-line { height: 7px; background: #1e1e28; border-radius: 2px; opacity: 0.1; }
+.preview-c .pc-line.accent { background: #4350d4; opacity: 0.5; width: 55%; }
+.preview-c .pc-line.short { width: 65%; }
+.preview-c .pc-cards {
+  display: flex; gap: 6px; margin-top: 4px;
+}
+.preview-c .pc-card {
+  flex: 1; height: 28px; border-radius: 4px;
+  background: #fff; border: 1px solid #e0ddd6;
+}
+.preview-c .pc-card-accent {
+  background: #eceeff; border-color: #c0c8f8;
+}
+
+/* Concept body */
+.concept-body {
+  padding: 28px 32px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.concept-index {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--c-accent);
+  margin-bottom: 10px;
+}
+.concept-name {
+  font-family: 'DM Serif Display', Georgia, serif;
+  font-size: 1.5rem;
+  font-weight: 400;
+  color: var(--ink);
+  margin-bottom: 6px;
+}
+.concept-tagline {
+  font-size: 0.85rem;
+  color: var(--muted);
+  line-height: 1.55;
+  margin-bottom: 20px;
+}
+
+.concept-attrs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 24px;
+}
+.attr-tag {
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  padding: 3px 8px;
+  border-radius: 3px;
+  background: var(--subtle);
+  color: var(--muted);
+  border: 1px solid var(--border);
+}
+.attr-tag.accent {
+  background: color-mix(in srgb, var(--c-accent) 12%, transparent);
+  color: var(--c-accent);
+  border-color: color-mix(in srgb, var(--c-accent) 30%, transparent);
+}
+
+.screen-links {
+  margin-top: auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.screen-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 0.82rem;
+  font-weight: 400;
+  transition: border-color 0.15s, background 0.15s;
+}
+.screen-link:hover {
+  border-color: var(--c-accent);
+  background: color-mix(in srgb, var(--c-accent) 7%, transparent);
+  color: var(--c-accent);
+}
+.screen-link .sl-icon {
+  width: 20px; height: 20px;
+  background: var(--subtle);
+  border-radius: 3px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.65rem;
+  flex-shrink: 0;
+}
+.screen-link.featured {
+  grid-column: 1 / -1;
+  border-color: color-mix(in srgb, var(--c-accent) 40%, transparent);
+  background: color-mix(in srgb, var(--c-accent) 6%, transparent);
+  font-weight: 500;
+}
+
+/* ── Footer ── */
+.site-footer {
+  padding: 24px 60px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.site-footer p {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.party-swatch {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+.party-swatch span {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+}
+
+@media (max-width: 1024px) {
+  .concepts-grid { grid-template-columns: 1fr; }
+  .site-header { padding: 40px 24px 32px; }
+  .site-footer { padding: 20px 24px; flex-direction: column; gap: 12px; }
+}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <p class="eyebrow">Lorsain Online · Visual Prototype Gallery</p>
+  <h1>Three concepts for a<br><em>political simulation</em> interface</h1>
+  <p class="tagline">Each concept targets a distinct design language and player experience. Navigate any screen within a concept to compare compositions, typography, and navigation patterns.</p>
+</header>
+
+<div class="concepts-grid">
+
+  <!-- ── Concept A ── -->
+  <div class="concept-panel concept-a">
+    <div class="concept-band"></div>
+    <div class="concept-preview" style="background:#f4f3ef">
+      <div class="preview-a">
+        <div class="pa-line thick"></div>
+        <div class="pa-rule"></div>
+        <div class="pa-line accent"></div>
+        <div class="pa-line mid"></div>
+        <div class="pa-line short"></div>
+        <div class="pa-rule"></div>
+        <div class="pa-line"></div>
+        <div class="pa-line mid"></div>
+        <div class="pa-dots">
+          <div class="pa-dot" style="background:#c0392b"></div>
+          <div class="pa-dot" style="background:#2471a3"></div>
+          <div class="pa-dot" style="background:#1a237e"></div>
+          <div class="pa-dot" style="background:#d35400"></div>
+          <div class="pa-dot" style="background:#1e8449"></div>
+          <div class="pa-dot" style="background:#7d3c98"></div>
+        </div>
+      </div>
+    </div>
+    <div class="concept-body">
+      <p class="concept-index">Concept A</p>
+      <h2 class="concept-name">Contemporary Editorial</h2>
+      <p class="concept-tagline">Cool slate editorial language. Strong serif display, dense information strips, hairline rules. Teal accent. Feels like authoritative political journalism as a game.</p>
+      <div class="concept-attrs">
+        <span class="attr-tag accent">Playfair Display</span>
+        <span class="attr-tag accent">IBM Plex Sans</span>
+        <span class="attr-tag">Slate + Teal</span>
+        <span class="attr-tag">Top nav rail</span>
+        <span class="attr-tag">High density</span>
+      </div>
+      <div class="screen-links">
+        <a class="screen-link featured" href="concept-a-editorial/index.html">
+          <span class="sl-icon">⌂</span> Dashboard
+        </a>
+        <a class="screen-link" href="concept-a-editorial/assembly.html">
+          <span class="sl-icon">◑</span> Assembly
+        </a>
+        <a class="screen-link" href="concept-a-editorial/profile.html">
+          <span class="sl-icon">◉</span> Profile
+        </a>
+        <a class="screen-link" href="concept-a-editorial/party.html">
+          <span class="sl-icon">⬡</span> Party
+        </a>
+        <a class="screen-link" href="concept-a-editorial/elections.html">
+          <span class="sl-icon">▲</span> Elections
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Concept B ── -->
+  <div class="concept-panel concept-b">
+    <div class="concept-band"></div>
+    <div class="concept-preview" style="background:#0c1623">
+      <div class="preview-b">
+        <div class="pb-arc" style="width:150px;height:75px;border-radius:75px 75px 0 0;border-color:#c9a84c;opacity:0.4"></div>
+        <div class="pb-arc" style="width:110px;height:55px;border-radius:55px 55px 0 0;border-color:#c9a84c;opacity:0.25;position:absolute;bottom:18px"></div>
+        <div class="pb-arc" style="width:72px;height:36px;border-radius:36px 36px 0 0;border-color:#c9a84c;opacity:0.15;position:absolute;bottom:18px"></div>
+        <div class="pb-dots">
+          <div class="pb-dot" style="background:#7d3c98"></div>
+          <div class="pb-dot" style="background:#7d3c98"></div>
+          <div class="pb-dot" style="background:#1e8449"></div>
+          <div class="pb-dot" style="background:#1e8449"></div>
+          <div class="pb-dot" style="background:#c0392b"></div>
+          <div class="pb-dot" style="background:#c0392b"></div>
+          <div class="pb-dot" style="background:#c0392b"></div>
+          <div class="pb-dot" style="background:#d35400"></div>
+          <div class="pb-dot" style="background:#2471a3"></div>
+          <div class="pb-dot" style="background:#1a237e"></div>
+          <div class="pb-dot" style="background:#1a237e"></div>
+        </div>
+      </div>
+    </div>
+    <div class="concept-body">
+      <p class="concept-index">Concept B</p>
+      <h2 class="concept-name">Immersive Institutional</h2>
+      <p class="concept-tagline">Deep navy institutional materials, brass-gold accent. The chamber is a spatial centerpiece — stage-like, ceremonial. Cormorant Garamond for gravitas.</p>
+      <div class="concept-attrs">
+        <span class="attr-tag accent">Cormorant Garamond</span>
+        <span class="attr-tag accent">Source Sans 3</span>
+        <span class="attr-tag">Navy + Brass</span>
+        <span class="attr-tag">Vertical rail nav</span>
+        <span class="attr-tag">Chamber-dominant</span>
+      </div>
+      <div class="screen-links">
+        <a class="screen-link featured" href="concept-b-institutional/index.html">
+          <span class="sl-icon">⌂</span> Situation Room
+        </a>
+        <a class="screen-link" href="concept-b-institutional/assembly.html">
+          <span class="sl-icon">◑</span> Assembly
+        </a>
+        <a class="screen-link" href="concept-b-institutional/profile.html">
+          <span class="sl-icon">◉</span> Profile
+        </a>
+        <a class="screen-link" href="concept-b-institutional/party.html">
+          <span class="sl-icon">⬡</span> Party
+        </a>
+        <a class="screen-link" href="concept-b-institutional/elections.html">
+          <span class="sl-icon">▲</span> Elections
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Concept C ── -->
+  <div class="concept-panel concept-c">
+    <div class="concept-band"></div>
+    <div class="concept-preview" style="background:#1c1c22">
+      <div class="preview-c">
+        <div class="pc-masthead">
+          <div class="pc-avatar">MV</div>
+          <div>
+            <div class="pc-name">Mira Voss</div>
+            <div class="pc-role">Prime Minister · Labour</div>
+          </div>
+        </div>
+        <div class="pc-body">
+          <div class="pc-line accent"></div>
+          <div class="pc-line short"></div>
+          <div class="pc-line" style="width:80%"></div>
+          <div class="pc-cards">
+            <div class="pc-card pc-card-accent"></div>
+            <div class="pc-card"></div>
+            <div class="pc-card"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="concept-body">
+      <p class="concept-index">Concept C</p>
+      <h2 class="concept-name">Character-Centric Sim</h2>
+      <p class="concept-tagline">Persistent politician identity rail. Relationships and career as gravity. Charcoal chrome with soft paper content. Violet-blue accent. Feels personal and consequential.</p>
+      <div class="concept-attrs">
+        <span class="attr-tag accent">Space Grotesk</span>
+        <span class="attr-tag">Charcoal + Paper</span>
+        <span class="attr-tag">Violet-Blue</span>
+        <span class="attr-tag">Identity masthead</span>
+        <span class="attr-tag">Relationship-driven</span>
+      </div>
+      <div class="screen-links">
+        <a class="screen-link featured" href="concept-c-character/index.html">
+          <span class="sl-icon">⌂</span> Overview
+        </a>
+        <a class="screen-link" href="concept-c-character/assembly.html">
+          <span class="sl-icon">◑</span> Assembly
+        </a>
+        <a class="screen-link" href="concept-c-character/profile.html">
+          <span class="sl-icon">◉</span> Profile
+        </a>
+        <a class="screen-link" href="concept-c-character/party.html">
+          <span class="sl-icon">⬡</span> Party
+        </a>
+        <a class="screen-link" href="concept-c-character/elections.html">
+          <span class="sl-icon">▲</span> Elections
+        </a>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<footer class="site-footer">
+  <p>Lorsain Online · Visual concept prototypes · Terena universe · 48th Assembly, Third Session</p>
+  <div style="display:flex;align-items:center;gap:14px">
+    <div class="party-swatch">
+      <span style="background:#c0392b"></span>
+      <span style="background:#2471a3"></span>
+      <span style="background:#1a237e"></span>
+      <span style="background:#d35400"></span>
+      <span style="background:#1e8449"></span>
+      <span style="background:#7d3c98"></span>
+    </div>
+    <p style="font-size:0.75rem;color:#3a3a52">420 seats · 6 parties</p>
+  </div>
+</footer>
+
+</body>
+</html>

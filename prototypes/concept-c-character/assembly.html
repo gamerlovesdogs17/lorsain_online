@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lorsain — Assembly · Concept C</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="c-masthead">
+  <div class="c-id-block">
+    <div class="c-id-avatar">MV<span class="avatar-star">★</span></div>
+    <div class="c-id-info">
+      <div class="c-id-name">Mira Voss</div>
+      <div class="c-id-role"><span class="c-id-party-dot" style="background:#c0392b"></span>Prime Minister · Labour</div>
+    </div>
+  </div>
+  <div class="c-masthead-stats">
+    <div class="c-stat-pill approve"><span>Approval</span><strong>54%</strong></div>
+    <div class="c-stat-pill violet"><span>Influence</span><strong>82</strong></div>
+    <div class="c-stat-pill danger"><span>Election</span><strong>93d</strong></div>
+  </div>
+  <nav class="c-masthead-nav">
+    <a class="c-nav-link" href="index.html">Overview</a>
+    <a class="c-nav-link active" href="assembly.html">Assembly</a>
+    <a class="c-nav-link" href="profile.html">Profile</a>
+    <a class="c-nav-link" href="party.html">Party</a>
+    <a class="c-nav-link" href="elections.html">Elections</a>
+  </nav>
+  <div class="c-masthead-actions">
+    <a class="c-back-link" href="../index.html">← All Concepts</a>
+  </div>
+</header>
+
+<main class="c-page">
+
+  <div class="c-page-header">
+    <p class="ph-label">National Assembly of Terena</p>
+    <h1>Chamber — 48th Assembly</h1>
+    <p class="ph-sub">Third Session · Speaker: Lord Emmett Grayne · Next sitting: Tue 14 January</p>
+  </div>
+
+  <!-- SEAT STAT CARDS -->
+  <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:24px">
+    <div class="c-stat-card" style="padding:12px 14px">
+      <p class="sc-label">Labour</p>
+      <p class="sc-value" style="font-size:1.6rem;color:#c0392b">112</p>
+    </div>
+    <div class="c-stat-card" style="padding:12px 14px">
+      <p class="sc-label">Civic Reform</p>
+      <p class="sc-value" style="font-size:1.6rem;color:#2471a3">98</p>
+    </div>
+    <div class="c-stat-card" style="padding:12px 14px">
+      <p class="sc-label">National Union</p>
+      <p class="sc-value" style="font-size:1.6rem;color:#1a237e">87</p>
+    </div>
+    <div class="c-stat-card" style="padding:12px 14px">
+      <p class="sc-label">Regional League</p>
+      <p class="sc-value" style="font-size:1.6rem;color:#d35400">54</p>
+    </div>
+    <div class="c-stat-card" style="padding:12px 14px">
+      <p class="sc-label">Greens</p>
+      <p class="sc-value" style="font-size:1.6rem;color:#1e8449">42</p>
+    </div>
+    <div class="c-stat-card" style="padding:12px 14px">
+      <p class="sc-label">People's</p>
+      <p class="sc-value" style="font-size:1.6rem;color:#7d3c98">27</p>
+    </div>
+  </div>
+
+  <div class="c-grid-asym">
+    <div style="display:flex;flex-direction:column;gap:16px">
+
+      <!-- Hemicycle -->
+      <div class="c-hemicycle-wrap">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+          <div>
+            <p style="font-size:0.65rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--subtle);margin-bottom:3px">Assembly Hemicycle — 420 seats</p>
+            <p style="font-size:0.78rem;color:var(--muted)">Majority threshold: <strong style="color:var(--violet)">211 seats</strong></p>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;font-size:0.72rem;color:var(--muted)">
+            <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#c0392b"></span> Govt side
+            <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#2471a3;margin-left:4px"></span> Opposition
+          </div>
+        </div>
+        <div id="hemicycle-c" style="width:100%"></div>
+        <div id="hemicycle-legend-c" style="margin-top:16px;padding-top:14px;border-top:1px solid var(--rule)"></div>
+      </div>
+
+      <!-- Bill on order paper -->
+      <div class="c-card c-card-accent">
+        <div class="c-card-header">
+          <span class="ch-label">On the Order Paper</span>
+          <span style="font-size:0.68rem;color:var(--subtle);margin-left:4px">B-0247</span>
+          <span class="c-tag tag-violet" style="margin-left:auto">Second Reading</span>
+        </div>
+        <div class="c-card-body">
+          <h2 style="font-size:1.15rem;font-weight:700;letter-spacing:-0.02em;color:var(--ink);margin-bottom:8px">National Infrastructure Renewal Act</h2>
+          <p style="font-family:var(--font-prose);font-size:0.86rem;color:var(--ink-2);line-height:1.6;margin-bottom:14px;border-left:3px solid var(--violet-mid);padding-left:12px;font-style:italic">
+            Authorises £12.4 billion in targeted expenditure for transport networks, energy grid renewal, and nationwide broadband expansion across Terena.
+          </p>
+
+          <div style="margin-bottom:14px">
+            <div style="display:flex;justify-content:space-between;margin-bottom:7px">
+              <span style="font-size:0.65rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--subtle)">Legislative stages</span>
+              <span style="font-size:0.65rem;color:var(--violet)">Stage 2 / 5</span>
+            </div>
+            <div class="c-stage-track" style="margin-bottom:7px">
+              <div class="c-stage-step done"></div>
+              <div class="c-stage-step done"></div>
+              <div class="c-stage-step current"></div>
+              <div class="c-stage-step"></div>
+              <div class="c-stage-step"></div>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(5,1fr);text-align:center">
+              <span style="font-size:0.58rem;color:var(--violet)">Introduction</span>
+              <span style="font-size:0.58rem;color:var(--violet)">1st Reading</span>
+              <span style="font-size:0.58rem;color:var(--ink);font-weight:600">2nd Reading</span>
+              <span style="font-size:0.58rem;color:var(--subtle)">Committee</span>
+              <span style="font-size:0.58rem;color:var(--subtle)">3rd Reading</span>
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:14px;background:var(--violet-light);border-radius:6px;border:1px solid var(--violet-mid)">
+            <div style="text-align:center">
+              <p style="font-size:1.6rem;font-weight:700;color:var(--approve);line-height:1">198</p>
+              <p style="font-size:0.65rem;color:var(--muted);margin-top:2px">In favour</p>
+            </div>
+            <div style="text-align:center">
+              <p style="font-size:1.6rem;font-weight:700;color:var(--danger);line-height:1">162</p>
+              <p style="font-size:0.65rem;color:var(--muted);margin-top:2px">Against</p>
+            </div>
+            <div style="text-align:center">
+              <p style="font-size:1.6rem;font-weight:700;color:var(--muted);line-height:1">18</p>
+              <p style="font-size:0.65rem;color:var(--muted);margin-top:2px">Abstain</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Division results -->
+      <div class="c-card">
+        <div class="c-card-header"><h3>Recent Division Results</h3></div>
+        <div class="c-card-body-sm" style="padding:0">
+          <div style="padding:4px 18px">
+            <div style="padding:12px 0;border-bottom:1px solid var(--rule)">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px">
+                <span style="font-size:0.84rem;font-weight:500">Emergency Housing Amendment</span>
+                <span class="c-tag tag-pass">Passed</span>
+              </div>
+              <div class="c-vote-bar" style="margin-bottom:4px">
+                <div class="c-vote-for" style="flex:231"></div>
+                <div class="c-vote-against" style="flex:178"></div>
+                <div class="c-vote-abstain" style="flex:11"></div>
+              </div>
+              <div style="display:flex;gap:12px;font-size:0.68rem">
+                <span style="color:var(--approve)">231 for</span>
+                <span style="color:var(--danger)">178 against</span>
+                <span style="color:var(--muted)">11 abstain</span>
+              </div>
+            </div>
+            <div style="padding:12px 0;border-bottom:1px solid var(--rule)">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px">
+                <span style="font-size:0.84rem;font-weight:500">Tariff Reduction (Schedule 3)</span>
+                <span class="c-tag tag-fail">Failed</span>
+              </div>
+              <div class="c-vote-bar" style="margin-bottom:4px">
+                <div class="c-vote-for" style="flex:159"></div>
+                <div class="c-vote-against" style="flex:243"></div>
+                <div class="c-vote-abstain" style="flex:18"></div>
+              </div>
+              <div style="display:flex;gap:12px;font-size:0.68rem">
+                <span style="color:var(--approve)">159 for</span>
+                <span style="color:var(--danger)">243 against</span>
+                <span style="color:var(--muted)">18 abstain</span>
+              </div>
+            </div>
+            <div style="padding:12px 0">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px">
+                <span style="font-size:0.84rem;font-weight:500">Constituency Boundary Review</span>
+                <span class="c-tag tag-pass">Passed</span>
+              </div>
+              <div class="c-vote-bar" style="margin-bottom:4px">
+                <div class="c-vote-for" style="flex:214"></div>
+                <div class="c-vote-against" style="flex:189"></div>
+                <div class="c-vote-abstain" style="flex:17"></div>
+              </div>
+              <div style="display:flex;gap:12px;font-size:0.68rem">
+                <span style="color:var(--approve)">214 for</span>
+                <span style="color:var(--danger)">189 against</span>
+                <span style="color:var(--muted)">17 abstain</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- SIDEBAR -->
+    <div style="display:flex;flex-direction:column;gap:16px">
+
+      <div class="c-card">
+        <div class="c-card-header"><h3>Sitting Schedule</h3></div>
+        <div class="c-card-body-sm">
+          <div class="c-event">
+            <div class="c-event-date">Tue 14</div>
+            <div><div class="c-event-type">Vote</div><p class="c-event-title">Infrastructure Bill — 2nd Reading</p></div>
+          </div>
+          <div class="c-event">
+            <div class="c-event-date">Wed 15</div>
+            <div><div class="c-event-type">Debate</div><p class="c-event-title">Education Funding Estimate</p></div>
+          </div>
+          <div class="c-event">
+            <div class="c-event-date">Thu 16</div>
+            <div><div class="c-event-type">PMQ</div><p class="c-event-title">Prime Minister's Questions</p></div>
+          </div>
+          <div class="c-event">
+            <div class="c-event-date">Mon 20</div>
+            <div><div class="c-event-type">Debate</div><p class="c-event-title">Velmoor Trade Accord</p></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="c-card">
+        <div class="c-card-header"><h3>Bills in Progress</h3><span style="font-size:0.65rem;color:var(--violet);margin-left:auto">14 active</span></div>
+        <div class="c-card-body-sm" style="padding:0">
+          <table class="c-table" style="font-size:0.78rem">
+            <thead><tr><th>ID</th><th>Bill</th><th>Stage</th></tr></thead>
+            <tbody>
+              <tr><td style="color:var(--violet)">B-0247</td><td>Nat. Infrastructure</td><td><span class="c-tag tag-violet">2nd Reading</span></td></tr>
+              <tr><td style="color:var(--subtle)">B-0241</td><td>Health Services Reform</td><td><span class="c-tag tag-muted">Committee</span></td></tr>
+              <tr><td style="color:var(--subtle)">B-0238</td><td>Education Funding</td><td><span class="c-tag tag-muted">1st Reading</span></td></tr>
+              <tr><td style="color:var(--subtle)">B-0235</td><td>Digital Privacy</td><td><span class="c-tag tag-violet">2nd Reading</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Alert -->
+      <div style="padding:16px 18px;background:var(--paper-2);border:1px solid var(--rule);border-left:3px solid var(--warn);border-radius:6px">
+        <p style="font-size:0.65rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--warn);margin-bottom:6px">Coalition Warning</p>
+        <p style="font-size:0.82rem;color:var(--ink-2);line-height:1.5">Left Bloc threatens rebellion on B-0247 clause 4. Greens may abstain. Regional League uncommitted. Need 211 for passage.</p>
+      </div>
+
+    </div>
+  </div>
+
+</main>
+
+<script src="../shared/mock-data.js"></script>
+<script src="../shared/chamber.js"></script>
+<script>
+  function drawChamberC() {
+    var el = document.getElementById('hemicycle-c');
+    Chamber.renderHemicycle(el, PARTIES, {
+      width: el.offsetWidth || 560,
+      height: 240,
+      dotR: 3.8,
+      bgColor: 'transparent',
+      floorColor: 'rgba(100,100,160,0.15)',
+    });
+    Chamber.renderLegend('#hemicycle-legend-c', PARTIES, { textColor: 'var(--muted)' });
+  }
+  if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', drawChamberC); }
+  else { drawChamberC(); }
+</script>
+</body>
+</html>

@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lorsain — Dashboard · Concept A</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ── NAV ── -->
+<nav class="a-nav">
+  <div class="a-nav-inner">
+    <div class="a-nav-brand">
+      <span class="brand-name">Lorsain</span>
+      <span class="brand-sep"></span>
+    </div>
+    <div class="a-nav-links">
+      <a class="a-nav-link active" href="index.html">Situation</a>
+      <a class="a-nav-link" href="assembly.html">Assembly</a>
+      <a class="a-nav-link" href="profile.html">Profile</a>
+      <a class="a-nav-link" href="party.html">Party</a>
+      <a class="a-nav-link" href="elections.html">Elections</a>
+    </div>
+    <div class="a-nav-meta">
+      <span class="session-label">48TH ASSEMBLY · III</span>
+      <a class="back-link" href="../index.html">← All Concepts</a>
+    </div>
+  </div>
+</nav>
+
+<main class="a-page">
+
+  <!-- ── PAGE TITLE ── -->
+  <div class="a-page-title">
+    <p class="pt-eyebrow">Situation Report · 11 January</p>
+    <h1>Mira Voss — Prime Minister</h1>
+    <p class="pt-sub">Labour minority government · 93 days to general election · 48th Assembly, Third Session</p>
+  </div>
+
+  <!-- ── STAT ROW ── -->
+  <div class="a-stats-row">
+    <div class="a-stat">
+      <p class="st-label">Approval Rating</p>
+      <p class="st-value teal">54%</p>
+      <p class="st-change up">↑ +3pp since Dec</p>
+    </div>
+    <div class="a-stat">
+      <p class="st-label">Coalition Seats</p>
+      <p class="st-value">181</p>
+      <p class="st-change down">↓ 30 short of majority</p>
+    </div>
+    <div class="a-stat">
+      <p class="st-label">Days to Election</p>
+      <p class="st-value crimson">93</p>
+      <p class="st-change">14 March general election</p>
+    </div>
+    <div class="a-stat">
+      <p class="st-label">Bills Active</p>
+      <p class="st-value">14</p>
+      <p class="st-change">7 in committee stage</p>
+    </div>
+  </div>
+
+  <!-- ── MAIN GRID ── -->
+  <div class="a-grid-asym" style="margin-bottom:20px">
+
+    <!-- LEFT: Primary content -->
+    <div>
+
+      <!-- Bill in focus -->
+      <div class="a-card" style="margin-bottom:16px">
+        <div class="a-card-header">
+          <h3>Bill in Focus</h3>
+          <span style="font-family:var(--font-mono);font-size:0.68rem;color:var(--subtle)">B-0247</span>
+          <span class="a-tag tag-pending" style="margin-left:auto">Second Reading</span>
+        </div>
+        <div class="a-card-body">
+          <div style="display:flex;align-items:flex-start;gap:16px;margin-bottom:16px">
+            <div style="flex:1">
+              <h2 style="font-family:var(--font-serif);font-size:1.3rem;font-weight:600;letter-spacing:-0.02em;margin-bottom:6px">National Infrastructure Renewal Act</h2>
+              <p style="font-size:0.83rem;color:var(--muted);line-height:1.5">Authorises £12.4 billion in targeted expenditure for transport networks, energy grid renewal, and nationwide broadband expansion.</p>
+            </div>
+          </div>
+          <!-- Stage track -->
+          <div style="margin-bottom:14px">
+            <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+              <span style="font-size:0.68rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--subtle)">Legislative Progress</span>
+              <span style="font-size:0.68rem;color:var(--subtle);font-family:var(--font-mono)">Stage 2 of 5</span>
+            </div>
+            <div class="a-stage-track">
+              <div class="a-stage-step done" title="Introduction"></div>
+              <div class="a-stage-step done" title="First Reading"></div>
+              <div class="a-stage-step current" title="Second Reading"></div>
+              <div class="a-stage-step" title="Committee"></div>
+              <div class="a-stage-step" title="Third Reading"></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;margin-top:5px">
+              <span style="font-size:0.65rem;color:var(--subtle)">Introduction</span>
+              <span style="font-size:0.65rem;color:var(--subtle)">Royal Assent</span>
+            </div>
+          </div>
+          <!-- Vote tally -->
+          <div style="margin-bottom:12px">
+            <div class="a-vote-bar" style="margin-bottom:6px">
+              <div class="a-vote-for"     style="flex:198"></div>
+              <div class="a-vote-against" style="flex:162"></div>
+              <div class="a-vote-abstain" style="flex:18"></div>
+            </div>
+            <div style="display:flex;gap:16px;font-size:0.72rem">
+              <span style="color:#1e8449"><strong>198</strong> For</span>
+              <span style="color:var(--crimson)"><strong>162</strong> Against</span>
+              <span style="color:var(--subtle)"><strong>18</strong> Abstain</span>
+            </div>
+          </div>
+          <p style="font-size:0.72rem;color:var(--subtle);font-family:var(--font-mono)">Last action: Referred to Infrastructure Committee, 8 January · 7 amendments tabled</p>
+        </div>
+      </div>
+
+      <!-- Party positions on bill -->
+      <div class="a-card">
+        <div class="a-card-header"><h3>Party Positions — B-0247</h3></div>
+        <div class="a-card-body" style="padding:0">
+          <div style="padding:4px 18px">
+            <div class="a-position-row">
+              <span class="a-avatar a-avatar-sm" style="background:#c0392b">L</span>
+              <span class="a-pos-party">Labour</span>
+              <span class="pos-support" style="font-size:0.75rem;margin-left:auto">Support · 108 votes</span>
+            </div>
+            <div class="a-position-row">
+              <span class="a-avatar a-avatar-sm" style="background:#1e8449">G</span>
+              <span class="a-pos-party">Greens</span>
+              <span class="pos-support" style="font-size:0.75rem;margin-left:auto">Support · 38 votes</span>
+            </div>
+            <div class="a-position-row">
+              <span class="a-avatar a-avatar-sm" style="background:#7d3c98">P</span>
+              <span class="a-pos-party">People's Movement</span>
+              <span class="pos-support" style="font-size:0.75rem;margin-left:auto">Support · 24 votes</span>
+            </div>
+            <div class="a-position-row">
+              <span class="a-avatar a-avatar-sm" style="background:#d35400">R</span>
+              <span class="a-pos-party">Regional League</span>
+              <span class="pos-mixed" style="font-size:0.75rem;margin-left:auto">Mixed · 44 votes</span>
+            </div>
+            <div class="a-position-row">
+              <span class="a-avatar a-avatar-sm" style="background:#2471a3">C</span>
+              <span class="a-pos-party">Civic Reform</span>
+              <span class="pos-oppose" style="font-size:0.75rem;margin-left:auto">Oppose · 90 votes</span>
+            </div>
+            <div class="a-position-row">
+              <span class="a-avatar a-avatar-sm" style="background:#1a237e">N</span>
+              <span class="a-pos-party">National Union</span>
+              <span class="pos-oppose" style="font-size:0.75rem;margin-left:auto">Oppose · 72 votes</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- RIGHT: Sidebar -->
+    <div style="display:flex;flex-direction:column;gap:16px">
+
+      <!-- Political Capital -->
+      <div class="a-card">
+        <div class="a-card-header"><h3>Political Capital</h3></div>
+        <div class="a-card-body">
+          <div style="margin-bottom:14px">
+            <div style="display:flex;justify-content:space-between;margin-bottom:5px">
+              <span style="font-size:0.78rem">Parliamentary Influence</span>
+              <span style="font-family:var(--font-mono);font-size:0.72rem;color:var(--teal)">82</span>
+            </div>
+            <div class="a-progress-bar"><div class="a-progress-fill" style="width:82%"></div></div>
+          </div>
+          <div style="margin-bottom:14px">
+            <div style="display:flex;justify-content:space-between;margin-bottom:5px">
+              <span style="font-size:0.78rem">Party Loyalty</span>
+              <span style="font-family:var(--font-mono);font-size:0.72rem;color:var(--teal)">71</span>
+            </div>
+            <div class="a-progress-bar"><div class="a-progress-fill" style="width:71%"></div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:5px">
+              <span style="font-size:0.78rem">Media Standing</span>
+              <span style="font-family:var(--font-mono);font-size:0.72rem;color:#c47000">63</span>
+            </div>
+            <div class="a-progress-bar"><div class="a-progress-fill orange" style="width:63%"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Upcoming Assembly -->
+      <div class="a-card">
+        <div class="a-card-header"><h3>Assembly Calendar</h3></div>
+        <div class="a-card-body" style="padding:12px 18px">
+          <div class="a-event-item">
+            <span class="a-event-date">Tue 14</span>
+            <div>
+              <span class="a-event-label label-vote">Vote</span>
+              <p class="a-event-title">Infrastructure Renewal — 2nd Reading</p>
+            </div>
+          </div>
+          <div class="a-event-item">
+            <span class="a-event-date">Wed 15</span>
+            <div>
+              <span class="a-event-label label-debate">Debate</span>
+              <p class="a-event-title">Education Funding Estimate</p>
+            </div>
+          </div>
+          <div class="a-event-item">
+            <span class="a-event-date">Thu 16</span>
+            <div>
+              <span class="a-event-label label-pmq">PMQ</span>
+              <p class="a-event-title">Prime Minister's Questions</p>
+            </div>
+          </div>
+          <div class="a-event-item">
+            <span class="a-event-date">Mon 20</span>
+            <div>
+              <span class="a-event-label label-debate">Debate</span>
+              <p class="a-event-title">Velmoor Trade Accord — Ratification</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Coalition watch -->
+      <div class="a-card">
+        <div class="a-card-header"><h3>Coalition Watch</h3></div>
+        <div class="a-card-body">
+          <p style="font-size:0.78rem;color:var(--muted);margin-bottom:12px">
+            Labour minority requires Greens + People's Movement support to pass B-0247.
+            Regional League vote is undecided.
+          </p>
+          <div style="display:flex;align-items:center;gap:10px;padding:10px;background:var(--surface-2);border-radius:2px;border-left:3px solid #c47000">
+            <span style="font-size:1.1rem">⚠</span>
+            <div>
+              <p style="font-size:0.78rem;font-weight:600;color:var(--ink)">Coalition Stability: Fragile</p>
+              <p style="font-size:0.72rem;color:var(--muted)">30 seats short of majority. Greens may abstain on clause 4.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── RECENT ASSEMBLY VOTES ── -->
+  <div class="a-section-header">
+    <span class="sh-label">Recent</span>
+    <h2>Assembly Votes</h2>
+    <a class="sh-action" href="assembly.html">View full chamber →</a>
+  </div>
+  <div class="a-card">
+    <table class="a-table">
+      <thead>
+        <tr>
+          <th>Motion</th>
+          <th>For</th>
+          <th>Against</th>
+          <th>Abstain</th>
+          <th>Result</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td style="font-weight:500">Emergency Housing Amendment</td>
+          <td style="font-family:var(--font-mono);color:#1e8449">231</td>
+          <td style="font-family:var(--font-mono);color:var(--crimson)">178</td>
+          <td style="font-family:var(--font-mono);color:var(--muted)">11</td>
+          <td><span class="a-tag tag-passed">Passed</span></td>
+        </tr>
+        <tr>
+          <td style="font-weight:500">Tariff Reduction (Schedule 3)</td>
+          <td style="font-family:var(--font-mono);color:#1e8449">159</td>
+          <td style="font-family:var(--font-mono);color:var(--crimson)">243</td>
+          <td style="font-family:var(--font-mono);color:var(--muted)">18</td>
+          <td><span class="a-tag tag-failed">Failed</span></td>
+        </tr>
+        <tr>
+          <td style="font-weight:500">Constituency Boundary Review</td>
+          <td style="font-family:var(--font-mono);color:#1e8449">214</td>
+          <td style="font-family:var(--font-mono);color:var(--crimson)">189</td>
+          <td style="font-family:var(--font-mono);color:var(--muted)">17</td>
+          <td><span class="a-tag tag-passed">Passed</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+</main>
+
+<script src="../shared/mock-data.js"></script>
+<script src="../shared/chamber.js"></script>
+</body>
+</html>

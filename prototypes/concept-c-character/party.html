@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lorsain — Party · Concept C</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="c-masthead">
+  <div class="c-id-block">
+    <div class="c-id-avatar">MV<span class="avatar-star">★</span></div>
+    <div class="c-id-info">
+      <div class="c-id-name">Mira Voss</div>
+      <div class="c-id-role"><span class="c-id-party-dot" style="background:#c0392b"></span>Prime Minister · Labour</div>
+    </div>
+  </div>
+  <div class="c-masthead-stats">
+    <div class="c-stat-pill approve"><span>Approval</span><strong>54%</strong></div>
+    <div class="c-stat-pill violet"><span>Influence</span><strong>82</strong></div>
+    <div class="c-stat-pill danger"><span>Election</span><strong>93d</strong></div>
+  </div>
+  <nav class="c-masthead-nav">
+    <a class="c-nav-link" href="index.html">Overview</a>
+    <a class="c-nav-link" href="assembly.html">Assembly</a>
+    <a class="c-nav-link" href="profile.html">Profile</a>
+    <a class="c-nav-link active" href="party.html">Party</a>
+    <a class="c-nav-link" href="elections.html">Elections</a>
+  </nav>
+  <div class="c-masthead-actions">
+    <a class="c-back-link" href="../index.html">← All Concepts</a>
+  </div>
+</header>
+
+<main class="c-page">
+
+  <!-- PARTY HEADER -->
+  <div style="padding:28px 0 24px;border-bottom:1px solid var(--rule);margin-bottom:24px;display:flex;align-items:flex-start;gap:20px">
+    <div style="width:80px;height:80px;background:#c0392b;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 0 0 4px rgba(192,57,43,0.12)">
+      <span style="font-family:var(--font);font-size:1.3rem;font-weight:700;color:#fff;letter-spacing:0.03em">LAB</span>
+    </div>
+    <div style="flex:1">
+      <p style="font-size:0.65rem;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:var(--violet);margin-bottom:6px">Your Party · Parliamentary Government</p>
+      <h1 style="font-size:clamp(1.6rem,3vw,2.4rem);font-weight:700;letter-spacing:-0.03em;color:var(--ink);line-height:1.1;margin-bottom:4px">Labour Party</h1>
+      <p style="font-size:0.9rem;color:var(--muted)">Minority government · 112 seats · Founded 1912 · Leader: Mira Voss</p>
+      <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+        <span class="c-tag" style="background:#fdecea;color:#c0392b">Government</span>
+        <span class="c-tag tag-warn">30 seats from majority</span>
+        <span class="c-tag tag-muted">Coalition: Greens, People's</span>
+      </div>
+    </div>
+    <div style="text-align:right;flex-shrink:0">
+      <p style="font-size:0.65rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--subtle);margin-bottom:5px">Party Approval</p>
+      <p style="font-size:2.8rem;font-weight:700;letter-spacing:-0.04em;color:#c0392b;line-height:1">37%</p>
+    </div>
+  </div>
+
+  <!-- STAT CARDS -->
+  <div class="c-stats-row" style="grid-template-columns:repeat(5,1fr)">
+    <div class="c-stat-card c-card-accent" style="border-top-color:#c0392b">
+      <p class="sc-label">Seats Now</p>
+      <p class="sc-value" style="color:#c0392b">112</p>
+      <p class="sc-sub">of 420 total</p>
+    </div>
+    <div class="c-stat-card">
+      <p class="sc-label">Coalition</p>
+      <p class="sc-value">181</p>
+      <p class="sc-sub warn">30 short</p>
+    </div>
+    <div class="c-stat-card">
+      <p class="sc-label">Funds</p>
+      <p class="sc-value approve">£4.2M</p>
+      <p class="sc-sub">Campaign quarter</p>
+    </div>
+    <div class="c-stat-card">
+      <p class="sc-label">Projected</p>
+      <p class="sc-value danger">108</p>
+      <p class="sc-sub down">↓ −4 at election</p>
+    </div>
+    <div class="c-stat-card">
+      <p class="sc-label">Rebel Risk</p>
+      <p class="sc-value" style="font-size:1.3rem;color:var(--warn)">Medium</p>
+      <p class="sc-sub warn">3 Left Bloc rebels</p>
+    </div>
+  </div>
+
+  <div class="c-grid-asym">
+
+    <div style="display:flex;flex-direction:column;gap:16px">
+
+      <!-- FACTIONS -->
+      <div class="c-card">
+        <div class="c-card-header"><span class="ch-label">Internal Factions</span></div>
+        <div class="c-card-body">
+          <div class="c-grid-3" style="gap:12px">
+            <div style="padding:16px;border:1px solid var(--rule);border-radius:6px;border-top:3px solid var(--violet);background:var(--violet-light)">
+              <p style="font-size:0.65rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--violet);margin-bottom:8px">Reformists</p>
+              <p style="font-size:2rem;font-weight:700;color:var(--violet);letter-spacing:-0.03em">54</p>
+              <p style="font-size:0.72rem;color:var(--muted);margin-top:3px">seats · pro-coalition</p>
+            </div>
+            <div style="padding:16px;border:1px solid var(--rule);border-radius:6px;border-top:3px solid var(--muted)">
+              <p style="font-size:0.65rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);margin-bottom:8px">Traditionalists</p>
+              <p style="font-size:2rem;font-weight:700;color:var(--ink);letter-spacing:-0.03em">38</p>
+              <p style="font-size:0.72rem;color:var(--muted);margin-top:3px">seats · cautious</p>
+            </div>
+            <div style="padding:16px;border:1px solid var(--rule);border-radius:6px;border-top:3px solid var(--warn);background:#fff9f0">
+              <p style="font-size:0.65rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--warn);margin-bottom:8px">Left Bloc</p>
+              <p style="font-size:2rem;font-weight:700;color:var(--warn);letter-spacing:-0.03em">20</p>
+              <p style="font-size:0.72rem;color:var(--muted);margin-top:3px">seats · rebel risk</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- POLICY -->
+      <div class="c-card">
+        <div class="c-card-header"><h3>Policy Positions</h3></div>
+        <div class="c-card-body-sm" style="padding:0">
+          <table class="c-table">
+            <thead><tr><th>Issue</th><th>Position</th><th>Coalition Support</th></tr></thead>
+            <tbody>
+              <tr>
+                <td>Infrastructure Spending</td>
+                <td style="color:var(--approve);font-weight:600">Strong Support</td>
+                <td>
+                  <div style="display:flex;align-items:center;gap:8px">
+                    <div class="c-bar" style="flex:1"><div class="c-bar-fill green" style="width:78%"></div></div>
+                    <span style="font-size:0.72rem;color:var(--violet)">78%</span>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td>NHS Reform</td>
+                <td style="color:var(--approve);font-weight:600">Support</td>
+                <td>
+                  <div style="display:flex;align-items:center;gap:8px">
+                    <div class="c-bar" style="flex:1"><div class="c-bar-fill green" style="width:62%"></div></div>
+                    <span style="font-size:0.72rem;color:var(--violet)">62%</span>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td>Free Trade Zones</td>
+                <td style="color:var(--warn);font-weight:600">Divided</td>
+                <td>
+                  <div style="display:flex;align-items:center;gap:8px">
+                    <div class="c-bar" style="flex:1"><div class="c-bar-fill orange" style="width:44%"></div></div>
+                    <span style="font-size:0.72rem;color:var(--warn)">44%</span>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td>Defence Budget (+12%)</td>
+                <td style="color:var(--danger);font-weight:600">Oppose</td>
+                <td>
+                  <div style="display:flex;align-items:center;gap:8px">
+                    <div class="c-bar" style="flex:1"><div class="c-bar-fill red" style="width:28%"></div></div>
+                    <span style="font-size:0.72rem;color:var(--danger)">28%</span>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td>Green Energy Transition</td>
+                <td style="color:var(--approve);font-weight:600">Strong Support</td>
+                <td>
+                  <div style="display:flex;align-items:center;gap:8px">
+                    <div class="c-bar" style="flex:1"><div class="c-bar-fill green" style="width:71%"></div></div>
+                    <span style="font-size:0.72rem;color:var(--violet)">71%</span>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- MEMBERS -->
+      <div class="c-card">
+        <div class="c-card-header"><h3>Key Members</h3><span style="margin-left:auto;font-size:0.65rem;color:var(--violet)">112 total MPs</span></div>
+        <div class="c-card-body-sm" style="padding:0">
+          <table class="c-table">
+            <thead><tr><th></th><th>Name</th><th>Role</th><th>Influence</th><th>Loyalty</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><span class="c-avatar c-avatar-xs" style="background:#c0392b">MV</span></td>
+                <td style="font-weight:600">Mira Voss ★</td>
+                <td style="color:var(--muted);font-size:0.78rem">Prime Minister</td>
+                <td style="color:var(--violet);font-weight:600">82</td>
+                <td>71</td>
+              </tr>
+              <tr>
+                <td><span class="c-avatar c-avatar-xs" style="background:#c0392b">AB</span></td>
+                <td style="font-weight:600">Asha Brennan</td>
+                <td style="color:var(--muted);font-size:0.78rem">Finance Minister</td>
+                <td style="color:var(--violet);font-weight:600">67</td>
+                <td>74</td>
+              </tr>
+              <tr>
+                <td><span class="c-avatar c-avatar-xs" style="background:#c0392b">RO</span></td>
+                <td style="font-weight:600">Renata Orloff</td>
+                <td style="color:var(--muted);font-size:0.78rem">Chief Whip</td>
+                <td>55</td>
+                <td style="color:var(--approve);font-weight:600">91</td>
+              </tr>
+              <tr>
+                <td><span class="c-avatar c-avatar-xs" style="background:#a93226">KN</span></td>
+                <td>Kaspar Noyle</td>
+                <td style="color:var(--muted);font-size:0.78rem">Transport Minister</td>
+                <td>48</td>
+                <td>68</td>
+              </tr>
+              <tr>
+                <td><span class="c-avatar c-avatar-xs" style="background:#922b21">EV</span></td>
+                <td>Elara Vint</td>
+                <td style="color:var(--muted);font-size:0.78rem">Education Secretary</td>
+                <td>44</td>
+                <td style="color:var(--warn)">52</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- SIDEBAR -->
+    <div style="display:flex;flex-direction:column;gap:16px">
+
+      <!-- All parties seat bars -->
+      <div class="c-card">
+        <div class="c-card-header"><h3>Seat Comparison</h3></div>
+        <div class="c-card-body">
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:5px;font-size:0.82rem">
+                <span style="display:flex;align-items:center;gap:6px"><span style="width:8px;height:8px;border-radius:50%;background:#c0392b;display:inline-block"></span><strong>Labour</strong></span>
+                <span style="color:#c0392b;font-weight:700">112</span>
+              </div>
+              <div class="c-bar"><div class="c-bar-fill" style="width:26.7%;background:#c0392b"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:5px;font-size:0.82rem">
+                <span style="display:flex;align-items:center;gap:6px"><span style="width:8px;height:8px;border-radius:50%;background:#2471a3;display:inline-block"></span>Civic Reform</span>
+                <span style="color:#2471a3">98</span>
+              </div>
+              <div class="c-bar"><div class="c-bar-fill" style="width:23.3%;background:#2471a3"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:5px;font-size:0.82rem">
+                <span style="display:flex;align-items:center;gap:6px"><span style="width:8px;height:8px;border-radius:50%;background:#1a237e;display:inline-block"></span>National Union</span>
+                <span style="color:#5c72d8">87</span>
+              </div>
+              <div class="c-bar"><div class="c-bar-fill" style="width:20.7%;background:#1a237e"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:5px;font-size:0.82rem">
+                <span style="display:flex;align-items:center;gap:6px"><span style="width:8px;height:8px;border-radius:50%;background:#d35400;display:inline-block"></span>Regional League</span>
+                <span style="color:#d35400">54</span>
+              </div>
+              <div class="c-bar"><div class="c-bar-fill" style="width:12.9%;background:#d35400"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:5px;font-size:0.82rem">
+                <span style="display:flex;align-items:center;gap:6px"><span style="width:8px;height:8px;border-radius:50%;background:#1e8449;display:inline-block"></span>Greens</span>
+                <span style="color:#1e8449">42</span>
+              </div>
+              <div class="c-bar"><div class="c-bar-fill" style="width:10%;background:#1e8449"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:5px;font-size:0.82rem">
+                <span style="display:flex;align-items:center;gap:6px"><span style="width:8px;height:8px;border-radius:50%;background:#7d3c98;display:inline-block"></span>People's Movement</span>
+                <span style="color:#7d3c98">27</span>
+              </div>
+              <div class="c-bar"><div class="c-bar-fill" style="width:6.4%;background:#7d3c98"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Alert -->
+      <div style="padding:16px 18px;background:var(--paper-2);border:1px solid var(--rule);border-left:3px solid var(--warn);border-radius:6px">
+        <p style="font-size:0.65rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--warn);margin-bottom:6px">Backbench Alert</p>
+        <p style="font-size:0.82rem;color:var(--ink-2);line-height:1.5">Left Bloc threatens rebellion on B-0247 clause 4 (rail privatisation). Three MPs may abstain or vote against on Tuesday's crucial vote.</p>
+      </div>
+
+      <!-- Party news -->
+      <div class="c-card">
+        <div class="c-card-header"><h3>Party Intelligence</h3></div>
+        <div class="c-card-body-sm">
+          <div class="c-event">
+            <div class="c-event-date">9 Jan</div>
+            <div><div class="c-event-type">Internal</div><p class="c-event-title">Left Bloc rebellion threat on B-0247 clause 4</p></div>
+          </div>
+          <div class="c-event">
+            <div class="c-event-date">7 Jan</div>
+            <div><div class="c-event-type">Media</div><p class="c-event-title">Voss approval uptick following PMQ performance</p></div>
+          </div>
+          <div class="c-event">
+            <div class="c-event-date">3 Jan</div>
+            <div><div class="c-event-type">Coalition</div><p class="c-event-title">Greens agree informal supply deal for infrastructure bill</p></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</main>
+
+<script src="../shared/mock-data.js"></script>
+<script src="../shared/chamber.js"></script>
+</body>
+</html>
