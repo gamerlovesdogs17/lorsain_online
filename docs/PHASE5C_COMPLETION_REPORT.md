@@ -4,7 +4,7 @@ Release candidate for hosted owner testing. **No automatic deploy. World not unp
 
 ## Final commit
 
-`e1cbdf75e778c5a730da4c2737229186657e6f6b` on `master`. Deploy only after stakeholder review.
+`50284b5ca09df737a992c869a897e0beeaab5a2d` on `master`. Deploy only after stakeholder review.
 
 ## Requirement matrix (summary)
 
