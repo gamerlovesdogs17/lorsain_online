@@ -369,6 +369,87 @@
   text-overflow: ellipsis;
 }
 
+/* Phase 6B ideology / stance dossier */
+.lo-orient-list { display: flex; flex-direction: column; gap: 10px; }
+.lo-orient-list--compact { gap: 6px; }
+.lo-orient-row { border-bottom: 1px solid var(--color-border); padding-bottom: 8px; }
+.lo-orient-row:last-child { border-bottom: none; padding-bottom: 0; }
+.lo-orient-main {
+  display: grid;
+  grid-template-columns: minmax(7rem, 9rem) minmax(0, 1fr) auto;
+  gap: 8px 12px;
+  align-items: baseline;
+}
+.lo-orient-dim { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--color-text-muted); }
+.lo-orient-label { font-weight: 600; color: var(--color-text); }
+.lo-orient-score { font-weight: 600; color: var(--color-accent); }
+.lo-orient-explain { margin: 4px 0 0; font-size: 0.82rem; color: var(--color-text-muted); }
+.lo-platform-table-wrap { overflow-x: auto; }
+.lo-platform-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+.lo-platform-table th, .lo-platform-table td {
+  text-align: left;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--color-border);
+  vertical-align: top;
+}
+.lo-platform-table thead th {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-text-muted);
+}
+.lo-platform-issue { display: block; font-weight: 600; }
+.lo-platform-endpoints { display: block; font-size: 0.75rem; margin-top: 2px; }
+.lo-stance-editor-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 14px;
+}
+.lo-stance-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.lo-stance-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.lo-stance-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--color-border);
+}
+.lo-stance-issue { display: flex; flex-direction: column; gap: 4px; }
+.lo-stance-controls { display: flex; flex-direction: column; gap: 8px; }
+.lo-stance-select {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-elevated);
+  color: var(--color-text);
+}
+.lo-stance-meter {
+  position: relative;
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--color-accent) 25%, var(--color-bg-sunken)), var(--color-secondary));
+}
+.lo-stance-meter-fill {
+  position: absolute;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 50%;
+  background: var(--color-nav, #182941);
+  border: 2px solid var(--color-bg-surface);
+}
+.lo-stance-score { align-self: flex-end; font-weight: 600; }
+.lo-stance-msg { color: var(--color-accent); }
+.lo-stance-err { color: #a33; }
+@media (max-width: 799px) {
+  .lo-stance-row, .lo-orient-main { grid-template-columns: 1fr; }
+}
+
 @media (max-width: 899px) {
   .lo-home-board, .lo-election-workspace, .lo-history-layout { grid-template-columns: 1fr; }
   .lo-hero-e { margin-left: calc(-1 * var(--space-3)); margin-right: calc(-1 * var(--space-3)); min-height: 520px; }

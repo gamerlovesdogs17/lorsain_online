@@ -28,7 +28,30 @@ export async function PUT(request: Request) {
   } catch {
     return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
   }
-  const issueId = typeof body === "object" && body && "issueId" in body ? String((body as { issueId: unknown }).issueId) : "";
+
+  const db = getDb();
+
+  // Batch save: { positions: { ISS_*: number } }
+  if (typeof body === "object" && body && "positions" in body) {
+    const map = (body as { positions: unknown }).positions;
+    if (!map || typeof map !== "object") {
+      return NextResponse.json({ error: "positions object required" }, { status: 400 });
+    }
+    const saved: Record<string, number> = {};
+    for (const [issueId, raw] of Object.entries(map as Record<string, unknown>)) {
+      const positionRaw = Number(raw);
+      if (!Number.isFinite(positionRaw)) continue;
+      const result = await setPoliticianPosition(db, pol.id, issueId, positionRaw);
+      if (!result.ok) return NextResponse.json({ error: result.error, issueId }, { status: 400 });
+      saved[issueId] = result.position;
+    }
+    return NextResponse.json({ ok: true, positions: saved });
+  }
+
+  const issueId =
+    typeof body === "object" && body && "issueId" in body
+      ? String((body as { issueId: unknown }).issueId)
+      : "";
   const positionRaw =
     typeof body === "object" && body && "position" in body
       ? Number((body as { position: unknown }).position)
@@ -36,7 +59,7 @@ export async function PUT(request: Request) {
   if (!issueId || !Number.isFinite(positionRaw)) {
     return NextResponse.json({ error: "issueId and position required" }, { status: 400 });
   }
-  const result = await setPoliticianPosition(getDb(), pol.id, issueId, positionRaw);
+  const result = await setPoliticianPosition(db, pol.id, issueId, positionRaw);
   if (!result.ok) return NextResponse.json({ error: result.error }, { status: 400 });
   return NextResponse.json({ ok: true, position: result.position });
 }

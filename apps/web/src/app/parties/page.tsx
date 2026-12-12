@@ -1,14 +1,23 @@
 import Link from "next/link";
 import { getLiveGameDateLabel } from "@/lib/live-world";
-import { and, eq, isNull } from "@lorsain/db/drizzle";
+import { and, eq, inArray, isNull } from "@lorsain/db/drizzle";
 import { GameShell } from "@/components/shell/GameShell";
 import { getCurrentAccount } from "@/lib/auth-session";
 import { getShellPlayer } from "@/lib/owned-politician";
 import { getDb } from "@/lib/db";
-import { accountOwnership, parties, partyMemberships, politicians } from "@lorsain/db/schema";
+import {
+  accountOwnership,
+  parties,
+  partyMemberships,
+  partyPlatformPositions,
+  politicians,
+} from "@lorsain/db/schema";
 import { partyAssetUrl } from "@/lib/party-images";
 import { getCanonicalPartyPlatform } from "@lorsain/content/party-platforms";
-import { CANON_ISSUES } from "@lorsain/content/issues";
+import { deriveBroadOrientations, formatSignedDisplay } from "@lorsain/content/stance-registry";
+import { getApprovedPortraitUrls } from "@/lib/portraits-batch";
+import { PoliticianPortrait } from "@/components/ui/PoliticianPortrait";
+import { initialsFromName } from "@/lib/slug";
 
 export const dynamic = "force-dynamic";
 
@@ -30,6 +39,7 @@ export default async function PartiesPage() {
   const leaders = await db
     .select({
       partyId: partyMemberships.partyId,
+      politicianId: politicians.id,
       fullName: politicians.fullName,
       slug: politicians.slug,
     })
@@ -37,6 +47,25 @@ export default async function PartiesPage() {
     .innerJoin(politicians, eq(partyMemberships.politicianId, politicians.id))
     .where(and(isNull(partyMemberships.leftAt), eq(partyMemberships.role, "leader")));
   const leaderByParty = new Map(leaders.map((l) => [l.partyId, l]));
+  const portraitUrls = await getApprovedPortraitUrls(leaders.map((l) => l.politicianId));
+
+  const partyIds = partyRows.map((p) => p.id);
+  const liveRows = partyIds.length
+    ? await db
+        .select({
+          partyId: partyPlatformPositions.partyId,
+          issueId: partyPlatformPositions.issueId,
+          position: partyPlatformPositions.position,
+        })
+        .from(partyPlatformPositions)
+        .where(inArray(partyPlatformPositions.partyId, partyIds))
+    : [];
+  const liveByParty = new Map<string, Record<string, number>>();
+  for (const row of liveRows) {
+    const cur = liveByParty.get(row.partyId) ?? {};
+    cur[row.issueId] = Number(row.position);
+    liveByParty.set(row.partyId, cur);
+  }
 
   let myPartyId: string | null = null;
   if (account) {
@@ -58,6 +87,7 @@ export default async function PartiesPage() {
   }
 
   const sorted = [...partyRows].sort((a, b) => b.assemblySeats - a.assemblySeats);
+  const maxSeats = Math.max(...sorted.map((p) => p.assemblySeats), 1);
 
   return (
     <GameShell gameDateLabel={await getLiveGameDateLabel()} player={shellPlayer}>
@@ -66,7 +96,8 @@ export default async function PartiesPage() {
           <p className="lo-eyebrow">Politics</p>
           <h1>Political parties</h1>
           <p className="lo-page-sub" style={{ margin: 0 }}>
-            Leadership, seats, and orientation across the chamber.
+            Leaders, membership, Assembly strength, and derived ideological orientations from live
+            platforms.
           </p>
         </div>
         <div className="lo-inst-banner-meta">
@@ -79,7 +110,7 @@ export default async function PartiesPage() {
           <thead>
             <tr>
               <th>Party</th>
-              <th>Chair</th>
+              <th>Leader</th>
               <th>Members</th>
               <th>Assembly</th>
               <th>Orientation</th>
@@ -88,33 +119,29 @@ export default async function PartiesPage() {
           <tbody>
             {sorted.map((p) => {
               const leader = leaderByParty.get(p.id);
-              const platform = getCanonicalPartyPlatform(p.canonId);
-              const ranked = CANON_ISSUES.map((issue) => ({
-                label: issue.name,
-                value: platform[issue.id] ?? 0,
-              }))
-                .sort((a, b) => Math.abs(b.value) - Math.abs(a.value))
-                .slice(0, 3);
-              const stanceChips = ranked.map((s) => {
-                const mag = Math.abs(s.value);
-                const intensity =
-                  mag >= 0.7 ? "strongly" : mag >= 0.4 ? "clearly" : "moderately";
-                const side = s.value >= 0 ? "for" : "against";
-                return `${intensity} ${side} ${s.label.toLowerCase()}`;
-              });
+              const live = liveByParty.get(p.id);
+              const platform =
+                live && Object.keys(live).length
+                  ? live
+                  : getCanonicalPartyPlatform(p.canonId);
+              const orients = deriveBroadOrientations(platform).filter((o) => o.value != null);
+              const logo = partyAssetUrl(p.logoKey);
               return (
-                <tr key={p.id} style={myPartyId === p.id ? { background: "var(--color-accent-soft)" } : undefined}>
+                <tr
+                  key={p.id}
+                  style={myPartyId === p.id ? { background: "var(--color-accent-soft)" } : undefined}
+                >
                   <td>
-                    <Link href={`/parties/${p.canonId}`} style={{ display: "inline-flex", gap: 8, alignItems: "center" }}>
-                      {(() => {
-                        const logo = partyAssetUrl(p.logoKey);
-                        return logo ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img src={logo} alt="" width={22} height={22} style={{ borderRadius: 3 }} />
-                        ) : (
-                          <span className="lo-party-dot" style={{ background: p.colorHex }} />
-                        );
-                      })()}
+                    <Link
+                      href={`/parties/${p.canonId}`}
+                      style={{ display: "inline-flex", gap: 8, alignItems: "center" }}
+                    >
+                      {logo ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={logo} alt="" width={22} height={22} style={{ borderRadius: 3 }} />
+                      ) : (
+                        <span className="lo-party-dot" style={{ background: p.colorHex }} />
+                      )}
                       <span>
                         <strong>{p.name}</strong>{" "}
                         <span style={{ color: "var(--color-text-muted)" }}>({p.shortName})</span>
@@ -123,15 +150,53 @@ export default async function PartiesPage() {
                   </td>
                   <td>
                     {leader ? (
-                      <Link href={`/politicians/${leader.slug}`}>{leader.fullName}</Link>
+                      <Link
+                        href={`/politicians/${leader.slug}`}
+                        style={{ display: "inline-flex", gap: 8, alignItems: "center" }}
+                      >
+                        <PoliticianPortrait
+                          fullName={leader.fullName}
+                          initials={initialsFromName(leader.fullName)}
+                          partyColor={p.colorHex}
+                          portraitUrl={portraitUrls.get(leader.politicianId) ?? null}
+                          size={28}
+                        />
+                        {leader.fullName}
+                      </Link>
                     ) : (
-                      <span style={{ color: "var(--color-text-muted)" }}> - </span>
+                      <span style={{ color: "var(--color-text-muted)" }}>Vacant</span>
                     )}
                   </td>
-                  <td>{countByParty.get(p.id) ?? 0}</td>
-                  <td>{p.assemblySeats}</td>
-                  <td style={{ fontSize: "0.8rem", color: "var(--color-text-muted)" }}>
-                    {stanceChips.length ? stanceChips.join(" · ") : " - "}
+                  <td className="lo-tabular">{countByParty.get(p.id) ?? 0}</td>
+                  <td style={{ minWidth: 120 }}>
+                    <div className="lo-assembly-bar" style={{ margin: 0 }}>
+                      <span className="lo-tabular">{p.assemblySeats}</span>
+                      <span className="lo-assembly-bar-track">
+                        <span
+                          className="lo-assembly-bar-fill"
+                          style={{
+                            width: `${(p.assemblySeats / maxSeats) * 100}%`,
+                            background: p.colorHex,
+                          }}
+                        />
+                      </span>
+                    </div>
+                  </td>
+                  <td style={{ fontSize: "0.8rem" }}>
+                    {orients.length ? (
+                      <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+                        {orients.slice(0, 3).map((o) => (
+                          <span key={o.id}>
+                            <strong>{o.name}</strong> — {o.label}{" "}
+                            <span className="lo-tabular" style={{ color: "var(--color-text-muted)" }}>
+                              ({formatSignedDisplay(o.display)})
+                            </span>
+                          </span>
+                        ))}
+                      </div>
+                    ) : (
+                      <span style={{ color: "var(--color-text-muted)" }}>—</span>
+                    )}
                   </td>
                 </tr>
               );

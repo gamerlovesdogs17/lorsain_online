@@ -1,83 +1,82 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { CANON_ISSUES } from "@lorsain/content/issues";
+import { useCallback, useEffect, useState } from "react";
+import { StanceEditor } from "@/components/ideology/StanceEditor";
 
 type Position = { issueId: string; position: number };
 
 export function PolicyPositionsPanel() {
-  const [positions, setPositions] = useState<Position[]>([]);
+  const [positions, setPositions] = useState<Record<string, number>>({});
+  const [partyPreset, setPartyPreset] = useState<Record<string, number> | null>(null);
   const [ready, setReady] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
+  const [blocked, setBlocked] = useState(false);
 
   useEffect(() => {
-    fetch("/api/politicians/me/positions")
-      .then(async (r) => {
-        if (!r.ok) {
-          setReady(false);
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch("/api/politicians/me/positions");
+        if (!res.ok) {
+          if (!cancelled) setBlocked(true);
           return;
         }
-        const data = (await r.json()) as { positions?: Position[] };
-        setPositions(data.positions ?? []);
-        setReady(true);
-      })
-      .catch(() => setReady(false));
+        const data = (await res.json()) as { positions?: Position[] };
+        const map: Record<string, number> = {};
+        for (const p of data.positions ?? []) map[p.issueId] = p.position;
+        if (!cancelled) {
+          setPositions(map);
+          setReady(true);
+        }
+
+        const me = await fetch("/api/auth/me").then((r) => r.json()).catch(() => null);
+        const partyId = me?.shellPlayer?.partyId as string | undefined;
+        if (partyId) {
+          const plat = await fetch(`/api/parties/${partyId}/platform`).then((r) => r.json());
+          const preset: Record<string, number> = {};
+          for (const row of plat.platform ?? []) {
+            preset[row.issueId] = Number(row.position);
+          }
+          if (!cancelled) setPartyPreset(Object.keys(preset).length ? preset : null);
+        }
+      } catch {
+        if (!cancelled) setBlocked(true);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
-  if (!ready) return null;
-
-  async function save(issueId: string, position: number) {
-    setMessage(null);
+  const onSave = useCallback(async (next: Record<string, number>) => {
     const res = await fetch("/api/politicians/me/positions", {
       method: "PUT",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ issueId, position }),
+      body: JSON.stringify({ positions: next }),
     });
     if (!res.ok) {
-      setMessage("Could not save that position.");
-      return;
+      const err = await res.json().catch(() => ({}));
+      return { ok: false as const, error: String(err.error ?? "Save failed") };
     }
-    const data = (await res.json()) as { position: number };
-    setPositions((prev) => {
-      const rest = prev.filter((p) => p.issueId !== issueId);
-      return [...rest, { issueId, position: data.position }];
-    });
-    setMessage("Position saved.");
+    setPositions(next);
+    return { ok: true as const };
+  }, []);
+
+  if (blocked) {
+    return (
+      <p className="lo-muted">
+        Sign in with a politician to set personal political positions.
+      </p>
+    );
   }
+  if (!ready) return <p className="lo-muted">Loading positions…</p>;
 
   return (
-    <section className="lo-card">
-      <h2>Your positions</h2>
-      <p className="lo-muted">
-        Set public stances for your politician. Sharp reverses can cost credibility with colleagues
-        and voters over time.
-      </p>
-      {message ? <p className="lo-muted">{message}</p> : null}
-      <ul className="lo-stack">
-        {CANON_ISSUES.map((issue) => {
-          const current = positions.find((p) => p.issueId === issue.id)?.position ?? 0;
-          return (
-            <li key={issue.id}>
-              <strong>{issue.name}</strong>
-              <div className="lo-muted">
-                {issue.low} / {issue.high}
-              </div>
-              <label>
-                Stance{" "}
-                <input
-                  type="range"
-                  min={-1}
-                  max={1}
-                  step={0.1}
-                  defaultValue={current}
-                  onMouseUp={(e) => save(issue.id, Number((e.target as HTMLInputElement).value))}
-                  onTouchEnd={(e) => save(issue.id, Number((e.target as HTMLInputElement).value))}
-                />
-              </label>
-            </li>
-          );
-        })}
-      </ul>
-    </section>
+    <StanceEditor
+      initialPositions={positions}
+      onSave={onSave}
+      partyPreset={partyPreset}
+      title="Your political positions"
+      description="These are your personal public positions. They may differ from your party’s official platform. Missing issues stay unset until you choose them."
+    />
   );
 }

@@ -28,6 +28,31 @@ export async function PUT(request: Request, { params }: Params) {
   } catch {
     return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
   }
+
+  const db = getDb();
+
+  if (typeof body === "object" && body && "positions" in body) {
+    const map = (body as { positions: unknown }).positions;
+    if (!map || typeof map !== "object") {
+      return NextResponse.json({ error: "positions object required" }, { status: 400 });
+    }
+    const saved: Record<string, number> = {};
+    for (const [issueId, raw] of Object.entries(map as Record<string, unknown>)) {
+      const position = Number(raw);
+      if (!Number.isFinite(position)) continue;
+      const result = await setPartyPlatformPosition(db, {
+        partyId,
+        politicianId: me.id,
+        issueId,
+        position,
+        summary: null,
+      });
+      if (!result.ok) return NextResponse.json({ error: result.error, issueId }, { status: 403 });
+      saved[issueId] = result.position;
+    }
+    return NextResponse.json({ ok: true, positions: saved });
+  }
+
   const issueId =
     typeof body === "object" && body && "issueId" in body
       ? String((body as { issueId: unknown }).issueId)
@@ -44,7 +69,7 @@ export async function PUT(request: Request, { params }: Params) {
     return NextResponse.json({ error: "issueId and position required" }, { status: 400 });
   }
 
-  const result = await setPartyPlatformPosition(getDb(), {
+  const result = await setPartyPlatformPosition(db, {
     partyId,
     politicianId: me.id,
     issueId,

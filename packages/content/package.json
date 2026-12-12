@@ -28,6 +28,7 @@
     "./voter-blocs": "./src/voter-blocs.ts",
     "./nomination-rules-pack": "./src/nomination-rules-pack.ts",
     "./party-platforms": "./src/party-platforms.ts",
+    "./stance-registry": "./src/stance-registry.ts",
     "./cities": "./src/cities.ts",
     "./world/*": "./world/*"
   },
