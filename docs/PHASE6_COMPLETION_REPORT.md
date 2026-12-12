@@ -1,7 +1,7 @@
-# Phase 6 Completion Report — Political Identity & Institutional Immersion
+﻿# Phase 6 Completion Report — Political Identity & Institutional Immersion
 
 **Baseline:** Phase 5E Concept E RC `7e48026`  
-**Final tip (this push):** recorded after push as tip SHA commit  
+**Final SHA:** `20f46e9`  
 **Content SHA before tip:** see git log (`ec14713`+ QA/docs commits)  
 **Deploy:** **No deploy.** No calendar start, invites, or production wipe.
 
@@ -60,3 +60,4 @@ Electorate rebuild already preferred personal positions then party platform — 
 ## Deploy status
 
 **Not deployed.** RC pushed to `master` for stakeholder review only.
+
