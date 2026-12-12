@@ -87,5 +87,12 @@ export async function POST(request: Request) {
     payload: { contestId: inserted[0]?.id, reason: parsed.data.reason },
   });
 
-  return NextResponse.json({ ok: true, contestId: inserted[0]?.id }, { status: 201 });
+  return NextResponse.json(
+    {
+      ok: true,
+      contestId: inserted[0]?.id,
+      note: "Contest prepared. Balloting remains blocked while the world is paused or awaiting launch.",
+    },
+    { status: 201 },
+  );
 }

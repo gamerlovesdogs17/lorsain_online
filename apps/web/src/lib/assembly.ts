@@ -4,6 +4,7 @@ import {
   offices,
   officeHolders,
   parties,
+  partyMemberships,
   politicians,
   worldState,
 } from "@lorsain/db/schema";
@@ -26,8 +27,20 @@ export type LiveAssemblySnapshot = {
   vacantSeats: number;
   majorityThreshold: number;
   parties: LivePartySeats[];
-  speaker: { id: string; fullName: string; slug: string } | null;
-  president: { id: string; fullName: string; slug: string } | null;
+  speaker: {
+    id: string;
+    fullName: string;
+    slug: string;
+    partyShort: string | null;
+    partyColor: string | null;
+  } | null;
+  president: {
+    id: string;
+    fullName: string;
+    slug: string;
+    partyShort: string | null;
+    partyColor: string | null;
+  } | null;
 };
 
 export async function getLiveAssemblySnapshot(): Promise<LiveAssemblySnapshot> {
@@ -82,7 +95,22 @@ export async function getLiveAssemblySnapshot(): Promise<LiveAssemblySnapshot> {
       .innerJoin(politicians, eq(officeHolders.politicianId, politicians.id))
       .where(and(eq(officeHolders.officeId, off[0].id), isNull(officeHolders.vacatedAt)))
       .limit(1);
-    return hold[0] ?? null;
+    const base = hold[0];
+    if (!base) return null;
+    const party = await db
+      .select({
+        partyShort: parties.shortName,
+        partyColor: parties.colorHex,
+      })
+      .from(partyMemberships)
+      .innerJoin(parties, eq(partyMemberships.partyId, parties.id))
+      .where(and(eq(partyMemberships.politicianId, base.id), isNull(partyMemberships.leftAt)))
+      .limit(1);
+    return {
+      ...base,
+      partyShort: party[0]?.partyShort ?? null,
+      partyColor: party[0]?.partyColor ?? null,
+    };
   }
 
   return {

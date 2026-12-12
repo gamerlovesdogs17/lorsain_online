@@ -25,8 +25,20 @@ type Snapshot = {
   vacantSeats: number;
   majorityThreshold: number;
   parties: Party[];
-  speaker: { fullName: string; slug: string } | null;
-  president: { fullName: string; slug: string } | null;
+  speaker: {
+    fullName: string;
+    slug: string;
+    partyShort: string | null;
+    partyColor: string | null;
+    portraitUrl: string | null;
+  } | null;
+  president: {
+    fullName: string;
+    slug: string;
+    partyShort: string | null;
+    partyColor: string | null;
+    portraitUrl: string | null;
+  } | null;
   openVotes: number;
   bills: { id: string; shortCode: string; title: string; statusLabel: string }[];
 };
@@ -138,38 +150,104 @@ export default function AssemblyPage() {
 
       <InstitutionalSubnav items={ASSEMBLY_SUBNAV} label="Assembly sections" />
 
-      <div className="lo-card" style={{ marginBottom: 16 }}>
-        <h2 style={{ fontSize: "1rem", marginBottom: 8 }}>Leadership</h2>
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 16 }}>
-          <div>
-            <div style={{ fontSize: "0.75rem", color: "var(--color-text-muted)" }}>Speaker</div>
-            <div style={{ fontWeight: 600 }}>
-              {snap.speaker ? (
-                <Link href={`/politicians/${snap.speaker.slug}`}>{snap.speaker.fullName}</Link>
-              ) : (
-                <em>Vacant</em>
-              )}
-            </div>
-          </div>
-          <div>
-            <div style={{ fontSize: "0.75rem", color: "var(--color-text-muted)" }}>President of the Republic</div>
-            <div style={{ fontWeight: 600 }}>
-              {snap.president ? (
-                <Link href={`/politicians/${snap.president.slug}`}>{snap.president.fullName}</Link>
-              ) : (
-                <em>Vacant</em>
-              )}
-            </div>
-          </div>
+      <section className="lo-card lo-assembly-leadership" style={{ marginBottom: 16 }}>
+        <h2 style={{ fontSize: "1.05rem", marginBottom: 12 }}>Chamber leadership</h2>
+        <div className="lo-leadership-gallery">
+          <article className="lo-leadership-card lo-leadership-card--speaker">
+            <p className="lo-eyebrow">Speaker of the National Assembly</p>
+            {snap.speaker ? (
+              <PoliticianIdentity
+                fullName={snap.speaker.fullName}
+                initials={initialsFromName(snap.speaker.fullName)}
+                slug={snap.speaker.slug}
+                partyShort={snap.speaker.partyShort}
+                partyColor={snap.speaker.partyColor}
+                portraitUrl={snap.speaker.portraitUrl}
+                size="lg"
+                subtitle="Presides over the chamber"
+              />
+            ) : (
+              <div className="lo-vacancy-state">
+                <strong>Vacant</strong>
+                <p>Awaiting appointment or election under Assembly rules.</p>
+              </div>
+            )}
+          </article>
+          <article className="lo-leadership-card">
+            <p className="lo-eyebrow">President of the Republic</p>
+            <p className="lo-muted" style={{ fontSize: "0.8rem", marginTop: 0 }}>
+              Executive office — shown for institutional context, not Assembly hierarchy.
+            </p>
+            {snap.president ? (
+              <PoliticianIdentity
+                fullName={snap.president.fullName}
+                initials={initialsFromName(snap.president.fullName)}
+                slug={snap.president.slug}
+                partyShort={snap.president.partyShort}
+                partyColor={snap.president.partyColor}
+                portraitUrl={snap.president.portraitUrl}
+                size="md"
+                subtitle="Head of state"
+              />
+            ) : (
+              <div className="lo-vacancy-state">
+                <strong>Vacant</strong>
+                <p>No sitting president on record.</p>
+              </div>
+            )}
+          </article>
         </div>
-      </div>
+      </section>
 
       <div className="lo-assembly-layout">
+        <aside className="lo-assembly-side" style={{ order: 0 }}>
+          <section className="lo-agenda-panel">
+            <h2 className="lo-agenda-heading">Legislative business</h2>
+            <p className="lo-agenda-panel-lead">
+              Open floor votes: <strong>{snap.openVotes}</strong>
+            </p>
+            <div className="lo-agenda-actions">
+              <Link href="/assembly/bills" className="lo-btn lo-btn-primary">
+                Bill catalogue
+              </Link>
+              <Link href="/laws" className="lo-btn lo-btn-ghost">
+                Legislative archive
+              </Link>
+              <Link href="/assembly/bills/new" className="lo-btn lo-btn-ghost">
+                Draft a bill
+              </Link>
+            </div>
+            <ul className="lo-agenda-list" style={{ marginTop: 12 }}>
+              {snap.bills.map((b) => (
+                <li key={b.id} className="lo-agenda-item">
+                  <span className="lo-agenda-kind">{statusLabel(b.statusLabel)}</span>
+                  <Link href={`/assembly/bills/${b.id}`} className="lo-agenda-title">
+                    {b.title}
+                  </Link>
+                  <span className="lo-agenda-detail">{b.shortCode}</span>
+                </li>
+              ))}
+              {snap.bills.length === 0 ? (
+                <li className="lo-agenda-empty">No bills on the order paper.</li>
+              ) : null}
+            </ul>
+          </section>
+        </aside>
+
         <div className="lo-stage">
           <div className="lo-stage-header">
-            <span>National Assembly</span>
+            <span>Chamber overview</span>
             <span>{snap.gameDateLabel}</span>
           </div>
+          <p className="lo-stage-note" style={{ marginTop: 0 }}>
+            {snap.occupiedSeats}/{snap.totalSeats} seated · Majority {snap.majorityThreshold}
+            {snap.vacantSeats > 0 ? ` · ${snap.vacantSeats} vacant` : ""}
+            {largest
+              ? ` · Largest: ${largest.short} (${largest.seats})${
+                  largest.seats >= snap.majorityThreshold ? ", majority" : ""
+                }`
+              : ""}
+          </p>
           {hemicycleParties.length > 0 ? (
             <div className="lo-hemicycle-container">
               <Hemicycle parties={hemicycleParties} onSelectParty={(id) => setSelectedParty(id)} />
@@ -177,10 +255,6 @@ export default function AssemblyPage() {
           ) : (
             <p className="lo-stage-note">Assembly seats are not available yet.</p>
           )}
-          <p className="lo-speaker-label">
-            Speaker&apos;s dais
-            {snap.speaker ? `: ${snap.speaker.fullName}` : ": vacant"}
-          </p>
           <div className="lo-stage-legend">
             {snap.parties.map((p) => (
               <button
@@ -207,65 +281,13 @@ export default function AssemblyPage() {
             </p>
           ) : null}
         </div>
-
-        <aside className="lo-assembly-side">
-          <section className="lo-agenda-panel">
-            <h2 className="lo-agenda-heading">Leadership</h2>
-            <p className="lo-agenda-panel-lead">
-              Speaker:{" "}
-              {snap.speaker ? (
-                <Link href={`/politicians/${snap.speaker.slug}`}>{snap.speaker.fullName}</Link>
-              ) : (
-                <em>vacant</em>
-              )}
-            </p>
-            <p className="lo-agenda-meta">
-              President:{" "}
-              {snap.president ? (
-                <Link href={`/politicians/${snap.president.slug}`}>{snap.president.fullName}</Link>
-              ) : (
-                <em>vacant</em>
-              )}
-            </p>
-            {largest ? (
-              <p className="lo-agenda-meta">
-                Largest party: {largest.short} ({largest.seats})
-                {largest.seats >= snap.majorityThreshold ? ", majority" : ""}
-              </p>
-            ) : null}
-          </section>
-
-          <section className="lo-agenda-panel">
-            <h2 className="lo-agenda-heading">Legislative business</h2>
-            <p className="lo-agenda-meta">Open votes: {snap.openVotes}</p>
-            <div className="lo-agenda-actions">
-              <Link href="/assembly/bills" className="lo-btn lo-btn-primary">
-                Bills and votes
-              </Link>
-              <Link href="/laws" className="lo-btn lo-btn-ghost">
-                Current laws
-              </Link>
-            </div>
-            <ul className="lo-agenda-list" style={{ marginTop: 12 }}>
-              {snap.bills.map((b) => (
-                <li key={b.id} className="lo-agenda-item">
-                  <span className="lo-agenda-kind">{statusLabel(b.statusLabel)}</span>
-                  <Link href={`/assembly/bills/${b.id}`} className="lo-agenda-title">
-                    {b.title}
-                  </Link>
-                  <span className="lo-agenda-detail">{b.shortCode}</span>
-                </li>
-              ))}
-              {snap.bills.length === 0 ? (
-                <li className="lo-agenda-empty">No bills on the order paper.</li>
-              ) : null}
-            </ul>
-          </section>
-        </aside>
       </div>
 
-      <section className="lo-card" style={{ marginTop: 18 }}>
+      <section className="lo-card" style={{ marginTop: 18 }} id="membership">
         <h2 style={{ fontSize: "1.05rem", marginBottom: 8 }}>Membership directory</h2>
+        <p className="lo-muted" style={{ marginTop: 0 }}>
+          Complete roll of sitting members — secondary to chamber business above.
+        </p>
         <div
           style={{
             display: "grid",

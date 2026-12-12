@@ -15,7 +15,7 @@ type Observation = {
   gameDate: string;
 };
 
-type Point = { gameDate: string; tickIndex: number; value: number };
+type Point = { gameDate: string; tickIndex: number; value: number; source?: string };
 
 type CategoryId = "economy" | "fiscal" | "people" | "society" | "environment";
 
@@ -164,7 +164,17 @@ function changeLabel(points: Point[]): string | null {
   return `${sign}${delta.toFixed(1)} over the period (${sign}${pct.toFixed(1)}%)`;
 }
 
-function Sparkline({ points, stroke }: { points: Point[]; stroke: string }) {
+function Sparkline({
+  points,
+  stroke,
+  scenarioStartDate,
+  unitLabel,
+}: {
+  points: Point[];
+  stroke: string;
+  scenarioStartDate?: string | null;
+  unitLabel?: string;
+}) {
   if (points.length < 2) {
     return (
       <p style={{ fontSize: "0.9rem", color: "var(--color-text-muted)" }}>
@@ -175,25 +185,35 @@ function Sparkline({ points, stroke }: { points: Point[]; stroke: string }) {
   const values = points.map((p) => p.value);
   const min = Math.min(...values);
   const max = Math.max(...values);
-  const span = Math.max(0.01, max - min);
+  // Avoid exaggerating tiny noise: pad span by at least 5% of |max| or 0.2.
+  const rawSpan = Math.max(0.01, max - min);
+  const pad = Math.max(rawSpan * 0.08, Math.abs(max) * 0.05, 0.2);
+  const yMin = min - pad * 0.15;
+  const yMax = max + pad * 0.15;
+  const span = Math.max(0.01, yMax - yMin);
   const w = 640;
   const h = 180;
-  const padL = 48;
+  const padL = 52;
   const padR = 12;
   const padT = 12;
   const padB = 28;
   const innerW = w - padL - padR;
   const innerH = h - padT - padB;
+  const xAt = (i: number) => padL + (i / (points.length - 1)) * innerW;
+  const yAt = (v: number) => padT + innerH - ((v - yMin) / span) * innerH;
   const path = points
-    .map((p, i) => {
-      const x = padL + (i / (points.length - 1)) * innerW;
-      const y = padT + innerH - ((p.value - min) / span) * innerH;
-      return `${i === 0 ? "M" : "L"}${x.toFixed(1)},${y.toFixed(1)}`;
-    })
+    .map((p, i) => `${i === 0 ? "M" : "L"}${xAt(i).toFixed(1)},${yAt(p.value).toFixed(1)}`)
     .join(" ");
-  const yTicks = [max, (max + min) / 2, min];
+  const yTicks = [yMax, (yMax + yMin) / 2, yMin];
   const startLabel = formatPoliticalDate(points[0]!.gameDate);
   const endLabel = formatPoliticalDate(points.at(-1)!.gameDate);
+  let scenarioX: number | null = null;
+  if (scenarioStartDate) {
+    const idx = points.findIndex(
+      (p) => p.gameDate >= scenarioStartDate || p.source === "canonical_baseline" || p.source === "simulation",
+    );
+    if (idx >= 0) scenarioX = xAt(idx);
+  }
   return (
     <svg viewBox={`0 0 ${w} ${h}`} width="100%" height={h} role="img" aria-label="Indicator history">
       {yTicks.map((v, i) => {
@@ -207,12 +227,32 @@ function Sparkline({ points, stroke }: { points: Point[]; stroke: string }) {
           </g>
         );
       })}
+      {scenarioX != null ? (
+        <g>
+          <line
+            x1={scenarioX}
+            x2={scenarioX}
+            y1={padT}
+            y2={padT + innerH}
+            stroke="currentColor"
+            strokeOpacity="0.35"
+            strokeDasharray="4 3"
+          />
+          <text x={scenarioX + 4} y={padT + 10} fontSize="9" fill="currentColor" opacity="0.7">
+            Scenario start
+          </text>
+        </g>
+      ) : null}
       <path d={path} fill="none" stroke={stroke} strokeWidth="2.4" />
       {points.map((p, i) => {
-        const x = padL + (i / (points.length - 1)) * innerW;
-        const y = padT + innerH - ((p.value - min) / span) * innerH;
-        const label = `${formatPoliticalDate(p.gameDate)}: ${Object.is(p.value, -0) || Object.is(p.value, 0) ? "0" : p.value.toFixed(2)}`;
-        return <circle key={i} cx={x} cy={y} r={3} fill={stroke}><title>{label}</title></circle>;
+        const label = `${formatPoliticalDate(p.gameDate)}: ${
+          Object.is(p.value, -0) || Object.is(p.value, 0) ? "0" : p.value.toFixed(2)
+        }${unitLabel ? ` ${unitLabel}` : ""}${p.source ? ` · ${p.source.replaceAll("_", " ")}` : ""}`;
+        return (
+          <circle key={i} cx={xAt(i)} cy={yAt(p.value)} r={3} fill={stroke}>
+            <title>{label}</title>
+          </circle>
+        );
       })}
       <text x={padL} y={h - 8} fontSize="10" fill="currentColor">
         {startLabel}
@@ -227,6 +267,7 @@ function Sparkline({ points, stroke }: { points: Point[]; stroke: string }) {
 export function StatisticsPanel({ baseline }: Props) {
   const [rows, setRows] = useState<Observation[]>([]);
   const [series, setSeries] = useState<Record<string, Point[]>>({});
+  const [scenarioStartDate, setScenarioStartDate] = useState<string | null>(null);
   const [geographyId, setGeographyId] = useState("TER");
   const [geographyLevel, setGeographyLevel] = useState("national");
   const [provinces, setProvinces] = useState<string[]>([]);
@@ -263,6 +304,7 @@ export function StatisticsPanel({ baseline }: Props) {
       .then((r) => r.json())
       .then((d) => {
         setSeries(d.series ?? {});
+        setScenarioStartDate(d.scenarioStartDate ?? null);
         const geos = (d.geographies ?? []) as Array<{ geographyLevel: string; geographyId: string }>;
         setProvinces(
           geos
@@ -383,7 +425,12 @@ export function StatisticsPanel({ baseline }: Props) {
             {changeLabel(chartPoints)}
           </p>
         ) : null}
-        <Sparkline points={chartPoints} stroke="var(--color-accent, #1f4b6e)" />
+        <Sparkline
+          points={chartPoints}
+          stroke="var(--color-accent, #1f4b6e)"
+          scenarioStartDate={scenarioStartDate}
+          unitLabel={byIndicator.get(chartIndicator)?.unit}
+        />
         <p style={{ fontSize: "0.85rem", color: "var(--color-text-muted)", marginTop: "0.4rem" }}>
           {periodNote ?? "No historical series is available for this area yet."}
         </p>

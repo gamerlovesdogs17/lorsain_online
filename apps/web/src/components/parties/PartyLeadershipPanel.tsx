@@ -106,6 +106,10 @@ export function PartyLeadershipPanel({
       >
         Open leadership contest / vacancy
       </button>
+      <p style={{ margin: "8px 0 0", fontSize: "0.78rem", color: "var(--color-text-muted)" }}>
+        Preparing a contest (opening filing) is allowed while the world awaits launch or is paused.
+        Casting ballots and resolving contests remain blocked until the world is running.
+      </p>
     </div>
   );
 }

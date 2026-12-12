@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { auditLog } from "@lorsain/db/schema";
 import { castLeadershipBallot } from "@lorsain/db/services/nomination-rules-authoritative";
+import { assertNotPausedForCompetitiveAction } from "@lorsain/db/services/pause-action-gate";
 import { getCurrentAccount } from "@/lib/auth-session";
 import { rejectIfSuspended } from "@/lib/account-gates";
 import { getOwnedPolitician } from "@/lib/owned-politician";
@@ -25,6 +26,16 @@ export async function POST(request: Request) {
   if (!parsed.success) return NextResponse.json({ error: "Validation failed" }, { status: 400 });
 
   const db = getDb();
+  const pauseGate = await assertNotPausedForCompetitiveAction(db, "party_leadership_contest");
+  if (!pauseGate.ok) {
+    return NextResponse.json(
+      {
+        error:
+          "Leadership ballots cannot be cast while the world is paused. You may still prepare a contest (open filing) before launch.",
+      },
+      { status: 423 },
+    );
+  }
   const result = await castLeadershipBallot(db, {
     contestId: parsed.data.contestId,
     voterPoliticianId: me.id,

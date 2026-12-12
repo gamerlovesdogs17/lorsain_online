@@ -9,6 +9,7 @@ import {
 import { getLiveAssemblySnapshot } from "@/lib/assembly";
 import { listBills } from "@/lib/legislature";
 import { getDb } from "@/lib/db";
+import { resolvePortraitUrls } from "@/lib/portraits-batch";
 
 export async function GET() {
   const live = await getLiveAssemblySnapshot();
@@ -51,6 +52,18 @@ export async function GET() {
     if (bills.length >= 5) break;
   }
 
+  const leaderIds = [live.speaker?.id, live.president?.id].filter(Boolean) as string[];
+  const portraits = leaderIds.length ? await resolvePortraitUrls(leaderIds) : new Map();
+
+  const withPortrait = (
+    h: typeof live.speaker,
+  ):
+    | (NonNullable<typeof live.speaker> & { portraitUrl: string | null })
+    | null => {
+    if (!h) return null;
+    return { ...h, portraitUrl: portraits.get(h.id)?.url ?? null };
+  };
+
   return NextResponse.json({
     gameDateLabel: formatGameDate(live.gameDate),
     occupiedSeats: live.occupiedSeats,
@@ -58,8 +71,8 @@ export async function GET() {
     vacantSeats: live.vacantSeats,
     majorityThreshold: live.majorityThreshold,
     parties: live.parties,
-    speaker: live.speaker,
-    president: live.president,
+    speaker: withPortrait(live.speaker),
+    president: withPortrait(live.president),
     openVotes: Number(openVotes[0]?.n ?? 0),
     bills,
   });

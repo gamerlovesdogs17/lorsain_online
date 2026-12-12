@@ -95,17 +95,21 @@ export function AdminWorldTiming() {
           <p style={{ margin: "0 0 6px", fontSize: "0.95rem" }}>
             <strong>{lifecycleLabel(timing.lifecycleStatus)}</strong>
             {" · "}
-            In-game {timing.gameDate} · tick {timing.tickIndex}
+            In-game {timing.gameDate} · month index {timing.tickIndex}
           </p>
           <p style={{ margin: 0, fontSize: "0.82rem", color: "var(--color-text-muted)" }}>
             {timing.lifecycleStatus === "awaiting_launch"
               ? "Not officially started. Resume / official start begins the calendar."
               : timing.lifecycleStatus === "paused"
-                ? `Paused${timing.pauseReason ? `: ${timing.pauseReason}` : ""}.`
+                ? `Paused${timing.pauseReason ? `: ${timing.pauseReason}` : ""}. Deadlines frozen.`
                 : timing.lifecycleStatus === "running"
-                  ? `Next month due ${timing.nextTickDueAt ?? "unscheduled"}.`
+                  ? `Next monthly boundary due ${timing.nextTickDueAt ?? "unscheduled"} (processing runs hourly while active).`
                   : "Timing could not be verified. Do not treat the world as running."}
             {timing.lastTickWorker ? ` · last worker ${timing.lastTickWorker}` : ""}
+          </p>
+          <p style={{ margin: "6px 0 0", fontSize: "0.78rem", color: "var(--color-text-muted)" }}>
+            Manual worker command <code>advance_tick</code> advances{" "}
+            <strong>one in-game month</strong>, not one processing hour.
           </p>
           <p style={{ margin: "8px 0 0", fontSize: "0.82rem" }}>
             Players experience registration:{" "}
