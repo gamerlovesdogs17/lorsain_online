@@ -40,6 +40,11 @@ export const politicians = pgTable(
     bio: text("bio"),
     portraitKey: text("portrait_key"),
     homeConstituencyId: text("home_constituency_id"),
+    /**
+     * Optional bounded local support penalty after relocation when world flag is on.
+     * Shape: { constituencyId, strength, appliedAt, clearsAfterElectionId? }
+     */
+    relocationPenalty: jsonb("relocation_penalty"),
     backgroundArchetype: text("background_archetype"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),

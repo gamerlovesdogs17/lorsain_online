@@ -10,7 +10,7 @@ export type CanonIssue = {
   dimension: string;
   low: string;
   high: string;
-  /** Multiplayer enrichment — concise public description. */
+  /** Multiplayer enrichment  -  concise public description. */
   description: string;
   /** Statistical indicators that tend to move salience for this issue. */
   relatedIndicators: string[];

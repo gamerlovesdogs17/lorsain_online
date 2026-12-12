@@ -44,7 +44,9 @@
     "ops:rewind-paused": "node scripts/ops-rewind-world-paused.mjs",
     "validate:stats-30y": "pnpm --filter @lorsain/db exec tsx ../../scripts/validate-statistics-30y.mjs",
     "qa:hemicycle": "node scripts/qa-hemicycle-screenshots.mjs",
-    "qa:perf": "node scripts/qa-phase1-perf.mjs"
+    "qa:perf": "node scripts/qa-phase1-perf.mjs",
+    "qa:phase5d": "node scripts/qa-phase5d-screenshots.mjs",
+    "qa:phase5d-workflows": "node scripts/qa-phase5d-workflows.mjs"
   },
   "engines": {
     "node": "22.x",

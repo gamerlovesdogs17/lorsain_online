@@ -11,7 +11,8 @@ import { StatementComposer } from "@/components/statements/StatementComposer";
 import { getCurrentAccount } from "@/lib/auth-session";
 import { getShellPlayer } from "@/lib/owned-politician";
 import { getDb } from "@/lib/db";
-import { listNamedConstituencies } from "@lorsain/content/geographic-names";
+import { worldState } from "@lorsain/db/schema";
+import { readMeta } from "@lorsain/db/services/world-metadata";
 import {
   accountOwnership,
   politicians,
@@ -195,38 +196,50 @@ export default async function PoliticianProfilePage({ params }: Props) {
   const showUploaded = Boolean(activeVariantKey && !politician.isNpc);
 
   const shellPlayer = account ? await getShellPlayer(account.id, account.username) : null;
-  const relocateOptions = listNamedConstituencies().map((c) => ({
-    id: c.id,
-    name: c.name,
-    province: c.pluralityProvinceName,
-  }));
+  const ws = await getDb().select({ metadata: worldState.metadata }).from(worldState).limit(1);
+  const penaltyEnabled = readMeta(ws[0]?.metadata).relocationPenaltyEnabled === true;
 
   return (
     <GameShell gameDateLabel={await getLiveGameDateLabel()} player={shellPlayer}>
-      <div className="lo-profile-hero">
-        <PoliticianPortrait
-          fullName={politician.fullName}
-          initials={initials}
-          partyColor={color}
-          portraitUrl={showUploaded && activeVariantKey ? portraitAssetUrl(activeVariantKey, "200w") : null}
-          size={96}
-        />
-        <div style={{ minWidth: 0 }}>
-          <p className="lo-eyebrow">{politician.isNpc ? "NPC" : "Politician"}</p>
-          <h1 style={{ fontSize: "1.75rem" }}>{politician.fullName}</h1>
-          <p className="lo-page-sub">
-            {[
-              party?.name,
-              constituency ? `${constituency.name} · ${constituency.plurality_province_name}` : null,
-              heldOffices[0]?.name,
-            ]
-              .filter(Boolean)
-              .join(" · ")}
-          </p>
+      <div className="lo-inst-banner lo-profile-banner">
+        <div className="lo-profile-hero" style={{ margin: 0, background: "transparent", border: "none", boxShadow: "none" }}>
+          <PoliticianPortrait
+            fullName={politician.fullName}
+            initials={initials}
+            partyColor={color}
+            portraitUrl={showUploaded && activeVariantKey ? portraitAssetUrl(activeVariantKey, "200w") : null}
+            size={112}
+          />
+          <div style={{ minWidth: 0 }}>
+            <p className="lo-eyebrow">{politician.isNpc ? "NPC dossier" : "Politician dossier"}</p>
+            <h1 style={{ fontSize: "1.85rem", margin: "4px 0" }}>{politician.fullName}</h1>
+            <p className="lo-page-sub" style={{ margin: 0 }}>
+              {[
+                party?.name,
+                constituency ? `${constituency.name} · ${constituency.plurality_province_name}` : null,
+                heldOffices[0]?.name,
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+            </p>
+          </div>
+        </div>
+        <div className="lo-inst-banner-meta">
+          {party?.shortName ? <span className="lo-pill" style={{ borderColor: color }}>{party.shortName}</span> : null}
+          {heldOffices.slice(0, 2).map((o) => (
+            <span key={o.name} className="lo-pill">{o.name}</span>
+          ))}
         </div>
       </div>
 
-      <div className="lo-card" style={{ maxWidth: 720, marginBottom: 16 }}>
+      <nav className="lo-bill-nav" aria-label="Profile sections">
+        <a href="#identity" className="lo-bill-nav-link">Identity</a>
+        <a href="#record" className="lo-bill-nav-link">Record</a>
+        <a href="#statements" className="lo-bill-nav-link">Statements</a>
+      </nav>
+
+      <div className="lo-agenda-grid">
+      <div className="lo-card" id="identity" style={{ marginBottom: 16 }}>
         <h2 style={{ fontSize: "1rem", marginBottom: 8 }}>Identity</h2>
         <dl className="lo-dl">
           <div>
@@ -250,7 +263,7 @@ export default async function PoliticianProfilePage({ params }: Props) {
         </dl>
         {isOwner ? <BioEditor initialBio={politician.bio?.trim() ?? ""} /> : null}
         {isOwner ? (
-          <RelocateHome currentId={politician.homeConstituencyId} options={relocateOptions} />
+          <RelocateHome currentId={politician.homeConstituencyId} penaltyEnabled={penaltyEnabled} />
         ) : null}
         <div style={{ marginTop: 16, display: "flex", gap: 10, flexWrap: "wrap", alignItems: "flex-start" }}>
           <Link href="/agenda" className="lo-btn lo-btn-ghost">
@@ -272,7 +285,8 @@ export default async function PoliticianProfilePage({ params }: Props) {
 
       {isOwner ? <StatementComposer canPartyComms={canPartyComms} /> : null}
 
-      <div className="lo-card" style={{ maxWidth: 720, marginBottom: 16 }}>
+      <aside id="record">
+      <div className="lo-card" style={{ marginBottom: 16 }}>
         <h2 style={{ fontSize: "1rem", marginBottom: 8 }}>Endorsements</h2>
         {endorsements.length === 0 ? (
           <p style={{ margin: 0, color: "var(--color-text-muted)", fontSize: "0.85rem" }}>
@@ -290,7 +304,7 @@ export default async function PoliticianProfilePage({ params }: Props) {
         )}
       </div>
 
-      <div className="lo-card" style={{ maxWidth: 720, marginBottom: 16 }}>
+      <div className="lo-card" style={{ marginBottom: 16 }}>
         <h2 style={{ fontSize: "1rem", marginBottom: 8 }}>Alliances</h2>
         {alliances.length === 0 ? (
           <p style={{ margin: 0, color: "var(--color-text-muted)", fontSize: "0.85rem" }}>
@@ -306,8 +320,10 @@ export default async function PoliticianProfilePage({ params }: Props) {
           </ul>
         )}
       </div>
+      </aside>
+      </div>
 
-      <div className="lo-card" style={{ maxWidth: 720 }}>
+      <div className="lo-card" id="statements">
         <h2 style={{ fontSize: "1rem", marginBottom: 8 }}>Public statements</h2>
         {statements.length === 0 ? (
           <p style={{ margin: 0, color: "var(--color-text-muted)", fontSize: "0.85rem" }}>

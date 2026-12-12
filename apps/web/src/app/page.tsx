@@ -9,6 +9,7 @@ import { getPublicWorldStatus } from "@/lib/world-status";
 import { getCurrentAccount } from "@/lib/auth-session";
 import { getShellPlayer } from "@/lib/owned-politician";
 import { PoliticalNewsFeed } from "@/components/news/PoliticalNewsFeed";
+import { BeginnerTutorial } from "@/components/onboarding/BeginnerTutorial";
 import { NEXT_ASSEMBLY_ELECTION, NEXT_PRESIDENTIAL_ELECTION } from "@lorsain/content/scenario";
 import { getPresidentRecord, getSittingPresidentId } from "@/lib/executive";
 
@@ -128,6 +129,7 @@ export default async function HomePage() {
       <div style={{ marginTop: 20 }}>
         <PoliticalNewsFeed limit={8} />
       </div>
+      <BeginnerTutorial auto />
     </GameShell>
   );
 }

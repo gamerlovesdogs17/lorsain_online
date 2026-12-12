@@ -17,31 +17,47 @@ export default async function PollingPage() {
     methodology: "",
   }));
 
+  const avgEntries = Object.entries(avg.average).sort((a, b) => b[1] - a[1]);
+  const maxShare = avgEntries[0]?.[1] ?? 1;
+
   return (
     <GameShell gameDateLabel={gameDateLabel}>
-      <div className="lo-page-title">
-        <p className="lo-eyebrow">Elections</p>
-        <h1>Polling</h1>
-        <p className="lo-page-sub">
-          Published surveys from established pollsters. Figures are noisy observations, not the
-          underlying electorate.{" "}
-          <Link href="/elections">Electoral calendar</Link>
-        </p>
+      <div className="lo-inst-banner">
+        <div>
+          <p className="lo-eyebrow">Elections</p>
+          <h1>Polling desk</h1>
+          <p className="lo-page-sub" style={{ margin: 0 }}>
+            Published surveys from established pollsters. Figures are noisy observations, not the
+            underlying electorate.
+          </p>
+        </div>
+        <div className="lo-inst-banner-meta">
+          <Link href="/elections" className="lo-btn lo-btn-ghost lo-btn-compact">
+            Electoral calendar
+          </Link>
+          <span className="lo-pill">{CANON_POLLSTERS.length} pollsters</span>
+          <span className="lo-pill">{polls.length} recent</span>
+        </div>
       </div>
 
       <section className="lo-card">
         <h2>Polling average</h2>
         <p className="lo-muted">{avg.methodology || "No polls published yet."}</p>
         {avg.n > 0 ? (
-          <ul className="lo-stack">
-            {Object.entries(avg.average)
-              .sort((a, b) => b[1] - a[1])
-              .map(([party, share]) => (
-                <li key={party}>
-                  <strong>{party}</strong>: {(share * 100).toFixed(1)}%
-                </li>
-              ))}
-          </ul>
+          <div className="lo-poll-bars">
+            {avgEntries.map(([party, share]) => (
+              <div key={party} className="lo-poll-bar-row">
+                <strong>{party}</strong>
+                <div className="lo-poll-bar-track" aria-hidden>
+                  <div
+                    className="lo-poll-bar-fill"
+                    style={{ width: `${Math.max(2, (share / maxShare) * 100)}%` }}
+                  />
+                </div>
+                <span>{(share * 100).toFixed(1)}%</span>
+              </div>
+            ))}
+          </div>
         ) : (
           <p className="lo-muted">Averages appear after the first monthly fieldwork cycle.</p>
         )}

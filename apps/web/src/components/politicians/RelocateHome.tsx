@@ -2,15 +2,15 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-
-type Option = { id: string; name: string; province: string };
+import { GeographyHomePicker } from "@/components/maps/GeographyHomePicker";
 
 export function RelocateHome({
   currentId,
-  options,
+  penaltyEnabled,
 }: {
   currentId: string | null;
-  options: Option[];
+  options?: { id: string; name: string; province: string }[];
+  penaltyEnabled?: boolean;
 }) {
   const router = useRouter();
   const [value, setValue] = useState(currentId ?? "");
@@ -19,9 +19,12 @@ export function RelocateHome({
 
   async function relocate() {
     if (!value || value === currentId) return;
+    const penaltyNote = penaltyEnabled
+      ? " A temporary local support penalty will apply to your next contest in the new home constituency."
+      : " No electoral support penalty will be applied under current world settings.";
     if (
       !window.confirm(
-        "Relocate your political home? This does not move an Assembly seat or change active candidacies. No electoral penalty is applied under current rules.",
+        `Relocate your political home? This does not move an Assembly seat, change active candidacies, or alter offices.${penaltyNote}`,
       )
     ) {
       return;
@@ -39,7 +42,11 @@ export function RelocateHome({
       setMessage(typeof data.error === "string" ? data.error : "Relocation failed");
       return;
     }
-    setMessage("Home constituency updated.");
+    setMessage(
+      data.penaltyApplied
+        ? "Home updated. A bounded local support penalty is active for your next contest there."
+        : "Home constituency updated.",
+    );
     router.refresh();
   }
 
@@ -47,23 +54,17 @@ export function RelocateHome({
     <div id="home" style={{ marginTop: 16 }}>
       <h3 style={{ fontSize: "0.95rem", margin: "0 0 8px" }}>Home constituency</h3>
       <p style={{ margin: "0 0 8px", fontSize: "0.82rem", color: "var(--color-text-muted)" }}>
-        Relocation updates where your career is based. It does not transfer seats or bypass election
-        rules. The optional local support penalty stays off by default.
+        Relocation updates where your career is based. Sitting offices and open candidacies are
+        preserved. Dual seats and eligibility bypasses are not created.
+        {penaltyEnabled
+          ? " World setting: temporary local support penalty is ON for the next contest in the new home."
+          : " World setting: relocation penalty is OFF."}
       </p>
-      <label className="lo-field">
-        <span>New home</span>
-        <select value={value} onChange={(e) => setValue(e.target.value)}>
-          {options.map((o) => (
-            <option key={o.id} value={o.id}>
-              {o.name} · {o.province}
-            </option>
-          ))}
-        </select>
-      </label>
+      <GeographyHomePicker value={value} onChange={setValue} excludeId={currentId} />
       <button
         type="button"
         className="lo-btn lo-btn-ghost lo-btn-compact"
-        style={{ marginTop: 8 }}
+        style={{ marginTop: 12 }}
         disabled={pending || !value || value === currentId}
         onClick={() => void relocate()}
       >

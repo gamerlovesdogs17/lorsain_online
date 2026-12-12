@@ -36,7 +36,7 @@ export default async function LawsPage() {
       <div className="lo-card" style={{ marginBottom: 16 }}>
         <p style={{ margin: "0 0 8px", fontSize: "0.85rem", color: "var(--color-text-muted)" }}>
           Browse by title category. Alternatives listed under each topic are what the Assembly can
-          enact — no hidden coefficients are shown here.
+          enact  -  no hidden coefficients are shown here.
         </p>
         <nav className="lo-laws-toc" aria-label="Law categories">
           {categories.map((category) => (

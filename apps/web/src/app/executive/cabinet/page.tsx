@@ -4,7 +4,10 @@ import { ExecutiveSubnav } from "@/components/executive/ExecutiveSubnav";
 import { AppointMinisterForm, DismissMinisterForm } from "@/components/executive/CabinetForms";
 import { CensureForm } from "@/components/executive/CensureActions";
 import { getCurrentAccount } from "@/lib/auth-session";
-import { getOwnedPolitician } from "@/lib/owned-politician";
+import { getOwnedPolitician, getShellPlayer } from "@/lib/owned-politician";
+import { getApprovedPortraitUrls } from "@/lib/portraits-batch";
+import { PoliticianPortrait } from "@/components/ui/PoliticianPortrait";
+import { initialsFromName } from "@/lib/slug";
 import { isSittingAssemblyMember } from "@/lib/legislature";
 import {
   formatStamp,
@@ -24,9 +27,13 @@ export default async function CabinetPage() {
     getCurrentAccount().catch(() => null),
   ]);
   const me = account ? await getOwnedPolitician(account.id) : null;
+  const shellPlayer = account ? await getShellPlayer(account.id, account.username) : null;
   const isPresident = Boolean(me && presidentId && me.id === presidentId);
   const sitting = me ? await isSittingAssemblyMember(me.id) : false;
   const people = isPresident ? await listPoliticianOptions(presidentId ? [presidentId] : []) : [];
+  const portraitUrls = await getApprovedPortraitUrls(
+    roster.filter((s) => s.appointment).map((s) => s.appointment!.politicianId),
+  );
 
   const live = roster
     .filter((s) => s.appointment)
@@ -44,12 +51,21 @@ export default async function CabinetPage() {
     }));
 
   return (
-    <GameShell gameDateLabel={gameDateLabel}>
+    <GameShell gameDateLabel={gameDateLabel} player={shellPlayer}>
+      <div className="lo-inst-banner">
+        <div>
+          <p className="lo-eyebrow">Office of the President</p>
+          <h1>The Cabinet</h1>
+          <p className="lo-page-sub" style={{ margin: 0 }}>
+            Live ministerial appointments across the executive.
+          </p>
+        </div>
+      </div>
       <div className="lo-page-title">
         <p className="lo-eyebrow">
           <Link href="/executive">Office of the President</Link>
         </p>
-        <h1>The Cabinet</h1>
+        <h1 className="sr-only">The Cabinet</h1>
         <p className="lo-page-sub">
           Live ministerial appointments. The President appoints and dismisses ministers directly.
           Individual censure may vacate a single portfolio; it does not fall the presidency.
@@ -71,11 +87,20 @@ export default async function CabinetPage() {
                   {s.portfolioName}
                 </Link>
                 {s.appointment ? (
-                  <span>
-                    <Link href={`/politicians/${s.appointment.slug}`}>{s.appointment.fullName}</Link>
-                    {s.appointment.partyShort ? (
-                      <span className="lo-exec-meta"> · {s.appointment.partyShort}</span>
-                    ) : null}
+                  <span style={{ display: "inline-flex", gap: 8, alignItems: "center" }}>
+                    <PoliticianPortrait
+                      fullName={s.appointment.fullName}
+                      initials={initialsFromName(s.appointment.fullName)}
+                      partyColor="#5a7d8c"
+                      portraitUrl={portraitUrls.get(s.appointment.politicianId) ?? null}
+                      size={28}
+                    />
+                    <span>
+                      <Link href={`/politicians/${s.appointment.slug}`}>{s.appointment.fullName}</Link>
+                      {s.appointment.partyShort ? (
+                        <span className="lo-exec-meta"> · {s.appointment.partyShort}</span>
+                      ) : null}
+                    </span>
                   </span>
                 ) : (
                   <span className="lo-exec-vacant">Vacant</span>

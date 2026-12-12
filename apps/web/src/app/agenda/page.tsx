@@ -1,4 +1,4 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { and, desc, eq, isNull } from "@lorsain/db/drizzle";
 import { GameShell } from "@/components/shell/GameShell";
@@ -31,6 +31,7 @@ import { WORLD_CONFIG } from "@lorsain/content/world-config";
 import { deriveStatus } from "@/lib/elections";
 import { getAgendaExecutiveBlock } from "@/lib/executive";
 import { TerenaGuide } from "@/components/onboarding/TerenaGuide";
+import { BeginnerTutorial } from "@/components/onboarding/BeginnerTutorial";
 
 export const dynamic = "force-dynamic";
 
@@ -293,7 +294,7 @@ export default async function AgendaPage() {
     );
     const entry: AgendaItem = {
       kind: "Election",
-      title: place ? `${place} race` : e.title.replace(/\s*—\s*C\d+\s*$/i, "").trim() || e.title,
+      title: place ? `${place} race` : e.title.replace(/\s* - \s*C\d+\s*$/i, "").trim() || e.title,
       detail: `${status.replaceAll("_", " ")}${place ? ` · ${place}` : ""}`,
       href: `/campaign/${e.id}`,
       urgent: status === "campaign" || status === "filing" || status === "voting",
@@ -307,7 +308,7 @@ export default async function AgendaPage() {
     items.push({
       kind: "Election",
       title: "National Assembly election",
-      detail: `${nationalOpen} constituency races open — open the electoral calendar`,
+      detail: `${nationalOpen} constituency races open  -  open the electoral calendar`,
       href: "/elections",
       urgent: true,
     });
@@ -347,6 +348,7 @@ export default async function AgendaPage() {
       gameDateLabel={formatGameDate(gameDate)}
       player={shellPlayer}
     >
+      {owned ? <BeginnerTutorial auto /> : null}
       <div className="lo-page-title">
         <p className="lo-eyebrow">Personal</p>
         <h1>Agenda</h1>

@@ -18,7 +18,9 @@ import {
   elections,
   officeHolders,
   parties,
+  politicians,
   worldState,
+  auditLog,
 } from "../schema";
 import {
   countStv,
@@ -416,6 +418,41 @@ export async function resolveElectionAuthoritative(
         gameDateIso,
       });
     }
+
+    // Clear spent relocation penalties for candidates who contested this constituency.
+    const resolvedConstituencyId = claimed[0]?.constituencyId ?? election.constituencyId ?? null;
+    if (resolvedConstituencyId) {
+      const field = await db
+        .select({ politicianId: candidacies.politicianId })
+        .from(candidacies)
+        .where(and(eq(candidacies.electionId, electionId), isNull(candidacies.withdrewAt)));
+      for (const row of field) {
+        const [pol] = await db
+          .select({ relocationPenalty: politicians.relocationPenalty })
+          .from(politicians)
+          .where(eq(politicians.id, row.politicianId))
+          .limit(1);
+        const pen =
+          pol?.relocationPenalty && typeof pol.relocationPenalty === "object"
+            ? (pol.relocationPenalty as { constituencyId?: string })
+            : null;
+        if (pen?.constituencyId !== resolvedConstituencyId) continue;
+        await db
+          .update(politicians)
+          .set({ relocationPenalty: null, updatedAt: new Date() })
+          .where(eq(politicians.id, row.politicianId));
+      }
+    }
+    await db.insert(auditLog).values({
+      eventType: "election.resolved",
+      targetEntity: "election",
+      targetId: electionId,
+      payload: {
+        constituencyId: resolvedConstituencyId,
+        elected: result.elected,
+        method: isPresidential ? "presidential_rcv" : "assembly_stv",
+      },
+    });
 
     return { ok: true, electionId, elected: result.elected };
   } catch (err) {

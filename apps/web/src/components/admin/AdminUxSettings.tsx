@@ -90,7 +90,7 @@ export function AdminUxSettings() {
         />
         <span style={{ fontWeight: 400 }}>
           Enable relocation electoral support penalty (temporary local penalty on next contest in the
-          new home — currently documented only; engine hook remains off until this flag is on and
+          new home  -  currently documented only; engine hook remains off until this flag is on and
           sim wiring is confirmed)
         </span>
       </label>

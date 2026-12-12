@@ -1,6 +1,11 @@
 ﻿import Link from "next/link";
 import { GameShell } from "@/components/shell/GameShell";
 import { ExecutiveSubnav } from "@/components/executive/ExecutiveSubnav";
+import { PoliticianPortrait } from "@/components/ui/PoliticianPortrait";
+import { getApprovedPortraitUrls } from "@/lib/portraits-batch";
+import { initialsFromName } from "@/lib/slug";
+import { getCurrentAccount } from "@/lib/auth-session";
+import { getShellPlayer } from "@/lib/owned-politician";
 import { WORLD_CONFIG } from "@lorsain/content/world-config";
 import {
   formatStamp,
@@ -15,15 +20,21 @@ import {
 export const dynamic = "force-dynamic";
 
 export default async function ExecutiveOfficePage() {
-  const [gameDateLabel, presidentId, roster, pending] = await Promise.all([
+  const [gameDateLabel, presidentId, roster, pending, account] = await Promise.all([
     getGameDateLabel(),
     getSittingPresidentId(),
     getCabinetRoster(),
     getPendingSignatureBills(),
+    getCurrentAccount().catch(() => null),
   ]);
   const [president, term] = await Promise.all([
     getPresidentRecord(presidentId),
     getCurrentPresidentialTerm(presidentId),
+  ]);
+  const shellPlayer = account ? await getShellPlayer(account.id, account.username) : null;
+  const portraitUrls = await getApprovedPortraitUrls([
+    ...(presidentId ? [presidentId] : []),
+    ...roster.filter((s) => s.appointment).map((s) => s.appointment!.politicianId),
   ]);
 
   const filled = roster.filter((s) => s.appointment);
@@ -35,26 +46,43 @@ export default async function ExecutiveOfficePage() {
       : `Elected term ${term?.termIndex ?? " - "} of ${WORLD_CONFIG.institutions.presidentialTermLimit} · ${WORLD_CONFIG.simulation.presidentialTermYears}-year term · assumption 20 January`;
 
   return (
-    <GameShell gameDateLabel={gameDateLabel}>
-      <div className="lo-page-title">
-        <p className="lo-eyebrow">Republic of Terena</p>
-        <h1>Office of the President</h1>
-        <p className="lo-page-sub">
-          Directly elected head of the executive. There is no Prime Minister. Ministers serve at the
-          President&apos;s pleasure; the Assembly controls legislation.
-        </p>
+    <GameShell gameDateLabel={gameDateLabel} player={shellPlayer}>
+      <div className="lo-inst-banner">
+        <div>
+          <p className="lo-eyebrow">Republic of Terena</p>
+          <h1>Office of the President</h1>
+          <p className="lo-page-sub" style={{ margin: 0 }}>
+            Directly elected head of the executive. Ministers serve at pleasure; the Assembly
+            controls legislation.
+          </p>
+        </div>
+        <div className="lo-inst-banner-meta">
+          <span className="lo-pill">{filled.length} ministers seated</span>
+          <span className="lo-pill">{pending.length} bills awaiting signature</span>
+        </div>
       </div>
       <ExecutiveSubnav current="office" />
 
       <header className="lo-exec-masthead">
         <p className="lo-exec-office-label">Sitting President</p>
-        <h2 className="lo-exec-president-name">
+        <div style={{ display: "flex", gap: 14, alignItems: "center", flexWrap: "wrap" }}>
           {president ? (
-            <Link href={`/politicians/${president.slug}`}>{president.fullName}</Link>
-          ) : (
-            <span className="lo-exec-vacant">Vacant</span>
-          )}
-        </h2>
+            <PoliticianPortrait
+              fullName={president.fullName}
+              initials={initialsFromName(president.fullName)}
+              partyColor="#5a7d8c"
+              portraitUrl={presidentId ? portraitUrls.get(presidentId) ?? null : null}
+              size={72}
+            />
+          ) : null}
+          <h2 className="lo-exec-president-name" style={{ margin: 0 }}>
+            {president ? (
+              <Link href={`/politicians/${president.slug}`}>{president.fullName}</Link>
+            ) : (
+              <span className="lo-exec-vacant">Vacant</span>
+            )}
+          </h2>
+        </div>
         <p className="lo-exec-termline">
           {termLine}
           {term?.assumedAt ? ` · assumed ${formatStamp(term.assumedAt)}` : ""}

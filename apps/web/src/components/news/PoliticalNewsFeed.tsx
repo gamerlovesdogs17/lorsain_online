@@ -1,135 +1,35 @@
 import Link from "next/link";
-import { desc } from "@lorsain/db/drizzle";
-import { auditLog } from "@lorsain/db/schema";
+import { desc, eq, inArray } from "@lorsain/db/drizzle";
+import {
+  auditLog,
+  bills,
+  elections,
+  electionWindows,
+  parties,
+  politicians,
+} from "@lorsain/db/schema";
+import { constituencyDisplayName } from "@lorsain/content/geographic-names";
 import { getDb } from "@/lib/db";
 
 type Headline = { text: string; href?: string };
 
-const PUBLIC_EVENTS = new Set([
+const INTERESTING = new Set([
   "election.resolved",
+  "endorsement_created",
+  "faction_joined",
+  "statement_published",
+  "leadership_contest_resolved",
+  "politician.relocated",
   "legislature.bill_introduced",
   "legislature.bill_enacted",
   "executive.minister_appointed",
   "party.leadership_changed",
-  "endorsement_created",
-  "faction_joined",
   "constitution.amendment_enacted",
   "candidacy.filed",
-  "statement_published",
 ]);
 
-function headlineFor(eventType: string, payload: unknown): Headline | null {
-  if (!PUBLIC_EVENTS.has(eventType)) return null;
-  const p =
-    payload && typeof payload === "object" ? (payload as Record<string, unknown>) : {};
-
-  switch (eventType) {
-    case "election.resolved": {
-      const title = p.title ? String(p.title).replace(/\s*—\s*C\d+\s*$/i, "").trim() : null;
-      const id = p.electionId ? String(p.electionId) : null;
-      return {
-        text: title ? `Election results recorded for ${title}.` : "Election results were recorded.",
-        href: id ? `/campaign/${id}` : "/elections",
-      };
-    }
-    case "legislature.bill_introduced": {
-      const title = p.title ? String(p.title) : null;
-      const id = p.billId ? String(p.billId) : null;
-      const sponsor = p.sponsor || p.author || p.introducedByName;
-      return {
-        text: sponsor
-          ? `${String(sponsor)} introduced${title ? ` ${title}` : " legislation"}.`
-          : `Legislation introduced${title ? `: ${title}` : ""}.`,
-        href: id ? `/assembly/bills/${id}` : "/assembly/bills",
-      };
-    }
-    case "legislature.bill_enacted": {
-      const title = p.title ? String(p.title) : null;
-      const id = p.billId ? String(p.billId) : null;
-      return {
-        text: title ? `${title} became law.` : "A bill became law.",
-        href: id ? `/assembly/bills/${id}` : "/laws",
-      };
-    }
-    case "executive.minister_appointed": {
-      const who = p.ministerName || p.politicianName || p.name;
-      const portfolio = p.portfolio || p.portfolioName;
-      return {
-        text:
-          who && portfolio
-            ? `${String(who)} was appointed to ${String(portfolio)}.`
-            : portfolio
-              ? `A cabinet appointment was made for ${String(portfolio)}.`
-              : "A cabinet appointment was made.",
-        href: "/executive/cabinet",
-      };
-    }
-    case "party.leadership_changed": {
-      const party = p.party || p.partyName;
-      const who = p.leaderName || p.politicianName;
-      return {
-        text:
-          who && party
-            ? `${String(who)} took leadership of ${String(party)}.`
-            : party
-              ? `Leadership changed in ${String(party)}.`
-              : "A party leadership change was recorded.",
-        href: "/parties",
-      };
-    }
-    case "endorsement_created": {
-      const from = p.fromName || p.from;
-      const to = p.toName || p.to;
-      return {
-        text:
-          from && to
-            ? `${String(from)} endorsed ${String(to)}.`
-            : "A public endorsement was announced.",
-        href: to && p.toSlug ? `/politicians/${String(p.toSlug)}` : "/politicians",
-      };
-    }
-    case "faction_joined": {
-      const who = p.politicianName || p.name;
-      const faction = p.faction || p.factionName;
-      return {
-        text:
-          who && faction
-            ? `${String(who)} joined the ${String(faction)} faction.`
-            : "A politician joined a party faction.",
-        href: "/parties",
-      };
-    }
-    case "constitution.amendment_enacted": {
-      const title = p.title ? String(p.title) : null;
-      return {
-        text: title ? `Constitutional amendment enacted: ${title}.` : "A constitutional amendment was enacted.",
-        href: "/constitution/amendments",
-      };
-    }
-    case "candidacy.filed": {
-      const who = p.candidateName || p.politicianName || p.name;
-      const race = p.election || p.electionTitle || p.constituency;
-      return {
-        text:
-          who && race
-            ? `${String(who)} filed to run in ${String(race)}.`
-            : who
-              ? `${String(who)} filed a candidacy.`
-              : "A candidacy was filed.",
-        href: p.electionId ? `/campaign/${String(p.electionId)}` : "/elections",
-      };
-    }
-    case "statement_published": {
-      const author = p.author || p.authorName;
-      const slug = p.authorSlug;
-      return {
-        text: author ? `${String(author)} published a political statement.` : "A political statement was published.",
-        href: slug ? `/politicians/${String(slug)}` : "/politicians",
-      };
-    }
-    default:
-      return null;
-  }
+function asObj(payload: unknown): Record<string, unknown> {
+  return payload && typeof payload === "object" ? (payload as Record<string, unknown>) : {};
 }
 
 function formatWhen(value: Date | string | null | undefined): string {
@@ -140,21 +40,304 @@ function formatWhen(value: Date | string | null | undefined): string {
 }
 
 export async function PoliticalNewsFeed({ limit = 10 }: { limit?: number }) {
-  const rows = await getDb()
+  const db = getDb();
+  const rows = await db
     .select({
       id: auditLog.id,
       eventType: auditLog.eventType,
       payload: auditLog.payload,
       createdAt: auditLog.createdAt,
+      targetId: auditLog.targetId,
     })
     .from(auditLog)
     .orderBy(desc(auditLog.createdAt))
-    .limit(Math.max(limit * 4, 40));
+    .limit(Math.max(limit * 6, 48));
 
-  const items: { id: string; text: string; when: string; href?: string }[] = [];
+  const polIds = new Set<string>();
+  const partyIds = new Set<string>();
+  const billIds = new Set<string>();
+  const electionIds = new Set<string>();
+
   for (const row of rows) {
-    const headline = headlineFor(row.eventType, row.payload);
-    if (!headline) continue;
+    if (!INTERESTING.has(row.eventType)) continue;
+    const p = asObj(row.payload);
+    for (const key of [
+      "politicianId",
+      "fromPoliticianId",
+      "toPoliticianId",
+      "winnerId",
+      "authorId",
+      "ministerId",
+    ]) {
+      if (typeof p[key] === "string") polIds.add(String(p[key]));
+    }
+    if (Array.isArray(p.elected)) {
+      for (const id of p.elected) if (typeof id === "string") polIds.add(id);
+    }
+    if (typeof p.partyId === "string") partyIds.add(String(p.partyId));
+    if (typeof p.billId === "string") billIds.add(String(p.billId));
+    if (typeof p.electionId === "string") electionIds.add(String(p.electionId));
+    if (row.eventType === "election.resolved" && row.targetId) electionIds.add(row.targetId);
+    if (typeof p.endorsementId === "string") {
+      /* resolved below via join if needed */
+    }
+  }
+
+  const polMap = new Map<string, { fullName: string; slug: string }>();
+  if (polIds.size) {
+    const pols = await db
+      .select({ id: politicians.id, fullName: politicians.fullName, slug: politicians.slug })
+      .from(politicians)
+      .where(inArray(politicians.id, [...polIds]));
+    for (const p of pols) polMap.set(p.id, { fullName: p.fullName, slug: p.slug });
+  }
+
+  const partyMap = new Map<string, { name: string; short: string; canonId: string }>();
+  if (partyIds.size) {
+    const ps = await db
+      .select({
+        id: parties.id,
+        name: parties.name,
+        short: parties.shortName,
+        canonId: parties.canonId,
+      })
+      .from(parties)
+      .where(inArray(parties.id, [...partyIds]));
+    for (const p of ps) partyMap.set(p.id, { name: p.name, short: p.short, canonId: p.canonId });
+  }
+
+  const billMap = new Map<string, { title: string; shortCode: string }>();
+  if (billIds.size) {
+    const bs = await db
+      .select({ id: bills.id, title: bills.title, shortCode: bills.shortCode })
+      .from(bills)
+      .where(inArray(bills.id, [...billIds]));
+    for (const b of bs) billMap.set(b.id, { title: b.title, shortCode: b.shortCode });
+  }
+
+  const electionMap = new Map<
+    string,
+    { title: string; constituencyId: string | null; elected?: string[] }
+  >();
+  if (electionIds.size) {
+    const es = await db
+      .select({
+        id: elections.id,
+        constituencyId: elections.constituencyId,
+        title: electionWindows.title,
+        resultSummary: elections.resultSummary,
+      })
+      .from(elections)
+      .innerJoin(electionWindows, eq(elections.id, electionWindows.electionId))
+      .where(inArray(elections.id, [...electionIds]));
+    for (const e of es) {
+      const summary =
+        e.resultSummary && typeof e.resultSummary === "object"
+          ? (e.resultSummary as Record<string, unknown>)
+          : {};
+      const elected = Array.isArray(summary.elected)
+        ? (summary.elected as string[])
+        : undefined;
+      electionMap.set(e.id, {
+        title: e.title,
+        constituencyId: e.constituencyId,
+        elected,
+      });
+      if (elected) for (const id of elected) polIds.add(id);
+    }
+    // Second pass for newly discovered elected IDs
+    const missing = [...polIds].filter((id) => !polMap.has(id));
+    if (missing.length) {
+      const more = await db
+        .select({ id: politicians.id, fullName: politicians.fullName, slug: politicians.slug })
+        .from(politicians)
+        .where(inArray(politicians.id, missing));
+      for (const p of more) polMap.set(p.id, { fullName: p.fullName, slug: p.slug });
+    }
+  }
+
+  // Enrich endorsements that only store endorsementId  -  skip if we cannot name parties
+  const items: { id: string; text: string; when: string; href?: string }[] = [];
+
+  for (const row of rows) {
+    if (!INTERESTING.has(row.eventType)) continue;
+    const p = asObj(row.payload);
+    let headline: Headline | null = null;
+
+    switch (row.eventType) {
+      case "election.resolved": {
+        const eid = row.targetId ?? (typeof p.electionId === "string" ? p.electionId : null);
+        const el = eid ? electionMap.get(eid) : null;
+        const place = el?.constituencyId
+          ? constituencyDisplayName(el.constituencyId)
+          : el?.title?.replace(/\s* - \s*C\d+\s*$/i, "").trim();
+        const electedIds = (Array.isArray(p.elected) ? p.elected : el?.elected) as
+          | string[]
+          | undefined;
+        const names = (electedIds ?? [])
+          .map((id) => polMap.get(String(id))?.fullName)
+          .filter(Boolean)
+          .slice(0, 3);
+        if (!place && names.length === 0) break;
+        const text =
+          names.length && place
+            ? `${place} results: ${names.join(", ")}${
+                (electedIds?.length ?? 0) > 3 ? " and others" : ""
+              } elected.`
+            : place
+              ? `Election results recorded for ${place}.`
+              : "";
+        if (!text) break;
+        headline = {
+          text,
+          href: eid ? `/campaign/${eid}` : "/elections",
+        };
+        break;
+      }
+      case "statement_published": {
+        const author =
+          (typeof p.author === "string" && p.author) ||
+          (typeof p.authorName === "string" && p.authorName) ||
+          (typeof p.authorId === "string" && polMap.get(String(p.authorId))?.fullName);
+        const slug =
+          (typeof p.authorSlug === "string" && p.authorSlug) ||
+          (typeof p.authorId === "string" && polMap.get(String(p.authorId))?.slug);
+        if (!author) break;
+        headline = {
+          text: `${author} published a political statement.`,
+          href: slug ? `/politicians/${slug}` : "/politicians",
+        };
+        break;
+      }
+      case "endorsement_created": {
+        const from =
+          (typeof p.fromName === "string" && p.fromName) ||
+          (typeof p.fromPoliticianId === "string" &&
+            polMap.get(String(p.fromPoliticianId))?.fullName);
+        const to =
+          (typeof p.toName === "string" && p.toName) ||
+          (typeof p.toPoliticianId === "string" && polMap.get(String(p.toPoliticianId))?.fullName);
+        const toSlug =
+          (typeof p.toSlug === "string" && p.toSlug) ||
+          (typeof p.toPoliticianId === "string" && polMap.get(String(p.toPoliticianId))?.slug);
+        if (!from || !to) break;
+        headline = {
+          text: `${from} endorsed ${to}.`,
+          href: toSlug ? `/politicians/${toSlug}` : "/politicians",
+        };
+        break;
+      }
+      case "faction_joined": {
+        const who =
+          (typeof p.politicianName === "string" && p.politicianName) ||
+          (typeof p.politicianId === "string" && polMap.get(String(p.politicianId))?.fullName);
+        const faction = typeof p.factionName === "string" ? p.factionName : typeof p.faction === "string" ? p.faction : null;
+        if (!who) break;
+        headline = {
+          text: faction ? `${who} joined the ${faction} faction.` : `${who} joined a party faction.`,
+          href: "/parties",
+        };
+        break;
+      }
+      case "leadership_contest_resolved":
+      case "party.leadership_changed": {
+        const winner =
+          (typeof p.leaderName === "string" && p.leaderName) ||
+          (typeof p.winnerId === "string" && polMap.get(String(p.winnerId))?.fullName);
+        const party =
+          (typeof p.partyName === "string" && p.partyName) ||
+          (typeof p.party === "string" && p.party) ||
+          (typeof p.partyId === "string" && partyMap.get(String(p.partyId))?.name);
+        if (!winner && !party) break;
+        headline = {
+          text:
+            winner && party
+              ? `${winner} took leadership of ${party}.`
+              : winner
+                ? `${winner} won a party leadership contest.`
+                : `Leadership changed in ${party}.`,
+          href: "/parties",
+        };
+        break;
+      }
+      case "politician.relocated": {
+        const who =
+          typeof p.politicianId === "string"
+            ? polMap.get(String(p.politicianId))?.fullName
+            : null;
+        const to =
+          typeof p.toConstituencyId === "string"
+            ? constituencyDisplayName(String(p.toConstituencyId))
+            : null;
+        if (!who || !to) break;
+        headline = {
+          text: `${who} relocated their political home to ${to}.`,
+          href: "/politicians",
+        };
+        break;
+      }
+      case "legislature.bill_introduced":
+      case "legislature.bill_enacted": {
+        const billId = typeof p.billId === "string" ? p.billId : null;
+        const bill = billId ? billMap.get(billId) : null;
+        const title =
+          bill?.title || (typeof p.title === "string" ? p.title : null);
+        const code = bill?.shortCode;
+        if (!title) break;
+        const enacted = row.eventType === "legislature.bill_enacted";
+        headline = {
+          text: enacted
+            ? `${code ? `${code}: ` : ""}${title} became law.`
+            : `${code ? `${code}: ` : ""}${title} was introduced.`,
+          href: billId ? `/assembly/bills/${billId}` : "/assembly/bills",
+        };
+        break;
+      }
+      case "executive.minister_appointed": {
+        const who =
+          (typeof p.ministerName === "string" && p.ministerName) ||
+          (typeof p.politicianName === "string" && p.politicianName) ||
+          (typeof p.ministerId === "string" && polMap.get(String(p.ministerId))?.fullName);
+        const portfolio =
+          (typeof p.portfolio === "string" && p.portfolio) ||
+          (typeof p.portfolioName === "string" && p.portfolioName);
+        if (!who || !portfolio) break;
+        headline = {
+          text: `${who} was appointed to ${portfolio}.`,
+          href: "/executive/cabinet",
+        };
+        break;
+      }
+      case "constitution.amendment_enacted": {
+        const title = typeof p.title === "string" ? p.title : null;
+        if (!title) break;
+        headline = {
+          text: `Constitutional amendment enacted: ${title}.`,
+          href: "/constitution/amendments",
+        };
+        break;
+      }
+      case "candidacy.filed": {
+        const who =
+          (typeof p.candidateName === "string" && p.candidateName) ||
+          (typeof p.politicianName === "string" && p.politicianName) ||
+          (typeof p.politicianId === "string" && polMap.get(String(p.politicianId))?.fullName);
+        const race =
+          (typeof p.electionTitle === "string" && p.electionTitle) ||
+          (typeof p.constituencyId === "string" &&
+            constituencyDisplayName(String(p.constituencyId)));
+        if (!who) break;
+        headline = {
+          text: race ? `${who} filed to run in ${race}.` : `${who} filed a candidacy.`,
+          href: typeof p.electionId === "string" ? `/campaign/${p.electionId}` : "/elections",
+        };
+        break;
+      }
+      default:
+        break;
+    }
+
+    if (!headline?.text) continue;
     items.push({
       id: String(row.id),
       text: headline.text,

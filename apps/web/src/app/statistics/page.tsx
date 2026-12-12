@@ -9,12 +9,17 @@ export default async function StatisticsPage() {
   const gameDateLabel = await getLiveGameDateLabel();
   return (
     <GameShell gameDateLabel={gameDateLabel}>
-      <div className="lo-page-title">
-        <p className="lo-eyebrow">National statistics</p>
-        <h1>Conditions of Terena</h1>
-        <p className="lo-page-sub">
-          National and provincial conditions reported for political and public use.
-        </p>
+      <div className="lo-inst-banner">
+        <div>
+          <p className="lo-eyebrow">National statistics</p>
+          <h1>Conditions of Terena</h1>
+          <p className="lo-page-sub" style={{ margin: 0 }}>
+            National and provincial conditions reported for political and public use.
+          </p>
+        </div>
+        <div className="lo-inst-banner-meta">
+          <span className="lo-pill">Living indicators</span>
+        </div>
       </div>
       <StatisticsPanel baseline={economy} />
     </GameShell>

@@ -1,0 +1,98 @@
+{
+  "capturedAt": "2026-12-12T19:38:08.918Z",
+  "base": "http://127.0.0.1:3010",
+  "passed": 18,
+  "failed": 0,
+  "workflows": [
+    {
+      "id": "home_loads",
+      "ok": true,
+      "detail": "status=200 title=Lorsain Online"
+    },
+    {
+      "id": "help_handbook",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "id": "auth_login",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "id": "auth_register",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "id": "create_geography_surface",
+      "ok": true,
+      "detail": "status=200 mapish=true"
+    },
+    {
+      "id": "elections_workspace",
+      "ok": true,
+      "detail": "status=200 map=true"
+    },
+    {
+      "id": "route__parties",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "id": "route__assembly",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "id": "route__assembly_bills",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "id": "route__executive",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "id": "route__executive_cabinet",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "id": "route__constitution",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "id": "route__history",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "id": "route__issues",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "id": "route__statistics",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "id": "route__elections_polling",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "id": "route__laws",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "id": "tutorial_surface",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

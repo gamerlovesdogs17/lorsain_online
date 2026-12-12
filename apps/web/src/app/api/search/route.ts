@@ -141,7 +141,7 @@ export async function GET(request: Request) {
       results.push({
         type: "Election",
         id: e.id,
-        label: place ? `${place} race` : e.title.replace(/\s*—\s*C\d+\s*$/i, "").trim() || e.title,
+        label: place ? `${place} race` : e.title.replace(/\s* - \s*C\d+\s*$/i, "").trim() || e.title,
         href: `/campaign/${e.id}`,
         meta: place,
       });

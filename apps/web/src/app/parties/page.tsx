@@ -1,4 +1,4 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import { getLiveGameDateLabel } from "@/lib/live-world";
 import { and, eq, isNull } from "@lorsain/db/drizzle";
 import { GameShell } from "@/components/shell/GameShell";
@@ -117,13 +117,13 @@ export default async function PartiesPage() {
                     {leader ? (
                       <Link href={`/politicians/${leader.slug}`}>{leader.fullName}</Link>
                     ) : (
-                      <span style={{ color: "var(--color-text-muted)" }}>—</span>
+                      <span style={{ color: "var(--color-text-muted)" }}> - </span>
                     )}
                   </td>
                   <td>{countByParty.get(p.id) ?? 0}</td>
                   <td>{p.assemblySeats}</td>
                   <td style={{ fontSize: "0.8rem", color: "var(--color-text-muted)" }}>
-                    {stanceChips.length ? stanceChips.join(" · ") : "—"}
+                    {stanceChips.length ? stanceChips.join(" · ") : " - "}
                   </td>
                 </tr>
               );

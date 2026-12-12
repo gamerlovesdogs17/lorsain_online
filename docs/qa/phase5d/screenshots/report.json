@@ -1,0 +1,167 @@
+{
+  "capturedAt": "2026-12-12T19:37:28.876Z",
+  "base": "http://127.0.0.1:3010",
+  "screenshots": [
+    {
+      "viewport": "desktop-1440",
+      "route": "/",
+      "file": "desktop-1440__home.png"
+    },
+    {
+      "viewport": "desktop-1440",
+      "route": "/login",
+      "file": "desktop-1440__login.png"
+    },
+    {
+      "viewport": "desktop-1440",
+      "route": "/register",
+      "file": "desktop-1440__register.png"
+    },
+    {
+      "viewport": "desktop-1440",
+      "route": "/help",
+      "file": "desktop-1440__help.png"
+    },
+    {
+      "viewport": "desktop-1440",
+      "route": "/parties",
+      "file": "desktop-1440__parties.png"
+    },
+    {
+      "viewport": "desktop-1440",
+      "route": "/assembly",
+      "file": "desktop-1440__assembly.png"
+    },
+    {
+      "viewport": "desktop-1440",
+      "route": "/assembly/bills",
+      "file": "desktop-1440__bills.png"
+    },
+    {
+      "viewport": "desktop-1440",
+      "route": "/elections",
+      "file": "desktop-1440__elections.png"
+    },
+    {
+      "viewport": "desktop-1440",
+      "route": "/elections/polling",
+      "file": "desktop-1440__polling.png"
+    },
+    {
+      "viewport": "desktop-1440",
+      "route": "/executive",
+      "file": "desktop-1440__executive.png"
+    },
+    {
+      "viewport": "desktop-1440",
+      "route": "/executive/cabinet",
+      "file": "desktop-1440__cabinet.png"
+    },
+    {
+      "viewport": "desktop-1440",
+      "route": "/laws",
+      "file": "desktop-1440__laws.png"
+    },
+    {
+      "viewport": "desktop-1440",
+      "route": "/constitution",
+      "file": "desktop-1440__constitution.png"
+    },
+    {
+      "viewport": "desktop-1440",
+      "route": "/issues",
+      "file": "desktop-1440__issues.png"
+    },
+    {
+      "viewport": "desktop-1440",
+      "route": "/statistics",
+      "file": "desktop-1440__statistics.png"
+    },
+    {
+      "viewport": "desktop-1440",
+      "route": "/history",
+      "file": "desktop-1440__history.png"
+    },
+    {
+      "viewport": "mobile-390",
+      "route": "/",
+      "file": "mobile-390__home.png"
+    },
+    {
+      "viewport": "mobile-390",
+      "route": "/login",
+      "file": "mobile-390__login.png"
+    },
+    {
+      "viewport": "mobile-390",
+      "route": "/register",
+      "file": "mobile-390__register.png"
+    },
+    {
+      "viewport": "mobile-390",
+      "route": "/help",
+      "file": "mobile-390__help.png"
+    },
+    {
+      "viewport": "mobile-390",
+      "route": "/parties",
+      "file": "mobile-390__parties.png"
+    },
+    {
+      "viewport": "mobile-390",
+      "route": "/assembly",
+      "file": "mobile-390__assembly.png"
+    },
+    {
+      "viewport": "mobile-390",
+      "route": "/assembly/bills",
+      "file": "mobile-390__bills.png"
+    },
+    {
+      "viewport": "mobile-390",
+      "route": "/elections",
+      "file": "mobile-390__elections.png"
+    },
+    {
+      "viewport": "mobile-390",
+      "route": "/elections/polling",
+      "file": "mobile-390__polling.png"
+    },
+    {
+      "viewport": "mobile-390",
+      "route": "/executive",
+      "file": "mobile-390__executive.png"
+    },
+    {
+      "viewport": "mobile-390",
+      "route": "/executive/cabinet",
+      "file": "mobile-390__cabinet.png"
+    },
+    {
+      "viewport": "mobile-390",
+      "route": "/laws",
+      "file": "mobile-390__laws.png"
+    },
+    {
+      "viewport": "mobile-390",
+      "route": "/constitution",
+      "file": "mobile-390__constitution.png"
+    },
+    {
+      "viewport": "mobile-390",
+      "route": "/issues",
+      "file": "mobile-390__issues.png"
+    },
+    {
+      "viewport": "mobile-390",
+      "route": "/statistics",
+      "file": "mobile-390__statistics.png"
+    },
+    {
+      "viewport": "mobile-390",
+      "route": "/history",
+      "file": "mobile-390__history.png"
+    }
+  ],
+  "failures": []
+}

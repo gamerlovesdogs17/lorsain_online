@@ -1,10 +1,11 @@
-﻿"use client";
+"use client";
 
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import type { CanonParty } from "@lorsain/content/parties";
 import type { CanonConstituency } from "@lorsain/content/geography";
 import { BACKGROUND_ARCHETYPES, GENDER_OPTIONS } from "@lorsain/types";
+import { GeographyHomePicker } from "@/components/maps/GeographyHomePicker";
 
 type Props = {
   parties: Array<Pick<CanonParty, "id" | "name" | "short" | "color" | "factions">>;
@@ -118,25 +119,11 @@ export function CreatePoliticianForm({ parties, constituencies }: Props) {
 
         <section className="lo-create-section" id="create-home">
           <h2 className="lo-create-step">2. Home constituency</h2>
-          <p className="lo-create-lede">Your first constituency — its electorate decides early races.</p>
-          <label className="lo-field">
-            <span>Constituency</span>
-            <select
-              name="homeConstituencyId"
-              required
-              value={homeConstituencyId}
-              onChange={(e) => setHomeConstituencyId(e.target.value)}
-            >
-              <option value="" disabled>
-                Choose a constituency
-              </option>
-              {constituencies.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name} · {c.plurality_province_name} ({c.seats} seats)
-                </option>
-              ))}
-            </select>
-          </label>
+          <p className="lo-create-lede">
+            Your first constituency  -  its electorate decides early races. Explore all 48 districts on
+            the map ({constituencies.length} listed).
+          </p>
+          <GeographyHomePicker value={homeConstituencyId} onChange={setHomeConstituencyId} />
         </section>
 
         <section className="lo-create-section" id="create-party">
@@ -216,7 +203,7 @@ export function CreatePoliticianForm({ parties, constituencies }: Props) {
         <dl className="lo-dl">
           <div>
             <dt>Party</dt>
-            <dd>{selected ? `${selected.name} (${selected.short})` : "—"}</dd>
+            <dd>{selected ? `${selected.name} (${selected.short})` : " - "}</dd>
           </div>
           <div>
             <dt>Home</dt>
@@ -225,7 +212,7 @@ export function CreatePoliticianForm({ parties, constituencies }: Props) {
           <div>
             <dt>Background</dt>
             <dd>
-              {BACKGROUND_ARCHETYPES.find((b) => b.id === background)?.label ?? "—"}
+              {BACKGROUND_ARCHETYPES.find((b) => b.id === background)?.label ?? " - "}
             </dd>
           </div>
         </dl>

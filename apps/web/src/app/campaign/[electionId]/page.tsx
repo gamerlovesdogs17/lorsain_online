@@ -4,7 +4,10 @@ import { and, eq, isNull } from "@lorsain/db/drizzle";
 import { GameShell } from "@/components/shell/GameShell";
 import { CampaignPanel } from "@/components/campaign/CampaignPanel";
 import { getCurrentAccount } from "@/lib/auth-session";
-import { getOwnedPolitician } from "@/lib/owned-politician";
+import { getOwnedPolitician, getShellPlayer } from "@/lib/owned-politician";
+import { getApprovedPortraitUrls } from "@/lib/portraits-batch";
+import { PoliticianPortrait } from "@/components/ui/PoliticianPortrait";
+import { initialsFromName } from "@/lib/slug";
 import { getDb } from "@/lib/db";
 import {
   candidacies,
@@ -27,6 +30,7 @@ export default async function CampaignPage({ params }: Props) {
   const { electionId } = await params;
   const account = await getCurrentAccount().catch(() => null);
   const me = account ? await getOwnedPolitician(account.id) : null;
+  const shellPlayer = account ? await getShellPlayer(account.id, account.username) : null;
   const db = getDb();
 
   const el = await db.select().from(elections).where(eq(elections.id, electionId)).limit(1);
@@ -63,6 +67,7 @@ export default async function CampaignPage({ params }: Props) {
     .where(and(eq(candidacies.electionId, electionId), isNull(candidacies.withdrewAt)));
 
   const isCandidate = me ? cands.some((c) => c.politicianId === me.id) : false;
+  const portraitUrls = await getApprovedPortraitUrls(cands.map((c) => c.politicianId));
   let poll = null as Awaited<ReturnType<typeof publicPoll>> | null;
   try {
     poll = await publicPoll(electionId);
@@ -79,34 +84,18 @@ export default async function CampaignPage({ params }: Props) {
   } | null;
 
   return (
-    <GameShell
-      gameDateLabel={formatGameDate(gameDate)}
-      player={
-        account && me
-          ? {
-              fullName: me.fullName,
-              initials: me.fullName.slice(0, 2).toUpperCase(),
-              partyShort: null,
-              partyColor: "#5a7d8c",
-              constituencyLabel: placeLabel ?? null,
-            }
-          : account
-            ? {
-                fullName: account.username,
-                initials: account.username.slice(0, 2).toUpperCase(),
-                partyShort: null,
-                partyColor: "#5a7d8c",
-                constituencyLabel: null,
-              }
-            : null
-      }
-    >
-      <div className="lo-page-title">
-        <p className="lo-eyebrow">Campaign</p>
-        <h1>{windows.title}</h1>
-        <p className="lo-page-sub">
-          {placeLabel} · {windows.seats} seat(s) · {status}
-        </p>
+    <GameShell gameDateLabel={formatGameDate(gameDate)} player={shellPlayer}>
+      <div className="lo-inst-banner">
+        <div>
+          <p className="lo-eyebrow">Campaign</p>
+          <h1>{windows.title}</h1>
+          <p className="lo-page-sub" style={{ margin: 0 }}>
+            {placeLabel} · {windows.seats} seat(s) · {status}
+          </p>
+        </div>
+        <div className="lo-inst-banner-meta">
+          <span className="lo-pill">{status}</span>
+        </div>
       </div>
 
       <div className="lo-campaign-layout">
@@ -135,12 +124,24 @@ export default async function CampaignPage({ params }: Props) {
 
           <div className="lo-card" style={{ marginBottom: 12 }}>
             <h2 style={{ fontSize: "0.85rem", marginBottom: 8 }}>Candidates</h2>
-            <ul style={{ margin: 0, paddingLeft: 18 }}>
+            <ul style={{ margin: 0, padding: 0, listStyle: "none" }}>
               {cands.map((c) => (
-                <li key={c.politicianId}>
-                  <Link href={`/politicians/${c.slug}`}>{c.fullName}</Link>
-                  {c.place ? ` · place ${c.place}` : ""}
-                  {summary?.elected?.includes(c.politicianId) ? " · elected" : ""}
+                <li
+                  key={c.politicianId}
+                  style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 8 }}
+                >
+                  <PoliticianPortrait
+                    fullName={c.fullName}
+                    initials={initialsFromName(c.fullName)}
+                    partyColor="#5a7d8c"
+                    portraitUrl={portraitUrls.get(c.politicianId) ?? null}
+                    size={32}
+                  />
+                  <span>
+                    <Link href={`/politicians/${c.slug}`}>{c.fullName}</Link>
+                    {c.place ? ` · place ${c.place}` : ""}
+                    {summary?.elected?.includes(c.politicianId) ? " · elected" : ""}
+                  </span>
                 </li>
               ))}
             </ul>

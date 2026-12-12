@@ -34,6 +34,7 @@ import {
 import { advanceGameDateByTicks, nextScheduledTickAfter } from "@lorsain/sim-core";
 import { WORLD_CONFIG } from "@lorsain/content/world-config";
 import { nextTickDuePlus24h } from "@lorsain/db/services/world-timing";
+import { updateWorldMetadata } from "@lorsain/db/services/world-metadata";
 import { and, eq, isNull, lt, ne, or, sql } from "drizzle-orm";
 
 const url = process.env.DATABASE_URL;
@@ -528,21 +529,24 @@ async function processPendingCommands() {
         const nextTick = ws.tickIndex + 1;
         const nextDate = advanceGameDateByTicks(ws.gameDate, 1);
         const now = new Date();
-        await db
+        const claimed = await db
           .update(worldState)
           .set({
             tickIndex: nextTick,
             gameDate: nextDate,
             lastTickAt: now.toISOString(),
-            metadata: {
-              ...readMeta(ws.metadata),
-              worldInitialized: true,
-              nextTickDueAt: nextScheduledTickAfter(now).toISOString(),
-              lastManualTick: true,
-              lastTickWorker: WORKER_ID,
-            },
           })
-          .where(and(eq(worldState.id, ws.id), eq(worldState.tickIndex, ws.tickIndex)));
+          .where(and(eq(worldState.id, ws.id), eq(worldState.tickIndex, ws.tickIndex)))
+          .returning({ id: worldState.id });
+        if (claimed[0]) {
+          await updateWorldMetadata(db, (meta) => ({
+            ...meta,
+            worldInitialized: true,
+            nextTickDueAt: nextScheduledTickAfter(now).toISOString(),
+            lastManualTick: true,
+            lastTickWorker: WORKER_ID,
+          }));
+        }
         await db
           .update(simCommands)
           .set({
@@ -659,21 +663,14 @@ async function processPopulationInactivity() {
 
 async function touchWorkerHeartbeat(extra: Record<string, unknown> = {}) {
   try {
-    const rows = await db.select().from(worldState).limit(1);
-    const ws = rows[0];
-    if (!ws) return;
-    const meta = readMeta(ws.metadata);
-    await db
-      .update(worldState)
-      .set({
-        metadata: {
-          ...meta,
-          ...extra,
-          workerHeartbeatAt: new Date().toISOString(),
-          workerHeartbeatId: WORKER_ID,
-        },
-      })
-      .where(eq(worldState.id, ws.id));
+    // Locked merge so concurrent admin UX settings (portrait mode, relocation penalty,
+    // registration mode) are not clobbered by a stale read-modify-write.
+    await updateWorldMetadata(db, (meta) => ({
+      ...meta,
+      ...extra,
+      workerHeartbeatAt: new Date().toISOString(),
+      workerHeartbeatId: WORKER_ID,
+    }));
   } catch {
     /* non-fatal */
   }

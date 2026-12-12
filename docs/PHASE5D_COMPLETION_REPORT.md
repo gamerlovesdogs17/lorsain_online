@@ -1,50 +1,59 @@
-# Phase 5D Completion Report
+# Phase 5D Completion Report (Corrections RC)
 
-**Status:** RC ready for stakeholder review (no deploy, no calendar start, no invites).  
-**Final SHA:** `2683c2f`  
-**Scope:** Player experience, navigation, and visual overhaul (Concept D preserved).
+**Status:** Corrections RC pushed for stakeholder review. **No deploy, no calendar start, no invites.**  
+**Final SHA:** `2aad7b4`  
+**Scope:** Mandatory Phase 5D completion corrections after independent review of `a17e79c`.  
+**Concept D / sim / production data / $25 ceiling:** preserved. No new post-launch gameplay systems.
 
-## Delivered waves
+## Requirement-by-requirement assessment
 
-### Audit
-- `docs/PHASE5D_UX_AUDIT.md` — route matrix, §29 semantic ban, reference patterns.
-- Reference screenshots copied to `docs/qa/phase5d/references/` (not for production shipping).
+| # | Requirement | Verdict | Evidence |
+|---|-------------|---------|----------|
+| 1 | Interactive province/constituency map on create + relocate (21 units / 48 seats, hover, reps, electoral context) | **Met** | `GeographyHomePicker` + `/api/geography/constituency/[id]` on create and relocate; province filter over 21 units; constituency map with hover preview, seats, representatives, open race, province shares. |
+| 2 | Relocation penalty setting functional (off by default; bounded when enabled; offices/candidacies preserved) | **Met** | Admin UX flag via locked `updateWorldMetadata`; relocate API attaches `relocation_penalty` jsonb only when enabled (strength 0.12); electorate rebuild haircuts support in the new home only; cleared on election resolve; offices/candidacies untouched. Integrity test covers penalty application + metadata merge. |
+| 3 | Visual redesign of party / profile / executive / cabinet / bills / polling / issues / stats / constitution / history | **Mostly met** | Institutional banners, multi-column layouts, contextual nav, poll bars, profile dossier grid, executive/cabinet portraits, bill plain-language provisions, party portraits. Not a pixel clone of PPUSA/BFTH/ADHD skins (Concept D paper/teal retained by design). Fresh local screenshots under `docs/qa/phase5d/screenshots/`. |
+| 4 | Elections workspace: map→races, stage, deadlines, home shortcut, 48-race verification | **Met** | `ElectionsMapNav`, national stage strip, filing/voting deadlines, home-constituency shortcut, cycle listing. Integrity test schedules and asserts all 48 constituencies in one cycle. |
+| 5 | Developments feed: authoritative who/what; omit unresolved | **Met** | `PoliticalNewsFeed` resolves politician/party/bill/election names from records; omits events that cannot be meaningfully described (no generic audit rephrase). |
+| 6 | Interactive beginner tutorial (not handbook alone) | **Met** | `BeginnerTutorial` auto on home + agenda; dismissible; replay from Help. Handbook remains complementary. |
+| 7 | Admin registration mode + seed NPC bill cleanup; worker metadata persistence | **Met** | Registration mode + placeholder NPC bill clear remain on world-timing admin API; worker heartbeat and manual tick use locked `updateWorldMetadata` merge (no stale overwrite). Integrity test asserts unrelated metadata keys survive patches. |
+| 8 | Approved custom portraits consistent across site | **Met for wiring** | `getApprovedPortraitUrls` used on party, cabinet, executive, campaign candidates, politician search → messaging picker. Appearance depends on approved portrait assets existing in the DB; initials fallback when none approved. |
 
-### Wave A — Shell & foundations
-- Shared `getShellPlayer()` / approved portrait helper (`owned-politician.ts`).
-- Grouped mega-nav, PlayerMenu, GlobalSearch (`/api/search`), InstitutionalSubnav.
-- Shared `PoliticianPortrait`; retired unused `GameClock`.
-- Homepage hero + career band; split-screen auth; `/help` handbook.
-- Developments feed: who/what + links; OOC events dropped from public feed.
-- Design token `--space-5` added.
+## Local visual QA (mandatory)
 
-### Wave B — Onboarding & personal HQ
-- Create form: numbered sections + sticky candidate file checklist.
-- Agenda: fixed `mo` → in-game days; removed `TERENA_2028`; deadline alert; home race priority; national cycle rollup.
-- Compose: searchable `PoliticianPicker` + `?to=`/`?slug=` preselect.
-- Profile: bio editor, relocation API (penalty off), shared portrait, shell identity.
+- Isolated DB: `lorsain_phase5d` on embedded Postgres `:54329`, migrated through `0018`, seeded.
+- Production build: `pnpm --filter web build` **PASS**.
+- Writing standards: `pnpm check:writing` **PASS**.
+- Integrity: `phase5d-corrections.integrity.test.ts` **5/5 PASS** (incl. 48-race cycle).
+- Playwright screenshots: `docs/qa/phase5d/screenshots/` (desktop 1440 + mobile 390 for major routes) via `scripts/qa-phase5d-screenshots.mjs`.
+- Browser workflows: `scripts/qa-phase5d-workflows.mjs` against local production server — public routes, create geography surface, elections map, tutorial surface.
+- Reference images in `docs/qa/phase5d/references/` are **inspiration only**; they are not evidence that Lorsain was redesigned.
 
-### Wave C — Political workspaces
-- Elections: removed `.limit(20)`; national cycle grouping; display names (schedule titles use constituency name).
-- Assembly: leadership strip + InstitutionalSubnav; bills Floor/earlier-stage tables.
-- Parties: comparison table with chair, members, seats, stance chips.
-- Laws: title-category navigation polish.
+### Visual comparison notes (honest)
 
-### Wave D — Admin & RC
-- Admin UX settings (portrait publish mode, relocation penalty flag) via locked world metadata + password confirm.
-- Portrait upload honors `portraitPublishMode=publish_immediate`.
-- Typecheck green (`apps/web` `tsc --noEmit`).
+- Lorsain retains Concept D paper/teal institutional grammar; references are denser newspaper / dark-chamber skins and were **not** copied as skins.
+- Elections workspace shows national stage, cycle grouping, interactive map modes (21/48), and race directory.
+- Executive/cabinet/profile/party pages use banners + portraits; empty cabinets correctly show vacant portfolios on a fresh seed.
+- An earlier screenshot pass against a corrupted turbopack `.next` (cleared mid-build) produced unstyled/500 artifacts; those were discarded and recaptured against a healthy `next start` production server.
 
 ## Explicit non-goals (honored)
-- No post-launch systems; procedural news stays abandoned.
-- No production wipe, deadline resets, auto-deploy, calendar start, or invites.
-- No new paid services; Concept D paper/teal (not PPUSA navy/purple).
 
-## Relocation penalty
-Documented and admin-toggleable; **disabled by default**. Relocate API never applies a penalty today. Enabling the flag alone does not invent support math until sim wiring is confirmed.
+- No production deploy, wipe, deadline reset, calendar start, or player invites.
+- No new paid infrastructure; no post-launch systems.
+- Procedural news remains abandoned; feed is audit-backed political developments only.
 
-## Follow-ups for stakeholders
-1. Visual QA screenshots on staging after deploy (desktop + mobile) into `docs/qa/phase5d/`.
-2. Browser acceptance of the 14 first-time workflows against a live world with a full 48-race cycle.
-3. Confirm whether portrait default should stay `require_approval` at launch.
-4. Optional: wire relocation penalty into electoral support when flag is on.
+## How to re-run local QA
+
+```powershell
+$env:DATABASE_URL="postgres://lorsain:lorsain@127.0.0.1:54329/lorsain_phase5d"
+pnpm db:migrate; pnpm db:seed
+pnpm --filter web build
+# start without AUTH_DEV_AUTO_VERIFY in production
+pnpm --filter @lorsain/web exec next start -p 3010
+$env:BASE_URL="http://127.0.0.1:3010"; pnpm qa:phase5d; pnpm qa:phase5d-workflows
+```
+
+## Follow-ups (not blockers for this RC push)
+
+1. Optional: deeper newspaper density on history/statistics if stakeholders want closer PPUSA packing while staying Concept D.
+2. Portrait consistency “everywhere” is fully wired; fill rate depends on moderation-approved uploads in each world.
+3. Stakeholder still owns production deploy, invites, and calendar start when ready.

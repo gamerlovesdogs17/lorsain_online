@@ -21,21 +21,27 @@ export default async function HistoryPage() {
 
   return (
     <GameShell gameDateLabel={gameDateLabel}>
-      <div className="lo-page-title">
-        <p className="lo-eyebrow">Political history</p>
-        <h1>Record of Terena</h1>
-        <p className="lo-page-sub">
-          Canonical administrations, elections and institutions. Historical figures are distinct from
-          current officeholders.
-        </p>
+      <div className="lo-inst-banner">
+        <div>
+          <p className="lo-eyebrow">Political history</p>
+          <h1>Record of Terena</h1>
+          <p className="lo-page-sub" style={{ margin: 0 }}>
+            Canonical administrations, elections and institutions. Historical figures are distinct
+            from current officeholders.
+          </p>
+        </div>
+        <div className="lo-inst-banner-meta">
+          <span className="lo-pill">{PRESIDENTIAL_ADMINISTRATIONS.length} administrations</span>
+          <span className="lo-pill">{TERENA_HISTORY_TIMELINE.length} national events</span>
+        </div>
       </div>
 
-      <nav className="lo-laws-toc" aria-label="History sections">
-        <a href="#administrations">Administrations</a>
-        <a href="#terena-timeline">National timeline</a>
-        <a href="#assembly-2026">Assembly 2026</a>
-        <a href="#institutions">Institutions</a>
-        <a href="#world">International reference</a>
+      <nav className="lo-bill-nav" aria-label="History sections">
+        <a href="#administrations" className="lo-bill-nav-link">Administrations</a>
+        <a href="#terena-timeline" className="lo-bill-nav-link">National timeline</a>
+        <a href="#assembly-2026" className="lo-bill-nav-link">Assembly 2026</a>
+        <a href="#institutions" className="lo-bill-nav-link">Institutions</a>
+        <a href="#world" className="lo-bill-nav-link">International</a>
       </nav>
 
       <section id="administrations" className="lo-card">

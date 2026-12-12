@@ -1,21 +1,32 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { PoliticianPortrait } from "@/components/ui/PoliticianPortrait";
 
 export type PickedPolitician = {
   id: string;
   fullName: string;
   slug: string;
   partyShort?: string | null;
+  portraitUrl?: string | null;
+  partyColor?: string | null;
 };
 
 type Result = {
   id: string;
   fullName: string;
   slug: string;
-  party: { short: string | null; name: string } | null;
+  party: { short: string | null; name: string; color?: string | null } | null;
   control: string;
+  portraitUrl?: string | null;
 };
+
+function initials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (!parts.length) return "?";
+  if (parts.length === 1) return parts[0]!.slice(0, 2).toUpperCase();
+  return (parts[0]![0]! + parts[parts.length - 1]![0]!).toUpperCase();
+}
 
 type Props = {
   selected: PickedPolitician[];
@@ -47,7 +58,14 @@ export function PoliticianPicker({ selected, onChange, excludeIds = [], max = 20
     if (selected.length >= max) return;
     onChange([
       ...selected,
-      { id: r.id, fullName: r.fullName, slug: r.slug, partyShort: r.party?.short ?? null },
+      {
+        id: r.id,
+        fullName: r.fullName,
+        slug: r.slug,
+        partyShort: r.party?.short ?? null,
+        portraitUrl: r.portraitUrl ?? null,
+        partyColor: r.party?.color ?? null,
+      },
     ]);
   }
 
@@ -71,6 +89,13 @@ export function PoliticianPicker({ selected, onChange, excludeIds = [], max = 20
         <ul style={{ listStyle: "none", padding: 0, margin: "8px 0" }}>
           {selected.map((s) => (
             <li key={s.id} style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 4 }}>
+              <PoliticianPortrait
+                fullName={s.fullName}
+                initials={initials(s.fullName)}
+                partyColor={s.partyColor ?? "#5a7d8c"}
+                portraitUrl={s.portraitUrl ?? null}
+                size={24}
+              />
               <span style={{ flex: 1 }}>
                 {s.fullName}
                 {s.partyShort ? ` (${s.partyShort})` : ""}
@@ -91,12 +116,28 @@ export function PoliticianPicker({ selected, onChange, excludeIds = [], max = 20
               key={r.id}
               type="button"
               className="lo-btn lo-btn-ghost"
-              style={{ display: "block", width: "100%", textAlign: "left", marginBottom: 4 }}
+              style={{
+                display: "flex",
+                width: "100%",
+                textAlign: "left",
+                marginBottom: 4,
+                gap: 8,
+                alignItems: "center",
+              }}
               onClick={() => add(r)}
             >
-              {r.fullName}
-              {r.party?.short ? ` · ${r.party.short}` : ""}
-              {r.control === "human" ? " · player" : ""}
+              <PoliticianPortrait
+                fullName={r.fullName}
+                initials={initials(r.fullName)}
+                partyColor={r.party?.color ?? "#5a7d8c"}
+                portraitUrl={r.portraitUrl ?? null}
+                size={24}
+              />
+              <span>
+                {r.fullName}
+                {r.party?.short ? ` · ${r.party.short}` : ""}
+                {r.control === "human" ? " · player" : ""}
+              </span>
             </button>
           ))}
       </div>

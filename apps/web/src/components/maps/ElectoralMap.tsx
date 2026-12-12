@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   CONSTITUENCY_MAP_PATHS,
   CONSTITUENCY_MAP_VIEWBOX,
@@ -16,51 +16,92 @@ type Mode = "provinces" | "constituencies";
 
 type Props = {
   initialMode?: Mode;
-  /** Pre-select a constituency/province id (e.g. campaign focus). */
-  selectedId?: string;
+  /** Controlled selection (constituency or province id). */
+  selectedId?: string | null;
+  /** Lock to one layer (e.g. create/relocate constituency picker). */
+  lockMode?: Mode;
+  /** Called when the player selects a region. */
+  onSelect?: (id: string, mode: Mode) => void;
+  /** Hover callback for rich previews. */
+  onHover?: (id: string | null, mode: Mode) => void;
+  /** Hide toolbar when locked. */
+  compact?: boolean;
+  className?: string;
 };
 
-export function ElectoralMap({ initialMode = "provinces", selectedId }: Props) {
-  const [mode, setMode] = useState<Mode>(initialMode);
+export function ElectoralMap({
+  initialMode = "provinces",
+  selectedId = null,
+  lockMode,
+  onSelect,
+  onHover,
+  compact = false,
+  className,
+}: Props) {
+  const [mode, setMode] = useState<Mode>(lockMode ?? initialMode);
   const [active, setActive] = useState<string | null>(selectedId ?? null);
+  const [hover, setHover] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (lockMode) setMode(lockMode);
+  }, [lockMode]);
+
+  useEffect(() => {
+    setActive(selectedId ?? null);
+  }, [selectedId]);
 
   const provinceSelected = useMemo(
-    () => PROVINCE_MAP_PATHS.find((p) => p.id === active) ?? null,
-    [active],
+    () => PROVINCE_MAP_PATHS.find((p) => p.id === (hover || active)) ?? null,
+    [active, hover],
   );
   const constituencySelected = useMemo(
-    () => CONSTITUENCY_MAP_PATHS.find((c) => c.id === active) ?? null,
-    [active],
+    () => CONSTITUENCY_MAP_PATHS.find((c) => c.id === (hover || active)) ?? null,
+    [active, hover],
   );
 
+  function pick(id: string, layer: Mode) {
+    const next = id === active ? null : id;
+    setActive(next);
+    if (next) onSelect?.(next, layer);
+  }
+
+  function hoverId(id: string | null, layer: Mode) {
+    setHover(id);
+    onHover?.(id, layer);
+  }
+
   return (
-    <div className="lo-map">
-      <div className="lo-map-toolbar" role="tablist" aria-label="Map layer">
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mode === "provinces"}
-          className={mode === "provinces" ? "lo-btn lo-btn-primary" : "lo-btn lo-btn-ghost"}
-          onClick={() => {
-            setMode("provinces");
-            setActive(null);
-          }}
-        >
-          Provinces ({PROVINCE_MAP_PATHS.length})
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mode === "constituencies"}
-          className={mode === "constituencies" ? "lo-btn lo-btn-primary" : "lo-btn lo-btn-ghost"}
-          onClick={() => {
-            setMode("constituencies");
-            setActive(null);
-          }}
-        >
-          Constituencies ({CONSTITUENCY_MAP_PATHS.length})
-        </button>
-      </div>
+    <div className={`lo-map${compact ? " is-compact" : ""}${className ? ` ${className}` : ""}`}>
+      {!lockMode ? (
+        <div className="lo-map-toolbar" role="tablist" aria-label="Map layer">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mode === "provinces"}
+            className={mode === "provinces" ? "lo-btn lo-btn-primary" : "lo-btn lo-btn-ghost"}
+            onClick={() => {
+              setMode("provinces");
+              setActive(null);
+              setHover(null);
+            }}
+          >
+            Provinces ({PROVINCE_MAP_PATHS.length})
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mode === "constituencies"}
+            className={mode === "constituencies" ? "lo-btn lo-btn-primary" : "lo-btn lo-btn-ghost"}
+            onClick={() => {
+              setMode("constituencies");
+              setActive(null);
+              setHover(null);
+            }}
+          >
+            Constituencies ({CONSTITUENCY_MAP_PATHS.length})
+          </button>
+        </div>
+      ) : null}
 
       {mode === "provinces" ? (
         <svg viewBox={PROVINCE_MAP_VIEWBOX} role="img" aria-label="Province map" className="lo-map-svg">
@@ -68,16 +109,26 @@ export function ElectoralMap({ initialMode = "provinces", selectedId }: Props) {
             <path
               key={p.id}
               d={p.d}
-              className={active === p.id ? "lo-map-path is-active" : "lo-map-path"}
+              className={
+                active === p.id
+                  ? "lo-map-path is-active"
+                  : hover === p.id
+                    ? "lo-map-path is-hover"
+                    : "lo-map-path"
+              }
               tabIndex={0}
               role="button"
               aria-label={p.name}
               aria-pressed={active === p.id}
-              onClick={() => setActive(p.id === active ? null : p.id)}
+              onMouseEnter={() => hoverId(p.id, "provinces")}
+              onMouseLeave={() => hoverId(null, "provinces")}
+              onFocus={() => hoverId(p.id, "provinces")}
+              onBlur={() => hoverId(null, "provinces")}
+              onClick={() => pick(p.id, "provinces")}
               onKeyDown={(e) => {
                 if (e.key === "Enter" || e.key === " ") {
                   e.preventDefault();
-                  setActive(p.id === active ? null : p.id);
+                  pick(p.id, "provinces");
                 }
               }}
             />
@@ -97,17 +148,23 @@ export function ElectoralMap({ initialMode = "provinces", selectedId }: Props) {
               className={
                 active === c.id
                   ? "lo-map-path lo-map-path-const is-active"
-                  : "lo-map-path lo-map-path-const"
+                  : hover === c.id
+                    ? "lo-map-path lo-map-path-const is-hover"
+                    : "lo-map-path lo-map-path-const"
               }
               tabIndex={0}
               role="button"
               aria-label={`${constituencyDisplayName(c.id)}, ${c.seats} seats`}
               aria-pressed={active === c.id}
-              onClick={() => setActive(c.id === active ? null : c.id)}
+              onMouseEnter={() => hoverId(c.id, "constituencies")}
+              onMouseLeave={() => hoverId(null, "constituencies")}
+              onFocus={() => hoverId(c.id, "constituencies")}
+              onBlur={() => hoverId(null, "constituencies")}
+              onClick={() => pick(c.id, "constituencies")}
               onKeyDown={(e) => {
                 if (e.key === "Enter" || e.key === " ") {
                   e.preventDefault();
-                  setActive(c.id === active ? null : c.id);
+                  pick(c.id, "constituencies");
                 }
               }}
             />

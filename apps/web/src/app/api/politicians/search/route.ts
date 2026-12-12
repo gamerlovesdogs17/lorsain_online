@@ -9,6 +9,7 @@ import {
 } from "@lorsain/db/schema";
 import { constituencyDisplayName } from "@lorsain/content/geographic-names";
 import { getDb } from "@/lib/db";
+import { getApprovedPortraitUrls } from "@/lib/portraits-batch";
 
 function constituencyLabel(id: string | null | undefined): string | null {
   if (!id) return null;
@@ -102,6 +103,8 @@ export async function GET(request: Request) {
       ? filtered.slice(offset, offset + pageSize)
       : filtered;
 
+  const portraitUrls = await getApprovedPortraitUrls(pageRows.map((r) => r.id));
+
   return NextResponse.json({
     page,
     pageSize,
@@ -117,6 +120,7 @@ export async function GET(request: Request) {
       party: r.partyName
         ? { name: r.partyName, short: r.partyShort, color: r.partyColor }
         : null,
+      portraitUrl: portraitUrls.get(r.id) ?? null,
       href: `/politicians/${r.slug}`,
     })),
   });

@@ -78,7 +78,7 @@ export default async function BillsIndexPage() {
         </p>
         <h1>Legislation</h1>
         <p className="lo-page-sub">
-          Bills on the floor and earlier stages. Structured provisions alone carry mechanical effects —
+          Bills on the floor and earlier stages. Structured provisions alone carry mechanical effects  - 
           bill text is political expression.
         </p>
       </div>

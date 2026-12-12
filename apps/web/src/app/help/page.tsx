@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { GameShell } from "@/components/shell/GameShell";
 import { TerenaGuide } from "@/components/onboarding/TerenaGuide";
+import { TutorialReplayButton } from "@/components/onboarding/BeginnerTutorial";
 import { getCurrentAccount } from "@/lib/auth-session";
 import { getShellPlayer } from "@/lib/owned-politician";
 import { getLiveGameDateLabel } from "@/lib/live-world";
@@ -28,7 +29,7 @@ export default async function HelpPage() {
               <Link href="/register">Create an account</Link>, then{" "}
               <Link href="/create">create a politician</Link>.
             </li>
-            <li>Choose a home constituency on the map — that is where your early races begin.</li>
+            <li>Choose a home constituency on the map  -  that is where your early races begin.</li>
             <li>
               Join a <Link href="/parties">party</Link> or stay independent, then watch your{" "}
               <Link href="/agenda">agenda</Link> for deadlines.
@@ -44,19 +45,28 @@ export default async function HelpPage() {
           <h2 style={{ fontSize: "1.05rem", marginBottom: 10 }}>Where to look</h2>
           <ul className="lo-help-list">
             <li>
-              <strong>Agenda</strong> — your personal HQ and pending decisions.
+              <strong>Agenda</strong>  -  your personal HQ and pending decisions.
             </li>
             <li>
-              <strong>Messages</strong> — private and group political correspondence.
+              <strong>Messages</strong>  -  private and group political correspondence.
             </li>
             <li>
-              <strong>Elections</strong> — national cycles, constituency races, and polling.
+              <strong>Elections</strong>  -  national cycles, constituency races, and polling.
             </li>
             <li>
-              <strong>Government</strong> — Assembly, bills, executive, laws, constitution.
+              <strong>Government</strong>  -  Assembly, bills, executive, laws, constitution.
             </li>
           </ul>
         </section>
+      </div>
+
+      <div className="lo-card" style={{ marginTop: 20 }}>
+        <h2 style={{ fontSize: "1.05rem", marginBottom: 10 }}>Beginner tutorial</h2>
+        <p style={{ margin: "0 0 12px", fontSize: "0.9rem", color: "var(--color-text-muted)" }}>
+          A short, dismissible walkthrough of Agenda, geography, elections, and the chamber. Replay
+          anytime.
+        </p>
+        <TutorialReplayButton />
       </div>
 
       <div style={{ marginTop: 20 }}>

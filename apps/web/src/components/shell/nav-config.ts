@@ -15,7 +15,7 @@ export type NavGroup = {
   requiresPolitician?: boolean;
 };
 
-/** Grouped primary navigation — only implemented screens. */
+/** Grouped primary navigation  -  only implemented screens. */
 export const NAV_GROUPS: NavGroup[] = [
   {
     id: "my-politician",
@@ -96,7 +96,7 @@ export const EXECUTIVE_SUBNAV: NavItem[] = [
   { href: "/executive/campaigns", label: "Campaigns", available: true },
 ];
 
-/** @deprecated Use NAV_GROUPS — kept for transitional imports. */
+/** @deprecated Use NAV_GROUPS  -  kept for transitional imports. */
 export const PRIMARY_NAV: NavItem[] = NAV_GROUPS.flatMap((g) =>
   g.items.filter((i) => i.available !== false),
 );

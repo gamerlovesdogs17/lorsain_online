@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { desc, eq } from "@lorsain/db/drizzle";
 import { GameShell } from "@/components/shell/GameShell";
-import { ElectoralMap } from "@/components/maps/ElectoralMap";
+import { ElectionsMapNav } from "@/components/elections/ElectionsMapNav";
 import {
   CANON_CONSTITUENCIES,
   CANON_COUNTRY,
@@ -41,7 +41,7 @@ function formatRealInstant(value: Date | string | null | undefined): string {
 
 function raceTitle(constituencyId: string | null, rawTitle: string): string {
   if (constituencyId) return constituencyDisplayName(constituencyId);
-  return rawTitle.replace(/\s*—\s*C\d+\s*$/i, "").trim() || rawTitle;
+  return rawTitle.replace(/\s* - \s*C\d+\s*$/i, "").trim() || rawTitle;
 }
 
 export default async function ElectionsPage({ searchParams }: { searchParams?: SearchParams }) {
@@ -144,6 +144,30 @@ export default async function ElectionsPage({ searchParams }: { searchParams?: S
     return true;
   });
 
+  const raceByConstituency: Record<string, string> = {};
+  for (const r of races) {
+    if (r.constituencyId && !r.resolvedAt) raceByConstituency[r.constituencyId] = r.id;
+  }
+
+  const homeConstituencyId = player?.homeConstituencyId ?? null;
+  const homeRaceId = homeConstituencyId ? raceByConstituency[homeConstituencyId] : null;
+  const stageSample = cycleRaces[0];
+  const nationalStage = stageSample
+    ? stageSample.resolvedAt
+      ? "resolved"
+      : deriveStatus({
+          electionId: stageSample.id,
+          filingOpensAt: stageSample.filingOpensAt,
+          filingClosesAt: stageSample.filingClosesAt,
+          campaignOpensAt: stageSample.campaignOpensAt,
+          campaignClosesAt: stageSample.campaignClosesAt,
+          votingOpensAt: stageSample.votingOpensAt,
+          votingClosesAt: stageSample.votingClosesAt,
+          title: stageSample.title,
+          seats: stageSample.seats,
+        })
+    : null;
+
   return (
     <GameShell gameDateLabel={formatGameDate(gameDate)} player={player}>
       <div className="lo-page-title">
@@ -157,6 +181,37 @@ export default async function ElectionsPage({ searchParams }: { searchParams?: S
           <Link href="/executive/campaigns">Presidential campaigns</Link>
         </p>
       </div>
+
+      {homeConstituencyId ? (
+        <div className="lo-deadline-alert" role="status">
+          Your home constituency: <strong>{constituencyDisplayName(homeConstituencyId)}</strong>
+          {homeRaceId ? (
+            <>
+              {" · "}
+              <Link href={`/campaign/${homeRaceId}`}>Open your home race</Link>
+            </>
+          ) : (
+            " · no open race there yet"
+          )}
+        </div>
+      ) : null}
+
+      {activeCycle && nationalStage ? (
+        <div className="lo-election-stage">
+          <span>
+            National cycle stage: <strong>{statusLabel(nationalStage)}</strong>
+          </span>
+          <span>
+            Races: <strong>{activeCycle.races.length}</strong> / {CONSTITUENCY_COUNT}
+          </span>
+          {stageSample?.filingClosesAt ? (
+            <span>Filing closes {formatRealInstant(stageSample.filingClosesAt)}</span>
+          ) : null}
+          {stageSample?.votingClosesAt && !stageSample.resolvedAt ? (
+            <span>Voting closes {formatRealInstant(stageSample.votingClosesAt)}</span>
+          ) : null}
+        </div>
+      ) : null}
 
       <div className="lo-card" style={{ marginBottom: 16 }}>
         <h2 style={{ fontSize: "1rem", marginBottom: 8 }}>National Assembly general election</h2>
@@ -209,7 +264,7 @@ export default async function ElectionsPage({ searchParams }: { searchParams?: S
             {activeCycleId ? " in selected national cycle" : ""}
           </h2>
           <p style={{ margin: "0 0 12px", fontSize: "0.85rem", color: "var(--color-text-muted)" }}>
-            {cycleRaces.length} races shown. Every constituency in the cycle is listed — use search or
+            {cycleRaces.length} races shown. Every constituency in the cycle is listed  -  use search or
             the map to jump to a seat.
           </p>
           <form method="get" className="lo-election-filters" style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 12 }}>
@@ -260,7 +315,7 @@ export default async function ElectionsPage({ searchParams }: { searchParams?: S
                     </span>
                     <span role="cell">{e.seats}</span>
                     <span role="cell">{statusLabel(status)}</span>
-                    <span role="cell">{e.resolvedAt ? "—" : formatRealInstant(e.votingClosesAt)}</span>
+                    <span role="cell">{e.resolvedAt ? " - " : formatRealInstant(e.votingClosesAt)}</span>
                   </div>
                 );
               })}
@@ -323,9 +378,9 @@ export default async function ElectionsPage({ searchParams }: { searchParams?: S
       <div className="lo-card" style={{ marginBottom: 16 }}>
         <h2 style={{ fontSize: "1rem", marginBottom: 8 }}>Electoral map</h2>
         <p style={{ margin: "0 0 12px", fontSize: "0.85rem", color: "var(--color-text-muted)" }}>
-          Toggle provinces and Assembly constituencies.
+          Select a constituency to open its race when a contest is live, or filter the directory.
         </p>
-        <ElectoralMap />
+        <ElectionsMapNav raceByConstituency={raceByConstituency} />
       </div>
 
       <div className="lo-card">

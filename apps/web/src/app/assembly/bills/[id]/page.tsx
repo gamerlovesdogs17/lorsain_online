@@ -86,20 +86,25 @@ export default async function BillDetailPage({ params }: Params) {
   return (
     <GameShell gameDateLabel={formatGameDate(live.gameDate)}>
       <article className="lo-bill-doc">
-        <div className="lo-page-title">
-          <p className="lo-eyebrow">
-            <Link href="/assembly/bills">Legislation</Link> · {bill.shortCode}
-          </p>
-          <h1>{bill.title}</h1>
-          <p className="lo-page-sub">
-            Status: <strong>{bill.status}</strong>
-            {author ? (
-              <>
-                {" "}
-                · Introduced by <Link href={`/politicians/${author.slug}`}>{author.fullName}</Link>
-              </>
-            ) : null}
-          </p>
+        <div className="lo-inst-banner">
+          <div>
+            <p className="lo-eyebrow">
+              <Link href="/assembly/bills">Legislation</Link> · {bill.shortCode}
+            </p>
+            <h1>{bill.title}</h1>
+            <p className="lo-page-sub" style={{ margin: 0 }}>
+              Status: <strong>{bill.status}</strong>
+              {author ? (
+                <>
+                  {" "}
+                  · Introduced by <Link href={`/politicians/${author.slug}`}>{author.fullName}</Link>
+                </>
+              ) : null}
+            </p>
+          </div>
+          <div className="lo-inst-banner-meta" aria-hidden>
+            <span className="lo-pill">{bill.status}</span>
+          </div>
         </div>
 
         <nav className="lo-bill-nav" aria-label="Bill sections">
@@ -146,28 +151,25 @@ export default async function BillDetailPage({ params }: Params) {
             </section>
 
             <section className="lo-card" style={{ marginBottom: 16 }}>
-              <h2 style={{ fontSize: "0.85rem" }}>Structured provisions</h2>
+              <h2 style={{ fontSize: "0.85rem" }}>What this bill changes</h2>
               {provisions.length === 0 ? (
-                <p style={{ margin: 0, color: "var(--color-text-muted)" }}>No mechanical levers.</p>
+                <p style={{ margin: 0, color: "var(--color-text-muted)" }}>
+                  No mechanical policy levers attached.
+                </p>
               ) : (
-                <ul>
-                  {provisions.map((p, i) => (
-                    <li key={i}>
-                      {p.provisionId && p.optionId ? (
-                        <>
-                          <code>{p.provisionId}</code> → <code>{p.optionId}</code>
-                          {p.label ? ` - ${p.label}` : ""}
-                          {p.change ? `. ${p.change}` : p.note ? `. ${p.note}` : ""}
-                        </>
-                      ) : (
-                        <>
-                          <code>{p.lever}</code>: {(p.delta ?? 0) > 0 ? "+" : ""}
-                          {p.delta}
-                          {p.note ? `  -  ${p.note}` : ""}
-                        </>
-                      )}
-                    </li>
-                  ))}
+                <ul className="lo-plain-list">
+                  {provisions.map((p, i) => {
+                    const label =
+                      p.label ||
+                      p.change ||
+                      p.note ||
+                      (p.provisionId && p.optionId
+                        ? `${p.provisionId.replace(/_/g, " ")} → ${p.optionId.replace(/_/g, " ")}`
+                        : p.lever
+                          ? `${String(p.lever).replace(/_/g, " ")}: ${(p.delta ?? 0) > 0 ? "+" : ""}${p.delta ?? 0}`
+                          : "Provision");
+                    return <li key={i}>{label}</li>;
+                  })}
                 </ul>
               )}
             </section>

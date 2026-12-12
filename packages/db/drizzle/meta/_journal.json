@@ -127,6 +127,13 @@
       "when": 1797680000000,
       "tag": "0017_phase5c_nomination_contests",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1797690000000,
+      "tag": "0018_phase5d_relocation_penalty",
+      "breakpoints": true
     }
   ]
 }

@@ -1,5 +1,5 @@
 /**
- * Canonical political history packs — reference only.
+ * Canonical political history packs  -  reference only.
  * Historical candidates are not live roster NPCs.
  */
 import administrationsJson from "../terena/terena_presidential_administrations.json" with { type: "json" };

@@ -23,6 +23,7 @@ import {
   nextTickDuePlus24h,
   restoreAbsolute,
 } from "./deadline-freeze";
+import { readMeta, updateWorldMetadata, type Meta } from "./world-metadata";
 
 export type RegistrationMode = "open" | "invite" | "closed";
 
@@ -96,12 +97,6 @@ export function lifecycleStatusLabel(status: WorldLifecycleStatus): string {
   }
 }
 
-type Meta = Record<string, unknown>;
-
-function readMeta(raw: unknown): Meta {
-  return raw && typeof raw === "object" ? { ...(raw as Meta) } : {};
-}
-
 function asTiming(row: typeof worldState.$inferSelect): WorldTiming {
   const meta = readMeta(row.metadata);
   const mode = meta.registrationMode;
@@ -159,15 +154,16 @@ export async function setRegistrationMode(
 ) {
   if (!isAdminRole(actor.role)) throw new AdminDeniedError("Admin only");
   if (!reason.trim()) throw new AdminDeniedError("Reason required", 400);
-  const row = await loadWorld(db);
-  const meta = readMeta(row.metadata);
-  meta.registrationMode = mode;
-  await db.update(worldState).set({ metadata: meta }).where(eq(worldState.id, row.id));
+  const result = await updateWorldMetadata(db, (meta) => ({
+    ...meta,
+    registrationMode: mode,
+  }));
+  if (!result.ok) throw new AdminDeniedError(result.error, 500);
   await db.insert(auditLog).values({
     eventType: "admin.registration_mode",
     actorAccountId: actor.id,
     targetEntity: "world_state",
-    targetId: row.id,
+    targetId: result.row.id,
     payload: { mode, reason: reason.trim() },
   });
   const timing = await getWorldTiming(db);

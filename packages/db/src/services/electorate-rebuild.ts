@@ -20,6 +20,7 @@ import {
   partyPlatformPositions,
   politicalEndorsements,
   politicianPolicyPositions,
+  politicians,
   worldState,
 } from "../schema";
 
@@ -231,6 +232,31 @@ export async function rebuildElectionElectorate(db: Database, electionId: string
     model = "national_blocs";
   }
 
+  // Bounded relocation penalty: haircut first-preference share in the new home only.
+  const penaltyNotes: Record<string, number> = {};
+  if (constituencyId) {
+    const penRows = await db
+      .select({ id: politicians.id, relocationPenalty: politicians.relocationPenalty })
+      .from(politicians)
+      .where(inArray(politicians.id, polIds));
+    for (const row of penRows) {
+      const pen =
+        row.relocationPenalty && typeof row.relocationPenalty === "object"
+          ? (row.relocationPenalty as { constituencyId?: string; strength?: number })
+          : null;
+      if (!pen?.constituencyId || pen.constituencyId !== constituencyId) continue;
+      const strength = Math.min(0.25, Math.max(0, Number(pen.strength) || 0));
+      if (strength <= 0 || support[row.id] == null) continue;
+      support[row.id] = Math.max(0, (support[row.id] ?? 0) * (1 - strength));
+      penaltyNotes[row.id] = strength;
+    }
+    if (Object.keys(penaltyNotes).length) {
+      const sum = Object.values(support).reduce((a, b) => a + b, 0) || 1;
+      support = Object.fromEntries(Object.entries(support).map(([k, v]) => [k, v / sum]));
+      model = `${model}+relocation_penalty`;
+    }
+  }
+
   const prev = (elec.hiddenState ?? {}) as Record<string, unknown>;
   await db
     .update(electionElectorates)
@@ -242,6 +268,7 @@ export async function rebuildElectionElectorate(db: Database, electionId: string
         salience: 0.55,
         nationalSalience: climate.nationalSalience,
         model,
+        relocationPenalties: penaltyNotes,
       },
       updatedAt: new Date(),
     })
