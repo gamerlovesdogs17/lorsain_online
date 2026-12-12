@@ -50,7 +50,9 @@
     "qa:phase5e": "node scripts/qa-phase5e-screenshots.mjs",
     "qa:phase5e-acceptance": "node scripts/qa-phase5e-acceptance.mjs",
     "qa:phase6": "node scripts/qa-phase6-screenshots.mjs",
-    "qa:phase6-acceptance": "node scripts/qa-phase6-acceptance.mjs"
+    "qa:phase6-acceptance": "node scripts/qa-phase6-acceptance.mjs",
+    "qa:phase61-fixtures": "node scripts/seed-phase6-fixtures.mjs",
+    "qa:phase61-acceptance": "node scripts/qa-phase61-acceptance.mjs"
   },
   "engines": {
     "node": "22.x",
