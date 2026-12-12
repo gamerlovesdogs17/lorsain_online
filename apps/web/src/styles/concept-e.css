@@ -461,6 +461,16 @@
 .lo-stance-score { align-self: flex-end; font-weight: 600; }
 .lo-stance-msg { color: var(--color-accent); }
 .lo-stance-err { color: #a33; }
+@media (max-width: 1023px) {
+  .lo-stance-row, .lo-orient-main { grid-template-columns: 1fr; }
+  .lo-profile-dossier {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lo-party-dir-grid,
+  .lo-parties-grid {
+    grid-template-columns: 1fr;
+  }
+}
 @media (max-width: 799px) {
   .lo-stance-row, .lo-orient-main { grid-template-columns: 1fr; }
 }

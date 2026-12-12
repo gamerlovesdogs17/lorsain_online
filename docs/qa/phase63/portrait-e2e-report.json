@@ -1,0 +1,38 @@
+{
+  "pass": 7,
+  "total": 7,
+  "results": [
+    {
+      "id": "login_owner",
+      "ok": true
+    },
+    {
+      "id": "upload_control_present",
+      "ok": true
+    },
+    {
+      "id": "owner_upload_feedback",
+      "ok": true
+    },
+    {
+      "id": "login_stranger",
+      "ok": true
+    },
+    {
+      "id": "stranger_no_broken_pending_img",
+      "ok": true
+    },
+    {
+      "id": "admin_moderation_surface",
+      "ok": true
+    },
+    {
+      "id": "profile_images_decode_or_empty",
+      "ok": true,
+      "detail": {
+        "imgs": 2,
+        "decoded": 2
+      }
+    }
+  ]
+}

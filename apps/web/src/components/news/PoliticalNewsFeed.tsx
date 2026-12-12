@@ -38,17 +38,18 @@ function formatWhen(value: Date | string | null | undefined): string {
   if (Number.isNaN(d.getTime())) return "";
   // Real-world event timestamp (not Terena game calendar)
   try {
-    return new Intl.DateTimeFormat("en-GB", {
-      timeZone: "UTC",
+    // Prefer player-facing presentation; news feed is server-rendered without account TZ,
+    // so default Central Time (America/Chicago) matching Phase 6.2 prefs.
+    return new Intl.DateTimeFormat("en-US", {
+      timeZone: "America/Chicago",
+      month: "long",
       day: "numeric",
-      month: "short",
-      year: "numeric",
-      hour: "2-digit",
+      hour: "numeric",
       minute: "2-digit",
-      hour12: false,
-    }).format(d) + " UTC";
+      hour12: true,
+    }).format(d);
   } catch {
-    return d.toISOString().slice(0, 16).replace("T", " ") + " UTC";
+    return "—";
   }
 }
 

@@ -237,6 +237,12 @@
 }
 .lo-campaign-map-wrap { max-height: min(52vh, 480px); overflow: hidden; }
 .lo-campaign-map-wrap .lo-map-svg { max-height: min(52vh, 480px); }
+@media (max-width: 1023px) {
+  .lo-campaign-layout { grid-template-columns: 1fr; }
+  .lo-campaign-map-wrap { max-height: min(40vh, 360px); }
+  .lo-nav-inner { gap: var(--space-2); }
+  .lo-nav-link { padding: 0 8px; font-size: 0.78rem; }
+}
 @media (max-width: 899px) {
   .lo-campaign-layout { grid-template-columns: 1fr; }
   .lo-campaign-map-wrap { max-height: min(36vh, 320px); }
