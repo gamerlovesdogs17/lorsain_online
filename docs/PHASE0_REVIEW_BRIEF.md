@@ -1,5 +1,10 @@
 # Phase 0 Review Brief
 
+**Local path:** `C:\Users\zydlo\OneDrive\Desktop\lorsain_online`  
+**GitHub remote:** pending `gh auth login` — see [`GITHUB_SETUP.md`](../GITHUB_SETUP.md)  
+**Prototypes:** open [`prototypes/index.html`](../prototypes/index.html) in a browser  
+
+
 > **For the human stakeholder**  
 > Purpose: Tell you what was produced, what it means, and what you must decide before Phase 1 can begin.  
 > Date: December 2026
