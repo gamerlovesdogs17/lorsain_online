@@ -2,7 +2,7 @@ import { index, jsonb, numeric, pgTable, text, timestamp, uniqueIndex, uuid } fr
 
 /**
  * Monthly (or scheduled) statistical observations.
- * Exactly one row per (indicator, geography, gameDate).
+ * Exactly one row per (indicator, geography, gameDate, tickIndex).
  */
 export const statisticObservations = pgTable(
   "statistic_observations",
@@ -21,8 +21,15 @@ export const statisticObservations = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
-    uniqueIndex("stat_obs_unique").on(t.indicator, t.geographyLevel, t.geographyId, t.gameDate),
+    uniqueIndex("stat_obs_unique_tick").on(
+      t.indicator,
+      t.geographyLevel,
+      t.geographyId,
+      t.gameDate,
+      t.tickIndex,
+    ),
     index("stat_obs_indicator_idx").on(t.indicator),
     index("stat_obs_date_idx").on(t.gameDate),
+    index("stat_obs_tick_idx").on(t.tickIndex),
   ],
 );

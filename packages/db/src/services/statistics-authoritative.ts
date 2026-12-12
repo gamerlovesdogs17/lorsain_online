@@ -1,36 +1,248 @@
-import { and, desc, eq } from "drizzle-orm";
+import { and, asc, desc, eq } from "drizzle-orm";
 import type { Database } from "../index";
 import { statisticObservations, worldState } from "../schema";
 import economyBaseline from "@lorsain/content/economy/terena-2028";
+import {
+  deriveServiceOutcomes,
+  economyRuntimeFromScenario,
+  loadCanonicalEconomyScenario,
+  makeSeededRng,
+  parseEconomyRuntime,
+  processEconomyMonth,
+  type EconomyRuntime,
+  type ServiceOutcomes,
+} from "@lorsain/sim-core";
 
-type National = {
-  output_index?: number;
-  employment_index?: number;
-  price_index?: number;
-  real_wage_index?: number;
-  housing_index?: number;
-  confidence_index?: number;
-  fiscal_pressure?: number;
-};
+const NATIONAL_INDICATORS: Array<{
+  indicator: string;
+  label: string;
+  unit: string;
+  read: (runtime: EconomyRuntime) => number;
+}> = [
+  {
+    indicator: "output",
+    label: "Economic output index",
+    unit: "index",
+    read: (r) => r.national.outputIndex,
+  },
+  {
+    indicator: "employment",
+    label: "Employment index",
+    unit: "index",
+    read: (r) => r.national.employmentIndex,
+  },
+  {
+    indicator: "price",
+    label: "Price level index",
+    unit: "index",
+    read: (r) => r.national.priceIndex,
+  },
+  {
+    indicator: "real_wage",
+    label: "Real wages index",
+    unit: "index",
+    read: (r) => r.national.realWageIndex,
+  },
+  {
+    indicator: "housing",
+    label: "Housing cost index",
+    unit: "index",
+    read: (r) => r.national.housingIndex,
+  },
+  {
+    indicator: "confidence",
+    label: "Confidence index",
+    unit: "index",
+    read: (r) => r.national.confidenceIndex,
+  },
+  {
+    indicator: "fiscal_pressure",
+    label: "Fiscal pressure",
+    unit: "index",
+    read: (r) => r.national.fiscalPressure,
+  },
+];
 
-const INDICATORS: Array<{ key: keyof National; indicator: string; label: string; unit: string }> = [
-  { key: "output_index", indicator: "output", label: "Economic output index", unit: "index" },
-  { key: "employment_index", indicator: "employment", label: "Employment index", unit: "index" },
-  { key: "price_index", indicator: "price", label: "Price level index", unit: "index" },
-  { key: "real_wage_index", indicator: "real_wage", label: "Real wages index", unit: "index" },
-  { key: "housing_index", indicator: "housing", label: "Housing cost index", unit: "index" },
-  { key: "confidence_index", indicator: "confidence", label: "Confidence index", unit: "index" },
-  { key: "fiscal_pressure", indicator: "fiscal_pressure", label: "Fiscal pressure", unit: "index" },
+const SERVICE_INDICATORS: Array<{
+  indicator: string;
+  label: string;
+  unit: string;
+  read: (s: ServiceOutcomes) => number;
+}> = [
+  {
+    indicator: "healthcare_access",
+    label: "Healthcare access",
+    unit: "index",
+    read: (s) => s.healthcareAccess,
+  },
+  {
+    indicator: "education_quality",
+    label: "Education quality",
+    unit: "index",
+    read: (s) => s.educationQuality,
+  },
+  {
+    indicator: "public_safety",
+    label: "Public safety",
+    unit: "index",
+    read: (s) => s.publicSafety,
+  },
+  {
+    indicator: "crime",
+    label: "Crime index",
+    unit: "index",
+    read: (s) => s.crimeIndex,
+  },
+  {
+    indicator: "environmental_quality",
+    label: "Environmental quality",
+    unit: "index",
+    read: (s) => s.environmentalQuality,
+  },
+  {
+    indicator: "social_cohesion",
+    label: "Social cohesion",
+    unit: "index",
+    read: (s) => s.socialCohesion,
+  },
+  {
+    indicator: "life_satisfaction",
+    label: "Life satisfaction",
+    unit: "index",
+    read: (s) => s.lifeSatisfaction,
+  },
 ];
 
 function readMeta(raw: unknown): Record<string, unknown> {
   return raw && typeof raw === "object" ? { ...(raw as Record<string, unknown>) } : {};
 }
 
+function scenario() {
+  return loadCanonicalEconomyScenario(economyBaseline);
+}
+
+function ensureRuntime(meta: Record<string, unknown>): EconomyRuntime {
+  const parsed = parseEconomyRuntime(meta.economyRuntime);
+  if (typeof parsed === "string") {
+    return economyRuntimeFromScenario(scenario());
+  }
+  if (!parsed.lastMonthProcessed && parsed.history.length === 0) {
+    return economyRuntimeFromScenario(scenario());
+  }
+  return parsed;
+}
+
+type ObservationRow = {
+  indicator: string;
+  label: string;
+  unit: string;
+  geographyLevel: string;
+  geographyId: string;
+  gameDate: string;
+  tickIndex: string;
+  value: string;
+  source: string;
+};
+
+function buildObservationRows(opts: {
+  runtime: EconomyRuntime;
+  services: ServiceOutcomes;
+  gameDate: string;
+  tickIndex: number;
+  source: string;
+}): ObservationRow[] {
+  const { runtime, services, gameDate, tickIndex, source } = opts;
+  const tick = String(tickIndex);
+  const rows: ObservationRow[] = [];
+
+  for (const ind of NATIONAL_INDICATORS) {
+    rows.push({
+      indicator: ind.indicator,
+      label: ind.label,
+      unit: ind.unit,
+      geographyLevel: "national",
+      geographyId: "TER",
+      gameDate,
+      tickIndex: tick,
+      value: String(Number(ind.read(runtime).toFixed(4))),
+      source,
+    });
+  }
+
+  for (const ind of SERVICE_INDICATORS) {
+    rows.push({
+      indicator: ind.indicator,
+      label: ind.label,
+      unit: ind.unit,
+      geographyLevel: "national",
+      geographyId: "TER",
+      gameDate,
+      tickIndex: tick,
+      value: String(Number(ind.read(services).toFixed(4))),
+      source,
+    });
+  }
+
+  for (const [provinceId, province] of Object.entries(runtime.provinces)) {
+    rows.push(
+      {
+        indicator: "conditions",
+        label: "Provincial conditions",
+        unit: "index",
+        geographyLevel: "province",
+        geographyId: provinceId,
+        gameDate,
+        tickIndex: tick,
+        value: String(Number(province.conditionsIndex.toFixed(4))),
+        source,
+      },
+      {
+        indicator: "employment",
+        label: "Provincial employment",
+        unit: "index",
+        geographyLevel: "province",
+        geographyId: provinceId,
+        gameDate,
+        tickIndex: tick,
+        value: String(Number(province.employmentIndex.toFixed(4))),
+        source,
+      },
+      {
+        indicator: "housing",
+        label: "Provincial housing",
+        unit: "index",
+        geographyLevel: "province",
+        geographyId: provinceId,
+        gameDate,
+        tickIndex: tick,
+        value: String(Number(province.housingIndex.toFixed(4))),
+        source,
+      },
+    );
+  }
+
+  for (const [sectorId, sector] of Object.entries(runtime.sectors)) {
+    rows.push({
+      indicator: "conditions",
+      label: `Sector conditions (${sectorId})`,
+      unit: "index",
+      geographyLevel: "sector",
+      geographyId: sectorId,
+      gameDate,
+      tickIndex: tick,
+      value: String(Number(sector.conditionsIndex.toFixed(4))),
+      source,
+    });
+  }
+
+  return rows;
+}
+
 /** Seed baseline observations once for the current game date if none exist. */
 export async function ensureBaselineStatistics(db: Database) {
   const [ws] = await db.select().from(worldState).limit(1);
   if (!ws) return { seeded: 0 };
+
   const existing = await db
     .select({ id: statisticObservations.id })
     .from(statisticObservations)
@@ -38,38 +250,42 @@ export async function ensureBaselineStatistics(db: Database) {
       and(
         eq(statisticObservations.gameDate, ws.gameDate),
         eq(statisticObservations.geographyLevel, "national"),
+        eq(statisticObservations.source, "canonical_baseline"),
       ),
     )
     .limit(1);
   if (existing[0]) return { seeded: 0 };
 
-  const national = (economyBaseline as { national?: National }).national ?? {};
-  let seeded = 0;
-  for (const ind of INDICATORS) {
-    const value = national[ind.key];
-    if (typeof value !== "number") continue;
-    await db
-      .insert(statisticObservations)
-      .values({
-        indicator: ind.indicator,
-        label: ind.label,
-        unit: ind.unit,
-        geographyLevel: "national",
-        geographyId: "TER",
-        gameDate: ws.gameDate,
-        tickIndex: String(ws.tickIndex),
-        value: String(value),
-        source: "canonical_baseline",
-      })
-      .onConflictDoNothing();
-    seeded += 1;
-  }
-  return { seeded };
+  const meta = readMeta(ws.metadata);
+  const runtime = ensureRuntime(meta);
+  const policyState = (meta.policyState ?? {}) as Record<string, number>;
+  const services = deriveServiceOutcomes(runtime.national, policyState);
+  const rows = buildObservationRows({
+    runtime,
+    services,
+    gameDate: ws.gameDate,
+    tickIndex: Number(ws.tickIndex),
+    source: "canonical_baseline",
+  });
+
+  await db.transaction(async (tx) => {
+    if (rows.length) {
+      await tx.insert(statisticObservations).values(rows).onConflictDoNothing();
+    }
+    const nextMeta = {
+      ...meta,
+      economyRuntime: runtime,
+      lastStatisticsTick: Number(ws.tickIndex),
+    };
+    await tx.update(worldState).set({ metadata: nextMeta }).where(eq(worldState.id, ws.id));
+  });
+
+  return { seeded: rows.length };
 }
 
 /**
- * Advance national indices one in-game month (exactly once per tickIndex).
- * Deterministic seeded drift from prior values + annual trends.
+ * Advance economy + write all observations for this tick in one transaction.
+ * Never sets lastStatisticsTick unless the full observation set commits.
  */
 export async function advanceStatisticsForTick(db: Database, tickIndex: number, gameDate: string) {
   const already = await db
@@ -84,78 +300,47 @@ export async function advanceStatisticsForTick(db: Database, tickIndex: number, 
     .limit(1);
   if (already[0]) return { advanced: false as const, reason: "already" };
 
-  await ensureBaselineStatistics(db);
-
-  const prior = await db
-    .select()
-    .from(statisticObservations)
-    .where(
-      and(
-        eq(statisticObservations.geographyLevel, "national"),
-        eq(statisticObservations.geographyId, "TER"),
-      ),
-    )
-    .orderBy(desc(statisticObservations.createdAt))
-    .limit(50);
-
-  const byIndicator = new Map<string, number>();
-  for (const row of prior) {
-    if (!byIndicator.has(row.indicator)) {
-      byIndicator.set(row.indicator, Number(row.value));
-    }
-  }
-
-  const trends = ((economyBaseline as { national_annual_trend?: Record<string, number> })
-    .national_annual_trend ?? {}) as Record<string, number>;
-  const trendMap: Record<string, number> = {
-    output: (trends.output ?? 0) / 12,
-    employment: (trends.employment ?? 0) / 12,
-    price: (trends.prices ?? 0) / 12,
-    real_wage: (trends.real_wages ?? 0) / 12,
-    housing: (trends.housing ?? 0) / 12,
-    confidence: 0,
-    fiscal_pressure: 0,
-  };
-
-  let written = 0;
-  for (const ind of INDICATORS) {
-    const seed = Math.abs(hash(`${tickIndex}:${ind.indicator}`));
-    let next: number;
-    if (ind.indicator === "fiscal_pressure") {
-      const prev = byIndicator.get(ind.indicator) ?? 0.41;
-      const noise = ((seed % 1000) / 1000 - 0.5) * 0.01;
-      next = clamp(prev + noise, 0.05, 0.95);
-    } else {
-      const prev = byIndicator.get(ind.indicator) ?? 100;
-      // Annual trends are percent points (e.g. 0.45 => +0.45 index/year).
-      const noise = ((seed % 1000) / 1000 - 0.5) * 0.35;
-      next = clamp(prev + (trendMap[ind.indicator] ?? 0) + noise, 70, 140);
-    }
-    await db
-      .insert(statisticObservations)
-      .values({
-        indicator: ind.indicator,
-        label: ind.label,
-        unit: ind.unit,
-        geographyLevel: "national",
-        geographyId: "TER",
-        gameDate,
-        tickIndex: String(tickIndex),
-        value: String(Number(next.toFixed(2))),
-        source: "simulation",
-      })
-      .onConflictDoNothing();
-    written += 1;
-  }
-
   const [ws] = await db.select().from(worldState).limit(1);
-  if (ws) {
-    const meta = readMeta(ws.metadata);
-    meta.lastStatisticsTick = tickIndex;
-    await db.update(worldState).set({ metadata: meta }).where(eq(worldState.id, ws.id));
+  if (!ws) return { advanced: false as const, reason: "no_world" };
+
+  const meta = readMeta(ws.metadata);
+  if (meta.worldPaused === true) {
+    return { advanced: false as const, reason: "paused" };
   }
 
-  return { advanced: true as const, written };
+  let runtime = ensureRuntime(meta);
+  const policyState = (meta.policyState ?? {}) as Record<string, number>;
+  const worldId = String(ws.id);
+  const rng = makeSeededRng(`${worldId}:${tickIndex}`);
+  const result = processEconomyMonth({
+    runtime,
+    scenario: scenario(),
+    gameDate,
+    rng,
+    pendingPolicy: [],
+    policyState,
+  });
+  runtime = result.runtime;
+  const rows = buildObservationRows({
+    runtime,
+    services: result.services,
+    gameDate,
+    tickIndex,
+    source: "simulation",
+  });
+
+  await db.transaction(async (tx) => {
+    await tx.insert(statisticObservations).values(rows);
+    const nextMeta = {
+      ...meta,
+      economyRuntime: runtime,
+      lastStatisticsTick: tickIndex,
+      serviceOutcomes: result.services,
+    };
+    await tx.update(worldState).set({ metadata: nextMeta }).where(eq(worldState.id, ws.id));
+  });
+
+  return { advanced: true as const, written: rows.length };
 }
 
 export async function latestNationalStatistics(db: Database) {
@@ -170,7 +355,7 @@ export async function latestNationalStatistics(db: Database) {
       ),
     )
     .orderBy(desc(statisticObservations.gameDate), desc(statisticObservations.createdAt))
-    .limit(100);
+    .limit(200);
 
   const seen = new Set<string>();
   const observations = [];
@@ -188,12 +373,111 @@ export async function latestNationalStatistics(db: Database) {
   return observations;
 }
 
-function clamp(n: number, lo: number, hi: number) {
-  return Math.max(lo, Math.min(hi, n));
+export async function statisticsSeries(
+  db: Database,
+  opts: {
+    geographyLevel?: string;
+    geographyId?: string;
+    indicators?: string[];
+    limit?: number;
+  } = {},
+) {
+  await ensureBaselineStatistics(db);
+  const geographyLevel = opts.geographyLevel ?? "national";
+  const geographyId = opts.geographyId ?? "TER";
+  const limit = Math.min(opts.limit ?? 360, 720);
+
+  const rows = await db
+    .select()
+    .from(statisticObservations)
+    .where(
+      and(
+        eq(statisticObservations.geographyLevel, geographyLevel),
+        eq(statisticObservations.geographyId, geographyId),
+      ),
+    )
+    .orderBy(asc(statisticObservations.gameDate), asc(statisticObservations.tickIndex))
+    .limit(limit * 20);
+
+  const wanted = opts.indicators?.length ? new Set(opts.indicators) : null;
+  const byIndicator = new Map<string, Array<{ gameDate: string; tickIndex: number; value: number }>>();
+  for (const row of rows) {
+    if (wanted && !wanted.has(row.indicator)) continue;
+    const list = byIndicator.get(row.indicator) ?? [];
+    list.push({
+      gameDate: row.gameDate,
+      tickIndex: Number(row.tickIndex),
+      value: Number(row.value),
+    });
+    byIndicator.set(row.indicator, list);
+  }
+
+  return {
+    geographyLevel,
+    geographyId,
+    series: Object.fromEntries(
+      [...byIndicator.entries()].map(([indicator, points]) => [
+        indicator,
+        points.slice(-limit),
+      ]),
+    ),
+  };
 }
 
-function hash(s: string) {
-  let h = 0;
-  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
-  return h;
+export async function listStatisticGeographies(db: Database) {
+  await ensureBaselineStatistics(db);
+  const rows = await db
+    .select({
+      geographyLevel: statisticObservations.geographyLevel,
+      geographyId: statisticObservations.geographyId,
+    })
+    .from(statisticObservations)
+    .groupBy(statisticObservations.geographyLevel, statisticObservations.geographyId)
+    .orderBy(statisticObservations.geographyLevel, statisticObservations.geographyId);
+
+  return rows;
+}
+
+/** Offline / test helper: run N months through production processEconomyMonth. */
+export function simulateEconomyMonthsOffline(opts: {
+  worldId: string;
+  months: number;
+  startDate?: string;
+}) {
+  const scen = scenario();
+  let runtime = economyRuntimeFromScenario(scen);
+  let gameDate = opts.startDate ?? scen.asOf;
+  const history: Array<{
+    gameDate: string;
+    tickIndex: number;
+    national: EconomyRuntime["national"];
+    services: ServiceOutcomes;
+  }> = [];
+
+  for (let t = 1; t <= opts.months; t++) {
+    const parts = gameDate.split("-").map(Number);
+    const y = parts[0] ?? 2028;
+    const m = parts[1] ?? 1;
+    const nm = m === 12 ? 1 : m + 1;
+    const ny = m === 12 ? y + 1 : y;
+    gameDate = `${String(ny).padStart(4, "0")}-${String(nm).padStart(2, "0")}-01`;
+    const rng = makeSeededRng(`${opts.worldId}:${t}`);
+    const step = processEconomyMonth({
+      runtime,
+      scenario: scen,
+      gameDate,
+      rng,
+      pendingPolicy: [],
+      policyState: {},
+    });
+    runtime = step.runtime;
+    history.push({
+      gameDate,
+      tickIndex: t,
+      national: { ...runtime.national },
+      services: step.services,
+    });
+  }
+
+  return { runtime, history, scenario: scen };
 }
