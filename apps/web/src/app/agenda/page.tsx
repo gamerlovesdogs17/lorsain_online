@@ -21,14 +21,14 @@ import {
 } from "@lorsain/db/schema";
 import { formatGameDate, daysBetween } from "@lorsain/sim-core";
 import {
-  CANON_SCENARIO,
   NEXT_ASSEMBLY_ELECTION,
   NEXT_PRESIDENTIAL_ELECTION,
   SCENARIO_START_DATE,
 } from "@lorsain/content/scenario";
+import { getShellPlayer } from "@/lib/owned-politician";
+import { constituencyDisplayName } from "@lorsain/content/geographic-names";
 import { WORLD_CONFIG } from "@lorsain/content/world-config";
 import { deriveStatus } from "@/lib/elections";
-import { getConstituency } from "@lorsain/content/geography";
 import { getAgendaExecutiveBlock } from "@/lib/executive";
 import { TerenaGuide } from "@/components/onboarding/TerenaGuide";
 
@@ -169,8 +169,7 @@ export default async function AgendaPage() {
       .where(and(eq(assemblySeats.politicianId, owned.id), isNull(assemblySeats.vacatedAt)))
       .limit(1);
     if (seat[0]) {
-      const c = getConstituency(seat[0].constituencyId);
-      seatLabel = c ? c.name : "Assembly seat";
+      seatLabel = constituencyDisplayName(seat[0].constituencyId) || "Assembly seat";
     }
 
     openVotes = await db
@@ -237,9 +236,10 @@ export default async function AgendaPage() {
 
   const daysToAssembly = daysBetween(gameDate, NEXT_ASSEMBLY_ELECTION);
   const daysToPres = daysBetween(gameDate, NEXT_PRESIDENTIAL_ELECTION);
-  const homeName = owned?.homeConstituencyId
-    ? getConstituency(owned.homeConstituencyId)
+  const homeLabel = owned?.homeConstituencyId
+    ? constituencyDisplayName(owned.homeConstituencyId)
     : null;
+  const shellPlayer = await getShellPlayer(account.id, account.username);
 
   const items: AgendaItem[] = [];
   for (const m of unread) {
@@ -270,6 +270,9 @@ export default async function AgendaPage() {
       urgent: true,
     });
   }
+  const homeRaceItems: AgendaItem[] = [];
+  const otherRaceItems: AgendaItem[] = [];
+  let nationalOpen = 0;
   for (const e of openElections) {
     // Hide internal integrity/harness fixtures from the player agenda.
     if (/integrity fixture|dual.?worker|fail-write|fail-claim/i.test(e.title)) continue;
@@ -284,14 +287,32 @@ export default async function AgendaPage() {
       title: e.title,
       seats: 1,
     });
-    const cName = e.constituencyId ? getConstituency(e.constituencyId) : null;
-    items.push({
+    const place = e.constituencyId ? constituencyDisplayName(e.constituencyId) : null;
+    const isHome = Boolean(
+      owned?.homeConstituencyId && e.constituencyId === owned.homeConstituencyId,
+    );
+    const entry: AgendaItem = {
       kind: "Election",
-      title: e.title,
-      detail: `${status}${cName ? ` · ${cName.name}` : ""}`,
+      title: place ? `${place} race` : e.title.replace(/\s*—\s*C\d+\s*$/i, "").trim() || e.title,
+      detail: `${status.replaceAll("_", " ")}${place ? ` · ${place}` : ""}`,
       href: `/campaign/${e.id}`,
       urgent: status === "campaign" || status === "filing" || status === "voting",
+    };
+    nationalOpen += 1;
+    if (isHome) homeRaceItems.push(entry);
+    else otherRaceItems.push(entry);
+  }
+  items.push(...homeRaceItems);
+  if (nationalOpen > 3) {
+    items.push({
+      kind: "Election",
+      title: "National Assembly election",
+      detail: `${nationalOpen} constituency races open — open the electoral calendar`,
+      href: "/elections",
+      urgent: true,
     });
+  } else {
+    items.push(...otherRaceItems);
   }
   if (endorsementsIn > 0) {
     items.push({
@@ -324,13 +345,7 @@ export default async function AgendaPage() {
   return (
     <GameShell
       gameDateLabel={formatGameDate(gameDate)}
-      player={{
-        fullName: owned?.fullName ?? account.username,
-        initials: (owned?.fullName ?? account.username).slice(0, 2).toUpperCase(),
-        partyShort: partyShort,
-        partyColor: partyColor ?? "#5a7d8c",
-        constituencyLabel: seatLabel ?? homeName?.name ?? null,
-      }}
+      player={shellPlayer}
     >
       <div className="lo-page-title">
         <p className="lo-eyebrow">Personal</p>
@@ -338,10 +353,18 @@ export default async function AgendaPage() {
         <p className="lo-page-sub">
           {owned ? owned.fullName : account.username}
           {partyName ? ` · ${partyName}` : ""}
-          {seatLabel ? ` · ${seatLabel}` : ""}
+          {seatLabel ? ` · ${seatLabel}` : homeLabel ? ` · Home: ${homeLabel}` : ""}
           {!account.emailVerified ? " · email not verified" : ""}
         </p>
       </div>
+
+      {openVotes.length > 0 ? (
+        <div className="lo-deadline-alert" role="status">
+          {openVotes.length} floor vote{openVotes.length === 1 ? "" : "s"} need your attention.{" "}
+          <Link href={`/assembly/bills/${openVotes[0]!.id}`}>{openVotes[0]!.shortCode}</Link>
+          {openVotes.length > 1 ? " and others" : ""}.
+        </div>
+      ) : null}
 
       <div className="lo-agenda-grid">
         <section className="lo-agenda-main">
@@ -456,15 +479,15 @@ export default async function AgendaPage() {
           <section className="lo-agenda-panel">
             <h2 className="lo-agenda-heading">Calendar</h2>
             <p className="lo-agenda-meta">
-              Scenario {CANON_SCENARIO.id}
+              Republic of Terena · in-game calendar
             </p>
             <p className="lo-agenda-meta">
               Next Assembly election: {formatGameDate(NEXT_ASSEMBLY_ELECTION)}
-              {Number.isFinite(daysToAssembly) ? ` (${daysToAssembly} mo)` : ""}
+              {Number.isFinite(daysToAssembly) ? ` (${daysToAssembly} in-game days)` : ""}
             </p>
             <p className="lo-agenda-meta">
               Next presidential election: {formatGameDate(NEXT_PRESIDENTIAL_ELECTION)}
-              {Number.isFinite(daysToPres) ? ` (${daysToPres} mo)` : ""}
+              {Number.isFinite(daysToPres) ? ` (${daysToPres} in-game days)` : ""}
             </p>
             <p className="lo-agenda-meta">
               Presidential term {WORLD_CONFIG.simulation.presidentialTermYears}y · Assembly{" "}

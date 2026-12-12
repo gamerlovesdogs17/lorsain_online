@@ -2,24 +2,37 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { PoliticianPicker, type PickedPolitician } from "@/components/politicians/PoliticianPicker";
 
-type Recipient = { id: string; fullName: string; slug: string };
+type Props = {
+  excludeId: string;
+  initialRecipient?: PickedPolitician | null;
+};
 
-export function ComposeForm({ recipients }: { recipients: Recipient[] }) {
+export function ComposeForm({ excludeId, initialRecipient = null }: Props) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const [selected, setSelected] = useState<PickedPolitician[]>(
+    initialRecipient ? [initialRecipient] : [],
+  );
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setPending(true);
     setError(null);
+    const recipient = selected[0];
+    if (!recipient) {
+      setPending(false);
+      setError("Choose a recipient");
+      return;
+    }
     const fd = new FormData(e.currentTarget);
     const res = await fetch("/api/messages/send", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        recipientPoliticianId: String(fd.get("recipientPoliticianId") ?? ""),
+        recipientPoliticianId: recipient.id,
         subject: String(fd.get("subject") ?? "") || null,
         body: String(fd.get("body") ?? ""),
         channel: String(fd.get("channel") ?? "ic"),
@@ -37,19 +50,15 @@ export function ComposeForm({ recipients }: { recipients: Recipient[] }) {
 
   return (
     <form className="lo-form" onSubmit={onSubmit}>
-      <label className="lo-field">
+      <div className="lo-field">
         <span>To</span>
-        <select name="recipientPoliticianId" required defaultValue="">
-          <option value="" disabled>
-            Select politician
-          </option>
-          {recipients.map((r) => (
-            <option key={r.id} value={r.id}>
-              {r.fullName}
-            </option>
-          ))}
-        </select>
-      </label>
+        <PoliticianPicker
+          selected={selected}
+          onChange={(next) => setSelected(next.slice(-1))}
+          excludeIds={[excludeId]}
+          max={1}
+        />
+      </div>
       <label className="lo-field">
         <span>Channel</span>
         <select name="channel" defaultValue="ic">
@@ -70,7 +79,7 @@ export function ComposeForm({ recipients }: { recipients: Recipient[] }) {
           {error}
         </p>
       ) : null}
-      <button type="submit" className="lo-btn lo-btn-primary" disabled={pending}>
+      <button type="submit" className="lo-btn lo-btn-primary" disabled={pending || selected.length === 0}>
         {pending ? "Sending…" : "Send"}
       </button>
     </form>

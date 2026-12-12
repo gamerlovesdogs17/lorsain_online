@@ -5,6 +5,7 @@ import { GameShell } from "@/components/shell/GameShell";
 import { CreatePoliticianForm } from "@/components/character/CreatePoliticianForm";
 import { TerenaGuide } from "@/components/onboarding/TerenaGuide";
 import { getCurrentAccount } from "@/lib/auth-session";
+import { getShellPlayer } from "@/lib/owned-politician";
 import { getDb } from "@/lib/db";
 import { accountOwnership } from "@lorsain/db/schema";
 import { CANON_PARTIES } from "@lorsain/content/parties";
@@ -33,17 +34,10 @@ export default async function CreatePoliticianPage() {
     // DB down  -  still show form; submit will 503 with clear error
   }
 
+  const shellPlayer = await getShellPlayer(account.id, account.username);
+
   return (
-    <GameShell
-      gameDateLabel={await getLiveGameDateLabel()}
-      player={{
-        fullName: account.username,
-        initials: account.username.slice(0, 2).toUpperCase(),
-        partyShort: null,
-        partyColor: "#5a7d8c",
-        constituencyLabel: null,
-      }}
-    >
+    <GameShell gameDateLabel={await getLiveGameDateLabel()} player={shellPlayer}>
       <div className="lo-page-title">
         <p className="lo-eyebrow">Character</p>
         <h1>Create your politician</h1>

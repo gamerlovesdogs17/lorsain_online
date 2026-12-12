@@ -3,11 +3,15 @@ import { getLiveGameDateLabel } from "@/lib/live-world";
 import { notFound } from "next/navigation";
 import { and, alias, desc, eq, isNull } from "@lorsain/db/drizzle";
 import { GameShell } from "@/components/shell/GameShell";
-import { DefaultPortrait } from "@/components/ui/DefaultPortrait";
+import { PoliticianPortrait } from "@/components/ui/PoliticianPortrait";
 import { PoliticianActions } from "@/components/politicians/PoliticianActions";
+import { BioEditor } from "@/components/politicians/BioEditor";
+import { RelocateHome } from "@/components/politicians/RelocateHome";
 import { StatementComposer } from "@/components/statements/StatementComposer";
 import { getCurrentAccount } from "@/lib/auth-session";
+import { getShellPlayer } from "@/lib/owned-politician";
 import { getDb } from "@/lib/db";
+import { listNamedConstituencies } from "@lorsain/content/geographic-names";
 import {
   accountOwnership,
   politicians,
@@ -190,39 +194,23 @@ export default async function PoliticianProfilePage({ params }: Props) {
   const initials = initialsFromName(politician.fullName);
   const showUploaded = Boolean(activeVariantKey && !politician.isNpc);
 
+  const shellPlayer = account ? await getShellPlayer(account.id, account.username) : null;
+  const relocateOptions = listNamedConstituencies().map((c) => ({
+    id: c.id,
+    name: c.name,
+    province: c.pluralityProvinceName,
+  }));
+
   return (
-    <GameShell
-      gameDateLabel={await getLiveGameDateLabel()}
-      player={
-        account
-          ? {
-              fullName: account.username,
-              initials: account.username.slice(0, 2).toUpperCase(),
-              partyShort: null,
-              partyColor: "#5a7d8c",
-              constituencyLabel: null,
-            }
-          : null
-      }
-    >
+    <GameShell gameDateLabel={await getLiveGameDateLabel()} player={shellPlayer}>
       <div className="lo-profile-hero">
-        {showUploaded && activeVariantKey ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={portraitAssetUrl(activeVariantKey, "200w")}
-            width={96}
-            height={96}
-            alt={`${politician.fullName} portrait`}
-            style={{ borderRadius: "50%", objectFit: "cover", flexShrink: 0 }}
-          />
-        ) : (
-          <DefaultPortrait
-            initials={initials}
-            partyColor={color}
-            size={96}
-            label={`${politician.fullName} default portrait`}
-          />
-        )}
+        <PoliticianPortrait
+          fullName={politician.fullName}
+          initials={initials}
+          partyColor={color}
+          portraitUrl={showUploaded && activeVariantKey ? portraitAssetUrl(activeVariantKey, "200w") : null}
+          size={96}
+        />
         <div style={{ minWidth: 0 }}>
           <p className="lo-eyebrow">{politician.isNpc ? "NPC" : "Politician"}</p>
           <h1 style={{ fontSize: "1.75rem" }}>{politician.fullName}</h1>
@@ -253,11 +241,17 @@ export default async function PoliticianProfilePage({ params }: Props) {
             <dt>Portrait</dt>
             <dd>{showUploaded ? "Uploaded" : "Default portrait"}</dd>
           </div>
-          <div>
-            <dt>Bio</dt>
-            <dd>{politician.bio?.trim() || "No public bio yet."}</dd>
-          </div>
+          {!isOwner ? (
+            <div>
+              <dt>Bio</dt>
+              <dd>{politician.bio?.trim() || "No public bio yet."}</dd>
+            </div>
+          ) : null}
         </dl>
+        {isOwner ? <BioEditor initialBio={politician.bio?.trim() ?? ""} /> : null}
+        {isOwner ? (
+          <RelocateHome currentId={politician.homeConstituencyId} options={relocateOptions} />
+        ) : null}
         <div style={{ marginTop: 16, display: "flex", gap: 10, flexWrap: "wrap", alignItems: "flex-start" }}>
           <Link href="/agenda" className="lo-btn lo-btn-ghost">
             ← Agenda
