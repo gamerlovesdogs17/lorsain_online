@@ -1,0 +1,298 @@
+{
+  "capturedAt": "2026-12-12T22:46:04.818Z",
+  "base": "http://127.0.0.1:3011",
+  "stamp": "phase62_fixed",
+  "status": "completed",
+  "captured": 32,
+  "total": 32,
+  "captures": [
+    {
+      "slug": "agenda",
+      "path": "/agenda",
+      "theme": "light",
+      "viewport": "desktop-1440",
+      "file": "light__desktop-1440__agenda.png",
+      "status": "reviewed-ok",
+      "defects": []
+    },
+    {
+      "slug": "assembly",
+      "path": "/assembly",
+      "theme": "light",
+      "viewport": "desktop-1440",
+      "file": "light__desktop-1440__assembly.png",
+      "status": "reviewed-ok",
+      "defects": []
+    },
+    {
+      "slug": "cabinet",
+      "path": "/executive/cabinet",
+      "theme": "light",
+      "viewport": "desktop-1440",
+      "file": "light__desktop-1440__cabinet.png",
+      "status": "reviewed-ok",
+      "defects": []
+    },
+    {
+      "slug": "elections",
+      "path": "/elections",
+      "theme": "light",
+      "viewport": "desktop-1440",
+      "file": "light__desktop-1440__elections.png",
+      "status": "reviewed-ok",
+      "defects": []
+    },
+    {
+      "slug": "campaign",
+      "path": "/campaign/8e363889-67a9-4aff-9ceb-b638ca58e1c7",
+      "theme": "light",
+      "viewport": "desktop-1440",
+      "file": "light__desktop-1440__campaign.png",
+      "status": "reviewed-ok",
+      "defects": []
+    },
+    {
+      "slug": "statistics",
+      "path": "/statistics",
+      "theme": "light",
+      "viewport": "desktop-1440",
+      "file": "light__desktop-1440__statistics.png",
+      "status": "reviewed-ok",
+      "defects": []
+    },
+    {
+      "slug": "settings",
+      "path": "/settings",
+      "theme": "light",
+      "viewport": "desktop-1440",
+      "file": "light__desktop-1440__settings.png",
+      "status": "reviewed-ok",
+      "defects": []
+    },
+    {
+      "slug": "politician-profile",
+      "path": "/politicians/p61-ava-phase62_fixed",
+      "theme": "light",
+      "viewport": "desktop-1440",
+      "file": "light__desktop-1440__politician-profile.png",
+      "status": "reviewed-ok",
+      "defects": []
+    },
+    {
+      "slug": "agenda",
+      "path": "/agenda",
+      "theme": "light",
+      "viewport": "mobile-390",
+      "file": "light__mobile-390__agenda.png",
+      "status": "reviewed-ok",
+      "defects": []
+    },
+    {
+      "slug": "assembly",
+      "path": "/assembly",
+      "theme": "light",
+      "viewport": "mobile-390",
+      "file": "light__mobile-390__assembly.png",
+      "status": "reviewed-ok",
+      "defects": []
+    },
+    {
+      "slug": "cabinet",
+      "path": "/executive/cabinet",
+      "theme": "light",
+      "viewport": "mobile-390",
+      "file": "light__mobile-390__cabinet.png",
+      "status": "reviewed-ok",
+      "defects": []
+    },
+    {
+      "slug": "elections",
+      "path": "/elections",
+      "theme": "light",
+      "viewport": "mobile-390",
+      "file": "light__mobile-390__elections.png",
+      "status": "reviewed-ok",
+      "defects": []
+    },
+    {
+      "slug": "campaign",
+      "path": "/campaign/8e363889-67a9-4aff-9ceb-b638ca58e1c7",
+      "theme": "light",
+      "viewport": "mobile-390",
+      "file": "light__mobile-390__campaign.png",
+      "status": "reviewed-ok",
+      "defects": []
+    },
+    {
+      "slug": "statistics",
+      "path": "/statistics",
+      "theme": "light",
+      "viewport": "mobile-390",
+      "file": "light__mobile-390__statistics.png",
+      "status": "reviewed-ok",
+      "defects": []
+    },
+    {
+      "slug": "settings",
+      "path": "/settings",
+      "theme": "light",
+      "viewport": "mobile-390",
+      "file": "light__mobile-390__settings.png",
+      "status": "reviewed-ok",
+      "defects": []
+    },
+    {
+      "slug": "politician-profile",
+      "path": "/politicians/p61-ava-phase62_fixed",
+      "theme": "light",
+      "viewport": "mobile-390",
+      "file": "light__mobile-390__politician-profile.png",
+      "status": "reviewed-ok",
+      "defects": []
+    },
+    {
+      "slug": "agenda",
+      "path": "/agenda",
+      "theme": "dark",
+      "viewport": "desktop-1440",
+      "file": "dark__desktop-1440__agenda.png",
+      "status": "reviewed-ok",
+      "defects": []
+    },
+    {
+      "slug": "assembly",
+      "path": "/assembly",
+      "theme": "dark",
+      "viewport": "desktop-1440",
+      "file": "dark__desktop-1440__assembly.png",
+      "status": "reviewed-ok",
+      "defects": []
+    },
+    {
+      "slug": "cabinet",
+      "path": "/executive/cabinet",
+      "theme": "dark",
+      "viewport": "desktop-1440",
+      "file": "dark__desktop-1440__cabinet.png",
+      "status": "reviewed-ok",
+      "defects": []
+    },
+    {
+      "slug": "elections",
+      "path": "/elections",
+      "theme": "dark",
+      "viewport": "desktop-1440",
+      "file": "dark__desktop-1440__elections.png",
+      "status": "reviewed-ok",
+      "defects": []
+    },
+    {
+      "slug": "campaign",
+      "path": "/campaign/8e363889-67a9-4aff-9ceb-b638ca58e1c7",
+      "theme": "dark",
+      "viewport": "desktop-1440",
+      "file": "dark__desktop-1440__campaign.png",
+      "status": "reviewed-ok",
+      "defects": []
+    },
+    {
+      "slug": "statistics",
+      "path": "/statistics",
+      "theme": "dark",
+      "viewport": "desktop-1440",
+      "file": "dark__desktop-1440__statistics.png",
+      "status": "reviewed-ok",
+      "defects": []
+    },
+    {
+      "slug": "settings",
+      "path": "/settings",
+      "theme": "dark",
+      "viewport": "desktop-1440",
+      "file": "dark__desktop-1440__settings.png",
+      "status": "reviewed-ok",
+      "defects": []
+    },
+    {
+      "slug": "politician-profile",
+      "path": "/politicians/p61-ava-phase62_fixed",
+      "theme": "dark",
+      "viewport": "desktop-1440",
+      "file": "dark__desktop-1440__politician-profile.png",
+      "status": "reviewed-ok",
+      "defects": []
+    },
+    {
+      "slug": "agenda",
+      "path": "/agenda",
+      "theme": "dark",
+      "viewport": "mobile-390",
+      "file": "dark__mobile-390__agenda.png",
+      "status": "reviewed-ok",
+      "defects": []
+    },
+    {
+      "slug": "assembly",
+      "path": "/assembly",
+      "theme": "dark",
+      "viewport": "mobile-390",
+      "file": "dark__mobile-390__assembly.png",
+      "status": "reviewed-ok",
+      "defects": []
+    },
+    {
+      "slug": "cabinet",
+      "path": "/executive/cabinet",
+      "theme": "dark",
+      "viewport": "mobile-390",
+      "file": "dark__mobile-390__cabinet.png",
+      "status": "reviewed-ok",
+      "defects": []
+    },
+    {
+      "slug": "elections",
+      "path": "/elections",
+      "theme": "dark",
+      "viewport": "mobile-390",
+      "file": "dark__mobile-390__elections.png",
+      "status": "reviewed-ok",
+      "defects": []
+    },
+    {
+      "slug": "campaign",
+      "path": "/campaign/8e363889-67a9-4aff-9ceb-b638ca58e1c7",
+      "theme": "dark",
+      "viewport": "mobile-390",
+      "file": "dark__mobile-390__campaign.png",
+      "status": "reviewed-ok",
+      "defects": []
+    },
+    {
+      "slug": "statistics",
+      "path": "/statistics",
+      "theme": "dark",
+      "viewport": "mobile-390",
+      "file": "dark__mobile-390__statistics.png",
+      "status": "reviewed-ok",
+      "defects": []
+    },
+    {
+      "slug": "settings",
+      "path": "/settings",
+      "theme": "dark",
+      "viewport": "mobile-390",
+      "file": "dark__mobile-390__settings.png",
+      "status": "reviewed-ok",
+      "defects": []
+    },
+    {
+      "slug": "politician-profile",
+      "path": "/politicians/p61-ava-phase62_fixed",
+      "theme": "dark",
+      "viewport": "mobile-390",
+      "file": "dark__mobile-390__politician-profile.png",
+      "status": "reviewed-ok",
+      "defects": []
+    }
+  ]
+}

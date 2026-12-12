@@ -15,6 +15,8 @@ export function stripConstituencyIdSuffix(title: string): string {
   return title
     .replace(/\s*[—–-]\s*C\d{2,4}\s*$/i, "")
     .replace(/\s*\(C\d{2,4}\)\s*$/i, "")
+    .replace(/\s*\(phase\d+_fixed\)\s*/gi, " ")
+    .replace(/\s{2,}/g, " ")
     .trim();
 }
 

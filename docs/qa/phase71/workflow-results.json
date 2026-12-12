@@ -1,0 +1,79 @@
+{
+  "generatedAt": "2026-12-12T22:45:02.928Z",
+  "base": "http://127.0.0.1:3011",
+  "database": "postgres://lorsain:***@127.0.0.1:54329/lorsain_phase62",
+  "passed": 14,
+  "failed": 0,
+  "results": [
+    {
+      "id": "world_status_reachable",
+      "ok": true,
+      "detail": "awaiting_launch"
+    },
+    {
+      "id": "world_not_running",
+      "ok": true,
+      "detail": "{\"status\":\"awaiting_launch\",\"label\":\"Awaiting official launch\",\"detail\":\"The world calendar has not been officially started.\",\"gameDateLabel\":\"1 January 2028\",\"paused\":false,\"pauseReason\":null,\"offici"
+    },
+    {
+      "id": "cabinet_live_count",
+      "ok": true,
+      "detail": 12
+    },
+    {
+      "id": "environment_intentionally_vacant",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "id": "stats_calibration_version",
+      "ok": true,
+      "detail": 2
+    },
+    {
+      "id": "admin_login_api",
+      "ok": true,
+      "detail": 200
+    },
+    {
+      "id": "admin_hide_controls",
+      "ok": true,
+      "detail": "{\"ok\":true,\"settings\":{\"showAdminControls\":false}}"
+    },
+    {
+      "id": "admin_hide_persists",
+      "ok": true,
+      "detail": "{\"showAdminControls\":false,\"timezone\":\"America/Chicago\"}"
+    },
+    {
+      "id": "admin_show_controls",
+      "ok": true,
+      "detail": "{\"ok\":true,\"settings\":{\"showAdminControls\":true}}"
+    },
+    {
+      "id": "contest_prepare_while_paused",
+      "ok": true,
+      "detail": "{\"status\":403,\"body\":{\"error\":\"Forbidden\"}}"
+    },
+    {
+      "id": "ballot_blocked_or_validated_while_paused",
+      "ok": true,
+      "detail": "no new contest id (duplicate/forbidden) — skipped ballot"
+    },
+    {
+      "id": "player_login_api",
+      "ok": true,
+      "detail": 200
+    },
+    {
+      "id": "public_profile_not_editor",
+      "ok": true,
+      "detail": 200
+    },
+    {
+      "id": "profile_settings_reachable",
+      "ok": true,
+      "detail": 200
+    }
+  ]
+}

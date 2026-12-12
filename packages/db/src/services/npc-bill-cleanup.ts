@@ -29,7 +29,9 @@ export function isNonReleaseBillTitle(title: string, shortCode?: string | null):
   if (/human president gate/i.test(title)) return true;
   if (/concurrent presidential race/i.test(title)) return true;
   if (/gate act$/i.test(title)) return true;
+  if (/phase\s*6\.\d/i.test(title)) return true;
   if (shortCode && /^B-(RORAMPRE|CONCURRE|FAILEDPS|HUMANPRE)/i.test(shortCode)) return true;
+  if (shortCode && /^P6\d[-_]/i.test(shortCode)) return true;
   return false;
 }
 
