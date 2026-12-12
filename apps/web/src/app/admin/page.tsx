@@ -8,11 +8,13 @@ import { AdminStaff } from "@/components/admin/AdminStaff";
 import { AdminWorldTiming } from "@/components/admin/AdminWorldTiming";
 import { AdminOpsOverview } from "@/components/admin/AdminOpsOverview";
 import { AdminPartyBranding } from "@/components/admin/AdminPartyBranding";
+import { AdminUxSettings } from "@/components/admin/AdminUxSettings";
 import { getCurrentAccount } from "@/lib/auth-session";
 import { getDb } from "@/lib/db";
 import { isAdminRole, isBootstrapUsername, loadAdminDashboard } from "@lorsain/db/services/admin";
 import { getAdminPath } from "@/lib/admin-path";
 import { getLiveGameDateLabel } from "@/lib/live-world";
+import { getShellPlayer } from "@/lib/owned-politician";
 
 export const dynamic = "force-dynamic";
 export const metadata = {
@@ -25,16 +27,6 @@ function iso(value: Date | string | null | undefined): string | null {
   return value instanceof Date ? value.toISOString() : String(value);
 }
 
-function shellPlayer(username: string) {
-  return {
-    fullName: username,
-    initials: username.slice(0, 2).toUpperCase(),
-    partyShort: null as string | null,
-    partyColor: "#5a7d8c",
-    constituencyLabel: null as string | null,
-  };
-}
-
 export default async function AdminPage() {
   const account = await getCurrentAccount().catch(() => null);
   if (!account) redirect("/login");
@@ -42,10 +34,11 @@ export default async function AdminPage() {
   const canLegacyBootstrap = isBootstrapUsername(account.username);
   if (!isAdminRole(account.role) && !canLegacyBootstrap) notFound();
   const gameDateLabel = await getLiveGameDateLabel();
+  const shellPlayer = await getShellPlayer(account.id, account.username);
 
   if (!isAdminRole(account.role)) {
     return (
-      <GameShell gameDateLabel={gameDateLabel} player={shellPlayer(account.username)}>
+      <GameShell gameDateLabel={gameDateLabel} player={shellPlayer}>
         <div className="lo-page-title">
           <p className="lo-eyebrow">Operations</p>
           <h1>Administration</h1>
@@ -67,13 +60,14 @@ export default async function AdminPage() {
   const pop = data.population;
 
   return (
-    <GameShell gameDateLabel={gameDateLabel} player={shellPlayer(account.username)}>
+    <GameShell gameDateLabel={gameDateLabel} player={shellPlayer}>
       <div className="lo-page-title">
         <p className="lo-eyebrow">Operations</p>
         <h1>Administration</h1>
         <p className="lo-page-sub">
           Secondary staff tools at {getAdminPath()}. Population repairs never convert humans into
-          NPCs. Admins cannot invent election results or force-resolve contests via HTTP.
+          NPCs. Admins cannot invent election results or force-resolve contests via HTTP. Destructive
+          actions require password confirmation.
         </p>
       </div>
 
@@ -102,6 +96,7 @@ export default async function AdminPage() {
       <nav className="lo-admin-nav" aria-label="Admin sections">
         <a href="#ops">Operations</a>
         <a href="#world-timing">World timing</a>
+        <a href="#ux-settings">UX settings</a>
         <a href="#party-branding">Party branding</a>
         <a href="#population">Population</a>
         <a href="#reports">Reports</a>
@@ -119,6 +114,11 @@ export default async function AdminPage() {
       <section className="lo-admin-section" id="world-timing">
         <h2>World timing and registration</h2>
         <AdminWorldTiming />
+      </section>
+
+      <section className="lo-admin-section" id="ux-settings">
+        <h2>Player UX settings</h2>
+        <AdminUxSettings />
       </section>
 
       <section className="lo-admin-section" id="party-branding">

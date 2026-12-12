@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { and, eq } from "@lorsain/db/drizzle";
 import { fileTypeFromBuffer } from "file-type";
-import { portraitVariants, politicians } from "@lorsain/db/schema";
+import { portraitVariants, politicians, worldState } from "@lorsain/db/schema";
 import { getCurrentAccount } from "@/lib/auth-session";
 import { rejectIfSuspended } from "@/lib/account-gates";
 import { getDb } from "@/lib/db";
@@ -99,12 +99,18 @@ export async function POST(request: Request) {
   const storage = getObjectStorage();
   const uploadedKeys: string[] = [];
 
-  // Local/dev convenience only  -  production must leave this unset so portraits stay pending.
-  const autoApprove =
+  // Local/dev convenience, or admin "publish immediate" world setting.
+  const envAuto =
     process.env.NODE_ENV !== "production" && process.env.PORTRAIT_AUTO_APPROVE === "true";
 
   try {
     const db = getDb();
+    const ws = await db.select({ metadata: worldState.metadata }).from(worldState).limit(1);
+    const meta =
+      ws[0]?.metadata && typeof ws[0].metadata === "object"
+        ? (ws[0].metadata as Record<string, unknown>)
+        : {};
+    const autoApprove = envAuto || meta.portraitPublishMode === "publish_immediate";
 
     // Deactivate prior active variants
     await db
