@@ -1,30 +1,73 @@
 # Visual Design Concepts — Lorsain Online
 
-**Status:** Phase 0 · Draft · Visual direction is **OPEN — pending review**
-**Cross-links:** [DESIGN_SYSTEM_SPEC.md](./DESIGN_SYSTEM_SPEC.md) · [VISUAL_REFERENCE_STUDY.md](./VISUAL_REFERENCE_STUDY.md) · [OPEN_DESIGN_DECISIONS.md](./OPEN_DESIGN_DECISIONS.md) · [PORTRAIT_SYSTEM_DESIGN.md](./PORTRAIT_SYSTEM_DESIGN.md) · [UX_ARCHITECTURE.md](./UX_ARCHITECTURE.md)
+**Status:** Phase 0 · **Provisional Concept D under review** (A/B/C archived as references)  
+**Cross-links:** [DESIGN_SYSTEM_SPEC.md](./DESIGN_SYSTEM_SPEC.md) · [VISUAL_REFERENCE_STUDY.md](./VISUAL_REFERENCE_STUDY.md) · [OPEN_DESIGN_DECISIONS.md](./OPEN_DESIGN_DECISIONS.md) · [PORTRAIT_SYSTEM_DESIGN.md](./PORTRAIT_SYSTEM_DESIGN.md) · [UX_ARCHITECTURE.md](./UX_ARCHITECTURE.md) · [OVERFLOW_INVESTIGATION.md](./OVERFLOW_INVESTIGATION.md)
 
 **Prototype references:**
+- **Concept D (provisional):** `prototypes/concept-d/` · screenshots `docs/qa/concept-d/`
 - Concept A: `prototypes/concept-a-editorial/`
 - Concept B: `prototypes/concept-b-institutional/`
 - Concept C: `prototypes/concept-c-character/`
 
 ---
 
-## Preamble: What This Document Is
+## Concept D — Contemporary Political Strategy (PROVISIONAL)
 
-Lorsain Online's visual identity has not been chosen. Three substantially different directions have been developed to explore the range of what this game could look and feel like. This document describes all three in enough detail to make a meaningful choice.
+**Status:** Stakeholder-selected synthesis · **not final production approval**  
+**Mix guidance:** ~60% A editorial identity · ~25% B institutional composition · ~15% C character interaction  
+**Screens:** Agenda (Home), Assembly, Profile, Party, Elections, Messages, Character creation  
+**QA screenshots:** desktop 1440×900, tablet 1024×768, tablet-portrait 834×1194, mobile 390×844 in [`docs/qa/concept-d/`](./qa/concept-d/)
 
-These are **not** color scheme variations. They represent fundamentally different answers to the question: *What kind of experience is Lorsain Online?*
+### Core idea
 
-- **Concept A** says: a newspaper, covering the political events you're part of.
-- **Concept B** says: a government system, that you operate from the inside.
-- **Concept C** says: a stage, populated by characters whose personalities fill the frame.
+A playable political workplace: editorial clarity for dense information, institutional stagecraft where it matters (the chamber), and persistent multiplayer identity everywhere else. Home is an **action inbox**, not a KPI dashboard. Hidden simulation metrics stay hidden; players see whip estimates, poll ranges, and uncommitted vote bands.
 
-The winning direction will be promoted and its token set locked (see [DESIGN_SYSTEM_SPEC.md §5](./DESIGN_SYSTEM_SPEC.md)). Elements from rejected concepts may be incorporated selectively — this is an art direction decision, not a binary elimination.
+### From A (majority)
 
-> **Decision needed from:** Art director / project lead
-> **Deadline:** Before Phase 1 component build begins
-> **Tracked in:** [OPEN_DESIGN_DECISIONS.md](./OPEN_DESIGN_DECISIONS.md)
+- Stone/paper neutrals (`#f4f3ef`), ink text, one teal accent (`#0a7a7a`)
+- Source Serif 4 + Source Sans 3 as **local WOFF2** (no Google Fonts CDN)
+- Editorial hierarchy, hairline rules, dense but scannable tables
+
+### From B
+
+- Assembly hemicycle as dominant stage (dark chamber panel, majority callouts)
+- Institutional order paper / bill procedure framing
+
+### From C
+
+- Persistent compact player pill in nav (portrait + name + district + online)
+- Relationship and negotiation gravity (messages, deals, endorsements)
+
+### Required improvements addressed
+
+| Requirement | Concept D response |
+|---|---|
+| Reduce KPI / dashboard residue | Agenda is pending decisions + messages + schedule |
+| Multiplayer home | Online players strip; deal/whip/endorsement cards |
+| Messages & negotiations | Dedicated Messages screen + deal threads on Agenda |
+| Persistent identity | Nav player pill on every screen |
+| Hemicycle centerpiece | Assembly stage panel |
+| Electoral geography | 21 divisions + 48 STV districts C001–C048 from canon |
+| Profile customization | Interaction controls + human/NPC portrait contrast |
+| Imperfect information | Ranges, “Likely Aye”, uncommitted bands — no trait meters |
+| Local fonts / bandwidth | Local WOFF2; SVG icons; zero NPC image requests |
+| Mobile overflow | Fixed for D (`scrollWidth` = 390 at 390 viewport); A/B/C diagnosed in OVERFLOW_INVESTIGATION |
+
+### Review gate
+
+Phase 1 production must **not** begin until Concept D is explicitly approved (or revised again). A/B/C remain comparative archives only.
+
+---
+
+## Preamble: Concepts A–C (archived exploration)
+
+Three materially different directions were developed first. They are retained for comparison. They are **not** production candidates.
+
+- **Concept A** — cool editorial workbench.
+- **Concept B** — immersive institutional chamber stage.
+- **Concept C** — character-masthead political sim.
+
+> **Tracked in:** [OPEN_DESIGN_DECISIONS.md](./OPEN_DESIGN_DECISIONS.md) · OD-VA1 provisional Concept D
 
 ---
 

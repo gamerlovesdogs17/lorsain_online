@@ -1,25 +1,20 @@
-# OS
-.DS_Store
-Thumbs.db
-Desktop.ini
-
-# Editors
-.vscode/
-.idea/
-*.swp
-*~
-
-# Node (future)
 node_modules/
+package-lock.json
+pnpm-lock.yaml
 dist/
 .next/
-out/
+.turbo/
 coverage/
 *.log
 .env
-.env.*
-!.env.example
-
-# Local
-.tmp/
+.env.local
+.env.*.local
+.DS_Store
+*.tsbuildinfo
+.drizzle/
+.vercel/
 .cache/
+agent-tools/
+# Block accidental Phase 1 scaffolding until Concept D is approved
+/apps/
+/packages/

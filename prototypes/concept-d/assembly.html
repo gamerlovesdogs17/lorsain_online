@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lorsain — Assembly · Concept D</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+/* Assembly-specific overrides */
+.d-stage-wrap { background: linear-gradient(170deg, #1a1a24 0%, #262630 60%, #1e1e28 100%); }
+.d-hemicycle-container { padding: 8px 12px 0; }
+.d-stage-floor-arc {
+  width: 65%;
+  height: 1px;
+  background: rgba(255,255,255,0.08);
+  margin: 0 auto;
+  margin-bottom: 10px;
+}
+.d-speaker-label {
+  font-size: 0.65rem;
+  color: rgba(255,255,255,0.3);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-align: center;
+  margin-bottom: 10px;
+}
+</style>
+</head>
+<body>
+
+<!-- ══ NAV ══ -->
+<nav class="d-nav">
+  <div class="d-nav-inner">
+    <a class="d-brand" href="index.html">
+      <svg class="d-brand-icon" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M11 2 C6.5 2 3 6 3 11 L3 13 L19 13 L19 11 C19 6 15.5 2 11 2Z" stroke="currentColor" stroke-width="1.5" fill="none"/>
+        <line x1="11" y1="2" x2="11" y2="13" stroke="currentColor" stroke-width="1"/>
+        <line x1="1" y1="16" x2="21" y2="16" stroke="currentColor" stroke-width="1.5"/>
+      </svg>
+      <span class="d-brand-name">Lorsain</span>
+    </a>
+    <div class="d-brand-sep"></div>
+    <div class="d-nav-links">
+      <a class="d-nav-link" href="index.html">
+        <svg class="d-nav-icon" viewBox="0 0 15 15" fill="none"><rect x="2" y="2" width="4.5" height="4.5" rx="0.5" stroke="currentColor" stroke-width="1.2"/><rect x="8.5" y="2" width="4.5" height="4.5" rx="0.5" stroke="currentColor" stroke-width="1.2"/><rect x="2" y="8.5" width="4.5" height="4.5" rx="0.5" stroke="currentColor" stroke-width="1.2"/><rect x="8.5" y="8.5" width="4.5" height="4.5" rx="0.5" stroke="currentColor" stroke-width="1.2"/></svg>
+        <span class="d-nav-text">Agenda</span>
+      </a>
+      <a class="d-nav-link active" href="assembly.html">
+        <svg class="d-nav-icon" viewBox="0 0 15 15" fill="none"><path d="M7.5 2 C4.5 2 2 4.5 2 7.5 L2 9 L13 9 L13 7.5 C13 4.5 10.5 2 7.5 2Z" stroke="currentColor" stroke-width="1.2" fill="none"/><line x1="7.5" y1="2" x2="7.5" y2="9" stroke="currentColor" stroke-width="0.8"/><line x1="1" y1="11" x2="14" y2="11" stroke="currentColor" stroke-width="1.2"/></svg>
+        <span class="d-nav-text">Assembly</span>
+      </a>
+      <a class="d-nav-link" href="profile.html"><svg class="d-nav-icon" viewBox="0 0 15 15" fill="none"><circle cx="7.5" cy="5" r="2.5" stroke="currentColor" stroke-width="1.2"/><path d="M2 13 C2 10.2 4.5 8 7.5 8 C10.5 8 13 10.2 13 13" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg><span class="d-nav-text">Profile</span></a>
+      <a class="d-nav-link" href="party.html"><svg class="d-nav-icon" viewBox="0 0 15 15" fill="none"><circle cx="7.5" cy="3.5" r="1.5" stroke="currentColor" stroke-width="1.2"/><circle cx="3" cy="11" r="1.5" stroke="currentColor" stroke-width="1.2"/><circle cx="12" cy="11" r="1.5" stroke="currentColor" stroke-width="1.2"/><line x1="7.5" y1="5" x2="3" y2="9.5" stroke="currentColor" stroke-width="1"/><line x1="7.5" y1="5" x2="12" y2="9.5" stroke="currentColor" stroke-width="1"/></svg><span class="d-nav-text">Party</span></a>
+      <a class="d-nav-link" href="elections.html"><svg class="d-nav-icon" viewBox="0 0 15 15" fill="none"><path d="M2 12 L5 7 L7.5 10 L10 5 L13 12" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" fill="none"/></svg><span class="d-nav-text">Elections</span></a>
+      <a class="d-nav-link" href="messages.html"><svg class="d-nav-icon" viewBox="0 0 15 15" fill="none"><rect x="1.5" y="3" width="12" height="9" rx="1" stroke="currentColor" stroke-width="1.2"/><path d="M1.5 4.5 L7.5 8.5 L13.5 4.5" stroke="currentColor" stroke-width="1.2" fill="none"/></svg><span class="d-nav-text">Messages</span></a>
+    </div>
+    <div class="d-player-pill">
+      <div class="d-player-portrait" style="background:#c94b4b">
+        <svg width="28" height="28" viewBox="0 0 28 28"><circle cx="14" cy="10" r="5.5" fill="rgba(255,255,255,0.82)"/><ellipse cx="14" cy="30" rx="10" ry="8" fill="rgba(255,255,255,0.72)"/></svg>
+      </div>
+      <div class="d-player-info"><span class="d-player-name">Elena Marik</span><span class="d-player-meta">LAB · C006 · Aurel</span></div>
+      <div class="d-player-status"></div>
+    </div>
+    <a class="d-nav-back" href="../index.html">← All Concepts</a>
+  </div>
+</nav>
+
+<main class="d-page">
+
+  <div class="d-page-title">
+    <p class="d-eyebrow">National Assembly of Terena · 48th Assembly, Third Session</p>
+    <h1>The Chamber</h1>
+    <p class="d-page-sub">420 seats · Majority: 211 · Speaker: Lord Emmett Grayne · Valen</p>
+  </div>
+
+  <!-- ══ HEMICYCLE STAGE — dominant centerpiece ══ -->
+  <div class="d-stage-wrap">
+    <div class="d-stage-header">
+      <span class="d-stage-title">National Assembly · Republic of Terena</span>
+      <span class="d-stage-session">48th Assembly · Third Session · Tue 14 January</span>
+    </div>
+
+    <div class="d-hemicycle-container">
+      <div id="hemicycle-main"></div>
+    </div>
+
+    <div class="d-stage-floor-arc"></div>
+    <div class="d-speaker-label">Speaker's Dais — Lord E. Grayne</div>
+
+    <div class="d-stage-majority">
+      <strong>211</strong> seats needed for majority ·
+      Current government bloc: <strong style="color:rgba(201,75,75,0.9)">Labour 128</strong> +
+      <strong style="color:rgba(94,156,104,0.9)">GRN 41</strong> +
+      <strong style="color:rgba(134,99,154,0.9)">PM 29</strong> = <strong>198</strong>
+      <span style="color:rgba(255,80,80,0.7)"> — 13 short of majority</span>
+    </div>
+
+    <div class="d-stage-legend" id="stage-legend"></div>
+  </div>
+
+  <!-- ══ SEAT BAR ══ -->
+  <div class="d-card" style="margin-bottom:16px;padding:12px 16px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+      <span style="font-size:0.72rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted)">Seat Composition</span>
+      <span style="font-size:0.72rem;color:var(--subtle)">420 total · majority line at 50%</span>
+    </div>
+    <div class="d-seat-bar" style="height:10px;border-radius:4px;position:relative" id="seat-bar-main"></div>
+    <div style="position:relative;margin-top:2px">
+      <div style="position:absolute;left:50%;transform:translateX(-50%);font-size:0.6rem;color:var(--muted)">211▲</div>
+    </div>
+    <div style="margin-top:16px" id="legend-full"></div>
+  </div>
+
+  <!-- ══ CURRENT BILL ══ -->
+  <div class="d-grid-70-30">
+
+    <div>
+      <!-- Bill vote meter -->
+      <div class="d-vote-meter">
+        <div class="d-vote-meter-title">National Infrastructure Renewal Act</div>
+        <div class="d-vote-meter-sub">
+          B-0247 · Sponsored by O. Veln (LAB) · Next reading: Tuesday 14 January, 14:00
+        </div>
+
+        <!-- Bill stages -->
+        <div class="d-bill-stages" id="bill-stages"></div>
+
+        <div style="font-size:0.82rem;color:var(--muted);margin-bottom:14px;line-height:1.6">
+          Authorises ₮14.8 billion for transport networks, energy grid renewal, and broadband expansion.
+          Includes devolved infrastructure grants and a contested <em>green infrastructure</em> amendment
+          currently under cross-party negotiation.
+        </div>
+
+        <!-- Vote projection bar -->
+        <div style="margin-bottom:12px">
+          <div style="display:flex;justify-content:space-between;font-size:0.75rem;color:var(--muted);margin-bottom:5px">
+            <span>Projected vote balance <span style="font-size:0.68rem">(estimates — imperfect information)</span></span>
+            <span style="font-size:0.68rem">60+ votes uncommitted</span>
+          </div>
+          <div class="d-vote-bar-wrap">
+            <div class="d-vote-bar-aye"  style="width:47%"></div>
+            <div class="d-vote-bar-nay"  style="width:38%"></div>
+            <div class="d-vote-line-majority"></div>
+          </div>
+          <div class="d-vote-counts">
+            <span class="d-vote-aye">~198 Aye</span>
+            <span>60+ uncommitted</span>
+            <span class="d-vote-nay">~162 Nay</span>
+          </div>
+        </div>
+
+        <!-- Party positions -->
+        <div class="d-party-positions" id="party-positions"></div>
+      </div>
+
+      <!-- Amendments -->
+      <div class="d-card d-card-teal" style="margin-top:0">
+        <div style="font-size:0.82rem;font-weight:700;color:var(--teal);margin-bottom:6px">🌿 Amendment Under Negotiation</div>
+        <div style="font-size:0.85rem;font-weight:600;color:var(--ink);margin-bottom:4px">Green Infrastructure Clause</div>
+        <div style="font-size:0.82rem;color:var(--muted);line-height:1.55">
+          Proposed by Reform Labour and supported in principle by Green Alliance: allocates 22% of infrastructure spend to renewable energy infrastructure.
+          Civic Reform's Delia Vasant has indicated CR can deliver <strong>18 additional votes</strong> if tabled before Tuesday.
+          Regional League may withdraw bloc support if amendment is not included.
+        </div>
+        <div style="display:flex;gap:8px;margin-top:10px">
+          <a href="messages.html" class="d-btn d-btn-primary d-btn-sm">Message Vasant</a>
+          <button class="d-btn d-btn-ghost d-btn-sm">View amendment text</button>
+          <button class="d-btn d-btn-ghost d-btn-sm">Raise in caucus</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right sidebar: Order Paper + calendar -->
+    <div>
+      <div class="d-section-head"><h3>Order Paper — Tue 14 Jan</h3></div>
+      <div class="d-card" style="margin-bottom:12px">
+        <div style="font-size:0.72rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);margin-bottom:10px">Current Business</div>
+        <div class="d-cal-strip">
+          <div class="d-cal-event" style="border-bottom:2px solid var(--rule-fine)">
+            <div class="d-cal-date"><strong>14:00</strong></div>
+            <div class="d-cal-body">
+              <div class="d-cal-title">Infrastructure Renewal Act — 2nd Reading Vote</div>
+              <div class="d-cal-type vote">VOTE</div>
+            </div>
+          </div>
+          <div class="d-cal-event">
+            <div class="d-cal-date"><strong>Wed</strong></div>
+            <div class="d-cal-body">
+              <div class="d-cal-title">Education Funding Supplementary</div>
+              <div class="d-cal-type debate">DEBATE</div>
+            </div>
+          </div>
+          <div class="d-cal-event">
+            <div class="d-cal-date"><strong>Thu</strong></div>
+            <div class="d-cal-body">
+              <div class="d-cal-title">Assembly Questions to Ministers</div>
+              <div class="d-cal-type questions">QUESTIONS</div>
+            </div>
+          </div>
+          <div class="d-cal-event">
+            <div class="d-cal-date"><strong>Mon</strong></div>
+            <div class="d-cal-body">
+              <div class="d-cal-title">Velmoor Trade Accord Ratification</div>
+              <div class="d-cal-type debate">DEBATE</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Active bills -->
+      <div class="d-section-head"><h3>Bills Active</h3></div>
+      <div class="d-card">
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div style="font-size:0.82rem;display:flex;justify-content:space-between;border-bottom:1px solid var(--rule-fine);padding-bottom:7px">
+            <span style="font-weight:600;color:var(--ink)">Infrastructure Renewal Act</span>
+            <span class="d-badge d-badge-warn">2nd Reading</span>
+          </div>
+          <div style="font-size:0.82rem;display:flex;justify-content:space-between;border-bottom:1px solid var(--rule-fine);padding-bottom:7px">
+            <span style="font-weight:600;color:var(--ink)">Education Funding Bill</span>
+            <span class="d-badge d-badge-muted">Committee</span>
+          </div>
+          <div style="font-size:0.82rem;display:flex;justify-content:space-between;border-bottom:1px solid var(--rule-fine);padding-bottom:7px">
+            <span style="font-weight:600;color:var(--ink)">Electoral Reform (Minor Parties)</span>
+            <span class="d-badge d-badge-muted">1st Reading</span>
+          </div>
+          <div style="font-size:0.82rem;display:flex;justify-content:space-between">
+            <span style="color:var(--muted)">+11 more bills in progress</span>
+            <a href="#" style="font-size:0.72rem;color:var(--teal)">View all →</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</main>
+
+<script src="../shared/chamber.js"></script>
+<script src="mock-data.js"></script>
+<script src="nav.js"></script>
+<script>
+// Main hemicycle — large, stage-like
+Chamber.renderHemicycle('#hemicycle-main', PARTIES, {
+  width: 700, height: 390, dotR: 4.5,
+  bgColor: 'transparent',
+  floorColor: 'rgba(255,255,255,0.08)',
+  glowParty: 'labour',
+});
+
+// Seat bar
+(function() {
+  const bar = document.getElementById('seat-bar-main');
+  if (!bar) return;
+  const total = PARTIES.reduce((s, p) => s + p.seats, 0);
+  bar.innerHTML = PARTIES.map(p => {
+    const pct = (p.seats / total * 100).toFixed(2);
+    return `<div class="d-seat-bar-seg" style="flex:0 0 ${pct}%;background:${p.color}" title="${p.name}: ${p.seats}"></div>`;
+  }).join('');
+})();
+
+// Stage legend
+Chamber.renderLegend('#stage-legend', PARTIES.filter(p => p.id !== 'ind'), {
+  textColor: 'rgba(255,255,255,0.55)',
+});
+
+// Full legend
+Chamber.renderLegend('#legend-full', PARTIES, { textColor: 'var(--muted)' });
+
+// Bill stages
+(function() {
+  const container = document.getElementById('bill-stages');
+  if (!container) return;
+  const stages = ['Introduction','1st Reading','2nd Reading','Committee','3rd Reading'];
+  const current = 2; // 0-indexed, so "2nd Reading" = index 2
+  container.innerHTML = stages.map((s, i) => {
+    const cls = i < current ? 'done' : i === current ? 'active' : '';
+    return `<div class="d-bill-stage ${cls}">
+      <div class="d-bill-stage-dot">${i < current ? '✓' : i + 1}</div>
+      <div class="d-bill-stage-label">${s}</div>
+    </div>`;
+  }).join('');
+})();
+
+// Party positions table
+(function() {
+  const container = document.getElementById('party-positions');
+  if (!container) return;
+  const positions = [
+    { party: 'labour',   color:'#c94b4b', name:'Labour',    whip:'Mandatory Aye',                votes:128, range:[118,128], pos:'support' },
+    { party: 'national', color:'#496f9d', name:'National',  whip:'Three-Line Oppose',            votes:104, range:[98,110],  pos:'oppose'  },
+    { party: 'civic',    color:'#d2a845', name:'Civic',     whip:'Free Vote (leaning oppose)',   votes:28,  range:[20,42],   pos:'mixed'   },
+    { party: 'greens',   color:'#5e9c68', name:'GRN',       whip:'Likely Aye',                   votes:38,  range:[36,41],   pos:'support' },
+    { party: 'regional', color:'#8b7655', name:'Regional',  whip:'Negotiating (amendment)',      votes:16,  range:[8,28],    pos:'mixed'   },
+    { party: 'peoples',  color:'#86639a', name:'PM',        whip:'Likely Aye',                   votes:26,  range:[22,29],   pos:'support' },
+    { party: 'ind',      color:'#777777', name:'Ind',       whip:'Unknown',                      votes:4,   range:[2,6],     pos:'mixed'   },
+  ];
+  container.innerHTML = `
+    <div style="font-size:0.72rem;font-weight:700;letter-spacing:0.07em;text-transform:uppercase;color:var(--muted);margin-bottom:8px">Party Positions</div>
+    ${positions.map(p => {
+      const tagClass = p.pos === 'support' ? 'd-whip-aye' : p.pos === 'oppose' ? 'd-whip-nay' : 'd-whip-mixed';
+      return `<div class="d-party-pos-row">
+        <div class="d-party-name-cell">
+          <div class="d-party-dot" style="background:${p.color}"></div>
+          <span>${p.name}</span>
+        </div>
+        <div style="font-size:0.78rem;color:var(--muted)">${p.whip}</div>
+        <span class="d-vote-range">${p.range[0]}–${p.range[1]}</span>
+        <span class="d-whip-tag ${tagClass}">${p.pos === 'support' ? '~ Aye' : p.pos === 'oppose' ? '~ Nay' : '~ Split'}</span>
+      </div>`;
+    }).join('')}`;
+})();
+</script>
+</body>
+</html>

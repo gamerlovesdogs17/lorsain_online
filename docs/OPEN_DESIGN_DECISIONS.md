@@ -21,41 +21,22 @@ When a decision is resolved:
 
 ### OD-VA1: Visual Direction
 
-**Status**: 🔴 **OPEN — BLOCKING Phase 1**  
-**Owner**: Human stakeholder (requires human design decision)  
-**Target resolution**: Before Phase 1 begins. **This is the most urgent decision.**  
-**Options**:
+**Status**: ~~Open~~ → ✅ **RESOLVED — APPROVED FOR PRODUCTION**  
+**Owner**: Human stakeholder  
+**Resolved**: **2026-12-11** — Concept D *Contemporary Political Strategy*  
+**Composition guidance**: ~60% Concept A editorial identity · ~25% Concept B institutional composition · ~15% Concept C character-centric interaction principles. Percentages are conceptual, not rigid.  
+**Rationale**: Independent review rendered all seven Concept D screens at four breakpoints (28 renders); all passed document-width checks. Stakeholder approved Concept D as the authoritative visual foundation. Do not develop alternative visual concepts.  
+**Production notes**: Use Concept D as a visual specification, not production code to copy. Establish one maintainable design system. Required corrections (mobile nav <390px, canon geography, dynamic dates, imperfect info, default portraits, font subsetting, privacy controls) are tracked in `docs/PHASE1_DEVELOPMENT_LOG.md`.
 
-| Option | Concept | Character | Best fit when |
-|---|---|---|---|
-| **Concept A** | Contemporary Editorial Politics | Clean editorial layouts; news-magazine typography; high-contrast clean UI | Priority is accessibility and broad appeal; inspired by The Guardian / election broadcast design |
-| **Concept B** | Immersive Institutional Strategy | Dark atmospheric UI; institutional gravitas; parchment and brass materials; CK3-adjacent aesthetic | Priority is immersion and world atmosphere; appeals to strategy/grand-strategy players |
-| **Concept C** | Modern Character-Centric Political Sim | Character-first layouts; portrait-driven cards; Suzerain-adjacent; warm palette | Priority is relationship and drama storytelling; appeals to narrative/RPG players |
-
-**What is the same across all three:** The underlying Terena world, all gameplay, all technical architecture, all screen inventory. Visual direction affects only colour tokens, typography, surface materials, and illustration style. No concept requires a different component structure.
-
-**Information needed**: Review the interactive prototypes in `prototypes/index.html`. Select A, B, or C. A hybrid (e.g., "Concept A colour palette with Concept B typography") is acceptable as a decision — write it down explicitly.
-
-**Resolution criterion**: Human stakeholder reviews all three prototypes and selects one (or specifies a hybrid). Design system tokens are updated to reflect the chosen direction before any Phase 1 screen is built.
-
-**Reference**: `prototypes/index.html` · DESIGN_SYSTEM_SPEC.md · VISUAL_REFERENCE_STUDY.md
+**Reference**: `prototypes/concept-d/` · `prototypes/index.html` · [VISUAL_DESIGN_CONCEPTS.md](VISUAL_DESIGN_CONCEPTS.md) · DESIGN_SYSTEM_SPEC.md
 
 ---
 
 ### OD-VA2: NPC Portrait Art Style
 
-**Status**: Open  
-**Owner**: Human stakeholder + art direction  
-**Target resolution**: Before Phase 1 portrait pipeline implementation  
-**Options**:
-- **Editorial illustrated busts** — semi-realistic, consistent with a news-magazine visual language (Concept A direction)
-- **Painterly character portraits** — more stylised, atmospheric (Concept B direction)
-- **Contemporary illustrated portraits** — flat-ish, character-forward (Concept C direction)
-- **Procedural CSS/SVG placeholders only** — ship with purely CSS-generated avatars for all NPCs; replace with real art in a later update
-
-**Lean toward**: Procedural CSS/SVG placeholders for Phase 1 (zero image requests, any art style can be dropped in later without architecture changes). The `PortraitSpec` schema from [LEGACY_REUSE_AUDIT.md §15](LEGACY_REUSE_AUDIT.md) defines the slot; the renderer is replaceable.
-
-**Information needed**: Decision on whether Phase 1 ships with real illustrated NPC art or CSS/SVG placeholders. If real art: art direction, artist brief, timeline, budget.
+**Status**: ~~Open~~ → ✅ **RESOLVED**  
+**Owner**: Human stakeholder + engineering  
+**Resolved**: **2026-12-11** — Lightweight party-colored CSS/SVG **default portraits** for all NPCs (no individual image downloads). Terminology: "default portrait" (not "generated NPC portrait"). Human players use the full upload → crop → WebP → moderation pipeline per [PORTRAIT_SYSTEM_DESIGN.md](PORTRAIT_SYSTEM_DESIGN.md).
 
 **Reference**: [PORTRAIT_SYSTEM_DESIGN.md](PORTRAIT_SYSTEM_DESIGN.md) · [PERFORMANCE_AND_BANDWIDTH_SPEC.md §4.4](PERFORMANCE_AND_BANDWIDTH_SPEC.md)
 
@@ -333,53 +314,26 @@ When a decision is resolved:
 
 ### OD-B01: Launch Feature Cut
 
-**Status**: Open  
-**Owner**: Human stakeholder  
-**Target resolution**: End of Phase 2 (before Phase 3 begins)  
-**Question**: What is the minimum feature set for a "Phase 1 launch" (closed alpha)? The [IMPLEMENTATION_ROADMAP.md](IMPLEMENTATION_ROADMAP.md) describes phases but the exact cut-line is a business decision.  
-**Options**:
-- **Conservative (Phase 1 only):** Account creation, character creation, portrait upload, NPC-dominant world, one election cycle, messaging, statements. No campaign actions or legislature.
-- **Standard (Phase 1 + Phase 2 MVP):** Everything above + campaign actions, STV election with human candidates, Assembly voting.
-- **Full (Phase 1–3 MVP):** Everything above + government formation, cabinet, coalition negotiation.
-
-**Lean toward**: Standard (Phase 1 + Phase 2 MVP). A political simulation without elections isn't compelling to invite testers to.
-
-**Resolution criterion**: Human stakeholder sets the launch scope before Phase 3 development begins.
+**Status**: ✅ **RESOLVED** — 2026-12-11  
+**Chosen**: **Phase 1 + Phase 2 MVP** (accounts, characters, portraits, home/shell, parties, messaging, elections/campaigning foundation, NPC coexistence — polished vertical slices through political community + elections). Legislature/government remain later phases per roadmap unless explicitly expanded.  
+**Owner**: Human stakeholder
 
 ---
 
 ### OD-B02: Repository Visibility
 
-**Status**: Open  
-**Owner**: Human stakeholder  
-**Target resolution**: Before first public mention of the project  
-**Options**:
-- **Private during development; public at launch** — standard indie game practice; prevents forks before the game has an identity
-- **Public from day one** — builds in public; community can follow along; risk of early fork
-- **Source-available (public source, restricted license)** — readable but not forkable; requires explicit license choice
-
-**Lean toward**: Private during development through Phase 4 (closed beta). Make public at or after open beta.
-
-**Resolution criterion**: Human stakeholder decision. No technical dependency — the repo structure is the same either way.
+**Status**: ✅ **RESOLVED** — 2026-12-11  
+**Chosen**: **Private during development**  
+**Owner**: Human stakeholder
 
 ---
 
 ### OD-B03: License
 
-**Status**: Open  
+**Status**: ✅ **RESOLVED** — 2026-12-11  
+**Chosen**: **Proprietary / All Rights Reserved** for application code and project materials in this repository.  
 **Owner**: Human stakeholder  
-**Target resolution**: Before public repository or public release  
-**Options**:
-- **Proprietary / All Rights Reserved** — maximum control; standard for a commercial game
-- **AGPL-3.0** — copyleft; anyone who runs a modified version must open-source it; protects against silent forks
-- **MIT** — permissive; anyone can fork freely; not typical for a commercial game
-- **Custom source-available license** (e.g., Business Source License 1.1) — public source, commercial use restricted for N years then converts to open source
-
-**Lean toward**: Proprietary for the application code (standard commercial game practice). Creative Commons for the worldbuilding content (Terena canon, Lorsain world data) could be considered separately.
-
-**Resolution criterion**: Human stakeholder decision; consult a lawyer before committing to any copyleft option.
-
-**Note**: Third-party reference game assets are not present in this repository and must not be included regardless of license choice.
+**Note**: Third-party reference game assets are not present and must not be included. Worldbuilding reuse from the original Lorsain project remains governed by that project's terms until explicitly relicensed.
 
 ---
 
@@ -395,6 +349,11 @@ When a decision is resolved:
 
 | ID | Decision | Chosen | Date |
 |---|---|---|---|
+| OD-VA1 | Visual direction | Concept D Contemporary Political Strategy — APPROVED for production | 2026-12-11 |
+| OD-VA2 | NPC portrait art | Default party-colored CSS/SVG placeholders (no per-NPC downloads) | 2026-12-11 |
+| OD-B01 | Launch feature cut | Phase 1 + Phase 2 MVP | 2026-12-11 |
+| OD-B02 | Repository visibility | Private during development | 2026-12-11 |
+| OD-B03 | License | Proprietary | 2026-12-11 |
 | — | Database engine | PostgreSQL 16 + Drizzle | Phase 0 planning |
 | — | Image format for portraits | WebP | Phase 0 planning |
 | — | Server-side image library | Sharp (Node.js / libvips) | Phase 0 planning |

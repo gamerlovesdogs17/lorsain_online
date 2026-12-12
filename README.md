@@ -38,13 +38,18 @@ All Phase 0 planning lives in [`docs/`](docs/):
 
 ## Visual prototypes
 
-Open [`prototypes/index.html`](prototypes/index.html) in a browser to compare three design directions:
+Open [`prototypes/index.html`](prototypes/index.html) in a browser.
 
-1. **Concept A — Contemporary editorial politics**
-2. **Concept B — Immersive institutional strategy**
-3. **Concept C — Modern character-centric political simulation**
+**Provisional direction:** [Concept D — Contemporary Political Strategy](prototypes/concept-d/) (synthesis of A/B/C). Review packet: [`docs/CONCEPT_D_REVIEW.md`](docs/CONCEPT_D_REVIEW.md). Screenshots: [`docs/qa/concept-d/`](docs/qa/concept-d/).
 
-Each concept includes Home, Politician profile, National Assembly, Party, and Elections screens.
+Archived explorations:
+
+1. Concept A — Contemporary editorial politics  
+2. Concept B — Immersive institutional strategy  
+3. Concept C — Modern character-centric political simulation  
+
+Concept D screens: Agenda, Assembly, Profile, Party, Elections, Messages, Character creation.  
+**Phase 1 production is blocked until Concept D is approved.**
 
 ## Relationship to the original project
 

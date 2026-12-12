@@ -1,0 +1,25 @@
+{
+  "name": "lorsain-online",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Persistent browser-based multiplayer political simulation — Republic of Terena.",
+  "license": "UNLICENSED",
+  "packageManager": "pnpm@9.15.9",
+  "type": "module",
+  "scripts": {
+    "dev": "pnpm --filter @lorsain/web dev",
+    "build": "pnpm -r run build",
+    "test": "pnpm -r run test",
+    "lint": "pnpm -r run lint",
+    "typecheck": "pnpm -r run typecheck",
+    "db:generate": "pnpm --filter @lorsain/db generate",
+    "db:migrate": "pnpm --filter @lorsain/db migrate",
+    "db:studio": "pnpm --filter @lorsain/db studio",
+    "seed": "pnpm --filter @lorsain/db seed",
+    "overflow:probe": "node scripts/overflow-probe.mjs",
+    "qa:concept-d": "node scripts/screenshot-concept-d.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
