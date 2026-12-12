@@ -1,7 +1,8 @@
-# Phase 6.1 Completion Report
+﻿# Phase 6.1 Completion Report
 
 **Baseline:** Phase 6 RC `cb70a2a`  
-**Final RC tip:** *(recorded in follow-up tip commit after this report lands)*  
+**Implementation tip:** `8daca92`  
+**Final RC tip:** `b649e5d`  
 **Deploy:** Not performed (per mandate).
 
 ## Requirement status
