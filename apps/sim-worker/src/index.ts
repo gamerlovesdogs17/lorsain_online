@@ -513,7 +513,6 @@ async function processExecutiveMaintenance() {
     if (initiator) {
       const r = await npcIntroducePriorityBill(db, {
         politicianId: initiator,
-        title: `NPC Legislative Priority ${new Date().toISOString().slice(0, 10)}`,
       });
       if (r.ok) npcBills = 1;
     }

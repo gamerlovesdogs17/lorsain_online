@@ -156,7 +156,7 @@ export default async function BillDetailPage({ params }: Params) {
                       {p.provisionId && p.optionId ? (
                         <>
                           <code>{p.provisionId}</code> → <code>{p.optionId}</code>
-                          {p.label ? ` — ${p.label}` : ""}
+                          {p.label ? ` - ${p.label}` : ""}
                           {p.change ? `. ${p.change}` : p.note ? `. ${p.note}` : ""}
                         </>
                       ) : (

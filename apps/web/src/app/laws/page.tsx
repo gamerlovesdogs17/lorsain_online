@@ -42,7 +42,7 @@ export default async function LawsPage() {
                   <strong>{p.currentLawLabel}</strong>
                   <div style={{ fontSize: "0.85rem", color: "var(--color-text-muted)" }}>
                     {op.label}
-                    {op.founding ? " (founding)" : op.lawTitle ? ` — ${op.lawTitle}` : ""}
+                    {op.founding ? " (founding)" : op.lawTitle ? ` - ${op.lawTitle}` : ""}
                   </div>
                 </li>
               );

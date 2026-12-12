@@ -1,0 +1,20 @@
+{
+  "generatedAt": "2026-12-12T15:59:49.703Z",
+  "base": "http://127.0.0.1:3010",
+  "manifest": [
+    {
+      "route": "/assembly",
+      "viewport": "1440x900",
+      "file": "docs/qa/phase5b1/assembly-chamber-1440x900.png",
+      "centerSeatLabelPresent": false,
+      "speakerDaisPresent": false
+    },
+    {
+      "route": "/assembly",
+      "viewport": "390x844",
+      "file": "docs/qa/phase5b1/assembly-chamber-390x844.png",
+      "centerSeatLabelPresent": false,
+      "speakerDaisPresent": false
+    }
+  ]
+}

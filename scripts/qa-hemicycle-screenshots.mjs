@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/** Desktop + mobile Assembly chamber screenshots after hemicycle visual correction. */
+/** Desktop + mobile Assembly chamber screenshots for Phase 5B.1 visual QA. */
 import { chromium } from "playwright";
 import fs from "node:fs";
 import path from "node:path";
@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const BASE = process.env.E2E_BASE_URL ?? "http://127.0.0.1:3010";
-const outDir = path.join(root, "docs", "qa", "phase2", "final", "screenshots");
+const outDir = path.join(root, "docs", "qa", "phase5b1");
 fs.mkdirSync(outDir, { recursive: true });
 
 const viewports = [
@@ -38,8 +38,8 @@ for (const vp of viewports) {
 }
 
 fs.writeFileSync(
-  path.join(outDir, "..", "hemicycle-correction-manifest.json"),
-  JSON.stringify({ generatedAt: new Date().toISOString(), manifest }, null, 2),
+  path.join(outDir, "hemicycle-manifest.json"),
+  JSON.stringify({ generatedAt: new Date().toISOString(), base: BASE, manifest }, null, 2),
 );
 await browser.close();
 console.log("Wrote", outDir);

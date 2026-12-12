@@ -58,7 +58,7 @@ export function AmendmentProposePanel({
       {subjects.map((s) => (
         <section key={s.id} className="lo-card">
           <h2 style={{ fontSize: "1rem" }}>
-            {s.articleId.replace(/_/g, " ")} — {s.subject}
+            {s.articleId.replace(/_/g, " ")} · {s.subject}
           </h2>
           <ul style={{ margin: 0, paddingLeft: 18 }}>
             {s.alternatives.map((a) => (

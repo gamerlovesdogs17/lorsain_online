@@ -206,13 +206,13 @@ export function StatisticsPanel({ baseline }: Props) {
                     label: LABELS[indicator]?.label ?? indicator,
                     value: last?.value ?? Number.NaN,
                     unit: "index",
-                    gameDate: last?.gameDate ?? "—",
+                    gameDate: last?.gameDate ?? "-",
                   };
                 })
             ).map((r) => (
               <tr key={r.indicator}>
                 <td>{r.label}</td>
-                <td>{Number.isFinite(r.value) ? r.value.toFixed(1) : "—"}</td>
+                <td>{Number.isFinite(r.value) ? r.value.toFixed(1) : "-"}</td>
                 <td>{r.unit}</td>
                 <td>{r.gameDate}</td>
               </tr>

@@ -48,7 +48,7 @@ export default async function ConstitutionAmendmentsPage() {
           <ul style={{ margin: 0, paddingLeft: 18, fontSize: "0.85rem" }}>
             {state.proposals.map((p) => (
               <li key={p.id}>
-                {p.title} — {p.status}
+                {p.title} - {p.status}
               </li>
             ))}
           </ul>
