@@ -10,7 +10,7 @@ Comparison of the original Lorsain package vs multiplayer Wave B implementation.
 | Category browse + current law display | Implemented (`/laws`, `/assembly/bills/new`) |
 | Bill drafting from catalogue options | Implemented |
 | Catalogue-backed NPC legislation | Adapted (seeded pick from catalogue; no paid AI) |
-| Soft/hard constitutionality assessment | Implemented (founding-order assessor on introduce; hard reject when unavailable) |
+| Soft/hard constitutionality assessment | Implemented (founding-order assessor on introduce and amend; hard reject when unavailable) |
 | Full amendment procedure from `procedure.ts` | Adapted (existing multiplayer amendment APIs retained; catalogue deltas accepted) |
 | Sequential public bill numbers | Implemented (`B-YYYY-NNN`) |
 

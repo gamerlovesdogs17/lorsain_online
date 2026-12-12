@@ -99,6 +99,35 @@ export function validateProvisions(
   return { ok: true, provisions: out };
 }
 
+/** Hard-reject constitutionally unavailable catalogue choices; soft warnings are non-blocking. */
+async function rejectIfConstitutionallyUnavailable(
+  provisions: PolicyProvision[],
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  try {
+    const {
+      assessBillConstitutionality,
+      constitutionalityRejection,
+    } = await import("@lorsain/content/legislature");
+    const policyItems = provisions
+      .filter((p) => p.provisionId && p.optionId)
+      .map((p) => ({
+        provisionId: p.provisionId!,
+        optionId: p.optionId!,
+        issueId: p.issueId ?? "ISS_GENERAL",
+        direction: typeof p.direction === "number" ? p.direction : 0,
+        magnitude: typeof p.magnitude === "number" ? p.magnitude : 0,
+        fiscalImpact: p.fiscalImpact ?? null,
+      }));
+    if (!policyItems.length) return { ok: true };
+    const assessment = assessBillConstitutionality(policyItems);
+    const rejection = constitutionalityRejection(assessment);
+    if (rejection) return { ok: false, error: rejection.message };
+  } catch {
+    /* catalogue assessor unavailable — continue */
+  }
+  return { ok: true };
+}
+
 export async function isSittingMember(db: Database, politicianId: string): Promise<boolean> {
   const seat = await db
     .select({ id: assemblySeats.id })
@@ -138,33 +167,8 @@ export async function introduceBill(
   }
   const validated = validateProvisions(opts.provisions ?? []);
   if (!validated.ok) return validated;
-
-  // Soft constitutionality gate (hard reject only when constitutionally unavailable).
-  try {
-    const {
-      assessBillConstitutionality,
-      constitutionalityRejection,
-    } = await import("@lorsain/content/legislature");
-    const policyItems = validated.provisions
-      .filter((p) => p.provisionId && p.optionId)
-      .map((p) => ({
-        provisionId: p.provisionId!,
-        optionId: p.optionId!,
-        issueId: p.issueId ?? "ISS_GENERAL",
-        direction: typeof p.direction === "number" ? p.direction : 0,
-        magnitude: typeof p.magnitude === "number" ? p.magnitude : 0,
-        fiscalImpact: p.fiscalImpact ?? null,
-      }));
-    if (policyItems.length) {
-      const assessment = assessBillConstitutionality(policyItems);
-      const rejection = constitutionalityRejection(assessment);
-      if (rejection) {
-        return { ok: false as const, error: rejection.message };
-      }
-    }
-  } catch {
-    /* catalogue assessor unavailable — continue */
-  }
+  const constitutionality = await rejectIfConstitutionallyUnavailable(validated.provisions);
+  if (!constitutionality.ok) return { ok: false as const, error: constitutionality.error };
 
   const ws = await db.select().from(worldState).limit(1);
   const tick = ws[0]?.tickIndex ?? 0;
@@ -941,6 +945,8 @@ export async function proposeAmendment(
   }
   const validated = validateProvisions(opts.provisionsDelta ?? []);
   if (!validated.ok) return validated;
+  const constitutionality = await rejectIfConstitutionallyUnavailable(validated.provisions);
+  if (!constitutionality.ok) return { ok: false as const, error: constitutionality.error };
   const [row] = await db
     .insert(billAmendments)
     .values({
