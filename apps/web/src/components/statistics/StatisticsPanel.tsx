@@ -209,9 +209,16 @@ function Sparkline({
   const endLabel = formatPoliticalDate(points.at(-1)!.gameDate);
   let scenarioX: number | null = null;
   if (scenarioStartDate) {
-    const idx = points.findIndex(
-      (p) => p.gameDate >= scenarioStartDate || p.source === "canonical_baseline" || p.source === "simulation",
-    );
+    // Prefer the playable world date, then canonical baseline — never a stray future stub.
+    let idx = points.findIndex((p) => p.gameDate === scenarioStartDate);
+    if (idx < 0) {
+      idx = points.findIndex((p) => p.source === "canonical_baseline");
+    }
+    if (idx < 0) {
+      idx = points.findIndex(
+        (p) => p.gameDate >= scenarioStartDate && p.source !== "scenario_history",
+      );
+    }
     if (idx >= 0) scenarioX = xAt(idx);
   }
   return (

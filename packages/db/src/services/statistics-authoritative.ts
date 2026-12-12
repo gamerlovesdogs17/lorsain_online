@@ -14,6 +14,12 @@ import {
   type ServiceOutcomes,
 } from "@lorsain/sim-core/economy";
 
+import {
+  SCENARIO_HISTORY_CALIBRATION_VERSION,
+  SCENARIO_HISTORY_MONTHS_DEFAULT,
+  buildCalibratedHistoryMonths,
+} from "./scenario-history-calibration";
+
 /**
  * Observation provenance (`source` column):
  * - `canonical_baseline` — scenario start snapshot
@@ -21,7 +27,7 @@ import {
  * - `simulation` — live multiplayer monthly advances
  */
 const SCENARIO_HISTORY_SOURCE = "scenario_history";
-const SCENARIO_HISTORY_MONTHS = 36;
+const SCENARIO_HISTORY_MONTHS = SCENARIO_HISTORY_MONTHS_DEFAULT;
 
 const NATIONAL_INDICATORS: Array<{
   indicator: string;
@@ -366,17 +372,14 @@ function addGameMonths(iso: string, delta: number): string {
   return `${String(ny).padStart(4, "0")}-${String(nm).padStart(2, "0")}-01`;
 }
 
-/** Blend count for terminal reconciliation toward the playable baseline. */
-const HISTORY_BLEND_MONTHS = 6;
-
 /**
- * Pure helper: linearly blend scenario-history values toward a terminal target
- * over the last `blendMonths` points so the playable start is continuous.
+ * Pure helper retained for Phase 7 diagnostics / regression comparison only.
+ * Phase 7.1 uses calibrated runtime trajectories instead of indicator blending.
  */
 export function blendHistoryTowardTerminal(
   points: Array<{ gameDate: string; value: number }>,
   terminalValue: number,
-  blendMonths = HISTORY_BLEND_MONTHS,
+  blendMonths = 6,
 ): Array<{ gameDate: string; value: number }> {
   if (!points.length) return points;
   const n = points.length;
@@ -390,18 +393,17 @@ export function blendHistoryTowardTerminal(
 }
 
 /**
- * Seed ~36 months of modeled pre-launch chart history via processEconomyMonth.
- * Retained permanently and labeled `scenario_history` (not live multiplayer events).
- * Does not mutate world economyRuntime or calendar ticks.
- *
- * Terminal reconciliation: the last HISTORY_BLEND_MONTHS are blended toward the
- * canonical playable baseline so charts do not jump at scenario start. The
- * authoritative start remains `canonical_baseline` / live economyRuntime.
+ * Seed / refresh modeled pre-launch chart history.
+ * Uses a calibrated economy-runtime path that terminates at the authoritative
+ * playable baseline. Idempotent via metadata calibration version — never
+ * mutates `simulation` or `canonical_baseline` rows.
  */
 export async function ensureScenarioHistoryCharts(db: Database) {
   const [ws] = await db.select().from(worldState).limit(1);
-  if (!ws) return { seeded: 0 };
+  if (!ws) return { seeded: 0, rewritten: false };
 
+  const meta = readMeta(ws.metadata);
+  const currentVersion = Number(meta.scenarioHistoryCalibrationVersion ?? 0);
   const existing = await db
     .select({ id: statisticObservations.id })
     .from(statisticObservations)
@@ -414,113 +416,97 @@ export async function ensureScenarioHistoryCharts(db: Database) {
     )
     .limit(1);
 
-  let seeded = 0;
-  if (!existing[0]) {
-    const startDate = addGameMonths(ws.gameDate, -(SCENARIO_HISTORY_MONTHS + 1));
-    const scen = scenario();
-    let runtime = economyRuntimeFromScenario(scen);
-    let gameDate = startDate;
-    const allRows: ObservationRow[] = [];
+  if (existing[0] && currentVersion >= SCENARIO_HISTORY_CALIBRATION_VERSION) {
+    return { seeded: 0, replaced: false };
+  }
 
-    for (let t = 1; t <= SCENARIO_HISTORY_MONTHS; t++) {
-      gameDate = addGameMonths(gameDate, 1);
-      const rng = makeSeededRng(`scenario-history:${ws.id}:${t}`);
-      const step = processEconomyMonth({
-        runtime,
-        scenario: scen,
+  // Rewrite only scenario_history when upgrading methodology or first seed.
+  // Also drop orphaned future-dated simulation stubs beyond the playable start
+  // that distort chart axes (QA fixture residue) — never deletes dates <= gameDate.
+  if (existing[0] || currentVersion < SCENARIO_HISTORY_CALIBRATION_VERSION) {
+    await db
+      .delete(statisticObservations)
+      .where(eq(statisticObservations.source, SCENARIO_HISTORY_SOURCE));
+    await db.execute(sql`
+      delete from statistic_observations
+      where source = 'simulation'
+        and geography_level = 'national'
+        and game_date > ${ws.gameDate}
+    `);
+  }
+
+  const runtime = ensureRuntime(meta);
+  const policyState = (meta.policyState ?? {}) as Record<string, number>;
+  const scen = scenario();
+  const months = buildCalibratedHistoryMonths({
+    terminal: runtime,
+    annualTrend: scen.nationalAnnualTrend,
+    months: SCENARIO_HISTORY_MONTHS,
+    seed: String(ws.id),
+    policyState,
+  });
+
+  const startDate = addGameMonths(ws.gameDate, -(SCENARIO_HISTORY_MONTHS + 1));
+  const allRows: ObservationRow[] = [];
+  for (const month of months) {
+    const gameDate = addGameMonths(startDate, month.monthIndex);
+    allRows.push(
+      ...buildObservationRows({
+        runtime: month.runtime,
+        services: month.services,
         gameDate,
-        rng,
-        pendingPolicy: [],
-        policyState: {},
-      });
-      runtime = step.runtime;
-      const rows = buildObservationRows({
-        runtime,
-        services: step.services,
-        gameDate,
-        tickIndex: -t,
+        tickIndex: -month.monthIndex,
         source: SCENARIO_HISTORY_SOURCE,
-      });
-      allRows.push(...rows);
-    }
+      }),
+    );
+  }
 
-    if (allRows.length) {
-      const CHUNK = 400;
-      for (let i = 0; i < allRows.length; i += CHUNK) {
-        await db.insert(statisticObservations).values(allRows.slice(i, i + CHUNK)).onConflictDoNothing();
-      }
-      seeded = allRows.length;
+  if (allRows.length) {
+    const CHUNK = 400;
+    for (let i = 0; i < allRows.length; i += CHUNK) {
+      await db.insert(statisticObservations).values(allRows.slice(i, i + CHUNK)).onConflictDoNothing();
     }
   }
 
-  await reconcileScenarioHistoryTerminal(db);
-  return { seeded };
+  // Playable-start snapshot from the same terminal runtime + rolling history as
+  // the final pre-start month, so rate indicators stay continuous.
+  const finalMonth = months.at(-1);
+  if (finalMonth) {
+    await db.execute(sql`
+      delete from statistic_observations
+      where game_date = ${ws.gameDate}
+        and geography_level = 'national'
+        and source in ('canonical_baseline', 'simulation')
+    `);
+    const baselineRows = buildObservationRows({
+      runtime: finalMonth.runtime,
+      services: finalMonth.services,
+      gameDate: ws.gameDate,
+      tickIndex: Number(ws.tickIndex),
+      source: "canonical_baseline",
+    });
+    if (baselineRows.length) {
+      await db.insert(statisticObservations).values(baselineRows).onConflictDoNothing();
+    }
+  }
+
+  const nextMeta = {
+    ...meta,
+    scenarioHistoryCalibrationVersion: SCENARIO_HISTORY_CALIBRATION_VERSION,
+    scenarioHistoryCalibratedAt: new Date().toISOString(),
+  };
+  await db.update(worldState).set({ metadata: nextMeta }).where(eq(worldState.id, ws.id));
+
+  return { seeded: allRows.length, replaced: Boolean(existing[0]) };
 }
 
 /**
- * Additive repair: rewrite only `scenario_history` national observations in the
- * final blend window so they converge on the playable baseline values.
- * Never mutates `simulation` or player-generated outcomes.
+ * @deprecated Phase 7 blend repair. Phase 7.1 calibration rewrites history via
+ * ensureScenarioHistoryCharts; this no-ops when calibration version is current.
  */
 export async function reconcileScenarioHistoryTerminal(db: Database) {
-  const [ws] = await db.select().from(worldState).limit(1);
-  if (!ws) return { updated: 0 };
-
-  const meta = readMeta(ws.metadata);
-  const runtime = ensureRuntime(meta);
-  const policyState = (meta.policyState ?? {}) as Record<string, number>;
-  const services = deriveServiceOutcomes(runtime.national, policyState);
-  const targetRows = buildObservationRows({
-    runtime,
-    services,
-    gameDate: ws.gameDate,
-    tickIndex: Number(ws.tickIndex),
-    source: "canonical_baseline",
-  }).filter((r) => r.geographyLevel === "national" && r.geographyId === "TER");
-
-  const targetByIndicator = new Map(targetRows.map((r) => [r.indicator, Number(r.value)]));
-  const blendStart = addGameMonths(ws.gameDate, -HISTORY_BLEND_MONTHS);
-
-  const history = await db
-    .select()
-    .from(statisticObservations)
-    .where(
-      and(
-        eq(statisticObservations.source, SCENARIO_HISTORY_SOURCE),
-        eq(statisticObservations.geographyLevel, "national"),
-        eq(statisticObservations.geographyId, "TER"),
-      ),
-    )
-    .orderBy(asc(statisticObservations.gameDate), asc(statisticObservations.tickIndex));
-
-  const byIndicator = new Map<string, typeof history>();
-  for (const row of history) {
-    if (row.gameDate < blendStart || row.gameDate >= ws.gameDate) continue;
-    const list = byIndicator.get(row.indicator) ?? [];
-    list.push(row);
-    byIndicator.set(row.indicator, list);
-  }
-
-  let updated = 0;
-  for (const [indicator, rows] of byIndicator) {
-    const terminal = targetByIndicator.get(indicator);
-    if (terminal == null || !Number.isFinite(terminal)) continue;
-    const blended = blendHistoryTowardTerminal(
-      rows.map((r) => ({ gameDate: r.gameDate, value: Number(r.value) })),
-      terminal,
-    );
-    for (let i = 0; i < rows.length; i++) {
-      const next = blended[i]!;
-      const row = rows[i]!;
-      if (Math.abs(Number(row.value) - next.value) < 1e-6) continue;
-      await db
-        .update(statisticObservations)
-        .set({ value: String(next.value) })
-        .where(eq(statisticObservations.id, row.id));
-      updated += 1;
-    }
-  }
-  return { updated };
+  const result = await ensureScenarioHistoryCharts(db);
+  return { updated: result.seeded, replaced: result.replaced };
 }
 
 /** Seed baseline observations once for the current game date if none exist. */
@@ -554,6 +540,14 @@ export async function ensureBaselineStatistics(db: Database) {
     });
 
     await db.transaction(async (tx) => {
+      // Pre-launch residue: a simulation row at the playable start date is not
+      // an authoritative player outcome — replace with canonical_baseline.
+      await tx.execute(sql`
+        delete from statistic_observations
+        where source = 'simulation'
+          and game_date = ${ws.gameDate}
+          and geography_level = 'national'
+      `);
       if (rows.length) {
         await tx.insert(statisticObservations).values(rows).onConflictDoNothing();
       }
