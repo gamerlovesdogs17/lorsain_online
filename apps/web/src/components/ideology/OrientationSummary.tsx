@@ -19,8 +19,19 @@ export function OrientationSummary({ positions, orientations, compact = false }:
         <div key={row.id} className="lo-orient-row">
           <div className="lo-orient-main">
             <span className="lo-orient-dim">{row.name}</span>
-            <span className="lo-orient-label">{row.label}</span>
+            <span className="lo-orient-label">
+              {row.label}
+              {row.provisional ? (
+                <span className="lo-muted" style={{ fontWeight: 400 }}>
+                  {" "}
+                  · provisional
+                </span>
+              ) : null}
+            </span>
             <span className="lo-orient-score lo-tabular">{formatSignedDisplay(row.display)}</span>
+            <span className="lo-muted lo-tabular" style={{ fontSize: "0.8rem" }}>
+              {row.coverage.set}/{row.coverage.total}
+            </span>
           </div>
           {!compact ? <p className="lo-orient-explain">{row.explanation}</p> : null}
         </div>

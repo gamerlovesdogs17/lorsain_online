@@ -16,12 +16,61 @@ export type BroadDimensionId = "economic" | "social" | "foreign" | "institutiona
 export type BroadOrientation = {
   id: BroadDimensionId;
   name: string;
-  /** Internal −1..+1 average (null if no positions set) */
+  /** Internal −1..+1 average (null if insufficient coverage) */
   value: number | null;
   display: number | null;
   label: string;
   explanation: string;
+  /** How many weighted issues are set vs expected for this dimension. */
+  coverage: { set: number; total: number };
+  /**
+   * True when some positions exist but coverage is below the dimension threshold.
+   * Provisional labels must not be treated as settled classifications.
+   */
+  provisional: boolean;
 };
+
+/**
+ * Minimum fraction of weighted issues that must be set before a dimension is
+ * considered established (not provisional / not "not enough").
+ *
+ * Documented Phase 6.1 thresholds:
+ * - economic: ≥50% of weighted issues (typically 3 of 6)
+ * - social: ≥2 of 3
+ * - foreign: ≥2 of 3
+ * - institutional: ≥2 of 4
+ */
+export const ORIENTATION_COVERAGE_THRESHOLDS: Record<BroadDimensionId, { minSet: number; minFraction: number }> = {
+  economic: { minSet: 3, minFraction: 0.5 },
+  social: { minSet: 2, minFraction: 0.5 },
+  foreign: { minSet: 2, minFraction: 0.5 },
+  institutional: { minSet: 2, minFraction: 0.5 },
+};
+
+/**
+ * Central direction map: multiply the stored issue value by this sign when
+ * contributing to a broad dimension. Positive means the issue's +pole pulls
+ * toward the dimension's positive (reform / progressive / left / hard-deterrent)
+ * end of the orientation scale.
+ *
+ * Canonical audits (Phase 6.1):
+ * - ISS_EXEC: + = greater presidential discretion → centralized executive → invert on institutional
+ * - ISS_POLICING: + = punitive → traditionalist social → invert on social
+ * - ISS_TRADE: + = protection → contributes toward interventionist/left economic (no invert)
+ * - ISS_DECENT: + = provincial autonomy → reform/decentralized institutional (no invert)
+ * - All others: stored +pole aligns with the positive orientation pole for their dimension
+ */
+export const ISSUE_ORIENTATION_SIGN: Partial<
+  Record<string, Partial<Record<BroadDimensionId, number>>>
+> = {
+  ISS_POLICING: { social: -1 },
+  ISS_EXEC: { institutional: -1 },
+};
+
+export function orientationSign(issueId: string, dimension: BroadDimensionId): number {
+  const s = ISSUE_ORIENTATION_SIGN[issueId]?.[dimension];
+  return s == null || !Number.isFinite(s) ? 1 : s;
+}
 
 /** Display = internal × 10. Does not mutate stored precision. */
 export function toDisplayScale(internal: number): number {
@@ -366,47 +415,70 @@ export const BROAD_DIMENSIONS: {
   },
 ];
 
-/** Social axis: ISS_POLICING is inverted so high punitive values pull toward traditionalist. */
-const SOCIAL_INVERT = new Set(["ISS_POLICING"]);
-
 export function deriveBroadOrientations(
   positions: Record<string, number | null | undefined>,
 ): BroadOrientation[] {
   return BROAD_DIMENSIONS.map((dim) => {
+    const weightEntries = Object.entries(dim.weights).filter(([, w]) => (w ?? 0) > 0);
+    const total = weightEntries.length;
     let num = 0;
     let den = 0;
-    for (const [issueId, w] of Object.entries(dim.weights)) {
+    let set = 0;
+    for (const [issueId, w] of weightEntries) {
       const raw = positions[issueId];
       if (raw == null || !Number.isFinite(raw)) continue;
-      const v = SOCIAL_INVERT.has(issueId) && dim.id === "social" ? -Number(raw) : Number(raw);
-      num += v * (w ?? 0);
+      set += 1;
+      const sign = orientationSign(issueId, dim.id);
+      num += Number(raw) * sign * (w ?? 0);
       den += w ?? 0;
     }
-    if (den <= 0) {
+
+    const threshold = ORIENTATION_COVERAGE_THRESHOLDS[dim.id];
+    const fractionOk = total > 0 && set / total >= threshold.minFraction;
+    const countOk = set >= threshold.minSet;
+    const established = set > 0 && fractionOk && countOk;
+    const provisional = set > 0 && !established;
+
+    if (set === 0 || den <= 0) {
       return {
         id: dim.id,
         name: dim.name,
         value: null,
         display: null,
         label: "Not enough positions set",
-        explanation: "Set detailed issue positions to derive this orientation.",
+        explanation: `Set at least ${threshold.minSet} of ${total} ${dim.name.toLowerCase()} issues (missing values are not treated as neutral).`,
+        coverage: { set, total },
+        provisional: false,
       };
     }
+
     const value = Math.max(-1, Math.min(1, num / den));
-    const band = dim.orientations.find((o) => value <= o.max) ?? dim.orientations[dim.orientations.length - 1]!;
+    const band =
+      dim.orientations.find((o) => value <= o.max) ?? dim.orientations[dim.orientations.length - 1]!;
+    const baseLabel = band.label;
     return {
       id: dim.id,
       name: dim.name,
       value,
       display: toDisplayScale(value),
-      label: band.label,
-      explanation: band.explanation,
+      label: provisional ? `Provisional ${baseLabel}` : baseLabel,
+      explanation: provisional
+        ? `${band.explanation} Based on ${set} of ${total} positions — provisional until coverage reaches ${threshold.minSet}.`
+        : band.explanation,
+      coverage: { set, total },
+      provisional,
     };
   });
 }
 
-/** Preset that fills all 16 issues from a broad-dimension target vector (−1..+1). */
-export function positionsFromBroadPreset(preset: Partial<Record<BroadDimensionId, number>>): Record<string, number> {
+/**
+ * Preset that fills issues from a broad-dimension target vector (−1..+1).
+ * Uses the same ISSUE_ORIENTATION_SIGN map as deriveBroadOrientations so presets
+ * and summaries cannot diverge on direction.
+ */
+export function positionsFromBroadPreset(
+  preset: Partial<Record<BroadDimensionId, number>>,
+): Record<string, number> {
   const out: Record<string, number> = {};
   for (const issue of CANON_ISSUES) {
     const dims = issueDimensionToBroad(issue);
@@ -415,8 +487,8 @@ export function positionsFromBroadPreset(preset: Partial<Record<BroadDimensionId
     for (const d of dims) {
       const v = preset[d];
       if (v == null || !Number.isFinite(v)) continue;
-      const adj = SOCIAL_INVERT.has(issue.id) && d === "social" ? -v : v;
-      acc += adj;
+      // Inverse of orientation contribution: stored = target * sign
+      acc += v * orientationSign(issue.id, d);
       n += 1;
     }
     if (n > 0) out[issue.id] = Math.max(-1, Math.min(1, acc / n));

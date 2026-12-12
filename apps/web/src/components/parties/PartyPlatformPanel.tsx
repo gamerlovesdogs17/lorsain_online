@@ -38,18 +38,30 @@ export function PartyPlatformPanel({
   }, [platform]);
 
   const onSave = useCallback(
-    async (next: Record<string, number>) => {
+    async (next: Record<string, number | null>) => {
       setMsg(null);
+      // Party platforms currently require a numeric position per issue; skip clears.
+      const positions: Record<string, number> = {};
+      for (const [issueId, v] of Object.entries(next)) {
+        if (v == null || !Number.isFinite(v)) continue;
+        positions[issueId] = v;
+      }
       const res = await fetch(`/api/parties/${partyId}/platform`, {
         method: "PUT",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ positions: next }),
+        body: JSON.stringify({ positions }),
       });
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
         return { ok: false as const, error: String(err.error ?? "Could not update the platform.") };
       }
-      setPlatform(Object.entries(next).map(([issueId, position]) => ({ issueId, position, summary: null })));
+      setPlatform((prev) => {
+        const byId = new Map(prev.map((r) => [r.issueId, r]));
+        for (const [issueId, position] of Object.entries(positions)) {
+          byId.set(issueId, { issueId, position, summary: byId.get(issueId)?.summary ?? null });
+        }
+        return Array.from(byId.values());
+      });
       setMsg("Official platform updated.");
       return { ok: true as const };
     },

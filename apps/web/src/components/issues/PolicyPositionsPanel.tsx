@@ -10,6 +10,7 @@ export function PolicyPositionsPanel() {
   const [partyPreset, setPartyPreset] = useState<Record<string, number> | null>(null);
   const [ready, setReady] = useState(false);
   const [blocked, setBlocked] = useState(false);
+  const [penaltyEnabled, setPenaltyEnabled] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -38,6 +39,14 @@ export function PolicyPositionsPanel() {
           }
           if (!cancelled) setPartyPreset(Object.keys(preset).length ? preset : null);
         }
+
+        // World UX flags (public read via world state if exposed; else default false)
+        const world = await fetch("/api/world/ux-flags")
+          .then((r) => (r.ok ? r.json() : null))
+          .catch(() => null);
+        if (!cancelled && world?.personalIdeologyChangePenaltyEnabled === true) {
+          setPenaltyEnabled(true);
+        }
       } catch {
         if (!cancelled) setBlocked(true);
       }
@@ -47,7 +56,7 @@ export function PolicyPositionsPanel() {
     };
   }, []);
 
-  const onSave = useCallback(async (next: Record<string, number>) => {
+  const onSave = useCallback(async (next: Record<string, number | null>) => {
     const res = await fetch("/api/politicians/me/positions", {
       method: "PUT",
       headers: { "content-type": "application/json" },
@@ -57,7 +66,14 @@ export function PolicyPositionsPanel() {
       const err = await res.json().catch(() => ({}));
       return { ok: false as const, error: String(err.error ?? "Save failed") };
     }
-    setPositions(next);
+    setPositions((prev) => {
+      const merged = { ...prev };
+      for (const [id, v] of Object.entries(next)) {
+        if (v == null) delete merged[id];
+        else merged[id] = v;
+      }
+      return merged;
+    });
     return { ok: true as const };
   }, []);
 
@@ -75,8 +91,9 @@ export function PolicyPositionsPanel() {
       initialPositions={positions}
       onSave={onSave}
       partyPreset={partyPreset}
+      personalChangePenaltyEnabled={penaltyEnabled}
       title="Your political positions"
-      description="These are your personal public positions. They may differ from your party’s official platform. Missing issues stay unset until you choose them."
+      description="These are your personal public positions. They may differ from your party’s official platform. Missing issues stay unset until you choose them. Only positions you change are saved."
     />
   );
 }
