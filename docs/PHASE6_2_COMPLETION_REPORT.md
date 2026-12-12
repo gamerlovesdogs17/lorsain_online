@@ -2,7 +2,7 @@
 
 **Baseline:** Phase 6.1 RC `8fbf2c4`  
 **Implementation tip:** `a9cf641`  
-**Final RC tip:** `074d6d4` (master after Phase 6.2 tip pin; do not deploy)  
+**Final RC tip:** `e21dfee` (master after Phase 6.2 tip pin; do not deploy)  
 **Deploy:** **Not performed** (per mandate). World calendar **not** started. Invitations **not** sent.
 
 Addon covered: **§6.5** paused-world / registration windows, player timezone preference, simplified time presentation, tick-config verification.
@@ -23,7 +23,7 @@ Addon covered: **§6.5** paused-world / registration windows, player timezone pr
 | 8 | Role-adaptive agenda | **Partially verified** | Leader agenda workflow pass; multi-role president/minister deep matrix not exhaustively browser-walked |
 | 9–10 | Visual certification + targeted polish | **Visually inspected** | `docs/qa/phase62/VISUAL_QA_REGISTER.md` — **68/68 reviewed-ok** (light/dark × desktop/mobile); mobile overflow fixed via `shell.css` + rebuild |
 | 6.5 | Pause UX + timezone prefs | **Implemented** + **Independently tested** | `player-time.ts` (+3 unit tests); Settings timezone; WorldStatusBanner “Awaiting simulation start” / “World paused”; registration allowed while paused (`pause-action-gate`) |
-| 12 | This report + push RC (no deploy) | **Done** | Pushed to `master` at `074d6d4`; deploy / calendar / invites withheld |
+| 12 | This report + push RC (no deploy) | **Done** | Pushed to `master` at `e21dfee`; deploy / calendar / invites withheld |
 
 ---
 
@@ -150,7 +150,7 @@ Viewports: desktop **1440×900**, mobile **390×844**. Themes: light, dark. Popu
 
 | Action | Status |
 | --- | --- |
-| Push Phase 6.2 RC to `master` | **Done** (`074d6d4`) |
+| Push Phase 6.2 RC to `master` | **Done** (`e21dfee`) |
 | Deploy to production | **NOT DONE** |
 | Start world calendar | **NOT DONE** |
 | Send invitations | **NOT DONE** |
