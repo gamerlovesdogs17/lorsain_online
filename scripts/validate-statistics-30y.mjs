@@ -18,7 +18,9 @@ const {
   makeSeededRng,
   INDEX_FLOOR,
   INDEX_CEIL,
-} = await import(pathToFileURL(path.join(root, "packages/sim-core/src/economy/index.ts")).href);
+} = await import(
+  pathToFileURL(path.join(root, "packages/sim-core/src/economy/index.ts")).href
+);
 
 const scenario = loadCanonicalEconomyScenario(economyJson);
 const SEEDS = ["world-a", "world-b", "world-c"];
