@@ -4,11 +4,12 @@ import { ModerationQueue } from "@/components/moderation/ModerationQueue";
 import { AdminAppeals } from "@/components/admin/AdminAppeals";
 import { AdminBootstrap } from "@/components/admin/AdminBootstrap";
 import { AdminInvites } from "@/components/admin/AdminInvites";
+import { AdminStaff } from "@/components/admin/AdminStaff";
 import { getCurrentAccount } from "@/lib/auth-session";
 import { getDb } from "@/lib/db";
 import { formatGameDate } from "@lorsain/sim-core";
 import { SCENARIO_START_DATE } from "@lorsain/content/scenario";
-import { isBootstrapUsername, loadAdminDashboard } from "@lorsain/db/services/admin";
+import { isAdminRole, isBootstrapUsername, loadAdminDashboard } from "@lorsain/db/services/admin";
 import { getAdminPath } from "@/lib/admin-path";
 
 export const dynamic = "force-dynamic";
@@ -36,17 +37,18 @@ export default async function AdminPage() {
   const account = await getCurrentAccount().catch(() => null);
   if (!account) redirect("/login");
 
-  const canBootstrap = isBootstrapUsername(account.username);
-  if (account.role !== "admin" && !canBootstrap) notFound();
+  const canLegacyBootstrap = isBootstrapUsername(account.username);
+  if (!isAdminRole(account.role) && !canLegacyBootstrap) notFound();
 
-  if (account.role !== "admin") {
+  if (!isAdminRole(account.role)) {
     return (
       <GameShell gameDateLabel={formatGameDate(SCENARIO_START_DATE)} player={shellPlayer(account.username)}>
         <div className="lo-page-title">
           <p className="lo-eyebrow">Operations</p>
           <h1>Administration</h1>
           <p className="lo-page-sub">
-            Unlisted panel ({getAdminPath()}) · individual account · bootstrap once · role-gated APIs.
+            Prefer <a href="/owner-setup">/owner-setup</a> with OWNER_BOOTSTRAP_SECRET. Legacy username
+            claim remains for migration only.
           </p>
         </div>
         <AdminBootstrap />
@@ -149,6 +151,11 @@ export default async function AdminPage() {
             username: a.username,
           }))}
         />
+      </section>
+
+      <section className="lo-admin-section" id="staff">
+        <h2>Staff</h2>
+        <AdminStaff isOwner={account.role === "owner"} />
       </section>
 
       <section className="lo-admin-section" id="invites">

@@ -1,10 +1,10 @@
 /**
- * Phase 4 secondary administration — thin, server-authoritative.
- * Staff role is `admin` on individual accounts. No shared password promotion.
+ * Secondary administration — thin, server-authoritative.
+ * Roles: owner > admin > moderator > player.
  * Humans are never converted to NPCs from this module.
  */
-import { createHash, randomBytes } from "node:crypto";
-import { and, count, desc, eq, isNull } from "drizzle-orm";
+import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
+import { and, count, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import type { Database } from "../index";
 import {
   accounts,
@@ -13,8 +13,11 @@ import {
   invites,
   moderationAppeals,
   politicians,
+  worldState,
 } from "../schema";
 import { inspectPopulation, type PopulationInspection } from "./population-authoritative";
+
+export type StaffRole = "owner" | "admin" | "moderator" | "player";
 
 export type AdminActor = {
   id: string;
@@ -31,8 +34,16 @@ export class AdminDeniedError extends Error {
   }
 }
 
+export function isOwnerRole(role: string | null | undefined): boolean {
+  return role === "owner";
+}
+
 export function isAdminRole(role: string | null | undefined): boolean {
-  return role === "admin";
+  return role === "admin" || role === "owner";
+}
+
+export function isModeratorRole(role: string | null | undefined): boolean {
+  return role === "moderator" || isAdminRole(role);
 }
 
 export function requireAdmin<T extends { role: string }>(
@@ -43,17 +54,71 @@ export function requireAdmin<T extends { role: string }>(
   }
 }
 
-function bootstrapUsername(): string {
-  return (process.env.ADMIN_BOOTSTRAP_USERNAME ?? "").trim();
+export function requireOwner<T extends { role: string }>(
+  account: T | null | undefined,
+): asserts account is T {
+  if (!account || !isOwnerRole(account.role)) {
+    throw new AdminDeniedError("Owner only");
+  }
 }
 
 function usernamesMatch(a: string, b: string): boolean {
   return a.trim().toLowerCase() === b.trim().toLowerCase();
 }
 
+/** @deprecated Prefer OWNER_BOOTSTRAP_SECRET flow. Kept for one-release migration. */
+function bootstrapUsername(): string {
+  return (process.env.ADMIN_BOOTSTRAP_USERNAME ?? "").trim();
+}
+
 export function isBootstrapUsername(username: string): boolean {
   const expected = bootstrapUsername();
   return expected.length > 0 && usernamesMatch(username, expected);
+}
+
+function secretsEqual(provided: string, expected: string): boolean {
+  const a = Buffer.from(provided);
+  const b = Buffer.from(expected);
+  if (a.length !== b.length) return false;
+  try {
+    return timingSafeEqual(a, b);
+  } catch {
+    return false;
+  }
+}
+
+type WorldMeta = Record<string, unknown>;
+
+function readWorldMeta(raw: unknown): WorldMeta {
+  return raw && typeof raw === "object" ? { ...(raw as WorldMeta) } : {};
+}
+
+async function loadWorldMeta(db: Database): Promise<{ id: string; meta: WorldMeta } | null> {
+  const rows = await db.select({ id: worldState.id, metadata: worldState.metadata }).from(worldState).limit(1);
+  if (!rows[0]) return null;
+  return { id: rows[0].id, meta: readWorldMeta(rows[0].metadata) };
+}
+
+export async function isOwnerBootstrapOpen(db: Database): Promise<{
+  open: boolean;
+  reason?: string;
+}> {
+  const owners = await db
+    .select({ n: count() })
+    .from(accounts)
+    .where(and(eq(accounts.role, "owner"), isNull(accounts.deletedAt)));
+  if (Number(owners[0]?.n ?? 0) > 0) {
+    return { open: false, reason: "owner_exists" };
+  }
+  const world = await loadWorldMeta(db);
+  if (world?.meta.ownerBootstrapConsumedAt && process.env.OWNER_BOOTSTRAP_REOPEN !== "true") {
+    return { open: false, reason: "bootstrap_consumed" };
+  }
+  const secret = (process.env.OWNER_BOOTSTRAP_SECRET ?? "").trim();
+  if (secret.length < 32) {
+    return { open: false, reason: "secret_not_configured" };
+  }
+  return { open: true };
 }
 
 function hashInviteToken(token: string) {
@@ -80,16 +145,101 @@ async function writeAudit(
 }
 
 /**
- * One-time promotion of the account named in ADMIN_BOOTSTRAP_USERNAME.
- * The caller must *be* that account. A shared password cannot grant admin.
+ * Single-use owner registration using OWNER_BOOTSTRAP_SECRET.
+ * Creates the first owner account without an invite. Closes permanently after success
+ * unless OWNER_BOOTSTRAP_REOPEN=true (authorized recovery when no owner exists).
+ */
+export async function bootstrapOwnerAccount(
+  db: Database,
+  opts: {
+    bootstrapSecret: string;
+    username: string;
+    email: string;
+    passwordHash: string;
+  },
+): Promise<{ accountId: string; username: string }> {
+  const expected = (process.env.OWNER_BOOTSTRAP_SECRET ?? "").trim();
+  if (expected.length < 32) {
+    throw new AdminDeniedError("Owner bootstrap is not configured", 503);
+  }
+  if (!secretsEqual(opts.bootstrapSecret.trim(), expected)) {
+    throw new AdminDeniedError("Invalid bootstrap secret", 403);
+  }
+
+  const open = await isOwnerBootstrapOpen(db);
+  if (!open.open) {
+    throw new AdminDeniedError(`Owner bootstrap closed (${open.reason})`, 403);
+  }
+
+  const username = opts.username.trim();
+  const email = opts.email.trim().toLowerCase();
+  if (!/^[a-zA-Z0-9_]{3,32}$/.test(username)) {
+    throw new AdminDeniedError("Invalid username", 400);
+  }
+  if (!email.includes("@") || email.length > 200) {
+    throw new AdminDeniedError("Invalid email", 400);
+  }
+
+  return db.transaction(async (tx) => {
+    const owners = await tx
+      .select({ n: count() })
+      .from(accounts)
+      .where(and(eq(accounts.role, "owner"), isNull(accounts.deletedAt)));
+    if (Number(owners[0]?.n ?? 0) > 0) {
+      throw new AdminDeniedError("Owner already exists", 403);
+    }
+
+    const [inserted] = await tx
+      .insert(accounts)
+      .values({
+        username,
+        email,
+        passwordHash: opts.passwordHash,
+        emailVerified: true,
+        role: "owner",
+      })
+      .returning({ id: accounts.id, username: accounts.username });
+
+    if (!inserted) throw new AdminDeniedError("Could not create owner", 500);
+
+    const world = await tx.select().from(worldState).limit(1);
+    if (world[0]) {
+      const meta = readWorldMeta(world[0].metadata);
+      meta.ownerBootstrapConsumedAt = new Date().toISOString();
+      meta.ownerAccountId = inserted.id;
+      await tx
+        .update(worldState)
+        .set({ metadata: meta, updatedAt: new Date() })
+        .where(eq(worldState.id, world[0].id));
+    }
+
+    await tx.insert(auditLog).values({
+      eventType: "admin.owner_bootstrap",
+      actorAccountId: inserted.id,
+      targetEntity: "account",
+      targetId: inserted.id,
+      payload: { username: inserted.username },
+    });
+
+    return { accountId: inserted.id, username: inserted.username };
+  });
+}
+
+/**
+ * Legacy username bootstrap → admin (not owner). Prefer bootstrapOwnerAccount.
  */
 export async function grantAdminRole(
   db: Database,
   actor: { id: string; username: string; role: string },
 ): Promise<{ alreadyAdmin: boolean }> {
+  if (actor.role === "owner" || actor.role === "admin") {
+    return { alreadyAdmin: true };
+  }
   const expected = bootstrapUsername();
   if (!expected) {
-    throw new AdminDeniedError("Admin bootstrap is not configured");
+    throw new AdminDeniedError(
+      "Use OWNER_BOOTSTRAP_SECRET owner setup — ADMIN_BOOTSTRAP_USERNAME is legacy only",
+    );
   }
   if (!usernamesMatch(actor.username, expected)) {
     throw new AdminDeniedError("Not the bootstrap account");
@@ -100,35 +250,158 @@ export async function grantAdminRole(
   if (!row || !usernamesMatch(row.username, expected)) {
     throw new AdminDeniedError("Not the bootstrap account");
   }
-  if (row.role === "admin") {
-    return { alreadyAdmin: true };
-  }
 
-  // Bootstrap once: refuse if any other admin already exists.
-  const existingAdmins = await db
+  const existingStaff = await db
     .select({ n: count() })
     .from(accounts)
-    .where(eq(accounts.role, "admin"));
-  if (Number(existingAdmins[0]?.n ?? 0) > 0) {
-    throw new AdminDeniedError(
-      "Admin bootstrap already completed — an admin account already exists",
-    );
+    .where(inArray(accounts.role, ["admin", "owner"]));
+  if (Number(existingStaff[0]?.n ?? 0) > 0) {
+    throw new AdminDeniedError("Staff bootstrap already completed");
   }
 
-  await db
-    .update(accounts)
-    .set({ role: "admin", updatedAt: new Date() })
-    .where(eq(accounts.id, row.id));
-
+  await db.update(accounts).set({ role: "admin", updatedAt: new Date() }).where(eq(accounts.id, row.id));
   await writeAudit(db, {
-    eventType: "admin.bootstrap",
+    eventType: "admin.bootstrap_legacy",
     actorAccountId: row.id,
     targetEntity: "account",
     targetId: row.id,
-    payload: { username: row.username, previousRole: row.role, role: "admin" },
+    payload: { username: row.username, role: "admin" },
   });
-
   return { alreadyAdmin: false };
+}
+
+/** Owner appoints an admin or moderator. Cannot create another owner. */
+export async function appointStaff(
+  db: Database,
+  actor: AdminActor,
+  opts: {
+    targetAccountId?: string;
+    targetUsername?: string;
+    role: "admin" | "moderator";
+    reason: string;
+  },
+) {
+  requireOwner(actor);
+  if (!opts.reason.trim()) throw new AdminDeniedError("Reason required", 400);
+  if (opts.role !== "admin" && opts.role !== "moderator") {
+    throw new AdminDeniedError("Only admin or moderator may be appointed", 400);
+  }
+
+  return db.transaction(async (tx) => {
+    let target:
+      | typeof accounts.$inferSelect
+      | undefined;
+
+    if (opts.targetAccountId?.trim()) {
+      const rows = await tx
+        .select()
+        .from(accounts)
+        .where(eq(accounts.id, opts.targetAccountId.trim()))
+        .limit(1);
+      target = rows[0];
+    } else if (opts.targetUsername?.trim()) {
+      const needle = opts.targetUsername.trim().toLowerCase();
+      const rows = await tx
+        .select()
+        .from(accounts)
+        .where(sql`lower(${accounts.username}) = ${needle}`)
+        .limit(1);
+      target = rows[0];
+    } else {
+      throw new AdminDeniedError("targetAccountId or targetUsername required", 400);
+    }
+
+    if (!target || target.deletedAt) throw new AdminDeniedError("Account not found", 404);
+    if (target.id === actor.id) {
+      throw new AdminDeniedError("Cannot change your own role this way", 400);
+    }
+    if (target.role === "owner") {
+      throw new AdminDeniedError("Cannot alter the owner account", 403);
+    }
+
+    await tx
+      .update(accounts)
+      .set({ role: opts.role, updatedAt: new Date() })
+      .where(eq(accounts.id, target.id));
+
+    await tx.insert(auditLog).values({
+      eventType: "admin.staff_appointed",
+      actorAccountId: actor.id,
+      targetEntity: "account",
+      targetId: target.id,
+      payload: {
+        previousRole: target.role,
+        role: opts.role,
+        reason: opts.reason.trim(),
+        username: target.username,
+      },
+    });
+
+    return { ok: true as const, username: target.username, role: opts.role, accountId: target.id };
+  });
+}
+
+/** Owner revokes admin/moderator back to player. Cannot revoke owner. */
+export async function revokeStaff(
+  db: Database,
+  actor: AdminActor,
+  opts: { targetAccountId: string; reason: string },
+) {
+  requireOwner(actor);
+  if (!opts.reason.trim()) throw new AdminDeniedError("Reason required", 400);
+  if (opts.targetAccountId === actor.id) {
+    throw new AdminDeniedError("Owner cannot revoke their own authority", 403);
+  }
+
+  return db.transaction(async (tx) => {
+    const [target] = await tx
+      .select()
+      .from(accounts)
+      .where(eq(accounts.id, opts.targetAccountId))
+      .limit(1);
+    if (!target || target.deletedAt) throw new AdminDeniedError("Account not found", 404);
+    if (target.role === "owner") {
+      throw new AdminDeniedError("Cannot revoke the owner", 403);
+    }
+    if (target.role === "player") {
+      return { ok: true as const, alreadyPlayer: true as const, username: target.username };
+    }
+
+    await tx
+      .update(accounts)
+      .set({ role: "player", updatedAt: new Date() })
+      .where(eq(accounts.id, target.id));
+
+    await tx.insert(auditLog).values({
+      eventType: "admin.staff_revoked",
+      actorAccountId: actor.id,
+      targetEntity: "account",
+      targetId: target.id,
+      payload: {
+        previousRole: target.role,
+        role: "player",
+        reason: opts.reason.trim(),
+        username: target.username,
+      },
+    });
+
+    return { ok: true as const, username: target.username };
+  });
+}
+
+export async function listStaffAccounts(db: Database, actor: AdminActor) {
+  requireAdmin(actor);
+  return db
+    .select({
+      id: accounts.id,
+      username: accounts.username,
+      role: accounts.role,
+      createdAt: accounts.createdAt,
+      lastLoginAt: accounts.lastLoginAt,
+    })
+    .from(accounts)
+    .where(and(inArray(accounts.role, ["owner", "admin", "moderator"]), isNull(accounts.deletedAt)))
+    .orderBy(sql`case ${accounts.role} when 'owner' then 0 when 'admin' then 1 else 2 end`, accounts.username);
 }
 
 export async function populationSnapshot(

@@ -23,9 +23,10 @@ Phase 5A closes real authorization and abuse holes around election force-resolve
 | S-04 | Admin invent / force-resolve elections | **PASS** | `POST /api/elections/[id]/resolve` always 403; `resolveElection` stub throws; `isForbiddenElectionResolver` blocks `web-admin` et al. in authoritative service |
 | S-05 | Ban blocks login + session | **PASS** | Login uses `loginDeniedReason`; `getCurrentAccount` returns null for banned/deleted |
 | S-06 | Suspension on authenticated APIs | **PASS** | `rejectIfSuspended` / `getApiActor` block gameplay APIs; appeals + account settings/delete remain available |
-| S-07 | Configurable `ADMIN_PATH` | **PASS** | Middleware rewrites custom path → `/admin` and 404s default `/admin` when customized; APIs still require `role=admin` |
-| S-08 | Admin bootstrap once | **PASS** | `grantAdminRole` refuses when any admin already exists (idempotent for the same admin account) |
-| S-09 | Sensitive admin re-auth | **PASS** | Invite revoke requires `confirmPassword` (UI + API); account delete already requires username confirm |
+| S-07 | Configurable `ADMIN_PATH` | **PASS** | Middleware rewrites custom path → `/admin` and 404s default `/admin` when customized; APIs still require owner/admin |
+| S-08 | Owner bootstrap once | **PASS** | `OWNER_BOOTSTRAP_SECRET` creates first `owner` at `/owner-setup`; closes after consume; recovery only via `OWNER_BOOTSTRAP_REOPEN` |
+| S-08b | Staff appoint/revoke | **PASS** | Owner-only; cannot alter owner; password re-auth + audited reason; admins cannot self-grant owner |
+| S-09 | Sensitive admin re-auth | **PASS** | Invite revoke and staff mutations require `confirmPassword`; account delete already requires username confirm |
 | S-10 | CSRF / cookie settings | **PASS** | Session cookie `httpOnly` + `sameSite=lax`; `COOKIE_SECURE=true` for HTTPS prod |
 | S-11 | Ownership on politician mutations | **PASS** | Command/portrait routes check ownership / owned politician |
 | S-12 | Rate limits | **DEFERRED** | In-memory limits on upload/messages/reports/email; adequate for single-node invite-only; durable multi-instance store deferred |
@@ -69,7 +70,10 @@ APP_BASE_URL=https://...
 
 # Optional unlisted UI (APIs still role-gated)
 # ADMIN_PATH=/your-unlisted-path
-# ADMIN_BOOTSTRAP_USERNAME=<claim once, then clear>
+# First deploy only — clear after /owner-setup:
+# OWNER_BOOTSTRAP_SECRET=<≥32 chars, never commit>
+# Recovery only when no owner exists:
+# OWNER_BOOTSTRAP_REOPEN=true
 
 # Must remain unset / false
 # AUTH_DEV_AUTO_VERIFY

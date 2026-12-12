@@ -39,7 +39,7 @@ Phase 5A hardens Lorsain Online for private multiplayer launch: production env g
 | 7 | Worker vs Cron decision | **PASS** | Always-on worker selected (OD-001b); Cron deferred |
 | 8 | `render.yaml` Blueprint | **PASS** | Ohio; `0.5c-512mb`×2; `0.1c-256mb`+`diskSizeGB:1`; portrait disk; `autoDeployTrigger: off` |
 | 9 | Blueprint validation | **PASS*** | Local static validator PASS; official Render CLI unavailable in env (*limitation) |
-| 10 | Build / startup / health / migrations | **PASS** | `next build` PASS; `/api/health`; web-only preDeploy migrate; `initialDeployHook: pnpm prod:init` |
+| 10 | Build / startup / health / migrations | **PASS** | `next build` PASS; `/api/health`; web preDeploy: migrate + `pnpm prod:init`; install `--prod=false` |
 | 11 | Production world initialization | **PASS** | `pnpm prod:init`; idempotent; no QA fixtures; worker refuses uninitialized world |
 | 12 | Prod auth & secrets | **PASS** | Invite-only; `.env.example`; generateValue secrets; prod-guards |
 | 13 | Portraits & backups | **PASS** | Disk mount; [BACKUP_AND_RECOVERY.md](BACKUP_AND_RECOVERY.md); restore smoke JSON |

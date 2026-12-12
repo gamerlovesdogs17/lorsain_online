@@ -69,7 +69,8 @@ export default async function ElectionsPage() {
           constituencies ({WORLD_CONFIG.institutions.assemblySeats} seats). Scheduling is restricted
           to admins/moderators for the invite-only community.
         </p>
-        {account && (account.role === "admin" || account.role === "moderator") ? (
+        {account &&
+        (account.role === "owner" || account.role === "admin" || account.role === "moderator") ? (
           <ScheduleNationalElection />
         ) : (
           <p style={{ margin: 0, fontSize: "0.85rem", color: "var(--color-text-muted)" }}>

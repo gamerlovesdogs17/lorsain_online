@@ -52,13 +52,19 @@ If QA fixtures are already present (for example after a local `pnpm db:seed`), *
 
 Web and worker processes must **not** race to migrate or seed.
 
-Use a **single preDeploy (or boot) step** that finishes before either process starts:
+Use a **single preDeploy (or boot) step** that finishes before either process starts.
+
+On Render (`render.yaml`), the **web** service `preDeployCommand` runs:
 
 ```text
-1. pnpm db:migrate          ← apply schema once
-2. pnpm prod:init           ← idempotent; no-op if already initialized
-3. start web + sim-worker   ← both assume schema + world exist
+1. pnpm install --frozen-lockfile --prod=false
+2. node scripts/db-migrate.mjs   ← apply schema once
+3. pnpm prod:init                ← idempotent; no-op if already initialized
 ```
+
+Then web and sim-worker start. The worker never migrates or seeds; it waits/retries until `worldInitialized` is true.
+
+Do **not** run `pnpm db:seed` in production.
 
 ### Why this matters
 

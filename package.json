@@ -41,7 +41,8 @@
     "qa:perf": "node scripts/qa-phase1-perf.mjs"
   },
   "engines": {
-    "node": ">=20"
+    "node": "22.x",
+    "pnpm": "9.15.9"
   },
   "devDependencies": {
     "@fontsource/source-sans-3": "^5.3.2",

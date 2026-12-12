@@ -1,61 +1,81 @@
-# Administration and permissions
+﻿# Administration and permissions
 
-> Phase 4 — secondary staff panel  
-> Unlisted URL: **`ADMIN_PATH`** (default **`/admin`**) — not in public or in-game nav  
-> Obscurity is **not** the security boundary: `/api/admin/*` requires `accounts.role = admin`.  
-> No shared-password admin. No Phase 5 federation. No infra purchase.
-
-## How to open the panel
-
-1. Register and sign in as a normal account.
-2. Set server env `ADMIN_BOOTSTRAP_USERNAME` to that account’s username (never commit the value).
-3. Optionally set `ADMIN_PATH` to a custom unlisted path (middleware rewrites it to the internal `/admin` page and 404s `/admin` when customized).
-4. Visit **`ADMIN_PATH`** (default `/admin`) while signed in.
-5. Click **Claim admin role** once. The role is stored on that account (`accounts.role = admin`).
-6. Later visits show the dashboard. Players who are not admin and not the bootstrap username get a 404.
-
-Restart the web process after changing env. Unset `ADMIN_BOOTSTRAP_USERNAME` after the first claim if you want to close the bootstrap path. Bootstrap refuses a second distinct account once any admin already exists.
+> Unlisted UI path: **`ADMIN_PATH`** (default `/admin`) — not in public nav  
+> Obscurity is **not** the security boundary: APIs require individual account roles.  
+> Invite-only. No shared admin password. No Phase 5 federation.
 
 ## Roles
 
 | Role | Meaning |
 |---|---|
-| `player` | Default. No admin panel. |
-| `moderator` | Existing portrait queue at `/moderation` only. |
-| `admin` | Full secondary panel at `ADMIN_PATH` and `/api/admin/*`. |
+| `player` | Default. No staff panels. |
+| `moderator` | Portrait/content queue at `/moderation`. Contextual report tools in gameplay. No staff appointment. |
+| `admin` | Full secondary panel at `ADMIN_PATH` + `/api/admin/*` (invites, appeals, audit, population inspect). Cannot appoint staff or grant owner. |
+| `owner` | Distinct top role. Everything admin can do, plus appoint/revoke admins and moderators. Cannot be demoted via the panel. |
 
-Roles are server-authoritative on the individual account. A shared password **must not** permanently grant admin to ordinary accounts. The only promotion path in this panel is `grantAdminRole`, which requires the signed-in username to match `ADMIN_BOOTSTRAP_USERNAME` and that no admin yet exists.
+Authorized signed-in staff open their panels automatically — no second shared password.
 
-## Panel contents
+## Initial owner bootstrap (breaks invite circularity)
 
-- Population counts (active/reserve NPCs and humans) via `inspectPopulation` — **read-only** here. Humans are never converted to NPCs.
-- Open content reports (reuses the portrait moderation queue).
-- Open appeals, with accept (lift ban/suspension) or reject.
-- Invite list, create (plaintext token shown once), revoke (**password re-auth required**).
-- Last 50 `audit_log` rows.
+Registration is invite-only, but creating invites needs an admin/owner. On first deploy:
 
-## APIs (`/api/admin/*`)
+1. Set `OWNER_BOOTSTRAP_SECRET` (≥32 chars) in Render env (Blueprint `sync: false`).
+2. Open `/owner-setup`.
+3. Submit secret + username/email/password.
+4. Creates role `owner`, starts a session, marks bootstrap consumed in `world_state.metadata`.
+5. Clear `OWNER_BOOTSTRAP_SECRET` in the dashboard.
 
-All except bootstrap require `account.role === 'admin'`. Suspended admins are blocked.
+Bootstrap is single-use. It refuses when an owner exists or when consumed (unless authorized recovery). Rate-limited. Timing-safe secret compare. Audited as `admin.owner_bootstrap`.
 
-| Method | Path | Purpose |
-|---|---|---|
-| POST | `/api/admin/bootstrap` | Claim admin if username matches env and no admin exists yet |
-| GET | `/api/admin/summary` | Population + open report/appeal counts |
-| GET | `/api/admin/reports` | Open reports |
-| GET/POST | `/api/admin/appeals` | List open / resolve |
-| GET | `/api/admin/audit` | Last 50 audit rows |
-| GET/POST | `/api/admin/invites` | List / create / revoke (revoke needs `confirmPassword`) |
+**Recovery (no owner left):** set a fresh `OWNER_BOOTSTRAP_SECRET`, set `OWNER_BOOTSTRAP_REOPEN=true`, complete `/owner-setup`, then clear both.
 
-## Election integrity (admins)
+Legacy `ADMIN_BOOTSTRAP_USERNAME` → `grantAdminRole` remains for one-release migration only and never creates `owner`.
 
-- Election **counting is worker-owned**. `POST /api/elections/[id]/resolve` is **disabled** for all roles.
-- Admins **cannot invent** hidden support, opponents, ballots, or final tallies via API.
-- See [PRODUCTION_SECURITY_REVIEW.md](PRODUCTION_SECURITY_REVIEW.md).
+## Owner-controlled staff
+
+From the Staff section of the admin panel (owner only):
+
+- Appoint **admin** or **moderator** by username (password re-auth + audited reason).
+- Revoke staff back to **player** (password re-auth + audited reason).
+- Cannot appoint a second owner, alter the owner account, or revoke owner authority.
+- Admins cannot grant themselves owner.
+
+Abuse controls: reasoned actions, password confirmation, rate limits, audit log. Election counting remains worker-owned — staff cannot invent tallies.
+
+## Moderator permissions
+
+- `/moderation` portrait queue (approve / dismiss / remove).
+- In-game report buttons (messages, portraits, etc.).
+- Limited institutional shortcuts shared with admin where already wired (Speaker-or-staff).
+- No invite create/revoke, no staff appointment, no owner bootstrap.
+
+## Configurable unlisted route
+
+Set `ADMIN_PATH` (e.g. `/ops-k7m2`). Middleware rewrites it to the internal `/admin` page and 404s `/admin` when customized. `/api/admin/*` stays role-gated regardless of path.
+
+## Panel contents (lightweight)
+
+- Population inspection (read-only; humans never→NPC)
+- Open reports + appeals
+- Staff list / appoint / revoke (owner)
+- Invites (create; revoke needs password)
+- Recent audit log
+
+## APIs
+
+| Method | Path | Who | Purpose |
+|---|---|---|---|
+| GET/POST | `/api/auth/owner-bootstrap` | public (secret) | Status / create first owner |
+| POST | `/api/admin/bootstrap` | legacy username | Claim admin once |
+| GET/POST | `/api/admin/staff` | admin list; owner mutate | List / appoint / revoke |
+| GET | `/api/admin/summary` | admin/owner | Population + counts |
+| GET | `/api/admin/reports` | admin/owner | Open reports |
+| GET/POST | `/api/admin/appeals` | admin/owner | List / resolve |
+| GET | `/api/admin/audit` | admin/owner | Audit rows |
+| GET/POST | `/api/admin/invites` | admin/owner | List / create / revoke |
 
 ## What this panel does not do
 
-- SQL console or arbitrary world edits.
-- Editing campaign or electoral outcomes.
-- Promoting other accounts (owner-designates-admins can wait; bootstrap is enough for a small invite-only host).
-- Phase 5 federation / Scenario Studio.
+- SQL console or arbitrary world edits
+- Editing electoral outcomes or inventing ballots
+- Enterprise IAM / multi-owner hierarchies

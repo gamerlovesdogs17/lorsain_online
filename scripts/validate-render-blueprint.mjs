@@ -24,15 +24,24 @@ mustInclude(/name:\s*lorsain-db/, "database lorsain-db missing");
 mustInclude(/plan:\s*0\.5c-512mb/, "expected 0.5c-512mb compute plan");
 mustInclude(/plan:\s*0\.1c-256mb/, "expected 0.1c-256mb postgres plan");
 mustInclude(/diskSizeGB:\s*1/, "postgres diskSizeGB: 1 required (avoid 15GB default)");
+mustInclude(/storageAutoscalingEnabled:\s*false/, "storageAutoscalingEnabled: false required");
 mustInclude(/region:\s*ohio/, "prefer single region ohio");
 mustInclude(/autoDeployTrigger:\s*off/, "autoDeployTrigger must be off");
 mustInclude(/healthCheckPath:\s*\/api\/health/, "healthCheckPath required");
-mustInclude(/preDeployCommand:.*db-migrate/, "web preDeploy migrations required");
-mustInclude(/initialDeployHook:\s*pnpm prod:init/, "initialDeployHook prod:init recommended");
+mustInclude(/preDeployCommand:[\s\S]*db-migrate/, "web preDeploy migrations required");
+mustInclude(/preDeployCommand:[\s\S]*prod:init/, "web preDeploy must run pnpm prod:init (not db:seed)");
+mustInclude(/--prod=false/, "pnpm install must use --prod=false under NODE_ENV=production");
+mustInclude(/NODE_VERSION[\s\S]*22\.14\.0/, "NODE_VERSION 22.14.0 required");
+mustInclude(/OWNER_BOOTSTRAP_SECRET/, "OWNER_BOOTSTRAP_SECRET env (sync: false) required");
+mustInclude(/ADMIN_PATH/, "ADMIN_PATH env (sync: false) required");
 mustInclude(/ipAllowList:\s*\[\]/, "postgres public access should be disabled (empty allow list)");
 mustInclude(/mountPath:\s*\/var\/data\/portraits/, "portrait disk mount required");
 mustInclude(/PORTRAIT_STORAGE_ROOT/, "PORTRAIT_STORAGE_ROOT env required");
+mustInclude(/sizeGB:\s*1/, "portrait disk sizeGB: 1 required");
 
+if (/db:seed/.test(text)) {
+  errors.push("Blueprint must not run db:seed (QA fixtures)");
+}
 if (/type:\s*keyvalue|type:\s*redis/i.test(text)) {
   errors.push("Redis/Key Value must not be provisioned");
 }

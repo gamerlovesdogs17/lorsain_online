@@ -10,7 +10,7 @@ export async function GET() {
   if (!account) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const __suspended = rejectIfSuspended(account);
   if (__suspended) return __suspended;
-  if (account.role !== "moderator" && account.role !== "admin") {
+  if (account.role !== "moderator" && account.role !== "admin" && account.role !== "owner") {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 

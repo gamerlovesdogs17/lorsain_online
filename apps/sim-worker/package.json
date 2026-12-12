@@ -15,11 +15,11 @@
     "@lorsain/db": "workspace:*",
     "@lorsain/sim-core": "workspace:*",
     "@lorsain/types": "workspace:*",
-    "drizzle-orm": "^0.40.1"
+    "drizzle-orm": "^0.40.1",
+    "tsx": "^4.19.3"
   },
   "devDependencies": {
     "@types/node": "^22.13.10",
-    "tsx": "^4.19.3",
     "typescript": "^5.8.2",
     "vitest": "^3.0.9"
   }

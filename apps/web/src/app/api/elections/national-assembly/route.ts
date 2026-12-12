@@ -17,7 +17,11 @@ export async function POST(request: Request) {
   }
   const __suspended = rejectIfSuspended(account);
   if (__suspended) return __suspended;
-  if (account.role !== "admin" && account.role !== "moderator") {
+  if (
+    account.role !== "owner" &&
+    account.role !== "admin" &&
+    account.role !== "moderator"
+  ) {
     return NextResponse.json({ error: "Admin or moderator required" }, { status: 403 });
   }
 

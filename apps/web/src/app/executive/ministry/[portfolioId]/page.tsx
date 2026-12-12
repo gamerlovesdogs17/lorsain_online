@@ -37,7 +37,8 @@ export default async function MinistryPage({ params }: Params) {
   const me = account ? await getOwnedPolitician(account.id) : null;
   const isPresident = Boolean(me && presidentId && me.id === presidentId);
   const sitting = me ? await isSittingAssemblyMember(me.id) : false;
-  const isAdmin = account?.role === "admin" || account?.role === "moderator";
+  const isAdmin =
+    account?.role === "owner" || account?.role === "admin" || account?.role === "moderator";
   const isThisMinister = Boolean(me && seat.appointment?.politicianId === me.id);
 
   let isSpeaker = false;

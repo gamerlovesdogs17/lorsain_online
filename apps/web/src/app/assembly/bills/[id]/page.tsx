@@ -31,7 +31,8 @@ export default async function BillDetailPage({ params }: Params) {
   const sitting = me ? await isSittingAssemblyMember(me.id) : false;
   const presidentId = await getPresidentPoliticianId();
   const isPresident = Boolean(me && presidentId && me.id === presidentId);
-  const isAdmin = account?.role === "admin" || account?.role === "moderator";
+  const isAdmin =
+    account?.role === "owner" || account?.role === "admin" || account?.role === "moderator";
 
   let isSpeaker = false;
   let canWhip = false;

@@ -146,7 +146,7 @@ Exact shell commands vary; the goal is a dated folder/archive of portrait files,
 2. Rebuild services from GitHub + `render.yaml` if needed.
 3. Restore latest **downloaded** logical export into new Postgres.
 4. Restore latest **offline** portrait archive to the new disk.
-5. Re-set `APP_BASE_URL`, `ADMIN_BOOTSTRAP_USERNAME` only if needed, `SESSION_SECRET` (new secret logs everyone out — expected).
+5. Re-set `APP_BASE_URL`, `SESSION_SECRET` (new secret logs everyone out — expected). Use `OWNER_BOOTSTRAP_SECRET` + `OWNER_BOOTSTRAP_REOPEN` only if no owner account remains.
 
 ### “We need yesterday’s world for investigation”
 

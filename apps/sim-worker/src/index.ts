@@ -443,8 +443,8 @@ async function processLoop() {
       const now = Date.now();
       if (now - lastUninitWarnAt > 60_000) {
         console.warn(
-          `[sim-worker] refusing to advance — ${ready.reason}. ` +
-            `Run migrations then \`pnpm prod:init\` (or local \`pnpm db:seed\`) before starting the worker.`,
+          `[sim-worker] waiting for world — ${ready.reason}. ` +
+            `Web preDeploy should run migrations + \`pnpm prod:init\`; retrying on next poll.`,
         );
         lastUninitWarnAt = now;
       }

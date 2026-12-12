@@ -1,11 +1,14 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { eq } from "@lorsain/db/drizzle";
 import { accounts } from "@lorsain/db/schema";
+import { isAdminRole, isModeratorRole } from "@lorsain/db/services/admin";
 import { GameShell } from "@/components/shell/GameShell";
 import { SettingsForm } from "@/components/settings/SettingsForm";
 import { getCurrentAccount } from "@/lib/auth-session";
 import { getOwnedPolitician } from "@/lib/owned-politician";
 import { getDb } from "@/lib/db";
+import { getAdminPath } from "@/lib/admin-path";
 import { formatGameDate } from "@lorsain/sim-core";
 import { SCENARIO_START_DATE } from "@lorsain/content/scenario";
 
@@ -20,6 +23,9 @@ export default async function SettingsPage() {
     .from(accounts)
     .where(eq(accounts.id, account.id))
     .limit(1);
+
+  const staffModerator = isModeratorRole(account.role);
+  const staffAdmin = isAdminRole(account.role);
 
   return (
     <GameShell
@@ -50,6 +56,24 @@ export default async function SettingsPage() {
           human character — it never becomes an NPC.
         </p>
       </div>
+      {staffModerator ? (
+        <div className="lo-card" style={{ marginBottom: 16, maxWidth: 520 }}>
+          <h2 style={{ fontSize: "1rem" }}>Staff tools</h2>
+          <p style={{ fontSize: "0.85rem", color: "var(--color-text-muted)" }}>
+            Signed in as <strong>{account.role}</strong>. Panels open automatically for your role.
+          </p>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            <Link href="/moderation" className="lo-btn lo-btn-ghost">
+              Moderation queue
+            </Link>
+            {staffAdmin ? (
+              <Link href={getAdminPath()} className="lo-btn lo-btn-ghost">
+                Administration
+              </Link>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
       <SettingsForm
         username={row?.username ?? account.username}
         initial={(row?.settings ?? {}) as Record<string, unknown>}

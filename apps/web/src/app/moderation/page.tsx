@@ -4,13 +4,14 @@ import { ModerationQueue } from "@/components/moderation/ModerationQueue";
 import { getCurrentAccount } from "@/lib/auth-session";
 import { formatGameDate } from "@lorsain/sim-core";
 import { SCENARIO_START_DATE } from "@lorsain/content/scenario";
+import { isModeratorRole } from "@lorsain/db/services/admin";
 
 export const dynamic = "force-dynamic";
 
 export default async function ModerationPage() {
   const account = await getCurrentAccount().catch(() => null);
   if (!account) redirect("/login");
-  if (account.role !== "moderator" && account.role !== "admin") redirect("/agenda");
+  if (!isModeratorRole(account.role)) redirect("/agenda");
 
   return (
     <GameShell gameDateLabel={formatGameDate(SCENARIO_START_DATE)}>

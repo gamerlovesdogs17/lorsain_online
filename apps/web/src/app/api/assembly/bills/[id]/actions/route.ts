@@ -44,7 +44,7 @@ async function isSpeaker(politicianId: string) {
 }
 
 async function isAdmin(account: { role?: string | null }) {
-  return account.role === "admin" || account.role === "moderator";
+  return account.role === "owner" || account.role === "admin" || account.role === "moderator";
 }
 
 export async function POST(request: Request, { params }: Params) {

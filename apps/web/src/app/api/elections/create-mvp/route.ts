@@ -24,6 +24,7 @@ export async function POST(request: Request) {
   const __suspended = rejectIfSuspended(account);
   if (__suspended) return __suspended;
   const canCreate =
+    account.role === "owner" ||
     account.role === "admin" ||
     account.role === "moderator" ||
     process.env.NODE_ENV !== "production";
