@@ -4,8 +4,8 @@ Release candidate for hosted owner testing. **No automatic deploy. World not unp
 
 ## Final commit
 
-Certification commit: `3e49aac05d758cace5409c9a2d92132e6de0ad74`.  
-Tip of `master` after docs note may advance by one clarifying commit; deploy the tip SHA after stakeholder review.
+Integration corrections commit: `3e49aac05d758cace5409c9a2d92132e6de0ad74`.  
+Tip of `master` at push: `ed4d34d` (includes this SHA note). Deploy only after stakeholder review.
 
 ## Requirement matrix (summary)
 
