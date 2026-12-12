@@ -43,6 +43,14 @@ describe("WORLD_CONFIG provisional defaults", () => {
   it("describes the mapping for operators", () => {
     expect(describeTimeMapping()).toMatch(/48 real days/);
     expect(describeTimeMapping()).toMatch(/60 real days/);
+    expect(describeTimeMapping()).toMatch(/Processing every 1h/);
+  });
+
+  it("separates hourly processing from monthly calendar progression", () => {
+    expect(WORLD_CONFIG.processing.realIntervalHours).toBe(1);
+    expect(WORLD_CONFIG.processing.ticksPerMonth).toBe(24);
+    expect(WORLD_CONFIG.calendar.activeRealHoursPerMonth).toBe(24);
+    expect(WORLD_CONFIG.simulation.monthsPerPresidentialTerm).toBe(60);
   });
 
   it("defines the Terena mark and formats macro debt in trillions", async () => {

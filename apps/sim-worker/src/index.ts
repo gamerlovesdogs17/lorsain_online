@@ -31,9 +31,16 @@ import {
   processInactivityNotices,
   processInactivityRetirements,
 } from "@lorsain/db/services/population";
-import { advanceGameDateByTicks, nextScheduledTickAfter } from "@lorsain/sim-core";
+import {
+  advanceGameDateByMonths,
+  nextScheduledTickAfter,
+  isMonthBoundaryProcessingTick,
+  processingTickIndexFromMonthIndex,
+  nextDueAfterIntervalHours,
+  processingIntervalHours,
+  processingTicksPerMonth,
+} from "@lorsain/sim-core";
 import { WORLD_CONFIG } from "@lorsain/content/world-config";
-import { nextTickDuePlus24h } from "@lorsain/db/services/world-timing";
 import { updateWorldMetadata } from "@lorsain/db/services/world-metadata";
 import { and, eq, isNull, lt, ne, or, sql } from "drizzle-orm";
 
@@ -77,10 +84,15 @@ const WAIT_LOG_INTERVAL_MS = 60_000;
 type TickMeta = {
   tickLockUntil?: string;
   tickLockHolder?: string;
+  /** @deprecated Prefer nextProcessingDueAt; kept as monthly-boundary hint for older UIs. */
   nextTickDueAt?: string;
+  nextProcessingDueAt?: string;
+  processingTickIndex?: number;
   worldInitialized?: boolean;
   paused?: boolean;
   officialStartedAt?: string;
+  pendingStatisticsTick?: number;
+  pendingMonthlyPoliticalTick?: number;
 };
 
 function readMeta(raw: unknown): TickMeta {
@@ -200,12 +212,16 @@ async function recoverStaleCommands() {
 }
 
 /**
- * Advance at most one scheduled daily tick if due.
- * Uses optimistic lock via metadata.tickLockUntil + expected tickIndex.
+ * Phase 6.3: advance at most one *processing* tick if due (hourly by default).
+ * Calendar month + monthly effects advance only on processing-tick month boundaries
+ * (ticksPerMonth, default 24). world_state.tickIndex remains the month index.
  */
-async function maybeAdvanceScheduledTick(): Promise<{
+async function maybeAdvanceProcessingTick(): Promise<{
   advanced: boolean;
+  processingAdvanced?: boolean;
+  monthAdvanced?: boolean;
   tickIndex?: number;
+  processingTickIndex?: number;
   gameDate?: string;
   reason?: string;
 }> {
@@ -217,7 +233,6 @@ async function maybeAdvanceScheduledTick(): Promise<{
   if (meta.worldInitialized !== true) {
     return { advanced: false, reason: "world_not_initialized" };
   }
-  // Awaiting official launch blocks political progression even if paused is absent/false.
   if (!meta.officialStartedAt) {
     return { advanced: false, reason: "awaiting_launch" };
   }
@@ -226,26 +241,29 @@ async function maybeAdvanceScheduledTick(): Promise<{
   }
 
   const now = new Date();
+  const intervalH = processingIntervalHours();
 
-  // Determine due time: prefer persisted nextTickDueAt, else derive from lastTickAt / schedule
   let dueAt: Date;
-  if (meta.nextTickDueAt) {
+  if (meta.nextProcessingDueAt) {
+    dueAt = new Date(meta.nextProcessingDueAt);
+  } else if (meta.nextTickDueAt) {
+    // Legacy monthly due — treat as next processing due so pause/resume remaining time is preserved.
     dueAt = new Date(meta.nextTickDueAt);
   } else if (ws.lastTickAt) {
-    dueAt = meta.officialStartedAt
-      ? new Date(new Date(ws.lastTickAt).getTime() + 24 * 60 * 60 * 1000)
-      : nextScheduledTickAfter(new Date(ws.lastTickAt));
+    dueAt = new Date(new Date(ws.lastTickAt).getTime() + intervalH * 3_600_000);
   } else {
-    dueAt = meta.officialStartedAt
-      ? new Date(now.getTime() + 24 * 60 * 60 * 1000)
-      : nextScheduledTickAfter(new Date(ws.realEpochStartedAt));
+    dueAt = new Date(now.getTime() + intervalH * 3_600_000);
   }
 
   if (now.getTime() < dueAt.getTime()) {
-    return { advanced: false, reason: "not_due", tickIndex: ws.tickIndex, gameDate: ws.gameDate };
+    return {
+      advanced: false,
+      reason: "not_due",
+      tickIndex: ws.tickIndex,
+      gameDate: ws.gameDate,
+    };
   }
 
-  // Active lock held by another worker?
   if (meta.tickLockUntil && meta.tickLockHolder && meta.tickLockHolder !== WORKER_ID) {
     if (new Date(meta.tickLockUntil).getTime() > now.getTime()) {
       return { advanced: false, reason: "locked" };
@@ -253,12 +271,26 @@ async function maybeAdvanceScheduledTick(): Promise<{
   }
 
   const lockUntil = new Date(now.getTime() + 60_000).toISOString();
-  const nextTick = ws.tickIndex + 1;
-  const nextDate = advanceGameDateByTicks(ws.gameDate, 1);
-  // After official start: keep a consistent 24h cadence from the prior due instant.
-  const nextDue = meta.officialStartedAt
-    ? nextTickDuePlus24h(meta.nextTickDueAt ?? null, now.getTime())
-    : nextScheduledTickAfter(now).toISOString();
+  const priorProcessing =
+    typeof meta.processingTickIndex === "number" && Number.isFinite(meta.processingTickIndex)
+      ? meta.processingTickIndex
+      : processingTickIndexFromMonthIndex(ws.tickIndex);
+  const nextProcessing = priorProcessing + 1;
+  const monthBoundary = isMonthBoundaryProcessingTick(nextProcessing);
+  const nextMonthIndex = monthBoundary ? ws.tickIndex + 1 : ws.tickIndex;
+  const nextDate = monthBoundary ? advanceGameDateByMonths(ws.gameDate, 1) : ws.gameDate;
+  const nextProcessingDue = nextDueAfterIntervalHours(
+    meta.nextProcessingDueAt ?? meta.nextTickDueAt ?? null,
+    now.getTime(),
+    intervalH,
+  );
+  // Keep nextTickDueAt aligned to the next monthly boundary for older UIs.
+  const ticksIntoMonth = nextProcessing % processingTicksPerMonth();
+  const ticksUntilMonth =
+    ticksIntoMonth === 0 ? processingTicksPerMonth() : processingTicksPerMonth() - ticksIntoMonth;
+  const nextMonthDue = new Date(
+    new Date(nextProcessingDue).getTime() + (ticksUntilMonth - 1) * intervalH * 3_600_000,
+  ).toISOString();
 
   const { advanceStatisticsForTick, recoverPendingStatistics } = await import(
     "@lorsain/db/services/statistics-authoritative"
@@ -267,20 +299,22 @@ async function maybeAdvanceScheduledTick(): Promise<{
     "@lorsain/db/services/monthly-political-ledger"
   );
 
-  // Complete any unfinished statistical month BEFORE claiming a new calendar tick.
-  // Never overwrite a prior pendingStatisticsTick with a newer one.
-  try {
-    await recoverPendingStatistics(db);
-  } catch (err) {
-    console.error("[sim-worker] statistics recovery failed; calendar will not advance", err);
-    return { advanced: false, reason: "stats_recovery_failed" };
-  }
-
-  try {
-    await recoverPendingMonthlyPolitical(db);
-  } catch (err) {
-    console.error("[sim-worker] monthly political recovery failed; calendar will not advance", err);
-    return { advanced: false, reason: "monthly_political_recovery_failed" };
+  if (monthBoundary) {
+    try {
+      await recoverPendingStatistics(db);
+    } catch (err) {
+      console.error("[sim-worker] statistics recovery failed; processing will not advance", err);
+      return { advanced: false, reason: "stats_recovery_failed" };
+    }
+    try {
+      await recoverPendingMonthlyPolitical(db);
+    } catch (err) {
+      console.error(
+        "[sim-worker] monthly political recovery failed; processing will not advance",
+        err,
+      );
+      return { advanced: false, reason: "monthly_political_recovery_failed" };
+    }
   }
 
   const claimed = await db.transaction(async (tx) => {
@@ -290,11 +324,19 @@ async function maybeAdvanceScheduledTick(): Promise<{
     const freshMeta = readMeta(fresh.metadata) as TickMeta;
     if (!freshMeta.officialStartedAt) return { awaiting_launch: true as const };
     if (freshMeta.paused === true) return { paused: true as const };
-    if (fresh.tickIndex !== ws.tickIndex) return { lost: true as const };
-    if (freshMeta.pendingStatisticsTick != null) {
+
+    const freshProcessing =
+      typeof freshMeta.processingTickIndex === "number" &&
+      Number.isFinite(freshMeta.processingTickIndex)
+        ? freshMeta.processingTickIndex
+        : processingTickIndexFromMonthIndex(fresh.tickIndex);
+    if (freshProcessing !== priorProcessing || fresh.tickIndex !== ws.tickIndex) {
+      return { lost: true as const };
+    }
+    if (monthBoundary && freshMeta.pendingStatisticsTick != null) {
       return { stats_pending: true as const };
     }
-    if ((freshMeta as { pendingMonthlyPoliticalTick?: number }).pendingMonthlyPoliticalTick != null) {
+    if (monthBoundary && freshMeta.pendingMonthlyPoliticalTick != null) {
       return { monthly_pending: true as const };
     }
 
@@ -307,39 +349,51 @@ async function maybeAdvanceScheduledTick(): Promise<{
               .monthlyPoliticalLedger ?? {}),
           }
         : {};
-    priorLedger[String(nextTick)] = {
-      tickIndex: nextTick,
-      gameDate: nextDate,
-      steps: { polls: false, salience: false, npc: false, platforms: false },
-    };
 
-    const nextMeta = {
+    const nextMeta: Record<string, unknown> = {
       ...freshMeta,
       worldInitialized: true,
       tickLockHolder: WORKER_ID,
       tickLockUntil: lockUntil,
-      nextTickDueAt: nextDue,
+      processingTickIndex: nextProcessing,
+      nextProcessingDueAt: nextProcessingDue,
+      nextTickDueAt: nextMonthDue,
       lastTickWorker: WORKER_ID,
-      // Mark stats pending until observation write commits for this tick.
-      pendingStatisticsTick: nextTick,
-      pendingStatisticsGameDate: nextDate,
-      // Durable monthly political ledger — cleared only after all steps succeed.
-      pendingMonthlyPoliticalTick: nextTick,
-      pendingMonthlyPoliticalGameDate: nextDate,
-      monthlyPoliticalLedger: priorLedger,
+      lastProcessingAt: now.toISOString(),
     };
+
+    if (monthBoundary) {
+      priorLedger[String(nextMonthIndex)] = {
+        tickIndex: nextMonthIndex,
+        gameDate: nextDate,
+        steps: { polls: false, salience: false, npc: false, platforms: false },
+      };
+      nextMeta.pendingStatisticsTick = nextMonthIndex;
+      nextMeta.pendingStatisticsGameDate = nextDate;
+      nextMeta.pendingMonthlyPoliticalTick = nextMonthIndex;
+      nextMeta.pendingMonthlyPoliticalGameDate = nextDate;
+      nextMeta.monthlyPoliticalLedger = priorLedger;
+    }
 
     const [row] = await tx
       .update(worldState)
       .set({
-        tickIndex: nextTick,
+        tickIndex: nextMonthIndex,
         gameDate: nextDate,
-        lastTickAt: now.toISOString(),
+        lastTickAt: monthBoundary ? now.toISOString() : fresh.lastTickAt,
         metadata: nextMeta,
       })
       .where(and(eq(worldState.id, fresh.id), eq(worldState.tickIndex, fresh.tickIndex)))
       .returning({ tickIndex: worldState.tickIndex, gameDate: worldState.gameDate });
-    return row ? { advanced: true as const, ...row } : { lost: true as const };
+
+    return row
+      ? {
+          advanced: true as const,
+          monthAdvanced: monthBoundary,
+          processingTickIndex: nextProcessing,
+          ...row,
+        }
+      : { lost: true as const };
   });
 
   if (!claimed || "paused" in claimed) {
@@ -358,72 +412,82 @@ async function maybeAdvanceScheduledTick(): Promise<{
     return { advanced: false, reason: "monthly_political_pending" };
   }
 
-  try {
-    const written = await advanceStatisticsForTick(db, claimed.tickIndex, claimed.gameDate);
-    if (!written.advanced && written.reason !== "already") {
-      console.error("[sim-worker] statistics write did not complete", written);
+  if (claimed.monthAdvanced) {
+    try {
+      const written = await advanceStatisticsForTick(db, claimed.tickIndex, claimed.gameDate);
+      if (!written.advanced && written.reason !== "already") {
+        console.error("[sim-worker] statistics write did not complete", written);
+        return {
+          advanced: false,
+          reason: "stats_write_incomplete",
+          tickIndex: claimed.tickIndex,
+          gameDate: claimed.gameDate,
+        };
+      }
+    } catch (err) {
+      console.error("[sim-worker] statistics write failed; pending ledger retained", err);
       return {
         advanced: false,
-        reason: "stats_write_incomplete",
+        reason: "stats_write_failed",
         tickIndex: claimed.tickIndex,
         gameDate: claimed.gameDate,
       };
     }
-  } catch (err) {
-    console.error("[sim-worker] statistics write failed; pending ledger retained", err);
-    return {
-      advanced: false,
-      reason: "stats_write_failed",
-      tickIndex: claimed.tickIndex,
-      gameDate: claimed.gameDate,
-    };
-  }
 
-  try {
-    const { markMonthlyPoliticalPending, processMonthlyPoliticalSystems } = await import(
-      "@lorsain/db/services/monthly-political-ledger"
-    );
-    await markMonthlyPoliticalPending(db, claimed.tickIndex, claimed.gameDate);
-    const monthly = await processMonthlyPoliticalSystems(db, {
-      tickIndex: claimed.tickIndex,
-      gameDate: claimed.gameDate,
-    });
-    if (!monthly.ok) {
-      console.error("[sim-worker] monthly political systems incomplete", monthly);
+    try {
+      const { markMonthlyPoliticalPending, processMonthlyPoliticalSystems } = await import(
+        "@lorsain/db/services/monthly-political-ledger"
+      );
+      await markMonthlyPoliticalPending(db, claimed.tickIndex, claimed.gameDate);
+      const monthly = await processMonthlyPoliticalSystems(db, {
+        tickIndex: claimed.tickIndex,
+        gameDate: claimed.gameDate,
+      });
+      if (!monthly.ok) {
+        console.error("[sim-worker] monthly political systems incomplete", monthly);
+        return {
+          advanced: false,
+          reason: "monthly_political_incomplete",
+          tickIndex: claimed.tickIndex,
+          gameDate: claimed.gameDate,
+        };
+      }
+    } catch (err) {
+      console.error("[sim-worker] monthly political systems failed; ledger retained", err);
       return {
         advanced: false,
-        reason: "monthly_political_incomplete",
+        reason: "monthly_political_failed",
         tickIndex: claimed.tickIndex,
         gameDate: claimed.gameDate,
       };
     }
-  } catch (err) {
-    console.error("[sim-worker] monthly political systems failed; ledger retained", err);
-    return {
-      advanced: false,
-      reason: "monthly_political_failed",
-      tickIndex: claimed.tickIndex,
-      gameDate: claimed.gameDate,
-    };
   }
 
   return {
     advanced: true,
+    processingAdvanced: true,
+    monthAdvanced: claimed.monthAdvanced === true,
     tickIndex: claimed.tickIndex,
+    processingTickIndex: claimed.processingTickIndex,
     gameDate: claimed.gameDate,
   };
 }
 
-/** Catch up a bounded number of missed daily ticks. */
+/** Catch up a bounded number of missed *processing* ticks (hourly). */
 async function catchUpMissedTicks() {
   let advanced = 0;
+  let months = 0;
   for (let i = 0; i < MAX_CATCHUP_TICKS; i++) {
-    const result = await maybeAdvanceScheduledTick();
+    const result = await maybeAdvanceProcessingTick();
     if (!result.advanced) break;
     advanced += 1;
-    console.log(`[sim-worker] daily tick → ${result.tickIndex} ${result.gameDate}`);
+    if (result.monthAdvanced) months += 1;
+    console.log(
+      `[sim-worker] processing tick → p=${result.processingTickIndex} month=${result.tickIndex} ${result.gameDate}` +
+        (result.monthAdvanced ? " [month boundary]" : ""),
+    );
   }
-  return advanced;
+  return { processing: advanced, months };
 }
 
 async function processDueElections() {
@@ -522,12 +586,12 @@ async function processPendingCommands() {
             .where(eq(simCommands.id, cmd.id));
           continue;
         }
-        // Manual ticks force one calendar advance regardless of schedule (dev/admin only)
+        // Manual ticks force one *calendar month* advance (dev/admin only) — not hourly.
         const rows = await db.select().from(worldState).limit(1);
         const ws = rows[0];
         if (!ws) throw new Error("no world");
         const nextTick = ws.tickIndex + 1;
-        const nextDate = advanceGameDateByTicks(ws.gameDate, 1);
+        const nextDate = advanceGameDateByMonths(ws.gameDate, 1);
         const now = new Date();
         const claimed = await db
           .update(worldState)
@@ -539,13 +603,22 @@ async function processPendingCommands() {
           .where(and(eq(worldState.id, ws.id), eq(worldState.tickIndex, ws.tickIndex)))
           .returning({ id: worldState.id });
         if (claimed[0]) {
-          await updateWorldMetadata(db, (meta) => ({
-            ...meta,
-            worldInitialized: true,
-            nextTickDueAt: nextScheduledTickAfter(now).toISOString(),
-            lastManualTick: true,
-            lastTickWorker: WORKER_ID,
-          }));
+          await updateWorldMetadata(db, (meta) => {
+            const priorP =
+              typeof meta.processingTickIndex === "number" && Number.isFinite(meta.processingTickIndex)
+                ? meta.processingTickIndex
+                : processingTickIndexFromMonthIndex(ws.tickIndex);
+            const nextP = processingTickIndexFromMonthIndex(nextTick);
+            return {
+              ...meta,
+              worldInitialized: true,
+              processingTickIndex: Math.max(priorP, nextP),
+              nextProcessingDueAt: nextDueAfterIntervalHours(null, now.getTime(), processingIntervalHours()),
+              nextTickDueAt: nextScheduledTickAfter(now).toISOString(),
+              lastManualTick: true,
+              lastTickWorker: WORKER_ID,
+            };
+          });
         }
         await db
           .update(simCommands)
@@ -724,7 +797,8 @@ async function processLoop() {
         `partyContests=${contests.leadership}+${contests.nominations} ` +
         `presAssumptions=${exec.assumptions} instVotes=${exec.institutionalResolved} npcSign=${exec.signed} npcBills=${exec.npcBills} ` +
         `inactivityNotice=${population.noticed} inactivityRetire=${population.retired} ` +
-        `ticksAdvanced=${ticks} cadence=24h_after_official_start`,
+        `processingAdvanced=${ticks.processing} monthsAdvanced=${ticks.months} ` +
+        `cadence=${processingIntervalHours()}h_processing/${processingTicksPerMonth()}_ticks_per_month`,
     );
   } catch (err) {
     if (isMissingSchemaError(err)) {
@@ -743,7 +817,8 @@ async function processLoop() {
 
 console.log(
   `[sim-worker] starting worker=${WORKER_ID} poll=${POLL_INTERVAL_MS}ms ` +
-    `dailyTick@${WORLD_CONFIG.tick.scheduledAtUtc}UTC prod=${isProd} manualTicks=${ALLOW_MANUAL_TICKS} ` +
+    `processing=${processingIntervalHours()}h monthEvery=${processingTicksPerMonth()}ticks ` +
+    `prod=${isProd} manualTicks=${ALLOW_MANUAL_TICKS} ` +
     `inactivityNoticeDays=${WORLD_CONFIG.population.inactivityNoticeRealDays} ` +
     `inactivityRetireDays=${WORLD_CONFIG.population.inactivityRetirementRealDays}`,
 );

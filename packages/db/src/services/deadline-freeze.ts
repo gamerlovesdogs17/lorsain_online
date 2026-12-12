@@ -22,18 +22,32 @@ export function restoreAbsolute(remaining: number | undefined, nowMs: number): D
   return new Date(nowMs + Math.max(0, remaining));
 }
 
-/** Next monthly advance is always +24h from the prior due instant (or now if missing). */
-export function nextTickDuePlus24h(priorDueIso: string | null | undefined, nowMs: number): string {
+export const MS_PER_HOUR = 60 * 60 * 1000;
+
+/** Next due instant after `intervalHours`, stepping forward if already past. */
+export function nextDueAfterIntervalHours(
+  priorDueIso: string | null | undefined,
+  nowMs: number,
+  intervalHours: number,
+): string {
+  const step = Math.max(1, intervalHours) * MS_PER_HOUR;
   if (priorDueIso) {
     const prior = new Date(priorDueIso).getTime();
     if (Number.isFinite(prior)) {
-      // If we advanced because due was in the past, step forward in 24h increments until future.
-      let next = prior + MS_PER_DAY;
-      while (next <= nowMs) next += MS_PER_DAY;
+      let next = prior + step;
+      while (next <= nowMs) next += step;
       return new Date(next).toISOString();
     }
   }
-  return new Date(nowMs + MS_PER_DAY).toISOString();
+  return new Date(nowMs + step).toISOString();
+}
+
+/**
+ * @deprecated Prefer nextDueAfterIntervalHours with WORLD_CONFIG.processing.realIntervalHours.
+ * Kept for callers that still express a 24h monthly-boundary step.
+ */
+export function nextTickDuePlus24h(priorDueIso: string | null | undefined, nowMs: number): string {
+  return nextDueAfterIntervalHours(priorDueIso, nowMs, 24);
 }
 
 export function freezeMapFromRows(

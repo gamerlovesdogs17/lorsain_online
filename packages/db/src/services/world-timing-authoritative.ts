@@ -178,6 +178,9 @@ export async function setRegistrationMode(
 
 async function collectDeadlineRows(tx: Database, nowMs: number, meta: Meta) {
   const rows: Array<{ key: string; at: Date | string | null | undefined }> = [];
+  if (typeof meta.nextProcessingDueAt === "string") {
+    rows.push({ key: "tick:processing", at: meta.nextProcessingDueAt });
+  }
   if (typeof meta.nextTickDueAt === "string") {
     rows.push({ key: "tick:next", at: meta.nextTickDueAt });
   }
@@ -424,15 +427,37 @@ export async function resumeWorld(
         ? (meta.deadlineFreeze as Record<string, number>)
         : {};
     const firstStart = !meta.officialStartedAt;
+    const MS_PER_HOUR = 60 * 60 * 1000;
     if (firstStart) {
       meta.officialStartedAt = new Date(now).toISOString();
+      // Phase 6.3: first processing due in 1h; monthly boundary hint in 24h.
+      meta.nextProcessingDueAt = new Date(now + MS_PER_HOUR).toISOString();
       meta.nextTickDueAt = new Date(now + MS_PER_DAY).toISOString();
-    } else if (typeof freeze["tick:next"] === "number") {
-      meta.nextTickDueAt = restoreAbsolute(freeze["tick:next"], now)?.toISOString() ?? null;
-    } else if (typeof meta.nextTickDueAt === "string") {
-      // keep
+      if (typeof meta.processingTickIndex !== "number") {
+        meta.processingTickIndex = Number(row.tickIndex) * 24;
+      }
     } else {
-      meta.nextTickDueAt = new Date(now + MS_PER_DAY).toISOString();
+      if (typeof freeze["tick:processing"] === "number") {
+        meta.nextProcessingDueAt =
+          restoreAbsolute(freeze["tick:processing"], now)?.toISOString() ?? null;
+      } else if (typeof meta.nextProcessingDueAt !== "string") {
+        // Legacy worlds: derive from monthly due or start hourly cadence now+1h.
+        meta.nextProcessingDueAt =
+          typeof freeze["tick:next"] === "number"
+            ? restoreAbsolute(freeze["tick:next"], now)?.toISOString() ??
+              new Date(now + MS_PER_HOUR).toISOString()
+            : new Date(now + MS_PER_HOUR).toISOString();
+      }
+      if (typeof freeze["tick:next"] === "number") {
+        meta.nextTickDueAt = restoreAbsolute(freeze["tick:next"], now)?.toISOString() ?? null;
+      } else if (typeof meta.nextTickDueAt === "string") {
+        // keep
+      } else {
+        meta.nextTickDueAt = new Date(now + MS_PER_DAY).toISOString();
+      }
+      if (typeof meta.processingTickIndex !== "number") {
+        meta.processingTickIndex = Number(row.tickIndex) * 24;
+      }
     }
 
     await applyDeadlineFreeze(tx as unknown as Database, freeze, now);

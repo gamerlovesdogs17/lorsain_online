@@ -4,9 +4,10 @@ import { addDays } from "./calendar";
 /**
  * Time domains (do not conflate):
  * - realWorld: wall-clock UTC for deadlines, messaging, vote windows
- * - simulation: in-game calendar advanced by ticks
+ * - processing: hourly worker claims while world is running (Phase 6.3)
+ * - simulation: in-game calendar advanced at monthly boundaries (24 active hours)
  * - institutional: scheduled real-world windows (campaign, votes) independent of tick fire
- * - actionReplenishment: granted on tick (or manual/accelerated tick in dev)
+ * - actionReplenishment: granted on monthly boundary (not each hourly processing tick)
  * - communication: real-time, never gated on tick
  * - electionProcessing: deterministic batch, usually after a deadline, may run in worker
  */
@@ -19,9 +20,18 @@ export type TimeDomain =
   | "communication"
   | "election_processing";
 
-/** Advance the in-game ISO date by N simulation ticks (months). */
+/**
+ * Advance the in-game ISO date by N *calendar months*.
+ * Name retained for compatibility — callers that mean "processing ticks" must not use this
+ * for hourly steps; use monthly-boundary advances only.
+ */
 export function advanceGameDateByTicks(isoDate: string, ticks = 1): string {
-  const months = ticks * WORLD_CONFIG.simulation.monthsPerTick;
+  const months = ticks * WORLD_CONFIG.calendar.monthsPerBoundary;
+  return addMonths(isoDate, months);
+}
+
+/** Advance the in-game ISO date by N in-game months (explicit). */
+export function advanceGameDateByMonths(isoDate: string, months = 1): string {
   return addMonths(isoDate, months);
 }
 
@@ -38,7 +48,7 @@ export function ticksUntilGameDate(fromIso: string, toIso: string): number {
   const [ty, tm] = toIso.split("-").map(Number);
   if (!fy || !fm || !ty || !tm) return 0;
   const months = (ty - fy) * 12 + (tm - fm);
-  return Math.max(0, Math.ceil(months / WORLD_CONFIG.simulation.monthsPerTick));
+  return Math.max(0, Math.ceil(months / WORLD_CONFIG.calendar.monthsPerBoundary));
 }
 
 export function realMsUntil(deadlineIso: string, now = new Date()): number {
@@ -89,14 +99,16 @@ export function addRealHoursIso(from = new Date(), hours: number): string {
 export function timezoneFairnessNote(): string {
   const camp = WORLD_CONFIG.institutions.campaignWindowRealDays;
   const voteH = WORLD_CONFIG.institutions.openVoteWindowRealHours;
+  const hoursPerMonth = WORLD_CONFIG.calendar.activeRealHoursPerMonth;
   return (
-    `Under ${WORLD_CONFIG.simulation.monthsPerTick} in-game month/tick, a ${camp}-day ` +
+    `Under ${hoursPerMonth}h active ≈ 1 in-game month, a ${camp}-day ` +
     `real campaign spans ${camp} in-game months (~${Math.round((camp / presidentialTermTicks()) * 100)}% of a ` +
-    `${presidentialTermTicks()}-tick term). Open vote windows of ${voteH}h real are independent of tick fire ` +
-    `so players across timezones can submit without being online at 00:00 UTC.`
+    `${presidentialTermTicks()}-month term). Open vote windows of ${voteH}h real are independent of processing ticks ` +
+    `so players across timezones can submit without being online at a single UTC hour.`
   );
 }
 
+/** Legacy daily UTC schedule helper — prefer interval stepping for hourly processing. */
 export function nextScheduledTickAfter(from = new Date()): Date {
   const [hh, mm] = WORLD_CONFIG.tick.scheduledAtUtc.split(":").map(Number);
   const next = new Date(from);

@@ -9,6 +9,7 @@ export {
 } from "./hemicycle";
 export {
   advanceGameDateByTicks,
+  advanceGameDateByMonths,
   addMonths,
   campaignWindowMs,
   openVoteWindowMs,
@@ -23,6 +24,22 @@ export {
   addRealHoursIso,
   type TimeDomain,
 } from "./time";
+export {
+  processingIntervalHours,
+  processingIntervalMs,
+  processingTicksPerMonth,
+  activeRealHoursPerMonth,
+  monthsElapsedForActiveHours,
+  processingTicksEligibleForActiveHours,
+  isMonthBoundaryProcessingTick,
+  processingTickIndexFromMonthIndex,
+  nextDueAfterIntervalHours,
+  projectActiveCadence,
+  presidentialTermRealDays,
+  assemblyTermRealDays,
+  MS_PER_HOUR,
+  type TimingCadenceProjection,
+} from "./timing-cadence";
 export {
   countStv,
   countIrv,

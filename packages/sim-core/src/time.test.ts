@@ -11,29 +11,30 @@ import {
 } from "./time";
 
 describe("world time mapping", () => {
-  it("maps one tick to one in-game month", () => {
+  it("maps one calendar month step to one in-game month", () => {
+    // advanceGameDateByTicks advances calendar months (monthly boundaries), not hourly processing ticks.
     expect(advanceGameDateByTicks("2028-01-01", 1)).toBe("2028-02-01");
     expect(advanceGameDateByTicks("2028-01-15", 12)).toBe("2029-01-15");
   });
 
-  it("presidential term is 60 ticks under canonical defaults (5-year term, ART_III)", () => {
+  it("presidential term is 60 in-game months under canonical defaults (5-year term, ART_III)", () => {
     // Canon: Terena Constitution ART_III mandates a 5-year presidential term.
-    // Under 1 tick = 1 in-game month: 5 years × 12 months = 60 ticks ≈ 60 real days.
-    // Corrected from 48 (wrong 4-year value) per independent review 2026-12-11 DEF-005.
+    // 5 years × 12 months = 60 in-game months ≈ 60 active real days (24h active / month).
+    // Processing is hourly; calendar months advance every 24 processing ticks.
     expect(WORLD_CONFIG.simulation.presidentialTermYears).toBe(5);
     expect(presidentialTermTicks()).toBe(60);
-    expect(WORLD_CONFIG.simulation.monthsPerTick).toBe(1);
-    expect(WORLD_CONFIG.tick.realIntervalHours).toBe(24);
+    expect(WORLD_CONFIG.calendar.monthsPerBoundary).toBe(1);
+    expect(WORLD_CONFIG.processing.realIntervalHours).toBe(1);
+    expect(WORLD_CONFIG.processing.ticksPerMonth).toBe(24);
+    expect(WORLD_CONFIG.tick.realIntervalHours).toBe(1);
   });
 
-  it("assembly term is 48 ticks (4-year canon term, distinct from presidential)", () => {
-    // Canon: 4-year Assembly term → 4 × 12 = 48 ticks ≈ 48 real days.
-    // This is DIFFERENT from the 60-tick presidential term.
+  it("assembly term is 48 in-game months (4-year canon term, distinct from presidential)", () => {
     expect(WORLD_CONFIG.simulation.assemblyTermYears).toBe(4);
     expect(WORLD_CONFIG.simulation.ticksPerAssemblyTerm).toBe(48);
   });
 
-  it("grants five standard actions per tick by default", () => {
+  it("grants five standard actions per month (monthly boundary) by default", () => {
     expect(standardActionsPerTick()).toBe(5);
   });
 
