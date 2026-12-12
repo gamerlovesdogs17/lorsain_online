@@ -3,45 +3,133 @@ import { desc } from "@lorsain/db/drizzle";
 import { auditLog } from "@lorsain/db/schema";
 import { getDb } from "@/lib/db";
 
-const TEMPLATES: Record<string, (payload: Record<string, unknown>) => string> = {
-  "election.resolved": (p) =>
-    `Election results recorded${p.title ? `: ${String(p.title)}` : ""}.`,
-  "admin.staff_appointed": (p) =>
-    `${String(p.username ?? "A player")} was appointed ${String(p.role ?? "staff")}.`,
-  "admin.staff_revoked": (p) => `${String(p.username ?? "A staff member")} returned to player status.`,
-  "admin.invite_created": () => "A registration invitation was issued.",
-  "admin.world_paused": (p) =>
-    `The political calendar was paused${p.reason ? ` (${String(p.reason)})` : ""}.`,
-  "admin.world_resumed": (p) =>
-    `The political calendar resumed${p.reason ? ` (${String(p.reason)})` : ""}.`,
-  "admin.owner_bootstrap": (p) =>
-    `Owner account established (${String(p.username ?? "owner")}).`,
-  content_reported: () => "A content report was filed.",
-  portrait_reported: () => "A portrait was reported for review.",
-  "legislature.bill_introduced": (p) =>
-    `Legislation introduced${p.title ? `: ${String(p.title)}` : ""}.`,
-  "legislature.bill_enacted": (p) =>
-    `Bill enacted${p.title ? `: ${String(p.title)}` : ""}.`,
-  "executive.minister_appointed": (p) =>
-    `Cabinet appointment${p.portfolio ? ` (${String(p.portfolio)})` : ""}.`,
-  "party.leadership_changed": (p) =>
-    `Party leadership change${p.party ? ` in ${String(p.party)}` : ""}.`,
-  endorsement_created: () => "A public endorsement was recorded.",
-  faction_joined: () => "A politician joined a party faction.",
-  "constitution.amendment_enacted": (p) =>
-    `Constitutional change recorded${p.title ? `: ${String(p.title)}` : ""}.`,
-  "candidacy.filed": (p) =>
-    `Candidacy filed${p.election ? ` for ${String(p.election)}` : ""}.`,
-  statement_published: (p) =>
-    `Political statement published${p.author ? ` by ${String(p.author)}` : ""}.`,
-};
+type Headline = { text: string; href?: string };
 
-function headlineFor(eventType: string, payload: unknown): string | null {
-  const fn = TEMPLATES[eventType];
-  if (!fn) return null;
+const PUBLIC_EVENTS = new Set([
+  "election.resolved",
+  "legislature.bill_introduced",
+  "legislature.bill_enacted",
+  "executive.minister_appointed",
+  "party.leadership_changed",
+  "endorsement_created",
+  "faction_joined",
+  "constitution.amendment_enacted",
+  "candidacy.filed",
+  "statement_published",
+]);
+
+function headlineFor(eventType: string, payload: unknown): Headline | null {
+  if (!PUBLIC_EVENTS.has(eventType)) return null;
   const p =
     payload && typeof payload === "object" ? (payload as Record<string, unknown>) : {};
-  return fn(p);
+
+  switch (eventType) {
+    case "election.resolved": {
+      const title = p.title ? String(p.title).replace(/\s*—\s*C\d+\s*$/i, "").trim() : null;
+      const id = p.electionId ? String(p.electionId) : null;
+      return {
+        text: title ? `Election results recorded for ${title}.` : "Election results were recorded.",
+        href: id ? `/campaign/${id}` : "/elections",
+      };
+    }
+    case "legislature.bill_introduced": {
+      const title = p.title ? String(p.title) : null;
+      const id = p.billId ? String(p.billId) : null;
+      const sponsor = p.sponsor || p.author || p.introducedByName;
+      return {
+        text: sponsor
+          ? `${String(sponsor)} introduced${title ? ` ${title}` : " legislation"}.`
+          : `Legislation introduced${title ? `: ${title}` : ""}.`,
+        href: id ? `/assembly/bills/${id}` : "/assembly/bills",
+      };
+    }
+    case "legislature.bill_enacted": {
+      const title = p.title ? String(p.title) : null;
+      const id = p.billId ? String(p.billId) : null;
+      return {
+        text: title ? `${title} became law.` : "A bill became law.",
+        href: id ? `/assembly/bills/${id}` : "/laws",
+      };
+    }
+    case "executive.minister_appointed": {
+      const who = p.ministerName || p.politicianName || p.name;
+      const portfolio = p.portfolio || p.portfolioName;
+      return {
+        text:
+          who && portfolio
+            ? `${String(who)} was appointed to ${String(portfolio)}.`
+            : portfolio
+              ? `A cabinet appointment was made for ${String(portfolio)}.`
+              : "A cabinet appointment was made.",
+        href: "/executive/cabinet",
+      };
+    }
+    case "party.leadership_changed": {
+      const party = p.party || p.partyName;
+      const who = p.leaderName || p.politicianName;
+      return {
+        text:
+          who && party
+            ? `${String(who)} took leadership of ${String(party)}.`
+            : party
+              ? `Leadership changed in ${String(party)}.`
+              : "A party leadership change was recorded.",
+        href: "/parties",
+      };
+    }
+    case "endorsement_created": {
+      const from = p.fromName || p.from;
+      const to = p.toName || p.to;
+      return {
+        text:
+          from && to
+            ? `${String(from)} endorsed ${String(to)}.`
+            : "A public endorsement was announced.",
+        href: to && p.toSlug ? `/politicians/${String(p.toSlug)}` : "/politicians",
+      };
+    }
+    case "faction_joined": {
+      const who = p.politicianName || p.name;
+      const faction = p.faction || p.factionName;
+      return {
+        text:
+          who && faction
+            ? `${String(who)} joined the ${String(faction)} faction.`
+            : "A politician joined a party faction.",
+        href: "/parties",
+      };
+    }
+    case "constitution.amendment_enacted": {
+      const title = p.title ? String(p.title) : null;
+      return {
+        text: title ? `Constitutional amendment enacted: ${title}.` : "A constitutional amendment was enacted.",
+        href: "/constitution/amendments",
+      };
+    }
+    case "candidacy.filed": {
+      const who = p.candidateName || p.politicianName || p.name;
+      const race = p.election || p.electionTitle || p.constituency;
+      return {
+        text:
+          who && race
+            ? `${String(who)} filed to run in ${String(race)}.`
+            : who
+              ? `${String(who)} filed a candidacy.`
+              : "A candidacy was filed.",
+        href: p.electionId ? `/campaign/${String(p.electionId)}` : "/elections",
+      };
+    }
+    case "statement_published": {
+      const author = p.author || p.authorName;
+      const slug = p.authorSlug;
+      return {
+        text: author ? `${String(author)} published a political statement.` : "A political statement was published.",
+        href: slug ? `/politicians/${String(slug)}` : "/politicians",
+      };
+    }
+    default:
+      return null;
+  }
 }
 
 function formatWhen(value: Date | string | null | undefined): string {
@@ -63,51 +151,45 @@ export async function PoliticalNewsFeed({ limit = 10 }: { limit?: number }) {
     .orderBy(desc(auditLog.createdAt))
     .limit(Math.max(limit * 4, 40));
 
-  const items: { id: string; text: string; when: string }[] = [];
+  const items: { id: string; text: string; when: string; href?: string }[] = [];
   for (const row of rows) {
-    const text = headlineFor(row.eventType, row.payload);
-    if (!text) continue;
-    items.push({ id: String(row.id), text, when: formatWhen(row.createdAt) });
+    const headline = headlineFor(row.eventType, row.payload);
+    if (!headline) continue;
+    items.push({
+      id: String(row.id),
+      text: headline.text,
+      href: headline.href,
+      when: formatWhen(row.createdAt),
+    });
     if (items.length >= limit) break;
   }
 
   return (
-    <section className="lo-card">
+    <section className="lo-card lo-developments">
       <h2 style={{ fontSize: "1rem", marginBottom: 10 }}>Recent developments</h2>
       {items.length === 0 ? (
         <p style={{ margin: 0, fontSize: "0.85rem", color: "var(--color-text-muted)" }}>
-          No recorded political developments yet.
+          No public political developments recorded yet.
         </p>
       ) : (
-        <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
+        <ul className="lo-developments-list">
           {items.map((item) => (
-            <li
-              key={item.id}
-              style={{
-                padding: "8px 0",
-                borderTop: "1px solid var(--color-border, rgba(0,0,0,0.08))",
-                fontSize: "0.9rem",
-              }}
-            >
-              <div>{item.text}</div>
+            <li key={item.id}>
+              {item.href ? <Link href={item.href}>{item.text}</Link> : <span>{item.text}</span>}
               {item.when ? (
-                <div style={{ fontSize: "0.75rem", color: "var(--color-text-muted)" }}>
-                  Recorded {item.when} UTC
-                </div>
+                <div className="lo-developments-when">Recorded {item.when} UTC</div>
               ) : null}
             </li>
           ))}
         </ul>
       )}
       <p style={{ margin: "12px 0 0", fontSize: "0.8rem" }}>
-        Factual record only.{" "}
+        Public political record.{" "}
         <Link href="/assembly">Assembly</Link>
         {" · "}
         <Link href="/elections">Elections</Link>
         {" · "}
         <Link href="/history">History</Link>
-        {" · "}
-        <Link href="/messages">Statements</Link>
       </p>
     </section>
   );

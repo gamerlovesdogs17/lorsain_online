@@ -1,8 +1,8 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import { GameShell } from "@/components/shell/GameShell";
 import { RegisterForm } from "@/components/auth/RegisterForm";
-import { getRegistrationMode } from "@/lib/live-world";
-import { getLiveGameDateLabel } from "@/lib/live-world";
+import { getRegistrationMode, getLiveGameDateLabel } from "@/lib/live-world";
 
 export const dynamic = "force-dynamic";
 
@@ -13,12 +13,23 @@ export default async function RegisterPage() {
   if (mode === "closed") {
     return (
       <GameShell gameDateLabel={gameDateLabel}>
-        <div className="lo-page-title">
-          <p className="lo-eyebrow">Account</p>
-          <h1>Registration closed</h1>
-          <p className="lo-page-sub">
-            New accounts are not being accepted right now. Existing players can still sign in.
-          </p>
+        <div className="lo-auth-split">
+          <aside className="lo-auth-visual">
+            <div className="lo-auth-visual-inner">
+              <p className="lo-eyebrow">Republic of Terena</p>
+              <h2 className="lo-auth-visual-title">Registration is closed for now.</h2>
+              <p className="lo-auth-visual-copy">Existing players can still sign in and continue.</p>
+            </div>
+          </aside>
+          <div className="lo-auth-panel">
+            <div className="lo-page-title" style={{ borderBottom: "none" }}>
+              <h1>Registration closed</h1>
+              <p className="lo-page-sub">
+                New accounts are not being accepted right now.{" "}
+                <Link href="/login">Sign in</Link>
+              </p>
+            </div>
+          </div>
         </div>
       </GameShell>
     );
@@ -27,19 +38,34 @@ export default async function RegisterPage() {
   const inviteOnly = mode === "invite";
   return (
     <GameShell gameDateLabel={gameDateLabel}>
-      <div className="lo-page-title">
-        <p className="lo-eyebrow">Account</p>
-        <h1>{inviteOnly ? "Join by invitation" : "Create an account"}</h1>
-        <p className="lo-page-sub">
-          {inviteOnly
-            ? "Registration requires an invitation from the host."
-            : "Choose a username, email, and password. No invitation is required."}
-        </p>
-      </div>
-      <div className="lo-card" style={{ maxWidth: 420 }}>
-        <Suspense fallback={<p>Loading…</p>}>
-          <RegisterForm inviteOnly={inviteOnly} />
-        </Suspense>
+      <div className="lo-auth-split">
+        <aside className="lo-auth-visual">
+          <div className="lo-auth-visual-inner">
+            <p className="lo-eyebrow">Republic of Terena</p>
+            <h2 className="lo-auth-visual-title">Enter public life.</h2>
+            <p className="lo-auth-visual-copy">
+              Create an account, then craft a politician and choose where your career begins.
+            </p>
+          </div>
+        </aside>
+        <div className="lo-auth-panel">
+          <p className="lo-auth-switch">
+            Already playing? <Link href="/login">Sign in</Link>
+          </p>
+          <div className="lo-page-title" style={{ borderBottom: "none", marginBottom: 16, paddingBottom: 0 }}>
+            <h1>{inviteOnly ? "Join by invitation" : "Create an account"}</h1>
+            <p className="lo-page-sub">
+              {inviteOnly
+                ? "Registration requires an invitation from the host."
+                : "Choose a username, email, and password."}
+            </p>
+          </div>
+          <div className="lo-card" style={{ maxWidth: 420, width: "100%" }}>
+            <Suspense fallback={<p>Loading…</p>}>
+              <RegisterForm inviteOnly={inviteOnly} />
+            </Suspense>
+          </div>
+        </div>
       </div>
     </GameShell>
   );

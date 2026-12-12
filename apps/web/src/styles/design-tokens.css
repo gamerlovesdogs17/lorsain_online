@@ -84,7 +84,7 @@
   --color-danger: #a33;
   --font-serif: "Source Serif 4", Georgia, serif;
   --font-sans: "Source Sans 3", system-ui, sans-serif;
-  --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-6: 24px;
+  --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 20px; --space-6: 24px;
   --radius-sm: 3px; --nav-height: 52px; --content-max: 1360px;
 }
 

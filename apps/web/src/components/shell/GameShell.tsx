@@ -2,19 +2,16 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useId, useState } from "react";
-import { DefaultPortrait } from "@/components/ui/DefaultPortrait";
+import { useCallback, useEffect, useId, useMemo, useState } from "react";
+import { GlobalSearch } from "./GlobalSearch";
+import { NavMegaMenu } from "./NavMegaMenu";
 import { NotificationBell } from "./NotificationBell";
+import { PlayerMenu } from "./PlayerMenu";
 import { WorldStatusBanner } from "./WorldStatusBanner";
-import { PRIMARY_NAV, PUBLIC_NAV } from "./nav-config";
+import { NAV_GROUPS, PUBLIC_NAV } from "./nav-config";
+import { normalizeShellPlayer, type ShellPlayer } from "./shell-types";
 
-export type ShellPlayer = {
-  fullName: string;
-  initials: string;
-  partyShort: string | null;
-  partyColor: string;
-  constituencyLabel: string | null;
-};
+export type { ShellPlayer };
 
 type Props = {
   children: React.ReactNode;
@@ -25,11 +22,42 @@ type Props = {
 export function GameShell({ children, player = null, gameDateLabel }: Props) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const [sessionPlayer, setSessionPlayer] = useState<ShellPlayer | null>(player);
+  const [sessionPlayer, setSessionPlayer] = useState<ShellPlayer | null>(
+    player ? normalizeShellPlayer(player) : null,
+  );
   const drawerId = useId();
-  const effectivePlayer = player ?? sessionPlayer;
-  const navItems = (effectivePlayer ? PRIMARY_NAV : PUBLIC_NAV).filter((item) => item.available !== false);
+  const effectivePlayer = player
+    ? normalizeShellPlayer(player)
+    : sessionPlayer
+      ? normalizeShellPlayer(sessionPlayer)
+      : null;
   const close = useCallback(() => setOpen(false), []);
+
+  const navGroups = useMemo(() => {
+    if (!effectivePlayer) {
+      return NAV_GROUPS.filter((g) => !g.requiresAuth).map((g) => ({
+        ...g,
+        items: g.items.filter((i) => i.available !== false),
+      }));
+    }
+    return NAV_GROUPS.map((g) => {
+      let items = g.items.filter((i) => i.available !== false);
+      if (g.id === "my-politician") {
+        if (effectivePlayer.hasPolitician) {
+          items = items.filter((i) => i.href !== "/create");
+        } else {
+          items = items.filter((i) => !i.requiresPolitician || i.href === "/create");
+        }
+      } else {
+        items = items.filter((i) => !i.requiresPolitician || effectivePlayer.hasPolitician);
+      }
+      return { ...g, items };
+    }).filter((g) => g.items.length > 0);
+  }, [effectivePlayer]);
+
+  const drawerItems = effectivePlayer
+    ? navGroups.flatMap((g) => g.items)
+    : PUBLIC_NAV.filter((i) => i.available !== false);
 
   useEffect(() => {
     setSessionPlayer(player);
@@ -43,8 +71,13 @@ export function GameShell({ children, player = null, gameDateLabel }: Props) {
         const res = await fetch("/api/auth/me");
         if (!res.ok) return;
         const data = await res.json();
+        if (cancelled) return;
+        if (data.shellPlayer) {
+          setSessionPlayer(data.shellPlayer as ShellPlayer);
+          return;
+        }
         const account = data.account;
-        if (!account || cancelled) return;
+        if (!account) return;
         const name = String(account.username ?? "Player");
         setSessionPlayer({
           fullName: name,
@@ -52,6 +85,12 @@ export function GameShell({ children, player = null, gameDateLabel }: Props) {
           partyShort: null,
           partyColor: "#5a7d8c",
           constituencyLabel: null,
+          slug: null,
+          politicianId: null,
+          portraitUrl: null,
+          hasPolitician: false,
+          partyId: null,
+          homeConstituencyId: null,
         });
       } catch {
         /* public visitor */
@@ -62,10 +101,15 @@ export function GameShell({ children, player = null, gameDateLabel }: Props) {
     };
   }, [player]);
 
-  useEffect(() => { close(); }, [pathname, close]);
+  useEffect(() => {
+    close();
+  }, [pathname, close]);
+
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") close(); };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") close();
+    };
     document.addEventListener("keydown", onKey);
     document.body.style.overflow = "hidden";
     return () => {
@@ -74,57 +118,60 @@ export function GameShell({ children, player = null, gameDateLabel }: Props) {
     };
   }, [open, close]);
 
+  const brandHref = effectivePlayer?.hasPolitician ? "/agenda" : effectivePlayer ? "/create" : "/";
+
   return (
     <div className="lo-shell">
       <header className="lo-nav">
         <div className="lo-nav-inner">
-          <Link className="lo-brand" href={player ? "/agenda" : "/"}>
+          <Link className="lo-brand" href={brandHref}>
             <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden>
-              <path d="M11 2 C6.5 2 3 6 3 11 L3 13 L19 13 L19 11 C19 6 15.5 2 11 2Z" stroke="currentColor" strokeWidth="1.5" />
+              <path
+                d="M11 2 C6.5 2 3 6 3 11 L3 13 L19 13 L19 11 C19 6 15.5 2 11 2Z"
+                stroke="currentColor"
+                strokeWidth="1.5"
+              />
               <line x1="1" y1="16" x2="21" y2="16" stroke="currentColor" strokeWidth="1.5" />
             </svg>
             <span className="lo-brand-name">Lorsain</span>
           </Link>
           <nav aria-label="Primary" style={{ flex: 1, minWidth: 0 }}>
-            <ul className="lo-nav-links">
-              {navItems.map((item) => {
-                const current = pathname === item.href || pathname.startsWith(item.href + "/");
-                return (
-                  <li key={item.href}>
-                    <Link href={item.href} className="lo-nav-link" aria-current={current ? "page" : undefined}>
-                      {item.label}
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
+            <NavMegaMenu groups={navGroups} />
           </nav>
-          {effectivePlayer ? (
-            <>
-              <NotificationBell />
-              <Link href="/settings" className="lo-player-pill" title={effectivePlayer.fullName}>
-                <DefaultPortrait initials={effectivePlayer.initials} partyColor={effectivePlayer.partyColor} size={28} label={effectivePlayer.fullName + " portrait"} />
-                <span style={{ minWidth: 0, display: "flex", flexDirection: "column", lineHeight: 1.15 }}>
-                  <span className="lo-player-name">{effectivePlayer.fullName}</span>
-                  <span className="lo-player-meta">{[effectivePlayer.partyShort, effectivePlayer.constituencyLabel].filter(Boolean).join(" · ")}</span>
-                </span>
-              </Link>
-            </>
-          ) : null}
-          <button type="button" className="lo-nav-toggle" aria-expanded={open} aria-controls={drawerId} onClick={() => setOpen((v) => !v)}>
-            <span className="sr-only">{open ? "Close menu" : "Open menu"}</span>
-            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden>
-              {open ? (
-                <path d="M4 4 L14 14 M14 4 L4 14" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-              ) : (
-                <>
-                  <path d="M3 5 H15" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-                  <path d="M3 9 H15" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-                  <path d="M3 13 H15" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-                </>
-              )}
-            </svg>
-          </button>
+          <div className="lo-nav-tools">
+            <GlobalSearch />
+            {effectivePlayer?.hasPolitician ? <NotificationBell /> : null}
+            {effectivePlayer ? <PlayerMenu player={effectivePlayer} /> : (
+              <div className="lo-nav-auth">
+                <Link href="/login" className="lo-btn lo-btn-ghost lo-btn-compact">
+                  Sign in
+                </Link>
+                <Link href="/register" className="lo-btn lo-btn-primary lo-btn-compact">
+                  Register
+                </Link>
+              </div>
+            )}
+            <button
+              type="button"
+              className="lo-nav-toggle"
+              aria-expanded={open}
+              aria-controls={drawerId}
+              onClick={() => setOpen((v) => !v)}
+            >
+              <span className="sr-only">{open ? "Close menu" : "Open menu"}</span>
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden>
+                {open ? (
+                  <path d="M4 4 L14 14 M14 4 L4 14" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+                ) : (
+                  <>
+                    <path d="M3 5 H15" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+                    <path d="M3 9 H15" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+                    <path d="M3 13 H15" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+                  </>
+                )}
+              </svg>
+            </button>
+          </div>
         </div>
         <div className="lo-nav-drawer" data-open={open ? "true" : "false"} id={drawerId}>
           {open ? (
@@ -133,13 +180,28 @@ export function GameShell({ children, player = null, gameDateLabel }: Props) {
               <div className="lo-nav-drawer-panel" role="dialog" aria-modal="true" aria-label="Navigation">
                 <div className="lo-nav-drawer-header">
                   <strong style={{ fontFamily: "var(--font-serif)" }}>Menu</strong>
-                  <button type="button" className="lo-nav-toggle" onClick={close} aria-label="Close menu">×</button>
+                  <button type="button" className="lo-nav-toggle" onClick={close} aria-label="Close menu">
+                    ×
+                  </button>
                 </div>
-                {gameDateLabel ? <p style={{ fontSize: "0.75rem", color: "var(--color-text-muted)", margin: "0 0 8px" }}>{gameDateLabel}</p> : null}
-                {navItems.map((item) => {
+                {gameDateLabel ? (
+                  <p style={{ fontSize: "0.75rem", color: "var(--color-text-muted)", margin: "0 0 8px" }}>
+                    {gameDateLabel}
+                  </p>
+                ) : null}
+                <div style={{ marginBottom: 12 }}>
+                  <GlobalSearch compact />
+                </div>
+                {drawerItems.map((item) => {
                   const current = pathname === item.href || pathname.startsWith(item.href + "/");
                   return (
-                    <Link key={item.href} href={item.href} className="lo-nav-drawer-link" aria-current={current ? "page" : undefined} onClick={close}>
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      className="lo-nav-drawer-link"
+                      aria-current={current ? "page" : undefined}
+                      onClick={close}
+                    >
                       {item.label}
                     </Link>
                   );
