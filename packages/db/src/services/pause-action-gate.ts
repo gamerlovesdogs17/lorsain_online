@@ -1,8 +1,9 @@
 /**
- * Competitive political actions blocked while the world is paused.
- * Registration, character creation, communications, browsing, and admin remain allowed.
+ * Competitive political actions blocked while the world is paused or still
+ * awaiting official launch. Registration, character creation, communications,
+ * browsing, admin, and preparatory contest setup remain allowed.
  */
-import { isWorldPaused } from "./world-timing-authoritative";
+import { getWorldTiming } from "./world-timing-authoritative";
 import type { Database } from "../index";
 
 const BLOCKED_WHILE_PAUSED = new Set([
@@ -33,11 +34,21 @@ export function isCompetitiveActionBlockedWhilePaused(action: string): boolean {
 export async function assertNotPausedForCompetitiveAction(
   db: Database,
   action: string,
-): Promise<{ ok: true } | { ok: false; error: string }> {
+): Promise<{ ok: true } | { ok: false; error: string; reason?: "paused" | "awaiting_launch" }> {
   if (!isCompetitiveActionBlockedWhilePaused(action)) return { ok: true };
-  if (await isWorldPaused(db)) {
+  const timing = await getWorldTiming(db);
+  if (timing.lifecycleStatus === "awaiting_launch") {
     return {
       ok: false,
+      reason: "awaiting_launch",
+      error:
+        "Competitive political actions are suspended until the world is officially launched. You may still register, create a character, communicate, browse, and prepare contests.",
+    };
+  }
+  if (timing.paused || timing.lifecycleStatus === "paused") {
+    return {
+      ok: false,
+      reason: "paused",
       error:
         "Competitive political actions are suspended while the world is paused. You may still register, create a character, communicate, and browse.",
     };

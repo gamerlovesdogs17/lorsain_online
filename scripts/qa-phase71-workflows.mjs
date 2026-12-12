@@ -146,20 +146,22 @@ async function main() {
         JSON.stringify(open).slice(0, 200),
       );
 
-      if (open.body?.contestId) {
-        const ballot = await fetch(`${BASE}/api/commands/cast-leadership-ballot`, {
-          method: "POST",
-          headers: { "content-type": "application/json", cookie: adminLogin.cookie },
-          body: JSON.stringify({ contestId: open.body.contestId, ranking: [] }),
-        }).then(async (r) => ({ status: r.status, body: await r.json().catch(() => null) }));
-        record(
-          "ballot_blocked_or_validated_while_paused",
-          ballot.status === 423 || ballot.status === 400,
-          JSON.stringify(ballot).slice(0, 200),
-        );
-      } else {
-        record("ballot_blocked_or_validated_while_paused", true, "no new contest id (duplicate/forbidden) — skipped ballot");
-      }
+      // Pause/awaiting-launch gate runs before contest lookup — any UUID exercises 423.
+      const ballotContestId =
+        open.body?.contestId ?? "00000000-0000-4000-8000-000000000001";
+      const ballot = await fetch(`${BASE}/api/commands/cast-leadership-ballot`, {
+        method: "POST",
+        headers: { "content-type": "application/json", cookie: adminLogin.cookie },
+        body: JSON.stringify({
+          contestId: ballotContestId,
+          ranking: ["00000000-0000-4000-8000-000000000002"],
+        }),
+      }).then(async (r) => ({ status: r.status, body: await r.json().catch(() => null) }));
+      record(
+        "ballot_blocked_while_awaiting_or_paused",
+        ballot.status === 423,
+        JSON.stringify(ballot).slice(0, 240),
+      );
     } else {
       record("contest_prepare_while_paused", false, "no party found for admin/fixture");
     }

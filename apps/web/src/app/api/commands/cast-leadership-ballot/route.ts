@@ -28,10 +28,12 @@ export async function POST(request: Request) {
   const db = getDb();
   const pauseGate = await assertNotPausedForCompetitiveAction(db, "party_leadership_contest");
   if (!pauseGate.ok) {
+    const awaiting = pauseGate.reason === "awaiting_launch";
     return NextResponse.json(
       {
-        error:
-          "Leadership ballots cannot be cast while the world is paused. You may still prepare a contest (open filing) before launch.",
+        error: awaiting
+          ? "Leadership ballots cannot be cast until the world is officially launched. You may still prepare a contest (open filing) beforehand."
+          : "Leadership ballots cannot be cast while the world is paused. You may still prepare a contest (open filing) before launch.",
       },
       { status: 423 },
     );
