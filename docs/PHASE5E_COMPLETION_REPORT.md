@@ -1,6 +1,7 @@
 # Phase 5E Completion Report
 
 **Status:** Release candidate pushed for stakeholder review. **No deploy, no calendar start, no invites.**  
+**Final SHA:** `387acb2`  
 **Baseline:** Phase 5D tip `1c6f3fd`  
 **Concept:** **E** (navy / steel blue / gold). Concept D teal paper look is superseded.
 
