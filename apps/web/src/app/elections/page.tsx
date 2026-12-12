@@ -22,20 +22,20 @@ import { getShellPlayer } from "@/lib/owned-politician";
 import { getLiveGameDate } from "@/lib/live-world";
 import { constituencyDisplayName } from "@lorsain/content/geographic-names";
 import { isAdminRole } from "@lorsain/db/services/admin";
+import { formatElectionStage, formatRealDateTime } from "@/lib/format-display";
 
 export const dynamic = "force-dynamic";
 
 type SearchParams = Promise<{ constituency?: string; province?: string; cycle?: string; q?: string }>;
 
 function statusLabel(status: string): string {
-  return status.replaceAll("_", " ");
+  return formatElectionStage(status);
 }
 
 function formatRealInstant(value: Date | string | null | undefined): string {
   if (!value) return "not set";
-  const d = value instanceof Date ? value : new Date(value);
-  if (Number.isNaN(d.getTime())) return "not set";
-  return `${d.toISOString().slice(0, 16).replace("T", " ")} UTC`;
+  const formatted = formatRealDateTime(value);
+  return formatted === "—" ? "not set" : formatted;
 }
 
 function raceTitle(constituencyId: string | null, rawTitle: string): string {

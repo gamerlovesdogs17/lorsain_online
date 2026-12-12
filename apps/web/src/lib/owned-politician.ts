@@ -5,10 +5,10 @@ import {
   parties,
   partyMemberships,
   politicians,
-  portraitVariants,
 } from "@lorsain/db/schema";
 import { constituencyDisplayName } from "@lorsain/content/geographic-names";
 import { getDb } from "@/lib/db";
+import { resolvePortraitUrl } from "@/lib/portraits-batch";
 import { initialsFromName } from "@/lib/slug";
 import type { ShellPlayer } from "@/components/shell/shell-types";
 
@@ -33,31 +33,10 @@ export async function getOwnedPolitician(accountId: string) {
   return row;
 }
 
-function portraitAssetUrl(portraitKey: string, variant: string): string {
-  const parts = portraitKey.split("/");
-  const politicianId = parts[1];
-  const hash = parts[2];
-  return `/api/portraits/asset/${politicianId}/${hash}/${variant}.webp`;
-}
-
 /** Public approved portrait URL, or null if pending/missing. */
-export async function getApprovedPortraitUrl(politicianId: string, portraitKey: string | null) {
-  if (!portraitKey) return null;
-  const db = getDb();
-  const variants = await db
-    .select({ id: portraitVariants.id })
-    .from(portraitVariants)
-    .where(
-      and(
-        eq(portraitVariants.politicianId, politicianId),
-        eq(portraitVariants.isActive, true),
-        eq(portraitVariants.variant, "200w"),
-        eq(portraitVariants.moderationStatus, "approved"),
-      ),
-    )
-    .limit(1);
-  if (!variants[0]) return null;
-  return portraitAssetUrl(portraitKey, "200w");
+export async function getApprovedPortraitUrl(politicianId: string, _portraitKey?: string | null) {
+  const resolved = await resolvePortraitUrl(politicianId);
+  return resolved.status === "approved" ? resolved.url : null;
 }
 
 /**
@@ -111,7 +90,8 @@ export async function getShellPlayer(
       constituencyLabel = constituencyDisplayName(owned.homeConstituencyId);
     }
 
-    const portraitUrl = await getApprovedPortraitUrl(owned.id, owned.portraitKey);
+    const resolved = await resolvePortraitUrl(owned.id, { viewerAccountId: accountId });
+    const portraitUrl = resolved.url;
 
     return {
       fullName: owned.fullName,

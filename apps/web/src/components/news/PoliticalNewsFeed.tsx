@@ -36,7 +36,20 @@ function formatWhen(value: Date | string | null | undefined): string {
   if (!value) return "";
   const d = value instanceof Date ? value : new Date(value);
   if (Number.isNaN(d.getTime())) return "";
-  return d.toISOString().slice(0, 16).replace("T", " ");
+  // Real-world event timestamp (not Terena game calendar)
+  try {
+    return new Intl.DateTimeFormat("en-GB", {
+      timeZone: "UTC",
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false,
+    }).format(d) + " UTC";
+  } catch {
+    return d.toISOString().slice(0, 16).replace("T", " ") + " UTC";
+  }
 }
 
 export async function PoliticalNewsFeed({ limit = 10 }: { limit?: number }) {

@@ -1,9 +1,16 @@
-type Props = { initials: string; partyColor: string; size?: number; label?: string };
-export function DefaultPortrait({ initials, partyColor, size = 36, label }: Props) {
+type Props = {
+  initials: string;
+  partyColor: string;
+  size?: number;
+  label?: string;
+  className?: string;
+};
+export function DefaultPortrait({ initials, partyColor, size = 36, label, className }: Props) {
   return (
     <span
       role="img"
       aria-label={label ?? `Default portrait ${initials}`}
+      className={className}
       style={{
         width: size,
         height: size,

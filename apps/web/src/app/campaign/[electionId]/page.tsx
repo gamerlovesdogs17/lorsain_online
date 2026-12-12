@@ -18,6 +18,7 @@ import {
 } from "@lorsain/db/schema";
 import { deriveStatus, publicPoll } from "@/lib/elections";
 import { formatGameDate } from "@lorsain/sim-core";
+import { formatElectionStage, formatRealDeadline, labelRealWorldDeadline } from "@/lib/format-display";
 import { SCENARIO_START_DATE } from "@lorsain/content/scenario";
 import { getConstituency } from "@lorsain/content/geography";
 import { ElectoralMap } from "@/components/maps/ElectoralMap";
@@ -90,11 +91,11 @@ export default async function CampaignPage({ params }: Props) {
           <p className="lo-eyebrow">Campaign</p>
           <h1>{windows.title}</h1>
           <p className="lo-page-sub" style={{ margin: 0 }}>
-            {placeLabel} · {windows.seats} seat(s) · {status}
+            {placeLabel} · {windows.seats} seat(s) · {formatElectionStage(status)}
           </p>
         </div>
         <div className="lo-inst-banner-meta">
-          <span className="lo-pill">{status}</span>
+          <span className="lo-pill">{formatElectionStage(status)}</span>
         </div>
       </div>
 
@@ -110,15 +111,15 @@ export default async function CampaignPage({ params }: Props) {
 
         <aside>
           <div className="lo-card" style={{ marginBottom: 12 }}>
-            <h2 style={{ fontSize: "0.85rem", marginBottom: 8 }}>Status</h2>
+            <h2 style={{ fontSize: "0.85rem", marginBottom: 8 }}>Real-world deadlines</h2>
             <p style={{ margin: 0, fontSize: "0.9rem" }}>
-              Filing closes {windows.filingClosesAt.toISOString().slice(0, 16)}Z
+              {labelRealWorldDeadline(`Filing — ${formatRealDeadline(windows.filingClosesAt, { withCountdown: true })}`)}
             </p>
-            <p style={{ margin: "4px 0 0", fontSize: "0.9rem" }}>
-              Campaign closes {windows.campaignClosesAt.toISOString().slice(0, 16)}Z
+            <p style={{ margin: "6px 0 0", fontSize: "0.9rem" }}>
+              {labelRealWorldDeadline(`Campaign — ${formatRealDeadline(windows.campaignClosesAt, { withCountdown: true })}`)}
             </p>
-            <p style={{ margin: "4px 0 0", fontSize: "0.9rem" }}>
-              Voting closes {windows.votingClosesAt.toISOString().slice(0, 16)}Z
+            <p style={{ margin: "6px 0 0", fontSize: "0.9rem" }}>
+              {labelRealWorldDeadline(`Voting — ${formatRealDeadline(windows.votingClosesAt, { withCountdown: true })}`)}
             </p>
           </div>
 

@@ -11,6 +11,8 @@ import { StatementComposer } from "@/components/statements/StatementComposer";
 import { getCurrentAccount } from "@/lib/auth-session";
 import { getShellPlayer } from "@/lib/owned-politician";
 import { getDb } from "@/lib/db";
+import { resolvePortraitUrl } from "@/lib/portraits-batch";
+import { formatRealDate } from "@/lib/format-display";
 import { worldState } from "@lorsain/db/schema";
 import { readMeta } from "@lorsain/db/services/world-metadata";
 import {
@@ -18,7 +20,6 @@ import {
   politicians,
   parties,
   partyMemberships,
-  portraitVariants,
   politicalEndorsements,
   politicalAlliances,
   politicalStatements,
@@ -34,14 +35,6 @@ export const dynamic = "force-dynamic";
 
 type Props = { params: Promise<{ slug: string }> };
 
-function portraitAssetUrl(portraitKey: string, variant: string): string {
-  // portraits/{politicianId}/{hash}
-  const parts = portraitKey.split("/");
-  const politicianId = parts[1];
-  const hash = parts[2];
-  return `/api/portraits/asset/${politicianId}/${hash}/${variant}.webp`;
-}
-
 export default async function PoliticianProfilePage({ params }: Props) {
   const { slug } = await params;
   let account = null as Awaited<ReturnType<typeof getCurrentAccount>>;
@@ -54,7 +47,6 @@ export default async function PoliticianProfilePage({ params }: Props) {
   let politician: typeof politicians.$inferSelect | null = null;
   let party: { shortName: string; colorHex: string; name: string } | null = null;
   let isOwner = false;
-  let activeVariantKey: string | null = null;
   let endorsements: { fromName: string; statement: string | null }[] = [];
   let alliances: { peerName: string; label: string }[] = [];
   let statements: { body: string; audience: string; createdAt: Date }[] = [];
@@ -97,21 +89,6 @@ export default async function PoliticianProfilePage({ params }: Props) {
         if (isOwner && mem[0]) {
           canPartyComms = ["leader", "deputy", "whip", "spokesperson"].includes(mem[0].role);
         }
-      }
-
-      if (politician.portraitKey && !politician.isNpc) {
-        const variants = await db
-          .select({ storageKey: portraitVariants.storageKey, variant: portraitVariants.variant })
-          .from(portraitVariants)
-          .where(
-            and(
-              eq(portraitVariants.politicianId, politician.id),
-              eq(portraitVariants.isActive, true),
-              eq(portraitVariants.variant, "200w"),
-            ),
-          )
-          .limit(1);
-        if (variants[0]) activeVariantKey = politician.portraitKey;
       }
 
       const fromPol = alias(politicians, "from_pol");
@@ -193,7 +170,11 @@ export default async function PoliticianProfilePage({ params }: Props) {
     : undefined;
   const color = party?.colorHex ?? "#5a7d8c";
   const initials = initialsFromName(politician.fullName);
-  const showUploaded = Boolean(activeVariantKey && !politician.isNpc);
+  const portrait = await resolvePortraitUrl(politician.id, {
+    viewerAccountId: account?.id ?? null,
+  });
+  const showPublicPortrait = portrait.status === "approved";
+  const showOwnerPending = portrait.isOwnerPreview && portrait.status === "pending";
 
   const shellPlayer = account ? await getShellPlayer(account.id, account.username) : null;
   const ws = await getDb().select({ metadata: worldState.metadata }).from(worldState).limit(1);
@@ -207,8 +188,9 @@ export default async function PoliticianProfilePage({ params }: Props) {
             fullName={politician.fullName}
             initials={initials}
             partyColor={color}
-            portraitUrl={showUploaded && activeVariantKey ? portraitAssetUrl(activeVariantKey, "200w") : null}
+            portraitUrl={portrait.url}
             size={112}
+            moderationHint={showOwnerPending ? "pending" : null}
           />
           <div style={{ minWidth: 0 }}>
             <p className="lo-eyebrow">{politician.isNpc ? "NPC dossier" : "Politician dossier"}</p>
@@ -252,7 +234,13 @@ export default async function PoliticianProfilePage({ params }: Props) {
           </div>
           <div>
             <dt>Portrait</dt>
-            <dd>{showUploaded ? "Uploaded" : "Default portrait"}</dd>
+            <dd>
+              {showPublicPortrait
+                ? "Approved portrait"
+                : showOwnerPending
+                  ? "Pending moderation (visible only to you)"
+                  : "Default portrait"}
+            </dd>
           </div>
           {!isOwner ? (
             <div>
@@ -274,7 +262,7 @@ export default async function PoliticianProfilePage({ params }: Props) {
               Customize portrait
             </Link>
           ) : null}
-          {!isOwner && account && showUploaded ? (
+          {!isOwner && account && showPublicPortrait ? (
             <ReportPortraitButton politicianId={politician.id} />
           ) : null}
         </div>
@@ -335,7 +323,7 @@ export default async function PoliticianProfilePage({ params }: Props) {
               <li key={i} style={{ borderLeft: `3px solid ${color}`, paddingLeft: 12 }}>
                 <p style={{ margin: 0 }}>{s.body}</p>
                 <p style={{ margin: "4px 0 0", fontSize: "0.75rem", color: "var(--color-text-muted)" }}>
-                  {s.createdAt.toISOString().slice(0, 10)} · {s.audience}
+                  {formatRealDate(s.createdAt)} · {s.audience}
                 </p>
               </li>
             ))}
