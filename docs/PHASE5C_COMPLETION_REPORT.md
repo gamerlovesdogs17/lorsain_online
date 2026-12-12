@@ -4,7 +4,7 @@ Release candidate for hosted owner testing. **No automatic deploy. World not unp
 
 ## Final commit
 
-Prior integration tip: `1f18e0a`. Release-blocker correction commit recorded at push tip. Deploy only after stakeholder review.
+Prior integration tip: `1f18e0a`. Release-blocker correction commit: `2eb1016905a8c33f96cb25b3b4b258114be83e73`. Deploy only after stakeholder review.
 
 ### Release-blocker test evidence (local DB after migrations through 0017)
 
