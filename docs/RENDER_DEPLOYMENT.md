@@ -135,3 +135,12 @@ Existing services stay in place (do **not** create replacements).
 6. `GET /api/health` → ok; complete `/owner-setup` if owner not yet created.
 
 Do not reset `lorsain-db`. Do not enable auto-deploy. Do not add services.
+
+## Phase 5B.1 final corrections (manual, calendar-preserving)
+
+1. Optional but recommended: ops-pause with `DATABASE_URL=… node scripts/ops-pause-world.mjs` so deadlines freeze while services restart.
+2. Deploy the approved SHA to **existing** `lorsain-web` then `lorsain-worker` (auto-deploy remains off).
+3. Confirm preDeploy migrations include `statistic_observations` uniqueness if not already applied.
+4. Confirm Render env does **not** set `AUTH_DEV_AUTO_VERIFY`.
+5. Smoke: `/assembly`, `/statistics`, `/constitution/amendments`, worker poll without `stats_recovery_failed`.
+6. Resume world only after smoke checks. Do not rewind `game_date` / `tick_index`. Do not raise plan sizes.

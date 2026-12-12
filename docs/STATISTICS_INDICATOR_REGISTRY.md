@@ -1,52 +1,73 @@
 # Statistics indicator registry
 
-Phase 5B.1 §14 — economy runtime plus derived real-world units.
+Phase 5B.1 §14 - economy runtime plus derived real-world units.
 
-## Storage foundation (indexes)
+## Modelling classes
 
-Persisted economy runtime on `world_state.metadata.economyRuntime` drives national indexes (output, employment, price, real wage, housing, confidence, fiscal pressure), provincial conditions/employment/housing, and sector conditions.
+| Class | Meaning |
+|---|---|
+| **Independently modeled** | Advanced each month by `processEconomyMonth` (national indexes, provincial indexes, sectors, service outcomes). |
+| **Derived estimate** | Computed from modeled indexes, service outcomes, and documented Terena 2028 baselines. Not a separate stochastic process. |
 
-## Fully modeled realistic national series
+Baselines are fictional Terena January 2028 reference values. Derived rates are not renamed indexes; they apply documented transforms (for example unemployment from employment index and baseline unemployment).
 
-Baselines are fictional Terena January 2028 reference values (not Earth analogues). Values are derived each tick from indexes + policy/service layers — not renamed indexes.
+## Independently modeled foundation
 
-| Indicator | Unit | Baseline (2028) | Drivers |
+| Indicator family | Geography | Notes |
+|---|---|---|
+| output / employment / price / real wage / housing / confidence / fiscal pressure | National | Economy runtime |
+| conditions / employment / housing | Province | Economy runtime |
+| sector conditions | Sector | Economy runtime |
+| healthcare access, education quality, public safety, crime index, environmental quality, social cohesion, life satisfaction | National services | Derived from policy + economy each month inside the service layer |
+
+## Derived national series (estimates)
+
+| Indicator | Unit (stored) | Baseline (2028) | Drivers |
 |---|---|---|---|
-| gdp | billion currency | 1840 | output index |
-| gdp_growth | % YoY | derived | 12-month output change |
-| unemployment_rate | % | 5.8 | inverse employment index |
-| inflation_rate | % YoY | 2.4 | 12-month price change |
-| gdp_per_capita | currency | ~38170 | GDP / population |
-| household_income | currency | 42500 | real wage index |
-| poverty_rate | % | 11.2 | wages + unemployment |
-| gov_revenue / gov_expenditure | billion currency | 620 / 648 | output + fiscal pressure |
-| budget_balance | billion currency | derived | revenue − expenditure |
-| national_debt | billion currency | 1120 | cumulative deficits |
-| population | millions | 48.2 | births − deaths + migration |
-| birth_rate / death_rate | per thousand | 11.4 / 8.9 | demographic layer |
-| net_migration | thousands/year | 95 | demographic layer |
-| violent_crime_rate / property_crime_rate / homicide_rate | per 100k | 780 / 2100 / 1.6 | crime index + unemployment |
-| incarceration_rate | per 100k | 118 | public safety |
+| gdp | billion currency units | 1840 | output index |
+| gdp_growth | percent a year | derived | 12-month output change |
+| unemployment_rate | percent | 5.8 | inverse employment index |
+| inflation_rate | percent a year | 2.4 | 12-month price change |
+| gdp_per_capita | currency units | ~38170 | GDP / population |
+| household_income | currency units | 42500 | real wage index |
+| poverty_rate | percent | 11.2 | wages + unemployment |
+| gov_revenue / gov_expenditure | billion currency units | 620 / 648 | output + fiscal pressure |
+| budget_balance | billion currency units | revenue − expenditure | Identically revenue minus expenditure |
+| national_debt | billion currency units | 1120 | baseline debt path + accumulated deficits |
+| population | millions of people | 48.2 | births − deaths + migration compound |
+| birth_rate / death_rate | per 1,000 residents | 11.4 / 8.9 | Baseline demographic rates (not yet endogenous) |
+| net_migration | people a year | 95,000 | Baseline migration (not yet endogenous) |
+| violent / property / homicide rates | per 100,000 residents | 780 / 2100 / 1.6 | crime index + labour conditions |
+| incarceration_rate | per 100,000 residents | 118 | public safety |
 | life_expectancy | years | 81.2 | healthcare access + wages |
-| educational_attainment | % tertiary | 41 | education quality |
-| housing_affordability | price/income ratio | 5.4 | housing / wages |
-| carbon_emissions | Mt | 312 | output − environmental quality |
+| educational_attainment | percent | 41 | education quality |
+| housing_affordability | price to income ratio | 5.4 | housing / wages |
+| carbon_emissions | megatonnes | 312 | output − environmental quality |
 | institutional_trust | index | derived | social cohesion |
 
-## Provincial counterparts
+## Consistency rules
 
-| Indicator | Status |
+- `budget_balance` = `gov_revenue` − `gov_expenditure` for the same tick.
+- `gdp_per_capita` uses the same-tick `gdp` and `population`.
+- Crime family rates share the service crime index; they are not independent crime models.
+- Provincial `gdp` rows are scaled shares for comparison, not a separately balanced provincial accounts system.
+
+## Geographic limitations
+
+| Level | Status |
 |---|---|
-| conditions / employment / housing indexes | Fully modeled |
-| unemployment_rate | Derived |
-| gdp (scaled share) | Derived |
-| Constituency / municipal rows | Unavailable |
+| National | Full derived catalogue above |
+| Provincial | Modeled indexes + derived unemployment and scaled GDP share |
+| Constituency / municipal | Unavailable |
+| Cross-country | Unavailable |
 
 ## Integrity
 
 - Unique key: `(indicator, geography_level, geography_id, game_date, tick_index)`
-- Worker marks `pendingStatisticsTick` on calendar advance; `advanceStatisticsForTick` writes observations under row lock and clears the pending marker only on success.
-- `recoverPendingStatistics` runs before each new month so interrupted writes complete before further months progress.
-- Pause key: `metadata.paused` (not a legacy alias).
+- Worker recovers any `pendingStatisticsTick` **before** claiming a new calendar tick.
+- Calendar claim is refused while a pending statistical period remains.
+- Observation write clears the pending marker only after a successful commit.
+- Concurrent workers serialize on `world_state` row lock.
 
 Validate offline: `pnpm validate:stats-30y`.
+Local chart QA (never Render): `QA_STATS_SEED=1 pnpm exec node scripts/seed-stats-history-qa.mjs`.

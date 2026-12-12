@@ -13,8 +13,7 @@ export default async function StatisticsPage() {
         <p className="lo-eyebrow">National statistics</p>
         <h1>Conditions of Terena</h1>
         <p className="lo-page-sub">
-          Persistent indicators from the economic simulation. Values update with each in-game month
-          while the world is running.
+          National and provincial conditions reported for political and public use.
         </p>
       </div>
       <StatisticsPanel baseline={economy} />

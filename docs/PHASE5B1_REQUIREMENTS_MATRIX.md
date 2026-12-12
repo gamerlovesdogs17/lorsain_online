@@ -1,80 +1,68 @@
-# Phase 5B.1 — Requirements matrix (post integrity review)
+# Phase 5B.1 — Requirements matrix (final release corrections)
 
-Evidence through constitutional / stats / pause / assembly integrity corrections. **No Render deploy. No production rewind.**
+Evidence through commit on `master` after provincial-assembly, stats recovery, and presentation corrections. **No automatic Render deploy. No production rewind.**
 
 ## Locked constraints
 
 | Constraint | Status |
 |---|---|
 | Preserve production DB / Concept D / open registration / admin security / $25 ceiling | Preserved |
-| Never rewind production; never auto-deploy | Ops pause uses authoritative freeze; rewind still gated |
+| Never rewind production; never auto-deploy | Ops pause uses authoritative freeze; deploy remains manual |
 
 ## Constitution (Art XII)
 
 | Requirement | Status | Notes |
 |---|---|---|
-| Assembly ≥ 2/3 authorized membership (280/420) | Implemented | `constitutional_override` |
-| Ratification by ≥ 13 of 21 Provincial Assemblies | Implemented | Always under founding process; tested |
-| Provincial consent only by sitting governor | Implemented | Unauthorized players rejected |
-| One authoritative consent per province + history | Implemented | `provincialVotes` append-only |
-| NPC provincial decisions (ideology) | Implemented | `processNpcProvincialRatifications` |
-| No fabricated 285-yes Assembly ballots | Implemented | Fabrication path removed; ideology ballots only |
-| NPC Assembly votes ideology-aware | Implemented | `applyNpcInstitutionalBallots` purpose branch |
-| Full original amendment catalogue | Implemented | 21 subjects from `constitutionChanges.ts` |
-| Unavailable alternatives disabled with reason | Implemented | Referendum/interlock/unenforced effects |
-| Clause ids validated vs canon Constitution | Implemented | `clauseValid` against document.articles |
-| Operative clause text + public prior-text record | Implemented | `clauseTexts` + `constitutionalClauseRecord` |
-| Enforce patches / rules on ratification | Implemented | order + rule patches + metrics |
-| Do not invent Art XII contradictions | Implemented | Founding process remains 2/3+13 until amended |
+| Assembly ≥ 2/3 authorized membership | Implemented | `constitutional_override` |
+| Ratification by ≥ 13 of 21 **Provincial Assemblies** | Implemented | Collective simulated tallies; not personal governor votes |
+| Governor administers only | Implemented | Human governor may trigger recording; outcome is assembly simulation |
+| Unique geographically eligible governors | Implemented | `ensureProvincialGovernors` dedupes; no `Governor P01` names |
+| NPC Assembly ideology ballots | Implemented | No 285-yes fabrication |
+| Selectable alternatives require live enforcement | Implemented | Dead order/rule keys disabled (e.g. court tenure, election mode) |
+| Wired rule patches | Implemented | Presidential term limit, veto override fraction, assembly term years |
+| Operative clause text + public record | Implemented | |
 
 ## Statistics (§14)
 
 | Requirement | Status | Notes |
 |---|---|---|
-| National/provincial/sector economy foundation | Implemented | |
-| Realistic units (GDP, unemployment %, inflation %, debt, crime, …) | Implemented | Derived from baselines + indexes |
-| Recoverable exactly-once monthly processing | Implemented | pending ledger + row lock; tested |
-| Concurrent metadata protection | Implemented | `FOR UPDATE` on stats/pause/tick/metadata helpers |
-| Historical charts + province picker | Implemented | `/statistics` prefers realistic series |
+| Recover pending **before** next tick claim | Implemented | Worker gate + pending refuse |
+| Unrecoverable errors block advancement | Implemented | Worker returns without clearing pending |
+| Realistic presentation | Implemented | Human units, categories, chart-first UI |
+| Derived vs modeled honesty | Documented | `STATISTICS_INDICATOR_REGISTRY.md` |
+| ≥5 years chart QA via real simulation | Local QA script | `seed-stats-history-qa.mjs` (local only) |
 
-## Pause
+## Pause / Assembly / Writing
 
-| Requirement | Status | Notes |
-|---|---|---|
-| Allow registration, character creation, communication, browsing, admin | Documented + gated | |
-| Block competitive political actions | Implemented | introduce, ballot, whip, cabinet, candidacy, court, constitution, presidential review |
-| Full deadline freeze (admin = ops) | Implemented | `pauseWorldAuthoritative` |
-| Worker cannot overwrite pause with stale meta | Implemented | Tick claim re-reads under lock |
-| Inactivity excludes paused time | Implemented | `cumulativePausedMs` + in-progress pause |
-
-## Assembly UI
-
-| Requirement | Status | Notes |
-|---|---|---|
-| Chamber + leadership side by side; full-width directory | Implemented | |
-| Paginated members; party + district filters | Implemented | |
-| District labels not raw C-codes | Implemented | `District N · Province` |
-| Bill titles above short codes | Implemented | |
-| Hide placeholder NPC bills from chamber snapshot | Implemented | |
-
-## Writing
-
-| Requirement | Status | Notes |
-|---|---|---|
-| Mechanical `pnpm check:writing` | Pass | 265 files |
-| Manual review of player-facing surfaces | Partial | Constitution/API pause errors plain language; assembly filter label cleaned; catalogue em dashes removed. Stakeholder spot-check still advised on live notifications/news. |
+| Requirement | Status |
+|---|---|
+| Competitive actions gated while paused | Implemented |
+| Membership directory ~20 per page | Implemented |
+| Writing gate catches internal unit ids | Extended |
+| Mechanical writing check | Required gate |
 
 ## Verification
 
 | Item | Status |
 |---|---|
-| Constitution integrity tests | `constitution.integrity.test.ts` (6 passing) |
-| Pause / stats integrity tests | `pause-stats.integrity.test.ts` (5 passing) |
-| Stats 30y multi-seed | `pnpm validate:stats-30y` OK |
-| Screenshots | `docs/qa/phase5b1/` via `pnpm qa:hemicycle` |
+| Constitution integrity tests | `constitution.integrity.test.ts` |
+| Pause / stats integrity tests | `pause-stats.integrity.test.ts` |
+| Stats 30y multi-seed | `pnpm validate:stats-30y` |
+| Screenshots | `docs/qa/phase5b1/` |
+| Safe migration notes | `docs/RENDER_DEPLOYMENT.md` + final review note below |
+
+## Deploy preparation (manual only)
+
+1. Pause world with `node scripts/ops-pause-world.mjs` (deadline freeze; calendar preserved).
+2. Apply pending Drizzle migrations (`statistic_observations` if not already).
+3. Deploy web + worker from the approved SHA without enabling auto-deploy.
+4. Confirm `AUTH_DEV_AUTO_VERIFY` unset in Render.
+5. Resume world only after smoke checks.
+6. Do not rewind calendar, wipe accounts, or raise plans above the $25 ceiling.
 
 ## Explicit non-goals this pass
 
-- Auto-deploy / external beta invites
+- Auto-deploy / external invites
 - Production cleanup / rewind
-- Full referendum / entrenchment interlock gameplay (alternatives disabled until enforced)
+- Full human Provincial Assembly chamber gameplay (NPC collective simulation stands in)
+- Referendum / interlock / unenforced institutional modes (remain disabled)

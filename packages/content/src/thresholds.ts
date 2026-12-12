@@ -32,11 +32,17 @@ export type VoteThresholdKind =
  */
 export function thresholdVotes(
   kind: VoteThresholdKind,
-  opts?: { sittingMembers?: number },
+  opts?: { sittingMembers?: number; overrideFraction?: number; authorizedSeats?: number },
 ): number {
   switch (kind) {
-    case "constitutional_override":
-      return CONSTITUTIONAL_OVERRIDE_THRESHOLD;
+    case "constitutional_override": {
+      const seats = opts?.authorizedSeats ?? ASSEMBLY_AUTHORIZED_SEATS;
+      const fraction =
+        typeof opts?.overrideFraction === "number" && Number.isFinite(opts.overrideFraction)
+          ? opts.overrideFraction
+          : 2 / 3;
+      return Math.ceil(seats * fraction);
+    }
     case "absolute_majority":
       return ABSOLUTE_MAJORITY;
     case "simple_majority": {
@@ -48,7 +54,17 @@ export function thresholdVotes(
   }
 }
 
-export function billPassed(yes: number, no: number, kind: VoteThresholdKind, sitting?: number): boolean {
-  const need = thresholdVotes(kind, { sittingMembers: sitting });
+export function billPassed(
+  yes: number,
+  no: number,
+  kind: VoteThresholdKind,
+  sitting?: number,
+  opts?: { overrideFraction?: number; authorizedSeats?: number },
+): boolean {
+  const need = thresholdVotes(kind, {
+    sittingMembers: sitting,
+    overrideFraction: opts?.overrideFraction,
+    authorizedSeats: opts?.authorizedSeats,
+  });
   return yes >= need && yes > no;
 }

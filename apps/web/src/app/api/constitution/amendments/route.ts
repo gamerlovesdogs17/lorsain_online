@@ -30,7 +30,6 @@ export async function POST(req: Request) {
     alternativeId?: string;
     proposalId?: string;
     provinceId?: string;
-    approve?: boolean;
   };
 
   const db = getDb();
@@ -51,18 +50,17 @@ export async function POST(req: Request) {
   }
 
   if (body.action === "provincial_ratify") {
-    if (!body.proposalId || !body.provinceId || typeof body.approve !== "boolean") {
+    if (!body.proposalId || !body.provinceId) {
       return NextResponse.json(
-        { error: "Provide the proposal, province, and consent decision." },
+        { error: "Provide the proposal and province. The Provincial Assembly's decision is simulated from its political composition." },
         { status: 400 },
       );
     }
     const result = await castProvincialRatification(db, {
       proposalId: body.proposalId,
       provinceId: body.provinceId,
-      approve: body.approve,
       actorPoliticianId: me.id,
-      allowNpcGovernor: false,
+      allowNpcProcess: false,
     });
     if (!result.ok) return NextResponse.json({ error: result.error }, { status: 400 });
     return NextResponse.json(result);

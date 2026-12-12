@@ -47,7 +47,7 @@ export default function AssemblyPage() {
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
   const [members, setMembers] = useState<MemberRow[]>([]);
-  const pageSize = 40;
+  const pageSize = 20;
 
   useEffect(() => {
     fetch("/api/assembly/snapshot")

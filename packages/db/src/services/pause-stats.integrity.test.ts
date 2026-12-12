@@ -131,6 +131,38 @@ describe.runIf(Boolean(url))("pause and statistics integrity", () => {
     expect(meta.pendingStatisticsTick == null).toBe(true);
   }, 180_000);
 
+  it("interrupted worker-style claim leaves pending until recovery completes", async () => {
+    const { recoverPendingStatistics, advanceStatisticsForTick } = await import(
+      "./statistics-authoritative"
+    );
+    const [ws] = await db.select().from(worldState).limit(1);
+    expect(ws).toBeTruthy();
+    const priorTick = Number(ws!.tickIndex);
+    const interruptedTick = priorTick + 50_000;
+    const interruptedDate = "2035-01-01";
+
+    // Simulate worker crash after calendar claim but before observation commit.
+    await updateWorldMetadata(db, (meta) => ({
+      ...meta,
+      pendingStatisticsTick: interruptedTick,
+      pendingStatisticsGameDate: interruptedDate,
+    }));
+
+    // A second claim must not proceed while pending remains (mirrors worker gate).
+    const [mid] = await db.select().from(worldState).limit(1);
+    const midMeta = (mid!.metadata ?? {}) as Record<string, unknown>;
+    expect(midMeta.pendingStatisticsTick).toBe(interruptedTick);
+
+    const recovered = await recoverPendingStatistics(db);
+    expect(recovered.recovered === 0 || recovered.recovered === 1).toBe(true);
+
+    // After recovery (or already-written), pending must clear; further write is idempotent.
+    await advanceStatisticsForTick(db, interruptedTick, interruptedDate);
+    const [after] = await db.select().from(worldState).limit(1);
+    const afterMeta = (after!.metadata ?? {}) as Record<string, unknown>;
+    expect(afterMeta.pendingStatisticsTick == null).toBe(true);
+  }, 180_000);
+
   it("concurrent metadata updates do not drop pause state", async () => {
     const wasPaused = await isWorldPaused(db);
     if (!wasPaused) {

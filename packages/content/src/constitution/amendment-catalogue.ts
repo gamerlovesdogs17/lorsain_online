@@ -42,12 +42,22 @@ export type AmendmentSubjectSummary = {
   alternatives: AmendmentAlternativeSummary[];
 };
 
-const ENFORCEABLE_ORDER_KEYS = new Set<string>(Object.keys(emptyConstitutionalOrder()));
+/**
+ * Order fields that live systems actually obey (constitutionality gate, amendment process).
+ * Storing any other order key alone is not enough for selectable ratification.
+ */
+const LIVE_ENFORCED_ORDER_KEYS = new Set([
+  "amendmentProcess",
+  "provincialCompetence",
+  "partySystem",
+  "civilLiberties",
+  "localGovernment",
+]);
 
-const ENFORCEABLE_RULE_KEYS = new Set([
+/** Rule patches wired into eligibility / override thresholds / election cadence. */
+const LIVE_ENFORCED_RULE_KEYS = new Set([
   "assembly_term_years",
   "presidential_term_limit",
-  "court_term_years",
   "veto_override_fraction",
 ]);
 
@@ -87,19 +97,15 @@ function assessAlternative(
   let unavailableReason: string | undefined;
 
   if (!isFounding) {
-    const patchKeys = orderPatch ? Object.keys(orderPatch) : [];
-    const unknownOrder = patchKeys.filter((k) => !ENFORCEABLE_ORDER_KEYS.has(k));
+    const patchKeys = orderPatch ? Object.keys(orderPatch).filter((k) => k !== "clauseTexts") : [];
     const ruleKeys = rulePatch ? Object.keys(rulePatch) : [];
-    const unknownRules = ruleKeys.filter((k) => !ENFORCEABLE_RULE_KEYS.has(k));
-
-    if (unknownOrder.length || unknownRules.length) {
-      selectable = false;
-      unavailableReason = "Some advertised institutional effects are not yet enforced in multiplayer.";
-    }
+    const liveOrder = patchKeys.filter((k) => LIVE_ENFORCED_ORDER_KEYS.has(k));
+    const liveRules = ruleKeys.filter((k) => LIVE_ENFORCED_RULE_KEYS.has(k));
+    const deadOrder = patchKeys.filter((k) => !LIVE_ENFORCED_ORDER_KEYS.has(k));
+    const deadRules = ruleKeys.filter((k) => !LIVE_ENFORCED_RULE_KEYS.has(k));
 
     const effectsText = [...alt.mechanicalEffects, alt.label].join(" ");
     if (UNSUPPORTED_MECHANICS.some((re) => re.test(effectsText))) {
-      // Referendum / interlock / hard-core paths need dedicated systems.
       if (
         /referendum/i.test(effectsText) ||
         /interlock/i.test(effectsText) ||
@@ -107,31 +113,33 @@ function assessAlternative(
       ) {
         selectable = false;
         unavailableReason =
-          unavailableReason ??
           "This alternative needs referendum or entrenchment gameplay that is not available yet.";
       }
     }
 
-    // Must have at least one enforceable patch or metric effect to ratify honestly.
-    const hasEnforceable =
-      (orderPatch && Object.keys(orderPatch).length > 0) ||
-      (rulePatch && Object.keys(rulePatch).length > 0) ||
-      (alt.metricEffects && Object.keys(alt.metricEffects).length > 0);
-    if (!hasEnforceable) {
+    // Every order/rule key must be live-enforced; metric-only alternatives cannot ratify.
+    if (deadOrder.length > 0 || deadRules.length > 0 || (liveOrder.length === 0 && liveRules.length === 0)) {
       selectable = false;
       unavailableReason =
-        "This alternative has no enforceable order, rule, or metric effects and cannot be ratified.";
+        unavailableReason ??
+        "Advertised effects are not yet obeyed by live institutions, so this alternative cannot be ratified.";
     }
 
-    // Claims without any patch backing specific numeric institutions.
     if (
       /48 in-game months|four-year presidential|360 members|three hundred sixty/i.test(effectsText) &&
       !rulePatch?.assembly_term_years &&
-      !orderPatch
+      !rulePatch?.presidential_term_limit
     ) {
       selectable = false;
       unavailableReason =
         "Advertised institutional change is not wired to live term or seat configuration.";
+    }
+
+    if (/court tenure|judicial term|court_term/i.test(effectsText) && !LIVE_ENFORCED_RULE_KEYS.has("court_term_years")) {
+      if (ruleKeys.includes("court_term_years")) {
+        selectable = false;
+        unavailableReason = "Court tenure changes are not yet enforced by the judicial appointment system.";
+      }
     }
   }
 

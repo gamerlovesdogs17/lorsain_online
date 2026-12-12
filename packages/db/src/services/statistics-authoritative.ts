@@ -229,34 +229,41 @@ function deriveRealisticNational(runtime: EconomyRuntime, services: ServiceOutco
   const carbon = BASELINE.carbonMt * (n.outputIndex / 100) * (1 - (services.environmentalQuality - 100) * 0.004);
 
   return [
-    { indicator: "gdp", label: "Gross domestic product", unit: "billion_currency", value: gdp },
-    { indicator: "gdp_growth", label: "Real GDP growth", unit: "percent_yoy", value: gdpGrowthYoY },
+    { indicator: "gdp", label: "Gross domestic product", unit: "billion currency units", value: gdp },
+    { indicator: "gdp_growth", label: "Real GDP growth", unit: "percent a year", value: gdpGrowthYoY },
     { indicator: "unemployment_rate", label: "Unemployment rate", unit: "percent", value: unemployment },
-    { indicator: "inflation_rate", label: "Consumer price inflation", unit: "percent_yoy", value: inflationYoY },
-    { indicator: "gdp_per_capita", label: "GDP per capita", unit: "currency", value: gdpPerCapita },
-    { indicator: "household_income", label: "Median household income", unit: "currency", value: householdIncome },
+    { indicator: "inflation_rate", label: "Consumer price inflation", unit: "percent a year", value: inflationYoY },
+    { indicator: "gdp_per_capita", label: "GDP per capita", unit: "currency units", value: gdpPerCapita },
+    { indicator: "household_income", label: "Median household income", unit: "currency units", value: householdIncome },
     { indicator: "poverty_rate", label: "Poverty rate", unit: "percent", value: poverty },
-    { indicator: "gov_revenue", label: "Government revenue", unit: "billion_currency", value: revenue },
-    { indicator: "gov_expenditure", label: "Government expenditure", unit: "billion_currency", value: expenditure },
-    { indicator: "budget_balance", label: "Budget balance", unit: "billion_currency", value: balance },
-    { indicator: "national_debt", label: "National debt", unit: "billion_currency", value: debt },
-    { indicator: "population", label: "Population", unit: "millions", value: population },
+    { indicator: "gov_revenue", label: "Government revenue", unit: "billion currency units", value: revenue },
+    { indicator: "gov_expenditure", label: "Government expenditure", unit: "billion currency units", value: expenditure },
+    { indicator: "budget_balance", label: "Budget balance", unit: "billion currency units", value: balance },
+    { indicator: "national_debt", label: "National debt", unit: "billion currency units", value: debt },
+    { indicator: "population", label: "Population", unit: "millions of people", value: population },
     {
       indicator: "population_growth",
       label: "Population growth",
-      unit: "percent_yoy",
-      value: ((BASELINE.birthRatePerThousand - BASELINE.deathRatePerThousand) / 10) + BASELINE.netMigrationThousands / population / 100,
+      unit: "percent a year",
+      value:
+        (BASELINE.birthRatePerThousand - BASELINE.deathRatePerThousand) / 10 +
+        BASELINE.netMigrationThousands / population / 100,
     },
-    { indicator: "birth_rate", label: "Birth rate", unit: "per_thousand", value: BASELINE.birthRatePerThousand },
-    { indicator: "death_rate", label: "Death rate", unit: "per_thousand", value: BASELINE.deathRatePerThousand },
-    { indicator: "net_migration", label: "Net migration", unit: "thousands_per_year", value: BASELINE.netMigrationThousands },
-    { indicator: "violent_crime_rate", label: "Violent crime rate", unit: "per_100k", value: violentCrime },
-    { indicator: "property_crime_rate", label: "Property crime rate", unit: "per_100k", value: propertyCrime },
-    { indicator: "homicide_rate", label: "Homicide rate", unit: "per_100k", value: homicide },
-    { indicator: "incarceration_rate", label: "Incarceration rate", unit: "per_100k", value: incarceration },
+    { indicator: "birth_rate", label: "Birth rate", unit: "per 1,000 residents", value: BASELINE.birthRatePerThousand },
+    { indicator: "death_rate", label: "Death rate", unit: "per 1,000 residents", value: BASELINE.deathRatePerThousand },
+    {
+      indicator: "net_migration",
+      label: "Net migration",
+      unit: "people a year",
+      value: BASELINE.netMigrationThousands * 1000,
+    },
+    { indicator: "violent_crime_rate", label: "Violent crime rate", unit: "per 100,000 residents", value: violentCrime },
+    { indicator: "property_crime_rate", label: "Property crime rate", unit: "per 100,000 residents", value: propertyCrime },
+    { indicator: "homicide_rate", label: "Homicide rate", unit: "per 100,000 residents", value: homicide },
+    { indicator: "incarceration_rate", label: "Incarceration rate", unit: "per 100,000 residents", value: incarceration },
     { indicator: "life_expectancy", label: "Life expectancy", unit: "years", value: lifeExpectancy },
     { indicator: "educational_attainment", label: "Tertiary educational attainment", unit: "percent", value: tertiary },
-    { indicator: "housing_affordability", label: "Housing affordability ratio", unit: "ratio", value: housingAfford },
+    { indicator: "housing_affordability", label: "Housing affordability", unit: "price to income ratio", value: housingAfford },
     { indicator: "carbon_emissions", label: "Carbon emissions", unit: "megatonnes", value: carbon },
     { indicator: "institutional_trust", label: "Institutional trust", unit: "index", value: services.socialCohesion },
   ];
@@ -312,8 +319,15 @@ function buildObservationRows(opts: {
       Math.min(22, BASELINE.unemploymentPct - (province.employmentIndex - 100) * 0.22),
     );
     push("unemployment_rate", "Provincial unemployment rate", "percent", unemp, "province", provinceId);
-    const gdpShare = BASELINE.gdpBillion * (province.conditionsIndex / 100) / 21;
-    push("gdp", "Provincial economic output (scaled)", "billion_currency", gdpShare, "province", provinceId);
+    const gdpShare = (BASELINE.gdpBillion * (province.conditionsIndex / 100)) / 21;
+    push(
+      "gdp",
+      "Provincial economic output (scaled share)",
+      "billion currency units",
+      gdpShare,
+      "province",
+      provinceId,
+    );
   }
 
   for (const [sectorId, sector] of Object.entries(runtime.sectors)) {

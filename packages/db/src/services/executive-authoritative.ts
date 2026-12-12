@@ -113,10 +113,18 @@ export async function assertPresidentialEligibility(
   }
 
   const terms = await countElectedPresidentialTerms(db, politicianId);
-  if (terms >= WORLD_CONFIG.institutions.presidentialTermLimit) {
+  const { resolveConstitutionalRules } = await import("./constitution-authoritative");
+  const [ws] = await db.select({ metadata: worldState.metadata }).from(worldState).limit(1);
+  const rules = resolveConstitutionalRules((ws?.metadata ?? {}) as Record<string, unknown>);
+  const limit =
+    typeof rules.presidentialTermLimit === "number"
+      ? rules.presidentialTermLimit
+      : WORLD_CONFIG.institutions.presidentialTermLimit;
+  // 0 means no constitutional limit.
+  if (limit > 0 && terms >= limit) {
     return {
       ok: false,
-      error: `Presidential term limit reached (${WORLD_CONFIG.institutions.presidentialTermLimit})`,
+      error: `Presidential term limit reached (${limit})`,
     };
   }
   return { ok: true };

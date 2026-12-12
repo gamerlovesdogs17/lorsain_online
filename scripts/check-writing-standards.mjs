@@ -32,6 +32,13 @@ const bannedTermPatterns = [
   { re: /\bActions\s*\/\s*tick\b/gi, label: "actions/tick jargon" },
   { re: /\bPolling \(imperfect\)\b/g, label: "polling imperfect label" },
   { re: /\bNPC Legislative Priority\b/g, label: "NPC bill title template remnant" },
+  { re: /\bpercent_yoy\b/g, label: "internal percent_yoy unit" },
+  { re: /\bper_100k\b/g, label: "internal per_100k unit" },
+  { re: /\bbillion_currency\b/g, label: "internal billion_currency unit" },
+  { re: /\bthousands_per_year\b/g, label: "internal thousands_per_year unit" },
+  { re: /\bper_thousand\b/g, label: "internal per_thousand unit" },
+  { re: /\bsimulated observations\b/gi, label: "developer simulation wording" },
+  { re: /\beconomic simulation\b/gi, label: "developer simulation wording" },
 ];
 
 const emDash = /\u2014/g;

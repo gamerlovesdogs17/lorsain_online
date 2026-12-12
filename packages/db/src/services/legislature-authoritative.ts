@@ -626,7 +626,13 @@ export async function resolveLegislativeVote(db: Database, voteId: string) {
   const no = ballots.filter((b) => b.vote === "no").length;
   const abstain = ballots.filter((b) => b.vote === "abstain").length;
   const kind = vote.thresholdKind as VoteThresholdKind;
-  const passed = billPassed(yes, no, kind);
+  const { resolveConstitutionalRules } = await import("./constitution-authoritative");
+  const [wsRules] = await db.select({ metadata: worldState.metadata }).from(worldState).limit(1);
+  const rules = resolveConstitutionalRules((wsRules?.metadata ?? {}) as Record<string, unknown>);
+  const passed = billPassed(yes, no, kind, undefined, {
+    overrideFraction: rules.vetoOverrideFraction,
+    authorizedSeats: rules.assemblySeats,
+  });
 
   return db.transaction(async (tx) => {
     const [updated] = await tx

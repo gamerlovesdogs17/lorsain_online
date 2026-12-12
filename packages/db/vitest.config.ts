@@ -18,6 +18,7 @@ export default defineConfig({
       "@lorsain/content/world-config": path.resolve(root, "../content/src/world-config.ts"),
       "@lorsain/content/parties": path.resolve(root, "../content/src/parties.ts"),
       "@lorsain/content/geography": path.resolve(root, "../content/src/geography.ts"),
+      "@lorsain/content/legislature": path.resolve(root, "../content/src/legislature/index.ts"),
       "@lorsain/content/scenario": path.resolve(root, "../content/src/scenario.ts"),
       "@lorsain/content/starting-figures": path.resolve(root, "../content/src/starting-figures.ts"),
       "@lorsain/content/economy/terena-2028": path.resolve(

@@ -255,7 +255,19 @@ async function maybeAdvanceScheduledTick(): Promise<{
     ? nextTickDuePlus24h(meta.nextTickDueAt ?? null, now.getTime())
     : nextScheduledTickAfter(now).toISOString();
 
-  // Re-read under transaction so a concurrent pause cannot be overwritten by stale meta.
+  const { advanceStatisticsForTick, recoverPendingStatistics } = await import(
+    "@lorsain/db/services/statistics-authoritative"
+  );
+
+  // Complete any unfinished statistical month BEFORE claiming a new calendar tick.
+  // Never overwrite a prior pendingStatisticsTick with a newer one.
+  try {
+    await recoverPendingStatistics(db);
+  } catch (err) {
+    console.error("[sim-worker] statistics recovery failed; calendar will not advance", err);
+    return { advanced: false, reason: "stats_recovery_failed" };
+  }
+
   const claimed = await db.transaction(async (tx) => {
     await tx.execute(sql`select id from world_state where id = ${ws.id} for update`);
     const fresh = (await tx.select().from(worldState).where(eq(worldState.id, ws.id)).limit(1))[0];
@@ -263,6 +275,9 @@ async function maybeAdvanceScheduledTick(): Promise<{
     const freshMeta = readMeta(fresh.metadata) as TickMeta;
     if (freshMeta.paused === true) return { paused: true as const };
     if (fresh.tickIndex !== ws.tickIndex) return { lost: true as const };
+    if (freshMeta.pendingStatisticsTick != null) {
+      return { stats_pending: true as const };
+    }
 
     const nextMeta = {
       ...freshMeta,
@@ -295,13 +310,30 @@ async function maybeAdvanceScheduledTick(): Promise<{
   if ("lost" in claimed) {
     return { advanced: false, reason: "lost_race" };
   }
+  if ("stats_pending" in claimed) {
+    return { advanced: false, reason: "stats_pending" };
+  }
 
-  const { advanceStatisticsForTick, recoverPendingStatistics } = await import(
-    "@lorsain/db/services/statistics-authoritative"
-  );
-  // Recover any earlier interrupted month before writing this one.
-  await recoverPendingStatistics(db);
-  await advanceStatisticsForTick(db, claimed.tickIndex, claimed.gameDate);
+  try {
+    const written = await advanceStatisticsForTick(db, claimed.tickIndex, claimed.gameDate);
+    if (!written.advanced && written.reason !== "already") {
+      console.error("[sim-worker] statistics write did not complete", written);
+      return {
+        advanced: false,
+        reason: "stats_write_incomplete",
+        tickIndex: claimed.tickIndex,
+        gameDate: claimed.gameDate,
+      };
+    }
+  } catch (err) {
+    console.error("[sim-worker] statistics write failed; pending ledger retained", err);
+    return {
+      advanced: false,
+      reason: "stats_write_failed",
+      tickIndex: claimed.tickIndex,
+      gameDate: claimed.gameDate,
+    };
+  }
 
   return {
     advanced: true,

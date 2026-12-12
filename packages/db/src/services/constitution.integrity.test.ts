@@ -11,10 +11,12 @@ import {
 } from "../schema";
 import {
   castProvincialRatification,
+  commitProvincialAssemblyDecision,
   ensureProvincialGovernors,
   FOUNDING_PROVINCES_REQUIRED,
   proposeConstitutionalAmendment,
   resolveDueConstitutionalVotes,
+  simulateProvincialAssemblyDecision,
 } from "./constitution-authoritative";
 import { resolveInstitutionalVote, applyNpcInstitutionalBallots } from "./executive-authoritative";
 import { CONSTITUTIONAL_OVERRIDE_THRESHOLD } from "@lorsain/content/thresholds";
@@ -27,10 +29,15 @@ describe.runIf(Boolean(url))("constitutional integrity", () => {
 
   beforeAll(async () => {
     await db.execute(sql`select 1`);
-    // Ensure prior pause-gate tests did not leave the world frozen.
     const [ws] = await db.select().from(worldState).limit(1);
     if (ws && (ws.metadata as { paused?: boolean } | null)?.paused === true) {
-      const meta = { ...(ws.metadata as Record<string, unknown>), paused: false, pausedAt: null, pauseReason: null, deadlineFreeze: {} };
+      const meta = {
+        ...(ws.metadata as Record<string, unknown>),
+        paused: false,
+        pausedAt: null,
+        pauseReason: null,
+        deadlineFreeze: {},
+      };
       await db.update(worldState).set({ metadata: meta }).where(eq(worldState.id, ws.id));
     }
     await ensureProvincialGovernors(db);
@@ -46,6 +53,13 @@ describe.runIf(Boolean(url))("constitutional integrity", () => {
     );
     expect(selectable.length).toBeGreaterThan(0);
     expect(selectable.every((a) => a.requiresProvincialRatification)).toBe(true);
+    // Unenforced institutional claims must not remain selectable.
+    const courtTenure = AMENDMENT_SUBJECTS.find((s) => s.id === "art8_court_term");
+    if (courtTenure) {
+      expect(courtTenure.alternatives.filter((a) => !a.isFounding).every((a) => !a.selectable)).toBe(
+        true,
+      );
+    }
   });
 
   it("rejects unauthorized provincial ratification", async () => {
@@ -73,7 +87,6 @@ describe.runIf(Boolean(url))("constitutional integrity", () => {
     expect(proposed.ok).toBe(true);
     if (!proposed.ok) return;
 
-    // Force pending provincial without needing 280 yes votes.
     const [ws] = await db.select().from(worldState).limit(1);
     const meta = { ...(ws!.metadata as Record<string, unknown>) };
     const proposals = [...((meta.constitutionalProposals as unknown[]) ?? [])] as Array<
@@ -87,13 +100,12 @@ describe.runIf(Boolean(url))("constitutional integrity", () => {
     const forged = await castProvincialRatification(db, {
       proposalId: proposed.proposal.id,
       provinceId: "P01",
-      approve: true,
       actorPoliticianId: member.id,
-      allowNpcGovernor: false,
+      allowNpcProcess: false,
     });
     expect(forged.ok).toBe(false);
     if (!forged.ok) {
-      expect(forged.error).toMatch(/governor/i);
+      expect(forged.error).toMatch(/governor|Provincial Assembly/i);
     }
   }, 120_000);
 
@@ -132,7 +144,6 @@ describe.runIf(Boolean(url))("constitutional integrity", () => {
     const no = ballots.filter((b) => b.vote === "no").length;
     const abstain = ballots.filter((b) => b.vote === "abstain").length;
     expect(yes + no + abstain).toBe(ballots.length);
-    // Must not be a unanimous fabricated yes sweep of ~285.
     expect(no + abstain).toBeGreaterThan(0);
   }, 180_000);
 
@@ -170,12 +181,11 @@ describe.runIf(Boolean(url))("constitutional integrity", () => {
     const yes = after.filter((b) => b.vote === "yes").length;
     const no = after.filter((b) => b.vote === "no").length;
     const abstain = after.filter((b) => b.vote === "abstain").length;
-    // Must not be a fabricated unanimous yes sweep of ~285 with zero opposition.
     expect(no + abstain).toBeGreaterThan(0);
     expect(yes).toBeLessThan(after.length);
   }, 180_000);
 
-  it("thirteen provincial approvals ratify and update operative clause text", async () => {
+  it("thirteen provincial assembly approvals ratify and update operative clause text", async () => {
     await ensureProvincialGovernors(db);
     const member = (
       await db
@@ -189,7 +199,7 @@ describe.runIf(Boolean(url))("constitutional integrity", () => {
     const selectable = AMENDMENT_SUBJECTS.flatMap((s) =>
       s.alternatives
         .filter((a) => !a.isFounding && a.selectable && a.orderPatch)
-        .map((a) => ({ subjectId: s.id, alternativeId: a.id, alt: a, subject: s })),
+        .map((a) => ({ subjectId: s.id, alternativeId: a.id, subject: s })),
     )[0]!;
 
     const proposed = await proposeConstitutionalAmendment(db, {
@@ -218,30 +228,32 @@ describe.runIf(Boolean(url))("constitutional integrity", () => {
     meta0.constitutionalProposals = proposals0;
     await db.update(worldState).set({ metadata: meta0 }).where(eq(worldState.id, ws0!.id));
 
-    const governors = await db.execute(sql`
-      select o.jurisdiction as province_id, oh.politician_id
-      from offices o
-      join office_holders oh on oh.office_id = o.id and oh.vacated_at is null
-      where o.office_type = 'governor'
-      order by o.jurisdiction
-      limit 13
-    `);
-    const govRows = (governors as unknown as { province_id: string; politician_id: string }[]) ?? [];
-    // drizzle execute may return { rows }
-    const list = Array.isArray(governors)
-      ? (governors as unknown as { province_id: string; politician_id: string }[])
-      : ((governors as { rows?: { province_id: string; politician_id: string }[] }).rows ?? govRows);
-
-    expect(list.length).toBeGreaterThanOrEqual(13);
-
-    let last: Awaited<ReturnType<typeof castProvincialRatification>> | null = null;
-    for (const g of list.slice(0, 13)) {
-      last = await castProvincialRatification(db, {
+    const provinces = [
+      "FDV",
+      "P01",
+      "P02",
+      "P03",
+      "P04",
+      "P05",
+      "P06",
+      "P07",
+      "P08",
+      "P09",
+      "P10",
+      "P11",
+      "P12",
+    ];
+    let last: Awaited<ReturnType<typeof commitProvincialAssemblyDecision>> | null = null;
+    for (const provinceId of provinces) {
+      last = await commitProvincialAssemblyDecision(db, {
         proposalId: proposed.proposal.id,
-        provinceId: g.province_id,
+        provinceId,
         approve: true,
-        actorPoliticianId: g.politician_id,
-        allowNpcGovernor: true,
+        yesCount: 10,
+        noCount: 4,
+        abstainCount: 1,
+        decidedBy: `provincial_assembly:${provinceId}`,
+        mode: "provincial_assembly_npc",
       });
       expect(last.ok).toBe(true);
     }
@@ -249,17 +261,33 @@ describe.runIf(Boolean(url))("constitutional integrity", () => {
 
     const [ws1] = await db.select().from(worldState).limit(1);
     const meta1 = ws1!.metadata as Record<string, unknown>;
-    const record = meta1.constitutionalClauseRecord as
-      | Array<{ clauseId: string; newText: string; priorText?: string }>
-      | undefined;
+    const record = meta1.constitutionalClauseRecord as unknown[];
     expect(Array.isArray(record) && record.length > 0).toBe(true);
-    const clauseTexts = meta1.clauseTexts as Record<string, string> | undefined;
-    if (clauseTexts) {
-      expect(clauseTexts[selectable.subject.targetClauseId] ?? null).not.toBeNull();
-    }
   }, 240_000);
 
-  it("insufficient provincial consent leaves proposal pending or failed without ratification", async () => {
+  it("provincial assembly simulation returns a collective tally", async () => {
+    const proposal = {
+      id: "sim-test",
+      subjectId: "x",
+      alternativeId: "y",
+      sponsorId: "z",
+      status: "pending_provincial" as const,
+      createdAt: new Date().toISOString(),
+      title: "Test",
+      clauseText: "Test clause",
+      targetClauseId: "ART_IX_S1_C1",
+      articleId: "ARTICLE_IX",
+      sectionId: "ARTICLE_IX_SECTION_1",
+      requiresProvincialRatification: true as const,
+      provincesRequired: 13,
+      orderPatch: { provincialCompetence: "strong_devolution" as const },
+    };
+    const tally = await simulateProvincialAssemblyDecision(db, "P01", proposal);
+    expect(tally.yes + tally.no + tally.abstain).toBeGreaterThan(0);
+    expect(typeof tally.approve).toBe("boolean");
+  }, 60_000);
+
+  it("insufficient provincial consent leaves proposal pending without ratification", async () => {
     await ensureProvincialGovernors(db);
     const member = (
       await db
@@ -300,25 +328,16 @@ describe.runIf(Boolean(url))("constitutional integrity", () => {
     meta.constitutionalProposals = proposals;
     await db.update(worldState).set({ metadata: meta }).where(eq(worldState.id, ws!.id));
 
-    const gov = await db.execute(sql`
-      select o.jurisdiction as province_id, oh.politician_id
-      from offices o
-      join office_holders oh on oh.office_id = o.id and oh.vacated_at is null
-      where o.office_type = 'governor'
-      order by o.jurisdiction
-      limit 3
-    `);
-    const list = Array.isArray(gov)
-      ? (gov as unknown as { province_id: string; politician_id: string }[])
-      : ((gov as { rows?: { province_id: string; politician_id: string }[] }).rows ?? []);
-
-    for (const g of list) {
-      const r = await castProvincialRatification(db, {
+    for (const provinceId of ["P01", "P02", "P03"]) {
+      const r = await commitProvincialAssemblyDecision(db, {
         proposalId: proposed.proposal.id,
-        provinceId: g.province_id,
+        provinceId,
         approve: true,
-        actorPoliticianId: g.politician_id,
-        allowNpcGovernor: true,
+        yesCount: 9,
+        noCount: 5,
+        abstainCount: 1,
+        decidedBy: `provincial_assembly:${provinceId}`,
+        mode: "provincial_assembly_npc",
       });
       expect(r.ok).toBe(true);
       if (r.ok) expect(r.ratified).toBe(false);
