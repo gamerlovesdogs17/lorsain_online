@@ -122,3 +122,16 @@ Local benches **cannot** prove Render cgroup 512 MB / 0.5 CPU enforcement. Measu
 ## Rollback
 
 Prefer forward-fix migrations. Application rollback may be incompatible with newer schema. Restore DB + portraits per [BACKUP_AND_RECOVERY.md](BACKUP_AND_RECOVERY.md) into an isolated instance before any cutover.
+
+## Redeploy after Phase 5B build/worker fix
+
+Existing services stay in place (do **not** create replacements).
+
+1. Confirm commit on `master` includes the TypeScript `worldState` fix and worker schema-wait handling.
+2. In Render Dashboard → **lorsain-web** → Manual Deploy → **Deploy latest commit**.
+3. Wait for web **build** to succeed, then **preDeploy** (`migrate` + `pnpm prod:init`).
+4. In **lorsain-worker** → Manual Deploy → **Deploy latest commit** (or Restart if already on the same commit after a prior worker-only push).
+5. Verify worker logs show `waiting (schema_missing)` **without** crash loops before web preDeploy finishes; after init, logs show normal poll lines.
+6. `GET /api/health` → ok; complete `/owner-setup` if owner not yet created.
+
+Do not reset `lorsain-db`. Do not enable auto-deploy. Do not add services.

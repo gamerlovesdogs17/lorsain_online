@@ -62,7 +62,15 @@ const ALLOW_MANUAL_TICKS = !isProd || process.env.ALLOW_ADMIN_MANUAL_TICKS === "
 const WORKER_ID = process.env.WORKER_ID ?? `worker-${process.pid}-${Date.now().toString(36)}`;
 
 let loopRunning = false;
-let lastUninitWarnAt = 0;
+let lastWaitLogAt = 0;
+let consecutiveWaitCycles = 0;
+/** Bounded backoff while schema/world/DB are not ready (ms). */
+let waitBackoffMs = 0;
+/** Earliest wall-clock time for the next readiness/simulation attempt. */
+let nextAttemptAt = 0;
+const WAIT_BACKOFF_MIN_MS = 5_000;
+const WAIT_BACKOFF_MAX_MS = 60_000;
+const WAIT_LOG_INTERVAL_MS = 60_000;
 
 type TickMeta = {
   tickLockUntil?: string;
@@ -76,17 +84,89 @@ function readMeta(raw: unknown): TickMeta {
   return {};
 }
 
+function pgErrorCode(err: unknown): string | null {
+  if (!err || typeof err !== "object") return null;
+  const code = (err as { code?: unknown }).code;
+  return typeof code === "string" ? code : null;
+}
+
+function isMissingSchemaError(err: unknown): boolean {
+  const code = pgErrorCode(err);
+  if (code === "42P01") return true; // undefined_table
+  const msg = String((err as { message?: string })?.message ?? err);
+  return /relation ["'].+["'] does not exist/i.test(msg);
+}
+
+function isTransientDbError(err: unknown): boolean {
+  const code = pgErrorCode(err);
+  if (code && ["57P01", "57P03", "08000", "08003", "08006", "08001", "53300", "40001"].includes(code)) {
+    return true;
+  }
+  const msg = String((err as { message?: string })?.message ?? err).toLowerCase();
+  return (
+    msg.includes("econnrefused") ||
+    msg.includes("connection terminated") ||
+    msg.includes("timeout") ||
+    msg.includes("too many clients") ||
+    msg.includes("the database system is starting up") ||
+    msg.includes("the database system is shutting down")
+  );
+}
+
+function noteWait(reason: string) {
+  consecutiveWaitCycles += 1;
+  waitBackoffMs = Math.min(
+    WAIT_BACKOFF_MAX_MS,
+    Math.max(WAIT_BACKOFF_MIN_MS, waitBackoffMs ? waitBackoffMs * 2 : WAIT_BACKOFF_MIN_MS),
+  );
+  nextAttemptAt = Date.now() + waitBackoffMs;
+  const now = Date.now();
+  if (now - lastWaitLogAt >= WAIT_LOG_INTERVAL_MS || consecutiveWaitCycles === 1) {
+    console.warn(
+      `[sim-worker] waiting (${reason}); backoff=${waitBackoffMs}ms. ` +
+        `Web preDeploy owns migrate + prod:init — worker will not create schema or seed.`,
+    );
+    lastWaitLogAt = now;
+  }
+}
+
+function noteReady() {
+  if (consecutiveWaitCycles > 0) {
+    console.log(`[sim-worker] world ready after ${consecutiveWaitCycles} wait cycle(s) — starting simulation poll`);
+  }
+  consecutiveWaitCycles = 0;
+  waitBackoffMs = 0;
+  nextAttemptAt = 0;
+}
+
+/**
+ * Readiness only — never migrates or seeds.
+ * Distinguishes missing schema, uninitialized world, and transient DB errors.
+ */
 async function checkWorldInitialized(): Promise<{
   ready: boolean;
   reason?: string;
 }> {
-  const rows = await db.select({ id: worldState.id, metadata: worldState.metadata }).from(worldState).limit(1);
-  if (!rows[0]) return { ready: false, reason: "no_world_state" };
-  const meta = readMeta(rows[0].metadata);
-  if (meta.worldInitialized !== true) {
-    return { ready: false, reason: "world_not_initialized" };
+  try {
+    const rows = await db
+      .select({ id: worldState.id, metadata: worldState.metadata })
+      .from(worldState)
+      .limit(1);
+    if (!rows[0]) return { ready: false, reason: "no_world_state_row" };
+    const meta = readMeta(rows[0].metadata);
+    if (meta.worldInitialized !== true) {
+      return { ready: false, reason: "world_not_initialized" };
+    }
+    return { ready: true };
+  } catch (err) {
+    if (isMissingSchemaError(err)) {
+      return { ready: false, reason: "schema_missing" };
+    }
+    if (isTransientDbError(err)) {
+      return { ready: false, reason: "db_unavailable" };
+    }
+    throw err;
   }
-  return { ready: true };
 }
 
 /** Requeue stranded processing commands using claim lease, not createdAt (DEF-003). */
@@ -436,20 +516,18 @@ async function processLoop() {
     console.warn("[sim-worker] overlapping poll skipped");
     return;
   }
+  if (Date.now() < nextAttemptAt) {
+    return;
+  }
   loopRunning = true;
   try {
     const ready = await checkWorldInitialized();
     if (!ready.ready) {
-      const now = Date.now();
-      if (now - lastUninitWarnAt > 60_000) {
-        console.warn(
-          `[sim-worker] waiting for world — ${ready.reason}. ` +
-            `Web preDeploy should run migrations + \`pnpm prod:init\`; retrying on next poll.`,
-        );
-        lastUninitWarnAt = now;
-      }
+      noteWait(ready.reason ?? "not_ready");
       return;
     }
+
+    noteReady();
 
     const pendingCount = await processPendingCommands();
     await refreshElectionStatuses();
@@ -464,6 +542,16 @@ async function processLoop() {
         `inactivityNotice=${population.noticed} inactivityRetire=${population.retired} ` +
         `ticksAdvanced=${ticks} schedule=${WORLD_CONFIG.tick.scheduledAtUtc} UTC`,
     );
+  } catch (err) {
+    if (isMissingSchemaError(err)) {
+      noteWait("schema_missing");
+      return;
+    }
+    if (isTransientDbError(err)) {
+      noteWait("db_unavailable");
+      return;
+    }
+    console.error("[sim-worker] poll failed", err);
   } finally {
     loopRunning = false;
   }
@@ -476,12 +564,32 @@ console.log(
     `inactivityRetireDays=${WORLD_CONFIG.population.inactivityRetirementRealDays}`,
 );
 
-await processLoop();
+async function runSafePoll() {
+  try {
+    await processLoop();
+  } catch (err) {
+    // Top-level safety net — never crash the process for schema/init races.
+    if (isMissingSchemaError(err)) {
+      noteWait("schema_missing");
+      return;
+    }
+    if (isTransientDbError(err)) {
+      noteWait("db_unavailable");
+      return;
+    }
+    console.error("[sim-worker] unexpected poll error (continuing)", err);
+  }
+}
+
+await runSafePoll();
 setInterval(() => {
-  processLoop().catch((err) => console.error("[sim-worker]", err));
+  void runSafePoll();
 }, POLL_INTERVAL_MS);
 
 process.on("SIGINT", () => {
   console.log("[sim-worker] shutdown");
   process.exit(0);
+});
+process.on("unhandledRejection", (err) => {
+  console.error("[sim-worker] unhandledRejection (continuing)", err);
 });

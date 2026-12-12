@@ -31,6 +31,7 @@ mustInclude(/healthCheckPath:\s*\/api\/health/, "healthCheckPath required");
 mustInclude(/preDeployCommand:[\s\S]*db-migrate/, "web preDeploy migrations required");
 mustInclude(/preDeployCommand:[\s\S]*prod:init/, "web preDeploy must run pnpm prod:init (not db:seed)");
 mustInclude(/--prod=false/, "pnpm install must use --prod=false under NODE_ENV=production");
+mustInclude(/--reporter=append-only/, "web build should use pnpm append-only reporter for Render logs");
 mustInclude(/NODE_VERSION[\s\S]*22\.14\.0/, "NODE_VERSION 22.14.0 required");
 mustInclude(/OWNER_BOOTSTRAP_SECRET/, "OWNER_BOOTSTRAP_SECRET env (sync: false) required");
 mustInclude(/ADMIN_PATH/, "ADMIN_PATH env (sync: false) required");

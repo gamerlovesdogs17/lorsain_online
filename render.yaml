@@ -28,7 +28,7 @@ services:
       corepack enable &&
       corepack prepare pnpm@9.15.9 --activate &&
       pnpm install --frozen-lockfile --prod=false &&
-      pnpm --filter @lorsain/web... build
+      pnpm --reporter=append-only --filter @lorsain/web... run build
     preDeployCommand: >-
       corepack enable &&
       corepack prepare pnpm@9.15.9 --activate &&

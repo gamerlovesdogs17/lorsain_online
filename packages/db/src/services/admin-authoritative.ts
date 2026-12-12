@@ -209,7 +209,7 @@ export async function bootstrapOwnerAccount(
       meta.ownerAccountId = inserted.id;
       await tx
         .update(worldState)
-        .set({ metadata: meta, updatedAt: new Date() })
+        .set({ metadata: meta })
         .where(eq(worldState.id, world[0].id));
     }
 
