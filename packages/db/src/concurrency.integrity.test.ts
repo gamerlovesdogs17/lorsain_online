@@ -126,7 +126,7 @@ describe.runIf(Boolean(url))("concurrency (separate connections)", () => {
       spend(dbA),
       spend(dbB),
     ]);
-    const succeeded = attempts.reduce((a, b) => a + b, 0);
+    const succeeded = attempts.reduce<number>((a, b) => a + b, 0);
     expect(succeeded).toBe(3);
 
     const final = (

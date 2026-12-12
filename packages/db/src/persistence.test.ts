@@ -50,7 +50,9 @@ describe.runIf(Boolean(url))("persistence & commands", () => {
     );
     const rows = await db.execute(sql`select count(*)::int as n from accounts where username like ${`conc_${stamp}_%`}`);
     // postgres-js / drizzle return shape varies
-    const n = Array.isArray(rows) ? (rows as { n: number }[])[0]?.n : (rows as { rows: { n: number }[] }).rows?.[0]?.n;
+    const n = Array.isArray(rows)
+      ? (rows as unknown as { n: number }[])[0]?.n
+      : (rows as unknown as { rows: { n: number }[] }).rows?.[0]?.n;
     expect(Number(n)).toBe(4);
   });
 });

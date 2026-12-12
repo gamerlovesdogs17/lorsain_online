@@ -8,5 +8,9 @@
   "include": [
     "src/**/*",
     "terena/**/*"
+  ],
+  "exclude": [
+    "src/**/*.orig.ts",
+    "src/**/*.orig.tsx"
   ]
 }

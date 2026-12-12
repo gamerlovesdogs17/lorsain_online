@@ -155,7 +155,7 @@ describe.runIf(Boolean(url))("Phase 3/4 executive integrity", () => {
 
     const resolved = await resolveInstitutionalVote(db, censure.voteId!);
     expect(resolved.ok).toBe(true);
-    if (resolved.ok) expect(resolved.passed).toBe(true);
+    if (resolved.ok && "passed" in resolved) expect(resolved.passed).toBe(true);
 
     const after = await db
       .select()
@@ -260,7 +260,11 @@ describe.runIf(Boolean(url))("Phase 3/4 executive integrity", () => {
     expect(a).toBeTruthy();
 
     const officeId = (
-      await db.select({ id: elections.officeId }).from(elections).where(eq(elections.electionType, "presidential_rcv")).limit(1)
+      await db
+        .select({ officeId: elections.officeId })
+        .from(elections)
+        .where(eq(elections.electionType, "presidential_rcv"))
+        .limit(1)
     )[0]?.officeId;
 
     for (let i = 0; i < 2; i++) {

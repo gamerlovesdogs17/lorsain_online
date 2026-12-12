@@ -135,7 +135,8 @@ export async function resolveElectionAuthoritative(
       electionType: elections.electionType,
     });
 
-  if (!claimed[0]) {
+  const claimedElection = claimed[0];
+  if (!claimedElection) {
     const again = await db.select().from(elections).where(eq(elections.id, electionId)).limit(1);
     if (again[0]?.resolvedAt) {
       return { ok: true, electionId, elected: [], alreadyResolved: true };
@@ -171,13 +172,13 @@ export async function resolveElectionAuthoritative(
     const state = (elec[0]?.hiddenState ?? {
       support: Object.fromEntries(order.map((id) => [id, 1 / Math.max(1, order.length)])),
       salience: 0.5,
-      seed: claimed[0].simSeed ?? 1,
+      seed: claimedElection.simSeed ?? 1,
     }) as ElectorateState;
 
     const support = { ...state.support };
     for (const id of order) support[id] = support[id] ?? 0.05;
     const normalized = { ...state, support: normalizeSupport(support) };
-    const isPresidential = claimed[0].electionType === "presidential_rcv";
+    const isPresidential = claimedElection.electionType === "presidential_rcv";
     const ballotN = isPresidential ? 5000 : 2000;
     const ballots = generateHiddenBallots(normalized, order, ballotN);
     const result = isPresidential
@@ -241,7 +242,7 @@ export async function resolveElectionAuthoritative(
         }
       }
 
-      const constituencyId = claimed[0].constituencyId;
+      const constituencyId = claimedElection.constituencyId;
 
       if (constituencyId && result.elected.length > 0) {
         const seats = await tx
@@ -263,14 +264,14 @@ export async function resolveElectionAuthoritative(
                 sourceElectionId: electionId,
               });
               bump();
-              if (claimed[0].officeId) {
+              if (claimedElection.officeId) {
                 await tx
                   .update(officeHolders)
                   .set({ vacatedAt: finishAt })
                   .where(
                     and(
                       eq(officeHolders.politicianId, seat.politicianId),
-                      eq(officeHolders.officeId, claimed[0].officeId),
+                      eq(officeHolders.officeId, claimedElection.officeId),
                       isNull(officeHolders.vacatedAt),
                     ),
                   );
@@ -322,10 +323,10 @@ export async function resolveElectionAuthoritative(
               .where(eq(assemblySeats.id, seat.id));
             bump();
 
-            if (winnerId && claimed[0].officeId) {
+            if (winnerId && claimedElection.officeId) {
               await tx.insert(officeHolders).values({
                 politicianId: winnerId,
-                officeId: claimed[0].officeId,
+                officeId: claimedElection.officeId,
                 assumedAt: finishAt,
                 assumptionReason: "election",
               });
@@ -335,45 +336,46 @@ export async function resolveElectionAuthoritative(
 
           const partyRows = await tx.select({ id: parties.id }).from(parties);
           for (const p of partyRows) {
-            const [{ count }] = await tx
+            const seatCountRows = await tx
               .select({ count: sql<number>`count(*)::int` })
               .from(assemblySeats)
               .where(and(eq(assemblySeats.partyId, p.id), isNull(assemblySeats.vacatedAt)));
-            await tx.update(parties).set({ assemblySeats: count }).where(eq(parties.id, p.id));
+            const seatCount = Number(seatCountRows[0]?.count ?? 0);
+            await tx.update(parties).set({ assemblySeats: seatCount }).where(eq(parties.id, p.id));
             bump();
           }
-        } else if (claimed[0].officeId) {
+        } else if (claimedElection.officeId) {
           await tx
             .update(officeHolders)
             .set({ vacatedAt: finishAt })
             .where(
-              and(eq(officeHolders.officeId, claimed[0].officeId!), isNull(officeHolders.vacatedAt)),
+              and(eq(officeHolders.officeId, claimedElection.officeId!), isNull(officeHolders.vacatedAt)),
             );
           bump();
           for (const pid of result.elected) {
             await tx.insert(officeHolders).values({
               politicianId: pid,
-              officeId: claimed[0].officeId!,
+              officeId: claimedElection.officeId!,
               assumedAt: finishAt,
               assumptionReason: "election",
             });
             bump();
           }
         }
-      } else if (claimed[0].officeId && !isPresidential) {
+      } else if (claimedElection.officeId && !isPresidential) {
         // Non-presidential single-office elections assume immediately.
         // Presidential RCV defers assumption to January 20 via presidential_terms.
         await tx
           .update(officeHolders)
           .set({ vacatedAt: finishAt })
           .where(
-            and(eq(officeHolders.officeId, claimed[0].officeId!), isNull(officeHolders.vacatedAt)),
+            and(eq(officeHolders.officeId, claimedElection.officeId!), isNull(officeHolders.vacatedAt)),
           );
         bump();
         for (const pid of result.elected) {
           await tx.insert(officeHolders).values({
             politicianId: pid,
-            officeId: claimed[0].officeId!,
+            officeId: claimedElection.officeId!,
             assumedAt: finishAt,
             assumptionReason: "election",
           });
@@ -401,7 +403,7 @@ export async function resolveElectionAuthoritative(
             seats: windows.seats,
             constituencyId,
             processedBy,
-            engineeringFixture: claimed[0].electionType === "assembly_stv_constituency",
+            engineeringFixture: claimedElection.electionType === "assembly_stv_constituency",
           },
         })
         .where(eq(elections.id, electionId));
@@ -420,7 +422,7 @@ export async function resolveElectionAuthoritative(
     }
 
     // Clear spent relocation penalties for candidates who contested this constituency.
-    const resolvedConstituencyId = claimed[0]?.constituencyId ?? election.constituencyId ?? null;
+    const resolvedConstituencyId = claimedElection?.constituencyId ?? election.constituencyId ?? null;
     if (resolvedConstituencyId) {
       const field = await db
         .select({ politicianId: candidacies.politicianId })
@@ -465,11 +467,11 @@ export async function resolveElectionAuthoritative(
 }
 
 export async function countOccupiedAssemblySeats(db: Database): Promise<number> {
-  const [{ count }] = await db
+  const rows = await db
     .select({ count: sql<number>`count(*)::int` })
     .from(assemblySeats)
     .where(and(isNull(assemblySeats.vacatedAt), sql`${assemblySeats.politicianId} is not null`));
-  return count;
+  return Number(rows[0]?.count ?? 0);
 }
 
 export async function seatsForPoliticians(db: Database, politicianIds: string[]) {

@@ -103,8 +103,9 @@ describe.runIf(Boolean(url))("admin integrity (live Postgres)", () => {
     await db.update(accounts).set({ role: "player", updatedAt: new Date() }).where(eq(accounts.role, "owner"));
     const worlds = await db.select().from(worldState).limit(1);
     if (worlds[0]) {
-      const meta = { ...(worlds[0].metadata as Record<string, unknown>), ownerBootstrapConsumedAt: null };
-      delete meta.ownerBootstrapConsumedAt;
+      const prev = { ...(worlds[0].metadata as Record<string, unknown>) };
+      const { ownerBootstrapConsumedAt: _removed, ...meta } = prev;
+      void _removed;
       await db.update(worldState).set({ metadata: meta }).where(eq(worldState.id, worlds[0].id));
     }
 

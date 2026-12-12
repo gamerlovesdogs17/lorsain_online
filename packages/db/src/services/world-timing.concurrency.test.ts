@@ -9,26 +9,32 @@ const url = process.env.DATABASE_URL;
 describe.runIf(Boolean(url))("world timing concurrency", () => {
   it("pause is idempotent under concurrent callers", async () => {
     const { createDb } = await import("../index");
+    const { eq } = await import("drizzle-orm");
+    const { worldState } = await import("../schema");
     const {
-      pauseWorld,
-      resumeWorld,
+      pauseWorldAuthoritative,
       getWorldTiming,
     } = await import("./world-timing-authoritative");
 
     const db = createDb(url!);
-    const actor = { id: "00000000-0000-4000-8000-000000000001", role: "owner" as const };
 
-    // Ensure running first (best-effort).
-    try {
-      await resumeWorld(db, actor, { reason: "concurrency-test-reset" });
-    } catch {
-      /* world may already be running or actor id not in accounts — proceed */
+    // Clear pause without requiring a real admin account (FK-safe).
+    const [ws] = await db.select().from(worldState).limit(1);
+    if (ws) {
+      const meta = {
+        ...((ws.metadata as Record<string, unknown> | null) ?? {}),
+        paused: false,
+        pausedAt: null,
+        pauseReason: null,
+        deadlineFreeze: {},
+      };
+      await db.update(worldState).set({ metadata: meta }).where(eq(worldState.id, ws.id));
     }
 
     const results = await Promise.allSettled([
-      pauseWorld(db, actor, { reason: "concurrency-a" }),
-      pauseWorld(db, actor, { reason: "concurrency-b" }),
-      pauseWorld(db, actor, { reason: "concurrency-c" }),
+      pauseWorldAuthoritative(db, { reason: "concurrency-a", actorAccountId: null }),
+      pauseWorldAuthoritative(db, { reason: "concurrency-b", actorAccountId: null }),
+      pauseWorldAuthoritative(db, { reason: "concurrency-c", actorAccountId: null }),
     ]);
 
     const fulfilled = results.filter((r) => r.status === "fulfilled");

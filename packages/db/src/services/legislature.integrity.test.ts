@@ -134,6 +134,7 @@ describe.runIf(Boolean(url))("legislature integrity", () => {
     const resolved = await resolveLegislativeVote(db, opened.vote.id);
     expect(resolved.ok).toBe(true);
     if (!resolved.ok) throw new Error("resolve passage failed");
+    if (!("passed" in resolved)) throw new Error("expected passage outcome");
     expect(resolved.passed).toBe(true);
 
     const afterPassage = (await db.select().from(bills).where(eq(bills.id, intro.bill.id)).limit(1))[0]!;
@@ -185,6 +186,7 @@ describe.runIf(Boolean(url))("legislature integrity", () => {
     const ovResolved = await resolveLegislativeVote(db, overrideOpen.vote.id);
     expect(ovResolved.ok).toBe(true);
     if (!ovResolved.ok) throw new Error("override resolve failed");
+    if (!("passed" in ovResolved)) throw new Error("expected override outcome");
     expect(ovResolved.passed).toBe(true);
 
     const enacted = (await db.select().from(bills).where(eq(bills.id, intro.bill.id)).limit(1))[0]!;
@@ -299,7 +301,7 @@ describe.runIf(Boolean(url))("legislature integrity", () => {
 
     const resolved = await resolveLegislativeVote(db, opened.vote.id);
     expect(resolved.ok).toBe(true);
-    if (resolved.ok) expect(resolved.passed).toBe(false);
+    if (resolved.ok && "passed" in resolved) expect(resolved.passed).toBe(false);
 
     const bill = (await db.select().from(bills).where(eq(bills.id, intro.bill.id)).limit(1))[0]!;
     expect(bill.status).toBe("failed");
@@ -342,7 +344,7 @@ describe.runIf(Boolean(url))("legislature integrity", () => {
       .where(eq(legislativeBallots.voteId, opened.vote.id));
     const resolved = await resolveLegislativeVote(db, opened.vote.id);
     expect(resolved.ok).toBe(true);
-    if (resolved.ok) expect(resolved.passed).toBe(true);
+    if (resolved.ok && "passed" in resolved) expect(resolved.passed).toBe(true);
 
     const presidentId = await getPresidentId(db);
     expect(presidentId).toBeTruthy();

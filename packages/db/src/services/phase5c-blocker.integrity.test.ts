@@ -214,7 +214,9 @@ describe.runIf(Boolean(url))("Phase 5C release-blocker integrated gameplay", () 
       .where(eq(publishedPolls.gameDate, gameDate));
 
     const result = await processMonthlyPoliticalSystems(db, { tickIndex: tick, gameDate });
-    expect(result.ok || ("reason" in result && result.reason === "calendar_inactive")).toBeTruthy();
+    expect(
+      result.ok || ("skipped" in result && result.skipped === "calendar_inactive"),
+    ).toBeTruthy();
 
     const [wsLive] = await db.select().from(worldState).limit(1);
     if (result.ok && politicalCalendarActive(wsLive?.metadata)) {

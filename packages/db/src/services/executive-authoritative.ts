@@ -81,7 +81,7 @@ export async function countElectedPresidentialTerms(
   db: Database,
   politicianId: string,
 ): Promise<number> {
-  const [{ value }] = await db
+  const rows = await db
     .select({ value: count() })
     .from(presidentialTerms)
     .where(
@@ -91,7 +91,7 @@ export async function countElectedPresidentialTerms(
         sql`${presidentialTerms.electionId} is not null`,
       ),
     );
-  return Number(value ?? 0);
+  return Number(rows[0]?.value ?? 0);
 }
 
 export async function assertPresidentialEligibility(

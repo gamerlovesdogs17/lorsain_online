@@ -17,3 +17,7 @@ agent-tools/
 
 .data/
 
+
+# Local portrait/object storage (QA + runtime)
+storage/
+.data/

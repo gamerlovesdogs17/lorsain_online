@@ -59,7 +59,13 @@ describe.runIf(Boolean(url))("pause and statistics integrity", () => {
             typeof meta.pausedAt === "string" ? Date.parse(meta.pausedAt) : Number.NaN;
           const prior =
             typeof meta.cumulativePausedMs === "number" ? meta.cumulativePausedMs : 0;
-          const next = { ...meta, paused: false, pausedAt: null, pauseReason: null, deadlineFreeze: {} };
+          const next: Record<string, unknown> = {
+            ...meta,
+            paused: false,
+            pausedAt: null,
+            pauseReason: null,
+            deadlineFreeze: {},
+          };
           if (Number.isFinite(pausedAtMs)) {
             next.cumulativePausedMs = prior + Math.max(0, Date.now() - pausedAtMs);
           }
