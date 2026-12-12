@@ -11,6 +11,7 @@ import {
   constituencyDisplayName,
   provinceDisplayName,
 } from "@lorsain/content/geographic-names";
+import { paddedViewBox, pathApproxBounds } from "@/lib/map-bounds";
 
 type Mode = "provinces" | "constituencies";
 
@@ -29,6 +30,11 @@ type Props = {
   /** Hide toolbar when locked. */
   compact?: boolean;
   className?: string;
+  /**
+   * When set with constituency mode, zoom the viewBox to that constituency.
+   * Use for individual campaign desks — not national/presidential contests.
+   */
+  focusConstituencyId?: string | null;
 };
 
 export function ElectoralMap({
@@ -40,10 +46,12 @@ export function ElectoralMap({
   fillById,
   compact = false,
   className,
+  focusConstituencyId = null,
 }: Props) {
   const [mode, setMode] = useState<Mode>(lockMode ?? initialMode);
   const [active, setActive] = useState<string | null>(selectedId ?? null);
   const [hover, setHover] = useState<string | null>(null);
+  const [nationalView, setNationalView] = useState(false);
 
   useEffect(() => {
     if (lockMode) setMode(lockMode);
@@ -53,6 +61,10 @@ export function ElectoralMap({
     setActive(selectedId ?? null);
   }, [selectedId]);
 
+  useEffect(() => {
+    setNationalView(false);
+  }, [focusConstituencyId]);
+
   const provinceSelected = useMemo(
     () => PROVINCE_MAP_PATHS.find((p) => p.id === (hover || active)) ?? null,
     [active, hover],
@@ -61,6 +73,18 @@ export function ElectoralMap({
     () => CONSTITUENCY_MAP_PATHS.find((c) => c.id === (hover || active)) ?? null,
     [active, hover],
   );
+
+  const focusedConstituency = useMemo(() => {
+    if (!focusConstituencyId || nationalView) return null;
+    return CONSTITUENCY_MAP_PATHS.find((c) => c.id === focusConstituencyId) ?? null;
+  }, [focusConstituencyId, nationalView]);
+
+  const constituencyViewBox = useMemo(() => {
+    if (!focusedConstituency) return CONSTITUENCY_MAP_VIEWBOX;
+    const bounds = pathApproxBounds(focusedConstituency.d);
+    if (!bounds) return CONSTITUENCY_MAP_VIEWBOX;
+    return paddedViewBox(bounds, 0.22);
+  }, [focusedConstituency]);
 
   function pick(id: string, layer: Mode) {
     const next = id === active ? null : id;
@@ -106,6 +130,23 @@ export function ElectoralMap({
         </div>
       ) : null}
 
+      {focusConstituencyId ? (
+        <div className="lo-map-focus-bar">
+          <span>
+            {nationalView
+              ? "National constituency map"
+              : `Focused: ${constituencyDisplayName(focusConstituencyId)}`}
+          </span>
+          <button
+            type="button"
+            className="lo-btn lo-btn-ghost lo-btn-compact"
+            onClick={() => setNationalView((v) => !v)}
+          >
+            {nationalView ? "Focus constituency" : "View national map"}
+          </button>
+        </div>
+      ) : null}
+
       {mode === "provinces" ? (
         <svg viewBox={PROVINCE_MAP_VIEWBOX} role="img" aria-label="Province map" className="lo-map-svg">
           {PROVINCE_MAP_PATHS.map((p) => (
@@ -140,7 +181,7 @@ export function ElectoralMap({
         </svg>
       ) : (
         <svg
-          viewBox={CONSTITUENCY_MAP_VIEWBOX}
+          viewBox={constituencyViewBox}
           role="img"
           aria-label="STV constituency map"
           className="lo-map-svg"
@@ -150,7 +191,7 @@ export function ElectoralMap({
               key={c.id}
               d={c.d}
               className={
-                active === c.id
+                focusConstituencyId === c.id || active === c.id
                   ? "lo-map-path lo-map-path-const is-active"
                   : hover === c.id
                     ? "lo-map-path lo-map-path-const is-hover"

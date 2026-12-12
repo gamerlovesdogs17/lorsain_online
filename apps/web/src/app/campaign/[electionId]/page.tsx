@@ -129,6 +129,10 @@ export default async function CampaignPage({ params }: Props) {
           <ElectoralMap
             initialMode="constituencies"
             selectedId={election.constituencyId ?? undefined}
+            focusConstituencyId={
+              election.electionType === "presidential_rcv" ? null : election.constituencyId
+            }
+            lockMode={election.constituencyId ? "constituencies" : undefined}
           />
           <p className="lo-map-caption">{placeLabel}</p>
         </section>

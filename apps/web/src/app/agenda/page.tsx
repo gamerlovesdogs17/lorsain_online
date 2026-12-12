@@ -27,6 +27,7 @@ import {
 } from "@lorsain/content/scenario";
 import { getShellPlayer } from "@/lib/owned-politician";
 import { constituencyDisplayName } from "@lorsain/content/geographic-names";
+import { formatElectionTitle, humanizeInternalToken } from "@/lib/display-names";
 import { WORLD_CONFIG } from "@lorsain/content/world-config";
 import { deriveStatus } from "@/lib/elections";
 import { getAgendaExecutiveBlock } from "@/lib/executive";
@@ -123,7 +124,7 @@ export default async function AgendaPage() {
   let partyName: string | null = null;
   let partyShort: string | null = null;
   let partyColor: string | null = null;
-  let myCandidacies: { electionId: string; title: string }[] = [];
+  let myCandidacies: { electionId: string; title: string; constituencyId: string | null }[] = [];
   let endorsementsIn = 0;
   let seatLabel: string | null = null;
   let openVotes: { id: string; title: string; shortCode: string }[] = [];
@@ -142,9 +143,14 @@ export default async function AgendaPage() {
     partyColor = mem[0]?.color ?? null;
 
     const cands = await db
-      .select({ electionId: candidacies.electionId, title: electionWindows.title })
+      .select({
+        electionId: candidacies.electionId,
+        title: electionWindows.title,
+        constituencyId: elections.constituencyId,
+      })
       .from(candidacies)
       .innerJoin(electionWindows, eq(candidacies.electionId, electionWindows.electionId))
+      .innerJoin(elections, eq(candidacies.electionId, elections.id))
       .where(and(eq(candidacies.politicianId, owned.id), isNull(candidacies.withdrewAt)))
       .limit(5);
     myCandidacies = cands;
@@ -265,7 +271,7 @@ export default async function AgendaPage() {
   for (const c of myCandidacies) {
     items.push({
       kind: "Campaign",
-      title: c.title,
+      title: formatElectionTitle(c.title, c.constituencyId),
       detail: "Active candidacy",
       href: `/campaign/${c.electionId}`,
       urgent: true,
@@ -294,7 +300,7 @@ export default async function AgendaPage() {
     );
     const entry: AgendaItem = {
       kind: "Election",
-      title: place ? `${place} race` : e.title.replace(/\s* - \s*C\d+\s*$/i, "").trim() || e.title,
+      title: formatElectionTitle(e.title, e.constituencyId),
       detail: `${status.replaceAll("_", " ")}${place ? ` · ${place}` : ""}`,
       href: `/campaign/${e.id}`,
       urgent: status === "campaign" || status === "filing" || status === "voting",
@@ -326,7 +332,7 @@ export default async function AgendaPage() {
   for (const n of recentNotes.slice(0, 4)) {
     items.push({
       kind: "Notice",
-      title: n.type.replaceAll("_", " "),
+      title: humanizeInternalToken(n.type),
       detail: "Unread notification",
     });
   }

@@ -69,10 +69,14 @@ export function PlayerMenu({ player }: Props) {
           {player.hasPolitician && player.slug ? (
             <>
               <Link href={`/politicians/${player.slug}`} role="menuitem" onClick={() => setOpen(false)}>
-                View politician
+                My profile
               </Link>
-              <Link href={`/politicians/${player.slug}#profile`} role="menuitem" onClick={() => setOpen(false)}>
-                Edit profile
+              <Link
+                href={`/politicians/${player.slug}/settings`}
+                role="menuitem"
+                onClick={() => setOpen(false)}
+              >
+                Profile settings
               </Link>
               <Link href="/parties" role="menuitem" onClick={() => setOpen(false)}>
                 {player.partyShort ? `Party (${player.partyShort})` : "Join a party"}

@@ -7,10 +7,7 @@ import { PoliticianPortrait } from "@/components/ui/PoliticianPortrait";
 import { PartyIdentity } from "@/components/ui/PartyIdentity";
 import { PoliticianIdentity } from "@/components/ui/PoliticianIdentity";
 import { PoliticianActions } from "@/components/politicians/PoliticianActions";
-import { BioEditor } from "@/components/politicians/BioEditor";
-import { RelocateHome } from "@/components/politicians/RelocateHome";
-import { StatementComposer } from "@/components/statements/StatementComposer";
-import { PolicyPositionsPanel } from "@/components/issues/PolicyPositionsPanel";
+import { formatElectionTitle } from "@/lib/display-names";
 import { OrientationSummary } from "@/components/ideology/OrientationSummary";
 import { PlatformTable } from "@/components/ideology/PlatformTable";
 import { getCurrentAccount } from "@/lib/auth-session";
@@ -18,8 +15,6 @@ import { getShellPlayer } from "@/lib/owned-politician";
 import { getDb } from "@/lib/db";
 import { resolvePortraitUrl, getApprovedPortraitUrls } from "@/lib/portraits-batch";
 import { formatMembershipRole, formatRealDate } from "@/lib/format-display";
-import { worldState } from "@lorsain/db/schema";
-import { readMeta } from "@lorsain/db/services/world-metadata";
 import { getPoliticianPositions } from "@lorsain/db/services/opinion-authoritative";
 import {
   accountOwnership,
@@ -84,7 +79,6 @@ export default async function PoliticianProfilePage({ params }: Props) {
   }
 
   let isOwner = false;
-  let canPartyComms = false;
   if (account) {
     const owned = await db
       .select({ id: accountOwnership.id })
@@ -98,9 +92,6 @@ export default async function PoliticianProfilePage({ params }: Props) {
       )
       .limit(1);
     isOwner = Boolean(owned[0]);
-    if (isOwner && party) {
-      canPartyComms = ["leader", "deputy", "whip", "spokesperson"].includes(party.role);
-    }
   }
 
   const fromPol = alias(politicians, "from_pol");
@@ -229,8 +220,6 @@ export default async function PoliticianProfilePage({ params }: Props) {
   const showPublicPortrait = portrait.status === "approved";
   const showOwnerPending = portrait.isOwnerPreview && portrait.status === "pending";
   const shellPlayer = account ? await getShellPlayer(account.id, account.username) : null;
-  const ws = await db.select({ metadata: worldState.metadata }).from(worldState).limit(1);
-  const penaltyEnabled = readMeta(ws[0]?.metadata).relocationPenaltyEnabled === true;
   const logoUrl = partyAssetUrl(party?.logoKey);
 
   return (
@@ -276,14 +265,12 @@ export default async function PoliticianProfilePage({ params }: Props) {
         </div>
         <div className="lo-profile-dossier-actions">
           {isOwner ? (
-            <>
-              <Link href={`/politicians/${slug}/portrait`} className="lo-btn lo-btn-primary lo-btn-compact">
-                Portrait
-              </Link>
-              <Link href="/issues" className="lo-btn lo-btn-ghost lo-btn-compact">
-                Edit positions
-              </Link>
-            </>
+            <Link
+              href={`/politicians/${slug}/settings`}
+              className="lo-btn lo-btn-ghost lo-btn-compact"
+            >
+              Edit profile
+            </Link>
           ) : null}
           {!isOwner && account && showPublicPortrait ? (
             <ReportPortraitButton politicianId={politician.id} />
@@ -339,24 +326,16 @@ export default async function PoliticianProfilePage({ params }: Props) {
                       : "Default portrait"}
                 </dd>
               </div>
-              {!isOwner ? (
-                <div>
-                  <dt>Bio</dt>
-                  <dd>{politician.bio?.trim() || "No public bio yet."}</dd>
-                </div>
-              ) : null}
+              <div>
+                <dt>Bio</dt>
+                <dd>{politician.bio?.trim() || "No public bio yet."}</dd>
+              </div>
             </dl>
-            {isOwner ? <BioEditor initialBio={politician.bio?.trim() ?? ""} /> : null}
-            {isOwner ? (
-              <RelocateHome currentId={politician.homeConstituencyId} penaltyEnabled={penaltyEnabled} />
-            ) : null}
           </section>
 
           <section className="lo-card" id="positions">
             <h2>Political positions</h2>
-            {isOwner ? (
-              <PolicyPositionsPanel />
-            ) : Object.keys(positionMap).length ? (
+            {Object.keys(positionMap).length ? (
               <>
                 <OrientationSummary positions={positionMap} />
                 <div style={{ marginTop: 14 }}>
@@ -397,7 +376,7 @@ export default async function PoliticianProfilePage({ params }: Props) {
                 {raceHistory.map((r) => (
                   <li key={r.electionId} className="lo-agenda-item">
                     <Link href={`/campaign/${r.electionId}`} className="lo-agenda-title">
-                      {r.title ?? "Election"}
+                      {formatElectionTitle(r.title, null)}
                     </Link>
                     <span className="lo-agenda-detail">
                       {[
@@ -438,7 +417,6 @@ export default async function PoliticianProfilePage({ params }: Props) {
 
           <section className="lo-card" id="activity">
             <h2>Public statements</h2>
-            {isOwner ? <StatementComposer canPartyComms={canPartyComms} /> : null}
             {statements.length === 0 ? (
               <p className="lo-muted">No public statements yet.</p>
             ) : (
