@@ -2,7 +2,7 @@
 
 **Status:** Release candidate ready for stakeholder review (auto-deploy remains disabled).  
 **Baseline:** Phase 6.3 RC `f4d90d5`  
-**Final tip:** `8bf4a09` (docs report commit; tip may advance by one docs pin after push)  
+**Final tip:** `bd7acae`  
 
 ## Scope preserved
 
