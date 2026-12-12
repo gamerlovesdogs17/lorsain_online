@@ -28,7 +28,8 @@
     "./services/world-metadata": "./src/services/world-metadata.ts",
     "./services/opinion-authoritative": "./src/services/opinion-authoritative.ts",
     "./services/polling-authoritative": "./src/services/polling-authoritative.ts",
-    "./services/party-platform-authoritative": "./src/services/party-platform-authoritative.ts"
+    "./services/party-platform-authoritative": "./src/services/party-platform-authoritative.ts",
+    "./services/npc-agents-authoritative": "./src/services/npc-agents-authoritative.ts"
   },
   "scripts": {
     "generate": "drizzle-kit generate",

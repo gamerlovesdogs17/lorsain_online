@@ -6,7 +6,7 @@ import { useState } from "react";
 export function StatementComposer({ canPartyComms }: { canPartyComms: boolean }) {
   const router = useRouter();
   const [body, setBody] = useState("");
-  const [audience, setAudience] = useState<"public" | "party">("public");
+  const [audience, setAudience] = useState<"public" | "party" | "government">("public");
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
@@ -31,9 +31,10 @@ export function StatementComposer({ canPartyComms }: { canPartyComms: boolean })
 
   return (
     <form onSubmit={submit} className="lo-card" style={{ marginBottom: 16 }}>
-      <h2 style={{ fontSize: "1rem", marginBottom: 8 }}>Public statement</h2>
+      <h2 style={{ fontSize: "1rem", marginBottom: 8 }}>Political statement</h2>
       <p style={{ margin: "0 0 10px", fontSize: "0.8rem", color: "var(--color-text-muted)" }}>
-        In-character political communication. Keep personal information out of statements.
+        In-character wording is preserved. Mark government notices clearly when speaking for the
+        executive.
       </p>
       {error ? (
         <p className="lo-form-error" role="alert">
@@ -70,9 +71,18 @@ export function StatementComposer({ canPartyComms }: { canPartyComms: boolean })
               checked={audience === "party"}
               onChange={() => setAudience("party")}
             />{" "}
-            Party channel
+            Party announcement
           </label>
         ) : null}
+        <label style={{ fontSize: "0.85rem" }}>
+          <input
+            type="radio"
+            name="audience"
+            checked={audience === "government"}
+            onChange={() => setAudience("government")}
+          />{" "}
+          Government notice
+        </label>
         <button type="submit" className="lo-btn lo-btn-primary" disabled={pending || !body.trim()}>
           Publish
         </button>

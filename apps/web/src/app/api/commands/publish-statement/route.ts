@@ -11,7 +11,7 @@ import { WORLD_CONFIG } from "@lorsain/content/world-config";
 
 const Body = z.object({
   body: z.string().trim().min(1).max(2000),
-  audience: z.enum(["public", "party"]).default("public"),
+  audience: z.enum(["public", "party", "government"]).default("public"),
   partyId: z.string().uuid().optional(),
 });
 
@@ -62,7 +62,7 @@ export async function POST(request: Request) {
     actorAccountId: account.id,
     targetEntity: "statement",
     targetId: row[0]?.id,
-    payload: { audience: parsed.data.audience },
+    payload: { audience: parsed.data.audience, author: me.fullName },
   });
 
   await db.insert(notifications).values({

@@ -26,6 +26,14 @@ const TEMPLATES: Record<string, (payload: Record<string, unknown>) => string> = 
     `Cabinet appointment${p.portfolio ? ` (${String(p.portfolio)})` : ""}.`,
   "party.leadership_changed": (p) =>
     `Party leadership change${p.party ? ` in ${String(p.party)}` : ""}.`,
+  endorsement_created: () => "A public endorsement was recorded.",
+  faction_joined: () => "A politician joined a party faction.",
+  "constitution.amendment_enacted": (p) =>
+    `Constitutional change recorded${p.title ? `: ${String(p.title)}` : ""}.`,
+  "candidacy.filed": (p) =>
+    `Candidacy filed${p.election ? ` for ${String(p.election)}` : ""}.`,
+  statement_published: (p) =>
+    `Political statement published${p.author ? ` by ${String(p.author)}` : ""}.`,
 };
 
 function headlineFor(eventType: string, payload: unknown): string | null {
@@ -92,9 +100,14 @@ export async function PoliticalNewsFeed({ limit = 10 }: { limit?: number }) {
         </ul>
       )}
       <p style={{ margin: "12px 0 0", fontSize: "0.8rem" }}>
+        Factual record only.{" "}
         <Link href="/assembly">Assembly</Link>
         {" · "}
         <Link href="/elections">Elections</Link>
+        {" · "}
+        <Link href="/history">History</Link>
+        {" · "}
+        <Link href="/messages">Statements</Link>
       </p>
     </section>
   );

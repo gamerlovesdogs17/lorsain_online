@@ -13,3 +13,4 @@ export * from "./communications";
 export * from "./statistics";
 export * from "./opinion";
 export * from "./polling";
+export * from "./npc-agents";

@@ -340,10 +340,14 @@ async function maybeAdvanceScheduledTick(): Promise<{
     const { advanceIssueSalienceFromStats } = await import(
       "@lorsain/db/services/opinion-authoritative"
     );
+    const { runMonthlyNpcAgentPass } = await import(
+      "@lorsain/db/services/npc-agents-authoritative"
+    );
     await ensureMonthlyPolls(db);
     await advanceIssueSalienceFromStats(db);
+    await runMonthlyNpcAgentPass(db);
   } catch (err) {
-    console.error("[sim-worker] monthly polls/salience update failed (non-fatal)", err);
+    console.error("[sim-worker] monthly polls/salience/npc update failed (non-fatal)", err);
   }
 
   return {
