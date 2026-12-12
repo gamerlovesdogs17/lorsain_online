@@ -46,39 +46,28 @@ When a decision is resolved:
 
 ### OD-001: Hosting Platform
 
-**Status**: Open  
+**Status**: ~~Open~~ → ⚠️ **PROVISIONAL — Render sole paid provider**  
+**Owner**: Engineering lead + stakeholder  
+**Resolved (provisional)**: **2026-12-12** — **Render** as preferred sole paid infrastructure for invite-only small-community deploy. Hard ceiling **$25/month**. Target ~$20.55 (Starter web + Starter worker + Basic PG + small disks). **Do not purchase yet.**  
+**Scale**: 20–30 regular humans; 10–15 simultaneous; one world; ~530 NPCs.  
+**Reference**: [HOSTING_AND_COST_MODEL.md](HOSTING_AND_COST_MODEL.md)
+
+### OD-001b: Always-on Worker vs Render Cron
+
+**Status**: ~~Open~~ → ⚠️ **PROVISIONAL — retain Starter worker; Cron viable as cost-down path**  
 **Owner**: Engineering lead  
-**Target resolution**: Before first deployment  
-**Options**:
-- **Railway** — best DX, integrated Postgres, predictable pricing, easy worker support
-- **Render** — similar DX to Railway; slightly more manual Postgres config
-- **Fly.io** — more control over infrastructure, Anycast routing, higher ops complexity
-- **Vercel (web) + Railway (worker + DB)** — optimal Next.js DX but split platform
-
-**Lean toward**: Railway for Phase 1 (best DX for a small team, integrated Postgres, worker support). Migrate to Fly.io if operational control becomes necessary at scale.
-
-**Information needed**: Prototype deployment to Railway and Fly.io; compare actual pricing at 500-player load estimate.
-
-**Resolution criterion**: Deploy a staging environment to the chosen platform. If costs are within model from [HOSTING_AND_COST_MODEL.md](HOSTING_AND_COST_MODEL.md), lock it.
-
-**Reference**: [HOSTING_AND_COST_MODEL.md §2.1](HOSTING_AND_COST_MODEL.md)
+**Resolved (provisional)**: **2026-12-12** — Phase 3 benches show election/RCV and legislative drain are cheap (5k-ballot IRV ≈ 5 ms; DB 19 MB; process RSS ≪ 512 MB). Institutional claim/lease recovery is already Postgres-idempotent, so a Cron-triggered runner **can** preserve correctness if cadence ≤ open-vote windows (recommend ≤ 15–30 min + daily tick).  
+**Launch preference**: Keep **Starter worker ($7)** for invite-only launch (simpler timely drain of votes/elections/NPC executive). Cron remains the lower-cost alternative (~$13.55/mo if worker removed) once a dedicated Cron entrypoint is production-hardened.  
+**Criterion met for feasibility**: Yes under small-community load; not yet switched to Cron-only.
 
 ---
 
 ### OD-002: Object Storage and CDN Provider
 
-**Status**: Open  
+**Status**: ~~Open~~ → ⚠️ **PROVISIONAL — no R2 required**  
 **Owner**: Engineering lead  
-**Target resolution**: Before first portrait upload feature  
-**Options**:
-- **Cloudflare R2 + CDN** — zero egress fees, strong default choice; requires Cloudflare account
-- **AWS S3 + CloudFront** — mature, more tooling, higher egress cost (~$0.085/GB)
-- **Bunny.net** — cheap egress (~$0.01/GB), simpler than AWS, less market presence
-
-**Lean toward**: Cloudflare R2 (zero egress, no extra CDN subscription needed).  
-**Blocker**: Confirm R2 supports presigned URLs / server-side upload pattern used by portrait pipeline.
-
-**Reference**: [PORTRAIT_SYSTEM_DESIGN.md §2.5](PORTRAIT_SYSTEM_DESIGN.md) · [HOSTING_AND_COST_MODEL.md §2.4](HOSTING_AND_COST_MODEL.md)
+**Resolved (provisional)**: **2026-12-12** — Prefer **Render persistent disk** (~1 GB) or a **PostgreSQL-backed portrait adapter**. Cloudflare R2 / paid CDN **not required** for initial deploy. Keep storage interface abstracted.  
+**Reference**: [HOSTING_AND_COST_MODEL.md](HOSTING_AND_COST_MODEL.md) · [PORTRAIT_SYSTEM_DESIGN.md](PORTRAIT_SYSTEM_DESIGN.md)
 
 ---
 
@@ -91,13 +80,12 @@ When a decision is resolved:
 
 ---
 
-### OD-004: Email Provider
+### OD-004: Email Provider / Invite-Only Auth
 
-**Status**: ~~Open~~ → ⚠️ **PROVISIONAL — EXTERNAL DELIVERY BLOCKED**  
-**Owner**: Engineering lead  
-**Chosen (provisional)**: Provider abstraction with **console** (dev) + **Resend** (production transport). Console verification verified in Phase 1; **live Resend delivery remains BLOCKED** pending stakeholder `RESEND_API_KEY` / domain.  
-**Pre-alpha gate**: verified external email delivery required before invited alpha. Does **not** block local Phase 2 development.  
-**Reference**: [PHASE1_COMPLETION_REPORT.md](PHASE1_COMPLETION_REPORT.md) §7
+**Status**: ~~Open~~ → ⚠️ **PROVISIONAL — invite-only preferred for initial deploy**  
+**Owner**: Engineering lead + stakeholder  
+**Chosen (provisional)**: **2026-12-12** — **Invite-only registration** with hashed single-use invite tokens + password (argon2id); admin/stakeholder-issued recovery tokens. **Does not require external email** for initial invite-only mode. Preserve existing **console / Resend** transports as **optional** deployment modes without weakening session/password security.  
+**Reference**: [HOSTING_AND_COST_MODEL.md §6](HOSTING_AND_COST_MODEL.md) · [PHASE1_COMPLETION_REPORT.md](PHASE1_COMPLETION_REPORT.md)
 
 ---
 
@@ -319,8 +307,10 @@ Time mapping under this default:
 | OD-011 | Time mapping | 1 real day = 1 in-game month; presidential 60 real days (5 yr); Assembly 48 real days (4 yr) — corrected 2026-12-11 | 2026-12-11 |
 | OD-012 | Action economy | 5 actions/tick flat MVP; no banking (provisional) | 2026-12-11 |
 | OD-013 | Election windows | 7-day campaign; 36h open votes (provisional) | 2026-12-11 |
-| OD-003 | Queue backend | Postgres `sim_commands` (Redis deferred) | 2026-12-11 |
-| OD-004 | Email | Console verified; Resend provisional / external BLOCKED | 2026-12-11 |
+| OD-003 | Queue backend | Postgres `sim_commands` (Redis not required) | 2026-12-11 |
+| OD-004 | Auth / email | Invite-only preferred; email transports optional | 2026-12-12 |
+| OD-001 | Hosting | Render sole paid provider; $25/mo ceiling; do not purchase yet | 2026-12-12 |
+| OD-002 | Portraits | Render disk or PG adapter (R2 not required) | 2026-12-12 |
 | — | Database engine | PostgreSQL 16 + Drizzle | Phase 0 planning |
 | — | Image format for portraits | WebP | Phase 0 planning |
 | — | Server-side image library | Sharp (Node.js / libvips) | Phase 0 planning |

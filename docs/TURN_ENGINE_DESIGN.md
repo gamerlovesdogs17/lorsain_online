@@ -149,7 +149,7 @@ Daily Simulation Tick (00:00 UTC by default)
 | Introduce a bill | **Tick-resolved** — bill enters the queue at next tick |
 | Coalition agreement submission | **Tick-resolved** — ratification computed at tick |
 | Party leadership vote | **Tick-resolved** — count computed at tick |
-| Cabinet appointment by PM | **Immediate** — takes effect immediately |
+| Cabinet appointment by President | **Immediate** — takes effect immediately |
 | Resign from office | **Immediate** — succession triggers immediately |
 
 The split is: **communications and irreversible personal decisions** are immediate; **campaigning, legislating, and simulation-dependent consequences** are tick-resolved.

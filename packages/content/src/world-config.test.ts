@@ -12,6 +12,12 @@ describe("WORLD_CONFIG provisional defaults", () => {
     expect(WORLD_CONFIG.institutions.openVoteWindowRealHours).toBeGreaterThanOrEqual(24);
   });
 
+  it("anchors presidential assumption on January 20 with a two-term limit", () => {
+    expect(WORLD_CONFIG.institutions.presidentialAssumptionMonth).toBe(1);
+    expect(WORLD_CONFIG.institutions.presidentialAssumptionDay).toBe(20);
+    expect(WORLD_CONFIG.institutions.presidentialTermLimit).toBe(2);
+  });
+
   it("describes the mapping for operators", () => {
     expect(describeTimeMapping()).toMatch(/48 real days/);
   });

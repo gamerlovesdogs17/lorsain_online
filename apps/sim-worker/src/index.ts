@@ -10,9 +10,18 @@
  * DEF-003: Stranded "processing" commands older than STALE_MS are requeued.
  */
 import { createDb } from "@lorsain/db";
-import { elections, electionWindows, simCommands, worldState } from "@lorsain/db/schema";
+import { bills, elections, electionWindows, simCommands, worldState } from "@lorsain/db/schema";
 import { resolveElectionAuthoritative } from "@lorsain/db/services/resolve-election";
-import { resolveDueLegislativeVotes } from "@lorsain/db/services/legislature";
+import {
+  resolveDueLegislativeVotes,
+  npcPresidentialDecision,
+} from "@lorsain/db/services/legislature";
+import {
+  applyDuePresidentialAssumptions,
+  npcIntroducePriorityBill,
+  pickNpcLegislativeInitiator,
+  ensureDefaultPortfolios,
+} from "@lorsain/db/services/executive";
 import { advanceGameDateByTicks, nextScheduledTickAfter } from "@lorsain/sim-core";
 import { WORLD_CONFIG } from "@lorsain/content/world-config";
 import { and, eq, isNull, lt, ne, or, sql } from "drizzle-orm";
@@ -333,6 +342,39 @@ async function processPendingCommands() {
   return pending.length;
 }
 
+/** Phase 3: assumptions, NPC presidential signature, occasional NPC bill initiation. */
+async function processExecutiveMaintenance() {
+  await ensureDefaultPortfolios(db);
+  const assumptions = await applyDuePresidentialAssumptions(db);
+
+  const awaiting = await db
+    .select({ id: bills.id })
+    .from(bills)
+    .where(eq(bills.status, "passed_assembly"))
+    .limit(5);
+  let signed = 0;
+  for (const bill of awaiting) {
+    const r = await npcPresidentialDecision(db, bill.id);
+    if (r.ok) signed += 1;
+  }
+
+  // Autonomous NPC legislative initiation — at most one per poll when tick advanced recently
+  let npcBills = 0;
+  const chance = Number(process.env.NPC_BILL_INITIATION_CHANCE ?? "0.08");
+  if (Math.random() < chance) {
+    const initiator = await pickNpcLegislativeInitiator(db);
+    if (initiator) {
+      const r = await npcIntroducePriorityBill(db, {
+        politicianId: initiator,
+        title: `NPC Legislative Priority ${new Date().toISOString().slice(0, 10)}`,
+      });
+      if (r.ok) npcBills = 1;
+    }
+  }
+
+  return { assumptions: assumptions.applied.length, signed, npcBills };
+}
+
 async function processLoop() {
   if (loopRunning) {
     console.warn("[sim-worker] overlapping poll skipped");
@@ -344,9 +386,12 @@ async function processLoop() {
     await refreshElectionStatuses();
     const electionsResolved = await processDueElections();
     const legislativeResolved = await resolveDueLegislativeVotes(db);
+    const exec = await processExecutiveMaintenance();
     const ticks = await catchUpMissedTicks();
     console.log(
-      `[sim-worker] poll commands=${pendingCount} elections=${electionsResolved} legislativeVotes=${legislativeResolved} ticksAdvanced=${ticks} schedule=${WORLD_CONFIG.tick.scheduledAtUtc} UTC`,
+      `[sim-worker] poll commands=${pendingCount} elections=${electionsResolved} legislativeVotes=${legislativeResolved} ` +
+        `presAssumptions=${exec.assumptions} npcSign=${exec.signed} npcBills=${exec.npcBills} ` +
+        `ticksAdvanced=${ticks} schedule=${WORLD_CONFIG.tick.scheduledAtUtc} UTC`,
     );
   } finally {
     loopRunning = false;

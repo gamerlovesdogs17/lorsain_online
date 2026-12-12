@@ -267,13 +267,14 @@ Human players can hold the presidency, appoint a cabinet, pursue an executive pr
 
 ### Gameplay Delivered
 - **Presidential executive formation:** elected President (human or NPC shadow) directly appoints ministers from eligible politicians. No PM layer. No parliamentary investiture of the cabinet.
-- **Legislative majority strategy:** President must negotiate confidence-and-supply or formal coalition agreement with Assembly groups to advance a legislative programme. This is a **player-driven negotiation** (or NPC-scripted), not an automatic formation.
+- **National presidential RCV elections:** ranked-choice / instant-runoff national ballot; eligibility, nominations, term limits, January 20 assumption of office, succession / acting presidency.
+- **Legislative majority strategy:** President negotiates **coalition or confidence-and-supply agreements** with Assembly groups to advance a legislative programme. Player-driven (or NPC-scripted) — **not** a parliamentary investiture of the executive and **not** a government-wide confidence vote that topples the President.
 - **Coalition / supply agreement:** structured proposal/counter-proposal; agreement document with policy commitments; ratified by parliamentary groups (not a government investiture vote).
 - **Ministerial actions:** per-tick policy lever adjustments within budget and agreement constraints.
 - **Government programme:** legislative agenda tracked against enacted bills.
-- **Individual ministerial censure:** any Assembly member may table censure against a specific minister. If passed, minister is dismissed; President may appoint a replacement. Distinct from full confidence motion.
-- **Full executive confidence motion:** table → 24h debate window → vote → if passed, President must reshuffle cabinet or face constitutional resolution (early elections where available).
-- **Presidential bill signature / veto:** bills from Phase 2C pass to President for signature. Human President may sign or return; returned bills go back for Assembly reconsideration.
+- **Individual ministerial censure:** any Assembly member may table censure against a **specific minister**. If passed, that minister is dismissed; President may appoint a replacement. **Do not** implement government-wide parliamentary confidence motions or early elections that contradict the presidential constitution.
+- **Presidential bill signature / return:** bills from Phase 2C await presidential signature. Human President may sign or return; returned bills may face constitutional override (Phase 2C).
+- **Autonomous NPC legislative initiation** and meaningful NPC executive participation (cabinet, presidential decisions when President is NPC).
 - **Cabinet appointment / dismissal:** President issues `cabinet_appointment` or `cabinet_dismissal` command — immediate, not tick-resolved; triggers SSE notification to affected players and all Assembly members.
 - **Constitutional Court placeholder:** Presidential nomination of Court justices (subject to Assembly confirmation) is in scope for Phase 3 as a gameplay action even if Court adjudication is deferred to Phase 5+.
 - **NPC shadow President:** if no human holds the presidency, executive formation and cabinet composition are simulated.
@@ -285,9 +286,10 @@ Human players can hold the presidency, appoint a cabinet, pursue an executive pr
 - Ministerial policy lever table: `minister_actions` recording each adjustment and its effect on policy state vector.
 - Policy state vector: tracks Terena's position on 8–12 policy dimensions; updated each tick by enacted legislation and ministerial actions.
 - `cabinet_appointment` / `cabinet_dismissal`: immediate commands, permission guard `role === PRESIDENT`.
-- Individual censure motion: separate from confidence motion; scheduled for next tick after tabling; vote window 24 h.
-- Court nomination: `court_nomination` command issued by President; `court_confirmation` vote by Assembly.
-- Presidential assumption date anchor: January 20 (see `WORLD_CONFIG.institutions.presidentialAssumptionDay`).
+- Individual censure motion only (no government-wide confidence motion); scheduled after tabling; vote window aligned to open-vote hours.
+- Court nomination: `court_nomination` by President; Assembly confirmation procedure where applicable.
+- Presidential assumption date anchor: January 20 (`WORLD_CONFIG.institutions.presidentialAssumptionMonth/Day`).
+- Invite-only / Cron-vs-worker hosting constraints: see `HOSTING_AND_COST_MODEL.md` ($25/mo ceiling).
 
 ### UI / Visual Polish
 - Presidential negotiation workspace: message thread + legislative agreement editor.
@@ -303,8 +305,9 @@ Human players can hold the presidency, appoint a cabinet, pursue an executive pr
 - Policy state dashboard: server-side; response < 20 KB.
 
 ### QA
-- Vitest: executive formation state machine; individual censure resolution; confidence motion resolution; bill signature state; policy vector update; `cabinet_appointment` permission guard.
-- Playwright E2E: President appoints cabinet → minister takes actions → Assembly tables individual censure → censure fails → government survives; second path: censure passes → minister dismissed → President appoints replacement.
+- Vitest: presidential RCV; succession; executive appointment guards; individual censure; bill signature; policy/programme updates; NPC executive + legislative initiation.
+- Integrated multiplayer executive lifecycle E2E (two humans + NPCs) against real PostgreSQL.
+- Playwright/HTTP: President appoints cabinet → minister acts → Assembly tables individual censure (pass and fail paths) → replacement appointment.
 - Visual QA: cabinet display at all breakpoints with 0, 5, 10, and 20 ministers.
 
 ### Exit Criteria for Phase 3

@@ -29,6 +29,7 @@ import {
 import { WORLD_CONFIG } from "@lorsain/content/world-config";
 import { deriveStatus } from "@/lib/elections";
 import { getConstituency } from "@lorsain/content/geography";
+import { getAgendaExecutiveBlock } from "@/lib/executive";
 
 export const dynamic = "force-dynamic";
 
@@ -125,6 +126,7 @@ export default async function AgendaPage() {
   let seatLabel: string | null = null;
   let openVotes: { id: string; title: string; shortCode: string }[] = [];
   const legExtra: AgendaItem[] = [];
+  let executiveBlock: Awaited<ReturnType<typeof getAgendaExecutiveBlock>> = null;
 
   if (owned) {
     const mem = await db
@@ -203,6 +205,32 @@ export default async function AgendaPage() {
         detail: "On the floor — debate, amend, or schedule a vote",
         href: `/assembly/bills/${f.id}`,
       });
+    }
+
+    try {
+      executiveBlock = await getAgendaExecutiveBlock(owned.id);
+    } catch {
+      executiveBlock = null;
+    }
+    if (executiveBlock) {
+      for (const b of executiveBlock.pendingBills) {
+        legExtra.push({
+          kind: "Presidential signature",
+          title: `${b.shortCode}: ${b.title}`,
+          detail: "Awaiting the President's hand",
+          href: `/assembly/bills/${b.id}`,
+          urgent: true,
+        });
+      }
+      for (const c of executiveBlock.openCensure) {
+        legExtra.push({
+          kind: "Ministerial censure",
+          title: c.rationale?.trim() || "Individual censure in the Assembly",
+          detail: c.status === "voting" ? "Division open" : "Tabled",
+          href: "/executive/cabinet",
+          urgent: true,
+        });
+      }
     }
   }
 
@@ -369,6 +397,9 @@ export default async function AgendaPage() {
                   <Link href="/assembly/bills" className="lo-btn lo-btn-ghost">
                     Bills
                   </Link>
+                  <Link href="/executive" className="lo-btn lo-btn-ghost">
+                    Executive
+                  </Link>
                   <Link href="/messages" className="lo-btn lo-btn-ghost">
                     Messages{unread.length ? ` (${unread.length})` : ""}
                   </Link>
@@ -376,6 +407,48 @@ export default async function AgendaPage() {
               )}
             </div>
           </section>
+
+          {executiveBlock ? (
+            <section className="lo-agenda-panel">
+              <h2 className="lo-agenda-heading">Executive developments</h2>
+              <p className="lo-agenda-panel-lead">
+                {executiveBlock.office.isPresident
+                  ? "Office of the President"
+                  : executiveBlock.office.minister?.portfolioName ?? "Ministerial office"}
+              </p>
+              {executiveBlock.office.isPresident ? (
+                <p className="lo-agenda-meta">
+                  {executiveBlock.pendingBills.length} bill
+                  {executiveBlock.pendingBills.length === 1 ? "" : "s"} awaiting signature
+                  {executiveBlock.vacant > 0 ? ` · ${executiveBlock.vacant} vacant portfolios` : ""}
+                </p>
+              ) : (
+                <p className="lo-agenda-meta">
+                  {executiveBlock.openCensure.length > 0
+                    ? "Censure motion touches this portfolio"
+                    : "No open censure against this portfolio"}
+                </p>
+              )}
+              {executiveBlock.programme[0] ? (
+                <p className="lo-agenda-meta">Programme: {executiveBlock.programme[0].title}</p>
+              ) : (
+                <p className="lo-agenda-meta">No programme items recorded</p>
+              )}
+              {executiveBlock.proposedCoalitions[0] ? (
+                <p className="lo-agenda-meta">
+                  Proposed agreement: {executiveBlock.proposedCoalitions[0].title}
+                </p>
+              ) : null}
+              <div className="lo-agenda-actions">
+                <Link href="/executive" className="lo-btn lo-btn-ghost">
+                  Presidential office
+                </Link>
+                <Link href="/executive/cabinet" className="lo-btn lo-btn-ghost">
+                  Cabinet
+                </Link>
+              </div>
+            </section>
+          ) : null}
 
           <section className="lo-agenda-panel">
             <h2 className="lo-agenda-heading">Calendar</h2>

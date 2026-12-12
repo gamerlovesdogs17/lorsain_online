@@ -11,7 +11,8 @@
     "./schema": "./src/schema/index.ts",
     "./drizzle": "./src/drizzle.ts",
     "./services/resolve-election": "./src/services/resolve-election.ts",
-    "./services/legislature": "./src/services/legislature-authoritative.ts"
+    "./services/legislature": "./src/services/legislature-authoritative.ts",
+    "./services/executive": "./src/services/executive-authoritative.ts"
   },
   "scripts": {
     "generate": "drizzle-kit generate",

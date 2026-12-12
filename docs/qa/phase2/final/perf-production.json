@@ -1,0 +1,3574 @@
+{
+  "base": "http://127.0.0.1:3012",
+  "capturedAt": "2026-12-12T13:42:25.329Z",
+  "method": "Playwright network + Content-Length after gzip/br proxy (scripts/serve-compressed.mjs)",
+  "phase1Baselines": {
+    "fontsKiB": 51.6,
+    "coldPageKiB": [
+      195,
+      203
+    ]
+  },
+  "pages": [
+    {
+      "key": "home",
+      "route": "/",
+      "mode": "cold",
+      "url": "http://127.0.0.1:3012/",
+      "requestCount": 19,
+      "totalWireBytes": 167928,
+      "totalDecodedBytes": 471612,
+      "byBucket": {
+        "document": {
+          "wire": 2915,
+          "decoded": 12257,
+          "count": 1
+        },
+        "css": {
+          "wire": 3885,
+          "decoded": 19435,
+          "count": 1
+        },
+        "javascript": {
+          "wire": 105589,
+          "decoded": 379591,
+          "count": 8
+        },
+        "fonts": {
+          "wire": 52885,
+          "decoded": 52896,
+          "count": 3
+        },
+        "other": {
+          "wire": 2654,
+          "decoded": 7433,
+          "count": 6
+        }
+      },
+      "fontCount": 3,
+      "fontWireBytes": 52885,
+      "imageCount": 0,
+      "imageWireBytes": 0,
+      "portraitImageRequests": 0,
+      "sampleResources": [
+        {
+          "url": "/",
+          "type": "document",
+          "bucket": "document",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 2915,
+          "decodedBytes": 12257,
+          "wireEstimate": 2915
+        },
+        {
+          "url": "/_next/static/css/0b183fbbbedfb30f.css",
+          "type": "stylesheet",
+          "bucket": "css",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 3885,
+          "decodedBytes": 19435,
+          "wireEstimate": 3885
+        },
+        {
+          "url": "/_next/static/chunks/main-app-e4e0d1e01a620bb0.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 205,
+          "decodedBytes": 558,
+          "wireEstimate": 205
+        },
+        {
+          "url": "/_next/static/chunks/webpack-c238f91905254c78.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1674,
+          "decodedBytes": 3491,
+          "wireEstimate": 1674
+        },
+        {
+          "url": "/_next/static/chunks/app/page-fc6b8b1ea23f0bc6.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1742,
+          "decodedBytes": 5161,
+          "wireEstimate": 1742
+        },
+        {
+          "url": "/fonts/source-serif-4-latin-600.woff2",
+          "type": "font",
+          "bucket": "fonts",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 21529,
+          "decodedBytes": 21532,
+          "wireEstimate": 21529
+        },
+        {
+          "url": "/_next/static/chunks/4276-9cbad977530927e6.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 3353,
+          "decodedBytes": 8866,
+          "wireEstimate": 3353
+        },
+        {
+          "url": "/fonts/source-sans-3-latin-400.woff2",
+          "type": "font",
+          "bucket": "fonts",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 15693,
+          "decodedBytes": 15696,
+          "wireEstimate": 15693
+        },
+        {
+          "url": "/fonts/source-sans-3-latin-600.woff2",
+          "type": "font",
+          "bucket": "fonts",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 15663,
+          "decodedBytes": 15668,
+          "wireEstimate": 15663
+        },
+        {
+          "url": "/_next/static/chunks/e64953ca-b31d8ff4d274ff15.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 51484,
+          "decodedBytes": 173020,
+          "wireEstimate": 51484
+        },
+        {
+          "url": "/_next/static/chunks/5000-1e68c565ced44139.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 42330,
+          "decodedBytes": 174125,
+          "wireEstimate": 42330
+        },
+        {
+          "url": "/parties?_rsc=1p-R_iEY6bj0jY31",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 109,
+          "decodedBytes": 134,
+          "wireEstimate": 109
+        },
+        {
+          "url": "/assembly?_rsc=1p-R_iEY6bj0jY31",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 110,
+          "decodedBytes": 136,
+          "wireEstimate": 110
+        },
+        {
+          "url": "/executive?_rsc=1p-R_iEY6bj0jY31",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 112,
+          "decodedBytes": 138,
+          "wireEstimate": 112
+        },
+        {
+          "url": "/elections?_rsc=1p-R_iEY6bj0jY31",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 110,
+          "decodedBytes": 138,
+          "wireEstimate": 110
+        },
+        {
+          "url": "/login?_rsc=1p-R_iEY6bj0jY31",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1063,
+          "decodedBytes": 3333,
+          "wireEstimate": 1063
+        },
+        {
+          "url": "/register?_rsc=1p-R_iEY6bj0jY31",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1150,
+          "decodedBytes": 3554,
+          "wireEstimate": 1150
+        },
+        {
+          "url": "/_next/static/chunks/app/login/page-c683ebc507068209.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 2227,
+          "decodedBytes": 6628,
+          "wireEstimate": 2227
+        },
+        {
+          "url": "/_next/static/chunks/app/register/page-73a50a6c8316fd4d.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 2574,
+          "decodedBytes": 7742,
+          "wireEstimate": 2574
+        }
+      ]
+    },
+    {
+      "key": "assembly",
+      "route": "/assembly",
+      "mode": "cold",
+      "url": "http://127.0.0.1:3012/assembly",
+      "requestCount": 28,
+      "totalWireBytes": 182001,
+      "totalDecodedBytes": 551978,
+      "byBucket": {
+        "document": {
+          "wire": 11370,
+          "decoded": 77183,
+          "count": 1
+        },
+        "javascript": {
+          "wire": 108502,
+          "decoded": 387612,
+          "count": 9
+        },
+        "css": {
+          "wire": 3885,
+          "decoded": 19435,
+          "count": 1
+        },
+        "fonts": {
+          "wire": 52885,
+          "decoded": 52896,
+          "count": 3
+        },
+        "other": {
+          "wire": 5359,
+          "decoded": 14852,
+          "count": 14
+        }
+      },
+      "fontCount": 3,
+      "fontWireBytes": 52885,
+      "imageCount": 0,
+      "imageWireBytes": 0,
+      "portraitImageRequests": 0,
+      "sampleResources": [
+        {
+          "url": "/assembly",
+          "type": "document",
+          "bucket": "document",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 11370,
+          "decodedBytes": 77183,
+          "wireEstimate": 11370
+        },
+        {
+          "url": "/_next/static/chunks/webpack-c238f91905254c78.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1674,
+          "decodedBytes": 3491,
+          "wireEstimate": 1674
+        },
+        {
+          "url": "/_next/static/chunks/main-app-e4e0d1e01a620bb0.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 205,
+          "decodedBytes": 558,
+          "wireEstimate": 205
+        },
+        {
+          "url": "/_next/static/css/0b183fbbbedfb30f.css",
+          "type": "stylesheet",
+          "bucket": "css",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 3885,
+          "decodedBytes": 19435,
+          "wireEstimate": 3885
+        },
+        {
+          "url": "/_next/static/chunks/4276-9cbad977530927e6.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 3353,
+          "decodedBytes": 8866,
+          "wireEstimate": 3353
+        },
+        {
+          "url": "/_next/static/chunks/app/assembly/page-adb7706b5b0e212b.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 2913,
+          "decodedBytes": 8021,
+          "wireEstimate": 2913
+        },
+        {
+          "url": "/_next/static/chunks/5000-1e68c565ced44139.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 42330,
+          "decodedBytes": 174125,
+          "wireEstimate": 42330
+        },
+        {
+          "url": "/_next/static/chunks/e64953ca-b31d8ff4d274ff15.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 51484,
+          "decodedBytes": 173020,
+          "wireEstimate": 51484
+        },
+        {
+          "url": "/fonts/source-serif-4-latin-600.woff2",
+          "type": "font",
+          "bucket": "fonts",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 21529,
+          "decodedBytes": 21532,
+          "wireEstimate": 21529
+        },
+        {
+          "url": "/fonts/source-sans-3-latin-400.woff2",
+          "type": "font",
+          "bucket": "fonts",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 15693,
+          "decodedBytes": 15696,
+          "wireEstimate": 15693
+        },
+        {
+          "url": "/fonts/source-sans-3-latin-600.woff2",
+          "type": "font",
+          "bucket": "fonts",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 15663,
+          "decodedBytes": 15668,
+          "wireEstimate": 15663
+        },
+        {
+          "url": "/parties?_rsc=l-hniB43Zb3RGES7",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 109,
+          "decodedBytes": 134,
+          "wireEstimate": 109
+        },
+        {
+          "url": "/?_rsc=l-hniB43Zb3RGES7",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1660,
+          "decodedBytes": 5941,
+          "wireEstimate": 1660
+        },
+        {
+          "url": "/executive?_rsc=l-hniB43Zb3RGES7",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 112,
+          "decodedBytes": 138,
+          "wireEstimate": 112
+        },
+        {
+          "url": "/login?_rsc=l-hniB43Zb3RGES7",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1063,
+          "decodedBytes": 3333,
+          "wireEstimate": 1063
+        },
+        {
+          "url": "/elections?_rsc=l-hniB43Zb3RGES7",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 110,
+          "decodedBytes": 138,
+          "wireEstimate": 110
+        },
+        {
+          "url": "/register?_rsc=l-hniB43Zb3RGES7",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1150,
+          "decodedBytes": 3554,
+          "wireEstimate": 1150
+        },
+        {
+          "url": "/politicians/daria-soren-npc002?_rsc=l-hniB43Zb3RGES7",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 136,
+          "decodedBytes": 191,
+          "wireEstimate": 136
+        },
+        {
+          "url": "/politicians/emmett-grayne?_rsc=l-hniB43Zb3RGES7",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 130,
+          "decodedBytes": 186,
+          "wireEstimate": 130
+        },
+        {
+          "url": "/assembly/bills?_rsc=l-hniB43Zb3RGES7",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 118,
+          "decodedBytes": 152,
+          "wireEstimate": 118
+        },
+        {
+          "url": "/_next/static/chunks/app/page-fc6b8b1ea23f0bc6.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1742,
+          "decodedBytes": 5161,
+          "wireEstimate": 1742
+        },
+        {
+          "url": "/_next/static/chunks/app/login/page-c683ebc507068209.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 2227,
+          "decodedBytes": 6628,
+          "wireEstimate": 2227
+        },
+        {
+          "url": "/assembly/bills/89a5cd7e-4e3b-425b-9ae8-121f5b99b175?_rsc=l-hniB43Zb3RGES7",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 154,
+          "decodedBytes": 217,
+          "wireEstimate": 154
+        },
+        {
+          "url": "/assembly/bills/ea71ae27-eb6d-4c58-b852-049ac1ec6e13?_rsc=l-hniB43Zb3RGES7",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 154,
+          "decodedBytes": 217,
+          "wireEstimate": 154
+        },
+        {
+          "url": "/assembly/bills/1d5ffcd3-9743-40ba-951e-ca6ef700fc4d?_rsc=l-hniB43Zb3RGES7",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 155,
+          "decodedBytes": 217,
+          "wireEstimate": 155
+        }
+      ]
+    },
+    {
+      "key": "parties",
+      "route": "/parties",
+      "mode": "cold",
+      "url": "http://127.0.0.1:3012/parties",
+      "requestCount": 26,
+      "totalWireBytes": 170559,
+      "totalDecodedBytes": 483729,
+      "byBucket": {
+        "document": {
+          "wire": 3056,
+          "decoded": 17238,
+          "count": 1
+        },
+        "javascript": {
+          "wire": 105589,
+          "decoded": 379591,
+          "count": 8
+        },
+        "css": {
+          "wire": 3885,
+          "decoded": 19435,
+          "count": 1
+        },
+        "fonts": {
+          "wire": 52885,
+          "decoded": 52896,
+          "count": 3
+        },
+        "other": {
+          "wire": 5144,
+          "decoded": 14569,
+          "count": 13
+        }
+      },
+      "fontCount": 3,
+      "fontWireBytes": 52885,
+      "imageCount": 0,
+      "imageWireBytes": 0,
+      "portraitImageRequests": 0,
+      "sampleResources": [
+        {
+          "url": "/parties",
+          "type": "document",
+          "bucket": "document",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 3056,
+          "decodedBytes": 17238,
+          "wireEstimate": 3056
+        },
+        {
+          "url": "/_next/static/chunks/webpack-c238f91905254c78.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1674,
+          "decodedBytes": 3491,
+          "wireEstimate": 1674
+        },
+        {
+          "url": "/_next/static/css/0b183fbbbedfb30f.css",
+          "type": "stylesheet",
+          "bucket": "css",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 3885,
+          "decodedBytes": 19435,
+          "wireEstimate": 3885
+        },
+        {
+          "url": "/_next/static/chunks/main-app-e4e0d1e01a620bb0.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 205,
+          "decodedBytes": 558,
+          "wireEstimate": 205
+        },
+        {
+          "url": "/_next/static/chunks/4276-9cbad977530927e6.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 3353,
+          "decodedBytes": 8866,
+          "wireEstimate": 3353
+        },
+        {
+          "url": "/_next/static/chunks/app/parties/page-fc6b8b1ea23f0bc6.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1742,
+          "decodedBytes": 5161,
+          "wireEstimate": 1742
+        },
+        {
+          "url": "/fonts/source-serif-4-latin-600.woff2",
+          "type": "font",
+          "bucket": "fonts",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 21529,
+          "decodedBytes": 21532,
+          "wireEstimate": 21529
+        },
+        {
+          "url": "/_next/static/chunks/e64953ca-b31d8ff4d274ff15.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 51484,
+          "decodedBytes": 173020,
+          "wireEstimate": 51484
+        },
+        {
+          "url": "/fonts/source-sans-3-latin-600.woff2",
+          "type": "font",
+          "bucket": "fonts",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 15663,
+          "decodedBytes": 15668,
+          "wireEstimate": 15663
+        },
+        {
+          "url": "/fonts/source-sans-3-latin-400.woff2",
+          "type": "font",
+          "bucket": "fonts",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 15693,
+          "decodedBytes": 15696,
+          "wireEstimate": 15693
+        },
+        {
+          "url": "/_next/static/chunks/5000-1e68c565ced44139.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 42330,
+          "decodedBytes": 174125,
+          "wireEstimate": 42330
+        },
+        {
+          "url": "/?_rsc=JOFCUImrLGdIRywU",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1660,
+          "decodedBytes": 5941,
+          "wireEstimate": 1660
+        },
+        {
+          "url": "/assembly?_rsc=JOFCUImrLGdIRywU",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 110,
+          "decodedBytes": 136,
+          "wireEstimate": 110
+        },
+        {
+          "url": "/executive?_rsc=JOFCUImrLGdIRywU",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 112,
+          "decodedBytes": 138,
+          "wireEstimate": 112
+        },
+        {
+          "url": "/elections?_rsc=JOFCUImrLGdIRywU",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 110,
+          "decodedBytes": 138,
+          "wireEstimate": 110
+        },
+        {
+          "url": "/login?_rsc=JOFCUImrLGdIRywU",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1063,
+          "decodedBytes": 3333,
+          "wireEstimate": 1063
+        },
+        {
+          "url": "/register?_rsc=JOFCUImrLGdIRywU",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1150,
+          "decodedBytes": 3554,
+          "wireEstimate": 1150
+        },
+        {
+          "url": "/parties/PARTY_LAB?_rsc=JOFCUImrLGdIRywU",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 135,
+          "decodedBytes": 191,
+          "wireEstimate": 135
+        },
+        {
+          "url": "/parties/PARTY_NU?_rsc=JOFCUImrLGdIRywU",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 133,
+          "decodedBytes": 189,
+          "wireEstimate": 133
+        },
+        {
+          "url": "/parties/PARTY_CR?_rsc=JOFCUImrLGdIRywU",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 133,
+          "decodedBytes": 189,
+          "wireEstimate": 133
+        },
+        {
+          "url": "/parties/PARTY_GRN?_rsc=JOFCUImrLGdIRywU",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 136,
+          "decodedBytes": 191,
+          "wireEstimate": 136
+        },
+        {
+          "url": "/_next/static/chunks/app/login/page-c683ebc507068209.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 2227,
+          "decodedBytes": 6628,
+          "wireEstimate": 2227
+        },
+        {
+          "url": "/parties/PARTY_RL?_rsc=JOFCUImrLGdIRywU",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 133,
+          "decodedBytes": 189,
+          "wireEstimate": 133
+        },
+        {
+          "url": "/parties/PARTY_PM?_rsc=JOFCUImrLGdIRywU",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 133,
+          "decodedBytes": 189,
+          "wireEstimate": 133
+        },
+        {
+          "url": "/parties/PARTY_IND?_rsc=JOFCUImrLGdIRywU",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 136,
+          "decodedBytes": 191,
+          "wireEstimate": 136
+        }
+      ]
+    },
+    {
+      "key": "party-lab",
+      "route": "/parties/PARTY_LAB",
+      "mode": "cold",
+      "url": "http://127.0.0.1:3012/parties/PARTY_LAB",
+      "requestCount": 28,
+      "totalWireBytes": 177277,
+      "totalDecodedBytes": 567809,
+      "byBucket": {
+        "document": {
+          "wire": 6921,
+          "decoded": 92323,
+          "count": 1
+        },
+        "javascript": {
+          "wire": 108300,
+          "decoded": 388421,
+          "count": 9
+        },
+        "css": {
+          "wire": 3885,
+          "decoded": 19435,
+          "count": 1
+        },
+        "fonts": {
+          "wire": 52885,
+          "decoded": 52896,
+          "count": 3
+        },
+        "other": {
+          "wire": 5286,
+          "decoded": 14734,
+          "count": 14
+        }
+      },
+      "fontCount": 3,
+      "fontWireBytes": 52885,
+      "imageCount": 0,
+      "imageWireBytes": 0,
+      "portraitImageRequests": 0,
+      "sampleResources": [
+        {
+          "url": "/parties/PARTY_LAB",
+          "type": "document",
+          "bucket": "document",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 6921,
+          "decodedBytes": 92323,
+          "wireEstimate": 6921
+        },
+        {
+          "url": "/_next/static/chunks/webpack-c238f91905254c78.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1674,
+          "decodedBytes": 3491,
+          "wireEstimate": 1674
+        },
+        {
+          "url": "/_next/static/chunks/main-app-e4e0d1e01a620bb0.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 205,
+          "decodedBytes": 558,
+          "wireEstimate": 205
+        },
+        {
+          "url": "/_next/static/css/0b183fbbbedfb30f.css",
+          "type": "stylesheet",
+          "bucket": "css",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 3885,
+          "decodedBytes": 19435,
+          "wireEstimate": 3885
+        },
+        {
+          "url": "/_next/static/chunks/4276-9cbad977530927e6.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 3353,
+          "decodedBytes": 8866,
+          "wireEstimate": 3353
+        },
+        {
+          "url": "/_next/static/chunks/app/parties/%5BcanonId%5D/page-1c4fadf4215669b7.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 2711,
+          "decodedBytes": 8830,
+          "wireEstimate": 2711
+        },
+        {
+          "url": "/fonts/source-serif-4-latin-600.woff2",
+          "type": "font",
+          "bucket": "fonts",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 21529,
+          "decodedBytes": 21532,
+          "wireEstimate": 21529
+        },
+        {
+          "url": "/fonts/source-sans-3-latin-600.woff2",
+          "type": "font",
+          "bucket": "fonts",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 15663,
+          "decodedBytes": 15668,
+          "wireEstimate": 15663
+        },
+        {
+          "url": "/fonts/source-sans-3-latin-400.woff2",
+          "type": "font",
+          "bucket": "fonts",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 15693,
+          "decodedBytes": 15696,
+          "wireEstimate": 15693
+        },
+        {
+          "url": "/_next/static/chunks/5000-1e68c565ced44139.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 42330,
+          "decodedBytes": 174125,
+          "wireEstimate": 42330
+        },
+        {
+          "url": "/_next/static/chunks/e64953ca-b31d8ff4d274ff15.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 51484,
+          "decodedBytes": 173020,
+          "wireEstimate": 51484
+        },
+        {
+          "url": "/?_rsc=DGiC9bL67vWSZN_9",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1660,
+          "decodedBytes": 5941,
+          "wireEstimate": 1660
+        },
+        {
+          "url": "/parties?_rsc=DGiC9bL67vWSZN_9",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 103,
+          "decodedBytes": 131,
+          "wireEstimate": 103
+        },
+        {
+          "url": "/assembly?_rsc=DGiC9bL67vWSZN_9",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 110,
+          "decodedBytes": 136,
+          "wireEstimate": 110
+        },
+        {
+          "url": "/executive?_rsc=DGiC9bL67vWSZN_9",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 112,
+          "decodedBytes": 138,
+          "wireEstimate": 112
+        },
+        {
+          "url": "/elections?_rsc=DGiC9bL67vWSZN_9",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 110,
+          "decodedBytes": 138,
+          "wireEstimate": 110
+        },
+        {
+          "url": "/_next/static/chunks/app/page-fc6b8b1ea23f0bc6.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1742,
+          "decodedBytes": 5161,
+          "wireEstimate": 1742
+        },
+        {
+          "url": "/login?_rsc=DGiC9bL67vWSZN_9",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1063,
+          "decodedBytes": 3333,
+          "wireEstimate": 1063
+        },
+        {
+          "url": "/register?_rsc=DGiC9bL67vWSZN_9",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1150,
+          "decodedBytes": 3554,
+          "wireEstimate": 1150
+        },
+        {
+          "url": "/politicians/test-pol-1797043239807-0?_rsc=DGiC9bL67vWSZN_9",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 141,
+          "decodedBytes": 197,
+          "wireEstimate": 141
+        },
+        {
+          "url": "/politicians/test-pol-1797043239807-1?_rsc=DGiC9bL67vWSZN_9",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 141,
+          "decodedBytes": 197,
+          "wireEstimate": 141
+        },
+        {
+          "url": "/politicians/test-pol-1797044576872-0?_rsc=DGiC9bL67vWSZN_9",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 141,
+          "decodedBytes": 197,
+          "wireEstimate": 141
+        },
+        {
+          "url": "/politicians/test-pol-1797044576872-1?_rsc=DGiC9bL67vWSZN_9",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 141,
+          "decodedBytes": 197,
+          "wireEstimate": 141
+        },
+        {
+          "url": "/politicians/alice-1797044775105?_rsc=DGiC9bL67vWSZN_9",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 139,
+          "decodedBytes": 192,
+          "wireEstimate": 139
+        },
+        {
+          "url": "/politicians/alice-1797044836114?_rsc=DGiC9bL67vWSZN_9",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 139,
+          "decodedBytes": 192,
+          "wireEstimate": 139
+        }
+      ]
+    },
+    {
+      "key": "messages",
+      "route": "/messages",
+      "mode": "cold",
+      "url": "http://127.0.0.1:3012/messages",
+      "requestCount": 20,
+      "totalWireBytes": 169465,
+      "totalDecodedBytes": 469502,
+      "byBucket": {
+        "document": {
+          "wire": 3855,
+          "decoded": 7539,
+          "count": 2
+        },
+        "javascript": {
+          "wire": 105589,
+          "decoded": 379591,
+          "count": 8
+        },
+        "css": {
+          "wire": 3885,
+          "decoded": 19435,
+          "count": 1
+        },
+        "fonts": {
+          "wire": 52885,
+          "decoded": 52896,
+          "count": 3
+        },
+        "other": {
+          "wire": 3251,
+          "decoded": 10041,
+          "count": 6
+        }
+      },
+      "fontCount": 3,
+      "fontWireBytes": 52885,
+      "imageCount": 0,
+      "imageWireBytes": 0,
+      "portraitImageRequests": 0,
+      "sampleResources": [
+        {
+          "url": "/messages",
+          "type": "document",
+          "bucket": "document",
+          "status": 307,
+          "encoding": "br",
+          "contentLength": 1785,
+          "decodedBytes": 0,
+          "wireEstimate": 1785
+        },
+        {
+          "url": "/login",
+          "type": "document",
+          "bucket": "document",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 2070,
+          "decodedBytes": 7539,
+          "wireEstimate": 2070
+        },
+        {
+          "url": "/_next/static/chunks/webpack-c238f91905254c78.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1674,
+          "decodedBytes": 3491,
+          "wireEstimate": 1674
+        },
+        {
+          "url": "/_next/static/chunks/main-app-e4e0d1e01a620bb0.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 205,
+          "decodedBytes": 558,
+          "wireEstimate": 205
+        },
+        {
+          "url": "/_next/static/css/0b183fbbbedfb30f.css",
+          "type": "stylesheet",
+          "bucket": "css",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 3885,
+          "decodedBytes": 19435,
+          "wireEstimate": 3885
+        },
+        {
+          "url": "/_next/static/chunks/4276-9cbad977530927e6.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 3353,
+          "decodedBytes": 8866,
+          "wireEstimate": 3353
+        },
+        {
+          "url": "/_next/static/chunks/app/login/page-c683ebc507068209.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 2227,
+          "decodedBytes": 6628,
+          "wireEstimate": 2227
+        },
+        {
+          "url": "/_next/static/chunks/app/page-fc6b8b1ea23f0bc6.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1742,
+          "decodedBytes": 5161,
+          "wireEstimate": 1742
+        },
+        {
+          "url": "/fonts/source-serif-4-latin-600.woff2",
+          "type": "font",
+          "bucket": "fonts",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 21529,
+          "decodedBytes": 21532,
+          "wireEstimate": 21529
+        },
+        {
+          "url": "/fonts/source-sans-3-latin-400.woff2",
+          "type": "font",
+          "bucket": "fonts",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 15693,
+          "decodedBytes": 15696,
+          "wireEstimate": 15693
+        },
+        {
+          "url": "/fonts/source-sans-3-latin-600.woff2",
+          "type": "font",
+          "bucket": "fonts",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 15663,
+          "decodedBytes": 15668,
+          "wireEstimate": 15663
+        },
+        {
+          "url": "/_next/static/chunks/5000-1e68c565ced44139.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 42330,
+          "decodedBytes": 174125,
+          "wireEstimate": 42330
+        },
+        {
+          "url": "/_next/static/chunks/e64953ca-b31d8ff4d274ff15.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 51484,
+          "decodedBytes": 173020,
+          "wireEstimate": 51484
+        },
+        {
+          "url": "/?_rsc=j7s84HGI7papZ6oY",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1660,
+          "decodedBytes": 5941,
+          "wireEstimate": 1660
+        },
+        {
+          "url": "/parties?_rsc=j7s84HGI7papZ6oY",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 109,
+          "decodedBytes": 134,
+          "wireEstimate": 109
+        },
+        {
+          "url": "/assembly?_rsc=j7s84HGI7papZ6oY",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 110,
+          "decodedBytes": 136,
+          "wireEstimate": 110
+        },
+        {
+          "url": "/executive?_rsc=j7s84HGI7papZ6oY",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 112,
+          "decodedBytes": 138,
+          "wireEstimate": 112
+        },
+        {
+          "url": "/elections?_rsc=j7s84HGI7papZ6oY",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 110,
+          "decodedBytes": 138,
+          "wireEstimate": 110
+        },
+        {
+          "url": "/register?_rsc=j7s84HGI7papZ6oY",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1150,
+          "decodedBytes": 3554,
+          "wireEstimate": 1150
+        },
+        {
+          "url": "/_next/static/chunks/app/register/page-73a50a6c8316fd4d.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 2574,
+          "decodedBytes": 7742,
+          "wireEstimate": 2574
+        }
+      ]
+    },
+    {
+      "key": "elections",
+      "route": "/elections",
+      "mode": "cold",
+      "url": "http://127.0.0.1:3012/elections",
+      "requestCount": 41,
+      "totalWireBytes": 199917,
+      "totalDecodedBytes": 615208,
+      "byBucket": {
+        "document": {
+          "wire": 12738,
+          "decoded": 70419,
+          "count": 1
+        },
+        "javascript": {
+          "wire": 123303,
+          "decoded": 455042,
+          "count": 10
+        },
+        "css": {
+          "wire": 3885,
+          "decoded": 19435,
+          "count": 1
+        },
+        "fonts": {
+          "wire": 52885,
+          "decoded": 52896,
+          "count": 3
+        },
+        "other": {
+          "wire": 7106,
+          "decoded": 17416,
+          "count": 26
+        }
+      },
+      "fontCount": 3,
+      "fontWireBytes": 52885,
+      "imageCount": 0,
+      "imageWireBytes": 0,
+      "portraitImageRequests": 0,
+      "sampleResources": [
+        {
+          "url": "/elections",
+          "type": "document",
+          "bucket": "document",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 12738,
+          "decodedBytes": 70419,
+          "wireEstimate": 12738
+        },
+        {
+          "url": "/_next/static/chunks/webpack-c238f91905254c78.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1674,
+          "decodedBytes": 3491,
+          "wireEstimate": 1674
+        },
+        {
+          "url": "/_next/static/chunks/main-app-e4e0d1e01a620bb0.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 205,
+          "decodedBytes": 558,
+          "wireEstimate": 205
+        },
+        {
+          "url": "/_next/static/css/0b183fbbbedfb30f.css",
+          "type": "stylesheet",
+          "bucket": "css",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 3885,
+          "decodedBytes": 19435,
+          "wireEstimate": 3885
+        },
+        {
+          "url": "/_next/static/chunks/4276-9cbad977530927e6.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 3353,
+          "decodedBytes": 8866,
+          "wireEstimate": 3353
+        },
+        {
+          "url": "/_next/static/chunks/app/elections/page-eb86b90b22186b05.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 744,
+          "decodedBytes": 1396,
+          "wireEstimate": 744
+        },
+        {
+          "url": "/_next/static/chunks/e64953ca-b31d8ff4d274ff15.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 51484,
+          "decodedBytes": 173020,
+          "wireEstimate": 51484
+        },
+        {
+          "url": "/_next/static/chunks/5000-1e68c565ced44139.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 42330,
+          "decodedBytes": 174125,
+          "wireEstimate": 42330
+        },
+        {
+          "url": "/fonts/source-serif-4-latin-600.woff2",
+          "type": "font",
+          "bucket": "fonts",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 21529,
+          "decodedBytes": 21532,
+          "wireEstimate": 21529
+        },
+        {
+          "url": "/fonts/source-sans-3-latin-400.woff2",
+          "type": "font",
+          "bucket": "fonts",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 15693,
+          "decodedBytes": 15696,
+          "wireEstimate": 15693
+        },
+        {
+          "url": "/fonts/source-sans-3-latin-600.woff2",
+          "type": "font",
+          "bucket": "fonts",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 15663,
+          "decodedBytes": 15668,
+          "wireEstimate": 15663
+        },
+        {
+          "url": "/_next/static/chunks/4788-20000183d63dc48c.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 16970,
+          "decodedBytes": 74055,
+          "wireEstimate": 16970
+        },
+        {
+          "url": "/?_rsc=k5FUnvY1Kb6Qty_S",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1660,
+          "decodedBytes": 5941,
+          "wireEstimate": 1660
+        },
+        {
+          "url": "/parties?_rsc=k5FUnvY1Kb6Qty_S",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 109,
+          "decodedBytes": 134,
+          "wireEstimate": 109
+        },
+        {
+          "url": "/assembly?_rsc=k5FUnvY1Kb6Qty_S",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 110,
+          "decodedBytes": 136,
+          "wireEstimate": 110
+        },
+        {
+          "url": "/login?_rsc=k5FUnvY1Kb6Qty_S",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1063,
+          "decodedBytes": 3333,
+          "wireEstimate": 1063
+        },
+        {
+          "url": "/executive?_rsc=k5FUnvY1Kb6Qty_S",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 112,
+          "decodedBytes": 138,
+          "wireEstimate": 112
+        },
+        {
+          "url": "/register?_rsc=k5FUnvY1Kb6Qty_S",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1150,
+          "decodedBytes": 3554,
+          "wireEstimate": 1150
+        },
+        {
+          "url": "/campaign/ae242d88-a607-46d0-be9c-a9e99a8cb3be?_rsc=k5FUnvY1Kb6Qty_S",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 145,
+          "decodedBytes": 209,
+          "wireEstimate": 145
+        },
+        {
+          "url": "/campaign/5712e3bb-fbed-43e7-829c-789c27c7abda?_rsc=k5FUnvY1Kb6Qty_S",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 145,
+          "decodedBytes": 209,
+          "wireEstimate": 145
+        },
+        {
+          "url": "/campaign/219b45d7-dcdf-4ca6-8932-2d75eaa1ce03?_rsc=k5FUnvY1Kb6Qty_S",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 145,
+          "decodedBytes": 209,
+          "wireEstimate": 145
+        },
+        {
+          "url": "/_next/static/chunks/app/page-fc6b8b1ea23f0bc6.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1742,
+          "decodedBytes": 5161,
+          "wireEstimate": 1742
+        },
+        {
+          "url": "/_next/static/chunks/app/login/page-c683ebc507068209.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 2227,
+          "decodedBytes": 6628,
+          "wireEstimate": 2227
+        },
+        {
+          "url": "/campaign/dd3e2ac2-d9c3-4791-8549-a55094e643b5?_rsc=k5FUnvY1Kb6Qty_S",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 146,
+          "decodedBytes": 209,
+          "wireEstimate": 146
+        },
+        {
+          "url": "/campaign/00e2b3de-3122-457d-baed-09202dff4e04?_rsc=k5FUnvY1Kb6Qty_S",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 145,
+          "decodedBytes": 209,
+          "wireEstimate": 145
+        }
+      ]
+    },
+    {
+      "key": "directories",
+      "route": "/politicians",
+      "mode": "cold",
+      "url": "http://127.0.0.1:3012/politicians",
+      "requestCount": 20,
+      "totalWireBytes": 168530,
+      "totalDecodedBytes": 472336,
+      "byBucket": {
+        "document": {
+          "wire": 1857,
+          "decoded": 7040,
+          "count": 1
+        },
+        "javascript": {
+          "wire": 105589,
+          "decoded": 379591,
+          "count": 8
+        },
+        "css": {
+          "wire": 3885,
+          "decoded": 19435,
+          "count": 1
+        },
+        "fonts": {
+          "wire": 52885,
+          "decoded": 52896,
+          "count": 3
+        },
+        "other": {
+          "wire": 4314,
+          "decoded": 13374,
+          "count": 7
+        }
+      },
+      "fontCount": 3,
+      "fontWireBytes": 52885,
+      "imageCount": 0,
+      "imageWireBytes": 0,
+      "portraitImageRequests": 0,
+      "sampleResources": [
+        {
+          "url": "/politicians",
+          "type": "document",
+          "bucket": "document",
+          "status": 404,
+          "encoding": "br",
+          "contentLength": 1857,
+          "decodedBytes": 7040,
+          "wireEstimate": 1857
+        },
+        {
+          "url": "/_next/static/chunks/main-app-e4e0d1e01a620bb0.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 205,
+          "decodedBytes": 558,
+          "wireEstimate": 205
+        },
+        {
+          "url": "/_next/static/chunks/webpack-c238f91905254c78.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1674,
+          "decodedBytes": 3491,
+          "wireEstimate": 1674
+        },
+        {
+          "url": "/_next/static/css/0b183fbbbedfb30f.css",
+          "type": "stylesheet",
+          "bucket": "css",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 3885,
+          "decodedBytes": 19435,
+          "wireEstimate": 3885
+        },
+        {
+          "url": "/_next/static/chunks/4276-9cbad977530927e6.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 3353,
+          "decodedBytes": 8866,
+          "wireEstimate": 3353
+        },
+        {
+          "url": "/_next/static/chunks/app/page-fc6b8b1ea23f0bc6.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1742,
+          "decodedBytes": 5161,
+          "wireEstimate": 1742
+        },
+        {
+          "url": "/fonts/source-serif-4-latin-600.woff2",
+          "type": "font",
+          "bucket": "fonts",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 21529,
+          "decodedBytes": 21532,
+          "wireEstimate": 21529
+        },
+        {
+          "url": "/fonts/source-sans-3-latin-400.woff2",
+          "type": "font",
+          "bucket": "fonts",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 15693,
+          "decodedBytes": 15696,
+          "wireEstimate": 15693
+        },
+        {
+          "url": "/fonts/source-sans-3-latin-600.woff2",
+          "type": "font",
+          "bucket": "fonts",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 15663,
+          "decodedBytes": 15668,
+          "wireEstimate": 15663
+        },
+        {
+          "url": "/_next/static/chunks/5000-1e68c565ced44139.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 42330,
+          "decodedBytes": 174125,
+          "wireEstimate": 42330
+        },
+        {
+          "url": "/_next/static/chunks/e64953ca-b31d8ff4d274ff15.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 51484,
+          "decodedBytes": 173020,
+          "wireEstimate": 51484
+        },
+        {
+          "url": "/?_rsc=0JRbJX4JgpfuvHsr",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1660,
+          "decodedBytes": 5941,
+          "wireEstimate": 1660
+        },
+        {
+          "url": "/parties?_rsc=0JRbJX4JgpfuvHsr",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 109,
+          "decodedBytes": 134,
+          "wireEstimate": 109
+        },
+        {
+          "url": "/assembly?_rsc=0JRbJX4JgpfuvHsr",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 110,
+          "decodedBytes": 136,
+          "wireEstimate": 110
+        },
+        {
+          "url": "/executive?_rsc=0JRbJX4JgpfuvHsr",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 112,
+          "decodedBytes": 138,
+          "wireEstimate": 112
+        },
+        {
+          "url": "/elections?_rsc=0JRbJX4JgpfuvHsr",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 110,
+          "decodedBytes": 138,
+          "wireEstimate": 110
+        },
+        {
+          "url": "/login?_rsc=0JRbJX4JgpfuvHsr",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1063,
+          "decodedBytes": 3333,
+          "wireEstimate": 1063
+        },
+        {
+          "url": "/register?_rsc=0JRbJX4JgpfuvHsr",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1150,
+          "decodedBytes": 3554,
+          "wireEstimate": 1150
+        },
+        {
+          "url": "/_next/static/chunks/app/login/page-c683ebc507068209.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 2227,
+          "decodedBytes": 6628,
+          "wireEstimate": 2227
+        },
+        {
+          "url": "/_next/static/chunks/app/register/page-73a50a6c8316fd4d.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 2574,
+          "decodedBytes": 7742,
+          "wireEstimate": 2574
+        }
+      ]
+    },
+    {
+      "key": "npc-profile",
+      "route": "/politicians/emmett-grayne",
+      "mode": "cold",
+      "url": "http://127.0.0.1:3012/politicians/emmett-grayne",
+      "requestCount": 22,
+      "totalWireBytes": 172909,
+      "totalDecodedBytes": 489092,
+      "byBucket": {
+        "document": {
+          "wire": 2881,
+          "decoded": 11759,
+          "count": 1
+        },
+        "javascript": {
+          "wire": 108837,
+          "decoded": 391496,
+          "count": 9
+        },
+        "css": {
+          "wire": 3885,
+          "decoded": 19435,
+          "count": 1
+        },
+        "fonts": {
+          "wire": 52885,
+          "decoded": 52896,
+          "count": 3
+        },
+        "other": {
+          "wire": 4421,
+          "decoded": 13506,
+          "count": 8
+        }
+      },
+      "fontCount": 3,
+      "fontWireBytes": 52885,
+      "imageCount": 0,
+      "imageWireBytes": 0,
+      "portraitImageRequests": 0,
+      "sampleResources": [
+        {
+          "url": "/politicians/emmett-grayne",
+          "type": "document",
+          "bucket": "document",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 2881,
+          "decodedBytes": 11759,
+          "wireEstimate": 2881
+        },
+        {
+          "url": "/_next/static/chunks/webpack-c238f91905254c78.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1674,
+          "decodedBytes": 3491,
+          "wireEstimate": 1674
+        },
+        {
+          "url": "/_next/static/chunks/main-app-e4e0d1e01a620bb0.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 205,
+          "decodedBytes": 558,
+          "wireEstimate": 205
+        },
+        {
+          "url": "/_next/static/css/0b183fbbbedfb30f.css",
+          "type": "stylesheet",
+          "bucket": "css",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 3885,
+          "decodedBytes": 19435,
+          "wireEstimate": 3885
+        },
+        {
+          "url": "/_next/static/chunks/4276-9cbad977530927e6.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 3353,
+          "decodedBytes": 8866,
+          "wireEstimate": 3353
+        },
+        {
+          "url": "/_next/static/chunks/app/politicians/%5Bslug%5D/page-804e7acbdb57c87f.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 3248,
+          "decodedBytes": 11905,
+          "wireEstimate": 3248
+        },
+        {
+          "url": "/fonts/source-serif-4-latin-600.woff2",
+          "type": "font",
+          "bucket": "fonts",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 21529,
+          "decodedBytes": 21532,
+          "wireEstimate": 21529
+        },
+        {
+          "url": "/fonts/source-sans-3-latin-400.woff2",
+          "type": "font",
+          "bucket": "fonts",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 15693,
+          "decodedBytes": 15696,
+          "wireEstimate": 15693
+        },
+        {
+          "url": "/fonts/source-sans-3-latin-600.woff2",
+          "type": "font",
+          "bucket": "fonts",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 15663,
+          "decodedBytes": 15668,
+          "wireEstimate": 15663
+        },
+        {
+          "url": "/_next/static/chunks/e64953ca-b31d8ff4d274ff15.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 51484,
+          "decodedBytes": 173020,
+          "wireEstimate": 51484
+        },
+        {
+          "url": "/_next/static/chunks/5000-1e68c565ced44139.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 42330,
+          "decodedBytes": 174125,
+          "wireEstimate": 42330
+        },
+        {
+          "url": "/?_rsc=ga0_r3NMas1jzBwC",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1660,
+          "decodedBytes": 5941,
+          "wireEstimate": 1660
+        },
+        {
+          "url": "/parties?_rsc=ga0_r3NMas1jzBwC",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 109,
+          "decodedBytes": 134,
+          "wireEstimate": 109
+        },
+        {
+          "url": "/assembly?_rsc=ga0_r3NMas1jzBwC",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 110,
+          "decodedBytes": 136,
+          "wireEstimate": 110
+        },
+        {
+          "url": "/executive?_rsc=ga0_r3NMas1jzBwC",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 112,
+          "decodedBytes": 138,
+          "wireEstimate": 112
+        },
+        {
+          "url": "/elections?_rsc=ga0_r3NMas1jzBwC",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 110,
+          "decodedBytes": 138,
+          "wireEstimate": 110
+        },
+        {
+          "url": "/login?_rsc=ga0_r3NMas1jzBwC",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1063,
+          "decodedBytes": 3333,
+          "wireEstimate": 1063
+        },
+        {
+          "url": "/register?_rsc=ga0_r3NMas1jzBwC",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1150,
+          "decodedBytes": 3554,
+          "wireEstimate": 1150
+        },
+        {
+          "url": "/agenda?_rsc=ga0_r3NMas1jzBwC",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 107,
+          "decodedBytes": 132,
+          "wireEstimate": 107
+        },
+        {
+          "url": "/_next/static/chunks/app/page-fc6b8b1ea23f0bc6.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1742,
+          "decodedBytes": 5161,
+          "wireEstimate": 1742
+        },
+        {
+          "url": "/_next/static/chunks/app/login/page-c683ebc507068209.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 2227,
+          "decodedBytes": 6628,
+          "wireEstimate": 2227
+        },
+        {
+          "url": "/_next/static/chunks/app/register/page-73a50a6c8316fd4d.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 2574,
+          "decodedBytes": 7742,
+          "wireEstimate": 2574
+        }
+      ]
+    },
+    {
+      "key": "campaign",
+      "route": "/campaign/ae242d88-a607-46d0-be9c-a9e99a8cb3be",
+      "mode": "cold",
+      "url": "http://127.0.0.1:3012/campaign/ae242d88-a607-46d0-be9c-a9e99a8cb3be",
+      "requestCount": 24,
+      "totalWireBytes": 199905,
+      "totalDecodedBytes": 600012,
+      "byBucket": {
+        "document": {
+          "wire": 14779,
+          "decoded": 57243,
+          "count": 1
+        },
+        "javascript": {
+          "wire": 123758,
+          "decoded": 456672,
+          "count": 10
+        },
+        "css": {
+          "wire": 3885,
+          "decoded": 19435,
+          "count": 1
+        },
+        "fonts": {
+          "wire": 52885,
+          "decoded": 52896,
+          "count": 3
+        },
+        "other": {
+          "wire": 4598,
+          "decoded": 13766,
+          "count": 9
+        }
+      },
+      "fontCount": 3,
+      "fontWireBytes": 52885,
+      "imageCount": 0,
+      "imageWireBytes": 0,
+      "portraitImageRequests": 0,
+      "sampleResources": [
+        {
+          "url": "/campaign/ae242d88-a607-46d0-be9c-a9e99a8cb3be",
+          "type": "document",
+          "bucket": "document",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 14779,
+          "decodedBytes": 57243,
+          "wireEstimate": 14779
+        },
+        {
+          "url": "/_next/static/chunks/main-app-e4e0d1e01a620bb0.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 205,
+          "decodedBytes": 558,
+          "wireEstimate": 205
+        },
+        {
+          "url": "/_next/static/chunks/webpack-c238f91905254c78.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1674,
+          "decodedBytes": 3491,
+          "wireEstimate": 1674
+        },
+        {
+          "url": "/_next/static/css/0b183fbbbedfb30f.css",
+          "type": "stylesheet",
+          "bucket": "css",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 3885,
+          "decodedBytes": 19435,
+          "wireEstimate": 3885
+        },
+        {
+          "url": "/_next/static/chunks/4276-9cbad977530927e6.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 3353,
+          "decodedBytes": 8866,
+          "wireEstimate": 3353
+        },
+        {
+          "url": "/_next/static/chunks/app/campaign/%5BelectionId%5D/page-829fc9e4f1ba7d0a.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1199,
+          "decodedBytes": 3026,
+          "wireEstimate": 1199
+        },
+        {
+          "url": "/_next/static/chunks/5000-1e68c565ced44139.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 42330,
+          "decodedBytes": 174125,
+          "wireEstimate": 42330
+        },
+        {
+          "url": "/_next/static/chunks/4788-20000183d63dc48c.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 16970,
+          "decodedBytes": 74055,
+          "wireEstimate": 16970
+        },
+        {
+          "url": "/fonts/source-sans-3-latin-400.woff2",
+          "type": "font",
+          "bucket": "fonts",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 15693,
+          "decodedBytes": 15696,
+          "wireEstimate": 15693
+        },
+        {
+          "url": "/fonts/source-serif-4-latin-600.woff2",
+          "type": "font",
+          "bucket": "fonts",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 21529,
+          "decodedBytes": 21532,
+          "wireEstimate": 21529
+        },
+        {
+          "url": "/fonts/source-sans-3-latin-600.woff2",
+          "type": "font",
+          "bucket": "fonts",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 15663,
+          "decodedBytes": 15668,
+          "wireEstimate": 15663
+        },
+        {
+          "url": "/_next/static/chunks/e64953ca-b31d8ff4d274ff15.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 51484,
+          "decodedBytes": 173020,
+          "wireEstimate": 51484
+        },
+        {
+          "url": "/?_rsc=XesuLkNdSaE_iBp7",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1660,
+          "decodedBytes": 5941,
+          "wireEstimate": 1660
+        },
+        {
+          "url": "/parties?_rsc=XesuLkNdSaE_iBp7",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 109,
+          "decodedBytes": 134,
+          "wireEstimate": 109
+        },
+        {
+          "url": "/assembly?_rsc=XesuLkNdSaE_iBp7",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 110,
+          "decodedBytes": 136,
+          "wireEstimate": 110
+        },
+        {
+          "url": "/executive?_rsc=XesuLkNdSaE_iBp7",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 112,
+          "decodedBytes": 138,
+          "wireEstimate": 112
+        },
+        {
+          "url": "/elections?_rsc=XesuLkNdSaE_iBp7",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 110,
+          "decodedBytes": 138,
+          "wireEstimate": 110
+        },
+        {
+          "url": "/login?_rsc=XesuLkNdSaE_iBp7",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1063,
+          "decodedBytes": 3333,
+          "wireEstimate": 1063
+        },
+        {
+          "url": "/register?_rsc=XesuLkNdSaE_iBp7",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1150,
+          "decodedBytes": 3554,
+          "wireEstimate": 1150
+        },
+        {
+          "url": "/politicians/http-alice-1797053700717?_rsc=XesuLkNdSaE_iBp7",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 141,
+          "decodedBytes": 197,
+          "wireEstimate": 141
+        },
+        {
+          "url": "/politicians/http-bob-1797053700717?_rsc=XesuLkNdSaE_iBp7",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 143,
+          "decodedBytes": 195,
+          "wireEstimate": 143
+        },
+        {
+          "url": "/_next/static/chunks/app/page-fc6b8b1ea23f0bc6.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1742,
+          "decodedBytes": 5161,
+          "wireEstimate": 1742
+        },
+        {
+          "url": "/_next/static/chunks/app/login/page-c683ebc507068209.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 2227,
+          "decodedBytes": 6628,
+          "wireEstimate": 2227
+        },
+        {
+          "url": "/_next/static/chunks/app/register/page-73a50a6c8316fd4d.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 2574,
+          "decodedBytes": 7742,
+          "wireEstimate": 2574
+        }
+      ]
+    },
+    {
+      "key": "election-results",
+      "route": "/elections/5712e3bb-fbed-43e7-829c-789c27c7abda",
+      "mode": "cold",
+      "url": "http://127.0.0.1:3012/elections/5712e3bb-fbed-43e7-829c-789c27c7abda",
+      "requestCount": 20,
+      "totalWireBytes": 168530,
+      "totalDecodedBytes": 472336,
+      "byBucket": {
+        "document": {
+          "wire": 1857,
+          "decoded": 7040,
+          "count": 1
+        },
+        "javascript": {
+          "wire": 105589,
+          "decoded": 379591,
+          "count": 8
+        },
+        "css": {
+          "wire": 3885,
+          "decoded": 19435,
+          "count": 1
+        },
+        "fonts": {
+          "wire": 52885,
+          "decoded": 52896,
+          "count": 3
+        },
+        "other": {
+          "wire": 4314,
+          "decoded": 13374,
+          "count": 7
+        }
+      },
+      "fontCount": 3,
+      "fontWireBytes": 52885,
+      "imageCount": 0,
+      "imageWireBytes": 0,
+      "portraitImageRequests": 0,
+      "sampleResources": [
+        {
+          "url": "/elections/5712e3bb-fbed-43e7-829c-789c27c7abda",
+          "type": "document",
+          "bucket": "document",
+          "status": 404,
+          "encoding": "br",
+          "contentLength": 1857,
+          "decodedBytes": 7040,
+          "wireEstimate": 1857
+        },
+        {
+          "url": "/_next/static/chunks/main-app-e4e0d1e01a620bb0.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 205,
+          "decodedBytes": 558,
+          "wireEstimate": 205
+        },
+        {
+          "url": "/_next/static/chunks/webpack-c238f91905254c78.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1674,
+          "decodedBytes": 3491,
+          "wireEstimate": 1674
+        },
+        {
+          "url": "/_next/static/css/0b183fbbbedfb30f.css",
+          "type": "stylesheet",
+          "bucket": "css",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 3885,
+          "decodedBytes": 19435,
+          "wireEstimate": 3885
+        },
+        {
+          "url": "/_next/static/chunks/4276-9cbad977530927e6.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 3353,
+          "decodedBytes": 8866,
+          "wireEstimate": 3353
+        },
+        {
+          "url": "/_next/static/chunks/app/page-fc6b8b1ea23f0bc6.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1742,
+          "decodedBytes": 5161,
+          "wireEstimate": 1742
+        },
+        {
+          "url": "/fonts/source-serif-4-latin-600.woff2",
+          "type": "font",
+          "bucket": "fonts",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 21529,
+          "decodedBytes": 21532,
+          "wireEstimate": 21529
+        },
+        {
+          "url": "/fonts/source-sans-3-latin-400.woff2",
+          "type": "font",
+          "bucket": "fonts",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 15693,
+          "decodedBytes": 15696,
+          "wireEstimate": 15693
+        },
+        {
+          "url": "/fonts/source-sans-3-latin-600.woff2",
+          "type": "font",
+          "bucket": "fonts",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 15663,
+          "decodedBytes": 15668,
+          "wireEstimate": 15663
+        },
+        {
+          "url": "/_next/static/chunks/5000-1e68c565ced44139.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 42330,
+          "decodedBytes": 174125,
+          "wireEstimate": 42330
+        },
+        {
+          "url": "/_next/static/chunks/e64953ca-b31d8ff4d274ff15.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 51484,
+          "decodedBytes": 173020,
+          "wireEstimate": 51484
+        },
+        {
+          "url": "/?_rsc=0JRbJX4JgpfuvHsr",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1660,
+          "decodedBytes": 5941,
+          "wireEstimate": 1660
+        },
+        {
+          "url": "/parties?_rsc=0JRbJX4JgpfuvHsr",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 109,
+          "decodedBytes": 134,
+          "wireEstimate": 109
+        },
+        {
+          "url": "/assembly?_rsc=0JRbJX4JgpfuvHsr",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 110,
+          "decodedBytes": 136,
+          "wireEstimate": 110
+        },
+        {
+          "url": "/executive?_rsc=0JRbJX4JgpfuvHsr",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 112,
+          "decodedBytes": 138,
+          "wireEstimate": 112
+        },
+        {
+          "url": "/elections?_rsc=0JRbJX4JgpfuvHsr",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 110,
+          "decodedBytes": 138,
+          "wireEstimate": 110
+        },
+        {
+          "url": "/register?_rsc=0JRbJX4JgpfuvHsr",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1150,
+          "decodedBytes": 3554,
+          "wireEstimate": 1150
+        },
+        {
+          "url": "/login?_rsc=0JRbJX4JgpfuvHsr",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1063,
+          "decodedBytes": 3333,
+          "wireEstimate": 1063
+        },
+        {
+          "url": "/_next/static/chunks/app/register/page-73a50a6c8316fd4d.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 2574,
+          "decodedBytes": 7742,
+          "wireEstimate": 2574
+        },
+        {
+          "url": "/_next/static/chunks/app/login/page-c683ebc507068209.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 2227,
+          "decodedBytes": 6628,
+          "wireEstimate": 2227
+        }
+      ]
+    },
+    {
+      "key": "bill-detail",
+      "route": "/assembly/bills/89a5cd7e-4e3b-425b-9ae8-121f5b99b175",
+      "mode": "cold",
+      "url": "http://127.0.0.1:3012/assembly/bills/89a5cd7e-4e3b-425b-9ae8-121f5b99b175",
+      "requestCount": 32,
+      "totalWireBytes": 212245,
+      "totalDecodedBytes": 630339,
+      "byBucket": {
+        "document": {
+          "wire": 8125,
+          "decoded": 65375,
+          "count": 1
+        },
+        "javascript": {
+          "wire": 121893,
+          "decoded": 457689,
+          "count": 11
+        },
+        "css": {
+          "wire": 3885,
+          "decoded": 19435,
+          "count": 1
+        },
+        "fonts": {
+          "wire": 72970,
+          "decoded": 72984,
+          "count": 4
+        },
+        "other": {
+          "wire": 5372,
+          "decoded": 14856,
+          "count": 15
+        }
+      },
+      "fontCount": 4,
+      "fontWireBytes": 72970,
+      "imageCount": 0,
+      "imageWireBytes": 0,
+      "portraitImageRequests": 0,
+      "sampleResources": [
+        {
+          "url": "/assembly/bills/89a5cd7e-4e3b-425b-9ae8-121f5b99b175",
+          "type": "document",
+          "bucket": "document",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 8125,
+          "decodedBytes": 65375,
+          "wireEstimate": 8125
+        },
+        {
+          "url": "/_next/static/chunks/webpack-c238f91905254c78.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1674,
+          "decodedBytes": 3491,
+          "wireEstimate": 1674
+        },
+        {
+          "url": "/_next/static/chunks/main-app-e4e0d1e01a620bb0.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 205,
+          "decodedBytes": 558,
+          "wireEstimate": 205
+        },
+        {
+          "url": "/_next/static/css/0b183fbbbedfb30f.css",
+          "type": "stylesheet",
+          "bucket": "css",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 3885,
+          "decodedBytes": 19435,
+          "wireEstimate": 3885
+        },
+        {
+          "url": "/_next/static/chunks/4276-9cbad977530927e6.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 3353,
+          "decodedBytes": 8866,
+          "wireEstimate": 3353
+        },
+        {
+          "url": "/_next/static/chunks/app/assembly/bills/%5Bid%5D/page-27a76e43a11ecad1.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1855,
+          "decodedBytes": 6353,
+          "wireEstimate": 1855
+        },
+        {
+          "url": "/fonts/source-serif-4-latin-600.woff2",
+          "type": "font",
+          "bucket": "fonts",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 21529,
+          "decodedBytes": 21532,
+          "wireEstimate": 21529
+        },
+        {
+          "url": "/fonts/source-sans-3-latin-400.woff2",
+          "type": "font",
+          "bucket": "fonts",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 15693,
+          "decodedBytes": 15696,
+          "wireEstimate": 15693
+        },
+        {
+          "url": "/fonts/source-sans-3-latin-600.woff2",
+          "type": "font",
+          "bucket": "fonts",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 15663,
+          "decodedBytes": 15668,
+          "wireEstimate": 15663
+        },
+        {
+          "url": "/_next/static/chunks/127-473da1ce9d3b6b45.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 7830,
+          "decodedBytes": 33595,
+          "wireEstimate": 7830
+        },
+        {
+          "url": "/_next/static/chunks/5943-1df7df09d5a0f658.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 6619,
+          "decodedBytes": 38150,
+          "wireEstimate": 6619
+        },
+        {
+          "url": "/fonts/source-serif-4-latin-400.woff2",
+          "type": "font",
+          "bucket": "fonts",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 20085,
+          "decodedBytes": 20088,
+          "wireEstimate": 20085
+        },
+        {
+          "url": "/_next/static/chunks/e64953ca-b31d8ff4d274ff15.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 51484,
+          "decodedBytes": 173020,
+          "wireEstimate": 51484
+        },
+        {
+          "url": "/_next/static/chunks/5000-1e68c565ced44139.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 42330,
+          "decodedBytes": 174125,
+          "wireEstimate": 42330
+        },
+        {
+          "url": "/?_rsc=p0MeUCHzOE_876nQ",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1660,
+          "decodedBytes": 5941,
+          "wireEstimate": 1660
+        },
+        {
+          "url": "/parties?_rsc=p0MeUCHzOE_876nQ",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 109,
+          "decodedBytes": 134,
+          "wireEstimate": 109
+        },
+        {
+          "url": "/assembly?_rsc=p0MeUCHzOE_876nQ",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 106,
+          "decodedBytes": 132,
+          "wireEstimate": 106
+        },
+        {
+          "url": "/executive?_rsc=p0MeUCHzOE_876nQ",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 112,
+          "decodedBytes": 138,
+          "wireEstimate": 112
+        },
+        {
+          "url": "/elections?_rsc=p0MeUCHzOE_876nQ",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 110,
+          "decodedBytes": 138,
+          "wireEstimate": 110
+        },
+        {
+          "url": "/login?_rsc=p0MeUCHzOE_876nQ",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1063,
+          "decodedBytes": 3333,
+          "wireEstimate": 1063
+        },
+        {
+          "url": "/register?_rsc=p0MeUCHzOE_876nQ",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1150,
+          "decodedBytes": 3554,
+          "wireEstimate": 1150
+        },
+        {
+          "url": "/assembly/bills?_rsc=p0MeUCHzOE_876nQ",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 113,
+          "decodedBytes": 151,
+          "wireEstimate": 113
+        },
+        {
+          "url": "/politicians/sera-vollen?_rsc=p0MeUCHzOE_876nQ",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 129,
+          "decodedBytes": 184,
+          "wireEstimate": 129
+        },
+        {
+          "url": "/politicians/adrian-ilford-npc878?_rsc=p0MeUCHzOE_876nQ",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 138,
+          "decodedBytes": 193,
+          "wireEstimate": 138
+        },
+        {
+          "url": "/_next/static/chunks/app/page-fc6b8b1ea23f0bc6.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1742,
+          "decodedBytes": 5161,
+          "wireEstimate": 1742
+        }
+      ]
+    },
+    {
+      "key": "legislative-voting",
+      "route": "/assembly/bills/89a5cd7e-4e3b-425b-9ae8-121f5b99b175",
+      "mode": "cold",
+      "url": "http://127.0.0.1:3012/assembly/bills/89a5cd7e-4e3b-425b-9ae8-121f5b99b175",
+      "requestCount": 32,
+      "totalWireBytes": 212245,
+      "totalDecodedBytes": 630339,
+      "byBucket": {
+        "document": {
+          "wire": 8125,
+          "decoded": 65375,
+          "count": 1
+        },
+        "javascript": {
+          "wire": 121893,
+          "decoded": 457689,
+          "count": 11
+        },
+        "css": {
+          "wire": 3885,
+          "decoded": 19435,
+          "count": 1
+        },
+        "fonts": {
+          "wire": 72970,
+          "decoded": 72984,
+          "count": 4
+        },
+        "other": {
+          "wire": 5372,
+          "decoded": 14856,
+          "count": 15
+        }
+      },
+      "fontCount": 4,
+      "fontWireBytes": 72970,
+      "imageCount": 0,
+      "imageWireBytes": 0,
+      "portraitImageRequests": 0,
+      "sampleResources": [
+        {
+          "url": "/assembly/bills/89a5cd7e-4e3b-425b-9ae8-121f5b99b175",
+          "type": "document",
+          "bucket": "document",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 8125,
+          "decodedBytes": 65375,
+          "wireEstimate": 8125
+        },
+        {
+          "url": "/_next/static/chunks/webpack-c238f91905254c78.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1674,
+          "decodedBytes": 3491,
+          "wireEstimate": 1674
+        },
+        {
+          "url": "/_next/static/css/0b183fbbbedfb30f.css",
+          "type": "stylesheet",
+          "bucket": "css",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 3885,
+          "decodedBytes": 19435,
+          "wireEstimate": 3885
+        },
+        {
+          "url": "/_next/static/chunks/main-app-e4e0d1e01a620bb0.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 205,
+          "decodedBytes": 558,
+          "wireEstimate": 205
+        },
+        {
+          "url": "/_next/static/chunks/4276-9cbad977530927e6.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 3353,
+          "decodedBytes": 8866,
+          "wireEstimate": 3353
+        },
+        {
+          "url": "/_next/static/chunks/127-473da1ce9d3b6b45.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 7830,
+          "decodedBytes": 33595,
+          "wireEstimate": 7830
+        },
+        {
+          "url": "/_next/static/chunks/app/assembly/bills/%5Bid%5D/page-27a76e43a11ecad1.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1855,
+          "decodedBytes": 6353,
+          "wireEstimate": 1855
+        },
+        {
+          "url": "/_next/static/chunks/5943-1df7df09d5a0f658.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 6619,
+          "decodedBytes": 38150,
+          "wireEstimate": 6619
+        },
+        {
+          "url": "/fonts/source-serif-4-latin-600.woff2",
+          "type": "font",
+          "bucket": "fonts",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 21529,
+          "decodedBytes": 21532,
+          "wireEstimate": 21529
+        },
+        {
+          "url": "/fonts/source-sans-3-latin-400.woff2",
+          "type": "font",
+          "bucket": "fonts",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 15693,
+          "decodedBytes": 15696,
+          "wireEstimate": 15693
+        },
+        {
+          "url": "/fonts/source-sans-3-latin-600.woff2",
+          "type": "font",
+          "bucket": "fonts",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 15663,
+          "decodedBytes": 15668,
+          "wireEstimate": 15663
+        },
+        {
+          "url": "/fonts/source-serif-4-latin-400.woff2",
+          "type": "font",
+          "bucket": "fonts",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 20085,
+          "decodedBytes": 20088,
+          "wireEstimate": 20085
+        },
+        {
+          "url": "/_next/static/chunks/5000-1e68c565ced44139.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 42330,
+          "decodedBytes": 174125,
+          "wireEstimate": 42330
+        },
+        {
+          "url": "/_next/static/chunks/e64953ca-b31d8ff4d274ff15.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 51484,
+          "decodedBytes": 173020,
+          "wireEstimate": 51484
+        },
+        {
+          "url": "/?_rsc=p0MeUCHzOE_876nQ",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1660,
+          "decodedBytes": 5941,
+          "wireEstimate": 1660
+        },
+        {
+          "url": "/parties?_rsc=p0MeUCHzOE_876nQ",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 109,
+          "decodedBytes": 134,
+          "wireEstimate": 109
+        },
+        {
+          "url": "/assembly?_rsc=p0MeUCHzOE_876nQ",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 106,
+          "decodedBytes": 132,
+          "wireEstimate": 106
+        },
+        {
+          "url": "/executive?_rsc=p0MeUCHzOE_876nQ",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 112,
+          "decodedBytes": 138,
+          "wireEstimate": 112
+        },
+        {
+          "url": "/elections?_rsc=p0MeUCHzOE_876nQ",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 110,
+          "decodedBytes": 138,
+          "wireEstimate": 110
+        },
+        {
+          "url": "/login?_rsc=p0MeUCHzOE_876nQ",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1063,
+          "decodedBytes": 3333,
+          "wireEstimate": 1063
+        },
+        {
+          "url": "/register?_rsc=p0MeUCHzOE_876nQ",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1150,
+          "decodedBytes": 3554,
+          "wireEstimate": 1150
+        },
+        {
+          "url": "/assembly/bills?_rsc=p0MeUCHzOE_876nQ",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 113,
+          "decodedBytes": 151,
+          "wireEstimate": 113
+        },
+        {
+          "url": "/politicians/sera-vollen?_rsc=p0MeUCHzOE_876nQ",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 129,
+          "decodedBytes": 184,
+          "wireEstimate": 129
+        },
+        {
+          "url": "/politicians/adrian-ilford-npc878?_rsc=p0MeUCHzOE_876nQ",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 138,
+          "decodedBytes": 193,
+          "wireEstimate": 138
+        },
+        {
+          "url": "/_next/static/chunks/app/page-fc6b8b1ea23f0bc6.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1742,
+          "decodedBytes": 5161,
+          "wireEstimate": 1742
+        }
+      ]
+    },
+    {
+      "key": "assembly",
+      "route": "/assembly",
+      "mode": "warm-from-home",
+      "url": "http://127.0.0.1:3012/assembly",
+      "requestCount": 28,
+      "totalWireBytes": 182001,
+      "totalDecodedBytes": 551978,
+      "byBucket": {
+        "css": {
+          "wire": 3885,
+          "decoded": 19435,
+          "count": 1
+        },
+        "javascript": {
+          "wire": 108502,
+          "decoded": 387612,
+          "count": 9
+        },
+        "document": {
+          "wire": 11370,
+          "decoded": 77183,
+          "count": 1
+        },
+        "fonts": {
+          "wire": 52885,
+          "decoded": 52896,
+          "count": 3
+        },
+        "other": {
+          "wire": 5359,
+          "decoded": 14852,
+          "count": 14
+        }
+      },
+      "fontCount": 3,
+      "fontWireBytes": 52885,
+      "imageCount": 0,
+      "imageWireBytes": 0,
+      "portraitImageRequests": 0,
+      "sampleResources": [
+        {
+          "url": "/_next/static/css/0b183fbbbedfb30f.css",
+          "type": "stylesheet",
+          "bucket": "css",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 3885,
+          "decodedBytes": 19435,
+          "wireEstimate": 3885
+        },
+        {
+          "url": "/_next/static/chunks/webpack-c238f91905254c78.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1674,
+          "decodedBytes": 3491,
+          "wireEstimate": 1674
+        },
+        {
+          "url": "/_next/static/chunks/e64953ca-b31d8ff4d274ff15.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 51484,
+          "decodedBytes": 173020,
+          "wireEstimate": 51484
+        },
+        {
+          "url": "/_next/static/chunks/5000-1e68c565ced44139.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 42330,
+          "decodedBytes": 174125,
+          "wireEstimate": 42330
+        },
+        {
+          "url": "/_next/static/chunks/main-app-e4e0d1e01a620bb0.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 205,
+          "decodedBytes": 558,
+          "wireEstimate": 205
+        },
+        {
+          "url": "/_next/static/chunks/4276-9cbad977530927e6.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 3353,
+          "decodedBytes": 8866,
+          "wireEstimate": 3353
+        },
+        {
+          "url": "/assembly",
+          "type": "document",
+          "bucket": "document",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 11370,
+          "decodedBytes": 77183,
+          "wireEstimate": 11370
+        },
+        {
+          "url": "/_next/static/chunks/app/assembly/page-adb7706b5b0e212b.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 2913,
+          "decodedBytes": 8021,
+          "wireEstimate": 2913
+        },
+        {
+          "url": "/fonts/source-serif-4-latin-600.woff2",
+          "type": "font",
+          "bucket": "fonts",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 21529,
+          "decodedBytes": 21532,
+          "wireEstimate": 21529
+        },
+        {
+          "url": "/fonts/source-sans-3-latin-400.woff2",
+          "type": "font",
+          "bucket": "fonts",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 15693,
+          "decodedBytes": 15696,
+          "wireEstimate": 15693
+        },
+        {
+          "url": "/fonts/source-sans-3-latin-600.woff2",
+          "type": "font",
+          "bucket": "fonts",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 15663,
+          "decodedBytes": 15668,
+          "wireEstimate": 15663
+        },
+        {
+          "url": "/?_rsc=l-hniB43Zb3RGES7",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1660,
+          "decodedBytes": 5941,
+          "wireEstimate": 1660
+        },
+        {
+          "url": "/_next/static/chunks/app/page-fc6b8b1ea23f0bc6.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1742,
+          "decodedBytes": 5161,
+          "wireEstimate": 1742
+        },
+        {
+          "url": "/parties?_rsc=l-hniB43Zb3RGES7",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 109,
+          "decodedBytes": 134,
+          "wireEstimate": 109
+        },
+        {
+          "url": "/executive?_rsc=l-hniB43Zb3RGES7",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 112,
+          "decodedBytes": 138,
+          "wireEstimate": 112
+        },
+        {
+          "url": "/elections?_rsc=l-hniB43Zb3RGES7",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 110,
+          "decodedBytes": 138,
+          "wireEstimate": 110
+        },
+        {
+          "url": "/login?_rsc=l-hniB43Zb3RGES7",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1063,
+          "decodedBytes": 3333,
+          "wireEstimate": 1063
+        },
+        {
+          "url": "/_next/static/chunks/app/login/page-c683ebc507068209.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 2227,
+          "decodedBytes": 6628,
+          "wireEstimate": 2227
+        },
+        {
+          "url": "/register?_rsc=l-hniB43Zb3RGES7",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1150,
+          "decodedBytes": 3554,
+          "wireEstimate": 1150
+        },
+        {
+          "url": "/_next/static/chunks/app/register/page-73a50a6c8316fd4d.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 2574,
+          "decodedBytes": 7742,
+          "wireEstimate": 2574
+        },
+        {
+          "url": "/politicians/daria-soren-npc002?_rsc=l-hniB43Zb3RGES7",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 136,
+          "decodedBytes": 191,
+          "wireEstimate": 136
+        },
+        {
+          "url": "/politicians/emmett-grayne?_rsc=l-hniB43Zb3RGES7",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 130,
+          "decodedBytes": 186,
+          "wireEstimate": 130
+        },
+        {
+          "url": "/assembly/bills?_rsc=l-hniB43Zb3RGES7",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 118,
+          "decodedBytes": 152,
+          "wireEstimate": 118
+        },
+        {
+          "url": "/assembly/bills/89a5cd7e-4e3b-425b-9ae8-121f5b99b175?_rsc=l-hniB43Zb3RGES7",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 154,
+          "decodedBytes": 217,
+          "wireEstimate": 154
+        },
+        {
+          "url": "/assembly/bills/ea71ae27-eb6d-4c58-b852-049ac1ec6e13?_rsc=l-hniB43Zb3RGES7",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 154,
+          "decodedBytes": 217,
+          "wireEstimate": 154
+        }
+      ]
+    }
+  ],
+  "idleBrowserRequests": 0
+}

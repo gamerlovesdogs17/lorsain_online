@@ -1,228 +1,159 @@
 # Hosting and Cost Model
 
-> **Phase 0 Planning Document**  
-> Status: Draft | Last updated: December 2026  
-> Related: [TECHNICAL_ARCHITECTURE.md](TECHNICAL_ARCHITECTURE.md) · [PERFORMANCE_AND_BANDWIDTH_SPEC.md](PERFORMANCE_AND_BANDWIDTH_SPEC.md) · [SECURITY_AND_MODERATION.md](SECURITY_AND_MODERATION.md)
+> **Revised December 2026** — small-community invite-only scale; **$25 USD/month hard ceiling**  
+> Related: [TECHNICAL_ARCHITECTURE.md](TECHNICAL_ARCHITECTURE.md) · [OPEN_DESIGN_DECISIONS.md](OPEN_DESIGN_DECISIONS.md) · [PERFORMANCE_AND_BANDWIDTH_SPEC.md](PERFORMANCE_AND_BANDWIDTH_SPEC.md)
 
 ---
 
-## 1. Architecture Sketch
+## 1. Project scale (authoritative for planning)
+
+Lorsain Online is a **private multiplayer** political simulation for a small community known to the stakeholder — not a large commercial platform.
+
+| Assumption | Value |
+|---|---|
+| Regular human players | **20–30** |
+| Simultaneous active players | **10–15** |
+| Canonical political figures | **~530** (NPC-maintained world) |
+| Worlds | **One** persistent world |
+| Access | **Invite-only** initially |
+| Max recurring infra spend | **$25 USD / month** (all services) |
+
+Do **not** provision or purchase infrastructure until stakeholder review. This document is planning only.
+
+---
+
+## 2. Architecture sketch (Render-only preferred)
 
 ```
 ┌─────────────────────────────────────────────────────────┐
-│                          CDN                            │
-│  (static assets, portrait images, geometry files)       │
-└───────────────────┬─────────────────────────────────────┘
-                    │
-┌───────────────────▼─────────────────────────────────────┐
-│              Web Application (Next.js)                  │
-│          Stateless; horizontally scalable               │
+│  Render Starter Web  (Next.js)   ~$7                    │
+│  512 MB · 0.5 CPU · gzip/br · locally hosted assets     │
 └───────────────────┬─────────────────────────────────────┘
                     │
          ┌──────────┴──────────┐
          │                     │
-┌────────▼────────┐   ┌────────▼────────┐
-│  PostgreSQL DB  │   │   Sim Worker    │
-│  (primary)      │   │  (Node process) │
-└─────────────────┘   └─────────────────┘
+┌────────▼────────┐   ┌────────▼────────────────────────┐
+│ Render Basic PG │   │ Sim: Starter Worker ~$7         │
+│ 256 MB · ~$6    │   │  OR Cron-triggered runner (TBD) │
+│ + ~1 GB storage │   │ Postgres claim/lease recovery   │
+└────────┬────────┘   └─────────────────────────────────┘
          │
-┌────────▼────────┐
-│  Object Storage │
-│  (portraits,    │
-│   static files) │
-└─────────────────┘
+┌────────▼──────────────────────────────────────────────┐
+│ Portraits: Render persistent disk ~1 GB (~$0.25)      │
+│            OR PostgreSQL bytea/object table adapter   │
+│ NPC portraits: zero image bytes (CSS defaults)        │
+└───────────────────────────────────────────────────────┘
 ```
 
-**Core principle**: Keep the web application **stateless**. All state lives in Postgres and object storage. This enables horizontal scaling without sticky sessions or shared in-process caches.
+**Principles**
+- Prefer **Render as sole paid provider**.
+- Prefer **PostgreSQL-backed** sessions, queues, rate limits, coordination (no Redis).
+- Prefer **local/static assets** + browser caching; no mandatory CDN vendor.
+- Prefer **invite-only auth** that does not require paid email for initial deploy.
+- Keep provider abstractions thin; avoid multi-cloud complexity.
 
 ---
 
-## 2. Component Breakdown
+## 3. Target Render configuration (do not purchase yet)
 
-### 2.1 Web Application
-
-A single Next.js dyno in Phase 0. Scales horizontally (add dynos) with no code changes — sessions are in DB, caches are in DB/Redis, no in-memory state.
-
-**Recommended hosting platforms** (in cost/simplicity order):
-1. **Railway** — excellent DX, Postgres included, cheap at hobby scale, easy to self-host later.
-2. **Render** — similar DX, slightly less integrated DB.
-3. **Fly.io** — more control, slightly higher ops complexity.
-4. **Vercel** — optimal for pure Next.js DX, but stateful workers and long SSE connections are awkward on serverless functions; use only if sim worker is externalized.
-
-Decision tracked in `OPEN_DESIGN_DECISIONS.md`.
-
-### 2.2 Database (PostgreSQL)
-
-Managed Postgres from the hosting platform where possible — eliminates backup configuration, patch management, and WAL archiving setup.
-
-### 2.3 Sim Worker
-
-A Node.js background process running the simulation tick. On Railway/Render: deploy as a **Worker service** (same repo, different start command). No public HTTP port needed.
-
-### 2.4 Object Storage + CDN
-
-For portrait images and static files:
-- **Cloudflare R2 + CDN**: Zero egress fees; Cloudflare CDN included; best cost at any scale. Recommended.
-- **AWS S3 + CloudFront**: Higher egress cost; more mature ecosystem.
-- **Bunny.net**: Cheap egress; simpler setup than AWS.
-
-Decision tracked in `OPEN_DESIGN_DECISIONS.md`.
-
----
-
-## 3. Storage Estimates
-
-### 3.1 Portrait Storage Per Player
-
-Assumptions:
-- Average player uploads 1 portrait per politician.
-- Average 2 politicians per active player.
-- 3 variants per portrait: 80w (5 KB) + 200w (15 KB) + 400w (40 KB) = 60 KB per portrait.
-- Keep 2 historical portrait sets per politician (current + 1 prior) = 120 KB per politician.
-
-| Active Players | Politicians | Storage (portraits only) |
+| Component | Plan | Est. monthly |
 |---|---|---|
-| 50 | 100 | ~12 MB |
-| 500 | 1,000 | ~120 MB |
-| 5,000 | 10,000 | ~1.2 GB |
+| Hobby workspace | $0 | $0 |
+| Starter web service | $7 | $7.00 |
+| Starter simulation worker | $7 | $7.00 |
+| Basic managed PostgreSQL (256 MB) | $6 | $6.00 |
+| ~1 GB database storage | ~$0.30 | $0.30 |
+| ~1 GB persistent portrait disk | ~$0.25 | $0.25 |
+| **Estimated fixed total** | | **~$20.55** |
 
-**NPC portraits**: 0 bytes. CSS only.
+Headroom under $25: ~$4.45 for storage growth / overages.
 
-### 3.2 Database Storage
+### 3.1 Cron-only worker alternative (investigate)
 
-| Component | Per Player Estimate | 50 Players | 500 Players | 5,000 Players |
-|---|---|---|---|---|
-| Account + politician rows | ~10 KB | 500 KB | 5 MB | 50 MB |
-| Audit log (1 yr activity) | ~500 KB | 25 MB | 250 MB | 2.5 GB |
-| Messages (1 yr) | ~200 KB | 10 MB | 100 MB | 1 GB |
-| Elections + votes | ~100 KB | 5 MB | 50 MB | 500 MB |
-| **Total DB estimate** | | **~40 MB** | **~400 MB** | **~4 GB** |
+Replace the always-on Starter worker ($7) with **Render Cron Jobs** that invoke a short-lived worker process (or authenticated HTTP tick endpoint) on a schedule aligned to the daily tick.
 
-The audit log dominates at scale. Partition the `audit_log` table by month and archive old partitions to cold storage if DB costs become a concern.
+| Requirement | How Cron mode must satisfy it |
+|---|---|
+| Timely institutional resolution | Cron cadence ≤ institutional deadlines (daily tick + vote close windows); overdue work drained on each run |
+| Deterministic scheduling | World clock / `nextTickDueAt` remains source of truth; Cron only wakes a runner |
+| Persistence | All claims, tallies, and effects already in Postgres |
+| Restart recovery | Existing claim/lease + stale reclaim paths; Cron run is idempotent |
+| Cost | Potentially **$0–few dollars** vs $7 always-on |
 
----
+**Risks**: Cron jitter; missed near-deadline vote resolution if interval too coarse; cold start latency.  
+**Decision (provisional, Phase 3)**: Benchmarks show workloads fit the 512 MB / 0.5 CPU envelope with headroom. **Launch with Starter worker ($7)** for simplest timely institutional drain. Cron remains a validated cost-down path (≤15–30 min cadence + daily tick) that can drop recurring cost toward ~$13.55/mo without Redis/R2. Tracked as **OD-001b**.
 
-## 4. Bandwidth Estimates
-
-### 4.1 Portrait Egress
-
-Assumptions per active player per session:
-- 1 profile page load: 40 KB (400w portrait).
-- 10 list views with 10 politicians each: 10 × 10 × 5 KB (80w) = 500 KB.
-- NPC portraits: 0 KB.
-- Assume 50% of list politicians are NPCs → 250 KB for portraits per session.
-- Average session length: 30 minutes; 1 session/day.
-
-| Active Players | Daily Portrait Egress | Monthly |
-|---|---|---|
-| 50 | ~15 MB | ~450 MB |
-| 500 | ~150 MB | ~4.5 GB |
-| 5,000 | ~1.5 GB | ~45 GB |
-
-### 4.2 API Egress
-
-Average API payload per active session: ~2 MB (pages of data, game state, notifications).
-
-| Active Players | Daily API Egress | Monthly |
-|---|---|---|
-| 50 | ~100 MB | ~3 GB |
-| 500 | ~1 GB | ~30 GB |
-| 5,000 | ~10 GB | ~300 GB |
-
-**Cloudflare R2 egress is free** when served via Cloudflare CDN — portrait egress cost would be $0.
+Do **not** purchase either option until stakeholder review.
 
 ---
 
-## 5. Cost Estimates by Scale
+## 4. What we deliberately do **not** require for initial deploy
 
-All figures are **approximate monthly USD** and assume Cloudflare R2 for object storage. These are order-of-magnitude estimates, not quotes.
-
-### 5.1 50 Active Players (Hobby / Alpha)
-
-| Component | Service | Est. Monthly Cost |
-|---|---|---|
-| Web app (1 dyno) | Railway Hobby | $5–10 |
-| PostgreSQL (1 GB) | Railway Postgres | $5–10 |
-| Sim worker (always-on) | Railway Worker | $5 |
-| Object storage (12 MB) | Cloudflare R2 | $0 (free tier: 10 GB) |
-| CDN egress | Cloudflare | $0 (free tier) |
-| Email (verification, reset) | Resend free tier | $0 |
-| **Total** | | **~$15–25/mo** |
-
-### 5.2 500 Active Players (Beta / Early Launch)
-
-| Component | Service | Est. Monthly Cost |
-|---|---|---|
-| Web app (1–2 dynos) | Railway Pro | $20–40 |
-| PostgreSQL (5 GB + backup) | Railway Postgres | $20–30 |
-| Sim worker | Railway Worker | $10 |
-| Object storage (120 MB) | Cloudflare R2 | $0 (< 10 GB) |
-| CDN egress | Cloudflare | $0 |
-| Email (5K sends/mo) | Resend paid | $5 |
-| Monitoring (error tracking) | Sentry free tier | $0 |
-| **Total** | | **~$55–85/mo** |
-
-### 5.3 5,000 Active Players (Growth)
-
-| Component | Service | Est. Monthly Cost |
-|---|---|---|
-| Web app (3–5 dynos) | Railway Pro / Fly.io | $80–150 |
-| PostgreSQL (10 GB primary + replica) | Railway / RDS t3.medium | $80–120 |
-| Sim worker (2 instances) | Railway Worker | $20 |
-| Object storage (1.2 GB) | Cloudflare R2 | ~$2 |
-| CDN egress | Cloudflare | $0 (R2 egress free) |
-| Email (50K sends/mo) | Resend paid | $20 |
-| Redis (sessions + rate limiting) | Railway Redis | $10–20 |
-| Monitoring | Sentry Team | $26 |
-| **Total** | | **~$240–360/mo** |
-
-### 5.4 Cost per Player Summary
-
-| Scale | Monthly Cost | Per-Player Cost |
-|---|---|---|
-| 50 players | ~$20 | ~$0.40 |
-| 500 players | ~$70 | ~$0.14 |
-| 5,000 players | ~$300 | ~$0.06 |
-
-Good economies of scale — fixed infrastructure costs spread across more players.
+| Service | Status |
+|---|---|
+| Cloudflare R2 / paid CDN | **Not required** — Render disk or PG-backed portraits + local/static assets |
+| Redis | **Not required** — Postgres queues/sessions/rate limits |
+| Paid email (Resend etc.) | **Not required** for invite-only mode; keep as **optional** transport |
+| Paid monitoring (Sentry Team etc.) | **Not required** |
+| Multi-region / replicas | **Not required** |
 
 ---
 
-## 6. Cost Uncertainty Notes
+## 5. Storage estimates (20–30 humans)
 
-The estimates above carry significant uncertainty. Key unknowns:
+| Component | Estimate |
+|---|---|
+| Accounts + politicians (humans + 530 NPCs) | tens of MB |
+| Messages / notifications (1 yr) | < 100 MB |
+| Elections / ballots / legislature | < 200 MB |
+| Portraits (humans only; 3 WebP variants) | ≪ 1 GB |
+| Audit / history (partitioned) | grow carefully; archive policy required |
 
-1. **NPC simulation intensity**: If the sim worker runs complex AI for thousands of NPCs every tick, CPU costs could dominate. The initial estimate assumes lightweight NPC logic.
-2. **Player engagement (session length)**: Highly engaged players generate more API traffic than assumed.
-3. **Message volume**: If messaging is a core feature with high volume, storage and egress grow faster.
-4. **Portrait churn**: Players who frequently re-upload portraits increase storage and CDN invalidation costs.
-5. **Hosting platform pricing changes**: Railway, Render, Fly.io all have changed pricing in the past. Lock in a plan or build in platform portability.
-6. **Audit log growth**: At 5,000 players, the audit log at 500 KB/player/year = 2.5 GB/year. This is manageable in Postgres at this scale but plan for archival.
-7. **Email cost**: If notifications are sent via email (not just in-app), email volume grows 10–50× and Resend costs increase accordingly.
-
----
-
-## 7. Cost Control Mechanisms
-
-- **Portrait CDN**: Use Cloudflare R2 from day one — zero egress fees are a significant saving.
-- **NPC portraits**: Zero image bytes for NPCs eliminates a large egress category.
-- **ETag caching**: Proper caching (see [PERFORMANCE_AND_BANDWIDTH_SPEC.md §3.3](PERFORMANCE_AND_BANDWIDTH_SPEC.md)) keeps API egress low by preventing redundant data transfers.
-- **Audit log partitioning**: Archive old partitions to cheaper cold storage (e.g., Cloudflare R2 as cold tier) after 6 months.
-- **Data-saving mode**: Players who opt in generate less egress (see [PERFORMANCE_AND_BANDWIDTH_SPEC.md §7](PERFORMANCE_AND_BANDWIDTH_SPEC.md)).
-- **Monitor before scaling**: Add a second dyno only when p95 response time exceeds 500 ms, not preemptively.
+**NPC portraits**: 0 bytes.
 
 ---
 
-## 8. Local Development Cost
+## 6. Auth modes
 
-$0. Docker Compose runs Postgres and all services locally. No cloud services required during development. See [TECHNICAL_ARCHITECTURE.md §8](TECHNICAL_ARCHITECTURE.md).
+| Mode | Use | Email required? |
+|---|---|---|
+| **Invite-only (preferred initial)** | Stakeholder issues single-use invite tokens; account activates via token + password; recovery via stakeholder/admin-issued recovery token | **No** external email |
+| **Email optional** | Existing Resend/console transports remain for deployments that configure them | Yes, if enabled |
+
+Invite-only must preserve: hashed passwords (argon2id), session security, CSRF/same-site cookies, rate limits, no weak “shared password” schemes.
 
 ---
 
-## 9. Open Decisions
+## 7. Resource envelopes for local benchmarks
 
-Tracked in `OPEN_DESIGN_DECISIONS.md`:
-- Hosting platform selection (Railway vs Render vs Fly.io vs Vercel + external worker).
-- Object storage provider (Cloudflare R2 vs AWS S3 vs Bunny.net).
-- Whether to provision Redis from day one or start with Postgres-backed sessions and queues.
-- Email provider (Resend vs Postmark vs AWS SES).
+Approximate Render Starter / Basic limits during development benchmarks:
+
+| Process | RAM | CPU |
+|---|---|---|
+| Web | 512 MB | 0.5 |
+| Worker | 512 MB | 0.5 |
+| PostgreSQL | 256 MB | 0.1 |
+
+Optimize queries, pool sizes (`DB_POOL_MAX`), NPC batching, history growth, and JS/API sizes **before** recommending any additional paid service.
+
+---
+
+## 8. Cost control checklist (continuous)
+
+- Cap DB pool sizes to fit 256 MB Postgres.
+- Prefer Cron or low-duty worker wakeups over busy-polling.
+- Batch NPC legislative/executive evaluations.
+- Keep portrait variants small; never fetch NPC portrait images.
+- Subset fonts; compress production responses.
+- Partition / prune high-growth history tables.
+- Measure cold/warm transfer; investigate regressions vs Phase 1 baselines.
+
+---
+
+## 9. Open decisions
+
+See [OPEN_DESIGN_DECISIONS.md](OPEN_DESIGN_DECISIONS.md):
+- **OD-001** Render sole provider (provisional).
+- **OD-001b** Always-on worker vs Cron.
+- **OD-002** Portrait storage: Render disk vs PG adapter (not R2).
+- **OD-004** Invite-only vs optional email transports.

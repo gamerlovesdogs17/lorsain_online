@@ -1,0 +1,197 @@
+{
+  "capturedAt": "2026-12-12T13:40:19.015Z",
+  "envelopes": {
+    "web": {
+      "ramMb": 512,
+      "cpu": 0.5
+    },
+    "worker": {
+      "ramMb": 512,
+      "cpu": 0.5
+    },
+    "postgres": {
+      "ramMb": 256,
+      "cpu": 0.1
+    }
+  },
+  "poolMax": 3,
+  "samples": [
+    {
+      "label": "db_size",
+      "ms": 177,
+      "before": {
+        "rssMb": 58.6,
+        "heapUsedMb": 6.1,
+        "externalMb": 2.2
+      },
+      "after": {
+        "rssMb": 59.4,
+        "heapUsedMb": 7,
+        "externalMb": 2.2
+      },
+      "result": {
+        "bytes": "20151319",
+        "pretty": "19 MB"
+      }
+    },
+    {
+      "label": "table_sizes",
+      "ms": 81.2,
+      "before": {
+        "rssMb": 59.4,
+        "heapUsedMb": 7,
+        "externalMb": 2.2
+      },
+      "after": {
+        "rssMb": 59.5,
+        "heapUsedMb": 7.7,
+        "externalMb": 2.2
+      },
+      "result": [
+        {
+          "table": "legislative_ballots",
+          "bytes": "4292608"
+        },
+        {
+          "table": "election_electorates",
+          "bytes": "1679360"
+        },
+        {
+          "table": "politicians",
+          "bytes": "794624"
+        },
+        {
+          "table": "campaign_action_log",
+          "bytes": "466944"
+        },
+        {
+          "table": "politician_action_allowances",
+          "bytes": "311296"
+        },
+        {
+          "table": "assembly_seats",
+          "bytes": "245760"
+        },
+        {
+          "table": "party_memberships",
+          "bytes": "188416"
+        },
+        {
+          "table": "office_holders",
+          "bytes": "131072"
+        },
+        {
+          "table": "accounts",
+          "bytes": "122880"
+        },
+        {
+          "table": "candidacies",
+          "bytes": "106496"
+        },
+        {
+          "table": "bills",
+          "bytes": "90112"
+        },
+        {
+          "table": "elections",
+          "bytes": "81920"
+        },
+        {
+          "table": "bill_versions",
+          "bytes": "81920"
+        },
+        {
+          "table": "legislative_votes",
+          "bytes": "73728"
+        },
+        {
+          "table": "parties",
+          "bytes": "65536"
+        }
+      ]
+    },
+    {
+      "label": "assembly_seat_query",
+      "ms": 1.8,
+      "before": {
+        "rssMb": 59.5,
+        "heapUsedMb": 7,
+        "externalMb": 2.2
+      },
+      "after": {
+        "rssMb": 59.5,
+        "heapUsedMb": 7.6,
+        "externalMb": 2.2
+      },
+      "result": {
+        "parties": 8,
+        "seats": 390
+      }
+    },
+    {
+      "label": "presidential_rcv_resolve_fixture",
+      "ms": 4.6,
+      "before": {
+        "rssMb": 59.5,
+        "heapUsedMb": 7.6,
+        "externalMb": 2.2
+      },
+      "after": {
+        "rssMb": 62.7,
+        "heapUsedMb": 7.1,
+        "externalMb": 2.2
+      },
+      "result": {
+        "winner": "A",
+        "rounds": 4
+      }
+    },
+    {
+      "label": "npc_batch_affinity_sample",
+      "ms": 2.3,
+      "before": {
+        "rssMb": 62.7,
+        "heapUsedMb": 7.1,
+        "externalMb": 2.2
+      },
+      "after": {
+        "rssMb": 63.4,
+        "heapUsedMb": 7.7,
+        "externalMb": 2.2
+      },
+      "result": {
+        "npcCount": 534,
+        "sample": 50
+      }
+    },
+    {
+      "label": "history_growth_snapshot",
+      "ms": 5,
+      "before": {
+        "rssMb": 63.4,
+        "heapUsedMb": 7.7,
+        "externalMb": 2.2
+      },
+      "after": {
+        "rssMb": 64.4,
+        "heapUsedMb": 7.2,
+        "externalMb": 2.2
+      },
+      "result": {
+        "seat_history": 64,
+        "campaign_log": 842,
+        "bills": 42,
+        "pres_terms": 4,
+        "cabinet": 2
+      }
+    }
+  ],
+  "summary": {
+    "peakRssMb": 64.4,
+    "under512MbHeapProcess": true,
+    "dbPretty": "19 MB",
+    "dbBytes": 20151319,
+    "rcvMs": 4.6,
+    "classification": "PASS"
+  }
+}

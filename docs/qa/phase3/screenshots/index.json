@@ -1,0 +1,53 @@
+{
+  "base": "http://127.0.0.1:3012",
+  "results": [
+    {
+      "key": "executive-office",
+      "status": 200,
+      "file": "C:\\Users\\zydlo\\OneDrive\\Desktop\\lorsain_online\\docs\\qa\\phase3\\screenshots\\executive-office-desktop.png",
+      "ok": true
+    },
+    {
+      "key": "cabinet",
+      "status": 200,
+      "file": "C:\\Users\\zydlo\\OneDrive\\Desktop\\lorsain_online\\docs\\qa\\phase3\\screenshots\\cabinet-desktop.png",
+      "ok": true
+    },
+    {
+      "key": "programme",
+      "status": 200,
+      "file": "C:\\Users\\zydlo\\OneDrive\\Desktop\\lorsain_online\\docs\\qa\\phase3\\screenshots\\programme-desktop.png",
+      "ok": true
+    },
+    {
+      "key": "coalition",
+      "status": 200,
+      "file": "C:\\Users\\zydlo\\OneDrive\\Desktop\\lorsain_online\\docs\\qa\\phase3\\screenshots\\coalition-desktop.png",
+      "ok": true
+    },
+    {
+      "key": "campaigns",
+      "status": 200,
+      "file": "C:\\Users\\zydlo\\OneDrive\\Desktop\\lorsain_online\\docs\\qa\\phase3\\screenshots\\campaigns-desktop.png",
+      "ok": true
+    },
+    {
+      "key": "succession",
+      "status": 200,
+      "file": "C:\\Users\\zydlo\\OneDrive\\Desktop\\lorsain_online\\docs\\qa\\phase3\\screenshots\\succession-desktop.png",
+      "ok": true
+    },
+    {
+      "key": "ministry-finance",
+      "status": 200,
+      "file": "C:\\Users\\zydlo\\OneDrive\\Desktop\\lorsain_online\\docs\\qa\\phase3\\screenshots\\ministry-finance-desktop.png",
+      "ok": true
+    },
+    {
+      "key": "assembly-chamber",
+      "status": 200,
+      "file": "C:\\Users\\zydlo\\OneDrive\\Desktop\\lorsain_online\\docs\\qa\\phase3\\screenshots\\assembly-chamber-desktop.png",
+      "ok": true
+    }
+  ]
+}

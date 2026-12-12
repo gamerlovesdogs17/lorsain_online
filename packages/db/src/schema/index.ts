@@ -9,3 +9,4 @@ export * from "./communications";
 export * from "./politics";
 export * from "./assembly";
 export * from "./legislature";
+export * from "./executive";

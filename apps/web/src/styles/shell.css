@@ -245,3 +245,208 @@
 @media (max-width: 699px) {
   .lo-bill-nav { gap: 0.45rem 0.65rem; }
 }
+
+/* Executive — Concept D institutional composition (gazette / folio, not card dashboards) */
+.lo-exec-subnav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1rem;
+  margin: 0 0 1.5rem;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid var(--color-border);
+}
+.lo-exec-subnav a {
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  text-decoration: none;
+  padding: 2px 0;
+  border-bottom: 2px solid transparent;
+}
+.lo-exec-subnav a:hover,
+.lo-exec-subnav a[aria-current="page"] {
+  color: var(--color-accent);
+  text-decoration: none;
+  border-bottom-color: var(--color-accent);
+}
+.lo-exec-masthead {
+  padding: 4px 0 28px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--color-border);
+}
+.lo-exec-office-label {
+  margin: 0;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+.lo-exec-president-name {
+  font-family: var(--font-serif);
+  font-size: clamp(1.75rem, 3.2vw, 2.55rem);
+  font-weight: 600;
+  line-height: 1.12;
+  margin: 8px 0 10px;
+}
+.lo-exec-president-name a { color: inherit; text-decoration: none; }
+.lo-exec-president-name a:hover { color: var(--color-accent); }
+.lo-exec-termline {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+  max-width: 42rem;
+}
+.lo-exec-rule {
+  width: 52px;
+  height: 2px;
+  background: var(--color-accent);
+  margin: 16px 0 0;
+}
+.lo-exec-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(240px, 0.88fr);
+  gap: var(--space-6);
+  align-items: start;
+}
+.lo-exec-panel {
+  padding: 6px 0 22px;
+  border-bottom: 1px solid var(--color-border-fine);
+}
+.lo-exec-panel:last-child { border-bottom: 0; }
+.lo-exec-panel-title {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  margin: 0 0 12px;
+}
+.lo-exec-lede {
+  margin: 0 0 14px;
+  font-size: 0.95rem;
+  color: var(--color-text-secondary);
+  max-width: 40rem;
+}
+.lo-exec-constitution {
+  margin: 0;
+  padding: 2px 0 2px 14px;
+  border-left: 2px solid var(--color-accent);
+  font-family: var(--font-serif);
+  font-size: 0.98rem;
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+}
+.lo-exec-folio {
+  padding: 6px 0 10px;
+}
+.lo-exec-folio-kicker {
+  margin: 0 0 4px;
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+  font-weight: 700;
+}
+.lo-exec-ledger {
+  display: grid;
+  gap: 0;
+}
+.lo-exec-ledger-head,
+.lo-exec-ledger-row {
+  display: grid;
+  grid-template-columns: minmax(140px, 0.95fr) minmax(0, 1.45fr) minmax(108px, 0.55fr);
+  gap: 12px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--color-border-fine);
+  align-items: baseline;
+}
+.lo-exec-ledger-head {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  padding-top: 0;
+}
+.lo-exec-ledger-row a {
+  font-weight: 600;
+  color: var(--color-text-primary);
+  text-decoration: none;
+}
+.lo-exec-ledger-row a:hover { color: var(--color-accent); }
+.lo-exec-portfolio {
+  font-family: var(--font-serif);
+  font-size: 1.02rem;
+}
+.lo-exec-meta { font-size: 0.8rem; color: var(--color-text-muted); }
+.lo-exec-vacant {
+  font-style: italic;
+  color: var(--color-text-muted);
+}
+.lo-exec-order {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  counter-reset: exec-line;
+}
+.lo-exec-order li {
+  counter-increment: exec-line;
+  display: grid;
+  grid-template-columns: 1.6rem minmax(0, 1fr);
+  gap: 10px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--color-border-fine);
+}
+.lo-exec-order li::before {
+  content: counter(exec-line);
+  font-family: var(--font-serif);
+  color: var(--color-accent);
+  font-weight: 600;
+}
+.lo-exec-order-office {
+  display: block;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  font-weight: 700;
+  margin-bottom: 2px;
+}
+.lo-rcv-rounds { margin: 8px 0 0; }
+.lo-rcv-round {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  gap: 10px 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--color-border-fine);
+}
+.lo-rcv-round-n {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+  padding-top: 3px;
+}
+.lo-exec-levers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 0;
+}
+.lo-exec-lever {
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
+  padding: 3px 8px;
+  border: 1px solid var(--color-border);
+  color: var(--color-text-secondary);
+  background: var(--color-bg-sunken);
+}
+@media (max-width: 839px) {
+  .lo-exec-grid { grid-template-columns: 1fr; }
+  .lo-exec-ledger-head, .lo-exec-ledger-row { grid-template-columns: 1fr; gap: 2px; }
+  .lo-rcv-round { grid-template-columns: 1fr; }
+}

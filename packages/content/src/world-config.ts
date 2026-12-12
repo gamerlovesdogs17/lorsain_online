@@ -77,6 +77,14 @@ export const WORLD_CONFIG = {
      */
     openVoteWindowRealHours: 36,
     electionResultsPublishDelayRealHours: 1,
+    /**
+     * Canon: President formally assumes office on January 20 following election
+     * (CR-008). In-game month index 1 = January under scenario calendar.
+     */
+    presidentialAssumptionMonth: 1 as const,
+    presidentialAssumptionDay: 20 as const,
+    /** Maximum consecutive elected presidential terms (Phase 3). */
+    presidentialTermLimit: 2 as const,
   },
 
   /**

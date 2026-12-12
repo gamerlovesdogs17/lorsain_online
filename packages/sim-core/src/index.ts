@@ -18,6 +18,7 @@ export {
   ticksUntilGameDate,
   isInstitutionalWindowOpen,
   nextScheduledTickAfter,
+  nextPresidentialAssumption,
   addRealDaysIso,
   addRealHoursIso,
   type TimeDomain,
@@ -36,6 +37,13 @@ export {
   type ExactStvResult,
   type ExactStvOptions,
 } from "./stv";
+export {
+  countRcv,
+  countRcvExact,
+  type RcvBallot,
+  type RcvInput,
+  type RcvResult,
+} from "./rcv";
 export {
   applyCampaignEffect,
   generateHiddenBallots,

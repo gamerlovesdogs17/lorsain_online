@@ -18,14 +18,17 @@ import {
   elections,
   officeHolders,
   parties,
+  worldState,
 } from "../schema";
 import {
   countStv,
+  countRcv,
   generateHiddenBallots,
   normalizeSupport,
   pollFromHidden,
   type ElectorateState,
 } from "@lorsain/sim-core";
+import { recordPresidentialElectionOutcome } from "./executive-authoritative";
 
 export type ResolveElectionResult =
   | { ok: true; electionId: string; elected: string[]; alreadyResolved?: boolean }
@@ -157,8 +160,12 @@ export async function resolveElectionAuthoritative(
     const support = { ...state.support };
     for (const id of order) support[id] = support[id] ?? 0.05;
     const normalized = { ...state, support: normalizeSupport(support) };
-    const ballots = generateHiddenBallots(normalized, order, 2000);
-    const result = countStv({ seats: windows.seats, ballots, candidateOrder: order });
+    const isPresidential = claimed[0].electionType === "presidential_rcv";
+    const ballotN = isPresidential ? 5000 : 2000;
+    const ballots = generateHiddenBallots(normalized, order, ballotN);
+    const result = isPresidential
+      ? countRcv({ ballots, candidateOrder: order })
+      : countStv({ seats: windows.seats, ballots, candidateOrder: order });
     const poll = pollFromHidden(normalized, order);
 
     // --- Single institutional finalization transaction ---
@@ -169,6 +176,7 @@ export async function resolveElectionAuthoritative(
         throw new Error(`injected_failure_after_write_${writeStep}`);
       }
     };
+    const finishAt = new Date();
 
     await db.transaction(async (tx) => {
       // Re-verify claim still ours and unresolved
@@ -216,7 +224,6 @@ export async function resolveElectionAuthoritative(
         }
       }
 
-      const finishAt = new Date();
       const constituencyId = claimed[0].constituencyId;
 
       if (constituencyId && result.elected.length > 0) {
@@ -336,7 +343,9 @@ export async function resolveElectionAuthoritative(
             bump();
           }
         }
-      } else if (claimed[0].officeId) {
+      } else if (claimed[0].officeId && !isPresidential) {
+        // Non-presidential single-office elections assume immediately.
+        // Presidential RCV defers assumption to January 20 via presidential_terms.
         await tx
           .update(officeHolders)
           .set({ vacatedAt: finishAt })
@@ -364,8 +373,10 @@ export async function resolveElectionAuthoritative(
           countingClaimedBy: null,
           countingLeaseUntil: null,
           resultSummary: {
+            method: isPresidential ? "presidential_rcv" : "assembly_stv",
             quota: result.quota,
             elected: result.elected,
+            winner: isPresidential ? (result.elected[0] ?? null) : undefined,
             rounds: result.rounds.slice(0, 40),
             finalTallies: result.finalTallies,
             finalPoll: poll.shares,
@@ -379,6 +390,17 @@ export async function resolveElectionAuthoritative(
         .where(eq(elections.id, electionId));
       bump();
     });
+
+    if (isPresidential && result.elected[0]) {
+      const ws = await db.select({ gameDate: worldState.gameDate }).from(worldState).limit(1);
+      const gameDateIso = ws[0]?.gameDate ?? finishAt.toISOString().slice(0, 10);
+      await recordPresidentialElectionOutcome(db, {
+        electionId,
+        winnerId: result.elected[0],
+        electedAt: finishAt,
+        gameDateIso,
+      });
+    }
 
     return { ok: true, electionId, elected: result.elected };
   } catch (err) {

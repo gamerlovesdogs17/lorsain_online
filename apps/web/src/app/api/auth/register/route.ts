@@ -6,6 +6,17 @@ import { getDb } from "@/lib/db";
 import { hashPassword } from "@/lib/password";
 import { createSession } from "@/lib/auth-session";
 import { isDevAutoVerifyEnabled, issueEmailVerification } from "@/lib/email/verification";
+import {
+  activateAccountWithoutEmail,
+  consumeInvite,
+  getAuthMode,
+  isInviteOnlyMode,
+} from "@/lib/auth/invite-mode";
+import { z } from "zod";
+
+const InviteRegisterSchema = RegisterSchema.extend({
+  inviteToken: z.string().min(16).max(200),
+});
 
 export async function POST(request: Request) {
   let body: unknown;
@@ -15,26 +26,47 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
   }
 
-  const parsed = RegisterSchema.safeParse(body);
+  const authMode = getAuthMode();
+  const inviteMode = isInviteOnlyMode();
+  const parsed = inviteMode
+    ? InviteRegisterSchema.safeParse(body)
+    : RegisterSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(
-      { error: "Validation failed", issues: parsed.error.flatten() },
+      {
+        error: inviteMode
+          ? "Invite token and account details required"
+          : "Validation failed",
+        issues: parsed.error.flatten(),
+      },
       { status: 400 },
     );
   }
 
   const { username, email, password } = parsed.data;
+  const inviteToken =
+    "inviteToken" in parsed.data ? (parsed.data as { inviteToken?: string }).inviteToken : undefined;
   const normalizedEmail = email.trim().toLowerCase();
 
-  // Hard guard: never auto-verify in production (flag is ignored even if set in .env)
+  // Hard guard: never auto-verify via AUTH_DEV_AUTO_VERIFY in production
   if (process.env.NODE_ENV === "production" && process.env.AUTH_DEV_AUTO_VERIFY === "true") {
     console.error(
-      "AUTH_DEV_AUTO_VERIFY is set but ignored in production — email verification is required",
+      "AUTH_DEV_AUTO_VERIFY is set but ignored in production — use invite mode or email verification",
     );
   }
 
   try {
     const db = getDb();
+
+    if (inviteMode) {
+      if (!inviteToken) {
+        return NextResponse.json({ error: "Invite token required" }, { status: 400 });
+      }
+      const consumed = await consumeInvite(db, inviteToken);
+      if (!consumed.ok) {
+        return NextResponse.json({ error: consumed.error }, { status: 403 });
+      }
+    }
 
     const existing = await db
       .select({ id: accounts.id })
@@ -54,7 +86,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Username taken" }, { status: 409 });
     }
 
-    const autoVerify = isDevAutoVerifyEnabled();
+    const autoVerify = inviteMode || isDevAutoVerifyEnabled();
     const passwordHash = await hashPassword(password);
     const inserted = await db
       .insert(accounts)
@@ -76,12 +108,16 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Could not create account" }, { status: 500 });
     }
 
-    if (!autoVerify) {
+    if (inviteMode && !account.emailVerified) {
+      await activateAccountWithoutEmail(db, account.id);
+      account.emailVerified = true;
+    }
+
+    if (!autoVerify && authMode === "email") {
       try {
         await issueEmailVerification(account.id, account.email, account.username);
       } catch (err) {
         console.error("verification email failed", err);
-        // Account exists; client can request resend
       }
     }
 
@@ -98,6 +134,7 @@ export async function POST(request: Request) {
           emailVerified: account.emailVerified,
         },
         verificationRequired: !account.emailVerified,
+        authMode,
       },
       { status: 201 },
     );

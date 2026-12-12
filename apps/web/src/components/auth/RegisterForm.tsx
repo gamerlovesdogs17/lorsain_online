@@ -1,11 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 
-export function RegisterForm() {
+export function RegisterForm({ inviteOnly = false }: { inviteOnly?: boolean }) {
   const router = useRouter();
+  const search = useSearchParams();
+  const presetInvite = search.get("invite") ?? "";
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
@@ -14,11 +16,14 @@ export function RegisterForm() {
     setError(null);
     setPending(true);
     const fd = new FormData(e.currentTarget);
-    const payload = {
+    const payload: Record<string, string> = {
       username: String(fd.get("username") ?? ""),
       email: String(fd.get("email") ?? ""),
       password: String(fd.get("password") ?? ""),
     };
+    if (inviteOnly) {
+      payload.inviteToken = String(fd.get("inviteToken") ?? "");
+    }
 
     try {
       const res = await fetch("/api/auth/register", {
@@ -46,6 +51,20 @@ export function RegisterForm() {
 
   return (
     <form className="lo-form" onSubmit={onSubmit} noValidate>
+      {inviteOnly ? (
+        <label className="lo-field">
+          <span>Invite token</span>
+          <input
+            name="inviteToken"
+            required
+            minLength={16}
+            defaultValue={presetInvite}
+            autoComplete="off"
+            spellCheck={false}
+          />
+          <span className="lo-field-hint">Provided by the community host. Email delivery is not required.</span>
+        </label>
+      ) : null}
       <label className="lo-field">
         <span>Username</span>
         <input name="username" autoComplete="username" required minLength={3} maxLength={32} pattern="[A-Za-z0-9_]+" />
@@ -53,6 +72,11 @@ export function RegisterForm() {
       <label className="lo-field">
         <span>Email</span>
         <input name="email" type="email" autoComplete="email" required />
+        <span className="lo-field-hint">
+          {inviteOnly
+            ? "Used for account identity and optional recovery — not verified by external mail in invite mode."
+            : "You will receive a verification link."}
+        </span>
       </label>
       <label className="lo-field">
         <span>Password</span>

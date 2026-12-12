@@ -57,7 +57,7 @@ Status values: **OPEN** (not yet corrected) · **IN_PROGRESS** (correction start
 | **Discrepancy** | Phase 3 planning document describes a parliamentary PM system that does not exist in Terena. |
 | **Required correction** | Rewrite Phase 3 in IMPLEMENTATION_ROADMAP.md to describe the canonical presidential executive: President appoints/dismisses ministers directly (no PM layer), legislative majority through coalition/confidence-and-supply, individual censure, bill signature/veto. Remove all PM references from Phase 3. |
 | **Tests** | No code exists yet; test requirement applies when Phase 3 is implemented. |
-| **Status** | **FIXED** — Phase 3 roadmap describes presidential executive only; no PM layer. |
+| **Status** | **FIXED** — Phase 3 roadmap + `executive-authoritative` services: President appoints/dismisses ministers; no PM; no government-wide confidence motions. |
 
 ---
 
@@ -79,11 +79,11 @@ Status values: **OPEN** (not yet corrected) · **IN_PROGRESS** (correction start
 | Field | Detail |
 |---|---|
 | **Source** | MULTIPLAYER_GAME_DESIGN.md §9.1 — President appoints ministers. §9.2 — "If the President is a human player, they appoint human or NPC politicians as ministers." |
-| **MP Implementation** | No Phase 3 code yet. TURN_ENGINE_DESIGN.md §5 table still contains the row "Cabinet appointment by PM — Immediate" (PM is wrong). |
-| **Discrepancy** | TURN_ENGINE_DESIGN.md incorrectly attributes cabinet appointment to a PM. |
-| **Required correction** | Update TURN_ENGINE_DESIGN.md §5 row to "Cabinet appointment by **President** — Immediate." When Phase 3 is implemented, `cabinet_appointment` command must be issued by `PRESIDENT` role, not `PM`. |
-| **Tests** | Phase 3 implementation must include a permission test: only the President (or NPC shadow) may appoint/dismiss ministers. |
-| **Status** | **OPEN** |
+| **MP Implementation** | TURN_ENGINE_DESIGN.md corrected to President. Phase 3 implements `cabinet_appointment` / dismissal under President authority only. |
+| **Discrepancy** | None remaining in planning docs. |
+| **Required correction** | Done for docs; Phase 3 code must enforce President-only permission. |
+| **Tests** | Phase 3 permission test: only the President (or NPC shadow) may appoint/dismiss ministers. |
+| **Status** | **FIXED** — `appointMinister` / `dismissMinister` enforce sitting President only (`executive.integrity.test.ts`). |
 
 ---
 
@@ -92,11 +92,11 @@ Status values: **OPEN** (not yet corrected) · **IN_PROGRESS** (correction start
 | Field | Detail |
 |---|---|
 | **Source** | MULTIPLAYER_GAME_DESIGN.md §9.3 — "Assembly members may table **ministerial censure** or related confidence instruments consistent with Terena constitutional rules." Individual censure can force resignations without toppling the full government. |
-| **MP Implementation** | No Phase 3 code. The original Phase 3 roadmap described a full parliamentary confidence motion (vote of no confidence in government) but did not distinguish individual ministerial censure. |
-| **Discrepancy** | Individual ministerial censure (against a single minister, not the full executive) is a canonical instrument that was absent from Phase 3 planning. |
-| **Required correction** | Phase 3 roadmap must explicitly include individual ministerial censure as a distinct gameplay action from a full executive confidence motion. |
-| **Tests** | Phase 3 implementation must test: censure passes → minister dismissed; censure fails → minister retained; President may pre-empt by dismissing minister before vote resolves. |
-| **Status** | **OPEN** |
+| **MP Implementation** | Phase 3 roadmap specifies **individual ministerial censure only**. Government-wide parliamentary confidence motions / early elections that contradict the presidential constitution are **out of scope**. |
+| **Discrepancy** | None remaining in planning — censure is individual; no government-wide confidence motion. |
+| **Required correction** | Done in roadmap; implement in Phase 3 code. |
+| **Tests** | Censure passes → minister dismissed; fails → retained; President may dismiss before vote resolves. |
+| **Status** | **FIXED** — `tableMinisterialCensure` / `resolveMinisterialCensure` (absolute majority 211); no government-wide confidence path. |
 
 ---
 
@@ -122,7 +122,7 @@ Status values: **OPEN** (not yet corrected) · **IN_PROGRESS** (correction start
 | **Discrepancy** | Phase 3 planning omitted the Court even as a placeholder. Presidential nomination power over Court justices is a significant Phase 3 gameplay element that should at least be noted. |
 | **Required correction** | Phase 3 roadmap should include a placeholder noting that Constitutional Court seat confirmation (Presidential nomination + Assembly confirmation) is in scope for Phase 3 or Phase 5+. The Phase 5+ table should be updated accordingly. |
 | **Tests** | Later expansion — no tests required until Phase 3/5+ implementation begins. |
-| **Status** | **OPEN** |
+| **Status** | **FIXED** (Phase 3 placeholder) — `nominateCourtJustice` / `confirmCourtNomination`; full Court adjudication remains Phase 5+. |
 
 ---
 
@@ -135,7 +135,7 @@ Status values: **OPEN** (not yet corrected) · **IN_PROGRESS** (correction start
 | **Discrepancy** | Presidential handover anchor date absent from configuration and calendar model. |
 | **Required correction** | Add `presidentialAssumptionMonth: 1` and `presidentialAssumptionDay: 20` to `WORLD_CONFIG.institutions` or a dedicated `WORLD_CONFIG.constitution` block. Calendar initialisation for in-game presidential terms should use this anchor. |
 | **Tests** | Add unit test: given a presidential election result month, `nextPresidentialAssumption(electionMonth)` returns the correct January 20 date. |
-| **Status** | **OPEN** |
+| **Status** | **FIXED** — `WORLD_CONFIG.institutions.presidentialAssumptionMonth/Day`; `nextPresidentialAssumption`; worker `applyDuePresidentialAssumptions`. |
 
 ---
 
@@ -169,14 +169,14 @@ Status values: **OPEN** (not yet corrected) · **IN_PROGRESS** (correction start
 
 | ID | Rule | Status |
 |---|---|---|
-| CR-001 | Presidential term 5 years → 60 ticks | IN_PROGRESS |
+| CR-001 | Presidential term 5 years → 60 ticks | FIXED |
 | CR-002 | Assembly term 4 years → 48 ticks (constant needed) | OPEN |
-| CR-003 | No PM / presidential executive (roadmap correction) | IN_PROGRESS |
-| CR-004 | Presidential appointment of ministers (TURN_ENGINE_DESIGN fix) | OPEN |
-| CR-005 | Individual ministerial censure (Phase 3 scope) | OPEN |
-| CR-006 | Presidential bill signature/veto (Phase 3 scope) | OPEN |
-| CR-007 | Constitutional Court confirmation placeholder | OPEN |
-| CR-008 | January 20 presidential assumption date | OPEN |
+| CR-003 | No PM / presidential executive (roadmap correction) | FIXED |
+| CR-004 | Presidential appointment of ministers (TURN_ENGINE_DESIGN fix) | FIXED |
+| CR-005 | Individual ministerial censure (Phase 3 scope) | FIXED |
+| CR-006 | Presidential bill signature/veto (Phase 3 scope) | FIXED |
+| CR-007 | Constitutional Court confirmation (Phase 3 placeholder) | FIXED |
+| CR-008 | January 20 presidential assumption date | FIXED |
 | CR-009 | 420 seats / 48 constituencies — assertion tests needed | OPEN |
 | CR-010 | Dual time mapping (presidential 60 / Assembly 48) explicit | IN_PROGRESS |
 

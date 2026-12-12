@@ -107,4 +107,19 @@ export function nextScheduledTickAfter(from = new Date()): Date {
   return next;
 }
 
+/**
+ * Canon: President assumes office on January 20 following the election result month.
+ * If the election occurs on/after January 20 of year Y, assumption is January 20 of Y+1.
+ * Otherwise assumption is January 20 of year Y (same calendar year).
+ */
+export function nextPresidentialAssumption(electionIsoDate: string): string {
+  const [y, m, d] = electionIsoDate.split("-").map(Number);
+  if (!y || !m || !d) throw new Error(`Invalid election date: ${electionIsoDate}`);
+  const month = WORLD_CONFIG.institutions.presidentialAssumptionMonth;
+  const day = WORLD_CONFIG.institutions.presidentialAssumptionDay;
+  const assumeSameYear = m < month || (m === month && d < day);
+  const year = assumeSameYear ? y : y + 1;
+  return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+}
+
 export { addDays };
