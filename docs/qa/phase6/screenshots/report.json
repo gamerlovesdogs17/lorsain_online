@@ -1,0 +1,552 @@
+{
+  "capturedAt": "2026-12-12T21:01:17.613Z",
+  "base": "http://127.0.0.1:3010",
+  "screenshots": [
+    {
+      "theme": "light",
+      "viewport": "desktop-1440",
+      "route": "/",
+      "file": "light__desktop-1440__home.png"
+    },
+    {
+      "theme": "light",
+      "viewport": "desktop-1440",
+      "route": "/login",
+      "file": "light__desktop-1440__login.png"
+    },
+    {
+      "theme": "light",
+      "viewport": "desktop-1440",
+      "route": "/register",
+      "file": "light__desktop-1440__register.png"
+    },
+    {
+      "theme": "light",
+      "viewport": "desktop-1440",
+      "route": "/elections",
+      "file": "light__desktop-1440__elections.png"
+    },
+    {
+      "theme": "light",
+      "viewport": "desktop-1440",
+      "route": "/elections/polling",
+      "file": "light__desktop-1440__polling.png"
+    },
+    {
+      "theme": "light",
+      "viewport": "desktop-1440",
+      "route": "/parties",
+      "file": "light__desktop-1440__parties.png"
+    },
+    {
+      "theme": "light",
+      "viewport": "desktop-1440",
+      "route": "/assembly",
+      "file": "light__desktop-1440__assembly.png"
+    },
+    {
+      "theme": "light",
+      "viewport": "desktop-1440",
+      "route": "/executive",
+      "file": "light__desktop-1440__executive.png"
+    },
+    {
+      "theme": "light",
+      "viewport": "desktop-1440",
+      "route": "/executive/cabinet",
+      "file": "light__desktop-1440__cabinet.png"
+    },
+    {
+      "theme": "light",
+      "viewport": "desktop-1440",
+      "route": "/issues",
+      "file": "light__desktop-1440__issues.png"
+    },
+    {
+      "theme": "light",
+      "viewport": "desktop-1440",
+      "route": "/statistics",
+      "file": "light__desktop-1440__statistics.png"
+    },
+    {
+      "theme": "light",
+      "viewport": "desktop-1440",
+      "route": "/history",
+      "file": "light__desktop-1440__history.png"
+    },
+    {
+      "theme": "light",
+      "viewport": "desktop-1440",
+      "route": "/constitution",
+      "file": "light__desktop-1440__constitution.png"
+    },
+    {
+      "theme": "light",
+      "viewport": "desktop-1440",
+      "route": "/help",
+      "file": "light__desktop-1440__help.png"
+    },
+    {
+      "theme": "light",
+      "viewport": "desktop-1440",
+      "route": "/credits/imagery",
+      "file": "light__desktop-1440__credits-imagery.png"
+    },
+    {
+      "theme": "light",
+      "viewport": "desktop-1440",
+      "route": "/parties/PARTY_LAB",
+      "file": "light__desktop-1440__party-detail.png"
+    },
+    {
+      "theme": "light",
+      "viewport": "desktop-1440",
+      "route": "/politicians/adrian-ilford-npc878",
+      "file": "light__desktop-1440__politician-profile.png"
+    },
+    {
+      "theme": "light",
+      "viewport": "desktop-1440",
+      "route": "/campaign/2cbd16ef-0004-4fed-bfed-fcd2e3f08380",
+      "file": "light__desktop-1440__campaign.png"
+    },
+    {
+      "theme": "light",
+      "viewport": "desktop-1440",
+      "route": "/agenda",
+      "file": "light__desktop-1440__agenda.png",
+      "auth": true
+    },
+    {
+      "theme": "light",
+      "viewport": "desktop-1440",
+      "route": "/create",
+      "file": "light__desktop-1440__create.png",
+      "auth": true
+    },
+    {
+      "theme": "light",
+      "viewport": "desktop-1440",
+      "route": "/messages",
+      "file": "light__desktop-1440__messages.png",
+      "auth": true
+    },
+    {
+      "theme": "light",
+      "viewport": "desktop-1440",
+      "route": "/issues",
+      "file": "light__desktop-1440__issues-auth.png",
+      "auth": true
+    },
+    {
+      "theme": "light",
+      "viewport": "mobile-390",
+      "route": "/",
+      "file": "light__mobile-390__home.png"
+    },
+    {
+      "theme": "light",
+      "viewport": "mobile-390",
+      "route": "/login",
+      "file": "light__mobile-390__login.png"
+    },
+    {
+      "theme": "light",
+      "viewport": "mobile-390",
+      "route": "/register",
+      "file": "light__mobile-390__register.png"
+    },
+    {
+      "theme": "light",
+      "viewport": "mobile-390",
+      "route": "/elections",
+      "file": "light__mobile-390__elections.png"
+    },
+    {
+      "theme": "light",
+      "viewport": "mobile-390",
+      "route": "/elections/polling",
+      "file": "light__mobile-390__polling.png"
+    },
+    {
+      "theme": "light",
+      "viewport": "mobile-390",
+      "route": "/parties",
+      "file": "light__mobile-390__parties.png"
+    },
+    {
+      "theme": "light",
+      "viewport": "mobile-390",
+      "route": "/assembly",
+      "file": "light__mobile-390__assembly.png"
+    },
+    {
+      "theme": "light",
+      "viewport": "mobile-390",
+      "route": "/executive",
+      "file": "light__mobile-390__executive.png"
+    },
+    {
+      "theme": "light",
+      "viewport": "mobile-390",
+      "route": "/executive/cabinet",
+      "file": "light__mobile-390__cabinet.png"
+    },
+    {
+      "theme": "light",
+      "viewport": "mobile-390",
+      "route": "/issues",
+      "file": "light__mobile-390__issues.png"
+    },
+    {
+      "theme": "light",
+      "viewport": "mobile-390",
+      "route": "/statistics",
+      "file": "light__mobile-390__statistics.png"
+    },
+    {
+      "theme": "light",
+      "viewport": "mobile-390",
+      "route": "/history",
+      "file": "light__mobile-390__history.png"
+    },
+    {
+      "theme": "light",
+      "viewport": "mobile-390",
+      "route": "/constitution",
+      "file": "light__mobile-390__constitution.png"
+    },
+    {
+      "theme": "light",
+      "viewport": "mobile-390",
+      "route": "/help",
+      "file": "light__mobile-390__help.png"
+    },
+    {
+      "theme": "light",
+      "viewport": "mobile-390",
+      "route": "/credits/imagery",
+      "file": "light__mobile-390__credits-imagery.png"
+    },
+    {
+      "theme": "light",
+      "viewport": "mobile-390",
+      "route": "/parties/PARTY_LAB",
+      "file": "light__mobile-390__party-detail.png"
+    },
+    {
+      "theme": "light",
+      "viewport": "mobile-390",
+      "route": "/politicians/adrian-ilford-npc878",
+      "file": "light__mobile-390__politician-profile.png"
+    },
+    {
+      "theme": "light",
+      "viewport": "mobile-390",
+      "route": "/campaign/2cbd16ef-0004-4fed-bfed-fcd2e3f08380",
+      "file": "light__mobile-390__campaign.png"
+    },
+    {
+      "theme": "light",
+      "viewport": "mobile-390",
+      "route": "/agenda",
+      "file": "light__mobile-390__agenda.png",
+      "auth": true
+    },
+    {
+      "theme": "light",
+      "viewport": "mobile-390",
+      "route": "/create",
+      "file": "light__mobile-390__create.png",
+      "auth": true
+    },
+    {
+      "theme": "light",
+      "viewport": "mobile-390",
+      "route": "/messages",
+      "file": "light__mobile-390__messages.png",
+      "auth": true
+    },
+    {
+      "theme": "light",
+      "viewport": "mobile-390",
+      "route": "/issues",
+      "file": "light__mobile-390__issues-auth.png",
+      "auth": true
+    },
+    {
+      "theme": "dark",
+      "viewport": "desktop-1440",
+      "route": "/",
+      "file": "dark__desktop-1440__home.png"
+    },
+    {
+      "theme": "dark",
+      "viewport": "desktop-1440",
+      "route": "/login",
+      "file": "dark__desktop-1440__login.png"
+    },
+    {
+      "theme": "dark",
+      "viewport": "desktop-1440",
+      "route": "/register",
+      "file": "dark__desktop-1440__register.png"
+    },
+    {
+      "theme": "dark",
+      "viewport": "desktop-1440",
+      "route": "/elections",
+      "file": "dark__desktop-1440__elections.png"
+    },
+    {
+      "theme": "dark",
+      "viewport": "desktop-1440",
+      "route": "/elections/polling",
+      "file": "dark__desktop-1440__polling.png"
+    },
+    {
+      "theme": "dark",
+      "viewport": "desktop-1440",
+      "route": "/parties",
+      "file": "dark__desktop-1440__parties.png"
+    },
+    {
+      "theme": "dark",
+      "viewport": "desktop-1440",
+      "route": "/assembly",
+      "file": "dark__desktop-1440__assembly.png"
+    },
+    {
+      "theme": "dark",
+      "viewport": "desktop-1440",
+      "route": "/executive",
+      "file": "dark__desktop-1440__executive.png"
+    },
+    {
+      "theme": "dark",
+      "viewport": "desktop-1440",
+      "route": "/executive/cabinet",
+      "file": "dark__desktop-1440__cabinet.png"
+    },
+    {
+      "theme": "dark",
+      "viewport": "desktop-1440",
+      "route": "/issues",
+      "file": "dark__desktop-1440__issues.png"
+    },
+    {
+      "theme": "dark",
+      "viewport": "desktop-1440",
+      "route": "/statistics",
+      "file": "dark__desktop-1440__statistics.png"
+    },
+    {
+      "theme": "dark",
+      "viewport": "desktop-1440",
+      "route": "/history",
+      "file": "dark__desktop-1440__history.png"
+    },
+    {
+      "theme": "dark",
+      "viewport": "desktop-1440",
+      "route": "/constitution",
+      "file": "dark__desktop-1440__constitution.png"
+    },
+    {
+      "theme": "dark",
+      "viewport": "desktop-1440",
+      "route": "/help",
+      "file": "dark__desktop-1440__help.png"
+    },
+    {
+      "theme": "dark",
+      "viewport": "desktop-1440",
+      "route": "/credits/imagery",
+      "file": "dark__desktop-1440__credits-imagery.png"
+    },
+    {
+      "theme": "dark",
+      "viewport": "desktop-1440",
+      "route": "/parties/PARTY_LAB",
+      "file": "dark__desktop-1440__party-detail.png"
+    },
+    {
+      "theme": "dark",
+      "viewport": "desktop-1440",
+      "route": "/politicians/adrian-ilford-npc878",
+      "file": "dark__desktop-1440__politician-profile.png"
+    },
+    {
+      "theme": "dark",
+      "viewport": "desktop-1440",
+      "route": "/campaign/2cbd16ef-0004-4fed-bfed-fcd2e3f08380",
+      "file": "dark__desktop-1440__campaign.png"
+    },
+    {
+      "theme": "dark",
+      "viewport": "desktop-1440",
+      "route": "/agenda",
+      "file": "dark__desktop-1440__agenda.png",
+      "auth": true
+    },
+    {
+      "theme": "dark",
+      "viewport": "desktop-1440",
+      "route": "/create",
+      "file": "dark__desktop-1440__create.png",
+      "auth": true
+    },
+    {
+      "theme": "dark",
+      "viewport": "desktop-1440",
+      "route": "/messages",
+      "file": "dark__desktop-1440__messages.png",
+      "auth": true
+    },
+    {
+      "theme": "dark",
+      "viewport": "desktop-1440",
+      "route": "/issues",
+      "file": "dark__desktop-1440__issues-auth.png",
+      "auth": true
+    },
+    {
+      "theme": "dark",
+      "viewport": "mobile-390",
+      "route": "/",
+      "file": "dark__mobile-390__home.png"
+    },
+    {
+      "theme": "dark",
+      "viewport": "mobile-390",
+      "route": "/login",
+      "file": "dark__mobile-390__login.png"
+    },
+    {
+      "theme": "dark",
+      "viewport": "mobile-390",
+      "route": "/register",
+      "file": "dark__mobile-390__register.png"
+    },
+    {
+      "theme": "dark",
+      "viewport": "mobile-390",
+      "route": "/elections",
+      "file": "dark__mobile-390__elections.png"
+    },
+    {
+      "theme": "dark",
+      "viewport": "mobile-390",
+      "route": "/elections/polling",
+      "file": "dark__mobile-390__polling.png"
+    },
+    {
+      "theme": "dark",
+      "viewport": "mobile-390",
+      "route": "/parties",
+      "file": "dark__mobile-390__parties.png"
+    },
+    {
+      "theme": "dark",
+      "viewport": "mobile-390",
+      "route": "/assembly",
+      "file": "dark__mobile-390__assembly.png"
+    },
+    {
+      "theme": "dark",
+      "viewport": "mobile-390",
+      "route": "/executive",
+      "file": "dark__mobile-390__executive.png"
+    },
+    {
+      "theme": "dark",
+      "viewport": "mobile-390",
+      "route": "/executive/cabinet",
+      "file": "dark__mobile-390__cabinet.png"
+    },
+    {
+      "theme": "dark",
+      "viewport": "mobile-390",
+      "route": "/issues",
+      "file": "dark__mobile-390__issues.png"
+    },
+    {
+      "theme": "dark",
+      "viewport": "mobile-390",
+      "route": "/statistics",
+      "file": "dark__mobile-390__statistics.png"
+    },
+    {
+      "theme": "dark",
+      "viewport": "mobile-390",
+      "route": "/history",
+      "file": "dark__mobile-390__history.png"
+    },
+    {
+      "theme": "dark",
+      "viewport": "mobile-390",
+      "route": "/constitution",
+      "file": "dark__mobile-390__constitution.png"
+    },
+    {
+      "theme": "dark",
+      "viewport": "mobile-390",
+      "route": "/help",
+      "file": "dark__mobile-390__help.png"
+    },
+    {
+      "theme": "dark",
+      "viewport": "mobile-390",
+      "route": "/credits/imagery",
+      "file": "dark__mobile-390__credits-imagery.png"
+    },
+    {
+      "theme": "dark",
+      "viewport": "mobile-390",
+      "route": "/parties/PARTY_LAB",
+      "file": "dark__mobile-390__party-detail.png"
+    },
+    {
+      "theme": "dark",
+      "viewport": "mobile-390",
+      "route": "/politicians/adrian-ilford-npc878",
+      "file": "dark__mobile-390__politician-profile.png"
+    },
+    {
+      "theme": "dark",
+      "viewport": "mobile-390",
+      "route": "/campaign/2cbd16ef-0004-4fed-bfed-fcd2e3f08380",
+      "file": "dark__mobile-390__campaign.png"
+    },
+    {
+      "theme": "dark",
+      "viewport": "mobile-390",
+      "route": "/agenda",
+      "file": "dark__mobile-390__agenda.png",
+      "auth": true
+    },
+    {
+      "theme": "dark",
+      "viewport": "mobile-390",
+      "route": "/create",
+      "file": "dark__mobile-390__create.png",
+      "auth": true
+    },
+    {
+      "theme": "dark",
+      "viewport": "mobile-390",
+      "route": "/messages",
+      "file": "dark__mobile-390__messages.png",
+      "auth": true
+    },
+    {
+      "theme": "dark",
+      "viewport": "mobile-390",
+      "route": "/issues",
+      "file": "dark__mobile-390__issues-auth.png",
+      "auth": true
+    }
+  ],
+  "failures": [],
+  "notes": []
+}

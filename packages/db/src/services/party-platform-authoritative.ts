@@ -31,6 +31,28 @@ export async function ensureCanonicalPartyPlatforms(db: Database) {
 }
 
 export async function listPartyPlatform(db: Database, partyId: string) {
+  const party = await db
+    .select({ id: parties.id, canonId: parties.canonId })
+    .from(parties)
+    .where(eq(parties.id, partyId))
+    .limit(1);
+  if (party[0]) {
+    const existing = await db
+      .select({ issueId: partyPlatformPositions.issueId })
+      .from(partyPlatformPositions)
+      .where(eq(partyPlatformPositions.partyId, partyId));
+    const have = new Set(existing.map((r) => r.issueId));
+    const canon = getCanonicalPartyPlatform(party[0].canonId);
+    for (const [issueId, position] of Object.entries(canon)) {
+      if (have.has(issueId)) continue;
+      await db.insert(partyPlatformPositions).values({
+        partyId,
+        issueId,
+        position: String(position),
+        summary: "Canonical founding platform",
+      });
+    }
+  }
   const rows = await db
     .select()
     .from(partyPlatformPositions)

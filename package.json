@@ -48,7 +48,9 @@
     "qa:phase5d": "node scripts/qa-phase5d-screenshots.mjs",
     "qa:phase5d-workflows": "node scripts/qa-phase5d-workflows.mjs",
     "qa:phase5e": "node scripts/qa-phase5e-screenshots.mjs",
-    "qa:phase5e-acceptance": "node scripts/qa-phase5e-acceptance.mjs"
+    "qa:phase5e-acceptance": "node scripts/qa-phase5e-acceptance.mjs",
+    "qa:phase6": "node scripts/qa-phase6-screenshots.mjs",
+    "qa:phase6-acceptance": "node scripts/qa-phase6-acceptance.mjs"
   },
   "engines": {
     "node": "22.x",

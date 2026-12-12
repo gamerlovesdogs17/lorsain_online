@@ -1,0 +1,55 @@
+{
+  "stamp": "mxkwgbk2",
+  "pass": 10,
+  "fail": 0,
+  "results": [
+    {
+      "id": "theme_persist_dark",
+      "ok": true,
+      "detail": "dark"
+    },
+    {
+      "id": "login_seeded",
+      "ok": true,
+      "detail": "qa5e_a_mxkwgbk2@example.test"
+    },
+    {
+      "id": "agenda_loads",
+      "ok": true,
+      "detail": "Agenda"
+    },
+    {
+      "id": "stance_ui_present",
+      "ok": true,
+      "detail": "issues page stance surface"
+    },
+    {
+      "id": "parties_orientation_column",
+      "ok": true
+    },
+    {
+      "id": "party_leadership_section",
+      "ok": true,
+      "detail": "/parties/PARTY_LAB"
+    },
+    {
+      "id": "elections_stage_track",
+      "ok": true
+    },
+    {
+      "id": "campaign_deadlines_human",
+      "ok": true,
+      "detail": "/campaign/37ef8135-9ae4-4613-990f-7100ed6b0955"
+    },
+    {
+      "id": "positions_api_auth_gate",
+      "ok": true,
+      "detail": "status=403"
+    },
+    {
+      "id": "npc_profile_loads",
+      "ok": true,
+      "detail": "tomas-kalen-npc004"
+    }
+  ]
+}

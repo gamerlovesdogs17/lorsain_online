@@ -22,14 +22,14 @@ This register records the pre-implementation audit, reuse targets, deficiencies,
 
 | Wave | Focus | Status |
 |------|--------|--------|
-| 6A | Portrait consistency, entity chips, date/status formatting | In progress |
-| 6B | Named stance registry, dropdown editors, derived dimensions | Pending |
-| 6C | Politician profile overhaul + personal platform UI | Pending |
-| 6D | Party directory/profile, leadership, caucuses | Pending |
-| 6E | Campaign workspace polish | Pending |
-| 6F | Role-adaptive agenda | Pending |
-| 6G | Site-wide gameplay visualization | Pending |
-| 6H | Populated fixtures, workflows, screenshots, completion report | Pending |
+| 6A | Portrait consistency, entity chips, date/status formatting | Done |
+| 6B | Named stance registry, dropdown editors, derived dimensions | Done |
+| 6C | Politician profile overhaul + personal platform UI | Done |
+| 6D | Party directory/profile, leadership, caucuses | Done |
+| 6E | Campaign workspace polish | Done |
+| 6F | Role-adaptive agenda | Done |
+| 6G | Site-wide gameplay visualization | Done (incremental) |
+| 6H | Populated fixtures, workflows, screenshots, completion report | Done for RC |
 
 ---
 
