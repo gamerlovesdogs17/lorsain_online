@@ -33,6 +33,7 @@ import {
 } from "@lorsain/db/services/population";
 import { advanceGameDateByTicks, nextScheduledTickAfter } from "@lorsain/sim-core";
 import { WORLD_CONFIG } from "@lorsain/content/world-config";
+import { nextTickDuePlus24h } from "@lorsain/db/services/world-timing";
 import { and, eq, isNull, lt, ne, or, sql } from "drizzle-orm";
 
 const url = process.env.DATABASE_URL;
@@ -77,6 +78,8 @@ type TickMeta = {
   tickLockHolder?: string;
   nextTickDueAt?: string;
   worldInitialized?: boolean;
+  paused?: boolean;
+  officialStartedAt?: string;
 };
 
 function readMeta(raw: unknown): TickMeta {
@@ -209,9 +212,12 @@ async function maybeAdvanceScheduledTick(): Promise<{
   const ws = rows[0];
   if (!ws) return { advanced: false, reason: "no_world" };
 
-  const meta = readMeta(ws.metadata);
+  const meta = readMeta(ws.metadata) as TickMeta;
   if (meta.worldInitialized !== true) {
     return { advanced: false, reason: "world_not_initialized" };
+  }
+  if (meta.paused === true) {
+    return { advanced: false, reason: "world_paused" };
   }
 
   const now = new Date();
@@ -221,9 +227,13 @@ async function maybeAdvanceScheduledTick(): Promise<{
   if (meta.nextTickDueAt) {
     dueAt = new Date(meta.nextTickDueAt);
   } else if (ws.lastTickAt) {
-    dueAt = nextScheduledTickAfter(new Date(ws.lastTickAt));
+    dueAt = meta.officialStartedAt
+      ? new Date(new Date(ws.lastTickAt).getTime() + 24 * 60 * 60 * 1000)
+      : nextScheduledTickAfter(new Date(ws.lastTickAt));
   } else {
-    dueAt = nextScheduledTickAfter(new Date(ws.realEpochStartedAt));
+    dueAt = meta.officialStartedAt
+      ? new Date(now.getTime() + 24 * 60 * 60 * 1000)
+      : nextScheduledTickAfter(new Date(ws.realEpochStartedAt));
   }
 
   if (now.getTime() < dueAt.getTime()) {
@@ -240,7 +250,10 @@ async function maybeAdvanceScheduledTick(): Promise<{
   const lockUntil = new Date(now.getTime() + 60_000).toISOString();
   const nextTick = ws.tickIndex + 1;
   const nextDate = advanceGameDateByTicks(ws.gameDate, 1);
-  const nextDue = nextScheduledTickAfter(now).toISOString();
+  // After official start: keep a consistent 24h cadence from the prior due instant.
+  const nextDue = meta.officialStartedAt
+    ? nextTickDuePlus24h(meta.nextTickDueAt ?? null, now.getTime())
+    : nextScheduledTickAfter(now).toISOString();
 
   const claimed = await db
     .update(worldState)
@@ -262,6 +275,16 @@ async function maybeAdvanceScheduledTick(): Promise<{
 
   if (!claimed[0]) {
     return { advanced: false, reason: "lost_race" };
+  }
+
+  // Exactly-once stats for this tick (inside the successful advance path).
+  try {
+    const { advanceStatisticsForTick } = await import(
+      "@lorsain/db/services/statistics-authoritative"
+    );
+    await advanceStatisticsForTick(db, claimed[0].tickIndex, claimed[0].gameDate);
+  } catch (err) {
+    console.warn("[sim-worker] statistics advance for tick failed", claimed[0].tickIndex, err);
   }
 
   return {
@@ -544,26 +567,11 @@ async function processLoop() {
     const exec = await processExecutiveMaintenance();
     const population = await processPopulationInactivity();
     const ticks = await catchUpMissedTicks();
-    let statsAdvanced = false;
-    if (ticks > 0) {
-      try {
-        const { advanceStatisticsForTick } = await import(
-          "@lorsain/db/services/statistics-authoritative"
-        );
-        const wsNow = await db.select().from(worldState).limit(1);
-        if (wsNow[0]) {
-          const r = await advanceStatisticsForTick(db, wsNow[0].tickIndex, wsNow[0].gameDate);
-          statsAdvanced = r.advanced === true;
-        }
-      } catch (err) {
-        console.warn("[sim-worker] statistics advance skipped", err);
-      }
-    }
     console.log(
       `[sim-worker] poll commands=${pendingCount} elections=${electionsResolved} legislativeVotes=${legislativeResolved} ` +
         `presAssumptions=${exec.assumptions} instVotes=${exec.institutionalResolved} npcSign=${exec.signed} npcBills=${exec.npcBills} ` +
         `inactivityNotice=${population.noticed} inactivityRetire=${population.retired} ` +
-        `ticksAdvanced=${ticks} statsAdvanced=${statsAdvanced} schedule=${WORLD_CONFIG.tick.scheduledAtUtc} UTC`,
+        `ticksAdvanced=${ticks} cadence=24h_after_official_start`,
     );
   } catch (err) {
     if (isMissingSchemaError(err)) {

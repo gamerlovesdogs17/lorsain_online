@@ -1,12 +1,28 @@
 /**
  * World pause / resume and registration mode — server authoritative.
  * While paused: players may still act; NPCs and time do not advance.
+ * Institutional deadlines freeze remaining real time and restore on resume.
  */
-import { and, eq, inArray, ne } from "drizzle-orm";
+import { and, eq, inArray, isNull, ne } from "drizzle-orm";
 import type { Database } from "../index";
-import { auditLog, bills, politicians, worldState } from "../schema";
+import {
+  auditLog,
+  bills,
+  electionWindows,
+  institutionalVotes,
+  legislativeVotes,
+  partyLeadershipContests,
+  politicians,
+  worldState,
+} from "../schema";
 import { AdminDeniedError, isAdminRole, type AdminActor } from "./admin-authoritative";
 import { selectPlaceholderNpcBills } from "./npc-bill-cleanup";
+import {
+  freezeMapFromRows,
+  MS_PER_DAY,
+  nextTickDuePlus24h,
+  restoreAbsolute,
+} from "./deadline-freeze";
 
 export type RegistrationMode = "open" | "invite" | "closed";
 
@@ -86,6 +102,172 @@ export async function setRegistrationMode(
   return { ok: true as const, mode };
 }
 
+async function collectDeadlineRows(tx: Database, nowMs: number, meta: Meta) {
+  const rows: Array<{ key: string; at: Date | string | null | undefined }> = [];
+  if (typeof meta.nextTickDueAt === "string") {
+    rows.push({ key: "tick:next", at: meta.nextTickDueAt });
+  }
+
+  const windows = await tx.select().from(electionWindows).limit(200);
+  for (const w of windows) {
+    const prefix = `election:${w.electionId}`;
+    rows.push(
+      { key: `${prefix}:filingOpensAt`, at: w.filingOpensAt },
+      { key: `${prefix}:filingClosesAt`, at: w.filingClosesAt },
+      { key: `${prefix}:campaignOpensAt`, at: w.campaignOpensAt },
+      { key: `${prefix}:campaignClosesAt`, at: w.campaignClosesAt },
+      { key: `${prefix}:votingOpensAt`, at: w.votingOpensAt },
+      { key: `${prefix}:votingClosesAt`, at: w.votingClosesAt },
+    );
+  }
+
+  const legVotes = await tx
+    .select()
+    .from(legislativeVotes)
+    .where(inArray(legislativeVotes.status, ["scheduled", "open"]))
+    .limit(200);
+  for (const v of legVotes) {
+    rows.push(
+      { key: `legvote:${v.id}:opensAt`, at: v.opensAt },
+      { key: `legvote:${v.id}:closesAt`, at: v.closesAt },
+    );
+  }
+
+  const openBills = await tx
+    .select({ id: bills.id, voteOpensAt: bills.voteOpensAt, voteClosesAt: bills.voteClosesAt })
+    .from(bills)
+    .where(ne(bills.status, "enacted"))
+    .limit(300);
+  for (const b of openBills) {
+    if (b.voteOpensAt) rows.push({ key: `bill:${b.id}:voteOpensAt`, at: b.voteOpensAt });
+    if (b.voteClosesAt) rows.push({ key: `bill:${b.id}:voteClosesAt`, at: b.voteClosesAt });
+  }
+
+  const instVotes = await tx
+    .select()
+    .from(institutionalVotes)
+    .where(eq(institutionalVotes.status, "open"))
+    .limit(200);
+  for (const v of instVotes) {
+    rows.push(
+      { key: `instvote:${v.id}:opensAt`, at: v.opensAt },
+      { key: `instvote:${v.id}:closesAt`, at: v.closesAt },
+    );
+  }
+
+  const contests = await tx
+    .select()
+    .from(partyLeadershipContests)
+    .where(and(eq(partyLeadershipContests.status, "open"), isNull(partyLeadershipContests.resolvedAt)))
+    .limit(100);
+  for (const c of contests) {
+    if (c.closesAt) rows.push({ key: `partycontest:${c.id}:closesAt`, at: c.closesAt });
+  }
+
+  return freezeMapFromRows(rows, nowMs);
+}
+
+async function applyDeadlineFreeze(
+  tx: Database,
+  freeze: Record<string, number>,
+  nowMs: number,
+) {
+  for (const [key, remaining] of Object.entries(freeze)) {
+    const restored = restoreAbsolute(remaining, nowMs);
+    if (!restored) continue;
+
+    if (key.startsWith("election:")) {
+      const [, electionId, field] = key.split(":");
+      if (!electionId || !field) continue;
+      const patch: Record<string, Date> = { [field]: restored };
+      // drizzle needs typed columns — map known fields
+      if (field === "filingOpensAt") {
+        await tx
+          .update(electionWindows)
+          .set({ filingOpensAt: restored })
+          .where(eq(electionWindows.electionId, electionId));
+      } else if (field === "filingClosesAt") {
+        await tx
+          .update(electionWindows)
+          .set({ filingClosesAt: restored })
+          .where(eq(electionWindows.electionId, electionId));
+      } else if (field === "campaignOpensAt") {
+        await tx
+          .update(electionWindows)
+          .set({ campaignOpensAt: restored })
+          .where(eq(electionWindows.electionId, electionId));
+      } else if (field === "campaignClosesAt") {
+        await tx
+          .update(electionWindows)
+          .set({ campaignClosesAt: restored })
+          .where(eq(electionWindows.electionId, electionId));
+      } else if (field === "votingOpensAt") {
+        await tx
+          .update(electionWindows)
+          .set({ votingOpensAt: restored })
+          .where(eq(electionWindows.electionId, electionId));
+      } else if (field === "votingClosesAt") {
+        await tx
+          .update(electionWindows)
+          .set({ votingClosesAt: restored })
+          .where(eq(electionWindows.electionId, electionId));
+      }
+      void patch;
+      continue;
+    }
+
+    if (key.startsWith("legvote:")) {
+      const [, voteId, field] = key.split(":");
+      if (!voteId) continue;
+      if (field === "opensAt") {
+        await tx.update(legislativeVotes).set({ opensAt: restored }).where(eq(legislativeVotes.id, voteId));
+      } else if (field === "closesAt") {
+        await tx.update(legislativeVotes).set({ closesAt: restored }).where(eq(legislativeVotes.id, voteId));
+      }
+      continue;
+    }
+
+    if (key.startsWith("bill:")) {
+      const [, billId, field] = key.split(":");
+      if (!billId) continue;
+      if (field === "voteOpensAt") {
+        await tx.update(bills).set({ voteOpensAt: restored }).where(eq(bills.id, billId));
+      } else if (field === "voteClosesAt") {
+        await tx.update(bills).set({ voteClosesAt: restored }).where(eq(bills.id, billId));
+      }
+      continue;
+    }
+
+    if (key.startsWith("instvote:")) {
+      const [, voteId, field] = key.split(":");
+      if (!voteId) continue;
+      if (field === "opensAt") {
+        await tx
+          .update(institutionalVotes)
+          .set({ opensAt: restored })
+          .where(eq(institutionalVotes.id, voteId));
+      } else if (field === "closesAt") {
+        await tx
+          .update(institutionalVotes)
+          .set({ closesAt: restored })
+          .where(eq(institutionalVotes.id, voteId));
+      }
+      continue;
+    }
+
+    if (key.startsWith("partycontest:")) {
+      const [, contestId, field] = key.split(":");
+      if (!contestId) continue;
+      if (field === "closesAt") {
+        await tx
+          .update(partyLeadershipContests)
+          .set({ closesAt: restored })
+          .where(eq(partyLeadershipContests.id, contestId));
+      }
+    }
+  }
+}
+
 export async function pauseWorld(
   db: Database,
   actor: AdminActor,
@@ -103,10 +285,7 @@ export async function pauseWorld(
     }
 
     const now = Date.now();
-    const freeze: Record<string, number> = {};
-    if (typeof meta.nextTickDueAt === "string") {
-      freeze["tick:next"] = Math.max(0, new Date(meta.nextTickDueAt).getTime() - now);
-    }
+    const freeze = await collectDeadlineRows(tx as unknown as Database, now, meta);
 
     meta.paused = true;
     meta.pausedAt = new Date(now).toISOString();
@@ -119,9 +298,9 @@ export async function pauseWorld(
       actorAccountId: actor.id,
       targetEntity: "world_state",
       targetId: row.id,
-      payload: { reason: opts.reason.trim(), freeze },
+      payload: { reason: opts.reason.trim(), freezeKeys: Object.keys(freeze).length },
     });
-    return { ok: true as const, alreadyPaused: false as const };
+    return { ok: true as const, alreadyPaused: false as const, freezeCount: Object.keys(freeze).length };
   });
 }
 
@@ -149,14 +328,16 @@ export async function resumeWorld(
     const firstStart = !meta.officialStartedAt;
     if (firstStart) {
       meta.officialStartedAt = new Date(now).toISOString();
-      meta.nextTickDueAt = new Date(now + 24 * 60 * 60 * 1000).toISOString();
+      meta.nextTickDueAt = new Date(now + MS_PER_DAY).toISOString();
     } else if (typeof freeze["tick:next"] === "number") {
-      meta.nextTickDueAt = new Date(now + freeze["tick:next"]).toISOString();
+      meta.nextTickDueAt = restoreAbsolute(freeze["tick:next"], now)?.toISOString() ?? null;
     } else if (typeof meta.nextTickDueAt === "string") {
-      // keep existing schedule if freeze missing
+      // keep
     } else {
-      meta.nextTickDueAt = new Date(now + 24 * 60 * 60 * 1000).toISOString();
+      meta.nextTickDueAt = new Date(now + MS_PER_DAY).toISOString();
     }
+
+    await applyDeadlineFreeze(tx as unknown as Database, freeze, now);
 
     meta.paused = false;
     meta.pausedAt = null;
@@ -173,6 +354,7 @@ export async function resumeWorld(
         reason: opts.reason.trim(),
         firstStart,
         nextTickDueAt: meta.nextTickDueAt,
+        restoredDeadlines: Object.keys(freeze).length,
       },
     });
     return { ok: true as const, alreadyRunning: false as const, firstStart };
@@ -238,3 +420,5 @@ export async function clearPlaceholderNpcBills(db: Database, actor: AdminActor |
     removedIds: removed.map((r) => r.id),
   };
 }
+
+export { nextTickDuePlus24h, MS_PER_DAY };
