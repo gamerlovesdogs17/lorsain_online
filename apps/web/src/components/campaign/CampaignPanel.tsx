@@ -4,11 +4,12 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 const ACTIONS = [
-  { id: "canvass", label: "Canvass constituency", blurb: "Doorstep outreach  -  local support bump" },
-  { id: "rally", label: "Campaign rally", blurb: "Public appearance  -  stronger but diminishing" },
+  { id: "canvass", label: "Canvass constituency", blurb: "Doorstep outreach in the district" },
+  { id: "rally", label: "Campaign rally", blurb: "Public appearance with stronger but diminishing returns" },
   { id: "advertise", label: "Advertise", blurb: "Paid visibility in the district" },
   { id: "fundraise", label: "Fundraise", blurb: "Small support bump; builds capacity" },
-  { id: "issue_position", label: "Issue positioning", blurb: "Salience-sensitive message" },
+  { id: "issue_position", label: "Issue campaigning", blurb: "Push a salient policy message" },
+  { id: "endorse_peer", label: "Seek endorsements", blurb: "Court public support from other politicians" },
   { id: "regional_tour", label: "Regional tour", blurb: "Broader geography push" },
 ] as const;
 

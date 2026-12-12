@@ -7,6 +7,8 @@ import { GameShell } from "@/components/shell/GameShell";
 import { PartyActions } from "@/components/parties/PartyActions";
 import { PartyLeadershipPanel } from "@/components/parties/PartyLeadershipPanel";
 import { PartyBrandingPanel } from "@/components/parties/PartyBrandingPanel";
+import { PartyPlatformPanel } from "@/components/parties/PartyPlatformPanel";
+import { FactionJoinButtons } from "@/components/parties/FactionJoinButtons";
 import { DefaultPortrait } from "@/components/ui/DefaultPortrait";
 import { getCurrentAccount } from "@/lib/auth-session";
 import { getDb } from "@/lib/db";
@@ -156,6 +158,8 @@ export default async function PartyDetailPage({ params }: Props) {
         canEdit={canBrand}
       />
 
+      <PartyPlatformPanel partyId={party.id} canEdit={canBrand} />
+
       {joinable ? (
         <PartyLeadershipPanel
           partyId={party.id}
@@ -173,6 +177,11 @@ export default async function PartyDetailPage({ params }: Props) {
       {factions.length > 0 ? (
         <div className="lo-card" style={{ marginBottom: 16 }}>
           <h2 style={{ fontSize: "1rem", marginBottom: 8 }}>Factions and caucuses</h2>
+          {isMember ? (
+            <FactionJoinButtons
+              factions={factions.map((f) => ({ id: f.id, name: f.name }))}
+            />
+          ) : null}
           <ul style={{ margin: 0, paddingLeft: 18 }}>
             {factions.map((f) => (
               <li key={f.id} style={{ marginBottom: 6 }}>

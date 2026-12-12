@@ -335,6 +335,17 @@ async function maybeAdvanceScheduledTick(): Promise<{
     };
   }
 
+  try {
+    const { ensureMonthlyPolls } = await import("@lorsain/db/services/polling-authoritative");
+    const { advanceIssueSalienceFromStats } = await import(
+      "@lorsain/db/services/opinion-authoritative"
+    );
+    await ensureMonthlyPolls(db);
+    await advanceIssueSalienceFromStats(db);
+  } catch (err) {
+    console.error("[sim-worker] monthly polls/salience update failed (non-fatal)", err);
+  }
+
   return {
     advanced: true,
     tickIndex: claimed.tickIndex,

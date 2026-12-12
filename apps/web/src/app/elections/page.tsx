@@ -70,7 +70,8 @@ export default async function ElectionsPage() {
         <h1>Electoral calendar</h1>
         <p className="lo-page-sub">
           {CONSTITUENCY_COUNT} Assembly constituencies across {PROVINCE_COUNT} regions. Capital{" "}
-          {CANON_COUNTRY.capital}.
+          {CANON_COUNTRY.capital}.{" "}
+          <Link href="/elections/polling">Polling desk</Link>
         </p>
       </div>
 

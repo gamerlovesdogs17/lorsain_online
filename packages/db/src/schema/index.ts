@@ -12,3 +12,4 @@ export * from "./executive";
 export * from "./communications";
 export * from "./statistics";
 export * from "./opinion";
+export * from "./polling";

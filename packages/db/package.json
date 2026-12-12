@@ -26,7 +26,9 @@
     "./services/npc-bill-cleanup": "./src/services/npc-bill-cleanup.ts",
     "./services/pause-action-gate": "./src/services/pause-action-gate.ts",
     "./services/world-metadata": "./src/services/world-metadata.ts",
-    "./services/opinion-authoritative": "./src/services/opinion-authoritative.ts"
+    "./services/opinion-authoritative": "./src/services/opinion-authoritative.ts",
+    "./services/polling-authoritative": "./src/services/polling-authoritative.ts",
+    "./services/party-platform-authoritative": "./src/services/party-platform-authoritative.ts"
   },
   "scripts": {
     "generate": "drizzle-kit generate",
