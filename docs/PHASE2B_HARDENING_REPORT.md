@@ -1,52 +1,29 @@
 # Phase 2B Hardening Report
 
-> Status: **SUBSTANTIALLY COMPLETE** for integrity/canon mathematics; full Phase 2 certification still blocked by remaining 2C visual/lifecycle/perf items.  
-> Date: 2026-12-11  
-> Related: [ASSEMBLY_2026_RECOUNT.md](qa/phase2b/ASSEMBLY_2026_RECOUNT.md) · [CONCURRENCY_AND_FAILURE.md](qa/phase2b/CONCURRENCY_AND_FAILURE.md)
+> Status: **PASS** for integrity / canon mathematics / concurrency harnesses.  
+> Updated: 2026-12-12
 
-**Do not begin Phase 3. Do not invite external testers.**
+## Scope preserved
 
-## Finding register
+- Exact rational STV + historical 2026 recount (48/48)
+- Canonical 420 Assembly seats; 530 political figures
+- Presidential 5y / Assembly 4y
+- Shared `resolveElection` claim → finalize transaction
+- Campaign action idempotency and spend concurrency
+- Failure injection + dual-connection races
 
-| ID | Finding | Status | Evidence |
-|----|---------|--------|----------|
-| DEF-001 | Worker advances world every poll | **PASS** | Poll ≠ daily UTC tick |
-| DEF-002 | Unknown commands silent success | **PASS** | Fail unknown types |
-| DEF-003 | Stranded processing commands | **PASS** | Requeue by `claimedAt` lease |
-| DEF-004 | Campaign spend-before-log | **PASS** | Idempotency-first transaction |
-| DEF-005 | Filing-order / Math.random | **PASS** | Baseline rebuild |
-| DEF-006 | Date.now seeds | **PASS** | World tick + constituency hash |
-| DEF-007 | Concurrent action overspend | **PASS** | Conditional SQL + dual-connection test |
-| DEF-008 | Duplicated election resolution | **PASS** | Shared service |
-| DEF-009 | Partial office transitions | **PASS** | Single finalization txn + failure injection |
-| DEF-010 | Non-proportional ballots | **PASS** | Proportional generation |
-| DEF-011 | Exact-quota STV leak | **PASS** | Exact rational port |
-| DEF-012 | Floating ≠ rational election-math | **PASS** | `countStvExact` + **48/48 historical recount** |
-| DEF-013 | Static Assembly / 2 NPCs | **PASS** | 420 seats seeded; live page |
-| DEF-014 | PM roadmap vs canon | **PASS** | Docs + presidential path |
-| DEF-015 | Presidential term 4 vs 5 | **PASS** | 5y / 60 ticks |
-| DEF-016 | Public GitHub repo | **BLOCKED** | Stakeholder must restore private |
+## Final harness status
 
-## Historical recount
+| Item | Status | Evidence |
+|------|--------|----------|
+| Historical recount | **PASS** | sim-core recount tests |
+| Election claim races | **PASS** | `resolve-election.integrity.test.ts` |
+| Campaign concurrency | **PASS** | `concurrency.integrity.test.ts` + load test |
+| Dual OS-process workers | **PASS** | `docs/qa/phase2/final/DUAL_WORKER.md` |
+| 500 campaign load | **PASS** | `docs/qa/phase2/final/CAMPAIGN_LOAD.md` |
+| Failure injection | **PASS** | resolve-election integrity |
 
-**PASS** — all 48 constituencies; national seats LAB 128 / NU 110 / CR 69 / GRN 41 / RL 35 / PM 29 / IND 8.  
-See `docs/qa/phase2b/ASSEMBLY_2026_RECOUNT.md`.
+## Classification notes
 
-## Atomic resolution
-
-Claim/lease → pure count → single institutional transaction. Injected failures after claim and mid-write leave prior seat state intact. Dual-connection race: exactly one success.
-
-## Still open for Phase 2 completion
-
-- Multi-process worker harness; 500-campaign load test (**DEFERRED** this pass)
-- Full visual QA screenshots + production perf re-measure
-- Full two-human HTTP lifecycle demo
-- Stakeholder repo visibility
-
-## Tests (this pass)
-
-```
-@lorsain/sim-core assembly-2026-recount → PASS
-@lorsain/content → 21 passed
-@lorsain/db → 20 passed (integrity + concurrency)
-```
+- Dual-worker uses isolated DB `lorsain_dual_worker` (does not corrupt main world).
+- Campaign load stresses `runCampaignAction` with 500 requests (bounded in-flight against postgres.js pool). Correctness and performance reported separately; both PASS on the recorded run.

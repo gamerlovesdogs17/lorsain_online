@@ -1,60 +1,40 @@
 # Phase 2C Legislative Report
 
-> Status: **CORE MACHINE PASS**; committee/debate UI and full lifecycle demo still incomplete.  
-> Date: 2026-12-11
+> Status: **PASS** for authoritative legislature + player-facing legislative loop.  
+> Updated: 2026-12-12
 
-## Authoritative service
+## Authoritative machine
 
-`@lorsain/db/services/legislature` — used by web façade and sim-worker (`resolveDueLegislativeVotes`).
+| Concern | Status | Verification |
+|---------|--------|--------------|
+| Override only after presidential return | **PASS** | `openLegislativeVote` enforces returned status; unused `expectedStatus` fixed |
+| Vote creation concurrency | **PASS** | FOR UPDATE / single-open guard inside transaction |
+| Bill version integrity | **PASS** | Votes bind `billVersion`; NPC eval uses version provisions; amendments create versions |
+| Legislative authority on endpoints | **PASS** | Speaker/admin gates for referral/report/schedule/open; sitting for vote/amend/debate; whip roles; president for review |
+| NPC president never overrides human | **PASS** | Integrity test + `npcPresidentialDecision` guard |
+| Concurrent sign/return | **PASS** | Exactly one outcome integrity test |
+| Ballot finalization / idempotent enactment | **PASS** | Ledger exactly-once; re-sign does not duplicate |
+| Deterministic override lifecycle | **PASS** | Passage → return → override → enact fixture (must reach branch) |
+| Failed passage / failed override coverage | **PASS** | Integrity + lifecycle extras |
 
-### State transitions
+## Player-facing UI
 
-draft → introduced → in_committee → committee_reported → floor → voting → passed_assembly → enacted|returned → override_voting → enacted|failed
+| Surface | Status |
+|---------|--------|
+| Bill introduction + provisions | **PASS** |
+| Committee refer/report, floor schedule, open vote | **PASS** (Speaker/admin) |
+| Amendment + debate + whip + cast ballot | **PASS** |
+| Presidential sign/return | **PASS** |
+| Override vote | **PASS** |
+| Roll call + history + document nav | **PASS** |
+| Unavailable actions explained | **PASS** |
 
-Illegal jumps rejected via `canTransition`.
+## Integrated lifecycle
 
-### Thresholds (canon)
+Two-human authenticated HTTP lifecycle: **20/20 PASS**  
+Evidence: `docs/qa/phase2/final/TWO_HUMAN_LIFECYCLE.md`
 
-| Kind | Votes |
-|------|-------|
-| Absolute majority | **211** |
-| Constitutional override (2/3 of 420) | **280** (not 317) |
+## Explicit non-claims
 
-Override is a **separate** `legislative_votes` row — does not reuse passage ballots. Successful override enacts without a second presidential signature.
-
-### Voting integrity
-
-- `legislative_votes` + `legislative_ballots` with unique (voteId, politicianId)
-- Upsert for vote changes; unrelated DB errors are not mistyped as duplicates
-- Worker auto-resolves due votes when humans are offline
-- Humans retain exclusive control of their ballots; whip is recommendation only
-
-### Policy effects
-
-- Validated levers only (`POLICY_LEVERS`)
-- `policy_effect_ledger` with unique idempotency keys — exactly-once apply
-- Enactment transactional with bill status
-
-### Committees / amendments / debate / whip
-
-| Feature | Service | UI |
-|---------|---------|-----|
-| Committees + referral/report | PASS (schema + API) | PARTIAL |
-| Amendments + versioning | PASS (schema + API) | PARTIAL |
-| Bill debate messages | PASS (schema + API) | PARTIAL |
-| Whip instructions | PASS (schema + API) | PARTIAL |
-| Dimension-aware NPC votes | PASS | n/a |
-
-### NPC autonomy
-
-`npcEvaluateProvisions` maps levers to ideology axes (economic/green/authority/nationalism) plus party lean and whip influence — not raw delta sums.
-
-## Tests
-
-`legislature.integrity.test.ts` — introduce → vote → return → distinct override vote; ledger idempotency.
-
-## Remaining for certification
-
-- Populated committee/debate/amendment/whip screens + screenshots
-- Two-human end-to-end lifecycle against HTTP
-- Production network measurements
+- NPCs do not autonomously introduce legislation.
+- Ordinary players cannot perform Speaker/presidential actions via raw endpoints.

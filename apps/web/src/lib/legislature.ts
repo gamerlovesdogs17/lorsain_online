@@ -18,9 +18,19 @@ import {
   applyNpcBallots,
   ensureDefaultCommittees,
   isSittingMember,
+  getPresidentId,
   type PolicyProvision,
 } from "@lorsain/db/services/legislature";
-import { bills, billVotes, legislativeVotes, politicians } from "@lorsain/db/schema";
+import {
+  bills,
+  billVotes,
+  legislativeVotes,
+  legislativeBallots,
+  politicians,
+  billAmendments,
+  billDebateMessages,
+  billVersions,
+} from "@lorsain/db/schema";
 import { desc, eq } from "@lorsain/db/drizzle";
 
 export type { PolicyProvision };
@@ -134,12 +144,75 @@ export async function getBill(id: string) {
     .from(politicians)
     .where(eq(politicians.id, bill.introducedBy))
     .limit(1);
-  return { bill, votes, author: author[0] ?? null, legislativeVotes: legVotes };
+  const amendments = await db
+    .select()
+    .from(billAmendments)
+    .where(eq(billAmendments.billId, id))
+    .orderBy(desc(billAmendments.createdAt));
+  const debate = await db
+    .select()
+    .from(billDebateMessages)
+    .where(eq(billDebateMessages.billId, id))
+    .orderBy(desc(billDebateMessages.createdAt))
+    .limit(40);
+  const versions = await db
+    .select()
+    .from(billVersions)
+    .where(eq(billVersions.billId, id))
+    .orderBy(desc(billVersions.version));
+
+  const latestVote = legVotes[0];
+  let rollCall: Array<{
+    politicianId: string;
+    fullName: string;
+    slug: string;
+    vote: string;
+    followedWhip: boolean | null;
+  }> = [];
+  if (latestVote) {
+    const ballots = await db
+      .select({
+        politicianId: legislativeBallots.politicianId,
+        vote: legislativeBallots.vote,
+        followedWhip: legislativeBallots.followedWhip,
+        fullName: politicians.fullName,
+        slug: politicians.slug,
+      })
+      .from(legislativeBallots)
+      .innerJoin(politicians, eq(legislativeBallots.politicianId, politicians.id))
+      .where(eq(legislativeBallots.voteId, latestVote.id))
+      .orderBy(politicians.fullName)
+      .limit(420);
+    rollCall = ballots.map((b) => ({
+      politicianId: b.politicianId,
+      fullName: b.fullName,
+      slug: b.slug,
+      vote: b.vote,
+      followedWhip: b.followedWhip,
+    }));
+  }
+
+  return {
+    bill,
+    votes,
+    author: author[0] ?? null,
+    legislativeVotes: legVotes,
+    amendments,
+    debate,
+    versions,
+    rollCall,
+    latestVoteId: latestVote?.id ?? null,
+  };
+}
+
+export async function getPresidentPoliticianId() {
+  return getPresidentId(getDb());
 }
 
 export {
   referBillToCommittee,
   reportFromCommittee,
+  scheduleFloor,
   proposeAmendment,
   postDebateMessage,
   issueWhip,

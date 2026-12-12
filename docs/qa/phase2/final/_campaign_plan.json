@@ -1,0 +1,3505 @@
+{
+  "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+  "items": [
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "06007cad-268a-4e83-9b29-ca8bb0ef85eb",
+      "action": "advertise",
+      "idempotencyKey": "3fb64d93-46fa-4573-9bd5-1bd891ec7a11",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "618ba36c-5212-4af1-8dcb-a5ee3fb3a96c",
+      "action": "fundraise",
+      "idempotencyKey": "669500b4-5d6d-486c-bf54-acb6e858aa36",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "31b907a9-bba3-4216-9bfe-10bc802808ba",
+      "action": "fundraise",
+      "idempotencyKey": "c09d21d5-07af-4bd8-b5c1-753a39eed2da",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "3839f4db-2f86-4d9a-89a4-afed946c58f9",
+      "action": "canvass",
+      "idempotencyKey": "c120ad1e-23b1-4dfe-8708-f40090965578",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "0b5e38a9-1508-45b3-a391-6d132c2d36b5",
+      "action": "fundraise",
+      "idempotencyKey": "762d7064-9dee-4b5a-a6e8-63b13459b83d",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "35f0f7ce-66d5-4a89-9d93-0f4bc360d727",
+      "action": "advertise",
+      "idempotencyKey": "c86119e9-9cec-4808-9f31-f441a3ff91f3",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "443d700e-4fb5-43d9-8217-f7772eff31c5",
+      "action": "rally",
+      "idempotencyKey": "da1c6b73-4308-4395-a781-5ef389c01688",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "6fe469a6-37e2-46f5-918b-24dd6accddf2",
+      "action": "issue_position",
+      "idempotencyKey": "6fc2443d-44e9-4e5d-bdcd-42cbd17b266f",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "e3e3c72f-942d-4bfe-9aa7-ab03e6db4afc",
+      "action": "rally",
+      "idempotencyKey": "73fe83b7-e07e-4207-acb8-6228634e253c",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "d933b415-49da-4a85-ab37-576eaae725c1",
+      "action": "rally",
+      "idempotencyKey": "9481157f-960f-4de2-a1df-00640e452e63",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "ba3fc7d6-f5b0-40af-a073-125010ae0334",
+      "action": "fundraise",
+      "idempotencyKey": "21e18fd3-ef11-4e05-8762-28d10f75290d",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "5fa5ee8d-ea7f-4749-be75-75949dcbae29",
+      "action": "advertise",
+      "idempotencyKey": "2e8e040a-f22c-43b2-b4ac-662a077d7888",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "516e6074-ad4d-4e33-829b-a7dc2f665671",
+      "action": "advertise",
+      "idempotencyKey": "d00bde91-46f9-45a8-b6d4-31582c6d9519",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "a3ede5b7-827a-4dd7-b12c-e57b11674ed7",
+      "action": "issue_position",
+      "idempotencyKey": "8e505b37-ccc3-435c-9280-4388a65e95b5",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "3839f4db-2f86-4d9a-89a4-afed946c58f9",
+      "action": "issue_position",
+      "idempotencyKey": "b6c88838-8155-4afa-910c-db952dd5c35b",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "4ebd8693-e20a-4c93-832b-73713321e6b8",
+      "action": "issue_position",
+      "idempotencyKey": "1097ae11-055f-40da-a68d-cdbabf07d0a4",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "44d1668f-e2f4-4ed1-9528-c04d8b29aa33",
+      "action": "advertise",
+      "idempotencyKey": "80bf862e-ee96-40e9-b554-f5af033d01df",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "b3aafe24-87e2-4aca-acea-66afb658613e",
+      "action": "fundraise",
+      "idempotencyKey": "582380f6-3730-480a-af5f-4879f35c8c66",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "d933b415-49da-4a85-ab37-576eaae725c1",
+      "action": "rally",
+      "idempotencyKey": "25cd72dc-1204-4364-b11f-a9feeb1446c2",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "b3aafe24-87e2-4aca-acea-66afb658613e",
+      "action": "fundraise",
+      "idempotencyKey": "c615c4b8-bc2d-4982-9973-45110e22df06",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "b380d868-9c35-41b2-8a05-b180e573ee1c",
+      "action": "issue_position",
+      "idempotencyKey": "7bc5b3fc-1533-4957-8f5b-c15a2ffe0d51",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "af3feeab-7a8c-4679-9413-bd0415225d7b",
+      "action": "rally",
+      "idempotencyKey": "655343cf-5e65-41f5-a596-d7a33efbb171",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "93250fce-9802-4146-b859-69b4ab67407d",
+      "action": "advertise",
+      "idempotencyKey": "711123ff-7b65-48f8-8401-be958c55d987",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "b214e619-4489-41f3-a3e0-44f35b318c87",
+      "action": "canvass",
+      "idempotencyKey": "b05f819d-35cd-4e21-b65b-19237a5b4d07",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "f6c86869-cf31-4745-a2c5-e4a1a691de6b",
+      "action": "canvass",
+      "idempotencyKey": "95957908-c86d-4e3b-8094-a333d517abe3",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "35f0f7ce-66d5-4a89-9d93-0f4bc360d727",
+      "action": "canvass",
+      "idempotencyKey": "9fee85c9-37a1-425b-9cc4-660327045641",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "fb98db47-5b62-4e74-84c6-69d8ea416382",
+      "action": "fundraise",
+      "idempotencyKey": "a058c6bd-4a11-4bf3-bbda-80f5212c8dc1",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "2dc26765-e63b-4361-bbf5-d3aa7f004f2d",
+      "action": "issue_position",
+      "idempotencyKey": "a7c7b74d-9791-4ecd-bf83-29ce9cd510a9",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "5506176c-9d2c-44c6-aa26-d3d606559114",
+      "action": "fundraise",
+      "idempotencyKey": "310bc110-e04b-4e99-b0ac-185edce5d928",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "184153d6-1450-4781-8b0a-248bfc0db95e",
+      "action": "rally",
+      "idempotencyKey": "bdd4ef63-045a-431f-901d-da1c28e575f5",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "93250fce-9802-4146-b859-69b4ab67407d",
+      "action": "canvass",
+      "idempotencyKey": "4c67d38e-69b2-44ac-b8ba-4118383a8792",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "a4fe5289-1de4-4720-b5e5-d66707fbbff8",
+      "action": "advertise",
+      "idempotencyKey": "445013aa-dd63-4721-8345-396405a328c6",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "3839f4db-2f86-4d9a-89a4-afed946c58f9",
+      "action": "canvass",
+      "idempotencyKey": "d4ebb509-53b1-4825-88ad-e94b59e73ea0",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "5fa5ee8d-ea7f-4749-be75-75949dcbae29",
+      "action": "rally",
+      "idempotencyKey": "fd5ef920-0c95-43ef-bf54-697433c03df1",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "16b96ca2-0e2a-48ed-ae61-42fb31c109e8",
+      "action": "rally",
+      "idempotencyKey": "0c3e290f-84b7-45df-8ed4-b01820e38190",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "ba3fc7d6-f5b0-40af-a073-125010ae0334",
+      "action": "advertise",
+      "idempotencyKey": "7de6e9e8-8662-4e64-92e1-14e92fba06ec",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "16b96ca2-0e2a-48ed-ae61-42fb31c109e8",
+      "action": "issue_position",
+      "idempotencyKey": "a4204d40-0bca-4dc6-9ab9-8e028b89500a",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "fb98db47-5b62-4e74-84c6-69d8ea416382",
+      "action": "advertise",
+      "idempotencyKey": "cb6b1e9d-7bb1-4f7c-8837-3223aeb793bd",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "3839f4db-2f86-4d9a-89a4-afed946c58f9",
+      "action": "advertise",
+      "idempotencyKey": "6523ed1c-a8af-4835-bd2a-c913c7a97661",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "5506176c-9d2c-44c6-aa26-d3d606559114",
+      "action": "fundraise",
+      "idempotencyKey": "fdaddf12-80ec-4efd-9653-a5d51ae30b89",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "303c932b-1a46-45c1-b2ee-18e427851a69",
+      "action": "rally",
+      "idempotencyKey": "8bbd6736-d3d2-4efe-bb0e-758048c74cc3",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "618ba36c-5212-4af1-8dcb-a5ee3fb3a96c",
+      "action": "issue_position",
+      "idempotencyKey": "9b579bb4-33cb-48bc-9cb9-096856869de5",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "ccfb0dbd-2f27-40a6-ae04-e2a93f56b4c8",
+      "action": "canvass",
+      "idempotencyKey": "d7249b47-06ae-4f9e-a5cf-581540abb2e5",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "a738456e-24a5-4b67-abe2-331de61adb73",
+      "action": "rally",
+      "idempotencyKey": "00058019-647a-41ab-a035-85b50de99bc8",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "b3aafe24-87e2-4aca-acea-66afb658613e",
+      "action": "advertise",
+      "idempotencyKey": "49aeb742-ebff-4fa3-9857-4848620fc5a8",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "af3feeab-7a8c-4679-9413-bd0415225d7b",
+      "action": "issue_position",
+      "idempotencyKey": "c83e9c3d-46c1-421c-b098-b266e8188714",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "16990d14-5beb-4e7c-b68e-f583f7e01519",
+      "action": "advertise",
+      "idempotencyKey": "989ab134-dc33-48cd-bce3-d35d4d69de94",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "ff8dbddb-33c5-4b99-b64c-bfbd5e34f57d",
+      "action": "issue_position",
+      "idempotencyKey": "7bc5b3fc-1533-4957-8f5b-c15a2ffe0d51",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "44d1668f-e2f4-4ed1-9528-c04d8b29aa33",
+      "action": "fundraise",
+      "idempotencyKey": "dd1a4267-ba64-4de2-9924-ab7655e632ac",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "79546427-d7fe-40e2-bac6-a7b4bb736ce3",
+      "action": "fundraise",
+      "idempotencyKey": "3711ac54-0a2e-4d37-ab73-7c61e484e862",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "f4815f01-d09a-43ea-a44c-5529178c8fc7",
+      "action": "advertise",
+      "idempotencyKey": "4c87cbe7-3196-4c25-a5ee-99acfcd4d158",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "f6c86869-cf31-4745-a2c5-e4a1a691de6b",
+      "action": "issue_position",
+      "idempotencyKey": "67a8d17e-ab65-4107-a5a3-3dd79bd14758",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "90979b38-393d-4d2b-ad8c-9f2b7fc905e5",
+      "action": "advertise",
+      "idempotencyKey": "a5bc0b4a-545c-4ba0-9cf4-dceb6aa79db2",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "b0e469f6-6eee-48b5-b8f1-bcd4b3ad6f89",
+      "action": "canvass",
+      "idempotencyKey": "6d9a677f-4174-4556-bb63-110dffd8bd55",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "45d32d7f-53a6-4869-9542-2c09d1e12691",
+      "action": "rally",
+      "idempotencyKey": "4184cec3-a922-481e-8d42-9addbb5d4d1d",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "0b5e38a9-1508-45b3-a391-6d132c2d36b5",
+      "action": "issue_position",
+      "idempotencyKey": "073d7a14-bf58-4a65-a3b1-286c46fc3e06",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "f4815f01-d09a-43ea-a44c-5529178c8fc7",
+      "action": "advertise",
+      "idempotencyKey": "824b37c8-c36f-484d-a8e6-374114f065ab",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "fb98db47-5b62-4e74-84c6-69d8ea416382",
+      "action": "rally",
+      "idempotencyKey": "225856cf-3442-427f-bd69-0b4abe2a5595",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "a7287377-db75-4925-be70-6cfba181bff8",
+      "action": "advertise",
+      "idempotencyKey": "3b46f404-b099-4665-9029-dd3d532e2c4f",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "16b96ca2-0e2a-48ed-ae61-42fb31c109e8",
+      "action": "issue_position",
+      "idempotencyKey": "aee80fc6-2ff8-4972-afe7-589f4b8a3931",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "f4815f01-d09a-43ea-a44c-5529178c8fc7",
+      "action": "rally",
+      "idempotencyKey": "8985c8ca-e631-42a4-96d3-5aad9d408644",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "f6c86869-cf31-4745-a2c5-e4a1a691de6b",
+      "action": "fundraise",
+      "idempotencyKey": "326e2dc7-2318-44b8-89f8-294020bfeac6",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "514be953-105a-48dd-a994-fb21be2e64be",
+      "action": "rally",
+      "idempotencyKey": "e7e565d7-062b-44ab-a7c2-c6c757078b2b",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "a4fe5289-1de4-4720-b5e5-d66707fbbff8",
+      "action": "issue_position",
+      "idempotencyKey": "213c9221-e41a-4540-acb8-77850b6928cc",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "1902be03-c938-44a4-a5d7-0ca21e6fdbcb",
+      "action": "advertise",
+      "idempotencyKey": "a6bf85dc-edc7-4db3-9580-df2fbbf6746d",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "5506176c-9d2c-44c6-aa26-d3d606559114",
+      "action": "rally",
+      "idempotencyKey": "4037406f-bfe2-49d5-8fa4-11a7a5d23676",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "86aaa9f6-6fd7-4aab-aae0-5db484d5f3d1",
+      "action": "advertise",
+      "idempotencyKey": "80053ebf-2f31-4cbe-940c-421372a6465b",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "16990d14-5beb-4e7c-b68e-f583f7e01519",
+      "action": "canvass",
+      "idempotencyKey": "0a3366d3-6e56-48fd-b816-4ced5b6ca10d",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "b380d868-9c35-41b2-8a05-b180e573ee1c",
+      "action": "issue_position",
+      "idempotencyKey": "803033bf-74ab-4dc2-b909-f3ba9a9d2286",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "90979b38-393d-4d2b-ad8c-9f2b7fc905e5",
+      "action": "advertise",
+      "idempotencyKey": "12a3fd1c-47ea-424d-b34d-0edabb1acfc1",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "373e2d6e-b006-4b6e-81c2-06691a670c26",
+      "action": "advertise",
+      "idempotencyKey": "87302066-f884-49fb-a213-9054c8ca9ed0",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "5fa5ee8d-ea7f-4749-be75-75949dcbae29",
+      "action": "rally",
+      "idempotencyKey": "348b760c-a374-4efc-824a-ff858bb9c1f5",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "c4cf7347-7efb-4a15-b0b7-1f3ed14da2aa",
+      "action": "fundraise",
+      "idempotencyKey": "5d797a69-b9ab-445d-8e3f-ce54620ec81c",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "6fe469a6-37e2-46f5-918b-24dd6accddf2",
+      "action": "rally",
+      "idempotencyKey": "bfeafd4f-1792-4ab4-a929-f39553e85842",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "b0e469f6-6eee-48b5-b8f1-bcd4b3ad6f89",
+      "action": "canvass",
+      "idempotencyKey": "fd3e2409-4b71-4548-8512-ac920746a64e",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "a738456e-24a5-4b67-abe2-331de61adb73",
+      "action": "advertise",
+      "idempotencyKey": "dad04520-609e-4d96-a27d-50e1146edca8",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "823745e0-46c7-401a-9ea1-8e26c9cd7927",
+      "action": "canvass",
+      "idempotencyKey": "d13d26a7-170d-42bb-8381-a339a87d8e55",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "2dc26765-e63b-4361-bbf5-d3aa7f004f2d",
+      "action": "canvass",
+      "idempotencyKey": "52d91750-e5da-4599-8073-23603a1602bf",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "184153d6-1450-4781-8b0a-248bfc0db95e",
+      "action": "advertise",
+      "idempotencyKey": "3fb64d93-46fa-4573-9bd5-1bd891ec7a11",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "823745e0-46c7-401a-9ea1-8e26c9cd7927",
+      "action": "fundraise",
+      "idempotencyKey": "3b6d9523-8cf2-446f-b2d3-bfe820f9dcf0",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "af3feeab-7a8c-4679-9413-bd0415225d7b",
+      "action": "advertise",
+      "idempotencyKey": "7de6e9e8-8662-4e64-92e1-14e92fba06ec",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "b380d868-9c35-41b2-8a05-b180e573ee1c",
+      "action": "issue_position",
+      "idempotencyKey": "4e8ae7d2-766b-43be-b289-43cd4ec04f27",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "16990d14-5beb-4e7c-b68e-f583f7e01519",
+      "action": "advertise",
+      "idempotencyKey": "445013aa-dd63-4721-8345-396405a328c6",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "90979b38-393d-4d2b-ad8c-9f2b7fc905e5",
+      "action": "canvass",
+      "idempotencyKey": "a19754e0-ce75-47ae-a903-28a465bd870c",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "93250fce-9802-4146-b859-69b4ab67407d",
+      "action": "canvass",
+      "idempotencyKey": "c154a035-c988-4941-8cdb-fb7000a848be",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "ff8dbddb-33c5-4b99-b64c-bfbd5e34f57d",
+      "action": "advertise",
+      "idempotencyKey": "1d61d872-01ba-4b20-9824-f69bfef9f019",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "1902be03-c938-44a4-a5d7-0ca21e6fdbcb",
+      "action": "canvass",
+      "idempotencyKey": "4a7db134-b41e-48f8-8afa-a721ae5ac945",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "a738456e-24a5-4b67-abe2-331de61adb73",
+      "action": "issue_position",
+      "idempotencyKey": "50c3f29b-dd13-4e95-850d-a6ef778d6a48",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "514be953-105a-48dd-a994-fb21be2e64be",
+      "action": "canvass",
+      "idempotencyKey": "dd8edc49-a461-4ede-ba37-51c33765d05a",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "ff8dbddb-33c5-4b99-b64c-bfbd5e34f57d",
+      "action": "advertise",
+      "idempotencyKey": "84a2bb9b-b095-487c-9023-c365fa8aa099",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "93fef465-fa13-470c-84e0-0135e11b9b3c",
+      "action": "fundraise",
+      "idempotencyKey": "87342ff8-1b17-4c88-adbd-f6035f6e7f54",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "15ff45b3-8dcf-4b04-98e5-b5c8fa05f5a2",
+      "action": "canvass",
+      "idempotencyKey": "3baef897-21d6-4772-9e1e-0c32b148a3ca",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "625fc3a5-0c79-4155-90ae-7c05e7390020",
+      "action": "fundraise",
+      "idempotencyKey": "bc1e0b1c-ca0c-4694-9c07-03799e241e12",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "f4815f01-d09a-43ea-a44c-5529178c8fc7",
+      "action": "canvass",
+      "idempotencyKey": "cd575116-59de-47b8-856b-9ad7ee45ac61",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "1902be03-c938-44a4-a5d7-0ca21e6fdbcb",
+      "action": "fundraise",
+      "idempotencyKey": "d33301df-6025-48b7-97ec-e035a8fec8fe",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "fb98db47-5b62-4e74-84c6-69d8ea416382",
+      "action": "advertise",
+      "idempotencyKey": "d00bde91-46f9-45a8-b6d4-31582c6d9519",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "2dc26765-e63b-4361-bbf5-d3aa7f004f2d",
+      "action": "rally",
+      "idempotencyKey": "d5e5bc35-bb2c-4d8a-80e2-b202aad381f5",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "ccfb0dbd-2f27-40a6-ae04-e2a93f56b4c8",
+      "action": "fundraise",
+      "idempotencyKey": "71e2d66a-5e25-4ae7-9878-13310e04babc",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "c4cf7347-7efb-4a15-b0b7-1f3ed14da2aa",
+      "action": "advertise",
+      "idempotencyKey": "53de4cc4-83a1-4b41-a485-74f5a405a453",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "fb98db47-5b62-4e74-84c6-69d8ea416382",
+      "action": "issue_position",
+      "idempotencyKey": "b29525a6-cc02-48d6-b78a-47afd8d768d4",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "80532cc9-7eb0-43d5-8fcf-f1392de7cf24",
+      "action": "canvass",
+      "idempotencyKey": "0a61f11e-3fe8-4e82-9b8b-0b2274232349",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "2dc26765-e63b-4361-bbf5-d3aa7f004f2d",
+      "action": "issue_position",
+      "idempotencyKey": "20fd1d56-53c6-4daf-94ed-3b8af97f8d16",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "90979b38-393d-4d2b-ad8c-9f2b7fc905e5",
+      "action": "canvass",
+      "idempotencyKey": "cf42f496-c795-42da-861d-0ac732819757",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "a3ede5b7-827a-4dd7-b12c-e57b11674ed7",
+      "action": "issue_position",
+      "idempotencyKey": "209f6e6e-2970-4cda-9d26-cc58379ee6cf",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "86aaa9f6-6fd7-4aab-aae0-5db484d5f3d1",
+      "action": "issue_position",
+      "idempotencyKey": "c53e4cb0-85c5-40d4-8719-48d2f01fae57",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "303c932b-1a46-45c1-b2ee-18e427851a69",
+      "action": "advertise",
+      "idempotencyKey": "40429467-80ea-4aed-9280-908bd0073b12",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "e3e3c72f-942d-4bfe-9aa7-ab03e6db4afc",
+      "action": "issue_position",
+      "idempotencyKey": "6d3220a9-446f-4242-b722-785e112e9ea8",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "c4cf7347-7efb-4a15-b0b7-1f3ed14da2aa",
+      "action": "advertise",
+      "idempotencyKey": "35a05252-5a13-49cd-88c3-770444c125e2",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "b380d868-9c35-41b2-8a05-b180e573ee1c",
+      "action": "canvass",
+      "idempotencyKey": "573aaecb-ed26-45a5-b55f-fb55f7ab5e39",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "514be953-105a-48dd-a994-fb21be2e64be",
+      "action": "rally",
+      "idempotencyKey": "bf4f0cc2-4971-450a-a651-8c06990eb78c",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "93250fce-9802-4146-b859-69b4ab67407d",
+      "action": "canvass",
+      "idempotencyKey": "d96d6eeb-5bdd-42e3-8679-ffa6e80f92db",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "93fef465-fa13-470c-84e0-0135e11b9b3c",
+      "action": "canvass",
+      "idempotencyKey": "f08f3c3a-03dc-48b0-bcbc-2bd24dc32c23",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "44d1668f-e2f4-4ed1-9528-c04d8b29aa33",
+      "action": "issue_position",
+      "idempotencyKey": "b5947e1a-9d59-4846-a588-9765bde40c2f",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "443d700e-4fb5-43d9-8217-f7772eff31c5",
+      "action": "advertise",
+      "idempotencyKey": "c73d8ae2-e332-45f8-b8a7-cc3f4af9b269",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "b214e619-4489-41f3-a3e0-44f35b318c87",
+      "action": "rally",
+      "idempotencyKey": "4037406f-bfe2-49d5-8fa4-11a7a5d23676",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "303c932b-1a46-45c1-b2ee-18e427851a69",
+      "action": "rally",
+      "idempotencyKey": "bafbb84b-c444-4c07-85b9-1a334056c4d9",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "f6c86869-cf31-4745-a2c5-e4a1a691de6b",
+      "action": "fundraise",
+      "idempotencyKey": "8acebbcd-7861-403b-a9bf-f0307e4e21ee",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "93250fce-9802-4146-b859-69b4ab67407d",
+      "action": "fundraise",
+      "idempotencyKey": "d33301df-6025-48b7-97ec-e035a8fec8fe",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "80532cc9-7eb0-43d5-8fcf-f1392de7cf24",
+      "action": "canvass",
+      "idempotencyKey": "b6f03697-0c1e-40dc-bffa-c39c1d2d1b68",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "4ebd8693-e20a-4c93-832b-73713321e6b8",
+      "action": "canvass",
+      "idempotencyKey": "6693c0b8-4b88-4888-96f5-88be5c30765c",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "0b5e38a9-1508-45b3-a391-6d132c2d36b5",
+      "action": "fundraise",
+      "idempotencyKey": "3b53db13-4eb7-4129-82d0-a3171b3a332b",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "4ebd8693-e20a-4c93-832b-73713321e6b8",
+      "action": "issue_position",
+      "idempotencyKey": "84551cb5-4bf0-435b-83c5-04dbccc89979",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "303c932b-1a46-45c1-b2ee-18e427851a69",
+      "action": "issue_position",
+      "idempotencyKey": "5a502caf-adff-44fb-a40d-33ef00c87047",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "31b907a9-bba3-4216-9bfe-10bc802808ba",
+      "action": "rally",
+      "idempotencyKey": "8cdc8137-098f-4d2f-b800-2ce4a6f31a53",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "5506176c-9d2c-44c6-aa26-d3d606559114",
+      "action": "fundraise",
+      "idempotencyKey": "58c2bc54-803e-4017-85c5-78aff91594be",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "516e6074-ad4d-4e33-829b-a7dc2f665671",
+      "action": "advertise",
+      "idempotencyKey": "dbc70a47-d7d7-45d4-878d-5ced6941dde6",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "ba3fc7d6-f5b0-40af-a073-125010ae0334",
+      "action": "issue_position",
+      "idempotencyKey": "ae752432-2182-4073-8118-845e13900757",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "443d700e-4fb5-43d9-8217-f7772eff31c5",
+      "action": "advertise",
+      "idempotencyKey": "0a88ec0c-ca66-4066-9d95-4836b201cab7",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "443d700e-4fb5-43d9-8217-f7772eff31c5",
+      "action": "issue_position",
+      "idempotencyKey": "7dc4918f-6e45-461b-a863-9a2a081c9e4f",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "514be953-105a-48dd-a994-fb21be2e64be",
+      "action": "issue_position",
+      "idempotencyKey": "ae752432-2182-4073-8118-845e13900757",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "4ebd8693-e20a-4c93-832b-73713321e6b8",
+      "action": "issue_position",
+      "idempotencyKey": "f7054bc3-f6b6-4f23-95b3-f9f874ad8f9e",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "c4cf7347-7efb-4a15-b0b7-1f3ed14da2aa",
+      "action": "advertise",
+      "idempotencyKey": "18bd062c-0750-40ba-a9a2-9c415b136080",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "d933b415-49da-4a85-ab37-576eaae725c1",
+      "action": "rally",
+      "idempotencyKey": "fbbaa3ad-e1a2-40b1-b856-1aea6dd55468",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "35f0f7ce-66d5-4a89-9d93-0f4bc360d727",
+      "action": "rally",
+      "idempotencyKey": "483c7059-9d5d-4a31-83b4-cda6566ef34c",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "35f0f7ce-66d5-4a89-9d93-0f4bc360d727",
+      "action": "canvass",
+      "idempotencyKey": "06c354a9-abeb-4707-a6ed-302da66b50d2",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "86aaa9f6-6fd7-4aab-aae0-5db484d5f3d1",
+      "action": "issue_position",
+      "idempotencyKey": "969e6838-07a4-44e2-99d3-13e61c7af689",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "16990d14-5beb-4e7c-b68e-f583f7e01519",
+      "action": "issue_position",
+      "idempotencyKey": "3b435f5c-db4f-4789-91f6-b3a4f6d4bd05",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "f4815f01-d09a-43ea-a44c-5529178c8fc7",
+      "action": "advertise",
+      "idempotencyKey": "54d238e5-6abd-415e-9114-c53c5d3127d9",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "86aaa9f6-6fd7-4aab-aae0-5db484d5f3d1",
+      "action": "canvass",
+      "idempotencyKey": "1bbe356b-f2e4-46bf-905e-9b298b69b08d",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "1902be03-c938-44a4-a5d7-0ca21e6fdbcb",
+      "action": "advertise",
+      "idempotencyKey": "40f79ddf-77f6-49c0-92ab-aede82a98ae1",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "b380d868-9c35-41b2-8a05-b180e573ee1c",
+      "action": "rally",
+      "idempotencyKey": "088b902c-313e-4e82-bbe4-8511122ab2cc",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "625fc3a5-0c79-4155-90ae-7c05e7390020",
+      "action": "rally",
+      "idempotencyKey": "b6636660-c2f4-47f4-a0c0-7977f2099b39",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "f4815f01-d09a-43ea-a44c-5529178c8fc7",
+      "action": "canvass",
+      "idempotencyKey": "fcd65e18-9cb1-45f7-9b40-c849bb4acbc9",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "b0e469f6-6eee-48b5-b8f1-bcd4b3ad6f89",
+      "action": "fundraise",
+      "idempotencyKey": "7d481eda-3a9b-49a7-ba6b-a14bf758b486",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "b214e619-4489-41f3-a3e0-44f35b318c87",
+      "action": "canvass",
+      "idempotencyKey": "b4ef54b7-f4d7-44eb-b79d-2d76118304f1",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "a7287377-db75-4925-be70-6cfba181bff8",
+      "action": "rally",
+      "idempotencyKey": "bd21977a-6a68-4c0c-98de-6ebbf94d5354",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "79546427-d7fe-40e2-bac6-a7b4bb736ce3",
+      "action": "rally",
+      "idempotencyKey": "f76b9143-5646-448c-9404-1006d9520a50",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "303c932b-1a46-45c1-b2ee-18e427851a69",
+      "action": "issue_position",
+      "idempotencyKey": "5c869eaf-87a9-4fcf-8011-7ea70e2b1f51",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "6fe469a6-37e2-46f5-918b-24dd6accddf2",
+      "action": "issue_position",
+      "idempotencyKey": "ad3682ec-60a2-45a8-8ad3-2998bf82791f",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "2dc26765-e63b-4361-bbf5-d3aa7f004f2d",
+      "action": "issue_position",
+      "idempotencyKey": "644342e9-9500-42c5-8a10-080473e9cbd6",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "06007cad-268a-4e83-9b29-ca8bb0ef85eb",
+      "action": "fundraise",
+      "idempotencyKey": "321c452b-d944-40d6-807c-e31d3fda0a96",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "303c932b-1a46-45c1-b2ee-18e427851a69",
+      "action": "rally",
+      "idempotencyKey": "68a8f4ba-2a8f-4420-a04e-ceb96dc1c119",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "823745e0-46c7-401a-9ea1-8e26c9cd7927",
+      "action": "issue_position",
+      "idempotencyKey": "eecd48e1-0b9c-4eb4-ae48-aab9f91fbaff",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "e3e3c72f-942d-4bfe-9aa7-ab03e6db4afc",
+      "action": "advertise",
+      "idempotencyKey": "6c0959a3-3ac1-46b4-9e45-3e0c8c1d02d6",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "b3aafe24-87e2-4aca-acea-66afb658613e",
+      "action": "rally",
+      "idempotencyKey": "8cf0f76b-a7b8-43c2-ab76-65ee0d1e7452",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "618ba36c-5212-4af1-8dcb-a5ee3fb3a96c",
+      "action": "fundraise",
+      "idempotencyKey": "84b09e90-b646-4087-b88d-061b7abec2c5",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "625fc3a5-0c79-4155-90ae-7c05e7390020",
+      "action": "fundraise",
+      "idempotencyKey": "99abdec3-71e2-4c0b-89d4-c5616b32f653",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "f4815f01-d09a-43ea-a44c-5529178c8fc7",
+      "action": "advertise",
+      "idempotencyKey": "ad05544f-b4e4-4e06-ad2d-6aee7c08ae40",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "90979b38-393d-4d2b-ad8c-9f2b7fc905e5",
+      "action": "fundraise",
+      "idempotencyKey": "8dbd33f3-39a7-48e8-aedc-7e7ed3e268f6",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "93250fce-9802-4146-b859-69b4ab67407d",
+      "action": "fundraise",
+      "idempotencyKey": "67c00b7e-f29d-4a23-ad7f-e95bf08aadbf",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "80532cc9-7eb0-43d5-8fcf-f1392de7cf24",
+      "action": "issue_position",
+      "idempotencyKey": "93f4e715-4397-42c6-9cbd-e246f52e7db6",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "b380d868-9c35-41b2-8a05-b180e573ee1c",
+      "action": "advertise",
+      "idempotencyKey": "3ea10253-d84d-40cd-b42a-053654f8094e",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "35f0f7ce-66d5-4a89-9d93-0f4bc360d727",
+      "action": "issue_position",
+      "idempotencyKey": "f12ba4a6-ff5a-4d0d-b936-449600ef7cbc",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "514be953-105a-48dd-a994-fb21be2e64be",
+      "action": "fundraise",
+      "idempotencyKey": "e78d1c58-2a06-415c-9898-3ce8438ce728",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "ba3fc7d6-f5b0-40af-a073-125010ae0334",
+      "action": "canvass",
+      "idempotencyKey": "6306fc99-7387-4f23-99f8-89713023beec",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "a7287377-db75-4925-be70-6cfba181bff8",
+      "action": "canvass",
+      "idempotencyKey": "1d7b17c5-2be5-4686-9f81-486d989a161d",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "93fef465-fa13-470c-84e0-0135e11b9b3c",
+      "action": "canvass",
+      "idempotencyKey": "0acf6fb9-4ccd-4d9b-972e-ae8594a26cbe",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "79546427-d7fe-40e2-bac6-a7b4bb736ce3",
+      "action": "fundraise",
+      "idempotencyKey": "5a8f27b4-840d-491e-bf4f-4456f21d6e94",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "f6c86869-cf31-4745-a2c5-e4a1a691de6b",
+      "action": "fundraise",
+      "idempotencyKey": "e6dd92b8-cf67-4526-8bf8-9ba46967030b",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "79546427-d7fe-40e2-bac6-a7b4bb736ce3",
+      "action": "fundraise",
+      "idempotencyKey": "1fded5f8-e578-49f3-b052-6866965fa3a3",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "303c932b-1a46-45c1-b2ee-18e427851a69",
+      "action": "rally",
+      "idempotencyKey": "1432ceb7-73a0-4288-b1a9-c538779c2280",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "3839f4db-2f86-4d9a-89a4-afed946c58f9",
+      "action": "canvass",
+      "idempotencyKey": "08e96de6-56e3-4f53-a3b5-15e3e0f29743",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "ff8dbddb-33c5-4b99-b64c-bfbd5e34f57d",
+      "action": "fundraise",
+      "idempotencyKey": "67c00b7e-f29d-4a23-ad7f-e95bf08aadbf",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "80532cc9-7eb0-43d5-8fcf-f1392de7cf24",
+      "action": "fundraise",
+      "idempotencyKey": "db1f86a1-11a3-465a-a240-66579488f346",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "16b96ca2-0e2a-48ed-ae61-42fb31c109e8",
+      "action": "canvass",
+      "idempotencyKey": "f16455f8-9481-4f9e-9348-2c984e68696a",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "af3feeab-7a8c-4679-9413-bd0415225d7b",
+      "action": "issue_position",
+      "idempotencyKey": "c958e358-40ac-4afb-bba6-97b6849101df",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "516e6074-ad4d-4e33-829b-a7dc2f665671",
+      "action": "fundraise",
+      "idempotencyKey": "3aca963f-414c-416c-bb3e-d084a1a06fca",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "184153d6-1450-4781-8b0a-248bfc0db95e",
+      "action": "canvass",
+      "idempotencyKey": "e0fdac56-2d82-436f-88e9-7e232b1f7157",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "d933b415-49da-4a85-ab37-576eaae725c1",
+      "action": "advertise",
+      "idempotencyKey": "3a1ffe3c-de1c-4c72-b3ae-1b8ab5a0d6ad",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "06007cad-268a-4e83-9b29-ca8bb0ef85eb",
+      "action": "issue_position",
+      "idempotencyKey": "3b65c682-a394-41a5-9788-b82f6b049a29",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "fb98db47-5b62-4e74-84c6-69d8ea416382",
+      "action": "issue_position",
+      "idempotencyKey": "75ce85c0-7403-4d67-81f7-fe7a55478191",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "4ebd8693-e20a-4c93-832b-73713321e6b8",
+      "action": "advertise",
+      "idempotencyKey": "7ddb2d0c-d592-4538-9827-5929bc4936c3",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "80532cc9-7eb0-43d5-8fcf-f1392de7cf24",
+      "action": "canvass",
+      "idempotencyKey": "f9489e04-1ab5-4641-b679-64c3fcbaa446",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "6fe469a6-37e2-46f5-918b-24dd6accddf2",
+      "action": "fundraise",
+      "idempotencyKey": "aada8f2c-c58e-44d4-b24f-56527ac558b0",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "a4fe5289-1de4-4720-b5e5-d66707fbbff8",
+      "action": "rally",
+      "idempotencyKey": "e09618ae-d831-4805-a273-1e6c320420e8",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "373e2d6e-b006-4b6e-81c2-06691a670c26",
+      "action": "rally",
+      "idempotencyKey": "9a4b5d1c-7f4a-4b95-bb97-e0cdfd63cb5b",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "a4fe5289-1de4-4720-b5e5-d66707fbbff8",
+      "action": "issue_position",
+      "idempotencyKey": "454db0a1-a43f-46be-b111-1b29f3b26550",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "e3e3c72f-942d-4bfe-9aa7-ab03e6db4afc",
+      "action": "issue_position",
+      "idempotencyKey": "471d186f-b512-4407-a288-8aa912728840",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "b380d868-9c35-41b2-8a05-b180e573ee1c",
+      "action": "fundraise",
+      "idempotencyKey": "86f4fdfc-97fa-4670-a222-b419295363d2",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "fb98db47-5b62-4e74-84c6-69d8ea416382",
+      "action": "advertise",
+      "idempotencyKey": "54d238e5-6abd-415e-9114-c53c5d3127d9",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "80532cc9-7eb0-43d5-8fcf-f1392de7cf24",
+      "action": "fundraise",
+      "idempotencyKey": "e78d1c58-2a06-415c-9898-3ce8438ce728",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "a7287377-db75-4925-be70-6cfba181bff8",
+      "action": "issue_position",
+      "idempotencyKey": "d98d286e-7603-48ae-8925-aafbcb614fc6",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "af3feeab-7a8c-4679-9413-bd0415225d7b",
+      "action": "advertise",
+      "idempotencyKey": "711123ff-7b65-48f8-8401-be958c55d987",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "15ff45b3-8dcf-4b04-98e5-b5c8fa05f5a2",
+      "action": "canvass",
+      "idempotencyKey": "557f2996-9b5d-4946-9658-6266c42346d1",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "373e2d6e-b006-4b6e-81c2-06691a670c26",
+      "action": "fundraise",
+      "idempotencyKey": "5f1b3b01-a3d8-411e-b7e5-37752f015791",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "2dc26765-e63b-4361-bbf5-d3aa7f004f2d",
+      "action": "rally",
+      "idempotencyKey": "63b23c25-c620-42cb-971f-b2f5dcdab2f7",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "80532cc9-7eb0-43d5-8fcf-f1392de7cf24",
+      "action": "canvass",
+      "idempotencyKey": "0a48408d-52da-441f-a2da-a9ced55afd69",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "823745e0-46c7-401a-9ea1-8e26c9cd7927",
+      "action": "rally",
+      "idempotencyKey": "3dcf2e28-7ded-46ea-a10e-d54cb20b13f4",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "6fe469a6-37e2-46f5-918b-24dd6accddf2",
+      "action": "rally",
+      "idempotencyKey": "16ceb70f-d12b-4c9d-ab40-c7abc31c297c",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "af3feeab-7a8c-4679-9413-bd0415225d7b",
+      "action": "fundraise",
+      "idempotencyKey": "bc0f5ebb-1887-4b80-9282-5cc10c18c757",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "b3aafe24-87e2-4aca-acea-66afb658613e",
+      "action": "rally",
+      "idempotencyKey": "0ea17177-5d60-4024-8d50-255471f2c392",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "b380d868-9c35-41b2-8a05-b180e573ee1c",
+      "action": "rally",
+      "idempotencyKey": "e278bc89-f74c-4183-a0be-0e841deef5ac",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "5fa5ee8d-ea7f-4749-be75-75949dcbae29",
+      "action": "fundraise",
+      "idempotencyKey": "5ca1e83a-28ea-46bb-bfcc-9789e1e23a5c",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "1902be03-c938-44a4-a5d7-0ca21e6fdbcb",
+      "action": "canvass",
+      "idempotencyKey": "4a7db134-b41e-48f8-8afa-a721ae5ac945",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "b214e619-4489-41f3-a3e0-44f35b318c87",
+      "action": "fundraise",
+      "idempotencyKey": "03910196-2259-49c4-9594-3c4460aa7589",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "b0e469f6-6eee-48b5-b8f1-bcd4b3ad6f89",
+      "action": "canvass",
+      "idempotencyKey": "5953d869-fcda-49ac-bb87-baf86cd97baa",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "93fef465-fa13-470c-84e0-0135e11b9b3c",
+      "action": "fundraise",
+      "idempotencyKey": "864de1cc-bd50-4968-a7d3-16823be8b006",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "a3ede5b7-827a-4dd7-b12c-e57b11674ed7",
+      "action": "issue_position",
+      "idempotencyKey": "d69a3993-c63b-4591-bbdb-967127a61c5f",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "80532cc9-7eb0-43d5-8fcf-f1392de7cf24",
+      "action": "fundraise",
+      "idempotencyKey": "ecd02ee4-b404-471c-9c58-a31901b371d7",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "6fe469a6-37e2-46f5-918b-24dd6accddf2",
+      "action": "rally",
+      "idempotencyKey": "64dfd819-4ed6-476e-ae43-6721cd094054",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "516e6074-ad4d-4e33-829b-a7dc2f665671",
+      "action": "canvass",
+      "idempotencyKey": "759ddd74-b3b7-4ed9-9999-1d453e63293e",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "15ff45b3-8dcf-4b04-98e5-b5c8fa05f5a2",
+      "action": "issue_position",
+      "idempotencyKey": "2eb60ca3-cbae-4fc0-af7b-6c95be0d88e6",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "516e6074-ad4d-4e33-829b-a7dc2f665671",
+      "action": "issue_position",
+      "idempotencyKey": "20fd1d56-53c6-4daf-94ed-3b8af97f8d16",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "e3e3c72f-942d-4bfe-9aa7-ab03e6db4afc",
+      "action": "issue_position",
+      "idempotencyKey": "defaaf5f-8b6e-4632-90df-4d349868a279",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "a7287377-db75-4925-be70-6cfba181bff8",
+      "action": "issue_position",
+      "idempotencyKey": "b6455b88-4036-4575-acac-cf1dd1732d65",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "ff8dbddb-33c5-4b99-b64c-bfbd5e34f57d",
+      "action": "canvass",
+      "idempotencyKey": "ce11f296-8aed-4726-8474-1f652e2b6dba",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "ccfb0dbd-2f27-40a6-ae04-e2a93f56b4c8",
+      "action": "issue_position",
+      "idempotencyKey": "14c646c9-c8a9-4748-bf76-340a0d693cb8",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "f6c86869-cf31-4745-a2c5-e4a1a691de6b",
+      "action": "advertise",
+      "idempotencyKey": "85438e5e-f4e5-48cd-a531-4068ba450664",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "373e2d6e-b006-4b6e-81c2-06691a670c26",
+      "action": "fundraise",
+      "idempotencyKey": "536b2f42-221e-4068-b912-ee57323a9ec9",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "15ff45b3-8dcf-4b04-98e5-b5c8fa05f5a2",
+      "action": "canvass",
+      "idempotencyKey": "046a5b19-4304-43bd-9323-d3ff52d10b35",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "b3aafe24-87e2-4aca-acea-66afb658613e",
+      "action": "issue_position",
+      "idempotencyKey": "fcf0bc12-e6e3-440c-aaf3-aab58c296100",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "79546427-d7fe-40e2-bac6-a7b4bb736ce3",
+      "action": "fundraise",
+      "idempotencyKey": "e6dd92b8-cf67-4526-8bf8-9ba46967030b",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "f4815f01-d09a-43ea-a44c-5529178c8fc7",
+      "action": "canvass",
+      "idempotencyKey": "6306fc99-7387-4f23-99f8-89713023beec",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "a7287377-db75-4925-be70-6cfba181bff8",
+      "action": "fundraise",
+      "idempotencyKey": "ab584dbc-a47f-4cdc-8f8d-a8528ea044ed",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "0b5e38a9-1508-45b3-a391-6d132c2d36b5",
+      "action": "fundraise",
+      "idempotencyKey": "f24f57ae-5267-426f-b68d-714d3cc17f67",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "f4815f01-d09a-43ea-a44c-5529178c8fc7",
+      "action": "fundraise",
+      "idempotencyKey": "3b6d9523-8cf2-446f-b2d3-bfe820f9dcf0",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "bc880dd6-c70d-41d3-bcae-5d38d58ae21d",
+      "action": "rally",
+      "idempotencyKey": "fd0ef13b-fcb6-4e02-971a-be3e31214dc3",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "ff8dbddb-33c5-4b99-b64c-bfbd5e34f57d",
+      "action": "advertise",
+      "idempotencyKey": "d906d694-6444-4e80-b8e1-76624869f358",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "a7287377-db75-4925-be70-6cfba181bff8",
+      "action": "issue_position",
+      "idempotencyKey": "b85fd8a9-8708-414e-b619-cc0512751b5f",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "16b96ca2-0e2a-48ed-ae61-42fb31c109e8",
+      "action": "advertise",
+      "idempotencyKey": "2cddab01-6411-4093-b805-618fa36e5285",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "86aaa9f6-6fd7-4aab-aae0-5db484d5f3d1",
+      "action": "issue_position",
+      "idempotencyKey": "914629d7-8cac-418f-837e-5a5d8e353306",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "45d32d7f-53a6-4869-9542-2c09d1e12691",
+      "action": "rally",
+      "idempotencyKey": "1b776276-a959-4fcb-adc8-b7221b3c6b05",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "ccfb0dbd-2f27-40a6-ae04-e2a93f56b4c8",
+      "action": "rally",
+      "idempotencyKey": "9481157f-960f-4de2-a1df-00640e452e63",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "516e6074-ad4d-4e33-829b-a7dc2f665671",
+      "action": "canvass",
+      "idempotencyKey": "1660a6f6-1c53-4534-827d-29ccd9e26358",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "a3ede5b7-827a-4dd7-b12c-e57b11674ed7",
+      "action": "advertise",
+      "idempotencyKey": "9a98b1d1-dc49-4b12-a25f-579ae52dbe57",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "90979b38-393d-4d2b-ad8c-9f2b7fc905e5",
+      "action": "rally",
+      "idempotencyKey": "56c372ee-6614-4cd8-82ec-eda5f23a3ec3",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "45d32d7f-53a6-4869-9542-2c09d1e12691",
+      "action": "fundraise",
+      "idempotencyKey": "f3520027-ee6e-40e7-8e6f-f28972407f0f",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "af3feeab-7a8c-4679-9413-bd0415225d7b",
+      "action": "issue_position",
+      "idempotencyKey": "a56d90df-41e1-4aea-bd63-33ad9fdc4193",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "0b5e38a9-1508-45b3-a391-6d132c2d36b5",
+      "action": "rally",
+      "idempotencyKey": "b9670bda-e46b-455b-88b5-577e7623bcbf",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "516e6074-ad4d-4e33-829b-a7dc2f665671",
+      "action": "canvass",
+      "idempotencyKey": "7ed5e470-9649-4682-a98b-7ecb491ee922",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "b214e619-4489-41f3-a3e0-44f35b318c87",
+      "action": "advertise",
+      "idempotencyKey": "a3334608-11f2-4720-b587-9d03b947de60",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "b380d868-9c35-41b2-8a05-b180e573ee1c",
+      "action": "rally",
+      "idempotencyKey": "379f6685-0248-4fe0-b849-c470491b7229",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "44d1668f-e2f4-4ed1-9528-c04d8b29aa33",
+      "action": "canvass",
+      "idempotencyKey": "fcd65e18-9cb1-45f7-9b40-c849bb4acbc9",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "b0e469f6-6eee-48b5-b8f1-bcd4b3ad6f89",
+      "action": "advertise",
+      "idempotencyKey": "b3eb439c-7315-4efa-b0d4-0d0b4473224e",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "93fef465-fa13-470c-84e0-0135e11b9b3c",
+      "action": "issue_position",
+      "idempotencyKey": "f4effa56-9cbc-4e17-a1d3-433a4ad57393",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "b214e619-4489-41f3-a3e0-44f35b318c87",
+      "action": "fundraise",
+      "idempotencyKey": "fa9e7c1d-7971-4bfd-bb92-e93f4cd3a91d",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "184153d6-1450-4781-8b0a-248bfc0db95e",
+      "action": "rally",
+      "idempotencyKey": "b9670bda-e46b-455b-88b5-577e7623bcbf",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "b0e469f6-6eee-48b5-b8f1-bcd4b3ad6f89",
+      "action": "advertise",
+      "idempotencyKey": "88d17b92-c6a5-428e-b1b2-e9651d077fdc",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "16990d14-5beb-4e7c-b68e-f583f7e01519",
+      "action": "rally",
+      "idempotencyKey": "4184cec3-a922-481e-8d42-9addbb5d4d1d",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "a4fe5289-1de4-4720-b5e5-d66707fbbff8",
+      "action": "advertise",
+      "idempotencyKey": "c37d085c-2b09-4042-9cc0-22742ce8b17a",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "5fa5ee8d-ea7f-4749-be75-75949dcbae29",
+      "action": "rally",
+      "idempotencyKey": "8b32ed60-b7d3-4f9e-affa-b691f397a6ce",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "b3aafe24-87e2-4aca-acea-66afb658613e",
+      "action": "rally",
+      "idempotencyKey": "d2cf86f8-785c-442d-9b44-58bb5de2bb47",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "5fa5ee8d-ea7f-4749-be75-75949dcbae29",
+      "action": "canvass",
+      "idempotencyKey": "568306f5-5150-4819-893a-f0e428587fd7",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "93250fce-9802-4146-b859-69b4ab67407d",
+      "action": "issue_position",
+      "idempotencyKey": "33a7d42d-432e-4f41-97a1-c196ca1e98fe",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "ba3fc7d6-f5b0-40af-a073-125010ae0334",
+      "action": "canvass",
+      "idempotencyKey": "b62938af-0ec6-44f5-94bb-92c8eeaa95c6",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "16b96ca2-0e2a-48ed-ae61-42fb31c109e8",
+      "action": "issue_position",
+      "idempotencyKey": "29ccc909-6c00-4486-b417-3f8f8e60631c",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "bc880dd6-c70d-41d3-bcae-5d38d58ae21d",
+      "action": "rally",
+      "idempotencyKey": "00afa082-fc70-4dc9-97de-7994bb793c8e",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "823745e0-46c7-401a-9ea1-8e26c9cd7927",
+      "action": "canvass",
+      "idempotencyKey": "5f2b320f-4799-431a-bcc2-8240c921173b",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "93fef465-fa13-470c-84e0-0135e11b9b3c",
+      "action": "rally",
+      "idempotencyKey": "a0bf4d7a-7545-4efb-b11c-adbb7e1bac07",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "90979b38-393d-4d2b-ad8c-9f2b7fc905e5",
+      "action": "issue_position",
+      "idempotencyKey": "cedffea3-68a4-45bd-b329-b351364b4112",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "06007cad-268a-4e83-9b29-ca8bb0ef85eb",
+      "action": "canvass",
+      "idempotencyKey": "0b1b5210-38cb-4680-8b1e-3cdaef6b9626",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "4ebd8693-e20a-4c93-832b-73713321e6b8",
+      "action": "rally",
+      "idempotencyKey": "0df27d7e-486e-426d-9716-37210c3593c1",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "93250fce-9802-4146-b859-69b4ab67407d",
+      "action": "canvass",
+      "idempotencyKey": "cd575116-59de-47b8-856b-9ad7ee45ac61",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "af3feeab-7a8c-4679-9413-bd0415225d7b",
+      "action": "canvass",
+      "idempotencyKey": "cf42f496-c795-42da-861d-0ac732819757",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "373e2d6e-b006-4b6e-81c2-06691a670c26",
+      "action": "fundraise",
+      "idempotencyKey": "30312111-e9f5-4996-910f-e24c4979c440",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "b214e619-4489-41f3-a3e0-44f35b318c87",
+      "action": "issue_position",
+      "idempotencyKey": "6fc2443d-44e9-4e5d-bdcd-42cbd17b266f",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "fb98db47-5b62-4e74-84c6-69d8ea416382",
+      "action": "issue_position",
+      "idempotencyKey": "61e46bc7-db9f-4200-b40a-423f5cc41134",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "373e2d6e-b006-4b6e-81c2-06691a670c26",
+      "action": "canvass",
+      "idempotencyKey": "2bdc3d7e-676c-419b-b9b8-d0b6834a3e43",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "c4cf7347-7efb-4a15-b0b7-1f3ed14da2aa",
+      "action": "advertise",
+      "idempotencyKey": "3bdafdd0-f1f3-43af-a31e-06a934c3d889",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "e3e3c72f-942d-4bfe-9aa7-ab03e6db4afc",
+      "action": "fundraise",
+      "idempotencyKey": "abe49a38-e587-418e-af23-54d740de337d",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "5506176c-9d2c-44c6-aa26-d3d606559114",
+      "action": "advertise",
+      "idempotencyKey": "19fbbaa5-8914-4e55-8e98-c5ff9036f678",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "625fc3a5-0c79-4155-90ae-7c05e7390020",
+      "action": "advertise",
+      "idempotencyKey": "e37d3a51-5475-4c47-b8b6-bc8044b1c54c",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "fb98db47-5b62-4e74-84c6-69d8ea416382",
+      "action": "issue_position",
+      "idempotencyKey": "2055b5cd-2dd6-4912-b4d2-8f49aab658ab",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "0b5e38a9-1508-45b3-a391-6d132c2d36b5",
+      "action": "rally",
+      "idempotencyKey": "bf3cb0c7-702b-4f0b-8d0d-80088836a4eb",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "15ff45b3-8dcf-4b04-98e5-b5c8fa05f5a2",
+      "action": "fundraise",
+      "idempotencyKey": "86f4fdfc-97fa-4670-a222-b419295363d2",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "1902be03-c938-44a4-a5d7-0ca21e6fdbcb",
+      "action": "advertise",
+      "idempotencyKey": "989ab134-dc33-48cd-bce3-d35d4d69de94",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "1902be03-c938-44a4-a5d7-0ca21e6fdbcb",
+      "action": "rally",
+      "idempotencyKey": "fbbaa3ad-e1a2-40b1-b856-1aea6dd55468",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "31b907a9-bba3-4216-9bfe-10bc802808ba",
+      "action": "fundraise",
+      "idempotencyKey": "d00705b8-152b-494f-9fd0-fcec482ec81d",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "3839f4db-2f86-4d9a-89a4-afed946c58f9",
+      "action": "fundraise",
+      "idempotencyKey": "46c3a9c8-3175-4904-aa80-f74b10f8a3d1",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "5fa5ee8d-ea7f-4749-be75-75949dcbae29",
+      "action": "rally",
+      "idempotencyKey": "f0fe9ed5-f525-4a56-bf47-89f90d4445a3",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "f6c86869-cf31-4745-a2c5-e4a1a691de6b",
+      "action": "canvass",
+      "idempotencyKey": "dad45c09-293e-4945-a452-d96fede7446c",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "a3ede5b7-827a-4dd7-b12c-e57b11674ed7",
+      "action": "advertise",
+      "idempotencyKey": "2cddab01-6411-4093-b805-618fa36e5285",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "1902be03-c938-44a4-a5d7-0ca21e6fdbcb",
+      "action": "canvass",
+      "idempotencyKey": "ce11f296-8aed-4726-8474-1f652e2b6dba",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "ba3fc7d6-f5b0-40af-a073-125010ae0334",
+      "action": "fundraise",
+      "idempotencyKey": "d00705b8-152b-494f-9fd0-fcec482ec81d",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "31b907a9-bba3-4216-9bfe-10bc802808ba",
+      "action": "advertise",
+      "idempotencyKey": "85cb35d8-3028-4c8f-9848-1d37e5bf5f33",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "a3ede5b7-827a-4dd7-b12c-e57b11674ed7",
+      "action": "advertise",
+      "idempotencyKey": "e0fb6ac5-1b13-4809-9d06-3a5b80693e30",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "b214e619-4489-41f3-a3e0-44f35b318c87",
+      "action": "canvass",
+      "idempotencyKey": "bb5d828e-a9d1-47ee-9709-460685a6273a",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "823745e0-46c7-401a-9ea1-8e26c9cd7927",
+      "action": "fundraise",
+      "idempotencyKey": "3aca963f-414c-416c-bb3e-d084a1a06fca",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "44d1668f-e2f4-4ed1-9528-c04d8b29aa33",
+      "action": "rally",
+      "idempotencyKey": "2ba6e7c6-2829-4a0f-86bd-344f7ba871d2",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "15ff45b3-8dcf-4b04-98e5-b5c8fa05f5a2",
+      "action": "fundraise",
+      "idempotencyKey": "f57151d2-619a-48a7-941b-428ca75a8d32",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "16990d14-5beb-4e7c-b68e-f583f7e01519",
+      "action": "fundraise",
+      "idempotencyKey": "21e18fd3-ef11-4e05-8762-28d10f75290d",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "ba3fc7d6-f5b0-40af-a073-125010ae0334",
+      "action": "rally",
+      "idempotencyKey": "f76b9143-5646-448c-9404-1006d9520a50",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "a738456e-24a5-4b67-abe2-331de61adb73",
+      "action": "fundraise",
+      "idempotencyKey": "20f582a5-6733-4ac9-ac5d-0bd8454147b6",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "514be953-105a-48dd-a994-fb21be2e64be",
+      "action": "rally",
+      "idempotencyKey": "35bd223c-ad78-4e9e-ba7b-2a91e7031d69",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "184153d6-1450-4781-8b0a-248bfc0db95e",
+      "action": "issue_position",
+      "idempotencyKey": "ded0084c-c406-4b86-842d-f0a72c9fa8dc",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "4ebd8693-e20a-4c93-832b-73713321e6b8",
+      "action": "issue_position",
+      "idempotencyKey": "0ebf95d9-8b48-4fd6-8784-b6a322189d21",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "b3aafe24-87e2-4aca-acea-66afb658613e",
+      "action": "fundraise",
+      "idempotencyKey": "99ec0b25-cdbd-4fb6-946f-ead4837fede0",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "625fc3a5-0c79-4155-90ae-7c05e7390020",
+      "action": "issue_position",
+      "idempotencyKey": "f66b0904-600b-4b91-86a2-08997892b56c",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "516e6074-ad4d-4e33-829b-a7dc2f665671",
+      "action": "advertise",
+      "idempotencyKey": "cd559076-a010-48c0-999b-f070c703c465",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "a7287377-db75-4925-be70-6cfba181bff8",
+      "action": "issue_position",
+      "idempotencyKey": "cb536d58-2e47-42f9-9b91-8a08106016c7",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "a738456e-24a5-4b67-abe2-331de61adb73",
+      "action": "issue_position",
+      "idempotencyKey": "803033bf-74ab-4dc2-b909-f3ba9a9d2286",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "93fef465-fa13-470c-84e0-0135e11b9b3c",
+      "action": "canvass",
+      "idempotencyKey": "6fff62f0-ddaa-43e9-a0eb-61506b15c92c",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "86aaa9f6-6fd7-4aab-aae0-5db484d5f3d1",
+      "action": "rally",
+      "idempotencyKey": "5852d493-aba0-4b64-b229-62085631352e",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "e3e3c72f-942d-4bfe-9aa7-ab03e6db4afc",
+      "action": "advertise",
+      "idempotencyKey": "a3334608-11f2-4720-b587-9d03b947de60",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "618ba36c-5212-4af1-8dcb-a5ee3fb3a96c",
+      "action": "rally",
+      "idempotencyKey": "6c6f15d8-ddf9-49d3-8819-73c3849d6231",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "618ba36c-5212-4af1-8dcb-a5ee3fb3a96c",
+      "action": "canvass",
+      "idempotencyKey": "94568210-7f9c-49b4-867a-8b9464cce189",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "06007cad-268a-4e83-9b29-ca8bb0ef85eb",
+      "action": "issue_position",
+      "idempotencyKey": "c8a7d124-433f-4604-9081-b0db2f0659c6",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "35f0f7ce-66d5-4a89-9d93-0f4bc360d727",
+      "action": "canvass",
+      "idempotencyKey": "d7249b47-06ae-4f9e-a5cf-581540abb2e5",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "516e6074-ad4d-4e33-829b-a7dc2f665671",
+      "action": "rally",
+      "idempotencyKey": "287f3b4b-a0ab-4645-8d57-74a567066e41",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "fb98db47-5b62-4e74-84c6-69d8ea416382",
+      "action": "canvass",
+      "idempotencyKey": "e9a96aab-f854-45de-9564-5bc397b6cca6",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "af3feeab-7a8c-4679-9413-bd0415225d7b",
+      "action": "issue_position",
+      "idempotencyKey": "f1812b06-23bd-4ca3-9591-456a0fad566b",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "93250fce-9802-4146-b859-69b4ab67407d",
+      "action": "fundraise",
+      "idempotencyKey": "c09d21d5-07af-4bd8-b5c1-753a39eed2da",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "31b907a9-bba3-4216-9bfe-10bc802808ba",
+      "action": "issue_position",
+      "idempotencyKey": "fb9e5447-516d-4f58-9b72-35babb1b7c39",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "bc880dd6-c70d-41d3-bcae-5d38d58ae21d",
+      "action": "issue_position",
+      "idempotencyKey": "c83e9c3d-46c1-421c-b098-b266e8188714",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "ccfb0dbd-2f27-40a6-ae04-e2a93f56b4c8",
+      "action": "fundraise",
+      "idempotencyKey": "70446df8-26e4-497c-8508-bd453e0e93f6",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "618ba36c-5212-4af1-8dcb-a5ee3fb3a96c",
+      "action": "rally",
+      "idempotencyKey": "96f4de08-bea1-4731-833c-dff69c4f75a0",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "c4cf7347-7efb-4a15-b0b7-1f3ed14da2aa",
+      "action": "rally",
+      "idempotencyKey": "810931f3-0479-49af-93a0-dd53339017fb",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "4ebd8693-e20a-4c93-832b-73713321e6b8",
+      "action": "advertise",
+      "idempotencyKey": "80053ebf-2f31-4cbe-940c-421372a6465b",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "618ba36c-5212-4af1-8dcb-a5ee3fb3a96c",
+      "action": "fundraise",
+      "idempotencyKey": "9de399c4-7c74-4edf-8c85-30013a996c1a",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "44d1668f-e2f4-4ed1-9528-c04d8b29aa33",
+      "action": "advertise",
+      "idempotencyKey": "5bfe44a4-7926-4f24-bca9-a9f8ecb4b53d",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "3839f4db-2f86-4d9a-89a4-afed946c58f9",
+      "action": "fundraise",
+      "idempotencyKey": "bc0f5ebb-1887-4b80-9282-5cc10c18c757",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "625fc3a5-0c79-4155-90ae-7c05e7390020",
+      "action": "rally",
+      "idempotencyKey": "655343cf-5e65-41f5-a596-d7a33efbb171",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "06007cad-268a-4e83-9b29-ca8bb0ef85eb",
+      "action": "issue_position",
+      "idempotencyKey": "6b91507f-3193-4da3-90d1-0bf7f6b870c5",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "618ba36c-5212-4af1-8dcb-a5ee3fb3a96c",
+      "action": "fundraise",
+      "idempotencyKey": "c8dccb08-00f8-4113-b18e-237bdbebaa6a",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "823745e0-46c7-401a-9ea1-8e26c9cd7927",
+      "action": "canvass",
+      "idempotencyKey": "5c2804bf-e120-4249-bcd8-11f8820f9090",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "bc880dd6-c70d-41d3-bcae-5d38d58ae21d",
+      "action": "canvass",
+      "idempotencyKey": "357c40ba-1f71-4515-bbc8-37b6b8b2025b",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "45d32d7f-53a6-4869-9542-2c09d1e12691",
+      "action": "fundraise",
+      "idempotencyKey": "ec711da0-e9a7-4ab9-ac7d-4c3499b4a569",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "625fc3a5-0c79-4155-90ae-7c05e7390020",
+      "action": "canvass",
+      "idempotencyKey": "fd50c225-e157-46d9-9eba-a67a713691ac",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "3839f4db-2f86-4d9a-89a4-afed946c58f9",
+      "action": "canvass",
+      "idempotencyKey": "847f14ba-98f4-490d-8b92-aa15de9035b7",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "a4fe5289-1de4-4720-b5e5-d66707fbbff8",
+      "action": "canvass",
+      "idempotencyKey": "920ab7ff-0c4e-4b74-80e9-41520eda5746",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "c4cf7347-7efb-4a15-b0b7-1f3ed14da2aa",
+      "action": "canvass",
+      "idempotencyKey": "686ecbae-8dad-46fe-8aaa-0548bee35528",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "a3ede5b7-827a-4dd7-b12c-e57b11674ed7",
+      "action": "fundraise",
+      "idempotencyKey": "b59f9a42-df22-4444-995e-39e892da21d8",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "16990d14-5beb-4e7c-b68e-f583f7e01519",
+      "action": "issue_position",
+      "idempotencyKey": "b826bc60-164b-4f80-836f-700318d0140f",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "16990d14-5beb-4e7c-b68e-f583f7e01519",
+      "action": "issue_position",
+      "idempotencyKey": "8a4ed626-52c5-4080-94f9-4aee74cd48d6",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "86aaa9f6-6fd7-4aab-aae0-5db484d5f3d1",
+      "action": "rally",
+      "idempotencyKey": "93c7a6be-e449-4908-8111-a3d4dfe938cc",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "d933b415-49da-4a85-ab37-576eaae725c1",
+      "action": "issue_position",
+      "idempotencyKey": "c53e4cb0-85c5-40d4-8719-48d2f01fae57",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "f6c86869-cf31-4745-a2c5-e4a1a691de6b",
+      "action": "canvass",
+      "idempotencyKey": "1e2aca2d-6b0d-40a8-9a14-ce901d138ef4",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "5fa5ee8d-ea7f-4749-be75-75949dcbae29",
+      "action": "issue_position",
+      "idempotencyKey": "05dd2b41-9b15-4c0a-8d72-2073ab2f4d7c",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "bc880dd6-c70d-41d3-bcae-5d38d58ae21d",
+      "action": "rally",
+      "idempotencyKey": "bb5d2384-e13e-4113-ba33-db29002b130d",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "2dc26765-e63b-4361-bbf5-d3aa7f004f2d",
+      "action": "rally",
+      "idempotencyKey": "61bf414e-bf50-4a23-8258-0f23db3484cf",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "86aaa9f6-6fd7-4aab-aae0-5db484d5f3d1",
+      "action": "rally",
+      "idempotencyKey": "6c6f15d8-ddf9-49d3-8819-73c3849d6231",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "31b907a9-bba3-4216-9bfe-10bc802808ba",
+      "action": "canvass",
+      "idempotencyKey": "2f08e8e6-807c-4c50-a468-4add4a094570",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "5506176c-9d2c-44c6-aa26-d3d606559114",
+      "action": "issue_position",
+      "idempotencyKey": "fe5a55de-2f31-4d8a-894b-66a32587756b",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "44d1668f-e2f4-4ed1-9528-c04d8b29aa33",
+      "action": "advertise",
+      "idempotencyKey": "ed4d51f5-70c4-4970-97aa-853f319b34d3",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "303c932b-1a46-45c1-b2ee-18e427851a69",
+      "action": "issue_position",
+      "idempotencyKey": "969e6838-07a4-44e2-99d3-13e61c7af689",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "79546427-d7fe-40e2-bac6-a7b4bb736ce3",
+      "action": "issue_position",
+      "idempotencyKey": "05dd2b41-9b15-4c0a-8d72-2073ab2f4d7c",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "a738456e-24a5-4b67-abe2-331de61adb73",
+      "action": "rally",
+      "idempotencyKey": "61582cd9-b521-4378-9833-6aaa1edaf75d",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "4ebd8693-e20a-4c93-832b-73713321e6b8",
+      "action": "advertise",
+      "idempotencyKey": "844ff206-867a-481a-a773-ea550ff377ac",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "b0e469f6-6eee-48b5-b8f1-bcd4b3ad6f89",
+      "action": "issue_position",
+      "idempotencyKey": "43bd8c39-a2b4-41c6-8dfe-314dfb63ddb4",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "15ff45b3-8dcf-4b04-98e5-b5c8fa05f5a2",
+      "action": "canvass",
+      "idempotencyKey": "4041699c-183c-4b58-9b5d-1ce49af4b6f3",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "ba3fc7d6-f5b0-40af-a073-125010ae0334",
+      "action": "canvass",
+      "idempotencyKey": "2ee1c5d5-2c46-45ee-bae3-f64139986d36",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "ccfb0dbd-2f27-40a6-ae04-e2a93f56b4c8",
+      "action": "rally",
+      "idempotencyKey": "1b776276-a959-4fcb-adc8-b7221b3c6b05",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "35f0f7ce-66d5-4a89-9d93-0f4bc360d727",
+      "action": "advertise",
+      "idempotencyKey": "403075a8-d9cf-4d19-a578-75f708766627",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "bc880dd6-c70d-41d3-bcae-5d38d58ae21d",
+      "action": "issue_position",
+      "idempotencyKey": "29ccc909-6c00-4486-b417-3f8f8e60631c",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "45d32d7f-53a6-4869-9542-2c09d1e12691",
+      "action": "advertise",
+      "idempotencyKey": "60c847de-f3a7-406a-b10b-05cafcb334b5",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "ff8dbddb-33c5-4b99-b64c-bfbd5e34f57d",
+      "action": "canvass",
+      "idempotencyKey": "920ab7ff-0c4e-4b74-80e9-41520eda5746",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "44d1668f-e2f4-4ed1-9528-c04d8b29aa33",
+      "action": "advertise",
+      "idempotencyKey": "1dcd2e9d-ddaa-42e9-a72a-6d18168becb2",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "a7287377-db75-4925-be70-6cfba181bff8",
+      "action": "advertise",
+      "idempotencyKey": "aaa34b59-4b38-4f48-8faf-67d2e5ec4c37",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "15ff45b3-8dcf-4b04-98e5-b5c8fa05f5a2",
+      "action": "rally",
+      "idempotencyKey": "a566f167-1de8-43db-8398-bb25f103c67d",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "31b907a9-bba3-4216-9bfe-10bc802808ba",
+      "action": "canvass",
+      "idempotencyKey": "7d675b3d-8092-470f-a306-866b036abde1",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "f4815f01-d09a-43ea-a44c-5529178c8fc7",
+      "action": "issue_position",
+      "idempotencyKey": "a7c7b74d-9791-4ecd-bf83-29ce9cd510a9",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "443d700e-4fb5-43d9-8217-f7772eff31c5",
+      "action": "canvass",
+      "idempotencyKey": "573aaecb-ed26-45a5-b55f-fb55f7ab5e39",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "ccfb0dbd-2f27-40a6-ae04-e2a93f56b4c8",
+      "action": "fundraise",
+      "idempotencyKey": "01b8f62d-aea3-4aea-b3be-bf88e27d4435",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "45d32d7f-53a6-4869-9542-2c09d1e12691",
+      "action": "fundraise",
+      "idempotencyKey": "0a0ba35e-331c-468a-95fc-ac8865993281",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "90979b38-393d-4d2b-ad8c-9f2b7fc905e5",
+      "action": "advertise",
+      "idempotencyKey": "2178c4d5-5060-49b6-bf84-e6f01676ce23",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "6fe469a6-37e2-46f5-918b-24dd6accddf2",
+      "action": "issue_position",
+      "idempotencyKey": "fb9e5447-516d-4f58-9b72-35babb1b7c39",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "79546427-d7fe-40e2-bac6-a7b4bb736ce3",
+      "action": "rally",
+      "idempotencyKey": "8cf0f76b-a7b8-43c2-ab76-65ee0d1e7452",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "bc880dd6-c70d-41d3-bcae-5d38d58ae21d",
+      "action": "issue_position",
+      "idempotencyKey": "fd1dbd62-92f1-4a4c-a68f-2fc513557231",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "0b5e38a9-1508-45b3-a391-6d132c2d36b5",
+      "action": "canvass",
+      "idempotencyKey": "92f32b7c-8331-4445-8802-1b0881ddcca0",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "06007cad-268a-4e83-9b29-ca8bb0ef85eb",
+      "action": "issue_position",
+      "idempotencyKey": "f5249257-cda0-4844-a050-6f5fbce7f3f0",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "b0e469f6-6eee-48b5-b8f1-bcd4b3ad6f89",
+      "action": "rally",
+      "idempotencyKey": "a5e94538-093e-4298-9577-47ab2c1800bf",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "5fa5ee8d-ea7f-4749-be75-75949dcbae29",
+      "action": "issue_position",
+      "idempotencyKey": "0918c48a-5720-49c8-a4ea-1a99dc75c61b",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "ccfb0dbd-2f27-40a6-ae04-e2a93f56b4c8",
+      "action": "advertise",
+      "idempotencyKey": "e6a42405-3951-4061-a04a-2ec2f1a36c0b",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "80532cc9-7eb0-43d5-8fcf-f1392de7cf24",
+      "action": "rally",
+      "idempotencyKey": "6fa334ac-8263-4e0f-a008-0ca0674e2633",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "16990d14-5beb-4e7c-b68e-f583f7e01519",
+      "action": "advertise",
+      "idempotencyKey": "1d61d872-01ba-4b20-9824-f69bfef9f019",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "b3aafe24-87e2-4aca-acea-66afb658613e",
+      "action": "fundraise",
+      "idempotencyKey": "50fee5b9-9d08-4151-b3de-49e991df1065",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "184153d6-1450-4781-8b0a-248bfc0db95e",
+      "action": "issue_position",
+      "idempotencyKey": "454db0a1-a43f-46be-b111-1b29f3b26550",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "93fef465-fa13-470c-84e0-0135e11b9b3c",
+      "action": "canvass",
+      "idempotencyKey": "36cec1d5-1729-44ab-aeda-96a75c39c454",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "45d32d7f-53a6-4869-9542-2c09d1e12691",
+      "action": "issue_position",
+      "idempotencyKey": "914629d7-8cac-418f-837e-5a5d8e353306",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "3839f4db-2f86-4d9a-89a4-afed946c58f9",
+      "action": "fundraise",
+      "idempotencyKey": "13f4c68f-058f-46b3-a8eb-674d26395e0e",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "2dc26765-e63b-4361-bbf5-d3aa7f004f2d",
+      "action": "rally",
+      "idempotencyKey": "626a47d3-9b6e-4bd7-9ff6-961b4a9ecc29",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "31b907a9-bba3-4216-9bfe-10bc802808ba",
+      "action": "canvass",
+      "idempotencyKey": "fd3e2409-4b71-4548-8512-ac920746a64e",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "184153d6-1450-4781-8b0a-248bfc0db95e",
+      "action": "rally",
+      "idempotencyKey": "f4e5e9bd-54e6-4733-850d-b766f621640d",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "823745e0-46c7-401a-9ea1-8e26c9cd7927",
+      "action": "advertise",
+      "idempotencyKey": "21dc58b1-5c69-421b-80e0-c40e56d5c9e6",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "15ff45b3-8dcf-4b04-98e5-b5c8fa05f5a2",
+      "action": "advertise",
+      "idempotencyKey": "cd16d728-495c-4c8c-a3b0-4e1f4ca1417b",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "93250fce-9802-4146-b859-69b4ab67407d",
+      "action": "rally",
+      "idempotencyKey": "e6cc5d8e-d08d-4994-836c-647893291779",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "f6c86869-cf31-4745-a2c5-e4a1a691de6b",
+      "action": "canvass",
+      "idempotencyKey": "f6c6bf0a-70e3-4b90-9986-61af5b4bd5fe",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "a738456e-24a5-4b67-abe2-331de61adb73",
+      "action": "rally",
+      "idempotencyKey": "308e33ae-958a-4370-b11c-4b33aaa345d7",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "bc880dd6-c70d-41d3-bcae-5d38d58ae21d",
+      "action": "advertise",
+      "idempotencyKey": "58709d76-dfb1-4a09-91bc-e362e4c54af8",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "516e6074-ad4d-4e33-829b-a7dc2f665671",
+      "action": "advertise",
+      "idempotencyKey": "66471c3f-7839-4020-a0b4-56b7ced7c4e6",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "ccfb0dbd-2f27-40a6-ae04-e2a93f56b4c8",
+      "action": "rally",
+      "idempotencyKey": "d2cf86f8-785c-442d-9b44-58bb5de2bb47",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "3839f4db-2f86-4d9a-89a4-afed946c58f9",
+      "action": "rally",
+      "idempotencyKey": "9250f0a5-9397-4a46-b09a-1be51b9fe9ac",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "6fe469a6-37e2-46f5-918b-24dd6accddf2",
+      "action": "advertise",
+      "idempotencyKey": "891d40f9-fb54-48d7-b45d-66ec3fb267dd",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "a4fe5289-1de4-4720-b5e5-d66707fbbff8",
+      "action": "issue_position",
+      "idempotencyKey": "8b7b2cd1-5d90-4042-b8fa-852cf82d91cf",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "823745e0-46c7-401a-9ea1-8e26c9cd7927",
+      "action": "fundraise",
+      "idempotencyKey": "cba2fa19-0d8a-44b6-ba8f-5f0b3d822acc",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "618ba36c-5212-4af1-8dcb-a5ee3fb3a96c",
+      "action": "rally",
+      "idempotencyKey": "e7e565d7-062b-44ab-a7c2-c6c757078b2b",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "d933b415-49da-4a85-ab37-576eaae725c1",
+      "action": "fundraise",
+      "idempotencyKey": "a3c230af-a9a6-4f58-a410-829ba8a48979",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "e3e3c72f-942d-4bfe-9aa7-ab03e6db4afc",
+      "action": "issue_position",
+      "idempotencyKey": "84978652-66e4-4533-b8a3-611f27af0793",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "35f0f7ce-66d5-4a89-9d93-0f4bc360d727",
+      "action": "advertise",
+      "idempotencyKey": "f60f0a74-44e2-49a7-b650-712236589d0c",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "06007cad-268a-4e83-9b29-ca8bb0ef85eb",
+      "action": "advertise",
+      "idempotencyKey": "a1c4be16-569f-482e-887b-f7ec7a491d1b",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "1902be03-c938-44a4-a5d7-0ca21e6fdbcb",
+      "action": "issue_position",
+      "idempotencyKey": "4e8ae7d2-766b-43be-b289-43cd4ec04f27",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "443d700e-4fb5-43d9-8217-f7772eff31c5",
+      "action": "advertise",
+      "idempotencyKey": "21661c39-5dd7-4a92-8beb-d6cc4887fa40",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "79546427-d7fe-40e2-bac6-a7b4bb736ce3",
+      "action": "advertise",
+      "idempotencyKey": "aaa34b59-4b38-4f48-8faf-67d2e5ec4c37",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "90979b38-393d-4d2b-ad8c-9f2b7fc905e5",
+      "action": "canvass",
+      "idempotencyKey": "f16455f8-9481-4f9e-9348-2c984e68696a",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "c4cf7347-7efb-4a15-b0b7-1f3ed14da2aa",
+      "action": "issue_position",
+      "idempotencyKey": "1198b943-9510-4065-b711-a47274786cea",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "44d1668f-e2f4-4ed1-9528-c04d8b29aa33",
+      "action": "canvass",
+      "idempotencyKey": "ddf5c145-7d75-4a28-9ee4-0db17636053e",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "443d700e-4fb5-43d9-8217-f7772eff31c5",
+      "action": "fundraise",
+      "idempotencyKey": "1e332f6c-f624-420c-908e-dae7df67c8af",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "a4fe5289-1de4-4720-b5e5-d66707fbbff8",
+      "action": "advertise",
+      "idempotencyKey": "c37d085c-2b09-4042-9cc0-22742ce8b17a",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "16b96ca2-0e2a-48ed-ae61-42fb31c109e8",
+      "action": "advertise",
+      "idempotencyKey": "60c847de-f3a7-406a-b10b-05cafcb334b5",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "373e2d6e-b006-4b6e-81c2-06691a670c26",
+      "action": "rally",
+      "idempotencyKey": "287f3b4b-a0ab-4645-8d57-74a567066e41",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "a7287377-db75-4925-be70-6cfba181bff8",
+      "action": "advertise",
+      "idempotencyKey": "e6a42405-3951-4061-a04a-2ec2f1a36c0b",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "b214e619-4489-41f3-a3e0-44f35b318c87",
+      "action": "canvass",
+      "idempotencyKey": "6d9a677f-4174-4556-bb63-110dffd8bd55",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "5506176c-9d2c-44c6-aa26-d3d606559114",
+      "action": "rally",
+      "idempotencyKey": "8cdc8137-098f-4d2f-b800-2ce4a6f31a53",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "f6c86869-cf31-4745-a2c5-e4a1a691de6b",
+      "action": "rally",
+      "idempotencyKey": "4edfc9fe-4061-4bd0-80f7-066d9ab2fdfa",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "2dc26765-e63b-4361-bbf5-d3aa7f004f2d",
+      "action": "fundraise",
+      "idempotencyKey": "97bd75fe-3b56-4471-b961-35452bb2832b",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "823745e0-46c7-401a-9ea1-8e26c9cd7927",
+      "action": "canvass",
+      "idempotencyKey": "293252be-fc9c-48ed-9f7f-110ac250428e",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "44d1668f-e2f4-4ed1-9528-c04d8b29aa33",
+      "action": "canvass",
+      "idempotencyKey": "7ed5e470-9649-4682-a98b-7ecb491ee922",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "5fa5ee8d-ea7f-4749-be75-75949dcbae29",
+      "action": "issue_position",
+      "idempotencyKey": "14c646c9-c8a9-4748-bf76-340a0d693cb8",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "5506176c-9d2c-44c6-aa26-d3d606559114",
+      "action": "rally",
+      "idempotencyKey": "c8c810a0-99a2-4ddf-8c13-eb26b4729ef3",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "ff8dbddb-33c5-4b99-b64c-bfbd5e34f57d",
+      "action": "canvass",
+      "idempotencyKey": "0a3366d3-6e56-48fd-b816-4ced5b6ca10d",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "93fef465-fa13-470c-84e0-0135e11b9b3c",
+      "action": "advertise",
+      "idempotencyKey": "1951a6da-abe2-4c5b-9335-f3e22fd26901",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "a738456e-24a5-4b67-abe2-331de61adb73",
+      "action": "rally",
+      "idempotencyKey": "819d45cd-d123-4790-aa53-dfea64461c50",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "0b5e38a9-1508-45b3-a391-6d132c2d36b5",
+      "action": "rally",
+      "idempotencyKey": "a9697e0b-ef30-4cb2-9cb6-9262887671ea",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "e3e3c72f-942d-4bfe-9aa7-ab03e6db4afc",
+      "action": "advertise",
+      "idempotencyKey": "85cb35d8-3028-4c8f-9848-1d37e5bf5f33",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "bc880dd6-c70d-41d3-bcae-5d38d58ae21d",
+      "action": "fundraise",
+      "idempotencyKey": "8a3f60b1-5545-4d14-bbaa-d8324f4eb6fe",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "a3ede5b7-827a-4dd7-b12c-e57b11674ed7",
+      "action": "issue_position",
+      "idempotencyKey": "bf7c9fb0-8bda-45b2-81f9-677c0aa9114e",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "ff8dbddb-33c5-4b99-b64c-bfbd5e34f57d",
+      "action": "advertise",
+      "idempotencyKey": "3631f319-5f3e-47fb-8c69-924ae24a119f",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "a3ede5b7-827a-4dd7-b12c-e57b11674ed7",
+      "action": "canvass",
+      "idempotencyKey": "b9d1e1a3-1292-476a-af50-8ece047a51c1",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "06007cad-268a-4e83-9b29-ca8bb0ef85eb",
+      "action": "advertise",
+      "idempotencyKey": "3ea10253-d84d-40cd-b42a-053654f8094e",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "b0e469f6-6eee-48b5-b8f1-bcd4b3ad6f89",
+      "action": "advertise",
+      "idempotencyKey": "f6ba0cd8-f49f-4380-954e-140591a505b8",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "d933b415-49da-4a85-ab37-576eaae725c1",
+      "action": "fundraise",
+      "idempotencyKey": "39219b27-6dc1-432e-8c78-e20fe0da8223",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "184153d6-1450-4781-8b0a-248bfc0db95e",
+      "action": "issue_position",
+      "idempotencyKey": "8a4ed626-52c5-4080-94f9-4aee74cd48d6",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "45d32d7f-53a6-4869-9542-2c09d1e12691",
+      "action": "fundraise",
+      "idempotencyKey": "9d3b3b2a-5453-4bb4-a34a-b5760fb10a9f",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "5506176c-9d2c-44c6-aa26-d3d606559114",
+      "action": "fundraise",
+      "idempotencyKey": "592f1712-d072-4b37-a965-c0915aa1309f",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "a4fe5289-1de4-4720-b5e5-d66707fbbff8",
+      "action": "issue_position",
+      "idempotencyKey": "6bb0f6ec-5bce-455b-8f7a-a93a57329d6a",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "16b96ca2-0e2a-48ed-ae61-42fb31c109e8",
+      "action": "advertise",
+      "idempotencyKey": "3a1ffe3c-de1c-4c72-b3ae-1b8ab5a0d6ad",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "35f0f7ce-66d5-4a89-9d93-0f4bc360d727",
+      "action": "advertise",
+      "idempotencyKey": "b4485e6c-6f77-4c7e-97ad-2b351bc84d32",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "af3feeab-7a8c-4679-9413-bd0415225d7b",
+      "action": "advertise",
+      "idempotencyKey": "e0fb6ac5-1b13-4809-9d06-3a5b80693e30",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "443d700e-4fb5-43d9-8217-f7772eff31c5",
+      "action": "advertise",
+      "idempotencyKey": "18b9760d-0601-4dd9-a0e1-80ae7e60c1b5",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "d933b415-49da-4a85-ab37-576eaae725c1",
+      "action": "fundraise",
+      "idempotencyKey": "45a07e55-6105-4320-a135-12263c3010e6",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "45d32d7f-53a6-4869-9542-2c09d1e12691",
+      "action": "canvass",
+      "idempotencyKey": "1660a6f6-1c53-4534-827d-29ccd9e26358",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "303c932b-1a46-45c1-b2ee-18e427851a69",
+      "action": "canvass",
+      "idempotencyKey": "8e26b39f-8eea-4c16-aaa6-2421a33a4017",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "a4fe5289-1de4-4720-b5e5-d66707fbbff8",
+      "action": "fundraise",
+      "idempotencyKey": "0eb6f57a-e20e-459c-8ecc-bb40e8c032e7",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "373e2d6e-b006-4b6e-81c2-06691a670c26",
+      "action": "issue_position",
+      "idempotencyKey": "3f8ffa2e-7f5d-4a25-900c-8cd48202b1a0",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "625fc3a5-0c79-4155-90ae-7c05e7390020",
+      "action": "fundraise",
+      "idempotencyKey": "303f040d-c0fa-4ca9-822b-713a9631f155",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "86aaa9f6-6fd7-4aab-aae0-5db484d5f3d1",
+      "action": "rally",
+      "idempotencyKey": "1d739b73-25bb-4edb-9558-4f07dada4593",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "184153d6-1450-4781-8b0a-248bfc0db95e",
+      "action": "rally",
+      "idempotencyKey": "b6a4ffcf-2743-47da-bb8b-058cd260e131",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "86aaa9f6-6fd7-4aab-aae0-5db484d5f3d1",
+      "action": "fundraise",
+      "idempotencyKey": "ecd02ee4-b404-471c-9c58-a31901b371d7",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "79546427-d7fe-40e2-bac6-a7b4bb736ce3",
+      "action": "rally",
+      "idempotencyKey": "e6cc5d8e-d08d-4994-836c-647893291779",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "303c932b-1a46-45c1-b2ee-18e427851a69",
+      "action": "fundraise",
+      "idempotencyKey": "e5a19530-a42f-458f-b694-304d81df26a6",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "15ff45b3-8dcf-4b04-98e5-b5c8fa05f5a2",
+      "action": "fundraise",
+      "idempotencyKey": "0cc0118e-38bd-482f-a8a2-3fc23da4f7d2",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "d933b415-49da-4a85-ab37-576eaae725c1",
+      "action": "fundraise",
+      "idempotencyKey": "fa9e7c1d-7971-4bfd-bb92-e93f4cd3a91d",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "e3e3c72f-942d-4bfe-9aa7-ab03e6db4afc",
+      "action": "canvass",
+      "idempotencyKey": "c8261f8d-a92c-46d9-ad72-2bebb6efbbcc",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "b380d868-9c35-41b2-8a05-b180e573ee1c",
+      "action": "rally",
+      "idempotencyKey": "bf3cb0c7-702b-4f0b-8d0d-80088836a4eb",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "0b5e38a9-1508-45b3-a391-6d132c2d36b5",
+      "action": "fundraise",
+      "idempotencyKey": "640c2f7a-6638-4592-a807-4109cdd8fec6",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "5506176c-9d2c-44c6-aa26-d3d606559114",
+      "action": "canvass",
+      "idempotencyKey": "a57c512c-4ad5-4439-855c-f0af394ec131",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "d933b415-49da-4a85-ab37-576eaae725c1",
+      "action": "canvass",
+      "idempotencyKey": "759ddd74-b3b7-4ed9-9999-1d453e63293e",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "16b96ca2-0e2a-48ed-ae61-42fb31c109e8",
+      "action": "issue_position",
+      "idempotencyKey": "34234bca-7bb0-4f2a-8875-577272b83120",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "c4cf7347-7efb-4a15-b0b7-1f3ed14da2aa",
+      "action": "canvass",
+      "idempotencyKey": "1bbe356b-f2e4-46bf-905e-9b298b69b08d",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "06007cad-268a-4e83-9b29-ca8bb0ef85eb",
+      "action": "rally",
+      "idempotencyKey": "1856830e-5bbf-4b1f-b116-5bb2c8c67bff",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "bc880dd6-c70d-41d3-bcae-5d38d58ae21d",
+      "action": "rally",
+      "idempotencyKey": "b6a75ba3-4109-4083-a0d5-5c9803c1a1f2",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "ccfb0dbd-2f27-40a6-ae04-e2a93f56b4c8",
+      "action": "fundraise",
+      "idempotencyKey": "326e2dc7-2318-44b8-89f8-294020bfeac6",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "514be953-105a-48dd-a994-fb21be2e64be",
+      "action": "issue_position",
+      "idempotencyKey": "5c869eaf-87a9-4fcf-8011-7ea70e2b1f51",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "ff8dbddb-33c5-4b99-b64c-bfbd5e34f57d",
+      "action": "rally",
+      "idempotencyKey": "25cd72dc-1204-4364-b11f-a9feeb1446c2",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "514be953-105a-48dd-a994-fb21be2e64be",
+      "action": "advertise",
+      "idempotencyKey": "7ddb2d0c-d592-4538-9827-5929bc4936c3",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "80532cc9-7eb0-43d5-8fcf-f1392de7cf24",
+      "action": "advertise",
+      "idempotencyKey": "aadbd22b-41fb-4a69-9bc4-c38e0844cc05",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "0b5e38a9-1508-45b3-a391-6d132c2d36b5",
+      "action": "advertise",
+      "idempotencyKey": "6804352e-ea22-496d-9678-787ea93cb964",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "618ba36c-5212-4af1-8dcb-a5ee3fb3a96c",
+      "action": "advertise",
+      "idempotencyKey": "86c89fdb-210f-46ae-a010-57aa0ae14617",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "c4cf7347-7efb-4a15-b0b7-1f3ed14da2aa",
+      "action": "canvass",
+      "idempotencyKey": "dd8edc49-a461-4ede-ba37-51c33765d05a",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "184153d6-1450-4781-8b0a-248bfc0db95e",
+      "action": "fundraise",
+      "idempotencyKey": "f57151d2-619a-48a7-941b-428ca75a8d32",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "514be953-105a-48dd-a994-fb21be2e64be",
+      "action": "rally",
+      "idempotencyKey": "02c15905-547b-4743-99ae-4213a79c87b6",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "625fc3a5-0c79-4155-90ae-7c05e7390020",
+      "action": "rally",
+      "idempotencyKey": "0c3e290f-84b7-45df-8ed4-b01820e38190",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "31b907a9-bba3-4216-9bfe-10bc802808ba",
+      "action": "fundraise",
+      "idempotencyKey": "87342ff8-1b17-4c88-adbd-f6035f6e7f54",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "31b907a9-bba3-4216-9bfe-10bc802808ba",
+      "action": "canvass",
+      "idempotencyKey": "018a0d70-b5a3-4b9a-9fb2-ffdc604e9658",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "2dc26765-e63b-4361-bbf5-d3aa7f004f2d",
+      "action": "advertise",
+      "idempotencyKey": "a20169c7-cd36-4f63-83f8-8748fb8e3a14",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "79546427-d7fe-40e2-bac6-a7b4bb736ce3",
+      "action": "canvass",
+      "idempotencyKey": "9fee85c9-37a1-425b-9cc4-660327045641",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "b0e469f6-6eee-48b5-b8f1-bcd4b3ad6f89",
+      "action": "advertise",
+      "idempotencyKey": "739398e9-f798-4951-abc1-fae18c5f47f0",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "35f0f7ce-66d5-4a89-9d93-0f4bc360d727",
+      "action": "fundraise",
+      "idempotencyKey": "edad0c1f-9a46-4106-b883-2ef200d50556",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "a3ede5b7-827a-4dd7-b12c-e57b11674ed7",
+      "action": "rally",
+      "idempotencyKey": "e8c05e4e-c77d-4e64-85a8-ca54d7790a9d",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "93fef465-fa13-470c-84e0-0135e11b9b3c",
+      "action": "fundraise",
+      "idempotencyKey": "03910196-2259-49c4-9594-3c4460aa7589",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "443d700e-4fb5-43d9-8217-f7772eff31c5",
+      "action": "canvass",
+      "idempotencyKey": "da68ad4d-59df-4bc7-b5f4-79b4ddb4e64d",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "443d700e-4fb5-43d9-8217-f7772eff31c5",
+      "action": "canvass",
+      "idempotencyKey": "e0fdac56-2d82-436f-88e9-7e232b1f7157",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "6fe469a6-37e2-46f5-918b-24dd6accddf2",
+      "action": "canvass",
+      "idempotencyKey": "5c88c3c1-7426-481c-906f-9ec6868f2d93",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "90979b38-393d-4d2b-ad8c-9f2b7fc905e5",
+      "action": "advertise",
+      "idempotencyKey": "f4be037d-0d6f-4cc3-8b39-4601b741665c",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "ba3fc7d6-f5b0-40af-a073-125010ae0334",
+      "action": "canvass",
+      "idempotencyKey": "aeda912c-1420-484e-8ab0-d65f37fa18da",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "6fe469a6-37e2-46f5-918b-24dd6accddf2",
+      "action": "rally",
+      "idempotencyKey": "78c04194-52b2-44fa-bf90-0fd983e81dd3",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "b3aafe24-87e2-4aca-acea-66afb658613e",
+      "action": "canvass",
+      "idempotencyKey": "f4ed0e10-3b30-4164-9905-b699e9bdd320",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "b214e619-4489-41f3-a3e0-44f35b318c87",
+      "action": "fundraise",
+      "idempotencyKey": "0a0ba35e-331c-468a-95fc-ac8865993281",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "16990d14-5beb-4e7c-b68e-f583f7e01519",
+      "action": "issue_position",
+      "idempotencyKey": "fdaf5ca0-bdae-42d7-95e3-6e6dca870732",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "514be953-105a-48dd-a994-fb21be2e64be",
+      "action": "issue_position",
+      "idempotencyKey": "33a7d42d-432e-4f41-97a1-c196ca1e98fe",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "1902be03-c938-44a4-a5d7-0ca21e6fdbcb",
+      "action": "advertise",
+      "idempotencyKey": "caf48313-d1bf-48ed-a23c-39ebba1a4658",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "45d32d7f-53a6-4869-9542-2c09d1e12691",
+      "action": "rally",
+      "idempotencyKey": "e09618ae-d831-4805-a273-1e6c320420e8",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "a738456e-24a5-4b67-abe2-331de61adb73",
+      "action": "canvass",
+      "idempotencyKey": "05815f63-00dd-4220-a615-3672c5818537",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "a738456e-24a5-4b67-abe2-331de61adb73",
+      "action": "issue_position",
+      "idempotencyKey": "ded0084c-c406-4b86-842d-f0a72c9fa8dc",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "4ebd8693-e20a-4c93-832b-73713321e6b8",
+      "action": "fundraise",
+      "idempotencyKey": "181117b7-2ce6-4638-92a3-352dff8d2c07",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "625fc3a5-0c79-4155-90ae-7c05e7390020",
+      "action": "fundraise",
+      "idempotencyKey": "87229a2f-e7e5-47bf-a0b1-0012d628d6fa",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "16b96ca2-0e2a-48ed-ae61-42fb31c109e8",
+      "action": "fundraise",
+      "idempotencyKey": "13f4c68f-058f-46b3-a8eb-674d26395e0e",
+      "expect": "success"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "373e2d6e-b006-4b6e-81c2-06691a670c26",
+      "action": "rally",
+      "idempotencyKey": "8985c8ca-e631-42a4-96d3-5aad9d408644",
+      "expect": "duplicate"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "373e2d6e-b006-4b6e-81c2-06691a670c26",
+      "action": "fundraise",
+      "idempotencyKey": "9803384e-e8ee-40e8-b9e6-6199ec06572d",
+      "expect": "limit"
+    },
+    {
+      "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+      "politicianId": "ba3fc7d6-f5b0-40af-a073-125010ae0334",
+      "action": "fundraise",
+      "idempotencyKey": "0eb6f57a-e20e-459c-8ecc-bb40e8c032e7",
+      "expect": "duplicate"
+    }
+  ]
+}

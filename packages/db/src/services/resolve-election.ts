@@ -185,13 +185,18 @@ export async function resolveElectionAuthoritative(
         throw new Error("lost_claim");
       }
 
+      const votesReceivedOf = (pid: string) => {
+        const raw = Number(result.finalTallies[pid] ?? 0);
+        return Number.isFinite(raw) ? Math.round(raw * 10) : 0;
+      };
+
       let place = 1;
       for (const pid of result.elected) {
         await tx
           .update(candidacies)
           .set({
             finishedPlace: place,
-            votesReceived: Math.round((result.finalTallies[pid] ?? 0) * 10),
+            votesReceived: votesReceivedOf(pid),
           })
           .where(and(eq(candidacies.electionId, electionId), eq(candidacies.politicianId, pid)));
         place += 1;
@@ -203,7 +208,7 @@ export async function resolveElectionAuthoritative(
             .update(candidacies)
             .set({
               finishedPlace: place,
-              votesReceived: Math.round((result.finalTallies[c.politicianId] ?? 0) * 10),
+              votesReceived: votesReceivedOf(c.politicianId),
             })
             .where(eq(candidacies.id, c.id));
           place += 1;

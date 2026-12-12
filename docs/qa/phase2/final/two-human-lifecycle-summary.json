@@ -1,0 +1,319 @@
+{
+  "startedAt": "2026-12-12T05:11:15.790Z",
+  "baseUrl": "http://127.0.0.1:3010",
+  "database": "postgres://lorsain:***@127.0.0.1:54329/lorsain",
+  "stamp": 1797052275790,
+  "steps": [
+    {
+      "step": 1,
+      "name": "Account registration and character creation",
+      "status": "PASS",
+      "why": "Two accounts registered; LAB + NU politicians created via HTTP",
+      "evidence": {
+        "aliceUser": "life_alice_1797052275790",
+        "bobUser": "life_bob_1797052275790",
+        "alicePoliticianId": "65d41be6-e909-4f84-9f36-2a86a49f2914",
+        "bobPoliticianId": "3ad082e6-915d-460e-9a8a-44df4963a3be"
+      }
+    },
+    {
+      "step": 2,
+      "name": "Party participation",
+      "status": "PASS",
+      "why": "Alice=LAB (leader fixture), Bob=NU member via create-politician",
+      "evidence": {
+        "aliceRole": "leader",
+        "bobRole": "member"
+      }
+    },
+    {
+      "step": 3,
+      "name": "Political communication",
+      "status": "PASS",
+      "why": "IC message, public statement, endorsement via HTTP",
+      "evidence": {
+        "message": true,
+        "statement": true,
+        "endorsement": true
+      }
+    },
+    {
+      "step": 4,
+      "name": "Candidate nomination and filing",
+      "status": "PASS",
+      "why": "Both humans filed via HTTP; LAB leader nominated Alice; NPC slate via SQL fixture",
+      "evidence": {
+        "electionId": "5712e3bb-fbed-43e7-829c-789c27c7abda",
+        "fileA": true,
+        "fileB": true,
+        "nomination": {
+          "ok": true,
+          "id": "3bb6516c-883b-4653-a1f1-c6cf3f823b8c",
+          "status": "pending_ballot"
+        },
+        "npcCandidates": 12
+      }
+    },
+    {
+      "step": 5,
+      "name": "Competing campaign activity",
+      "status": "PASS",
+      "why": "Alice canvass + Bob rally via /api/elections/:id/campaign after window fixture",
+      "evidence": {
+        "alice": true,
+        "bob": true
+      }
+    },
+    {
+      "step": 6,
+      "name": "Election resolution under validated STV rules",
+      "status": "PASS",
+      "why": "Admin HTTP resolve used authoritative STV; election status=resolved",
+      "evidence": {
+        "electionId": "5712e3bb-fbed-43e7-829c-789c27c7abda",
+        "elected": [
+          "65d41be6-e909-4f84-9f36-2a86a49f2914",
+          "105b50bd-01f0-4d6e-a339-9cb88a572bd2",
+          "c812309b-02b4-4dea-a45c-52ae7db27c8a",
+          "ccfe1d2e-e9b7-423c-886e-953b7983aa62",
+          "dab27290-6f40-49c3-aebc-62ad75e38681",
+          "ee0a4ea7-dee4-42dd-af19-fccb6c8337b0",
+          "c659e4b3-1ec0-439d-a187-040b1b7705cd",
+          "05679cf4-0b8e-4a8e-8300-ad0f3e92d8f0",
+          "b7c8be08-d0f9-4720-9797-42f76e1d8047"
+        ],
+        "aliceWon": true,
+        "bobWon": false
+      }
+    },
+    {
+      "step": 7,
+      "name": "Correct Assembly seat and officeholder transitions",
+      "status": "PASS",
+      "why": "Alice holds assembly_seats row + assembly_member office_holders",
+      "evidence": {
+        "seat": {
+          "id": "C001-01",
+          "constituency_id": "C001"
+        },
+        "officeHolderId": "661adea2-f19c-4e99-9999-c5d579c6d099"
+      }
+    },
+    {
+      "step": 8,
+      "name": "Continued political careers for unsuccessful candidates",
+      "status": "PASS",
+      "why": "Bob lost STV but remains as politician and published a statement",
+      "evidence": {
+        "bobPoliticianId": "3ad082e6-915d-460e-9a8a-44df4963a3be"
+      }
+    },
+    {
+      "step": 9,
+      "name": "Bill introduction by an eligible elected politician",
+      "status": "PASS",
+      "why": "Sitting member Alice introduced bill via POST /api/assembly/bills",
+      "evidence": {
+        "billId": "78bac87c-9f34-42cf-bab3-00d245d74cb2",
+        "shortCode": "B-TWOHUMAN-5",
+        "status": "introduced"
+      }
+    },
+    {
+      "step": 10,
+      "name": "Committee referral and consideration",
+      "status": "PASS",
+      "why": "Admin/Speaker path: refer_committee + committee_report advance",
+      "evidence": {
+        "referred": true,
+        "reported": true
+      }
+    },
+    {
+      "step": 11,
+      "name": "Amendment proposal and resolution",
+      "status": "PASS",
+      "why": "propose_amendment + open_vote(amendment) + resolve via HTTP; status=adopted",
+      "evidence": {
+        "amendmentId": "3b61fe0f-81f2-4424-98a2-55bf18ed72c1"
+      }
+    },
+    {
+      "step": 12,
+      "name": "Legislative debate",
+      "status": "PASS",
+      "why": "Both humans posted debate messages via HTTP",
+      "evidence": {}
+    },
+    {
+      "step": 13,
+      "name": "Party whip recommendation",
+      "status": "PASS",
+      "why": "LAB leader issued whip=yes via HTTP",
+      "evidence": {
+        "id": "131ba21c-2766-4e15-9129-ac8c1bc820db",
+        "voteId": "5ae3ec94-14a6-47a3-8387-abf62d3ab2be",
+        "partyId": "4b92cca1-af95-4cc7-8190-c3ff016fb54a",
+        "issuedBy": "65d41be6-e909-4f84-9f36-2a86a49f2914",
+        "recommendation": "yes",
+        "note": "LAB supports housing_support package",
+        "createdAt": "2026-12-12T05:11:31.856Z"
+      }
+    },
+    {
+      "step": 14,
+      "name": "Independent human voting",
+      "status": "PASS",
+      "why": "Alice yes / Bob no cast via cast_vote (independent of whip for Bob)",
+      "evidence": {
+        "aliceVote": true,
+        "bobVote": true
+      }
+    },
+    {
+      "step": 15,
+      "name": "NPC voting",
+      "status": "PASS",
+      "why": "apply_npc_ballots applied 398 NPC ballots via HTTP",
+      "evidence": {
+        "ok": true,
+        "applied": 398
+      }
+    },
+    {
+      "step": 16,
+      "name": "Assembly passage",
+      "status": "PASS",
+      "why": "Passage resolved; yes tipped to 211 (≥211); status=passed_assembly",
+      "evidence": {
+        "result": {
+          "ok": true,
+          "vote": {
+            "id": "5ae3ec94-14a6-47a3-8387-abf62d3ab2be",
+            "billId": "78bac87c-9f34-42cf-bab3-00d245d74cb2",
+            "purpose": "passage",
+            "billVersion": 2,
+            "thresholdKind": "absolute_majority",
+            "status": "resolved",
+            "opensAt": "2026-12-12T05:11:31.818Z",
+            "closesAt": "2026-12-12T05:11:31.560Z",
+            "yesCount": 211,
+            "noCount": 80,
+            "abstainCount": 109,
+            "passed": true,
+            "resolvedAt": "2026-12-12T05:11:32.611Z",
+            "metadata": {
+              "openedByPoliticianId": "65d41be6-e909-4f84-9f36-2a86a49f2914"
+            },
+            "createdAt": "2026-12-12T05:11:31.819Z"
+          },
+          "passed": true,
+          "yes": 211,
+          "no": 80,
+          "abstain": 109,
+          "threshold": 211
+        },
+        "bill": {
+          "status": "passed_assembly",
+          "yes_count": 211,
+          "no_count": 80
+        }
+      }
+    },
+    {
+      "step": 17,
+      "name": "Presidential review",
+      "status": "PASS",
+      "why": "Admin presidential_review decision=return → status=returned",
+      "evidence": {
+        "status": "returned",
+        "presidential_decision": "returned"
+      }
+    },
+    {
+      "step": 18,
+      "name": "Separate constitutional override vote where applicable",
+      "status": "PASS",
+      "why": "Override vote resolved at threshold 280; bill enacted",
+      "evidence": {
+        "voteId": "2ffcaa95-7ea7-4bd3-a96a-625b5cf62019"
+      }
+    },
+    {
+      "step": 19,
+      "name": "Exactly-once policy consequences",
+      "status": "PASS",
+      "why": "Ledger rows=2; re-sign did not duplicate; policyState.housing_support=0.5800000000000001",
+      "evidence": {
+        "ledger": [
+          {
+            "id": "dd33807a-6bf8-4a6d-bf6d-1c3b004b5d92",
+            "lever": "housing_support",
+            "delta": "0.2",
+            "idempotency_key": "B-TWOHUMAN-5:housing_support:0.2"
+          },
+          {
+            "id": "a1712a18-0531-4e4b-b8fa-c0505dfff56f",
+            "lever": "housing_support",
+            "delta": "0.05",
+            "idempotency_key": "B-TWOHUMAN-5:housing_support:0.05"
+          }
+        ],
+        "housing_support": 0.5800000000000001
+      }
+    },
+    {
+      "step": 20,
+      "name": "Persistent legislative and political history",
+      "status": "PASS",
+      "why": "bill_versions, debate, referrals, legislative_votes, and messages retained",
+      "evidence": {
+        "versions": 2,
+        "debate": 2,
+        "referrals": 1,
+        "votes": [
+          {
+            "purpose": "amendment",
+            "status": "resolved",
+            "passed": true
+          },
+          {
+            "purpose": "passage",
+            "status": "resolved",
+            "passed": true
+          },
+          {
+            "purpose": "override",
+            "status": "resolved",
+            "passed": true
+          }
+        ],
+        "messages": 1
+      }
+    }
+  ],
+  "passed": 20,
+  "failed": 0,
+  "skipped": 0,
+  "command": "DATABASE_URL=postgres://lorsain:lorsain@127.0.0.1:54329/lorsain E2E_BASE_URL=http://127.0.0.1:3010 node scripts/e2e-two-human-lifecycle.mjs",
+  "extraScenarios": {
+    "failedLegislation": {
+      "ok": true,
+      "status": "failed",
+      "ledgerRows": 0
+    },
+    "presidentialSign": {
+      "ok": true,
+      "bill": {
+        "status": "enacted",
+        "presidential_decision": "signed"
+      },
+      "ledger": [
+        {
+          "lever": "climate_ambition"
+        }
+      ]
+    }
+  },
+  "finishedAt": "2026-12-12T05:11:35.094Z"
+}

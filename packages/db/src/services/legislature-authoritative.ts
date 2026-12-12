@@ -221,6 +221,16 @@ export async function scheduleFloor(
   return { ok: true as const };
 }
 
+async function latestBillVersion(tx: Database, billId: string): Promise<number> {
+  const rows = await tx
+    .select({ version: billVersions.version })
+    .from(billVersions)
+    .where(eq(billVersions.billId, billId))
+    .orderBy(desc(billVersions.version))
+    .limit(1);
+  return rows[0]?.version ?? 1;
+}
+
 export async function openLegislativeVote(
   db: Database,
   opts: {
@@ -231,63 +241,126 @@ export async function openLegislativeVote(
     thresholdKind?: VoteThresholdKind;
     billVersion?: number;
     amendmentId?: string;
+    /** Actor opening the vote — Speaker / admin / authorized role enforced by caller + status lock. */
+    openedByPoliticianId?: string;
   },
 ) {
-  const bill = (await db.select().from(bills).where(eq(bills.id, opts.billId)).limit(1))[0];
-  if (!bill) return { ok: false as const, error: "missing bill" };
-
-  let expectedStatus = "floor";
-  let nextStatus = "voting";
-  let threshold: VoteThresholdKind = opts.thresholdKind ?? "absolute_majority";
-  if (opts.purpose === "override") {
-    expectedStatus = "returned";
-    nextStatus = "override_voting";
-    threshold = "constitutional_override";
-  } else if (opts.purpose === "amendment") {
-    if (!["in_committee", "floor", "committee_reported"].includes(bill.status)) {
-      return { ok: false as const, error: "Bill not amendable in current status" };
-    }
-  } else if (!canTransition(bill.status, "voting") && bill.status !== "floor" && bill.status !== "introduced") {
-    return { ok: false as const, error: "Bill not eligible to open passage vote" };
-  }
-
   const opensAt = opts.opensAt ?? new Date();
-  return db.transaction(async (tx) => {
-    const [vote] = await tx
-      .insert(legislativeVotes)
-      .values({
-        billId: opts.billId,
-        purpose: opts.purpose,
-        billVersion: opts.billVersion ?? 1,
-        thresholdKind: threshold,
-        status: "open",
-        opensAt,
-        closesAt: opts.closesAt,
-        metadata: opts.amendmentId ? { amendmentId: opts.amendmentId } : {},
-      })
-      .returning();
 
-    if (opts.purpose === "passage") {
-      await tx
-        .update(bills)
-        .set({
-          status: "voting",
-          voteOpensAt: opensAt,
-          voteClosesAt: opts.closesAt,
-          threshold,
+  try {
+    return await db.transaction(async (tx) => {
+      // Serialize concurrent openers on this bill
+      await tx.execute(sql`select id from bills where id = ${opts.billId} for update`);
+      const bill = (await tx.select().from(bills).where(eq(bills.id, opts.billId)).limit(1))[0];
+      if (!bill) return { ok: false as const, error: "missing bill" };
+
+      let expectedStatus: string | string[] = ["floor", "introduced", "committee_reported"];
+      let nextStatus = "voting";
+      let threshold: VoteThresholdKind = opts.thresholdKind ?? "absolute_majority";
+
+      if (opts.purpose === "override") {
+        expectedStatus = "returned";
+        nextStatus = "override_voting";
+        threshold = "constitutional_override";
+        if (bill.status !== "returned") {
+          return {
+            ok: false as const,
+            error: "Override is only available after a presidential return",
+          };
+        }
+      } else if (opts.purpose === "amendment") {
+        if (!["in_committee", "floor", "committee_reported"].includes(bill.status)) {
+          return { ok: false as const, error: "Bill not amendable in current status" };
+        }
+        if (!opts.amendmentId) {
+          return { ok: false as const, error: "amendmentId required for amendment votes" };
+        }
+      } else {
+        // passage
+        const okStatuses = Array.isArray(expectedStatus) ? expectedStatus : [expectedStatus];
+        if (!okStatuses.includes(bill.status)) {
+          return { ok: false as const, error: `Bill status ${bill.status} cannot open a passage vote` };
+        }
+      }
+
+      // Reject duplicate open votes for the same purpose
+      const openExisting = await tx
+        .select({ id: legislativeVotes.id })
+        .from(legislativeVotes)
+        .where(
+          and(
+            eq(legislativeVotes.billId, opts.billId),
+            eq(legislativeVotes.purpose, opts.purpose),
+            eq(legislativeVotes.status, "open"),
+          ),
+        )
+        .limit(1);
+      if (openExisting[0]) {
+        return { ok: false as const, error: "An open vote of this purpose already exists" };
+      }
+
+      const version = opts.billVersion ?? (await latestBillVersion(tx as unknown as Database, opts.billId));
+
+      const [vote] = await tx
+        .insert(legislativeVotes)
+        .values({
+          billId: opts.billId,
+          purpose: opts.purpose,
+          billVersion: version,
+          thresholdKind: threshold,
+          status: "open",
+          opensAt,
+          closesAt: opts.closesAt,
+          metadata: {
+            ...(opts.amendmentId ? { amendmentId: opts.amendmentId } : {}),
+            openedByPoliticianId: opts.openedByPoliticianId ?? null,
+          },
         })
-        .where(eq(bills.id, opts.billId));
-    } else if (opts.purpose === "override") {
-      await tx
-        .update(bills)
-        .set({ status: "override_voting", voteOpensAt: opensAt, voteClosesAt: opts.closesAt })
-        .where(eq(bills.id, opts.billId));
-    }
+        .returning();
 
-    void expectedStatus;
-    void nextStatus;
-    return { ok: true as const, vote: vote! };
-  });
+      if (opts.purpose === "passage") {
+        const updated = await tx
+          .update(bills)
+          .set({
+            status: nextStatus,
+            voteOpensAt: opensAt,
+            voteClosesAt: opts.closesAt,
+            threshold,
+          })
+          .where(
+            and(
+              eq(bills.id, opts.billId),
+              sql`${bills.status} in ('floor','introduced','committee_reported')`,
+            ),
+          )
+          .returning({ id: bills.id });
+        if (!updated[0]) {
+          throw new Error("lost_race_opening_passage_vote");
+        }
+      } else if (opts.purpose === "override") {
+        const updated = await tx
+          .update(bills)
+          .set({
+            status: nextStatus,
+            voteOpensAt: opensAt,
+            voteClosesAt: opts.closesAt,
+            threshold,
+          })
+          .where(and(eq(bills.id, opts.billId), eq(bills.status, "returned")))
+          .returning({ id: bills.id });
+        if (!updated[0]) {
+          throw new Error("lost_race_opening_override_vote");
+        }
+      }
+
+      return { ok: true as const, vote: vote! };
+    });
+  } catch (err) {
+    return {
+      ok: false as const,
+      error: err instanceof Error ? err.message : "vote open failed",
+    };
+  }
 }
 
 export async function castLegislativeBallot(
@@ -382,7 +455,13 @@ export async function applyNpcBallots(db: Database, voteId: string) {
   const vote = (await db.select().from(legislativeVotes).where(eq(legislativeVotes.id, voteId)).limit(1))[0];
   if (!vote || vote.status !== "open") return { applied: 0 };
   const bill = (await db.select().from(bills).where(eq(bills.id, vote.billId)).limit(1))[0];
-  const provisions = (bill?.provisions ?? []) as PolicyProvision[];
+  // Prefer the immutable version recorded on the vote
+  const ver = await db
+    .select()
+    .from(billVersions)
+    .where(and(eq(billVersions.billId, vote.billId), eq(billVersions.version, vote.billVersion)))
+    .limit(1);
+  const provisions = ((ver[0]?.provisions ?? bill?.provisions) ?? []) as PolicyProvision[];
 
   const members = await db
     .select({
@@ -632,16 +711,25 @@ export async function presidentialReview(
   }
 
   if (opts.decision === "sign") {
-    await db.transaction(async (tx) => {
-      await tx
-        .update(bills)
-        .set({
-          presidentialDecision: "signed",
-          presidentialNote: opts.note ?? "Signed by the President",
-        })
-        .where(eq(bills.id, opts.billId));
-      await enactBillTx(tx, opts.billId);
-    });
+    try {
+      await db.transaction(async (tx) => {
+        const claimed = await tx
+          .update(bills)
+          .set({
+            presidentialDecision: "signed",
+            presidentialNote: opts.note ?? "Signed by the President",
+          })
+          .where(and(eq(bills.id, opts.billId), eq(bills.status, "passed_assembly")))
+          .returning({ id: bills.id });
+        if (!claimed[0]) throw new Error("presidential_claim_lost");
+        await enactBillTx(tx, opts.billId);
+      });
+    } catch (err) {
+      return {
+        ok: false as const,
+        error: err instanceof Error ? err.message : "sign failed",
+      };
+    }
     const updated = (await db.select().from(bills).where(eq(bills.id, opts.billId)).limit(1))[0]!;
     return { ok: true as const, bill: updated };
   }
@@ -653,22 +741,40 @@ export async function presidentialReview(
       presidentialDecision: "returned",
       presidentialNote: opts.note ?? "Returned with objections",
     })
-    .where(eq(bills.id, opts.billId))
+    .where(and(eq(bills.id, opts.billId), eq(bills.status, "passed_assembly")))
     .returning();
-  return { ok: true as const, bill: updated! };
+  if (!updated) {
+    return { ok: false as const, error: "Bill no longer awaiting presidential review" };
+  }
+  return { ok: true as const, bill: updated };
 }
 
 export async function npcPresidentialDecision(db: Database, billId: string) {
   const bill = (await db.select().from(bills).where(eq(bills.id, billId)).limit(1))[0];
   if (!bill) return { ok: false as const, error: "missing" };
   const presidentId = await getPresidentId(db);
-  const pol = presidentId
-    ? (await db.select().from(politicians).where(eq(politicians.id, presidentId)).limit(1))[0]
-    : null;
-  const ideology = ((pol?.npcTraits as { ideology?: Record<string, number> })?.ideology) ?? {};
+  if (!presidentId) return { ok: false as const, error: "No president in office" };
+  const pol = (await db.select().from(politicians).where(eq(politicians.id, presidentId)).limit(1))[0];
+  if (!pol) return { ok: false as const, error: "President record missing" };
+  if (!pol.isNpc) {
+    return {
+      ok: false as const,
+      error: "NPC presidential decision refused — sitting President is human-controlled",
+    };
+  }
+
+  // Evaluate against the latest immutable bill version provisions when available
+  const ver = await db
+    .select()
+    .from(billVersions)
+    .where(eq(billVersions.billId, billId))
+    .orderBy(desc(billVersions.version))
+    .limit(1);
+  const provisions = ((ver[0]?.provisions ?? bill.provisions) ?? []) as PolicyProvision[];
+  const ideology = ((pol.npcTraits as { ideology?: Record<string, number> })?.ideology) ?? {};
   const choice = npcEvaluateProvisions({
     ideology,
-    provisions: (bill.provisions ?? []) as PolicyProvision[],
+    provisions,
     partyShort: null,
   });
   return presidentialReview(db, {

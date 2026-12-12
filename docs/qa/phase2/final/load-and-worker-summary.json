@@ -1,0 +1,34 @@
+{
+  "generatedAt": "2026-12-12T05:35:00.000Z",
+  "dualWorker": {
+    "status": "PASS",
+    "checksPass": 7,
+    "checksFail": 0,
+    "evidence": "docs/qa/phase2/final/DUAL_WORKER.md",
+    "command": "node scripts/e2e-dual-worker.mjs",
+    "isolatedDb": "lorsain_dual_worker"
+  },
+  "campaignLoad": {
+    "status": "PASS",
+    "total": 500,
+    "successCount": 250,
+    "duplicateCount": 81,
+    "resourceLimitCount": 169,
+    "unexpectedErrorCount": 0,
+    "medianMs": 25.36,
+    "p95Ms": 35.21,
+    "wallMs": 1679.1,
+    "inFlightBound": 10,
+    "note": "500 requests with bounded in-flight (LOAD_IN_FLIGHT) to avoid postgres.js pool deadlock; stresses real runCampaignAction path",
+    "evidence": "docs/qa/phase2/final/CAMPAIGN_LOAD.md",
+    "command": "node scripts/load-campaign-500.mjs"
+  },
+  "twoHumanLifecycle": {
+    "status": "PASS",
+    "passed": 20,
+    "failed": 0,
+    "skipped": 0,
+    "evidence": "docs/qa/phase2/final/TWO_HUMAN_LIFECYCLE.md",
+    "command": "node scripts/e2e-two-human-lifecycle.mjs"
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "overall": "PASS",
+  "checks": [
+    {
+      "name": "due_daily_tick_once",
+      "status": "PASS",
+      "detail": "tick 0 → 1 (Δ=1); dual workers advanced within catch-up bound"
+    },
+    {
+      "name": "no_premature_ticks",
+      "status": "PASS",
+      "detail": "tick stayed at 1 across repeated polls with nextTickDueAt in the future"
+    },
+    {
+      "name": "concurrent_election_once",
+      "status": "PASS",
+      "detail": "election 2a3d51b9 resolved once; elected=de4d77f1; claim cleared=true"
+    },
+    {
+      "name": "legislative_vote_once",
+      "status": "PASS",
+      "detail": "vote 9dedda38 resolved once; passed=false; bill→failed"
+    },
+    {
+      "name": "interrupted_command_recover",
+      "status": "PASS",
+      "detail": "stranded processing → done (error=requeued_after_stale_processing)"
+    },
+    {
+      "name": "no_permanent_claims",
+      "status": "PASS",
+      "detail": "election 1e1af6b4 finished resolved with claims cleared after worker kill/restart"
+    },
+    {
+      "name": "restart_no_duplicate_effects",
+      "status": "PASS",
+      "detail": "election + legislative outcomes unchanged after dual-worker restart"
+    }
+  ],
+  "isolatedDatabase": "lorsain_dual_worker",
+  "databaseUrlRedacted": "postgres://lorsain:***@127.0.0.1:54329/lorsain_dual_worker",
+  "ranAt": "2026-12-12T05:06:39.344Z"
+}

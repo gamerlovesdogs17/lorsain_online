@@ -32,6 +32,9 @@ importers:
 
   apps/sim-worker:
     dependencies:
+      '@lorsain/content':
+        specifier: workspace:*
+        version: link:../../packages/content
       '@lorsain/db':
         specifier: workspace:*
         version: link:../../packages/db
@@ -127,6 +130,9 @@ importers:
       '@lorsain/content':
         specifier: workspace:*
         version: link:../content
+      '@lorsain/sim-core':
+        specifier: workspace:*
+        version: link:../sim-core
       '@lorsain/types':
         specifier: workspace:*
         version: link:../types

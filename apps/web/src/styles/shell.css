@@ -189,3 +189,31 @@
 
 /* Bill document */
 .lo-bill-doc .lo-card { background: var(--color-bg-surface); }
+.lo-bill-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.85rem;
+  margin: 0 0 1.25rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--color-border, #3a3a42) 80%, transparent);
+}
+.lo-bill-nav-link {
+  font-size: 0.78rem;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--color-text-muted, #9a9aa3);
+  text-decoration: none;
+}
+.lo-bill-nav-link:hover,
+.lo-bill-nav-link:focus-visible {
+  color: var(--color-text, #f2f2f4);
+  outline: none;
+}
+.lo-bill-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+@media (max-width: 699px) {
+  .lo-bill-nav { gap: 0.45rem 0.65rem; }
+}

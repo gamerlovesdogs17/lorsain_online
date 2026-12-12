@@ -1,0 +1,42 @@
+{
+  "out": {
+    "enacted": "f222cc6a-8351-4a89-b089-828adc1902a3",
+    "returned": "dc9c4734-3dc1-4395-9013-21ca8e7a45ad",
+    "voting": "5e1e5431-ad3a-4baa-ab1a-40b1de3fc561",
+    "voteId": "d04fdb68-f02a-4aca-a254-0d365d00d80c",
+    "committee": "cc58cb1f-0a14-4bc7-bed5-38e574c761e0",
+    "override": "dc9c4734-3dc1-4395-9013-21ca8e7a45ad",
+    "overrideVoteId": "e9d13860-2bc9-42b5-b513-77dc2aaa3f03"
+  },
+  "counts": [
+    {
+      "status": "failed",
+      "n": 7
+    },
+    {
+      "status": "enacted",
+      "n": 7
+    },
+    {
+      "status": "introduced",
+      "n": 5
+    },
+    {
+      "status": "passed_assembly",
+      "n": 1
+    },
+    {
+      "status": "voting",
+      "n": 1
+    },
+    {
+      "status": "in_committee",
+      "n": 1
+    },
+    {
+      "status": "override_voting",
+      "n": 1
+    }
+  ],
+  "at": "2026-12-12T05:04:19.642Z"
+}

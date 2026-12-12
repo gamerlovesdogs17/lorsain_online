@@ -124,6 +124,7 @@ export default async function AgendaPage() {
   let endorsementsIn = 0;
   let seatLabel: string | null = null;
   let openVotes: { id: string; title: string; shortCode: string }[] = [];
+  const legExtra: AgendaItem[] = [];
 
   if (owned) {
     const mem = await db
@@ -174,6 +175,35 @@ export default async function AgendaPage() {
       .from(bills)
       .where(eq(bills.status, "voting"))
       .limit(6);
+
+    const returned = await db
+      .select({ id: bills.id, title: bills.title, shortCode: bills.shortCode })
+      .from(bills)
+      .where(eq(bills.status, "returned"))
+      .limit(4);
+    for (const r of returned) {
+      legExtra.push({
+        kind: "Override opportunity",
+        title: `${r.shortCode}: ${r.title}`,
+        detail: "Returned by the President — constitutional override may be opened",
+        href: `/assembly/bills/${r.id}`,
+        urgent: true,
+      });
+    }
+
+    const floor = await db
+      .select({ id: bills.id, title: bills.title, shortCode: bills.shortCode })
+      .from(bills)
+      .where(eq(bills.status, "floor"))
+      .limit(4);
+    for (const f of floor) {
+      legExtra.push({
+        kind: "Legislative opportunity",
+        title: `${f.shortCode}: ${f.title}`,
+        detail: "On the floor — debate, amend, or schedule a vote",
+        href: `/assembly/bills/${f.id}`,
+      });
+    }
   }
 
   const daysToAssembly = daysBetween(gameDate, NEXT_ASSEMBLY_ELECTION);
@@ -201,6 +231,7 @@ export default async function AgendaPage() {
       urgent: true,
     });
   }
+  items.push(...legExtra);
   for (const c of myCandidacies) {
     items.push({
       kind: "Campaign",
@@ -211,6 +242,8 @@ export default async function AgendaPage() {
     });
   }
   for (const e of openElections) {
+    // Hide internal integrity/harness fixtures from the player agenda.
+    if (/integrity fixture|dual.?worker|fail-write|fail-claim/i.test(e.title)) continue;
     const status = deriveStatus({
       electionId: e.id,
       filingOpensAt: e.filingOpensAt,

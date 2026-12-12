@@ -16,3 +16,4 @@ export {
   desc,
   asc,
 } from "drizzle-orm";
+export { alias } from "drizzle-orm/pg-core";

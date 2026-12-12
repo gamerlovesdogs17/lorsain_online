@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
-import { and, asc, eq, or } from "@lorsain/db/drizzle";
+import { and, alias, asc, eq, or } from "@lorsain/db/drizzle";
 import { messages, politicians } from "@lorsain/db/schema";
-import { alias } from "drizzle-orm/pg-core";
 import { getCurrentAccount } from "@/lib/auth-session";
 import { getOwnedPolitician } from "@/lib/owned-politician";
 import { getDb } from "@/lib/db";

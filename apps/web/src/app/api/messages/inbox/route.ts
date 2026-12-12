@@ -1,11 +1,10 @@
 import { NextResponse } from "next/server";
-import { and, desc, eq, or, sql } from "@lorsain/db/drizzle";
+import { and, alias, desc, eq, or, sql } from "@lorsain/db/drizzle";
 import { messages, politicianMutes, politicians } from "@lorsain/db/schema";
 import { getCurrentAccount } from "@/lib/auth-session";
 import { getDb } from "@/lib/db";
 import { getOwnedPolitician } from "@/lib/owned-politician";
 import { WORLD_CONFIG } from "@lorsain/content/world-config";
-import { alias } from "drizzle-orm/pg-core";
 
 export async function GET(request: Request) {
   const account = await getCurrentAccount().catch(() => null);

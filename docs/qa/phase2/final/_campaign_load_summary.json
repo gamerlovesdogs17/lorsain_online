@@ -1,0 +1,34 @@
+{
+  "overall": "PASS",
+  "overallCorrectness": "PASS",
+  "overallPerf": "PASS",
+  "metrics": {
+    "total": 500,
+    "successCount": 250,
+    "duplicateCount": 81,
+    "resourceLimitCount": 169,
+    "unexpectedErrorCount": 0,
+    "totalSpent": 250,
+    "totalGranted": 250,
+    "supportDelta": 0.6066796858700221,
+    "latencyMs": {
+      "min": 1.1134999999999309,
+      "median": 25.35680000000002,
+      "p95": 35.21090000000004,
+      "max": 601.439
+    },
+    "wallMs": 1679.1371,
+    "throughputRps": 297.7719925311638
+  },
+  "correctness": {
+    "noOverspend": true,
+    "spentEqualsLog": true,
+    "uniqueKeysMatchLog": true,
+    "spentWithinGrant": true,
+    "electorateUpdated": true,
+    "unexpectedErrors": true,
+    "successMatchesSpend": true
+  },
+  "electionId": "d625fbe6-d1d4-4972-8f43-561eb497141d",
+  "ranAt": "2026-12-12T05:34:55.394Z"
+}

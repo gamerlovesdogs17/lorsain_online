@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { and, desc, eq, isNull } from "@lorsain/db/drizzle";
+import { and, alias, desc, eq, isNull } from "@lorsain/db/drizzle";
 import { GameShell } from "@/components/shell/GameShell";
 import { DefaultPortrait } from "@/components/ui/DefaultPortrait";
 import { PoliticianActions } from "@/components/politicians/PoliticianActions";
@@ -24,7 +24,6 @@ import { formatGameDate } from "@lorsain/sim-core";
 import { SCENARIO_START_DATE } from "@lorsain/content/scenario";
 import { initialsFromName } from "@/lib/slug";
 import { ReportPortraitButton } from "@/components/moderation/ReportPortraitButton";
-import { alias } from "drizzle-orm/pg-core";
 
 export const dynamic = "force-dynamic";
 

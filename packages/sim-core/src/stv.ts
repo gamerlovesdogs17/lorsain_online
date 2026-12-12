@@ -56,10 +56,15 @@ export { countStvExact, assertStvResultConservation };
 function rationalToFloat(s: string): number {
   if (!s) return 0;
   const slash = s.indexOf("/");
-  if (slash < 0) return Number(s);
+  if (slash < 0) {
+    const n = Number(s);
+    return Number.isFinite(n) ? n : 0;
+  }
   const num = Number(s.slice(0, slash));
   const den = Number(s.slice(slash + 1));
-  return den !== 0 ? num / den : 0;
+  if (!Number.isFinite(num) || !Number.isFinite(den) || den === 0) return 0;
+  const out = num / den;
+  return Number.isFinite(out) ? out : 0;
 }
 
 /** Simple seeded Mulberry32 PRNG — deterministic fallback for internal lots. */

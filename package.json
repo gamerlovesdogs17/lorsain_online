@@ -26,6 +26,9 @@
     "test:e2e-auth": "node scripts/e2e-auth-characters.mjs",
     "test:e2e-phase2": "pnpm --filter @lorsain/db exec tsx ../../scripts/e2e-phase2-multiplayer.mjs",
     "test:e2e-phase2-http": "node scripts/e2e-phase2-http.mjs",
+    "test:dual-worker": "pnpm --filter @lorsain/db exec tsx ../../scripts/dual-worker-harness.mjs",
+    "test:campaign-load": "pnpm --filter @lorsain/db exec tsx ../../scripts/campaign-load-test.mjs",
+    "test:e2e-phase2-lifecycle": "pnpm --filter @lorsain/db exec tsx ../../scripts/e2e-phase2-lifecycle.mjs",
     "qa:phase1": "node scripts/qa-phase1-screenshots.mjs",
     "qa:phase2": "node scripts/qa-phase2-screenshots.mjs",
     "qa:perf": "node scripts/qa-phase1-perf.mjs"

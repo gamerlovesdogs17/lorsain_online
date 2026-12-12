@@ -105,11 +105,11 @@ Status values: **OPEN** (not yet corrected) · **IN_PROGRESS** (correction start
 | Field | Detail |
 |---|---|
 | **Source** | Terena constitutional canon (presidential system) — the President must sign or return (veto) bills passed by the Assembly. Returned bills may be reconsidered by the Assembly. |
-| **MP Implementation** | No Phase 3 code. Original roadmap Phase 3 described no bill signature step — bills in the roadmap go directly from Assembly vote to enacted. |
-| **Discrepancy** | Bill lifecycle in original roadmap skips the constitutional presidential signature/veto step. |
-| **Required correction** | Phase 3 (or Phase 2C if bill lifecycle is implemented there) must include a presidential signature stage after Assembly vote: President signs → enacted; President returns → Assembly reconsideration window. |
-| **Tests** | Phase 3: test bill state machine includes `awaiting_signature`, `signed`, `returned`, `reconsidered`, `enacted_after_reconsideration`. |
-| **Status** | **OPEN** |
+| **MP Implementation** | Phase 2C authoritative legislature: `passed_assembly` → presidential `sign`/`return`; returned bills open separate override votes (threshold 280); policy ledger exactly-once. |
+| **Discrepancy** | None remaining for the Phase 2 signature/return/override loop. |
+| **Required correction** | Done — see `legislature-authoritative.ts` and `docs/PHASE2C_LEGISLATIVE_REPORT.md`. |
+| **Tests** | `legislature.integrity.test.ts` + two-human lifecycle steps 16–19. |
+| **Status** | **FIXED** |
 
 ---
 

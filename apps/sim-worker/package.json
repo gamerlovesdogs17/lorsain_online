@@ -11,6 +11,7 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
+    "@lorsain/content": "workspace:*",
     "@lorsain/db": "workspace:*",
     "@lorsain/sim-core": "workspace:*",
     "@lorsain/types": "workspace:*",
