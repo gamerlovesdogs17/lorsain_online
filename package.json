@@ -38,6 +38,10 @@
     "qa:phase5a-bench": "node scripts/qa-phase5a-process-bench.mjs",
     "qa:phase5a-backup": "node scripts/qa-phase5a-backup-restore.mjs",
     "validate:blueprint": "node scripts/validate-render-blueprint.mjs",
+    "check:writing": "node scripts/check-writing-standards.mjs",
+    "qa:worker-empty-db": "node scripts/qa-worker-empty-db.mjs",
+    "ops:rewind-paused": "node scripts/ops-rewind-world-paused.mjs",
+    "validate:stats-30y": "node scripts/validate-statistics-30y.mjs",
     "qa:perf": "node scripts/qa-phase1-perf.mjs"
   },
   "engines": {

@@ -527,6 +527,14 @@ async function processLoop() {
       return;
     }
 
+    // Pause gate: players may still act via web; worker must not advance time or NPCs.
+    const pauseRows = await db.select({ metadata: worldState.metadata }).from(worldState).limit(1);
+    const pauseMeta = readMeta(pauseRows[0]?.metadata);
+    if ((pauseMeta as { paused?: boolean }).paused === true) {
+      noteWait("world_paused");
+      return;
+    }
+
     noteReady();
 
     const pendingCount = await processPendingCommands();
@@ -536,11 +544,26 @@ async function processLoop() {
     const exec = await processExecutiveMaintenance();
     const population = await processPopulationInactivity();
     const ticks = await catchUpMissedTicks();
+    let statsAdvanced = false;
+    if (ticks > 0) {
+      try {
+        const { advanceStatisticsForTick } = await import(
+          "@lorsain/db/services/statistics-authoritative"
+        );
+        const wsNow = await db.select().from(worldState).limit(1);
+        if (wsNow[0]) {
+          const r = await advanceStatisticsForTick(db, wsNow[0].tickIndex, wsNow[0].gameDate);
+          statsAdvanced = r.advanced === true;
+        }
+      } catch (err) {
+        console.warn("[sim-worker] statistics advance skipped", err);
+      }
+    }
     console.log(
       `[sim-worker] poll commands=${pendingCount} elections=${electionsResolved} legislativeVotes=${legislativeResolved} ` +
         `presAssumptions=${exec.assumptions} instVotes=${exec.institutionalResolved} npcSign=${exec.signed} npcBills=${exec.npcBills} ` +
         `inactivityNotice=${population.noticed} inactivityRetire=${population.retired} ` +
-        `ticksAdvanced=${ticks} schedule=${WORLD_CONFIG.tick.scheduledAtUtc} UTC`,
+        `ticksAdvanced=${ticks} statsAdvanced=${statsAdvanced} schedule=${WORLD_CONFIG.tick.scheduledAtUtc} UTC`,
     );
   } catch (err) {
     if (isMissingSchemaError(err)) {

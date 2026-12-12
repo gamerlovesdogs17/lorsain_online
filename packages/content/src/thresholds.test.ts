@@ -13,7 +13,7 @@ describe("constitutional thresholds", () => {
     expect(ABSOLUTE_MAJORITY).toBe(211);
   });
 
-  it("uses 280 for two-thirds override — not 317", () => {
+  it("uses 280 for two-thirds override  -  not 317", () => {
     expect(CONSTITUTIONAL_OVERRIDE_THRESHOLD).toBe(280);
     expect(thresholdVotes("constitutional_override")).toBe(280);
     // Previous incorrect placeholder

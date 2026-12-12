@@ -1086,16 +1086,60 @@ export async function listLiveCabinet(db: Database) {
 
 export async function npcIntroducePriorityBill(
   db: Database,
-  opts: { politicianId: string; title: string; summary?: string },
+  opts: { politicianId: string; title?: string; summary?: string },
 ) {
-  // Delegates to legislature introduceBill via dynamic import to avoid circular deps at module load
   const { introduceBill } = await import("./legislature-authoritative");
+  // Prefer catalogue-backed provisions when available.
+  let title = opts.title;
+  let summary = opts.summary;
+  let provisions: Array<Record<string, unknown>> = [];
+  try {
+    const {
+      LEGISLATIVE_PROVISIONS,
+      proposalOptionsFor,
+      policyItemForProvision,
+    } = await import("@lorsain/content/legislature");
+    const pool = LEGISLATIVE_PROVISIONS.filter((p) => proposalOptionsFor(p.id).length > 0);
+    const pick = pool[Math.floor(Math.abs(hashStr(opts.politicianId)) % Math.max(1, pool.length))];
+    if (pick) {
+      const options = proposalOptionsFor(pick.id);
+      const option = options[Math.abs(hashStr(opts.politicianId + pick.id)) % options.length]!;
+      const item = policyItemForProvision(pick.id, option.id);
+      title = option.billTitle;
+      summary = option.change;
+      provisions = item
+        ? [
+            {
+              provisionId: item.provisionId,
+              optionId: item.optionId,
+              issueId: item.issueId,
+              label: option.label,
+              change: option.change,
+              direction: item.direction,
+              magnitude: item.magnitude,
+              fiscalImpact: item.fiscalImpact,
+            },
+          ]
+        : [];
+    }
+  } catch {
+    /* catalogue unavailable */
+  }
+  if (!title || provisions.length === 0) {
+    return { ok: false as const, error: "no_catalogue_provision" };
+  }
   return introduceBill(db, {
     politicianId: opts.politicianId,
-    title: opts.title,
-    summary: opts.summary ?? "NPC-initiated legislative priority",
-    provisions: [{ lever: "institutional_reform", delta: 1 }],
+    title,
+    summary: summary ?? title,
+    provisions,
   });
+}
+
+function hashStr(s: string): number {
+  let h = 0;
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
+  return h;
 }
 
 export async function pickNpcLegislativeInitiator(db: Database): Promise<string | null> {

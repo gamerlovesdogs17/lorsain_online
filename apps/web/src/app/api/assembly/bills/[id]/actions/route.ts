@@ -89,7 +89,7 @@ export async function POST(request: Request, { params }: Params) {
       return NextResponse.json({ ok: true });
     }
     case "committee_report": {
-      // Committee reporting is an institutional act — Speaker/moderator for Phase 2;
+      // Committee reporting is an institutional act  -  Speaker/moderator for Phase 2;
       // ordinary members cannot self-report bills out of committee via the API.
       if (!speaker && !admin) {
         return NextResponse.json({ error: "Only the Speaker (or admin) may file committee reports" }, { status: 403 });

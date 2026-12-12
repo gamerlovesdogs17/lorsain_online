@@ -10,15 +10,38 @@ import {
   activateAccountWithoutEmail,
   consumeInvite,
   getAuthMode,
-  isInviteOnlyMode,
 } from "@/lib/auth/invite-mode";
+import { getRegistrationMode } from "@/lib/live-world";
 import { z } from "zod";
 
 const InviteRegisterSchema = RegisterSchema.extend({
   inviteToken: z.string().min(16).max(200),
 });
 
+const attempts = new Map<string, number[]>();
+
+function allowRegister(ip: string) {
+  const now = Date.now();
+  const windowMs = 60 * 60 * 1000;
+  const stamps = (attempts.get(ip) ?? []).filter((t) => now - t < windowMs);
+  if (stamps.length >= 10) {
+    attempts.set(ip, stamps);
+    return false;
+  }
+  stamps.push(now);
+  attempts.set(ip, stamps);
+  return true;
+}
+
 export async function POST(request: Request) {
+  const ip =
+    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    request.headers.get("x-real-ip") ||
+    "unknown";
+  if (!allowRegister(ip)) {
+    return NextResponse.json({ error: "Registration rate limit exceeded" }, { status: 429 });
+  }
+
   let body: unknown;
   try {
     body = await request.json();
@@ -26,8 +49,13 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
   }
 
+  const regMode = await getRegistrationMode();
+  if (regMode === "closed") {
+    return NextResponse.json({ error: "Registration is closed" }, { status: 403 });
+  }
+
+  const inviteMode = regMode === "invite";
   const authMode = getAuthMode();
-  const inviteMode = isInviteOnlyMode();
   const parsed = inviteMode
     ? InviteRegisterSchema.safeParse(body)
     : RegisterSchema.safeParse(body);
@@ -35,7 +63,7 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         error: inviteMode
-          ? "Invite token and account details required"
+          ? "Invitation token and account details required"
           : "Validation failed",
         issues: parsed.error.flatten(),
       },
@@ -48,19 +76,12 @@ export async function POST(request: Request) {
     "inviteToken" in parsed.data ? (parsed.data as { inviteToken?: string }).inviteToken : undefined;
   const normalizedEmail = email.trim().toLowerCase();
 
-  // Hard guard: never auto-verify via AUTH_DEV_AUTO_VERIFY in production
-  if (process.env.NODE_ENV === "production" && process.env.AUTH_DEV_AUTO_VERIFY === "true") {
-    console.error(
-      "AUTH_DEV_AUTO_VERIFY is set but ignored in production — use invite mode or email verification",
-    );
-  }
-
   try {
     const db = getDb();
 
     if (inviteMode) {
       if (!inviteToken) {
-        return NextResponse.json({ error: "Invite token required" }, { status: 400 });
+        return NextResponse.json({ error: "Invitation token required" }, { status: 403 });
       }
       const consumed = await consumeInvite(db, inviteToken);
       if (!consumed.ok) {
@@ -86,7 +107,9 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Username taken" }, { status: 409 });
     }
 
-    const autoVerify = inviteMode || isDevAutoVerifyEnabled();
+    // Open registration: verify without external email. Invite mode same.
+    const autoVerify =
+      inviteMode || regMode === "open" || isDevAutoVerifyEnabled();
     const passwordHash = await hashPassword(password);
     const inserted = await db
       .insert(accounts)
@@ -123,6 +146,7 @@ export async function POST(request: Request) {
 
     await createSession(account.id, {
       userAgent: request.headers.get("user-agent") ?? undefined,
+      ipAddress: ip === "unknown" ? undefined : ip,
     });
 
     return NextResponse.json(
@@ -134,7 +158,7 @@ export async function POST(request: Request) {
           emailVerified: account.emailVerified,
         },
         verificationRequired: !account.emailVerified,
-        authMode,
+        registrationMode: regMode,
       },
       { status: 201 },
     );

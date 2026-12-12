@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
@@ -57,7 +57,7 @@ export function CreatePoliticianForm({ parties, constituencies }: Props) {
       router.push(`/politicians/${data.politician.slug}`);
       router.refresh();
     } catch {
-      setError("Network error — is the database running?");
+      setError("Network error  -  is the database running?");
       setPending(false);
     }
   }
@@ -93,7 +93,7 @@ export function CreatePoliticianForm({ parties, constituencies }: Props) {
         <label className="lo-field">
           <span>Faction (optional)</span>
           <select name="factionId" defaultValue="">
-            <option value="">—</option>
+            <option value=""> - </option>
             {factions.map((f) => (
               <option key={f.id} value={f.id}>{f.name}</option>
             ))}

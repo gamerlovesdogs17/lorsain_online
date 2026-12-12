@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import { PROVINCE_MAP_PATHS, PROVINCE_MAP_VIEWBOX } from "@lorsain/content/map-paths";
@@ -7,7 +7,7 @@ type Props = {
   title?: string;
 };
 
-export function ProvinceMap({ title = "Republic of Terena — provinces and Federal District" }: Props) {
+export function ProvinceMap({ title = "Republic of Terena  -  provinces and Federal District" }: Props) {
   const [active, setActive] = useState<string | null>(null);
   const selected = PROVINCE_MAP_PATHS.find((p) => p.id === active) ?? null;
 

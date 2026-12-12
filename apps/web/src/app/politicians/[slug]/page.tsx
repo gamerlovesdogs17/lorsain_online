@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getLiveGameDateLabel } from "@/lib/live-world";
 import { notFound } from "next/navigation";
 import { and, alias, desc, eq, isNull } from "@lorsain/db/drizzle";
 import { GameShell } from "@/components/shell/GameShell";
@@ -20,8 +21,6 @@ import {
   offices,
 } from "@lorsain/db/schema";
 import { getConstituency } from "@lorsain/content/geography";
-import { formatGameDate } from "@lorsain/sim-core";
-import { SCENARIO_START_DATE } from "@lorsain/content/scenario";
 import { initialsFromName } from "@/lib/slug";
 import { ReportPortraitButton } from "@/components/moderation/ReportPortraitButton";
 
@@ -141,7 +140,7 @@ export default async function PoliticianProfilePage({ params }: Props) {
         .where(
           and(
             isNull(politicalAlliances.endedAt),
-            // match either side — filtered in JS
+            // match either side  -  filtered in JS
           ),
         )
         .limit(40);
@@ -192,7 +191,7 @@ export default async function PoliticianProfilePage({ params }: Props) {
 
   return (
     <GameShell
-      gameDateLabel={formatGameDate(SCENARIO_START_DATE)}
+      gameDateLabel={await getLiveGameDateLabel()}
       player={
         account
           ? {
@@ -243,7 +242,7 @@ export default async function PoliticianProfilePage({ params }: Props) {
         <dl className="lo-dl">
           <div>
             <dt>Background</dt>
-            <dd>{politician.backgroundArchetype?.replaceAll("_", " ") ?? "—"}</dd>
+            <dd>{politician.backgroundArchetype?.replaceAll("_", " ") ?? " - "}</dd>
           </div>
           <div>
             <dt>Portrait</dt>
@@ -285,7 +284,7 @@ export default async function PoliticianProfilePage({ params }: Props) {
             {endorsements.map((e, i) => (
               <li key={i} style={{ marginBottom: 6 }}>
                 <strong>{e.fromName}</strong>
-                {e.statement ? ` — “${e.statement}”` : ""}
+                {e.statement ? `  -  “${e.statement}”` : ""}
               </li>
             ))}
           </ul>

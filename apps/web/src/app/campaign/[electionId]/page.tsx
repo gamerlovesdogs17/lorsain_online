@@ -154,7 +154,7 @@ export default async function CampaignPage({ params }: Props) {
             <div className="lo-card" style={{ marginBottom: 12 }}>
               <h2 style={{ fontSize: "0.85rem", marginBottom: 8 }}>Polling (imperfect)</h2>
               <p style={{ margin: "0 0 8px", fontSize: "0.8rem", color: "var(--color-text-muted)" }}>
-                MoE ±{poll.marginOfError} pts — not official results.
+                MoE ±{poll.marginOfError} pts  -  not official results.
               </p>
               <ul style={{ margin: 0, paddingLeft: 18, fontSize: "0.9rem" }}>
                 {poll.candidates

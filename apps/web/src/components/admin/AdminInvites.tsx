@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -86,7 +86,7 @@ export function AdminInvites({ invites }: { invites: AdminInviteRow[] }) {
       </form>
       {token ? (
         <p className="lo-card" style={{ marginBottom: 16, fontSize: "0.85rem" }}>
-          Copy now — shown once: <code style={{ wordBreak: "break-all" }}>{token}</code>
+          Copy now  -  shown once: <code style={{ wordBreak: "break-all" }}>{token}</code>
         </p>
       ) : null}
       {error ? (
@@ -110,11 +110,11 @@ export function AdminInvites({ invites }: { invites: AdminInviteRow[] }) {
           <tbody>
             {invites.map((inv) => (
               <tr key={inv.id}>
-                <td>{inv.note ?? "—"}</td>
+                <td>{inv.note ?? " - "}</td>
                 <td>
                   {inv.useCount}/{inv.maxUses}
                 </td>
-                <td>{inv.expiresAt ? inv.expiresAt.slice(0, 10) : "—"}</td>
+                <td>{inv.expiresAt ? inv.expiresAt.slice(0, 10) : " - "}</td>
                 <td>{inv.revokedAt ? "revoked" : "active"}</td>
                 <td>
                   {!inv.revokedAt ? (

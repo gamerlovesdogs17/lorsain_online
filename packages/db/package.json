@@ -17,7 +17,9 @@
     "./services/communications": "./src/services/communications-authoritative.ts",
     "./services/moderation": "./src/services/moderation-authoritative.ts",
     "./services/national-elections": "./src/services/national-assembly-elections.ts",
-    "./services/admin": "./src/services/admin-authoritative.ts"
+    "./services/admin": "./src/services/admin-authoritative.ts",
+    "./services/world-timing": "./src/services/world-timing-authoritative.ts",
+    "./services/statistics-authoritative": "./src/services/statistics-authoritative.ts"
   },
   "scripts": {
     "generate": "drizzle-kit generate",

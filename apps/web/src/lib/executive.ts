@@ -81,7 +81,7 @@ export type CabinetSeat = {
 export type PoliticianOption = { id: string; fullName: string; slug: string };
 
 export function formatStamp(d: Date | null | undefined): string {
-  if (!d) return "—";
+  if (!d) return " - ";
   return formatGameDate(d.toISOString().slice(0, 10));
 }
 
@@ -287,7 +287,7 @@ export function partyLabel(
   roster: Array<{ id: string; name: string; shortName: string; canonId: string }>,
 ): string {
   const p = roster.find((x) => x.id === partyId || x.canonId === partyId || x.shortName === partyId);
-  return p ? `${p.shortName} — ${p.name}` : partyId;
+  return p ? `${p.shortName}  -  ${p.name}` : partyId;
 }
 
 export async function getCensureMotions(opts?: { portfolioId?: string; targetPoliticianId?: string }) {

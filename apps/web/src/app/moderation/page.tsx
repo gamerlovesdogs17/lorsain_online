@@ -1,9 +1,8 @@
 import { redirect } from "next/navigation";
+import { getLiveGameDateLabel } from "@/lib/live-world";
 import { GameShell } from "@/components/shell/GameShell";
 import { ModerationQueue } from "@/components/moderation/ModerationQueue";
 import { getCurrentAccount } from "@/lib/auth-session";
-import { formatGameDate } from "@lorsain/sim-core";
-import { SCENARIO_START_DATE } from "@lorsain/content/scenario";
 import { isModeratorRole } from "@lorsain/db/services/admin";
 
 export const dynamic = "force-dynamic";
@@ -14,7 +13,7 @@ export default async function ModerationPage() {
   if (!isModeratorRole(account.role)) redirect("/agenda");
 
   return (
-    <GameShell gameDateLabel={formatGameDate(SCENARIO_START_DATE)}>
+    <GameShell gameDateLabel={await getLiveGameDateLabel()}>
       <div className="lo-page-title">
         <p className="lo-eyebrow">Moderation</p>
         <h1>Portrait queue</h1>

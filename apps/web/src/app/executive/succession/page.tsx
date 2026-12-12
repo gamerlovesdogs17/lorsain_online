@@ -1,4 +1,4 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import { desc, eq } from "@lorsain/db/drizzle";
 import { presidentialTerms, politicians } from "@lorsain/db/schema";
 import { GameShell } from "@/components/shell/GameShell";
@@ -62,7 +62,7 @@ export default async function SuccessionPage() {
             </>
           ) : state.president ? (
             <>
-              Elected office · term {state.term?.termIndex ?? "—"} of {state.termLimit}
+              Elected office · term {state.term?.termIndex ?? " - "} of {state.termLimit}
             </>
           ) : (
             "No live holder of the presidency"
@@ -97,7 +97,7 @@ export default async function SuccessionPage() {
             </ol>
             {state.nextAvailable ? (
               <p className="lo-agenda-meta" style={{ marginTop: 14 }}>
-                First available successor: {state.nextAvailable.title} —{" "}
+                First available successor: {state.nextAvailable.title}  - {" "}
                 {state.nextAvailable.holder?.fullName}
               </p>
             ) : (
@@ -127,7 +127,7 @@ export default async function SuccessionPage() {
                     </span>
                     <span>
                       {row.endedAt
-                        ? `${formatStamp(row.endedAt)} (${(row.endReason ?? "—").replaceAll("_", " ")})`
+                        ? `${formatStamp(row.endedAt)} (${(row.endReason ?? " - ").replaceAll("_", " ")})`
                         : "Sitting"}
                     </span>
                   </div>

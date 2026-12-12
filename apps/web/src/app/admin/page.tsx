@@ -1,16 +1,16 @@
-import { notFound, redirect } from "next/navigation";
+﻿import { notFound, redirect } from "next/navigation";
 import { GameShell } from "@/components/shell/GameShell";
 import { ModerationQueue } from "@/components/moderation/ModerationQueue";
 import { AdminAppeals } from "@/components/admin/AdminAppeals";
 import { AdminBootstrap } from "@/components/admin/AdminBootstrap";
 import { AdminInvites } from "@/components/admin/AdminInvites";
 import { AdminStaff } from "@/components/admin/AdminStaff";
+import { AdminWorldTiming } from "@/components/admin/AdminWorldTiming";
 import { getCurrentAccount } from "@/lib/auth-session";
 import { getDb } from "@/lib/db";
-import { formatGameDate } from "@lorsain/sim-core";
-import { SCENARIO_START_DATE } from "@lorsain/content/scenario";
 import { isAdminRole, isBootstrapUsername, loadAdminDashboard } from "@lorsain/db/services/admin";
 import { getAdminPath } from "@/lib/admin-path";
+import { getLiveGameDateLabel } from "@/lib/live-world";
 
 export const dynamic = "force-dynamic";
 export const metadata = {
@@ -39,10 +39,11 @@ export default async function AdminPage() {
 
   const canLegacyBootstrap = isBootstrapUsername(account.username);
   if (!isAdminRole(account.role) && !canLegacyBootstrap) notFound();
+  const gameDateLabel = await getLiveGameDateLabel();
 
   if (!isAdminRole(account.role)) {
     return (
-      <GameShell gameDateLabel={formatGameDate(SCENARIO_START_DATE)} player={shellPlayer(account.username)}>
+      <GameShell gameDateLabel={gameDateLabel} player={shellPlayer(account.username)}>
         <div className="lo-page-title">
           <p className="lo-eyebrow">Operations</p>
           <h1>Administration</h1>
@@ -64,7 +65,7 @@ export default async function AdminPage() {
   const pop = data.population;
 
   return (
-    <GameShell gameDateLabel={formatGameDate(SCENARIO_START_DATE)} player={shellPlayer(account.username)}>
+    <GameShell gameDateLabel={gameDateLabel} player={shellPlayer(account.username)}>
       <div className="lo-page-title">
         <p className="lo-eyebrow">Operations</p>
         <h1>Administration</h1>
@@ -123,7 +124,7 @@ export default async function AdminPage() {
           </table>
           {pop.humansInReserve > 0 ? (
             <p className="lo-form-error" style={{ marginTop: 12 }}>
-              Inconsistency: human rows in reserve. Do not convert them to NPCs — repair via the
+              Inconsistency: human rows in reserve. Do not convert them to NPCs  -  repair via the
               population service only.
             </p>
           ) : (
@@ -151,6 +152,11 @@ export default async function AdminPage() {
             username: a.username,
           }))}
         />
+      </section>
+
+      <section className="lo-admin-section" id="world-timing">
+        <h2>World timing</h2>
+        <AdminWorldTiming />
       </section>
 
       <section className="lo-admin-section" id="staff">
@@ -190,10 +196,10 @@ export default async function AdminPage() {
               <tbody>
                 {data.audit.map((row) => (
                   <tr key={row.id}>
-                    <td>{iso(row.createdAt)?.slice(0, 19).replace("T", " ") ?? "—"}</td>
+                    <td>{iso(row.createdAt)?.slice(0, 19).replace("T", " ") ?? " - "}</td>
                     <td>{row.eventType}</td>
                     <td>
-                      {[row.targetEntity, row.targetId].filter(Boolean).join(" · ") || "—"}
+                      {[row.targetEntity, row.targetId].filter(Boolean).join(" · ") || " - "}
                     </td>
                   </tr>
                 ))}

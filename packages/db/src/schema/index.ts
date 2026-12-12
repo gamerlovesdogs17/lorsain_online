@@ -10,3 +10,4 @@ export * from "./assembly";
 export * from "./legislature";
 export * from "./executive";
 export * from "./communications";
+export * from "./statistics";

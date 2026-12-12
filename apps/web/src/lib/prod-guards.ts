@@ -1,5 +1,5 @@
 /**
- * Production startup / request guards — refuse unsafe development bypasses.
+ * Production startup / request guards  -  refuse unsafe development bypasses.
  */
 
 export function assertProductionSafeEnv(): void {

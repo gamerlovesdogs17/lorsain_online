@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -110,7 +110,7 @@ export function DismissMinisterForm({ live }: { live: LiveOpt[] }) {
         <select value={portfolioId} onChange={(e) => setPortfolioId(e.target.value)} required>
           {live.map((p) => (
             <option key={p.portfolioId} value={p.portfolioId}>
-              {p.portfolioName} — {p.politicianName}
+              {p.portfolioName}  -  {p.politicianName}
             </option>
           ))}
         </select>

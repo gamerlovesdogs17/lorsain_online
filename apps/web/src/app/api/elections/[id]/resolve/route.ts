@@ -13,7 +13,7 @@ export async function POST(_req: Request, { params }: Params) {
   return NextResponse.json(
     {
       error:
-        "Forbidden — election resolution is worker-owned; admin cannot resolve or invent results via HTTP",
+        "Forbidden  -  election resolution is worker-owned; admin cannot resolve or invent results via HTTP",
     },
     { status: 403 },
   );

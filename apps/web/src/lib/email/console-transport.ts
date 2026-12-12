@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import type { EmailMessage, EmailTransport } from "./types";
 
-/** Development transport — logs messages; never used when NODE_ENV=production unless ALLOW_CONSOLE_EMAIL=true. */
+/** Development transport  -  logs messages; never used when NODE_ENV=production unless ALLOW_CONSOLE_EMAIL=true. */
 export class ConsoleEmailTransport implements EmailTransport {
   async send(message: EmailMessage) {
     const id = `dev-${Date.now()}`;

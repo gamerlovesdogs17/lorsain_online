@@ -3,7 +3,7 @@ import { ModerationError, executeAccountDeletion } from "@lorsain/db/services/mo
 import { destroySession, getCurrentAccount } from "@/lib/auth-session";
 import { getDb } from "@/lib/db";
 
-/** Confirmed account deletion — retires human character(s); never NPC-converts. */
+/** Confirmed account deletion  -  retires human character(s); never NPC-converts. */
 export async function POST(request: Request) {
   const account = await getCurrentAccount().catch(() => null);
   if (!account) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

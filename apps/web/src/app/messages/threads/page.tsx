@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { GameShell } from "@/components/shell/GameShell";
 import { ReportButton } from "@/components/moderation/ReportButton";
+import { PoliticianPicker, type PickedPolitician } from "@/components/politicians/PoliticianPicker";
 
 type ThreadRow = {
   id: string;
@@ -27,7 +28,7 @@ export default function GroupThreadsPage() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [messages, setMessages] = useState<ThreadMessage[]>([]);
   const [title, setTitle] = useState("");
-  const [participantIds, setParticipantIds] = useState("");
+  const [picked, setPicked] = useState<PickedPolitician[]>([]);
   const [reply, setReply] = useState("");
   const [channel, setChannel] = useState<"ic" | "ooc">("ic");
   const [error, setError] = useState<string | null>(null);
@@ -65,17 +66,13 @@ export default function GroupThreadsPage() {
     setPending(true);
     setError(null);
     setInfo(null);
-    const ids = participantIds
-      .split(/[\s,]+/)
-      .map((s) => s.trim())
-      .filter(Boolean);
     const res = await fetch("/api/threads", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         kind: "group",
         title,
-        participantPoliticianIds: ids,
+        participantPoliticianIds: picked.map((p) => p.id),
       }),
     });
     const data = await res.json().catch(() => ({}));
@@ -85,7 +82,7 @@ export default function GroupThreadsPage() {
       return;
     }
     setTitle("");
-    setParticipantIds("");
+    setPicked([]);
     setInfo("Thread created.");
     await loadThreads();
     if (data.threadId) await openThread(data.threadId);
@@ -183,16 +180,11 @@ export default function GroupThreadsPage() {
               <span>Title</span>
               <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} />
             </label>
-            <label className="lo-field">
-              <span>Participant politician IDs</span>
-              <textarea
-                rows={2}
-                value={participantIds}
-                onChange={(e) => setParticipantIds(e.target.value)}
-                placeholder="uuid, uuid…"
-              />
-              <span className="lo-field-hint">Comma or space separated. You are included automatically. Max 20 total.</span>
-            </label>
+            <div className="lo-field">
+              <span>Participants</span>
+              <PoliticianPicker selected={picked} onChange={setPicked} max={19} />
+              <span className="lo-field-hint">Search and add politicians. You are included automatically. Max 20 total.</span>
+            </div>
             <button type="button" className="lo-btn lo-btn-primary" disabled={pending || !title.trim()} onClick={createThread}>
               {pending ? "Creating…" : "Create thread"}
             </button>

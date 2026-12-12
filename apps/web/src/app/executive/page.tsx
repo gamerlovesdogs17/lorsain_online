@@ -1,4 +1,4 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import { GameShell } from "@/components/shell/GameShell";
 import { ExecutiveSubnav } from "@/components/executive/ExecutiveSubnav";
 import { WORLD_CONFIG } from "@lorsain/content/world-config";
@@ -31,8 +31,8 @@ export default async function ExecutiveOfficePage() {
   const termLine = !president
     ? "The presidency is vacant. Succession is governed by Article III."
     : acting
-      ? `Acting President — continuity of office; acting service does not consume an elected term.`
-      : `Elected term ${term?.termIndex ?? "—"} of ${WORLD_CONFIG.institutions.presidentialTermLimit} · ${WORLD_CONFIG.simulation.presidentialTermYears}-year term · assumption 20 January`;
+      ? `Acting President  -  continuity of office; acting service does not consume an elected term.`
+      : `Elected term ${term?.termIndex ?? " - "} of ${WORLD_CONFIG.institutions.presidentialTermLimit} · ${WORLD_CONFIG.simulation.presidentialTermYears}-year term · assumption 20 January`;
 
   return (
     <GameShell gameDateLabel={gameDateLabel}>
@@ -77,7 +77,7 @@ export default async function ExecutiveOfficePage() {
                     <Link href={`/assembly/bills/${b.id}`} className="lo-agenda-title">
                       {b.shortCode}: {b.title}
                     </Link>
-                    <span className="lo-agenda-detail">Passed the Assembly — sign or return</span>
+                    <span className="lo-agenda-detail">Passed the Assembly  -  sign or return</span>
                   </li>
                 ))}
               </ul>
@@ -126,7 +126,7 @@ export default async function ExecutiveOfficePage() {
           <section className="lo-exec-panel">
             <h2 className="lo-exec-panel-title">The programme</h2>
             <p className="lo-agenda-meta">
-              Legislative commitments of the sitting executive — advanced by coalition or
+              Legislative commitments of the sitting executive  -  advanced by coalition or
               confidence-and-supply, not by investiture.
             </p>
             <div className="lo-agenda-actions">

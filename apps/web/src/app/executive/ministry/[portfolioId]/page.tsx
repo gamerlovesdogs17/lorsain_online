@@ -140,7 +140,7 @@ export default async function MinistryPage({ params }: Params) {
                     <li key={m.id} className="lo-agenda-item">
                       <span className="lo-agenda-kind">{m.status}</span>
                       <span className="lo-agenda-title">
-                        {target?.fullName ?? "Minister"} — individual censure
+                        {target?.fullName ?? "Minister"}  -  individual censure
                       </span>
                       <span className="lo-agenda-detail">
                         Tabled by {tabled?.fullName ?? "a member"}
@@ -187,7 +187,7 @@ export default async function MinistryPage({ params }: Params) {
                       {
                         politicianId: seat.appointment.politicianId,
                         portfolioId: seat.portfolioId,
-                        label: `${seat.portfolioName} — ${seat.appointment.fullName}`,
+                        label: `${seat.portfolioName}  -  ${seat.appointment.fullName}`,
                       },
                     ]
                   : []

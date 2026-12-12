@@ -44,7 +44,7 @@ export function RegisterForm({ inviteOnly = false }: { inviteOnly?: boolean }) {
       }
       router.refresh();
     } catch {
-      setError("Network error — is the database running?");
+      setError("Network error. Check that the service is available.");
       setPending(false);
     }
   }
@@ -53,7 +53,7 @@ export function RegisterForm({ inviteOnly = false }: { inviteOnly?: boolean }) {
     <form className="lo-form" onSubmit={onSubmit} noValidate>
       {inviteOnly ? (
         <label className="lo-field">
-          <span>Invite token</span>
+          <span>Invitation token</span>
           <input
             name="inviteToken"
             required
@@ -62,28 +62,42 @@ export function RegisterForm({ inviteOnly = false }: { inviteOnly?: boolean }) {
             autoComplete="off"
             spellCheck={false}
           />
-          <span className="lo-field-hint">Provided by the community host. Email delivery is not required.</span>
+          <span className="lo-field-hint">Provided by the host.</span>
         </label>
       ) : null}
       <label className="lo-field">
         <span>Username</span>
-        <input name="username" autoComplete="username" required minLength={3} maxLength={32} pattern="[A-Za-z0-9_]+" />
+        <input
+          name="username"
+          autoComplete="username"
+          required
+          minLength={3}
+          maxLength={32}
+          pattern="[A-Za-z0-9_]+"
+        />
       </label>
       <label className="lo-field">
         <span>Email</span>
         <input name="email" type="email" autoComplete="email" required />
-        <span className="lo-field-hint">
-          {inviteOnly
-            ? "Used for account identity and optional recovery — not verified by external mail in invite mode."
-            : "You will receive a verification link."}
-        </span>
+        <span className="lo-field-hint">Used for account identity. External verification is not required.</span>
       </label>
       <label className="lo-field">
         <span>Password</span>
-        <input name="password" type="password" autoComplete="new-password" required minLength={10} maxLength={128} />
+        <input
+          name="password"
+          type="password"
+          autoComplete="new-password"
+          required
+          minLength={10}
+          maxLength={128}
+        />
         <span className="lo-field-hint">At least 10 characters.</span>
       </label>
-      {error ? <p className="lo-form-error" role="alert">{error}</p> : null}
+      {error ? (
+        <p className="lo-form-error" role="alert">
+          {error}
+        </p>
+      ) : null}
       <button type="submit" className="lo-btn lo-btn-primary" disabled={pending}>
         {pending ? "Creating…" : "Create account"}
       </button>

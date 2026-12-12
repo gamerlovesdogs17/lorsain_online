@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useCallback, useEffect, useState } from "react";
 
@@ -106,7 +106,7 @@ export function AdminStaff({ isOwner }: { isOwner: boolean }) {
                       Revoke
                     </button>
                   ) : (
-                    "—"
+                    " - "
                   )}
                 </td>
               ) : null}

@@ -25,7 +25,7 @@ export async function POST(request: Request) {
     title?: string;
     summary?: string;
     body?: string;
-    provisions?: Array<{ lever: string; delta: number; note?: string }>;
+    provisions?: Array<Record<string, unknown>>;
   };
   try {
     body = await request.json();

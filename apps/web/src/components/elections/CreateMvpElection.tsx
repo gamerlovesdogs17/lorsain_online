@@ -40,7 +40,7 @@ export function CreateMvpElection() {
         />
       </label>
       <button type="button" className="lo-btn lo-btn-primary" disabled={pending} onClick={create}>
-        Open MVP by-election
+        Open by-election
       </button>
       {error ? (
         <span className="lo-form-error" role="alert">

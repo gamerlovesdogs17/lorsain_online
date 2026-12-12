@@ -13,7 +13,11 @@
     "./world-config": "./src/world-config.ts",
     "./party-rules": "./src/party-rules.ts",
     "./starting-figures": "./src/starting-figures.ts",
-    "./thresholds": "./src/thresholds.ts"
+    "./thresholds": "./src/thresholds.ts",
+    "./legislature": "./src/legislature/index.ts",
+    "./economy/terena-2028": "./terena/terena_economy_2028.json",
+    "./constitution": "./terena/terena_constitution.json",
+    "./constitution/amendments": "./src/constitution/amendment-catalogue.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

@@ -1,6 +1,6 @@
 /**
  * Configurable unlisted admin UI path.
- * Obscurity is not the security boundary — requireAdmin still gates /api/admin/*.
+ * Obscurity is not the security boundary  -  requireAdmin still gates /api/admin/*.
  */
 
 const DEFAULT_ADMIN_PATH = "/admin";

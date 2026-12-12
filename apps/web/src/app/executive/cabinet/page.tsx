@@ -1,4 +1,4 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import { GameShell } from "@/components/shell/GameShell";
 import { ExecutiveSubnav } from "@/components/executive/ExecutiveSubnav";
 import { AppointMinisterForm, DismissMinisterForm } from "@/components/executive/CabinetForms";
@@ -40,7 +40,7 @@ export default async function CabinetPage() {
     .map((s) => ({
       politicianId: s.appointment!.politicianId,
       portfolioId: s.portfolioId,
-      label: `${s.portfolioName} — ${s.appointment!.fullName}`,
+      label: `${s.portfolioName}  -  ${s.appointment!.fullName}`,
     }));
 
   return (
@@ -81,7 +81,7 @@ export default async function CabinetPage() {
                   <span className="lo-exec-vacant">Vacant</span>
                 )}
                 <span className="lo-exec-meta">
-                  {s.appointment ? formatStamp(s.appointment.assumedAt) : "—"}
+                  {s.appointment ? formatStamp(s.appointment.assumedAt) : " - "}
                 </span>
               </div>
             ))}

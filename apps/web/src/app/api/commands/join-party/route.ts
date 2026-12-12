@@ -51,7 +51,7 @@ export async function POST(request: Request) {
   }
   if (!isJoinableParty(party.canonId)) {
     return NextResponse.json(
-      { error: "Independents aggregate is not a membership party — leave your party to stand unaffiliated" },
+      { error: "Independents aggregate is not a membership party  -  leave your party to stand unaffiliated" },
       { status: 400 },
     );
   }

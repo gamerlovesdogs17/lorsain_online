@@ -3,7 +3,7 @@ import { issueMinisterialDirective } from "@lorsain/db/services/executive";
 import { getDb } from "@/lib/db";
 import { getApiActor } from "@/lib/executive";
 
-/** Ministerial policy directive — real portfolio action, not a read-only lever list. */
+/** Ministerial policy directive  -  real portfolio action, not a read-only lever list. */
 export async function POST(request: Request) {
   const actor = await getApiActor();
   if (!actor.ok) return NextResponse.json({ error: actor.error }, { status: actor.status });

@@ -1,6 +1,6 @@
 /**
  * Central Phase 2 playtesting world configuration.
- * Provisional stakeholder defaults (2026-12-11) — not irreversible.
+ * Provisional stakeholder defaults (2026-12-11)  -  not irreversible.
  * Do not hardcode these ratios in feature code; import from here.
  */
 
@@ -21,22 +21,22 @@ export const WORLD_CONFIG = {
    * 1 real day (1 tick) → 1 in-game month.
    *
    * Under this mapping:
-   *   Presidential term (ART_III — 5 years): 5 × 12 = 60 ticks ≈ 60 real days.
-   *   Assembly term (canon — 4 years):        4 × 12 = 48 ticks ≈ 48 real days.
+   *   Presidential term (ART_III  -  5 years): 5 × 12 = 60 ticks ≈ 60 real days.
+   *   Assembly term (canon  -  4 years):        4 × 12 = 48 ticks ≈ 48 real days.
    *
    * Note: an earlier version of this file incorrectly used presidentialTermYears: 4.
    * Corrected 2026-12-11 per independent review (PHASE2_INDEPENDENT_REVIEW.md DEF-001).
    */
   simulation: {
     monthsPerTick: 1,
-    /** Canon: Terena Constitution ART_III — 5-year presidential term. */
+    /** Canon: Terena Constitution ART_III  -  5-year presidential term. */
     presidentialTermYears: 5,
     /** Derived: 5 × 12 = 60 ticks ≈ 60 real days per presidential term. */
     get ticksPerPresidentialTerm() {
       return this.presidentialTermYears * 12;
     },
     /**
-     * Assembly term — canon: 4 years.
+     * Assembly term  -  canon: 4 years.
      * 4 × 12 = 48 ticks ≈ 48 real days. Distinct from presidential term.
      * Assembly elections and presidential elections are on separate cycles.
      */
@@ -47,7 +47,7 @@ export const WORLD_CONFIG = {
   },
 
   /**
-   * Action replenishment — separate from institutional deadlines.
+   * Action replenishment  -  separate from institutional deadlines.
    * Initial MVP: five standard political actions per tick for active politicians.
    * Office-scaled economies remain playtest-tunable later (OD-012).
    */
@@ -69,7 +69,7 @@ export const WORLD_CONFIG = {
     constituencyCount: 48 as const,
     /**
      * Campaign window in real days. Under 1-day=1-month mapping, 7 real days =
-     * 7 in-game months (~15% of a 48-month term) — meaningful but tight for
+     * 7 in-game months (~15% of a 48-month term)  -  meaningful but tight for
      * global timezones. Prefer ≥5 real days; voting windows stay multi-hour.
      */
     campaignWindowRealDays: 7,
@@ -113,16 +113,16 @@ export const WORLD_CONFIG = {
   },
 
   /**
-   * Phase 4 — active political-figure population (humans + on-stage NPCs).
+   * Phase 4  -  active political-figure population (humans + on-stage NPCs).
    * Soft target ≈ 530. Humans joining move one eligible NPC to **reserve**
    * (not delete). Permanent leave restores a reserve NPC who does **not**
    * inherit identity or office. Institutional continuity beats the number.
    *
    * `activityStatus` is independent of `isNpc`:
-   *   - active   — counted toward the soft target; participates
-   *   - inactive — human temporary absence; **no** population change; never impersonated
-   *   - reserve  — NPC parked off-stage (not deleted)
-   *   - retired  — permanently off the active roster
+   *   - active    -  counted toward the soft target; participates
+   *   - inactive  -  human temporary absence; **no** population change; never impersonated
+   *   - reserve   -  NPC parked off-stage (not deleted)
+   *   - retired   -  permanently off the active roster
    *
    * Human-created politicians (`isNpc = false`) MUST NEVER become NPC-controlled.
    */

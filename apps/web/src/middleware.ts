@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 /**
- * ADMIN_PATH rewrite — unlisted UI path without relying on obscurity alone.
+ * ADMIN_PATH rewrite  -  unlisted UI path without relying on obscurity alone.
  * /api/admin/* stays role-gated via requireAdminRequest.
  */
 export function middleware(request: NextRequest) {

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -60,7 +60,7 @@ export function IntroduceBillForm({ enabled }: { enabled: boolean }) {
         <input value={summary} onChange={(e) => setSummary(e.target.value)} />
       </label>
       <label className="lo-field">
-        Legislative text (narrative — not mechanical)
+        Legislative text (narrative  -  not mechanical)
         <textarea value={body} onChange={(e) => setBody(e.target.value)} rows={4} />
       </label>
       <div className="lo-form-row">

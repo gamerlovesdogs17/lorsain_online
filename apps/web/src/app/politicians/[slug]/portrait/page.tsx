@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getLiveGameDateLabel } from "@/lib/live-world";
 import { notFound, redirect } from "next/navigation";
 import { and, eq, isNull } from "@lorsain/db/drizzle";
 import { GameShell } from "@/components/shell/GameShell";
@@ -6,8 +7,6 @@ import { PortraitUploader } from "@/components/portraits/PortraitUploader";
 import { getCurrentAccount } from "@/lib/auth-session";
 import { getDb } from "@/lib/db";
 import { accountOwnership, politicians } from "@lorsain/db/schema";
-import { formatGameDate } from "@lorsain/sim-core";
-import { SCENARIO_START_DATE } from "@lorsain/content/scenario";
 
 export const dynamic = "force-dynamic";
 
@@ -37,7 +36,7 @@ export default async function PortraitPage({ params }: Props) {
   if (!owned[0]) redirect(`/politicians/${slug}`);
 
   return (
-    <GameShell gameDateLabel={formatGameDate(SCENARIO_START_DATE)}>
+    <GameShell gameDateLabel={await getLiveGameDateLabel()}>
       <div className="lo-page-title">
         <p className="lo-eyebrow">Portrait</p>
         <h1>Customize portrait</h1>

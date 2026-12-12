@@ -97,12 +97,28 @@
   font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase;
   color: rgba(255,255,255,0.45); margin-bottom: 8px; padding: 0 8px;
 }
+.lo-assembly-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(260px, 0.9fr);
+  gap: 28px;
+  align-items: start;
+}
+.lo-assembly-side {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+@media (max-width: 900px) {
+  .lo-assembly-layout { grid-template-columns: 1fr; gap: 18px; }
+}
 .lo-hemicycle-container {
   display: flex;
   justify-content: center;
-  align-items: center;
-  padding: 8px 12px 0;
+  align-items: flex-start;
+  padding: 4px 12px 0;
   min-width: 0;
+  overflow-x: auto;
 }
 .lo-hemicycle {
   display: block;

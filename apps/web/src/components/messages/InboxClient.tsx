@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
@@ -76,7 +76,7 @@ export function InboxClient() {
                     </span>
                   </div>
                   <p style={{ margin: "4px 0 0", fontSize: "0.85rem", color: "var(--color-text-muted)" }}>
-                    {m.subject ? `${m.subject} — ` : ""}
+                    {m.subject ? `${m.subject}  -  ` : ""}
                     {m.preview}
                   </p>
                   <p style={{ margin: "4px 0 0", fontSize: "0.75rem" }}>

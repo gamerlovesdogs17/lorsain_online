@@ -1,4 +1,5 @@
-import { redirect } from "next/navigation";
+﻿import { redirect } from "next/navigation";
+import { getLiveGameDateLabel } from "@/lib/live-world";
 import { and, eq, isNull } from "@lorsain/db/drizzle";
 import { GameShell } from "@/components/shell/GameShell";
 import { CreatePoliticianForm } from "@/components/character/CreatePoliticianForm";
@@ -8,8 +9,6 @@ import { getDb } from "@/lib/db";
 import { accountOwnership } from "@lorsain/db/schema";
 import { CANON_PARTIES } from "@lorsain/content/parties";
 import { CANON_CONSTITUENCIES } from "@lorsain/content/geography";
-import { formatGameDate } from "@lorsain/sim-core";
-import { SCENARIO_START_DATE } from "@lorsain/content/scenario";
 
 export const dynamic = "force-dynamic";
 
@@ -31,12 +30,12 @@ export default async function CreatePoliticianPage() {
       .limit(1);
     if (owned[0]) redirect("/agenda");
   } catch {
-    // DB down — still show form; submit will 503 with clear error
+    // DB down  -  still show form; submit will 503 with clear error
   }
 
   return (
     <GameShell
-      gameDateLabel={formatGameDate(SCENARIO_START_DATE)}
+      gameDateLabel={await getLiveGameDateLabel()}
       player={{
         fullName: account.username,
         initials: account.username.slice(0, 2).toUpperCase(),

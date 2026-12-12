@@ -13,7 +13,7 @@ const Body = z.object({
   end: z.boolean().optional(),
 });
 
-/** Public political alliances — human-declared, not NPC affinity scores. */
+/** Public political alliances  -  human-declared, not NPC affinity scores. */
 export async function POST(request: Request) {
   const account = await getCurrentAccount().catch(() => null);
   if (!account) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

@@ -99,7 +99,7 @@ export async function POST(request: Request) {
   const storage = getObjectStorage();
   const uploadedKeys: string[] = [];
 
-  // Local/dev convenience only — production must leave this unset so portraits stay pending.
+  // Local/dev convenience only  -  production must leave this unset so portraits stay pending.
   const autoApprove =
     process.env.NODE_ENV !== "production" && process.env.PORTRAIT_AUTO_APPROVE === "true";
 

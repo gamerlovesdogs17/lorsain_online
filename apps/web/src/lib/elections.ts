@@ -1,4 +1,4 @@
-import { and, eq, isNull } from "@lorsain/db/drizzle";
+import { and, desc, eq, isNull } from "@lorsain/db/drizzle";
 import {
   candidacies,
   electionElectorates,
@@ -45,7 +45,7 @@ export async function createConstituencyElection(opts: {
   let votingOpens: Date;
   let votingCloses: Date;
   if (fast) {
-    // Local playtest compression — never enabled for ordinary production users
+    // Local playtest compression  -  never enabled for ordinary production users
     filingCloses = new Date(now.getTime() + 60_000);
     campaignOpens = filingCloses;
     campaignCloses = new Date(campaignOpens.getTime() + 120_000);
@@ -83,7 +83,7 @@ export async function createConstituencyElection(opts: {
     officeId = created[0]!.id;
   }
 
-  // Deterministic seed from world tick + constituency (DEF-006) — not Date.now()
+  // Deterministic seed from world tick + constituency (DEF-006)  -  not Date.now()
   const wsSeed = await db.select().from(worldState).limit(1);
   const worldTick = wsSeed[0]?.tickIndex ?? 0;
   let h = 2166136261 ^ worldTick;
@@ -114,7 +114,7 @@ export async function createConstituencyElection(opts: {
     campaignClosesAt: campaignCloses,
     votingOpensAt: votingOpens,
     votingClosesAt: votingCloses,
-    title: opts.title ?? `Assembly STV — ${opts.constituencyId}`,
+    title: opts.title ?? `Assembly STV  -  ${opts.constituencyId}`,
     seats: c.seats,
   });
 
@@ -144,6 +144,12 @@ export async function ensureActionAllowance(politicianId: string) {
   const db = getDb();
   const ws = await db.select().from(worldState).limit(1);
   const tick = ws[0]?.tickIndex ?? 0;
+  const meta =
+    ws[0]?.metadata && typeof ws[0].metadata === "object"
+      ? (ws[0].metadata as { paused?: boolean })
+      : {};
+  const paused = meta.paused === true;
+
   const existing = await db
     .select()
     .from(politicianActionAllowances)
@@ -155,6 +161,19 @@ export async function ensureActionAllowance(politicianId: string) {
     )
     .limit(1);
   if (existing[0]) return existing[0];
+
+  // While paused, do not invent a replenished tick budget. Reuse the most recent
+  // allowance so remaining actions freeze with the calendar.
+  if (paused) {
+    const prior = await db
+      .select()
+      .from(politicianActionAllowances)
+      .where(eq(politicianActionAllowances.politicianId, politicianId))
+      .orderBy(desc(politicianActionAllowances.tickIndex))
+      .limit(1);
+    if (prior[0]) return prior[0];
+  }
+
   const granted = standardActionsPerTick();
   const rows = await db
     .insert(politicianActionAllowances)
@@ -166,7 +185,7 @@ export async function ensureActionAllowance(politicianId: string) {
 export async function spendAction(politicianId: string, cost: number) {
   const allowance = await ensureActionAllowance(politicianId);
   const db = getDb();
-  // Atomic conditional spend — prevents concurrent overspend (DEF-007 family)
+  // Atomic conditional spend  -  prevents concurrent overspend (DEF-007 family)
   const updated = await db
     .update(politicianActionAllowances)
     .set({
@@ -232,7 +251,7 @@ export async function fileCandidacy(opts: {
     })
     .returning();
 
-  // Rebuild baselines from the full field — filing order invariant (DEF-005)
+  // Rebuild baselines from the full field  -  filing order invariant (DEF-005)
   const field = await db
     .select({ politicianId: candidacies.politicianId })
     .from(candidacies)

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getLiveGameDateLabel } from "@/lib/live-world";
 import { notFound } from "next/navigation";
 import { and, eq, isNull } from "@lorsain/db/drizzle";
 import { GameShell } from "@/components/shell/GameShell";
@@ -16,8 +17,6 @@ import {
 } from "@lorsain/db/schema";
 import { getPartyById } from "@lorsain/content/parties";
 import { getNominationRule, isJoinableParty } from "@lorsain/content/party-rules";
-import { formatGameDate } from "@lorsain/sim-core";
-import { SCENARIO_START_DATE } from "@lorsain/content/scenario";
 import { initialsFromName } from "@/lib/slug";
 
 export const dynamic = "force-dynamic";
@@ -72,7 +71,7 @@ export default async function PartyDetailPage({ params }: Props) {
 
   return (
     <GameShell
-      gameDateLabel={formatGameDate(SCENARIO_START_DATE)}
+      gameDateLabel={await getLiveGameDateLabel()}
       player={
         account
           ? {
@@ -102,13 +101,13 @@ export default async function PartyDetailPage({ params }: Props) {
         <p style={{ margin: "0 0 12px", fontSize: "0.9rem", color: "var(--color-text-muted)" }}>
           {party.description?.trim() ||
             canon?.factions.map((f) => f.name).join(" · ") ||
-            "Canonical party — membership rules apply equally to human and NPC politicians."}
+            "Canonical party  -  membership rules apply equally to human and NPC politicians."}
         </p>
         {joinable ? (
           <PartyActions partyId={party.id} isMember={isMember} canJoin={Boolean(ownedId)} />
         ) : (
           <p style={{ margin: 0, fontSize: "0.85rem", color: "var(--color-text-muted)" }}>
-            Independents are not a joinable membership party — candidates self-nominate.
+            Independents are not a joinable membership party  -  candidates self-nominate.
           </p>
         )}
       </div>
@@ -123,7 +122,7 @@ export default async function PartyDetailPage({ params }: Props) {
             role: m.role,
             isNpc: m.isNpc,
           }))}
-          nominationLabel={nomination?.label ?? "—"}
+          nominationLabel={nomination?.label ?? " - "}
         />
       ) : null}
 
@@ -135,7 +134,7 @@ export default async function PartyDetailPage({ params }: Props) {
               <li key={f.id} style={{ marginBottom: 6 }}>
                 <strong>{f.name}</strong>
                 {f.description ? (
-                  <span style={{ color: "var(--color-text-muted)" }}> — {f.description}</span>
+                  <span style={{ color: "var(--color-text-muted)" }}>  -  {f.description}</span>
                 ) : null}
               </li>
             ))}

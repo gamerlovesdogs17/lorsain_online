@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -76,7 +76,7 @@ export function CensureForm({ enabled, targets }: { enabled: boolean; targets: T
   );
 }
 
-/** Cast a personal ballot on an open institutional censure vote — no invented tallies. */
+/** Cast a personal ballot on an open institutional censure vote  -  no invented tallies. */
 export function CensureBallotForm({
   voteId,
   enabled,
@@ -124,7 +124,7 @@ export function CensureBallotForm({
       <label className="lo-field">
         Your vote
         <select value={ballot} onChange={(e) => setBallot(e.target.value as typeof ballot)}>
-          <option value="yes">Aye — censure</option>
+          <option value="yes">Aye  -  censure</option>
           <option value="no">No</option>
           <option value="abstain">Abstain</option>
         </select>
@@ -136,7 +136,7 @@ export function CensureBallotForm({
   );
 }
 
-/** @deprecated Manual division recording removed — use CensureBallotForm. */
+/** @deprecated Manual division recording removed  -  use CensureBallotForm. */
 export function ResolveCensureForm({ motionId: _motionId }: { motionId: string }) {
   return (
     <p className="lo-agenda-meta">

@@ -3,7 +3,7 @@ import { publicPoll } from "@/lib/elections";
 
 type Params = { params: Promise<{ id: string }> };
 
-/** Imperfect observation only — never raw hidden support. */
+/** Imperfect observation only  -  never raw hidden support. */
 export async function GET(_req: Request, { params }: Params) {
   const { id } = await params;
   try {

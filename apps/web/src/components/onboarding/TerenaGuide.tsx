@@ -1,6 +1,6 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 
-/** Compact contextual guide — not an intrusive modal tutorial. */
+/** Compact contextual guide  -  not an intrusive modal tutorial. */
 export function TerenaGuide({ variant = "create" }: { variant?: "create" | "agenda" | "unelected" }) {
   if (variant === "create") {
     return (
@@ -8,7 +8,7 @@ export function TerenaGuide({ variant = "create" }: { variant?: "create" | "agen
         <h2 className="lo-onboard-title">Entering Terena</h2>
         <p className="lo-onboard-lede">
           Terena is a presidential republic. The National Assembly has 420 seats across 48 STV
-          constituencies. The President is separately elected and appoints ministers — there is no
+          constituencies. The President is separately elected and appoints ministers  -  there is no
           Prime Minister.
         </p>
         <ol className="lo-onboard-steps">
@@ -16,7 +16,7 @@ export function TerenaGuide({ variant = "create" }: { variant?: "create" | "agen
           <li>Build a career through statements, endorsements, campaigns, and legislation.</li>
           <li>Actions replenish each simulation tick (one in-game month ≈ one real day).</li>
           <li>
-            Federal office is not required to play — party work and public politics remain available.
+            Federal office is not required to play  -  party work and public politics remain available.
           </li>
         </ol>
         <p className="lo-onboard-meta">
@@ -33,7 +33,7 @@ export function TerenaGuide({ variant = "create" }: { variant?: "create" | "agen
         <h2 className="lo-onboard-title">Between elections</h2>
         <ul className="lo-onboard-steps">
           <li>
-            <Link href="/messages">Communicate</Link> with colleagues — IC political talk and OOC
+            <Link href="/messages">Communicate</Link> with colleagues  -  IC political talk and OOC
             coordination stay distinct.
           </li>
           <li>Publish statements, endorse allies, and join party contests.</li>

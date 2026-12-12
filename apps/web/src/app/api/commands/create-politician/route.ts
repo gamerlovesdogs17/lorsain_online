@@ -69,7 +69,7 @@ export async function POST(request: Request) {
     });
     if (!partyRow) {
       return NextResponse.json(
-        { error: "Party not seeded — run pnpm seed" },
+        { error: "Party not seeded  -  run pnpm seed" },
         { status: 503 },
       );
     }

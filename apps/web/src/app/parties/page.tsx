@@ -1,11 +1,10 @@
-import Link from "next/link";
+﻿import Link from "next/link";
+import { getLiveGameDateLabel } from "@/lib/live-world";
 import { and, eq, isNull } from "@lorsain/db/drizzle";
 import { GameShell } from "@/components/shell/GameShell";
 import { getCurrentAccount } from "@/lib/auth-session";
 import { getDb } from "@/lib/db";
 import { accountOwnership, parties, partyMemberships, politicians } from "@lorsain/db/schema";
-import { formatGameDate } from "@lorsain/sim-core";
-import { SCENARIO_START_DATE } from "@lorsain/content/scenario";
 
 export const dynamic = "force-dynamic";
 
@@ -46,7 +45,7 @@ export default async function PartiesPage() {
 
   return (
     <GameShell
-      gameDateLabel={formatGameDate(SCENARIO_START_DATE)}
+      gameDateLabel={await getLiveGameDateLabel()}
       player={
         account
           ? {
@@ -63,7 +62,7 @@ export default async function PartiesPage() {
         <p className="lo-eyebrow">Institutions</p>
         <h1>Political parties</h1>
         <p className="lo-page-sub">
-          Canonical Terena parties — membership, leadership, and caucuses. Independents may sit
+          Canonical Terena parties  -  membership, leadership, and caucuses. Independents may sit
           unaffiliated or with the Independent grouping.
         </p>
       </div>

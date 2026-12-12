@@ -47,8 +47,7 @@ services:
         value: production
       - key: NODE_VERSION
         value: "22.14.0"
-      - key: AUTH_MODE
-        value: invite
+      # Registration mode defaults to open in world metadata; owner can switch in admin.
       - key: PORTRAIT_STORAGE_ROOT
         value: /var/data/portraits
       - key: DB_POOL_MAX
@@ -104,3 +103,4 @@ services:
           property: connectionString
       - key: WORKER_ID
         generateValue: true
+

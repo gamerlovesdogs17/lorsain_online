@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { getApiActor, castInstitutionalBallot, tableMinisterialCensure } from "@/lib/executive";
 
 /**
- * Ministerial censure — ballot-based only.
+ * Ministerial censure  -  ballot-based only.
  * Ordinary officers (including Speaker) cannot invent yes/no tallies.
  * Resolution is performed by the sim-worker via resolveInstitutionalVote.
  */

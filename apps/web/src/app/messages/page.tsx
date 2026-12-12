@@ -1,11 +1,10 @@
-import Link from "next/link";
+﻿import Link from "next/link";
+import { getLiveGameDateLabel } from "@/lib/live-world";
 import { redirect } from "next/navigation";
 import { GameShell } from "@/components/shell/GameShell";
 import { InboxClient } from "@/components/messages/InboxClient";
 import { getCurrentAccount } from "@/lib/auth-session";
 import { getOwnedPolitician } from "@/lib/owned-politician";
-import { formatGameDate } from "@lorsain/sim-core";
-import { SCENARIO_START_DATE } from "@lorsain/content/scenario";
 
 export const dynamic = "force-dynamic";
 
@@ -17,7 +16,7 @@ export default async function MessagesPage() {
 
   return (
     <GameShell
-      gameDateLabel={formatGameDate(SCENARIO_START_DATE)}
+      gameDateLabel={await getLiveGameDateLabel()}
       player={{
         fullName: me.fullName,
         initials: me.fullName.slice(0, 2).toUpperCase(),
@@ -31,7 +30,7 @@ export default async function MessagesPage() {
         <h1>Messages</h1>
         <p className="lo-page-sub">
           Private politician-to-politician correspondence. Mark IC vs OOC. No file attachments in
-          MVP.
+          inbox.
         </p>
       </div>
 
@@ -53,3 +52,4 @@ export default async function MessagesPage() {
     </GameShell>
   );
 }
+

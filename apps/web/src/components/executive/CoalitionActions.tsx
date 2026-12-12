@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -67,7 +67,7 @@ export function CoalitionForm({
           value={body}
           onChange={(e) => setBody(e.target.value)}
           rows={4}
-          placeholder="Legislative cooperation — not investiture of the executive."
+          placeholder="Legislative cooperation  -  not investiture of the executive."
         />
       </label>
       <fieldset className="lo-field" style={{ border: 0, padding: 0 }}>
@@ -79,7 +79,7 @@ export function CoalitionForm({
               checked={partyIds.includes(p.id)}
               onChange={() => toggle(p.id)}
             />
-            {p.shortName} — {p.name}
+            {p.shortName}  -  {p.name}
           </label>
         ))}
       </fieldset>

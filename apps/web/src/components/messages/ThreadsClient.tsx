@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
+import { PoliticianPicker, type PickedPolitician } from "@/components/politicians/PoliticianPicker";
 
 type Thread = {
   id: string;
@@ -14,7 +15,7 @@ type Thread = {
 export function ThreadsClient() {
   const [threads, setThreads] = useState<Thread[]>([]);
   const [title, setTitle] = useState("");
-  const [participants, setParticipants] = useState("");
+  const [picked, setPicked] = useState<PickedPolitician[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
@@ -32,14 +33,14 @@ export function ThreadsClient() {
   async function create() {
     setPending(true);
     setError(null);
-    const ids = participants
-      .split(/[,\s]+/)
-      .map((s) => s.trim())
-      .filter(Boolean);
     const res = await fetch("/api/threads", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ title, participantPoliticianIds: ids, kind: "group" }),
+      body: JSON.stringify({
+        title,
+        participantPoliticianIds: picked.map((p) => p.id),
+        kind: "group",
+      }),
     });
     const data = await res.json().catch(() => ({}));
     setPending(false);
@@ -48,7 +49,7 @@ export function ThreadsClient() {
       return;
     }
     setTitle("");
-    setParticipants("");
+    setPicked([]);
     await load();
   }
 
@@ -61,32 +62,26 @@ export function ThreadsClient() {
         <ul style={{ paddingLeft: 18 }}>
           {threads.map((t) => (
             <li key={t.id} style={{ marginBottom: 6 }}>
-              <Link href={`/messages/threads/${t.id}`}>
-                {t.title}
-              </Link>{" "}
-              · {t.kind}
+              <Link href={`/messages/threads/${t.id}`}>{t.title}</Link> · {t.kind}
               {t.closedAt ? " · closed" : ""}
             </li>
           ))}
         </ul>
       )}
 
-      <h2 style={{ fontSize: "1rem", margin: "1.25rem 0 8px" }}>Start a group thread</h2>
+      <h2 style={{ fontSize: "1rem", margin: "1.25rem 0 8px" }}>Start a group conversation</h2>
       <label className="lo-field">
         <span>Title</span>
         <input className="lo-input" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} />
       </label>
-      <label className="lo-field">
-        <span>Participant politician IDs (comma-separated UUIDs)</span>
-        <input
-          className="lo-input"
-          value={participants}
-          onChange={(e) => setParticipants(e.target.value)}
-          placeholder="uuid, uuid"
-        />
-      </label>
-      <button type="button" className="lo-btn lo-btn-primary" disabled={pending || !title.trim()} onClick={create}>
-        Create thread
+      <PoliticianPicker selected={picked} onChange={setPicked} />
+      <button
+        type="button"
+        className="lo-btn lo-btn-primary"
+        disabled={pending || !title.trim() || picked.length === 0}
+        onClick={create}
+      >
+        Create conversation
       </button>
       {error ? (
         <p className="lo-form-error" role="alert">

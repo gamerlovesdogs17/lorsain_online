@@ -1,10 +1,9 @@
 import { redirect } from "next/navigation";
+import { getLiveGameDateLabel } from "@/lib/live-world";
 import { GameShell } from "@/components/shell/GameShell";
 import { AppealForm } from "@/components/moderation/AppealForm";
 import { getCurrentAccount } from "@/lib/auth-session";
 import { getOwnedPolitician } from "@/lib/owned-politician";
-import { formatGameDate } from "@lorsain/sim-core";
-import { SCENARIO_START_DATE } from "@lorsain/content/scenario";
 
 export const dynamic = "force-dynamic";
 
@@ -15,7 +14,7 @@ export default async function AppealsPage() {
 
   return (
     <GameShell
-      gameDateLabel={formatGameDate(SCENARIO_START_DATE)}
+      gameDateLabel={await getLiveGameDateLabel()}
       player={{
         fullName: me?.fullName ?? account.username,
         initials: (me?.fullName ?? account.username).slice(0, 2).toUpperCase(),

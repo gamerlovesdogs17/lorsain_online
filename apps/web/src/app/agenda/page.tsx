@@ -1,4 +1,4 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import { redirect } from "next/navigation";
 import { and, desc, eq, isNull } from "@lorsain/db/drizzle";
 import { GameShell } from "@/components/shell/GameShell";
@@ -188,7 +188,7 @@ export default async function AgendaPage() {
       legExtra.push({
         kind: "Override opportunity",
         title: `${r.shortCode}: ${r.title}`,
-        detail: "Returned by the President — constitutional override may be opened",
+        detail: "Returned by the President  -  constitutional override may be opened",
         href: `/assembly/bills/${r.id}`,
         urgent: true,
       });
@@ -203,7 +203,7 @@ export default async function AgendaPage() {
       legExtra.push({
         kind: "Legislative opportunity",
         title: `${f.shortCode}: ${f.title}`,
-        detail: "On the floor — debate, amend, or schedule a vote",
+        detail: "On the floor  -  debate, amend, or schedule a vote",
         href: `/assembly/bills/${f.id}`,
       });
     }
@@ -255,7 +255,7 @@ export default async function AgendaPage() {
     items.push({
       kind: "Legislative vote",
       title: `${v.shortCode}: ${v.title}`,
-      detail: "Floor vote open — cast your vote",
+      detail: "Floor vote open  -  cast your vote",
       href: `/assembly/bills/${v.id}`,
       urgent: true,
     });
@@ -380,7 +380,8 @@ export default async function AgendaPage() {
                   {seatLabel ? `Assembly ${seatLabel}` : "Not currently holding an Assembly seat"}
                 </p>
                 <p className="lo-agenda-meta">
-                  Actions / tick: {WORLD_CONFIG.actions.standardActionsPerTick}
+                  Political actions available each in-game month:{" "}
+                  {WORLD_CONFIG.actions.standardActionsPerTick}
                 </p>
               </>
             ) : (

@@ -32,7 +32,7 @@ export async function POST(request: Request) {
     const account = rows[0];
 
     if (loginDeniedReason(account ?? null)) {
-      // Same response for missing/banned — avoid account enumeration.
+      // Same response for missing/banned  -  avoid account enumeration.
       return NextResponse.json({ error: "Invalid credentials" }, { status: 401 });
     }
 

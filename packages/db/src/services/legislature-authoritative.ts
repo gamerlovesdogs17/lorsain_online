@@ -34,9 +34,19 @@ import {
 import { maySimulateAsNpc } from "./population-authoritative";
 
 export type PolicyProvision = {
-  lever: PolicyLeverId | string;
-  delta: number;
+  /** Legacy lever+delta form (still accepted). */
+  lever?: PolicyLeverId | string;
+  delta?: number;
   note?: string;
+  /** Catalogue-backed provision selection. */
+  provisionId?: string;
+  optionId?: string;
+  issueId?: string;
+  label?: string;
+  change?: string;
+  direction?: number;
+  magnitude?: number;
+  fiscalImpact?: number | null;
 };
 
 const LEGAL_TRANSITIONS: Record<string, string[]> = {
@@ -64,10 +74,24 @@ export function validateProvisions(
   const allowed = new Set<string>(POLICY_LEVERS);
   const out: PolicyProvision[] = [];
   for (const p of provisions) {
-    if (!allowed.has(p.lever)) {
-      return { ok: false, error: `Unknown policy lever: ${p.lever}` };
+    if (p.provisionId && p.optionId) {
+      out.push({
+        provisionId: p.provisionId,
+        optionId: p.optionId,
+        issueId: p.issueId,
+        label: p.label,
+        change: p.change,
+        direction: p.direction,
+        magnitude: p.magnitude,
+        fiscalImpact: p.fiscalImpact ?? null,
+        note: p.note ?? p.change,
+      });
+      continue;
     }
-    if (!Number.isFinite(p.delta) || Math.abs(p.delta) > 1) {
+    if (!p.lever || !allowed.has(p.lever)) {
+      return { ok: false, error: `Unknown policy lever: ${p.lever ?? "(missing)"}` };
+    }
+    if (!Number.isFinite(p.delta) || Math.abs(p.delta!) > 1) {
       return { ok: false, error: `Delta out of range for ${p.lever} (max ±1)` };
     }
     out.push({ lever: p.lever, delta: p.delta, note: p.note });
@@ -115,15 +139,45 @@ export async function introduceBill(
   const validated = validateProvisions(opts.provisions ?? []);
   if (!validated.ok) return validated;
 
+  // Soft constitutionality gate (hard reject only when constitutionally unavailable).
+  try {
+    const {
+      assessBillConstitutionality,
+      constitutionalityRejection,
+    } = await import("@lorsain/content/legislature");
+    const policyItems = validated.provisions
+      .filter((p) => p.provisionId && p.optionId)
+      .map((p) => ({
+        provisionId: p.provisionId!,
+        optionId: p.optionId!,
+        issueId: p.issueId ?? "ISS_GENERAL",
+        direction: typeof p.direction === "number" ? p.direction : 0,
+        magnitude: typeof p.magnitude === "number" ? p.magnitude : 0,
+        fiscalImpact: p.fiscalImpact ?? null,
+      }));
+    if (policyItems.length) {
+      const assessment = assessBillConstitutionality(policyItems);
+      const rejection = constitutionalityRejection(assessment);
+      if (rejection) {
+        return { ok: false as const, error: rejection.message };
+      }
+    }
+  } catch {
+    /* catalogue assessor unavailable — continue */
+  }
+
   const ws = await db.select().from(worldState).limit(1);
   const tick = ws[0]?.tickIndex ?? 0;
+  const year = (ws[0]?.gameDate ?? "2028").slice(0, 4);
+  const seqRows = await db.select({ id: bills.id }).from(bills);
+  const seq = seqRows.length + 1;
   const base = opts.title
     .toUpperCase()
     .replace(/[^A-Z0-9]+/g, "")
     .slice(0, 8);
-  let code = `B-${base || "BILL"}-${tick}`;
+  let code = `B-${year}-${String(seq).padStart(3, "0")}`;
   const clash = await db.select({ id: bills.id }).from(bills).where(eq(bills.shortCode, code)).limit(1);
-  if (clash[0]) code = `${code}-${Date.now().toString(36).slice(-4)}`;
+  if (clash[0]) code = `B-${base || "BILL"}-${tick}-${Date.now().toString(36).slice(-4)}`;
 
   return db.transaction(async (tx) => {
     const [row] = await tx
@@ -433,15 +487,17 @@ export function npcEvaluateProvisions(opts: {
   };
   let score = 0;
   for (const p of opts.provisions) {
+    if (!p.lever || typeof p.delta !== "number") continue;
     const axis = LEVER_AXIS[p.lever] ?? "economic";
     const lean = opts.ideology[axis] ?? 0;
+    const delta = p.delta;
     // Positive delta on welfare aligns with left (positive economic in canon LAB sense ~ +)
     // Map: higher economic ideology → prefer higher welfare/labor; lower → oppose
-    if (axis === "economic") score += lean * p.delta;
-    else if (axis === "green") score += (opts.ideology.green ?? 0) * p.delta;
-    else if (axis === "authority") score += (opts.ideology.authority ?? 0) * p.delta;
-    else if (axis === "nationalism") score += -(opts.ideology.nationalism ?? 0) * p.delta; // openness vs nationalism
-    else score += lean * p.delta * 0.5;
+    if (axis === "economic") score += lean * delta;
+    else if (axis === "green") score += (opts.ideology.green ?? 0) * delta;
+    else if (axis === "authority") score += (opts.ideology.authority ?? 0) * delta;
+    else if (axis === "nationalism") score += -(opts.ideology.nationalism ?? 0) * delta; // openness vs nationalism
+    else score += lean * delta * 0.5;
   }
   if (opts.partyShort === "LAB" || opts.partyShort === "GRN") score += 0.08;
   if (opts.partyShort === "NU" || opts.partyShort === "PM") score -= 0.05;

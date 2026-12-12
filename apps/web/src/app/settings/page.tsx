@@ -1,4 +1,5 @@
-import Link from "next/link";
+﻿import Link from "next/link";
+import { getLiveGameDateLabel } from "@/lib/live-world";
 import { redirect } from "next/navigation";
 import { eq } from "@lorsain/db/drizzle";
 import { accounts } from "@lorsain/db/schema";
@@ -9,8 +10,6 @@ import { getCurrentAccount } from "@/lib/auth-session";
 import { getOwnedPolitician } from "@/lib/owned-politician";
 import { getDb } from "@/lib/db";
 import { getAdminPath } from "@/lib/admin-path";
-import { formatGameDate } from "@lorsain/sim-core";
-import { SCENARIO_START_DATE } from "@lorsain/content/scenario";
 
 export const dynamic = "force-dynamic";
 
@@ -29,7 +28,7 @@ export default async function SettingsPage() {
 
   return (
     <GameShell
-      gameDateLabel={formatGameDate(SCENARIO_START_DATE)}
+      gameDateLabel={await getLiveGameDateLabel()}
       player={
         me
           ? {
@@ -53,7 +52,7 @@ export default async function SettingsPage() {
         <h1>Settings</h1>
         <p className="lo-page-sub">
           Notification preferences, data-saving mode, and account deletion. Deletion retires your
-          human character — it never becomes an NPC.
+          human character  -  it never becomes an NPC.
         </p>
       </div>
       {staffModerator ? (

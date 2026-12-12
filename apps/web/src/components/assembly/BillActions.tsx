@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -139,7 +139,7 @@ export function BillActions({
       ) : null}
 
       {isSitting && !openVoteId && ["voting", "override_voting"].includes(status) ? (
-        <p className="lo-agenda-meta">No open vote — wait for the Speaker to open the floor.</p>
+        <p className="lo-agenda-meta">No open vote  -  wait for the Speaker to open the floor.</p>
       ) : null}
 
       {memberLocked && ["voting", "override_voting"].includes(status) ? (
@@ -249,7 +249,7 @@ export function BillActions({
 
       {!isSitting && !isSpeaker && !isPresident && !isAdmin ? (
         <p className="lo-agenda-meta" style={{ marginTop: 8 }}>
-          You are not a sitting member — legislative mutations are unavailable.
+          You are not a sitting member  -  legislative mutations are unavailable.
         </p>
       ) : null}
     </div>

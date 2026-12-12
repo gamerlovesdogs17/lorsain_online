@@ -1,25 +1,39 @@
 import { Suspense } from "react";
 import { GameShell } from "@/components/shell/GameShell";
 import { RegisterForm } from "@/components/auth/RegisterForm";
+import { getRegistrationMode } from "@/lib/live-world";
+import { getLiveGameDateLabel } from "@/lib/live-world";
 
-function inviteOnlyFromEnv() {
-  const mode = (process.env.AUTH_MODE ?? "").trim().toLowerCase();
-  if (mode === "invite") return true;
-  if (mode === "email") return false;
-  return process.env.NODE_ENV === "production";
-}
+export const dynamic = "force-dynamic";
 
-export default function RegisterPage() {
-  const inviteOnly = inviteOnlyFromEnv();
+export default async function RegisterPage() {
+  const mode = await getRegistrationMode();
+  const gameDateLabel = await getLiveGameDateLabel();
+
+  if (mode === "closed") {
+    return (
+      <GameShell gameDateLabel={gameDateLabel}>
+        <div className="lo-page-title">
+          <p className="lo-eyebrow">Account</p>
+          <h1>Registration closed</h1>
+          <p className="lo-page-sub">
+            New accounts are not being accepted right now. Existing players can still sign in.
+          </p>
+        </div>
+      </GameShell>
+    );
+  }
+
+  const inviteOnly = mode === "invite";
   return (
-    <GameShell>
+    <GameShell gameDateLabel={gameDateLabel}>
       <div className="lo-page-title">
         <p className="lo-eyebrow">Account</p>
-        <h1>{inviteOnly ? "Join by invitation" : "Register"}</h1>
+        <h1>{inviteOnly ? "Join by invitation" : "Create an account"}</h1>
         <p className="lo-page-sub">
           {inviteOnly
-            ? "Lorsain Online is invite-only. Use the token from your host — no external email delivery is required for activation."
-            : "Create a player account. Character creation follows after email verification."}
+            ? "Registration requires an invitation from the host."
+            : "Choose a username, email, and password. No invitation is required."}
         </p>
       </div>
       <div className="lo-card" style={{ maxWidth: 420 }}>

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useCallback, useEffect, useState } from "react";
 
@@ -96,7 +96,7 @@ export function ModerationQueue() {
               </strong>
               <p style={{ margin: "4px 0 0", fontSize: "0.85rem", color: "var(--color-text-muted)" }}>
                 Reported as <em>{r.category}</em> by {r.reporterUsername ?? "unknown"}
-                {r.details ? ` — ${r.details}` : ""}
+                {r.details ? `  -  ${r.details}` : ""}
               </p>
             </div>
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>

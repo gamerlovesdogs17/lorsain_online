@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -61,7 +61,7 @@ export function PartyLeadershipPanel({
     <div className="lo-card" style={{ marginBottom: 16 }}>
       <h2 style={{ fontSize: "1rem", marginBottom: 8 }}>Leadership & nominations</h2>
       <p style={{ margin: "0 0 12px", fontSize: "0.85rem", color: "var(--color-text-muted)" }}>
-        Nomination rule: {nominationLabel}. Leadership is political authority — not absolute control over
+        Nomination rule: {nominationLabel}. Leadership is political authority  -  not absolute control over
         other players.
       </p>
       {error ? (

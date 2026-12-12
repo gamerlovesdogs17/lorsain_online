@@ -15,7 +15,7 @@ const assembly = (
 export const ASSEMBLY_AUTHORIZED_SEATS = assembly.seats; // 420
 export const ABSOLUTE_MAJORITY = assembly.absolute_majority; // 211
 
-/** Two-thirds of authorized membership — presidential return override (ART_V). */
+/** Two-thirds of authorized membership  -  presidential return override (ART_V). */
 export const CONSTITUTIONAL_OVERRIDE_THRESHOLD = Math.ceil(
   (ASSEMBLY_AUTHORIZED_SEATS * 2) / 3,
 ); // 280

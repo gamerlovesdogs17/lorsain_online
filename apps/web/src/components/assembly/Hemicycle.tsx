@@ -11,7 +11,7 @@ type Props = {
   onSelectParty?: (partyId: string | null) => void;
 };
 
-/** Concept D chamber SVG — proportions from chamber.js; radial party wedges. */
+/** Concept D chamber SVG. Radial party wedges with 420 seat markers. */
 export function Hemicycle({
   parties,
   width = 700,

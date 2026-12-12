@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useId, useState } from "react";
 import { DefaultPortrait } from "@/components/ui/DefaultPortrait";
 import { NotificationBell } from "./NotificationBell";
+import { GameClock } from "./GameClock";
 import { PRIMARY_NAV, PUBLIC_NAV } from "./nav-config";
 
 export type ShellPlayer = {
@@ -24,9 +25,42 @@ type Props = {
 export function GameShell({ children, player = null, gameDateLabel }: Props) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const [sessionPlayer, setSessionPlayer] = useState<ShellPlayer | null>(player);
   const drawerId = useId();
-  const navItems = (player ? PRIMARY_NAV : PUBLIC_NAV).filter((item) => item.available !== false);
+  const effectivePlayer = player ?? sessionPlayer;
+  const navItems = (effectivePlayer ? PRIMARY_NAV : PUBLIC_NAV).filter((item) => item.available !== false);
   const close = useCallback(() => setOpen(false), []);
+
+  useEffect(() => {
+    setSessionPlayer(player);
+  }, [player]);
+
+  useEffect(() => {
+    if (player) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch("/api/auth/me");
+        if (!res.ok) return;
+        const data = await res.json();
+        const account = data.account;
+        if (!account || cancelled) return;
+        const name = String(account.username ?? "Player");
+        setSessionPlayer({
+          fullName: name,
+          initials: name.slice(0, 2).toUpperCase(),
+          partyShort: null,
+          partyColor: "#5a7d8c",
+          constituencyLabel: null,
+        });
+      } catch {
+        /* public visitor */
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [player]);
 
   useEffect(() => { close(); }, [pathname, close]);
   useEffect(() => {
@@ -65,14 +99,14 @@ export function GameShell({ children, player = null, gameDateLabel }: Props) {
               })}
             </ul>
           </nav>
-          {player ? (
+          {effectivePlayer ? (
             <>
               <NotificationBell />
-              <Link href="/settings" className="lo-player-pill" title={player.fullName}>
-                <DefaultPortrait initials={player.initials} partyColor={player.partyColor} size={28} label={player.fullName + " portrait"} />
+              <Link href="/settings" className="lo-player-pill" title={effectivePlayer.fullName}>
+                <DefaultPortrait initials={effectivePlayer.initials} partyColor={effectivePlayer.partyColor} size={28} label={effectivePlayer.fullName + " portrait"} />
                 <span style={{ minWidth: 0, display: "flex", flexDirection: "column", lineHeight: 1.15 }}>
-                  <span className="lo-player-name">{player.fullName}</span>
-                  <span className="lo-player-meta">{[player.partyShort, player.constituencyLabel].filter(Boolean).join(" · ")}</span>
+                  <span className="lo-player-name">{effectivePlayer.fullName}</span>
+                  <span className="lo-player-meta">{[effectivePlayer.partyShort, effectivePlayer.constituencyLabel].filter(Boolean).join(" · ")}</span>
                 </span>
               </Link>
             </>
@@ -115,6 +149,11 @@ export function GameShell({ children, player = null, gameDateLabel }: Props) {
           ) : null}
         </div>
       </header>
+      {effectivePlayer ? (
+        <div className="lo-main" style={{ paddingBottom: 0 }}>
+          <GameClock />
+        </div>
+      ) : null}
       <main className="lo-main">{children}</main>
     </div>
   );

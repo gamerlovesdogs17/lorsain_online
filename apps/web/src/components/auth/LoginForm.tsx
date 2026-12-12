@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -34,7 +34,7 @@ export function LoginForm() {
       router.push("/agenda");
       router.refresh();
     } catch {
-      setError("Network error — is the database running?");
+      setError("Network error  -  is the database running?");
       setPending(false);
     }
   }

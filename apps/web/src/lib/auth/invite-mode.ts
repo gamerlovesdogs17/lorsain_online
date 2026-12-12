@@ -1,5 +1,5 @@
 /**
- * Invite-only auth mode — no external email required.
+ * Invite-only auth mode  -  no external email required.
  * Optional email transports remain available when AUTH_MODE=email.
  */
 import { createHash, randomBytes } from "node:crypto";

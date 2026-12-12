@@ -1,6 +1,6 @@
 import type { EmailMessage, EmailTransport } from "./types";
 
-/** Provisional Resend transport — requires RESEND_API_KEY. */
+/** Provisional Resend transport  -  requires RESEND_API_KEY. */
 export class ResendEmailTransport implements EmailTransport {
   constructor(
     private readonly apiKey: string,

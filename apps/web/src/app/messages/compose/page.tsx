@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getLiveGameDateLabel } from "@/lib/live-world";
 import { redirect } from "next/navigation";
 import { ne } from "@lorsain/db/drizzle";
 import { GameShell } from "@/components/shell/GameShell";
@@ -7,8 +8,6 @@ import { getCurrentAccount } from "@/lib/auth-session";
 import { getOwnedPolitician } from "@/lib/owned-politician";
 import { getDb } from "@/lib/db";
 import { politicians } from "@lorsain/db/schema";
-import { formatGameDate } from "@lorsain/sim-core";
-import { SCENARIO_START_DATE } from "@lorsain/content/scenario";
 
 export const dynamic = "force-dynamic";
 
@@ -27,7 +26,7 @@ export default async function ComposeMessagePage() {
 
   return (
     <GameShell
-      gameDateLabel={formatGameDate(SCENARIO_START_DATE)}
+      gameDateLabel={await getLiveGameDateLabel()}
       player={{
         fullName: me.fullName,
         initials: me.fullName.slice(0, 2).toUpperCase(),

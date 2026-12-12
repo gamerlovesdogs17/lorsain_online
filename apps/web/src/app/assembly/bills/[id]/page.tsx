@@ -10,6 +10,7 @@ import { offices, officeHolders, partyMemberships } from "@lorsain/db/schema";
 import { and, eq, isNull } from "@lorsain/db/drizzle";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { RollCallList } from "@/components/legislature/RollCallList";
 
 export const dynamic = "force-dynamic";
 
@@ -146,7 +147,7 @@ export default async function BillDetailPage({ params }: Params) {
                     <li key={i}>
                       <code>{p.lever}</code>: {p.delta > 0 ? "+" : ""}
                       {p.delta}
-                      {p.note ? ` — ${p.note}` : ""}
+                      {p.note ? `  -  ${p.note}` : ""}
                     </li>
                   ))}
                 </ul>
@@ -212,22 +213,7 @@ export default async function BillDetailPage({ params }: Params) {
               {rollCall.length === 0 ? (
                 <p className="lo-agenda-meta">No ballots recorded for the latest vote.</p>
               ) : (
-                <ul className="lo-agenda-list">
-                  {rollCall.slice(0, 80).map((b) => (
-                    <li key={b.politicianId} className="lo-agenda-item">
-                      <span className="lo-agenda-kind">{b.vote}</span>
-                      <Link href={`/politicians/${b.slug}`} className="lo-agenda-title">
-                        {b.fullName}
-                      </Link>
-                      <span className="lo-agenda-detail">
-                        {b.followedWhip == null ? "" : b.followedWhip ? "followed whip" : "broke whip"}
-                      </span>
-                    </li>
-                  ))}
-                  {rollCall.length > 80 ? (
-                    <li className="lo-agenda-meta">…and {rollCall.length - 80} more</li>
-                  ) : null}
-                </ul>
+                <RollCallList ballots={rollCall} />
               )}
             </section>
 
@@ -237,7 +223,7 @@ export default async function BillDetailPage({ params }: Params) {
                 {versions.map((v) => (
                   <li key={v.id}>
                     Version {v.version}
-                    {v.note ? ` — ${v.note}` : ""}
+                    {v.note ? `  -  ${v.note}` : ""}
                   </li>
                 ))}
                 {bill.presidentialDecision ? (

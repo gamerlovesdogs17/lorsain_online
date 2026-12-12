@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -63,7 +63,7 @@ export function OwnerSetupForm({ adminPath }: { adminPath: string }) {
           <p>Owner bootstrap is closed ({reason ?? "unavailable"}).</p>
           <p style={{ fontSize: "0.85rem", color: "var(--color-text-muted)" }}>
             If an owner already exists, sign in normally. Recovery requires clearing the owner
-            account and setting <code>OWNER_BOOTSTRAP_REOPEN=true</code> with a fresh secret — see
+            account and setting <code>OWNER_BOOTSTRAP_REOPEN=true</code> with a fresh secret  -  see
             the deployment guide.
           </p>
           <Link href="/login" className="lo-btn lo-btn-primary">

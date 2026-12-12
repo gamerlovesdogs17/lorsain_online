@@ -61,7 +61,7 @@ export async function GET(request: Request) {
     .orderBy(desc(messages.sentAt))
     .limit(limit + 1);
 
-  // Mute hides inbound messages in the inbox UI only — does not alter elections or institutional mail.
+  // Mute hides inbound messages in the inbox UI only  -  does not alter elections or institutional mail.
   const filtered = rows.filter((m) => !(m.recipientId === me.id && mutedIds.has(m.senderId)));
   const page = filtered.slice(0, limit);
   const nextCursor =

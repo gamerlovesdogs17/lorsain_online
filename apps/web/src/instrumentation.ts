@@ -1,5 +1,5 @@
 /**
- * Next.js instrumentation — runs once when the Node server starts.
+ * Next.js instrumentation  -  runs once when the Node server starts.
  * Refuses unsafe production env bypasses before serving traffic.
  */
 export async function register() {

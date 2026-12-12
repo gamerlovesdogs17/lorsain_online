@@ -40,7 +40,7 @@ export async function POST(request: Request) {
       : await requirePartyPermission(me.id, parsed.data.partyId, "appoint_officers");
   if (!perm.ok) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
-  // Leaders cannot be demoted by deputies — only leaders appoint leaders (political authority, limited)
+  // Leaders cannot be demoted by deputies  -  only leaders appoint leaders (political authority, limited)
   if (parsed.data.role === "leader" && perm.membership.role !== "leader") {
     return NextResponse.json({ error: "Only a leader may transfer leadership" }, { status: 403 });
   }

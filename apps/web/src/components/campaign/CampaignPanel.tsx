@@ -1,11 +1,11 @@
-"use client";
+﻿"use client";
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 const ACTIONS = [
-  { id: "canvass", label: "Canvass constituency", blurb: "Doorstep outreach — local support bump" },
-  { id: "rally", label: "Campaign rally", blurb: "Public appearance — stronger but diminishing" },
+  { id: "canvass", label: "Canvass constituency", blurb: "Doorstep outreach  -  local support bump" },
+  { id: "rally", label: "Campaign rally", blurb: "Public appearance  -  stronger but diminishing" },
   { id: "advertise", label: "Advertise", blurb: "Paid visibility in the district" },
   { id: "fundraise", label: "Fundraise", blurb: "Small support bump; builds capacity" },
   { id: "issue_position", label: "Issue positioning", blurb: "Salience-sensitive message" },
