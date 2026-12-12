@@ -40,8 +40,10 @@
     "validate:blueprint": "node scripts/validate-render-blueprint.mjs",
     "check:writing": "node scripts/check-writing-standards.mjs",
     "qa:worker-empty-db": "node scripts/qa-worker-empty-db.mjs",
+    "ops:pause-world": "node scripts/ops-pause-world.mjs",
     "ops:rewind-paused": "node scripts/ops-rewind-world-paused.mjs",
     "validate:stats-30y": "node scripts/validate-statistics-30y.mjs",
+    "qa:hemicycle": "node scripts/qa-hemicycle-screenshots.mjs",
     "qa:perf": "node scripts/qa-phase1-perf.mjs"
   },
   "engines": {

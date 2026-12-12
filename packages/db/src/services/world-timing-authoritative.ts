@@ -2,10 +2,11 @@
  * World pause / resume and registration mode — server authoritative.
  * While paused: players may still act; NPCs and time do not advance.
  */
-import { eq, sql } from "drizzle-orm";
+import { and, eq, inArray, ne } from "drizzle-orm";
 import type { Database } from "../index";
-import { auditLog, bills, worldState } from "../schema";
+import { auditLog, bills, politicians, worldState } from "../schema";
 import { AdminDeniedError, isAdminRole, type AdminActor } from "./admin-authoritative";
+import { selectPlaceholderNpcBills } from "./npc-bill-cleanup";
 
 export type RegistrationMode = "open" | "invite" | "closed";
 
@@ -178,11 +179,44 @@ export async function resumeWorld(
   });
 }
 
-/** Clear placeholder NPC legislation from the active docket (audited). */
+/**
+ * Narrow audited cleanup of seed / placeholder NPC bills.
+ * Requires NPC sponsor, non-enacted status, and placeholder signature.
+ * Never deletes enacted laws or human-sponsored legislation.
+ */
 export async function clearPlaceholderNpcBills(db: Database, actor: AdminActor | null) {
+  const rows = await db
+    .select({
+      id: bills.id,
+      title: bills.title,
+      status: bills.status,
+      metadata: bills.metadata,
+      isNpc: politicians.isNpc,
+    })
+    .from(bills)
+    .innerJoin(politicians, eq(bills.introducedBy, politicians.id))
+    .where(and(eq(politicians.isNpc, true), ne(bills.status, "enacted")));
+
+  const candidates = rows.map((r) => ({
+    id: r.id,
+    title: r.title,
+    status: r.status,
+    isNpcSponsor: r.isNpc === true,
+    metadata: (r.metadata ?? {}) as Record<string, unknown>,
+  }));
+  const toRemove = selectPlaceholderNpcBills(candidates);
+  if (toRemove.length === 0) {
+    return { matched: 0, before: candidates.length, removedIds: [] as string[] };
+  }
+
   const removed = await db
     .delete(bills)
-    .where(sql`${bills.title} ilike ${"NPC Legislative Priority%"}`)
+    .where(
+      inArray(
+        bills.id,
+        toRemove.map((b) => b.id),
+      ),
+    )
     .returning({ id: bills.id, title: bills.title });
 
   if (actor) {
@@ -190,8 +224,17 @@ export async function clearPlaceholderNpcBills(db: Database, actor: AdminActor |
       eventType: "admin.placeholder_bills_cleared",
       actorAccountId: actor.id,
       targetEntity: "bills",
-      payload: { matched: removed.length, ids: removed.map((r) => r.id) },
+      payload: {
+        matched: removed.length,
+        scannedNpcNonEnacted: candidates.length,
+        ids: removed.map((r) => r.id),
+        titles: removed.map((r) => r.title),
+      },
     });
   }
-  return { matched: removed.length };
+  return {
+    matched: removed.length,
+    before: candidates.length,
+    removedIds: removed.map((r) => r.id),
+  };
 }

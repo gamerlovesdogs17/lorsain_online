@@ -35,10 +35,11 @@ Pushed for stakeholder review. Do not auto-deploy.
 
 1. Deploy commit to `lorsain-web` and `lorsain-worker` (manual).
 2. Web preDeploy runs migrate (includes `0011_phase5b1_statistics_timing`) + `prod:init` no-op if already initialized.
-3. Run `pnpm ops:rewind-paused` once against production `DATABASE_URL` (from a secure shell) to rewind calendar and pause.
-4. Clear remaining seed NPC bills via admin if needed.
-5. Owner resumes world when ready for official start.
-6. Set registration mode as desired.
+3. Prefer `pnpm ops:pause-world` against production `DATABASE_URL` to pause without changing calendar or history.
+4. Do **not** run `pnpm ops:rewind-paused` against production without explicit stakeholder approval (`ALLOW_WORLD_REWIND=YES` required).
+5. Clear seed NPC bills via admin only when needed (NPC sponsor + non-enacted + placeholder provenance).
+6. Owner resumes world when ready for official start.
+7. Set registration mode as desired.
 
 ## Limitations
 

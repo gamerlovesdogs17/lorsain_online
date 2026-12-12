@@ -1,14 +1,30 @@
 ﻿#!/usr/bin/env node
 /**
- * One-shot ops: rewind calendar to scenario start, clear placeholder NPC bills,
- * set world paused with registrationMode open. Preserves accounts/politicians.
+ * DESTRUCTIVE ops: rewind calendar to scenario start, clear matching seed NPC bills,
+ * set world paused. Preserves accounts/politicians.
  *
- *   DATABASE_URL=... node scripts/ops-rewind-world-paused.mjs
+ * REQUIRES explicit confirmation:
+ *   ALLOW_WORLD_REWIND=YES DATABASE_URL=... node scripts/ops-rewind-world-paused.mjs
+ *
+ * Prefer `pnpm ops:pause-world` for production maintenance without calendar reset.
+ * Do not run against production without stakeholder approval.
  */
 import postgres from "postgres";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+
+if (process.env.ALLOW_WORLD_REWIND !== "YES") {
+  console.error(
+    [
+      "REFUSED: world rewind is gated.",
+      "This script resets game_date and tick_index and deletes matching seed NPC bills.",
+      "Set ALLOW_WORLD_REWIND=YES only after explicit stakeholder approval.",
+      "For pause without calendar change, use: pnpm ops:pause-world",
+    ].join("\n"),
+  );
+  process.exit(2);
+}
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const scenarioPath = path.join(root, "packages/content/terena/scenario_terena_2028.json");
@@ -26,13 +42,20 @@ if (!url) {
   process.exit(1);
 }
 
+console.warn("WARNING: rewinding world calendar to", startDate);
+
 const sql = postgres(url, { max: 1 });
 
 const before = await sql`
   select game_date, tick_index, metadata from world_state limit 1
 `;
 const billsBefore = await sql`
-  select count(*)::int as n from bills where title ilike 'NPC Legislative Priority%'
+  select count(*)::int as n from bills
+  where (
+    title ilike 'NPC Legislative Priority%'
+    or (metadata->>'npcSeed') = 'true'
+    or (metadata->>'provenance') = 'npc_placeholder'
+  )
 `;
 
 if (!before[0]) {
@@ -60,9 +83,17 @@ await sql.begin(async (tx) => {
         metadata = ${sql.json(meta)}
   `;
   const deleted = await tx`
-    delete from bills
-    where title ilike 'NPC Legislative Priority%'
-    returning id
+    delete from bills b
+    using politicians p
+    where b.introduced_by = p.id
+      and p.is_npc = true
+      and b.status <> 'enacted'
+      and (
+        b.title ilike 'NPC Legislative Priority%'
+        or (b.metadata->>'npcSeed') = 'true'
+        or (b.metadata->>'provenance') = 'npc_placeholder'
+      )
+    returning b.id
   `;
   await tx`
     insert into audit_log (event_type, actor_account_id, target_entity, payload)
@@ -75,6 +106,7 @@ await sql.begin(async (tx) => {
         placeholderBillsRemoved: deleted.length,
         previousGameDate: before[0].game_date,
         previousTickIndex: before[0].tick_index,
+        allowWorldRewind: true,
       })}
     )
   `;
@@ -97,4 +129,3 @@ await sql.begin(async (tx) => {
 });
 
 await sql.end();
-

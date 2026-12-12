@@ -101,9 +101,15 @@ export function AdminWorldTiming() {
           disabled={!password}
           onClick={() => run("clear_placeholder_bills", { reason: reason || "clear placeholders" })}
         >
-          Clear seed bills
+          Clear seed NPC bills
         </button>
       </div>
+      <p style={{ fontSize: "0.78rem", color: "var(--color-text-muted)", marginTop: 8 }}>
+        Clear seed NPC bills only removes non-enacted bills sponsored by NPCs that match seed or
+        placeholder provenance. Enacted laws and player bills are never removed. Prefer{" "}
+        <code>pnpm ops:pause-world</code> for maintenance; rewind requires stakeholder approval and{" "}
+        <code>ALLOW_WORLD_REWIND=YES</code>.
+      </p>
       <div style={{ marginTop: 12, display: "flex", gap: 8, flexWrap: "wrap", alignItems: "end" }}>
         <label className="lo-field">
           <span>Registration mode</span>

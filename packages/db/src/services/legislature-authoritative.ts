@@ -160,6 +160,7 @@ export async function introduceBill(
     summary?: string;
     body?: string;
     provisions?: PolicyProvision[];
+    metadata?: Record<string, unknown>;
   },
 ) {
   if (!(await isSittingMember(db, opts.politicianId))) {
@@ -196,6 +197,7 @@ export async function introduceBill(
         status: "introduced",
         provisions: validated.provisions,
         threshold: "absolute_majority",
+        metadata: opts.metadata ?? {},
       })
       .returning();
     await tx.insert(billVersions).values({

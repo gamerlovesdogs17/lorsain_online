@@ -1133,6 +1133,10 @@ export async function npcIntroducePriorityBill(
     title,
     summary: summary ?? title,
     provisions,
+    metadata: {
+      provenance: "npc_catalogue",
+      npcIntroduced: true,
+    },
   });
 }
 
