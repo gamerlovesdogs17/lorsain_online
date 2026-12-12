@@ -17,6 +17,7 @@ import { getDb } from "@/lib/db";
 import { assemblySeats, elections, electionWindows, parties } from "@lorsain/db/schema";
 import { deriveStatus } from "@/lib/elections";
 import { ScheduleNationalElection } from "@/components/elections/ScheduleNationalElection";
+import { ElectionStageTrack } from "@/components/elections/ElectionStageTrack";
 import { getCurrentAccount } from "@/lib/auth-session";
 import { getShellPlayer } from "@/lib/owned-politician";
 import { getLiveGameDate } from "@/lib/live-world";
@@ -252,18 +253,11 @@ export default async function ElectionsPage({ searchParams }: { searchParams?: S
         </div>
       ) : null}
 
-      <div className="lo-stage-track" aria-label="National election stage">
-        {stageOrder.map((step, idx) => (
-          <div
-            key={step}
-            className="lo-stage-step"
-            data-active={activeStageIdx === idx ? "true" : "false"}
-            data-done={activeStageIdx > idx ? "true" : "false"}
-          >
-            {step === "resolved" ? "Results" : step[0]!.toUpperCase() + step.slice(1)}
-          </div>
-        ))}
-      </div>
+      <ElectionStageTrack
+        status={stageOrder[activeStageIdx] ?? "filing"}
+        stages={stageOrder}
+        label="National election stage"
+      />
 
       {stageSample ? (
         <p className="lo-meta" style={{ marginTop: -8, marginBottom: 14 }}>

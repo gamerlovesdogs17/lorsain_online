@@ -6,6 +6,8 @@ import { GameShell } from "@/components/shell/GameShell";
 import { InstitutionalSubnav } from "@/components/shell/InstitutionalSubnav";
 import { ASSEMBLY_SUBNAV } from "@/components/shell/nav-config";
 import { Hemicycle } from "@/components/assembly/Hemicycle";
+import { PoliticianIdentity } from "@/components/ui/PoliticianIdentity";
+import { initialsFromName } from "@/lib/slug";
 
 type Party = {
   id: string;
@@ -35,6 +37,9 @@ type MemberRow = {
   constituencyId: string | null;
   constituencyLabel: string | null;
   partyShort: string | null;
+  partyColor: string | null;
+  portraitUrl: string | null;
+  initials: string;
 };
 
 function statusLabel(raw: string): string {
@@ -83,13 +88,17 @@ export default function AssemblyPage() {
               constituencyId: string | null;
               constituencyLabel?: string | null;
               districtLabel?: string | null;
-              party: { short: string | null } | null;
+              portraitUrl?: string | null;
+              party: { short: string | null; color?: string | null } | null;
             }) => ({
               fullName: r.fullName,
               slug: r.slug,
               constituencyId: r.constituencyId,
               constituencyLabel: r.constituencyLabel ?? r.districtLabel ?? null,
               partyShort: r.party?.short ?? null,
+              partyColor: r.party?.color ?? null,
+              portraitUrl: r.portraitUrl ?? null,
+              initials: initialsFromName(r.fullName),
             }),
           ),
         );
@@ -301,13 +310,17 @@ export default function AssemblyPage() {
         </div>
         <ul className="lo-agenda-list">
           {members.map((m) => (
-            <li key={m.slug} className="lo-agenda-item">
-              <Link href={`/politicians/${m.slug}`} className="lo-agenda-title">
-                {m.fullName}
-              </Link>
-              <span className="lo-agenda-detail">
-                {[m.partyShort, m.constituencyLabel].filter(Boolean).join(" · ") || "Independent"}
-              </span>
+            <li key={m.slug} className="lo-agenda-item" style={{ alignItems: "center" }}>
+              <PoliticianIdentity
+                fullName={m.fullName}
+                initials={m.initials}
+                slug={m.slug}
+                partyShort={m.partyShort}
+                partyColor={m.partyColor}
+                portraitUrl={m.portraitUrl}
+                size="sm"
+                subtitle={m.constituencyLabel}
+              />
             </li>
           ))}
           {members.length === 0 ? (
