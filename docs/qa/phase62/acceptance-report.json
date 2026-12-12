@@ -1,0 +1,140 @@
+{
+  "generatedAt": "2026-12-12T21:43:10.566Z",
+  "baseUrl": "http://127.0.0.1:3011",
+  "database": "postgres://lorsain:***@127.0.0.1:54329/lorsain_phase62",
+  "stamp": "phase62_fixed",
+  "smoke": [
+    {
+      "id": "home_loads",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "id": "stance_editor",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "id": "world_status_banner",
+      "ok": true,
+      "detail": null
+    }
+  ],
+  "api": [
+    {
+      "id": "fixture_human_politicians",
+      "ok": true,
+      "detail": 4
+    },
+    {
+      "id": "precision_0_72",
+      "ok": true,
+      "detail": 0.72
+    },
+    {
+      "id": "penalty_defaults_false",
+      "ok": true,
+      "detail": "{\"personal\":false,\"party\":false}"
+    },
+    {
+      "id": "ux_flags_endpoint",
+      "ok": true,
+      "detail": {
+        "portraitPublishMode": "require_approval",
+        "relocationPenaltyEnabled": false,
+        "personalIdeologyChangePenaltyEnabled": false,
+        "partyPlatformChangePenaltyEnabled": false
+      }
+    }
+  ],
+  "workflows": [
+    {
+      "id": "login_a",
+      "ok": true,
+      "detail": "qa61_a_phase62_fixed@example.test"
+    },
+    {
+      "id": "login_b",
+      "ok": true,
+      "detail": "qa61_b_phase62_fixed@example.test"
+    },
+    {
+      "id": "login_admin",
+      "ok": true,
+      "detail": "qa61_admin_phase62_fixed@example.test"
+    },
+    {
+      "id": "dirty_save_preserves_0_72",
+      "ok": true,
+      "detail": 0.72
+    },
+    {
+      "id": "settings_timezone",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "id": "agenda_leader",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "id": "admin_penalty_disclaimer",
+      "ok": true,
+      "detail": "matches=1"
+    },
+    {
+      "id": "create_ideology_step",
+      "ok": true,
+      "detail": null
+    }
+  ],
+  "portraits": [
+    {
+      "id": "owner_approved_decode",
+      "ok": true,
+      "detail": "naturalWidth=200"
+    },
+    {
+      "id": "other_player_sees_approved",
+      "ok": true,
+      "detail": "naturalWidth=200"
+    },
+    {
+      "id": "owner_pending_preview_decode",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "naturalWidth": 200
+      }
+    },
+    {
+      "id": "non_owner_pending_asset_denied",
+      "ok": true,
+      "detail": "status=404"
+    },
+    {
+      "id": "owner_pending_asset_allowed",
+      "ok": true,
+      "detail": "status=200"
+    }
+  ],
+  "summary": {
+    "smoke": {
+      "pass": 3,
+      "total": 3
+    },
+    "api": {
+      "pass": 4,
+      "total": 4
+    },
+    "workflows": {
+      "pass": 8,
+      "total": 8
+    },
+    "portraits": {
+      "pass": 5,
+      "total": 5
+    }
+  }
+}
