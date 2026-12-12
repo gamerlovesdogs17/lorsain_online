@@ -1,0 +1,1964 @@
+{
+  "base": "http://127.0.0.1:3012",
+  "capturedAt": "2026-12-12T03:09:48.488Z",
+  "method": "Playwright network + Content-Length after gzip/br proxy",
+  "limitations": "Local compressed reverse proxy (scripts/serve-compressed.mjs) in front of next start — not a CDN; brotli/gzip applied to full upstream buffers.",
+  "pages": [
+    {
+      "route": "/",
+      "mode": "cold",
+      "url": "http://127.0.0.1:3012/",
+      "requestCount": 19,
+      "totalWireBytes": 199881,
+      "totalDecodedBytes": 618827,
+      "byType": {
+        "document": {
+          "wire": 3247,
+          "decoded": 12956,
+          "count": 1
+        },
+        "stylesheet": {
+          "wire": 2653,
+          "decoded": 12440,
+          "count": 1
+        },
+        "font": {
+          "wire": 52885,
+          "decoded": 52896,
+          "count": 3
+        },
+        "script": {
+          "wire": 123862,
+          "decoded": 456749,
+          "count": 10
+        },
+        "fetch": {
+          "wire": 17234,
+          "decoded": 83786,
+          "count": 4
+        }
+      },
+      "byBucket": {
+        "document": {
+          "wire": 3247,
+          "decoded": 12956,
+          "count": 1
+        },
+        "css": {
+          "wire": 2653,
+          "decoded": 12440,
+          "count": 1
+        },
+        "fonts": {
+          "wire": 52885,
+          "decoded": 52896,
+          "count": 3
+        },
+        "javascript": {
+          "wire": 123862,
+          "decoded": 456749,
+          "count": 10
+        },
+        "other": {
+          "wire": 17234,
+          "decoded": 83786,
+          "count": 4
+        }
+      },
+      "fontCount": 3,
+      "fontWireBytes": 52885,
+      "fontUrls": [
+        {
+          "url": "/fonts/source-serif-4-latin-600.woff2",
+          "wire": 21529,
+          "enc": "br"
+        },
+        {
+          "url": "/fonts/source-sans-3-latin-400.woff2",
+          "wire": 15693,
+          "enc": "br"
+        },
+        {
+          "url": "/fonts/source-sans-3-latin-600.woff2",
+          "wire": 15663,
+          "enc": "br"
+        }
+      ],
+      "imageCount": 0,
+      "imageWireBytes": 0,
+      "sampleResources": [
+        {
+          "url": "/",
+          "type": "document",
+          "bucket": "document",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 3247,
+          "decodedBytes": 12956,
+          "wireEstimate": 3247
+        },
+        {
+          "url": "/_next/static/css/0567d86c2d82c128.css",
+          "type": "stylesheet",
+          "bucket": "css",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 2653,
+          "decodedBytes": 12440,
+          "wireEstimate": 2653
+        },
+        {
+          "url": "/fonts/source-serif-4-latin-600.woff2",
+          "type": "font",
+          "bucket": "fonts",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 21529,
+          "decodedBytes": 21532,
+          "wireEstimate": 21529
+        },
+        {
+          "url": "/_next/static/chunks/main-app-f57bd3d1bfad6094.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 202,
+          "decodedBytes": 554,
+          "wireEstimate": 202
+        },
+        {
+          "url": "/_next/static/chunks/webpack-932a33f8fddc28c5.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1671,
+          "decodedBytes": 3483,
+          "wireEstimate": 1671
+        },
+        {
+          "url": "/_next/static/chunks/app/page-8cec1f8a7ef1045b.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1693,
+          "decodedBytes": 4878,
+          "wireEstimate": 1693
+        },
+        {
+          "url": "/_next/static/chunks/276-ed9ed6dd2d280940.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 3346,
+          "decodedBytes": 8795,
+          "wireEstimate": 3346
+        },
+        {
+          "url": "/fonts/source-sans-3-latin-400.woff2",
+          "type": "font",
+          "bucket": "fonts",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 15693,
+          "decodedBytes": 15696,
+          "wireEstimate": 15693
+        },
+        {
+          "url": "/fonts/source-sans-3-latin-600.woff2",
+          "type": "font",
+          "bucket": "fonts",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 15663,
+          "decodedBytes": 15668,
+          "wireEstimate": 15663
+        },
+        {
+          "url": "/_next/static/chunks/0-d477da4e7212b935.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 42326,
+          "decodedBytes": 174123,
+          "wireEstimate": 42326
+        },
+        {
+          "url": "/_next/static/chunks/e64953ca-9bc46569c7b795bf.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 51484,
+          "decodedBytes": 173019,
+          "wireEstimate": 51484
+        },
+        {
+          "url": "/login?_rsc=1p-R_iEY6bj0jY31",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1348,
+          "decodedBytes": 3863,
+          "wireEstimate": 1348
+        },
+        {
+          "url": "/register?_rsc=1p-R_iEY6bj0jY31",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1375,
+          "decodedBytes": 3924,
+          "wireEstimate": 1375
+        },
+        {
+          "url": "/elections?_rsc=1p-R_iEY6bj0jY31",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 2656,
+          "decodedBytes": 20128,
+          "wireEstimate": 2656
+        },
+        {
+          "url": "/assembly?_rsc=1p-R_iEY6bj0jY31",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 11855,
+          "decodedBytes": 55871,
+          "wireEstimate": 11855
+        },
+        {
+          "url": "/_next/static/chunks/app/login/page-23ca163f5fc9cc81.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 2181,
+          "decodedBytes": 6355,
+          "wireEstimate": 2181
+        },
+        {
+          "url": "/_next/static/chunks/app/register/page-f0694b31f647f22c.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 2305,
+          "decodedBytes": 6786,
+          "wireEstimate": 2305
+        },
+        {
+          "url": "/_next/static/chunks/app/assembly/page-857ba2b8bffaa261.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1675,
+          "decodedBytes": 4830,
+          "wireEstimate": 1675
+        },
+        {
+          "url": "/_next/static/chunks/app/elections/page-20ea6ff9e39024d5.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 16979,
+          "decodedBytes": 73926,
+          "wireEstimate": 16979
+        }
+      ]
+    },
+    {
+      "route": "/login",
+      "mode": "cold",
+      "url": "http://127.0.0.1:3012/login",
+      "requestCount": 19,
+      "totalWireBytes": 199636,
+      "totalDecodedBytes": 616566,
+      "byType": {
+        "document": {
+          "wire": 2339,
+          "decoded": 7920,
+          "count": 1
+        },
+        "stylesheet": {
+          "wire": 2653,
+          "decoded": 12440,
+          "count": 1
+        },
+        "script": {
+          "wire": 123862,
+          "decoded": 456749,
+          "count": 10
+        },
+        "font": {
+          "wire": 52885,
+          "decoded": 52896,
+          "count": 3
+        },
+        "fetch": {
+          "wire": 17897,
+          "decoded": 86561,
+          "count": 4
+        }
+      },
+      "byBucket": {
+        "document": {
+          "wire": 2339,
+          "decoded": 7920,
+          "count": 1
+        },
+        "css": {
+          "wire": 2653,
+          "decoded": 12440,
+          "count": 1
+        },
+        "javascript": {
+          "wire": 123862,
+          "decoded": 456749,
+          "count": 10
+        },
+        "fonts": {
+          "wire": 52885,
+          "decoded": 52896,
+          "count": 3
+        },
+        "other": {
+          "wire": 17897,
+          "decoded": 86561,
+          "count": 4
+        }
+      },
+      "fontCount": 3,
+      "fontWireBytes": 52885,
+      "fontUrls": [
+        {
+          "url": "/fonts/source-serif-4-latin-600.woff2",
+          "wire": 21529,
+          "enc": "br"
+        },
+        {
+          "url": "/fonts/source-sans-3-latin-600.woff2",
+          "wire": 15663,
+          "enc": "br"
+        },
+        {
+          "url": "/fonts/source-sans-3-latin-400.woff2",
+          "wire": 15693,
+          "enc": "br"
+        }
+      ],
+      "imageCount": 0,
+      "imageWireBytes": 0,
+      "sampleResources": [
+        {
+          "url": "/login",
+          "type": "document",
+          "bucket": "document",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 2339,
+          "decodedBytes": 7920,
+          "wireEstimate": 2339
+        },
+        {
+          "url": "/_next/static/css/0567d86c2d82c128.css",
+          "type": "stylesheet",
+          "bucket": "css",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 2653,
+          "decodedBytes": 12440,
+          "wireEstimate": 2653
+        },
+        {
+          "url": "/_next/static/chunks/webpack-932a33f8fddc28c5.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1671,
+          "decodedBytes": 3483,
+          "wireEstimate": 1671
+        },
+        {
+          "url": "/_next/static/chunks/main-app-f57bd3d1bfad6094.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 202,
+          "decodedBytes": 554,
+          "wireEstimate": 202
+        },
+        {
+          "url": "/_next/static/chunks/276-ed9ed6dd2d280940.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 3346,
+          "decodedBytes": 8795,
+          "wireEstimate": 3346
+        },
+        {
+          "url": "/_next/static/chunks/app/login/page-23ca163f5fc9cc81.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 2181,
+          "decodedBytes": 6355,
+          "wireEstimate": 2181
+        },
+        {
+          "url": "/fonts/source-serif-4-latin-600.woff2",
+          "type": "font",
+          "bucket": "fonts",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 21529,
+          "decodedBytes": 21532,
+          "wireEstimate": 21529
+        },
+        {
+          "url": "/fonts/source-sans-3-latin-600.woff2",
+          "type": "font",
+          "bucket": "fonts",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 15663,
+          "decodedBytes": 15668,
+          "wireEstimate": 15663
+        },
+        {
+          "url": "/fonts/source-sans-3-latin-400.woff2",
+          "type": "font",
+          "bucket": "fonts",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 15693,
+          "decodedBytes": 15696,
+          "wireEstimate": 15693
+        },
+        {
+          "url": "/_next/static/chunks/0-d477da4e7212b935.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 42326,
+          "decodedBytes": 174123,
+          "wireEstimate": 42326
+        },
+        {
+          "url": "/_next/static/chunks/e64953ca-9bc46569c7b795bf.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 51484,
+          "decodedBytes": 173019,
+          "wireEstimate": 51484
+        },
+        {
+          "url": "/?_rsc=j7s84HGI7papZ6oY",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 2011,
+          "decodedBytes": 6638,
+          "wireEstimate": 2011
+        },
+        {
+          "url": "/register?_rsc=j7s84HGI7papZ6oY",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1375,
+          "decodedBytes": 3924,
+          "wireEstimate": 1375
+        },
+        {
+          "url": "/elections?_rsc=j7s84HGI7papZ6oY",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 2656,
+          "decodedBytes": 20128,
+          "wireEstimate": 2656
+        },
+        {
+          "url": "/assembly?_rsc=j7s84HGI7papZ6oY",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 11855,
+          "decodedBytes": 55871,
+          "wireEstimate": 11855
+        },
+        {
+          "url": "/_next/static/chunks/app/page-8cec1f8a7ef1045b.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1693,
+          "decodedBytes": 4878,
+          "wireEstimate": 1693
+        },
+        {
+          "url": "/_next/static/chunks/app/register/page-f0694b31f647f22c.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 2305,
+          "decodedBytes": 6786,
+          "wireEstimate": 2305
+        },
+        {
+          "url": "/_next/static/chunks/app/elections/page-20ea6ff9e39024d5.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 16979,
+          "decodedBytes": 73926,
+          "wireEstimate": 16979
+        },
+        {
+          "url": "/_next/static/chunks/app/assembly/page-857ba2b8bffaa261.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1675,
+          "decodedBytes": 4830,
+          "wireEstimate": 1675
+        }
+      ]
+    },
+    {
+      "route": "/register",
+      "mode": "cold",
+      "url": "http://127.0.0.1:3012/register",
+      "requestCount": 19,
+      "totalWireBytes": 199736,
+      "totalDecodedBytes": 616871,
+      "byType": {
+        "document": {
+          "wire": 2466,
+          "decoded": 8286,
+          "count": 1
+        },
+        "script": {
+          "wire": 123862,
+          "decoded": 456749,
+          "count": 10
+        },
+        "stylesheet": {
+          "wire": 2653,
+          "decoded": 12440,
+          "count": 1
+        },
+        "font": {
+          "wire": 52885,
+          "decoded": 52896,
+          "count": 3
+        },
+        "fetch": {
+          "wire": 17870,
+          "decoded": 86500,
+          "count": 4
+        }
+      },
+      "byBucket": {
+        "document": {
+          "wire": 2466,
+          "decoded": 8286,
+          "count": 1
+        },
+        "javascript": {
+          "wire": 123862,
+          "decoded": 456749,
+          "count": 10
+        },
+        "css": {
+          "wire": 2653,
+          "decoded": 12440,
+          "count": 1
+        },
+        "fonts": {
+          "wire": 52885,
+          "decoded": 52896,
+          "count": 3
+        },
+        "other": {
+          "wire": 17870,
+          "decoded": 86500,
+          "count": 4
+        }
+      },
+      "fontCount": 3,
+      "fontWireBytes": 52885,
+      "fontUrls": [
+        {
+          "url": "/fonts/source-serif-4-latin-600.woff2",
+          "wire": 21529,
+          "enc": "br"
+        },
+        {
+          "url": "/fonts/source-sans-3-latin-400.woff2",
+          "wire": 15693,
+          "enc": "br"
+        },
+        {
+          "url": "/fonts/source-sans-3-latin-600.woff2",
+          "wire": 15663,
+          "enc": "br"
+        }
+      ],
+      "imageCount": 0,
+      "imageWireBytes": 0,
+      "sampleResources": [
+        {
+          "url": "/register",
+          "type": "document",
+          "bucket": "document",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 2466,
+          "decodedBytes": 8286,
+          "wireEstimate": 2466
+        },
+        {
+          "url": "/_next/static/chunks/main-app-f57bd3d1bfad6094.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 202,
+          "decodedBytes": 554,
+          "wireEstimate": 202
+        },
+        {
+          "url": "/_next/static/chunks/webpack-932a33f8fddc28c5.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1671,
+          "decodedBytes": 3483,
+          "wireEstimate": 1671
+        },
+        {
+          "url": "/_next/static/css/0567d86c2d82c128.css",
+          "type": "stylesheet",
+          "bucket": "css",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 2653,
+          "decodedBytes": 12440,
+          "wireEstimate": 2653
+        },
+        {
+          "url": "/_next/static/chunks/276-ed9ed6dd2d280940.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 3346,
+          "decodedBytes": 8795,
+          "wireEstimate": 3346
+        },
+        {
+          "url": "/_next/static/chunks/app/register/page-f0694b31f647f22c.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 2305,
+          "decodedBytes": 6786,
+          "wireEstimate": 2305
+        },
+        {
+          "url": "/fonts/source-serif-4-latin-600.woff2",
+          "type": "font",
+          "bucket": "fonts",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 21529,
+          "decodedBytes": 21532,
+          "wireEstimate": 21529
+        },
+        {
+          "url": "/_next/static/chunks/0-d477da4e7212b935.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 42326,
+          "decodedBytes": 174123,
+          "wireEstimate": 42326
+        },
+        {
+          "url": "/fonts/source-sans-3-latin-400.woff2",
+          "type": "font",
+          "bucket": "fonts",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 15693,
+          "decodedBytes": 15696,
+          "wireEstimate": 15693
+        },
+        {
+          "url": "/fonts/source-sans-3-latin-600.woff2",
+          "type": "font",
+          "bucket": "fonts",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 15663,
+          "decodedBytes": 15668,
+          "wireEstimate": 15663
+        },
+        {
+          "url": "/_next/static/chunks/e64953ca-9bc46569c7b795bf.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 51484,
+          "decodedBytes": 173019,
+          "wireEstimate": 51484
+        },
+        {
+          "url": "/?_rsc=rRcpm0zrXFALismt",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 2011,
+          "decodedBytes": 6638,
+          "wireEstimate": 2011
+        },
+        {
+          "url": "/login?_rsc=rRcpm0zrXFALismt",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1348,
+          "decodedBytes": 3863,
+          "wireEstimate": 1348
+        },
+        {
+          "url": "/elections?_rsc=rRcpm0zrXFALismt",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 2656,
+          "decodedBytes": 20128,
+          "wireEstimate": 2656
+        },
+        {
+          "url": "/assembly?_rsc=rRcpm0zrXFALismt",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 11855,
+          "decodedBytes": 55871,
+          "wireEstimate": 11855
+        },
+        {
+          "url": "/_next/static/chunks/app/page-8cec1f8a7ef1045b.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1693,
+          "decodedBytes": 4878,
+          "wireEstimate": 1693
+        },
+        {
+          "url": "/_next/static/chunks/app/login/page-23ca163f5fc9cc81.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 2181,
+          "decodedBytes": 6355,
+          "wireEstimate": 2181
+        },
+        {
+          "url": "/_next/static/chunks/app/assembly/page-857ba2b8bffaa261.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1675,
+          "decodedBytes": 4830,
+          "wireEstimate": 1675
+        },
+        {
+          "url": "/_next/static/chunks/app/elections/page-20ea6ff9e39024d5.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 16979,
+          "decodedBytes": 73926,
+          "wireEstimate": 16979
+        }
+      ]
+    },
+    {
+      "route": "/assembly",
+      "mode": "cold",
+      "url": "http://127.0.0.1:3012/assembly",
+      "requestCount": 19,
+      "totalWireBytes": 203121,
+      "totalDecodedBytes": 670126,
+      "byType": {
+        "document": {
+          "wire": 16331,
+          "decoded": 113488,
+          "count": 1
+        },
+        "script": {
+          "wire": 123862,
+          "decoded": 456749,
+          "count": 10
+        },
+        "stylesheet": {
+          "wire": 2653,
+          "decoded": 12440,
+          "count": 1
+        },
+        "font": {
+          "wire": 52885,
+          "decoded": 52896,
+          "count": 3
+        },
+        "fetch": {
+          "wire": 7390,
+          "decoded": 34553,
+          "count": 4
+        }
+      },
+      "byBucket": {
+        "document": {
+          "wire": 16331,
+          "decoded": 113488,
+          "count": 1
+        },
+        "javascript": {
+          "wire": 123862,
+          "decoded": 456749,
+          "count": 10
+        },
+        "css": {
+          "wire": 2653,
+          "decoded": 12440,
+          "count": 1
+        },
+        "fonts": {
+          "wire": 52885,
+          "decoded": 52896,
+          "count": 3
+        },
+        "other": {
+          "wire": 7390,
+          "decoded": 34553,
+          "count": 4
+        }
+      },
+      "fontCount": 3,
+      "fontWireBytes": 52885,
+      "fontUrls": [
+        {
+          "url": "/fonts/source-serif-4-latin-600.woff2",
+          "wire": 21529,
+          "enc": "br"
+        },
+        {
+          "url": "/fonts/source-sans-3-latin-600.woff2",
+          "wire": 15663,
+          "enc": "br"
+        },
+        {
+          "url": "/fonts/source-sans-3-latin-400.woff2",
+          "wire": 15693,
+          "enc": "br"
+        }
+      ],
+      "imageCount": 0,
+      "imageWireBytes": 0,
+      "sampleResources": [
+        {
+          "url": "/assembly",
+          "type": "document",
+          "bucket": "document",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 16331,
+          "decodedBytes": 113488,
+          "wireEstimate": 16331
+        },
+        {
+          "url": "/_next/static/chunks/main-app-f57bd3d1bfad6094.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 202,
+          "decodedBytes": 554,
+          "wireEstimate": 202
+        },
+        {
+          "url": "/_next/static/chunks/webpack-932a33f8fddc28c5.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1671,
+          "decodedBytes": 3483,
+          "wireEstimate": 1671
+        },
+        {
+          "url": "/_next/static/css/0567d86c2d82c128.css",
+          "type": "stylesheet",
+          "bucket": "css",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 2653,
+          "decodedBytes": 12440,
+          "wireEstimate": 2653
+        },
+        {
+          "url": "/_next/static/chunks/276-ed9ed6dd2d280940.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 3346,
+          "decodedBytes": 8795,
+          "wireEstimate": 3346
+        },
+        {
+          "url": "/_next/static/chunks/app/assembly/page-857ba2b8bffaa261.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1675,
+          "decodedBytes": 4830,
+          "wireEstimate": 1675
+        },
+        {
+          "url": "/_next/static/chunks/0-d477da4e7212b935.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 42326,
+          "decodedBytes": 174123,
+          "wireEstimate": 42326
+        },
+        {
+          "url": "/_next/static/chunks/e64953ca-9bc46569c7b795bf.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 51484,
+          "decodedBytes": 173019,
+          "wireEstimate": 51484
+        },
+        {
+          "url": "/fonts/source-serif-4-latin-600.woff2",
+          "type": "font",
+          "bucket": "fonts",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 21529,
+          "decodedBytes": 21532,
+          "wireEstimate": 21529
+        },
+        {
+          "url": "/fonts/source-sans-3-latin-600.woff2",
+          "type": "font",
+          "bucket": "fonts",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 15663,
+          "decodedBytes": 15668,
+          "wireEstimate": 15663
+        },
+        {
+          "url": "/fonts/source-sans-3-latin-400.woff2",
+          "type": "font",
+          "bucket": "fonts",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 15693,
+          "decodedBytes": 15696,
+          "wireEstimate": 15693
+        },
+        {
+          "url": "/?_rsc=l-hniB43Zb3RGES7",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 2011,
+          "decodedBytes": 6638,
+          "wireEstimate": 2011
+        },
+        {
+          "url": "/register?_rsc=l-hniB43Zb3RGES7",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1375,
+          "decodedBytes": 3924,
+          "wireEstimate": 1375
+        },
+        {
+          "url": "/login?_rsc=l-hniB43Zb3RGES7",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1348,
+          "decodedBytes": 3863,
+          "wireEstimate": 1348
+        },
+        {
+          "url": "/elections?_rsc=l-hniB43Zb3RGES7",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 2656,
+          "decodedBytes": 20128,
+          "wireEstimate": 2656
+        },
+        {
+          "url": "/_next/static/chunks/app/register/page-f0694b31f647f22c.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 2305,
+          "decodedBytes": 6786,
+          "wireEstimate": 2305
+        },
+        {
+          "url": "/_next/static/chunks/app/page-8cec1f8a7ef1045b.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1693,
+          "decodedBytes": 4878,
+          "wireEstimate": 1693
+        },
+        {
+          "url": "/_next/static/chunks/app/login/page-23ca163f5fc9cc81.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 2181,
+          "decodedBytes": 6355,
+          "wireEstimate": 2181
+        },
+        {
+          "url": "/_next/static/chunks/app/elections/page-20ea6ff9e39024d5.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 16979,
+          "decodedBytes": 73926,
+          "wireEstimate": 16979
+        }
+      ]
+    },
+    {
+      "route": "/elections",
+      "mode": "cold",
+      "url": "http://127.0.0.1:3012/elections",
+      "requestCount": 19,
+      "totalWireBytes": 207767,
+      "totalDecodedBytes": 653309,
+      "byType": {
+        "document": {
+          "wire": 11778,
+          "decoded": 60928,
+          "count": 1
+        },
+        "script": {
+          "wire": 123862,
+          "decoded": 456749,
+          "count": 10
+        },
+        "stylesheet": {
+          "wire": 2653,
+          "decoded": 12440,
+          "count": 1
+        },
+        "font": {
+          "wire": 52885,
+          "decoded": 52896,
+          "count": 3
+        },
+        "fetch": {
+          "wire": 16589,
+          "decoded": 70296,
+          "count": 4
+        }
+      },
+      "byBucket": {
+        "document": {
+          "wire": 11778,
+          "decoded": 60928,
+          "count": 1
+        },
+        "javascript": {
+          "wire": 123862,
+          "decoded": 456749,
+          "count": 10
+        },
+        "css": {
+          "wire": 2653,
+          "decoded": 12440,
+          "count": 1
+        },
+        "fonts": {
+          "wire": 52885,
+          "decoded": 52896,
+          "count": 3
+        },
+        "other": {
+          "wire": 16589,
+          "decoded": 70296,
+          "count": 4
+        }
+      },
+      "fontCount": 3,
+      "fontWireBytes": 52885,
+      "fontUrls": [
+        {
+          "url": "/fonts/source-serif-4-latin-600.woff2",
+          "wire": 21529,
+          "enc": "br"
+        },
+        {
+          "url": "/fonts/source-sans-3-latin-400.woff2",
+          "wire": 15693,
+          "enc": "br"
+        },
+        {
+          "url": "/fonts/source-sans-3-latin-600.woff2",
+          "wire": 15663,
+          "enc": "br"
+        }
+      ],
+      "imageCount": 0,
+      "imageWireBytes": 0,
+      "sampleResources": [
+        {
+          "url": "/elections",
+          "type": "document",
+          "bucket": "document",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 11778,
+          "decodedBytes": 60928,
+          "wireEstimate": 11778
+        },
+        {
+          "url": "/_next/static/chunks/main-app-f57bd3d1bfad6094.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 202,
+          "decodedBytes": 554,
+          "wireEstimate": 202
+        },
+        {
+          "url": "/_next/static/chunks/webpack-932a33f8fddc28c5.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1671,
+          "decodedBytes": 3483,
+          "wireEstimate": 1671
+        },
+        {
+          "url": "/_next/static/css/0567d86c2d82c128.css",
+          "type": "stylesheet",
+          "bucket": "css",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 2653,
+          "decodedBytes": 12440,
+          "wireEstimate": 2653
+        },
+        {
+          "url": "/_next/static/chunks/276-ed9ed6dd2d280940.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 3346,
+          "decodedBytes": 8795,
+          "wireEstimate": 3346
+        },
+        {
+          "url": "/_next/static/chunks/app/elections/page-20ea6ff9e39024d5.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 16979,
+          "decodedBytes": 73926,
+          "wireEstimate": 16979
+        },
+        {
+          "url": "/_next/static/chunks/0-d477da4e7212b935.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 42326,
+          "decodedBytes": 174123,
+          "wireEstimate": 42326
+        },
+        {
+          "url": "/fonts/source-serif-4-latin-600.woff2",
+          "type": "font",
+          "bucket": "fonts",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 21529,
+          "decodedBytes": 21532,
+          "wireEstimate": 21529
+        },
+        {
+          "url": "/fonts/source-sans-3-latin-400.woff2",
+          "type": "font",
+          "bucket": "fonts",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 15693,
+          "decodedBytes": 15696,
+          "wireEstimate": 15693
+        },
+        {
+          "url": "/_next/static/chunks/e64953ca-9bc46569c7b795bf.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 51484,
+          "decodedBytes": 173019,
+          "wireEstimate": 51484
+        },
+        {
+          "url": "/fonts/source-sans-3-latin-600.woff2",
+          "type": "font",
+          "bucket": "fonts",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 15663,
+          "decodedBytes": 15668,
+          "wireEstimate": 15663
+        },
+        {
+          "url": "/?_rsc=k5FUnvY1Kb6Qty_S",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 2011,
+          "decodedBytes": 6638,
+          "wireEstimate": 2011
+        },
+        {
+          "url": "/login?_rsc=k5FUnvY1Kb6Qty_S",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1348,
+          "decodedBytes": 3863,
+          "wireEstimate": 1348
+        },
+        {
+          "url": "/register?_rsc=k5FUnvY1Kb6Qty_S",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1375,
+          "decodedBytes": 3924,
+          "wireEstimate": 1375
+        },
+        {
+          "url": "/assembly?_rsc=k5FUnvY1Kb6Qty_S",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 11855,
+          "decodedBytes": 55871,
+          "wireEstimate": 11855
+        },
+        {
+          "url": "/_next/static/chunks/app/page-8cec1f8a7ef1045b.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1693,
+          "decodedBytes": 4878,
+          "wireEstimate": 1693
+        },
+        {
+          "url": "/_next/static/chunks/app/login/page-23ca163f5fc9cc81.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 2181,
+          "decodedBytes": 6355,
+          "wireEstimate": 2181
+        },
+        {
+          "url": "/_next/static/chunks/app/register/page-f0694b31f647f22c.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 2305,
+          "decodedBytes": 6786,
+          "wireEstimate": 2305
+        },
+        {
+          "url": "/_next/static/chunks/app/assembly/page-857ba2b8bffaa261.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1675,
+          "decodedBytes": 4830,
+          "wireEstimate": 1675
+        }
+      ]
+    },
+    {
+      "route": "/politicians/sera-vollen",
+      "mode": "cold",
+      "url": "http://127.0.0.1:3012/politicians/sera-vollen",
+      "requestCount": 22,
+      "totalWireBytes": 203944,
+      "totalDecodedBytes": 629803,
+      "byType": {
+        "document": {
+          "wire": 2942,
+          "decoded": 10522,
+          "count": 1
+        },
+        "script": {
+          "wire": 126112,
+          "decoded": 463389,
+          "count": 11
+        },
+        "stylesheet": {
+          "wire": 2653,
+          "decoded": 12440,
+          "count": 1
+        },
+        "font": {
+          "wire": 52885,
+          "decoded": 52896,
+          "count": 3
+        },
+        "fetch": {
+          "wire": 19352,
+          "decoded": 90556,
+          "count": 6
+        }
+      },
+      "byBucket": {
+        "document": {
+          "wire": 2942,
+          "decoded": 10522,
+          "count": 1
+        },
+        "javascript": {
+          "wire": 126112,
+          "decoded": 463389,
+          "count": 11
+        },
+        "css": {
+          "wire": 2653,
+          "decoded": 12440,
+          "count": 1
+        },
+        "fonts": {
+          "wire": 52885,
+          "decoded": 52896,
+          "count": 3
+        },
+        "other": {
+          "wire": 19352,
+          "decoded": 90556,
+          "count": 6
+        }
+      },
+      "fontCount": 3,
+      "fontWireBytes": 52885,
+      "fontUrls": [
+        {
+          "url": "/fonts/source-sans-3-latin-400.woff2",
+          "wire": 15693,
+          "enc": "br"
+        },
+        {
+          "url": "/fonts/source-serif-4-latin-600.woff2",
+          "wire": 21529,
+          "enc": "br"
+        },
+        {
+          "url": "/fonts/source-sans-3-latin-600.woff2",
+          "wire": 15663,
+          "enc": "br"
+        }
+      ],
+      "imageCount": 0,
+      "imageWireBytes": 0,
+      "sampleResources": [
+        {
+          "url": "/politicians/sera-vollen",
+          "type": "document",
+          "bucket": "document",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 2942,
+          "decodedBytes": 10522,
+          "wireEstimate": 2942
+        },
+        {
+          "url": "/_next/static/chunks/webpack-932a33f8fddc28c5.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1671,
+          "decodedBytes": 3483,
+          "wireEstimate": 1671
+        },
+        {
+          "url": "/_next/static/css/0567d86c2d82c128.css",
+          "type": "stylesheet",
+          "bucket": "css",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 2653,
+          "decodedBytes": 12440,
+          "wireEstimate": 2653
+        },
+        {
+          "url": "/_next/static/chunks/main-app-f57bd3d1bfad6094.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 202,
+          "decodedBytes": 554,
+          "wireEstimate": 202
+        },
+        {
+          "url": "/_next/static/chunks/276-ed9ed6dd2d280940.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 3346,
+          "decodedBytes": 8795,
+          "wireEstimate": 3346
+        },
+        {
+          "url": "/_next/static/chunks/app/politicians/%5Bslug%5D/page-2ffcaa6ff873bc5f.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 2250,
+          "decodedBytes": 6640,
+          "wireEstimate": 2250
+        },
+        {
+          "url": "/fonts/source-sans-3-latin-400.woff2",
+          "type": "font",
+          "bucket": "fonts",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 15693,
+          "decodedBytes": 15696,
+          "wireEstimate": 15693
+        },
+        {
+          "url": "/fonts/source-serif-4-latin-600.woff2",
+          "type": "font",
+          "bucket": "fonts",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 21529,
+          "decodedBytes": 21532,
+          "wireEstimate": 21529
+        },
+        {
+          "url": "/_next/static/chunks/0-d477da4e7212b935.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 42326,
+          "decodedBytes": 174123,
+          "wireEstimate": 42326
+        },
+        {
+          "url": "/fonts/source-sans-3-latin-600.woff2",
+          "type": "font",
+          "bucket": "fonts",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 15663,
+          "decodedBytes": 15668,
+          "wireEstimate": 15663
+        },
+        {
+          "url": "/_next/static/chunks/e64953ca-9bc46569c7b795bf.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 51484,
+          "decodedBytes": 173019,
+          "wireEstimate": 51484
+        },
+        {
+          "url": "/?_rsc=Bddsqwn4JSS-vS7r",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 2011,
+          "decodedBytes": 6638,
+          "wireEstimate": 2011
+        },
+        {
+          "url": "/login?_rsc=Bddsqwn4JSS-vS7r",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1348,
+          "decodedBytes": 3863,
+          "wireEstimate": 1348
+        },
+        {
+          "url": "/register?_rsc=Bddsqwn4JSS-vS7r",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1375,
+          "decodedBytes": 3924,
+          "wireEstimate": 1375
+        },
+        {
+          "url": "/elections?_rsc=Bddsqwn4JSS-vS7r",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 2656,
+          "decodedBytes": 20128,
+          "wireEstimate": 2656
+        },
+        {
+          "url": "/assembly?_rsc=Bddsqwn4JSS-vS7r",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 11855,
+          "decodedBytes": 55871,
+          "wireEstimate": 11855
+        },
+        {
+          "url": "/agenda?_rsc=Bddsqwn4JSS-vS7r",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 107,
+          "decodedBytes": 132,
+          "wireEstimate": 107
+        },
+        {
+          "url": "/_next/static/chunks/app/page-8cec1f8a7ef1045b.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1693,
+          "decodedBytes": 4878,
+          "wireEstimate": 1693
+        },
+        {
+          "url": "/_next/static/chunks/app/login/page-23ca163f5fc9cc81.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 2181,
+          "decodedBytes": 6355,
+          "wireEstimate": 2181
+        },
+        {
+          "url": "/_next/static/chunks/app/register/page-f0694b31f647f22c.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 2305,
+          "decodedBytes": 6786,
+          "wireEstimate": 2305
+        },
+        {
+          "url": "/_next/static/chunks/app/assembly/page-857ba2b8bffaa261.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1675,
+          "decodedBytes": 4830,
+          "wireEstimate": 1675
+        },
+        {
+          "url": "/_next/static/chunks/app/elections/page-20ea6ff9e39024d5.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 16979,
+          "decodedBytes": 73926,
+          "wireEstimate": 16979
+        }
+      ]
+    },
+    {
+      "route": "/assembly",
+      "mode": "warm-from-home",
+      "url": "http://127.0.0.1:3012/assembly",
+      "requestCount": 19,
+      "totalWireBytes": 203121,
+      "totalDecodedBytes": 670126,
+      "byType": {
+        "stylesheet": {
+          "wire": 2653,
+          "decoded": 12440,
+          "count": 1
+        },
+        "script": {
+          "wire": 123862,
+          "decoded": 456749,
+          "count": 10
+        },
+        "document": {
+          "wire": 16331,
+          "decoded": 113488,
+          "count": 1
+        },
+        "font": {
+          "wire": 52885,
+          "decoded": 52896,
+          "count": 3
+        },
+        "fetch": {
+          "wire": 7390,
+          "decoded": 34553,
+          "count": 4
+        }
+      },
+      "byBucket": {
+        "css": {
+          "wire": 2653,
+          "decoded": 12440,
+          "count": 1
+        },
+        "javascript": {
+          "wire": 123862,
+          "decoded": 456749,
+          "count": 10
+        },
+        "document": {
+          "wire": 16331,
+          "decoded": 113488,
+          "count": 1
+        },
+        "fonts": {
+          "wire": 52885,
+          "decoded": 52896,
+          "count": 3
+        },
+        "other": {
+          "wire": 7390,
+          "decoded": 34553,
+          "count": 4
+        }
+      },
+      "fontCount": 3,
+      "fontWireBytes": 52885,
+      "fontUrls": [
+        {
+          "url": "/fonts/source-serif-4-latin-600.woff2",
+          "wire": 21529,
+          "enc": "br"
+        },
+        {
+          "url": "/fonts/source-sans-3-latin-600.woff2",
+          "wire": 15663,
+          "enc": "br"
+        },
+        {
+          "url": "/fonts/source-sans-3-latin-400.woff2",
+          "wire": 15693,
+          "enc": "br"
+        }
+      ],
+      "imageCount": 0,
+      "imageWireBytes": 0,
+      "sampleResources": [
+        {
+          "url": "/_next/static/css/0567d86c2d82c128.css",
+          "type": "stylesheet",
+          "bucket": "css",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 2653,
+          "decodedBytes": 12440,
+          "wireEstimate": 2653
+        },
+        {
+          "url": "/_next/static/chunks/webpack-932a33f8fddc28c5.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1671,
+          "decodedBytes": 3483,
+          "wireEstimate": 1671
+        },
+        {
+          "url": "/assembly",
+          "type": "document",
+          "bucket": "document",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 16331,
+          "decodedBytes": 113488,
+          "wireEstimate": 16331
+        },
+        {
+          "url": "/_next/static/chunks/e64953ca-9bc46569c7b795bf.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 51484,
+          "decodedBytes": 173019,
+          "wireEstimate": 51484
+        },
+        {
+          "url": "/_next/static/chunks/0-d477da4e7212b935.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 42326,
+          "decodedBytes": 174123,
+          "wireEstimate": 42326
+        },
+        {
+          "url": "/_next/static/chunks/main-app-f57bd3d1bfad6094.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 202,
+          "decodedBytes": 554,
+          "wireEstimate": 202
+        },
+        {
+          "url": "/_next/static/chunks/276-ed9ed6dd2d280940.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 3346,
+          "decodedBytes": 8795,
+          "wireEstimate": 3346
+        },
+        {
+          "url": "/_next/static/chunks/app/assembly/page-857ba2b8bffaa261.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1675,
+          "decodedBytes": 4830,
+          "wireEstimate": 1675
+        },
+        {
+          "url": "/fonts/source-serif-4-latin-600.woff2",
+          "type": "font",
+          "bucket": "fonts",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 21529,
+          "decodedBytes": 21532,
+          "wireEstimate": 21529
+        },
+        {
+          "url": "/fonts/source-sans-3-latin-600.woff2",
+          "type": "font",
+          "bucket": "fonts",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 15663,
+          "decodedBytes": 15668,
+          "wireEstimate": 15663
+        },
+        {
+          "url": "/fonts/source-sans-3-latin-400.woff2",
+          "type": "font",
+          "bucket": "fonts",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 15693,
+          "decodedBytes": 15696,
+          "wireEstimate": 15693
+        },
+        {
+          "url": "/?_rsc=l-hniB43Zb3RGES7",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 2011,
+          "decodedBytes": 6638,
+          "wireEstimate": 2011
+        },
+        {
+          "url": "/_next/static/chunks/app/page-8cec1f8a7ef1045b.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1693,
+          "decodedBytes": 4878,
+          "wireEstimate": 1693
+        },
+        {
+          "url": "/login?_rsc=l-hniB43Zb3RGES7",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1348,
+          "decodedBytes": 3863,
+          "wireEstimate": 1348
+        },
+        {
+          "url": "/_next/static/chunks/app/login/page-23ca163f5fc9cc81.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 2181,
+          "decodedBytes": 6355,
+          "wireEstimate": 2181
+        },
+        {
+          "url": "/register?_rsc=l-hniB43Zb3RGES7",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 1375,
+          "decodedBytes": 3924,
+          "wireEstimate": 1375
+        },
+        {
+          "url": "/_next/static/chunks/app/register/page-f0694b31f647f22c.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 2305,
+          "decodedBytes": 6786,
+          "wireEstimate": 2305
+        },
+        {
+          "url": "/elections?_rsc=l-hniB43Zb3RGES7",
+          "type": "fetch",
+          "bucket": "other",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 2656,
+          "decodedBytes": 20128,
+          "wireEstimate": 2656
+        },
+        {
+          "url": "/_next/static/chunks/app/elections/page-20ea6ff9e39024d5.js",
+          "type": "script",
+          "bucket": "javascript",
+          "status": 200,
+          "encoding": "br",
+          "contentLength": 16979,
+          "decodedBytes": 73926,
+          "wireEstimate": 16979
+        }
+      ]
+    }
+  ],
+  "idleBrowserRequests": []
+}

@@ -1,0 +1,2471 @@
+{
+  "capturedAt": "2026-12-12T02:43:04.295Z",
+  "base": "http://127.0.0.1:3010",
+  "screenshots": [
+    {
+      "label": "home-desktop-1440x900",
+      "file": "docs\\qa\\phase1\\home-desktop-1440x900.png",
+      "ok": true,
+      "viewport": "desktop-1440x900"
+    },
+    {
+      "label": "login-desktop-1440x900",
+      "file": "docs\\qa\\phase1\\login-desktop-1440x900.png",
+      "ok": true,
+      "viewport": "desktop-1440x900"
+    },
+    {
+      "label": "register-desktop-1440x900",
+      "file": "docs\\qa\\phase1\\register-desktop-1440x900.png",
+      "ok": true,
+      "viewport": "desktop-1440x900"
+    },
+    {
+      "label": "assembly-desktop-1440x900",
+      "file": "docs\\qa\\phase1\\assembly-desktop-1440x900.png",
+      "ok": true,
+      "viewport": "desktop-1440x900"
+    },
+    {
+      "label": "elections-desktop-1440x900",
+      "file": "docs\\qa\\phase1\\elections-desktop-1440x900.png",
+      "ok": true,
+      "viewport": "desktop-1440x900"
+    },
+    {
+      "label": "home-tablet-1024x768",
+      "file": "docs\\qa\\phase1\\home-tablet-1024x768.png",
+      "ok": true,
+      "viewport": "tablet-1024x768"
+    },
+    {
+      "label": "login-tablet-1024x768",
+      "file": "docs\\qa\\phase1\\login-tablet-1024x768.png",
+      "ok": true,
+      "viewport": "tablet-1024x768"
+    },
+    {
+      "label": "register-tablet-1024x768",
+      "file": "docs\\qa\\phase1\\register-tablet-1024x768.png",
+      "ok": true,
+      "viewport": "tablet-1024x768"
+    },
+    {
+      "label": "assembly-tablet-1024x768",
+      "file": "docs\\qa\\phase1\\assembly-tablet-1024x768.png",
+      "ok": true,
+      "viewport": "tablet-1024x768"
+    },
+    {
+      "label": "elections-tablet-1024x768",
+      "file": "docs\\qa\\phase1\\elections-tablet-1024x768.png",
+      "ok": true,
+      "viewport": "tablet-1024x768"
+    },
+    {
+      "label": "home-tablet-834x1194",
+      "file": "docs\\qa\\phase1\\home-tablet-834x1194.png",
+      "ok": true,
+      "viewport": "tablet-834x1194"
+    },
+    {
+      "label": "login-tablet-834x1194",
+      "file": "docs\\qa\\phase1\\login-tablet-834x1194.png",
+      "ok": true,
+      "viewport": "tablet-834x1194"
+    },
+    {
+      "label": "register-tablet-834x1194",
+      "file": "docs\\qa\\phase1\\register-tablet-834x1194.png",
+      "ok": true,
+      "viewport": "tablet-834x1194"
+    },
+    {
+      "label": "assembly-tablet-834x1194",
+      "file": "docs\\qa\\phase1\\assembly-tablet-834x1194.png",
+      "ok": true,
+      "viewport": "tablet-834x1194"
+    },
+    {
+      "label": "elections-tablet-834x1194",
+      "file": "docs\\qa\\phase1\\elections-tablet-834x1194.png",
+      "ok": true,
+      "viewport": "tablet-834x1194"
+    },
+    {
+      "label": "home-mobile-390x844",
+      "file": "docs\\qa\\phase1\\home-mobile-390x844.png",
+      "ok": true,
+      "viewport": "mobile-390x844"
+    },
+    {
+      "label": "login-mobile-390x844",
+      "file": "docs\\qa\\phase1\\login-mobile-390x844.png",
+      "ok": true,
+      "viewport": "mobile-390x844"
+    },
+    {
+      "label": "register-mobile-390x844",
+      "file": "docs\\qa\\phase1\\register-mobile-390x844.png",
+      "ok": true,
+      "viewport": "mobile-390x844"
+    },
+    {
+      "label": "assembly-mobile-390x844",
+      "file": "docs\\qa\\phase1\\assembly-mobile-390x844.png",
+      "ok": true,
+      "viewport": "mobile-390x844"
+    },
+    {
+      "label": "elections-mobile-390x844",
+      "file": "docs\\qa\\phase1\\elections-mobile-390x844.png",
+      "ok": true,
+      "viewport": "mobile-390x844"
+    },
+    {
+      "label": "home-nav-open-mobile-390x844",
+      "file": "docs\\qa\\phase1\\home-nav-open-mobile-390x844.png",
+      "ok": true
+    },
+    {
+      "label": "home-mobile-360x800",
+      "file": "docs\\qa\\phase1\\home-mobile-360x800.png",
+      "ok": true,
+      "viewport": "mobile-360x800"
+    },
+    {
+      "label": "login-mobile-360x800",
+      "file": "docs\\qa\\phase1\\login-mobile-360x800.png",
+      "ok": true,
+      "viewport": "mobile-360x800"
+    },
+    {
+      "label": "register-mobile-360x800",
+      "file": "docs\\qa\\phase1\\register-mobile-360x800.png",
+      "ok": true,
+      "viewport": "mobile-360x800"
+    },
+    {
+      "label": "assembly-mobile-360x800",
+      "file": "docs\\qa\\phase1\\assembly-mobile-360x800.png",
+      "ok": true,
+      "viewport": "mobile-360x800"
+    },
+    {
+      "label": "elections-mobile-360x800",
+      "file": "docs\\qa\\phase1\\elections-mobile-360x800.png",
+      "ok": true,
+      "viewport": "mobile-360x800"
+    },
+    {
+      "label": "home-nav-open-mobile-360x800",
+      "file": "docs\\qa\\phase1\\home-nav-open-mobile-360x800.png",
+      "ok": true
+    },
+    {
+      "label": "npc-sera-vollen",
+      "file": "docs\\qa\\phase1\\npc-sera-vollen-desktop-1440x900.png",
+      "ok": true
+    }
+  ],
+  "transfers": [
+    {
+      "label": "home-desktop-1440x900",
+      "url": "http://127.0.0.1:3010/",
+      "requestCount": 9,
+      "totalBodyBytes": 8668262,
+      "byType": {
+        "document": 28653,
+        "stylesheet": 14534,
+        "font": 151232,
+        "script": 8473843
+      },
+      "responses": [
+        {
+          "url": "http://127.0.0.1:3010/",
+          "status": 200,
+          "resourceType": "document",
+          "encoded": null,
+          "body": 28653,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/css/app/layout.css?v=1797043388357",
+          "status": 200,
+          "resourceType": "stylesheet",
+          "encoded": null,
+          "body": 14534,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/fonts/source-serif-4.woff2",
+          "status": 200,
+          "resourceType": "font",
+          "encoded": 122360,
+          "body": 122360,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/webpack.js?v=1797043388357",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 140816,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/app-pages-internals.js",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 280537,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/fonts/source-sans-3.woff2",
+          "status": 200,
+          "resourceType": "font",
+          "encoded": 28872,
+          "body": 28872,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/app/page.js",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 273470,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/main-app.js?v=1797043388357",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 7771920,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/_app-pages-browser_node_modules_pnpm_next_15_5_29__types_node_20_19_43_react-dom_19_1_0_react-ba6499.js",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 7100,
+          "fromCache": false
+        }
+      ],
+      "viewport": "desktop-1440x900"
+    },
+    {
+      "label": "login-desktop-1440x900",
+      "url": "http://127.0.0.1:3010/login",
+      "requestCount": 10,
+      "totalBodyBytes": 8522471,
+      "byType": {
+        "fetch": 31,
+        "document": 16645,
+        "stylesheet": 14534,
+        "script": 8491261,
+        "font": 0
+      },
+      "responses": [
+        {
+          "url": "http://127.0.0.1:3010/_next/static/webpack/89af4662543b0c8a.webpack.hot-update.json",
+          "status": 200,
+          "resourceType": "fetch",
+          "encoded": 31,
+          "body": 31,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/login",
+          "status": 200,
+          "resourceType": "document",
+          "encoded": null,
+          "body": 16645,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/css/app/layout.css?v=1797043390099",
+          "status": 200,
+          "resourceType": "stylesheet",
+          "encoded": null,
+          "body": 14534,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/webpack.js?v=1797043390099",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 140816,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/fonts/source-serif-4.woff2",
+          "status": 304,
+          "resourceType": "font",
+          "encoded": null,
+          "body": 0,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/fonts/source-sans-3.woff2",
+          "status": 304,
+          "resourceType": "font",
+          "encoded": null,
+          "body": 0,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/app-pages-internals.js",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 280537,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/app/login/page.js",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 290888,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/main-app.js?v=1797043390099",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 7771920,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/_app-pages-browser_node_modules_pnpm_next_15_5_29__types_node_20_19_43_react-dom_19_1_0_react-ba6499.js",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 7100,
+          "fromCache": false
+        }
+      ],
+      "viewport": "desktop-1440x900"
+    },
+    {
+      "label": "register-desktop-1440x900",
+      "url": "http://127.0.0.1:3010/register",
+      "requestCount": 10,
+      "totalBodyBytes": 8526394,
+      "byType": {
+        "fetch": 31,
+        "stylesheet": 14534,
+        "document": 17073,
+        "script": 8494756,
+        "font": 0
+      },
+      "responses": [
+        {
+          "url": "http://127.0.0.1:3010/_next/static/webpack/11db28092b4a4da8.webpack.hot-update.json",
+          "status": 200,
+          "resourceType": "fetch",
+          "encoded": 31,
+          "body": 31,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/css/app/layout.css?v=1797043391598",
+          "status": 200,
+          "resourceType": "stylesheet",
+          "encoded": null,
+          "body": 14534,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/register",
+          "status": 200,
+          "resourceType": "document",
+          "encoded": null,
+          "body": 17073,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/webpack.js?v=1797043391598",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 140816,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/fonts/source-serif-4.woff2",
+          "status": 304,
+          "resourceType": "font",
+          "encoded": null,
+          "body": 0,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/fonts/source-sans-3.woff2",
+          "status": 304,
+          "resourceType": "font",
+          "encoded": null,
+          "body": 0,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/app-pages-internals.js",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 280537,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/app/register/page.js",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 294383,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/main-app.js?v=1797043391598",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 7771920,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/_app-pages-browser_node_modules_pnpm_next_15_5_29__types_node_20_19_43_react-dom_19_1_0_react-ba6499.js",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 7100,
+          "fromCache": false
+        }
+      ],
+      "viewport": "desktop-1440x900"
+    },
+    {
+      "label": "assembly-desktop-1440x900",
+      "url": "http://127.0.0.1:3010/assembly",
+      "requestCount": 10,
+      "totalBodyBytes": 8728912,
+      "byType": {
+        "fetch": 31,
+        "font": 0,
+        "stylesheet": 14534,
+        "script": 8470286,
+        "document": 244061
+      },
+      "responses": [
+        {
+          "url": "http://127.0.0.1:3010/_next/static/webpack/e1897a665bed28cb.webpack.hot-update.json",
+          "status": 200,
+          "resourceType": "fetch",
+          "encoded": 31,
+          "body": 31,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/fonts/source-serif-4.woff2",
+          "status": 304,
+          "resourceType": "font",
+          "encoded": null,
+          "body": 0,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/fonts/source-sans-3.woff2",
+          "status": 304,
+          "resourceType": "font",
+          "encoded": null,
+          "body": 0,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/css/app/layout.css?v=1797043393068",
+          "status": 200,
+          "resourceType": "stylesheet",
+          "encoded": null,
+          "body": 14534,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/webpack.js?v=1797043393068",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 140816,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/app/assembly/page.js",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 269913,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/app-pages-internals.js",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 280537,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/assembly",
+          "status": 200,
+          "resourceType": "document",
+          "encoded": null,
+          "body": 244061,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/main-app.js?v=1797043393068",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 7771920,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/_app-pages-browser_node_modules_pnpm_next_15_5_29__types_node_20_19_43_react-dom_19_1_0_react-ba6499.js",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 7100,
+          "fromCache": false
+        }
+      ],
+      "viewport": "desktop-1440x900"
+    },
+    {
+      "label": "elections-desktop-1440x900",
+      "url": "http://127.0.0.1:3010/elections",
+      "requestCount": 10,
+      "totalBodyBytes": 8696864,
+      "byType": {
+        "fetch": 31,
+        "font": 0,
+        "stylesheet": 14534,
+        "script": 8551166,
+        "document": 131133
+      },
+      "responses": [
+        {
+          "url": "http://127.0.0.1:3010/_next/static/webpack/8ef0c57fb964e19f.webpack.hot-update.json",
+          "status": 200,
+          "resourceType": "fetch",
+          "encoded": 31,
+          "body": 31,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/fonts/source-serif-4.woff2",
+          "status": 304,
+          "resourceType": "font",
+          "encoded": null,
+          "body": 0,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/css/app/layout.css?v=1797043394632",
+          "status": 200,
+          "resourceType": "stylesheet",
+          "encoded": null,
+          "body": 14534,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/fonts/source-sans-3.woff2",
+          "status": 304,
+          "resourceType": "font",
+          "encoded": null,
+          "body": 0,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/webpack.js?v=1797043394632",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 140816,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/app-pages-internals.js",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 280537,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/app/elections/page.js",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 350793,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/elections",
+          "status": 200,
+          "resourceType": "document",
+          "encoded": null,
+          "body": 131133,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/main-app.js?v=1797043394632",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 7771920,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/_app-pages-browser_node_modules_pnpm_next_15_5_29__types_node_20_19_43_react-dom_19_1_0_react-ba6499.js",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 7100,
+          "fromCache": false
+        }
+      ],
+      "viewport": "desktop-1440x900"
+    },
+    {
+      "label": "home-tablet-1024x768",
+      "url": "http://127.0.0.1:3010/",
+      "requestCount": 9,
+      "totalBodyBytes": 8668262,
+      "byType": {
+        "document": 28653,
+        "stylesheet": 14534,
+        "script": 8473843,
+        "font": 151232
+      },
+      "responses": [
+        {
+          "url": "http://127.0.0.1:3010/",
+          "status": 200,
+          "resourceType": "document",
+          "encoded": null,
+          "body": 28653,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/css/app/layout.css?v=1797043395951",
+          "status": 200,
+          "resourceType": "stylesheet",
+          "encoded": null,
+          "body": 14534,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/app/page.js",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 273470,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/fonts/source-serif-4.woff2",
+          "status": 200,
+          "resourceType": "font",
+          "encoded": 122360,
+          "body": 122360,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/fonts/source-sans-3.woff2",
+          "status": 200,
+          "resourceType": "font",
+          "encoded": 28872,
+          "body": 28872,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/webpack.js?v=1797043395951",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 140816,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/app-pages-internals.js",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 280537,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/main-app.js?v=1797043395951",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 7771920,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/_app-pages-browser_node_modules_pnpm_next_15_5_29__types_node_20_19_43_react-dom_19_1_0_react-ba6499.js",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 7100,
+          "fromCache": false
+        }
+      ],
+      "viewport": "tablet-1024x768"
+    },
+    {
+      "label": "login-tablet-1024x768",
+      "url": "http://127.0.0.1:3010/login",
+      "requestCount": 9,
+      "totalBodyBytes": 8522440,
+      "byType": {
+        "document": 16645,
+        "stylesheet": 14534,
+        "font": 0,
+        "script": 8491261
+      },
+      "responses": [
+        {
+          "url": "http://127.0.0.1:3010/login",
+          "status": 200,
+          "resourceType": "document",
+          "encoded": null,
+          "body": 16645,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/css/app/layout.css?v=1797043397048",
+          "status": 200,
+          "resourceType": "stylesheet",
+          "encoded": null,
+          "body": 14534,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/fonts/source-serif-4.woff2",
+          "status": 304,
+          "resourceType": "font",
+          "encoded": null,
+          "body": 0,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/fonts/source-sans-3.woff2",
+          "status": 304,
+          "resourceType": "font",
+          "encoded": null,
+          "body": 0,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/webpack.js?v=1797043397048",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 140816,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/app/login/page.js",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 290888,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/app-pages-internals.js",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 280537,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/main-app.js?v=1797043397048",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 7771920,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/_app-pages-browser_node_modules_pnpm_next_15_5_29__types_node_20_19_43_react-dom_19_1_0_react-ba6499.js",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 7100,
+          "fromCache": false
+        }
+      ],
+      "viewport": "tablet-1024x768"
+    },
+    {
+      "label": "register-tablet-1024x768",
+      "url": "http://127.0.0.1:3010/register",
+      "requestCount": 9,
+      "totalBodyBytes": 8526362,
+      "byType": {
+        "font": 0,
+        "stylesheet": 14534,
+        "document": 17072,
+        "script": 8494756
+      },
+      "responses": [
+        {
+          "url": "http://127.0.0.1:3010/fonts/source-serif-4.woff2",
+          "status": 304,
+          "resourceType": "font",
+          "encoded": null,
+          "body": 0,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/css/app/layout.css?v=1797043398062",
+          "status": 200,
+          "resourceType": "stylesheet",
+          "encoded": null,
+          "body": 14534,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/fonts/source-sans-3.woff2",
+          "status": 304,
+          "resourceType": "font",
+          "encoded": null,
+          "body": 0,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/register",
+          "status": 200,
+          "resourceType": "document",
+          "encoded": null,
+          "body": 17072,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/webpack.js?v=1797043398062",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 140816,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/app-pages-internals.js",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 280537,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/app/register/page.js",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 294383,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/main-app.js?v=1797043398062",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 7771920,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/_app-pages-browser_node_modules_pnpm_next_15_5_29__types_node_20_19_43_react-dom_19_1_0_react-ba6499.js",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 7100,
+          "fromCache": false
+        }
+      ],
+      "viewport": "tablet-1024x768"
+    },
+    {
+      "label": "assembly-tablet-1024x768",
+      "url": "http://127.0.0.1:3010/assembly",
+      "requestCount": 9,
+      "totalBodyBytes": 8728880,
+      "byType": {
+        "font": 0,
+        "stylesheet": 14534,
+        "script": 8470286,
+        "document": 244060
+      },
+      "responses": [
+        {
+          "url": "http://127.0.0.1:3010/fonts/source-serif-4.woff2",
+          "status": 304,
+          "resourceType": "font",
+          "encoded": null,
+          "body": 0,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/fonts/source-sans-3.woff2",
+          "status": 304,
+          "resourceType": "font",
+          "encoded": null,
+          "body": 0,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/css/app/layout.css?v=1797043399094",
+          "status": 200,
+          "resourceType": "stylesheet",
+          "encoded": null,
+          "body": 14534,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/webpack.js?v=1797043399094",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 140816,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/app-pages-internals.js",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 280537,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/app/assembly/page.js",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 269913,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/assembly",
+          "status": 200,
+          "resourceType": "document",
+          "encoded": null,
+          "body": 244060,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/main-app.js?v=1797043399094",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 7771920,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/_app-pages-browser_node_modules_pnpm_next_15_5_29__types_node_20_19_43_react-dom_19_1_0_react-ba6499.js",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 7100,
+          "fromCache": false
+        }
+      ],
+      "viewport": "tablet-1024x768"
+    },
+    {
+      "label": "elections-tablet-1024x768",
+      "url": "http://127.0.0.1:3010/elections",
+      "requestCount": 9,
+      "totalBodyBytes": 8696833,
+      "byType": {
+        "font": 0,
+        "stylesheet": 14534,
+        "script": 8551166,
+        "document": 131133
+      },
+      "responses": [
+        {
+          "url": "http://127.0.0.1:3010/fonts/source-serif-4.woff2",
+          "status": 304,
+          "resourceType": "font",
+          "encoded": null,
+          "body": 0,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/fonts/source-sans-3.woff2",
+          "status": 304,
+          "resourceType": "font",
+          "encoded": null,
+          "body": 0,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/css/app/layout.css?v=1797043400321",
+          "status": 200,
+          "resourceType": "stylesheet",
+          "encoded": null,
+          "body": 14534,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/webpack.js?v=1797043400321",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 140816,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/app-pages-internals.js",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 280537,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/app/elections/page.js",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 350793,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/elections",
+          "status": 200,
+          "resourceType": "document",
+          "encoded": null,
+          "body": 131133,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/main-app.js?v=1797043400321",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 7771920,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/_app-pages-browser_node_modules_pnpm_next_15_5_29__types_node_20_19_43_react-dom_19_1_0_react-ba6499.js",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 7100,
+          "fromCache": false
+        }
+      ],
+      "viewport": "tablet-1024x768"
+    },
+    {
+      "label": "home-tablet-834x1194",
+      "url": "http://127.0.0.1:3010/",
+      "requestCount": 9,
+      "totalBodyBytes": 8668261,
+      "byType": {
+        "document": 28652,
+        "stylesheet": 14534,
+        "script": 8473843,
+        "font": 151232
+      },
+      "responses": [
+        {
+          "url": "http://127.0.0.1:3010/",
+          "status": 200,
+          "resourceType": "document",
+          "encoded": null,
+          "body": 28652,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/css/app/layout.css?v=1797043401548",
+          "status": 200,
+          "resourceType": "stylesheet",
+          "encoded": null,
+          "body": 14534,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/webpack.js?v=1797043401548",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 140816,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/app/page.js",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 273470,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/fonts/source-serif-4.woff2",
+          "status": 200,
+          "resourceType": "font",
+          "encoded": 122360,
+          "body": 122360,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/fonts/source-sans-3.woff2",
+          "status": 200,
+          "resourceType": "font",
+          "encoded": 28872,
+          "body": 28872,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/app-pages-internals.js",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 280537,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/main-app.js?v=1797043401548",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 7771920,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/_app-pages-browser_node_modules_pnpm_next_15_5_29__types_node_20_19_43_react-dom_19_1_0_react-ba6499.js",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 7100,
+          "fromCache": false
+        }
+      ],
+      "viewport": "tablet-834x1194"
+    },
+    {
+      "label": "login-tablet-834x1194",
+      "url": "http://127.0.0.1:3010/login",
+      "requestCount": 9,
+      "totalBodyBytes": 8522440,
+      "byType": {
+        "stylesheet": 14534,
+        "document": 16645,
+        "font": 0,
+        "script": 8491261
+      },
+      "responses": [
+        {
+          "url": "http://127.0.0.1:3010/_next/static/css/app/layout.css?v=1797043402579",
+          "status": 200,
+          "resourceType": "stylesheet",
+          "encoded": null,
+          "body": 14534,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/login",
+          "status": 200,
+          "resourceType": "document",
+          "encoded": null,
+          "body": 16645,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/fonts/source-serif-4.woff2",
+          "status": 304,
+          "resourceType": "font",
+          "encoded": null,
+          "body": 0,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/fonts/source-sans-3.woff2",
+          "status": 304,
+          "resourceType": "font",
+          "encoded": null,
+          "body": 0,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/webpack.js?v=1797043402579",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 140816,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/app/login/page.js",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 290888,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/app-pages-internals.js",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 280537,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/main-app.js?v=1797043402579",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 7771920,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/_app-pages-browser_node_modules_pnpm_next_15_5_29__types_node_20_19_43_react-dom_19_1_0_react-ba6499.js",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 7100,
+          "fromCache": false
+        }
+      ],
+      "viewport": "tablet-834x1194"
+    },
+    {
+      "label": "register-tablet-834x1194",
+      "url": "http://127.0.0.1:3010/register",
+      "requestCount": 9,
+      "totalBodyBytes": 8526362,
+      "byType": {
+        "document": 17072,
+        "stylesheet": 14534,
+        "font": 0,
+        "script": 8494756
+      },
+      "responses": [
+        {
+          "url": "http://127.0.0.1:3010/register",
+          "status": 200,
+          "resourceType": "document",
+          "encoded": null,
+          "body": 17072,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/css/app/layout.css?v=1797043403601",
+          "status": 200,
+          "resourceType": "stylesheet",
+          "encoded": null,
+          "body": 14534,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/fonts/source-serif-4.woff2",
+          "status": 304,
+          "resourceType": "font",
+          "encoded": null,
+          "body": 0,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/fonts/source-sans-3.woff2",
+          "status": 304,
+          "resourceType": "font",
+          "encoded": null,
+          "body": 0,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/webpack.js?v=1797043403601",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 140816,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/app-pages-internals.js",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 280537,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/app/register/page.js",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 294383,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/main-app.js?v=1797043403601",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 7771920,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/_app-pages-browser_node_modules_pnpm_next_15_5_29__types_node_20_19_43_react-dom_19_1_0_react-ba6499.js",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 7100,
+          "fromCache": false
+        }
+      ],
+      "viewport": "tablet-834x1194"
+    },
+    {
+      "label": "assembly-tablet-834x1194",
+      "url": "http://127.0.0.1:3010/assembly",
+      "requestCount": 9,
+      "totalBodyBytes": 8728881,
+      "byType": {
+        "font": 0,
+        "stylesheet": 14534,
+        "script": 8470286,
+        "document": 244061
+      },
+      "responses": [
+        {
+          "url": "http://127.0.0.1:3010/fonts/source-serif-4.woff2",
+          "status": 304,
+          "resourceType": "font",
+          "encoded": null,
+          "body": 0,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/css/app/layout.css?v=1797043404635",
+          "status": 200,
+          "resourceType": "stylesheet",
+          "encoded": null,
+          "body": 14534,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/fonts/source-sans-3.woff2",
+          "status": 304,
+          "resourceType": "font",
+          "encoded": null,
+          "body": 0,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/webpack.js?v=1797043404635",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 140816,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/app/assembly/page.js",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 269913,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/app-pages-internals.js",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 280537,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/assembly",
+          "status": 200,
+          "resourceType": "document",
+          "encoded": null,
+          "body": 244061,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/main-app.js?v=1797043404635",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 7771920,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/_app-pages-browser_node_modules_pnpm_next_15_5_29__types_node_20_19_43_react-dom_19_1_0_react-ba6499.js",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 7100,
+          "fromCache": false
+        }
+      ],
+      "viewport": "tablet-834x1194"
+    },
+    {
+      "label": "elections-tablet-834x1194",
+      "url": "http://127.0.0.1:3010/elections",
+      "requestCount": 9,
+      "totalBodyBytes": 8696833,
+      "byType": {
+        "font": 0,
+        "stylesheet": 14534,
+        "script": 8551166,
+        "document": 131133
+      },
+      "responses": [
+        {
+          "url": "http://127.0.0.1:3010/fonts/source-serif-4.woff2",
+          "status": 304,
+          "resourceType": "font",
+          "encoded": null,
+          "body": 0,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/fonts/source-sans-3.woff2",
+          "status": 304,
+          "resourceType": "font",
+          "encoded": null,
+          "body": 0,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/css/app/layout.css?v=1797043405794",
+          "status": 200,
+          "resourceType": "stylesheet",
+          "encoded": null,
+          "body": 14534,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/webpack.js?v=1797043405794",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 140816,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/app-pages-internals.js",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 280537,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/elections",
+          "status": 200,
+          "resourceType": "document",
+          "encoded": null,
+          "body": 131133,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/app/elections/page.js",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 350793,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/main-app.js?v=1797043405794",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 7771920,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/_app-pages-browser_node_modules_pnpm_next_15_5_29__types_node_20_19_43_react-dom_19_1_0_react-ba6499.js",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 7100,
+          "fromCache": false
+        }
+      ],
+      "viewport": "tablet-834x1194"
+    },
+    {
+      "label": "home-mobile-390x844",
+      "url": "http://127.0.0.1:3010/",
+      "requestCount": 9,
+      "totalBodyBytes": 8668262,
+      "byType": {
+        "document": 28653,
+        "stylesheet": 14534,
+        "script": 8473843,
+        "font": 151232
+      },
+      "responses": [
+        {
+          "url": "http://127.0.0.1:3010/",
+          "status": 200,
+          "resourceType": "document",
+          "encoded": null,
+          "body": 28653,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/css/app/layout.css?v=1797043406973",
+          "status": 200,
+          "resourceType": "stylesheet",
+          "encoded": null,
+          "body": 14534,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/webpack.js?v=1797043406973",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 140816,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/app/page.js",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 273470,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/app-pages-internals.js",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 280537,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/fonts/source-serif-4.woff2",
+          "status": 200,
+          "resourceType": "font",
+          "encoded": 122360,
+          "body": 122360,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/fonts/source-sans-3.woff2",
+          "status": 200,
+          "resourceType": "font",
+          "encoded": 28872,
+          "body": 28872,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/main-app.js?v=1797043406973",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 7771920,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/_app-pages-browser_node_modules_pnpm_next_15_5_29__types_node_20_19_43_react-dom_19_1_0_react-ba6499.js",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 7100,
+          "fromCache": false
+        }
+      ],
+      "viewport": "mobile-390x844"
+    },
+    {
+      "label": "login-mobile-390x844",
+      "url": "http://127.0.0.1:3010/login",
+      "requestCount": 9,
+      "totalBodyBytes": 8522440,
+      "byType": {
+        "stylesheet": 14534,
+        "document": 16645,
+        "script": 8491261,
+        "font": 0
+      },
+      "responses": [
+        {
+          "url": "http://127.0.0.1:3010/_next/static/css/app/layout.css?v=1797043408048",
+          "status": 200,
+          "resourceType": "stylesheet",
+          "encoded": null,
+          "body": 14534,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/login",
+          "status": 200,
+          "resourceType": "document",
+          "encoded": null,
+          "body": 16645,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/webpack.js?v=1797043408048",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 140816,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/fonts/source-serif-4.woff2",
+          "status": 304,
+          "resourceType": "font",
+          "encoded": null,
+          "body": 0,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/fonts/source-sans-3.woff2",
+          "status": 304,
+          "resourceType": "font",
+          "encoded": null,
+          "body": 0,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/app-pages-internals.js",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 280537,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/app/login/page.js",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 290888,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/main-app.js?v=1797043408048",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 7771920,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/_app-pages-browser_node_modules_pnpm_next_15_5_29__types_node_20_19_43_react-dom_19_1_0_react-ba6499.js",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 7100,
+          "fromCache": false
+        }
+      ],
+      "viewport": "mobile-390x844"
+    },
+    {
+      "label": "register-mobile-390x844",
+      "url": "http://127.0.0.1:3010/register",
+      "requestCount": 9,
+      "totalBodyBytes": 8526362,
+      "byType": {
+        "stylesheet": 14534,
+        "document": 17072,
+        "script": 8494756,
+        "font": 0
+      },
+      "responses": [
+        {
+          "url": "http://127.0.0.1:3010/_next/static/css/app/layout.css?v=1797043409078",
+          "status": 200,
+          "resourceType": "stylesheet",
+          "encoded": null,
+          "body": 14534,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/register",
+          "status": 200,
+          "resourceType": "document",
+          "encoded": null,
+          "body": 17072,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/webpack.js?v=1797043409078",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 140816,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/fonts/source-serif-4.woff2",
+          "status": 304,
+          "resourceType": "font",
+          "encoded": null,
+          "body": 0,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/fonts/source-sans-3.woff2",
+          "status": 304,
+          "resourceType": "font",
+          "encoded": null,
+          "body": 0,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/app-pages-internals.js",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 280537,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/app/register/page.js",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 294383,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/main-app.js?v=1797043409078",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 7771920,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/_app-pages-browser_node_modules_pnpm_next_15_5_29__types_node_20_19_43_react-dom_19_1_0_react-ba6499.js",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 7100,
+          "fromCache": false
+        }
+      ],
+      "viewport": "mobile-390x844"
+    },
+    {
+      "label": "assembly-mobile-390x844",
+      "url": "http://127.0.0.1:3010/assembly",
+      "requestCount": 9,
+      "totalBodyBytes": 8728881,
+      "byType": {
+        "font": 0,
+        "stylesheet": 14534,
+        "script": 8470286,
+        "document": 244061
+      },
+      "responses": [
+        {
+          "url": "http://127.0.0.1:3010/fonts/source-serif-4.woff2",
+          "status": 304,
+          "resourceType": "font",
+          "encoded": null,
+          "body": 0,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/fonts/source-sans-3.woff2",
+          "status": 304,
+          "resourceType": "font",
+          "encoded": null,
+          "body": 0,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/css/app/layout.css?v=1797043410153",
+          "status": 200,
+          "resourceType": "stylesheet",
+          "encoded": null,
+          "body": 14534,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/webpack.js?v=1797043410153",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 140816,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/app-pages-internals.js",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 280537,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/app/assembly/page.js",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 269913,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/assembly",
+          "status": 200,
+          "resourceType": "document",
+          "encoded": null,
+          "body": 244061,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/main-app.js?v=1797043410153",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 7771920,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/_app-pages-browser_node_modules_pnpm_next_15_5_29__types_node_20_19_43_react-dom_19_1_0_react-ba6499.js",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 7100,
+          "fromCache": false
+        }
+      ],
+      "viewport": "mobile-390x844"
+    },
+    {
+      "label": "elections-mobile-390x844",
+      "url": "http://127.0.0.1:3010/elections",
+      "requestCount": 9,
+      "totalBodyBytes": 8696833,
+      "byType": {
+        "font": 0,
+        "stylesheet": 14534,
+        "script": 8551166,
+        "document": 131133
+      },
+      "responses": [
+        {
+          "url": "http://127.0.0.1:3010/fonts/source-serif-4.woff2",
+          "status": 304,
+          "resourceType": "font",
+          "encoded": null,
+          "body": 0,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/fonts/source-sans-3.woff2",
+          "status": 304,
+          "resourceType": "font",
+          "encoded": null,
+          "body": 0,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/css/app/layout.css?v=1797043411278",
+          "status": 200,
+          "resourceType": "stylesheet",
+          "encoded": null,
+          "body": 14534,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/webpack.js?v=1797043411278",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 140816,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/app-pages-internals.js",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 280537,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/elections",
+          "status": 200,
+          "resourceType": "document",
+          "encoded": null,
+          "body": 131133,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/app/elections/page.js",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 350793,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/main-app.js?v=1797043411278",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 7771920,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/_app-pages-browser_node_modules_pnpm_next_15_5_29__types_node_20_19_43_react-dom_19_1_0_react-ba6499.js",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 7100,
+          "fromCache": false
+        }
+      ],
+      "viewport": "mobile-390x844"
+    },
+    {
+      "label": "home-mobile-360x800",
+      "url": "http://127.0.0.1:3010/",
+      "requestCount": 9,
+      "totalBodyBytes": 8668262,
+      "byType": {
+        "document": 28653,
+        "stylesheet": 14534,
+        "script": 8473843,
+        "font": 151232
+      },
+      "responses": [
+        {
+          "url": "http://127.0.0.1:3010/",
+          "status": 200,
+          "resourceType": "document",
+          "encoded": null,
+          "body": 28653,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/css/app/layout.css?v=1797043413768",
+          "status": 200,
+          "resourceType": "stylesheet",
+          "encoded": null,
+          "body": 14534,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/webpack.js?v=1797043413768",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 140816,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/app-pages-internals.js",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 280537,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/app/page.js",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 273470,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/fonts/source-sans-3.woff2",
+          "status": 200,
+          "resourceType": "font",
+          "encoded": 28872,
+          "body": 28872,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/fonts/source-serif-4.woff2",
+          "status": 200,
+          "resourceType": "font",
+          "encoded": 122360,
+          "body": 122360,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/main-app.js?v=1797043413768",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 7771920,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/_app-pages-browser_node_modules_pnpm_next_15_5_29__types_node_20_19_43_react-dom_19_1_0_react-ba6499.js",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 7100,
+          "fromCache": false
+        }
+      ],
+      "viewport": "mobile-360x800"
+    },
+    {
+      "label": "login-mobile-360x800",
+      "url": "http://127.0.0.1:3010/login",
+      "requestCount": 9,
+      "totalBodyBytes": 8522440,
+      "byType": {
+        "document": 16645,
+        "stylesheet": 14534,
+        "script": 8491261,
+        "font": 0
+      },
+      "responses": [
+        {
+          "url": "http://127.0.0.1:3010/login",
+          "status": 200,
+          "resourceType": "document",
+          "encoded": null,
+          "body": 16645,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/css/app/layout.css?v=1797043414853",
+          "status": 200,
+          "resourceType": "stylesheet",
+          "encoded": null,
+          "body": 14534,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/webpack.js?v=1797043414853",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 140816,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/fonts/source-serif-4.woff2",
+          "status": 304,
+          "resourceType": "font",
+          "encoded": null,
+          "body": 0,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/fonts/source-sans-3.woff2",
+          "status": 304,
+          "resourceType": "font",
+          "encoded": null,
+          "body": 0,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/app-pages-internals.js",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 280537,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/app/login/page.js",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 290888,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/main-app.js?v=1797043414853",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 7771920,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/_app-pages-browser_node_modules_pnpm_next_15_5_29__types_node_20_19_43_react-dom_19_1_0_react-ba6499.js",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 7100,
+          "fromCache": false
+        }
+      ],
+      "viewport": "mobile-360x800"
+    },
+    {
+      "label": "register-mobile-360x800",
+      "url": "http://127.0.0.1:3010/register",
+      "requestCount": 9,
+      "totalBodyBytes": 8526362,
+      "byType": {
+        "stylesheet": 14534,
+        "document": 17072,
+        "script": 8494756,
+        "font": 0
+      },
+      "responses": [
+        {
+          "url": "http://127.0.0.1:3010/_next/static/css/app/layout.css?v=1797043415881",
+          "status": 200,
+          "resourceType": "stylesheet",
+          "encoded": null,
+          "body": 14534,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/register",
+          "status": 200,
+          "resourceType": "document",
+          "encoded": null,
+          "body": 17072,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/webpack.js?v=1797043415881",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 140816,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/fonts/source-serif-4.woff2",
+          "status": 304,
+          "resourceType": "font",
+          "encoded": null,
+          "body": 0,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/fonts/source-sans-3.woff2",
+          "status": 304,
+          "resourceType": "font",
+          "encoded": null,
+          "body": 0,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/app-pages-internals.js",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 280537,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/app/register/page.js",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 294383,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/main-app.js?v=1797043415881",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 7771920,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/_app-pages-browser_node_modules_pnpm_next_15_5_29__types_node_20_19_43_react-dom_19_1_0_react-ba6499.js",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 7100,
+          "fromCache": false
+        }
+      ],
+      "viewport": "mobile-360x800"
+    },
+    {
+      "label": "assembly-mobile-360x800",
+      "url": "http://127.0.0.1:3010/assembly",
+      "requestCount": 9,
+      "totalBodyBytes": 8728881,
+      "byType": {
+        "font": 0,
+        "stylesheet": 14534,
+        "script": 8470286,
+        "document": 244061
+      },
+      "responses": [
+        {
+          "url": "http://127.0.0.1:3010/fonts/source-serif-4.woff2",
+          "status": 304,
+          "resourceType": "font",
+          "encoded": null,
+          "body": 0,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/fonts/source-sans-3.woff2",
+          "status": 304,
+          "resourceType": "font",
+          "encoded": null,
+          "body": 0,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/css/app/layout.css?v=1797043416951",
+          "status": 200,
+          "resourceType": "stylesheet",
+          "encoded": null,
+          "body": 14534,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/webpack.js?v=1797043416951",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 140816,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/app-pages-internals.js",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 280537,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/app/assembly/page.js",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 269913,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/assembly",
+          "status": 200,
+          "resourceType": "document",
+          "encoded": null,
+          "body": 244061,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/main-app.js?v=1797043416951",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 7771920,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/_app-pages-browser_node_modules_pnpm_next_15_5_29__types_node_20_19_43_react-dom_19_1_0_react-ba6499.js",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 7100,
+          "fromCache": false
+        }
+      ],
+      "viewport": "mobile-360x800"
+    },
+    {
+      "label": "elections-mobile-360x800",
+      "url": "http://127.0.0.1:3010/elections",
+      "requestCount": 9,
+      "totalBodyBytes": 8696833,
+      "byType": {
+        "font": 0,
+        "stylesheet": 14534,
+        "script": 8551166,
+        "document": 131133
+      },
+      "responses": [
+        {
+          "url": "http://127.0.0.1:3010/fonts/source-serif-4.woff2",
+          "status": 304,
+          "resourceType": "font",
+          "encoded": null,
+          "body": 0,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/fonts/source-sans-3.woff2",
+          "status": 304,
+          "resourceType": "font",
+          "encoded": null,
+          "body": 0,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/css/app/layout.css?v=1797043418100",
+          "status": 200,
+          "resourceType": "stylesheet",
+          "encoded": null,
+          "body": 14534,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/webpack.js?v=1797043418100",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 140816,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/app-pages-internals.js",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 280537,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/elections",
+          "status": 200,
+          "resourceType": "document",
+          "encoded": null,
+          "body": 131133,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/app/elections/page.js",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 350793,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/main-app.js?v=1797043418100",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 7771920,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/_app-pages-browser_node_modules_pnpm_next_15_5_29__types_node_20_19_43_react-dom_19_1_0_react-ba6499.js",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 7100,
+          "fromCache": false
+        }
+      ],
+      "viewport": "mobile-360x800"
+    },
+    {
+      "label": "warm-nav-assembly",
+      "url": "http://127.0.0.1:3010/assembly",
+      "requestCount": 9,
+      "totalBodyBytes": 8728881,
+      "byType": {
+        "font": 0,
+        "stylesheet": 14534,
+        "script": 8470286,
+        "document": 244061
+      },
+      "responses": [
+        {
+          "url": "http://127.0.0.1:3010/fonts/source-serif-4.woff2",
+          "status": 304,
+          "resourceType": "font",
+          "encoded": null,
+          "body": 0,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/fonts/source-sans-3.woff2",
+          "status": 304,
+          "resourceType": "font",
+          "encoded": null,
+          "body": 0,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/css/app/layout.css?v=1797043421506",
+          "status": 200,
+          "resourceType": "stylesheet",
+          "encoded": null,
+          "body": 14534,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/webpack.js?v=1797043421506",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 140816,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/app/assembly/page.js",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 269913,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/app-pages-internals.js",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 280537,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/assembly",
+          "status": 200,
+          "resourceType": "document",
+          "encoded": null,
+          "body": 244061,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/main-app.js?v=1797043421506",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 7771920,
+          "fromCache": false
+        },
+        {
+          "url": "http://127.0.0.1:3010/_next/static/chunks/_app-pages-browser_node_modules_pnpm_next_15_5_29__types_node_20_19_43_react-dom_19_1_0_react-ba6499.js",
+          "status": 200,
+          "resourceType": "script",
+          "encoded": null,
+          "body": 7100,
+          "fromCache": false
+        }
+      ],
+      "viewport": "desktop-1440x900"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-12T02:53:40.874Z",
+  "results": [
+    {
+      "filename": "source-serif-4.woff2",
+      "before": 122360,
+      "after": 117464
+    },
+    {
+      "filename": "source-serif-4-italic.woff2",
+      "before": 130188,
+      "after": 125076
+    },
+    {
+      "filename": "source-sans-3.woff2",
+      "before": 28872,
+      "after": 23664
+    },
+    {
+      "filename": "source-sans-3-italic.woff2",
+      "before": 15808,
+      "after": 12136
+    }
+  ],
+  "initialPairKiB": 137.8203125
+}

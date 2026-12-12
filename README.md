@@ -6,55 +6,61 @@ Players control individual politicians in a shared world with other human player
 
 ## Status
 
-**Phase 0 — Discovery and planning.** This repository currently contains planning deliverables and interactive visual concept prototypes. Production application code has not been scaffolded yet.
+**Phase 1 — Playable foundation (in progress).**  
+Concept D (*Contemporary Political Strategy*) is the **approved** visual foundation. Launch cut: Phase 1 + Phase 2 MVP. Repository is private; license is proprietary.
+
+See [`docs/PHASE1_DEVELOPMENT_LOG.md`](docs/PHASE1_DEVELOPMENT_LOG.md) for implementation progress, corrections tracker, and known blockers.
+
+## Monorepo
+
+```
+apps/web          Next.js 15 App Router (player UI + API routes)
+apps/sim-worker   Simulation tick worker (stub)
+packages/types    Shared Zod schemas
+packages/content  Canonical Terena JSON + accessors
+packages/db       Drizzle schema, migrations, seed
+packages/sim-core Server-side simulation helpers
+prototypes/       Archived visual concepts (Concept D = visual spec)
+docs/             Phase 0 planning + Phase 1 log
+```
+
+### Local development
+
+```bash
+pnpm install
+# Start PostgreSQL 16 (docker compose up -d when Docker is available)
+cp .env.example .env
+pnpm db:migrate
+pnpm seed
+pnpm dev
+```
+
+Tests: `pnpm test` (or `pnpm --filter @lorsain/content test`, etc.)
 
 ## Documents
 
-All Phase 0 planning lives in [`docs/`](docs/):
+Planning lives in [`docs/`](docs/). Key entry points:
 
 | Document | Purpose |
 |---|---|
-| [PROJECT_MASTER_BIBLE.md](docs/PROJECT_MASTER_BIBLE.md) | Project canon, principles, and document map |
-| [MULTIPLAYER_GAME_DESIGN.md](docs/MULTIPLAYER_GAME_DESIGN.md) | Core multiplayer gameplay design |
-| [LEGACY_REUSE_AUDIT.md](docs/LEGACY_REUSE_AUDIT.md) | What to preserve from the original Lorsain project |
-| [REFERENCE_GAME_STUDY.md](docs/REFERENCE_GAME_STUDY.md) | Multiplayer political game reference study |
-| [VISUAL_REFERENCE_STUDY.md](docs/VISUAL_REFERENCE_STUDY.md) | Visual / IA reference study |
-| [VISUAL_DESIGN_CONCEPTS.md](docs/VISUAL_DESIGN_CONCEPTS.md) | Three alternative visual directions |
-| [DESIGN_SYSTEM_SPEC.md](docs/DESIGN_SYSTEM_SPEC.md) | Design-system tokens and components |
-| [UX_ARCHITECTURE.md](docs/UX_ARCHITECTURE.md) | Navigation and interaction architecture |
-| [SCREEN_INVENTORY.md](docs/SCREEN_INVENTORY.md) | Screen catalog and phase mapping |
-| [PORTRAIT_SYSTEM_DESIGN.md](docs/PORTRAIT_SYSTEM_DESIGN.md) | Player uploads and NPC placeholders |
-| [PERFORMANCE_AND_BANDWIDTH_SPEC.md](docs/PERFORMANCE_AND_BANDWIDTH_SPEC.md) | Bandwidth and performance budgets |
-| [TECHNICAL_ARCHITECTURE.md](docs/TECHNICAL_ARCHITECTURE.md) | Recommended stack and system design |
-| [DATABASE_DESIGN.md](docs/DATABASE_DESIGN.md) | PostgreSQL schema approach |
-| [TURN_ENGINE_DESIGN.md](docs/TURN_ENGINE_DESIGN.md) | Time progression and simulation worker |
-| [SECURITY_AND_MODERATION.md](docs/SECURITY_AND_MODERATION.md) | Auth, anti-cheat, moderation |
-| [HOSTING_AND_COST_MODEL.md](docs/HOSTING_AND_COST_MODEL.md) | Hosting and cost estimates |
+| [PHASE1_DEVELOPMENT_LOG.md](docs/PHASE1_DEVELOPMENT_LOG.md) | Live Phase 1 progress |
+| [PROJECT_MASTER_BIBLE.md](docs/PROJECT_MASTER_BIBLE.md) | Project canon and principles |
 | [IMPLEMENTATION_ROADMAP.md](docs/IMPLEMENTATION_ROADMAP.md) | Vertical-slice phases |
-| [TESTING_STRATEGY.md](docs/TESTING_STRATEGY.md) | Automated testing strategy |
-| [VISUAL_QA_STRATEGY.md](docs/VISUAL_QA_STRATEGY.md) | Screenshot and visual QA |
-| [PERFORMANCE_QA_STRATEGY.md](docs/PERFORMANCE_QA_STRATEGY.md) | Network and performance QA |
-| [OPEN_DESIGN_DECISIONS.md](docs/OPEN_DESIGN_DECISIONS.md) | Decisions awaiting review |
+| [OPEN_DESIGN_DECISIONS.md](docs/OPEN_DESIGN_DECISIONS.md) | Resolved and open decisions |
+| [DESIGN_SYSTEM_SPEC.md](docs/DESIGN_SYSTEM_SPEC.md) | Design-system tokens |
+| [DATABASE_DESIGN.md](docs/DATABASE_DESIGN.md) | PostgreSQL schema |
+| [SECURITY_AND_MODERATION.md](docs/SECURITY_AND_MODERATION.md) | Auth and moderation |
+| [PORTRAIT_SYSTEM_DESIGN.md](docs/PORTRAIT_SYSTEM_DESIGN.md) | Player portraits / default NPC portraits |
 
 ## Visual prototypes
 
-Open [`prototypes/index.html`](prototypes/index.html) in a browser.
+Open [`prototypes/index.html`](prototypes/index.html) in a browser. Concept D under `prototypes/concept-d/` is the **visual specification** for production — not production code to copy.
 
-**Provisional direction:** [Concept D — Contemporary Political Strategy](prototypes/concept-d/) (synthesis of A/B/C). Review packet: [`docs/CONCEPT_D_REVIEW.md`](docs/CONCEPT_D_REVIEW.md). Screenshots: [`docs/qa/concept-d/`](docs/qa/concept-d/).
+## Canon notes
 
-Archived explorations:
-
-1. Concept A — Contemporary editorial politics  
-2. Concept B — Immersive institutional strategy  
-3. Concept C — Modern character-centric political simulation  
-
-Concept D screens: Agenda, Assembly, Profile, Party, Elections, Messages, Character creation.  
-**Phase 1 production is blocked until Concept D is approved.**
-
-## Relationship to the original project
-
-The original single-player Lorsain repository remains the source of worldbuilding, canonical data, electoral mathematics, and simulation concepts. This project is a ground-up multiplayer rebuild, not a frontend redesign or architectural continuation of that app.
+- Geography: **21** units (20 provinces + Federal District), **48** STV constituencies, **420** Assembly seats.
+- The Concept D prototype’s simplified 10-province map is **non-canonical** and must not ship in production.
 
 ## License
 
-To be determined before public release. Third-party reference games and their assets are not copied here.
+Proprietary — all rights reserved (`UNLICENSED`). See [`LICENSE`](LICENSE).

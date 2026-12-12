@@ -1,0 +1,108 @@
+{
+  "fontsOnDiskInitialKiB": 71.2,
+  "fontsOnDisk": [
+    {
+      "f": "source-sans-3-latin-400.woff2",
+      "kib": 15.3,
+      "initial": true
+    },
+    {
+      "f": "source-sans-3-latin-600.woff2",
+      "kib": 15.3,
+      "initial": true
+    },
+    {
+      "f": "source-serif-4-latin-400.woff2",
+      "kib": 19.6,
+      "initial": true
+    },
+    {
+      "f": "source-serif-4-latin-600.woff2",
+      "kib": 21,
+      "initial": true
+    }
+  ],
+  "coldHomeFontWireKiB": 51.6,
+  "coldHomeWireKiB": 195.2,
+  "coldHomeByBucket": {
+    "document": {
+      "wire": 3247,
+      "decoded": 12956,
+      "count": 1
+    },
+    "css": {
+      "wire": 2653,
+      "decoded": 12440,
+      "count": 1
+    },
+    "fonts": {
+      "wire": 52885,
+      "decoded": 52896,
+      "count": 3
+    },
+    "javascript": {
+      "wire": 123862,
+      "decoded": 456749,
+      "count": 10
+    },
+    "other": {
+      "wire": 17234,
+      "decoded": 83786,
+      "count": 4
+    }
+  },
+  "e2ePassed": 26,
+  "e2eTotal": 26,
+  "constituencyPaths": 48,
+  "perfPages": [
+    {
+      "route": "/",
+      "mode": "cold",
+      "wireKiB": 195.2,
+      "fontsKiB": 51.6,
+      "images": 0
+    },
+    {
+      "route": "/login",
+      "mode": "cold",
+      "wireKiB": 195,
+      "fontsKiB": 51.6,
+      "images": 0
+    },
+    {
+      "route": "/register",
+      "mode": "cold",
+      "wireKiB": 195.1,
+      "fontsKiB": 51.6,
+      "images": 0
+    },
+    {
+      "route": "/assembly",
+      "mode": "cold",
+      "wireKiB": 198.4,
+      "fontsKiB": 51.6,
+      "images": 0
+    },
+    {
+      "route": "/elections",
+      "mode": "cold",
+      "wireKiB": 202.9,
+      "fontsKiB": 51.6,
+      "images": 0
+    },
+    {
+      "route": "/politicians/sera-vollen",
+      "mode": "cold",
+      "wireKiB": 199.2,
+      "fontsKiB": 51.6,
+      "images": 0
+    },
+    {
+      "route": "/assembly",
+      "mode": "warm-from-home",
+      "wireKiB": 198.4,
+      "fontsKiB": 51.6,
+      "images": 0
+    }
+  ]
+}

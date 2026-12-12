@@ -1,0 +1,24 @@
+{
+  "name": "@lorsain/content",
+  "version": "0.1.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "exports": {
+    "./terena/*": "./terena/*",
+    "./parties": "./src/parties.ts",
+    "./geography": "./src/geography.ts",
+    "./scenario": "./src/scenario.ts",
+    "./map-paths": "./src/map-paths.ts",
+    "./world-config": "./src/world-config.ts",
+    "./party-rules": "./src/party-rules.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.2",
+    "vitest": "^3.0.9"
+  }
+}

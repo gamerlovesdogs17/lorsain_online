@@ -13,13 +13,33 @@
     "lint": "pnpm -r run lint",
     "typecheck": "pnpm -r run typecheck",
     "db:generate": "pnpm --filter @lorsain/db generate",
-    "db:migrate": "pnpm --filter @lorsain/db migrate",
+    "db:migrate": "node scripts/db-migrate.mjs",
     "db:studio": "pnpm --filter @lorsain/db studio",
     "seed": "pnpm --filter @lorsain/db seed",
+    "generate:maps": "node scripts/generate-province-map.mjs",
     "overflow:probe": "node scripts/overflow-probe.mjs",
-    "qa:concept-d": "node scripts/screenshot-concept-d.mjs"
+    "qa:concept-d": "node scripts/screenshot-concept-d.mjs",
+    "db:up": "node scripts/pg-dev.mjs start",
+    "db:down": "node scripts/pg-dev.mjs stop",
+    "db:status": "node scripts/pg-dev.mjs status",
+    "db:seed": "pnpm --filter @lorsain/db seed",
+    "test:e2e-auth": "node scripts/e2e-auth-characters.mjs",
+    "test:e2e-phase2": "pnpm --filter @lorsain/db exec tsx ../../scripts/e2e-phase2-multiplayer.mjs",
+    "test:e2e-phase2-http": "node scripts/e2e-phase2-http.mjs",
+    "qa:phase1": "node scripts/qa-phase1-screenshots.mjs",
+    "qa:phase2": "node scripts/qa-phase2-screenshots.mjs",
+    "qa:perf": "node scripts/qa-phase1-perf.mjs"
   },
   "engines": {
     "node": ">=20"
+  },
+  "devDependencies": {
+    "@fontsource/source-sans-3": "^5.3.2",
+    "@fontsource/source-serif-4": "^5.3.2",
+    "argon2": "^0.41.1",
+    "embedded-postgres": "16.16.0-beta.19",
+    "playwright": "^1.66.0",
+    "postgres": "^3.4.5",
+    "subset-font": "^2.10.0"
   }
 }

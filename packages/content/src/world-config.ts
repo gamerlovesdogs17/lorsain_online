@@ -1,0 +1,93 @@
+/**
+ * Central Phase 2 playtesting world configuration.
+ * Provisional stakeholder defaults (2026-12-11) — not irreversible.
+ * Do not hardcode these ratios in feature code; import from here.
+ */
+
+export const WORLD_CONFIG = {
+  /** Real-world scheduled simulation tick cadence. */
+  tick: {
+    /** One scheduled simulation tick per real day (playtesting default). */
+    realIntervalHours: 24,
+    /** Cron-style wall clock for production ticks (UTC). Dev may override. */
+    scheduledAtUtc: "00:00",
+    /** Development may accelerate or manually trigger ticks. */
+    allowManualTrigger: true,
+    allowAcceleratedInterval: true,
+  },
+
+  /**
+   * Simulation calendar mapping.
+   * 1 real day (1 tick) → 1 in-game month → 4-year term ≈ 48 real days.
+   */
+  simulation: {
+    monthsPerTick: 1,
+    presidentialTermYears: 4,
+    /** Derived: 4 × 12 = 48 ticks ≈ 48 real days. */
+    get ticksPerPresidentialTerm() {
+      return this.presidentialTermYears * 12;
+    },
+  },
+
+  /**
+   * Action replenishment — separate from institutional deadlines.
+   * Initial MVP: five standard political actions per tick for active politicians.
+   * Office-scaled economies remain playtest-tunable later (OD-012).
+   */
+  actions: {
+    standardActionsPerTick: 5,
+    bankUnusedActions: false,
+    /** Varying action costs may be introduced; default unit cost is 1. */
+    defaultActionCost: 1,
+  },
+
+  /**
+   * Institutional windows measured in real time (not forced onto the daily tick).
+   * Evaluated against timezone fairness under the 48-day term mapping.
+   */
+  institutions: {
+    /**
+     * Campaign window in real days. Under 1-day=1-month mapping, 7 real days =
+     * 7 in-game months (~15% of a 48-month term) — meaningful but tight for
+     * global timezones. Prefer ≥5 real days; voting windows stay multi-hour.
+     */
+    campaignWindowRealDays: 7,
+    /** Filing / nomination open before campaign start (real days). */
+    filingWindowRealDays: 3,
+    /**
+     * Assembly vote / ballot submission windows stay real-time clocks so
+     * players across timezones can participate without waiting for tick fire.
+     */
+    openVoteWindowRealHours: 36,
+    electionResultsPublishDelayRealHours: 1,
+  },
+
+  /**
+   * Player communication is real-time and independent of the simulation tick.
+   */
+  communication: {
+    mode: "realtime" as const,
+    /** No aggressive background polling; prefer on-demand + optional SSE later. */
+    maxListPageSize: 30,
+    maxMessageBodyChars: 4000,
+    maxStatementBodyChars: 2000,
+  },
+
+  /** Presence / privacy defaults (Phase 2 communications). */
+  presence: {
+    defaultShowOnline: false,
+    allowAppearOffline: true,
+  },
+} as const;
+
+export type WorldConfig = typeof WORLD_CONFIG;
+
+/** Human-readable summary for UI / docs. */
+export function describeTimeMapping(): string {
+  const ticks = WORLD_CONFIG.simulation.ticksPerPresidentialTerm;
+  return (
+    `1 simulation tick / ${WORLD_CONFIG.tick.realIntervalHours}h real · ` +
+    `${WORLD_CONFIG.simulation.monthsPerTick} in-game month(s) per tick · ` +
+    `${WORLD_CONFIG.simulation.presidentialTermYears}-year term ≈ ${ticks} real days`
+  );
+}

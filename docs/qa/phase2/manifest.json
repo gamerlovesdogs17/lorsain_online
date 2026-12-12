@@ -1,0 +1,282 @@
+[
+  {
+    "route": "agenda",
+    "viewport": "1440x900",
+    "file": "C:\\Users\\zydlo\\OneDrive\\Desktop\\lorsain_online\\docs\\qa\\phase2\\agenda-1440x900.png",
+    "scrollW": 1440,
+    "clientW": 1440,
+    "overflow": false
+  },
+  {
+    "route": "parties",
+    "viewport": "1440x900",
+    "file": "C:\\Users\\zydlo\\OneDrive\\Desktop\\lorsain_online\\docs\\qa\\phase2\\parties-1440x900.png",
+    "scrollW": 1440,
+    "clientW": 1440,
+    "overflow": false
+  },
+  {
+    "route": "party-lab",
+    "viewport": "1440x900",
+    "file": "C:\\Users\\zydlo\\OneDrive\\Desktop\\lorsain_online\\docs\\qa\\phase2\\party-lab-1440x900.png",
+    "scrollW": 1440,
+    "clientW": 1440,
+    "overflow": false
+  },
+  {
+    "route": "messages",
+    "viewport": "1440x900",
+    "file": "C:\\Users\\zydlo\\OneDrive\\Desktop\\lorsain_online\\docs\\qa\\phase2\\messages-1440x900.png",
+    "scrollW": 1440,
+    "clientW": 1440,
+    "overflow": false
+  },
+  {
+    "route": "elections",
+    "viewport": "1440x900",
+    "file": "C:\\Users\\zydlo\\OneDrive\\Desktop\\lorsain_online\\docs\\qa\\phase2\\elections-1440x900.png",
+    "scrollW": 1440,
+    "clientW": 1440,
+    "overflow": false
+  },
+  {
+    "route": "campaign",
+    "viewport": "1440x900",
+    "file": "C:\\Users\\zydlo\\OneDrive\\Desktop\\lorsain_online\\docs\\qa\\phase2\\campaign-1440x900.png",
+    "scrollW": 1440,
+    "clientW": 1440,
+    "overflow": false
+  },
+  {
+    "route": "politician",
+    "viewport": "1440x900",
+    "file": "C:\\Users\\zydlo\\OneDrive\\Desktop\\lorsain_online\\docs\\qa\\phase2\\politician-1440x900.png",
+    "scrollW": 1440,
+    "clientW": 1440,
+    "overflow": false
+  },
+  {
+    "route": "agenda",
+    "viewport": "1024x768",
+    "file": "C:\\Users\\zydlo\\OneDrive\\Desktop\\lorsain_online\\docs\\qa\\phase2\\agenda-1024x768.png",
+    "scrollW": 1024,
+    "clientW": 1024,
+    "overflow": false
+  },
+  {
+    "route": "parties",
+    "viewport": "1024x768",
+    "file": "C:\\Users\\zydlo\\OneDrive\\Desktop\\lorsain_online\\docs\\qa\\phase2\\parties-1024x768.png",
+    "scrollW": 1024,
+    "clientW": 1024,
+    "overflow": false
+  },
+  {
+    "route": "party-lab",
+    "viewport": "1024x768",
+    "file": "C:\\Users\\zydlo\\OneDrive\\Desktop\\lorsain_online\\docs\\qa\\phase2\\party-lab-1024x768.png",
+    "scrollW": 1024,
+    "clientW": 1024,
+    "overflow": false
+  },
+  {
+    "route": "messages",
+    "viewport": "1024x768",
+    "file": "C:\\Users\\zydlo\\OneDrive\\Desktop\\lorsain_online\\docs\\qa\\phase2\\messages-1024x768.png",
+    "scrollW": 1024,
+    "clientW": 1024,
+    "overflow": false
+  },
+  {
+    "route": "elections",
+    "viewport": "1024x768",
+    "file": "C:\\Users\\zydlo\\OneDrive\\Desktop\\lorsain_online\\docs\\qa\\phase2\\elections-1024x768.png",
+    "scrollW": 1024,
+    "clientW": 1024,
+    "overflow": false
+  },
+  {
+    "route": "campaign",
+    "viewport": "1024x768",
+    "file": "C:\\Users\\zydlo\\OneDrive\\Desktop\\lorsain_online\\docs\\qa\\phase2\\campaign-1024x768.png",
+    "scrollW": 1024,
+    "clientW": 1024,
+    "overflow": false
+  },
+  {
+    "route": "politician",
+    "viewport": "1024x768",
+    "file": "C:\\Users\\zydlo\\OneDrive\\Desktop\\lorsain_online\\docs\\qa\\phase2\\politician-1024x768.png",
+    "scrollW": 1024,
+    "clientW": 1024,
+    "overflow": false
+  },
+  {
+    "route": "agenda",
+    "viewport": "834x1194",
+    "file": "C:\\Users\\zydlo\\OneDrive\\Desktop\\lorsain_online\\docs\\qa\\phase2\\agenda-834x1194.png",
+    "scrollW": 834,
+    "clientW": 834,
+    "overflow": false
+  },
+  {
+    "route": "parties",
+    "viewport": "834x1194",
+    "file": "C:\\Users\\zydlo\\OneDrive\\Desktop\\lorsain_online\\docs\\qa\\phase2\\parties-834x1194.png",
+    "scrollW": 834,
+    "clientW": 834,
+    "overflow": false
+  },
+  {
+    "route": "party-lab",
+    "viewport": "834x1194",
+    "file": "C:\\Users\\zydlo\\OneDrive\\Desktop\\lorsain_online\\docs\\qa\\phase2\\party-lab-834x1194.png",
+    "scrollW": 834,
+    "clientW": 834,
+    "overflow": false
+  },
+  {
+    "route": "messages",
+    "viewport": "834x1194",
+    "file": "C:\\Users\\zydlo\\OneDrive\\Desktop\\lorsain_online\\docs\\qa\\phase2\\messages-834x1194.png",
+    "scrollW": 834,
+    "clientW": 834,
+    "overflow": false
+  },
+  {
+    "route": "elections",
+    "viewport": "834x1194",
+    "file": "C:\\Users\\zydlo\\OneDrive\\Desktop\\lorsain_online\\docs\\qa\\phase2\\elections-834x1194.png",
+    "scrollW": 834,
+    "clientW": 834,
+    "overflow": false
+  },
+  {
+    "route": "campaign",
+    "viewport": "834x1194",
+    "file": "C:\\Users\\zydlo\\OneDrive\\Desktop\\lorsain_online\\docs\\qa\\phase2\\campaign-834x1194.png",
+    "scrollW": 834,
+    "clientW": 834,
+    "overflow": false
+  },
+  {
+    "route": "politician",
+    "viewport": "834x1194",
+    "file": "C:\\Users\\zydlo\\OneDrive\\Desktop\\lorsain_online\\docs\\qa\\phase2\\politician-834x1194.png",
+    "scrollW": 834,
+    "clientW": 834,
+    "overflow": false
+  },
+  {
+    "route": "agenda",
+    "viewport": "390x844",
+    "file": "C:\\Users\\zydlo\\OneDrive\\Desktop\\lorsain_online\\docs\\qa\\phase2\\agenda-390x844.png",
+    "scrollW": 390,
+    "clientW": 390,
+    "overflow": false
+  },
+  {
+    "route": "parties",
+    "viewport": "390x844",
+    "file": "C:\\Users\\zydlo\\OneDrive\\Desktop\\lorsain_online\\docs\\qa\\phase2\\parties-390x844.png",
+    "scrollW": 390,
+    "clientW": 390,
+    "overflow": false
+  },
+  {
+    "route": "party-lab",
+    "viewport": "390x844",
+    "file": "C:\\Users\\zydlo\\OneDrive\\Desktop\\lorsain_online\\docs\\qa\\phase2\\party-lab-390x844.png",
+    "scrollW": 390,
+    "clientW": 390,
+    "overflow": false
+  },
+  {
+    "route": "messages",
+    "viewport": "390x844",
+    "file": "C:\\Users\\zydlo\\OneDrive\\Desktop\\lorsain_online\\docs\\qa\\phase2\\messages-390x844.png",
+    "scrollW": 390,
+    "clientW": 390,
+    "overflow": false
+  },
+  {
+    "route": "elections",
+    "viewport": "390x844",
+    "file": "C:\\Users\\zydlo\\OneDrive\\Desktop\\lorsain_online\\docs\\qa\\phase2\\elections-390x844.png",
+    "scrollW": 390,
+    "clientW": 390,
+    "overflow": false
+  },
+  {
+    "route": "campaign",
+    "viewport": "390x844",
+    "file": "C:\\Users\\zydlo\\OneDrive\\Desktop\\lorsain_online\\docs\\qa\\phase2\\campaign-390x844.png",
+    "scrollW": 390,
+    "clientW": 390,
+    "overflow": false
+  },
+  {
+    "route": "politician",
+    "viewport": "390x844",
+    "file": "C:\\Users\\zydlo\\OneDrive\\Desktop\\lorsain_online\\docs\\qa\\phase2\\politician-390x844.png",
+    "scrollW": 390,
+    "clientW": 390,
+    "overflow": false
+  },
+  {
+    "route": "agenda",
+    "viewport": "360x800",
+    "file": "C:\\Users\\zydlo\\OneDrive\\Desktop\\lorsain_online\\docs\\qa\\phase2\\agenda-360x800.png",
+    "scrollW": 360,
+    "clientW": 360,
+    "overflow": false
+  },
+  {
+    "route": "parties",
+    "viewport": "360x800",
+    "file": "C:\\Users\\zydlo\\OneDrive\\Desktop\\lorsain_online\\docs\\qa\\phase2\\parties-360x800.png",
+    "scrollW": 360,
+    "clientW": 360,
+    "overflow": false
+  },
+  {
+    "route": "party-lab",
+    "viewport": "360x800",
+    "file": "C:\\Users\\zydlo\\OneDrive\\Desktop\\lorsain_online\\docs\\qa\\phase2\\party-lab-360x800.png",
+    "scrollW": 360,
+    "clientW": 360,
+    "overflow": false
+  },
+  {
+    "route": "messages",
+    "viewport": "360x800",
+    "file": "C:\\Users\\zydlo\\OneDrive\\Desktop\\lorsain_online\\docs\\qa\\phase2\\messages-360x800.png",
+    "scrollW": 360,
+    "clientW": 360,
+    "overflow": false
+  },
+  {
+    "route": "elections",
+    "viewport": "360x800",
+    "file": "C:\\Users\\zydlo\\OneDrive\\Desktop\\lorsain_online\\docs\\qa\\phase2\\elections-360x800.png",
+    "scrollW": 360,
+    "clientW": 360,
+    "overflow": false
+  },
+  {
+    "route": "campaign",
+    "viewport": "360x800",
+    "file": "C:\\Users\\zydlo\\OneDrive\\Desktop\\lorsain_online\\docs\\qa\\phase2\\campaign-360x800.png",
+    "scrollW": 360,
+    "clientW": 360,
+    "overflow": false
+  },
+  {
+    "route": "politician",
+    "viewport": "360x800",
+    "file": "C:\\Users\\zydlo\\OneDrive\\Desktop\\lorsain_online\\docs\\qa\\phase2\\politician-360x800.png",
+    "scrollW": 360,
+    "clientW": 360,
+    "overflow": false
+  }
+]

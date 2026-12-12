@@ -1,0 +1,7 @@
+{
+  "id": "dev-1797044977914",
+  "to": "bob_1797044973800@test.local",
+  "subject": "Verify your Lorsain Online account",
+  "text": "Hello bob_1797044973800,\n\nVerify your email: http://127.0.0.1:3011/verify-email?token=hnm-F4iAkZ4DIQhLcq48wdESkybYA-a6e5aLaXqc-9A\n\nThis link expires in 24 hours.\n",
+  "at": "2026-12-12T03:09:37.915Z"
+}

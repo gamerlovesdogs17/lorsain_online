@@ -1,0 +1,110 @@
+{
+  "base": "http://127.0.0.1:3011",
+  "at": "2026-12-12T03:09:43.515Z",
+  "results": [
+    {
+      "name": "register A",
+      "ok": true
+    },
+    {
+      "name": "email verify A",
+      "ok": true
+    },
+    {
+      "name": "create politician A",
+      "ok": true
+    },
+    {
+      "name": "upload portrait A (desktop, crop/zoom)",
+      "ok": true
+    },
+    {
+      "name": "owner sees pending portrait preview",
+      "ok": true
+    },
+    {
+      "name": "moderator approve portrait A",
+      "ok": true
+    },
+    {
+      "name": "portrait persists after reload",
+      "ok": true
+    },
+    {
+      "name": "register B",
+      "ok": true
+    },
+    {
+      "name": "email verify B",
+      "ok": true
+    },
+    {
+      "name": "create politician B",
+      "ok": true
+    },
+    {
+      "name": "upload portrait B (mobile viewport)",
+      "ok": true
+    },
+    {
+      "name": "moderator approve portrait B",
+      "ok": true
+    },
+    {
+      "name": "portrait visible to other player",
+      "ok": true
+    },
+    {
+      "name": "ownership: B cannot open A's portrait editor",
+      "ok": true
+    },
+    {
+      "name": "unauthorized moderation approve rejected",
+      "ok": true
+    },
+    {
+      "name": "player report portrait",
+      "ok": true
+    },
+    {
+      "name": "malformed image rejected or blocked",
+      "ok": true
+    },
+    {
+      "name": "ownership: B cannot remove A's portrait",
+      "ok": true
+    },
+    {
+      "name": "A removes own portrait",
+      "ok": true
+    },
+    {
+      "name": "default portrait restored after removal",
+      "ok": true
+    },
+    {
+      "name": "moderation remove portrait + audit",
+      "ok": true
+    },
+    {
+      "name": "removed portrait not publicly delivered",
+      "ok": true
+    },
+    {
+      "name": "oversized/malformed upload rejected",
+      "ok": true
+    },
+    {
+      "name": "profile reachable after other player logout",
+      "ok": true
+    },
+    {
+      "name": "NPC profile has zero portrait image requests (no img)",
+      "ok": true
+    },
+    {
+      "name": "constituency map mode selectable",
+      "ok": true
+    }
+  ]
+}

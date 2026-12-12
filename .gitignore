@@ -1,6 +1,5 @@
 node_modules/
 package-lock.json
-pnpm-lock.yaml
 dist/
 .next/
 .turbo/
@@ -15,6 +14,6 @@ coverage/
 .vercel/
 .cache/
 agent-tools/
-# Block accidental Phase 1 scaffolding until Concept D is approved
-/apps/
-/packages/
+
+.data/
+

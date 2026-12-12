@@ -84,30 +84,20 @@ When a decision is resolved:
 
 ### OD-003: Queue Backend (Redis vs Postgres)
 
-**Status**: Open  
+**Status**: ~~Open~~ → ✅ **PROVISIONAL** — Postgres `sim_commands`  
 **Owner**: Engineering lead  
-**Target resolution**: Before sim worker implementation  
-**Options**:
-- **Postgres `sim_commands` table** — zero extra infra; sufficient for < 1000 commands/min; simpler ops
-- **Redis Streams** — lower latency; needed if tick volume overwhelms Postgres LISTEN/NOTIFY
-
-**Lean toward**: Start with Postgres; migrate to Redis if p95 tick latency > 500 ms in load testing.
-
+**Chosen**: **Postgres command table** for Phase 2. Redis deferred until technically necessary (latency / multi-instance rate limits).  
 **Reference**: [TECHNICAL_ARCHITECTURE.md §1.6](TECHNICAL_ARCHITECTURE.md)
 
 ---
 
 ### OD-004: Email Provider
 
-**Status**: Open  
+**Status**: ~~Open~~ → ⚠️ **PROVISIONAL — EXTERNAL DELIVERY BLOCKED**  
 **Owner**: Engineering lead  
-**Target resolution**: Before email verification feature  
-**Options**:
-- **Resend** — excellent DX, React Email integration, free tier 3K/mo
-- **Postmark** — strong deliverability reputation, $15/mo base
-- **AWS SES** — cheapest at scale ($0.10/1K), highest setup complexity
-
-**Lean toward**: Resend for Phase 0–1 (DX and free tier); evaluate SES at > 50K sends/mo.
+**Chosen (provisional)**: Provider abstraction with **console** (dev) + **Resend** (production transport). Console verification verified in Phase 1; **live Resend delivery remains BLOCKED** pending stakeholder `RESEND_API_KEY` / domain.  
+**Pre-alpha gate**: verified external email delivery required before invited alpha. Does **not** block local Phase 2 development.  
+**Reference**: [PHASE1_COMPLETION_REPORT.md](PHASE1_COMPLETION_REPORT.md) §7
 
 ---
 
@@ -132,87 +122,45 @@ When a decision is resolved:
 
 ### OD-010: Tick Cadence
 
-**Status**: Open  
+**Status**: ~~Open~~ → ✅ **PROVISIONAL PLAYTEST DEFAULT** (2026-12-11)  
 **Owner**: Game designer / engineering lead  
-**Target resolution**: After Phase 1 first playtest cycle  
-**Working default**: 1 tick per real day, 00:00 UTC  
-**Options**:
-
-| Cadence | 4-yr Assembly term | Pros | Cons |
-|---|---|---|---|
-| Once per real day | ~208 days (~7 months) | Simple; cheap; rolling 24h window is fair | Coalition negotiations may feel slow |
-| Twice per real day | ~104 days (~3.5 months) | Faster feedback | Splits the natural daily window |
-| Variable: slow during legislature, fast during elections | Depends on configuration | Best gameplay feel | More complex; harder to communicate to players |
-
-**Lean toward**: Once per real day as a starting point. During election campaign windows, increase to twice-daily to give the campaign period more urgency.
-
-**Resolution criterion**: After at least one complete in-game election cycle in a playtest, ask: "Did the campaign period feel appropriately frenetic? Did the legislative session feel appropriately stable?" Adjust cadence accordingly.
-
-**Reference**: [TURN_ENGINE_DESIGN.md §5.1](TURN_ENGINE_DESIGN.md)
+**Chosen (provisional)**: **1 scheduled simulation tick per real day** (00:00 UTC). Development supports accelerated intervals and manually triggered ticks (`MANUAL_TICK=1` / `manual_tick` commands).  
+**Centralized in**: [`packages/content/src/world-config.ts`](../packages/content/src/world-config.ts)  
+**Not irreversible** — revisit after first complete election playtest.  
+**Reference**: [TURN_ENGINE_DESIGN.md §5.1](TURN_ENGINE_DESIGN.md) · [PHASE2_CHECKPOINT.md](PHASE2_CHECKPOINT.md)
 
 ---
 
 ### OD-011: In-Game to Real-Time Mapping
 
-**Status**: Open  
+**Status**: ~~Open~~ → ✅ **PROVISIONAL PLAYTEST DEFAULT** (2026-12-11)  
 **Owner**: Game designer  
-**Target resolution**: Phase 1 prototype playtest  
-**Working assumption**: 1 real month = 1 in-game year (4-year Assembly term = 4 real months)  
-**Options**:
-
-| Mapping | 4-yr Assembly term (real) | Comment |
-|---|---|---|
-| 1 real week = 1 in-game year | 4 weeks | Very fast; election every month |
-| **1 real month = 1 in-game year** *(working default)* | 4 months | Moderate; 3 elections per real year |
-| 1 real month = 6 in-game months | 8 months | Slower; ~1.5 elections per real year |
-| 1 real year = 1 in-game year | 4 real years | Real-time; too slow |
-
-**Information needed**: How many elections should a player experience in their first year of playing? The answer to this question determines the right mapping.
-
-**Resolution criterion**: Playtest feedback from Phase 1. If players feel they "never get to do anything before an election arrives," slow down. If they feel "this term is dragging," speed up.
-
-**Reference**: [TURN_ENGINE_DESIGN.md §5.2](TURN_ENGINE_DESIGN.md)
+**Chosen (provisional)**: **1 real day (1 tick) = 1 in-game month** → 4-year presidential term ≈ **48 real days**.  
+**Fairness note**: Campaign/vote windows remain **real-time institutional deadlines**, not forced onto tick fire, so players in different timezones can participate. Default campaign window = **7 real days** (~15% of a 48-tick term); open vote windows = **36 real hours**.  
+**Centralized in**: `WORLD_CONFIG.simulation` + `WORLD_CONFIG.institutions`  
+**Not irreversible** — if campaigns feel too short/long after playtest, retune months-per-tick or window lengths without rewriting feature code.  
+**Reference**: [TURN_ENGINE_DESIGN.md §5.2](TURN_ENGINE_DESIGN.md) · [PHASE2_CHECKPOINT.md](PHASE2_CHECKPOINT.md)
 
 ---
 
 ### OD-012: Action Economy Numbers
 
-**Status**: Open  
+**Status**: ~~Open~~ → ✅ **PROVISIONAL PLAYTEST DEFAULT** (2026-12-11)  
 **Owner**: Game designer  
-**Target resolution**: Phase 2 playtesting  
-**Working assumption** (from [TURN_ENGINE_DESIGN.md §6.2](TURN_ENGINE_DESIGN.md)):
-
-| Player status | Base actions/tick |
-|---|---|
-| Backbench MP | 3 |
-| Opposition frontbench / spokesperson | 4 |
-| Cabinet minister | 4 |
-| President | 5 |
-| Out-of-office | 2 |
-
-**Options for each number**: ±1 from the working assumption. The relative ordering (President > minister > frontbench > backbench > out-of-office) is probably correct; the absolute numbers need playtesting.
-
-**Open sub-questions:**
-- Do unused actions bank? (Working assumption: no. Prevents "action dump" but punishes irregular play patterns.)
-- Do actions have varying costs? (A national rally = 2 points; a local canvass = 1 point.)
-- Does office level grant access to different action *types* or more action *points*? (Current design: both — but types matter more than count.)
-
-**Resolution criterion**: After Phase 2 playtest: do players feel action-starved (increase) or unconstrained (decrease)?
-
-**Reference**: [TURN_ENGINE_DESIGN.md §5.3](TURN_ENGINE_DESIGN.md) · [MULTIPLAYER_GAME_DESIGN.md §3.2](MULTIPLAYER_GAME_DESIGN.md)
+**Chosen (provisional)**: **5 standard political actions per tick** for active politicians (MVP flat grant). Unused actions do **not** bank. Office-scaled tables from TURN_ENGINE_DESIGN remain available for later tuning.  
+**Centralized in**: `WORLD_CONFIG.actions` + `politician_action_allowances` table  
+**Open sub-questions retained for playtest**: varying action costs; office-specific action *types* vs points.  
+**Reference**: [TURN_ENGINE_DESIGN.md §5.3](TURN_ENGINE_DESIGN.md) · [PHASE2_CHECKPOINT.md](PHASE2_CHECKPOINT.md)
 
 ---
 
 ### OD-013: Election Window Length
 
-**Status**: Open  
+**Status**: ~~Open~~ → ✅ **PROVISIONAL PLAYTEST DEFAULT** (2026-12-11)  
 **Owner**: Game designer  
-**Target resolution**: Phase 2 playtesting  
-**Working assumption**: 5–7 real days campaign window; one tick per day during campaign  
-**Options**: 3 days (intense), 5 days (default), 7 days (leisurely), 10 days (slow burn)  
-**Resolution criterion**: Player feedback on whether the campaign period felt meaningful and accessible to players with limited daily availability.
-
-**Reference**: [TURN_ENGINE_DESIGN.md §5.4](TURN_ENGINE_DESIGN.md)
+**Chosen (provisional)**: **7 real days** campaign window; **3 real days** filing; tick cadence stays daily (no automatic twice-daily during campaign unless playtest demands it). Open ballot/vote windows use **36 real hours** independent of tick.  
+**Centralized in**: `WORLD_CONFIG.institutions`  
+**Reference**: [TURN_ENGINE_DESIGN.md §5.4](TURN_ENGINE_DESIGN.md) · [PHASE2_CHECKPOINT.md](PHASE2_CHECKPOINT.md)
 
 ---
 
@@ -354,6 +302,12 @@ When a decision is resolved:
 | OD-B01 | Launch feature cut | Phase 1 + Phase 2 MVP | 2026-12-11 |
 | OD-B02 | Repository visibility | Private during development | 2026-12-11 |
 | OD-B03 | License | Proprietary | 2026-12-11 |
+| OD-010 | Tick cadence | 1 tick / real day (provisional playtest) | 2026-12-11 |
+| OD-011 | Time mapping | 1 real day = 1 in-game month; 48-day term (provisional) | 2026-12-11 |
+| OD-012 | Action economy | 5 actions/tick flat MVP; no banking (provisional) | 2026-12-11 |
+| OD-013 | Election windows | 7-day campaign; 36h open votes (provisional) | 2026-12-11 |
+| OD-003 | Queue backend | Postgres `sim_commands` (Redis deferred) | 2026-12-11 |
+| OD-004 | Email | Console verified; Resend provisional / external BLOCKED | 2026-12-11 |
 | — | Database engine | PostgreSQL 16 + Drizzle | Phase 0 planning |
 | — | Image format for portraits | WebP | Phase 0 planning |
 | — | Server-side image library | Sharp (Node.js / libvips) | Phase 0 planning |

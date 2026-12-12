@@ -1,0 +1,216 @@
+{
+  "base": "http://127.0.0.1:3011",
+  "at": "2026-12-12T03:10:26.626Z",
+  "screenshots": [
+    {
+      "label": "home-1440x900",
+      "ok": true,
+      "file": "docs\\qa\\phase1\\final\\home-1440x900.png"
+    },
+    {
+      "label": "login-1440x900",
+      "ok": true,
+      "file": "docs\\qa\\phase1\\final\\login-1440x900.png"
+    },
+    {
+      "label": "register-1440x900",
+      "ok": true,
+      "file": "docs\\qa\\phase1\\final\\register-1440x900.png"
+    },
+    {
+      "label": "verify-email-1440x900",
+      "ok": true,
+      "file": "docs\\qa\\phase1\\final\\verify-email-1440x900.png"
+    },
+    {
+      "label": "assembly-1440x900",
+      "ok": true,
+      "file": "docs\\qa\\phase1\\final\\assembly-1440x900.png"
+    },
+    {
+      "label": "elections-1440x900",
+      "ok": true,
+      "file": "docs\\qa\\phase1\\final\\elections-1440x900.png"
+    },
+    {
+      "label": "npc-1440x900",
+      "ok": true,
+      "file": "docs\\qa\\phase1\\final\\npc-1440x900.png"
+    },
+    {
+      "label": "home-1024x768",
+      "ok": true,
+      "file": "docs\\qa\\phase1\\final\\home-1024x768.png"
+    },
+    {
+      "label": "login-1024x768",
+      "ok": true,
+      "file": "docs\\qa\\phase1\\final\\login-1024x768.png"
+    },
+    {
+      "label": "register-1024x768",
+      "ok": true,
+      "file": "docs\\qa\\phase1\\final\\register-1024x768.png"
+    },
+    {
+      "label": "verify-email-1024x768",
+      "ok": true,
+      "file": "docs\\qa\\phase1\\final\\verify-email-1024x768.png"
+    },
+    {
+      "label": "assembly-1024x768",
+      "ok": true,
+      "file": "docs\\qa\\phase1\\final\\assembly-1024x768.png"
+    },
+    {
+      "label": "elections-1024x768",
+      "ok": true,
+      "file": "docs\\qa\\phase1\\final\\elections-1024x768.png"
+    },
+    {
+      "label": "npc-1024x768",
+      "ok": true,
+      "file": "docs\\qa\\phase1\\final\\npc-1024x768.png"
+    },
+    {
+      "label": "home-834x1194",
+      "ok": true,
+      "file": "docs\\qa\\phase1\\final\\home-834x1194.png"
+    },
+    {
+      "label": "login-834x1194",
+      "ok": true,
+      "file": "docs\\qa\\phase1\\final\\login-834x1194.png"
+    },
+    {
+      "label": "register-834x1194",
+      "ok": true,
+      "file": "docs\\qa\\phase1\\final\\register-834x1194.png"
+    },
+    {
+      "label": "verify-email-834x1194",
+      "ok": true,
+      "file": "docs\\qa\\phase1\\final\\verify-email-834x1194.png"
+    },
+    {
+      "label": "assembly-834x1194",
+      "ok": true,
+      "file": "docs\\qa\\phase1\\final\\assembly-834x1194.png"
+    },
+    {
+      "label": "elections-834x1194",
+      "ok": true,
+      "file": "docs\\qa\\phase1\\final\\elections-834x1194.png"
+    },
+    {
+      "label": "npc-834x1194",
+      "ok": true,
+      "file": "docs\\qa\\phase1\\final\\npc-834x1194.png"
+    },
+    {
+      "label": "home-390x844",
+      "ok": true,
+      "file": "docs\\qa\\phase1\\final\\home-390x844.png"
+    },
+    {
+      "label": "login-390x844",
+      "ok": true,
+      "file": "docs\\qa\\phase1\\final\\login-390x844.png"
+    },
+    {
+      "label": "register-390x844",
+      "ok": true,
+      "file": "docs\\qa\\phase1\\final\\register-390x844.png"
+    },
+    {
+      "label": "verify-email-390x844",
+      "ok": true,
+      "file": "docs\\qa\\phase1\\final\\verify-email-390x844.png"
+    },
+    {
+      "label": "assembly-390x844",
+      "ok": true,
+      "file": "docs\\qa\\phase1\\final\\assembly-390x844.png"
+    },
+    {
+      "label": "elections-390x844",
+      "ok": true,
+      "file": "docs\\qa\\phase1\\final\\elections-390x844.png"
+    },
+    {
+      "label": "npc-390x844",
+      "ok": true,
+      "file": "docs\\qa\\phase1\\final\\npc-390x844.png"
+    },
+    {
+      "label": "nav-open-390x844",
+      "ok": true,
+      "file": "docs\\qa\\phase1\\final\\nav-open-390x844.png"
+    },
+    {
+      "label": "home-360x800",
+      "ok": true,
+      "file": "docs\\qa\\phase1\\final\\home-360x800.png"
+    },
+    {
+      "label": "login-360x800",
+      "ok": true,
+      "file": "docs\\qa\\phase1\\final\\login-360x800.png"
+    },
+    {
+      "label": "register-360x800",
+      "ok": true,
+      "file": "docs\\qa\\phase1\\final\\register-360x800.png"
+    },
+    {
+      "label": "verify-email-360x800",
+      "ok": true,
+      "file": "docs\\qa\\phase1\\final\\verify-email-360x800.png"
+    },
+    {
+      "label": "assembly-360x800",
+      "ok": true,
+      "file": "docs\\qa\\phase1\\final\\assembly-360x800.png"
+    },
+    {
+      "label": "elections-360x800",
+      "ok": true,
+      "file": "docs\\qa\\phase1\\final\\elections-360x800.png"
+    },
+    {
+      "label": "npc-360x800",
+      "ok": true,
+      "file": "docs\\qa\\phase1\\final\\npc-360x800.png"
+    },
+    {
+      "label": "nav-open-360x800",
+      "ok": true,
+      "file": "docs\\qa\\phase1\\final\\nav-open-360x800.png"
+    },
+    {
+      "label": "e2e-alice-with-portrait.png",
+      "ok": true,
+      "file": "docs\\qa\\phase1\\final\\e2e-alice-with-portrait.png"
+    },
+    {
+      "label": "e2e-bob-views-alice.png",
+      "ok": true,
+      "file": "docs\\qa\\phase1\\final\\e2e-bob-views-alice.png"
+    },
+    {
+      "label": "e2e-alice-default-restored.png",
+      "ok": true,
+      "file": "docs\\qa\\phase1\\final\\e2e-alice-default-restored.png"
+    },
+    {
+      "label": "e2e-npc-sera.png",
+      "ok": true,
+      "file": "docs\\qa\\phase1\\final\\e2e-npc-sera.png"
+    },
+    {
+      "label": "e2e-elections-map.png",
+      "ok": true,
+      "file": "docs\\qa\\phase1\\final\\e2e-elections-map.png"
+    }
+  ]
+}
