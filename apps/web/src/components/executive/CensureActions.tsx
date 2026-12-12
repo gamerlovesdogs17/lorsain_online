@@ -2,7 +2,6 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { ABSOLUTE_MAJORITY } from "@lorsain/content/thresholds";
 
 type Target = { politicianId: string; portfolioId: string; label: string };
 
@@ -77,13 +76,24 @@ export function CensureForm({ enabled, targets }: { enabled: boolean; targets: T
   );
 }
 
-export function ResolveCensureForm({ motionId }: { motionId: string }) {
+/** Cast a personal ballot on an open institutional censure vote — no invented tallies. */
+export function CensureBallotForm({
+  voteId,
+  enabled,
+}: {
+  voteId: string;
+  enabled: boolean;
+}) {
   const router = useRouter();
-  const [yes, setYes] = useState(ABSOLUTE_MAJORITY);
-  const [no, setNo] = useState(0);
-  const [abstain, setAbstain] = useState(0);
+  const [ballot, setBallot] = useState<"yes" | "no" | "abstain">("yes");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+
+  if (!enabled) {
+    return (
+      <p className="lo-agenda-meta">Only sitting Assembly members may vote on censure.</p>
+    );
+  }
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -93,13 +103,13 @@ export function ResolveCensureForm({ motionId }: { motionId: string }) {
       const res = await fetch("/api/executive/censure", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "resolve", motionId, yes, no, abstain }),
+        body: JSON.stringify({ action: "ballot", voteId, ballot }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? "Unable to resolve");
+      if (!res.ok) throw new Error(data.error ?? "Unable to cast ballot");
       router.refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unable to resolve");
+      setError(err instanceof Error ? err.message : "Unable to cast ballot");
     } finally {
       setBusy(false);
     }
@@ -108,28 +118,30 @@ export function ResolveCensureForm({ motionId }: { motionId: string }) {
   return (
     <form onSubmit={submit} className="lo-form">
       {error ? <p className="lo-form-error">{error}</p> : null}
-      <div className="lo-form-row">
-        <label className="lo-field">
-          Aye
-          <input type="number" min={0} value={yes} onChange={(e) => setYes(Number(e.target.value))} />
-        </label>
-        <label className="lo-field">
-          No
-          <input type="number" min={0} value={no} onChange={(e) => setNo(Number(e.target.value))} />
-        </label>
-      </div>
+      <p className="lo-agenda-meta">
+        Tallies are counted from ballots after the vote window closes. Officers cannot invent results.
+      </p>
       <label className="lo-field">
-        Abstain
-        <input
-          type="number"
-          min={0}
-          value={abstain}
-          onChange={(e) => setAbstain(Number(e.target.value))}
-        />
+        Your vote
+        <select value={ballot} onChange={(e) => setBallot(e.target.value as typeof ballot)}>
+          <option value="yes">Aye — censure</option>
+          <option value="no">No</option>
+          <option value="abstain">Abstain</option>
+        </select>
       </label>
-      <button type="submit" className="lo-btn lo-btn-ghost" disabled={busy}>
-        Record division
+      <button type="submit" className="lo-btn lo-btn-primary" disabled={busy}>
+        Cast ballot
       </button>
     </form>
+  );
+}
+
+/** @deprecated Manual division recording removed — use CensureBallotForm. */
+export function ResolveCensureForm({ motionId: _motionId }: { motionId: string }) {
+  return (
+    <p className="lo-agenda-meta">
+      Manual division tallies are forbidden. Members cast ballots; the simulation resolves the vote
+      when the window closes.
+    </p>
   );
 }

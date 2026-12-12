@@ -31,6 +31,9 @@
     "test:e2e-phase2-lifecycle": "pnpm --filter @lorsain/db exec tsx ../../scripts/e2e-phase2-lifecycle.mjs",
     "qa:phase1": "node scripts/qa-phase1-screenshots.mjs",
     "qa:phase2": "node scripts/qa-phase2-screenshots.mjs",
+    "qa:phase4": "node scripts/qa-phase4-screenshots.mjs",
+    "qa:phase4-bench": "node scripts/qa-phase4-bench.mjs",
+    "test:e2e-executive-http": "node scripts/e2e-executive-http.mjs",
     "qa:perf": "node scripts/qa-phase1-perf.mjs"
   },
   "engines": {

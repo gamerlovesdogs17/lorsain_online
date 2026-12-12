@@ -14,6 +14,11 @@ export const accounts = pgTable(
     lastLoginAt: timestamp("last_login_at", { withTimezone: true }),
     isBanned: boolean("is_banned").notNull().default(false),
     banReason: text("ban_reason"),
+    /** Temporary communication/play lock; login still allowed so the player can appeal. */
+    suspendedUntil: timestamp("suspended_until", { withTimezone: true }),
+    /** Set when the human account is deleted; politician history is preserved separately. */
+    deletedAt: timestamp("deleted_at", { withTimezone: true }),
+    anonymizedAt: timestamp("anonymized_at", { withTimezone: true }),
     settings: jsonb("settings").notNull().default({}),
   },
   (t) => [index("accounts_username_idx").on(t.username)],

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useId, useState } from "react";
 import { DefaultPortrait } from "@/components/ui/DefaultPortrait";
+import { NotificationBell } from "./NotificationBell";
 import { PRIMARY_NAV, PUBLIC_NAV } from "./nav-config";
 
 export type ShellPlayer = {
@@ -65,13 +66,16 @@ export function GameShell({ children, player = null, gameDateLabel }: Props) {
             </ul>
           </nav>
           {player ? (
-            <Link href="/profile" className="lo-player-pill" title={player.fullName}>
-              <DefaultPortrait initials={player.initials} partyColor={player.partyColor} size={28} label={player.fullName + " portrait"} />
-              <span style={{ minWidth: 0, display: "flex", flexDirection: "column", lineHeight: 1.15 }}>
-                <span className="lo-player-name">{player.fullName}</span>
-                <span className="lo-player-meta">{[player.partyShort, player.constituencyLabel].filter(Boolean).join(" · ")}</span>
-              </span>
-            </Link>
+            <>
+              <NotificationBell />
+              <Link href="/settings" className="lo-player-pill" title={player.fullName}>
+                <DefaultPortrait initials={player.initials} partyColor={player.partyColor} size={28} label={player.fullName + " portrait"} />
+                <span style={{ minWidth: 0, display: "flex", flexDirection: "column", lineHeight: 1.15 }}>
+                  <span className="lo-player-name">{player.fullName}</span>
+                  <span className="lo-player-meta">{[player.partyShort, player.constituencyLabel].filter(Boolean).join(" · ")}</span>
+                </span>
+              </Link>
+            </>
           ) : null}
           <button type="button" className="lo-nav-toggle" aria-expanded={open} aria-controls={drawerId} onClick={() => setOpen((v) => !v)}>
             <span className="sr-only">{open ? "Close menu" : "Open menu"}</span>

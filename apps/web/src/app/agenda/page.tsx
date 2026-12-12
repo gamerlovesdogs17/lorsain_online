@@ -30,6 +30,7 @@ import { WORLD_CONFIG } from "@lorsain/content/world-config";
 import { deriveStatus } from "@/lib/elections";
 import { getConstituency } from "@lorsain/content/geography";
 import { getAgendaExecutiveBlock } from "@/lib/executive";
+import { TerenaGuide } from "@/components/onboarding/TerenaGuide";
 
 export const dynamic = "force-dynamic";
 
@@ -367,6 +368,7 @@ export default async function AgendaPage() {
         </section>
 
         <aside className="lo-agenda-side">
+          <TerenaGuide variant={owned && !seatLabel ? "unelected" : "agenda"} />
           <section className="lo-agenda-panel">
             <h2 className="lo-agenda-heading">Office</h2>
             {owned ? (

@@ -204,7 +204,7 @@ On account deletion request:
 2. Portrait variants: immediately delete from object storage and DB.
 3. Messages: delete message bodies; keep shell rows with `body = '[deleted]'` for thread coherence.
 4. `audit_log`: retain (legitimate interest for anti-fraud); strip `ip_address` from rows older than 90 days on a schedule.
-5. Politician ownership released; politician becomes NPC if they hold office, or is retired if not.
+5. Politician ownership released; the human character is **retired via the population service** (`onHumanCharacterRetired`). Humans **never** become NPCs (`is_npc` stays false). Office vacancies and reserve-NPC restore follow population rules — a restored NPC does not inherit the human identity or office.
 6. Session rows: hard-delete.
 
 Document erasure procedure as a runbook in `docs/runbooks/`.

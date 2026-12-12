@@ -71,6 +71,13 @@
       "when": 1797600000000,
       "tag": "0009_phase4_population",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797610000000,
+      "tag": "0010_phase4_comms_moderation",
+      "breakpoints": true
     }
   ]
 }

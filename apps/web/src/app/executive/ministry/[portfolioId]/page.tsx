@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { GameShell } from "@/components/shell/GameShell";
 import { ExecutiveSubnav } from "@/components/executive/ExecutiveSubnav";
 import { AppointMinisterForm, DismissMinisterForm } from "@/components/executive/CabinetForms";
-import { CensureForm, ResolveCensureForm } from "@/components/executive/CensureActions";
+import { CensureBallotForm, CensureForm } from "@/components/executive/CensureActions";
+import { DirectiveForm } from "@/components/executive/DirectiveForm";
 import { getCurrentAccount } from "@/lib/auth-session";
 import { getOwnedPolitician } from "@/lib/owned-politician";
 import { isSittingAssemblyMember } from "@/lib/legislature";
@@ -114,10 +115,14 @@ export default async function MinistryPage({ params }: Params) {
               </div>
             )}
             {isThisMinister ? (
-              <p className="lo-agenda-meta" style={{ marginTop: 12 }}>
-                You hold this portfolio. Tick-resolved lever adjustments remain on the ministerial
-                action path.
-              </p>
+              <div style={{ marginTop: 16 }}>
+                <h3 className="lo-exec-panel-title">Issue directive</h3>
+                <DirectiveForm
+                  portfolioId={seat.portfolioId}
+                  levers={seat.levers}
+                  enabled={isThisMinister}
+                />
+              </div>
             ) : null}
           </div>
 
@@ -188,12 +193,17 @@ export default async function MinistryPage({ params }: Params) {
               }
             />
           </section>
-          {(isSpeaker || isAdmin) && openMotions[0] ? (
+          {sitting && openMotions[0]?.voteId ? (
             <section className="lo-exec-panel">
-              <h2 className="lo-exec-panel-title">Record division</h2>
-              <p className="lo-agenda-meta">Speaker or moderator — absolute majority dismisses the minister.</p>
-              <ResolveCensureForm motionId={openMotions[0].id} />
+              <h2 className="lo-exec-panel-title">Censure ballot</h2>
+              <CensureBallotForm voteId={openMotions[0].voteId} enabled={sitting} />
             </section>
+          ) : null}
+          {isSpeaker || isAdmin ? (
+            <p className="lo-agenda-meta">
+              Officers cannot invent division tallies. Resolution runs after the vote window from
+              cast ballots{isAdmin ? " (admin corrections are audited separately)" : ""}.
+            </p>
           ) : null}
         </aside>
       </div>

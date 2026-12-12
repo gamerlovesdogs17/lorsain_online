@@ -141,6 +141,8 @@ export const messages = pgTable(
     deletedBySender: boolean("deleted_by_sender").notNull().default(false),
     deletedByRecipient: boolean("deleted_by_recipient").notNull().default(false),
     isReported: boolean("is_reported").notNull().default(false),
+    /** Moderator content removal; UI shows [removed] while the row remains. */
+    removedAt: timestamp("removed_at", { withTimezone: true }),
   },
   (t) => [
     index("messages_recipient_idx").on(t.recipientId),
@@ -148,15 +150,19 @@ export const messages = pgTable(
   ],
 );
 
-export const notifications = pgTable("notifications", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  accountId: uuid("account_id").notNull().references(() => accounts.id, { onDelete: "cascade" }),
-  type: text("type").notNull(),
-  payload: jsonb("payload").notNull().default({}),
-  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-  readAt: timestamp("read_at", { withTimezone: true }),
-  dismissedAt: timestamp("dismissed_at", { withTimezone: true }),
-});
+export const notifications = pgTable(
+  "notifications",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    accountId: uuid("account_id").notNull().references(() => accounts.id, { onDelete: "cascade" }),
+    type: text("type").notNull(),
+    payload: jsonb("payload").notNull().default({}),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    readAt: timestamp("read_at", { withTimezone: true }),
+    dismissedAt: timestamp("dismissed_at", { withTimezone: true }),
+  },
+  (t) => [index("notifications_account_created_idx").on(t.accountId, t.createdAt)],
+);
 
 export const simCommands = pgTable("sim_commands", {
   id: uuid("id").primaryKey().defaultRandom(),

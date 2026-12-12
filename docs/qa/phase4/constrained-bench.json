@@ -1,0 +1,209 @@
+{
+  "capturedAt": "2026-12-12T14:12:14.798Z",
+  "base": "http://127.0.0.1:3011",
+  "hosting": {
+    "targetUsdPerMonth": 25,
+    "preferred": "Render-only",
+    "referencePhase3Usd": 20.55,
+    "envelopes": {
+      "web": {
+        "ramMb": 512,
+        "cpu": 0.5
+      },
+      "worker": {
+        "ramMb": 512,
+        "cpu": 0.5
+      },
+      "postgres": {
+        "ramMb": 256,
+        "cpu": 0.1
+      }
+    },
+    "note": "Local representative timings; no purchase performed."
+  },
+  "samples": [
+    {
+      "label": "db_size",
+      "ms": 178.5,
+      "before": {
+        "rssMb": 57.4,
+        "heapUsedMb": 6.1
+      },
+      "after": {
+        "rssMb": 58.1,
+        "heapUsedMb": 7
+      },
+      "result": {
+        "bytes": "22150167",
+        "pretty": "21 MB"
+      },
+      "ok": true
+    },
+    {
+      "label": "population_counts",
+      "ms": 2.8,
+      "before": {
+        "rssMb": 58.1,
+        "heapUsedMb": 7
+      },
+      "after": {
+        "rssMb": 58.1,
+        "heapUsedMb": 7
+      },
+      "result": {
+        "human_active": 268,
+        "npc_active": 557,
+        "npc_reserve": 17,
+        "retired": 4
+      },
+      "ok": true
+    },
+    {
+      "label": "national_cycle_lookup",
+      "ms": 3.2,
+      "before": {
+        "rssMb": 58.1,
+        "heapUsedMb": 7
+      },
+      "after": {
+        "rssMb": 58.1,
+        "heapUsedMb": 7.6
+      },
+      "result": [
+        {
+          "cycle_id": "NAGE-2026-12-12-mxkhtpil",
+          "n": 48
+        },
+        {
+          "cycle_id": "NAGE-2026-12-12-mxkhqv3y",
+          "n": 48
+        }
+      ],
+      "ok": true
+    },
+    {
+      "label": "messages_inbox_shape",
+      "ms": 1.7,
+      "before": {
+        "rssMb": 58.1,
+        "heapUsedMb": 7.6
+      },
+      "after": {
+        "rssMb": 58.1,
+        "heapUsedMb": 7.3
+      },
+      "result": {
+        "messages": 11,
+        "unread": 11
+      },
+      "ok": true
+    },
+    {
+      "label": "notifications_recent",
+      "ms": 1.1,
+      "before": {
+        "rssMb": 58.1,
+        "heapUsedMb": 7.4
+      },
+      "after": {
+        "rssMb": 58.1,
+        "heapUsedMb": 7.4
+      },
+      "result": {
+        "n": 13
+      },
+      "ok": true
+    },
+    {
+      "label": "http_ttfb_executive",
+      "ms": 636.6,
+      "before": {
+        "rssMb": 58.2,
+        "heapUsedMb": 7.1
+      },
+      "after": {
+        "rssMb": 68.8,
+        "heapUsedMb": 9.5
+      },
+      "result": {
+        "status": 200,
+        "ttfbMs": 630.6,
+        "bytes": 45556
+      },
+      "ok": true
+    },
+    {
+      "label": "http_ttfb_elections",
+      "ms": 855.4,
+      "before": {
+        "rssMb": 68.9,
+        "heapUsedMb": 9.5
+      },
+      "after": {
+        "rssMb": 65.5,
+        "heapUsedMb": 9.9
+      },
+      "result": {
+        "status": 200,
+        "ttfbMs": 822.6,
+        "bytes": 222420
+      },
+      "ok": true
+    },
+    {
+      "label": "http_ttfb_assembly",
+      "ms": 734.3,
+      "before": {
+        "rssMb": 65.5,
+        "heapUsedMb": 9.9
+      },
+      "after": {
+        "rssMb": 65.7,
+        "heapUsedMb": 10.3
+      },
+      "result": {
+        "status": 200,
+        "ttfbMs": 724.2,
+        "bytes": 122910
+      },
+      "ok": true
+    },
+    {
+      "label": "http_ttfb_create",
+      "ms": 511.1,
+      "before": {
+        "rssMb": 65.7,
+        "heapUsedMb": 10.3
+      },
+      "after": {
+        "rssMb": 65.6,
+        "heapUsedMb": 9.4
+      },
+      "result": {
+        "status": 200,
+        "ttfbMs": 505.9,
+        "bytes": 22172
+      },
+      "ok": true
+    },
+    {
+      "label": "http_ttfb_login",
+      "ms": 258.5,
+      "before": {
+        "rssMb": 65.6,
+        "heapUsedMb": 9.4
+      },
+      "after": {
+        "rssMb": 65.8,
+        "heapUsedMb": 9.6
+      },
+      "result": {
+        "status": 200,
+        "ttfbMs": 252.3,
+        "bytes": 22172
+      },
+      "ok": true
+    }
+  ],
+  "passed": true
+}

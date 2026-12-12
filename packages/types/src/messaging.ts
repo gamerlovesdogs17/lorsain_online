@@ -19,6 +19,26 @@ export const PublishStatementSchema = z.object({
 });
 export type PublishStatementInput = z.infer<typeof PublishStatementSchema>;
 
+export const ReplyToStatementSchema = z.object({
+  body: z.string().trim().min(1).max(MAX_STATEMENT_BODY),
+});
+export type ReplyToStatementInput = z.infer<typeof ReplyToStatementSchema>;
+
+export const CreateGroupThreadSchema = z.object({
+  title: z.string().trim().min(1).max(120),
+  kind: z.enum(["party", "faction", "coalition", "custom"]),
+  scopeId: z.string().uuid().optional().nullable(),
+  participantPoliticianIds: z.array(z.string().uuid()).max(19),
+  defaultChannel: z.enum(["ic", "ooc"]).default("ic"),
+});
+export type CreateGroupThreadInput = z.infer<typeof CreateGroupThreadSchema>;
+
+export const PostThreadMessageSchema = z.object({
+  body: z.string().trim().min(1).max(MAX_MESSAGE_BODY),
+  channel: z.enum(["ic", "ooc"]).default("ic"),
+});
+export type PostThreadMessageInput = z.infer<typeof PostThreadMessageSchema>;
+
 export const SetPresenceVisibilitySchema = z.object({
   showOnline: z.boolean(),
   appearOffline: z.boolean().optional(),

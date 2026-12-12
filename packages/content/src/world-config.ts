@@ -100,6 +100,10 @@ export const WORLD_CONFIG = {
     maxListPageSize: 30,
     maxMessageBodyChars: 4000,
     maxStatementBodyChars: 2000,
+    maxThreadParticipants: 20,
+    allowFileAttachments: false,
+    /** Client may refresh with `since=` no faster than this; never full-inbox poll. */
+    incrementalMinIntervalMs: 60_000,
   },
 
   /** Presence / privacy defaults (Phase 2 communications). */

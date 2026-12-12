@@ -1,0 +1,259 @@
+{
+  "base": "http://127.0.0.1:3011",
+  "capturedAt": "2026-12-12T14:18:29.583Z",
+  "results": [
+    {
+      "key": "create",
+      "viewport": "mobile",
+      "status": 200,
+      "file": "C:\\Users\\zydlo\\OneDrive\\Desktop\\lorsain_online\\docs\\qa\\phase4\\screenshots\\create-mobile.png",
+      "ok": true
+    },
+    {
+      "key": "agenda",
+      "viewport": "mobile",
+      "status": 200,
+      "file": "C:\\Users\\zydlo\\OneDrive\\Desktop\\lorsain_online\\docs\\qa\\phase4\\screenshots\\agenda-mobile.png",
+      "ok": true
+    },
+    {
+      "key": "elections",
+      "viewport": "mobile",
+      "status": 200,
+      "file": "C:\\Users\\zydlo\\OneDrive\\Desktop\\lorsain_online\\docs\\qa\\phase4\\screenshots\\elections-mobile.png",
+      "ok": true
+    },
+    {
+      "key": "messages",
+      "viewport": "mobile",
+      "status": 200,
+      "file": "C:\\Users\\zydlo\\OneDrive\\Desktop\\lorsain_online\\docs\\qa\\phase4\\screenshots\\messages-mobile.png",
+      "ok": true
+    },
+    {
+      "key": "executive",
+      "viewport": "mobile",
+      "status": 200,
+      "file": "C:\\Users\\zydlo\\OneDrive\\Desktop\\lorsain_online\\docs\\qa\\phase4\\screenshots\\executive-mobile.png",
+      "ok": true
+    },
+    {
+      "key": "cabinet",
+      "viewport": "mobile",
+      "status": 200,
+      "file": "C:\\Users\\zydlo\\OneDrive\\Desktop\\lorsain_online\\docs\\qa\\phase4\\screenshots\\cabinet-mobile.png",
+      "ok": true
+    },
+    {
+      "key": "ministry-finance",
+      "viewport": "mobile",
+      "status": 200,
+      "file": "C:\\Users\\zydlo\\OneDrive\\Desktop\\lorsain_online\\docs\\qa\\phase4\\screenshots\\ministry-finance-mobile.png",
+      "ok": true
+    },
+    {
+      "key": "assembly",
+      "viewport": "mobile",
+      "status": 200,
+      "file": "C:\\Users\\zydlo\\OneDrive\\Desktop\\lorsain_online\\docs\\qa\\phase4\\screenshots\\assembly-mobile.png",
+      "ok": true
+    },
+    {
+      "key": "login",
+      "viewport": "mobile",
+      "status": 200,
+      "file": "C:\\Users\\zydlo\\OneDrive\\Desktop\\lorsain_online\\docs\\qa\\phase4\\screenshots\\login-mobile.png",
+      "ok": true
+    },
+    {
+      "key": "create",
+      "viewport": "tablet",
+      "status": 200,
+      "file": "C:\\Users\\zydlo\\OneDrive\\Desktop\\lorsain_online\\docs\\qa\\phase4\\screenshots\\create-tablet.png",
+      "ok": true
+    },
+    {
+      "key": "agenda",
+      "viewport": "tablet",
+      "status": 200,
+      "file": "C:\\Users\\zydlo\\OneDrive\\Desktop\\lorsain_online\\docs\\qa\\phase4\\screenshots\\agenda-tablet.png",
+      "ok": true
+    },
+    {
+      "key": "elections",
+      "viewport": "tablet",
+      "status": 200,
+      "file": "C:\\Users\\zydlo\\OneDrive\\Desktop\\lorsain_online\\docs\\qa\\phase4\\screenshots\\elections-tablet.png",
+      "ok": true
+    },
+    {
+      "key": "messages",
+      "viewport": "tablet",
+      "status": 200,
+      "file": "C:\\Users\\zydlo\\OneDrive\\Desktop\\lorsain_online\\docs\\qa\\phase4\\screenshots\\messages-tablet.png",
+      "ok": true
+    },
+    {
+      "key": "executive",
+      "viewport": "tablet",
+      "status": 200,
+      "file": "C:\\Users\\zydlo\\OneDrive\\Desktop\\lorsain_online\\docs\\qa\\phase4\\screenshots\\executive-tablet.png",
+      "ok": true
+    },
+    {
+      "key": "cabinet",
+      "viewport": "tablet",
+      "status": 200,
+      "file": "C:\\Users\\zydlo\\OneDrive\\Desktop\\lorsain_online\\docs\\qa\\phase4\\screenshots\\cabinet-tablet.png",
+      "ok": true
+    },
+    {
+      "key": "ministry-finance",
+      "viewport": "tablet",
+      "status": 200,
+      "file": "C:\\Users\\zydlo\\OneDrive\\Desktop\\lorsain_online\\docs\\qa\\phase4\\screenshots\\ministry-finance-tablet.png",
+      "ok": true
+    },
+    {
+      "key": "assembly",
+      "viewport": "tablet",
+      "status": 200,
+      "file": "C:\\Users\\zydlo\\OneDrive\\Desktop\\lorsain_online\\docs\\qa\\phase4\\screenshots\\assembly-tablet.png",
+      "ok": true
+    },
+    {
+      "key": "login",
+      "viewport": "tablet",
+      "status": 200,
+      "file": "C:\\Users\\zydlo\\OneDrive\\Desktop\\lorsain_online\\docs\\qa\\phase4\\screenshots\\login-tablet.png",
+      "ok": true
+    },
+    {
+      "key": "create",
+      "viewport": "laptop",
+      "status": 200,
+      "file": "C:\\Users\\zydlo\\OneDrive\\Desktop\\lorsain_online\\docs\\qa\\phase4\\screenshots\\create-laptop.png",
+      "ok": true
+    },
+    {
+      "key": "agenda",
+      "viewport": "laptop",
+      "status": 200,
+      "file": "C:\\Users\\zydlo\\OneDrive\\Desktop\\lorsain_online\\docs\\qa\\phase4\\screenshots\\agenda-laptop.png",
+      "ok": true
+    },
+    {
+      "key": "elections",
+      "viewport": "laptop",
+      "status": 200,
+      "file": "C:\\Users\\zydlo\\OneDrive\\Desktop\\lorsain_online\\docs\\qa\\phase4\\screenshots\\elections-laptop.png",
+      "ok": true
+    },
+    {
+      "key": "messages",
+      "viewport": "laptop",
+      "status": 200,
+      "file": "C:\\Users\\zydlo\\OneDrive\\Desktop\\lorsain_online\\docs\\qa\\phase4\\screenshots\\messages-laptop.png",
+      "ok": true
+    },
+    {
+      "key": "executive",
+      "viewport": "laptop",
+      "status": 200,
+      "file": "C:\\Users\\zydlo\\OneDrive\\Desktop\\lorsain_online\\docs\\qa\\phase4\\screenshots\\executive-laptop.png",
+      "ok": true
+    },
+    {
+      "key": "cabinet",
+      "viewport": "laptop",
+      "status": 200,
+      "file": "C:\\Users\\zydlo\\OneDrive\\Desktop\\lorsain_online\\docs\\qa\\phase4\\screenshots\\cabinet-laptop.png",
+      "ok": true
+    },
+    {
+      "key": "ministry-finance",
+      "viewport": "laptop",
+      "status": 200,
+      "file": "C:\\Users\\zydlo\\OneDrive\\Desktop\\lorsain_online\\docs\\qa\\phase4\\screenshots\\ministry-finance-laptop.png",
+      "ok": true
+    },
+    {
+      "key": "assembly",
+      "viewport": "laptop",
+      "status": 200,
+      "file": "C:\\Users\\zydlo\\OneDrive\\Desktop\\lorsain_online\\docs\\qa\\phase4\\screenshots\\assembly-laptop.png",
+      "ok": true
+    },
+    {
+      "key": "login",
+      "viewport": "laptop",
+      "status": 200,
+      "file": "C:\\Users\\zydlo\\OneDrive\\Desktop\\lorsain_online\\docs\\qa\\phase4\\screenshots\\login-laptop.png",
+      "ok": true
+    },
+    {
+      "key": "create",
+      "viewport": "desktop",
+      "status": 200,
+      "file": "C:\\Users\\zydlo\\OneDrive\\Desktop\\lorsain_online\\docs\\qa\\phase4\\screenshots\\create-desktop.png",
+      "ok": true
+    },
+    {
+      "key": "agenda",
+      "viewport": "desktop",
+      "status": 200,
+      "file": "C:\\Users\\zydlo\\OneDrive\\Desktop\\lorsain_online\\docs\\qa\\phase4\\screenshots\\agenda-desktop.png",
+      "ok": true
+    },
+    {
+      "key": "elections",
+      "viewport": "desktop",
+      "status": 200,
+      "file": "C:\\Users\\zydlo\\OneDrive\\Desktop\\lorsain_online\\docs\\qa\\phase4\\screenshots\\elections-desktop.png",
+      "ok": true
+    },
+    {
+      "key": "messages",
+      "viewport": "desktop",
+      "status": 200,
+      "file": "C:\\Users\\zydlo\\OneDrive\\Desktop\\lorsain_online\\docs\\qa\\phase4\\screenshots\\messages-desktop.png",
+      "ok": true
+    },
+    {
+      "key": "executive",
+      "viewport": "desktop",
+      "status": 200,
+      "file": "C:\\Users\\zydlo\\OneDrive\\Desktop\\lorsain_online\\docs\\qa\\phase4\\screenshots\\executive-desktop.png",
+      "ok": true
+    },
+    {
+      "key": "cabinet",
+      "viewport": "desktop",
+      "status": 200,
+      "file": "C:\\Users\\zydlo\\OneDrive\\Desktop\\lorsain_online\\docs\\qa\\phase4\\screenshots\\cabinet-desktop.png",
+      "ok": true
+    },
+    {
+      "key": "ministry-finance",
+      "viewport": "desktop",
+      "status": 200,
+      "file": "C:\\Users\\zydlo\\OneDrive\\Desktop\\lorsain_online\\docs\\qa\\phase4\\screenshots\\ministry-finance-desktop.png",
+      "ok": true
+    },
+    {
+      "key": "assembly",
+      "viewport": "desktop",
+      "status": 200,
+      "file": "C:\\Users\\zydlo\\OneDrive\\Desktop\\lorsain_online\\docs\\qa\\phase4\\screenshots\\assembly-desktop.png",
+      "ok": true
+    },
+    {
+      "key": "login",
+      "viewport": "desktop",
+      "status": 200,
+      "file": "C:\\Users\\zydlo\\OneDrive\\Desktop\\lorsain_online\\docs\\qa\\phase4\\screenshots\\login-desktop.png",
+      "ok": true
+    }
+  ],
+  "passed": true
+}

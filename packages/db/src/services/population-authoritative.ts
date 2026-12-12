@@ -165,6 +165,58 @@ export async function countActivePoliticalFigures(db: PopulationDb): Promise<num
   return Number(rows[0]?.value ?? 0);
 }
 
+export type PopulationInspection = {
+  softActiveTarget: number;
+  countedTowardTarget: number;
+  deltaFromTarget: number;
+  activeHumans: number;
+  inactiveHumans: number;
+  retiredHumans: number;
+  activeNpcs: number;
+  reserveNpcs: number;
+  retiredNpcs: number;
+  /** Should always be 0 — humans must never enter NPC reserve. */
+  humansInReserve: number;
+};
+
+/** Read-only roster counts for admin. Never mutates; never converts humans to NPCs. */
+export async function inspectPopulation(db: PopulationDb): Promise<PopulationInspection> {
+  const rows = await db
+    .select({
+      isNpc: politicians.isNpc,
+      activityStatus: politicians.activityStatus,
+      n: count(),
+    })
+    .from(politicians)
+    .groupBy(politicians.isNpc, politicians.activityStatus);
+
+  const pick = (isNpc: boolean, status: string) =>
+    Number(rows.find((r) => r.isNpc === isNpc && r.activityStatus === status)?.n ?? 0);
+
+  const activeHumans = pick(false, "active");
+  const inactiveHumans = pick(false, "inactive");
+  const retiredHumans = pick(false, "retired");
+  const activeNpcs = pick(true, "active");
+  const reserveNpcs = pick(true, "reserve");
+  const retiredNpcs = pick(true, "retired");
+  const humansInReserve = pick(false, "reserve");
+  const inactiveNpcs = pick(true, "inactive");
+  const countedTowardTarget = activeHumans + inactiveHumans + activeNpcs + inactiveNpcs;
+
+  return {
+    softActiveTarget: WORLD_CONFIG.population.softActiveTarget,
+    countedTowardTarget,
+    deltaFromTarget: countedTowardTarget - WORLD_CONFIG.population.softActiveTarget,
+    activeHumans,
+    inactiveHumans,
+    retiredHumans,
+    activeNpcs,
+    reserveNpcs,
+    retiredNpcs,
+    humansInReserve,
+  };
+}
+
 async function existsRow(query: Promise<{ id: string }[]>): Promise<boolean> {
   const rows = await query;
   return Boolean(rows[0]);

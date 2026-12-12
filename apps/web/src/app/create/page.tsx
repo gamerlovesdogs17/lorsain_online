@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { and, eq, isNull } from "@lorsain/db/drizzle";
 import { GameShell } from "@/components/shell/GameShell";
 import { CreatePoliticianForm } from "@/components/character/CreatePoliticianForm";
+import { TerenaGuide } from "@/components/onboarding/TerenaGuide";
 import { getCurrentAccount } from "@/lib/auth-session";
 import { getDb } from "@/lib/db";
 import { accountOwnership } from "@lorsain/db/schema";
@@ -52,6 +53,7 @@ export default async function CreatePoliticianPage() {
           {!account.emailVerified ? " Email verification is required before creation completes." : ""}
         </p>
       </div>
+      <TerenaGuide variant="create" />
       <div className="lo-card" style={{ maxWidth: 560 }}>
         <CreatePoliticianForm
           parties={CANON_PARTIES.map((p) => ({

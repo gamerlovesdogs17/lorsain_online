@@ -1,0 +1,196 @@
+import { notFound, redirect } from "next/navigation";
+import { GameShell } from "@/components/shell/GameShell";
+import { ModerationQueue } from "@/components/moderation/ModerationQueue";
+import { AdminAppeals } from "@/components/admin/AdminAppeals";
+import { AdminBootstrap } from "@/components/admin/AdminBootstrap";
+import { AdminInvites } from "@/components/admin/AdminInvites";
+import { getCurrentAccount } from "@/lib/auth-session";
+import { getDb } from "@/lib/db";
+import { formatGameDate } from "@lorsain/sim-core";
+import { SCENARIO_START_DATE } from "@lorsain/content/scenario";
+import { isBootstrapUsername, loadAdminDashboard } from "@lorsain/db/services/admin";
+
+export const dynamic = "force-dynamic";
+export const metadata = {
+  title: "Administration",
+  robots: { index: false, follow: false },
+};
+
+function iso(value: Date | string | null | undefined): string | null {
+  if (!value) return null;
+  return value instanceof Date ? value.toISOString() : String(value);
+}
+
+function shellPlayer(username: string) {
+  return {
+    fullName: username,
+    initials: username.slice(0, 2).toUpperCase(),
+    partyShort: null as string | null,
+    partyColor: "#5a7d8c",
+    constituencyLabel: null as string | null,
+  };
+}
+
+export default async function AdminPage() {
+  const account = await getCurrentAccount().catch(() => null);
+  if (!account) redirect("/login");
+
+  const canBootstrap = isBootstrapUsername(account.username);
+  if (account.role !== "admin" && !canBootstrap) notFound();
+
+  if (account.role !== "admin") {
+    return (
+      <GameShell gameDateLabel={formatGameDate(SCENARIO_START_DATE)} player={shellPlayer(account.username)}>
+        <div className="lo-page-title">
+          <p className="lo-eyebrow">Operations</p>
+          <h1>Administration</h1>
+          <p className="lo-page-sub">Unlisted panel · individual account · bootstrap once.</p>
+        </div>
+        <AdminBootstrap />
+      </GameShell>
+    );
+  }
+
+  const data = await loadAdminDashboard(getDb(), {
+    id: account.id,
+    username: account.username,
+    role: account.role,
+  });
+  const pop = data.population;
+
+  return (
+    <GameShell gameDateLabel={formatGameDate(SCENARIO_START_DATE)} player={shellPlayer(account.username)}>
+      <div className="lo-page-title">
+        <p className="lo-eyebrow">Operations</p>
+        <h1>Administration</h1>
+        <p className="lo-page-sub">
+          Secondary staff tools. Population repairs never convert humans into NPCs.
+        </p>
+      </div>
+
+      <div className="lo-stat-row">
+        <div className="lo-card lo-stat">
+          <p className="lo-stat-label">On-stage figures</p>
+          <p className="lo-stat-value">
+            {pop.countedTowardTarget}
+            <span className="lo-stat-suffix"> / {pop.softActiveTarget}</span>
+          </p>
+        </div>
+        <div className="lo-card lo-stat">
+          <p className="lo-stat-label">Open reports</p>
+          <p className="lo-stat-value">{data.openReportCount}</p>
+        </div>
+        <div className="lo-card lo-stat">
+          <p className="lo-stat-label">Open appeals</p>
+          <p className="lo-stat-value">{data.openAppealCount}</p>
+        </div>
+        <div className="lo-card lo-stat">
+          <p className="lo-stat-label">Reserve NPCs</p>
+          <p className="lo-stat-value">{pop.reserveNpcs}</p>
+        </div>
+      </div>
+
+      <section className="lo-admin-section" id="population">
+        <h2>Population</h2>
+        <div className="lo-card">
+          <table className="lo-table">
+            <tbody>
+              <tr>
+                <th>Active humans</th>
+                <td>{pop.activeHumans}</td>
+                <th>Inactive humans</th>
+                <td>{pop.inactiveHumans}</td>
+              </tr>
+              <tr>
+                <th>Active NPCs</th>
+                <td>{pop.activeNpcs}</td>
+                <th>Reserve NPCs</th>
+                <td>{pop.reserveNpcs}</td>
+              </tr>
+              <tr>
+                <th>Retired humans</th>
+                <td>{pop.retiredHumans}</td>
+                <th>Humans in reserve</th>
+                <td>{pop.humansInReserve}</td>
+              </tr>
+            </tbody>
+          </table>
+          {pop.humansInReserve > 0 ? (
+            <p className="lo-form-error" style={{ marginTop: 12 }}>
+              Inconsistency: human rows in reserve. Do not convert them to NPCs — repair via the
+              population service only.
+            </p>
+          ) : (
+            <p className="lo-field-hint" style={{ marginTop: 12 }}>
+              Delta from soft target: {pop.deltaFromTarget > 0 ? "+" : ""}
+              {pop.deltaFromTarget}. Inspection only on this panel.
+            </p>
+          )}
+        </div>
+      </section>
+
+      <section className="lo-admin-section" id="reports">
+        <h2>Reports</h2>
+        <ModerationQueue />
+      </section>
+
+      <section className="lo-admin-section" id="appeals">
+        <h2>Appeals</h2>
+        <AdminAppeals
+          appeals={data.appeals.map((a) => ({
+            id: a.id,
+            reason: a.reason,
+            status: a.status,
+            createdAt: iso(a.createdAt) ?? "",
+            username: a.username,
+          }))}
+        />
+      </section>
+
+      <section className="lo-admin-section" id="invites">
+        <h2>Invites</h2>
+        <AdminInvites
+          invites={data.invites.map((inv) => ({
+            id: inv.id,
+            note: inv.note,
+            maxUses: inv.maxUses,
+            useCount: inv.useCount,
+            expiresAt: iso(inv.expiresAt),
+            revokedAt: iso(inv.revokedAt),
+            createdAt: iso(inv.createdAt) ?? "",
+          }))}
+        />
+      </section>
+
+      <section className="lo-admin-section" id="audit">
+        <h2>Audit log</h2>
+        <div className="lo-card" style={{ overflowX: "auto" }}>
+          {data.audit.length === 0 ? (
+            <p style={{ margin: 0, color: "var(--color-text-muted)" }}>No audit entries yet.</p>
+          ) : (
+            <table className="lo-table">
+              <thead>
+                <tr>
+                  <th>When</th>
+                  <th>Event</th>
+                  <th>Target</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.audit.map((row) => (
+                  <tr key={row.id}>
+                    <td>{iso(row.createdAt)?.slice(0, 19).replace("T", " ") ?? "—"}</td>
+                    <td>{row.eventType}</td>
+                    <td>
+                      {[row.targetEntity, row.targetId].filter(Boolean).join(" · ") || "—"}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </div>
+      </section>
+    </GameShell>
+  );
+}

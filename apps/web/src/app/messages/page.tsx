@@ -39,6 +39,9 @@ export default async function MessagesPage() {
         <Link href="/messages/compose" className="lo-btn lo-btn-primary">
           New message
         </Link>
+        <Link href="/messages/threads" className="lo-btn lo-btn-ghost">
+          Group threads
+        </Link>
         <Link href="/agenda" className="lo-btn lo-btn-ghost">
           ← Agenda
         </Link>

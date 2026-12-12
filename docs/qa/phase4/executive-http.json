@@ -1,0 +1,59 @@
+{
+  "base": "http://127.0.0.1:3011",
+  "capturedAt": "2026-12-12T14:19:39.441Z",
+  "steps": [
+    {
+      "step": "register",
+      "ok": true
+    },
+    {
+      "step": "create_politician",
+      "ok": true
+    },
+    {
+      "step": "censure_invent_forbidden",
+      "ok": true
+    },
+    {
+      "step": "page:/executive",
+      "ok": true
+    },
+    {
+      "step": "page:/executive/cabinet",
+      "ok": true
+    },
+    {
+      "step": "page:/executive/programme",
+      "ok": true
+    },
+    {
+      "step": "page:/executive/coalition",
+      "ok": true
+    },
+    {
+      "step": "page:/executive/campaigns",
+      "ok": true
+    },
+    {
+      "step": "page:/executive/succession",
+      "ok": true
+    },
+    {
+      "step": "page:/executive/ministry/finance",
+      "ok": true
+    },
+    {
+      "step": "page:/create",
+      "ok": true
+    },
+    {
+      "step": "page:/agenda",
+      "ok": true
+    },
+    {
+      "step": "president_exists",
+      "ok": true
+    }
+  ],
+  "passed": true
+}

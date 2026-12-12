@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { desc, eq } from "@lorsain/db/drizzle";import { GameShell } from "@/components/shell/GameShell";
+import { desc, eq } from "@lorsain/db/drizzle";
+import { GameShell } from "@/components/shell/GameShell";
 import { ElectoralMap } from "@/components/maps/ElectoralMap";
 import {
   CANON_CONSTITUENCIES,
@@ -18,7 +19,9 @@ import { getDb } from "@/lib/db";
 import { elections, electionWindows } from "@lorsain/db/schema";
 import { deriveStatus, MVP_ELECTION_TYPE } from "@/lib/elections";
 import { CreateMvpElection } from "@/components/elections/CreateMvpElection";
+import { ScheduleNationalElection } from "@/components/elections/ScheduleNationalElection";
 import { getCurrentAccount } from "@/lib/auth-session";
+import { WORLD_CONFIG } from "@lorsain/content/world-config";
 
 export const dynamic = "force-dynamic";
 
@@ -60,10 +63,26 @@ export default async function ElectionsPage() {
       </div>
 
       <div className="lo-card" style={{ marginBottom: 16 }}>
-        <h2 style={{ fontSize: "1rem", marginBottom: 8 }}>Phase 2 MVP contests</h2>
+        <h2 style={{ fontSize: "1rem", marginBottom: 8 }}>National Assembly cycle</h2>
         <p style={{ margin: "0 0 12px", fontSize: "0.85rem", color: "var(--color-text-muted)" }}>
-          Implemented: <code>{MVP_ELECTION_TYPE}</code> (single-constituency Assembly STV). Deferred:
-          full national Assembly, presidential RCV, provincial contests.
+          Full STV general election across all {WORLD_CONFIG.institutions.constituencyCount}{" "}
+          constituencies ({WORLD_CONFIG.institutions.assemblySeats} seats). Scheduling is restricted
+          to admins/moderators for the invite-only community.
+        </p>
+        {account && (account.role === "admin" || account.role === "moderator") ? (
+          <ScheduleNationalElection />
+        ) : (
+          <p style={{ margin: 0, fontSize: "0.85rem", color: "var(--color-text-muted)" }}>
+            Contests appear below when a national cycle or by-election is opened.
+          </p>
+        )}
+      </div>
+
+      <div className="lo-card" style={{ marginBottom: 16 }}>
+        <h2 style={{ fontSize: "1rem", marginBottom: 8 }}>Live contests</h2>
+        <p style={{ margin: "0 0 12px", fontSize: "0.85rem", color: "var(--color-text-muted)" }}>
+          Includes national-cycle races and single-constituency <code>{MVP_ELECTION_TYPE}</code>{" "}
+          by-elections. Presidential RCV lives under Executive.
         </p>
         {live.length === 0 ? (
           <p style={{ margin: "0 0 12px", color: "var(--color-text-muted)" }}>No contests opened yet.</p>

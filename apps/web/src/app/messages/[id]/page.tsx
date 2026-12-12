@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { GameShell } from "@/components/shell/GameShell";
+import { ReportButton } from "@/components/moderation/ReportButton";
 
 type ThreadMsg = {
   id: string;
@@ -99,6 +100,14 @@ export default function MessageThreadPage() {
                 {m.channel.toUpperCase()} · {new Date(m.sentAt).toLocaleString()}
               </div>
               <p style={{ margin: "4px 0 0", whiteSpace: "pre-wrap" }}>{m.body}</p>
+              <div style={{ marginTop: 6, display: "flex", justifyContent: m.senderId === meId ? "flex-end" : "flex-start" }}>
+                <ReportButton
+                  targetType="message"
+                  targetContentId={m.id}
+                  targetPoliticianId={m.senderId}
+                  label="Report"
+                />
+              </div>
             </li>
           ))}
         </ul>

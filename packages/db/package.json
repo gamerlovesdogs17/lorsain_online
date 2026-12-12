@@ -13,7 +13,11 @@
     "./services/resolve-election": "./src/services/resolve-election.ts",
     "./services/legislature": "./src/services/legislature-authoritative.ts",
     "./services/executive": "./src/services/executive-authoritative.ts",
-    "./services/population": "./src/services/population-authoritative.ts"
+    "./services/population": "./src/services/population-authoritative.ts",
+    "./services/communications": "./src/services/communications-authoritative.ts",
+    "./services/moderation": "./src/services/moderation-authoritative.ts",
+    "./services/national-elections": "./src/services/national-assembly-elections.ts",
+    "./services/admin": "./src/services/admin-authoritative.ts"
   },
   "scripts": {
     "generate": "drizzle-kit generate",

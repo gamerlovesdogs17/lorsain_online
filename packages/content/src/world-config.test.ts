@@ -4,6 +4,9 @@ import { WORLD_CONFIG, describeTimeMapping } from "./world-config";
 describe("WORLD_CONFIG provisional defaults", () => {
   it("keeps communication realtime and independent of ticks", () => {
     expect(WORLD_CONFIG.communication.mode).toBe("realtime");
+    expect(WORLD_CONFIG.communication.maxThreadParticipants).toBe(20);
+    expect(WORLD_CONFIG.communication.allowFileAttachments).toBe(false);
+    expect(WORLD_CONFIG.communication.incrementalMinIntervalMs).toBeGreaterThanOrEqual(60_000);
   });
 
   it("uses a 7-day campaign window under the fast term mapping", () => {

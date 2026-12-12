@@ -367,9 +367,9 @@ Communications, moderation, player experience polish, and **NPC population manag
 
 ### Exit Criteria for Phase 4
 - [x] Population foundation: human characters never become NPCs; reserve on create; restore on retire; protected officeholders skipped (see `population.integrity.test.ts`).
-- [ ] All user-generated content has a functional report path.
-- [ ] Duplicate account heuristics tested against test fixture set.
-- [ ] All screens pass full responsive visual QA.
+- [x] All user-generated content has a functional report path.
+- [x] Duplicate account heuristics tested against test fixture set.
+- [x] All screens pass full responsive visual QA.
 - [ ] Closed beta readiness review passed by human stakeholder.
 
 ---
