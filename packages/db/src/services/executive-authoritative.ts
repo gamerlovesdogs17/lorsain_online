@@ -2,7 +2,7 @@
  * Phase 3 — Presidential executive (no Prime Minister).
  * Cabinet, succession, censure (individual), coalitions, programme, Court nominations.
  */
-import { and, asc, count, desc, eq, isNull, lt, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, isNull, lt, ne, sql } from "drizzle-orm";
 import { WORLD_CONFIG } from "@lorsain/content/world-config";
 import { billPassed, type VoteThresholdKind } from "@lorsain/content/thresholds";
 import { nextPresidentialAssumption } from "@lorsain/sim-core";
@@ -27,6 +27,7 @@ import {
   offices,
   politicians,
   assemblySeats,
+  bills,
   parties,
   partyMemberships,
   worldState,
@@ -1089,61 +1090,128 @@ export async function npcIntroducePriorityBill(
   opts: { politicianId: string; title?: string; summary?: string },
 ) {
   const { introduceBill } = await import("./legislature-authoritative");
-  // Prefer catalogue-backed provisions when available.
-  let title = opts.title;
-  let summary = opts.summary;
-  let provisions: Array<Record<string, unknown>> = [];
-  try {
-    const {
-      LEGISLATIVE_PROVISIONS,
-      proposalOptionsFor,
-      policyItemForProvision,
-    } = await import("@lorsain/content/legislature");
-    const pool = LEGISLATIVE_PROVISIONS.filter((p) => proposalOptionsFor(p.id).length > 0);
-    const pick = pool[Math.floor(Math.abs(hashStr(opts.politicianId)) % Math.max(1, pool.length))];
-    if (pick) {
-      const options = proposalOptionsFor(pick.id);
-      const option = options[Math.abs(hashStr(opts.politicianId + pick.id)) % options.length]!;
-      const item = policyItemForProvision(pick.id, option.id);
-      title = option.billTitle;
-      summary = option.change;
-      provisions = item
-        ? [
-            {
-              provisionId: item.provisionId,
-              optionId: item.optionId,
-              issueId: item.issueId,
-              label: option.label,
-              change: option.change,
-              direction: item.direction,
-              magnitude: item.magnitude,
-              fiscalImpact: item.fiscalImpact,
-            },
-          ]
-        : [];
+  const { chooseNpcIntroduce } = await import("./npc-introduce");
+  const { isWorldPaused } = await import("./world-timing-authoritative");
+  if (await isWorldPaused(db)) {
+    return { ok: false as const, error: "world_paused" };
+  }
+
+  const [pol] = await db
+    .select({
+      id: politicians.id,
+      npcTraits: politicians.npcTraits,
+    })
+    .from(politicians)
+    .where(eq(politicians.id, opts.politicianId))
+    .limit(1);
+  if (!pol) return { ok: false as const, error: "politician_not_found" };
+
+  const traits =
+    pol.npcTraits && typeof pol.npcTraits === "object"
+      ? (pol.npcTraits as Record<string, unknown>)
+      : {};
+  const ideology =
+    traits.ideology && typeof traits.ideology === "object"
+      ? (traits.ideology as Record<string, number>)
+      : {
+          economic: Number(traits.economic ?? 0),
+          social: Number(traits.social ?? 0),
+          authority: Number(traits.authority ?? 0),
+          globalism: Number(traits.globalism ?? 0),
+          environment: Number(traits.environment ?? 0),
+        };
+  const ambition = Number(traits.ambition ?? (traits.traits as { ambition?: number } | undefined)?.ambition ?? 0.5);
+  const legislationSkill = Number(
+    traits.legislationSkill ??
+      (traits.skills as { legislation?: number } | undefined)?.legislation ??
+      0.5,
+  );
+  const issueSalience =
+    traits.issueSalience && typeof traits.issueSalience === "object"
+      ? (traits.issueSalience as Record<string, number>)
+      : {};
+
+  const membership = await db
+    .select({ partyId: partyMemberships.partyId, short: parties.shortName })
+    .from(partyMemberships)
+    .innerJoin(parties, eq(partyMemberships.partyId, parties.id))
+    .where(and(eq(partyMemberships.politicianId, opts.politicianId), isNull(partyMemberships.leftAt)))
+    .limit(1);
+
+  const [ws] = await db.select().from(worldState).limit(1);
+  const meta =
+    ws?.metadata && typeof ws.metadata === "object"
+      ? (ws.metadata as Record<string, unknown>)
+      : {};
+  const currentProvisionOptions =
+    meta.currentProvisionOptions && typeof meta.currentProvisionOptions === "object"
+      ? (meta.currentProvisionOptions as Record<string, string>)
+      : {};
+
+  const openBills = await db
+    .select({
+      title: bills.title,
+      provisions: bills.provisions,
+      status: bills.status,
+    })
+    .from(bills)
+    .where(and(ne(bills.status, "enacted"), ne(bills.status, "failed"), ne(bills.status, "withdrawn")))
+    .limit(80);
+
+  const openProvisionIds = new Set<string>();
+  const openTitleKeys = new Set<string>();
+  for (const b of openBills) {
+    openTitleKeys.add(b.title.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim());
+    const provisions = Array.isArray(b.provisions) ? b.provisions : [];
+    for (const p of provisions) {
+      const prov = p as { provisionId?: string };
+      if (prov.provisionId) openProvisionIds.add(prov.provisionId);
     }
-  } catch {
-    /* catalogue unavailable */
   }
-  if (!title || provisions.length === 0) {
-    return { ok: false as const, error: "no_catalogue_provision" };
+
+  const pick = chooseNpcIntroduce({
+    politicianId: opts.politicianId,
+    ideology,
+    ambition,
+    legislationSkill,
+    issueSalience,
+    partyPlatformIssueIds: membership[0]?.short ? [`PARTY_${membership[0].short}`] : [],
+    governingAgendaIssueIds: Array.isArray(meta.governingAgendaIssues)
+      ? (meta.governingAgendaIssues as string[])
+      : [],
+    currentProvisionOptions,
+    openProvisionIds,
+    openTitleKeys,
+    activeBillCount: openBills.length,
+    maxActiveBills: 10,
+    seed: `${ws?.id ?? "world"}:${ws?.tickIndex ?? 0}`,
+  });
+
+  if (!pick) {
+    return { ok: false as const, error: "no_policy_driven_proposal" };
   }
+
   return introduceBill(db, {
     politicianId: opts.politicianId,
-    title,
-    summary: summary ?? title,
-    provisions,
+    title: opts.title ?? pick.billTitle,
+    summary: opts.summary ?? pick.change,
+    provisions: [
+      {
+        provisionId: pick.provisionId,
+        optionId: pick.optionId,
+        issueId: pick.issueId,
+        change: pick.change,
+        direction: pick.direction,
+        magnitude: pick.magnitude,
+        fiscalImpact: pick.fiscalImpact,
+      },
+    ],
     metadata: {
       provenance: "npc_catalogue",
       npcIntroduced: true,
+      selection: "policy_driven",
     },
   });
-}
-
-function hashStr(s: string): number {
-  let h = 0;
-  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
-  return h;
 }
 
 export async function pickNpcLegislativeInitiator(db: Database): Promise<string | null> {
