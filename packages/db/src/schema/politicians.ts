@@ -11,6 +11,15 @@ import {
 } from "drizzle-orm/pg-core";
 import { accounts } from "./accounts";
 
+/** Population / activity states — independent of `isNpc`. */
+export const POLITICIAN_ACTIVITY_STATUSES = [
+  "active",
+  "inactive",
+  "reserve",
+  "retired",
+] as const;
+export type PoliticianActivityStatus = (typeof POLITICIAN_ACTIVITY_STATUSES)[number];
+
 export const politicians = pgTable(
   "politicians",
   {
@@ -18,6 +27,14 @@ export const politicians = pgTable(
     fullName: text("full_name").notNull(),
     slug: text("slug").notNull().unique(),
     isNpc: boolean("is_npc").notNull().default(false),
+    /**
+     * Stage status. Independent of `isNpc`.
+     * Humans may be active | inactive | retired — never reserve, never flipped to NPC.
+     */
+    activityStatus: text("activity_status")
+      .notNull()
+      .default("active")
+      .$type<PoliticianActivityStatus>(),
     birthDate: date("birth_date"),
     gender: text("gender"),
     bio: text("bio"),
@@ -27,6 +44,8 @@ export const politicians = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
     retiredAt: timestamp("retired_at", { withTimezone: true }),
+    /** Set when an NPC is moved to reserve; cleared on restore. */
+    reservedAt: timestamp("reserved_at", { withTimezone: true }),
     npcTraits: jsonb("npc_traits"),
     npcArchetype: text("npc_archetype"),
     /** Stable canonical NPC identity (e.g. NPC013). Unique when present. */
@@ -35,6 +54,7 @@ export const politicians = pgTable(
   (t) => [
     index("politicians_slug_idx").on(t.slug),
     index("politicians_is_npc_idx").on(t.isNpc),
+    index("politicians_activity_npc_idx").on(t.activityStatus, t.isNpc),
     uniqueIndex("politicians_canon_seed_uidx").on(t.canonSeedId),
   ],
 );

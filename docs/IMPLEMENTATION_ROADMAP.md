@@ -69,8 +69,8 @@ A deployed application where a small group of testers can register, create polit
 - **Electorate simulation (simplified):** ideology distribution per constituency; NPCs vote per model; human candidates visible in poll snapshots.
 - **Private messaging:** direct messages between any two accounts.
 - **Public statements:** post to feed; endorsement.
-- **Inactivity tiers 1–2:** NPC shadow for absent players.
-- **NPC population:** full 420 Assembly seats + major offices filled by NPC seed from legacy data.
+- **Inactivity tiers 1–2 (historical):** early docs described NPC shadow for absent players. **Superseded in Phase 4** — see [NPC_POPULATION_MANAGEMENT.md](NPC_POPULATION_MANAGEMENT.md). Humans are never NPC-controlled.
+- **NPC population:** full 420 Assembly seats + major offices filled by NPC seed from legacy data; live roster managed toward ~530 active figures in Phase 4.
 
 ### Backend / Infrastructure
 - Monorepo scaffolded: `packages/types`, `packages/sim-core`, `packages/db`, `apps/web`, `apps/sim-worker`.
@@ -266,7 +266,7 @@ All Phase 2B and 2C exit criteria must be satisfied. All OPEN items in CANON_REC
 Human players can hold the presidency, appoint a cabinet, pursue an executive programme, and experience individual ministerial censure, presidential bill signature, and eventual executive transition.
 
 ### Gameplay Delivered
-- **Presidential executive formation:** elected President (human or NPC shadow) directly appoints ministers from eligible politicians. No PM layer. No parliamentary investiture of the cabinet.
+- **Presidential executive formation:** elected President (human or NPC) directly appoints ministers from eligible politicians. No PM layer. No parliamentary investiture of the cabinet. “NPC President” means an NPC who holds the office — **not** an NPC impersonating an idle human.
 - **National presidential RCV elections:** ranked-choice / instant-runoff national ballot; eligibility, nominations, term limits, January 20 assumption of office, succession / acting presidency.
 - **Legislative majority strategy:** President negotiates **coalition or confidence-and-supply agreements** with Assembly groups to advance a legislative programme. Player-driven (or NPC-scripted) — **not** a parliamentary investiture of the executive and **not** a government-wide confidence vote that topples the President.
 - **Coalition / supply agreement:** structured proposal/counter-proposal; agreement document with policy commitments; ratified by parliamentary groups (not a government investiture vote).
@@ -277,8 +277,8 @@ Human players can hold the presidency, appoint a cabinet, pursue an executive pr
 - **Autonomous NPC legislative initiation** and meaningful NPC executive participation (cabinet, presidential decisions when President is NPC).
 - **Cabinet appointment / dismissal:** President issues `cabinet_appointment` or `cabinet_dismissal` command — immediate, not tick-resolved; triggers SSE notification to affected players and all Assembly members.
 - **Constitutional Court placeholder:** Presidential nomination of Court justices (subject to Assembly confirmation) is in scope for Phase 3 as a gameplay action even if Court adjudication is deferred to Phase 5+.
-- **NPC shadow President:** if no human holds the presidency, executive formation and cabinet composition are simulated.
-- **Player reclaim flow:** dormant character re-activation; major-office deferral logic.
+- **NPC President:** if no human holds the presidency, executive formation and cabinet composition are simulated by the NPC officeholder. Idle humans are not shadowed.
+- **Player reclaim flow:** superseded by Phase 4 population rules — retire human on permanent leave; returning player reactivates the original character; offices are not auto-restored.
 
 ### Backend / Infrastructure
 - Executive formation workflow: state machine (pending → forming → governing → fallen).
@@ -323,25 +323,27 @@ Human players can hold the presidency, appoint a cabinet, pursue an executive pr
 ## Phase 4 — Social Layer, Moderation, and Polish
 
 ### Objective
-Communications, moderation, and player experience polish. The game is feature-complete for a closed beta.
+Communications, moderation, player experience polish, and **NPC population management foundation**. The game is feature-complete for a closed beta. **Do not start Phase 5. Do not purchase infra.**
 
 ### Gameplay Delivered
+- **NPC population management (foundation):** soft target ~530 active political figures (humans + active NPCs). Human create/reactivate moves one eligible NPC to **reserve** (not delete). Permanent leave **retires** the human character (`isNpc` stays false) and restores a reserve NPC who does **not** inherit identity or office. Spec: [NPC_POPULATION_MANAGEMENT.md](NPC_POPULATION_MANAGEMENT.md). **NPC-shadow for human characters is removed.**
 - **Group messaging threads:** up to 20 participants; coalition negotiation, faction coordination.
 - **Public statement press conference format** (richer than single statement; supports a question-and-answer thread).
 - **Report system:** any player can report content; moderation queue with accept/reject/escalate.
-- **Moderation actions:** content removal, character suspension (NPC shadow), account ban.
+- **Moderation actions:** content removal, character suspension (**deactivate/retire the human — never NPC takeover**), account ban.
 - **Duplicate account heuristics:** IP/fingerprint flagging; soft-ban on re-registration.
-- **Full inactivity tier 3 (Dormant):** automated succession offer email; NPC mode if no response.
+- **Inactivity:** logout / temporary inactivity does **not** change population and must **not** impersonate inactive humans. After `inactivityNoticeRealDays` (7) a notice is due; after `inactivityRetirementRealDays` (30) the human character may be retired and a reserve NPC restored. Returning player may reactivate the **original** character (may reserve another NPC); offices are not auto-restored.
 - **Email notifications:** opt-in; tick summary, election results, vote windows, messages.
 - **Appeals flow:** simple form; async human moderator review.
 - **New player onboarding improvements:** in-game tutorial moments surfaced via political inbox drawer.
 
 ### Backend / Infrastructure
+- Population service: `packages/db/src/services/population-authoritative.ts`; migration `0009_phase4_population.sql`; `WORLD_CONFIG.population`.
 - Group thread model in DB (threads → participants → messages).
 - Report queue: `reports` table with content_type, content_id, reporter_id, reason, status.
 - Moderation action log: immutable audit record of every moderator action.
-- Dormant player email: scheduled job runs daily; sends succession notification at 30-day threshold; sets NPC mode at 37-day threshold.
-- Email provider provisioned (see OD-004).
+- Inactivity notice/retirement job (uses population hooks; **does not** set NPC mode on humans).
+- Email provider provisioned (see OD-004) — invite-only may skip outbound email.
 - IP + device fingerprint stored at registration (hashed); duplicate detection query.
 
 ### UI / Visual Polish
@@ -358,12 +360,13 @@ Communications, moderation, and player experience polish. The game is feature-co
 - Email delivery latency: tick summary email delivered within 5 minutes of tick completion.
 
 ### QA
-- Vitest: duplicate account detection logic; report queue state machine; dormant succession trigger.
+- Vitest: duplicate account detection logic; report queue state machine; population integrity (human never→NPC; protected officeholders; reserve on create; restore on retire).
 - Playwright E2E: full moderation flow — post statement → report it → moderator reviews → content removed.
 - Visual QA: full responsive pass; all screens at all four breakpoints.
 - Security: CSRF protection, rate limiting, auth session expiry.
 
 ### Exit Criteria for Phase 4
+- [x] Population foundation: human characters never become NPCs; reserve on create; restore on retire; protected officeholders skipped (see `population.integrity.test.ts`).
 - [ ] All user-generated content has a functional report path.
 - [ ] Duplicate account heuristics tested against test fixture set.
 - [ ] All screens pass full responsive visual QA.

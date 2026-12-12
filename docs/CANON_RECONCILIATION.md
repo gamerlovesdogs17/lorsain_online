@@ -43,7 +43,7 @@ Status values: **OPEN** (not yet corrected) · **IN_PROGRESS** (correction start
 | **MP Implementation** | Prose in MULTIPLAYER_GAME_DESIGN.md §7.1 says "likely 4 years" (marked OPEN). No `assemblyTermYears` constant exists in `world-config.ts`; the STV election lifecycle is correct. |
 | **Discrepancy** | Minor: term is not formally locked in a constant; §7.1 OPEN flag should be resolved. Under 1-day=1-month mapping, 4-year Assembly term = **48 real days** (4 × 12 ticks), which is **correct and distinct** from the 5-year presidential term of 60 real days. |
 | **Required correction** | Add `assemblyTermYears: 4` comment/constant to `world-config.ts`. Resolve §7.1 OPEN flag in MULTIPLAYER_GAME_DESIGN.md to "4 years — FIXED per canon." |
-| **Tests** | Add assertion confirming `assemblyTermYears * 12 === 48`. **Needed.** |
+| **Tests** | `world-config.test.ts` and `time.test.ts` assert `assemblyTermYears * 12 === 48`. |
 | **Status** | **FIXED** — `assemblyTermYears: 4` and `ticksPerAssemblyTerm` locked in world-config. |
 
 ---
@@ -82,7 +82,7 @@ Status values: **OPEN** (not yet corrected) · **IN_PROGRESS** (correction start
 | **MP Implementation** | TURN_ENGINE_DESIGN.md corrected to President. Phase 3 implements `cabinet_appointment` / dismissal under President authority only. |
 | **Discrepancy** | None remaining in planning docs. |
 | **Required correction** | Done for docs; Phase 3 code must enforce President-only permission. |
-| **Tests** | Phase 3 permission test: only the President (or NPC shadow) may appoint/dismiss ministers. |
+| **Tests** | Phase 3 permission test: only the sitting President (human or NPC officeholder — not an impersonated idle human) may appoint/dismiss ministers. |
 | **Status** | **FIXED** — `appointMinister` / `dismissMinister` enforce sitting President only (`executive.integrity.test.ts`). |
 
 ---
@@ -144,11 +144,11 @@ Status values: **OPEN** (not yet corrected) · **IN_PROGRESS** (correction start
 | Field | Detail |
 |---|---|
 | **Source** | PROJECT_MASTER_BIBLE.md §2 — "48 constituencies … 420 seat National Assembly, elected by STV." These are locked canon constants. |
-| **MP Implementation** | Correctly stated in all prose documents. The STV election logic and seed data use these values. However, no assertion-level unit test confirms that `sim-core` constants, `WORLD_CONFIG`, and seed data agree on these figures. |
-| **Discrepancy** | No automated guard against accidental drift between the canonical constants and their instantiation in code. |
-| **Required correction** | Add two assertion-level constants or tests in `sim-core` or `content`: `ASSEMBLY_SEATS === 420` and `CONSTITUENCY_COUNT === 48`. Export these from `WORLD_CONFIG` or a separate `TERENA_CONSTANTS` block. |
-| **Tests** | Add `world-config.test.ts` or extend `time.test.ts`: `expect(WORLD_CONFIG.institutions.assemblySeats).toBe(420)`, `expect(WORLD_CONFIG.institutions.constituencyCount).toBe(48)`. **Needed.** |
-| **Status** | **OPEN** |
+| **MP Implementation** | `WORLD_CONFIG.institutions.assemblySeats === 420` and `constituencyCount === 48`. Seed, STV, hemicycle, and geography tests agree. |
+| **Discrepancy** | None — assertion-level constants now live on `WORLD_CONFIG`. |
+| **Required correction** | Done. |
+| **Tests** | `world-config.test.ts`: `assemblySeats === 420`, `constituencyCount === 48`. |
+| **Status** | **FIXED** |
 
 ---
 
@@ -157,11 +157,11 @@ Status values: **OPEN** (not yet corrected) · **IN_PROGRESS** (correction start
 | Field | Detail |
 |---|---|
 | **Source** | Canon: 5-year presidential term, 4-year Assembly term. Playtest: 1 real day = 1 in-game month. |
-| **MP Implementation** | `WORLD_CONFIG` and all documentation treat the presidential term as the primary cycle reference. Assembly term is not separately documented. |
-| **Discrepancy** | Under the 1-day=1-month mapping: **presidential term = 60 real days** (5 years × 12 months); **Assembly term = 48 real days** (4 years × 12 months). These are **different durations** and must both be explicitly stated. Current documentation uses "48 real days" everywhere and conflates Assembly and presidential calendars. |
-| **Required correction** | `WORLD_CONFIG.simulation` should include both `presidentialTermYears: 5` (→ 60 ticks) and an explicit note that Assembly term is 4 years (→ 48 ticks). `describeTimeMapping()` should output both. OD-011 must reflect both figures. |
-| **Tests** | `time.test.ts` should assert both values explicitly once `assemblyTermYears` is added. |
-| **Status** | **IN_PROGRESS** — `presidentialTermYears` corrected to 5; Assembly constant addition is **OPEN** per CR-002. |
+| **MP Implementation** | `WORLD_CONFIG.simulation.presidentialTermYears: 5` (60 ticks) and `assemblyTermYears: 4` (48 ticks). `describeTimeMapping()` prints both. OD-011 lists both. |
+| **Discrepancy** | None. |
+| **Required correction** | Done. |
+| **Tests** | `time.test.ts` and `world-config.test.ts` assert 60 presidential / 48 Assembly. |
+| **Status** | **FIXED** |
 
 ---
 
@@ -170,15 +170,15 @@ Status values: **OPEN** (not yet corrected) · **IN_PROGRESS** (correction start
 | ID | Rule | Status |
 |---|---|---|
 | CR-001 | Presidential term 5 years → 60 ticks | FIXED |
-| CR-002 | Assembly term 4 years → 48 ticks (constant needed) | OPEN |
+| CR-002 | Assembly term 4 years → 48 ticks (constant needed) | FIXED |
 | CR-003 | No PM / presidential executive (roadmap correction) | FIXED |
 | CR-004 | Presidential appointment of ministers (TURN_ENGINE_DESIGN fix) | FIXED |
 | CR-005 | Individual ministerial censure (Phase 3 scope) | FIXED |
 | CR-006 | Presidential bill signature/veto (Phase 3 scope) | FIXED |
 | CR-007 | Constitutional Court confirmation (Phase 3 placeholder) | FIXED |
 | CR-008 | January 20 presidential assumption date | FIXED |
-| CR-009 | 420 seats / 48 constituencies — assertion tests needed | OPEN |
-| CR-010 | Dual time mapping (presidential 60 / Assembly 48) explicit | IN_PROGRESS |
+| CR-009 | 420 seats / 48 constituencies — assertion tests needed | FIXED |
+| CR-010 | Dual time mapping (presidential 60 / Assembly 48) explicit | FIXED |
 
 ---
 

@@ -63,6 +63,10 @@ export const WORLD_CONFIG = {
    * Evaluated against timezone fairness under the 48-day term mapping.
    */
   institutions: {
+    /** Canon: National Assembly authorized membership. */
+    assemblySeats: 420 as const,
+    /** Canon: STV constituencies. */
+    constituencyCount: 48 as const,
     /**
      * Campaign window in real days. Under 1-day=1-month mapping, 7 real days =
      * 7 in-game months (~15% of a 48-month term) — meaningful but tight for
@@ -102,6 +106,28 @@ export const WORLD_CONFIG = {
   presence: {
     defaultShowOnline: false,
     allowAppearOffline: true,
+  },
+
+  /**
+   * Phase 4 — active political-figure population (humans + on-stage NPCs).
+   * Soft target ≈ 530. Humans joining move one eligible NPC to **reserve**
+   * (not delete). Permanent leave restores a reserve NPC who does **not**
+   * inherit identity or office. Institutional continuity beats the number.
+   *
+   * `activityStatus` is independent of `isNpc`:
+   *   - active   — counted toward the soft target; participates
+   *   - inactive — human temporary absence; **no** population change; never impersonated
+   *   - reserve  — NPC parked off-stage (not deleted)
+   *   - retired  — permanently off the active roster
+   *
+   * Human-created politicians (`isNpc = false`) MUST NEVER become NPC-controlled.
+   */
+  population: {
+    softActiveTarget: 530,
+    /** Real days of inactivity before a notice is due. Logout does not change population. */
+    inactivityNoticeRealDays: 7,
+    /** Real days of inactivity before permanent retirement is eligible. */
+    inactivityRetirementRealDays: 30,
   },
 } as const;
 

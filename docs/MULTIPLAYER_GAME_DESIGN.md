@@ -53,7 +53,7 @@ The game is set in the **Republic of Terena**, the primary political entity in t
 
 - Email + password with verified email, or OAuth (provider list: TBD — see [OPEN_DESIGN_DECISIONS.md](OPEN_DESIGN_DECISIONS.md)).
 - One account per human. Duplicate-account abuse is an ongoing moderation concern (see §13).
-- Accounts are persistent. Deleting an account sets the character to NPC succession (see §12.2).
+- Accounts are persistent. Deleting an account **retires** the human character (never converts it to an NPC) and restores a reserve NPC who does not inherit identity or office (see §12; [NPC_POPULATION_MANAGEMENT.md](NPC_POPULATION_MANAGEMENT.md)).
 
 ### 3.2 Character creation
 
@@ -292,24 +292,38 @@ Terena has a sub-national tier of government (provinces and municipalities — e
 
 ## 12. Inactivity and Succession
 
-### 12.1 Inactivity tiers
+> **SUPERSEDED (Phase 4).** The “NPC shadow” / “NPC mode for human characters” model below is **withdrawn**. Humans are never NPC-controlled. Governing spec: [NPC_POPULATION_MANAGEMENT.md](NPC_POPULATION_MANAGEMENT.md) · `WORLD_CONFIG.population` · OD-015.
 
-Real people have lives. The game must handle inactivity gracefully without breaking the simulation.
+### 12.1 Inactivity tiers (current)
+
+Real people have lives. The simulation must keep turning **without impersonating** an idle human.
 
 | Tier | Definition | Effect |
 |---|---|---|
-| **Idle** | No action in current tick | Character takes no actions this tick. No special flag. |
-| **Short absence** | No login for ≤ 7 real days | NPC shadow takes conservative actions (votes with whip, no speeches, no bills). Character visible to others as normal. |
-| **Extended absence** | 8–30 real days no login | NPC shadow. Character receives an in-game "health leave" or "overseas engagement" status visible to others. No electioneering. |
-| **Dormant** | >30 days no login | Automated succession offer sent to player email. If no response in 7 days, character enters **NPC mode** permanently. |
+| **Idle** | No action in current tick | Character takes no actions this tick. No population change. |
+| **Short / temporary absence** | No login for ≤ `inactivityNoticeRealDays` (default 7 real days) | `activityStatus = inactive` optional. **No** population change. **No** NPC acts as this human. |
+| **Extended absence** | Up to `inactivityRetirementRealDays` (default 30) | Notice due. Still a human character; not impersonated. Offices remain with the human until permanent leave. |
+| **Permanent leave** | Confirmed retirement after the window, or account deletion | Human character is **retired** (`isNpc` stays false). One reserve NPC is restored to the stage (does **not** inherit identity or office). Offices vacate constitutionally. |
 
-### 12.2 NPC mode and return
+### 12.2 Return (current)
 
-A character in NPC mode is simulated as a full NPC — it may win elections, hold office, and act in the world. If the original player returns and wishes to reclaim their character, they submit a reclaim request. If the character currently holds a **major office** (President, Minister, Assembly leadership), reclaim is deferred until the next natural handover opportunity (end of term, election, resignation, etc.). If the character holds no major office, reclaim is immediate.
+A returning player may **reactivate the original character**. That may reserve another NPC so the soft ~530 target holds. **Offices are not auto-restored.** The restored/reserved NPC is a different politician.
 
-### 12.3 Account deletion
+### 12.3 Account deletion (current)
 
-If a player deletes their account, their character becomes a permanent NPC (effectively "retired but still active in public life at a reduced capacity" unless their age attribute has them retiring naturally).
+If a player deletes their account, their character is **retired as a human**. It does not become an NPC. A reserve NPC may re-enter the world as themselves.
+
+### 12.4 Historical text (withdrawn)
+
+The following was the Phase 0 design and is **not** to be implemented:
+
+| Tier | Definition | Effect (WITHDRAWN) |
+|---|---|---|
+| **Short absence** | No login for ≤ 7 real days | ~~NPC shadow takes conservative actions~~ |
+| **Extended absence** | 8–30 real days no login | ~~NPC shadow~~ |
+| **Dormant** | >30 days no login | ~~Character enters NPC mode permanently~~ |
+
+~~A character in NPC mode is simulated as a full NPC.~~ ~~Account deletion converts the character into a permanent NPC.~~
 
 ---
 
@@ -325,7 +339,7 @@ All player-generated text is subject to moderation.
 
 - **Automated filtering:** Profanity and slur filter at input time. Spam rate-limiting.
 - **Report system:** Any player can report any content (statement, message, biography). Reports go to a moderation queue.
-- **Moderation actions:** Content removal (text replaced with [removed]), character suspension (NPC shadow takes over), account ban.
+- **Moderation actions:** Content removal (text replaced with [removed]), character suspension (**deactivate/retire the human — never NPC takeover**), account ban.
 - **Appeals:** A simple appeal form; decision by a human moderator.
 - **Moderators:** Initially the development team. Later: trusted community moderators.
 
@@ -368,7 +382,7 @@ At high player counts (say, 500+ players):
 
 ### 14.4 NPC population scaling
 
-The total NPC population is set to ensure all 420 Assembly seats and all major positions are always filled. As human players join, NPCs retire from contested seats (gradual displacement, not sudden eviction). The NPC:human ratio is a configuration parameter tunable by the development team without code changes.
+The live roster targets **~530 active political figures** (humans + active NPCs). As humans join, one eligible NPC moves to **reserve** (not delete); as humans permanently leave, a reserve NPC is restored without inheriting the human’s identity or office. Protected officeholders are never auto-reserved. See [NPC_POPULATION_MANAGEMENT.md](NPC_POPULATION_MANAGEMENT.md).
 
 ---
 
@@ -388,7 +402,7 @@ The total NPC population is set to ensure all 420 Assembly seats and all major p
 - Vote of no confidence
 - Private messaging and public statements
 - Whip communications
-- Inactivity / NPC shadow system (Tiers 1–3)
+- Inactivity / population management (retire humans; reserve/restore NPCs — **not** NPC shadow)
 - Moderation: report queue, content removal, suspension, ban
 - Out-of-office play loop (at least minimal viable version)
 - NPC actor simulation sufficient to fill all institutions

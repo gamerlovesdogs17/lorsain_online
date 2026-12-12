@@ -21,6 +21,7 @@ import {
   npcIntroducePriorityBill,
   pickNpcLegislativeInitiator,
   ensureDefaultPortfolios,
+  resolveDueInstitutionalVotes,
 } from "@lorsain/db/services/executive";
 import { advanceGameDateByTicks, nextScheduledTickAfter } from "@lorsain/sim-core";
 import { WORLD_CONFIG } from "@lorsain/content/world-config";
@@ -346,6 +347,7 @@ async function processPendingCommands() {
 async function processExecutiveMaintenance() {
   await ensureDefaultPortfolios(db);
   const assumptions = await applyDuePresidentialAssumptions(db);
+  const institutionalResolved = await resolveDueInstitutionalVotes(db);
 
   const awaiting = await db
     .select({ id: bills.id })
@@ -372,7 +374,12 @@ async function processExecutiveMaintenance() {
     }
   }
 
-  return { assumptions: assumptions.applied.length, signed, npcBills };
+  return {
+    assumptions: assumptions.ok ? assumptions.applied.length : 0,
+    institutionalResolved,
+    signed,
+    npcBills,
+  };
 }
 
 async function processLoop() {
@@ -390,7 +397,7 @@ async function processLoop() {
     const ticks = await catchUpMissedTicks();
     console.log(
       `[sim-worker] poll commands=${pendingCount} elections=${electionsResolved} legislativeVotes=${legislativeResolved} ` +
-        `presAssumptions=${exec.assumptions} npcSign=${exec.signed} npcBills=${exec.npcBills} ` +
+        `presAssumptions=${exec.assumptions} instVotes=${exec.institutionalResolved} npcSign=${exec.signed} npcBills=${exec.npcBills} ` +
         `ticksAdvanced=${ticks} schedule=${WORLD_CONFIG.tick.scheduledAtUtc} UTC`,
     );
   } finally {

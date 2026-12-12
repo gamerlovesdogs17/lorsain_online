@@ -163,6 +163,18 @@ Time mapping under this default:
 
 ---
 
+### OD-015: NPC population vs human inactivity
+
+**Status**: ~~Open~~ → ✅ **RESOLVED** (2026-12-12)  
+**Owner**: Human stakeholder + engineering  
+**Chosen**: Soft target **~530** active figures (humans + active NPCs). Human create/reactivate **reserves** one eligible NPC (not delete). Permanent leave **retires** the human character and **restores** a reserve NPC who does **not** inherit identity or office. Logout / temporary inactivity does **not** change population and **must not** impersonate the human. Human-created politicians **never** become NPC-controlled (overrides prior NPC-shadow). Protected officeholders and pending duties are never auto-reserved. Selection is deterministic and avoids weakening small parties.  
+**Centralized in**: `WORLD_CONFIG.population` · [NPC_POPULATION_MANAGEMENT.md](NPC_POPULATION_MANAGEMENT.md)  
+**Not irreversible** — `softActiveTarget` and inactivity real-day windows are playtest-tunable.
+
+**Reference**: [NPC_POPULATION_MANAGEMENT.md](NPC_POPULATION_MANAGEMENT.md) · [IMPLEMENTATION_ROADMAP.md](IMPLEMENTATION_ROADMAP.md) Phase 4
+
+---
+
 ### OD-014: Out-of-Office Play Loop (depth)
 
 **Status**: Open  
@@ -307,6 +319,7 @@ Time mapping under this default:
 | OD-011 | Time mapping | 1 real day = 1 in-game month; presidential 60 real days (5 yr); Assembly 48 real days (4 yr) — corrected 2026-12-11 | 2026-12-11 |
 | OD-012 | Action economy | 5 actions/tick flat MVP; no banking (provisional) | 2026-12-11 |
 | OD-013 | Election windows | 7-day campaign; 36h open votes (provisional) | 2026-12-11 |
+| OD-015 | NPC population | Soft target 530; reserve/restore; humans never become NPCs | 2026-12-12 |
 | OD-003 | Queue backend | Postgres `sim_commands` (Redis not required) | 2026-12-11 |
 | OD-004 | Auth / email | Invite-only preferred; email transports optional | 2026-12-12 |
 | OD-001 | Hosting | Render sole paid provider; $25/mo ceiling; do not purchase yet | 2026-12-12 |

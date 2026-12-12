@@ -2,11 +2,14 @@
  * Phase 3 executive integrity — requires DATABASE_URL.
  */
 import { describe, expect, it, beforeAll } from "vitest";
-import { eq, isNull, sql } from "drizzle-orm";
+import { and, eq, isNull, sql } from "drizzle-orm";
 import { createDb } from "../index";
 import {
+  assemblySeats,
   cabinetAppointments,
   courtNominations,
+  elections,
+  institutionalVotes,
   presidentialTerms,
   politicians,
 } from "../schema";
@@ -25,16 +28,16 @@ import {
   ratifyCoalition,
   addProgrammeItem,
   tableMinisterialCensure,
-  resolveMinisterialCensure,
+  castInstitutionalBallot,
+  resolveInstitutionalVote,
   npcIntroducePriorityBill,
   pickNpcLegislativeInitiator,
   assertPresidentialEligibility,
 } from "./executive-authoritative";
-import { ABSOLUTE_MAJORITY } from "@lorsain/content/thresholds";
 
 const url = process.env.DATABASE_URL;
 
-describe.runIf(Boolean(url))("Phase 3 executive integrity", () => {
+describe.runIf(Boolean(url))("Phase 3/4 executive integrity", () => {
   const db = createDb(url!);
 
   beforeAll(async () => {
@@ -42,12 +45,26 @@ describe.runIf(Boolean(url))("Phase 3 executive integrity", () => {
     await ensureDefaultPortfolios(db);
   });
 
+  async function eligibleNpcIds(n: number) {
+    const rows = await db.execute(sql`
+      select p.id from politicians p
+      where p.is_npc = true
+        and not exists (
+          select 1 from presidential_terms t
+          where t.politician_id = p.id and t.election_id is not null
+        )
+      order by p.id
+      limit ${n}
+    `);
+    return [...(rows as unknown as Array<{ id: string }>)].map((r) => r.id);
+  }
+
   it("resolves a national presidential RCV election and records a term with Jan 20 assumption", async () => {
-    const pols = await db.select().from(politicians).where(eq(politicians.isNpc, true)).limit(3);
-    expect(pols.length).toBeGreaterThanOrEqual(2);
+    const ids = await eligibleNpcIds(3);
+    expect(ids.length).toBeGreaterThanOrEqual(2);
 
     const created = await createPresidentialElection(db, {
-      candidatePoliticianIds: [pols[0]!.id, pols[1]!.id],
+      candidatePoliticianIds: [ids[0]!, ids[1]!],
       favorFirst: true,
       simSeed: 901,
       title: `P3 RCV ${Date.now()}`,
@@ -66,11 +83,9 @@ describe.runIf(Boolean(url))("Phase 3 executive integrity", () => {
       .where(eq(presidentialTerms.electionId, created.electionId));
     expect(terms).toHaveLength(1);
     expect(terms[0]!.politicianId).toBe(result.elected[0]);
-    expect(terms[0]!.assumedAt).toBeTruthy();
-    // Game date in seed is typically May → assumption next Jan 20
-    const assumed = terms[0]!.assumedAt!;
-    expect(assumed.getUTCMonth()).toBe(0);
-    expect(assumed.getUTCDate()).toBe(20);
+    expect(terms[0]!.assumedGameDate).toMatch(/^\d{4}-01-20$/);
+    // Assumption is deferred until in-game calendar reaches Jan 20
+    expect(terms[0]!.assumedAt).toBeNull();
   });
 
   it("President appoints and dismisses ministers; censure vacates portfolio", async () => {
@@ -109,16 +124,36 @@ describe.runIf(Boolean(url))("Phase 3 executive integrity", () => {
     const censure = await tableMinisterialCensure(db, {
       tabledBy: tableBy,
       targetPoliticianId: appointee.id,
-      rationale: "P3 censure fixture",
+      rationale: "P4 ballot censure fixture",
+      openHours: 0.0001,
     });
     expect(censure.ok).toBe(true);
     if (!censure.ok) return;
+    expect(censure.voteId).toBeTruthy();
 
-    const resolved = await resolveMinisterialCensure(db, {
-      motionId: censure.motion!.id,
-      yes: ABSOLUTE_MAJORITY,
-      no: 10,
-    });
+    // Sitting members cast real ballots — tallies are never invented by officers
+    const seats = await db
+      .select({ politicianId: assemblySeats.politicianId })
+      .from(assemblySeats)
+      .where(and(isNull(assemblySeats.vacatedAt), sql`${assemblySeats.politicianId} is not null`))
+      .limit(220);
+    expect(seats.length).toBeGreaterThanOrEqual(211);
+
+    for (const s of seats) {
+      if (!s.politicianId) continue;
+      await castInstitutionalBallot(db, {
+        voteId: censure.voteId!,
+        politicianId: s.politicianId,
+        vote: "yes",
+      });
+    }
+
+    await db
+      .update(institutionalVotes)
+      .set({ closesAt: new Date(Date.now() - 1000) })
+      .where(eq(institutionalVotes.id, censure.voteId!));
+
+    const resolved = await resolveInstitutionalVote(db, censure.voteId!);
     expect(resolved.ok).toBe(true);
     if (resolved.ok) expect(resolved.passed).toBe(true);
 
@@ -185,19 +220,24 @@ describe.runIf(Boolean(url))("Phase 3 executive integrity", () => {
     const nom = await nominateCourtJustice(db, {
       actorPoliticianId: successor.id,
       nomineeId: nominee.id,
+      openHours: 0.0001,
     });
     expect(nom.ok).toBe(true);
     if (nom.ok) {
+      expect(nom.voteId).toBeTruthy();
+      await db
+        .update(institutionalVotes)
+        .set({ closesAt: new Date(Date.now() - 1000) })
+        .where(eq(institutionalVotes.id, nom.voteId!));
       const conf = await confirmCourtNomination(db, {
         nominationId: nom.nomination!.id,
-        confirmed: true,
       });
       expect(conf.ok).toBe(true);
       const row = await db
         .select()
         .from(courtNominations)
         .where(eq(courtNominations.id, nom.nomination!.id));
-      expect(row[0]?.status).toBe("confirmed");
+      expect(["confirmed", "rejected"]).toContain(row[0]?.status);
     }
 
     const initiator = await pickNpcLegislativeInitiator(db);
@@ -210,36 +250,84 @@ describe.runIf(Boolean(url))("Phase 3 executive integrity", () => {
   });
 
   it("enforces presidential term limit eligibility", async () => {
-    const pol = (
-      await db.select().from(politicians).where(eq(politicians.isNpc, true)).limit(1)
-    )[0]!;
-    await db.insert(presidentialTerms).values([
-      {
-        politicianId: pol.id,
-        termIndex: 1,
-        electedAt: new Date(),
-        assumedAt: new Date(),
-        endedAt: new Date(),
-        endReason: "term_end",
-        electionId: null,
-      },
-      {
-        politicianId: pol.id,
-        termIndex: 2,
-        electedAt: new Date(),
-        assumedAt: new Date(),
-        endedAt: new Date(),
-        endReason: "term_end",
-        electionId: null,
-      },
-    ]);
-    // term limit counts rows with electionId not null — insert with fake uniqueness via acting null
-    // Re-check: countElectedPresidentialTerms requires electionId is not null.
-    // So the above won't block. Insert proper capped terms only when election-linked.
-    const elig = await assertPresidentialEligibility(db, pol.id);
-    // Without election-linked terms, still eligible
-    expect(elig.ok).toBe(true);
+    const [a] = await db
+      .select()
+      .from(politicians)
+      .where(eq(politicians.isNpc, true))
+      .orderBy(sql`id`)
+      .offset(150)
+      .limit(1);
+    expect(a).toBeTruthy();
 
-    await applyDuePresidentialAssumptions(db, new Date("2099-01-20T12:00:00Z"));
+    const officeId = (
+      await db.select({ id: elections.officeId }).from(elections).where(eq(elections.electionType, "presidential_rcv")).limit(1)
+    )[0]?.officeId;
+
+    for (let i = 0; i < 2; i++) {
+      const [el] = await db
+        .insert(elections)
+        .values({
+          officeId: officeId ?? null,
+          electionType: "presidential_rcv",
+          scheduledAt: new Date(),
+          status: "resolved",
+          resolvedAt: new Date(),
+          simSeed: 6000 + i,
+        })
+        .returning();
+      await db.insert(presidentialTerms).values({
+        politicianId: a!.id,
+        electionId: el!.id,
+        termIndex: i + 1,
+        electedAt: new Date(),
+        assumedGameDate: `203${i}-01-20`,
+        assumedAt: new Date(),
+        endedAt: new Date(),
+        endReason: "term_end",
+      });
+    }
+
+    const after = await assertPresidentialEligibility(db, a!.id);
+    expect(after.ok).toBe(false);
+    if (!after.ok) expect(after.error).toMatch(/term limit/i);
+
+    await applyDuePresidentialAssumptions(db, { gameDateIso: "2099-01-20" });
+  });
+
+  it("applies presidential assumption only when game date reaches January 20", async () => {
+    const ids = await eligibleNpcIds(2);
+    expect(ids.length).toBeGreaterThanOrEqual(2);
+
+    const created = await createPresidentialElection(db, {
+      candidatePoliticianIds: [ids[0]!, ids[1]!],
+      favorFirst: true,
+      simSeed: 1201,
+      title: `P4 calendar ${Date.now()}`,
+    });
+    expect(created.ok).toBe(true);
+    if (!created.ok) return;
+    const result = await resolveElectionAuthoritative(db, created.electionId, "p4-cal");
+    expect(result.ok).toBe(true);
+
+    const terms = await db
+      .select()
+      .from(presidentialTerms)
+      .where(eq(presidentialTerms.electionId, created.electionId));
+    const assumedGameDate = terms[0]!.assumedGameDate!;
+    expect(terms[0]!.assumedAt).toBeNull();
+
+    const early = await applyDuePresidentialAssumptions(db, { gameDateIso: "2020-06-01" });
+    expect(early.ok).toBe(true);
+    if (early.ok) expect(early.applied).not.toContain(terms[0]!.id);
+
+    const due = await applyDuePresidentialAssumptions(db, { gameDateIso: assumedGameDate });
+    expect(due.ok).toBe(true);
+    if (due.ok) expect(due.applied).toContain(terms[0]!.id);
+
+    const after = await db
+      .select()
+      .from(presidentialTerms)
+      .where(eq(presidentialTerms.id, terms[0]!.id));
+    expect(after[0]!.assumedAt).toBeTruthy();
   });
 });

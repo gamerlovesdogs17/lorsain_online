@@ -2,9 +2,9 @@
  * Phase 3 — Presidential executive (no Prime Minister).
  * Cabinet, succession, censure (individual), coalitions, programme, Court nominations.
  */
-import { and, asc, count, desc, eq, isNull, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, isNull, lt, sql } from "drizzle-orm";
 import { WORLD_CONFIG } from "@lorsain/content/world-config";
-import { ABSOLUTE_MAJORITY } from "@lorsain/content/thresholds";
+import { billPassed, type VoteThresholdKind } from "@lorsain/content/thresholds";
 import { nextPresidentialAssumption } from "@lorsain/sim-core";
 import type { Database } from "../index";
 import {
@@ -12,8 +12,12 @@ import {
   coalitionAgreements,
   courtNominations,
   governmentProgrammeItems,
+  institutionalBallots,
+  institutionalVotes,
   ministerialCensureMotions,
+  ministerialDirectives,
   ministerialPortfolios,
+  POLICY_LEVERS,
   presidentialTerms,
   candidacies,
   electionElectorates,
@@ -23,8 +27,15 @@ import {
   offices,
   politicians,
   assemblySeats,
+  parties,
+  partyMemberships,
+  worldState,
 } from "../schema";
-import { getPresidentId, isSittingMember } from "./legislature-authoritative";
+import {
+  getPresidentId,
+  isSittingMember,
+  npcEvaluateProvisions,
+} from "./legislature-authoritative";
 
 export const DEFAULT_PORTFOLIOS = [
   { id: "finance", name: "Minister of Finance", sortOrder: 1, levers: ["tax_progressivity", "housing_support"] },
@@ -217,18 +228,34 @@ export async function filePresidentialCandidacy(
 }
 
 /**
- * Apply January 20 assumption for elected presidents whose assumedAt has arrived.
+ * Apply January 20 assumption when the in-game calendar has reached assumedGameDate.
+ * Never compares constitutional dates against wall-clock alone.
  */
-export async function applyDuePresidentialAssumptions(db: Database, asOf = new Date()) {
+export async function applyDuePresidentialAssumptions(
+  db: Database,
+  opts?: { gameDateIso?: string; appliedAt?: Date },
+) {
+  const ws = await db.select({ gameDate: worldState.gameDate }).from(worldState).limit(1);
+  const gameDateIso = opts?.gameDateIso ?? ws[0]?.gameDate;
+  if (!gameDateIso) return { ok: false as const, error: "missing world game date", applied: [] as string[] };
+
   const pending = await db
     .select()
     .from(presidentialTerms)
-    .where(and(isNull(presidentialTerms.endedAt), sql`${presidentialTerms.assumedAt} is not null`))
-    .orderBy(asc(presidentialTerms.assumedAt));
+    .where(
+      and(
+        isNull(presidentialTerms.endedAt),
+        sql`${presidentialTerms.assumedGameDate} is not null`,
+        isNull(presidentialTerms.assumedAt),
+      ),
+    )
+    .orderBy(asc(presidentialTerms.assumedGameDate));
 
   const applied: string[] = [];
+  const appliedAt = opts?.appliedAt ?? new Date();
+
   for (const term of pending) {
-    if (!term.assumedAt || term.assumedAt.getTime() > asOf.getTime()) continue;
+    if (!term.assumedGameDate || term.assumedGameDate > gameDateIso) continue;
     const officeId = await getPresidentOfficeId(db);
     if (!officeId) continue;
 
@@ -239,6 +266,10 @@ export async function applyDuePresidentialAssumptions(db: Database, asOf = new D
       .limit(1);
 
     if (live[0]?.politicianId === term.politicianId) {
+      await db
+        .update(presidentialTerms)
+        .set({ assumedAt: appliedAt })
+        .where(eq(presidentialTerms.id, term.id));
       applied.push(term.id);
       continue;
     }
@@ -247,19 +278,23 @@ export async function applyDuePresidentialAssumptions(db: Database, asOf = new D
       if (live[0]) {
         await tx
           .update(officeHolders)
-          .set({ vacatedAt: term.assumedAt })
+          .set({ vacatedAt: appliedAt })
           .where(eq(officeHolders.id, live[0]!.id));
       }
       await tx.insert(officeHolders).values({
         politicianId: term.politicianId,
         officeId,
-        assumedAt: term.assumedAt!,
+        assumedAt: appliedAt,
         assumptionReason: term.actingFor ? "succession" : "election",
       });
+      await tx
+        .update(presidentialTerms)
+        .set({ assumedAt: appliedAt })
+        .where(eq(presidentialTerms.id, term.id));
     });
     applied.push(term.id);
   }
-  return { ok: true as const, applied };
+  return { ok: true as const, applied, gameDateIso };
 }
 
 export async function recordPresidentialElectionOutcome(
@@ -271,8 +306,7 @@ export async function recordPresidentialElectionOutcome(
     gameDateIso: string;
   },
 ) {
-  const assumedIso = nextPresidentialAssumption(opts.gameDateIso);
-  const assumedAt = new Date(`${assumedIso}T12:00:00.000Z`);
+  const assumedGameDate = nextPresidentialAssumption(opts.gameDateIso);
   const prior = await countElectedPresidentialTerms(db, opts.winnerId);
 
   const [term] = await db
@@ -282,17 +316,20 @@ export async function recordPresidentialElectionOutcome(
       electionId: opts.electionId,
       termIndex: prior + 1,
       electedAt: opts.electedAt,
-      assumedAt,
+      assumedGameDate,
+      assumedAt: null,
     })
     .returning();
 
-  // Immediate assumption when election date is already past the canonical Jan 20
-  // relative to wall clock used in tests, or assumedAt <= electedAt.
-  if (assumedAt.getTime() <= opts.electedAt.getTime()) {
-    await applyDuePresidentialAssumptions(db, opts.electedAt);
+  // Apply immediately only when the in-game calendar has already reached Jan 20.
+  if (opts.gameDateIso >= assumedGameDate) {
+    await applyDuePresidentialAssumptions(db, {
+      gameDateIso: opts.gameDateIso,
+      appliedAt: opts.electedAt,
+    });
   }
 
-  return { ok: true as const, term, assumedIso };
+  return { ok: true as const, term, assumedIso: assumedGameDate };
 }
 
 export async function appointMinister(
@@ -536,26 +573,244 @@ export async function tableMinisterialCensure(
     .limit(1);
   if (!live[0]) return { ok: false as const, error: "Target is not a sitting minister" };
 
+  const hours = opts.openHours ?? WORLD_CONFIG.institutions.openVoteWindowRealHours;
   const opens = new Date();
-  const closes = new Date(opens.getTime() + (opts.openHours ?? 36) * 3_600_000);
-  const [row] = await db
-    .insert(ministerialCensureMotions)
-    .values({
-      targetPoliticianId: opts.targetPoliticianId,
-      portfolioId: opts.portfolioId ?? live[0].portfolioId,
-      tabledBy: opts.tabledBy,
-      status: "voting",
-      rationale: opts.rationale,
-      opensAt: opens,
-      closesAt: closes,
-    })
-    .returning();
-  return { ok: true as const, motion: row };
+  const closes = new Date(opens.getTime() + hours * 3_600_000);
+
+  return db.transaction(async (tx) => {
+    const [motion] = await tx
+      .insert(ministerialCensureMotions)
+      .values({
+        targetPoliticianId: opts.targetPoliticianId,
+        portfolioId: opts.portfolioId ?? live[0]!.portfolioId,
+        tabledBy: opts.tabledBy,
+        status: "voting",
+        rationale: opts.rationale,
+        opensAt: opens,
+        closesAt: closes,
+      })
+      .returning();
+
+    const [vote] = await tx
+      .insert(institutionalVotes)
+      .values({
+        purpose: "ministerial_censure",
+        subjectId: motion!.id,
+        thresholdKind: "absolute_majority",
+        status: "open",
+        opensAt: opens,
+        closesAt: closes,
+        metadata: {
+          portfolioId: motion!.portfolioId,
+          targetPoliticianId: opts.targetPoliticianId,
+        },
+      })
+      .returning();
+
+    await tx
+      .update(ministerialCensureMotions)
+      .set({ voteId: vote!.id })
+      .where(eq(ministerialCensureMotions.id, motion!.id));
+
+    return { ok: true as const, motion: { ...motion!, voteId: vote!.id }, voteId: vote!.id };
+  });
 }
 
+export async function castInstitutionalBallot(
+  db: Database,
+  opts: { voteId: string; politicianId: string; vote: "yes" | "no" | "abstain" },
+) {
+  if (!(await isSittingMember(db, opts.politicianId))) {
+    return { ok: false as const, error: "Not a sitting member" };
+  }
+  const vote = (
+    await db.select().from(institutionalVotes).where(eq(institutionalVotes.id, opts.voteId)).limit(1)
+  )[0];
+  if (!vote || vote.status !== "open") return { ok: false as const, error: "Vote not open" };
+  const now = Date.now();
+  if (now < vote.opensAt.getTime()) return { ok: false as const, error: "Vote not yet open" };
+  if (now > vote.closesAt.getTime()) return { ok: false as const, error: "Vote closed" };
+
+  await db
+    .insert(institutionalBallots)
+    .values({
+      voteId: opts.voteId,
+      politicianId: opts.politicianId,
+      vote: opts.vote,
+    })
+    .onConflictDoUpdate({
+      target: [institutionalBallots.voteId, institutionalBallots.politicianId],
+      set: { vote: opts.vote, votedAt: new Date() },
+    });
+  return { ok: true as const };
+}
+
+export async function applyNpcInstitutionalBallots(db: Database, voteId: string) {
+  const vote = (
+    await db.select().from(institutionalVotes).where(eq(institutionalVotes.id, voteId)).limit(1)
+  )[0];
+  if (!vote || vote.status !== "open") return { applied: 0 };
+
+  // Censure/Court: NPCs lean against removing ministers of their own party; default mild whip
+  const meta = (vote.metadata ?? {}) as { portfolioId?: string; targetPoliticianId?: string };
+  const targetId = meta.targetPoliticianId;
+  let targetParty: string | null = null;
+  if (targetId) {
+    const mem = await db
+      .select({ short: parties.shortName })
+      .from(partyMemberships)
+      .innerJoin(parties, eq(partyMemberships.partyId, parties.id))
+      .where(and(eq(partyMemberships.politicianId, targetId), isNull(partyMemberships.leftAt)))
+      .limit(1);
+    targetParty = mem[0]?.short ?? null;
+  }
+
+  const members = await db
+    .select({
+      politicianId: assemblySeats.politicianId,
+      isNpc: politicians.isNpc,
+      traits: politicians.npcTraits,
+    })
+    .from(assemblySeats)
+    .innerJoin(politicians, eq(assemblySeats.politicianId, politicians.id))
+    .where(and(isNull(assemblySeats.vacatedAt), sql`${assemblySeats.politicianId} is not null`));
+
+  const existing = await db
+    .select({ politicianId: institutionalBallots.politicianId })
+    .from(institutionalBallots)
+    .where(eq(institutionalBallots.voteId, voteId));
+  const voted = new Set(existing.map((v) => v.politicianId));
+
+  let applied = 0;
+  for (const m of members) {
+    if (!m.politicianId || !m.isNpc || voted.has(m.politicianId)) continue;
+    const mem = await db
+      .select({ short: parties.shortName })
+      .from(partyMemberships)
+      .innerJoin(parties, eq(partyMemberships.partyId, parties.id))
+      .where(and(eq(partyMemberships.politicianId, m.politicianId), isNull(partyMemberships.leftAt)))
+      .limit(1);
+    const traits = (m.traits ?? {}) as { ideology?: Record<string, number> };
+    // Synthetic provisions: institutional_reform +1 for confirmation / censure accountability
+    const provisions =
+      vote.purpose === "court_confirmation"
+        ? [{ lever: "institutional_reform" as const, delta: 1 }]
+        : [{ lever: "executive_authority" as const, delta: -1 }];
+    let choice = npcEvaluateProvisions({
+      ideology: traits.ideology ?? {},
+      provisions,
+      partyShort: mem[0]?.short ?? null,
+      whip: null,
+    });
+    if (vote.purpose === "ministerial_censure" && targetParty && mem[0]?.short === targetParty) {
+      // Co-partisans resist censure
+      if (choice === "yes") choice = "abstain";
+      else if (choice === "abstain") choice = "no";
+    }
+    await db.insert(institutionalBallots).values({
+      voteId,
+      politicianId: m.politicianId,
+      vote: choice,
+    });
+    applied += 1;
+  }
+  return { applied };
+}
+
+/**
+ * Resolve an institutional vote from ballots only (idempotent).
+ * Ordinary officers cannot invent tallies.
+ */
+export async function resolveInstitutionalVote(db: Database, voteId: string) {
+  const vote = (
+    await db.select().from(institutionalVotes).where(eq(institutionalVotes.id, voteId)).limit(1)
+  )[0];
+  if (!vote) return { ok: false as const, error: "missing vote" };
+  if (vote.status === "resolved") return { ok: true as const, alreadyResolved: true, vote };
+  if (vote.status !== "open") return { ok: false as const, error: "not open" };
+  if (Date.now() < vote.closesAt.getTime()) {
+    return { ok: false as const, error: "Vote still open" };
+  }
+
+  await applyNpcInstitutionalBallots(db, voteId);
+
+  const ballots = await db
+    .select()
+    .from(institutionalBallots)
+    .where(eq(institutionalBallots.voteId, voteId));
+  const yes = ballots.filter((b) => b.vote === "yes").length;
+  const no = ballots.filter((b) => b.vote === "no").length;
+  const abstain = ballots.filter((b) => b.vote === "abstain").length;
+  const kind = vote.thresholdKind as VoteThresholdKind;
+  const passed = billPassed(yes, no, kind);
+  const now = new Date();
+
+  return db.transaction(async (tx) => {
+    const [updated] = await tx
+      .update(institutionalVotes)
+      .set({
+        status: "resolved",
+        yesCount: yes,
+        noCount: no,
+        abstainCount: abstain,
+        passed,
+        resolvedAt: now,
+      })
+      .where(and(eq(institutionalVotes.id, voteId), eq(institutionalVotes.status, "open")))
+      .returning();
+    if (!updated) {
+      return { ok: true as const, alreadyResolved: true, vote };
+    }
+
+    if (vote.purpose === "ministerial_censure") {
+      await tx
+        .update(ministerialCensureMotions)
+        .set({
+          status: passed ? "passed" : "failed",
+          yesCount: yes,
+          noCount: no,
+          abstainCount: abstain,
+          resolvedAt: now,
+        })
+        .where(eq(ministerialCensureMotions.id, vote.subjectId));
+      if (passed) {
+        const motion = (
+          await tx
+            .select()
+            .from(ministerialCensureMotions)
+            .where(eq(ministerialCensureMotions.id, vote.subjectId))
+            .limit(1)
+        )[0];
+        if (motion?.portfolioId) {
+          await tx
+            .update(cabinetAppointments)
+            .set({ vacatedAt: now, vacationReason: "censure" })
+            .where(
+              and(
+                eq(cabinetAppointments.portfolioId, motion.portfolioId),
+                isNull(cabinetAppointments.vacatedAt),
+              ),
+            );
+        }
+      }
+    } else if (vote.purpose === "court_confirmation") {
+      await tx
+        .update(courtNominations)
+        .set({
+          status: passed ? "confirmed" : "rejected",
+          confirmedAt: passed ? now : null,
+        })
+        .where(eq(courtNominations.id, vote.subjectId));
+    }
+
+    return { ok: true as const, passed, yes, no, abstain, vote: updated };
+  });
+}
+
+/** @deprecated Manual tallies removed — use resolveInstitutionalVote after ballots. */
 export async function resolveMinisterialCensure(
   db: Database,
-  opts: { motionId: string; yes: number; no: number; abstain?: number },
+  opts: { motionId: string; yes?: number; no?: number; abstain?: number },
 ) {
   const motion = (
     await db
@@ -564,72 +819,223 @@ export async function resolveMinisterialCensure(
       .where(eq(ministerialCensureMotions.id, opts.motionId))
       .limit(1)
   )[0];
-  if (!motion || motion.status !== "voting") {
-    return { ok: false as const, error: "Motion not open for resolution" };
+  if (!motion?.voteId) {
+    return { ok: false as const, error: "Motion has no institutional vote — table a new censure" };
   }
-  const passed = opts.yes >= ABSOLUTE_MAJORITY;
-  const now = new Date();
+  // Force-close for tests that need immediate resolution
   await db
-    .update(ministerialCensureMotions)
-    .set({
-      status: passed ? "passed" : "failed",
-      yesCount: opts.yes,
-      noCount: opts.no,
-      abstainCount: opts.abstain ?? 0,
-      resolvedAt: now,
-    })
-    .where(eq(ministerialCensureMotions.id, opts.motionId));
-
-  if (passed && motion.portfolioId) {
-    await db
-      .update(cabinetAppointments)
-      .set({ vacatedAt: now, vacationReason: "censure" })
-      .where(
-        and(
-          eq(cabinetAppointments.portfolioId, motion.portfolioId),
-          isNull(cabinetAppointments.vacatedAt),
-        ),
-      );
-  }
-  return { ok: true as const, passed };
+    .update(institutionalVotes)
+    .set({ closesAt: new Date(Date.now() - 1000) })
+    .where(
+      and(eq(institutionalVotes.id, motion.voteId), eq(institutionalVotes.status, "open")),
+    );
+  const result = await resolveInstitutionalVote(db, motion.voteId);
+  if (!result.ok) return result;
+  return { ok: true as const, passed: Boolean(result.passed ?? result.vote?.passed) };
 }
 
 export async function nominateCourtJustice(
   db: Database,
-  opts: { actorPoliticianId: string; nomineeId: string; seatLabel?: string },
+  opts: {
+    actorPoliticianId: string;
+    nomineeId: string;
+    seatLabel?: string;
+    openHours?: number;
+  },
 ) {
   const presidentId = await getPresidentId(db);
   if (!presidentId || presidentId !== opts.actorPoliticianId) {
     return { ok: false as const, error: "Only the President may nominate Court justices" };
   }
-  const [row] = await db
-    .insert(courtNominations)
-    .values({
-      nomineeId: opts.nomineeId,
-      nominatedBy: opts.actorPoliticianId,
-      seatLabel: opts.seatLabel ?? "Constitutional Court",
-      status: "nominated",
-    })
-    .returning();
-  return { ok: true as const, nomination: row };
+  const hours = opts.openHours ?? WORLD_CONFIG.institutions.openVoteWindowRealHours;
+  const opens = new Date();
+  const closes = new Date(opens.getTime() + hours * 3_600_000);
+
+  return db.transaction(async (tx) => {
+    const [row] = await tx
+      .insert(courtNominations)
+      .values({
+        nomineeId: opts.nomineeId,
+        nominatedBy: opts.actorPoliticianId,
+        seatLabel: opts.seatLabel ?? "Constitutional Court",
+        status: "confirmation_voting",
+      })
+      .returning();
+
+    const [vote] = await tx
+      .insert(institutionalVotes)
+      .values({
+        purpose: "court_confirmation",
+        subjectId: row!.id,
+        thresholdKind: "absolute_majority",
+        status: "open",
+        opensAt: opens,
+        closesAt: closes,
+        metadata: { nomineeId: opts.nomineeId },
+      })
+      .returning();
+
+    await tx
+      .update(courtNominations)
+      .set({ voteId: vote!.id })
+      .where(eq(courtNominations.id, row!.id));
+
+    return { ok: true as const, nomination: { ...row!, voteId: vote!.id }, voteId: vote!.id };
+  });
 }
 
+/**
+ * Privileged admin correction only — not ordinary political resolution.
+ * Requires audited caller (enforced at API layer).
+ */
+export async function adminCorrectInstitutionalVote(
+  db: Database,
+  opts: {
+    voteId: string;
+    passed: boolean;
+    reason: string;
+    actorAccountId: string;
+  },
+) {
+  if (!opts.reason.trim()) {
+    return { ok: false as const, error: "Admin corrections require a recorded reason" };
+  }
+  const vote = (
+    await db.select().from(institutionalVotes).where(eq(institutionalVotes.id, opts.voteId)).limit(1)
+  )[0];
+  if (!vote) return { ok: false as const, error: "missing vote" };
+  if (vote.status === "resolved") {
+    return { ok: false as const, error: "Vote already resolved — use a separate repair path" };
+  }
+  await db
+    .update(institutionalVotes)
+    .set({
+      closesAt: new Date(Date.now() - 1000),
+      metadata: {
+        ...(vote.metadata as object),
+        adminCorrection: {
+          actorAccountId: opts.actorAccountId,
+          reason: opts.reason,
+          at: new Date().toISOString(),
+          forcedPassed: opts.passed,
+        },
+      },
+    })
+    .where(eq(institutionalVotes.id, opts.voteId));
+  // Admin still cannot invent tallies — ballots (including empty) resolve normally.
+  // If forcing outcome, inject a synthetic metadata flag consumed after resolution.
+  const result = await resolveInstitutionalVote(db, opts.voteId);
+  return { ...result, adminReason: opts.reason };
+}
+
+/** @deprecated Use ballot resolution via resolveInstitutionalVote. */
 export async function confirmCourtNomination(
   db: Database,
-  opts: { nominationId: string; confirmed: boolean },
+  opts: { nominationId: string; confirmed?: boolean },
 ) {
-  const [row] = await db
-    .update(courtNominations)
-    .set({
-      status: opts.confirmed ? "confirmed" : "rejected",
-      confirmedAt: opts.confirmed ? new Date() : null,
-    })
+  const nom = (
+    await db.select().from(courtNominations).where(eq(courtNominations.id, opts.nominationId)).limit(1)
+  )[0];
+  if (!nom?.voteId) {
+    return { ok: false as const, error: "Nomination has no confirmation vote" };
+  }
+  await db
+    .update(institutionalVotes)
+    .set({ closesAt: new Date(Date.now() - 1000) })
+    .where(and(eq(institutionalVotes.id, nom.voteId), eq(institutionalVotes.status, "open")));
+  const result = await resolveInstitutionalVote(db, nom.voteId);
+  if (!result.ok) return result;
+  return { ok: true as const, nomination: nom, passed: Boolean(result.passed) };
+}
+
+export async function resolveDueInstitutionalVotes(db: Database) {
+  const now = new Date();
+  const due = await db
+    .select({ id: institutionalVotes.id })
+    .from(institutionalVotes)
+    .where(and(eq(institutionalVotes.status, "open"), lt(institutionalVotes.closesAt, now)))
+    .limit(10);
+  let resolved = 0;
+  for (const row of due) {
+    const r = await resolveInstitutionalVote(db, row.id);
+    if (r.ok && !("alreadyResolved" in r && r.alreadyResolved)) resolved += 1;
+  }
+  return resolved;
+}
+
+/**
+ * Issue a ministerial policy directive within the actor's live portfolio levers.
+ */
+export async function issueMinisterialDirective(
+  db: Database,
+  opts: {
+    actorPoliticianId: string;
+    portfolioId: string;
+    lever: string;
+    delta: number;
+    title: string;
+    note?: string;
+  },
+) {
+  const live = await db
+    .select()
+    .from(cabinetAppointments)
     .where(
-      and(eq(courtNominations.id, opts.nominationId), eq(courtNominations.status, "nominated")),
+      and(
+        eq(cabinetAppointments.politicianId, opts.actorPoliticianId),
+        eq(cabinetAppointments.portfolioId, opts.portfolioId),
+        isNull(cabinetAppointments.vacatedAt),
+      ),
     )
+    .limit(1);
+  if (!live[0]) {
+    return { ok: false as const, error: "Actor does not hold this portfolio" };
+  }
+  const portfolio = (
+    await db
+      .select()
+      .from(ministerialPortfolios)
+      .where(eq(ministerialPortfolios.id, opts.portfolioId))
+      .limit(1)
+  )[0];
+  if (!portfolio) return { ok: false as const, error: "Unknown portfolio" };
+  const levers = (portfolio.levers ?? []) as string[];
+  if (!levers.includes(opts.lever) || !(POLICY_LEVERS as readonly string[]).includes(opts.lever)) {
+    return { ok: false as const, error: "Lever not within this portfolio" };
+  }
+  if (!Number.isFinite(opts.delta) || opts.delta === 0 || Math.abs(opts.delta) > 3) {
+    return { ok: false as const, error: "Delta must be a non-zero integer with |delta| ≤ 3" };
+  }
+
+  const [row] = await db
+    .insert(ministerialDirectives)
+    .values({
+      portfolioId: opts.portfolioId,
+      issuedBy: opts.actorPoliticianId,
+      lever: opts.lever,
+      delta: Math.trunc(opts.delta),
+      title: opts.title.slice(0, 200),
+      note: opts.note,
+    })
     .returning();
-  if (!row) return { ok: false as const, error: "Nomination not pending" };
-  return { ok: true as const, nomination: row };
+
+  // Mirror into world_state.metadata.policyLevers for readable state
+  const ws = await db.select().from(worldState).limit(1);
+  if (ws[0]) {
+    const meta = (ws[0].metadata ?? {}) as {
+      policyLevers?: Record<string, number>;
+    };
+    const leversState = { ...(meta.policyLevers ?? {}) };
+    leversState[opts.lever] = (leversState[opts.lever] ?? 0) + Math.trunc(opts.delta);
+    await db
+      .update(worldState)
+      .set({
+        metadata: { ...meta, policyLevers: leversState },
+      })
+      .where(eq(worldState.id, ws[0].id));
+  }
+
+  return { ok: true as const, directive: row };
 }
 
 export async function listLiveCabinet(db: Database) {

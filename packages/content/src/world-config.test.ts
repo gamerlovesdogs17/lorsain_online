@@ -18,7 +18,27 @@ describe("WORLD_CONFIG provisional defaults", () => {
     expect(WORLD_CONFIG.institutions.presidentialTermLimit).toBe(2);
   });
 
+  it("locks 420 Assembly seats and 48 constituencies (CR-009)", () => {
+    expect(WORLD_CONFIG.institutions.assemblySeats).toBe(420);
+    expect(WORLD_CONFIG.institutions.constituencyCount).toBe(48);
+  });
+
+  it("locks distinct presidential and Assembly terms (CR-002 / CR-010)", () => {
+    expect(WORLD_CONFIG.simulation.presidentialTermYears).toBe(5);
+    expect(WORLD_CONFIG.simulation.ticksPerPresidentialTerm).toBe(60);
+    expect(WORLD_CONFIG.simulation.assemblyTermYears).toBe(4);
+    expect(WORLD_CONFIG.simulation.ticksPerAssemblyTerm).toBe(48);
+    expect(WORLD_CONFIG.simulation.assemblyTermYears * 12).toBe(48);
+  });
+
+  it("keeps a soft active-figure target of 530 with inactivity windows", () => {
+    expect(WORLD_CONFIG.population.softActiveTarget).toBe(530);
+    expect(WORLD_CONFIG.population.inactivityRetirementRealDays).toBe(30);
+    expect(WORLD_CONFIG.population.inactivityNoticeRealDays).toBe(7);
+  });
+
   it("describes the mapping for operators", () => {
     expect(describeTimeMapping()).toMatch(/48 real days/);
+    expect(describeTimeMapping()).toMatch(/60 real days/);
   });
 });

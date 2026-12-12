@@ -3,6 +3,7 @@
  * No Prime Minister. No government-wide parliamentary confidence motions.
  */
 import {
+  boolean,
   index,
   integer,
   jsonb,
@@ -67,6 +68,51 @@ export const coalitionAgreements = pgTable(
   (t) => [index("coalition_status_idx").on(t.status)],
 );
 
+/**
+ * Assembly institutional votes not tied to a bill (censure, Court confirmation).
+ * Tallies are ballot-derived only — never manually invented by ordinary officers.
+ */
+export const institutionalVotes = pgTable(
+  "institutional_votes",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    purpose: text("purpose").notNull(), // ministerial_censure | court_confirmation
+    subjectId: uuid("subject_id").notNull(),
+    thresholdKind: text("threshold_kind").notNull().default("absolute_majority"),
+    status: text("status").notNull().default("open"), // open | resolved | cancelled
+    opensAt: timestamp("opens_at", { withTimezone: true }).notNull(),
+    closesAt: timestamp("closes_at", { withTimezone: true }).notNull(),
+    yesCount: integer("yes_count").notNull().default(0),
+    noCount: integer("no_count").notNull().default(0),
+    abstainCount: integer("abstain_count").notNull().default(0),
+    passed: boolean("passed"),
+    resolvedAt: timestamp("resolved_at", { withTimezone: true }),
+    metadata: jsonb("metadata").notNull().default({}),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index("inst_vote_purpose_status_idx").on(t.purpose, t.status),
+    index("inst_vote_subject_idx").on(t.subjectId),
+  ],
+);
+
+export const institutionalBallots = pgTable(
+  "institutional_ballots",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    voteId: uuid("vote_id")
+      .notNull()
+      .references(() => institutionalVotes.id, { onDelete: "cascade" }),
+    politicianId: uuid("politician_id")
+      .notNull()
+      .references(() => politicians.id, { onDelete: "cascade" }),
+    vote: text("vote").notNull(), // yes | no | abstain
+    votedAt: timestamp("voted_at", { withTimezone: true }).notNull().defaultNow(),
+    followedWhip: boolean("followed_whip"),
+  },
+  (t) => [uniqueIndex("inst_ballot_vote_pol_uidx").on(t.voteId, t.politicianId)],
+);
+
 /** Individual ministerial censure — not a government-wide confidence vote. */
 export const ministerialCensureMotions = pgTable(
   "ministerial_censure_motions",
@@ -81,6 +127,7 @@ export const ministerialCensureMotions = pgTable(
       .references(() => politicians.id),
     status: text("status").notNull().default("tabled"), // tabled | voting | passed | failed | withdrawn
     rationale: text("rationale"),
+    voteId: uuid("vote_id").references(() => institutionalVotes.id),
     opensAt: timestamp("opens_at", { withTimezone: true }),
     closesAt: timestamp("closes_at", { withTimezone: true }),
     yesCount: integer("yes_count").notNull().default(0),
@@ -103,7 +150,8 @@ export const courtNominations = pgTable(
       .notNull()
       .references(() => politicians.id),
     seatLabel: text("seat_label").notNull().default("Constitutional Court"),
-    status: text("status").notNull().default("nominated"), // nominated | confirmed | rejected | withdrawn
+    status: text("status").notNull().default("nominated"), // nominated | confirmation_voting | confirmed | rejected | withdrawn
+    voteId: uuid("vote_id").references(() => institutionalVotes.id),
     confirmedAt: timestamp("confirmed_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
@@ -120,7 +168,14 @@ export const presidentialTerms = pgTable(
       .references(() => politicians.id),
     electionId: uuid("election_id").references(() => elections.id),
     termIndex: integer("term_index").notNull().default(1),
+    /** Real-world / DB event time of election resolution. */
     electedAt: timestamp("elected_at", { withTimezone: true }),
+    /**
+     * In-game calendar ISO date of constitutional assumption (January 20).
+     * Compared against world_state.game_date — never against wall-clock alone.
+     */
+    assumedGameDate: text("assumed_game_date"),
+    /** Wall-clock timestamp when assumption was applied in the DB (audit). */
     assumedAt: timestamp("assumed_at", { withTimezone: true }),
     endedAt: timestamp("ended_at", { withTimezone: true }),
     endReason: text("end_reason"), // term_end | resignation | succession | defeat
@@ -145,6 +200,29 @@ export const governmentProgrammeItems = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("gov_prog_status_idx").on(t.status)],
+);
+
+/**
+ * Ministerial policy directives — durable executive actions within a portfolio.
+ * Distinct from legislation; does not invent Assembly votes.
+ */
+export const ministerialDirectives = pgTable(
+  "ministerial_directives",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    portfolioId: text("portfolio_id")
+      .notNull()
+      .references(() => ministerialPortfolios.id),
+    issuedBy: uuid("issued_by")
+      .notNull()
+      .references(() => politicians.id),
+    lever: text("lever").notNull(),
+    delta: integer("delta").notNull(),
+    title: text("title").notNull(),
+    note: text("note"),
+    issuedAt: timestamp("issued_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("min_directive_portfolio_idx").on(t.portfolioId)],
 );
 
 /** Invite-only registration tokens (no external email required). */

@@ -134,7 +134,7 @@ Daily Simulation Tick (00:00 UTC by default)
 | School/work schedules | A player who is busy all day can submit their actions in the evening; they still count in that day's tick if submitted before cutoff. |
 | Coalition negotiations | Parties can exchange messages continuously (messaging is real-time within the persistent-state model); a formal coalition agreement is an action that resolves at the next tick. |
 | Server cost | The heavy simulation computation is a single daily batch. The rest of the day is cheap read operations and lightweight writes (action logging). |
-| Inactivity handling | A player who does not submit any actions simply contributes no pending commands; their NPC shadow fires at tick time (see [MULTIPLAYER_GAME_DESIGN.md](MULTIPLAYER_GAME_DESIGN.md) §12). |
+| Inactivity handling | A player who does not submit any actions simply contributes no pending commands. **Humans are never NPC-shadowed** — the tick must not impersonate inactive humans. Permanent leave uses reserve/restore, not NPC conversion. See [NPC_POPULATION_MANAGEMENT.md](NPC_POPULATION_MANAGEMENT.md) (supersedes [MULTIPLAYER_GAME_DESIGN.md](MULTIPLAYER_GAME_DESIGN.md) §12). |
 | Responsiveness feel | Players see their action submitted and confirmed immediately ("Your canvassing trip to Westridge has been scheduled"). The UI shows pending actions. The consequence appears post-tick. |
 
 ### 3.3 What is immediate vs. what resolves at tick

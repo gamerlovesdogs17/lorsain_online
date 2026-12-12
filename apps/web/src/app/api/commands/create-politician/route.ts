@@ -6,9 +6,12 @@ import { getConstituency } from "@lorsain/content/geography";
 import {
   accountOwnership,
   politicians,
-  parties,
   partyMemberships,
 } from "@lorsain/db/schema";
+import {
+  acquirePopulationLock,
+  onHumanCharacterCreated,
+} from "@lorsain/db/services/population";
 import { getCurrentAccount } from "@/lib/auth-session";
 import { getDb } from "@/lib/db";
 import { slugifyName } from "@/lib/slug";
@@ -58,15 +61,6 @@ export async function POST(request: Request) {
   try {
     const db = getDb();
 
-    const existing = await db
-      .select({ id: accountOwnership.id })
-      .from(accountOwnership)
-      .where(and(eq(accountOwnership.accountId, account.id), isNull(accountOwnership.releasedAt)))
-      .limit(1);
-    if (existing[0]) {
-      return NextResponse.json({ error: "Account already has an active politician" }, { status: 409 });
-    }
-
     const partyRow = await db.query.parties.findFirst({
       where: (t, { eq: e }) => e(t.canonId, input.partyId),
     });
@@ -85,33 +79,54 @@ export async function POST(request: Request) {
 
     const birthDate = `${input.birthYear}-01-01`;
 
-    const [politician] = await db
-      .insert(politicians)
-      .values({
-        fullName: input.fullName,
-        slug,
-        isNpc: false,
-        birthDate,
-        gender: input.gender ?? null,
-        bio: input.bio ?? null,
-        homeConstituencyId: input.homeConstituencyId,
-        backgroundArchetype: input.background,
-      })
-      .returning();
+    const politician = await db.transaction(async (tx) => {
+      await acquirePopulationLock(tx as unknown as typeof db);
 
-    if (!politician) {
-      return NextResponse.json({ error: "Could not create politician" }, { status: 500 });
-    }
+      const existing = await tx
+        .select({ id: accountOwnership.id })
+        .from(accountOwnership)
+        .where(and(eq(accountOwnership.accountId, account.id), isNull(accountOwnership.releasedAt)))
+        .limit(1);
+      if (existing[0]) {
+        throw Object.assign(new Error("Account already has an active politician"), { status: 409 });
+      }
 
-    await db.insert(accountOwnership).values({
-      accountId: account.id,
-      politicianId: politician.id,
-    });
+      const [created] = await tx
+        .insert(politicians)
+        .values({
+          fullName: input.fullName,
+          slug,
+          isNpc: false,
+          activityStatus: "active",
+          birthDate,
+          gender: input.gender ?? null,
+          bio: input.bio ?? null,
+          homeConstituencyId: input.homeConstituencyId,
+          backgroundArchetype: input.background,
+        })
+        .returning();
 
-    await db.insert(partyMemberships).values({
-      partyId: partyRow.id,
-      politicianId: politician.id,
-      role: "member",
+      if (!created) {
+        throw new Error("Could not create politician");
+      }
+
+      await tx.insert(accountOwnership).values({
+        accountId: account.id,
+        politicianId: created.id,
+      });
+
+      await tx.insert(partyMemberships).values({
+        partyId: partyRow.id,
+        politicianId: created.id,
+        role: "member",
+      });
+
+      await onHumanCharacterCreated(tx as unknown as typeof db, {
+        accountId: account.id,
+        politicianId: created.id,
+      });
+
+      return created;
     });
 
     return NextResponse.json({
@@ -128,6 +143,10 @@ export async function POST(request: Request) {
       partiesAvailable: CANON_PARTIES.length,
     }, { status: 201 });
   } catch (err) {
+    const status = err && typeof err === "object" && "status" in err ? Number(err.status) : 0;
+    if (status === 409) {
+      return NextResponse.json({ error: "Account already has an active politician" }, { status: 409 });
+    }
     console.error("create-politician failed", err);
     return NextResponse.json({ error: "Command unavailable" }, { status: 503 });
   }

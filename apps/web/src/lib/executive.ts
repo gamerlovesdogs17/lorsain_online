@@ -30,6 +30,8 @@ import {
   ratifyCoalition as ratifyCoalitionAuth,
   resolveMinisterialCensure as resolveMinisterialCensureAuth,
   tableMinisterialCensure as tableMinisterialCensureAuth,
+  castInstitutionalBallot as castInstitutionalBallotAuth,
+  resolveInstitutionalVote as resolveInstitutionalVoteAuth,
   DEFAULT_PORTFOLIOS,
 } from "@lorsain/db/services/executive";
 import { getPresidentId } from "@lorsain/db/services/legislature";
@@ -591,9 +593,21 @@ export async function tableMinisterialCensure(opts: {
 
 export async function resolveMinisterialCensure(opts: {
   motionId: string;
-  yes: number;
-  no: number;
+  yes?: number;
+  no?: number;
   abstain?: number;
 }) {
   return resolveMinisterialCensureAuth(getDb(), opts);
+}
+
+export async function castInstitutionalBallot(opts: {
+  voteId: string;
+  politicianId: string;
+  vote: "yes" | "no" | "abstain";
+}) {
+  return castInstitutionalBallotAuth(getDb(), opts);
+}
+
+export async function resolveInstitutionalVote(voteId: string) {
+  return resolveInstitutionalVoteAuth(getDb(), voteId);
 }
