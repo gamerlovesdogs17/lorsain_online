@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-label="Republic of Terena institutional seal">
+  <!-- Manually designed vector insignia. Not a photograph; not AI-generated. -->
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#D4B36A"/>
+      <stop offset="100%" stop-color="#B68B42"/>
+    </linearGradient>
+  </defs>
+  <circle cx="80" cy="80" r="76" fill="#182941" stroke="url(#gold)" stroke-width="4"/>
+  <circle cx="80" cy="80" r="64" fill="none" stroke="#315EA8" stroke-width="2"/>
+  <circle cx="80" cy="80" r="56" fill="none" stroke="url(#gold)" stroke-width="1.5"/>
+  <!-- Stylized river / civic mark -->
+  <path d="M40 92 C52 72, 68 72, 80 84 C92 96, 108 96, 120 76"
+        fill="none" stroke="#E8EDF4" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M44 104 C56 88, 70 88, 80 98 C90 108, 104 108, 116 92"
+        fill="none" stroke="#8FA3C1" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- Twin columns -->
+  <rect x="58" y="42" width="8" height="38" rx="1.5" fill="url(#gold)"/>
+  <rect x="94" y="42" width="8" height="38" rx="1.5" fill="url(#gold)"/>
+  <rect x="52" y="38" width="20" height="6" rx="1" fill="#E8EDF4"/>
+  <rect x="88" y="38" width="20" height="6" rx="1" fill="#E8EDF4"/>
+  <rect x="52" y="78" width="20" height="5" rx="1" fill="#E8EDF4"/>
+  <rect x="88" y="78" width="20" height="5" rx="1" fill="#E8EDF4"/>
+  <!-- Ring legend -->
+  <path id="ring" d="M80,18 A62,62 0 1,1 79.9,18" fill="none"/>
+  <text font-family="Georgia, 'Times New Roman', serif" font-size="9.5" fill="#D4B36A" letter-spacing="2.2">
+    <textPath href="#ring" startOffset="8%">REPUBLIC OF TERENA · NATIONAL INSTITUTIONS</textPath>
+  </text>
+</svg>

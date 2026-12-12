@@ -87,11 +87,12 @@
   background-position: center;
   box-shadow: var(--shadow-sm);
 }
-.lo-inst-banner[data-institution="assembly"] { --banner-image: url("/imagery/assembly-banner.jpg"); }
-.lo-inst-banner[data-institution="executive"] { --banner-image: url("/imagery/executive-banner.jpg"); }
-.lo-inst-banner[data-institution="home"] { --banner-image: url("/imagery/valen-skyline-hero.jpg"); }
+/* Atmospheric real-world photography only — never labeled as Terena places. */
+.lo-inst-banner[data-institution="assembly"] { --banner-image: url("/imagery/atmosphere-parliament-day.jpg"); }
+.lo-inst-banner[data-institution="executive"] { --banner-image: url("/imagery/atmosphere-legislature.jpg"); }
+.lo-inst-banner[data-institution="home"] { --banner-image: url("/imagery/atmosphere-civic-river.jpg"); }
 .lo-inst-banner[data-institution="elections"] {
-  --banner-image: linear-gradient(120deg, color-mix(in srgb, var(--color-accent) 22%, var(--color-bg-surface)), var(--color-bg-surface));
+  --banner-image: url("/imagery/atmosphere-parliament-night.jpg");
 }
 .lo-inst-banner h1 { font-size: var(--type-title); text-shadow: 0 1px 0 color-mix(in srgb, var(--color-bg-surface) 40%, transparent); }
 
@@ -106,7 +107,7 @@
   align-items: end;
   background:
     linear-gradient(180deg, rgba(11,17,28,0.15) 0%, rgba(11,17,28,0.72) 58%, rgba(11,17,28,0.88) 100%),
-    url("/imagery/valen-skyline-hero.jpg") center / cover no-repeat;
+    url("/imagery/atmosphere-civic-river.jpg") center / cover no-repeat;
   color: #eef2f8;
   padding: clamp(24px, 5vw, 48px) var(--space-4) clamp(28px, 4vw, 40px);
 }
@@ -152,11 +153,40 @@
 .lo-auth-visual {
   background:
     linear-gradient(180deg, rgba(11,17,28,0.35), rgba(11,17,28,0.78)),
-    url("/imagery/auth-campaign.jpg") center / cover no-repeat !important;
+    url("/imagery/atmosphere-parliament-night.jpg") center / cover no-repeat !important;
   color: #eef2f8;
 }
 .lo-auth-visual-title { color: #fff; font-size: clamp(1.5rem, 2.5vw, 2rem); }
 .lo-auth-visual-copy { color: #c5d0e0; }
+.lo-auth-visual-seal {
+  width: 72px;
+  height: 72px;
+  margin-bottom: 14px;
+  filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.35));
+}
+.lo-hero-seal {
+  width: 56px;
+  height: 56px;
+  margin-bottom: 10px;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.4));
+}
+.lo-photo-credit {
+  position: absolute;
+  right: 12px;
+  bottom: 10px;
+  margin: 0;
+  font-size: 0.68rem;
+  color: rgba(238, 242, 248, 0.72);
+  max-width: min(42ch, 70%);
+  text-align: right;
+  line-height: 1.35;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+}
+.lo-photo-credit a {
+  color: rgba(238, 242, 248, 0.88);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
 
 .lo-election-workspace {
   display: grid;

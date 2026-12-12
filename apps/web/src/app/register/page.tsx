@@ -16,9 +16,21 @@ export default async function RegisterPage() {
         <div className="lo-auth-split">
           <aside className="lo-auth-visual">
             <div className="lo-auth-visual-inner">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/imagery/terena-seal.svg"
+                alt=""
+                className="lo-auth-visual-seal"
+                width={72}
+                height={72}
+              />
               <p className="lo-eyebrow">Republic of Terena</p>
               <h2 className="lo-auth-visual-title">Registration is closed for now.</h2>
               <p className="lo-auth-visual-copy">Existing players can still sign in and continue.</p>
+              <p className="lo-photo-credit" style={{ position: "static", marginTop: 24, textAlign: "left" }}>
+                Atmospheric photography — not a Terena location.{" "}
+                <Link href="/credits/imagery">Photo credits</Link>
+              </p>
             </div>
           </aside>
           <div className="lo-auth-panel">
@@ -41,10 +53,22 @@ export default async function RegisterPage() {
       <div className="lo-auth-split">
         <aside className="lo-auth-visual">
           <div className="lo-auth-visual-inner">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/imagery/terena-seal.svg"
+              alt=""
+              className="lo-auth-visual-seal"
+              width={72}
+              height={72}
+            />
             <p className="lo-eyebrow">Republic of Terena</p>
             <h2 className="lo-auth-visual-title">Enter public life.</h2>
             <p className="lo-auth-visual-copy">
               Create an account, then craft a politician and choose where your career begins.
+            </p>
+            <p className="lo-photo-credit" style={{ position: "static", marginTop: 24, textAlign: "left" }}>
+              Atmospheric photography — not a Terena location.{" "}
+              <Link href="/credits/imagery">Photo credits</Link>
             </p>
           </div>
         </aside>

@@ -47,7 +47,7 @@ export default async function ExecutiveOfficePage() {
 
   return (
     <GameShell gameDateLabel={gameDateLabel} player={shellPlayer}>
-      <div className="lo-inst-banner">
+      <div className="lo-inst-banner" data-institution="executive">
         <div>
           <p className="lo-eyebrow">Republic of Terena</p>
           <h1>Office of the President</h1>

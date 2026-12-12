@@ -13,10 +13,22 @@ export default async function LoginPage() {
       <div className="lo-auth-split">
         <aside className="lo-auth-visual" aria-hidden={false}>
           <div className="lo-auth-visual-inner">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/imagery/terena-seal.svg"
+              alt=""
+              className="lo-auth-visual-seal"
+              width={72}
+              height={72}
+            />
             <p className="lo-eyebrow">Republic of Terena</p>
             <h2 className="lo-auth-visual-title">Return to the political arena.</h2>
             <p className="lo-auth-visual-copy">
               Campaigns, chamber votes, and cabinet politics continue while you are away.
+            </p>
+            <p className="lo-photo-credit" style={{ position: "static", marginTop: 24, textAlign: "left" }}>
+              Atmospheric photography — not a Terena location.{" "}
+              <Link href="/credits/imagery">Photo credits</Link>
             </p>
           </div>
         </aside>

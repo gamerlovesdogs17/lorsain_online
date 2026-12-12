@@ -116,13 +116,15 @@ export default function AssemblyPage() {
 
   return (
     <GameShell gameDateLabel={snap.gameDateLabel}>
-      <div className="lo-page-title">
-        <p className="lo-eyebrow">National Assembly of Terena</p>
-        <h1>The Chamber</h1>
-        <p className="lo-page-sub">
-          {snap.occupiedSeats}/{snap.totalSeats} seated · Majority {snap.majorityThreshold}
-          {snap.vacantSeats > 0 ? ` · ${snap.vacantSeats} vacant` : ""}
-        </p>
+      <div className="lo-inst-banner" data-institution="assembly">
+        <div>
+          <p className="lo-eyebrow">National Assembly of Terena</p>
+          <h1>The Chamber</h1>
+          <p className="lo-page-sub" style={{ margin: 0 }}>
+            {snap.occupiedSeats}/{snap.totalSeats} seated · Majority {snap.majorityThreshold}
+            {snap.vacantSeats > 0 ? ` · ${snap.vacantSeats} vacant` : ""}
+          </p>
+        </div>
       </div>
 
       <InstitutionalSubnav items={ASSEMBLY_SUBNAV} label="Assembly sections" />

@@ -72,6 +72,11 @@ export default async function HelpPage() {
       <div style={{ marginTop: 20 }}>
         <TerenaGuide variant={player?.hasPolitician ? "agenda" : "unelected"} />
       </div>
+
+      <p style={{ marginTop: 24, fontSize: "0.88rem", color: "var(--color-text-muted)" }}>
+        Site photography credits and imagery policy:{" "}
+        <Link href="/credits/imagery">Imagery attribution</Link>.
+      </p>
     </GameShell>
   );
 }

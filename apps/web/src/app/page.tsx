@@ -32,6 +32,14 @@ export default async function HomePage() {
     <GameShell gameDateLabel={yearLabel} player={player}>
       <section className="lo-hero-e">
         <div>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/imagery/terena-seal.svg"
+            alt=""
+            className="lo-hero-seal"
+            width={56}
+            height={56}
+          />
           <p className="lo-eyebrow">Republic of Terena</p>
           <h1>Lorsain Online</h1>
           <p className="lo-hero-tagline">
@@ -67,6 +75,10 @@ export default async function HomePage() {
             presidential in {daysToPres} days
           </p>
         </div>
+        <p className="lo-photo-credit">
+          Atmospheric photography — not a Terena location.{" "}
+          <Link href="/credits/imagery">Photo credits</Link>
+        </p>
       </section>
 
       <div className="lo-home-board">
