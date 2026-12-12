@@ -51,7 +51,38 @@ export const DEFAULT_PORTFOLIOS = [
   { id: "health", name: "Minister of Health", sortOrder: 6, levers: ["welfare_generosity", "labor_protection"] },
   { id: "education", name: "Minister of Education", sortOrder: 7, levers: ["welfare_generosity", "labor_protection"] },
   { id: "environment", name: "Minister of the Environment", sortOrder: 8, levers: ["climate_ambition"] },
+  { id: "economy", name: "Minister of the Economy", sortOrder: 9, levers: ["tax_progressivity", "labor_protection"] },
+  { id: "labour", name: "Minister of Labour", sortOrder: 10, levers: ["labor_protection", "welfare_generosity"] },
+  { id: "transport", name: "Minister of Transport", sortOrder: 11, levers: ["housing_support"] },
+  { id: "energy", name: "Minister of Energy", sortOrder: 12, levers: ["climate_ambition", "defense_spending"] },
+  { id: "agriculture", name: "Minister of Agriculture", sortOrder: 13, levers: ["climate_ambition", "housing_support"] },
 ] as const;
+
+/** Canonical figure portfolio tokens → ministerial_portfolios.id */
+export const CANON_PORTFOLIO_ALIASES: Record<string, string> = {
+  foreign: "foreign_affairs",
+  foreign_affairs: "foreign_affairs",
+  defense: "defence",
+  defence: "defence",
+  finance: "finance",
+  interior: "interior",
+  justice: "justice",
+  health: "health",
+  education: "education",
+  environment: "environment",
+  economy: "economy",
+  labour: "labour",
+  labor: "labour",
+  transport: "transport",
+  energy: "energy",
+  agriculture: "agriculture",
+};
+
+export function resolveCanonPortfolioId(raw: string | null | undefined): string | null {
+  if (!raw) return null;
+  const key = raw.trim().toLowerCase();
+  return CANON_PORTFOLIO_ALIASES[key] ?? (DEFAULT_PORTFOLIOS.some((p) => p.id === key) ? key : null);
+}
 
 export async function ensureDefaultPortfolios(db: Database) {
   for (const p of DEFAULT_PORTFOLIOS) {

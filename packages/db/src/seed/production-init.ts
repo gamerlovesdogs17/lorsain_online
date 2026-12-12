@@ -60,7 +60,18 @@ export async function runProductionInit(
   const log = opts.log ?? console.log;
 
   if (await isWorldInitialized(db)) {
-    log("Production init: world already initialized — no-op.");
+    log("Production init: world already initialized — running additive canon repairs only.");
+    const { repairCanonicalCabinetAppointments, ensureCanonicalExecutiveHolders } = await import(
+      "../services/canon-officeholders-repair"
+    );
+    const { ensureBaselineStatistics } = await import("../services/statistics-authoritative");
+    const exec = await ensureCanonicalExecutiveHolders(db);
+    const cabinet = await repairCanonicalCabinetAppointments(db);
+    await ensureBaselineStatistics(db);
+    log(
+      `Additive repair: president=${exec.presidentRepaired} speaker=${exec.speakerRepaired} ` +
+        `cabinetAppointed=${cabinet.appointed} cabinetSkipped=${cabinet.skippedLive}`,
+    );
     const counted = await countActivePoliticalFigures(db);
     return {
       skipped: true,

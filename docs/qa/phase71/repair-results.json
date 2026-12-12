@@ -1,0 +1,162 @@
+{
+  "database": "postgres://lorsain:***@127.0.0.1:54329/lorsain_phase62",
+  "exec": {
+    "presidentRepaired": false,
+    "speakerRepaired": false
+  },
+  "cabinet": {
+    "appointed": 0,
+    "skippedLive": 12,
+    "missingPolitician": 0,
+    "liveCount": 12
+  },
+  "stats": {
+    "seeded": 0
+  },
+  "auditSample": [
+    {
+      "officeName": "Cabinet · foreign_affairs",
+      "basis": "Canonical starting figures (minister role)",
+      "intendedCanonId": "NPC005",
+      "intendedName": "Leon Veyr",
+      "currentHolderName": "Leon Veyr",
+      "currentHolderId": "cd79f8a6-7180-4ad4-88a8-77e9f1099181",
+      "vacancy": false,
+      "vacancyReason": null,
+      "fillProcedure": "Presidential appointment / dismissal",
+      "procedureAccessible": true
+    },
+    {
+      "officeName": "Cabinet · finance",
+      "basis": "Canonical starting figures (minister role)",
+      "intendedCanonId": "NPC009",
+      "intendedName": "Irena Sol",
+      "currentHolderName": "Irena Sol",
+      "currentHolderId": "7cabeb6f-d294-42dc-817b-9d630aa4db59",
+      "vacancy": false,
+      "vacancyReason": null,
+      "fillProcedure": "Presidential appointment / dismissal",
+      "procedureAccessible": true
+    },
+    {
+      "officeName": "Cabinet · defence",
+      "basis": "Canonical starting figures (minister role)",
+      "intendedCanonId": "NPC010",
+      "intendedName": "Pavel Drin",
+      "currentHolderName": "Pavel Drin",
+      "currentHolderId": "4f5f8419-9def-440f-90cf-92824ff33ace",
+      "vacancy": false,
+      "vacancyReason": null,
+      "fillProcedure": "Presidential appointment / dismissal",
+      "procedureAccessible": true
+    },
+    {
+      "officeName": "Cabinet · justice",
+      "basis": "Canonical starting figures (minister role)",
+      "intendedCanonId": "NPC011",
+      "intendedName": "Marta Eren",
+      "currentHolderName": "Marta Eren",
+      "currentHolderId": "efe951de-66ca-4b69-8915-9b0cedd6c2ee",
+      "vacancy": false,
+      "vacancyReason": null,
+      "fillProcedure": "Presidential appointment / dismissal",
+      "procedureAccessible": true
+    },
+    {
+      "officeName": "Cabinet · interior",
+      "basis": "Canonical starting figures (minister role)",
+      "intendedCanonId": "NPC983",
+      "intendedName": "Gustav Gresham",
+      "currentHolderName": "Gustav Gresham",
+      "currentHolderId": "3cdb5f73-2673-45ca-ae04-5aa47d069454",
+      "vacancy": false,
+      "vacancyReason": null,
+      "fillProcedure": "Presidential appointment / dismissal",
+      "procedureAccessible": true
+    },
+    {
+      "officeName": "Cabinet · economy",
+      "basis": "Canonical starting figures (minister role)",
+      "intendedCanonId": "NPC984",
+      "intendedName": "Dorina Ostrov",
+      "currentHolderName": "Dorina Ostrov",
+      "currentHolderId": "32ad8f6b-3904-44b9-8858-4c339c874bb6",
+      "vacancy": false,
+      "vacancyReason": null,
+      "fillProcedure": "Presidential appointment / dismissal",
+      "procedureAccessible": true
+    },
+    {
+      "officeName": "Cabinet · labour",
+      "basis": "Canonical starting figures (minister role)",
+      "intendedCanonId": "NPC985",
+      "intendedName": "Freya Harlan",
+      "currentHolderName": "Freya Harlan",
+      "currentHolderId": "3dd789c8-54f9-4412-a5b4-4a7f6953eaee",
+      "vacancy": false,
+      "vacancyReason": null,
+      "fillProcedure": "Presidential appointment / dismissal",
+      "procedureAccessible": true
+    },
+    {
+      "officeName": "Cabinet · health",
+      "basis": "Canonical starting figures (minister role)",
+      "intendedCanonId": "NPC986",
+      "intendedName": "Vasil Underwood",
+      "currentHolderName": "Vasil Underwood",
+      "currentHolderId": "723f1339-aacf-4980-9908-5e810849c581",
+      "vacancy": false,
+      "vacancyReason": null,
+      "fillProcedure": "Presidential appointment / dismissal",
+      "procedureAccessible": true
+    },
+    {
+      "officeName": "Cabinet · education",
+      "basis": "Canonical starting figures (minister role)",
+      "intendedCanonId": "NPC987",
+      "intendedName": "Arlen Harn",
+      "currentHolderName": "Arlen Harn",
+      "currentHolderId": "30a1f6bf-1969-4c9c-b121-e2203ff7daf6",
+      "vacancy": false,
+      "vacancyReason": null,
+      "fillProcedure": "Presidential appointment / dismissal",
+      "procedureAccessible": true
+    },
+    {
+      "officeName": "Cabinet · transport",
+      "basis": "Canonical starting figures (minister role)",
+      "intendedCanonId": "NPC988",
+      "intendedName": "Arlen Levic",
+      "currentHolderName": "Arlen Levic",
+      "currentHolderId": "e953f0c6-5818-4d55-802f-9a36e7cec3bb",
+      "vacancy": false,
+      "vacancyReason": null,
+      "fillProcedure": "Presidential appointment / dismissal",
+      "procedureAccessible": true
+    },
+    {
+      "officeName": "Cabinet · energy",
+      "basis": "Canonical starting figures (minister role)",
+      "intendedCanonId": "NPC989",
+      "intendedName": "Ulric Linden",
+      "currentHolderName": "Ulric Linden",
+      "currentHolderId": "e4815c42-6482-4cc9-b70b-1a9e5946f1ca",
+      "vacancy": false,
+      "vacancyReason": null,
+      "fillProcedure": "Presidential appointment / dismissal",
+      "procedureAccessible": true
+    },
+    {
+      "officeName": "Cabinet · agriculture",
+      "basis": "Canonical starting figures (minister role)",
+      "intendedCanonId": "NPC990",
+      "intendedName": "Amara Fenric",
+      "currentHolderName": "Amara Fenric",
+      "currentHolderId": "c750e553-44af-45a5-8cda-fe3b8622eb6a",
+      "vacancy": false,
+      "vacancyReason": null,
+      "fillProcedure": "Presidential appointment / dismissal",
+      "procedureAccessible": true
+    }
+  ]
+}

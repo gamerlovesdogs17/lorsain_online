@@ -10,6 +10,10 @@ export type CanonFigureRole = {
   type: string;
   jurisdiction_id?: string;
   constituency_id?: string;
+  /** Cabinet portfolio token when type === "minister" (may be aliased). */
+  portfolio?: string;
+  portfolio_id?: string;
+  faction_id?: string;
 };
 
 export type CanonFigure = {

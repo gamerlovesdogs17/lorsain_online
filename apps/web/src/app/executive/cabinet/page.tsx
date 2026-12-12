@@ -73,42 +73,60 @@ export default async function CabinetPage() {
       </div>
       <ExecutiveSubnav current="cabinet" />
 
+      <p className="lo-muted" style={{ marginTop: 0 }}>
+        {roster.filter((s) => s.appointment).length} of {roster.length} portfolios filled
+        {roster.some((s) => !s.appointment)
+          ? " · Vacancies may be filled by presidential appointment"
+          : ""}
+        .
+      </p>
+
       <div className="lo-exec-grid">
         <section>
-          <div className="lo-exec-ledger">
-            <div className="lo-exec-ledger-head">
-              <span>Portfolio</span>
-              <span>Minister</span>
-              <span>Assumed</span>
-            </div>
+          <div className="lo-cabinet-grid">
             {roster.map((s) => (
-              <div key={s.portfolioId} className="lo-exec-ledger-row">
-                <Link href={`/executive/ministry/${s.portfolioId}`} className="lo-exec-portfolio">
-                  {s.portfolioName}
-                </Link>
+              <article key={s.portfolioId} className="lo-cabinet-card">
+                <p className="lo-eyebrow">{s.portfolioName}</p>
                 {s.appointment ? (
-                  <span style={{ display: "inline-flex", gap: 8, alignItems: "center" }}>
+                  <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
                     <PoliticianPortrait
                       fullName={s.appointment.fullName}
                       initials={initialsFromName(s.appointment.fullName)}
-                      partyColor="#5a7d8c"
+                      partyColor={s.appointment.partyColor ?? "#5a7d8c"}
                       portraitUrl={portraitUrls.get(s.appointment.politicianId) ?? null}
-                      size={28}
+                      size={48}
                     />
-                    <span>
-                      <Link href={`/politicians/${s.appointment.slug}`}>{s.appointment.fullName}</Link>
-                      {s.appointment.partyShort ? (
-                        <span className="lo-exec-meta"> · {s.appointment.partyShort}</span>
-                      ) : null}
-                    </span>
-                  </span>
+                    <div style={{ minWidth: 0 }}>
+                      <Link href={`/politicians/${s.appointment.slug}`} style={{ fontWeight: 600 }}>
+                        {s.appointment.fullName}
+                      </Link>
+                      <p className="lo-muted" style={{ margin: "2px 0 0", fontSize: "0.82rem" }}>
+                        {s.appointment.partyShort ? `${s.appointment.partyShort} · ` : ""}
+                        Assumed {formatStamp(s.appointment.assumedAt)}
+                      </p>
+                    </div>
+                  </div>
                 ) : (
-                  <span className="lo-exec-vacant">Vacant</span>
+                  <div className="lo-vacancy-state">
+                    <strong>Vacant</strong>
+                    <p>
+                      {isPresident
+                        ? "Use Appoint to fill this portfolio."
+                        : "Awaiting presidential appointment."}
+                    </p>
+                  </div>
                 )}
-                <span className="lo-exec-meta">
-                  {s.appointment ? formatStamp(s.appointment.assumedAt) : " - "}
-                </span>
-              </div>
+                <p className="lo-muted" style={{ margin: "10px 0 0", fontSize: "0.78rem" }}>
+                  {s.description
+                    ? s.description
+                    : s.levers.length
+                      ? `Policy remit: ${s.levers.map((l) => l.replaceAll("_", " ")).join(", ")}`
+                      : "Ministerial portfolio"}
+                </p>
+                <p style={{ margin: "8px 0 0" }}>
+                  <Link href={`/executive/ministry/${s.portfolioId}`}>Open portfolio</Link>
+                </p>
+              </article>
             ))}
           </div>
         </section>

@@ -34,7 +34,9 @@
     "./services/npc-agents-authoritative": "./src/services/npc-agents-authoritative.ts",
     "./services/electorate-rebuild": "./src/services/electorate-rebuild.ts",
     "./services/nomination-rules-authoritative": "./src/services/nomination-rules-authoritative.ts",
-    "./services/monthly-political-ledger": "./src/services/monthly-political-ledger.ts"
+    "./services/monthly-political-ledger": "./src/services/monthly-political-ledger.ts",
+    "./services/canon-officeholders-repair": "./src/services/canon-officeholders-repair.ts",
+    "./services/scenario-history-calibration": "./src/services/scenario-history-calibration.ts"
   },
   "scripts": {
     "generate": "drizzle-kit generate",

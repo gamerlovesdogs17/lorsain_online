@@ -413,6 +413,14 @@ export async function seedCanonWorld(
   if (president) await ensureHolder(president.id, presidentOfficeId);
   if (speaker) await ensureHolder(speaker.id, speakerOfficeId);
 
+  const { repairCanonicalCabinetAppointments } = await import(
+    "../services/canon-officeholders-repair"
+  );
+  const cabinetRepair = await repairCanonicalCabinetAppointments(db);
+  log(
+    `  cabinet: appointed=${cabinetRepair.appointed} skippedLive=${cabinetRepair.skippedLive} missingPolitician=${cabinetRepair.missingPolitician}`,
+  );
+
   if (president) {
     const pid = politicianIdByCanon.get(president.id);
     if (pid) {
