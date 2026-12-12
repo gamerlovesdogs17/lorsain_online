@@ -20,6 +20,7 @@ import { politicians } from "../schema/politicians";
 import { offices, officeHolders } from "../schema/gameplay";
 import { assemblySeats } from "../schema/assembly";
 import { ministerialPortfolios, presidentialTerms } from "../schema/executive";
+import { ensureDefaultPortfolios } from "../services/executive-authoritative";
 
 export const WORLD_INIT_META_KEY = "worldInitialized" as const;
 
@@ -66,17 +67,6 @@ export async function isWorldInitialized(db: Database): Promise<boolean> {
   if (!rows[0]) return false;
   return readWorldMeta(rows[0].metadata).worldInitialized === true;
 }
-
-const DEFAULT_PORTFOLIOS = [
-  { id: "finance", name: "Minister of Finance", sortOrder: 1, levers: ["tax_progressivity", "housing_support"] },
-  { id: "interior", name: "Minister of the Interior", sortOrder: 2, levers: ["policing_intensity", "immigration_openness"] },
-  { id: "foreign_affairs", name: "Minister of Foreign Affairs", sortOrder: 3, levers: ["defense_spending", "immigration_openness"] },
-  { id: "justice", name: "Minister of Justice", sortOrder: 4, levers: ["institutional_reform", "executive_authority"] },
-  { id: "defence", name: "Minister of Defence", sortOrder: 5, levers: ["defense_spending"] },
-  { id: "health", name: "Minister of Health", sortOrder: 6, levers: ["welfare_generosity", "labor_protection"] },
-  { id: "education", name: "Minister of Education", sortOrder: 7, levers: ["welfare_generosity", "labor_protection"] },
-  { id: "environment", name: "Minister of the Environment", sortOrder: 8, levers: ["climate_ambition"] },
-] as const;
 
 async function ensureOffice(
   db: Database,
@@ -202,18 +192,9 @@ export async function seedCanonWorld(
     log("  world_state: already present (calendar unchanged)");
   }
 
-  for (const p of DEFAULT_PORTFOLIOS) {
-    await db
-      .insert(ministerialPortfolios)
-      .values({
-        id: p.id,
-        name: p.name,
-        sortOrder: p.sortOrder,
-        levers: [...p.levers],
-      })
-      .onConflictDoNothing();
-  }
-  log(`  ministerial_portfolios: ${DEFAULT_PORTFOLIOS.length} ensured`);
+  await ensureDefaultPortfolios(db);
+  const portfolioCount = await db.select({ id: ministerialPortfolios.id }).from(ministerialPortfolios);
+  log(`  ministerial_portfolios: ${portfolioCount.length} ensured`);
 
   const assemblyOfficeId = await ensureOffice(
     db,
