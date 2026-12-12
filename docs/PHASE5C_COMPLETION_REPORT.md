@@ -4,7 +4,7 @@ Release candidate for hosted owner testing. **No automatic deploy. World not unp
 
 ## Final commit
 
-Record the SHA of the tip after the certification commit (see git log on `master`). Deploy only after stakeholder review.
+`e1cbdf75e778c5a730da4c2737229186657e6f6b` on `master`. Deploy only after stakeholder review.
 
 ## Requirement matrix (summary)
 
