@@ -49,7 +49,8 @@ describe.runIf(Boolean(url))("pause and statistics integrity", () => {
       const gate = await assertNotPausedForCompetitiveAction(db, "introduce_bill");
       expect(gate.ok).toBe(false);
       if (!gate.ok) {
-        expect(gate.error).toMatch(/paused/i);
+        // Awaiting-launch uses launch-suspension copy; paused worlds use pause copy.
+        expect(gate.error).toMatch(/paused|officially launched|awaiting/i);
       }
     } finally {
       if (!wasPaused) {
@@ -223,7 +224,7 @@ describe.runIf(Boolean(url))("pause and statistics integrity", () => {
         body: "Probe body for pause gate.",
       });
       expect(result.ok).toBe(false);
-      if (!result.ok) expect(result.error).toMatch(/paused/i);
+      if (!result.ok) expect(result.error).toMatch(/paused|officially launched|awaiting/i);
     } finally {
       if (!wasPaused) {
         await updateWorldMetadata(db, (meta) => ({

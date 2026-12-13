@@ -16,6 +16,9 @@ type Props = {
   >;
 };
 
+/** Stable empty map so StanceEditor does not reset drafts on every parent re-render. */
+const EMPTY_INITIAL_POSITIONS: Record<string, number> = {};
+
 export function CreatePoliticianForm({ parties, constituencies }: Props) {
   const router = useRouter();
   const [partyId, setPartyId] = useState(parties[0]?.id ?? "");
@@ -115,8 +118,14 @@ export function CreatePoliticianForm({ parties, constituencies }: Props) {
         setPending(false);
         return;
       }
-      router.push(`/politicians/${data.politician.slug}`);
-      router.refresh();
+      const slug = data?.politician?.slug;
+      if (typeof slug === "string" && slug) {
+        router.push(`/politicians/${slug}`);
+        router.refresh();
+        return;
+      }
+      setError("Politician created, but the profile link was missing. Open Agenda to continue.");
+      setPending(false);
     } catch {
       setError("Network error. Check that the service is available.");
       setPending(false);
@@ -248,7 +257,7 @@ export function CreatePoliticianForm({ parties, constituencies }: Props) {
             <OrientationSummary positions={ideologyDraft} compact />
           </div>
           <StanceEditor
-            initialPositions={{}}
+            initialPositions={EMPTY_INITIAL_POSITIONS}
             onSave={async () => ({ ok: true })}
             partyPreset={partyPreset}
             draftOnly

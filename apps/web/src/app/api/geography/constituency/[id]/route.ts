@@ -52,12 +52,21 @@ export async function GET(_request: Request, { params }: Props) {
     /* ignore */
   }
 
-  const provinceShares = Object.entries(c.province_population_shares ?? {})
-    .map(([pid, share]) => ({
-      id: pid,
-      name: provinceDisplayName(pid),
-      share: Number(share) || 0,
-    }))
+  const rawShares = c.province_population_shares ?? [];
+  const provinceShares = (
+    Array.isArray(rawShares)
+      ? rawShares.map((row) => ({
+          id: row.province_id,
+          name: provinceDisplayName(row.province_id),
+          share: Number(row.share) || 0,
+        }))
+      : Object.entries(rawShares as Record<string, number>).map(([pid, share]) => ({
+          id: pid,
+          name: provinceDisplayName(pid),
+          share: Number(share) || 0,
+        }))
+  )
+    .filter((row) => row.share > 0 && row.id)
     .sort((a, b) => b.share - a.share);
 
   return NextResponse.json({

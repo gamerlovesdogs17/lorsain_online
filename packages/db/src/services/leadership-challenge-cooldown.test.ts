@@ -20,8 +20,9 @@ describe("leadership challenge cooldown pause freeze", () => {
     const entry = (frozen.leadershipChallengeCooldownByParty as Record<string, { remainingMs: number; lastTickAt: string | null }>)[
       "party-a"
     ];
-    expect(entry.lastTickAt).toBeNull();
-    expect(entry.remainingMs).toBe(70 * 60 * 60 * 1000);
+    expect(entry).toBeDefined();
+    expect(entry!.lastTickAt).toBeNull();
+    expect(entry!.remainingMs).toBe(70 * 60 * 60 * 1000);
   });
 
   it("resumes ticking from remainingMs without wall-clock catch-up while paused", () => {
@@ -35,7 +36,8 @@ describe("leadership challenge cooldown pause freeze", () => {
     const entry = (resumed.leadershipChallengeCooldownByParty as Record<string, { remainingMs: number; lastTickAt: string | null }>)[
       "party-a"
     ];
-    expect(entry.remainingMs).toBe(70 * 60 * 60 * 1000);
-    expect(entry.lastTickAt).toBe(new Date(resumeAt).toISOString());
+    expect(entry).toBeDefined();
+    expect(entry!.remainingMs).toBe(70 * 60 * 60 * 1000);
+    expect(entry!.lastTickAt).toBe(new Date(resumeAt).toISOString());
   });
 });

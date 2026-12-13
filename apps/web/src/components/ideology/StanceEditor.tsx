@@ -71,12 +71,24 @@ export function StanceEditor({
   const [error, setError] = useState<string | null>(null);
   const [baseline, setBaseline] = useState(initialPositions);
 
+  // Reset only when the saved baseline identity meaningfully changes (not a new {} each render).
+  const initialKey = useMemo(
+    () =>
+      Object.keys(initialPositions)
+        .sort()
+        .map((k) => `${k}:${initialPositions[k]}`)
+        .join("|"),
+    [initialPositions],
+  );
+
   useEffect(() => {
     setBaseline(initialPositions);
     setDraftDisplay(buildDisplayFromSaved(initialPositions));
     setTouched(new Set());
     setOverrides({});
-  }, [initialPositions]);
+    // intentionally key off serialized baseline, not object identity
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- initialPositions paired with initialKey
+  }, [initialKey]);
 
   /** Effective draft for orientation preview: untouched keep exact saved; touched use override. */
   const draftInternal = useMemo(() => {
