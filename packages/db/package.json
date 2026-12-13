@@ -46,7 +46,8 @@
     "./services/npc-endorsement-request": "./src/services/npc-endorsement-request.ts",
     "./services/political-commitments": "./src/services/political-commitments.ts",
     "./services/government-agenda-authoritative": "./src/services/government-agenda-authoritative.ts",
-    "./services/npc-tick-pass": "./src/services/npc-tick-pass.ts"
+    "./services/npc-tick-pass": "./src/services/npc-tick-pass.ts",
+    "./services/ministerial-directives-authoritative": "./src/services/ministerial-directives-authoritative.ts"
   },
   "scripts": {
     "generate": "drizzle-kit generate",

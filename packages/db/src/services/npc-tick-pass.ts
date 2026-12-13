@@ -326,6 +326,22 @@ export async function runProcessingTickNpcPass(
         autonomyAllowed: true,
       });
       if (!claim.run) continue;
+      const { issueCatalogueMinisterialDirective, listDirectivesForPortfolioName } = await import(
+        "./ministerial-directives-authoritative"
+      );
+      const options = listDirectivesForPortfolioName(m.portfolioId);
+      if (options[0]) {
+        const issued = await issueCatalogueMinisterialDirective(db, {
+          politicianId: m.politicianId,
+          accountId: null,
+          directiveId: options[0].id,
+          allowNpc: true,
+        });
+        if (issued.ok) {
+          ministerial += 1;
+          continue;
+        }
+      }
       await db.insert(npcAgentDecisionLog).values({
         politicianId: m.politicianId,
         decisionType: "tick_ministerial_attention",

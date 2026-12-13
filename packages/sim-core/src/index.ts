@@ -99,6 +99,13 @@ export {
   type AgendaDirection,
 } from "./governing-agenda";
 export {
+  MINISTERIAL_DIRECTIVES,
+  directivesForPortfolio,
+  signedDirectiveDelta,
+  type MinisterialDirective,
+  type MinisterialDirectiveId,
+} from "./ministerial-directives";
+export {
   HEMICYCLE_ROWS,
   HEMICYCLE_PARTY_ORDER,
   buildSeatDots,
