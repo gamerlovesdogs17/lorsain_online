@@ -10,6 +10,8 @@ export type ShellPlayer = {
   portraitUrl?: string | null;
   hasPolitician?: boolean;
   partyId?: string | null;
+  /** Canonical party id for `/parties/[canonId]` links. */
+  partyCanonId?: string | null;
   homeConstituencyId?: string | null;
 };
 
@@ -21,6 +23,7 @@ export function normalizeShellPlayer(player: ShellPlayer): ShellPlayer {
     portraitUrl: player.portraitUrl ?? null,
     hasPolitician: player.hasPolitician ?? Boolean(player.slug),
     partyId: player.partyId ?? null,
+    partyCanonId: player.partyCanonId ?? null,
     homeConstituencyId: player.homeConstituencyId ?? null,
   };
 }

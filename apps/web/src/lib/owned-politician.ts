@@ -62,6 +62,7 @@ export async function getShellPlayer(
         portraitUrl: null,
         hasPolitician: false,
         partyId: null,
+        partyCanonId: null,
         homeConstituencyId: null,
       };
     }
@@ -70,6 +71,7 @@ export async function getShellPlayer(
     const mem = await db
       .select({
         partyId: parties.id,
+        partyCanonId: parties.canonId,
         short: parties.shortName,
         color: parties.colorHex,
       })
@@ -104,6 +106,7 @@ export async function getShellPlayer(
       portraitUrl,
       hasPolitician: true,
       partyId: mem[0]?.partyId ?? null,
+      partyCanonId: mem[0]?.partyCanonId ?? null,
       homeConstituencyId: owned.homeConstituencyId,
     };
   } catch {
@@ -119,6 +122,7 @@ export async function getShellPlayer(
       portraitUrl: null,
       hasPolitician: false,
       partyId: null,
+      partyCanonId: null,
       homeConstituencyId: null,
     };
   }

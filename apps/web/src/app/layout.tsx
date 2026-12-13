@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "@/styles/design-tokens.css";
 import "@/styles/shell.css";
 import "@/styles/concept-e.css";
+import { AuthSessionProvider } from "@/components/shell/AuthSessionProvider";
 import { THEME_INIT_SCRIPT } from "@/components/shell/ThemeToggle";
 
 export const metadata: Metadata = {
@@ -29,7 +30,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
-      <body>{children}</body>
+      <body>
+        <AuthSessionProvider>{children}</AuthSessionProvider>
+      </body>
     </html>
   );
 }

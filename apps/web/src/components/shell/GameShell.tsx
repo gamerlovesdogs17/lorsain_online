@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useId, useMemo, useState } from "react";
+import { useAuthSessionOptional } from "./AuthSessionProvider";
 import { GlobalSearch } from "./GlobalSearch";
 import { NavMegaMenu } from "./NavMegaMenu";
 import { NotificationBell } from "./NotificationBell";
@@ -20,18 +21,28 @@ type Props = {
   gameDateLabel?: string | null;
 };
 
-export function GameShell({ children, player = null, gameDateLabel }: Props) {
+export function GameShell({ children, player, gameDateLabel }: Props) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const [sessionPlayer, setSessionPlayer] = useState<ShellPlayer | null>(
-    player ? normalizeShellPlayer(player) : null,
-  );
+  const auth = useAuthSessionOptional();
+  const hydrateFromServer = auth?.hydrateFromServer;
   const drawerId = useId();
-  const effectivePlayer = player
-    ? normalizeShellPlayer(player)
-    : sessionPlayer
-      ? normalizeShellPlayer(sessionPlayer)
-      : null;
+
+  useEffect(() => {
+    hydrateFromServer?.(player);
+  }, [hydrateFromServer, player]);
+
+  const effectivePlayer = useMemo(() => {
+    if (auth?.player) return normalizeShellPlayer(auth.player);
+    if (player) return normalizeShellPlayer(player);
+    return null;
+  }, [auth?.player, player]);
+
+  const authStatus = auth?.status ?? (effectivePlayer ? "authenticated" : "loading");
+  const showSignedOutChrome = authStatus === "unauthenticated";
+  const showAuthLoading =
+    !effectivePlayer && (authStatus === "loading" || authStatus === "unavailable");
+
   const close = useCallback(() => setOpen(false), []);
 
   const navGroups = useMemo(() => {
@@ -59,48 +70,6 @@ export function GameShell({ children, player = null, gameDateLabel }: Props) {
   const drawerItems = effectivePlayer
     ? navGroups.flatMap((g) => g.items)
     : PUBLIC_NAV.filter((i) => i.available !== false);
-
-  useEffect(() => {
-    setSessionPlayer(player);
-  }, [player]);
-
-  useEffect(() => {
-    if (player) return;
-    let cancelled = false;
-    (async () => {
-      try {
-        const res = await fetch("/api/auth/me");
-        if (!res.ok) return;
-        const data = await res.json();
-        if (cancelled) return;
-        if (data.shellPlayer) {
-          setSessionPlayer(data.shellPlayer as ShellPlayer);
-          return;
-        }
-        const account = data.account;
-        if (!account) return;
-        const name = String(account.username ?? "Player");
-        setSessionPlayer({
-          fullName: name,
-          initials: name.slice(0, 2).toUpperCase(),
-          partyShort: null,
-          partyColor: "#5a7d8c",
-          constituencyLabel: null,
-          slug: null,
-          politicianId: null,
-          portraitUrl: null,
-          hasPolitician: false,
-          partyId: null,
-          homeConstituencyId: null,
-        });
-      } catch {
-        /* public visitor */
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [player]);
 
   useEffect(() => {
     close();
@@ -144,7 +113,26 @@ export function GameShell({ children, player = null, gameDateLabel }: Props) {
             <GlobalSearch />
             <ThemeToggle />
             {effectivePlayer?.hasPolitician ? <NotificationBell /> : null}
-            {effectivePlayer ? <PlayerMenu player={effectivePlayer} /> : (
+            {effectivePlayer ? (
+              <PlayerMenu player={effectivePlayer} />
+            ) : showSignedOutChrome ? (
+              <div className="lo-nav-auth">
+                <Link href="/login" className="lo-btn lo-btn-ghost lo-btn-compact">
+                  Sign in
+                </Link>
+                <Link href="/register" className="lo-btn lo-btn-primary lo-btn-compact">
+                  Register
+                </Link>
+              </div>
+            ) : showAuthLoading ? (
+              <div
+                className="lo-player-pill lo-player-pill-pending"
+                aria-busy="true"
+                aria-label="Checking sign-in status"
+              >
+                <span className="lo-player-pill-skeleton" />
+              </div>
+            ) : (
               <div className="lo-nav-auth">
                 <Link href="/login" className="lo-btn lo-btn-ghost lo-btn-compact">
                   Sign in

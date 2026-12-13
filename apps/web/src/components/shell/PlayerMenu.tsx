@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { PoliticianPortrait } from "@/components/ui/PoliticianPortrait";
+import { useAuthSessionOptional } from "./AuthSessionProvider";
 import type { ShellPlayer } from "./shell-types";
 
 type Props = {
@@ -15,6 +16,9 @@ export function PlayerMenu({ player }: Props) {
   const rootRef = useRef<HTMLDivElement>(null);
   const menuId = useId();
   const router = useRouter();
+  const auth = useAuthSessionOptional();
+  const partyHref = player.partyCanonId ? `/parties/${player.partyCanonId}` : "/parties";
+  const partyLabel = player.partyShort ? `My party (${player.partyShort})` : "Join a party";
 
   useEffect(() => {
     if (!open) return;
@@ -35,6 +39,7 @@ export function PlayerMenu({ player }: Props) {
   async function signOut() {
     setOpen(false);
     await fetch("/api/auth/logout", { method: "POST" }).catch(() => null);
+    auth?.clearSession();
     router.push("/");
     router.refresh();
   }
@@ -78,8 +83,8 @@ export function PlayerMenu({ player }: Props) {
               >
                 Profile settings
               </Link>
-              <Link href="/parties" role="menuitem" onClick={() => setOpen(false)}>
-                {player.partyShort ? `Party (${player.partyShort})` : "Join a party"}
+              <Link href={partyHref} role="menuitem" onClick={() => setOpen(false)}>
+                {partyLabel}
               </Link>
               <Link href={`/politicians/${player.slug}#home`} role="menuitem" onClick={() => setOpen(false)}>
                 Home
@@ -94,6 +99,16 @@ export function PlayerMenu({ player }: Props) {
           <Link href="/settings" role="menuitem" onClick={() => setOpen(false)}>
             Settings
           </Link>
+          {auth?.isAdmin ? (
+            <>
+              <Link href="/admin" role="menuitem" onClick={() => setOpen(false)}>
+                Administration
+              </Link>
+              <Link href="/moderation" role="menuitem" onClick={() => setOpen(false)}>
+                Moderation
+              </Link>
+            </>
+          ) : null}
           <button type="button" role="menuitem" className="lo-player-signout" onClick={() => void signOut()}>
             Sign out
           </button>
