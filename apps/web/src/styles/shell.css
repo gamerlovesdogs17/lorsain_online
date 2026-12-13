@@ -408,6 +408,95 @@ textarea:focus:not(:focus-visible) {
   .lo-agenda-title, .lo-agenda-detail { grid-column: 2; }
 }
 
+.lo-campaign-desk {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.lo-campaign-desk-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.lo-campaign-resource {
+  min-width: 7rem;
+  padding: 10px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-sunken);
+  text-align: right;
+}
+.lo-campaign-resource-label {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+.lo-campaign-resource-value {
+  display: block;
+  font-family: var(--font-serif);
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--color-accent);
+  line-height: 1.1;
+}
+.lo-campaign-action-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.lo-campaign-action {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--color-border-fine);
+}
+.lo-campaign-action-title {
+  display: block;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+.lo-campaign-action-blurb {
+  display: block;
+  font-size: 0.82rem;
+  color: var(--color-text-muted);
+  margin-top: 2px;
+}
+.lo-campaign-action-hint {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+  margin-top: 4px;
+  font-style: italic;
+}
+.lo-campaign-action-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.lo-campaign-action-cost {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+@media (max-width: 639px) {
+  .lo-campaign-action { flex-direction: column; }
+  .lo-campaign-action-side { flex-direction: row; align-items: center; width: 100%; justify-content: space-between; }
+}
+
 .lo-map-focus-bar {
   display: flex;
   flex-wrap: wrap;

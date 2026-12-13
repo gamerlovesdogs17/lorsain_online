@@ -18,7 +18,7 @@ import {
   politicians,
   worldState,
 } from "@lorsain/db/schema";
-import { deriveStatus, publicPoll } from "@/lib/elections";
+import { deriveStatus, ensureActionAllowance, publicPoll } from "@/lib/elections";
 import { formatGameDate } from "@lorsain/sim-core";
 import { formatElectionStage, formatRealDeadline, labelGameCalendar } from "@/lib/format-display";
 import { SCENARIO_START_DATE } from "@lorsain/content/scenario";
@@ -79,6 +79,15 @@ export default async function CampaignPage({ params }: Props) {
     .where(and(eq(candidacies.electionId, electionId), isNull(candidacies.withdrewAt)));
 
   const isCandidate = me ? cands.some((c) => c.politicianId === me.id) : false;
+  let actionsRemaining: number | null = null;
+  if (me) {
+    try {
+      const allowance = await ensureActionAllowance(me.id);
+      actionsRemaining = Math.max(0, allowance.granted - allowance.spent);
+    } catch {
+      actionsRemaining = null;
+    }
+  }
   const portraitUrls = await getApprovedPortraitUrls(cands.map((c) => c.politicianId));
   let poll = null as Awaited<ReturnType<typeof publicPoll>> | null;
   try {
@@ -235,7 +244,12 @@ export default async function CampaignPage({ params }: Props) {
 
           {account && me ? (
             <div className="lo-card" style={{ marginBottom: 12 }}>
-              <CampaignPanel electionId={electionId} status={status} isCandidate={isCandidate} />
+              <CampaignPanel
+                electionId={electionId}
+                status={status}
+                isCandidate={isCandidate}
+                actionsRemaining={actionsRemaining}
+              />
             </div>
           ) : null}
 

@@ -988,7 +988,9 @@ export async function npcPresidentialDecision(db: Database, billId: string) {
 }
 
 export async function resolveDueLegislativeVotes(db: Database) {
-  const now = new Date();
+  const [wsClock] = await db.select({ metadata: worldState.metadata }).from(worldState).limit(1);
+  const { resolveSimulationNow } = await import("@lorsain/sim-core");
+  const now = resolveSimulationNow(wsClock?.metadata);
   const due = await db
     .select({ id: legislativeVotes.id })
     .from(legislativeVotes)

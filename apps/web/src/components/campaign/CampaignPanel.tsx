@@ -2,25 +2,19 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-
-const ACTIONS = [
-  { id: "canvass", label: "Canvass constituency", blurb: "Doorstep outreach in the district" },
-  { id: "rally", label: "Campaign rally", blurb: "Public appearance with stronger but diminishing returns" },
-  { id: "advertise", label: "Advertise", blurb: "Paid visibility in the district" },
-  { id: "fundraise", label: "Fundraise", blurb: "Small support bump; builds capacity" },
-  { id: "issue_position", label: "Issue campaigning", blurb: "Push a salient policy message" },
-  { id: "endorse_peer", label: "Seek endorsements", blurb: "Court public support from other politicians" },
-  { id: "regional_tour", label: "Regional tour", blurb: "Broader geography push" },
-] as const;
+import { CAMPAIGN_ACTION_CATALOGUE } from "@lorsain/sim-core";
 
 export function CampaignPanel({
   electionId,
   status,
   isCandidate,
+  actionsRemaining,
 }: {
   electionId: string;
   status: string;
   isCandidate: boolean;
+  /** Optional — shown when known from the server page */
+  actionsRemaining?: number | null;
 }) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
@@ -55,7 +49,7 @@ export function CampaignPanel({
       setError(data.error ?? "Action failed");
       return;
     }
-    setInfo(`Action recorded. Actions left this tick: ${data.remainingActions}`);
+    setInfo(`Action recorded. Actions left this month: ${data.remainingActions}`);
     router.refresh();
   }
 
@@ -72,15 +66,33 @@ export function CampaignPanel({
   }
 
   return (
-    <div>
-      <h2 style={{ fontSize: "1rem", marginBottom: 8 }}>Your actions</h2>
+    <div className="lo-campaign-desk">
+      <div className="lo-campaign-desk-head">
+        <div>
+          <p className="lo-eyebrow" style={{ marginBottom: 4 }}>
+            Campaign desk
+          </p>
+          <h2 style={{ fontSize: "1.05rem", margin: 0 }}>Political activity</h2>
+          <p className="lo-muted" style={{ margin: "6px 0 0", fontSize: "0.85rem" }}>
+            Actions consume this month&apos;s political allowance and nudge published race dynamics.
+            Repeated actions of the same type yield diminishing returns.
+          </p>
+        </div>
+        {typeof actionsRemaining === "number" ? (
+          <div className="lo-campaign-resource" aria-live="polite">
+            <span className="lo-campaign-resource-label">Actions left</span>
+            <span className="lo-campaign-resource-value">{actionsRemaining}</span>
+          </div>
+        ) : null}
+      </div>
+
       {error ? (
         <p className="lo-form-error" role="alert">
           {error}
         </p>
       ) : null}
       {info ? (
-        <p style={{ color: "var(--color-text-muted)", fontSize: "0.85rem" }} role="status">
+        <p className="lo-muted" style={{ fontSize: "0.85rem" }} role="status">
           {info}
         </p>
       ) : null}
@@ -92,31 +104,34 @@ export function CampaignPanel({
       ) : null}
 
       {status === "campaign" && isCandidate ? (
-        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-          {ACTIONS.map((a) => (
-            <button
-              key={a.id}
-              type="button"
-              className="lo-btn lo-btn-ghost"
-              style={{ textAlign: "left" }}
-              disabled={!!pending}
-              onClick={() => act(a.id)}
-            >
-              <strong>{a.label}</strong>
-              <div style={{ fontSize: "0.8rem", color: "var(--color-text-muted)" }}>{a.blurb}</div>
-            </button>
+        <ul className="lo-campaign-action-list">
+          {CAMPAIGN_ACTION_CATALOGUE.map((a) => (
+            <li key={a.id} className="lo-campaign-action">
+              <div className="lo-campaign-action-main">
+                <span className="lo-campaign-action-title">{a.label}</span>
+                <span className="lo-campaign-action-blurb">{a.blurb}</span>
+                <span className="lo-campaign-action-hint">{a.bestWhen}</span>
+              </div>
+              <div className="lo-campaign-action-side">
+                <span className="lo-campaign-action-cost">{a.cost} AP</span>
+                <button
+                  type="button"
+                  className="lo-btn lo-btn-ghost lo-btn-compact"
+                  disabled={!!pending}
+                  onClick={() => act(a.id)}
+                >
+                  {pending === a.id ? "Working…" : "Run"}
+                </button>
+              </div>
+            </li>
           ))}
-        </div>
+        </ul>
       ) : null}
 
-      {status === "awaiting_count" || status === "voting" ? (
-        <button type="button" className="lo-btn lo-btn-primary" disabled={!!pending} onClick={resolve}>
-          Process election (after deadline)
+      {status === "voting" || status === "closed" ? (
+        <button type="button" className="lo-btn lo-btn-ghost" disabled={!!pending} onClick={resolve}>
+          Resolve (admin/debug)
         </button>
-      ) : null}
-
-      {status === "resolved" ? (
-        <p style={{ margin: 0, color: "var(--color-text-muted)" }}>Election resolved.</p>
       ) : null}
     </div>
   );

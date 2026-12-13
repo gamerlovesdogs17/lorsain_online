@@ -72,6 +72,12 @@ export {
   type CandidateStrengthInputs,
 } from "./candidate-placement";
 export {
+  CAMPAIGN_ACTION_COSTS,
+  CAMPAIGN_ACTION_CATALOGUE,
+  campaignActionCost,
+  type CampaignActionMeta,
+} from "./campaign-action-costs";
+export {
   HEMICYCLE_ROWS,
   HEMICYCLE_PARTY_ORDER,
   buildSeatDots,

@@ -55,8 +55,14 @@ Isolated headless seeds comparing:
 | Action pricing concept | Conceptual inspiration from AHD prices |
 | Targeting geography | Substantial adaptation |
 | Canvassing loops | Deferred |
-| Campaign desk UI | Visual adaptation pending |
+| Campaign desk UI | Adapted (CampaignPanel desk) |
+| Differentiated AP costs | Implemented (`campaign-action-costs.ts`) |
+
+## Landed this stretch
+
+- Differentiated AP costs (1–2) wired into `runCampaignAction`
+- Campaign desk UI with costs, hints, and remaining actions readout
 
 ## Outstanding
 
-Full desk UI, resource ledger, NPC campaign behaviour parity in headless, multi-cycle balance.
+Geographic targeting, resource ledger beyond AP, NPC campaign behaviour parity in headless, multi-cycle balance.
