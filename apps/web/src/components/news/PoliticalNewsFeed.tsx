@@ -16,6 +16,7 @@ type Headline = { text: string; href?: string };
 const INTERESTING = new Set([
   "election.resolved",
   "endorsement_created",
+  "npc.endorsement",
   "faction_joined",
   "statement_published",
   "leadership_contest_resolved",
@@ -26,6 +27,7 @@ const INTERESTING = new Set([
   "party.leadership_changed",
   "constitution.amendment_enacted",
   "candidacy.filed",
+  "npc.career_filing",
 ]);
 
 function asObj(payload: unknown): Record<string, unknown> {
@@ -79,6 +81,7 @@ export async function PoliticalNewsFeed({ limit = 10 }: { limit?: number }) {
       "politicianId",
       "fromPoliticianId",
       "toPoliticianId",
+      "from",
       "winnerId",
       "authorId",
       "ministerId",
@@ -92,6 +95,8 @@ export async function PoliticalNewsFeed({ limit = 10 }: { limit?: number }) {
     if (typeof p.billId === "string") billIds.add(String(p.billId));
     if (typeof p.electionId === "string") electionIds.add(String(p.electionId));
     if (row.eventType === "election.resolved" && row.targetId) electionIds.add(row.targetId);
+    if (row.eventType === "npc.endorsement" && row.targetId) polIds.add(row.targetId);
+    if (row.eventType === "npc.career_filing" && row.targetId) electionIds.add(row.targetId);
     if (typeof p.endorsementId === "string") {
       /* resolved below via join if needed */
     }
@@ -223,17 +228,25 @@ export async function PoliticalNewsFeed({ limit = 10 }: { limit?: number }) {
         };
         break;
       }
-      case "endorsement_created": {
+      case "endorsement_created":
+      case "npc.endorsement": {
+        const fromId =
+          (typeof p.fromPoliticianId === "string" && p.fromPoliticianId) ||
+          (typeof p.from === "string" && p.from) ||
+          null;
+        const toId =
+          (typeof p.toPoliticianId === "string" && p.toPoliticianId) ||
+          (typeof row.targetId === "string" && row.targetId) ||
+          null;
         const from =
           (typeof p.fromName === "string" && p.fromName) ||
-          (typeof p.fromPoliticianId === "string" &&
-            polMap.get(String(p.fromPoliticianId))?.fullName);
+          (fromId ? polMap.get(fromId)?.fullName : null);
         const to =
           (typeof p.toName === "string" && p.toName) ||
-          (typeof p.toPoliticianId === "string" && polMap.get(String(p.toPoliticianId))?.fullName);
+          (toId ? polMap.get(toId)?.fullName : null);
         const toSlug =
           (typeof p.toSlug === "string" && p.toSlug) ||
-          (typeof p.toPoliticianId === "string" && polMap.get(String(p.toPoliticianId))?.slug);
+          (toId ? polMap.get(toId)?.slug : null);
         if (!from || !to) break;
         headline = {
           text: `${from} endorsed ${to}.`,
@@ -331,19 +344,28 @@ export async function PoliticalNewsFeed({ limit = 10 }: { limit?: number }) {
         };
         break;
       }
-      case "candidacy.filed": {
+      case "candidacy.filed":
+      case "npc.career_filing": {
         const who =
           (typeof p.candidateName === "string" && p.candidateName) ||
           (typeof p.politicianName === "string" && p.politicianName) ||
           (typeof p.politicianId === "string" && polMap.get(String(p.politicianId))?.fullName);
+        const electionId =
+          (typeof p.electionId === "string" && p.electionId) ||
+          (typeof row.targetId === "string" && row.targetId) ||
+          null;
+        const el = electionId ? electionMap.get(electionId) : null;
         const race =
           (typeof p.electionTitle === "string" && p.electionTitle) ||
           (typeof p.constituencyId === "string" &&
-            constituencyDisplayName(String(p.constituencyId)));
+            constituencyDisplayName(String(p.constituencyId))) ||
+          (el?.constituencyId ? constituencyDisplayName(el.constituencyId) : null) ||
+          el?.title ||
+          null;
         if (!who) break;
         headline = {
           text: race ? `${who} filed to run in ${race}.` : `${who} filed a candidacy.`,
-          href: typeof p.electionId === "string" ? `/campaign/${p.electionId}` : "/elections",
+          href: electionId ? `/campaign/${electionId}` : "/elections",
         };
         break;
       }
