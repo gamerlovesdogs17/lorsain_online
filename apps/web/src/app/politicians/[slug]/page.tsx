@@ -40,6 +40,10 @@ import { partyAssetUrl } from "@/lib/party-images";
 import { ReportPortraitButton } from "@/components/moderation/ReportPortraitButton";
 import { BookmarkToggle } from "@/components/qol/BookmarkToggle";
 import { RecordRecentVisit } from "@/components/qol/RecordRecentVisit";
+import {
+  listPublicRelationshipSignals,
+  relationshipSignalLabel,
+} from "@lorsain/db/services/relationship-signals";
 
 export const dynamic = "force-dynamic";
 
@@ -114,6 +118,10 @@ export default async function PoliticianProfilePage({ params }: Props) {
       ),
     )
     .limit(12);
+
+  const relationshipSignals = await listPublicRelationshipSignals(db, politician.id, 10).catch(
+    () => [],
+  );
 
   const peerA = alias(politicians, "peer_a");
   const peerB = alias(politicians, "peer_b");
@@ -209,6 +217,7 @@ export default async function PoliticianProfilePage({ params }: Props) {
   const relatedIds = [
     ...endorsementRows.map((e) => e.fromId),
     ...alliances.map((a) => a.id),
+    ...relationshipSignals.map((r) => r.otherPoliticianId),
   ];
   const relatedPortraits = await getApprovedPortraitUrls(relatedIds);
 
@@ -458,6 +467,33 @@ export default async function PoliticianProfilePage({ params }: Props) {
         </div>
 
         <aside className="lo-profile-secondary" id="relationships">
+          <section className="lo-card">
+            <h2>Political standing</h2>
+            <p className="lo-muted" style={{ fontSize: "0.85rem" }}>
+              Public signals only — exact private affinities stay hidden.
+            </p>
+            {relationshipSignals.length === 0 ? (
+              <p className="lo-muted">No established public standing yet.</p>
+            ) : (
+              <ul className="lo-rel-list">
+                {relationshipSignals.map((r) => (
+                  <li key={`${r.otherPoliticianId}-${r.direction}`}>
+                    <PoliticianIdentity
+                      fullName={r.otherName}
+                      initials={initialsFromName(r.otherName)}
+                      slug={r.otherSlug}
+                      portraitUrl={relatedPortraits.get(r.otherPoliticianId) ?? null}
+                      size="sm"
+                      subtitle={`${relationshipSignalLabel(r.signal)} · ${r.band}${
+                        r.direction === "from" ? " toward them" : " toward you"
+                      }`}
+                    />
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+
           <section className="lo-card">
             <h2>Endorsements</h2>
             {endorsementRows.length === 0 ? (

@@ -41,7 +41,8 @@
     "./services/scenario-history-calibration": "./src/services/scenario-history-calibration.ts",
     "./services/political-bookmarks": "./src/services/political-bookmarks.ts",
     "./services/processing-advance": "./src/services/processing-advance.ts",
-    "./services/headless-diagnostics": "./src/services/headless-diagnostics.ts"
+    "./services/headless-diagnostics": "./src/services/headless-diagnostics.ts",
+    "./services/relationship-signals": "./src/services/relationship-signals.ts"
   },
   "scripts": {
     "generate": "drizzle-kit generate",

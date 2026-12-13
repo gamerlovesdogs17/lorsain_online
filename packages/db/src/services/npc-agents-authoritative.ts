@@ -1,4 +1,17 @@
-import { and, asc, count, desc, eq, inArray, isNull, ne, notInArray, sql } from "drizzle-orm";
+import {
+  and,
+  asc,
+  count,
+  desc,
+  eq,
+  gt,
+  inArray,
+  isNull,
+  lte,
+  ne,
+  notInArray,
+  sql,
+} from "drizzle-orm";
 import {
   applyAffinityDelta,
   autonomyAllows,
@@ -14,6 +27,9 @@ import type { Database } from "../index";
 import {
   assemblySeats,
   auditLog,
+  candidacies,
+  elections,
+  electionWindows,
   legislativeVotes,
   npcAgentDecisionLog,
   npcAgentGoals,
@@ -664,7 +680,144 @@ export async function runMonthlyNpcAgentPass(db: Database) {
     reviewed += 1;
   }
 
-  return { reviewed, actions, pool: allAgents.length, batch: agents.length };
+  let filings = { attempted: 0, filed: 0 };
+  if (autonomyAllows(autonomy, "campaign")) {
+    filings = await attemptNpcCareerFilings(db, { tick, gameDate: ws.gameDate, cap: 16 });
+    actions += filings.filed;
+  }
+
+  return {
+    reviewed,
+    actions,
+    pool: allAgents.length,
+    batch: agents.length,
+    filings,
+    autonomyLevel: autonomy.level,
+  };
+}
+
+/**
+ * NPCs with active seek_office / seek_presidency goals file into open windows
+ * when campaign autonomy is enabled. Never touches human-owned politicians.
+ */
+export async function attemptNpcCareerFilings(
+  db: Database,
+  opts: { tick: number; gameDate: string; cap?: number },
+): Promise<{ attempted: number; filed: number }> {
+  const cap = opts.cap ?? 16;
+  const { assertNotPausedForCompetitiveAction } = await import("./pause-action-gate");
+  const pauseGate = await assertNotPausedForCompetitiveAction(db, "file_candidacy");
+  if (!pauseGate.ok) return { attempted: 0, filed: 0 };
+
+  const now = new Date();
+  const openWindows = await db
+    .select({
+      electionId: electionWindows.electionId,
+      constituencyId: elections.constituencyId,
+      electionType: elections.electionType,
+      filingOpensAt: electionWindows.filingOpensAt,
+      filingClosesAt: electionWindows.filingClosesAt,
+    })
+    .from(electionWindows)
+    .innerJoin(elections, eq(elections.id, electionWindows.electionId))
+    .where(
+      and(
+        isNull(elections.resolvedAt),
+        lte(electionWindows.filingOpensAt, now),
+        gt(electionWindows.filingClosesAt, now),
+      ),
+    )
+    .limit(80);
+
+  if (!openWindows.length) return { attempted: 0, filed: 0 };
+
+  const seekers = await db
+    .select({
+      politicianId: npcAgentGoals.politicianId,
+      goalType: npcAgentGoals.goalType,
+      homeConstituencyId: politicians.homeConstituencyId,
+    })
+    .from(npcAgentGoals)
+    .innerJoin(politicians, eq(politicians.id, npcAgentGoals.politicianId))
+    .where(
+      and(
+        eq(npcAgentGoals.status, "active"),
+        inArray(npcAgentGoals.goalType, ["seek_office", "seek_presidency"]),
+        eq(politicians.isNpc, true),
+        eq(politicians.activityStatus, "active"),
+      ),
+    )
+    .limit(120);
+
+  let attempted = 0;
+  let filed = 0;
+  const { rebuildElectionElectorate } = await import("./electorate-rebuild");
+
+  for (const seeker of seekers) {
+    if (filed >= cap) break;
+    const targets = openWindows.filter((w) => {
+      if (seeker.goalType === "seek_presidency") {
+        return w.electionType === "presidential_rcv";
+      }
+      // Assembly: prefer home constituency; otherwise skip non-matching multi-race spam
+      if (w.electionType?.includes("assembly") || w.electionType?.includes("stv")) {
+        if (!seeker.homeConstituencyId) return false;
+        return w.constituencyId === seeker.homeConstituencyId;
+      }
+      return false;
+    });
+    for (const t of targets) {
+      if (filed >= cap) break;
+      attempted += 1;
+      const existing = await db
+        .select({ id: candidacies.id })
+        .from(candidacies)
+        .where(
+          and(
+            eq(candidacies.electionId, t.electionId),
+            eq(candidacies.politicianId, seeker.politicianId),
+            isNull(candidacies.withdrewAt),
+          ),
+        )
+        .limit(1);
+      if (existing[0]) continue;
+
+      const mem = await db
+        .select({ partyId: partyMemberships.partyId })
+        .from(partyMemberships)
+        .where(
+          and(
+            eq(partyMemberships.politicianId, seeker.politicianId),
+            isNull(partyMemberships.leftAt),
+          ),
+        )
+        .limit(1);
+
+      await db.insert(candidacies).values({
+        electionId: t.electionId,
+        politicianId: seeker.politicianId,
+        partyId: mem[0]?.partyId ?? null,
+      });
+      await rebuildElectionElectorate(db, t.electionId);
+      await db.insert(npcAgentDecisionLog).values({
+        politicianId: seeker.politicianId,
+        decisionType: "career_filing",
+        subjectRef: t.electionId,
+        choice: seeker.goalType,
+        gameDate: opts.gameDate,
+        tickIndex: opts.tick,
+      });
+      await db.insert(auditLog).values({
+        eventType: "npc.career_filing",
+        targetEntity: "election",
+        targetId: t.electionId,
+        payload: { politicianId: seeker.politicianId, goalType: seeker.goalType },
+      });
+      filed += 1;
+    }
+  }
+
+  return { attempted, filed };
 }
 
 export async function npcAgentStats(db: Database) {
