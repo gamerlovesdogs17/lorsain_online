@@ -106,6 +106,25 @@ export {
   type MinisterialDirectiveId,
 } from "./ministerial-directives";
 export {
+  DEFAULT_POLITICAL_STANDING,
+  ORGANIZING_ACTIONS,
+  organizingActionById,
+  applyStandingDelta,
+  standingRecognitionScore,
+  clampStandingMetric,
+  type PoliticalStanding,
+  type OrganizingAction,
+  type OrganizingActionId,
+} from "./political-organizing";
+export {
+  INTEREST_GROUPS,
+  interestGroupById,
+  interestGroupAlignment,
+  wouldEndorse,
+  type InterestGroup,
+  type InterestGroupCategory,
+} from "./interest-groups";
+export {
   HEMICYCLE_ROWS,
   HEMICYCLE_PARTY_ORDER,
   buildSeatDots,

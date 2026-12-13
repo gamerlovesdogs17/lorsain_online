@@ -3,10 +3,18 @@
  * Not production navigation. Labelled for visual benchmarking evidence.
  */
 import Link from "next/link";
+import { ORGANIZING_ACTIONS, standingRecognitionScore } from "@lorsain/sim-core";
 import { PoliticalDesk } from "@/components/agenda/PoliticalDesk";
 import { AgendaDueItem } from "@/components/agenda/AgendaDueItem";
+import { OrganizingPanel } from "@/components/agenda/OrganizingPanel";
 
 export const dynamic = "force-dynamic";
+
+const fixtureStanding = {
+  publicRecognition: 0.28,
+  constituencyFamiliarity: 0.41,
+  partyInfluence: 0.22,
+};
 
 export default function AhdFixturePreviewsPage() {
   return (
@@ -32,7 +40,7 @@ export default function AhdFixturePreviewsPage() {
 
       <PoliticalDesk
         name="Amelia Varga"
-        roleHints={["Assembly · Maris Coast", "Labour", "Backbencher"]}
+        roleHints={["Unelected · Maris Coast", "Labour", "Organiser"]}
         actionsRemaining={3}
         actionsGranted={5}
         urgentCount={2}
@@ -44,6 +52,23 @@ export default function AhdFixturePreviewsPage() {
           { href: "/parties", label: "Party HQ" },
         ]}
       />
+
+      <div style={{ marginTop: 16 }}>
+        <OrganizingPanel
+          actions={ORGANIZING_ACTIONS.map((a) => ({
+            id: a.id,
+            label: a.label,
+            description: a.description,
+            apCost: a.apCost,
+            requiresParty: a.requiresParty,
+            requiresAllyTarget: a.requiresAllyTarget,
+          }))}
+          standing={fixtureStanding}
+          recognitionScore={standingRecognitionScore(fixtureStanding)}
+          hasParty
+          allyOptions={[{ id: "00000000-0000-4000-8000-000000000001", name: "Fixture ally" }]}
+        />
+      </div>
 
       <section className="lo-card" style={{ marginTop: 16 }}>
         <h2 className="lo-agenda-heading">Due soon (fixture)</h2>

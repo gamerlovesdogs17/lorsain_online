@@ -23,6 +23,11 @@
 | 2026-12-13 | `src/lib/nppAutonomy/tier1DecisionSchedule.ts` + `v6/rules/actionCadence.ts` | `packages/sim-core/src/npc-decision-tiers.ts` + `packages/db/src/services/npc-decision-schedule.ts` | Tiered / staggered NPC review budgets | Politician offices instead of country strategy; monthly pass wiring | Adapted |
 | 2026-12-13 | `src/components/sidebarWidgets/bodies/DueSoonBody.tsx` | `apps/web/src/components/agenda/AgendaDueItem.tsx` | Urgency stripe agenda rows | Lorsain Concept B tokens; no next-intl | Adapted |
 | 2026-12-13 | `src/lib/nppAutonomy/v6/rules/candidatePlacement.ts` | `packages/sim-core/src/candidate-placement.ts` | Strength ordering for candidacy | Terena ambition/loyalty/office; home-constituency targeting | Adapted |
+| 2026-12-13 | `src/components/sidebarWidgets/bodies/OfficeDashboardBody.tsx` | `apps/web/src/components/agenda/PoliticalDesk.tsx` | Compact office vitals / meters | Concept B desk stats; no AHD MiniCharts | Adapted |
+| 2026-12-13 | `src/lib/influence/*` + political-ops action lists | `packages/sim-core/src/political-organizing.ts` + `OrganizingPanel.tsx` | Between-election AP actions + standing | Terena standing soft-caps; no US favorability | Adapted |
+| 2026-12-13 | AHD unions / org inventory (selective) | `packages/sim-core/src/interest-groups.ts` | Limited interest-group foundation | Five Terena orgs; issue lean only | Adapted / selective |
+| 2026-12-13 | `governingAgenda` / archetype concepts | `packages/sim-core/src/governing-agenda.ts` | NPC government priorities | Terena ISS_* issues + metadata | Adapted |
+| 2026-12-13 | `tier1DecisionClaim` / actionCadence | `packages/sim-core/src/npc-decision-claims.ts` + tick pass | Claim-before-act hourly scheduling | Postgres watermarks; Terena kinds | Adapted |
 
 ### Notices preserved
 

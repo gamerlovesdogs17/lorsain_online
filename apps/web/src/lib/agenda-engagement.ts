@@ -90,6 +90,13 @@ export function engagementOpportunities(input: {
     case "unelected":
       out.push(
         {
+          id: "organize",
+          title: "Organise politically this month",
+          detail: "Constituency outreach, party work, and advocacy spend actions and raise standing.",
+          href: "/agenda#organize",
+          priority: "high",
+        },
+        {
           id: "file-or-scout",
           title: "Find a viable race",
           detail: "Review open filings in your home constituency and beyond.",

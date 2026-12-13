@@ -78,6 +78,20 @@ export const politicalCommitments = pgTable(
   ],
 );
 
+/**
+ * Persistent political standing for humans and NPCs.
+ * Soft-capped metrics used by career/placement and unelected gameplay.
+ */
+export const politicianPoliticalStanding = pgTable("politician_political_standing", {
+  politicianId: uuid("politician_id")
+    .primaryKey()
+    .references(() => politicians.id, { onDelete: "cascade" }),
+  publicRecognition: numeric("public_recognition").notNull().default("0.12"),
+  constituencyFamiliarity: numeric("constituency_familiarity").notNull().default("0.15"),
+  partyInfluence: numeric("party_influence").notNull().default("0.1"),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
 /** Public political alliances declared by humans. */
 export const politicalAlliances = pgTable(
   "political_alliances",

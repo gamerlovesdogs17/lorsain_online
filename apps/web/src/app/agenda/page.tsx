@@ -20,7 +20,13 @@ import {
   politicians,
   worldState,
 } from "@lorsain/db/schema";
-import { formatGameDate, daysBetween } from "@lorsain/sim-core";
+import {
+  formatGameDate,
+  daysBetween,
+  ORGANIZING_ACTIONS,
+  standingRecognitionScore,
+} from "@lorsain/sim-core";
+import { getPoliticalStanding } from "@lorsain/db/services/political-organizing-authoritative";
 import {
   NEXT_ASSEMBLY_ELECTION,
   NEXT_PRESIDENTIAL_ELECTION,
@@ -49,6 +55,7 @@ import {
   agendaUrgencyFromFlags,
 } from "@/components/agenda/AgendaDueItem";
 import { PoliticalDesk } from "@/components/agenda/PoliticalDesk";
+import { OrganizingPanel } from "@/components/agenda/OrganizingPanel";
 
 export const dynamic = "force-dynamic";
 
@@ -453,6 +460,11 @@ export default async function AgendaPage() {
     pendingSignatures: executiveBlock?.pendingBills.length ?? 0,
   });
 
+  const politicalStanding = owned ? await getPoliticalStanding(db, owned.id).catch(() => null) : null;
+  const showOrganizing =
+    Boolean(owned) &&
+    (agendaRole === "unelected" || agendaRole === "candidate" || agendaRole === "assembly");
+
   const electionItems = items.filter((i) => i.kind === "Election" || i.kind === "Candidacy");
   const legislativeItems = items.filter(
     (i) =>
@@ -578,6 +590,22 @@ export default async function AgendaPage() {
               ? [{ href: `/campaign/${myCandidacies[0].electionId}`, label: "Campaign desk" }]
               : []),
           ]}
+        />
+      ) : null}
+
+      {showOrganizing && politicalStanding ? (
+        <OrganizingPanel
+          actions={ORGANIZING_ACTIONS.map((a) => ({
+            id: a.id,
+            label: a.label,
+            description: a.description,
+            apCost: a.apCost,
+            requiresParty: a.requiresParty,
+            requiresAllyTarget: a.requiresAllyTarget,
+          }))}
+          standing={politicalStanding}
+          recognitionScore={standingRecognitionScore(politicalStanding)}
+          hasParty={Boolean(partyName)}
         />
       ) : null}
 

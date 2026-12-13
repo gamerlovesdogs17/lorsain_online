@@ -1,7 +1,7 @@
 # Phase 9 — Completion report (in progress)
 
 **Branch:** `phase9/competitive-upgrade`  
-**Current tip:** `ea8c13a`  
+**Current tip:** (see branch HEAD after organizing commit)  
 **AHD reference tip:** `10b65b6c7b8c0be607a2a2011f3a99d780662e75`  
 **Production:** not deployed; Render not resumed; auto-deploy off  
 **Branding:** Concept B retained
@@ -11,8 +11,8 @@
 | Wave | Theme | Status | Notes |
 | --- | --- | --- | --- |
 | 9A | Audit / inventory | **Done** | Living docs |
-| 9B | Visual | **Partial → implementing** | PoliticalDesk, Influence panel, campaign desk, `/dev/ahd-previews` fixture harness; screenshots still needed |
-| 9C | Engagement / agenda | **Partial** | Political desk + opportunities; unelected actions still thin |
+| 9B | Visual | **Partial** | Desk, influence, organising panel; fixture harness + desktop/mobile screenshots in `docs/phase9/visual-evidence/` |
+| 9C | Engagement / agenda | **Partial** | Political desk + **organising actions** with standing metrics |
 | 9D | NPC autonomy | **Implemented (tick)** | Per-tick claims + campaign/filing/presidential; monthly career remains |
 | 9E | Relationships | **Partial** | Endorsements + **commitments** biasing legislative ballots |
 | 9F | Political actions | **Partial** | Endorsement/commitment/ministerial AP costs |
@@ -20,7 +20,7 @@
 | 9H | Party / caucus | **Research** | Still thin |
 | 9I | Government / ministers | **Partial** | Governing agenda + catalogue ministerial directives |
 | 9J | News | **Partial** | Prior NPC news; significance composer TBD |
-| 9K | Interest groups | **Research** | Not started this stretch |
+| 9K | Interest groups | **Scaffold** | Selective catalogue + alignment/endorse rules (`interest-groups.ts`); no org runtime yet |
 | 9L | Headless | **Partial** | Injected clock + tick NPC pass on shared advance; long runs TBD |
 | 9M | Multiplayer cert | **Not started** | |
 
@@ -34,7 +34,9 @@
 | NPC campaigns | Tick pass spends AP + `applyCampaignEffect` |
 | Commitments | `political_commitments` + `/api/commands/request-commitment` |
 | Ministerial directives | Catalogue → existing `issueMinisterialDirective` + policyLevers |
-| Visual | Agenda desk, influence panel, fixture preview page |
+| Visual | Agenda desk, influence panel, organising panel, fixture preview + screenshots |
+| Unelected organising | AP actions → `politician_political_standing` |
+| Interest groups | Selective Terena catalogue (rules only) |
 
 ## Apply DB SQL (isolated)
 
