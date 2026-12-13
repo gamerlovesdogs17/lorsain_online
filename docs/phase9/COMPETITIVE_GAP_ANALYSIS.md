@@ -17,7 +17,9 @@
 | Legislative strategy | Whips, lifecycle tooling | Authoritative Terena legislature | Whip/coordination UX | High | **Hybrid** |
 | Executive / ministers | Directives, NPP cabinet AI | Appoint/dismiss, programme, censure | Minister playable depth | High | **Hybrid** |
 | Party organization | Build-org, whip, analytics | Phase 8 IA + leadership contests | Leader tool substance | High | **Adapted port** |
-| News / living world | News + media editorial | Audit feed + NPC endorsement/filing headlines | Event templates / quieter offline | High | **Adapted port** templates |
+| News / living world | PREE/world events/crises/living conflict + media | Audit feed + NPC endorsement/filing headlines | Event/crisis depth far thinner | High | **Adapted port** selective templates — not full crisis theater |
+| Interest groups | **No first-class InterestGroup** (unions/pressures) | Deferred Phase 5C | Same conceptual gap on both sides | Medium | **Defer**; do not invent AHD IG module |
+| Player “dashboard” | `/dashboard` → `/profile` stub | Role-adaptive `/agenda` | Lorsain already ahead of AHD stub | High | **Retain/deepen agenda** — do not copy AHD redirect |
 | Economy / corps / markets | Full corporate sim | Phase 7.1 calibrated stats | Wholesale corp out of scope | Low near-term | **Defer** |
 | Frontend charts/shell | Mature library | Phase 8 viz + Concept B | Density still admin-like in places | High | **Adapted port** tokens |
 | Multiplayer integrity | Automation policy | Pause gates, ownership, Phase 8 50/50 | Must not regress | Critical | **Retain** |

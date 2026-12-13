@@ -11,7 +11,7 @@
 | Area | Status |
 | --- | --- |
 | Baseline / branch / license register | Done |
-| AHD clone + inventory | Done (living) |
+| AHD clone + inventory | Done — exhaustive file inventory @ `10b65b6c` in `AHD_FEATURE_INVENTORY.md` |
 | Lorsain systems inventory (file-level) | Done — `LORSAIN_SYSTEMS_INVENTORY.md` |
 | Gap analysis / porting matrix / architecture / roadmap | Done (living) |
 | Shared processing-advance + headless runner | **Implemented** |

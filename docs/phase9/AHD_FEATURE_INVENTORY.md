@@ -2,116 +2,158 @@
 
 **AHD tip:** `10b65b6c7b8c0be607a2a2011f3a99d780662e75`  
 **Local clone:** `C:\Users\zydlo\OneDrive\Desktop\AHDGame`  
+**Package:** `a-house-divided@1.21.0`  
 **License:** PolyForm Noncommercial 1.0.0 (`LICENSE.md`)  
-**Status:** Living document — expand as ports proceed. Entries below cite **actual** directories/files.
+**Evidence:** filesystem + source inspection (not README alone). Exhaustive exploration folded 2026-12-13.
 
 ## Stack overview
 
 | Layer | AHD reality |
 | --- | --- |
-| App | Next.js App Router monolith (`src/app`), React 19, Tailwind 4 |
-| Data | MongoDB (not Postgres) |
-| Rules | Portable `rules.ts` modules under `src/lib/**` (plain data in/out) |
-| Simulation | Ordered turn pipeline `src/simulation/engine` + `src/simulation/phases` |
-| Headless | `scripts/sim/runWorld.ts`, `worldsimPlan.ts`, `cloneWorld.ts`, many scenario fixtures |
-| NPCs | **NPP** (non-player politicians) under `src/lib/npp`, autonomy under `src/lib/nppAutonomy` (v3/v5/v6) |
-| Rust | Present (`rust/`) — verify per-feature whether critical; most political rules appear TypeScript |
+| App | Next.js App Router monolith (`src/app`, ~1.5k API routes), React 19, Tailwind 4 |
+| Data | MongoDB |
+| Domain | `src/lib` (~215 top-level system dirs) |
+| Simulation | `src/simulation/engine` + `src/simulation/phases` (~165 named turn phases) |
+| Worker | `scripts/turn-worker.ts` → `src/lib/cron.ts` → `turnSystem.ts` |
+| Headless | `scripts/sim/runWorld.ts`, worldsim MCP, calibration reports |
+| NPCs | **NPP** — `src/lib/npp`, `nppAutonomy` (off…v6), `src/lib/turn/npp` |
+| Rust | `rust/producer-market-*` — **accelerator for producer-market clearing**; politics/elections/NPP are TypeScript. JS fallback exists |
+| Tests | ~7.5k colocated `*.test.ts` + Playwright `tests/e2e` |
 
 ## Major systems (evidence)
 
-### 1. NPP generation & lifecycle — **implemented**
+### 1. NPP generation, turn behavior & autonomy — **fully implemented**
 
-- `src/lib/npp/generator.ts`, `mortality.ts`, `nameGenerator.ts`, `historicalRosters.ts`, `mergeNppCap.ts`
-- Party/roster subtrees: `src/lib/npp/party/`, `src/lib/npp/rosters/`
-- Action AI: `src/lib/npp/actionAi.ts`, `actionPoints.ts`, `actionSignals.ts`, `ceoArchetype.ts`
+| Area | Paths |
+| --- | --- |
+| Autonomy gate | `nppAutonomy/levels.ts`, `featureFlag.ts` (`off`…`v6`) |
+| Governing brain | `processNppGovernment.ts`, `formNppCabinet.ts`, `governingAgenda.ts`, `ministerialGovernance.ts`, `selectNppBill.ts` |
+| v5/v6 rules | `v5/rules/governingGoals.ts`; `v6/rules/` (career ladder, whip, FX, candidate placement, action cadence, …) |
+| Turn NPP | `turn/nppBehavior.ts`, `turn/npp/` (~184) — election entry, bill voting, corp decisions |
+| Action AI | `npp/actionAi.ts`, `actionPoints.ts` |
+| Lifecycle | `npp/generator.ts`, `mortality.ts`, rosters/party subtrees |
 
-### 2. NPP autonomy / government AI — **implemented (deep)**
+**Note:** Foreign-policy planner supports **shadow mode** (audit without mutate) — partial by design, not missing.
 
-- Engine versions / flags: `src/lib/nppAutonomy/engineVersion.ts`, `featureFlag.ts`, `levels.ts`
-- Government: `processNppGovernment.ts`, `formNppCabinet.ts`, `governingAgenda.ts`, `governingArchetype.ts`, `ministerialGovernance.ts`, `oppositionBehavior.ts`
-- Legislation selection: `selectNppBill.ts`, `proposeNppNationalBill.ts`, …
-- Career / placement (v6 rules): `v6/rules/careerLadder.ts`, `candidatePlacement.ts`, `actionCadence.ts`, `governmentWhip.ts`, `oppositionBattles.ts`
-- Tier scheduling: `tier1DecisionSchedule.ts`, `tier1DecisionClaim.ts`
+### 2. Player / political actions — **fully implemented**
 
-### 3. Player / political actions — **implemented**
+- `src/lib/actions/rules.ts`, `executeAction.ts`, `recommendations.ts`, `pollCommission.ts`
+- `officePoolTopUp`, campaign action prices, office bonuses
+- Turn: `actionRefresh.ts`, `partyActionGeneration.ts`, `nppActionProcessing.ts`
+- **Engagement hub:** `/dashboard` is a **stub redirect to `/profile`** — real loop is profile + domain pages + `sidebarWidgets`
 
-- `src/lib/actions/` — `officePoolTopUp.ts`, `campaignActionPrices.ts`, `officeBonusRegistry.ts`, `loadRecommendations.ts`, `rules.ts`
-- Distinct from Lorsain’s monthly 5-action allowance; AHD uses richer office pools / priced campaign actions
+### 3. Influence / relationships / negotiation — **implemented** (no separate negotiation engine)
 
-### 4. Influence — **implemented**
+- `src/lib/influence/` — `simpleInfluence.ts`, `executor.ts`, `partyExecutor.ts`
+- `db/repositories/nppRelationships.ts`; caucus relationship maintenance turn
+- Debates: `src/lib/debate/`; coalitions: `src/lib/coalitions/`; alignment (Cold War sphere): `src/lib/alignment/`
+- `politicalOperations/` is **thin** (`racePresence.ts`); UI under `app/political-operations/`
 
-- `src/lib/influence/rules.ts`, `simpleInfluence.ts`, `executor.ts`, `partyExecutor.ts`, `calculator.ts`
+### 4. Campaigns / elections / polling — **fully implemented (very large)**
 
-### 5. Campaigns & elections — **implemented (broad)**
+- `src/lib/elections/` (~440) — engine, resolution, scheduling, multi-mode formulas (FPTP, PR/STV, AMS, EC, …)
+- `campaigns/`, `campaignManager/`, `campaignTargeting/`, `canvassing/`
+- Polls = **player-commissioned actions** (`pollCommission.ts`, `granularPollPayload.ts`), not a continuous standalone poll market
+- Forecast helper: `elections/forecast/rules.ts` (small)
+- **Do not port US/Cold-War electoral modes blindly into Terena STV + presidential RCV**
 
-- `src/lib/campaigns/`, `campaignManager/`, `campaignTargeting/`, `canvassing/`
-- `src/lib/elections/` including `forecast/rules.ts`, `resolution/electionResolution.ts`, primary regional rules
-- Many country-specific electoral modes (FPTP, PR, Electoral College, etc.) — **US/Cold-War oriented; do not port blindly into Terena STV/presidential RCV**
+### 5. Legislature / congress — **fully implemented**
 
-### 6. Congress / legislature — **implemented**
+- `legislature/` (~145), `congress/` (~109), `politicalLegislation/` (~74) catalog + modern-era laws
+- `turn/billLifecycle/engine.ts`; whip: `partyWhips/`; leadership elections in congress
+- `src/lib/legislation/` is **small** (tax mapping helpers) — not the main bill system
 
-- `src/lib/congress/`, `src/lib/legislature/`, `src/lib/legislation/`, `src/lib/politicalLegislation/`
-- Whip: `src/lib/partyWhips/`
-- NPC SC chair: `src/lib/congress/npcscChair/`
-- Bill lifecycle rules: `src/lib/turn/billLifecycle/rules.ts`
+### 6. Executive / cabinet / presidential — **fully implemented**
 
-### 7. Cabinet / executive — **implemented**
+- Bulk: `cabinet/`, `government/`, `governorOffice/`, `impeachment/`, `scotus/`
+- Thin: `executive/` (`actsLedger.ts`, announcements)
+- UI: `app/whitehouse/`, `app/president/`, `components/cabinet/`
+- NPP: `appointNppPresident.ts`, `appointNppPrimeMinister.ts`, `formNppCabinet.ts`
 
-- `src/lib/cabinet/rules.ts`, `cabinet/directives/rules.ts`
-- NPP appointments: `appointNppPresident.ts`, `appointNppPrimeMinister.ts`, `formNppCabinet.ts`
+### 7. Parties / caucuses / leadership — **fully implemented**
 
-### 8. Parties / caucuses — **implemented**
+- `parties/` (~156), `caucus/`, `partyWhips/`, `partyAnalytics/`, `politicalStrength/`
+- Turn: `partyOrgTurn`, GOTV, state/national party elections, UK leadership challenges, …
+- Whip defiance, caucus health, merge/renewal
 
-- `src/lib/parties/`, `src/lib/caucus/`, `src/lib/coalitions/`
+### 8. News / events / living world — **fully implemented (content-heavy)**
 
-### 9. News / events / media — **implemented**
+- `news/`, `events/pree/` (~85), `events/worldEvents/`, `crises/` (~227), `livingConflict/` (~127)
+- Media: `mediaEditorial/`, `politicalMedia/`, `mediaOperatingModels/`, `mediaRegulation/`
+- Turn phases: player random events, world events, crisis v1/v2, living conflict processTurn
 
-- `src/lib/news/`, `src/lib/events/`, `src/lib/politicalMedia/`, `src/lib/mediaEditorial/`
+### 9. Economy / corporations / markets — **fully implemented**; interest groups **not first-class**
 
-### 10. Economy / corporations / markets — **implemented (very large)**
+- `corporations/` (~964), `market/producerMarket/` (~251), `economy/`, `turn/corporation/` (~300)
+- Banking, bonds, forex, central bank, budget, ledger, unions
+- Rust accelerates producer-market settlement (`rustBridge.ts`)
+- **No `InterestGroup` module/type found.** Closest: unions, `societyPressures`, NPP `businessInterest` rule, lobbying pools
 
-- `src/lib/economy/`, `corporations/`, `market/`, `banking/`, `bonds/`, `stockExchange/`, `unions/`, …
-- **Recommendation:** inventory fully; port selectively — not a wholesale corporate/Cold-War import
+### 10. Headless / turn ordering / workers — **fully implemented**
 
-### 11. Headless simulation — **implemented**
+- Canonical phases: `simulation/phases/turnPhaseNames.ts` (~165)
+- Registry adapters + parallelism: `turnPhaseRegistry.ts`
+- Engines: `turnEngine.ts`, `turnPhaseRuntime.ts`, independent recovery
+- Worker: `scripts/turn-worker.ts` (`CRON_OWNER=worker`); subhour ticks under `turn/subhour/`
+- Sim harness: `scripts/sim/*`, `src/lib/sim/` (forceFullAutonomy, actor coverage, telemetry)
 
-- `scripts/sim/runWorld.ts`, `worldsimPlan.ts`, `cloneWorld.ts`, `planWorldsim.ts`
-- Turn engine: `src/simulation/engine/turnEngine.ts`, `turnPhaseRuntime.ts`, phases under `src/simulation/phases/`
+### 11. Frontend component packs — **implemented** (product UI, not a standalone design system)
 
-### 12. Frontend / UX — **implemented**
+| Area | Path |
+| --- | --- |
+| Primitives | `components/ui/` |
+| Charts | `components/charts/`, `lib/charts/` (parliament seating, vote-split) |
+| Maps | `components/maps/` |
+| Elections / campaign | `components/elections/`, `components/campaign/` |
+| Corp / metrics | `components/corporation/` (~311), `components/metrics/` |
+| Widgets | `components/sidebarWidgets/` |
+| Admin | `components/admin/` (~243) |
+| Dashboard | **Missing** — `app/dashboard/page.tsx` redirects to `/profile` |
 
-- `src/components/`, `src/lib/charts/`, `src/lib/maps/`, `src/lib/ui/`, `src/lib/sidebarWidgets/`, `src/lib/clientShell/`
-- Design docs: `docs/` (design system)
+### 12. Admin / config — **fully implemented**
 
-### 13. Admin / config / automation policy — **implemented**
+- `lib/admin/` (~468) — bootstrap, reset, seed, diagnostics, economy reset
+- `app/control/`, `gameConfig/`, large `db/types/gameConfig.ts`
+- Scripts: `scripts/seed/`, `world/bootstrap-full.ts`, architecture ratchets
 
-- `src/lib/admin/`, `src/lib/gameConfig/`, `src/lib/automationPolicy/`, `src/lib/settings/`
+### 13. Testing / diagnostics — **heavy**
+
+- Colocated Vitest across turn/elections/corps/nppAutonomy
+- Playwright e2e; seedDiagnostic drift/conformance; `architecture:audit`
+- Producer-market `rustNativeParity.test.ts`
 
 ### 14. Career / achievements / retention — **implemented**
 
-- `src/lib/careerPosts/`, `src/lib/achievements/`, `src/lib/retention/`, `src/lib/onboarding/`
+- `careerPosts/`, `achievements/`, `retention/`, `onboarding/`
 
-## Docs vs code
+## Confirmed stubs / caveats (docs vs code)
 
-README claims (eras 1953–2027, 25 countries, Discord bot, MCP, etc.) are reflected in substantial `src/lib` trees (`era/`, `countries/`, `discord/`, `publicApi/`). Treat each as **implemented unless a specific subtree proves stubbed** during port evaluation.
+| Expectation | Reality |
+| --- | --- |
+| Player “dashboard” | Stub redirect → `/profile` |
+| Interest groups as factions | **Not found** — unions / pressures / lobbying instead |
+| Political operations domain | Thin lib + UI |
+| NPP foreign policy | Live + **shadow** modes |
+| Rust economy | Optional accelerator; JS path exists |
+| “25 countries” | Verify per seed/preset under `lib/countries`, not README alone |
 
 ## Out of scope for blind port
 
-- Cold War / multi-country / military theaters as a block
+- Cold War / multi-country / military / living-conflict theaters as a block
 - MongoDB document model wholesale
 - US Electoral College / primaries as Terena defaults
+- Corporate/producer-market stack wholesale (incl. Rust)
 - Paid Patreon / casino / VPN product surfaces unless separately justified
 
-## Lorsain counterparts already present (do not reinvent)
+## Lorsain counterparts (do not reinvent)
 
-Full file-level inventory: [`LORSAIN_SYSTEMS_INVENTORY.md`](./LORSAIN_SYSTEMS_INVENTORY.md) (snapshot @ `2fb50a74…`, annotated with Phase 9+).
+Full Terena inventory: [`LORSAIN_SYSTEMS_INVENTORY.md`](./LORSAIN_SYSTEMS_INVENTORY.md).
 
 | Concern | Lorsain evidence |
 | --- | --- |
-| NPC agent identity | `packages/db/src/schema/npc-agents.ts` |
-| Monthly NPC decisions | `npc-agents-authoritative.ts` → `runMonthlyNpcAgentPass` |
-| Relationships | `npc_agent_relationships` + public standing + endorsement requests |
-| Action allowances | `politician_action_allowances` / monthly ledger |
-| Legislative NPC intro | `npc-introduce.ts` |
-| Headless advance (Phase 9) | `processing-advance.ts`, `pnpm sim:headless` |
-| Autonomy config (Phase 9) | `sim-core/npc-autonomy.ts` → `world_state.metadata.npcAutonomy` |
+| NPC agents | `schema/npc-agents.ts`, monthly pass, Phase 9 autonomy/career |
+| Relationships | affinity tables + public standing + endorsement requests |
+| Actions | monthly 5-action allowances (not AHD daily office pools) |
+| Legislature / executive | authoritative Terena services |
+| Headless | `processing-advance` + `pnpm sim:headless` |
+| News | audit-derived feed (+ NPC events) |
