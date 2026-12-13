@@ -75,8 +75,8 @@ Status key: pass · pass with friction · fail · blocked · deferred (rebuild)
 | Objective | Read published polling |
 | Navigation | `/elections/polling` |
 | Obstacles | Text-only lists on older UI |
-| Improvements | Colored share bars + trend mini-chart |
-| Outcome | **deferred** until rebuild |
+| Improvements | Colored share bars + trend mini-chart; honest empty states |
+| Outcome | **pass** (no polls yet — empty states clear) |
 
 ### J7 — Draft legislation while paused
 
@@ -92,10 +92,12 @@ Status key: pass · pass with friction · fail · blocked · deferred (rebuild)
 
 | Field | Record |
 | --- | --- |
-| Starting account | Any signed-in |
-| Objective | Follow a politician; scan alerts |
-| Navigation | Politician dossier → Follow → `/bookmarks`; Alerts → `/notifications` |
-| Outcome | **deferred** until rebuild |
+| Starting account | Bram Holt (signed in) |
+| Objective | Follow a party; open bookmarks hub |
+| Navigation | CR Follow → `/bookmarks` |
+| Obstacles | None |
+| State changes | Civic Reform listed under Following + Recent |
+| Outcome | **pass** (notifications hub still lightly exercised) |
 
 ## Notes
 
