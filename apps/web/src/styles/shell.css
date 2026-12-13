@@ -408,6 +408,112 @@ textarea:focus:not(:focus-visible) {
   .lo-agenda-title, .lo-agenda-detail { grid-column: 2; }
 }
 
+.lo-influence-panel {
+  margin-top: 18px;
+  padding: 16px 0 4px;
+  border-top: 1px solid var(--color-border);
+}
+.lo-influence-panel-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.lo-influence-title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-family: var(--font-serif);
+}
+.lo-influence-standing {
+  text-align: right;
+  min-width: 8rem;
+}
+.lo-influence-standing-label {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+.lo-influence-standing-value {
+  display: block;
+  font-weight: 700;
+  color: var(--color-accent);
+}
+.lo-influence-queue {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.lo-influence-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--color-border-fine);
+  align-items: flex-start;
+}
+.lo-influence-item-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: flex-end;
+}
+.lo-influence-item-actions select {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: 6px 8px;
+  background: var(--color-bg-sunken);
+  color: var(--color-text-primary);
+  font-size: 0.8rem;
+}
+.lo-desk-meter {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--color-border-fine);
+  overflow: hidden;
+}
+.lo-desk-meter > span {
+  display: block;
+  height: 100%;
+  background: var(--color-accent);
+  border-radius: 999px;
+}
+.lo-desk-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 12px 0;
+}
+.lo-desk-stat {
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-sunken);
+  min-width: 0;
+}
+.lo-desk-stat dt {
+  margin: 0;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+.lo-desk-stat dd {
+  margin: 4px 0 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 639px) {
+  .lo-influence-item { flex-direction: column; }
+  .lo-desk-stats { grid-template-columns: 1fr; }
+}
+
 .lo-campaign-desk {
   display: flex;
   flex-direction: column;

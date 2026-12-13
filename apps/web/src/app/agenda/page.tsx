@@ -48,6 +48,7 @@ import {
   AgendaDueItem,
   agendaUrgencyFromFlags,
 } from "@/components/agenda/AgendaDueItem";
+import { PoliticalDesk } from "@/components/agenda/PoliticalDesk";
 
 export const dynamic = "force-dynamic";
 
@@ -559,13 +560,25 @@ export default async function AgendaPage() {
 
       <FirstStepsChecklist steps={firstSteps} worldStatus={worldStatus} />
 
-      {owned && actionsRemaining != null ? (
-        <div className="lo-deadline-alert" role="status">
-          <strong>Political actions this month:</strong> {actionsRemaining}
-          {actionsGranted != null ? ` of ${actionsGranted} remaining` : " remaining"}
-          {" — "}
-          <Link href="/help#actions">how allowances work</Link>
-        </div>
+      {owned ? (
+        <PoliticalDesk
+          name={owned.fullName}
+          roleHints={roleHints}
+          actionsRemaining={actionsRemaining}
+          actionsGranted={actionsGranted}
+          urgentCount={decisions.length}
+          opportunityCount={opportunities.length}
+          profileHref={`/politicians/${owned.slug}`}
+          links={[
+            { href: "/elections", label: "Elections" },
+            { href: "/parties", label: "Parties" },
+            { href: "/assembly", label: "Assembly" },
+            { href: "/messages", label: "Messages" },
+            ...(myCandidacies[0]
+              ? [{ href: `/campaign/${myCandidacies[0].electionId}`, label: "Campaign desk" }]
+              : []),
+          ]}
+        />
       ) : null}
 
       <div className="lo-agenda-grid">

@@ -26,7 +26,10 @@ const BLOCKED_WHILE_PAUSED = new Set([
   "party_leadership_contest",
   "institutional_ballot",
   "request_endorsement",
+  "request_commitment",
   "endorse_politician",
+  "party_leadership_action",
+  "ministerial_directive",
 ]);
 
 export function isCompetitiveActionBlockedWhilePaused(action: string): boolean {

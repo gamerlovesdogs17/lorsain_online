@@ -6,7 +6,7 @@ import { GameShell } from "@/components/shell/GameShell";
 import { PoliticianPortrait } from "@/components/ui/PoliticianPortrait";
 import { PartyIdentity } from "@/components/ui/PartyIdentity";
 import { PoliticianIdentity } from "@/components/ui/PoliticianIdentity";
-import { PoliticianActions } from "@/components/politicians/PoliticianActions";
+import { PoliticalInteractionPanel } from "@/components/politicians/PoliticalInteractionPanel";
 import { formatElectionTitle } from "@/lib/display-names";
 import { OrientationSummary } from "@/components/ideology/OrientationSummary";
 import { PlatformTable } from "@/components/ideology/PlatformTable";
@@ -300,15 +300,16 @@ export default async function PoliticianProfilePage({ params }: Props) {
           {!isOwner && account && showPublicPortrait ? (
             <ReportPortraitButton politicianId={politician.id} />
           ) : null}
-          {!isOwner && account ? (
-            <PoliticianActions
-              politicianId={politician.id}
-              slug={slug}
-              isNpc={politician.isNpc === true}
-            />
-          ) : null}
         </div>
       </header>
+
+      {!isOwner && account ? (
+        <PoliticalInteractionPanel
+          politicianId={politician.id}
+          slug={slug}
+          isNpc={politician.isNpc === true}
+        />
+      ) : null}
 
       <nav className="lo-bill-nav" aria-label="Profile sections">
         <a href="#overview" className="lo-bill-nav-link">

@@ -664,6 +664,12 @@ export async function applyNpcBallots(db: Database, voteId: string) {
       .orderBy(desc(npcAgentMemories.createdAt))
       .limit(12);
     const memoryValence = memories.reduce((s, row) => s + Number(row.valence), 0);
+    const { loadLegislativeCommitmentBias } = await import("./political-commitments");
+    const commitmentBias = await loadLegislativeCommitmentBias(
+      db,
+      m.politicianId,
+      vote.billId,
+    );
 
     const choice = npcEvaluateProvisions({
       ideology,
@@ -672,7 +678,7 @@ export async function applyNpcBallots(db: Database, voteId: string) {
       whip: whip[0]?.recommendation ?? null,
       agent: {
         goals: goals.map((g) => g.goalType),
-        relationshipBias,
+        relationshipBias: relationshipBias + commitmentBias,
         memoryValence,
         partyLoyalty: profile ? Number(profile.partyLoyalty) : undefined,
         ambition: profile ? Number(profile.ambition) : undefined,
@@ -694,8 +700,13 @@ export async function resolveLegislativeVote(db: Database, voteId: string) {
   if (!vote) return { ok: false as const, error: "missing vote" };
   if (vote.status === "resolved") return { ok: true as const, alreadyResolved: true, vote };
   if (vote.status !== "open") return { ok: false as const, error: "not open" };
-  if (Date.now() < vote.closesAt.getTime()) {
-    return { ok: false as const, error: "Vote still open" };
+  {
+    const [wsClock] = await db.select({ metadata: worldState.metadata }).from(worldState).limit(1);
+    const { resolveSimulationNow } = await import("@lorsain/sim-core");
+    const now = resolveSimulationNow(wsClock?.metadata);
+    if (now.getTime() < vote.closesAt.getTime()) {
+      return { ok: false as const, error: "Vote still open" };
+    }
   }
 
   await applyNpcBallots(db, voteId);

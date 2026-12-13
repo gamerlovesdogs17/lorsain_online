@@ -43,7 +43,10 @@
     "./services/processing-advance": "./src/services/processing-advance.ts",
     "./services/headless-diagnostics": "./src/services/headless-diagnostics.ts",
     "./services/relationship-signals": "./src/services/relationship-signals.ts",
-    "./services/npc-endorsement-request": "./src/services/npc-endorsement-request.ts"
+    "./services/npc-endorsement-request": "./src/services/npc-endorsement-request.ts",
+    "./services/political-commitments": "./src/services/political-commitments.ts",
+    "./services/government-agenda-authoritative": "./src/services/government-agenda-authoritative.ts",
+    "./services/npc-tick-pass": "./src/services/npc-tick-pass.ts"
   },
   "scripts": {
     "generate": "drizzle-kit generate",
