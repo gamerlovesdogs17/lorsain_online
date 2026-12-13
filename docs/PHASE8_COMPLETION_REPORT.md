@@ -1,7 +1,7 @@
 # Phase 8 — Completion report (in progress)
 
 **Mandate tip referenced:** `e6b3c17`  
-**Current tip:** `b51ac95` (and later commits on `master`)  
+**Current tip:** `19f8c7e` (and later commits on `master`)  
 **Auto-deploy:** disabled  
 **Production world:** remains paused / `awaiting_launch`  
 **Phase 9:** not started
@@ -15,15 +15,15 @@ This report does **not** declare Phase 8 complete. Material verification (8L jou
 | **8A** Auth continuity | AuthSessionProvider, shell player stability | Implemented | Partially verified earlier | Re-test after rebuild |
 | **8B** Portraits | Keep approved during pending; resolve paths | Implemented | Partially verified | Stakeholder portrait case needs prod-authorized inspect |
 | **8C** Maps | Fitted national view; party choropleth | Implemented | Partially verified | Re-check responsive sizes |
-| **8D** Party IA | Sectioned party workspace | Implemented | Stale QA still monolithic | Rebuild required (P8-X6) |
+| **8D** Party IA | Sectioned party workspace | Implemented | Verified after rebuild | Fixed P8-X9 RSC parse crash |
 | **8E** Leadership | Member challenges + **72h active cooldown**, admin config, pause freeze | Implemented | Unit tests pass; browser CR challenge pending | Cooldown trigger = member challenge open, not candidacy filing |
 | **8F** Admin offices | Political office assign/remove | Implemented | See OFFICE_MANAGEMENT_RESULTS | Account roles unchanged |
 | **8G** Branding | 5 concepts + contact sheet | Prepared | Stakeholder approval pending | Production mark unchanged |
 | **8H** Onboarding | Checklist, help, paused guidance, FAQ | Implemented | Partial browser | FAQ live after rebuild |
-| **8I** Visualization | Seat bars, ideology meters, cabinet share, polling, compare | Implemented | Pending rebuild screenshots | Authoritative data only |
-| **8J** QoL | Calendar, UnavailableAction adoption, bookmarks, notifications, draft save | Implemented | Calendar 404 on stale `:3011` | Expand further as journeys find friction |
-| **8K** A11y / responsive / perf | Skip link, focus, decorative portraits, reduced motion | In progress | Partial | Perf budgets not fully re-run |
-| **8L** Journeys / visual / regression | Journey register + visual QA | In progress | Incomplete | Blocked on QA rebuild for full pass |
+| **8I** Visualization | Seat bars, ideology meters, cabinet share, polling, compare | Implemented | Compare + Assembly composition verified | Authoritative data only |
+| **8J** QoL | Calendar, UnavailableAction adoption, bookmarks, notifications, draft save | Implemented | Calendar live after rebuild | Auth journeys remaining |
+| **8K** A11y / responsive / perf | Skip link, focus, decorative portraits, reduced motion, touch targets | In progress | Skip link + name a11y verified | Perf budgets not fully re-run |
+| **8L** Journeys / visual / regression | Journey register + visual QA | In progress | Partial anonymous journeys pass | Auth CR challenge + screenshots remaining |
 
 ## Features implemented (selected)
 
@@ -50,8 +50,8 @@ See `docs/qa/phase8/DEFECT_REGISTER.md` section **Independently discovered (audi
 
 ## Genuine blockers
 
-- **Stale QA process** served pre–Phase 8 routes (`/calendar` 404). Verification cannot complete without rebuild against current `master`.
 - **Branding approval** external — concepts ready, deployment blocked by design.
+- **Authenticated journey coverage** incomplete — ordinary CR member challenge click-through still pending on fixtures.
 
 ## Limitations
 

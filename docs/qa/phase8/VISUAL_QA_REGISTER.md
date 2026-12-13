@@ -7,12 +7,12 @@
 | ID | Surface | Theme | Viewport | Observation | Status |
 | --- | --- | --- | --- | --- | --- |
 | V8-01 | `/` hero | light | desktop | Brand-forward hero; world banner awaiting launch | inspected (stale build) |
-| V8-02 | `/assembly` chamber | light | desktop | Hemicycle + legend readable; stacked seat bar pending rebuild | inspected |
+| V8-02 | `/assembly` chamber | light | desktop | Seat composition bar + hemicycle + clean names | inspected |
 | V8-03 | `/parties` table | light | desktop | Seat bars + orientation text dense but usable | inspected |
-| V8-04 | `/parties/PARTY_CR` | light | mobile-ish drawer | Stale monolithic layout; section IA pending rebuild | inspected |
-| V8-05 | `/help` | light | desktop | Handbook present; FAQ pending rebuild | inspected |
-| V8-06 | `/calendar` | — | desktop | 404 on stale process | fail (rebuild) |
-| V8-07 | `/politics/compare` | both | desktop | Implemented in source; visual pass after rebuild | pending |
+| V8-04 | `/parties/PARTY_CR` leadership | light | desktop | Section nav + 72h cooldown copy + Follow | inspected |
+| V8-05 | `/help#faq` | light | desktop | FAQ answers mandate §4 questions | inspected |
+| V8-06 | `/calendar` | light | desktop | Live after rebuild; fixture race listed | inspected |
+| V8-07 | `/politics/compare` | light | desktop | Seat bar + orientation meters | inspected |
 | V8-08 | `/elections/polling` | both | desktop | Colored bars + trend after rebuild | pending |
 | V8-09 | Branding contact sheet | both | desktop | `docs/qa/phase8/branding-contact-sheet.html` | prepared |
 | V8-10 | Portrait initials a11y | both | desktop | Fixed decorative portraits; re-verify names | pending |

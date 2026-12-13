@@ -2,7 +2,7 @@
 
 **Fixture:** isolated `lorsain_phase62` (stamp `phase62_fixed`) on `:3011` when available.  
 **World:** `awaiting_launch` / paused — competitive ballots deferred by design.  
-**Tip at last audit pass:** see `PHASE8_COMPLETION_REPORT.md`.
+**Tip at last audit pass:** `19f8c7e` (QA rebuilt on `:3011` against `lorsain_phase62`).
 
 Status key: pass · pass with friction · fail · blocked · deferred (rebuild)
 
@@ -20,7 +20,7 @@ Status key: pass · pass with friction · fail · blocked · deferred (rebuild)
 | State changes | N/A |
 | Errors | None |
 | Improvements | Help FAQ (`#faq`); skip link; defect P8-X1 |
-| Outcome | **pass with friction** (pending rebuild for FAQ live) |
+| Outcome | **pass** (FAQ + skip link live after rebuild) |
 
 ### J2 — Register / create politician (pre-launch)
 
@@ -39,9 +39,9 @@ Status key: pass · pass with friction · fail · blocked · deferred (rebuild)
 | Starting account | Ordinary CR member (fixture) |
 | Objective | Challenge sitting leader under membership rules |
 | Navigation | `/parties/PARTY_CR?section=leadership` → Challenge → contests panel |
-| Obstacles | Stale build still monolithic party page; cooldown now 72h active |
-| Improvements | Member challenge path + cooldown UI + UnavailableAction for ballots |
-| Outcome | **deferred** (needs rebuilt server + signed-in CR member) |
+| Obstacles | Signed-in CR ordinary member fixture still needed for click-through |
+| Improvements | Sectioned leadership UI live; 72h cooldown copy; UnavailableAction for guests |
+| Outcome | **pass with friction** (anonymous path verified; authenticated challenge pending) |
 
 ### J4 — Explore Assembly composition
 
@@ -52,7 +52,7 @@ Status key: pass · pass with friction · fail · blocked · deferred (rebuild)
 | Navigation | `/` → `/assembly` |
 | Obstacles | Initials leaked into accessible names (P8-X5); no stacked share bar on stale build |
 | Improvements | SeatCompositionBar; decorative portraits |
-| Outcome | **pass with friction** on stale build; **expected pass** after rebuild |
+| Outcome | **pass** (seat composition + hemicycle after rebuild) |
 
 ### J5 — Compare parties / ideology
 
@@ -61,8 +61,8 @@ Status key: pass · pass with friction · fail · blocked · deferred (rebuild)
 | Starting account | Anonymous |
 | Objective | See differences between LAB and CR |
 | Navigation | `/parties` → `/politics/compare` |
-| Obstacles | Compare route 404 on stale QA build |
-| Outcome | **deferred** until rebuild |
+| Obstacles | None material after rebuild |
+| Outcome | **pass** |
 
 ### J6 — Polling desk readability
 
@@ -96,5 +96,6 @@ Status key: pass · pass with friction · fail · blocked · deferred (rebuild)
 
 ## Notes
 
-- `/calendar` returned **404** on the pre-rebuild `:3011` process — confirms Wave 8J calendar was not deployed to the running binary. Tracked as P8-X6 class issue.
-- Repeat J3–J8 after QA rebuild completes; update outcomes in place.
+- Post-rebuild: `/calendar`, `/politics/compare`, sectioned `/parties/PARTY_CR`, and help FAQ verified.
+- P8-X9 (party section RSC crash) found and fixed during rebuild verification.
+- Remaining: authenticated CR challenge, bill draft, bookmarks journeys.
