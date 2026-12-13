@@ -43,6 +43,7 @@
 | P8-X12 | StanceEditor on `/create` | “Ideological preset applied” but all positions stay Not set | Preset fills dropdowns + parent draft | `initialPositions={{}}` new identity each render reset draft via effect | High | Stable empty baseline + serialize key in StanceEditor | implemented | CreatePoliticianForm + StanceEditor |
 | P8-X13 | `/create` submit | Button stuck on “Creating…” after success if navigation interrupted | Navigate to profile or recover with clear error | Assumed `data.politician.slug` always present; no recovery path | Medium | Validate slug; surface recovery copy; leave pending only while navigating | implemented | CreatePoliticianForm |
 | P8-X14 | Bookmarks / Following | Followed parties persist across account switch in same browser | Per-account shortlist (or clear on sign-out) | Browser-localStorage is device-scoped, not account-scoped | Low | Document limitation; account-scoped keys deferred | partially complete | agenda Following after J2 |
+| P8-X15 | `/admin` fixtures | Dana Admin fixture had `role=player` → admin routes 404 | Fixture retains admin role for QA | Role drift on isolated phase62 DB | Medium | Restored `admin` on QA only; document in OFFICE_MANAGEMENT_RESULTS | functionally verified | accounts.role update |
 
 ## Notes
 

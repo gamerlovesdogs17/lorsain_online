@@ -17,7 +17,7 @@ This report does **not** declare Phase 8 complete. Branding selection, full comp
 | **8C** Maps | Fitted national view; party choropleth | Implemented | Partially verified | Mobile assembly composition inspected |
 | **8D** Party IA | Sectioned party workspace | Implemented | Verified after rebuild | Fixed P8-X9 RSC parse crash |
 | **8E** Leadership | Member challenges + **72h active cooldown**, admin config, pause freeze | Implemented | Browser CR challenge **pass** (Bram) | Cooldown trigger = member challenge open, not candidacy filing |
-| **8F** Admin offices | Political office assign/remove | Implemented | See OFFICE_MANAGEMENT_RESULTS | Account roles unchanged; browser checklist still open |
+| **8F** Admin offices | Political office assign/remove | Implemented | Cabinet assign/remove browser **pass** | Account roles unchanged; seat/leader cases still open |
 | **8G** Branding | 5 concepts + contact sheet | Prepared | Stakeholder approval pending | Production mark unchanged |
 | **8H** Onboarding | Checklist, help, paused guidance, FAQ | Implemented | FAQ + J2 create path verified | Create preset/shares bugs found on J2 and fixed |
 | **8I** Visualization | Seat bars, ideology meters, cabinet share, polling, compare | Implemented | Compare + Assembly composition verified | Authoritative data only |

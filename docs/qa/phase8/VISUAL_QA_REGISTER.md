@@ -35,6 +35,6 @@
 - [x] CR leadership challenge UI (signed-in) light + dark + mobile
 - [x] Help FAQ
 - [x] Polling empty state (no published polls)
-- [ ] Cabinet party share screenshot (implemented; capture pending)
+- [x] Cabinet party share screenshot (`cabinet-party-share-light.png`)
 - [ ] Bookmarks + notifications screenshot
 - [ ] Skip-link visible on keyboard focus (behavior verified earlier; photo optional)
