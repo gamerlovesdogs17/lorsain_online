@@ -1,7 +1,7 @@
 # Phase 8 — Completion report (in progress)
 
 **Mandate tip referenced:** `e6b3c17`  
-**Current tip:** `cee9dba` (and later commits on `master`)  
+**Current tip:** `5745e03` (and later commits on `master`)  
 **Auto-deploy:** disabled  
 **Production world:** remains paused / `awaiting_launch`  
 **Phase 9:** not started
