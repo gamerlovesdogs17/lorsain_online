@@ -112,11 +112,25 @@ export async function POST(request: Request) {
         : {};
     const autoApprove = envAuto || meta.portraitPublishMode === "publish_immediate";
 
-    // Deactivate prior active variants
-    await db
-      .update(portraitVariants)
-      .set({ isActive: false })
-      .where(and(eq(portraitVariants.politicianId, politicianId), eq(portraitVariants.isActive, true)));
+    // Pending replacements must not hide the last approved public portrait.
+    // Auto-approve: deactivate everything. Otherwise: only deactivate prior pending.
+    if (autoApprove) {
+      await db
+        .update(portraitVariants)
+        .set({ isActive: false })
+        .where(and(eq(portraitVariants.politicianId, politicianId), eq(portraitVariants.isActive, true)));
+    } else {
+      await db
+        .update(portraitVariants)
+        .set({ isActive: false })
+        .where(
+          and(
+            eq(portraitVariants.politicianId, politicianId),
+            eq(portraitVariants.isActive, true),
+            eq(portraitVariants.moderationStatus, "pending"),
+          ),
+        );
+    }
 
     const portraitKey = `portraits/${politicianId}/${encoded.hash}`;
 

@@ -31,14 +31,31 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "No portrait to approve" }, { status: 404 });
   }
 
+  // Retire previously approved public art, then promote the active pending set.
+  await db
+    .update(portraitVariants)
+    .set({ isActive: false })
+    .where(
+      and(
+        eq(portraitVariants.politicianId, politicianId),
+        eq(portraitVariants.isActive, true),
+        eq(portraitVariants.moderationStatus, "approved"),
+      ),
+    );
+
   await db
     .update(portraitVariants)
     .set({
       moderationStatus: "approved",
       moderationNote: body.note ?? "Approved by moderator",
+      isActive: true,
     })
     .where(
-      and(eq(portraitVariants.politicianId, politicianId), eq(portraitVariants.isActive, true)),
+      and(
+        eq(portraitVariants.politicianId, politicianId),
+        eq(portraitVariants.isActive, true),
+        eq(portraitVariants.moderationStatus, "pending"),
+      ),
     );
 
   await db.insert(auditLog).values({

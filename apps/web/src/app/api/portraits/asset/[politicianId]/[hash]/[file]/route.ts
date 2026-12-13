@@ -36,11 +36,17 @@ export async function GET(_req: Request, { params }: Params) {
       .limit(1);
 
     const row = rows[0];
-    // Removed / rejected portraits must not be delivered through normal asset endpoints
-    if (!row || !row.isActive || row.moderationStatus === "rejected") {
+    if (!row || row.moderationStatus === "rejected") {
       return NextResponse.json({ error: "Not found" }, { status: 404 });
     }
-    if (row.moderationStatus === "pending") {
+    // Approved art may remain deliverable while inactive so a pending replacement
+    // does not blank the public portrait. Owner remove / moderator reject mark rejected.
+    if (row.moderationStatus === "approved") {
+      // public immutable
+    } else if (row.moderationStatus === "pending") {
+      if (!row.isActive) {
+        return NextResponse.json({ error: "Not found" }, { status: 404 });
+      }
       const account = await getCurrentAccount().catch(() => null);
       if (!account) {
         return NextResponse.json({ error: "Pending moderation" }, { status: 404 });
@@ -51,6 +57,8 @@ export async function GET(_req: Request, { params }: Params) {
       }
       // Owner may preview pending upload; public waits for approval.
       cacheControl = "private, max-age=60";
+    } else if (!row.isActive) {
+      return NextResponse.json({ error: "Not found" }, { status: 404 });
     }
   } catch {
     return NextResponse.json({ error: "Unavailable" }, { status: 503 });

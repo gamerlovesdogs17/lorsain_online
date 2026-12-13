@@ -29,6 +29,14 @@ function portraitAssetUrl(portraitKey: string, variant: string): string {
   return `/api/portraits/asset/${politicianId}/${hash}/${variant}.webp`;
 }
 
+/** Build asset URL from a stored variant key when it matches the canonical layout. */
+export function portraitAssetUrlFromStorageKey(storageKey: string | null | undefined): string | null {
+  if (!storageKey) return null;
+  const m = storageKey.match(/^portraits\/([^/]+)\/([^/]+)\/(80w|200w|400w)\.webp$/);
+  if (!m) return null;
+  return `/api/portraits/asset/${m[1]}/${m[2]}/${m[3]}.webp`;
+}
+
 export { portraitAssetUrl as buildPortraitAssetUrl };
 
 /**
@@ -49,38 +57,52 @@ export async function getApprovedPortraitUrls(
   return out;
 }
 
+type VariantRow = {
+  politicianId: string;
+  moderationStatus: string;
+  isActive: boolean;
+  variant: string;
+  storageKey: string | null;
+};
+
 function pickVariantRow(
-  rows: Array<{
-    politicianId: string;
-    moderationStatus: string;
-    isActive: boolean;
-    variant: string;
-    storageKey: string | null;
-  }>,
+  rows: VariantRow[],
   preferred: PortraitVariantSize,
+  statuses: string[],
+  opts?: { requireActive?: boolean },
 ) {
+  const requireActive = opts?.requireActive !== false;
   const order: string[] = [preferred];
   if (preferred !== "200w") order.push("200w");
   for (const size of ["400w", "80w", "200w"]) {
     if (!order.includes(size)) order.push(size);
   }
+  const pool = rows.filter(
+    (r) => statuses.includes(r.moderationStatus) && (!requireActive || r.isActive),
+  );
   for (const size of order) {
-    const hit = rows.find((r) => r.variant === size && r.isActive);
+    const hit = pool.find((r) => r.variant === size);
     if (hit) return hit;
   }
-  return rows.find((r) => r.isActive) ?? null;
+  return pool[0] ?? null;
+}
+
+function urlForVariant(row: VariantRow, fallbackPortraitKey: string | null): string | null {
+  const fromStorage = portraitAssetUrlFromStorageKey(row.storageKey);
+  if (fromStorage) return fromStorage;
+  if (fallbackPortraitKey) return portraitAssetUrl(fallbackPortraitKey, row.variant);
+  return null;
 }
 
 /**
  * Full resolution policy for one or many politicians.
- * - Approved active → public URL
+ * - Approved active → public URL (preferred even when a newer pending upload exists)
  * - Pending active → URL only when viewer owns that politician
  * - Rejected / inactive / NPC / missing → no URL
  *
- * Size fallback: requested → 200w → any other active variant.
- * URL is always built from politicians.portraitKey; moderation comes from the
- * matching active portrait_variants row. If key and active variants disagree,
- * status is missing (do not serve a stale key).
+ * Size fallback: requested → 200w → any other matching active variant.
+ * URL prefers storageKey so a pending replacement that updated politicians.portraitKey
+ * does not hide the still-active approved asset.
  */
 export async function resolvePortraitUrls(
   politicianIds: string[],
@@ -110,8 +132,8 @@ export async function resolvePortraitUrls(
     }
   }
 
-  const eligible = rows.filter((r) => r.portraitKey && !r.isNpc);
-  if (!eligible.length) return out;
+  const nonNpc = rows.filter((r) => !r.isNpc);
+  if (!nonNpc.length) return out;
 
   const variants = await db
     .select({
@@ -125,11 +147,11 @@ export async function resolvePortraitUrls(
     .where(
       inArray(
         portraitVariants.politicianId,
-        eligible.map((r) => r.id),
+        nonNpc.map((r) => r.id),
       ),
     );
 
-  const byPol = new Map<string, typeof variants>();
+  const byPol = new Map<string, VariantRow[]>();
   for (const v of variants) {
     const list = byPol.get(v.politicianId) ?? [];
     list.push(v);
@@ -149,46 +171,70 @@ export async function resolvePortraitUrls(
           isNull(accountOwnership.releasedAt),
           inArray(
             accountOwnership.politicianId,
-            eligible.map((r) => r.id),
+            nonNpc.map((r) => r.id),
           ),
         ),
       );
     ownedIds = new Set(owned.map((o) => o.politicianId));
   }
 
-  for (const r of eligible) {
+  for (const r of nonNpc) {
     const list = byPol.get(r.id) ?? [];
-    const v = pickVariantRow(list, preferred);
-    if (!v || !r.portraitKey) {
-      out.set(r.id, { url: null, status: "missing", isOwnerPreview: false });
-      continue;
-    }
-    // Ensure portraitKey hash aligns with active variant storage when present
-    if (v.storageKey && r.portraitKey && !v.storageKey.includes(r.portraitKey.split("/").pop() ?? "\0")) {
-      // Soft check: storage keys typically contain the same hash folder; if totally
-      // unrelated, still prefer moderation row but build URL from politician key
-      // (upload pipeline keeps them in sync).
-    }
-    if (v.moderationStatus === "approved") {
+    const isOwner = ownedIds.has(r.id);
+
+    // Public: prefer active approved; fall back to inactive approved so a pending
+    // replacement that previously deactivated public art still displays.
+    const approved =
+      pickVariantRow(list, preferred, ["approved"], { requireActive: true }) ??
+      pickVariantRow(list, preferred, ["approved"], { requireActive: false });
+    if (approved) {
+      const url = urlForVariant(approved, r.portraitKey);
       out.set(r.id, {
-        url: portraitAssetUrl(r.portraitKey, v.variant),
-        status: "approved",
+        url,
+        status: url ? "approved" : "missing",
         isOwnerPreview: false,
-        deliveredVariant: v.variant,
+        deliveredVariant: url ? approved.variant : undefined,
       });
+      // Owner preview of a newer pending upload overrides display for the owner only.
+      if (isOwner) {
+        const pending = pickVariantRow(list, preferred, ["pending"]);
+        if (pending) {
+          const pendingUrl = urlForVariant(pending, r.portraitKey);
+          if (pendingUrl) {
+            out.set(r.id, {
+              url: pendingUrl,
+              status: "pending",
+              isOwnerPreview: true,
+              deliveredVariant: pending.variant,
+            });
+          }
+        }
+      }
       continue;
     }
-    if (v.moderationStatus === "pending") {
-      const isOwner = ownedIds.has(r.id);
-      out.set(r.id, {
-        url: isOwner ? portraitAssetUrl(r.portraitKey, v.variant) : null,
-        status: "pending",
-        isOwnerPreview: isOwner,
-        deliveredVariant: isOwner ? v.variant : undefined,
-      });
+
+    const pending = pickVariantRow(list, preferred, ["pending"]);
+    if (pending) {
+      if (isOwner) {
+        const url = urlForVariant(pending, r.portraitKey);
+        out.set(r.id, {
+          url,
+          status: "pending",
+          isOwnerPreview: Boolean(url),
+          deliveredVariant: url ? pending.variant : undefined,
+        });
+      } else {
+        out.set(r.id, { url: null, status: "pending", isOwnerPreview: false });
+      }
       continue;
     }
-    out.set(r.id, { url: null, status: "rejected", isOwnerPreview: false });
+
+    const rejected = list.some((v) => v.isActive && v.moderationStatus === "rejected");
+    out.set(r.id, {
+      url: null,
+      status: rejected ? "rejected" : "missing",
+      isOwnerPreview: false,
+    });
   }
 
   return out;

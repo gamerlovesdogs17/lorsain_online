@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { and, eq } from "@lorsain/db/drizzle";
+import { eq } from "@lorsain/db/drizzle";
 import { portraitVariants, politicians } from "@lorsain/db/schema";
 import { getCurrentAccount } from "@/lib/auth-session";
 import { rejectIfSuspended } from "@/lib/account-gates";
@@ -28,10 +28,11 @@ export async function POST(request: Request) {
   if (!owned) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
   const db = getDb();
+  // Mark every variant rejected so inactive approved rows cannot keep serving publicly.
   await db
     .update(portraitVariants)
-    .set({ isActive: false })
-    .where(and(eq(portraitVariants.politicianId, politicianId), eq(portraitVariants.isActive, true)));
+    .set({ isActive: false, moderationStatus: "rejected", moderationNote: "Removed by owner" })
+    .where(eq(portraitVariants.politicianId, politicianId));
   await db
     .update(politicians)
     .set({ portraitKey: null, updatedAt: new Date() })

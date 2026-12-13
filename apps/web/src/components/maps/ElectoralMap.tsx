@@ -11,7 +11,7 @@ import {
   constituencyDisplayName,
   provinceDisplayName,
 } from "@lorsain/content/geographic-names";
-import { paddedViewBox, pathApproxBounds } from "@/lib/map-bounds";
+import { fittedNationalViewBox, paddedViewBox, pathApproxBounds } from "@/lib/map-bounds";
 
 type Mode = "provinces" | "constituencies";
 
@@ -27,6 +27,8 @@ type Props = {
   onHover?: (id: string | null, mode: Mode) => void;
   /** Optional choropleth fills (public data only). */
   fillById?: Record<string, string>;
+  /** Optional legend lines describing fillById metric. */
+  legend?: string | null;
   /** Hide toolbar when locked. */
   compact?: boolean;
   className?: string;
@@ -37,6 +39,11 @@ type Props = {
   focusConstituencyId?: string | null;
 };
 
+const PROVINCE_FIT_VB =
+  fittedNationalViewBox(PROVINCE_MAP_PATHS, 0.08, 1.4) ?? PROVINCE_MAP_VIEWBOX;
+const CONSTITUENCY_FIT_VB =
+  fittedNationalViewBox(CONSTITUENCY_MAP_PATHS, 0.08, 1.4) ?? CONSTITUENCY_MAP_VIEWBOX;
+
 export function ElectoralMap({
   initialMode = "provinces",
   selectedId = null,
@@ -44,6 +51,7 @@ export function ElectoralMap({
   onSelect,
   onHover,
   fillById,
+  legend = null,
   compact = false,
   className,
   focusConstituencyId = null,
@@ -80,10 +88,10 @@ export function ElectoralMap({
   }, [focusConstituencyId, nationalView]);
 
   const constituencyViewBox = useMemo(() => {
-    if (!focusedConstituency) return CONSTITUENCY_MAP_VIEWBOX;
+    if (!focusedConstituency) return CONSTITUENCY_FIT_VB;
     const bounds = pathApproxBounds(focusedConstituency.d);
-    if (!bounds) return CONSTITUENCY_MAP_VIEWBOX;
-    return paddedViewBox(bounds, 0.22);
+    if (!bounds) return CONSTITUENCY_FIT_VB;
+    return paddedViewBox(bounds, 0.22, { aspectRatio: 1.25 });
   }, [focusedConstituency]);
 
   function pick(id: string, layer: Mode) {
@@ -148,7 +156,7 @@ export function ElectoralMap({
       ) : null}
 
       {mode === "provinces" ? (
-        <svg viewBox={PROVINCE_MAP_VIEWBOX} role="img" aria-label="Province map" className="lo-map-svg">
+        <svg viewBox={PROVINCE_FIT_VB} role="img" aria-label="Province map" className="lo-map-svg">
           {PROVINCE_MAP_PATHS.map((p) => (
             <path
               key={p.id}
@@ -230,6 +238,7 @@ export function ElectoralMap({
               } · pop. ${constituencySelected.population.toLocaleString()}`
             : `${CONSTITUENCY_MAP_PATHS.length} STV constituencies · select a district`)}
       </div>
+      {legend ? <p className="lo-map-legend">{legend}</p> : null}
     </div>
   );
 }

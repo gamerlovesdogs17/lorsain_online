@@ -20,6 +20,7 @@ import { formatMembershipRole } from "@/lib/format-display";
 import { getDb } from "@/lib/db";
 import {
   accountOwnership,
+  assemblySeats,
   parties,
   partyFactions,
   partyMemberships,
@@ -29,7 +30,7 @@ import { getPartyById } from "@lorsain/content/parties";
 import { getNominationRule, isJoinableParty, roleHasPermission } from "@lorsain/content/party-rules";
 import { initialsFromName } from "@/lib/slug";
 import { partyAssetUrl } from "@/lib/party-images";
-import { ElectoralMap } from "@/components/maps/ElectoralMap";
+import { PartyRepresentationMap } from "@/components/parties/PartyRepresentationMap";
 
 export const dynamic = "force-dynamic";
 
@@ -102,6 +103,27 @@ export default async function PartyDetailPage({ params }: Props) {
       : false);
 
   const officialByRole = new Map(members.filter((m) => LEADERSHIP_ROLES.includes(m.role as (typeof LEADERSHIP_ROLES)[number])).map((m) => [m.role, m]));
+
+  const seatRows = await db
+    .select({
+      constituencyId: assemblySeats.constituencyId,
+    })
+    .from(assemblySeats)
+    .innerJoin(politicians, eq(assemblySeats.politicianId, politicians.id))
+    .innerJoin(
+      partyMemberships,
+      and(
+        eq(partyMemberships.politicianId, politicians.id),
+        eq(partyMemberships.partyId, party.id),
+        isNull(partyMemberships.leftAt),
+      ),
+    )
+    .where(isNull(assemblySeats.vacatedAt));
+  const seatsByConstituency: Record<string, number> = {};
+  for (const row of seatRows) {
+    if (!row.constituencyId) continue;
+    seatsByConstituency[row.constituencyId] = (seatsByConstituency[row.constituencyId] ?? 0) + 1;
+  }
 
   return (
     <GameShell gameDateLabel={await getLiveGameDateLabel()} player={shellPlayer}>
@@ -182,18 +204,21 @@ export default async function PartyDetailPage({ params }: Props) {
             </div>
           </section>
 
-          {party.assemblySeats > 0 ? (
-            <section className="lo-card">
-              <h2>Assembly representation</h2>
-              <p className="lo-muted">
-                Metric: current Assembly seat total for this party ({party.assemblySeats}). Map shows
-                national constituency geography for context — not estimated vote share.
-              </p>
-              <div className="lo-campaign-map-wrap">
-                <ElectoralMap initialMode="constituencies" />
-              </div>
-            </section>
-          ) : null}
+          <section className="lo-card">
+            <h2>Assembly representation</h2>
+            <p className="lo-muted">
+              Metric: current Assembly seats held by {party.name} ({party.assemblySeats}). This is
+              chamber representation, not polling or election results.
+            </p>
+            <div className="lo-campaign-map-wrap">
+              <PartyRepresentationMap
+                partyName={party.name}
+                partyColor={party.colorHex}
+                seatsByConstituency={seatsByConstituency}
+                totalSeats={party.assemblySeats}
+              />
+            </div>
+          </section>
 
           {factions.length > 0 ? (
             <section className="lo-card">
