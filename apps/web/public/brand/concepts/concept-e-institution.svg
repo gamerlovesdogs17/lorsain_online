@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Lorsain institutional motif concept">
+  <!-- Abstract political representation: three interlocking arcs around a gold node -->
+  <rect width="32" height="32" rx="6" fill="#0b111c"/>
+  <path d="M8 22 A10 10 0 0 1 24 10" fill="none" stroke="#5a7d8c" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M8 10 A10 10 0 0 1 24 22" fill="none" stroke="#3d5a80" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M10 26 A12 8 0 0 1 22 26" fill="none" stroke="#eef2f8" stroke-width="1.6" stroke-linecap="round"/>
+  <circle cx="16" cy="16" r="3" fill="#c9a227"/>
+</svg>
