@@ -13,6 +13,7 @@
     "./map-paths": "./src/map-paths.ts",
     "./world-config": "./src/world-config.ts",
     "./party-rules": "./src/party-rules.ts",
+    "./leadership-challenge": "./src/leadership-challenge.ts",
     "./starting-figures": "./src/starting-figures.ts",
     "./thresholds": "./src/thresholds.ts",
     "./legislature": "./src/legislature/index.ts",

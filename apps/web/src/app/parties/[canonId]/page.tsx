@@ -28,6 +28,10 @@ import {
 } from "@lorsain/db/schema";
 import { getPartyById } from "@lorsain/content/parties";
 import { getNominationRule, isJoinableParty, roleHasPermission } from "@lorsain/content/party-rules";
+import {
+  leadershipChallengeEligibilityCopy,
+  membersMayChallengeLeadership,
+} from "@lorsain/content/leadership-challenge";
 import { initialsFromName } from "@/lib/slug";
 import { partyAssetUrl } from "@/lib/party-images";
 import { PartyRepresentationMap } from "@/components/parties/PartyRepresentationMap";
@@ -284,6 +288,12 @@ export default async function PartyDetailPage({ params }: Props) {
                 isNpc: m.isNpc,
               }))}
               nominationLabel={nomination?.label ?? "Not set"}
+              challengeCopy={
+                canon
+                  ? leadershipChallengeEligibilityCopy(canon)
+                  : "Leadership contest rules follow this party's constitution."
+              }
+              memberChallengeAllowed={canon ? membersMayChallengeLeadership(canon) : false}
             />
           ) : null}
 
