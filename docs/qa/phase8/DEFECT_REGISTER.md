@@ -38,6 +38,7 @@
 | P8-X7 | Caucus platforms | "Loading caucus platform…" persists / empty hangs | Empty or loaded state | Non-OK JSON parse / empty platforms | Medium | Handle non-OK + empty-state copy | implemented | CaucusPlatformPanel |
 | P8-X8 | Empty `alert` nodes | Orphan empty alert roles on public pages | No empty alerts | Likely toast/status region with empty content | Low | Investigate global alert host | proposed | browser a11y snapshot |
 | P8-X9 | `/parties/[canonId]` | 500: parsePartySection called from server | Sectioned party pages load | Client-only export used in RSC | Critical | Move parse to `party-sections.ts` | implemented | party-sections + page import |
+| P8-X10 | Party leadership / join | Joined member (81st+) still sees “not a member” / Join | Member sees challenge UI | Membership inferred from truncated 80-row directory | Critical | Query owned membership separately | implemented | parties/[canonId]/page |
 
 ## Notes
 

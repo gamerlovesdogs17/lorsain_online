@@ -92,9 +92,21 @@ export default async function PartyDetailPage({ params, searchParams }: Props) {
       .limit(1);
     ownedId = owned[0]?.id ?? null;
     if (ownedId) {
-      const mine = members.find((m) => m.id === ownedId);
-      isMember = Boolean(mine);
-      myRole = mine?.role ?? null;
+      // Do not infer membership from the truncated directory list (limit 80) —
+      // late joiners would otherwise appear as non-members on large parties.
+      const mineRows = await db
+        .select({ role: partyMemberships.role })
+        .from(partyMemberships)
+        .where(
+          and(
+            eq(partyMemberships.partyId, party.id),
+            eq(partyMemberships.politicianId, ownedId),
+            isNull(partyMemberships.leftAt),
+          ),
+        )
+        .limit(1);
+      isMember = Boolean(mineRows[0]);
+      myRole = mineRows[0]?.role ?? null;
     }
   }
 
