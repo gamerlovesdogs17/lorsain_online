@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import { UnavailableAction } from "@/components/ui/UnavailableAction";
+import { useWorldLifecycle } from "@/hooks/useWorldLifecycle";
 
 type Contestant = { politicianId: string; fullName: string };
 type LeadershipView = {
@@ -111,6 +113,7 @@ export function PartyContestsPanel({
   isMember: boolean;
 }) {
   const router = useRouter();
+  const { competitiveBlocked, awaitingLaunch } = useWorldLifecycle();
   const [leadership, setLeadership] = useState<LeadershipView>(null);
   const [nominations, setNominations] = useState<NominationView[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -196,10 +199,12 @@ export function PartyContestsPanel({
     return (
       <div className="lo-card" style={{ marginBottom: 16 }}>
         <h2 style={{ fontSize: "1rem", marginBottom: 8 }}>Party contests</h2>
-        <p style={{ margin: 0, fontSize: "0.85rem", color: "var(--color-text-muted)" }}>
-          Join this party to file for leadership, inspect nomination contests, and cast ranked
-          ballots under party rules.
-        </p>
+        <UnavailableAction
+          title="Membership required"
+          reason="Join this party to file for leadership, inspect nomination contests, and cast ranked ballots under party rules."
+          nextStepHref="/parties"
+          nextStepLabel="Browse parties"
+        />
       </div>
     );
   }
@@ -263,21 +268,34 @@ export function PartyContestsPanel({
                   {alreadyFiledLead ? "Candidacy filed" : "File for leadership"}
                 </button>
                 {leadership.contestants.length >= 1 ? (
-                  <>
-                    <RankEditor
-                      contestants={leadership.contestants}
-                      ranking={leadRank}
-                      onChange={setLeadRank}
+                  competitiveBlocked ? (
+                    <UnavailableAction
+                      title="Ballots closed for now"
+                      reason={
+                        awaitingLaunch
+                          ? "Leadership ballots stay closed until the world is officially launched. You may still file a candidacy while the contest is open."
+                          : "Leadership ballots cannot be cast while the world is paused. Filing a candidacy remains available."
+                      }
+                      nextStepHref="/help#paused-world"
+                      nextStepLabel="What you can do before launch"
                     />
-                    <button
-                      type="button"
-                      className="lo-btn"
-                      disabled={pending || leadRank.length === 0 || Boolean(alreadyVotedLead)}
-                      onClick={() => void castLeadership()}
-                    >
-                      {alreadyVotedLead ? "Ballot recorded" : "Cast leadership ballot"}
-                    </button>
-                  </>
+                  ) : (
+                    <>
+                      <RankEditor
+                        contestants={leadership.contestants}
+                        ranking={leadRank}
+                        onChange={setLeadRank}
+                      />
+                      <button
+                        type="button"
+                        className="lo-btn"
+                        disabled={pending || leadRank.length === 0 || Boolean(alreadyVotedLead)}
+                        onClick={() => void castLeadership()}
+                      >
+                        {alreadyVotedLead ? "Ballot recorded" : "Cast leadership ballot"}
+                      </button>
+                    </>
+                  )
                 ) : null}
               </div>
             ) : null}
@@ -318,22 +336,35 @@ export function PartyContestsPanel({
                     ))}
                   </ul>
                   {n.status === "open" && n.contestants.length > 0 ? (
-                    <>
-                      <RankEditor
-                        contestants={n.contestants}
-                        ranking={ranking}
-                        onChange={(next) => setNomRanks((prev) => ({ ...prev, [n.id]: next }))}
+                    competitiveBlocked ? (
+                      <UnavailableAction
+                        title="Nomination ballots deferred"
+                        reason={
+                          awaitingLaunch
+                            ? "Nomination ballots open after world launch. Contest preparation can continue."
+                            : "Nomination ballots are suspended while the world is paused."
+                        }
+                        nextStepHref="/calendar"
+                        nextStepLabel="Open political calendar"
                       />
-                      <button
-                        type="button"
-                        className="lo-btn"
-                        style={{ marginTop: 8 }}
-                        disabled={pending || ranking.length === 0 || voted}
-                        onClick={() => void castNomination(n.id)}
-                      >
-                        {voted ? "Nomination ballot recorded" : "Cast nomination ballot"}
-                      </button>
-                    </>
+                    ) : (
+                      <>
+                        <RankEditor
+                          contestants={n.contestants}
+                          ranking={ranking}
+                          onChange={(next) => setNomRanks((prev) => ({ ...prev, [n.id]: next }))}
+                        />
+                        <button
+                          type="button"
+                          className="lo-btn"
+                          style={{ marginTop: 8 }}
+                          disabled={pending || ranking.length === 0 || voted}
+                          onClick={() => void castNomination(n.id)}
+                        >
+                          {voted ? "Nomination ballot recorded" : "Cast nomination ballot"}
+                        </button>
+                      </>
+                    )
                   ) : null}
                 </li>
               );

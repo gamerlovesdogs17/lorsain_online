@@ -125,11 +125,14 @@ export function NotificationBell() {
             </ul>
           )}
           <div style={{ marginTop: 10, display: "flex", gap: 8, flexWrap: "wrap" }}>
+            <Link href="/notifications" className="lo-btn lo-btn-ghost" onClick={() => setOpen(false)}>
+              All alerts
+            </Link>
             <Link href="/messages/threads" className="lo-btn lo-btn-ghost" onClick={() => setOpen(false)}>
               Threads
             </Link>
-            <Link href="/settings" className="lo-btn lo-btn-ghost" onClick={() => setOpen(false)}>
-              Settings
+            <Link href="/bookmarks" className="lo-btn lo-btn-ghost" onClick={() => setOpen(false)}>
+              Bookmarks
             </Link>
           </div>
         </div>

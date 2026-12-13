@@ -38,6 +38,8 @@ import { backgroundLabel, genderLabel } from "@lorsain/types";
 import { initialsFromName } from "@/lib/slug";
 import { partyAssetUrl } from "@/lib/party-images";
 import { ReportPortraitButton } from "@/components/moderation/ReportPortraitButton";
+import { BookmarkToggle } from "@/components/qol/BookmarkToggle";
+import { RecordRecentVisit } from "@/components/qol/RecordRecentVisit";
 
 export const dynamic = "force-dynamic";
 
@@ -225,6 +227,12 @@ export default async function PoliticianProfilePage({ params }: Props) {
 
   return (
     <GameShell gameDateLabel={await getLiveGameDateLabel()} player={shellPlayer}>
+      <RecordRecentVisit
+        kind="politician"
+        id={politician.id}
+        label={politician.fullName}
+        href={`/politicians/${slug}`}
+      />
       <header className="lo-profile-dossier" style={{ ["--party-color" as string]: color }}>
         <PoliticianPortrait
           fullName={politician.fullName}
@@ -265,6 +273,13 @@ export default async function PoliticianProfilePage({ params }: Props) {
           </p>
         </div>
         <div className="lo-profile-dossier-actions">
+          <BookmarkToggle
+            kind="politician"
+            id={politician.id}
+            label={politician.fullName}
+            href={`/politicians/${slug}`}
+            meta={party?.shortName ?? null}
+          />
           {isOwner ? (
             <Link
               href={`/politicians/${slug}/settings`}

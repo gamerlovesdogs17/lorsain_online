@@ -38,6 +38,8 @@ import { initialsFromName } from "@/lib/slug";
 import { partyAssetUrl } from "@/lib/party-images";
 import { PartyRepresentationMap } from "@/components/parties/PartyRepresentationMap";
 import { PartySectionNav, parsePartySection } from "@/components/parties/PartySectionNav";
+import { BookmarkToggle } from "@/components/qol/BookmarkToggle";
+import { RecordRecentVisit } from "@/components/qol/RecordRecentVisit";
 import { Suspense } from "react";
 
 export const dynamic = "force-dynamic";
@@ -148,6 +150,12 @@ export default async function PartyDetailPage({ params, searchParams }: Props) {
 
   return (
     <GameShell gameDateLabel={await getLiveGameDateLabel()} player={shellPlayer}>
+      <RecordRecentVisit
+        kind="party"
+        id={party.id}
+        label={party.name}
+        href={`/parties/${party.canonId}`}
+      />
       <header
         className="lo-party-dossier-header"
         style={{ ["--party-color" as string]: party.colorHex }}
@@ -176,6 +184,13 @@ export default async function PartyDetailPage({ params, searchParams }: Props) {
           </p>
         </div>
         <div className="lo-party-dossier-actions">
+          <BookmarkToggle
+            kind="party"
+            id={party.id}
+            label={party.name}
+            href={`/parties/${party.canonId}`}
+            meta={party.shortName}
+          />
           {joinable ? (
             <PartyActions partyId={party.id} isMember={isMember} canJoin={Boolean(ownedId)} />
           ) : (

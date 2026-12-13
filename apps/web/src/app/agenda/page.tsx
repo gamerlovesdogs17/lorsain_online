@@ -36,6 +36,7 @@ import { TerenaGuide } from "@/components/onboarding/TerenaGuide";
 import { BeginnerTutorial } from "@/components/onboarding/BeginnerTutorial";
 import { FirstStepsChecklist } from "@/components/onboarding/FirstStepsChecklist";
 import { HelpTip } from "@/components/onboarding/HelpTip";
+import { RecentAndBookmarks } from "@/components/qol/RecentAndBookmarks";
 import { getPublicWorldStatus } from "@/lib/world-status";
 
 export const dynamic = "force-dynamic";
@@ -653,6 +654,11 @@ export default async function AgendaPage() {
                 </Link>
               )}
             </div>
+          </section>
+
+          <section className="lo-agenda-panel">
+            <h2 className="lo-agenda-heading">Following &amp; recent</h2>
+            <RecentAndBookmarks compact />
           </section>
 
           <section className="lo-agenda-panel">

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   LEGISLATIVE_PROVISIONS,
@@ -9,8 +9,12 @@ import {
   foundingOptionId,
   legislativeProvisionOption,
 } from "@lorsain/content/legislature";
+import { UnavailableAction } from "@/components/ui/UnavailableAction";
+import { useWorldLifecycle } from "@/hooks/useWorldLifecycle";
 
 type Selected = { provisionId: string; optionId: string; label: string; change: string; billTitle: string };
+
+const DRAFT_KEY = "lorsain.billDraft.v1";
 
 export function BillDraftForm({
   currentProvisionOptions = {},
@@ -18,6 +22,7 @@ export function BillDraftForm({
   currentProvisionOptions?: Record<string, string>;
 }) {
   const router = useRouter();
+  const { competitiveBlocked, awaitingLaunch } = useWorldLifecycle();
   const categories = useMemo(() => listProvisionCategories(), []);
   const [category, setCategory] = useState(categories[0] ?? "");
   const [selected, setSelected] = useState<Selected[]>([]);
@@ -25,6 +30,38 @@ export function BillDraftForm({
   const [summary, setSummary] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const [draftRestored, setDraftRestored] = useState(false);
+
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(DRAFT_KEY);
+      if (!raw) {
+        setDraftRestored(true);
+        return;
+      }
+      const parsed = JSON.parse(raw) as {
+        category?: string;
+        selected?: Selected[];
+        title?: string;
+        summary?: string;
+      };
+      if (parsed.category) setCategory(parsed.category);
+      if (Array.isArray(parsed.selected)) setSelected(parsed.selected);
+      if (typeof parsed.title === "string") setTitle(parsed.title);
+      if (typeof parsed.summary === "string") setSummary(parsed.summary);
+    } catch {
+      /* ignore */
+    }
+    setDraftRestored(true);
+  }, []);
+
+  useEffect(() => {
+    if (!draftRestored) return;
+    window.localStorage.setItem(
+      DRAFT_KEY,
+      JSON.stringify({ category, selected, title, summary }),
+    );
+  }, [category, selected, title, summary, draftRestored]);
 
   const provisions = LEGISLATIVE_PROVISIONS.filter((p) => p.category === category);
 
@@ -62,6 +99,7 @@ export function BillDraftForm({
   }
 
   async function submit() {
+    if (competitiveBlocked) return;
     setPending(true);
     setError(null);
     const res = await fetch("/api/assembly/bills", {
@@ -84,6 +122,7 @@ export function BillDraftForm({
       setError(data.error ?? "Could not introduce bill");
       return;
     }
+    window.localStorage.removeItem(DRAFT_KEY);
     router.push(`/assembly/bills/${data.bill?.id ?? data.id}`);
   }
 
@@ -132,6 +171,9 @@ export function BillDraftForm({
       </div>
       <div className="lo-card">
         <h2 style={{ fontSize: "1rem" }}>Draft</h2>
+        <p className="lo-muted" style={{ fontSize: "0.8rem", marginTop: 0 }}>
+          Drafts are preserved in this browser until you introduce the bill or clear them.
+        </p>
         {selected.length === 0 ? (
           <p style={{ fontSize: "0.85rem", color: "var(--color-text-muted)" }}>
             Select one or more proposed changes.
@@ -153,14 +195,42 @@ export function BillDraftForm({
           <span>Summary</span>
           <textarea className="lo-input" rows={4} value={summary} onChange={(e) => setSummary(e.target.value)} />
         </label>
-        <button
-          type="button"
-          className="lo-btn lo-btn-primary"
-          disabled={pending || !title.trim() || selected.length === 0}
-          onClick={submit}
-        >
-          Introduce bill
-        </button>
+        {competitiveBlocked ? (
+          <UnavailableAction
+            title="Introduction deferred"
+            reason={
+              awaitingLaunch
+                ? "Bills cannot be introduced until the world launches. Keep refining this draft — it is saved locally."
+                : "Bill introduction is suspended while the world is paused. Your draft remains saved in this browser."
+            }
+            nextStepHref="/laws"
+            nextStepLabel="Browse the legislative archive"
+          />
+        ) : (
+          <button
+            type="button"
+            className="lo-btn lo-btn-primary"
+            disabled={pending || !title.trim() || selected.length === 0}
+            onClick={() => void submit()}
+          >
+            Introduce bill
+          </button>
+        )}
+        {selected.length > 0 || title || summary ? (
+          <button
+            type="button"
+            className="lo-btn lo-btn-ghost"
+            style={{ marginTop: 8 }}
+            onClick={() => {
+              setSelected([]);
+              setTitle("");
+              setSummary("");
+              window.localStorage.removeItem(DRAFT_KEY);
+            }}
+          >
+            Clear draft
+          </button>
+        ) : null}
         {error ? (
           <p className="lo-form-error" role="alert">
             {error}

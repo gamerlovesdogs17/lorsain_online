@@ -8,6 +8,7 @@ import { getOwnedPolitician, getShellPlayer } from "@/lib/owned-politician";
 import { getApprovedPortraitUrls } from "@/lib/portraits-batch";
 import { PoliticianPortrait } from "@/components/ui/PoliticianPortrait";
 import { CabinetPartyShare } from "@/components/viz/CabinetPartyShare";
+import { UnavailableAction } from "@/components/ui/UnavailableAction";
 import { initialsFromName } from "@/lib/slug";
 import { isSittingAssemblyMember } from "@/lib/legislature";
 import {
@@ -17,15 +18,18 @@ import {
   listPoliticianOptions,
   getSittingPresidentId,
 } from "@/lib/executive";
+import { getDb } from "@/lib/db";
+import { getWorldTiming } from "@lorsain/db/services/world-timing";
 
 export const dynamic = "force-dynamic";
 
 export default async function CabinetPage() {
-  const [gameDateLabel, roster, presidentId, account] = await Promise.all([
+  const [gameDateLabel, roster, presidentId, account, timing] = await Promise.all([
     getGameDateLabel(),
     getCabinetRoster(),
     getSittingPresidentId(),
     getCurrentAccount().catch(() => null),
+    getWorldTiming(getDb()),
   ]);
   const me = account ? await getOwnedPolitician(account.id) : null;
   const shellPlayer = account ? await getShellPlayer(account.id, account.username) : null;
@@ -161,35 +165,65 @@ export default async function CabinetPage() {
         </section>
         <aside>
           {isPresident ? (
-            <>
+            timing.lifecycleStatus === "paused" || timing.lifecycleStatus === "awaiting_launch" ? (
               <section className="lo-exec-panel">
-                <h2 className="lo-exec-panel-title">Appoint</h2>
-                <p className="lo-agenda-meta">
-                  Occupied portfolios are reshuffled: the sitting minister is dismissed on appointment.
-                </p>
-                <AppointMinisterForm
-                  portfolios={roster.map((s) => ({
-                    id: s.portfolioId,
-                    name: s.portfolioName,
-                    filled: Boolean(s.appointment),
-                  }))}
-                  people={people}
+                <h2 className="lo-exec-panel-title">Appointments</h2>
+                <UnavailableAction
+                  title="Cabinet changes deferred"
+                  reason={
+                    timing.lifecycleStatus === "awaiting_launch"
+                      ? "Ministerial appointments and dismissals wait until the world launches."
+                      : "Ministerial appointments and dismissals are suspended while the world is paused."
+                  }
+                  nextStepHref="/help#paused-world"
+                  nextStepLabel="Paused-world guide"
                 />
               </section>
-              <section className="lo-exec-panel">
-                <h2 className="lo-exec-panel-title">Dismiss</h2>
-                <DismissMinisterForm live={live} />
-              </section>
-            </>
+            ) : (
+              <>
+                <section className="lo-exec-panel">
+                  <h2 className="lo-exec-panel-title">Appoint</h2>
+                  <p className="lo-agenda-meta">
+                    Occupied portfolios are reshuffled: the sitting minister is dismissed on appointment.
+                  </p>
+                  <AppointMinisterForm
+                    portfolios={roster.map((s) => ({
+                      id: s.portfolioId,
+                      name: s.portfolioName,
+                      filled: Boolean(s.appointment),
+                    }))}
+                    people={people}
+                  />
+                </section>
+                <section className="lo-exec-panel">
+                  <h2 className="lo-exec-panel-title">Dismiss</h2>
+                  <DismissMinisterForm live={live} />
+                </section>
+              </>
+            )
           ) : (
             <section className="lo-exec-panel">
               <h2 className="lo-exec-panel-title">Appointments</h2>
-              <p className="lo-agenda-meta">Only the sitting President may appoint or dismiss ministers.</p>
+              <UnavailableAction
+                title="Presidential authority required"
+                reason="Only the sitting President may appoint or dismiss ministers."
+                nextStepHref="/executive"
+                nextStepLabel="Open the presidential office"
+              />
             </section>
           )}
           <section className="lo-exec-panel">
             <h2 className="lo-exec-panel-title">Censure</h2>
-            <CensureForm enabled={sitting} targets={censureTargets} />
+            {sitting ? (
+              <CensureForm enabled={sitting} targets={censureTargets} />
+            ) : (
+              <UnavailableAction
+                title="Assembly membership required"
+                reason="Only sitting Assembly members may table ministerial censure."
+                nextStepHref="/assembly"
+                nextStepLabel="View the National Assembly"
+              />
+            )}
           </section>
         </aside>
       </div>
