@@ -4,12 +4,12 @@ Prioritized adaptation decisions. Update status as work lands.
 
 | ID | Feature | Recommendation | Priority | License OK | Terena fit | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| P9-M01 | Headless worldsim (`scripts/sim`) | Adapted port | Tier 1 | Yes (PolyForm NC) | Yes | Planned |
-| P9-M02 | Turn phase runtime patterns | Adapted port | Tier 1 | Yes | Yes | Planned |
-| P9-M03 | NPP autonomy decision schedule / career ladder | Adapted port | Tier 1 | Yes | Map to Terena offices | Planned |
+| P9-M01 | Headless worldsim (`scripts/sim`) | Adapted port | Tier 1 | Yes (PolyForm NC) | Yes | **Scaffold implemented** |
+| P9-M02 | Shared processing advance | Adapted port | Tier 1 | N/A (Lorsain extract) | Yes | **Implemented** |
+| P9-M03 | Autonomy levels + career ladder | Adapted port | Tier 1 | Yes | Map to Terena offices | **Rules + monthly wiring** |
 | P9-M04 | NPP action AI / action cadence | Adapted port | Tier 1 | Yes | Yes | Planned |
-| P9-M05 | Influence / relationship executor | Adapted port | Tier 1 | Yes | Yes | Planned |
-| P9-M06 | Agenda / engagement dashboard widgets | Hybrid | Tier 1 | Yes | Yes | Planned |
+| P9-M05 | Influence / relationship executor | Hybrid deepen | Tier 1 | Yes | Yes | **Affinity rules + existing tables** |
+| P9-M06 | Agenda / engagement dashboard | Hybrid | Tier 1 | Yes | Yes | Planned |
 | P9-M07 | Chart / map / card UI primitives | Adapted port | Tier 1 | Verify asset licenses | Theme to navy/steel/gold | Planned |
 | P9-M08 | Campaign actions / targeting | Adapted port | Tier 2 | Yes | STV + presidential RCV | Planned |
 | P9-M09 | Published polling generation + UX | Hybrid | Tier 2 | Yes | Preserve hidden truth | Planned |

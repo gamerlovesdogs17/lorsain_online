@@ -1,8 +1,18 @@
 import { and, asc, count, desc, eq, inArray, isNull, ne, notInArray, sql } from "drizzle-orm";
-import { mulberry32 } from "@lorsain/sim-core";
+import {
+  applyAffinityDelta,
+  autonomyAllows,
+  careerIntent,
+  INTERACTION_DELTAS,
+  mulberry32,
+  npcAutonomyFromWorldMeta,
+  npcCareerStrength,
+  type TerenaOfficeSeniority,
+} from "@lorsain/sim-core";
 import { CANON_FIGURE_BY_ID } from "@lorsain/content/starting-figures";
 import type { Database } from "../index";
 import {
+  assemblySeats,
   auditLog,
   legislativeVotes,
   npcAgentDecisionLog,
@@ -203,22 +213,26 @@ export async function bumpNpcRelationship(
     )
     .limit(1);
   if (existing[0]) {
-    const nextAff = Math.max(-1, Math.min(1, Number(existing[0].affinity) + affinityDelta));
-    const nextTrust = Math.max(-1, Math.min(1, Number(existing[0].trust) + trustDelta));
+    const next = applyAffinityDelta(
+      { affinity: Number(existing[0].affinity), trust: Number(existing[0].trust) },
+      affinityDelta,
+      trustDelta,
+    );
     await db
       .update(npcAgentRelationships)
       .set({
-        affinity: String(Number(nextAff.toFixed(3))),
-        trust: String(Number(nextTrust.toFixed(3))),
+        affinity: String(Number(next.affinity.toFixed(3))),
+        trust: String(Number(next.trust.toFixed(3))),
         updatedAt: new Date(),
       })
       .where(eq(npcAgentRelationships.id, existing[0].id));
   } else {
+    const next = applyAffinityDelta({ affinity: 0, trust: 0 }, affinityDelta, trustDelta);
     await db.insert(npcAgentRelationships).values({
       fromPoliticianId: fromId,
       toPoliticianId: toId,
-      affinity: String(Math.max(-1, Math.min(1, affinityDelta))),
-      trust: String(Math.max(-1, Math.min(1, trustDelta))),
+      affinity: String(Number(next.affinity.toFixed(3))),
+      trust: String(Number(next.trust.toFixed(3))),
     });
   }
 }
@@ -362,15 +376,39 @@ async function pickEndorsementTarget(
   return best.id;
 }
 
+async function resolveOfficeSeniority(
+  db: Database,
+  politicianId: string,
+): Promise<TerenaOfficeSeniority> {
+  const seat = await db
+    .select({ id: assemblySeats.id })
+    .from(assemblySeats)
+    .where(and(eq(assemblySeats.politicianId, politicianId), isNull(assemblySeats.vacatedAt)))
+    .limit(1);
+  if (seat[0]) return "assembly";
+  return "none";
+}
+
 /**
  * Fair, bounded monthly NPC review. Rotates through all active agents so
  * politicians outside the first batch are not indefinitely neglected.
+ * Honours world_state.metadata.npcAutonomy category gates (Phase 9D).
  */
 export async function runMonthlyNpcAgentPass(db: Database) {
   const [ws] = await db.select().from(worldState).limit(1);
   if (!ws) return { reviewed: 0, actions: 0 };
   if (!politicalCalendarActive(ws.metadata)) {
     return { reviewed: 0, actions: 0, reason: "calendar_inactive" as const };
+  }
+
+  const autonomy = npcAutonomyFromWorldMeta(ws.metadata);
+  if (!autonomyAllows(autonomy, "career") && !autonomyAllows(autonomy, "relationships")) {
+    return {
+      reviewed: 0,
+      actions: 0,
+      reason: "autonomy_off" as const,
+      autonomyLevel: autonomy.level,
+    };
   }
 
   await ensureNpcAgentProfiles(db);
@@ -409,40 +447,92 @@ export async function runMonthlyNpcAgentPass(db: Database) {
 
     const rnd = mulberry32((hashId(agent.politicianId) ^ tick * 131) >>> 0);
     const ideology = (agent.ideology ?? {}) as Record<string, number>;
+    const ambition = Number(agent.ambition);
+    const partyLoyalty = Number(agent.partyLoyalty);
 
-    if (Number(agent.ambition) > 0.7 && rnd() < 0.35) {
-      const goals = await db
-        .select()
-        .from(npcAgentGoals)
-        .where(
-          and(
-            eq(npcAgentGoals.politicianId, agent.politicianId),
-            eq(npcAgentGoals.status, "active"),
-            eq(npcAgentGoals.goalType, "seek_office"),
-          ),
-        )
-        .limit(1);
-      if (!goals[0]) {
-        await db.insert(npcAgentGoals).values({
-          politicianId: agent.politicianId,
-          goalType: "seek_office",
-          status: "active",
-          horizon: "near",
-          priority: String(0.7),
-        });
-        await db.insert(npcAgentDecisionLog).values({
-          politicianId: agent.politicianId,
-          decisionType: "goal_review",
-          choice: "add_seek_office",
-          gameDate: ws.gameDate,
-          tickIndex: tick,
-        });
-        actions += 1;
+    if (autonomyAllows(autonomy, "career")) {
+      const office = await resolveOfficeSeniority(db, agent.politicianId);
+      const strength = npcCareerStrength({
+        ambition,
+        partyLoyalty,
+        office,
+      });
+      const intent = careerIntent({ ambition, strength, office });
+      if (intent !== "hold" && rnd() < 0.45) {
+        const goalType =
+          intent === "seek_presidency"
+            ? "seek_presidency"
+            : intent === "retire_consider"
+              ? "consider_retirement"
+              : "seek_office";
+        const goals = await db
+          .select()
+          .from(npcAgentGoals)
+          .where(
+            and(
+              eq(npcAgentGoals.politicianId, agent.politicianId),
+              eq(npcAgentGoals.status, "active"),
+              eq(npcAgentGoals.goalType, goalType),
+            ),
+          )
+          .limit(1);
+        if (!goals[0]) {
+          await db.insert(npcAgentGoals).values({
+            politicianId: agent.politicianId,
+            goalType,
+            status: "active",
+            horizon: intent === "seek_presidency" ? "long" : "near",
+            priority: String(Math.min(0.95, 0.55 + ambition * 0.4)),
+            targetRef: office,
+          });
+          await db.insert(npcAgentDecisionLog).values({
+            politicianId: agent.politicianId,
+            decisionType: "career_intent",
+            choice: intent,
+            subjectRef: office,
+            gameDate: ws.gameDate,
+            tickIndex: tick,
+          });
+          actions += 1;
+        }
+      } else if (ambition > 0.7 && rnd() < 0.35) {
+        const goals = await db
+          .select()
+          .from(npcAgentGoals)
+          .where(
+            and(
+              eq(npcAgentGoals.politicianId, agent.politicianId),
+              eq(npcAgentGoals.status, "active"),
+              eq(npcAgentGoals.goalType, "seek_office"),
+            ),
+          )
+          .limit(1);
+        if (!goals[0]) {
+          await db.insert(npcAgentGoals).values({
+            politicianId: agent.politicianId,
+            goalType: "seek_office",
+            status: "active",
+            horizon: "near",
+            priority: String(0.7),
+          });
+          await db.insert(npcAgentDecisionLog).values({
+            politicianId: agent.politicianId,
+            decisionType: "goal_review",
+            choice: "add_seek_office",
+            gameDate: ws.gameDate,
+            tickIndex: tick,
+          });
+          actions += 1;
+        }
       }
     }
 
     // Compatibility-based endorsement (party colleagues + humans)
-    if (rnd() < 0.18 && Number(agent.partyLoyalty) > 0.4) {
+    if (
+      autonomyAllows(autonomy, "relationships") &&
+      rnd() < 0.18 &&
+      partyLoyalty > 0.4
+    ) {
       const mem = await db
         .select({ partyId: partyMemberships.partyId })
         .from(partyMemberships)
@@ -480,7 +570,8 @@ export async function runMonthlyNpcAgentPass(db: Database) {
               context: "general",
               statement: null,
             });
-            await bumpNpcRelationship(db, agent.politicianId, targetId, 0.15, 0.05);
+            const d = INTERACTION_DELTAS.endorsement_given;
+            await bumpNpcRelationship(db, agent.politicianId, targetId, d.affinity, d.trust);
             await recordNpcMemory(db, {
               politicianId: agent.politicianId,
               kind: "endorsement",
@@ -518,7 +609,7 @@ export async function runMonthlyNpcAgentPass(db: Database) {
     }
 
     // Sparse legislative sponsorship interest when seek_office / influence goals active
-    if (rnd() < 0.1) {
+    if (autonomyAllows(autonomy, "legislative") && rnd() < 0.1) {
       const goals = await db
         .select()
         .from(npcAgentGoals)

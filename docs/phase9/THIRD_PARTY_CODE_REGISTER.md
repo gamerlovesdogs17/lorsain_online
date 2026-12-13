@@ -16,7 +16,16 @@
 
 | Date | Source path | Destination | Functionality | Modifications | Status |
 | --- | --- | --- | --- | --- | --- |
-| — | — | — | No AHD source imported yet | — | Research only |
+| 2026-12-13 | `src/lib/nppAutonomy/levels.ts` | `packages/sim-core/src/npc-autonomy.ts` | Autonomy level ordering + category gates | Terena monthly categories instead of AHD v0–v6 ladder; Postgres metadata storage | Adapted |
+| 2026-12-13 | `src/lib/nppAutonomy/v6/rules/careerLadder.ts` | `packages/sim-core/src/career-ladder.ts` | Career climb thresholds + pick senior step | Mapped to Terena office seniority; ambition 0–1 scale; no US primaries | Adapted |
+| 2026-12-13 | `src/lib/influence/*` (concept) | `packages/sim-core/src/influence-affinity.ts` | Affinity/trust clamps + interaction deltas | No AHD boost pricing; Postgres agent relationships | Adapted / conceptual |
+| 2026-12-13 | `scripts/sim/runWorld.ts` (pattern) | `scripts/sim/run-headless.mjs` + `processing-advance.ts` | Headless authoritative advance | Postgres + Lorsain processing ticks; localhost guard | Adapted pattern (Lorsain implementation) |
+
+### Notices preserved
+
+Source files above include:
+
+> Required Notice: Copyright Lakeside Games (https://lakesidegames.net)
 
 ### Asset caveat
 

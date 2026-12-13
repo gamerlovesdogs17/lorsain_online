@@ -29,4 +29,8 @@
 
 ## License posture
 
-See `THIRD_PARTY_CODE_REGISTER.md` after AHD `LICENSE.md` review. No AHD code imported until license and dependency terms are recorded.
+See `THIRD_PARTY_CODE_REGISTER.md`. PolyForm NC reviewed; adapted imports recorded with Lakeside required notice.
+
+## Phase 9 tip after Tier-1 scaffold
+
+Update after each milestone commit on `phase9/competitive-upgrade`.

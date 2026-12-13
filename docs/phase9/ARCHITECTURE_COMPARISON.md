@@ -1,42 +1,15 @@
 # Phase 9A — Architecture comparison
 
-## Lorsain (Phase 8)
+| Concern | AHD (`10b65b6c`) | Lorsain Phase 8/9 |
+| --- | --- | --- |
+| Runtime | Next.js monolith + Mongo | Turborepo: `apps/web`, `apps/sim-worker`, `packages/*` + Postgres |
+| Rules portability | Strong `rules.ts` culture | Expanding `@lorsain/sim-core`; domain services in `@lorsain/db` |
+| Time model | Turn-based worldsim | Accelerated calendar: ~1 in-game month / 24 active real hours; hourly processing ticks |
+| NPC system | NPP + nppAutonomy v0–v6 | `is_npc` + agent tables; autonomy metadata (Phase 9); monthly pass |
+| Simulation entry | `scripts/sim/runWorld.ts` | `scripts/sim/run-headless.mjs` + shared `processing-advance` |
+| Multiplayer safety | Automation policy / audits | Ownership DB trigger, pause gates, Phase 8 integrity suites |
+| Identity | Multi-country Cold War | Republic of Terena only |
 
-```
-Browser (Next apps/web)
-  → API routes / RSC
-  → @lorsain/db services (Postgres/Drizzle)
-  → packages/content + sim-core (rules/content)
-Worker (apps/sim-worker)
-  → hourly tick; pause / awaiting_launch gates
-  → monthly calendar + action replenishment
-```
+## Decision
 
-**Strengths:** Authoritative Postgres state; strong competitive integrity tests; Terena-specific constitution; calibrated history; ownership DB trigger; pause semantics.
-
-**Weaknesses:** Monolithic services harder to headless-reuse; NPC autonomy shallow vs AHD NPP stack; engagement between elections thinner; fewer portable pure rules modules.
-
-## AHD
-
-```
-Browser (Next src/app)
-  → 1500+ API routes, Zod, JWT
-  → MongoDB
-  → src/lib/** domain modules + rules.ts
-Worker / cron
-  → simulation/engine ordered phases
-Headless
-  → scripts/sim worldsim planner/runner
-```
-
-**Strengths:** Extreme domain coverage; NPP autonomy depth; headless sim; rules portability; mature campaign/economy/news surfaces.
-
-**Weaknesses / fit risks:** Mongo vs Postgres; US/multi-country assumptions; enormous surface area; PolyForm NC limits future commercial use of imported code.
-
-## Integration strategy
-
-1. Keep Postgres + Drizzle as system of record.
-2. For imports: extract **pure rules** and decision functions; re-host against Lorsain types.
-3. Prefer new `packages/sim-core` or `packages/db/src/rules/*` modules over copying Mongo repositories.
-4. Borrow turn-phase / worldsim **orchestration patterns**, not the entire AHD engine binary.
-5. Never let NPP/autonomy code mutate human-owned politicians (`is_npc` trigger remains).
+Keep Lorsain’s Postgres + Terena constitutional model. Import **portable decision rules** and **headless/ops patterns** from AHD; do not import Mongo schemas or US electoral defaults.

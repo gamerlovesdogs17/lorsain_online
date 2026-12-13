@@ -39,7 +39,9 @@
     "./services/monthly-political-ledger": "./src/services/monthly-political-ledger.ts",
     "./services/canon-officeholders-repair": "./src/services/canon-officeholders-repair.ts",
     "./services/scenario-history-calibration": "./src/services/scenario-history-calibration.ts",
-    "./services/political-bookmarks": "./src/services/political-bookmarks.ts"
+    "./services/political-bookmarks": "./src/services/political-bookmarks.ts",
+    "./services/processing-advance": "./src/services/processing-advance.ts",
+    "./services/headless-diagnostics": "./src/services/headless-diagnostics.ts"
   },
   "scripts": {
     "generate": "drizzle-kit generate",

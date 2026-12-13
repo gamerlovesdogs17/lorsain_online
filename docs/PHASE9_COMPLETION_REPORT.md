@@ -11,17 +11,30 @@
 | Area | Status |
 | --- | --- |
 | Baseline / branch / license register | Done |
-| AHD clone + inventory | In progress |
-| Gap analysis / porting matrix / architecture / roadmap | Initial drafts committed |
-| Implementation waves 9B–9M | Not started |
-| Headless sim | Planned |
-| NPC autonomy port | Planned |
-| Visual benchmarking | Planned |
+| AHD clone + inventory | Done (living) |
+| Gap analysis / porting matrix / architecture / roadmap | Done (living) |
+| Shared processing-advance + headless runner | **Implemented** |
+| NPC autonomy + career ladder rules | **Implemented** (wired into monthly pass) |
+| Influence affinity rules | **Implemented** |
+| Agenda / visual Tier-1 polish | Not started |
+| Long-horizon balance certification | Not started |
+| Implementation waves 9B–9M remainder | Not started |
+
+## Code landed (Tier 1 start)
+
+- `packages/sim-core/src/npc-autonomy.ts` (+ tests)
+- `packages/sim-core/src/career-ladder.ts` (+ tests)
+- `packages/sim-core/src/influence-affinity.ts` (+ tests)
+- `packages/db/src/services/processing-advance.ts`
+- `packages/db/src/services/headless-diagnostics.ts`
+- `scripts/sim/run-headless.mjs` / `pnpm sim:headless`
+- Worker uses shared processing advance
+- Monthly NPC agent pass respects autonomy categories + career intents
 
 ## Documents
 
-See `docs/phase9/*` — especially `BASELINE.md`, `THIRD_PARTY_CODE_REGISTER.md`, `AHD_FEATURE_INVENTORY.md`, `COMPETITIVE_GAP_ANALYSIS.md`, `PORTING_MATRIX.md`, `ARCHITECTURE_COMPARISON.md`, `IMPLEMENTATION_ROADMAP.md`.
+See `docs/phase9/*`.
 
 ## Incomplete
 
-Phase 9 is **not** complete. Audit continues; implementation follows Tier 1 priorities without production deploy.
+Phase 9 is **not** complete. Continue Tier 1 engagement/UI and deepen NPC electoral filing from career intents; no production deploy.

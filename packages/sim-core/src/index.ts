@@ -1,6 +1,37 @@
 export { daysBetween, addDays, formatGameDate } from "./calendar";
 export { relationshipBandFromAffinity, publicRelationshipSignal } from "./relationships";
 export {
+  NPC_AUTONOMY_LEVELS,
+  NPC_AUTONOMY_LEVEL_RANK,
+  DEFAULT_NPC_AUTONOMY,
+  DEFAULT_NPC_AUTONOMY_CATEGORIES,
+  categoriesForLevel,
+  parseNpcAutonomyConfig,
+  autonomyAllows,
+  npcAutonomyFromWorldMeta,
+  type NpcAutonomyLevel,
+  type NpcAutonomyCategories,
+  type NpcAutonomyConfig,
+} from "./npc-autonomy";
+export {
+  CAREER_AMBITION_MIN,
+  CAREER_STRENGTH_MIN,
+  officeSeniorityRank,
+  npcCareerStrength,
+  isCareerClimber,
+  pickCareerStep,
+  careerIntent,
+  type TerenaOfficeSeniority,
+  type CareerIntent,
+} from "./career-ladder";
+export {
+  clampUnit,
+  applyAffinityDelta,
+  INTERACTION_DELTAS,
+  type AffinityState,
+  type InteractionKind,
+} from "./influence-affinity";
+export {
   HEMICYCLE_ROWS,
   HEMICYCLE_PARTY_ORDER,
   buildSeatDots,
