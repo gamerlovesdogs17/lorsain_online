@@ -27,10 +27,16 @@
 
 ## Simulated time
 
-Primary remaining defect: election/legislative deadlines that compare against wall-clock `new Date()` while headless advances `gameDate`/`tickIndex` without injecting a sim clock. Next milestone must introduce an injectable clock for:
+**Injected clock (first cut landed):**
 
-- filing / campaign / voting windows
-- legislative vote `closesAt`
+- `packages/sim-core/src/simulation-clock.ts` — `ensureInjectedClock` / `advanceInjectedClock` / `resolveSimulationNow`
+- Headless runner + `headlessAdvanceProcessingTicks` persist `metadata.simulationClock` and advance it by `processingIntervalHours` per tick
+- NPC career filing windows use `resolveSimulationNow` instead of raw `new Date()`
+
+Still need to migrate remaining wall-clock comparisons:
+
+- legislative vote `closesAt` resolution
+- campaign / voting window helpers elsewhere
 - leadership contest deadlines
 - endorsement cooldowns expressed in ticks (already tick-based — OK)
 

@@ -16,11 +16,14 @@ import {
   applyAffinityDelta,
   autonomyAllows,
   careerIntent,
+  compareStrongestFirst,
   DEFAULT_MONTHLY_TIER_BUDGETS,
+  electoralTargetFitsGoal,
   INTERACTION_DELTAS,
   mulberry32,
   npcAutonomyFromWorldMeta,
   npcCareerStrength,
+  resolveSimulationNow,
 } from "@lorsain/sim-core";
 import { CANON_FIGURE_BY_ID } from "@lorsain/content/starting-figures";
 import type { Database } from "../index";
@@ -688,7 +691,9 @@ export async function attemptNpcCareerFilings(
   const pauseGate = await assertNotPausedForCompetitiveAction(db, "file_candidacy");
   if (!pauseGate.ok) return { attempted: 0, filed: 0 };
 
-  const now = new Date();
+  const [wsRow] = await db.select({ metadata: worldState.metadata }).from(worldState).limit(1);
+  const now = resolveSimulationNow(wsRow?.metadata);
+
   const openWindows = await db
     .select({
       electionId: electionWindows.electionId,
@@ -710,14 +715,17 @@ export async function attemptNpcCareerFilings(
 
   if (!openWindows.length) return { attempted: 0, filed: 0 };
 
-  const seekers = await db
+  const seekersRaw = await db
     .select({
       politicianId: npcAgentGoals.politicianId,
       goalType: npcAgentGoals.goalType,
       homeConstituencyId: politicians.homeConstituencyId,
+      ambition: npcAgentProfiles.ambition,
+      partyLoyalty: npcAgentProfiles.partyLoyalty,
     })
     .from(npcAgentGoals)
     .innerJoin(politicians, eq(politicians.id, npcAgentGoals.politicianId))
+    .leftJoin(npcAgentProfiles, eq(npcAgentProfiles.politicianId, politicians.id))
     .where(
       and(
         eq(npcAgentGoals.status, "active"),
@@ -734,23 +742,36 @@ export async function attemptNpcCareerFilings(
     )
     .limit(120);
 
+  // Strongest NPCs file first (AHD candidatePlacement ordering)
+  const seekers = [...seekersRaw].sort((a, b) =>
+    compareStrongestFirst(
+      {
+        politicianId: a.politicianId,
+        ambition: Number(a.ambition ?? 0.5),
+        partyLoyalty: Number(a.partyLoyalty ?? 0.5),
+      },
+      {
+        politicianId: b.politicianId,
+        ambition: Number(b.ambition ?? 0.5),
+        partyLoyalty: Number(b.partyLoyalty ?? 0.5),
+      },
+    ),
+  );
+
   let attempted = 0;
   let filed = 0;
   const { rebuildElectionElectorate } = await import("./electorate-rebuild");
 
   for (const seeker of seekers) {
     if (filed >= cap) break;
-    const targets = openWindows.filter((w) => {
-      if (seeker.goalType === "seek_presidency") {
-        return w.electionType === "presidential_rcv";
-      }
-      // Assembly: prefer home constituency; otherwise skip non-matching multi-race spam
-      if (w.electionType?.includes("assembly") || w.electionType?.includes("stv")) {
-        if (!seeker.homeConstituencyId) return false;
-        return w.constituencyId === seeker.homeConstituencyId;
-      }
-      return false;
-    });
+    const targets = openWindows.filter((w) =>
+      electoralTargetFitsGoal({
+        goalType: seeker.goalType,
+        electionType: w.electionType,
+        constituencyId: w.constituencyId,
+        homeConstituencyId: seeker.homeConstituencyId,
+      }),
+    );
     for (const t of targets) {
       if (filed >= cap) break;
       attempted += 1;

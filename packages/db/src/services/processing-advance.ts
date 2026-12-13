@@ -304,6 +304,14 @@ export async function headlessAdvanceProcessingTicks(
   last: AdvanceProcessingResult | null;
   stoppedReason?: string;
 }> {
+  const { advanceInjectedClock, ensureInjectedClock, readSimulationClockFromMeta } = await import(
+    "@lorsain/sim-core"
+  );
+  const { updateWorldMetadata } = await import("./world-metadata");
+
+  // Ensure headless runs drive an injected clock from the first tick
+  await updateWorldMetadata(db, (meta) => ensureInjectedClock(meta));
+
   const workerId = opts.workerId ?? `headless-${opts.seed ?? "run"}-${process.pid}`;
   let advanced = 0;
   let months = 0;
@@ -319,6 +327,16 @@ export async function headlessAdvanceProcessingTicks(
     }
     advanced += 1;
     if (last.monthAdvanced) months += 1;
+
+    // Keep institutional wall-deadlines coherent with accelerated ticks
+    await updateWorldMetadata(db, (meta) => {
+      const prior = readSimulationClockFromMeta(meta);
+      const next = advanceInjectedClock(prior, {
+        ticksAdvanced: 1,
+        tickIndexAfter: last!.tickIndex ?? prior?.lastTickIndex ?? 0,
+      });
+      return { ...meta, simulationClock: next };
+    });
   }
   return { advanced, months, last };
 }

@@ -57,6 +57,21 @@ export {
   type ScheduleDiagnostics,
 } from "./npc-decision-tiers";
 export {
+  readSimulationClockFromMeta,
+  resolveSimulationNow,
+  advanceInjectedClock,
+  ensureInjectedClock,
+  type SimulationClockState,
+} from "./simulation-clock";
+export {
+  npcCandidateStrength,
+  compareStrongestFirst,
+  electoralTargetFitsGoal,
+  partyCompetitiveInRegion,
+  COMPETITIVE_ORG_RATIO,
+  type CandidateStrengthInputs,
+} from "./candidate-placement";
+export {
   HEMICYCLE_ROWS,
   HEMICYCLE_PARTY_ORDER,
   buildSeatDots,

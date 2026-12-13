@@ -12,7 +12,12 @@ import { worldState } from "../schema";
 import { headlessAdvanceMonths } from "../services/processing-advance";
 import { collectHeadlessDiagnostics } from "../services/headless-diagnostics";
 import { updateWorldMetadata } from "../services/world-metadata";
-import { DEFAULT_NPC_AUTONOMY, categoriesForLevel, type NpcAutonomyLevel } from "@lorsain/sim-core";
+import {
+  categoriesForLevel,
+  DEFAULT_NPC_AUTONOMY,
+  ensureInjectedClock,
+  type NpcAutonomyLevel,
+} from "@lorsain/sim-core";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../..");
 
@@ -66,7 +71,7 @@ async function main() {
   }
 
   await updateWorldMetadata(db, (meta) => {
-    const next = { ...meta };
+    let next = { ...meta };
     if (!next.officialStartedAt) next.officialStartedAt = new Date().toISOString();
     if (next.worldInitialized !== true) next.worldInitialized = true;
     if (next.paused === true) next.paused = false;
@@ -78,6 +83,7 @@ async function main() {
       seed: args.seed,
       startedAt: new Date().toISOString(),
     };
+    next = ensureInjectedClock(next, new Date().toISOString());
     return next;
   });
 
