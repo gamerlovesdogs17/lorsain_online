@@ -1,7 +1,7 @@
 # Phase 8 — Completion report
 
 **RC evidence commit:** `7348f494b65f477d1aa1ac6404690d46189f721d`  
-**Final tip:** recorded after this documentation push on `origin/master`  
+**Final tip (`origin/master`):** `3df3a7c5937236b29af9eed32f9dc35e1dcdfe4a`  
 **Auto-deploy:** disabled  
 **Production world:** paused / `awaiting_launch`  
 **Phase 9:** not started  
