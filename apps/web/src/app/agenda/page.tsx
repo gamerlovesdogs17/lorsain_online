@@ -44,6 +44,10 @@ import {
   resolveAgendaRole,
   roleLabel,
 } from "@/lib/agenda-engagement";
+import {
+  AgendaDueItem,
+  agendaUrgencyFromFlags,
+} from "@/components/agenda/AgendaDueItem";
 
 export const dynamic = "force-dynamic";
 
@@ -482,20 +486,14 @@ export default async function AgendaPage() {
     return (
       <ul className="lo-agenda-list">
         {list.map((item, i) => (
-          <li
+          <AgendaDueItem
             key={`${item.kind}-${item.title}-${i}`}
-            className={item.urgent ? "lo-agenda-item is-urgent" : "lo-agenda-item"}
-          >
-            <span className="lo-agenda-kind">{item.kind}</span>
-            {item.href ? (
-              <Link href={item.href} className="lo-agenda-title">
-                {item.title}
-              </Link>
-            ) : (
-              <span className="lo-agenda-title">{item.title}</span>
-            )}
-            <span className="lo-agenda-detail">{item.detail}</span>
-          </li>
+            kind={item.kind}
+            title={item.title}
+            detail={item.detail}
+            href={item.href}
+            urgency={agendaUrgencyFromFlags(item.urgent)}
+          />
         ))}
       </ul>
     );

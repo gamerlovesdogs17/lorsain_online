@@ -20,6 +20,8 @@
 | 2026-12-13 | `src/lib/nppAutonomy/v6/rules/careerLadder.ts` | `packages/sim-core/src/career-ladder.ts` | Career climb thresholds + pick senior step | Mapped to Terena office seniority; ambition 0–1 scale; no US primaries | Adapted |
 | 2026-12-13 | `src/lib/influence/*` (concept) | `packages/sim-core/src/influence-affinity.ts` | Affinity/trust clamps + interaction deltas | No AHD boost pricing; Postgres agent relationships | Adapted / conceptual |
 | 2026-12-13 | `scripts/sim/runWorld.ts` (pattern) | `scripts/sim/run-headless.mjs` + `processing-advance.ts` | Headless authoritative advance | Postgres + Lorsain processing ticks; localhost guard | Adapted pattern (Lorsain implementation) |
+| 2026-12-13 | `src/lib/nppAutonomy/tier1DecisionSchedule.ts` + `v6/rules/actionCadence.ts` | `packages/sim-core/src/npc-decision-tiers.ts` + `packages/db/src/services/npc-decision-schedule.ts` | Tiered / staggered NPC review budgets | Politician offices instead of country strategy; monthly pass wiring | Adapted |
+| 2026-12-13 | `src/components/sidebarWidgets/bodies/DueSoonBody.tsx` | `apps/web/src/components/agenda/AgendaDueItem.tsx` | Urgency stripe agenda rows | Lorsain Concept B tokens; no next-intl | Adapted |
 
 ### Notices preserved
 

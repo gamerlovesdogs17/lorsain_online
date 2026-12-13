@@ -9,6 +9,8 @@ import { requestNpcEndorsement } from "@lorsain/db/services/npc-endorsement-requ
 const Body = z.object({
   npcPoliticianId: z.string().uuid(),
   statement: z.string().trim().max(500).optional(),
+  context: z.enum(["general", "election", "leadership", "legislative"]).optional(),
+  electionId: z.string().uuid().optional(),
 });
 
 export async function POST(request: Request) {
@@ -29,6 +31,8 @@ export async function POST(request: Request) {
     npcPoliticianId: parsed.data.npcPoliticianId,
     accountId: account.id,
     statement: parsed.data.statement ?? null,
+    context: parsed.data.context,
+    electionId: parsed.data.electionId ?? null,
   });
 
   if (!result.ok) {

@@ -3,6 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+type EndorsementContext = "general" | "election" | "leadership" | "legislative";
+
 export function PoliticianActions({
   politicianId,
   slug,
@@ -16,14 +18,19 @@ export function PoliticianActions({
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const [endorseContext, setEndorseContext] = useState<EndorsementContext>("general");
 
   async function requestEndorsement() {
     setPending(true);
     setError(null);
+    setInfo(null);
     const res = await fetch("/api/commands/request-endorsement", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ npcPoliticianId: politicianId }),
+      body: JSON.stringify({
+        npcPoliticianId: politicianId,
+        context: endorseContext,
+      }),
     });
     setPending(false);
     const data = await res.json().catch(() => ({}));
@@ -126,14 +133,37 @@ export function PoliticianActions({
           Endorse
         </button>
         {isNpc ? (
-          <button
-            type="button"
-            className="lo-btn lo-btn-ghost"
-            disabled={pending}
-            onClick={() => requestEndorsement()}
-          >
-            Request their endorsement
-          </button>
+          <>
+            <label className="lo-muted" style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: "0.8rem" }}>
+              Request
+              <select
+                value={endorseContext}
+                disabled={pending}
+                onChange={(e) => setEndorseContext(e.target.value as EndorsementContext)}
+                aria-label="Endorsement context"
+                style={{
+                  border: "1px solid var(--color-border)",
+                  borderRadius: "var(--radius-sm)",
+                  padding: "6px 8px",
+                  background: "var(--color-bg-sunken)",
+                  color: "var(--color-text-primary)",
+                }}
+              >
+                <option value="general">general endorsement</option>
+                <option value="election">election endorsement</option>
+                <option value="leadership">leadership support</option>
+                <option value="legislative">legislative support</option>
+              </select>
+            </label>
+            <button
+              type="button"
+              className="lo-btn lo-btn-ghost"
+              disabled={pending}
+              onClick={() => requestEndorsement()}
+            >
+              Ask them
+            </button>
+          </>
         ) : null}
         <button type="button" className="lo-btn lo-btn-ghost" disabled={pending} onClick={() => endorse(true)}>
           Withdraw endorsement
