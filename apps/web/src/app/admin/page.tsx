@@ -69,6 +69,11 @@ export default async function AdminPage() {
           NPCs. Admins cannot invent election results or force-resolve contests via HTTP. Destructive
           actions require password confirmation.
         </p>
+        <p>
+          <a href="/admin/offices" className="lo-btn lo-btn-primary lo-btn-compact">
+            Political office management
+          </a>
+        </p>
       </div>
 
       <div className="lo-stat-row">

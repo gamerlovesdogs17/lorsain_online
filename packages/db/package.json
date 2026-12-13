@@ -19,6 +19,7 @@
     "./services/national-elections": "./src/services/national-assembly-elections.ts",
     "./services/admin": "./src/services/admin-authoritative.ts",
     "./services/admin-ops": "./src/services/admin-ops.ts",
+    "./services/admin-office-management": "./src/services/admin-office-management.ts",
     "./services/world-timing": "./src/services/world-timing-authoritative.ts",
     "./services/statistics-authoritative": "./src/services/statistics-authoritative.ts",
     "./services/operative-law": "./src/services/operative-law.ts",
