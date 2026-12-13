@@ -2,7 +2,7 @@
 
 **Fixture:** isolated `lorsain_phase62` (stamp `phase62_fixed`) on `:3011` when available.  
 **World:** `awaiting_launch` / paused — competitive ballots deferred by design.  
-**Tip at last audit pass:** post-`2cb320d` continuation (QA `:3011` / `lorsain_phase62`).
+**Tip at last audit pass:** post-bookmarks RC (QA `:3011` / `lorsain_phase62`; launch cert on `lorsain_phase8_launch`).
 
 Status key: pass · pass with friction · fail · blocked · deferred (rebuild)
 
@@ -35,6 +35,19 @@ Status key: pass · pass with friction · fail · blocked · deferred (rebuild)
 | Errors | None hard-blocking after create succeeded |
 | Improvements | Fixed preset reset, geography shares mapping, create navigation recovery |
 | Outcome | **pass with friction** (create succeeded; preset/shares/nav bugs found and fixed in code) |
+
+### J2r — Fresh register / create after P8-X11…X14 fixes
+
+| Field | Record |
+| --- | --- |
+| Starting account | New open registration `p8j2r_mira` |
+| Objective | Repeat full new-player create journey on corrected build |
+| Navigation | `/register` → `/agenda` → `/create` → Greater Luren → CR → journalist → Social democrat preset → manual labor +8 → Enter the arena → `/politicians/mira-rosten` → `/agenda` → `/parties/PARTY_CR` → Follow → `/bookmarks` |
+| Obstacles | None material |
+| Regression checks | Geography `Electorate shares: Darsen 100%`; preset filled 16/16; manual +8 stuck; no stuck Creating…; menu stable as Mira Rosten CR · Greater Luren; Following empty until Follow; first steps complete |
+| State changes | Account + politician Mira Rosten (CR, Greater Luren, unelected); server bookmark CR |
+| Errors | None |
+| Outcome | **pass** |
 
 ### J3 — Join Civic Reform and open leadership challenge
 
@@ -110,5 +123,6 @@ Status key: pass · pass with friction · fail · blocked · deferred (rebuild)
 
 - Post-rebuild: `/calendar`, `/politics/compare`, sectioned `/parties/PARTY_CR`, and help FAQ verified.
 - P8-X9 (party section RSC crash) found and fixed during rebuild verification.
-- J1, J3–J8 **pass**; J2 **pass with friction** after independent create journey.
-- Visual screenshot pack started under `docs/qa/phase8/screenshots/`.
+- J1, J2r, J3–J8 **pass**; original J2 remains **pass with friction** (defects fixed before J2r).
+- Bookmark isolation API verified with two accounts on the same browser origin.
+- Visual screenshot pack under `docs/qa/phase8/screenshots/` (incl. J2r agenda + bookmarks).

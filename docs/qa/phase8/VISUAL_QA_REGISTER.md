@@ -20,6 +20,11 @@
 | V8-11 | `/elections/polling` | light | desktop | Honest empty states when no polls | inspected |
 | V8-12 | Branding contact sheet | both | desktop | `docs/qa/phase8/branding-contact-sheet.html` | prepared |
 | V8-13 | Portrait initials a11y | both | desktop | Decorative portraits; accessible names without initials prefix | inspected |
+| V8-14 | `/agenda` J2r Mira | light | desktop | Auth menu stable; first steps complete; Following empty | inspected · screenshot |
+| V8-15 | `/bookmarks` Mira + CR follow | light | desktop | Account-scoped Following + device recent copy | inspected · screenshot |
+| V8-16 | `/notifications` Mira | light | desktop | Empty inbox state clear | inspected |
+| V8-17 | `/admin/offices` | light | desktop | Admin office tool (prior session) | inspected |
+| V8-18 | Branding contact sheet | both | desktop | Five concepts × sizes × light/dark × wordmark | prepared |
 
 ## Before / after notes
 
@@ -36,5 +41,7 @@
 - [x] Help FAQ
 - [x] Polling empty state (no published polls)
 - [x] Cabinet party share screenshot (`cabinet-party-share-light.png`)
-- [ ] Bookmarks + notifications screenshot
+- [x] Bookmarks following (`bookmarks-following-mira-light.png`)
+- [x] J2r agenda (`j2r-agenda-mira-light.png`)
+- [x] Notifications empty state (inspected; screenshot optional)
 - [ ] Skip-link visible on keyboard focus (behavior verified earlier; photo optional)

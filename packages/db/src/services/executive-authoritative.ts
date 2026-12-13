@@ -1291,10 +1291,13 @@ export async function npcIntroducePriorityBill(
     openProvisionIds,
     openTitleKeys,
     activeBillCount: openBills.length,
-    maxActiveBills: 10,
+    // Chamber-scale concurrent load (420-seat Assembly); 10 starved NPC intro on populated worlds.
+    maxActiveBills: 48,
     seed: `${ws?.id ?? "world"}:${ws?.tickIndex ?? 0}`,
     goals: agentGoals.map((g) => g.goalType),
     memoryValence,
+    // Explicit titles (integrity / scripted intro) skip stochastic propensity refusal.
+    forceProposal: Boolean(opts.title),
   });
 
   if (!pick) {

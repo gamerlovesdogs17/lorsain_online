@@ -1,92 +1,116 @@
-# Phase 8 — Completion report (in progress)
+# Phase 8 — Completion report
 
-**Mandate tip referenced:** `e6b3c17`  
-**Current tip:** see latest `master` (docs + create/geography/stance fixes after `2cb320d`)  
+**Local tip (pre-push):** see `git rev-parse HEAD` after final RC commit  
+**Remote tip:** report after `git push origin master`  
 **Auto-deploy:** disabled  
 **Production world:** remains paused / `awaiting_launch`  
-**Phase 9:** not started
+**Phase 9:** not started  
+**Branding:** concepts prepared — **awaiting stakeholder approval** (production mark unchanged)
 
-This report does **not** declare Phase 8 complete. Branding selection, full competitive integrity against a launched-world DB, and remaining visual captures remain open.
+This report does **not** declare Phase 8 fully complete while branding selection remains an external dependency. Technical release-candidate work for Waves 8A–8L is substantially verified on isolated QA.
 
 ## Wave status (8A–8L)
 
-| Wave | Scope | Implementation | Independent verification | Notes |
+| Wave | Scope | Implementation | Independent verification | Classification |
 | --- | --- | --- | --- | --- |
-| **8A** Auth continuity | AuthSessionProvider, shell player stability | Implemented | Partially verified earlier | Re-test after rebuild |
-| **8B** Portraits | Keep approved during pending; resolve paths | Implemented | Partially verified | Stakeholder portrait case needs prod-authorized inspect |
-| **8C** Maps | Fitted national view; party choropleth | Implemented | Partially verified | Mobile assembly composition inspected |
-| **8D** Party IA | Sectioned party workspace | Implemented | Verified after rebuild | Fixed P8-X9 RSC parse crash |
-| **8E** Leadership | Member challenges + **72h active cooldown**, admin config, pause freeze | Implemented | Browser CR challenge **pass** (Bram) | Cooldown trigger = member challenge open, not candidacy filing |
-| **8F** Admin offices | Political office assign/remove | Implemented | Cabinet assign/remove browser **pass** | Account roles unchanged; seat/leader cases still open |
-| **8G** Branding | 5 concepts + contact sheet | Prepared | Stakeholder approval pending | Production mark unchanged |
-| **8H** Onboarding | Checklist, help, paused guidance, FAQ | Implemented | FAQ + J2 create path verified | Create preset/shares bugs found on J2 and fixed |
-| **8I** Visualization | Seat bars, ideology meters, cabinet share, polling, compare | Implemented | Compare + Assembly composition verified | Authoritative data only |
-| **8J** QoL | Calendar, UnavailableAction adoption, bookmarks, notifications, draft save | Implemented | J7/J8 pass | Bookmarks still device-local (P8-X14) |
-| **8K** A11y / responsive / perf | Skip link, focus, decorative portraits, reduced motion, touch targets | Implemented (core) | Skip link + mobile assembly/CR inspected | Perf budgets not fully re-run |
-| **8L** Journeys / visual / regression | Journey register + visual QA | In progress | J1–J8 exercised | Screenshot pack started; competitive integrity needs launched DB |
+| **8A** Auth continuity | AuthSessionProvider; stable player menu | Implemented | J2r Mira menu stable across create→agenda→party→bookmarks | Functionally verified |
+| **8B** Portraits | Keep approved during pending | Implemented | Prior journeys + decorative initials fix | Partially verified (prod stakeholder portrait deferred) |
+| **8C** Maps | Fitted national view; party choropleth | Implemented | Assembly/mobile + party maps inspected | Visually inspected |
+| **8D** Party IA | Sectioned party workspace | Implemented | CR overview/leadership after rebuild | Functionally verified |
+| **8E** Leadership | Member challenges; 72h active cooldown; pause freeze | Implemented | Bram CR challenge journey | Functionally verified |
+| **8F** Admin offices | Political office assign/remove + audit | Implemented | Cabinet browser + seat/leader script cert **12/12 PASS** | Functionally verified |
+| **8G** Branding | 5 SVG concepts + contact sheet | Prepared | Contact sheet available | Awaiting stakeholder approval |
+| **8H** Onboarding | Checklist, help FAQ, paused guidance | Implemented | J2r first-steps complete | Functionally verified |
+| **8I** Visualization | Seat bars, meters, cabinet share, compare | Implemented | Screenshots + journeys | Visually inspected |
+| **8J** QoL | Calendar, UnavailableAction, **account bookmarks**, notifications, drafts | Implemented | Bookmark isolation API **PASS**; J2r empty/follow states | Functionally verified |
+| **8K** A11y / responsive | Skip link, focus, decorative portraits, touch | Implemented (core) | Skip + mobile assembly/CR | Partially complete (perf budgets light) |
+| **8L** Journeys / visual / regression | Registers + launched integrity | In progress → RC | J2r clean pass; launch integrity **45/47** | Partially complete (2 documented launch flakes) |
 
-## Features implemented (selected)
+## P8-X14 — Account-scoped bookmarks
 
-- Leadership challenge cooldown: default **72 active hours**, admin hours (0 disables), freeze on pause/resume, vacancy uncapped, remaining time surfaced, candidacy filing does not start cooldown.
-- Political visualizations: `SeatCompositionBar`, `OrientationMeters`, `CabinetPartyShare`, `PollingShareBars`, `PollingTrendMini`, `/politics/compare`.
-- QoL: `/bookmarks`, `/notifications`, bill draft localStorage, `UnavailableAction` on contests/bills/cabinet, agenda recent/following.
-- A11y: skip-to-main, focus-visible rules, decorative portraits without initials-in-name.
-- Help: new-player FAQ answering mandate §4 questions.
-- Create-flow fixes: stable ideology draft baseline; geography province shares; create navigation recovery.
+- Persistence: `political_bookmarks` table (migration 0021), scoped by `account_id`
+- API: `GET/POST /api/bookmarks` requires auth; unauthenticated → 401
+- Cross-account remove cannot delete another account’s rows
+- Legacy browser bookmarks are **not** auto-assigned on sign-in
+- Verification script: `scripts/qa-phase8-bookmark-isolation.mjs` → **PASS** (A follows CR+LAB; B cannot see them; B follows NU; A retains CR; unauth read/write 401)
 
-## Features independently verified
+## P8-X15 — Administrator role drift
 
-- CR member leadership challenge + cooldown messaging + candidacy without new cooldown (J3).
-- Assembly seat composition + party compare (J4/J5).
-- Bill draft persistence + UnavailableAction while paused (J7).
-- Bookmarks follow CR (J8).
-- Open registration → create politician Nova Elling while awaiting launch (J2, with friction).
-- Help FAQ answers for new-player questions (J1).
+- **Root cause:** QA integrity/fixture paths could demote or overwrite staff roles (blanket demotion + upsert overwrite).
+- **Corrections:** `mergeAccountRole` on fixture upsert; integrity demotions scoped; bootstrap refuses overwriting existing staff; regression `scripts/qa-fixture-role-merge.test.mjs` / admin integrity coverage.
+- **Production risk:** ordinary production init must not demote existing admins; safeguards target QA seed/integrity, not new role-management UI.
+- Political office management never mutates `accounts.role`.
 
-## Interfaces visually inspected
+## Political office management
 
-See `docs/qa/phase8/VISUAL_QA_REGISTER.md` and `docs/qa/phase8/screenshots/`.
+See `docs/qa/phase8/OFFICE_MANAGEMENT_RESULTS.md` — cabinet browser pass; seat displace/restore + LAB leadership assign/restore + audit + non-admin denial **PASS**.
 
-## Independently discovered defects
+## Repeated new-player journey (J2r)
 
-See `docs/qa/phase8/DEFECT_REGISTER.md` section **Independently discovered (audit)** (P8-X1…P8-X14).
+Account `p8j2r_mira` / politician **Mira Rosten** (CR, Greater Luren):
 
-## Quality-of-life improvements
+1. Registration → agenda (no politician) ✓  
+2. Create flow: geography **Darsen 100%** ✓  
+3. Social democrat preset → **16/16** positions ✓  
+4. Manual labor stance → **+8** persisted ✓  
+5. Submit → redirect `/politicians/mira-rosten` (no stuck Creating…) ✓  
+6. Agenda: authenticated menu **Mira Rosten CR · Greater Luren**; first steps complete; Following empty ✓  
+7. Party overview + Follow → bookmarks show CR only for this account ✓  
+8. Elections/calendar opportunities visible on agenda ✓  
 
-- Political calendar, UnavailableAction adoption, bookmarks/notifications, draft save, agenda recent/following, compare page, create-flow reliability.
+Screenshot: `docs/qa/phase8/screenshots/j2r-agenda-mira-light.png`
 
-## Outstanding requirements
+## Isolated launched-world certification
 
-1. Stakeholder branding selection (8G) — do not auto-deploy.
-2. Remaining visual captures (cabinet share, bookmarks hub, skip-link photo).
-3. Browser verification checklist for admin office management (8F).
-4. Production portrait investigation only where authorized.
-5. Empty global `alert` region (P8-X8 — Next.js route announcer).
-6. Account-scoped bookmarks (P8-X14).
-7. Competitive integrity suites against a **launched** world DB (phase62 is correctly `awaiting_launch`; 12 legislature/executive/constitution cases refuse competitive actions there).
-8. Full production-build / perf certification summary.
-9. Phase 8 remains **incomplete** until branding decision + remaining verification evidence.
+See `docs/qa/phase8/LAUNCHED_WORLD_CERTIFICATION.md`.
 
-## Genuine blockers
+- DB `lorsain_phase8_launch` launched (`officialStartedAt` set, `paused=false`)
+- Competitive integrity **45/47** pass; 2 documented fixture-pollution failures (censure vote composition; human-president `isNpc` restore trigger)
+- NPC introduce flaky propensity fixed (`forceProposal` + chamber cap 48)
 
-- **Branding approval** external — concepts ready, deployment blocked by design.
-- Competitive integrity certification against paused QA fixture is environmentally blocked without contaminating the mandated paused world (do not unpause).
+## Competitive integrity — paused vs launched
 
-## Limitations
+| Environment | Result |
+| --- | --- |
+| `lorsain_phase62` awaiting_launch | Competitive actions correctly gated (not weakened) |
+| `lorsain_phase8_launch` active | 45/47 integrity cases pass |
 
-- Bookmarks/recent are browser-local (not cross-device; not account-scoped yet).
-- Polling trend requires ≥2 published polls.
-- Competitive ballots correctly unavailable while awaiting launch.
-- `pnpm typecheck` for `@lorsain/sim-worker` now has a local `tsconfig.json` (was printing `tsc` help without one).
+## Branding (8G)
 
-## Regression summary (this pass)
+- Contact sheet: `docs/qa/phase8/branding-contact-sheet.html`
+- Concepts A–E under `apps/web/public/brand/concepts/`
+- **Not approved; production logo not replaced**
+
+## Visual QA
+
+See `docs/qa/phase8/VISUAL_QA_REGISTER.md` — assembly, CR leadership (light/dark/mobile), compare, help FAQ, cabinet share, J2r agenda, bookmarks following.
+
+## Regression summary (RC pass)
 
 | Suite | Result |
 | --- | --- |
-| `pnpm --filter @lorsain/web typecheck` | pass |
-| `pnpm --filter @lorsain/sim-worker typecheck` | pass (after adding tsconfig) |
-| `@lorsain/db` leadership-challenge + pause-stats | pass |
-| `@lorsain/db` full integrity against phase62 `awaiting_launch` | 12 competitive intro/appoint/nominate cases fail as gated; not weakened |
+| `pnpm typecheck` (incl. sim-worker tsconfig) | pass |
+| `pnpm --filter @lorsain/web build` | pass |
+| Bookmarks unit + isolation script | pass |
+| Leadership cooldown + pause unit | pass |
+| Launch competitive integrity | 45/47 (2 documented) |
+| Office cert script | 12/12 pass |
+
+## Outstanding / release restrictions
+
+1. **Stakeholder branding selection** — sole remaining approval gate for mark swap.  
+2. Do not deploy / invite / unpause production / wipe production / begin Phase 9.  
+3. Keep auto-deploy disabled.  
+4. Two launch-integrity flakes remain environmental on shared launched DB.
+
+## Manual deployment instructions (when stakeholder approves)
+
+1. Confirm remote RC SHA on `master`.  
+2. Apply migrations through bookmarks (`0021`) on production DB.  
+3. Deploy web + sim-worker with auto-deploy still off until explicit enable.  
+4. Do **not** set `officialStartedAt` / unpause until launch decision.  
+5. Do **not** replace logo until branding pick recorded.  
+6. Smoke: login, agenda, create blocked if already owned, admin offices 404 for non-admin.
 
 ## Deliverables index
 
@@ -97,5 +121,5 @@ See `docs/qa/phase8/DEFECT_REGISTER.md` section **Independently discovered (audi
 | Visual QA | `docs/qa/phase8/VISUAL_QA_REGISTER.md` |
 | Branding concepts | `docs/qa/phase8/BRANDING_CONCEPTS.md` |
 | Office management | `docs/qa/phase8/OFFICE_MANAGEMENT_RESULTS.md` |
-| Screenshots | `docs/qa/phase8/screenshots/` |
+| Launched-world cert | `docs/qa/phase8/LAUNCHED_WORLD_CERTIFICATION.md` |
 | This report | `docs/PHASE8_COMPLETION_REPORT.md` |

@@ -48,4 +48,25 @@ describe("chooseNpcIntroduce", () => {
     }
     expect(hit).toBeGreaterThan(0);
   });
+
+  it("forceProposal bypasses propensity refusal", () => {
+    const pick = chooseNpcIntroduce({
+      politicianId: "pol-force",
+      ideology: { economic: 0, social: 0, authority: 0 },
+      ambition: 0,
+      legislationSkill: 0,
+      issueSalience: {},
+      partyPlatformIssueIds: [],
+      governingAgendaIssueIds: [],
+      currentProvisionOptions: {},
+      openProvisionIds: new Set(),
+      openTitleKeys: new Set(),
+      activeBillCount: 0,
+      maxActiveBills: 48,
+      seed: "force-seed",
+      forceProposal: true,
+    });
+    expect(pick).not.toBeNull();
+    expect(pick?.provisionId).toBeTruthy();
+  });
 });

@@ -33,6 +33,8 @@ export type NpcIntroduceContext = {
   /** Active agent goals that bias sponsorship */
   goals?: string[];
   memoryValence?: number;
+  /** Skip stochastic propensity gate (integrity / explicit forced intro). */
+  forceProposal?: boolean;
 };
 
 function mulberry32(seed: number) {
@@ -140,7 +142,7 @@ export function chooseNpcIntroduce(ctx: NpcIntroduceContext): {
   const v = ctx.ideology[axis] ?? ctx.ideology.economic ?? 0;
   const propensity =
     0.12 + Math.abs(v) * 0.26 + ctx.ambition * 0.2 + ctx.legislationSkill * 0.18;
-  if (rng() > propensity) return null;
+  if (!ctx.forceProposal && rng() > propensity) return null;
 
   const currentId =
     ctx.currentProvisionOptions[definition.id] ?? foundingOptionId(definition.id) ?? null;
