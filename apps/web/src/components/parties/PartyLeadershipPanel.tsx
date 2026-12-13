@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { formatCooldownRemaining } from "@lorsain/content/leadership-challenge";
 
 type Member = { id: string; fullName: string; role: string; isNpc: boolean };
 
@@ -12,6 +13,8 @@ export function PartyLeadershipPanel({
   nominationLabel,
   challengeCopy,
   memberChallengeAllowed,
+  cooldownRemainingMs = 0,
+  cooldownHoursConfigured = 72,
 }: {
   partyId: string;
   myRole: string | null;
@@ -19,6 +22,9 @@ export function PartyLeadershipPanel({
   nominationLabel: string;
   challengeCopy: string;
   memberChallengeAllowed: boolean;
+  /** Active-time remaining before another member challenge may open. */
+  cooldownRemainingMs?: number;
+  cooldownHoursConfigured?: number;
 }) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
@@ -28,7 +34,9 @@ export function PartyLeadershipPanel({
   const isMember = Boolean(myRole);
   const hasLeader = members.some((m) => m.role === "leader");
   const canCallAsLeader = isLeader;
-  const canChallengeAsMember = isMember && memberChallengeAllowed && hasLeader;
+  const cooldownActive =
+    memberChallengeAllowed && !isLeader && cooldownHoursConfigured > 0 && cooldownRemainingMs > 0;
+  const canChallengeAsMember = isMember && memberChallengeAllowed && hasLeader && !cooldownActive;
   const canOpenVacancy = isMember && !hasLeader;
 
   async function setRole(targetPoliticianId: string, role: string) {
@@ -88,6 +96,12 @@ export function PartyLeadershipPanel({
           {note}
         </p>
       ) : null}
+      {cooldownActive ? (
+        <p className="lo-muted" role="status" style={{ margin: "0 0 12px" }}>
+          Member challenge cooldown: about {formatCooldownRemaining(cooldownRemainingMs)} remaining.
+          Vacancy contests (if leadership becomes empty) are not blocked. Paused time does not count.
+        </p>
+      ) : null}
       {isLeader ? (
         <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 8 }}>
           {members
@@ -138,6 +152,11 @@ export function PartyLeadershipPanel({
             {canCallAsLeader ? "Call leadership election" : "Challenge current leader"}
           </button>
         ) : null}
+        {isMember && memberChallengeAllowed && hasLeader && cooldownActive ? (
+          <button type="button" className="lo-btn lo-btn-ghost" disabled>
+            Challenge on cooldown
+          </button>
+        ) : null}
       </div>
 
       {!isMember ? (
@@ -145,7 +164,7 @@ export function PartyLeadershipPanel({
           You are not a member of this party, so leadership contests are unavailable.
         </p>
       ) : null}
-      {isMember && hasLeader && !canChallengeAsMember && !canCallAsLeader ? (
+      {isMember && hasLeader && !canChallengeAsMember && !canCallAsLeader && !cooldownActive ? (
         <p style={{ margin: "8px 0 0", fontSize: "0.78rem", color: "var(--color-text-muted)" }}>
           Under this party&apos;s rules, only the sitting leader can call a leadership election while
           the office is occupied.
@@ -153,7 +172,8 @@ export function PartyLeadershipPanel({
       ) : null}
       <p style={{ margin: "8px 0 0", fontSize: "0.78rem", color: "var(--color-text-muted)" }}>
         Preparing a contest (opening filing) is allowed while the world awaits launch or is paused.
-        Casting ballots and resolving contests remain blocked until the world is running.
+        Casting ballots and resolving contests remain blocked until the world is running. Filing a
+        candidacy in an already-open contest does not start a new challenge cooldown.
       </p>
     </div>
   );

@@ -29,9 +29,11 @@ import {
 import { getPartyById } from "@lorsain/content/parties";
 import { getNominationRule, isJoinableParty, roleHasPermission } from "@lorsain/content/party-rules";
 import {
+  LEADERSHIP_CHALLENGE_COOLDOWN_HOURS_DEFAULT,
   leadershipChallengeEligibilityCopy,
   membersMayChallengeLeadership,
 } from "@lorsain/content/leadership-challenge";
+import { getMemberChallengeCooldownStatus } from "@lorsain/db/services/leadership-challenge-cooldown";
 import { initialsFromName } from "@/lib/slug";
 import { partyAssetUrl } from "@/lib/party-images";
 import { PartyRepresentationMap } from "@/components/parties/PartyRepresentationMap";
@@ -134,6 +136,15 @@ export default async function PartyDetailPage({ params, searchParams }: Props) {
     if (!row.constituencyId) continue;
     seatsByConstituency[row.constituencyId] = (seatsByConstituency[row.constituencyId] ?? 0) + 1;
   }
+
+  const challengeCooldown = joinable
+    ? await getMemberChallengeCooldownStatus(db, party.id)
+    : {
+        hoursConfigured: LEADERSHIP_CHALLENGE_COOLDOWN_HOURS_DEFAULT,
+        remainingMs: 0,
+        disabled: false,
+        blocked: false,
+      };
 
   return (
     <GameShell gameDateLabel={await getLiveGameDateLabel()} player={shellPlayer}>
@@ -288,10 +299,12 @@ export default async function PartyDetailPage({ params, searchParams }: Props) {
                 nominationLabel={nomination?.label ?? "Not set"}
                 challengeCopy={
                   canon
-                    ? leadershipChallengeEligibilityCopy(canon)
+                    ? leadershipChallengeEligibilityCopy(canon, challengeCooldown.hoursConfigured)
                     : "Leadership contest rules follow this party's constitution."
                 }
                 memberChallengeAllowed={canon ? membersMayChallengeLeadership(canon) : false}
+                cooldownRemainingMs={challengeCooldown.remainingMs}
+                cooldownHoursConfigured={challengeCooldown.hoursConfigured}
               />
             ) : null}
             {joinable ? (

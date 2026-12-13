@@ -368,6 +368,10 @@ export async function pauseWorldAuthoritative(
     meta.pausedAt = new Date(now).toISOString();
     meta.pauseReason = opts.reason.trim();
     meta.deadlineFreeze = freeze;
+    const { freezeLeadershipChallengeCooldownsInMeta } = await import(
+      "./leadership-challenge-cooldown"
+    );
+    Object.assign(meta, freezeLeadershipChallengeCooldownsInMeta(meta, now));
 
     await tx.update(worldState).set({ metadata: meta }).where(eq(worldState.id, row.id));
     await tx.insert(auditLog).values({
@@ -466,6 +470,10 @@ export async function resumeWorld(
     meta.pausedAt = null;
     meta.pauseReason = null;
     meta.deadlineFreeze = {};
+    const { resumeLeadershipChallengeCooldownsInMeta } = await import(
+      "./leadership-challenge-cooldown"
+    );
+    Object.assign(meta, resumeLeadershipChallengeCooldownsInMeta(meta, now));
 
     await tx.update(worldState).set({ metadata: meta }).where(eq(worldState.id, row.id));
     await tx.insert(auditLog).values({

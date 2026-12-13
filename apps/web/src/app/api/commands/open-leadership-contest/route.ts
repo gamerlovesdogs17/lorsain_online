@@ -1,11 +1,15 @@
 import { NextResponse } from "next/server";
-import { and, desc, eq, isNull, gte } from "@lorsain/db/drizzle";
+import { and, eq, isNull } from "@lorsain/db/drizzle";
 import { z } from "zod";
 import { auditLog, parties, partyLeadershipContests, partyMemberships } from "@lorsain/db/schema";
 import {
-  LEADERSHIP_CHALLENGE_COOLDOWN_DAYS,
+  formatCooldownRemaining,
   membersMayChallengeLeadershipByCanonId,
 } from "@lorsain/content/leadership-challenge";
+import {
+  getMemberChallengeCooldownStatus,
+  startMemberChallengeCooldown,
+} from "@lorsain/db/services/leadership-challenge-cooldown";
 import { getCurrentAccount } from "@/lib/auth-session";
 import { rejectIfSuspended } from "@/lib/account-gates";
 import { getOwnedPolitician } from "@/lib/owned-politician";
@@ -72,6 +76,7 @@ export async function POST(request: Request) {
   const reason = parsed.data.reason;
   const hasLeader = Boolean(leaders[0]);
   const memberChallengeAllowed = membersMayChallengeLeadershipByCanonId(party.canonId);
+  let usedMemberChallengePath = false;
 
   if (reason === "vacancy") {
     if (hasLeader) {
@@ -96,7 +101,18 @@ export async function POST(request: Request) {
     ).ok;
 
     if (reason === "challenge" && memberChallengeAllowed && !hasCallPerm) {
-      // Ordinary member challenge path — cooldown below.
+      usedMemberChallengePath = true;
+      const cd = await getMemberChallengeCooldownStatus(db, parsed.data.partyId);
+      if (cd.blocked) {
+        return NextResponse.json(
+          {
+            error: `A member leadership challenge is on cooldown. About ${formatCooldownRemaining(cd.remainingMs)} remaining (paused time does not count).`,
+            remainingMs: cd.remainingMs,
+            cooldownHours: cd.hoursConfigured,
+          },
+          { status: 429 },
+        );
+      }
     } else if (!hasCallPerm) {
       return NextResponse.json(
         {
@@ -105,32 +121,6 @@ export async function POST(request: Request) {
         },
         { status: 403 },
       );
-    }
-
-    if (reason === "challenge" && memberChallengeAllowed && !hasCallPerm) {
-      const cooldownStart = new Date(
-        Date.now() - LEADERSHIP_CHALLENGE_COOLDOWN_DAYS * 24 * 60 * 60 * 1000,
-      );
-      const recent = await db
-        .select({ id: partyLeadershipContests.id, openedAt: partyLeadershipContests.openedAt })
-        .from(partyLeadershipContests)
-        .where(
-          and(
-            eq(partyLeadershipContests.partyId, parsed.data.partyId),
-            eq(partyLeadershipContests.reason, "challenge"),
-            gte(partyLeadershipContests.openedAt, cooldownStart),
-          ),
-        )
-        .orderBy(desc(partyLeadershipContests.openedAt))
-        .limit(1);
-      if (recent[0]) {
-        return NextResponse.json(
-          {
-            error: `A leadership challenge was already opened recently. Wait ${LEADERSHIP_CHALLENGE_COOLDOWN_DAYS} days between member challenges for the same party.`,
-          },
-          { status: 429 },
-        );
-      }
     }
   }
 
@@ -158,6 +148,10 @@ export async function POST(request: Request) {
     })
     .returning({ id: partyLeadershipContests.id });
 
+  if (usedMemberChallengePath) {
+    await startMemberChallengeCooldown(db, parsed.data.partyId);
+  }
+
   await db.insert(auditLog).values({
     eventType: "leadership_contest_opened",
     actorAccountId: account.id,
@@ -166,7 +160,7 @@ export async function POST(request: Request) {
     payload: {
       contestId: inserted[0]?.id,
       reason,
-      memberChallenge: reason === "challenge" && memberChallengeAllowed,
+      memberChallenge: usedMemberChallengePath,
       partyCanonId: party.canonId,
     },
   });

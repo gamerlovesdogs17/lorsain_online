@@ -8,6 +8,7 @@ type UxSettings = {
   relocationPenaltyStrength: number;
   personalIdeologyChangePenaltyEnabled: boolean;
   partyPlatformChangePenaltyEnabled: boolean;
+  leadershipChallengeCooldownHours: number;
 };
 
 export function AdminUxSettings() {
@@ -157,6 +158,33 @@ export function AdminUxSettings() {
           Enable party platform change penalties (off by default — authorized editors may update
           platforms freely)
         </span>
+      </label>
+
+      <hr style={{ border: 0, borderTop: "1px solid var(--color-border)", margin: "16px 0" }} />
+      <h3 style={{ fontSize: "0.95rem", margin: "0 0 8px" }}>Leadership challenge cooldown</h3>
+      <p className="lo-field-hint" style={{ marginTop: 0 }}>
+        Active real-world hours between member-initiated challenges for the same party. Default 72
+        (about three in-game months). Set to 0 to disable. Vacancy contests are never cooled down.
+        Cooldown progression freezes while the world is paused or awaiting launch.
+      </p>
+      <label className="lo-field">
+        <span>
+          Cooldown hours ({settings.leadershipChallengeCooldownHours === 0 ? "disabled" : settings.leadershipChallengeCooldownHours})
+        </span>
+        <input
+          type="number"
+          className="lo-input"
+          min={0}
+          max={720}
+          step={1}
+          value={settings.leadershipChallengeCooldownHours}
+          onChange={(e) =>
+            setSettings({
+              ...settings,
+              leadershipChallengeCooldownHours: Number(e.target.value),
+            })
+          }
+        />
       </label>
 
       <div style={{ display: "flex", gap: 8, marginTop: 12 }}>

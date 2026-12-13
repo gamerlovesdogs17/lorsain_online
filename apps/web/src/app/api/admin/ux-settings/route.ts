@@ -3,6 +3,10 @@ import { getDb } from "@/lib/db";
 import { requireAdminPasswordConfirm, requireAdminRequest, adminFail } from "@/lib/admin-api";
 import { readMeta, updateWorldMetadata } from "@lorsain/db/services/world-metadata";
 import { worldState } from "@lorsain/db/schema";
+import {
+  LEADERSHIP_CHALLENGE_COOLDOWN_HOURS_DEFAULT,
+  normalizeLeadershipChallengeCooldownHours,
+} from "@lorsain/content/leadership-challenge";
 
 type UxSettings = {
   portraitPublishMode: "require_approval" | "publish_immediate";
@@ -19,6 +23,11 @@ type UxSettings = {
    * Missing metadata → disabled.
    */
   partyPlatformChangePenaltyEnabled: boolean;
+  /**
+   * Active real-world hours between member-initiated leadership challenges.
+   * 0 disables the cooldown. Default 72. Frozen while the world is paused.
+   */
+  leadershipChallengeCooldownHours: number;
 };
 
 function clampStrength(raw: unknown): number {
@@ -36,6 +45,12 @@ function fromMeta(meta: Record<string, unknown>): UxSettings {
     // Explicit true only — missing/legacy DBs default to disabled
     personalIdeologyChangePenaltyEnabled: meta.personalIdeologyChangePenaltyEnabled === true,
     partyPlatformChangePenaltyEnabled: meta.partyPlatformChangePenaltyEnabled === true,
+    leadershipChallengeCooldownHours: Object.prototype.hasOwnProperty.call(
+      meta,
+      "leadershipChallengeCooldownHours",
+    )
+      ? normalizeLeadershipChallengeCooldownHours(meta.leadershipChallengeCooldownHours)
+      : LEADERSHIP_CHALLENGE_COOLDOWN_HOURS_DEFAULT,
   };
 }
 
@@ -70,6 +85,9 @@ export async function POST(request: Request) {
   const relocationPenaltyStrength = clampStrength(body.relocationPenaltyStrength);
   const personalIdeologyChangePenaltyEnabled = body.personalIdeologyChangePenaltyEnabled === true;
   const partyPlatformChangePenaltyEnabled = body.partyPlatformChangePenaltyEnabled === true;
+  const leadershipChallengeCooldownHours = normalizeLeadershipChallengeCooldownHours(
+    body.leadershipChallengeCooldownHours,
+  );
 
   try {
     const result = await updateWorldMetadata(getDb(), (meta) => ({
@@ -79,6 +97,7 @@ export async function POST(request: Request) {
       relocationPenaltyStrength,
       personalIdeologyChangePenaltyEnabled,
       partyPlatformChangePenaltyEnabled,
+      leadershipChallengeCooldownHours,
     }));
     if (!result.ok) {
       return NextResponse.json({ error: result.error }, { status: 500 });
