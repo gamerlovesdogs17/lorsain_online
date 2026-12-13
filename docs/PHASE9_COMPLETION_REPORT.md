@@ -16,7 +16,8 @@
 | Shared processing-advance + headless runner | **Implemented** |
 | NPC autonomy + career ladder rules | **Implemented** (wired into monthly pass) |
 | Influence affinity rules | **Implemented** |
-| Agenda / visual Tier-1 polish | Not started |
+| Agenda / engagement hub | **Role-adaptive opportunities + action strip** |
+| Visual Tier-1 polish | Not started |
 | Long-horizon balance certification | Not started |
 | Implementation waves 9B–9M remainder | Not started |
 

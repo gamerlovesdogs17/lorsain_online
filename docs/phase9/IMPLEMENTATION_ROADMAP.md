@@ -9,7 +9,7 @@
 | --- | --- | --- |
 | 9A | Exhaustive comparative audit | **Research complete enough to implement; living docs** |
 | 9B | Visual / UI benchmarking | Planned |
-| 9C | Gameplay loop / engagement | Planned |
+| 9C | Gameplay loop / engagement | **Agenda hub underway** |
 | 9D | NPC intelligence | **Underway** (autonomy + career intents) |
 | 9E | Relationships / influence | **Underway** (affinity rules on existing tables) |
 | 9F | Career progression | Underway (intent layer) |
@@ -27,9 +27,10 @@
 2. ~~Scaffold headless runner + shared processing advance~~
 3. ~~NPC autonomy config + career intent in monthly pass~~
 4. Deepen relationship negotiation UX + public signals on politician pages
-5. Rebuild agenda “what happened / what to do”
+5. ~~Rebuild agenda “what happened / what to do”~~ (first pass)
 6. Port selected chart/widget primitives under Lorsain tokens (Concept B retained)
 7. Run multi-month headless balance on `lorsain_phase9_sim`
+8. Deepen NPC candidacy filing from career intents
 
 ## Explicit non-goals this sprint
 
