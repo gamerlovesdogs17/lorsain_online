@@ -509,6 +509,11 @@ export type NpcBallotContext = {
   memoryValence?: number;
   partyLoyalty?: number;
   ambition?: number;
+  /**
+   * Loyal-opposition lean (typically negative) on government-sponsored bills.
+   * From AHD oppositionBehavior — does not replace ideology.
+   */
+  oppositionBias?: number;
 };
 
 /** Dimension-aware NPC vote — ideology first, then goals/relationships/memories. */
@@ -565,6 +570,9 @@ export function npcEvaluateProvisions(opts: {
     }
     // Memories of human allies / rivals nudge without overriding ideology
     score += Math.max(-0.2, Math.min(0.2, (agent.memoryValence ?? 0) * 0.08));
+    if (typeof agent.oppositionBias === "number" && agent.oppositionBias !== 0) {
+      score += agent.oppositionBias;
+    }
     if ((agent.ambition ?? 0.5) > 0.7 && opts.whip == null) {
       // Ambitious free agents amplify their ideological conviction
       score *= 1.08;
@@ -590,6 +598,30 @@ export async function applyNpcBallots(db: Database, voteId: string) {
     .where(and(eq(billVersions.billId, vote.billId), eq(billVersions.version, vote.billVersion)))
     .limit(1);
   const provisions = ((ver[0]?.provisions ?? bill?.provisions) ?? []) as PolicyProvision[];
+
+  // Sponsor party for loyal-opposition bias (AHD oppositionBehavior adaptation)
+  let sponsorPartyId: string | null = null;
+  let governingPartyId: string | null = null;
+  let oppositionPartyId: string | null = null;
+  if (bill?.introducedBy) {
+    const [sp] = await db
+      .select({ partyId: partyMemberships.partyId })
+      .from(partyMemberships)
+      .where(
+        and(eq(partyMemberships.politicianId, bill.introducedBy), isNull(partyMemberships.leftAt)),
+      )
+      .limit(1);
+    sponsorPartyId = sp?.partyId ?? null;
+  }
+  {
+    const [wsRow] = await db.select({ metadata: worldState.metadata }).from(worldState).limit(1);
+    const meta = wsRow?.metadata;
+    if (meta && typeof meta === "object") {
+      const m = meta as Record<string, unknown>;
+      if (typeof m.governingPartyId === "string") governingPartyId = m.governingPartyId;
+      if (typeof m.oppositionPartyId === "string") oppositionPartyId = m.oppositionPartyId;
+    }
+  }
 
   const members = await db
     .select({
@@ -670,6 +702,14 @@ export async function applyNpcBallots(db: Database, voteId: string) {
       m.politicianId,
       vote.billId,
     );
+    const { computeOppositionVoteBias } = await import("@lorsain/sim-core");
+    const oppositionBias = computeOppositionVoteBias({
+      voterPartyId: mem[0]?.partyId,
+      sponsorPartyId,
+      governingPartyId,
+      oppositionPartyId,
+      loyalty: profile ? Number(profile.partyLoyalty) : 0.55,
+    });
 
     const choice = npcEvaluateProvisions({
       ideology,
@@ -682,6 +722,7 @@ export async function applyNpcBallots(db: Database, voteId: string) {
         memoryValence,
         partyLoyalty: profile ? Number(profile.partyLoyalty) : undefined,
         ambition: profile ? Number(profile.ambition) : undefined,
+        oppositionBias,
       },
     });
     await db.insert(legislativeBallots).values({

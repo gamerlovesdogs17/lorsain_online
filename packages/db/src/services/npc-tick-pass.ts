@@ -32,6 +32,7 @@ import {
 } from "../schema";
 import { claimNpcDecisionSlot } from "./npc-decision-claims";
 import { refreshGoverningAgenda } from "./government-agenda-authoritative";
+import { refreshOppositionAgenda } from "./opposition-agenda-authoritative";
 import { politicalCalendarActive } from "./monthly-political-ledger";
 import { updateWorldMetadata } from "./world-metadata";
 
@@ -95,10 +96,12 @@ export async function runProcessingTickNpcPass(
   let government = 0;
   let ministerial = 0;
 
-  // --- Government agenda refresh ---
+  // --- Government + opposition agenda refresh ---
   if (autonomyAllows(autonomy, "legislative") || autonomyAllows(autonomy, "career")) {
     const g = await refreshGoverningAgenda(db, { tickIndex: tick });
     if (g.agenda) government += 1;
+    const o = await refreshOppositionAgenda(db, { tickIndex: tick });
+    if (o.agenda) government += 1;
   }
 
   // --- Immediate: presidential NPC review of awaiting bills ---

@@ -125,6 +125,13 @@ export {
   type InterestGroupCategory,
 } from "./interest-groups";
 export {
+  OPPOSITION_BIAS_BASE,
+  identifyOppositionParty,
+  computeOppositionVoteBias,
+  computeOppositionAgenda,
+  type OppositionParty,
+} from "./opposition-behavior";
+export {
   HEMICYCLE_ROWS,
   HEMICYCLE_PARTY_ORDER,
   buildSeatDots,

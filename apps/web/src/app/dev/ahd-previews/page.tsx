@@ -96,6 +96,37 @@ export default function AhdFixturePreviewsPage() {
         </ul>
       </section>
 
+      <section className="lo-card" style={{ marginTop: 16 }}>
+        <p className="lo-eyebrow">Government &amp; opposition (fixture)</p>
+        <h2 style={{ margin: "0 0 8px", fontFamily: "var(--font-serif)", fontSize: "1.15rem" }}>
+          Competing agendas
+        </h2>
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
+            gap: 16,
+          }}
+        >
+          <div>
+            <strong>Government · Labour</strong>
+            <ul className="lo-muted" style={{ margin: "8px 0 0", paddingLeft: 18 }}>
+              <li>Raise welfare</li>
+              <li>Raise labor protections</li>
+              <li>Raise climate ambition</li>
+            </ul>
+          </div>
+          <div>
+            <strong>Opposition · National Unity</strong>
+            <ul className="lo-muted" style={{ margin: "8px 0 0", paddingLeft: 18 }}>
+              <li>Lower welfare growth</li>
+              <li>Lower labor burdens</li>
+              <li>Hold climate pace</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
       <section className="lo-card lo-influence-panel" style={{ marginTop: 16 }}>
         <header className="lo-influence-panel-head">
           <div>

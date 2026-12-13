@@ -48,7 +48,8 @@
     "./services/government-agenda-authoritative": "./src/services/government-agenda-authoritative.ts",
     "./services/npc-tick-pass": "./src/services/npc-tick-pass.ts",
     "./services/ministerial-directives-authoritative": "./src/services/ministerial-directives-authoritative.ts",
-    "./services/political-organizing-authoritative": "./src/services/political-organizing-authoritative.ts"
+    "./services/political-organizing-authoritative": "./src/services/political-organizing-authoritative.ts",
+    "./services/opposition-agenda-authoritative": "./src/services/opposition-agenda-authoritative.ts"
   },
   "scripts": {
     "generate": "drizzle-kit generate",

@@ -18,8 +18,8 @@
 | 9F | Political actions | **Partial** | Endorsement/commitment/ministerial AP costs |
 | 9G | Campaigns | **Partial** | Differentiated costs, desk UI, **NPC tick campaign actions** affecting electorate |
 | 9H | Party / caucus | **Research** | Still thin |
-| 9I | Government / ministers | **Partial** | Governing agenda + catalogue ministerial directives |
-| 9J | News | **Partial** | Prior NPC news; significance composer TBD |
+| 9I | Government / ministers | **Partial** | Governing agenda + **opposition counter-agenda/vote bias** + ministerial directives |
+| 9J | News | **Partial** | Expanded event types (opposition, organizing, commitments); full significance composer TBD |
 | 9K | Interest groups | **Scaffold** | Selective catalogue + alignment/endorse rules (`interest-groups.ts`); no org runtime yet |
 | 9L | Headless | **Partial** | Injected clock + tick NPC pass on shared advance; long runs TBD |
 | 9M | Multiplayer cert | **Not started** | |

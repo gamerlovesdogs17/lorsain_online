@@ -17,6 +17,7 @@ const INTERESTING = new Set([
   "election.resolved",
   "endorsement_created",
   "npc.endorsement",
+  "npc.commitment_request",
   "faction_joined",
   "statement_published",
   "leadership_contest_resolved",
@@ -24,10 +25,14 @@ const INTERESTING = new Set([
   "legislature.bill_introduced",
   "legislature.bill_enacted",
   "executive.minister_appointed",
+  "executive.ministerial_directive",
   "party.leadership_changed",
   "constitution.amendment_enacted",
   "candidacy.filed",
   "npc.career_filing",
+  "political.organizing",
+  "government.agenda_refreshed",
+  "opposition.agenda_refreshed",
 ]);
 
 function asObj(payload: unknown): Record<string, unknown> {
@@ -366,6 +371,39 @@ export async function PoliticalNewsFeed({ limit = 10 }: { limit?: number }) {
         headline = {
           text: race ? `${who} filed to run in ${race}.` : `${who} filed a candidacy.`,
           href: electionId ? `/campaign/${electionId}` : "/elections",
+        };
+        break;
+      }
+      case "opposition.agenda_refreshed": {
+        const domains = Array.isArray(p.domains) ? (p.domains as string[]).slice(0, 3) : [];
+        headline = {
+          text:
+            domains.length > 0
+              ? `Opposition sets priorities on ${domains.join(", ")}.`
+              : "Opposition refreshes its legislative counter-agenda.",
+          href: "/assembly",
+        };
+        break;
+      }
+      case "political.organizing": {
+        const who =
+          (typeof row.targetId === "string" && polMap.get(row.targetId)?.fullName) ||
+          (typeof p.politicianId === "string" && polMap.get(String(p.politicianId))?.fullName);
+        const actionId = typeof p.actionId === "string" ? p.actionId.replace(/_/g, " ") : "organising";
+        if (!who) break;
+        headline = {
+          text: `${who} pursues ${actionId} between elections.`,
+          href: typeof row.targetId === "string" ? `/politicians` : "/agenda",
+        };
+        break;
+      }
+      case "npc.commitment_request": {
+        const accepted = p.accept === true || p.accepted === true;
+        headline = {
+          text: accepted
+            ? "A political commitment is struck behind the scenes."
+            : "A political commitment request is declined.",
+          href: "/politicians",
         };
         break;
       }
