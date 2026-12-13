@@ -1,39 +1,111 @@
 /**
  * Authoritative NPC response to a human endorsement request (Phase 9E).
+ * Integrity: pause gate, action cost, cooldowns, no statement attribution,
+ * no relationship damage when autonomy is off.
  */
-import { and, eq, isNull } from "drizzle-orm";
+import { and, desc, eq, isNull, sql } from "drizzle-orm";
 import {
   autonomyAllows,
   evaluateNpcEndorsementRequest,
   INTERACTION_DELTAS,
   npcAutonomyFromWorldMeta,
+  standardActionsPerTick,
 } from "@lorsain/sim-core";
 import type { Database } from "../index";
 import {
+  accountOwnership,
   auditLog,
+  npcAgentDecisionLog,
   npcAgentProfiles,
   npcAgentRelationships,
   partyMemberships,
   politicalEndorsements,
+  politicianActionAllowances,
   politicians,
   worldState,
 } from "../schema";
 import { bumpNpcRelationship, recordNpcMemory } from "./npc-agents-authoritative";
+import {
+  compareResolvedIdeologyCompatibility,
+  resolvePoliticianIdeology,
+} from "./ideology-resolution";
+import { assertNotPausedForCompetitiveAction } from "./pause-action-gate";
 
-function ideologyDistance(
-  a: Record<string, number> | null | undefined,
-  b: Record<string, number> | null | undefined,
-): number {
-  if (!a || !b) return 0.5;
-  const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
-  if (keys.size === 0) return 0.5;
-  let dist = 0;
-  let n = 0;
-  for (const k of keys) {
-    dist += Math.abs((a[k] ?? 0) - (b[k] ?? 0));
-    n += 1;
+const REFUSAL_COOLDOWN_TICKS = 2;
+const ACTION_COST = 1;
+
+export type EndorsementContext = "general" | "election" | "leadership" | "legislative";
+
+async function spendPoliticalAction(
+  db: Database,
+  politicianId: string,
+  tickIndex: number,
+): Promise<{ ok: true; remaining: number } | { ok: false; error: string }> {
+  const [row] = await db
+    .select()
+    .from(politicianActionAllowances)
+    .where(
+      and(
+        eq(politicianActionAllowances.politicianId, politicianId),
+        eq(politicianActionAllowances.tickIndex, tickIndex),
+      ),
+    )
+    .limit(1);
+
+  if (!row) {
+    const granted = standardActionsPerTick();
+    const [created] = await db
+      .insert(politicianActionAllowances)
+      .values({ politicianId, tickIndex, granted, spent: ACTION_COST })
+      .onConflictDoNothing()
+      .returning();
+    if (created) {
+      return { ok: true, remaining: Math.max(0, created.granted - created.spent) };
+    }
+    // Race: re-read
+    const [again] = await db
+      .select()
+      .from(politicianActionAllowances)
+      .where(
+        and(
+          eq(politicianActionAllowances.politicianId, politicianId),
+          eq(politicianActionAllowances.tickIndex, tickIndex),
+        ),
+      )
+      .limit(1);
+    if (!again) return { ok: false, error: "Could not allocate political actions" };
+    if (again.spent + ACTION_COST > again.granted) {
+      return { ok: false, error: "No political actions remaining this month" };
+    }
+    const [upd] = await db
+      .update(politicianActionAllowances)
+      .set({ spent: sql`${politicianActionAllowances.spent} + ${ACTION_COST}` })
+      .where(
+        and(
+          eq(politicianActionAllowances.id, again.id),
+          sql`${politicianActionAllowances.spent} + ${ACTION_COST} <= ${politicianActionAllowances.granted}`,
+        ),
+      )
+      .returning();
+    if (!upd) return { ok: false, error: "No political actions remaining this month" };
+    return { ok: true, remaining: Math.max(0, upd.granted - upd.spent) };
   }
-  return n ? Math.min(1, dist / n) : 0.5;
+
+  if (row.spent + ACTION_COST > row.granted) {
+    return { ok: false, error: "No political actions remaining this month" };
+  }
+  const [upd] = await db
+    .update(politicianActionAllowances)
+    .set({ spent: sql`${politicianActionAllowances.spent} + ${ACTION_COST}` })
+    .where(
+      and(
+        eq(politicianActionAllowances.id, row.id),
+        sql`${politicianActionAllowances.spent} + ${ACTION_COST} <= ${politicianActionAllowances.granted}`,
+      ),
+    )
+    .returning();
+  if (!upd) return { ok: false, error: "No political actions remaining this month" };
+  return { ok: true, remaining: Math.max(0, upd.granted - upd.spent) };
 }
 
 export async function requestNpcEndorsement(
@@ -42,11 +114,47 @@ export async function requestNpcEndorsement(
     humanPoliticianId: string;
     npcPoliticianId: string;
     accountId: string;
+    /** Ignored for attribution — never published as the NPC's words. */
     statement?: string | null;
+    context?: EndorsementContext;
+    electionId?: string | null;
   },
 ) {
   if (opts.humanPoliticianId === opts.npcPoliticianId) {
     return { ok: false as const, error: "Cannot request from yourself" };
+  }
+
+  const pauseGate = await assertNotPausedForCompetitiveAction(db, "request_endorsement");
+  if (!pauseGate.ok) return { ok: false as const, error: pauseGate.error };
+
+  const context: EndorsementContext = opts.context ?? "general";
+  if (context !== "general" && context !== "election" && context !== "leadership" && context !== "legislative") {
+    return { ok: false as const, error: "Invalid endorsement context" };
+  }
+
+  // Server-side ownership — never trust route-only checks
+  const [owned] = await db
+    .select({ id: accountOwnership.id })
+    .from(accountOwnership)
+    .where(
+      and(
+        eq(accountOwnership.accountId, opts.accountId),
+        eq(accountOwnership.politicianId, opts.humanPoliticianId),
+        isNull(accountOwnership.releasedAt),
+      ),
+    )
+    .limit(1);
+  if (!owned) {
+    return { ok: false as const, error: "You do not control that politician" };
+  }
+
+  const [human] = await db
+    .select({ id: politicians.id, isNpc: politicians.isNpc })
+    .from(politicians)
+    .where(eq(politicians.id, opts.humanPoliticianId))
+    .limit(1);
+  if (!human || human.isNpc) {
+    return { ok: false as const, error: "Requester must be a human-controlled politician" };
   }
 
   const [npc] = await db
@@ -54,7 +162,6 @@ export async function requestNpcEndorsement(
       id: politicians.id,
       isNpc: politicians.isNpc,
       activityStatus: politicians.activityStatus,
-      npcTraits: politicians.npcTraits,
     })
     .from(politicians)
     .where(eq(politicians.id, opts.npcPoliticianId))
@@ -65,10 +172,14 @@ export async function requestNpcEndorsement(
   }
 
   const [ws] = await db.select().from(worldState).limit(1);
-  const autonomy = npcAutonomyFromWorldMeta(ws?.metadata);
+  if (!ws) return { ok: false as const, error: "World not initialized" };
+  const tick = Number(ws.tickIndex);
+  const gameDate = ws.gameDate;
+  const autonomy = npcAutonomyFromWorldMeta(ws.metadata);
 
+  // Existing endorsement of this context (or general)
   const existing = await db
-    .select({ id: politicalEndorsements.id })
+    .select({ id: politicalEndorsements.id, context: politicalEndorsements.context })
     .from(politicalEndorsements)
     .where(
       and(
@@ -77,25 +188,82 @@ export async function requestNpcEndorsement(
         isNull(politicalEndorsements.withdrawnAt),
       ),
     )
+    .limit(5);
+  if (existing.some((e) => e.context === context || e.context === "general")) {
+    return { ok: false as const, error: "Already endorsed by this politician" };
+  }
+
+  // Cooldown after prior refusal
+  const [priorRefuse] = await db
+    .select({
+      tickIndex: npcAgentDecisionLog.tickIndex,
+      choice: npcAgentDecisionLog.choice,
+    })
+    .from(npcAgentDecisionLog)
+    .where(
+      and(
+        eq(npcAgentDecisionLog.politicianId, opts.npcPoliticianId),
+        eq(npcAgentDecisionLog.decisionType, "endorsement_request"),
+        eq(npcAgentDecisionLog.subjectRef, opts.humanPoliticianId),
+      ),
+    )
+    .orderBy(desc(npcAgentDecisionLog.createdAt))
     .limit(1);
-  if (existing[0]) return { ok: false as const, error: "Already endorsed by this politician" };
+  if (
+    priorRefuse?.choice === "refuse" &&
+    tick - Number(priorRefuse.tickIndex) < REFUSAL_COOLDOWN_TICKS
+  ) {
+    return {
+      ok: false as const,
+      error: "They recently declined. Try again after more time has passed.",
+    };
+  }
+
+  // Spend action before decision (prevents free spam)
+  const spend = await spendPoliticalAction(db, opts.humanPoliticianId, tick);
+  if (!spend.ok) return { ok: false as const, error: spend.error };
+
+  if (!autonomyAllows(autonomy, "relationships")) {
+    await db.insert(npcAgentDecisionLog).values({
+      politicianId: opts.npcPoliticianId,
+      decisionType: "endorsement_request",
+      subjectRef: opts.humanPoliticianId,
+      choice: "refuse_autonomy_off",
+      gameDate,
+      tickIndex: tick,
+    });
+    await db.insert(auditLog).values({
+      eventType: "npc.endorsement_request",
+      actorAccountId: opts.accountId,
+      targetEntity: "politician",
+      targetId: opts.npcPoliticianId,
+      payload: {
+        humanPoliticianId: opts.humanPoliticianId,
+        accept: false,
+        reason: "autonomy_off",
+        context,
+        // No relationship mutation
+      },
+    });
+    return {
+      ok: true as const,
+      accepted: false as const,
+      remainingActions: spend.remaining,
+      publicReason: "NPC relationship activity is currently disabled.",
+    };
+  }
+
+  const humanIdeo = await resolvePoliticianIdeology(db, opts.humanPoliticianId);
+  const npcIdeo = await resolvePoliticianIdeology(db, opts.npcPoliticianId);
+  const compat = compareResolvedIdeologyCompatibility(npcIdeo, humanIdeo);
+  // Incomparable → moderate uncertainty, not invented centrism overlap
+  const ideologyDistance = compat ? 1 - compat.compatibility : 0.55;
 
   const [profile] = await db
     .select()
     .from(npcAgentProfiles)
     .where(eq(npcAgentProfiles.politicianId, opts.npcPoliticianId))
     .limit(1);
-
-  const humanTraits = await db
-    .select({ npcTraits: politicians.npcTraits })
-    .from(politicians)
-    .where(eq(politicians.id, opts.humanPoliticianId))
-    .limit(1);
-  const humanIdeo =
-    (humanTraits[0]?.npcTraits as { ideology?: Record<string, number> } | null)?.ideology ?? {};
-  const npcIdeo =
-    (profile?.ideology as Record<string, number> | undefined) ??
-    ((npc.npcTraits as { ideology?: Record<string, number> } | null)?.ideology ?? {});
 
   const [rel] = await db
     .select()
@@ -130,17 +298,14 @@ export async function requestNpcEndorsement(
     .limit(1);
 
   const decision = evaluateNpcEndorsementRequest({
-    ideologyDistance: ideologyDistance(npcIdeo, humanIdeo),
+    ideologyDistance,
     affinity: rel ? Number(rel.affinity) : 0,
     partyLoyalty: profile ? Number(profile.partyLoyalty) : 0.5,
     sameParty: Boolean(
       humanParty[0]?.partyId && humanParty[0].partyId === npcParty[0]?.partyId,
     ),
-    relationshipsAutonomy: autonomyAllows(autonomy, "relationships"),
+    relationshipsAutonomy: true,
   });
-
-  const gameDate = ws?.gameDate ?? "2028-01-01";
-  const tick = Number(ws?.tickIndex ?? 0);
 
   await db.insert(auditLog).values({
     eventType: "npc.endorsement_request",
@@ -151,8 +316,14 @@ export async function requestNpcEndorsement(
       humanPoliticianId: opts.humanPoliticianId,
       accept: decision.accept,
       reason: decision.reason,
-      // score kept for admin diagnostics only — not shown to players
       score: decision.score,
+      context,
+      comparedIssues: compat?.comparedIssues ?? 0,
+      compareMode: compat?.mode ?? "none",
+      humanIdeoSource: humanIdeo.source,
+      npcIdeoSource: npcIdeo.source,
+      humanSetIssues: humanIdeo.setIssueCount,
+      npcSetAxes: npcIdeo.setAxisCount,
     },
   });
 
@@ -160,7 +331,7 @@ export async function requestNpcEndorsement(
     politicianId: opts.npcPoliticianId,
     kind: "endorsement_request",
     summary: decision.accept
-      ? "Agreed to endorse a colleague after a private approach."
+      ? "Agreed to a political endorsement after being approached."
       : "Declined an endorsement request.",
     otherPoliticianId: opts.humanPoliticianId,
     valence: decision.accept ? 0.3 : -0.05,
@@ -176,24 +347,40 @@ export async function requestNpcEndorsement(
       delta.affinity * 0.3,
       delta.trust * 0.2,
     );
+    await db.insert(npcAgentDecisionLog).values({
+      politicianId: opts.npcPoliticianId,
+      decisionType: "endorsement_request",
+      subjectRef: opts.humanPoliticianId,
+      choice: "refuse",
+      gameDate,
+      tickIndex: tick,
+    });
     return {
       ok: true as const,
       accepted: false as const,
+      remainingActions: spend.remaining,
       publicReason:
         decision.reason === "opposed"
           ? "They remain politically opposed."
-          : decision.reason === "autonomy_off"
-            ? "NPC relationship activity is currently disabled."
-            : "They declined for now.",
+          : "They declined for now.",
     };
   }
 
-  await db.insert(politicalEndorsements).values({
-    fromPoliticianId: opts.npcPoliticianId,
-    toPoliticianId: opts.humanPoliticianId,
-    context: "general",
-    statement: opts.statement?.slice(0, 500) ?? null,
-  });
+  // Never attribute player-supplied text to the NPC
+  try {
+    await db.insert(politicalEndorsements).values({
+      fromPoliticianId: opts.npcPoliticianId,
+      toPoliticianId: opts.humanPoliticianId,
+      context,
+      electionId: context === "election" ? opts.electionId ?? null : null,
+      statement: null,
+    });
+  } catch {
+    return {
+      ok: false as const,
+      error: "Endorsement already recorded (concurrent request)",
+    };
+  }
   const d = INTERACTION_DELTAS.endorsement_given;
   await bumpNpcRelationship(
     db,
@@ -202,17 +389,26 @@ export async function requestNpcEndorsement(
     d.affinity,
     d.trust,
   );
+  await db.insert(npcAgentDecisionLog).values({
+    politicianId: opts.npcPoliticianId,
+    decisionType: "endorsement_request",
+    subjectRef: opts.humanPoliticianId,
+    choice: "accept",
+    gameDate,
+    tickIndex: tick,
+  });
   await db.insert(auditLog).values({
     eventType: "npc.endorsement",
     actorAccountId: opts.accountId,
     targetEntity: "politician",
     targetId: opts.humanPoliticianId,
-    payload: { from: opts.npcPoliticianId, via: "request", tick },
+    payload: { from: opts.npcPoliticianId, via: "request", context, tick },
   });
 
   return {
     ok: true as const,
     accepted: true as const,
+    remainingActions: spend.remaining,
     publicReason:
       decision.reason === "friendly"
         ? "They agreed — relations already looked cooperative."

@@ -16,16 +16,15 @@ import {
   applyAffinityDelta,
   autonomyAllows,
   careerIntent,
+  DEFAULT_MONTHLY_TIER_BUDGETS,
   INTERACTION_DELTAS,
   mulberry32,
   npcAutonomyFromWorldMeta,
   npcCareerStrength,
-  type TerenaOfficeSeniority,
 } from "@lorsain/sim-core";
 import { CANON_FIGURE_BY_ID } from "@lorsain/content/starting-figures";
 import type { Database } from "../index";
 import {
-  assemblySeats,
   auditLog,
   candidacies,
   elections,
@@ -42,10 +41,19 @@ import {
   worldState,
 } from "../schema";
 import { politicalCalendarActive } from "./monthly-political-ledger";
+import {
+  compareResolvedIdeologyCompatibility,
+  resolvePoliticianIdeologies,
+  resolvePoliticianIdeology,
+} from "./ideology-resolution";
+import { resolveOfficeSeniority } from "./office-seniority";
+import {
+  mergeScheduleDiagnosticsIntoMeta,
+  scheduleMonthlyNpcAgents,
+} from "./npc-decision-schedule";
 
 const MAX_MEMORIES_PER_NPC = 24;
 const SEED_BATCH = 80;
-const MONTHLY_DECISION_CAP = 48;
 
 function hashId(id: string): number {
   let h = 2166136261;
@@ -54,22 +62,6 @@ function hashId(id: string): number {
     h = Math.imul(h, 16777619);
   }
   return h >>> 0;
-}
-
-function ideologyDistance(
-  a: Record<string, number> | null | undefined,
-  b: Record<string, number> | null | undefined,
-): number {
-  if (!a || !b) return 1;
-  const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
-  if (keys.size === 0) return 1;
-  let dist = 0;
-  let n = 0;
-  for (const k of keys) {
-    dist += Math.abs((a[k] ?? 0) - (b[k] ?? 0));
-    n += 1;
-  }
-  return n ? dist / n : 1;
 }
 
 function traitsFromCanonOrNpc(
@@ -293,21 +285,10 @@ export async function recordHumanNpcInteraction(
   });
 }
 
-function rotateSlice<T>(items: T[], tick: number, cap: number): T[] {
-  if (items.length === 0) return [];
-  if (items.length <= cap) return items;
-  const start = (tick * cap) % items.length;
-  const out: T[] = [];
-  for (let i = 0; i < cap; i++) {
-    out.push(items[(start + i) % items.length]!);
-  }
-  return out;
-}
-
 async function pickEndorsementTarget(
   db: Database,
   agentId: string,
-  agentIdeology: Record<string, number>,
+  agentResolved: Awaited<ReturnType<typeof resolvePoliticianIdeology>>,
   partyId: string,
   rnd: () => number,
 ): Promise<string | null> {
@@ -315,8 +296,6 @@ async function pickEndorsementTarget(
     .select({
       id: politicians.id,
       isNpc: politicians.isNpc,
-      traits: politicians.npcTraits,
-      positions: sql<unknown>`null`,
     })
     .from(partyMemberships)
     .innerJoin(politicians, eq(partyMemberships.politicianId, politicians.id))
@@ -333,16 +312,7 @@ async function pickEndorsementTarget(
   if (!peers.length) return null;
 
   const peerIds = peers.map((p) => p.id);
-  const profiles = await db
-    .select({
-      id: npcAgentProfiles.politicianId,
-      ideology: npcAgentProfiles.ideology,
-    })
-    .from(npcAgentProfiles)
-    .where(inArray(npcAgentProfiles.politicianId, peerIds));
-  const ideoById = Object.fromEntries(
-    profiles.map((p) => [p.id, p.ideology as Record<string, number>]),
-  );
+  const ideoMap = await resolvePoliticianIdeologies(db, peerIds);
 
   const rels = await db
     .select()
@@ -376,38 +346,24 @@ async function pickEndorsementTarget(
 
   let best: { id: string; score: number } | null = null;
   for (const peer of peers) {
-    const peerIdeo =
-      ideoById[peer.id] ??
-      ((peer.traits as { ideology?: Record<string, number> } | null)?.ideology ?? {});
-    const compat = 1 - ideologyDistance(agentIdeology, peerIdeo);
+    const peerResolved = ideoMap.get(peer.id);
+    if (!peerResolved) continue;
+    const compat = compareResolvedIdeologyCompatibility(agentResolved, peerResolved);
+    if (!compat) continue;
     const aff = relById[peer.id] ?? 0;
     const mem = memBoost.get(peer.id) ?? 0;
-    // Prefer humans slightly for relationship-building; still require compatibility
     const humanBonus = peer.isNpc ? 0 : 0.08;
-    const score = compat * 1.2 + aff * 0.5 + mem * 0.25 + humanBonus + rnd() * 0.05;
+    const score =
+      compat.compatibility * 1.2 + aff * 0.5 + mem * 0.25 + humanBonus + rnd() * 0.05;
     if (!best || score > best.score) best = { id: peer.id, score };
   }
-  // Require meaningful compatibility
   if (!best || best.score < 0.35) return null;
   return best.id;
 }
 
-async function resolveOfficeSeniority(
-  db: Database,
-  politicianId: string,
-): Promise<TerenaOfficeSeniority> {
-  const seat = await db
-    .select({ id: assemblySeats.id })
-    .from(assemblySeats)
-    .where(and(eq(assemblySeats.politicianId, politicianId), isNull(assemblySeats.vacatedAt)))
-    .limit(1);
-  if (seat[0]) return "assembly";
-  return "none";
-}
-
 /**
- * Fair, bounded monthly NPC review. Rotates through all active agents so
- * politicians outside the first batch are not indefinitely neglected.
+ * Fair, bounded monthly NPC review with tiered political attention.
+ * Tier 1 (officeholders / urgent) get priority; Tier 3 rotates by lane.
  * Honours world_state.metadata.npcAutonomy category gates (Phase 9D).
  */
 export async function runMonthlyNpcAgentPass(db: Database) {
@@ -442,7 +398,19 @@ export async function runMonthlyNpcAgentPass(db: Database) {
     .orderBy(asc(npcAgentProfiles.politicianId));
 
   const tick = Number(ws.tickIndex);
-  const agents = rotateSlice(allAgents, tick, MONTHLY_DECISION_CAP);
+  const scheduled = await scheduleMonthlyNpcAgents(
+    db,
+    allAgents,
+    tick,
+    DEFAULT_MONTHLY_TIER_BUDGETS,
+  );
+  const agents = scheduled.agents;
+  await db
+    .update(worldState)
+    .set({
+      metadata: mergeScheduleDiagnosticsIntoMeta(ws.metadata, scheduled.diagnostics, tick),
+    })
+    .where(eq(worldState.id, ws.id));
 
   let actions = 0;
   let reviewed = 0;
@@ -462,7 +430,7 @@ export async function runMonthlyNpcAgentPass(db: Database) {
     if (priorReview[0]) continue;
 
     const rnd = mulberry32((hashId(agent.politicianId) ^ tick * 131) >>> 0);
-    const ideology = (agent.ideology ?? {}) as Record<string, number>;
+    const resolvedIdeo = await resolvePoliticianIdeology(db, agent.politicianId);
     const ambition = Number(agent.ambition);
     const partyLoyalty = Number(agent.partyLoyalty);
 
@@ -480,7 +448,17 @@ export async function runMonthlyNpcAgentPass(db: Database) {
             ? "seek_presidency"
             : intent === "retire_consider"
               ? "consider_retirement"
-              : "seek_office";
+              : intent === "seek_assembly"
+                ? "seek_assembly"
+                : intent === "seek_party_leadership"
+                  ? "seek_party_leadership"
+                  : intent === "seek_ministry"
+                    ? "seek_ministry"
+                    : intent === "seek_caucus_leadership"
+                      ? "seek_caucus_leadership"
+                      : intent === "seek_party_office"
+                        ? "seek_party_office"
+                        : "seek_office";
         const goals = await db
           .select()
           .from(npcAgentGoals)
@@ -563,7 +541,7 @@ export async function runMonthlyNpcAgentPass(db: Database) {
         const targetId = await pickEndorsementTarget(
           db,
           agent.politicianId,
-          ideology,
+          resolvedIdeo,
           mem[0].partyId,
           rnd,
         );
@@ -693,6 +671,7 @@ export async function runMonthlyNpcAgentPass(db: Database) {
     batch: agents.length,
     filings,
     autonomyLevel: autonomy.level,
+    schedule: scheduled.diagnostics,
   };
 }
 
@@ -742,7 +721,13 @@ export async function attemptNpcCareerFilings(
     .where(
       and(
         eq(npcAgentGoals.status, "active"),
-        inArray(npcAgentGoals.goalType, ["seek_office", "seek_presidency"]),
+        inArray(npcAgentGoals.goalType, [
+          "seek_office",
+          "seek_assembly",
+          "seek_presidency",
+          "seek_party_leadership",
+          "seek_ministry",
+        ]),
         eq(politicians.isNpc, true),
         eq(politicians.activityStatus, "active"),
       ),

@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import {
   boolean,
   index,
@@ -35,6 +36,10 @@ export const politicalEndorsements = pgTable(
   (t) => [
     index("endorsements_to_idx").on(t.toPoliticianId),
     index("endorsements_from_idx").on(t.fromPoliticianId),
+    // One active endorsement per (from, to, context) — withdrawn rows may re-endorse later
+    uniqueIndex("endorsements_active_pair_ctx_uidx")
+      .on(t.fromPoliticianId, t.toPoliticianId, t.context)
+      .where(sql`${t.withdrawnAt} is null`),
   ],
 );
 

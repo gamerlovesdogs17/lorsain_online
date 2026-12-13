@@ -17,6 +17,7 @@ export {
   CAREER_AMBITION_MIN,
   CAREER_STRENGTH_MIN,
   officeSeniorityRank,
+  maxOfficeSeniority,
   npcCareerStrength,
   isCareerClimber,
   pickCareerStep,
@@ -35,6 +36,26 @@ export {
   evaluateNpcEndorsementRequest,
   type EndorsementDecision,
 } from "./endorsement-request";
+export {
+  normalizeStanceValue,
+  ideologyDistanceOverlapping,
+  ideologyCompatibility,
+  type IssueStanceVector,
+} from "./ideology-distance";
+export {
+  classifyNpcDecisionTier,
+  selectTieredAgentsForPass,
+  diagnoseTierSelection,
+  rotateSlice,
+  npcScheduleLane,
+  actingScheduleLane,
+  DEFAULT_MONTHLY_TIER_BUDGETS,
+  type NpcDecisionTier,
+  type NpcScheduleFlags,
+  type TierBudgets,
+  type TieredAgent,
+  type ScheduleDiagnostics,
+} from "./npc-decision-tiers";
 export {
   HEMICYCLE_ROWS,
   HEMICYCLE_PARTY_ORDER,

@@ -630,18 +630,16 @@ export async function applyNpcBallots(db: Database, voteId: string) {
           )
           .limit(1)
       : [];
-    const traits = (m.traits ?? {}) as { ideology?: Record<string, number> };
     const [profile] = await db
       .select()
       .from(npcAgentProfiles)
       .where(eq(npcAgentProfiles.politicianId, m.politicianId))
       .limit(1);
-    const profileIdeo =
-      profile?.ideology && typeof profile.ideology === "object"
-        ? (profile.ideology as Record<string, number>)
-        : {};
-    const ideology =
-      Object.keys(profileIdeo).length > 0 ? profileIdeo : (traits.ideology ?? {});
+    const { resolvePoliticianIdeology, legislativeIdeologyAxes } = await import(
+      "./ideology-resolution"
+    );
+    const resolved = await resolvePoliticianIdeology(db, m.politicianId);
+    const ideology = legislativeIdeologyAxes(resolved) as Record<string, number>;
 
     const goals = await db
       .select({ goalType: npcAgentGoals.goalType })
@@ -970,7 +968,11 @@ export async function npcPresidentialDecision(db: Database, billId: string) {
     .orderBy(desc(billVersions.version))
     .limit(1);
   const provisions = ((ver[0]?.provisions ?? bill.provisions) ?? []) as PolicyProvision[];
-  const ideology = ((pol.npcTraits as { ideology?: Record<string, number> })?.ideology) ?? {};
+  const { resolvePoliticianIdeology, legislativeIdeologyAxes } = await import(
+    "./ideology-resolution"
+  );
+  const resolved = await resolvePoliticianIdeology(db, presidentId);
+  const ideology = legislativeIdeologyAxes(resolved) as Record<string, number>;
   const choice = npcEvaluateProvisions({
     ideology,
     provisions,
