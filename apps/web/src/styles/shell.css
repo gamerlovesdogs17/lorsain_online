@@ -192,6 +192,39 @@
   box-shadow: 0 0 0 1px var(--color-border);
 }
 .lo-party-section-body { min-width: 0; }
+.lo-unavailable-action {
+  margin: 10px 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-sunken);
+  font-size: 0.86rem;
+  color: var(--color-text-secondary);
+}
+.lo-unavailable-action strong {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--color-text-primary);
+}
+.lo-unavailable-action p { margin: 0 0 6px; }
+.lo-unavailable-action p:last-child { margin-bottom: 0; }
+.lo-calendar-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.lo-calendar-item {
+  display: grid;
+  gap: 4px;
+  padding: 12px 14px;
+  border: 1px solid var(--color-border-fine);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-surface);
+}
+.lo-calendar-item .lo-label { margin: 0; }
 .lo-map-path { fill: #d8e3e3; stroke: #5a7d8c; stroke-width: 0.8; cursor: pointer; outline: none; }
 .lo-map-path:hover, .lo-map-path:focus-visible { fill: var(--color-accent-soft); stroke: var(--color-accent); }
 .lo-map-path.is-active { fill: var(--color-accent); stroke: var(--color-accent-hover); }

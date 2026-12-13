@@ -53,6 +53,7 @@ export const NAV_GROUPS: NavGroup[] = [
     label: "Elections",
     items: [
       { href: "/elections", label: "Electoral calendar", available: true, description: "Races and map" },
+      { href: "/calendar", label: "Political calendar", available: true, description: "Deadlines and contests" },
       { href: "/elections/polling", label: "Polling", available: true, description: "Published polls" },
       { href: "/executive/campaigns", label: "Presidential campaigns", available: true, description: "Executive contests" },
     ],

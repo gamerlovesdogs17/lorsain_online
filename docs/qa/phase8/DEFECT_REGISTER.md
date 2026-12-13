@@ -11,13 +11,14 @@
 | P8-B1 | Campaign candidate lists | Approved portraits show as initials (e.g. Barnes) | Approved portrait renders everywhere | Pending replacement deactivated last approved public variants; resolve preferred active-only pending | Critical | Keep approved public during pending upload; resolve prefers approved; asset serves approved inactive; owner remove marks rejected | implemented | portraits-batch + upload/approve/asset/remove |
 | P8-C1 | National electoral maps | Off-center, uneven padding | Geometry-fitted centered national view | Fixed content VIEWBOX not fitted to path union | High | `fittedNationalViewBox` + aspect-ratio SVG frame | implemented | map-bounds + ElectoralMap |
 | P8-C2 | Party page maps | Map without meaningful fill / navigation | Party representation metric + legend + clicks | `ElectoralMap` used without fill data | High | `PartyRepresentationMap` seat choropleth + selection detail | implemented | PartyRepresentationMap |
-| P8-D1 | `/parties/[canonId]` | Crowded single-page dump | Tabbed org workspace (Overview…Management) | Monolithic page composition | High | Route-backed sections | proposed | — |
+| P8-D1 | `/parties/[canonId]` | Crowded single-page dump | Tabbed org workspace (Overview…Management) | Monolithic page composition | High | Section nav + sectioned body; management gated | implemented | PartySectionNav + party page |
 | P8-E1 | Civic Reform leadership | Ordinary members cannot challenge leader | Member-initiated challenge per party rules | `call_leadership_election` leader-gated only | Critical | Member challenge for membership/delegate electorates + 14-day cooldown; clearer leadership UI | implemented | leadership-challenge + open-leadership-contest |
 | P8-F1 | Admin tools | No UI to correct political offices | Authorized office assign/remove with audit | Missing admin appointment UI | High | Admin politician office management | proposed | — |
 | P8-G1 | Brand mark | Parliamentary building mark unsatisfactory | Distinctive Lorsain identity (stakeholder pick) | Weak mark direction | Medium | ≥5 SVG concepts + contact sheet; no auto-replace | proposed | — |
 | P8-H1 | New-player journey | Unclear first steps while paused | Guided onboarding + checklist + paused explanations | Incomplete help/onboarding | High | Checklist + contextual help + help centre | proposed | — |
 | P8-J1 | Unavailable actions | Silent hide/disable | Explain why + next step | Inconsistent eligibility UX | High | Shared unavailable-action copy | proposed | — |
-| P8-J2 | Political calendar | Deadlines scattered | Central filtered calendar | No consolidated calendar route | Medium | Calendar from authoritative deadlines | proposed | — |
+| P8-J1b | Unavailable actions | Silent hide/disable | Explain why + next step | Inconsistent eligibility UX | High | `UnavailableAction` shared component (rollout ongoing) | partially complete | UnavailableAction.tsx |
+| P8-J2 | Political calendar | Deadlines scattered | Central filtered calendar | No consolidated calendar route | Medium | `/calendar` from elections + leadership contests | implemented | calendar/page.tsx |
 
 ## Notes
 
