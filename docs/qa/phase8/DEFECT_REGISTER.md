@@ -36,7 +36,7 @@
 | P8-X5 | PoliticianIdentity links | Accessible name prefixed with initials (e.g. "RV Risa Vale") | Name (+ party/role) only | DefaultPortrait initials not aria-hidden when decorative | Medium | decorative portrait + aria-hidden initials | implemented | PoliticianPortrait/Identity |
 | P8-X6 | `/parties/[canonId]?section=` | Old monolithic dump still served on stale QA build | Sectioned workspace | QA server not rebuilt after 8D | High | Rebuild/restart QA on 3011 | functionally verified | post-rebuild CR leadership |
 | P8-X7 | Caucus platforms | "Loading caucus platform…" persists / empty hangs | Empty or loaded state | Non-OK JSON parse / empty platforms | Medium | Handle non-OK + empty-state copy | implemented | CaucusPlatformPanel |
-| P8-X8 | Empty `alert` nodes | Orphan empty alert roles on public pages | No empty alerts | Likely toast/status region with empty content | Low | Investigate global alert host | proposed | browser a11y snapshot |
+| P8-X8 | Empty `alert` nodes | Orphan empty alert roles on public pages | No empty alerts | Next.js route announcer / empty status host (no app DOM match) | Low | Tolerate; no app `role=alert` without content found | partially complete | CDP query returned [] |
 | P8-X9 | `/parties/[canonId]` | 500: parsePartySection called from server | Sectioned party pages load | Client-only export used in RSC | Critical | Move parse to `party-sections.ts` | implemented | party-sections + page import |
 | P8-X10 | Party leadership / join | Joined member (81st+) still sees “not a member” / Join | Member sees challenge UI | Membership inferred from truncated 80-row directory | Critical | Query owned membership separately | functionally verified | Bram Holt CR challenge journey |
 

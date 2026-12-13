@@ -1,7 +1,7 @@
 # Phase 8 — Completion report (in progress)
 
 **Mandate tip referenced:** `e6b3c17`  
-**Current tip:** `5745e03` (and later commits on `master`)  
+**Current tip:** `71f8144` (and later commits on `master`)  
 **Auto-deploy:** disabled  
 **Production world:** remains paused / `awaiting_launch`  
 **Phase 9:** not started
@@ -23,7 +23,7 @@ This report does **not** declare Phase 8 complete. Material verification (8L jou
 | **8I** Visualization | Seat bars, ideology meters, cabinet share, polling, compare | Implemented | Compare + Assembly composition verified | Authoritative data only |
 | **8J** QoL | Calendar, UnavailableAction adoption, bookmarks, notifications, draft save | Implemented | Calendar live after rebuild | Auth journeys remaining |
 | **8K** A11y / responsive / perf | Skip link, focus, decorative portraits, reduced motion, touch targets | In progress | Skip link + name a11y verified | Perf budgets not fully re-run |
-| **8L** Journeys / visual / regression | Journey register + visual QA | In progress | Partial anonymous journeys pass | Auth CR challenge + screenshots remaining |
+| **8L** Journeys / visual / regression | Journey register + visual QA | In progress | J1/J3–J8 largely pass | Screenshot packs + full regression suite remaining |
 
 ## Features implemented (selected)
 

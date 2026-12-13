@@ -82,11 +82,14 @@ Status key: pass · pass with friction · fail · blocked · deferred (rebuild)
 
 | Field | Record |
 | --- | --- |
-| Starting account | Sitting member |
+| Starting account | Bram Holt (no Assembly seat) |
 | Objective | Draft bill, understand introduction block |
-| Navigation | `/assembly/bills/new` |
+| Navigation | `/assembly/bills/new` → select provision → leave → return |
+| Obstacles | None |
+| Instructions understandable? | Yes — “Introduction deferred” with next-step link |
+| State changes | Draft restored with title/summary after navigation |
 | Improvements | Local draft persistence + UnavailableAction |
-| Outcome | **deferred** (auth + rebuild) |
+| Outcome | **pass** |
 
 ### J8 — Bookmarks / notifications QoL
 
