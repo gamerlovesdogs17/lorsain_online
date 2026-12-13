@@ -7,7 +7,7 @@
 
 | Wave | Focus | Status |
 | --- | --- | --- |
-| 9A | Exhaustive comparative audit | **Research complete enough to implement; living docs** |
+| 9A | Exhaustive comparative audit | **Complete enough** — AHD + Lorsain inventories filed; living updates |
 | 9B | Visual / UI benchmarking | Planned |
 | 9C | Gameplay loop / engagement | **Agenda hub underway** |
 | 9D | NPC intelligence | **Underway** (autonomy + career intents) |

@@ -11,7 +11,7 @@
 
 | Repo | Path / URL | Tip recorded |
 | --- | --- | --- |
-| Lorsain Online | `C:\Users\zydlo\OneDrive\Desktop\lorsain_online` | `2fb50a74…` |
+| Lorsain Online | `C:\Users\zydlo\OneDrive\Desktop\lorsain_online` | Branch created `2fb50a74…`; living tip on `phase9/competitive-upgrade` |
 | A House Divided | `C:\Users\zydlo\OneDrive\Desktop\AHDGame` (clone of https://github.com/lakesidegamedev/AHDGame) | `10b65b6c7b8c0be607a2a2011f3a99d780662e75` |
 
 ## Safeguards
@@ -33,4 +33,5 @@ See `THIRD_PARTY_CODE_REGISTER.md`. PolyForm NC reviewed; adapted imports record
 
 ## Phase 9 tip after Tier-1 scaffold
 
-Update after each milestone commit on `phase9/competitive-upgrade`.
+Living tip on `phase9/competitive-upgrade` (see `git log -1`).  
+Lorsain systems inventory folded from exploration: `LORSAIN_SYSTEMS_INVENTORY.md`.

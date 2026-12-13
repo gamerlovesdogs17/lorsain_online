@@ -104,12 +104,14 @@ README claims (eras 1953–2027, 25 countries, Discord bot, MCP, etc.) are refle
 
 ## Lorsain counterparts already present (do not reinvent)
 
+Full file-level inventory: [`LORSAIN_SYSTEMS_INVENTORY.md`](./LORSAIN_SYSTEMS_INVENTORY.md) (snapshot @ `2fb50a74…`, annotated with Phase 9+).
+
 | Concern | Lorsain evidence |
 | --- | --- |
 | NPC agent identity | `packages/db/src/schema/npc-agents.ts` |
 | Monthly NPC decisions | `npc-agents-authoritative.ts` → `runMonthlyNpcAgentPass` |
-| Relationships | `npc_agent_relationships` + `sim-core/relationships.ts` public bands |
+| Relationships | `npc_agent_relationships` + public standing + endorsement requests |
 | Action allowances | `politician_action_allowances` / monthly ledger |
 | Legislative NPC intro | `npc-introduce.ts` |
-| Headless advance (Phase 9) | `processing-advance.ts`, `scripts/sim/run-headless.mjs` |
+| Headless advance (Phase 9) | `processing-advance.ts`, `pnpm sim:headless` |
 | Autonomy config (Phase 9) | `sim-core/npc-autonomy.ts` → `world_state.metadata.npcAutonomy` |

@@ -12,6 +12,7 @@
 | --- | --- |
 | Baseline / branch / license register | Done |
 | AHD clone + inventory | Done (living) |
+| Lorsain systems inventory (file-level) | Done — `LORSAIN_SYSTEMS_INVENTORY.md` |
 | Gap analysis / porting matrix / architecture / roadmap | Done (living) |
 | Shared processing-advance + headless runner | **Implemented** |
 | NPC autonomy + career ladder rules | **Implemented** (wired into monthly pass) |
