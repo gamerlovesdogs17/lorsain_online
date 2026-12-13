@@ -38,7 +38,8 @@
     "./services/nomination-rules-authoritative": "./src/services/nomination-rules-authoritative.ts",
     "./services/monthly-political-ledger": "./src/services/monthly-political-ledger.ts",
     "./services/canon-officeholders-repair": "./src/services/canon-officeholders-repair.ts",
-    "./services/scenario-history-calibration": "./src/services/scenario-history-calibration.ts"
+    "./services/scenario-history-calibration": "./src/services/scenario-history-calibration.ts",
+    "./services/political-bookmarks": "./src/services/political-bookmarks.ts"
   },
   "scripts": {
     "generate": "drizzle-kit generate",

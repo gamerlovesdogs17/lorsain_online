@@ -83,12 +83,21 @@ function portraitKey(politicianId, hash) {
   return `portraits/${politicianId}/${hash}`;
 }
 
+/** Never demote elevated roles on reseed; may elevate player → fixture admin. */
+function mergeAccountRole(existingRole, desiredRole) {
+  const rank = { player: 0, moderator: 1, admin: 2, owner: 3 };
+  const e = rank[existingRole] ?? 0;
+  const d = rank[desiredRole] ?? 0;
+  return d >= e ? desiredRole : existingRole;
+}
+
 async function upsertAccount(sql, { username, email, role, hash }) {
-  const existing = await sql`select id from accounts where username = ${username} limit 1`;
+  const existing = await sql`select id, role from accounts where username = ${username} limit 1`;
   if (existing[0]) {
+    const nextRole = mergeAccountRole(existing[0].role, role);
     await sql`
       update accounts
-      set email = ${email}, password_hash = ${hash}, email_verified = true, role = ${role}, updated_at = now()
+      set email = ${email}, password_hash = ${hash}, email_verified = true, role = ${nextRole}, updated_at = now()
       where id = ${existing[0].id}
     `;
     return existing[0].id;

@@ -3,7 +3,7 @@
  * Helper assertions always run. Live Postgres cases require DATABASE_URL.
  */
 import { describe, expect, it, beforeAll, afterEach } from "vitest";
-import { eq, sql } from "drizzle-orm";
+import { and, count, eq, inArray, isNull, sql } from "drizzle-orm";
 import { createDb } from "../index";
 import { accounts, auditLog, invites, worldState } from "../schema";
 import {
@@ -99,8 +99,12 @@ describe.runIf(Boolean(url))("admin integrity (live Postgres)", () => {
     process.env.OWNER_BOOTSTRAP_SECRET = secret;
     delete process.env.OWNER_BOOTSTRAP_REOPEN;
 
-    // Ensure no owners block the open check for this exercise.
-    await db.update(accounts).set({ role: "player", updatedAt: new Date() }).where(eq(accounts.role, "owner"));
+    // Demote only synthetic owners created by prior test runs with our username prefix —
+    // never blanket-demote every owner/admin on a shared QA database.
+    await db
+      .update(accounts)
+      .set({ role: "player", updatedAt: new Date() })
+      .where(and(eq(accounts.role, "owner"), sql`${accounts.username} like 'own_%'`));
     const worlds = await db.select().from(worldState).limit(1);
     if (worlds[0]) {
       const prev = { ...(worlds[0].metadata as Record<string, unknown>) };
@@ -185,11 +189,28 @@ describe.runIf(Boolean(url))("admin integrity (live Postgres)", () => {
   });
 
   it("bootstraps the named username once and writes audit (legacy)", async () => {
-    await db.update(accounts).set({ role: "player", updatedAt: new Date() }).where(eq(accounts.role, "admin"));
-    await db.update(accounts).set({ role: "player", updatedAt: new Date() }).where(eq(accounts.role, "owner"));
-
     const account = await insertAccount("boot");
     process.env.ADMIN_BOOTSTRAP_USERNAME = account.username;
+
+    const staffRows = await db
+      .select({ n: count() })
+      .from(accounts)
+      .where(and(inArray(accounts.role, ["admin", "owner"]), isNull(accounts.deletedAt)));
+    const staffN = Number(staffRows[0]?.n ?? 0);
+
+    if (staffN > 0) {
+      // Shared QA DBs keep real staff — never blanket-demote them. Assert refusal instead.
+      await expect(
+        grantAdminRole(db, {
+          id: account.id,
+          username: account.username,
+          role: account.role,
+        }),
+      ).rejects.toThrow(/already completed|already exists/i);
+      const untouched = await db.select().from(accounts).where(eq(accounts.id, account.id)).limit(1);
+      expect(untouched[0]?.role).toBe("player");
+      return;
+    }
 
     const first = await grantAdminRole(db, {
       id: account.id,

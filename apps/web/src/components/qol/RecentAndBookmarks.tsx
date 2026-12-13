@@ -2,32 +2,43 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { listBookmarks, type PoliticalBookmark } from "@/lib/political-bookmarks";
+import { fetchBookmarks, type PoliticalBookmark } from "@/lib/political-bookmarks";
 import { listRecentPolitical, type RecentPoliticalItem } from "@/lib/recent-political";
 
 export function RecentAndBookmarks({ compact = false }: { compact?: boolean }) {
-  const [recent, setRecent] = useState<RecentPoliticalItem[]>([]);
   const [bookmarks, setBookmarks] = useState<PoliticalBookmark[]>([]);
+  const [recent, setRecent] = useState<RecentPoliticalItem[]>([]);
 
   useEffect(() => {
     setRecent(listRecentPolitical().slice(0, compact ? 5 : 8));
-    setBookmarks(listBookmarks().slice(0, compact ? 5 : 8));
+    let cancelled = false;
+    void fetchBookmarks()
+      .then((list) => {
+        if (!cancelled) setBookmarks(list.slice(0, compact ? 5 : 8));
+      })
+      .catch(() => {
+        if (!cancelled) setBookmarks([]);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [compact]);
 
-  if (recent.length === 0 && bookmarks.length === 0) {
+  if (bookmarks.length === 0 && recent.length === 0) {
     return (
-      <p className="lo-muted" style={{ margin: 0, fontSize: "0.85rem" }}>
-        Bookmark politicians or parties from their pages to build a shortlist. Recent visits appear
-        here automatically.
+      <p className="lo-muted" style={{ margin: 0 }}>
+        Follow a party or open dossiers to build a shortlist. Bookmarks stay with your account.
       </p>
     );
   }
 
   return (
-    <div className="lo-qol-lists">
-      {bookmarks.length > 0 ? (
-        <div>
-          <h3 className="lo-qol-list-heading">Following</h3>
+    <div className="lo-qol-recent-follow">
+      <div>
+        <h3 style={{ fontSize: "0.95rem", marginTop: 0 }}>Following</h3>
+        {bookmarks.length === 0 ? (
+          <p className="lo-muted">Nothing followed yet.</p>
+        ) : (
           <ul className="lo-qol-list">
             {bookmarks.map((b) => (
               <li key={`${b.kind}:${b.id}`}>
@@ -36,14 +47,16 @@ export function RecentAndBookmarks({ compact = false }: { compact?: boolean }) {
               </li>
             ))}
           </ul>
-          <p style={{ margin: "6px 0 0", fontSize: "0.8rem" }}>
-            <Link href="/bookmarks">Manage bookmarks</Link>
-          </p>
-        </div>
-      ) : null}
-      {recent.length > 0 ? (
-        <div>
-          <h3 className="lo-qol-list-heading">Recent</h3>
+        )}
+        <p style={{ marginTop: 8 }}>
+          <Link href="/bookmarks">Manage bookmarks</Link>
+        </p>
+      </div>
+      <div>
+        <h3 style={{ fontSize: "0.95rem", marginTop: 0 }}>Recent</h3>
+        {recent.length === 0 ? (
+          <p className="lo-muted">No recent visits in this browser session.</p>
+        ) : (
           <ul className="lo-qol-list">
             {recent.map((r) => (
               <li key={`${r.kind}:${r.id}`}>
@@ -52,8 +65,8 @@ export function RecentAndBookmarks({ compact = false }: { compact?: boolean }) {
               </li>
             ))}
           </ul>
-        </div>
-      ) : null}
+        )}
+      </div>
     </div>
   );
 }
