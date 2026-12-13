@@ -1,7 +1,7 @@
 # Phase 8 — Completion report
 
-**Local tip:** `7348f494b65f477d1aa1ac6404690d46189f721d`  
-**Remote tip (`origin/master`):** `7348f494b65f477d1aa1ac6404690d46189f721d`  
+**RC evidence commit:** `7348f494b65f477d1aa1ac6404690d46189f721d`  
+**origin/master tip at docs stamp:** `679abee81846c2b51ea814a14e4485d10dc7cca7` (SHA record only; no gameplay change)  
 **Auto-deploy:** disabled  
 **Production world:** remains paused / `awaiting_launch`  
 **Phase 9:** not started  
