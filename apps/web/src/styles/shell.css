@@ -225,6 +225,54 @@
   background: var(--color-bg-surface);
 }
 .lo-calendar-item .lo-label { margin: 0; }
+.lo-first-steps-list {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.lo-first-steps-list li {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-size: 0.9rem;
+}
+.lo-first-steps-list li[data-done="true"] { color: var(--color-text-muted); }
+.lo-first-steps-mark {
+  width: 1.1rem;
+  text-align: center;
+  flex-shrink: 0;
+  font-weight: 700;
+}
+.lo-help-tip { display: inline; }
+.lo-help-tip-toggle {
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  font-size: 0.82rem;
+  color: var(--color-accent);
+  cursor: pointer;
+  text-decoration: underline;
+}
+.lo-help-tip-panel {
+  display: block;
+  margin-top: 6px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-sunken);
+  border: 1px solid var(--color-border-fine);
+  font-size: 0.82rem;
+  color: var(--color-text-secondary);
+  max-width: 52ch;
+}
+.lo-help-sections {
+  display: grid;
+  gap: 12px;
+}
+.lo-help-section { scroll-margin-top: 72px; }
 .lo-map-path { fill: #d8e3e3; stroke: #5a7d8c; stroke-width: 0.8; cursor: pointer; outline: none; }
 .lo-map-path:hover, .lo-map-path:focus-visible { fill: var(--color-accent-soft); stroke: var(--color-accent); }
 .lo-map-path.is-active { fill: var(--color-accent); stroke: var(--color-accent-hover); }

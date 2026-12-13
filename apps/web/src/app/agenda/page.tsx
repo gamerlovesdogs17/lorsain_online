@@ -16,6 +16,7 @@ import {
   parties,
   partyMemberships,
   politicalEndorsements,
+  politicianPolicyPositions,
   politicians,
   worldState,
 } from "@lorsain/db/schema";
@@ -33,6 +34,9 @@ import { deriveStatus } from "@/lib/elections";
 import { getAgendaExecutiveBlock } from "@/lib/executive";
 import { TerenaGuide } from "@/components/onboarding/TerenaGuide";
 import { BeginnerTutorial } from "@/components/onboarding/BeginnerTutorial";
+import { FirstStepsChecklist } from "@/components/onboarding/FirstStepsChecklist";
+import { HelpTip } from "@/components/onboarding/HelpTip";
+import { getPublicWorldStatus } from "@/lib/world-status";
 
 export const dynamic = "force-dynamic";
 
@@ -247,6 +251,60 @@ export default async function AgendaPage() {
     ? constituencyDisplayName(owned.homeConstituencyId)
     : null;
   const shellPlayer = await getShellPlayer(account.id, account.username);
+  const worldSnap = await getPublicWorldStatus().catch(() => null);
+  const worldStatus = worldSnap?.status ?? null;
+
+  let hasPositions = false;
+  if (owned) {
+    const pos = await db
+      .select({ id: politicianPolicyPositions.id })
+      .from(politicianPolicyPositions)
+      .where(eq(politicianPolicyPositions.politicianId, owned.id))
+      .limit(1);
+    hasPositions = Boolean(pos[0]);
+  }
+
+  const firstSteps = [
+    {
+      id: "create",
+      label: "Create your politician",
+      href: "/create",
+      done: Boolean(owned),
+    },
+    {
+      id: "positions",
+      label: "Establish political positions",
+      href: owned ? `/politicians/${owned.slug}/settings` : "/create",
+      done: hasPositions,
+    },
+    {
+      id: "party",
+      label: partyName
+        ? `Party chosen (${partyShort ?? partyName})`
+        : "Choose a party or remain independent",
+      href: "/parties",
+      // Membership is authoritative; independents clear this after setting positions.
+      done: Boolean(partyName) || (Boolean(owned) && hasPositions),
+    },
+    {
+      id: "home",
+      label: "Explore your constituency",
+      href: owned?.homeConstituencyId ? `/politicians/${owned.slug}#home` : "/create",
+      done: Boolean(owned?.homeConstituencyId),
+    },
+    {
+      id: "elections",
+      label: "Review available elections",
+      href: "/elections",
+      done: myCandidacies.length > 0 || Boolean(owned && openElections.length > 0),
+    },
+    {
+      id: "actions",
+      label: "Understand your political action allowance",
+      href: "/help#actions",
+      done: Boolean(owned),
+    },
+  ];
 
   const items: AgendaItem[] = [];
   for (const m of unread) {
@@ -403,7 +461,11 @@ export default async function AgendaPage() {
           </p>
           <p className="lo-muted" style={{ margin: "8px 0 0" }}>
             What needs attention, what you can do, and what comes next
-            {homeLabel && !seatLabel ? ` · Home constituency ${homeLabel}` : ""}.
+            {homeLabel && !seatLabel ? ` · Home constituency ${homeLabel}` : ""}.{" "}
+            <HelpTip href="/help#actions" hrefLabel="Action allowances">
+              Your agenda adapts to offices you hold. Urgent items are decisions and deadlines that
+              need attention now.
+            </HelpTip>
           </p>
         </div>
         <div className="lo-inst-banner-meta">
@@ -429,6 +491,20 @@ export default async function AgendaPage() {
           {openVotes.length > 1 ? " and others" : ""}.
         </div>
       ) : null}
+
+      {worldStatus === "awaiting_launch" || worldStatus === "paused" ? (
+        <div className="lo-deadline-alert" role="status">
+          <strong>
+            {worldStatus === "awaiting_launch" ? "World awaiting launch" : "World paused"}
+          </strong>
+          {" — "}
+          You can register, create a politician, set positions, join parties, prepare leadership
+          contests, and browse. Competitive ballots and calendar ticks stay suspended.{" "}
+          <Link href="/help#paused-world">What you can do before launch</Link>
+        </div>
+      ) : null}
+
+      <FirstStepsChecklist steps={firstSteps} worldStatus={worldStatus} />
 
       <div className="lo-agenda-grid">
         <section className="lo-agenda-main">
