@@ -200,6 +200,81 @@ const SECTIONS = [
       </dl>
     ),
   },
+  {
+    id: "faq",
+    title: "New player FAQ",
+    body: (
+      <dl className="lo-dl">
+        <div>
+          <dt>What is Lorsain?</dt>
+          <dd>
+            A persistent multiplayer political simulation set in the Republic of Terena. You play a
+            politician — not a separate avatar class.
+          </dd>
+        </div>
+        <div>
+          <dt>What can I do right now?</dt>
+          <dd>
+            Check the world banner. While awaiting launch or paused, focus on creating your
+            politician, setting positions, joining a party, preparing contests, and learning the
+            map. See <Link href="/help#paused-world">Paused world</Link>.
+          </dd>
+        </div>
+        <div>
+          <dt>How do I become an elected politician?</dt>
+          <dd>
+            Choose a home constituency, join (or stay independent of) a party, file when elections
+            open, campaign, then win a seat under STV counting. Start at{" "}
+            <Link href="/elections">Elections</Link>.
+          </dd>
+        </div>
+        <div>
+          <dt>Which constituency should I choose?</dt>
+          <dd>
+            Pick a place you want to represent long-term. Relocating later may carry temporary
+            electoral costs if that policy is enabled. Use the electoral map on Elections to explore
+            districts.
+          </dd>
+        </div>
+        <div>
+          <dt>How do parties differ, and how do I join or lead one?</dt>
+          <dd>
+            Compare platforms and Assembly strength on <Link href="/parties">Parties</Link> and{" "}
+            <Link href="/politics/compare">Compare parties</Link>. Join from a party page. Leadership
+            rules vary — membership parties may allow challenges after a cooldown.
+          </dd>
+        </div>
+        <div>
+          <dt>What does ideology affect?</dt>
+          <dd>
+            Personal issue positions shape how voters and allies read you. Party platforms are
+            organizational and separate from your personal dossier.
+          </dd>
+        </div>
+        <div>
+          <dt>What is a political action?</dt>
+          <dd>
+            A scarce monthly allowance for competitive political moves while the world is running.
+            Remaining actions show in the world status banner.
+          </dd>
+        </div>
+        <div>
+          <dt>How do I introduce legislation?</dt>
+          <dd>
+            Sitting members draft bills under <Link href="/assembly/bills/new">Draft a bill</Link>.
+            Introduction is blocked while paused — drafts save in your browser.
+          </dd>
+        </div>
+        <div>
+          <dt>Where should I go next?</dt>
+          <dd>
+            After character creation, open your <Link href="/agenda">Agenda</Link> checklist, then
+            explore Parties, Elections, and Help tips as they appear.
+          </dd>
+        </div>
+      </dl>
+    ),
+  },
 ] as const;
 
 export default async function HelpPage() {

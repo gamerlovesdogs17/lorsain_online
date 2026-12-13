@@ -6,10 +6,14 @@ type Props = {
   className?: string;
 };
 export function DefaultPortrait({ initials, partyColor, size = 36, label, className }: Props) {
+  // Decorative when paired with a visible name (PoliticianIdentity). Avoid leaking
+  // initials into the parent link's accessible name (e.g. "RV Risa Vale").
+  const decorative = label === "";
   return (
     <span
-      role="img"
-      aria-label={label ?? `Default portrait ${initials}`}
+      role={decorative ? undefined : "img"}
+      aria-hidden={decorative ? true : undefined}
+      aria-label={decorative ? undefined : (label ?? `Portrait initials ${initials}`)}
       className={className}
       style={{
         width: size,
@@ -28,7 +32,9 @@ export function DefaultPortrait({ initials, partyColor, size = 36, label, classN
       }}
     >
       <span aria-hidden style={{ position: "absolute", inset: 0, background: "rgba(0,0,0,0.12)" }} />
-      <span style={{ position: "relative", zIndex: 1 }}>{initials}</span>
+      <span aria-hidden style={{ position: "relative", zIndex: 1 }}>
+        {initials}
+      </span>
     </span>
   );
 }

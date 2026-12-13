@@ -12,6 +12,11 @@ type Props = {
   className?: string;
   /** Optional status badge for owner pending preview */
   moderationHint?: "pending" | null;
+  /**
+   * When true (default for chips next to a visible name), portrait is decorative
+   * and must not contribute initials to the accessible name.
+   */
+  decorative?: boolean;
 };
 
 /**
@@ -26,6 +31,7 @@ export function PoliticianPortrait({
   size = 36,
   className,
   moderationHint = null,
+  decorative = false,
 }: Props) {
   const [failed, setFailed] = useState(false);
   const showImage = Boolean(portraitUrl) && !failed;
@@ -34,6 +40,7 @@ export function PoliticianPortrait({
     return (
       <span
         className={className}
+        aria-hidden={decorative ? true : undefined}
         style={{
           position: "relative",
           display: "inline-flex",
@@ -45,7 +52,7 @@ export function PoliticianPortrait({
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={portraitUrl}
-          alt={`${fullName} portrait`}
+          alt={decorative ? "" : `${fullName} portrait`}
           width={size}
           height={size}
           onError={() => setFailed(true)}
@@ -82,7 +89,7 @@ export function PoliticianPortrait({
       initials={initials}
       partyColor={partyColor ?? "#5a7d8c"}
       size={size}
-      label={`${fullName} portrait`}
+      label={decorative ? "" : `${fullName} portrait`}
       className={className}
     />
   );

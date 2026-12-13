@@ -17,11 +17,29 @@
 | P8-G1 | Brand mark | Parliamentary building mark unsatisfactory | Distinctive Lorsain identity (stakeholder pick) | Weak mark direction | Medium | 5 SVG concepts + contact sheet; production unchanged | implemented | BRANDING_CONCEPTS.md |
 | P8-H1 | New-player journey | Unclear first steps while paused | Guided onboarding + checklist + paused explanations | Incomplete help/onboarding | High | Agenda first-steps checklist + paused banner + searchable help | implemented | agenda + help pages |
 | P8-J1 | Unavailable actions | Silent hide/disable | Explain why + next step | Inconsistent eligibility UX | High | Shared unavailable-action copy | proposed | — |
-| P8-J1b | Unavailable actions | Silent hide/disable | Explain why + next step | Inconsistent eligibility UX | High | `UnavailableAction` shared component (rollout ongoing) | partially complete | UnavailableAction.tsx |
+| P8-J1b | Unavailable actions | Silent hide/disable | Explain why + next step | Inconsistent eligibility UX | High | `UnavailableAction` on contests, bills, cabinet + more | implemented | PartyContestsPanel, BillDraftForm, cabinet |
 | P8-J2 | Political calendar | Deadlines scattered | Central filtered calendar | No consolidated calendar route | Medium | `/calendar` from elections + leadership contests | implemented | calendar/page.tsx |
+| P8-J3 | Shortlist / follow | Hard to re-find politicians/parties | Bookmarks + recent | No personal shortlist UX | Medium | Browser bookmarks + recent + `/bookmarks` | implemented | BookmarkToggle + bookmarks page |
+| P8-J4 | Notifications | Bell only; hard to scan | Organized notification hub | No dedicated inbox page | Medium | `/notifications` grouped by context | implemented | notifications/page.tsx |
+| P8-J5 | Bill drafting | Lost work on refresh | Draft preservation | No local draft store | Medium | localStorage draft + clear | implemented | BillDraftForm |
+| P8-I1 | Political viz | Text-heavy composition | Visual answers to gameplay questions | Limited reusable charts | High | Seat bars, ideology meters, cabinet share, polling trend, compare page | implemented | components/viz + /politics/compare |
+| P8-E2 | Leadership cooldown | 14-day wall clock too long vs calendar | 72h active; admin config; pause freeze | Wall-clock 14d cooldown | High | Active-hours cooldown + Admin UX setting | implemented | leadership-challenge-cooldown |
+
+## Independently discovered (audit)
+
+| ID | Route / component | Observed | Expected | Root cause | Severity | Correction | Status | Evidence |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| P8-X1 | `/help` | New players lack direct answers to common questions | FAQ covering “what is Lorsain / what now / how to run” | Handbook incomplete for first session | Medium | New player FAQ section | implemented | help#faq |
+| P8-X2 | `/assembly` stage | Composition only via hemicycle dots | Quick proportional read of chamber | No stacked share with majority mark | Medium | SeatCompositionBar above chamber | implemented | assembly page |
+| P8-X3 | `/elections/polling` | Uncolored share lists | Party-colored bars + trend | Poll UI text-only | Medium | PollingShareBars + PollingTrendMini | implemented | polling page |
+| P8-X4 | Cabinet appoint UI | Non-presidents see empty authority copy | Explicit unavailable pattern | Inconsistent with UnavailableAction | Low | UnavailableAction for appoint/censure gates | implemented | cabinet page |
+| P8-X5 | PoliticianIdentity links | Accessible name prefixed with initials (e.g. "RV Risa Vale") | Name (+ party/role) only | DefaultPortrait initials not aria-hidden when decorative | Medium | decorative portrait + aria-hidden initials | implemented | PoliticianPortrait/Identity |
+| P8-X6 | `/parties/[canonId]?section=` | Old monolithic dump still served on stale QA build | Sectioned workspace | QA server not rebuilt after 8D | High | Rebuild/restart QA on 3011 | in progress | browser audit 2026-04-12 |
+| P8-X7 | Caucus platforms | "Loading caucus platform…" persists / empty hangs | Empty or loaded state | Non-OK JSON parse / empty platforms | Medium | Handle non-OK + empty-state copy | implemented | CaucusPlatformPanel |
+| P8-X8 | Empty `alert` nodes | Orphan empty alert roles on public pages | No empty alerts | Likely toast/status region with empty content | Low | Investigate global alert host | proposed | browser a11y snapshot |
 
 ## Notes
 
 - Production world must remain paused / `awaiting_launch`. No invitations, no prod wipe, no QA fixtures into production.
 - PPUSA reference screenshots were not found in-repo; IA inspiration deferred if assets are supplied later.
-- Independent audit continues beyond this initial stakeholder-seeded list.
+- Independent audit continues; additional browser journey findings append below as discovered.

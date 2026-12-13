@@ -42,6 +42,7 @@ export function PoliticianIdentity({
         portraitUrl={portraitUrl}
         size={px}
         moderationHint={moderationHint}
+        decorative
       />
       <span className="lo-entity-text" style={{ minWidth: 0 }}>
         <span className="lo-entity-name">{fullName}</span>

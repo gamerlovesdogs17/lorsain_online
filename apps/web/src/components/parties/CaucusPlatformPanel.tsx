@@ -23,16 +23,25 @@ export function CaucusPlatformPanel({
   const [msg, setMsg] = useState<string | null>(null);
 
   useEffect(() => {
+    let cancelled = false;
     fetch(`/api/factions/${factionId}/platform`)
-      .then((r) => r.json())
-      .then((d: { platform?: Row[] }) => {
+      .then(async (r) => {
+        if (!r.ok) return { platform: [] as Row[] };
+        return (await r.json()) as { platform?: Row[] };
+      })
+      .then((d) => {
+        if (cancelled) return;
         setPlatform(d.platform ?? []);
         setReady(true);
       })
       .catch(() => {
+        if (cancelled) return;
         setPlatform([]);
         setReady(true);
       });
+    return () => {
+      cancelled = true;
+    };
   }, [factionId]);
 
   const map = useMemo(() => {
@@ -72,6 +81,14 @@ export function CaucusPlatformPanel({
   );
 
   if (!ready) return <p className="lo-muted">Loading caucus platform…</p>;
+
+  if (Object.keys(map).length === 0 && !canEdit) {
+    return (
+      <p className="lo-muted" style={{ marginTop: 8 }}>
+        No official caucus platform published yet for {factionName}.
+      </p>
+    );
+  }
 
   return (
     <section className="lo-caucus-platform" style={{ marginTop: 12 }}>

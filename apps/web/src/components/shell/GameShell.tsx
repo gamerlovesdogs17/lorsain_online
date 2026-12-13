@@ -92,6 +92,9 @@ export function GameShell({ children, player, gameDateLabel }: Props) {
 
   return (
     <div className="lo-shell">
+      <a href="#main-content" className="lo-skip-link">
+        Skip to main content
+      </a>
       <header className="lo-nav">
         <div className="lo-nav-inner">
           <Link className="lo-brand" href={brandHref}>
@@ -208,7 +211,9 @@ export function GameShell({ children, player, gameDateLabel }: Props) {
       <div className="lo-main" style={{ paddingBottom: 0, paddingTop: 0 }}>
         <WorldStatusBanner />
       </div>
-      <main className="lo-main">{children}</main>
+      <main id="main-content" className="lo-main" tabIndex={-1}>
+        {children}
+      </main>
     </div>
   );
 }
