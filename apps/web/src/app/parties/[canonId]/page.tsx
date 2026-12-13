@@ -37,7 +37,8 @@ import { getMemberChallengeCooldownStatus } from "@lorsain/db/services/leadershi
 import { initialsFromName } from "@/lib/slug";
 import { partyAssetUrl } from "@/lib/party-images";
 import { PartyRepresentationMap } from "@/components/parties/PartyRepresentationMap";
-import { PartySectionNav, parsePartySection } from "@/components/parties/PartySectionNav";
+import { PartySectionNav } from "@/components/parties/PartySectionNav";
+import { parsePartySection } from "@/components/parties/party-sections";
 import { BookmarkToggle } from "@/components/qol/BookmarkToggle";
 import { RecordRecentVisit } from "@/components/qol/RecordRecentVisit";
 import { Suspense } from "react";

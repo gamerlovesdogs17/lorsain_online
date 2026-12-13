@@ -2,25 +2,10 @@
 
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
+import { PARTY_SECTIONS, type PartySectionId } from "./party-sections";
 
-export type PartySectionId =
-  | "overview"
-  | "leadership"
-  | "platform"
-  | "elections"
-  | "caucuses"
-  | "members"
-  | "management";
-
-const SECTIONS: Array<{ id: PartySectionId; label: string }> = [
-  { id: "overview", label: "Overview" },
-  { id: "leadership", label: "Leadership" },
-  { id: "platform", label: "Platform" },
-  { id: "elections", label: "Elections" },
-  { id: "caucuses", label: "Caucuses" },
-  { id: "members", label: "Members" },
-  { id: "management", label: "Management" },
-];
+export type { PartySectionId } from "./party-sections";
+export { parsePartySection } from "./party-sections";
 
 export function PartySectionNav({
   showManagement,
@@ -33,7 +18,7 @@ export function PartySectionNav({
   const search = useSearchParams();
   const current = (search.get("section") as PartySectionId | null) ?? "overview";
 
-  const items = SECTIONS.filter((s) => {
+  const items = PARTY_SECTIONS.filter((s) => {
     if (s.id === "management") return showManagement;
     if (s.id === "caucuses") return showCaucuses;
     return true;
@@ -57,19 +42,4 @@ export function PartySectionNav({
       })}
     </nav>
   );
-}
-
-export function parsePartySection(raw: string | string[] | undefined): PartySectionId {
-  const v = Array.isArray(raw) ? raw[0] : raw;
-  const allowed: PartySectionId[] = [
-    "overview",
-    "leadership",
-    "platform",
-    "elections",
-    "caucuses",
-    "members",
-    "management",
-  ];
-  if (v && allowed.includes(v as PartySectionId)) return v as PartySectionId;
-  return "overview";
 }

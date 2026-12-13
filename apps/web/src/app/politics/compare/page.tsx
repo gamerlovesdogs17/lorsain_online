@@ -144,11 +144,8 @@ export default async function PartyComparePage({ searchParams }: Props) {
       <section className="lo-card" style={{ marginTop: 16 }}>
         <h2 style={{ fontSize: "1.05rem" }}>Ideological orientations</h2>
         <p className="lo-muted">
-          Markers show {partyA.shortName} (
-          <span className="lo-party-dot" style={{ background: partyA.colorHex, display: "inline-block" }} />
-          ) against {partyB.shortName} (
-          <span className="lo-party-dot" style={{ background: partyB.colorHex, display: "inline-block" }} />
-          ). Derived from issue platforms — not separate stored scores.
+          Circle markers are {partyA.shortName}; square markers are {partyB.shortName}. Derived from
+          issue platforms — not separate stored scores.
         </p>
         <OrientationMeters
           positions={platformA}
