@@ -1,7 +1,7 @@
 # Phase 8 — Completion report (in progress)
 
 **Mandate tip referenced:** `e6b3c17`  
-**Current tip:** `19f8c7e` (and later commits on `master`)  
+**Current tip:** `cee9dba` (and later commits on `master`)  
 **Auto-deploy:** disabled  
 **Production world:** remains paused / `awaiting_launch`  
 **Phase 9:** not started
@@ -51,7 +51,7 @@ See `docs/qa/phase8/DEFECT_REGISTER.md` section **Independently discovered (audi
 ## Genuine blockers
 
 - **Branding approval** external — concepts ready, deployment blocked by design.
-- **Authenticated journey coverage** incomplete — ordinary CR member challenge click-through still pending on fixtures.
+- Authenticated CR member challenge journey **passed** after P8-X10 fix (Bram Holt fixture).
 
 ## Limitations
 

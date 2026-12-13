@@ -66,6 +66,12 @@ export default async function PartyDetailPage({ params, searchParams }: Props) {
   const canon = getPartyById(party.canonId);
   const factions = await db.select().from(partyFactions).where(eq(partyFactions.partyId, party.id));
 
+  const memberCountRows = await db
+    .select({ id: partyMemberships.id })
+    .from(partyMemberships)
+    .where(and(eq(partyMemberships.partyId, party.id), isNull(partyMemberships.leftAt)));
+  const memberCount = memberCountRows.length;
+
   const members = await db
     .select({
       id: politicians.id,
@@ -187,7 +193,7 @@ export default async function PartyDetailPage({ params, searchParams }: Props) {
           </p>
           <h1>{party.name}</h1>
           <p className="lo-page-sub" style={{ margin: 0 }}>
-            {party.assemblySeats} Assembly seats · {members.length} active members
+            {party.assemblySeats} Assembly seats · {memberCount} active members
             {nomination ? ` · ${nomination.label}` : ""}
           </p>
           <p className="lo-muted" style={{ margin: "8px 0 0", maxWidth: "62ch" }}>

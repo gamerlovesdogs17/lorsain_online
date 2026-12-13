@@ -36,12 +36,15 @@ Status key: pass · pass with friction · fail · blocked · deferred (rebuild)
 
 | Field | Record |
 | --- | --- |
-| Starting account | Ordinary CR member (fixture) |
+| Starting account | `qa61_b_phase62_fixed` (Bram Holt; left NU, joined CR) |
 | Objective | Challenge sitting leader under membership rules |
-| Navigation | `/parties/PARTY_CR?section=leadership` → Challenge → contests panel |
-| Obstacles | Signed-in CR ordinary member fixture still needed for click-through |
-| Improvements | Sectioned leadership UI live; 72h cooldown copy; UnavailableAction for guests |
-| Outcome | **pass with friction** (anonymous path verified; authenticated challenge pending) |
+| Navigation | `/login` → `/parties/PARTY_CR?section=leadership` → Join → Challenge → File candidacy |
+| Obstacles | P8-X10 truncated membership list hid controls until fixed |
+| Instructions understandable? | Yes — 72h cooldown copy; ballot UnavailableAction while awaiting launch |
+| State changes | Open `challenge` contest; Bram filed; cooldown ~3 active days; ballots deferred |
+| Errors | None after membership fix |
+| Improvements | Separate membership query; UnavailableAction for ballots |
+| Outcome | **pass** |
 
 ### J4 — Explore Assembly composition
 
