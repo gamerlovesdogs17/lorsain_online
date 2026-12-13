@@ -1,7 +1,7 @@
 # Phase 8 — Completion report
 
-**Local tip (pre-push):** see `git rev-parse HEAD` after final RC commit  
-**Remote tip:** report after `git push origin master`  
+**Local tip:** `7348f494b65f477d1aa1ac6404690d46189f721d`  
+**Remote tip (`origin/master`):** `7348f494b65f477d1aa1ac6404690d46189f721d`  
 **Auto-deploy:** disabled  
 **Production world:** remains paused / `awaiting_launch`  
 **Phase 9:** not started  
