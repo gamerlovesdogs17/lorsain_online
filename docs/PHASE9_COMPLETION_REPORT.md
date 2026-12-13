@@ -18,7 +18,10 @@
 | NPC career filings into open windows | **Implemented** |
 | Influence affinity rules | **Implemented** |
 | Public relationship signals on profiles | **Implemented** |
+| Player→NPC endorsement requests | **Implemented** (explainable accept/refuse) |
+| Admin NPC autonomy control | **Implemented** |
 | Agenda / engagement hub | **Role-adaptive opportunities + action strip** |
+| News feed NPC events | **Implemented** |
 | Visual Tier-1 polish | Not started |
 | Long-horizon balance certification | **3-month smoke on `lorsain_phase9_sim`** (see SIMULATION_BALANCE_REPORT) |
 | Implementation waves 9B–9M remainder | Not started |

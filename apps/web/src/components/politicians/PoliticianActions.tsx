@@ -6,14 +6,34 @@ import { useState } from "react";
 export function PoliticianActions({
   politicianId,
   slug,
+  isNpc = false,
 }: {
   politicianId: string;
   slug: string;
+  isNpc?: boolean;
 }) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+
+  async function requestEndorsement() {
+    setPending(true);
+    setError(null);
+    const res = await fetch("/api/commands/request-endorsement", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ npcPoliticianId: politicianId }),
+    });
+    setPending(false);
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      setError(data.error ?? "Request failed");
+      return;
+    }
+    setInfo(data.message ?? (data.accepted ? "Endorsement secured." : "They declined."));
+    router.refresh();
+  }
 
   async function endorse(withdraw = false) {
     setPending(true);
@@ -105,6 +125,16 @@ export function PoliticianActions({
         <button type="button" className="lo-btn lo-btn-primary" disabled={pending} onClick={() => endorse(false)}>
           Endorse
         </button>
+        {isNpc ? (
+          <button
+            type="button"
+            className="lo-btn lo-btn-ghost"
+            disabled={pending}
+            onClick={() => requestEndorsement()}
+          >
+            Request their endorsement
+          </button>
+        ) : null}
         <button type="button" className="lo-btn lo-btn-ghost" disabled={pending} onClick={() => endorse(true)}>
           Withdraw endorsement
         </button>

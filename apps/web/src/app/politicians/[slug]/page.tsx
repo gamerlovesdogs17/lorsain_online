@@ -300,7 +300,13 @@ export default async function PoliticianProfilePage({ params }: Props) {
           {!isOwner && account && showPublicPortrait ? (
             <ReportPortraitButton politicianId={politician.id} />
           ) : null}
-          {!isOwner && account ? <PoliticianActions politicianId={politician.id} slug={slug} /> : null}
+          {!isOwner && account ? (
+            <PoliticianActions
+              politicianId={politician.id}
+              slug={slug}
+              isNpc={politician.isNpc === true}
+            />
+          ) : null}
         </div>
       </header>
 

@@ -42,7 +42,8 @@
     "./services/political-bookmarks": "./src/services/political-bookmarks.ts",
     "./services/processing-advance": "./src/services/processing-advance.ts",
     "./services/headless-diagnostics": "./src/services/headless-diagnostics.ts",
-    "./services/relationship-signals": "./src/services/relationship-signals.ts"
+    "./services/relationship-signals": "./src/services/relationship-signals.ts",
+    "./services/npc-endorsement-request": "./src/services/npc-endorsement-request.ts"
   },
   "scripts": {
     "generate": "drizzle-kit generate",

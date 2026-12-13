@@ -32,6 +32,10 @@ export {
   type InteractionKind,
 } from "./influence-affinity";
 export {
+  evaluateNpcEndorsementRequest,
+  type EndorsementDecision,
+} from "./endorsement-request";
+export {
   HEMICYCLE_ROWS,
   HEMICYCLE_PARTY_ORDER,
   buildSeatDots,
