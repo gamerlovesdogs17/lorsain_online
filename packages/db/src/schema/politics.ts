@@ -43,6 +43,41 @@ export const politicalEndorsements = pgTable(
   ],
 );
 
+/**
+ * Persistent political commitments (legislative support, leadership, campaign, etc.).
+ * Distinct from informal affinity and from completed endorsements.
+ */
+export const politicalCommitments = pgTable(
+  "political_commitments",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    fromPoliticianId: uuid("from_politician_id")
+      .notNull()
+      .references(() => politicians.id, { onDelete: "cascade" }),
+    toPoliticianId: uuid("to_politician_id")
+      .notNull()
+      .references(() => politicians.id, { onDelete: "cascade" }),
+    /** legislative | leadership | campaign | organizational | policy */
+    context: text("context").notNull(),
+    /** informal_interest | likely_support | explicit | fulfilled | withdrawn */
+    status: text("status").notNull().default("explicit"),
+    subjectRef: text("subject_ref"),
+    electionId: uuid("election_id").references(() => elections.id, { onDelete: "set null" }),
+    billId: uuid("bill_id"),
+    note: text("note"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }),
+    withdrawnAt: timestamp("withdrawn_at", { withTimezone: true }),
+  },
+  (t) => [
+    index("commitments_from_idx").on(t.fromPoliticianId),
+    index("commitments_to_idx").on(t.toPoliticianId),
+    uniqueIndex("commitments_active_pair_ctx_uidx")
+      .on(t.fromPoliticianId, t.toPoliticianId, t.context)
+      .where(sql`${t.withdrawnAt} is null`),
+  ],
+);
+
 /** Public political alliances declared by humans. */
 export const politicalAlliances = pgTable(
   "political_alliances",

@@ -284,6 +284,17 @@ export async function maybeAdvanceProcessingTick(
     }
   }
 
+  // Per-tick NPC decisions (immediate / campaign / government) — not monthly-only
+  try {
+    const { runProcessingTickNpcPass } = await import("./npc-tick-pass");
+    await runProcessingTickNpcPass(db, {
+      tickIndex: claimed.tickIndex,
+      gameDate: claimed.gameDate,
+    });
+  } catch (err) {
+    console.error(`${log} npc tick pass failed (non-fatal for tick claim)`, err);
+  }
+
   return {
     advanced: true,
     processingAdvanced: true,

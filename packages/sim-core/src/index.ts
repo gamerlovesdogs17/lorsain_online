@@ -78,6 +78,27 @@ export {
   type CampaignActionMeta,
 } from "./campaign-action-costs";
 export {
+  evaluateDecisionSchedule,
+  decisionBucket,
+  decisionCycle,
+  isDecisionDueTurn,
+  DEFAULT_DECISION_INTERVALS,
+  DEFAULT_TICK_PASS_BUDGETS,
+  type NpcDecisionKind,
+  type DecisionScheduleInput,
+  type DecisionScheduleVerdict,
+  type TickPassBudgets,
+} from "./npc-decision-claims";
+export {
+  computeGoverningAgenda,
+  agendaAlignmentScore,
+  type GoverningAgenda,
+  type GoverningAgendaItem,
+  type GoverningAgendaInputs,
+  type GoverningArchetype,
+  type AgendaDirection,
+} from "./governing-agenda";
+export {
   HEMICYCLE_ROWS,
   HEMICYCLE_PARTY_ORDER,
   buildSeatDots,

@@ -39,9 +39,24 @@
 - Censure / succession unchanged
 - No balance changes solely to pass tests
 
-## Next implementation slice
+## Implemented
 
-1. `governingAgenda` metadata writer on government formation / monthly pass
-2. NPC introduce biased toward agenda issues
-3. Opposition party monthly legislative attention distinct from government
-4. Visual cabinet / whip surfaces (see visual register)
+| Piece | Status |
+| --- | --- |
+| `packages/sim-core/src/governing-agenda.ts` | **Implemented** — pure agenda from ideology/conditions/crises |
+| `packages/db/src/services/government-agenda-authoritative.ts` | **Implemented** — persists `metadata.governingAgenda` + `governingAgendaIssues` |
+| Tick refresh | Wired via `runProcessingTickNpcPass` |
+| Influences NPC introduce | Uses existing `meta.governingAgendaIssues` in executive introduce path |
+| Opposition distinct strategy | **Partial** — whip + ballots; dedicated opposition tick TBD |
+| Visual government desk | Pending visual workstream |
+
+## Provenance
+
+Adapted from AHD `governingAgenda.ts` (PolyForm NC). Required Notice: Copyright Lakeside Games (https://lakesidegames.net)
+
+## Next
+
+1. Opposition tick behaviour module
+2. Ministerial directives tied to agenda domains
+3. Government desk UI
+4. Balance: agenda refresh vs bill cap 10
