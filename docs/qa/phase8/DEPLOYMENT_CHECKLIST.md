@@ -3,7 +3,7 @@
 **Status:** Instructions only — **do not deploy** until explicit stakeholder approval.  
 **Auto-deploy:** keep **disabled**.  
 **World:** remain `paused` / `awaiting_launch`.  
-**Branding:** do **not** replace the production mark until a concept is selected.
+**Branding:** Concept B (hemicycle) is approved in-repo; shipping it live is part of the next authorized production deploy (no separate logo-only deploy required unless requested).
 
 ## Release candidate
 

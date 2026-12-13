@@ -5,9 +5,9 @@
 **Auto-deploy:** disabled  
 **Production world:** paused / `awaiting_launch`  
 **Phase 9:** not started  
-**Branding:** concepts + PNG contact sheet ready — **awaiting stakeholder selection** (production mark unchanged)
+**Branding:** **Concept B (hemicycle) approved** and applied to `/brand/lorsain-mark.svg` + favicons (legacy dome preserved). Production deploy of the mark still awaits explicit deploy authorization.
 
-Technical Phase 8 release-candidate criteria for Waves 8A–8L are met for stakeholder testing. Branding approval remains an external dependency and is **not** claimed as approved.
+Technical Phase 8 release-candidate criteria for Waves 8A–8L are met for stakeholder testing. Branding selection is no longer blocking; production deployment still requires explicit approval.
 
 ## Wave status (8A–8L)
 
@@ -19,7 +19,7 @@ Technical Phase 8 release-candidate criteria for Waves 8A–8L are met for stake
 | **8D** Party IA | Functionally verified |
 | **8E** Leadership + 72h cooldown | Functionally verified |
 | **8F** Admin offices | Functionally verified (cabinet + seat + leadership + audit) |
-| **8G** Branding | Prepared — awaiting stakeholder approval |
+| **8G** Branding | Concept B approved & applied in repo (deploy with next release) |
 | **8H** Onboarding | Functionally verified (J2r) |
 | **8I** Visualization | Visually inspected |
 | **8J** QoL / account bookmarks | Functionally verified |
@@ -42,16 +42,10 @@ See `docs/qa/phase8/NPC_LEGISLATIVE_REVIEW.md`.
 
 ## Branding
 
-- PNG: `docs/qa/phase8/branding-contact-sheet.png`
-- HTML: `docs/qa/phase8/branding-contact-sheet.html`
-- Embed SVG: `docs/qa/phase8/branding-contact-sheet-embed.svg`
-- Assets:
-  - `/brand/lorsain-mark.svg` (current)
-  - `/brand/concepts/concept-a-monogram.svg`
-  - `/brand/concepts/concept-b-hemicycle.svg`
-  - `/brand/concepts/concept-c-civic-emblem.svg`
-  - `/brand/concepts/concept-d-typographic.svg`
-  - `/brand/concepts/concept-e-institution.svg`
+- **Selected:** Concept B (hemicycle) — applied as production mark + regenerated PNG favicons/apple/PWA sizes.
+- Legacy dome: `/brand/lorsain-mark-legacy-dome.svg`
+- Contact sheet retained: `docs/qa/phase8/branding-contact-sheet.png`
+- Details: `docs/qa/phase8/BRANDING_CONCEPTS.md`
 
 ## Portrait verification
 
@@ -86,6 +80,5 @@ See `docs/qa/phase8/DEPLOYMENT_CHECKLIST.md`. Do not deploy without stakeholder 
 
 ## Stakeholder dependencies
 
-1. Branding concept selection (then favicon/mark swap in a later change).
-2. Explicit deploy approval.
-3. Optional production portrait smoke after deploy.
+1. Explicit **production deploy** approval (includes shipping Concept B mark live).
+2. Optional production portrait smoke after deploy.
