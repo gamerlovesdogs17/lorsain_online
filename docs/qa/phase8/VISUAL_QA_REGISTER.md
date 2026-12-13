@@ -2,34 +2,39 @@
 
 **Themes:** light + dark  
 **Viewports:** desktop (~1280), tablet (~768), mobile (~390)  
-**Base:** `http://127.0.0.1:3011` against `lorsain_phase62` after rebuild
+**Base:** `http://127.0.0.1:3011` against `lorsain_phase62` after rebuild  
+**Screenshot pack:** `docs/qa/phase8/screenshots/`
 
 | ID | Surface | Theme | Viewport | Observation | Status |
 | --- | --- | --- | --- | --- | --- |
-| V8-01 | `/` hero | light | desktop | Brand-forward hero; world banner awaiting launch | inspected (stale build) |
-| V8-02 | `/assembly` chamber | light | desktop | Seat composition bar + hemicycle + clean names | inspected |
-| V8-03 | `/parties` table | light | desktop | Seat bars + orientation text dense but usable | inspected |
-| V8-04 | `/parties/PARTY_CR` leadership | light | desktop | Section nav + 72h cooldown copy + Follow | inspected |
-| V8-05 | `/help#faq` | light | desktop | FAQ answers mandate §4 questions | inspected |
-| V8-06 | `/calendar` | light | desktop | Live after rebuild; fixture race listed | inspected |
-| V8-07 | `/politics/compare` | light | desktop | Seat bar + orientation meters | inspected |
-| V8-08 | `/elections/polling` | both | desktop | Colored bars + trend after rebuild | pending |
-| V8-09 | Branding contact sheet | both | desktop | `docs/qa/phase8/branding-contact-sheet.html` | prepared |
-| V8-10 | Portrait initials a11y | both | desktop | Fixed decorative portraits; re-verify names | pending |
+| V8-01 | `/` hero | light | desktop | Brand-forward hero; world banner awaiting launch | inspected |
+| V8-02 | `/assembly` chamber | light | desktop | Seat composition bar + hemicycle + clean names | inspected · screenshot |
+| V8-03 | `/assembly` chamber | light | mobile 390 | Hamburger nav; composition bar readable; leadership cards stack | inspected · screenshot |
+| V8-04 | `/parties` table | light | desktop | Seat bars + orientation text dense but usable | inspected |
+| V8-05 | `/parties/PARTY_CR?section=leadership` | light | desktop | Section nav; 72h cooldown; open challenge; candidacy filed; UnavailableAction ballots | inspected · screenshot |
+| V8-06 | `/parties/PARTY_CR?section=leadership` | dark | desktop | Cooldown + contest readable; theme contrast OK | inspected · screenshot |
+| V8-07 | `/parties/PARTY_CR?section=leadership` | light | mobile 390 | Tabs scroll; offices + contests usable | inspected · screenshot |
+| V8-08 | `/help#faq` | light | desktop | FAQ answers mandate §4 questions | inspected · screenshot |
+| V8-09 | `/calendar` | light | desktop | Live after rebuild; fixture races listed | inspected |
+| V8-10 | `/politics/compare` | light | desktop | Seat bar + orientation meters (LAB vs NU) | inspected · screenshot |
+| V8-11 | `/elections/polling` | light | desktop | Honest empty states when no polls | inspected |
+| V8-12 | Branding contact sheet | both | desktop | `docs/qa/phase8/branding-contact-sheet.html` | prepared |
+| V8-13 | Portrait initials a11y | both | desktop | Decorative portraits; accessible names without initials prefix | inspected |
 
 ## Before / after notes
 
-- **Maps (8C):** geometry-fitted national view shipped earlier; re-check after rebuild at 390/768/1280.
-- **Party IA (8D):** section nav should replace monolithic dump — stale build still showed full dump on `?section=leadership`.
-- **Viz (8I):** seat composition, ideology meters, cabinet share, polling trend — code on `master`; screenshots after rebuild.
+- **Maps (8C):** geometry-fitted national view shipped; mobile assembly composition verified at 390px.
+- **Party IA (8D):** section nav verified post-rebuild; leadership-only section no longer dumps full platform.
+- **Viz (8I):** seat composition, ideology meters, compare page captured.
 - **Brand (8G):** concepts prepared; production mark unchanged pending stakeholder pick.
 
-## Capture checklist (post-rebuild)
+## Capture checklist
 
-- [ ] Assembly light/dark desktop + mobile
-- [ ] Parties compare page
-- [ ] CR leadership challenge UI (signed-in)
-- [ ] Polling desk
-- [ ] Cabinet party share
-- [ ] Bookmarks + notifications
-- [ ] Skip-link visible on keyboard focus
+- [x] Assembly light desktop + mobile
+- [x] Parties compare page
+- [x] CR leadership challenge UI (signed-in) light + dark + mobile
+- [x] Help FAQ
+- [x] Polling empty state (no published polls)
+- [ ] Cabinet party share screenshot (implemented; capture pending)
+- [ ] Bookmarks + notifications screenshot
+- [ ] Skip-link visible on keyboard focus (behavior verified earlier; photo optional)

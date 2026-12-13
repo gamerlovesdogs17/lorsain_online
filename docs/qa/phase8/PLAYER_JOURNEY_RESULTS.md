@@ -2,7 +2,7 @@
 
 **Fixture:** isolated `lorsain_phase62` (stamp `phase62_fixed`) on `:3011` when available.  
 **World:** `awaiting_launch` / paused — competitive ballots deferred by design.  
-**Tip at last audit pass:** `19f8c7e` (QA rebuilt on `:3011` against `lorsain_phase62`).
+**Tip at last audit pass:** post-`2cb320d` continuation (QA `:3011` / `lorsain_phase62`).
 
 Status key: pass · pass with friction · fail · blocked · deferred (rebuild)
 
@@ -26,11 +26,15 @@ Status key: pass · pass with friction · fail · blocked · deferred (rebuild)
 
 | Field | Record |
 | --- | --- |
-| Starting account | New registration path |
-| Objective | Create politician with home constituency |
-| Navigation | `/register` → `/create` → geography picker → agenda |
-| Obstacles | Create gated on auth; world paused messaging must stay visible |
-| Outcome | **deferred** for full authenticated fixture pass after rebuild |
+| Starting account | New open registration `p8j2_nova` |
+| Objective | Create politician with home constituency while awaiting launch |
+| Navigation | Sign out Bram → `/register` → agenda (no politician) → `/create` → Greater Luren → LAB → journalist → Enter the arena → `/agenda` as Nova Elling |
+| Obstacles | Ideology preset appeared applied but left positions unset (P8-X12); geography showed “Unknown province 0%” (P8-X11); create button stayed “Creating…” on `/create` while agenda already showed the new politician (P8-X13); Following still listed CR from prior Bram session (P8-X14) |
+| Instructions understandable? | Yes — paused-world banner + first-steps checklist guided creation |
+| State changes | Account + politician `Nova Elling` (LAB, Greater Luren, unelected); checklist advanced to 1 remaining (positions) |
+| Errors | None hard-blocking after create succeeded |
+| Improvements | Fixed preset reset, geography shares mapping, create navigation recovery |
+| Outcome | **pass with friction** (create succeeded; preset/shares/nav bugs found and fixed in code) |
 
 ### J3 — Join Civic Reform and open leadership challenge
 
@@ -106,4 +110,5 @@ Status key: pass · pass with friction · fail · blocked · deferred (rebuild)
 
 - Post-rebuild: `/calendar`, `/politics/compare`, sectioned `/parties/PARTY_CR`, and help FAQ verified.
 - P8-X9 (party section RSC crash) found and fixed during rebuild verification.
-- Remaining: authenticated CR challenge, bill draft, bookmarks journeys.
+- J1, J3–J8 **pass**; J2 **pass with friction** after independent create journey.
+- Visual screenshot pack started under `docs/qa/phase8/screenshots/`.

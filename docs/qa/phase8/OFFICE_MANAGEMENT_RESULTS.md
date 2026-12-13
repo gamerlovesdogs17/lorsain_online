@@ -1,7 +1,8 @@
 # Phase 8F — Administrator political office management
 
-**Status:** Implemented (server + admin UI). Browser journey verification pending Phase 8L.  
+**Status:** Implemented (server + admin UI). Browser journey verification still open in Phase 8L.  
 **Scope:** In-game political offices only — not account role elevation.
+**Note:** Do not confuse with account administrator permissions — this tool mutates political officeholders (Assembly seats, ministers, Speaker, President, party leadership roles) and related authoritative records only.
 
 ## Surfaces
 

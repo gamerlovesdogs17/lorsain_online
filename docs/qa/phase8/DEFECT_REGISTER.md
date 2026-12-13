@@ -39,6 +39,10 @@
 | P8-X8 | Empty `alert` nodes | Orphan empty alert roles on public pages | No empty alerts | Next.js route announcer / empty status host (no app DOM match) | Low | Tolerate; no app `role=alert` without content found | partially complete | CDP query returned [] |
 | P8-X9 | `/parties/[canonId]` | 500: parsePartySection called from server | Sectioned party pages load | Client-only export used in RSC | Critical | Move parse to `party-sections.ts` | implemented | party-sections + page import |
 | P8-X10 | Party leadership / join | Joined member (81st+) still sees “not a member” / Join | Member sees challenge UI | Membership inferred from truncated 80-row directory | Critical | Query owned membership separately | functionally verified | Bram Holt CR challenge journey |
+| P8-X11 | Create politician / geography preview | “Electorate shares: Unknown province 0%” | Named province shares with real percentages | API treated `province_population_shares` array as a map via `Object.entries` | Medium | Map array `{province_id, share}` correctly; filter empty | implemented | geography constituency route |
+| P8-X12 | StanceEditor on `/create` | “Ideological preset applied” but all positions stay Not set | Preset fills dropdowns + parent draft | `initialPositions={{}}` new identity each render reset draft via effect | High | Stable empty baseline + serialize key in StanceEditor | implemented | CreatePoliticianForm + StanceEditor |
+| P8-X13 | `/create` submit | Button stuck on “Creating…” after success if navigation interrupted | Navigate to profile or recover with clear error | Assumed `data.politician.slug` always present; no recovery path | Medium | Validate slug; surface recovery copy; leave pending only while navigating | implemented | CreatePoliticianForm |
+| P8-X14 | Bookmarks / Following | Followed parties persist across account switch in same browser | Per-account shortlist (or clear on sign-out) | Browser-localStorage is device-scoped, not account-scoped | Low | Document limitation; account-scoped keys deferred | partially complete | agenda Following after J2 |
 
 ## Notes
 
