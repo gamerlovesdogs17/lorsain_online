@@ -35,4 +35,13 @@ Reports land under `docs/phase9/sim-runs/<seed>-<timestamp>/report.json` (gitign
 
 ## Status
 
-Scaffold **implemented**. Scenario presets, election-night pacing inside forced ticks, and multi-year balance reports still pending.
+Scaffold **implemented** and smoke-verified (`tier1-smoke`, 3 months → 2028-04-01).
+
+```bash
+pnpm sim:ensure-db
+DATABASE_URL=postgres://lorsain:lorsain@127.0.0.1:54329/lorsain_phase9_sim pnpm db:migrate
+DATABASE_URL=…/lorsain_phase9_sim pnpm prod:init
+DATABASE_URL=…/lorsain_phase9_sim pnpm sim:headless -- --months=3 --seed=tier1-smoke
+```
+
+Scenario presets, mid-horizon election injection, and multi-year balance reports still pending.

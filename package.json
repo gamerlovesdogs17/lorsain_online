@@ -56,7 +56,8 @@
     "qa:phase62-bootstrap": "node scripts/qa-phase62-bootstrap.mjs",
     "qa:phase62-acceptance": "node scripts/qa-phase62-acceptance.mjs",
     "qa:phase62-screenshots": "node scripts/qa-phase62-screenshots.mjs",
-    "sim:headless": "pnpm --filter @lorsain/db exec tsx ../../scripts/sim/run-headless.mjs"
+    "sim:headless": "pnpm --filter @lorsain/db run sim:headless",
+    "sim:ensure-db": "node scripts/sim/ensure-phase9-db.mjs"
   },
   "engines": {
     "node": "22.x",

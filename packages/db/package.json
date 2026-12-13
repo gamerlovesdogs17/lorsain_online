@@ -50,6 +50,7 @@
     "studio": "drizzle-kit studio",
     "seed": "tsx src/seed/index.ts",
     "prod:init": "tsx src/seed/production-init.ts",
+    "sim:headless": "tsx src/scripts/run-headless.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --passWithNoTests"
   },

@@ -18,17 +18,18 @@ Phase 8 delivers strong institutions but sparse between-election compulsion for 
 - No login-streak punishment / pay-to-win / XP grind.
 - Multiple viable careers (not presidency-only).
 
-## Implemented (Phase 9 start)
+## Implemented (Phase 9)
 
 | Piece | Location |
 | --- | --- |
 | Role resolution + opportunity lists | `apps/web/src/lib/agenda-engagement.ts` |
 | Agenda hub: “Since you were away”, “What you can do now”, live action remaining | `apps/web/src/app/agenda/page.tsx` |
+| Public relationship standing (coarse signals) | Politician profile via `relationship-signals` |
 
 Roles covered: new account, unelected, candidate, assembly, minister, president.
 
 ## Next
 
-- Wire NPC relationship public signals into the developments strip
 - Campaign desk depth (9G)
 - Auto news from authoritative events (9J)
+- Negotiation actions that update relationships with explainable outcomes

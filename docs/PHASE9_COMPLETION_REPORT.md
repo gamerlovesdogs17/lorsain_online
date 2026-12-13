@@ -15,10 +15,12 @@
 | Gap analysis / porting matrix / architecture / roadmap | Done (living) |
 | Shared processing-advance + headless runner | **Implemented** |
 | NPC autonomy + career ladder rules | **Implemented** (wired into monthly pass) |
+| NPC career filings into open windows | **Implemented** |
 | Influence affinity rules | **Implemented** |
+| Public relationship signals on profiles | **Implemented** |
 | Agenda / engagement hub | **Role-adaptive opportunities + action strip** |
 | Visual Tier-1 polish | Not started |
-| Long-horizon balance certification | Not started |
+| Long-horizon balance certification | **3-month smoke on `lorsain_phase9_sim`** (see SIMULATION_BALANCE_REPORT) |
 | Implementation waves 9B–9M remainder | Not started |
 
 ## Code landed (Tier 1 start)
