@@ -2,8 +2,12 @@ import Link from "next/link";
 import { GameShell } from "@/components/shell/GameShell";
 import { getLiveGameDateLabel } from "@/lib/live-world";
 import { getDb } from "@/lib/db";
+import { isNull } from "@lorsain/db/drizzle";
+import { parties } from "@lorsain/db/schema";
 import { listPublishedPolls, pollingAverage } from "@lorsain/db/services/polling-authoritative";
 import { CANON_POLLSTERS } from "@lorsain/content/pollsters";
+import { PollingShareBars } from "@/components/viz/PollingShareBars";
+import { PollingTrendMini } from "@/components/viz/PollingTrendMini";
 
 export const dynamic = "force-dynamic";
 
@@ -16,9 +20,16 @@ export default async function PollingPage() {
     n: 0,
     methodology: "",
   }));
+  const partyRows = await db
+    .select({
+      shortName: parties.shortName,
+      colorHex: parties.colorHex,
+    })
+    .from(parties)
+    .where(isNull(parties.dissolvedAt));
+  const colorByShort = new Map(partyRows.map((p) => [p.shortName, p.colorHex]));
 
   const avgEntries = Object.entries(avg.average).sort((a, b) => b[1] - a[1]);
-  const maxShare = avgEntries[0]?.[1] ?? 1;
 
   return (
     <GameShell gameDateLabel={gameDateLabel}>
@@ -44,23 +55,30 @@ export default async function PollingPage() {
         <h2>Polling average</h2>
         <p className="lo-muted">{avg.methodology || "No polls published yet."}</p>
         {avg.n > 0 ? (
-          <div className="lo-poll-bars">
-            {avgEntries.map(([party, share]) => (
-              <div key={party} className="lo-poll-bar-row">
-                <strong>{party}</strong>
-                <div className="lo-poll-bar-track" aria-hidden>
-                  <div
-                    className="lo-poll-bar-fill"
-                    style={{ width: `${Math.max(2, (share / maxShare) * 100)}%` }}
-                  />
-                </div>
-                <span>{(share * 100).toFixed(1)}%</span>
-              </div>
-            ))}
-          </div>
+          <PollingShareBars
+            rows={avgEntries.map(([party, share]) => ({
+              key: party,
+              label: party,
+              share,
+              color: colorByShort.get(party) ?? null,
+            }))}
+            mode="absolute"
+          />
         ) : (
           <p className="lo-muted">Averages appear after the first monthly fieldwork cycle.</p>
         )}
+      </section>
+
+      <section className="lo-card">
+        <h2>Recent trend</h2>
+        <PollingTrendMini
+          polls={polls.map((p) => ({
+            id: p.id,
+            label: p.fieldworkEnd,
+            results: p.results,
+          }))}
+          parties={partyRows.map((p) => ({ short: p.shortName, color: p.colorHex }))}
+        />
       </section>
 
       <section className="lo-card">
@@ -79,16 +97,21 @@ export default async function PollingPage() {
                 {p.fieldworkEnd}
                 {" · n="}
                 {p.sampleSize}
-                <ul>
-                  {Object.entries(p.results)
-                    .sort((a, b) => b[1] - a[1])
-                    .map(([party, share]) => (
-                      <li key={party}>
-                        {party}: {(share * 100).toFixed(1)}%
-                      </li>
-                    ))}
-                  <li>Undecided: {(p.undecidedPct * 100).toFixed(1)}%</li>
-                </ul>
+                <div style={{ marginTop: 8 }}>
+                  <PollingShareBars
+                    rows={Object.entries(p.results)
+                      .sort((a, b) => b[1] - a[1])
+                      .map(([party, share]) => ({
+                        key: party,
+                        label: party,
+                        share,
+                        color: colorByShort.get(party) ?? null,
+                      }))}
+                  />
+                </div>
+                <p className="lo-muted" style={{ margin: "6px 0 0", fontSize: "0.82rem" }}>
+                  Undecided: {(p.undecidedPct * 100).toFixed(1)}%
+                </p>
               </li>
             ))}
           </ul>

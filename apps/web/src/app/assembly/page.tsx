@@ -6,6 +6,7 @@ import { GameShell } from "@/components/shell/GameShell";
 import { InstitutionalSubnav } from "@/components/shell/InstitutionalSubnav";
 import { ASSEMBLY_SUBNAV } from "@/components/shell/nav-config";
 import { Hemicycle } from "@/components/assembly/Hemicycle";
+import { SeatCompositionBar } from "@/components/viz/SeatCompositionBar";
 import { PoliticianIdentity } from "@/components/ui/PoliticianIdentity";
 import { initialsFromName } from "@/lib/slug";
 
@@ -198,6 +199,28 @@ export default function AssemblyPage() {
           </article>
         </div>
       </section>
+
+      {snap.parties.length > 0 ? (
+        <section className="lo-card" style={{ marginBottom: 16 }}>
+          <h2 style={{ fontSize: "1.05rem", marginTop: 0 }}>Seat composition</h2>
+          <p className="lo-muted" style={{ marginTop: 0 }}>
+            Proportional share of the chamber. The vertical mark is the majority line (
+            {snap.majorityThreshold}).
+          </p>
+          <SeatCompositionBar
+            parties={snap.parties.map((p) => ({
+              id: p.canonId,
+              short: p.short,
+              name: p.name,
+              color: p.color,
+              seats: p.seats,
+            }))}
+            totalSeats={snap.totalSeats}
+            majorityThreshold={snap.majorityThreshold}
+            vacantSeats={snap.vacantSeats}
+          />
+        </section>
+      ) : null}
 
       <div className="lo-assembly-layout">
         <aside className="lo-assembly-side" style={{ order: 0 }}>

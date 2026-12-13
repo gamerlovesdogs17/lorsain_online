@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { StanceEditor } from "@/components/ideology/StanceEditor";
 import { OrientationSummary } from "@/components/ideology/OrientationSummary";
 import { PlatformTable } from "@/components/ideology/PlatformTable";
+import { OrientationMeters } from "@/components/viz/OrientationMeters";
 
 type Row = { issueId: string; position: number; summary: string | null };
 
@@ -78,10 +79,16 @@ export function PartyPlatformPanel({
           Live positions published by party leadership. Canonical templates are initialization defaults
           only.
         </p>
-        <OrientationSummary positions={map} compact />
+        <OrientationMeters positions={map} />
+        <div style={{ marginTop: 14 }}>
+          <OrientationSummary positions={map} compact />
+        </div>
         <div style={{ marginTop: 14 }}>
           <PlatformTable positions={map} />
         </div>
+        <p style={{ marginTop: 12, fontSize: "0.85rem" }}>
+          <a href="/politics/compare">Compare with another party</a>
+        </p>
       </section>
     );
   }

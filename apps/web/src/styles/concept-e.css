@@ -654,3 +654,163 @@
   .lo-const-head > :nth-child(4),
   .lo-const-row > :nth-child(4) { display: none; }
 }
+
+/* Phase 8I — political visualizations */
+.lo-viz-seat-comp { margin: 0; }
+.lo-viz-seat-comp-track {
+  position: relative;
+  display: flex;
+  width: 100%;
+  height: 18px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--color-bg-sunken);
+  border: 1px solid var(--color-border-fine);
+}
+.lo-viz-seat-comp-seg { display: block; height: 100%; min-width: 0; }
+.lo-viz-seat-comp-vacant {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--color-border),
+    var(--color-border) 4px,
+    transparent 4px,
+    transparent 8px
+  );
+  opacity: 0.7;
+}
+.lo-viz-majority-mark {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  background: var(--color-text-primary);
+  transform: translateX(-1px);
+  pointer-events: none;
+  z-index: 1;
+}
+.lo-viz-caption {
+  margin: 8px 0 0;
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+.lo-viz-legend {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  font-size: 0.82rem;
+}
+.lo-viz-legend li { display: inline-flex; align-items: center; gap: 6px; }
+
+.lo-viz-orient { display: flex; flex-direction: column; gap: 14px; }
+.lo-viz-orient-row { min-width: 0; }
+.lo-viz-orient-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 12px;
+  margin-bottom: 6px;
+  font-size: 0.85rem;
+}
+.lo-viz-orient-name {
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: 0.72rem;
+  color: var(--color-text-muted);
+  font-weight: 600;
+}
+.lo-viz-orient-value { color: var(--color-text-secondary); }
+.lo-viz-orient-track {
+  position: relative;
+  height: 12px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--color-text-muted) 22%, transparent),
+    var(--color-bg-sunken) 50%,
+    color-mix(in srgb, var(--color-accent) 28%, transparent)
+  );
+  border: 1px solid var(--color-border-fine);
+}
+.lo-viz-orient-mid {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--color-border);
+  transform: translateX(-0.5px);
+}
+.lo-viz-orient-marker {
+  position: absolute;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid var(--color-bg-surface);
+  box-shadow: 0 0 0 1px var(--color-border);
+  transform: translate(-50%, -50%);
+}
+.lo-viz-orient-marker--compare {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+.lo-viz-orient-poles {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.7rem;
+  color: var(--color-text-muted);
+  margin-top: 2px;
+}
+.lo-viz-orient-compare-note {
+  margin: 4px 0 0;
+  font-size: 0.78rem;
+  color: var(--color-text-muted);
+}
+
+.lo-viz-poll { display: flex; flex-direction: column; gap: 10px; }
+.lo-viz-poll-title { font-size: 0.95rem; margin: 0 0 4px; }
+.lo-viz-poll-row {
+  display: grid;
+  grid-template-columns: minmax(72px, 110px) 1fr auto;
+  gap: 10px;
+  align-items: center;
+  font-size: 0.88rem;
+}
+.lo-viz-poll-label { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.lo-viz-poll-track {
+  height: 10px;
+  background: var(--color-bg-sunken);
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid var(--color-border-fine);
+}
+.lo-viz-poll-fill { height: 100%; border-radius: 999px; min-width: 2px; }
+.lo-viz-poll-pct { font-size: 0.85rem; color: var(--color-text-secondary); }
+
+.lo-viz-trend { margin: 0; }
+.lo-viz-trend-svg {
+  width: 100%;
+  max-width: 420px;
+  height: auto;
+  display: block;
+  background: var(--color-bg-sunken);
+  border: 1px solid var(--color-border-fine);
+  border-radius: var(--radius-sm);
+}
+
+.lo-viz-compare-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  align-items: end;
+}
+.lo-viz-cabinet-track { height: 14px; }
+
+@media (max-width: 599px) {
+  .lo-viz-poll-row { grid-template-columns: 1fr auto; }
+  .lo-viz-poll-track { grid-column: 1 / -1; }
+}

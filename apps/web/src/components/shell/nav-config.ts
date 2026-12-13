@@ -34,6 +34,7 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { href: "/politicians", label: "Directory", available: true, description: "Search politicians" },
       { href: "/parties", label: "Parties", available: true, description: "Party landscape" },
+      { href: "/politics/compare", label: "Compare parties", available: true, description: "Ideology and seats side by side" },
       { href: "/issues", label: "Issues", available: true, description: "Political issues" },
     ],
   },

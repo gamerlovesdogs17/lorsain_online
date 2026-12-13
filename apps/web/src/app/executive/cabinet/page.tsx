@@ -7,6 +7,7 @@ import { getCurrentAccount } from "@/lib/auth-session";
 import { getOwnedPolitician, getShellPlayer } from "@/lib/owned-politician";
 import { getApprovedPortraitUrls } from "@/lib/portraits-batch";
 import { PoliticianPortrait } from "@/components/ui/PoliticianPortrait";
+import { CabinetPartyShare } from "@/components/viz/CabinetPartyShare";
 import { initialsFromName } from "@/lib/slug";
 import { isSittingAssemblyMember } from "@/lib/legislature";
 import {
@@ -50,6 +51,24 @@ export default async function CabinetPage() {
       label: `${s.portfolioName}  -  ${s.appointment!.fullName}`,
     }));
 
+  const filledSeats = roster.filter((s) => s.appointment);
+  const cabinetByParty = new Map<
+    string,
+    { short: string; name: string; color: string; count: number }
+  >();
+  let cabinetIndependent = 0;
+  for (const s of filledSeats) {
+    const short = s.appointment!.partyShort;
+    const partyColor = s.appointment!.partyColor;
+    if (!short || !partyColor) {
+      cabinetIndependent += 1;
+      continue;
+    }
+    const cur = cabinetByParty.get(short) ?? { short, name: short, color: partyColor, count: 0 };
+    cur.count += 1;
+    cabinetByParty.set(short, cur);
+  }
+
   return (
     <GameShell gameDateLabel={gameDateLabel} player={shellPlayer}>
       <div className="lo-inst-banner">
@@ -80,6 +99,16 @@ export default async function CabinetPage() {
           : ""}
         .
       </p>
+
+      <section className="lo-card" style={{ marginBottom: 16 }}>
+        <h2 style={{ fontSize: "1.05rem", marginTop: 0 }}>Cabinet by party</h2>
+        <CabinetPartyShare
+          filled={filledSeats.length}
+          total={roster.length}
+          byParty={[...cabinetByParty.values()]}
+          independentCount={cabinetIndependent}
+        />
+      </section>
 
       <div className="lo-exec-grid">
         <section>

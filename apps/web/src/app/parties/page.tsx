@@ -17,6 +17,7 @@ import { getCanonicalPartyPlatform } from "@lorsain/content/party-platforms";
 import { deriveBroadOrientations, formatSignedDisplay } from "@lorsain/content/stance-registry";
 import { getApprovedPortraitUrls } from "@/lib/portraits-batch";
 import { PoliticianPortrait } from "@/components/ui/PoliticianPortrait";
+import { SeatCompositionBar } from "@/components/viz/SeatCompositionBar";
 import { initialsFromName } from "@/lib/slug";
 
 export const dynamic = "force-dynamic";
@@ -101,9 +102,32 @@ export default async function PartiesPage() {
           </p>
         </div>
         <div className="lo-inst-banner-meta">
+          <Link href="/politics/compare" className="lo-btn lo-btn-ghost lo-btn-compact">
+            Compare parties
+          </Link>
           <span className="lo-pill">{sorted.length} parties</span>
         </div>
       </div>
+
+      <section className="lo-card" style={{ marginBottom: 16 }}>
+        <h2 style={{ fontSize: "1.05rem", marginTop: 0 }}>Chamber share</h2>
+        <p className="lo-muted" style={{ marginTop: 0 }}>
+          Current Assembly seats by party. The vertical mark is the majority threshold.
+        </p>
+        <SeatCompositionBar
+          parties={sorted.map((p) => ({
+            id: p.id,
+            short: p.shortName,
+            name: p.name,
+            color: p.colorHex,
+            seats: p.assemblySeats,
+          }))}
+          totalSeats={sorted.reduce((s, p) => s + p.assemblySeats, 0) || 420}
+          majorityThreshold={
+            Math.floor((sorted.reduce((s, p) => s + p.assemblySeats, 0) || 420) / 2) + 1
+          }
+        />
+      </section>
 
       <div className="lo-card" style={{ overflowX: "auto" }}>
         <table className="lo-table">

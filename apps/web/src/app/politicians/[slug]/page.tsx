@@ -10,6 +10,7 @@ import { PoliticianActions } from "@/components/politicians/PoliticianActions";
 import { formatElectionTitle } from "@/lib/display-names";
 import { OrientationSummary } from "@/components/ideology/OrientationSummary";
 import { PlatformTable } from "@/components/ideology/PlatformTable";
+import { OrientationMeters } from "@/components/viz/OrientationMeters";
 import { getCurrentAccount } from "@/lib/auth-session";
 import { getShellPlayer } from "@/lib/owned-politician";
 import { getDb } from "@/lib/db";
@@ -337,7 +338,14 @@ export default async function PoliticianProfilePage({ params }: Props) {
             <h2>Political positions</h2>
             {Object.keys(positionMap).length ? (
               <>
-                <OrientationSummary positions={positionMap} />
+                <OrientationMeters
+                  positions={positionMap}
+                  primaryLabel={politician.fullName}
+                  primaryColor={color}
+                />
+                <div style={{ marginTop: 14 }}>
+                  <OrientationSummary positions={positionMap} compact />
+                </div>
                 <div style={{ marginTop: 14 }}>
                   <PlatformTable positions={positionMap} hideUnset />
                 </div>
