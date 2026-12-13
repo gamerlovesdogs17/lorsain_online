@@ -62,11 +62,35 @@ describe("chooseNpcIntroduce", () => {
       openProvisionIds: new Set(),
       openTitleKeys: new Set(),
       activeBillCount: 0,
-      maxActiveBills: 48,
+      maxActiveBills: 10,
       seed: "force-seed",
       forceProposal: true,
     });
     expect(pick).not.toBeNull();
     expect(pick?.provisionId).toBeTruthy();
+  });
+
+  it("without forceProposal, low propensity may refuse", () => {
+    let nulls = 0;
+    for (let i = 0; i < 30; i++) {
+      const pick = chooseNpcIntroduce({
+        politicianId: `pol-low-${i}`,
+        ideology: { economic: 0, social: 0, authority: 0 },
+        ambition: 0,
+        legislationSkill: 0,
+        issueSalience: {},
+        partyPlatformIssueIds: [],
+        governingAgendaIssueIds: [],
+        currentProvisionOptions: {},
+        openProvisionIds: new Set(),
+        openTitleKeys: new Set(),
+        activeBillCount: 0,
+        maxActiveBills: 10,
+        seed: `low-${i}`,
+        forceProposal: false,
+      });
+      if (!pick) nulls += 1;
+    }
+    expect(nulls).toBeGreaterThan(0);
   });
 });

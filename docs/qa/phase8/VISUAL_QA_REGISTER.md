@@ -24,7 +24,8 @@
 | V8-15 | `/bookmarks` Mira + CR follow | light | desktop | Account-scoped Following + device recent copy | inspected · screenshot |
 | V8-16 | `/notifications` Mira | light | desktop | Empty inbox state clear | inspected |
 | V8-17 | `/admin/offices` | light | desktop | Admin office tool (prior session) | inspected |
-| V8-18 | Branding contact sheet | both | desktop | Five concepts × sizes × light/dark × wordmark | prepared |
+| V8-18 | Branding contact sheet | both | desktop | Five concepts × sizes × light/dark × wordmark + current mark | prepared · **PNG** |
+| V8-19 | Branding PNG | both | desktop | `branding-contact-sheet.png` viewable offline | prepared |
 
 ## Before / after notes
 

@@ -21,11 +21,25 @@ Colors used: navy `#182941` / `#0b111c`, steel `#5a7d8c` / `#3d5a80`, gold `#c9a
 
 **Concept B (hemicycle)** is the strongest alternate if stakeholders want a more explicitly legislative symbol without reverting to a building.
 
-## Preview
+## Preview (stakeholder)
 
-Open `docs/qa/phase8/branding-contact-sheet.html` in a browser (or serve the repo statically). SVGs also load from the web app public path when Next is running:
+**PNG contact sheet (no app required):** [`docs/qa/phase8/branding-contact-sheet.png`](./branding-contact-sheet.png)
 
-- `http://127.0.0.1:3011/brand/concepts/concept-a-monogram.svg` (etc.)
+Also:
+
+- HTML: [`branding-contact-sheet.html`](./branding-contact-sheet.html)
+- Self-contained SVG embed: [`branding-contact-sheet-embed.svg`](./branding-contact-sheet-embed.svg)
+
+Individual SVGs (repo / web public):
+
+| Concept | Path |
+| --- | --- |
+| Current | `apps/web/public/brand/lorsain-mark.svg` |
+| A | `apps/web/public/brand/concepts/concept-a-monogram.svg` |
+| B | `apps/web/public/brand/concepts/concept-b-hemicycle.svg` |
+| C | `apps/web/public/brand/concepts/concept-c-civic-emblem.svg` |
+| D | `apps/web/public/brand/concepts/concept-d-typographic.svg` |
+| E | `apps/web/public/brand/concepts/concept-e-institution.svg` |
 
 ## Non-goals
 

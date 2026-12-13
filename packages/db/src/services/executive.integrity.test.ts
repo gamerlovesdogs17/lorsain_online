@@ -111,27 +111,19 @@ describe.runIf(Boolean(url))("Phase 3/4 executive integrity", () => {
       .where(eq(cabinetAppointments.portfolioId, "finance"));
     expect(live.some((r) => !r.vacatedAt && r.politicianId === appointee.id)).toBe(true);
 
-    const seatHolder = (
-      await db.execute(sql`
-        select politician_id from assembly_seats
-        where vacated_at is null and politician_id is not null
-        limit 1
-      `)
-    ) as unknown as { politician_id: string }[];
-
-    // drizzle execute shape varies — fall back via pickNpcLegislativeInitiator
     const tableBy = (await pickNpcLegislativeInitiator(db)) ?? appointee.id;
+    // Keep the vote open while casting — openHours≈0 caused ballots to be rejected mid-loop,
+    // after which NPC fill-in often fails absolute majority (not fixture pollution).
     const censure = await tableMinisterialCensure(db, {
       tabledBy: tableBy,
       targetPoliticianId: appointee.id,
-      rationale: "P4 ballot censure fixture",
-      openHours: 0.0001,
+      rationale: "P4 ballot censure fixture — deterministic yes majority",
+      openHours: 2,
     });
     expect(censure.ok).toBe(true);
     if (!censure.ok) return;
     expect(censure.voteId).toBeTruthy();
 
-    // Sitting members cast real ballots — tallies are never invented by officers
     const seats = await db
       .select({ politicianId: assemblySeats.politicianId })
       .from(assemblySeats)
@@ -139,14 +131,17 @@ describe.runIf(Boolean(url))("Phase 3/4 executive integrity", () => {
       .limit(220);
     expect(seats.length).toBeGreaterThanOrEqual(211);
 
+    let yesCast = 0;
     for (const s of seats) {
       if (!s.politicianId) continue;
-      await castInstitutionalBallot(db, {
+      const cast = await castInstitutionalBallot(db, {
         voteId: censure.voteId!,
         politicianId: s.politicianId,
         vote: "yes",
       });
+      if (cast.ok) yesCast += 1;
     }
+    expect(yesCast).toBeGreaterThanOrEqual(211);
 
     await db
       .update(institutionalVotes)
@@ -177,6 +172,80 @@ describe.runIf(Boolean(url))("Phase 3/4 executive integrity", () => {
       portfolioId: "finance",
     });
     expect(dismissed.ok).toBe(true);
+  });
+
+  it("failed censure leaves the minister in post", async () => {
+    const presidentId = await getPresidentId(db);
+    expect(presidentId).toBeTruthy();
+    const npcs = await db
+      .select()
+      .from(politicians)
+      .where(eq(politicians.isNpc, true))
+      .limit(8);
+    const appointee = npcs.find((p) => p.id !== presidentId)!;
+    const tableBy = (await pickNpcLegislativeInitiator(db))!;
+    expect(tableBy).toBeTruthy();
+
+    const appt = await appointMinister(db, {
+      actorPoliticianId: presidentId!,
+      portfolioId: "interior",
+      appointeeId: appointee.id,
+    });
+    expect(appt.ok).toBe(true);
+
+    const censure = await tableMinisterialCensure(db, {
+      tabledBy: tableBy,
+      targetPoliticianId: appointee.id,
+      rationale: "P4 failed censure fixture — deterministic no majority",
+      openHours: 2,
+    });
+    expect(censure.ok).toBe(true);
+    if (!censure.ok) return;
+
+    const seats = await db
+      .select({ politicianId: assemblySeats.politicianId })
+      .from(assemblySeats)
+      .where(and(isNull(assemblySeats.vacatedAt), sql`${assemblySeats.politicianId} is not null`))
+      .limit(220);
+    expect(seats.length).toBeGreaterThanOrEqual(211);
+
+    let noCast = 0;
+    for (const s of seats) {
+      if (!s.politicianId) continue;
+      const cast = await castInstitutionalBallot(db, {
+        voteId: censure.voteId!,
+        politicianId: s.politicianId,
+        vote: "no",
+      });
+      if (cast.ok) noCast += 1;
+    }
+    expect(noCast).toBeGreaterThanOrEqual(211);
+
+    await db
+      .update(institutionalVotes)
+      .set({ closesAt: new Date(Date.now() - 1000) })
+      .where(eq(institutionalVotes.id, censure.voteId!));
+
+    const resolved = await resolveInstitutionalVote(db, censure.voteId!);
+    expect(resolved.ok).toBe(true);
+    if (resolved.ok && "passed" in resolved) expect(resolved.passed).toBe(false);
+
+    const stillLive = await db
+      .select()
+      .from(cabinetAppointments)
+      .where(
+        and(
+          eq(cabinetAppointments.portfolioId, "interior"),
+          isNull(cabinetAppointments.vacatedAt),
+          eq(cabinetAppointments.politicianId, appointee.id),
+        ),
+      );
+    expect(stillLive.length).toBe(1);
+
+    await dismissMinister(db, {
+      actorPoliticianId: presidentId!,
+      portfolioId: "interior",
+    });
   });
 
   it("supports acting presidency, coalitions, programme, Court nomination, NPC bill initiation", async () => {
@@ -242,9 +311,20 @@ describe.runIf(Boolean(url))("Phase 3/4 executive integrity", () => {
 
     const initiator = await pickNpcLegislativeInitiator(db);
     expect(initiator).toBeTruthy();
+    // Keep autonomous docket under the production cap (10) before scripted intro.
+    const openRows = await db.execute(sql`
+      select id from bills
+      where status not in ('enacted','failed','withdrawn')
+      order by introduced_at asc nulls first
+    `);
+    const openList = [...(openRows as unknown as Array<{ id: string }>)];
+    for (const row of openList.slice(0, Math.max(0, openList.length - 4))) {
+      await db.execute(sql`update bills set status = 'withdrawn' where id = ${row.id}`);
+    }
     const bill = await npcIntroducePriorityBill(db, {
       politicianId: initiator!,
       title: `NPC Priority Act ${Date.now()}`,
+      forceProposal: true,
     });
     expect(bill.ok).toBe(true);
   });

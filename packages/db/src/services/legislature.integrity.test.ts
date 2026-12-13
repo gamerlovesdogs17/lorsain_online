@@ -377,15 +377,44 @@ describe.runIf(Boolean(url))("legislature integrity", () => {
   }, 120_000);
 
   it("NPC presidential decision refuses a human-controlled President", async () => {
-    const presidentId = await getPresidentId(db);
-    expect(presidentId).toBeTruthy();
-    const pres = (
-      await db.select().from(politicians).where(eq(politicians.id, presidentId!)).limit(1)
-    )[0]!;
+    const { assumeActingPresidency } = await import("./executive-authoritative");
 
-    // Temporarily mark president human, then restore
-    const wasNpc = pres.isNpc;
-    await db.update(politicians).set({ isNpc: false }).where(eq(politicians.id, pres.id));
+    // Establish a known NPC president without flipping is_npc on anyone.
+    const npcCandidate = (
+      await db
+        .select()
+        .from(politicians)
+        .where(eq(politicians.isNpc, true))
+        .orderBy(sql`id`)
+        .limit(1)
+    )[0];
+    expect(npcCandidate).toBeTruthy();
+    const ensureNpc = await assumeActingPresidency(db, {
+      successorId: npcCandidate!.id,
+      reason: "integrity_ensure_npc_president",
+      forPoliticianId: null,
+    });
+    expect(ensureNpc.ok).toBe(true);
+    const npcPresidentId = npcCandidate!.id;
+    expect(await getPresidentId(db)).toBe(npcPresidentId);
+
+    const human = (
+      await db
+        .select()
+        .from(politicians)
+        .where(and(eq(politicians.isNpc, false), sql`id <> ${npcPresidentId}`))
+        .limit(1)
+    )[0];
+    expect(human).toBeTruthy();
+
+    const acting = await assumeActingPresidency(db, {
+      successorId: human!.id,
+      reason: "integrity_human_president_gate",
+      forPoliticianId: npcPresidentId,
+    });
+    expect(acting.ok).toBe(true);
+    expect(await getPresidentId(db)).toBe(human!.id);
+
     try {
       const member = (
         await db
@@ -421,7 +450,70 @@ describe.runIf(Boolean(url))("legislature integrity", () => {
       expect(npc.ok).toBe(false);
       if (!npc.ok) expect(npc.error).toMatch(/human-controlled/i);
     } finally {
-      await db.update(politicians).set({ isNpc: wasNpc }).where(eq(politicians.id, pres.id));
+      const restore = await assumeActingPresidency(db, {
+        successorId: npcPresidentId,
+        reason: "integrity_restore_npc_president",
+        forPoliticianId: null,
+      });
+      expect(restore.ok).toBe(true);
+      expect(await getPresidentId(db)).toBe(npcPresidentId);
+      const restored = (
+        await db.select().from(politicians).where(eq(politicians.id, npcPresidentId)).limit(1)
+      )[0]!;
+      expect(restored.isNpc).toBe(true);
     }
+  }, 120_000);
+
+  it("NPC presidential decision may act when the sitting President is an NPC", async () => {
+    const { assumeActingPresidency } = await import("./executive-authoritative");
+    const npcCandidate = (
+      await db
+        .select()
+        .from(politicians)
+        .where(eq(politicians.isNpc, true))
+        .orderBy(sql`id`)
+        .limit(1)
+    )[0];
+    expect(npcCandidate).toBeTruthy();
+    const ensureNpc = await assumeActingPresidency(db, {
+      successorId: npcCandidate!.id,
+      reason: "integrity_npc_president_action_setup",
+      forPoliticianId: null,
+    });
+    expect(ensureNpc.ok).toBe(true);
+    expect(await getPresidentId(db)).toBe(npcCandidate!.id);
+
+    const member = (
+      await db
+        .select({ id: politicians.id })
+        .from(assemblySeats)
+        .innerJoin(politicians, eq(assemblySeats.politicianId, politicians.id))
+        .where(and(isNull(assemblySeats.vacatedAt), sql`${politicians.isNpc} = true`))
+        .limit(1)
+    )[0]!;
+    const intro = await introduceBill(db, {
+      politicianId: member.id,
+      title: `NPC President Action Act ${Date.now()}`,
+      provisions: [{ lever: "welfare_generosity", delta: 0.05 }],
+    });
+    expect(intro.ok).toBe(true);
+    if (!intro.ok) return;
+    await scheduleFloor(db, { billId: intro.bill.id });
+    const opened = await openLegislativeVote(db, {
+      billId: intro.bill.id,
+      purpose: "passage",
+      closesAt: new Date(Date.now() - 1000),
+    });
+    expect(opened.ok).toBe(true);
+    if (!opened.ok) return;
+    await applyNpcBallots(db, opened.vote.id);
+    await db
+      .update(legislativeBallots)
+      .set({ vote: "yes" })
+      .where(eq(legislativeBallots.voteId, opened.vote.id));
+    await resolveLegislativeVote(db, opened.vote.id);
+
+    const npc = await npcPresidentialDecision(db, intro.bill.id);
+    expect(npc.ok).toBe(true);
   }, 120_000);
 });

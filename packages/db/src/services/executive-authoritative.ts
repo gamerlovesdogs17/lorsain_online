@@ -1172,7 +1172,16 @@ export async function listLiveCabinet(db: Database) {
 
 export async function npcIntroducePriorityBill(
   db: Database,
-  opts: { politicianId: string; title?: string; summary?: string },
+  opts: {
+    politicianId: string;
+    title?: string;
+    summary?: string;
+    /**
+     * Scripted / integrity-only: skip stochastic propensity refusal.
+     * Ordinary worker autonomy must omit this (and never pass it from public APIs).
+     */
+    forceProposal?: boolean;
+  },
 ) {
   const { introduceBill } = await import("./legislature-authoritative");
   const { chooseNpcIntroduce } = await import("./npc-introduce");
@@ -1291,13 +1300,12 @@ export async function npcIntroducePriorityBill(
     openProvisionIds,
     openTitleKeys,
     activeBillCount: openBills.length,
-    // Chamber-scale concurrent load (420-seat Assembly); 10 starved NPC intro on populated worlds.
-    maxActiveBills: 48,
+    // Autonomous NPC docket throttle — keep modest so player bills are not crowded out.
+    maxActiveBills: 10,
     seed: `${ws?.id ?? "world"}:${ws?.tickIndex ?? 0}`,
     goals: agentGoals.map((g) => g.goalType),
     memoryValence,
-    // Explicit titles (integrity / scripted intro) skip stochastic propensity refusal.
-    forceProposal: Boolean(opts.title),
+    forceProposal: opts.forceProposal === true,
   });
 
   if (!pick) {

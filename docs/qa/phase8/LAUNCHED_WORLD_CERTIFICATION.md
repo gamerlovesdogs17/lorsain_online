@@ -1,25 +1,13 @@
 # Phase 8 — Isolated launched-world certification
 
 **Database:** `lorsain_phase8_launch` @ `127.0.0.1:54329`  
-**Identity check:** hostname local-only; name rejects `prod`; bootstrap via `scripts/qa-phase8-launch-bootstrap.mjs`  
-**Credentials:** separate QA stamp `phase8_launch`; password fixture `QaPhase62-pass-32chars!!` (not production)  
-**World timing:** `officialStartedAt=2026-12-13T02:33:58.206Z`, `paused=false`  
-**Population:** 536 politicians, 7 parties, 420 Assembly seats  
-**Production:** untouched (remains paused / `awaiting_launch`; auto-deploy disabled)
+**Identity:** local-only hostname; non-production name; bootstrap `scripts/qa-phase8-launch-bootstrap.mjs`  
+**World:** `officialStartedAt` set, `paused=false`  
+**Production:** untouched
 
-## Isolation controls
+## Final integrity results
 
-| Control | Status |
-| --- | --- |
-| Separate Postgres database | Yes — `lorsain_phase8_launch` |
-| Local-only URL guard in bootstrap | Yes |
-| Production worker not pointed here | Yes — QA scripts only |
-| Production invitations | Not sent |
-| Competitive gates weakened | No |
-
-## Competitive integrity (launched)
-
-Command (excerpt):
+Command (sequential — avoids cross-file officeholder races on a shared DB):
 
 ```text
 DATABASE_URL=postgres://lorsain:lorsain@127.0.0.1:54329/lorsain_phase8_launch \
@@ -33,53 +21,41 @@ DATABASE_URL=postgres://lorsain:lorsain@127.0.0.1:54329/lorsain_phase8_launch \
   src/services/phase5c-integration.integrity.test.ts \
   src/services/pause-stats.integrity.test.ts \
   src/services/admin.integrity.test.ts \
-  src/services/npc-introduce.test.ts
+  src/services/npc-introduce.test.ts \
+  --no-file-parallelism
 ```
 
-**Final recorded result:** **45 passed / 2 failed / 47 total** (log: `docs/qa/phase8/launch-integrity-run.txt`).
+| Run | Result | Log |
+| --- | --- | --- |
+| 1 | **50/50 passed** | `launch-integrity-run.txt` |
+| 2 (repeat) | **50/50 passed** | `launch-integrity-run-2.txt` |
 
-### Passed suites (launched)
+Includes prior suite cases plus: failed-censure retention, human-president refusal without `is_npc` mutation, NPC president action, and expanded `npc-introduce` unit coverage.
 
-- Legislature lifecycle (deterministic passage/return/override, failed passage, concurrent sign/return)
-- NPC priority bill introduction (after forceProposal + chamber cap fix)
-- Executive: presidential RCV, acting presidency / coalitions / programme / Court, term limits, Jan 20 assumption
-- Constitution: ideology-based institutional ballots
-- National Assembly general election resolution
-- Resolve-election integrity
-- Phase 5C blocker (leadership contest ballots; interrupted monthly processing)
-- Phase 5C integration (platforms / electorate / polling hooks)
-- Pause-stats (pause gates still meaningful when paused; launched DB not paused)
-- Admin integrity (scoped demotions; bootstrap refuses existing staff overwrite)
-- `chooseNpcIntroduce` unit coverage including `forceProposal`
+## Root causes of the previous 2 failures (45/47)
 
-### Failed / limited cases (documented, not weakened)
+### 1. Executive censure “failed” despite yes ballots
 
-1. **Executive censure vacates portfolio** — `resolveInstitutionalVote` returned `ok` but `passed=false` on this populated chamber. Outcome is composition-dependent NPC ideology ballots on the launch fixture after prior suite pollution; not treated as a product gate bypass.
-2. **NPC presidential decision refuses human-controlled President** — restore path hit DB trigger `human-created politicians must never become NPC-controlled` when flipping `isNpc` back on a polluted fixture president. The protection itself is correct competitive integrity; the test’s temporary `isNpc` mutation is fragile on a shared launched DB.
+**Not chamber pollution.** The test used `openHours: 0.0001` (~0.36s). Casting ~220 ballots exceeded that window; most `castInstitutionalBallot` calls returned “Vote closed”. `resolveInstitutionalVote` then filled remaining seats via NPC ideology (`applyNpcInstitutionalBallots`), which often fails absolute majority — especially with co-partisan resistance on censure.
 
-### Earlier paused-world contrast (`lorsain_phase62`)
+**Fix:** Keep the vote open (`openHours: 2`) while casting an explicit yes majority; close; resolve. Assert ≥211 successful yes casts. Added a separate **failed censure** case with an explicit no majority that leaves the portfolio filled.
 
-On `awaiting_launch` / paused QA, competitive intro/appoint/nominate cases correctly refuse. Those refusals were **not** weakened to obtain green results. Documented separately in `PHASE8_COMPLETION_REPORT.md`.
+### 2. Human-controlled President restore trigger
 
-## Gameplay coverage notes
+**Not a product defect.** The test set `is_npc=false` on the sitting (NPC) president, then tried to restore `is_npc=true`, hitting migration `0009` trigger: *human-created politicians must never become NPC-controlled*.
 
-| Area | Evidence |
+**Fix:** Use `assumeActingPresidency` to install a **separate human** politician as acting president, assert `npcPresidentialDecision` refuses, then restore the NPC president via succession — **never mutate `is_npc`**. Added a companion case proving NPC presidents can still decide.
+
+## Isolation controls
+
+| Control | Status |
 | --- | --- |
-| Election resolve / Assembly GE | `resolve-election` + `national-assembly-elections` integrity pass |
-| Leadership contest file/vote | phase5c-blocker pass |
-| Legislative introduce / vote / resolve | legislature integrity pass (majority of cases) |
-| Executive appoint / programme / Court | executive integrity (acting presidency case pass) |
-| Pause vs launch timing | pause-stats pass; launch DB `paused=false` + `officialStartedAt` set |
-| Monthly processing resume | phase5c-blocker interrupted monthly pass |
-| NPC bill initiation | fixed + pass (`forceProposal` when title supplied; `maxActiveBills=48`) |
+| Separate Postgres DB | Yes |
+| Local-only URL guards | Yes |
+| Production worker excluded | Yes |
+| Competitive gates weakened | No |
+| Suite reproducibility | Two consecutive 50/50 runs |
 
-## Corrections applied during certification
+## NPC legislative note
 
-- `npcIntroducePriorityBill`: chamber `maxActiveBills` raised from 10→48; `forceProposal` when an explicit title is supplied so integrity/scripted intros are not randomly refused by propensity.
-- Regression: `npc-introduce.test.ts` covers `forceProposal`.
-
-## Residual limitations
-
-- Shared launch DB accumulates open bills / office mutations across integrity runs; prefer a fresh clone for golden certification snapshots.
-- Full real-time hourly worker soak against launch DB was not required for this pass; timing architecture remains covered by unit/integrity and Phase 6.3 reports.
-- Branding selection remains an external stakeholder dependency and is unrelated to launched-world gameplay.
+See `NPC_LEGISLATIVE_REVIEW.md`. Production autonomous cap remains **10**; `forceProposal` is explicit opt-in for scripts/integrity only.
