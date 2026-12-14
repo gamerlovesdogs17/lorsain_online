@@ -1468,3 +1468,22 @@ textarea:focus:not(:focus-visible) {
 @media (max-width: 799px) {
   .lo-geo-picker-grid, .lo-profile-grid, .lo-two-col { grid-template-columns: 1fr; }
 }
+
+/* Campaign ledger */
+.lo-campaign-ledger-head {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-bottom: 10px;
+}
+.lo-campaign-ledger-head h2 { margin: 0; font-family: var(--font-serif); font-size: 1.05rem; }
+.lo-campaign-ledger-totals { display: flex; gap: 16px; margin: 0; }
+.lo-campaign-ledger-totals dt { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; opacity: 0.65; }
+.lo-campaign-ledger-totals dd { margin: 0; font-family: var(--font-serif); font-size: 1.1rem; }
+.lo-campaign-ledger-list { list-style: none; margin: 0; padding: 0; }
+.lo-campaign-ledger-list li {
+  display: grid; grid-template-columns: 7.5rem 1fr auto; gap: 8px; align-items: baseline;
+  padding: 7px 0; border-top: 1px solid color-mix(in srgb, var(--color-border, #445) 70%, transparent);
+  font-size: 0.88rem;
+}
+.lo-campaign-ledger-when { opacity: 0.65; font-variant-numeric: tabular-nums; }
+@media (max-width: 640px) {
+  .lo-campaign-ledger-list li { grid-template-columns: 1fr; gap: 2px; }
+}

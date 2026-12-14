@@ -54,6 +54,8 @@ Still remaining:
 
 `docs/phase9/sim-runs/election-resolve-evidence.json` — **3/3 races resolved** after 8 processing ticks via shared `runElectionLifecyclePass` (status refresh + due resolve on `resolveSimulationNow`). Worker delegates to the same helpers.
 
+`docs/phase9/sim-runs/election-consequences-evidence.json` — each resolved race has STV tallies, elected winner on the constituency seat, and an active `office_holders` row.
+
 ## Determinism
 
 `mulberry32` used in NPC passes; headless seed must wire into all stochastic paths. Document remaining nondeterminism (DB UUID order, wall clock) after clock injection.

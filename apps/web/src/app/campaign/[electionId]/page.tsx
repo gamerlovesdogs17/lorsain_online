@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { and, eq, isNull } from "@lorsain/db/drizzle";
+import { and, desc, eq, isNull } from "@lorsain/db/drizzle";
 import { GameShell } from "@/components/shell/GameShell";
 import { CampaignPanel } from "@/components/campaign/CampaignPanel";
+import { CampaignLedger } from "@/components/campaign/CampaignLedger";
 import { getVoterBlocsForConstituency } from "@lorsain/content/voter-blocs";
 import { ElectionStageTrack } from "@/components/elections/ElectionStageTrack";
 import { getCurrentAccount } from "@/lib/auth-session";
@@ -17,6 +18,7 @@ import {
   parties,
   partyMemberships,
   politicians,
+  campaignActionLog,
   campaignResources,
   worldState,
 } from "@lorsain/db/schema";
@@ -110,6 +112,47 @@ export default async function CampaignPage({ params }: Props) {
       /* table may be pending migration on older DBs */
     }
   }
+  const ledgerRowsRaw =
+    me && isCandidate
+      ? await db
+          .select({
+            id: campaignActionLog.id,
+            actionType: campaignActionLog.actionType,
+            cost: campaignActionLog.cost,
+            createdAt: campaignActionLog.createdAt,
+            payload: campaignActionLog.payload,
+          })
+          .from(campaignActionLog)
+          .where(
+            and(
+              eq(campaignActionLog.electionId, electionId),
+              eq(campaignActionLog.politicianId, me.id),
+            ),
+          )
+          .orderBy(desc(campaignActionLog.createdAt))
+          .limit(40)
+      : [];
+  let totalRaised = 0;
+  let totalSpent = 0;
+  const ledgerRows = ledgerRowsRaw.map((r) => {
+    const payload = (r.payload ?? {}) as Record<string, unknown>;
+    const spentFunds = Number(payload.spentFunds ?? 0) || 0;
+    const resources = payload.resources as { funds?: number } | undefined;
+    if (r.actionType === "fundraise" && resources?.funds != null) {
+      totalRaised += 1.2; // soft aggregate from raise actions
+    }
+    if (spentFunds > 0) totalSpent += spentFunds;
+    return {
+      id: r.id,
+      actionType: r.actionType,
+      cost: r.cost,
+      createdAt: r.createdAt,
+      spentFunds,
+      fundsAfter: resources?.funds,
+      ledgerKind: typeof payload.ledgerKind === "string" ? payload.ledgerKind : undefined,
+    };
+  });
+
   const portraitUrls = await getApprovedPortraitUrls(cands.map((c) => c.politicianId));
   let poll = null as Awaited<ReturnType<typeof publicPoll>> | null;
   try {
@@ -284,6 +327,16 @@ export default async function CampaignPage({ params }: Props) {
                       ]
                     : []
                 }
+              />
+            </div>
+          ) : null}
+
+          {me && isCandidate ? (
+            <div className="lo-card" style={{ marginBottom: 12 }}>
+              <CampaignLedger
+                rows={ledgerRows}
+                totalRaised={Math.max(totalRaised, campaignFunds + totalSpent)}
+                totalSpent={totalSpent}
               />
             </div>
           ) : null}

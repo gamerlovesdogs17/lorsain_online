@@ -8,6 +8,7 @@
  */
 
 import type { StvBallot } from "./stv";
+import { campaignEffectProfile } from "./campaign-effects";
 
 export type CampaignActionType =
   | "canvass"
@@ -87,17 +88,27 @@ export function admitCandidateSupport(
   return baselineSupportForCandidates(ids, seed);
 }
 
-const ACTION_EFFECT: Record<CampaignActionType, number> = {
-  canvass: 0.035,
-  rally: 0.05,
-  advertise: 0.04,
-  fundraise: 0.015,
-  issue_position: 0.03,
-  endorse_peer: 0.025,
-  regional_tour: 0.045,
+/** Baseline support magnitudes before profile weight + diminishing returns. */
+const ACTION_BASE: Record<CampaignActionType, number> = {
+  canvass: 0.032,
+  rally: 0.04,
+  advertise: 0.036,
+  fundraise: 0.008,
+  issue_position: 0.028,
+  endorse_peer: 0.022,
+  regional_tour: 0.038,
 };
 
-/** Diminishing returns: each prior action of same type on same candidate softens effect. */
+export type CampaignEffectResult = {
+  state: ElectorateState;
+  supportBoost: number;
+  salienceDelta: number;
+  recognitionDelta: number;
+  familiarityDelta: number;
+  primaryPurpose: string;
+};
+
+/** Diminishing returns; actions differ via support/salience/recognition profiles. */
 export function applyCampaignEffect(
   state: ElectorateState,
   candidateId: string,
@@ -106,18 +117,44 @@ export function applyCampaignEffect(
   /** Targeting intensity from geographic/demographic scope (default 1). */
   intensity = 1,
 ): ElectorateState {
-  const base = ACTION_EFFECT[action] ?? 0.02;
+  return applyCampaignEffectDetailed(state, candidateId, action, priorSameActions, intensity).state;
+}
+
+/** Full differentiated campaign effect (electorate + standing side-channels). */
+export function applyCampaignEffectDetailed(
+  state: ElectorateState,
+  candidateId: string,
+  action: CampaignActionType,
+  priorSameActions: number,
+  intensity = 1,
+): CampaignEffectResult {
+  const profile = campaignEffectProfile(action);
+  const base = (ACTION_BASE[action] ?? 0.02) * profile.supportWeight;
   const diminished = base / (1 + priorSameActions * 0.65);
   const scaled = Math.max(0.35, Math.min(1.45, intensity));
-  const boost = diminished * (0.7 + state.salience * 0.6) * scaled;
+  // Issue advocacy gains more when salience is already high; rallies raise salience first.
+  const salienceFactor =
+    action === "issue_position"
+      ? 0.55 + state.salience * 0.9
+      : 0.7 + state.salience * 0.55;
+  const boost = diminished * salienceFactor * scaled;
   const next = { ...state.support };
   next[candidateId] = (next[candidateId] ?? 0.01) + boost;
   for (const k of Object.keys(next)) {
     if (k !== candidateId) next[k] = Math.max(0.001, (next[k] ?? 0) * (1 - boost * 0.15));
   }
+  const salience = clamp01(state.salience + profile.salienceDelta * scaled);
   return {
-    ...state,
-    support: normalizeSupport(next),
+    state: {
+      ...state,
+      support: normalizeSupport(next),
+      salience,
+    },
+    supportBoost: boost,
+    salienceDelta: salience - state.salience,
+    recognitionDelta: profile.recognitionDelta * Math.max(0.5, scaled),
+    familiarityDelta: profile.familiarityDelta * Math.max(0.5, scaled),
+    primaryPurpose: profile.primaryPurpose,
   };
 }
 

@@ -159,6 +159,11 @@ export {
   type LegislativeIgResponse,
 } from "./interest-group-runtime";
 export {
+  CAMPAIGN_EFFECT_PROFILES,
+  campaignEffectProfile,
+  type CampaignEffectProfile,
+} from "./campaign-effects";
+export {
   OPPOSITION_BIAS_BASE,
   identifyOppositionParty,
   computeOppositionVoteBias,
@@ -228,6 +233,7 @@ export {
 } from "./rcv";
 export {
   applyCampaignEffect,
+  applyCampaignEffectDetailed,
   generateHiddenBallots,
   pollFromHidden,
   normalizeSupport,
@@ -238,6 +244,7 @@ export {
   mulberry32,
   type ElectorateState,
   type CampaignActionType,
+  type CampaignEffectResult,
 } from "./electorate";
 export {
   supportFromVoterBlocs,

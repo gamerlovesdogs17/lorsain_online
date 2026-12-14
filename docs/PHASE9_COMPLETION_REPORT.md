@@ -1,64 +1,39 @@
-# Phase 9 — Completion report (in progress)
+# Phase 9 — Completion report (release-candidate track)
 
 **Branch:** `phase9/competitive-upgrade`  
-**Tip at this write:** use `git log -1` on the branch (ecosystem integration stretch)  
-**AHD reference tip:** `10b65b6c7b8c0be607a2a2011f3a99d780662e75`  
-**Production:** not deployed; Render not resumed; auto-deploy off  
+**Tip:** use `git log -1` (RC stretch after `291d20b`)  
+**AHD reference:** `10b65b6c7b8c0be607a2a2011f3a99d780662e75`  
+**Production:** not deployed; Render not resumed  
 **Branding:** Concept B retained
 
-## Wave status (9A–9M)
+## This stretch (RC prep)
 
-| Wave | Theme | Status | Notes |
-| --- | --- | --- | --- |
-| 9A | Audit / inventory | **Done** | Living docs |
-| 9B | Visual | **Partial** | Desks / panels; major page compositions still outstanding |
-| 9C | Engagement / agenda | **Partial** | Political desk + organising + interest-group panel |
-| 9D | NPC autonomy | **Implemented (tick)** | Per-tick claims + campaigns/filing/gov/opp/ministers/IG |
-| 9E | Relationships | **Partial** | Endorsements + commitments; standing feeds NPC endorse score |
-| 9F | Political actions | **Partial** | AP costs across organise / endorse / IG / ministerial |
-| 9G | Campaigns | **Partial** | Funds + volunteers authoritative; NPC tick updates war chest |
-| 9H | Party / caucus | **Partial** | Electoral priorities bias filings; caucus substance thin |
-| 9I | Government / ministers | **Partial** | Agenda refresh + opposition sponsorship + directives |
-| 9J | News | **Partial** | Significance ranking + expanded events |
-| 9K | Interest groups | **Runtime** | Endorsements table + tick + player API + campaign intensity |
-| 9L | Headless | **Partial** | Competitive fixtures + months evidenced; **election resolve via shared lifecycle pass** |
-| 9M | Multiplayer cert | **Not started** | |
-
-## Ecosystem consumers (this stretch)
-
-| Producer | Consumers |
+| Item | Evidence |
 | --- | --- |
-| Political standing | Fundraising yield, NPC placement strength, endorsement score, IG threshold |
-| Campaign resources | Advertise spend, volunteer amplify (human + NPC tick) |
-| Interest-group endorsements | Campaign intensity multiplier; agenda UI |
-| Party electoral priorities | NPC filing bias |
-| Governing / opposition agendas | Tick sponsorship + vote bias |
-| Simulation clock | Elections, legislature, NPC filing, leadership cooldown settle |
+| Differentiated campaign effects | `campaign-effects.ts` + `applyCampaignEffectDetailed` (support / salience / recognition) |
+| Campaign ledger UI | `CampaignLedger` on campaign desk from `campaign_action_log` |
+| Commitment fulfill/break | `settleLegislativeCommitmentsForBallot` after NPC ballots; withdraw helper |
+| Election consequences | 3/3 winners → seat + office_holder (`election-consequences-evidence.json`) |
+| RC docs | `RELEASE_CANDIDATE_CHECKLIST.md`, `STAKEHOLDER_TESTING_GUIDE.md`, `PHASE8_UPGRADE_CERTIFICATION.md` |
 
-## Formal migration
+## Honest status
 
-`packages/db/drizzle/0022_phase9_political_ecosystem.sql` — watermarks, commitments, standing, campaign_resources, interest_group_endorsements (idempotent). Applied successfully on isolated `lorsain_phase9_sim`.
+| Area | Tag |
+| --- | --- |
+| Standing → campaigns / placement / IG | Verified |
+| Campaign finances + ledger | Verified |
+| Campaign strategy differentiation | Verified (unit); multi-seed balance Open |
+| Shared election lifecycle + consequences | Certified (fixture races) |
+| Commitments lifecycle | Verified (NPC legislative path) |
+| Interest groups | Verified endorsements; legislative UI Limited |
+| Caucus substance | Open |
+| Long national electoral cycles | Open |
+| Multiplayer shared-world | Open (blocker for full close) |
+| Visual transformation | Partial (Assembly floor; Party/Cabinet/News remain) |
+| Phase 8 dump upgrade | Documented; not yet executed |
 
-Manual SQL under `packages/db/src/sql/` remains for reference only.
+## Stakeholder path
 
-## Headless evidence (isolated)
+See `docs/phase9/STAKEHOLDER_TESTING_GUIDE.md`.
 
-See `docs/phase9/sim-runs/ecosystem2-evidence.json`:
-
-- 3 competitive campaign elections, 10 candidacies
-- Campaign actions across fundraise / advertise / canvass / rally / etc.
-- `campaign_resources` rows with funds + volunteers after NPC tick wiring
-- 3 interest-group endorsements
-- 9 introduced bills (gov/opp activity)
-- Tick schedule showing campaign, government, opposition, ministerial counts
-- `election-resolve-evidence.json` — 3 competitive races resolved under injected clock
-
-## Remaining (honest)
-
-- Full multiplayer human×human certification
-- Major Assembly / Cabinet / Party HQ page visual overhauls + dark/mobile populated shots
-- Caucus substantive actions
-- Commitment fulfill/break across all contexts
-- 12-month / presidential-cycle balance pack
-
-**Do not** merge to master, deploy, or begin Phase 10.
+**Do not** merge to master, deploy, or begin Phase 10 without approval.

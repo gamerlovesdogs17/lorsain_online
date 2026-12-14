@@ -65,7 +65,9 @@ Isolated headless seeds comparing:
 - `campaign_resources` + standing-scaled fundraising yield
 - NPC tick pass updates war chest and applies resource intensity
 - IG endorsement intensity multiplier
+- **Effect profiles** (`campaign-effects.ts`): fundraise≈funds, advertise≈recognition+reach, canvass≈local support+familiarity, rally≈salience, issue_position≈salience-gated support
+- **Campaign ledger** from authoritative action log
 
 ## Outstanding
 
-Dedicated transaction history UI, deeper turnout/issue differentiation, multi-seed strategy balance, election resolve under accelerated windows.
+Multi-seed strategy balance across full national cycles; deeper presidential regional targeting; turnout model beyond salience.

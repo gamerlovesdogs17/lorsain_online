@@ -735,6 +735,18 @@ export async function applyNpcBallots(db: Database, voteId: string) {
       vote: choice,
       followedWhip: whip[0] ? whip[0].recommendation === choice : null,
     });
+    try {
+      const { settleLegislativeCommitmentsForBallot } = await import("./political-commitments");
+      const [wsSettle] = await db.select({ gameDate: worldState.gameDate }).from(worldState).limit(1);
+      await settleLegislativeCommitmentsForBallot(db, {
+        npcPoliticianId: m.politicianId,
+        billId: vote.billId,
+        vote: choice,
+        gameDate: wsSettle?.gameDate ?? "",
+      });
+    } catch {
+      /* non-fatal */
+    }
     applied += 1;
   }
   return { applied };

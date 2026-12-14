@@ -312,6 +312,125 @@ export async function loadLegislativeCommitmentBias(
     )
     .limit(8);
   if (!rows.length) return 0;
-  // Soft bias toward yes when explicit commitments exist
-  return rows.some((r) => r.status === "explicit" || r.status === "likely_support") ? 0.22 : 0.08;
+  // Soft bias toward yes when explicit/active commitments exist
+  return rows.some(
+    (r) =>
+      r.status === "explicit" ||
+      r.status === "accepted" ||
+      r.status === "active" ||
+      r.status === "likely_support",
+  )
+    ? 0.22
+    : 0.08;
+}
+
+/**
+ * After an NPC casts a legislative ballot, mark matching commitments fulfilled or broken.
+ * Does not cast human ballots — humans retain autonomy.
+ */
+export async function settleLegislativeCommitmentsForBallot(
+  db: Database,
+  opts: {
+    npcPoliticianId: string;
+    billId: string;
+    vote: string;
+    gameDate: string;
+  },
+): Promise<{ fulfilled: number; broken: number }> {
+  const rows = await db
+    .select()
+    .from(politicalCommitments)
+    .where(
+      and(
+        eq(politicalCommitments.fromPoliticianId, opts.npcPoliticianId),
+        eq(politicalCommitments.context, "legislative"),
+        isNull(politicalCommitments.withdrawnAt),
+        sql`(${politicalCommitments.billId} = ${opts.billId} OR ${politicalCommitments.subjectRef} = ${opts.billId})`,
+        sql`${politicalCommitments.status} in ('explicit','accepted','active','likely_support')`,
+      ),
+    )
+    .limit(12);
+
+  let fulfilled = 0;
+  let broken = 0;
+  const supportive = opts.vote === "yes" || opts.vote === "aye" || opts.vote === "for";
+  for (const row of rows) {
+    if (supportive) {
+      await db
+        .update(politicalCommitments)
+        .set({ status: "fulfilled" })
+        .where(eq(politicalCommitments.id, row.id));
+      await bumpNpcRelationship(
+        db,
+        opts.npcPoliticianId,
+        row.toPoliticianId,
+        INTERACTION_DELTAS.endorsement_given.affinity * 0.35,
+        INTERACTION_DELTAS.endorsement_given.trust * 0.45,
+      );
+      fulfilled += 1;
+    } else if (opts.vote === "no" || opts.vote === "nay" || opts.vote === "against") {
+      await db
+        .update(politicalCommitments)
+        .set({ status: "broken" })
+        .where(eq(politicalCommitments.id, row.id));
+      await bumpNpcRelationship(
+        db,
+        opts.npcPoliticianId,
+        row.toPoliticianId,
+        INTERACTION_DELTAS.legislative_oppose.affinity * 0.5,
+        INTERACTION_DELTAS.legislative_oppose.trust,
+      );
+      await recordNpcMemory(db, {
+        politicianId: opts.npcPoliticianId,
+        kind: "commitment_broken",
+        summary: "Broke a legislative commitment.",
+        otherPoliticianId: row.toPoliticianId,
+        valence: -0.4,
+        gameDate: opts.gameDate,
+      });
+      broken += 1;
+    }
+  }
+  return { fulfilled, broken };
+}
+
+export async function withdrawPoliticalCommitment(
+  db: Database,
+  opts: {
+    accountId: string;
+    commitmentId: string;
+    asPoliticianId: string;
+  },
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  const [owned] = await db
+    .select({ id: accountOwnership.id })
+    .from(accountOwnership)
+    .where(
+      and(
+        eq(accountOwnership.accountId, opts.accountId),
+        eq(accountOwnership.politicianId, opts.asPoliticianId),
+        isNull(accountOwnership.releasedAt),
+      ),
+    )
+    .limit(1);
+  if (!owned) return { ok: false, error: "You do not control that politician" };
+
+  const [row] = await db
+    .select()
+    .from(politicalCommitments)
+    .where(eq(politicalCommitments.id, opts.commitmentId))
+    .limit(1);
+  if (!row || row.withdrawnAt) return { ok: false, error: "Commitment not found" };
+  if (
+    row.toPoliticianId !== opts.asPoliticianId &&
+    row.fromPoliticianId !== opts.asPoliticianId
+  ) {
+    return { ok: false, error: "Not a party to this commitment" };
+  }
+
+  await db
+    .update(politicalCommitments)
+    .set({ status: "withdrawn", withdrawnAt: new Date() })
+    .where(eq(politicalCommitments.id, opts.commitmentId));
+  return { ok: true };
 }

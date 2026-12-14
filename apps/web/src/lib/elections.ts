@@ -10,8 +10,9 @@ import {
   worldState,
 } from "@lorsain/db/schema";
 import {
-  applyCampaignEffect,
+  applyCampaignEffectDetailed,
   applyCampaignResourceYield,
+  applyStandingDelta,
   campaignResourceIntensityBonus,
   campaignTargetIntensity,
   DEFAULT_CAMPAIGN_RESOURCES,
@@ -449,7 +450,14 @@ export async function runCampaignAction(opts: {
             geoIntensity,
             resourceMul: spent.intensityMul,
             spentFunds: spent.spentFunds,
+            fundsDelta: (resources.funds ?? 0) - (spent.next.funds ?? 0) + (spent.spentFunds ?? 0),
             resources,
+            ledgerKind:
+              opts.action === "fundraise"
+                ? "raise"
+                : spent.spentFunds > 0
+                  ? "spend"
+                  : "activity",
           },
         });
       } catch {
@@ -496,7 +504,7 @@ export async function runCampaignAction(opts: {
         .limit(1);
       if (elec[0]) {
         const state = elec[0].hiddenState as ElectorateState;
-        const next = applyCampaignEffect(
+        const detailed = applyCampaignEffectDetailed(
           {
             support: state.support ?? {},
             salience: state.salience ?? 0.55,
@@ -509,8 +517,47 @@ export async function runCampaignAction(opts: {
         );
         await tx
           .update(electionElectorates)
-          .set({ hiddenState: next, updatedAt: new Date() })
+          .set({ hiddenState: detailed.state, updatedAt: new Date() })
           .where(eq(electionElectorates.electionId, opts.electionId));
+
+        if (detailed.recognitionDelta > 0 || detailed.familiarityDelta > 0) {
+          const { politicianPoliticalStanding } = await import("@lorsain/db/schema");
+          const { DEFAULT_POLITICAL_STANDING } = await import("@lorsain/sim-core");
+          const [srow] = await tx
+            .select()
+            .from(politicianPoliticalStanding)
+            .where(eq(politicianPoliticalStanding.politicianId, opts.politicianId))
+            .limit(1);
+          const current = srow
+            ? {
+                publicRecognition: Number(srow.publicRecognition),
+                constituencyFamiliarity: Number(srow.constituencyFamiliarity),
+                partyInfluence: Number(srow.partyInfluence),
+              }
+            : { ...DEFAULT_POLITICAL_STANDING };
+          const nextStanding = applyStandingDelta(current, {
+            publicRecognition: detailed.recognitionDelta,
+            constituencyFamiliarity: detailed.familiarityDelta,
+          });
+          await tx
+            .insert(politicianPoliticalStanding)
+            .values({
+              politicianId: opts.politicianId,
+              publicRecognition: String(nextStanding.publicRecognition),
+              constituencyFamiliarity: String(nextStanding.constituencyFamiliarity),
+              partyInfluence: String(nextStanding.partyInfluence),
+              updatedAt: new Date(),
+            })
+            .onConflictDoUpdate({
+              target: politicianPoliticalStanding.politicianId,
+              set: {
+                publicRecognition: String(nextStanding.publicRecognition),
+                constituencyFamiliarity: String(nextStanding.constituencyFamiliarity),
+                partyInfluence: String(nextStanding.partyInfluence),
+                updatedAt: new Date(),
+              },
+            });
+        }
       }
 
       return {
