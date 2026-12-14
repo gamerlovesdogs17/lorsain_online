@@ -148,16 +148,37 @@ textarea:focus:not(:focus-visible) {
 @media (max-width: 900px) {
   .lo-assembly-layout { grid-template-columns: 1fr; gap: 18px; }
 }
-/* Assembly floor desk — proceedings + chamber as one composition */
+/* Assembly floor desk — dark institutional surface; light-on-dark fg tokens (theme-independent) */
 .lo-floor-desk {
+  --lo-floor-fg: #f2f4f8;
+  --lo-floor-fg-muted: rgba(242, 244, 248, 0.78);
+  --lo-floor-fg-label: rgba(242, 244, 248, 0.58);
+  --lo-floor-link: #e8d5a3;
+  --lo-floor-border: rgba(196, 163, 90, 0.35);
+  --lo-floor-navy: #0b1c33;
   margin-bottom: 18px;
   padding: 18px 20px 20px;
   border-radius: 2px;
+  color: var(--lo-floor-fg);
   background:
-    linear-gradient(165deg, color-mix(in srgb, var(--lo-navy, #0b1c33) 88%, transparent), transparent 70%),
-    color-mix(in srgb, var(--lo-surface, #12243a) 92%, #000);
-  border: 1px solid color-mix(in srgb, var(--lo-gold, #c4a35a) 28%, var(--lo-border, #334));
+    linear-gradient(165deg, color-mix(in srgb, var(--lo-floor-navy) 88%, transparent), transparent 70%),
+    color-mix(in srgb, #12243a 92%, #000);
+  border: 1px solid var(--lo-floor-border);
   box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 6%, transparent);
+}
+.lo-floor-desk .lo-eyebrow {
+  color: var(--lo-floor-link);
+}
+.lo-floor-desk .lo-agenda-empty {
+  color: var(--lo-floor-fg-muted);
+}
+.lo-floor-desk .lo-btn-ghost {
+  color: var(--lo-floor-fg-muted);
+  border-color: color-mix(in srgb, var(--lo-floor-fg) 35%, transparent);
+}
+.lo-floor-desk .lo-btn-ghost:hover {
+  color: var(--lo-floor-fg);
+  border-color: var(--lo-floor-link);
 }
 .lo-floor-desk-grid {
   display: grid;
@@ -179,13 +200,14 @@ textarea:focus:not(:focus-visible) {
 .lo-floor-desk-head h2 {
   margin: 0;
   font-family: var(--font-serif);
-  font-size: 1.35rem;
+  font-size: 1.45rem;
   letter-spacing: 0.01em;
+  color: var(--lo-floor-fg);
 }
 .lo-floor-desk-lead {
   margin: 6px 0 0;
-  font-size: 0.9rem;
-  opacity: 0.82;
+  font-size: 0.95rem;
+  color: var(--lo-floor-fg-muted);
 }
 .lo-floor-metrics {
   display: grid;
@@ -194,18 +216,19 @@ textarea:focus:not(:focus-visible) {
   margin: 0 0 14px;
 }
 .lo-floor-metrics dt {
-  font-size: 0.7rem;
+  font-size: 0.78rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  opacity: 0.65;
+  color: var(--lo-floor-fg-label);
 }
 .lo-floor-metrics dd {
   margin: 2px 0 0;
-  font-size: 1.15rem;
+  font-size: 1.25rem;
   font-family: var(--font-serif);
+  color: var(--lo-floor-fg);
 }
 .lo-floor-metrics-urgent {
-  color: var(--lo-gold, #c4a35a);
+  color: var(--lo-floor-link);
 }
 .lo-floor-bill-list {
   list-style: none;
@@ -221,29 +244,154 @@ textarea:focus:not(:focus-visible) {
   gap: 10px;
   align-items: baseline;
   padding: 8px 0;
-  border-top: 1px solid color-mix(in srgb, var(--lo-border, #445) 55%, transparent);
+  border-top: 1px solid color-mix(in srgb, var(--lo-floor-fg) 14%, transparent);
+  color: var(--lo-floor-fg);
 }
 .lo-floor-bill-stage {
-  font-size: 0.72rem;
+  font-size: 0.78rem;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  opacity: 0.7;
+  color: var(--lo-floor-fg-label);
 }
 .lo-floor-bill-title {
-  color: inherit;
+  color: var(--lo-floor-fg);
   text-decoration: none;
-  font-size: 0.95rem;
+  font-size: 1rem;
 }
 .lo-floor-bill-title:hover {
-  color: var(--lo-gold, #c4a35a);
+  color: var(--lo-floor-link);
 }
 .lo-floor-bill-code {
   font-weight: 600;
   margin-right: 0.4em;
-  opacity: 0.85;
+  color: var(--lo-floor-fg-muted);
 }
 .lo-floor-chamber .lo-eyebrow {
   margin-bottom: 6px;
+  color: var(--lo-floor-link);
+}
+.lo-floor-desk .lo-stage-legend,
+.lo-floor-desk .lo-legend-item,
+.lo-floor-desk .lo-speaker-label,
+.lo-floor-desk .lo-stage-note {
+  color: var(--lo-floor-fg-muted);
+}
+.lo-floor-desk .lo-speaker-label {
+  color: var(--lo-floor-fg-label);
+  font-size: 0.72rem;
+}
+.lo-floor-desk .lo-legend-item {
+  color: var(--lo-floor-fg-muted);
+  font-size: 0.85rem;
+}
+
+.lo-hero-e-compact {
+  min-height: 0;
+  padding-block: 28px 20px;
+}
+.lo-hero-e-compact h1 {
+  font-size: clamp(1.6rem, 3vw, 2.1rem);
+}
+.lo-entity-name-hero {
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+}
+.lo-entity-row,
+.lo-entity-hero {
+  align-items: center;
+  gap: 12px;
+}
+
+/* Phase 10 — political discovery & dossier */
+.lo-discovery-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 14px;
+}
+.lo-discovery-chip {
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-sunken);
+  color: var(--color-text-secondary);
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.lo-discovery-chip.is-active,
+.lo-discovery-chip[aria-selected="true"] {
+  background: var(--color-accent-soft, color-mix(in srgb, var(--color-accent) 18%, transparent));
+  border-color: var(--color-accent);
+  color: var(--color-text-primary);
+}
+.lo-politician-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.lo-politician-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border-fine);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-surface);
+}
+.lo-politician-row-meta {
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+  flex-shrink: 0;
+}
+.lo-directory-table-details {
+  margin-top: 14px;
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+}
+.lo-profile-office-lead {
+  margin: 4px 0 10px;
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  color: var(--color-text-secondary);
+}
+.lo-news-lead {
+  margin-bottom: 16px;
+  padding: 16px 18px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-surface);
+}
+.lo-news-lead h3 {
+  margin: 4px 0 8px;
+  font-family: var(--font-serif);
+  font-size: 1.35rem;
+}
+.lo-news-lead .lo-developments-when {
+  font-size: 0.85rem;
+}
+.lo-agenda-heading {
+  font-size: 1.05rem;
+}
+.lo-page-sub {
+  font-size: 0.95rem;
+}
+.lo-table {
+  font-size: 0.95rem;
+}
+@media (max-width: 720px) {
+  .lo-politician-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .lo-discovery-chip {
+    padding: 10px 12px;
+    min-height: 44px;
+  }
 }
 .lo-hemicycle-container {
   display: flex;

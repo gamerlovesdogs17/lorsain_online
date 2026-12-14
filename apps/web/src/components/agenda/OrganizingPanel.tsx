@@ -65,11 +65,16 @@ export function OrganizingPanel({
       }
       if (data.standing) setLocalStanding(data.standing);
       if (typeof data.recognitionScore === "number") setLocalScore(data.recognitionScore);
-      setMessage(
+      const label = actions.find((a) => a.id === actionId)?.label ?? "Organizing";
+      const scoreBit =
+        typeof data.recognitionScore === "number"
+          ? ` Recognition now ${Math.round(data.recognitionScore)}.`
+          : "";
+      const apBit =
         typeof data.remainingActions === "number"
-          ? `Done. ${data.remainingActions} actions left this month.`
-          : "Done.",
-      );
+          ? ` ${data.remainingActions} actions remain this month.`
+          : "";
+      setMessage(`${label} recorded.${scoreBit}${apBit}`);
     } catch {
       setMessage("Network error");
     } finally {

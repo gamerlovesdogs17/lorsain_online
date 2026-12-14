@@ -31,6 +31,7 @@ export async function GET(request: Request) {
   const party = (url.searchParams.get("party") ?? "").trim();
   const constituency = (url.searchParams.get("constituency") ?? "").trim();
   const office = (url.searchParams.get("office") ?? "").trim();
+  const discovery = (url.searchParams.get("discovery") ?? "").trim().toLowerCase();
   const control = (url.searchParams.get("control") ?? "").trim();
   const page = Math.max(1, Number(url.searchParams.get("page") ?? "1") || 1);
   const pageSize = Math.min(50, Math.max(1, Number(url.searchParams.get("pageSize") ?? "20") || 20));
@@ -45,9 +46,10 @@ export async function GET(request: Request) {
   if (control === "human") filters.push(eq(politicians.isNpc, false));
   if (control === "npc") filters.push(eq(politicians.isNpc, true));
 
-  // Fetch a wider window when constituency/party post-filters apply.
-  const fetchLimit = constituency || party || office ? Math.min(500, pageSize * 20) : pageSize;
-  const fetchOffset = constituency || party || office ? 0 : offset;
+  // Fetch a wider window when constituency/party/discovery post-filters apply.
+  const needsWide = Boolean(constituency || party || office || discovery);
+  const fetchLimit = needsWide ? Math.min(500, pageSize * 20) : pageSize;
+  const fetchOffset = needsWide ? 0 : offset;
 
   const rows = await db
     .select({
@@ -83,27 +85,93 @@ export async function GET(request: Request) {
   if (constituency) {
     filtered = filtered.filter((r) => matchesConstituencyFilter(r.homeConstituencyId, constituency));
   }
+  const holders = await db
+    .select({
+      politicianId: officeHolders.politicianId,
+      officeName: offices.name,
+      officeType: offices.officeType,
+    })
+    .from(officeHolders)
+    .innerJoin(offices, eq(officeHolders.officeId, offices.id))
+    .where(isNull(officeHolders.vacatedAt));
+
+  const officeByPol = new Map<string, { name: string; type: string | null }>();
+  for (const h of holders) {
+    if (!officeByPol.has(h.politicianId)) {
+      officeByPol.set(h.politicianId, { name: h.officeName, type: h.officeType });
+    }
+  }
+
   if (office) {
-    const holders = await db
-      .select({ politicianId: officeHolders.politicianId, officeName: offices.name })
-      .from(officeHolders)
-      .innerJoin(offices, eq(officeHolders.officeId, offices.id))
-      .where(isNull(officeHolders.vacatedAt));
+    const needle = office.toLowerCase();
     const set = new Set(
       holders
-        .filter((h) => h.officeName.toLowerCase().includes(office.toLowerCase()))
+        .filter(
+          (h) =>
+            h.officeName.toLowerCase().includes(needle) ||
+            (h.officeType ?? "").toLowerCase().includes(needle),
+        )
         .map((h) => h.politicianId),
     );
     filtered = filtered.filter((r) => set.has(r.id));
   }
 
-  const total = filtered.length;
-  const pageRows =
-    constituency || party || office
-      ? filtered.slice(offset, offset + pageSize)
-      : filtered;
+  if (discovery === "leadership") {
+    const set = new Set(
+      holders
+        .filter((h) => {
+          const n = h.officeName.toLowerCase();
+          const t = (h.officeType ?? "").toLowerCase();
+          return (
+            n.includes("president") ||
+            n.includes("speaker") ||
+            t.includes("president") ||
+            t.includes("party_leader") ||
+            n.includes("party leader")
+          );
+        })
+        .map((h) => h.politicianId),
+    );
+    filtered = filtered.filter((r) => set.has(r.id));
+  } else if (discovery === "cabinet") {
+    const set = new Set(
+      holders
+        .filter((h) => {
+          const n = h.officeName.toLowerCase();
+          const t = (h.officeType ?? "").toLowerCase();
+          return n.includes("minister") || t.includes("minister") || t.includes("cabinet");
+        })
+        .map((h) => h.politicianId),
+    );
+    filtered = filtered.filter((r) => set.has(r.id));
+  } else if (discovery === "assembly") {
+    const set = new Set(
+      holders
+        .filter((h) => {
+          const n = h.officeName.toLowerCase();
+          const t = (h.officeType ?? "").toLowerCase();
+          return n.includes("assembly") || t.includes("assembly") || t.includes("legislat");
+        })
+        .map((h) => h.politicianId),
+    );
+    filtered = filtered.filter((r) => set.has(r.id));
+  } else if (discovery === "candidates") {
+    const { candidacies, elections } = await import("@lorsain/db/schema");
+    const open = await db
+      .select({ politicianId: candidacies.politicianId })
+      .from(candidacies)
+      .innerJoin(elections, eq(candidacies.electionId, elections.id))
+      .where(sql`${elections.status} in ('open', 'filing', 'campaign', 'scheduled')`);
+    const set = new Set(open.map((c) => c.politicianId));
+    filtered = filtered.filter((r) => set.has(r.id));
+  }
 
-  const portraitUrls = await getApprovedPortraitUrls(pageRows.map((r) => r.id));
+  const total = filtered.length;
+  const pageRows = needsWide ? filtered.slice(offset, offset + pageSize) : filtered;
+
+  const portraitUrls = await getApprovedPortraitUrls(pageRows.map((r) => r.id), {
+    variant: "80w",
+  });
 
   return NextResponse.json({
     page,
@@ -117,6 +185,7 @@ export async function GET(request: Request) {
       control: r.isNpc ? "computer" : "human",
       constituencyId: r.homeConstituencyId,
       constituencyLabel: constituencyLabel(r.homeConstituencyId),
+      officeLabel: officeByPol.get(r.id)?.name ?? null,
       party: r.partyName
         ? { name: r.partyName, short: r.partyShort, color: r.partyColor }
         : null,

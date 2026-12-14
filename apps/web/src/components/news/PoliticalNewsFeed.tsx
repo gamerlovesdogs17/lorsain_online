@@ -436,27 +436,47 @@ export async function PoliticalNewsFeed({ limit = 10 }: { limit?: number }) {
     if (items.length >= limit) break;
   }
 
+  const lead = items[0] ?? null;
+  const rest = items.slice(1);
+
   return (
     <section className="lo-card lo-developments">
-      <h2 style={{ fontSize: "1rem", marginBottom: 10 }}>Recent developments</h2>
+      <h2 style={{ fontSize: "1.1rem", marginBottom: 10 }}>Recent developments</h2>
       {items.length === 0 ? (
-        <p style={{ margin: 0, fontSize: "0.85rem", color: "var(--color-text-muted)" }}>
+        <p style={{ margin: 0, fontSize: "0.95rem", color: "var(--color-text-muted)" }}>
           No public political developments recorded yet.
         </p>
       ) : (
-        <ul className="lo-developments-list">
-          {items.map((item) => (
-            <li key={item.id}>
-              {item.href ? <Link href={item.href}>{item.text}</Link> : <span>{item.text}</span>}
-              {item.when ? (
-                <div className="lo-developments-when">Recorded {item.when} UTC</div>
+        <>
+          {lead ? (
+            <article className="lo-news-lead">
+              <p className="lo-eyebrow">Lead story</p>
+              <h3>
+                {lead.href ? <Link href={lead.href}>{lead.text}</Link> : lead.text}
+              </h3>
+              {lead.when ? (
+                <div className="lo-developments-when">Recorded {lead.when}</div>
               ) : null}
-            </li>
-          ))}
-        </ul>
+            </article>
+          ) : null}
+          {rest.length ? (
+            <ul className="lo-developments-list">
+              {rest.map((item) => (
+                <li key={item.id}>
+                  {item.href ? <Link href={item.href}>{item.text}</Link> : <span>{item.text}</span>}
+                  {item.when ? (
+                    <div className="lo-developments-when">Recorded {item.when}</div>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </>
       )}
-      <p style={{ margin: "12px 0 0", fontSize: "0.8rem" }}>
+      <p style={{ margin: "12px 0 0", fontSize: "0.85rem" }}>
         Public political record.{" "}
+        <Link href="/news">Full chronicle</Link>
+        {" · "}
         <Link href="/assembly">Assembly</Link>
         {" · "}
         <Link href="/elections">Elections</Link>

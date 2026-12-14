@@ -1,11 +1,13 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { listNamedConstituencies } from "@lorsain/content/geographic-names";
 
 export function CreateMvpElection() {
   const router = useRouter();
-  const [constituencyId, setConstituencyId] = useState("C001");
+  const options = useMemo(() => listNamedConstituencies(), []);
+  const [constituencyId, setConstituencyId] = useState(options[0]?.id ?? "C001");
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
@@ -29,15 +31,20 @@ export function CreateMvpElection() {
 
   return (
     <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
-      <label style={{ fontSize: "0.85rem" }}>
+      <label style={{ fontSize: "0.9rem" }}>
         Constituency{" "}
-        <input
+        <select
           className="lo-input"
-          style={{ width: 80, display: "inline-block" }}
+          style={{ display: "inline-block", minWidth: 200 }}
           value={constituencyId}
-          onChange={(e) => setConstituencyId(e.target.value.toUpperCase())}
-          maxLength={5}
-        />
+          onChange={(e) => setConstituencyId(e.target.value)}
+        >
+          {options.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.name}
+            </option>
+          ))}
+        </select>
       </label>
       <button type="button" className="lo-btn lo-btn-primary" disabled={pending} onClick={create}>
         Open by-election

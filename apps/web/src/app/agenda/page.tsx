@@ -593,6 +593,7 @@ export default async function AgendaPage() {
           links={[
             { href: "/elections", label: "Elections" },
             { href: "/parties", label: "Parties" },
+            { href: "/news", label: "Chronicle" },
             { href: "/assembly", label: "Assembly" },
             { href: "/messages", label: "Messages" },
             ...(myCandidacies[0]
@@ -602,40 +603,8 @@ export default async function AgendaPage() {
         />
       ) : null}
 
-      {showOrganizing && politicalStanding ? (
-        <OrganizingPanel
-          actions={ORGANIZING_ACTIONS.map((a) => ({
-            id: a.id,
-            label: a.label,
-            description: a.description,
-            apCost: a.apCost,
-            requiresParty: a.requiresParty,
-            requiresAllyTarget: a.requiresAllyTarget,
-          }))}
-          standing={politicalStanding}
-          recognitionScore={standingRecognitionScore(politicalStanding)}
-          hasParty={Boolean(partyName)}
-        />
-      ) : null}
-
-      {owned ? (
-        <InterestGroupsPanel
-          groups={INTEREST_GROUPS.map((g) => ({
-            id: g.id,
-            name: g.name,
-            category: g.category,
-            summary: g.summary,
-            influenceWeight: g.influenceWeight,
-          }))}
-          existing={igEndorsements.map((e) => ({
-            groupId: e.groupId,
-            status: e.status,
-            alignment: Number(e.alignment),
-          }))}
-        />
-      ) : null}
-
-      <div className="lo-agenda-grid">
+      {/* First-viewport: identity + desk + urgents/opportunities; organizing below fold */}
+      <div className="lo-agenda-grid lo-agenda-grid-priority">
         <section className="lo-agenda-main">
           {developments.length > 0 ? (
             <section className="lo-card" style={{ marginBottom: 12 }}>
@@ -869,6 +838,39 @@ export default async function AgendaPage() {
           </form>
         </aside>
       </div>
+
+      {showOrganizing && politicalStanding ? (
+        <OrganizingPanel
+          actions={ORGANIZING_ACTIONS.map((a) => ({
+            id: a.id,
+            label: a.label,
+            description: a.description,
+            apCost: a.apCost,
+            requiresParty: a.requiresParty,
+            requiresAllyTarget: a.requiresAllyTarget,
+          }))}
+          standing={politicalStanding}
+          recognitionScore={standingRecognitionScore(politicalStanding)}
+          hasParty={Boolean(partyName)}
+        />
+      ) : null}
+
+      {owned ? (
+        <InterestGroupsPanel
+          groups={INTEREST_GROUPS.map((g) => ({
+            id: g.id,
+            name: g.name,
+            category: g.category,
+            summary: g.summary,
+            influenceWeight: g.influenceWeight,
+          }))}
+          existing={igEndorsements.map((e) => ({
+            groupId: e.groupId,
+            status: e.status,
+            alignment: Number(e.alignment),
+          }))}
+        />
+      ) : null}
     </GameShell>
   );
 }

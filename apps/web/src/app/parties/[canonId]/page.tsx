@@ -261,7 +261,11 @@ export default async function PartyDetailPage({ params, searchParams }: Props) {
           <div className="lo-party-layout lo-party-hq">
             <div className="lo-party-primary">
               <section className="lo-card lo-party-hq-lead">
-                <h2>Leadership summary</h2>
+                <h2>Who leads this party</h2>
+                <p className="lo-muted" style={{ marginTop: 0 }}>
+                  Recognizable political personalities — not just offices. Ordinary members can join
+                  caucuses, support priorities, and pursue leadership when contests open.
+                </p>
                 <div className="lo-leadership-grid">
                   {(["leader", "deputy"] as const).map((role) => {
                     const m = officialByRole.get(role);
@@ -276,6 +280,8 @@ export default async function PartyDetailPage({ params, searchParams }: Props) {
                             partyColor={party.colorHex}
                             portraitUrl={portraitUrls.get(m.id) ?? null}
                             size="lg"
+                            variant="row"
+                            office={formatMembershipRole(role)}
                             subtitle={m.isNpc ? "NPC" : "Player"}
                           />
                         ) : (
@@ -289,6 +295,12 @@ export default async function PartyDetailPage({ params, searchParams }: Props) {
                 </div>
                 <p className="lo-muted" style={{ marginTop: 12 }}>
                   <Link href={`?section=leadership`}>Full leadership &amp; contests →</Link>
+                  {factions.length ? (
+                    <>
+                      {" · "}
+                      <Link href={`?section=caucuses`}>Caucuses ({factions.length}) →</Link>
+                    </>
+                  ) : null}
                 </p>
               </section>
               <section className="lo-card">

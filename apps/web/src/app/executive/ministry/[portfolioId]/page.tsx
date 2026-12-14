@@ -94,6 +94,14 @@ export default async function MinistryPage({ params }: Params) {
             "Portfolio vacant"
           )}
         </p>
+        <p className="lo-muted" style={{ margin: "8px 0 0" }}>
+          Review national conditions on{" "}
+          <Link href="/statistics">Statistics</Link>
+          {seat.levers.length
+            ? ` · levers: ${seat.levers.slice(0, 4).map((l) => l.replaceAll("_", " ")).join(", ")}`
+            : " · limited portfolio depth in this build"}
+          .
+        </p>
       </div>
       <ExecutiveSubnav current="cabinet" />
 

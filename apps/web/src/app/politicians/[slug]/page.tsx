@@ -252,8 +252,21 @@ export default async function PoliticianProfilePage({ params }: Props) {
           moderationHint={showOwnerPending ? "pending" : null}
         />
         <div className="lo-profile-dossier-main">
-          <p className="lo-eyebrow">{politician.isNpc ? "NPC dossier" : "Politician dossier"}</p>
+          <p className="lo-eyebrow">
+            {currentOffices.some((o) => /president/i.test(o.name))
+              ? "Office of the President"
+              : currentOffices.some((o) => /minister/i.test(o.name))
+                ? "Cabinet minister"
+                : currentOffices.length
+                  ? "Public officeholder"
+                  : politician.isNpc
+                    ? "Political figure"
+                    : "Politician"}
+          </p>
           <h1>{politician.fullName}</h1>
+          {currentOffices[0] ? (
+            <p className="lo-profile-office-lead">{currentOffices.map((o) => o.name).join(" · ")}</p>
+          ) : null}
           <div className="lo-profile-affiliations">
             {party ? (
               <PartyIdentity
@@ -269,7 +282,7 @@ export default async function PoliticianProfilePage({ params }: Props) {
               <span className="lo-pill">Independent</span>
             )}
             {factionName ? <span className="lo-pill">Caucus: {factionName}</span> : null}
-            {currentOffices.map((o) => (
+            {currentOffices.slice(1).map((o) => (
               <span key={o.name} className="lo-pill">
                 {o.name}
               </span>

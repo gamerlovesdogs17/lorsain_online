@@ -117,9 +117,16 @@ export default async function CabinetPage() {
           <Link href="/executive/programme" className="lo-btn lo-btn-ghost lo-btn-compact">
             Programme
           </Link>
+          <Link href="/statistics" className="lo-btn lo-btn-ghost lo-btn-compact">
+            National statistics
+          </Link>
         </div>
       </div>
       <ExecutiveSubnav current="cabinet" />
+      <p className="lo-muted" style={{ margin: "0 0 14px", maxWidth: "70ch" }}>
+        Portfolio desks link to national indicators where the simulation models them. Uneven ministry
+        depth is intentional — only supported levers and charts appear.
+      </p>
 
       <GovernmentOppositionDesk
         governmentLabel={`Government · ${(typeof meta.governingPartyShort === "string" && meta.governingPartyShort) || "—"}`}

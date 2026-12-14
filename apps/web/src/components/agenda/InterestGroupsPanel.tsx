@@ -48,7 +48,15 @@ export function InterestGroupsPanel({ groups, existing = [] }: InterestGroupsPan
           alignment: Number(data.alignment ?? 0),
         },
       ]);
-      setMessage(typeof data.message === "string" ? data.message : "Recorded.");
+      setMessage(
+        typeof data.message === "string"
+          ? data.message
+          : data.status === "endorsed"
+            ? "Endorsement secured — campaign intensity and public profile may benefit."
+            : data.status === "declined"
+              ? "The organization declined for now. Alignment and standing still matter."
+              : "Interest-group request recorded.",
+      );
     } catch {
       setMessage("Network error");
     } finally {

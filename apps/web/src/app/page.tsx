@@ -28,23 +28,26 @@ export default async function HomePage() {
   const yearLabel = formatGameDate(gameDate);
   const maxSeats = Math.max(...snap.parties.map((p) => p.seats), 1);
 
+  const returning = Boolean(player?.hasPolitician);
+
   return (
     <GameShell gameDateLabel={yearLabel} player={player}>
-      <section className="lo-hero-e">
+      <section className={returning ? "lo-hero-e lo-hero-e-compact" : "lo-hero-e"}>
         <div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/imagery/terena-seal.svg"
             alt=""
             className="lo-hero-seal"
-            width={56}
-            height={56}
+            width={returning ? 40 : 56}
+            height={returning ? 40 : 56}
           />
           <p className="lo-eyebrow">Republic of Terena</p>
-          <h1>Lorsain Online</h1>
+          <h1>{returning ? "Welcome back" : "Lorsain Online"}</h1>
           <p className="lo-hero-tagline">
-            Persistent multiplayer politics in {CANON_COUNTRY.capital}. Contest seats, lead parties,
-            and govern a living republic.
+            {returning
+              ? `Political developments in ${CANON_COUNTRY.capital} — open your agenda or read the Chronicle.`
+              : `Persistent multiplayer politics in ${CANON_COUNTRY.capital}. Contest seats, lead parties, and govern a living republic.`}
           </p>
           <div className="lo-hero-cta">
             {account ? (
@@ -66,6 +69,9 @@ export default async function HomePage() {
                 </Link>
               </>
             )}
+            <Link href="/news" className="lo-btn lo-btn-ghost">
+              Chronicle
+            </Link>
             <Link href="/elections" className="lo-btn lo-btn-ghost">
               Elections
             </Link>
@@ -75,10 +81,12 @@ export default async function HomePage() {
             presidential in {daysToPres} days
           </p>
         </div>
-        <p className="lo-photo-credit">
-          Atmospheric photography — not a Terena location.{" "}
-          <Link href="/credits/imagery">Photo credits</Link>
-        </p>
+        {!returning ? (
+          <p className="lo-photo-credit">
+            Atmospheric photography — not a Terena location.{" "}
+            <Link href="/credits/imagery">Photo credits</Link>
+          </p>
+        ) : null}
       </section>
 
       <section className="lo-paper-masthead" aria-label="Terena political journal">
@@ -87,6 +95,9 @@ export default async function HomePage() {
         <p className="lo-paper-masthead-lead">
           Authoritative reporting from the living republic — elections, government, parties, and
           the Assembly.
+        </p>
+        <p className="lo-meta" style={{ marginTop: 10 }}>
+          <Link href="/news">Full chronicle →</Link>
         </p>
       </section>
 
