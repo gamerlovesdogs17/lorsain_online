@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { GameShell } from "@/components/shell/GameShell";
 import { PoliticalNewsFeed } from "@/components/news/PoliticalNewsFeed";
+import { getCurrentAccount } from "@/lib/auth-session";
 import { getShellPlayer } from "@/lib/owned-politician";
 import { getDb } from "@/lib/db";
 import { worldState } from "@lorsain/db/schema";
@@ -13,7 +14,8 @@ export default async function NewsPage() {
   const db = getDb();
   const ws = await db.select().from(worldState).limit(1);
   const gameDate = ws[0]?.gameDate ?? SCENARIO_START_DATE;
-  const player = await getShellPlayer();
+  const account = await getCurrentAccount().catch(() => null);
+  const player = account ? await getShellPlayer(account.id, account.username) : null;
 
   return (
     <GameShell gameDateLabel={formatGameDate(gameDate)} player={player}>

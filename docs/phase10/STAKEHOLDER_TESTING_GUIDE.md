@@ -1,34 +1,33 @@
-# Stakeholder testing guide — Phase 10
+# Stakeholder testing guide (Phase 10)
 
-Isolated play only. Do not use production for consequential tests.
+## Safe environment
 
-## Startup
+Use **local isolated** DB `lorsain_phase10` only. Do not test consequential actions on production.
 
-Same as Phase 9 isolated guide (`docs/phase9/STAKEHOLDER_TESTING_GUIDE.md`):
-
-```bash
-# isolated DATABASE_URL
-pnpm install
-pnpm --filter @lorsain/db migrate
-pnpm --filter @lorsain/web dev
+```powershell
+$env:DATABASE_URL='postgres://lorsain:lorsain@127.0.0.1:54329/lorsain_phase10'
+$env:PORTRAIT_STORAGE_ROOT=(Join-Path (Get-Location) '.data\portraits-phase10')
+pnpm --filter @lorsain/web dev -- --port 3010
 ```
 
-Branch: `phase10/political-immersion`.
+Seed (idempotent):
 
-## What to check first
+```powershell
+node scripts/seed-npc-portrait-atlas.mjs
+node scripts/seed-phase10-auth-roles.mjs
+```
 
-1. **Assembly light theme** — floor desk headings/metrics readable on dark navy.
-2. **`/news`** — Chronicle page loads; nav Politics/Terena → Chronicle.
-3. **Directory** — constituency names (not `C044`); discovery chips; identity rows.
-4. **Sign in → Agenda** — desk + urgents above organizing panels; organize feedback names the action.
-5. **Party HQ** — leadership framed as personalities; caucus link.
-6. **Cabinet / ministry** — statistics links; lever context.
-7. **Dossier** — office-led eyebrow for President/ministers.
+Accounts: `p10-a-p10auth@example.local` … `p10-g-p10auth@example.local`  
+Password: `Phase10-Auth-pass-32chars!!`
 
-## Portrait atlas
+## Suggested walkthrough
 
-NPC initials remain until stakeholder-licensed atlas assets are approved and seeded. Resolver already accepts approved NPC variants.
+1. Public: `/politicians` → National leadership → open Mara Velic (portrait).  
+2. Sign in as Aria (`p10-a-…`) → `/agenda` → Constituency outreach → read feedback.  
+3. Sign in as Cora (`p10-c-…`) → Campaign desk → Fundraising / Advertising.  
+4. Sign in as Felix (`p10-f-…`) → Finance ministry → confirm indicators + directive gate.  
+5. `/news` light and dark; `/assembly` contrast.
 
-## Report
+## Portrait licensing
 
-Contrast failures, unclear actions, empty authenticated desks, mobile friction.
+Atlas is DiceBear Lorelei **CC0**. AI photographic atlases remain **disallowed** without explicit approval.

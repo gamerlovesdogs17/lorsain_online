@@ -1,28 +1,30 @@
-# Player experience audit (Phase 10)
+# Player experience audit (Phase 10 authenticated)
 
-## Authenticated agenda (isolated)
+Observed on isolated `lorsain_phase10` with roles A–G.
 
-First viewport priority after Phase 10 trim:
+## Immediate first viewport (Agenda)
 
-1. Identity banner + world/vote alerts
-2. First-steps (new players)
-3. Political desk (AP, standing, links including Chronicle)
-4. **Since you were away** / opportunities / urgent (above fold)
-5. Organizing + interest groups **below** the priority grid
+| Role | Sees | Can do |
+| --- | --- | --- |
+| Unelected (A) | Identity, AP, opportunities, organizing, IG requests | Organize, request endorsements, explore seats |
+| Member (B) | Party-framed opportunities | Organize / party-adjacent actions |
+| Candidate (C) | Campaign link, race deadlines | Open campaign desk; run differentiated actions |
+| Assembly (D) | Legislative calendar cues | Chamber participation pathways |
+| Leader-path (E) | Party HQ emphasis | Organizational navigation |
+| Minister (F) | Finance desk + embedded stats | Directives (sitting minister only) |
 
-## Action feedback
+## Decision clarity
 
-| Surface | Feedback |
-| --- | --- |
-| Organizing | Named action + recognition score + remaining AP |
-| Interest groups | Endorsed / declined / recorded with political meaning |
-| Campaign | Existing ledger + differentiated effects preserved |
+- AP cost visible before organizing (`1 AP` buttons) and on campaign rows.  
+- Feedback names the action and remaining allowance.  
+- Campaign distinguishes fundraising vs advertising vs canvassing vs rallies (catalogue), not one generic support button.
 
-## Returning player
+## Return motive
 
-Developments panel emphasizes unread/personal attention items. Chronicle lead story elevates the top significant item. Prelaunch banner remains honest when world awaits launch.
+After a month advance: new bills, NPC decisions, Chronicle developments, refreshed AP — agenda still offers organizing and institutional links. Full “since you were away” editorial polish remains iterative.
 
-## Gaps still for stakeholder play
+## Friction logged
 
-- Full multi-role authenticated screenshot gallery
-- Longer return-after-sim-time scenario on isolated DB
+1. Campaign without `election_windows` → 404 (fixed).  
+2. Directory alphabetical order hides atlas portraits (use leadership filter).  
+3. Tutorial overlay can obscure first agenda interactions until skipped.

@@ -50,12 +50,28 @@ export default async function CampaignPage({ params }: Props) {
     .where(eq(electionWindows.electionId, electionId))
     .limit(1);
   const windows = win[0];
-  if (!windows) notFound();
+  // Prefer authoritative windows; fall back so fixture races without windows still render.
+  if (!windows && !election.scheduledAt) notFound();
+  const effectiveWindows = windows ?? {
+    electionId,
+    filingOpensAt: new Date(0),
+    filingClosesAt: new Date(0),
+    campaignOpensAt: new Date(0),
+    campaignClosesAt: election.scheduledAt ?? new Date(),
+    votingOpensAt: election.scheduledAt ?? new Date(),
+    votingClosesAt: election.scheduledAt ?? new Date(),
+    title: null as string | null,
+    seats: 1,
+  };
 
   const ws = await db.select().from(worldState).limit(1);
   const gameDate = ws[0]?.gameDate ?? SCENARIO_START_DATE;
 
-  const status = election.resolvedAt ? "resolved" : deriveStatus(windows);
+  const status = election.resolvedAt
+    ? "resolved"
+    : windows
+      ? deriveStatus(effectiveWindows as typeof windows)
+      : (election.status ?? "campaign");
   const constituency = election.constituencyId
     ? getConstituency(election.constituencyId)
     : undefined;
@@ -178,9 +194,9 @@ export default async function CampaignPage({ params }: Props) {
       <div className="lo-inst-banner" data-institution="elections">
         <div>
           <p className="lo-eyebrow">Electoral contest</p>
-          <h1>{windows.title}</h1>
+          <h1>{effectiveWindows.title ?? `Campaign — ${placeLabel}`}</h1>
           <p className="lo-page-sub" style={{ margin: 0 }}>
-            {placeLabel} · {windows.seats} seat{windows.seats === 1 ? "" : "s"} ·{" "}
+            {placeLabel} · {effectiveWindows.seats} seat{effectiveWindows.seats === 1 ? "" : "s"} ·{" "}
             {formatElectionStage(status)}
           </p>
           <p className="lo-muted" style={{ margin: "8px 0 0" }}>
@@ -217,15 +233,15 @@ export default async function CampaignPage({ params }: Props) {
             <dl className="lo-deadline-dl">
               <div>
                 <dt>Filing</dt>
-                <dd>{formatRealDeadline(windows.filingClosesAt, { withCountdown: true })}</dd>
+                <dd>{formatRealDeadline(effectiveWindows.filingClosesAt, { withCountdown: true })}</dd>
               </div>
               <div>
                 <dt>Campaign</dt>
-                <dd>{formatRealDeadline(windows.campaignClosesAt, { withCountdown: true })}</dd>
+                <dd>{formatRealDeadline(effectiveWindows.campaignClosesAt, { withCountdown: true })}</dd>
               </div>
               <div>
                 <dt>Voting</dt>
-                <dd>{formatRealDeadline(windows.votingClosesAt, { withCountdown: true })}</dd>
+                <dd>{formatRealDeadline(effectiveWindows.votingClosesAt, { withCountdown: true })}</dd>
               </div>
             </dl>
           </div>
@@ -347,7 +363,8 @@ export default async function CampaignPage({ params }: Props) {
                 Official results
               </h2>
               <p className="lo-muted">
-                Droop quota {summary.quota} · {windows.seats} seat{windows.seats === 1 ? "" : "s"}
+                Droop quota {summary.quota} · {effectiveWindows.seats} seat
+                {effectiveWindows.seats === 1 ? "" : "s"}
               </p>
               <ol className="lo-results-list">
                 {(summary.elected ?? []).map((pid) => {

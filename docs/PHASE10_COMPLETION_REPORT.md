@@ -1,23 +1,32 @@
-# Phase 10 — Completion report (in progress → Wave 1–4 landed)
+# Phase 10 completion report — political immersion (continuation)
 
 **Branch:** `phase10/political-immersion`  
-**Baseline:** `ba880ad` (Phase 9 RC)  
-**Production:** not deployed · not merged to master for Phase 10 auto-release
+**Baseline:** Phase 9 RC `ba880ad`  
+**Prior tip:** `cfe948d`  
+**Scope:** Portraits, authenticated evidence, action feedback, portfolio stats, returning-player demo — **no** production deploy, **no** master merge, **no** unauthorized AI imagery.
 
 ## Delivered
 
-| Track | Status |
+| Track | Status | Evidence |
+| --- | --- | --- |
+| A — Portraits & identity | **50** CC0 DiceBear Lorelei NPC portraits seeded; resolver serves approved variants | `PORTRAIT_ATLAS_REGISTER.md`, contact sheet, dossier/directory shots |
+| B — Authenticated XP | Isolated DB + roles A–G; agenda/campaign/ministry journeys | `AUTHENTICATED_GAMEPLAY_EVIDENCE.md` |
+| C — Action feedback | Organizing, IG, campaign (funds/volunteers/effects/AP), ministerial directives | walkthroughs + `GAMEPLAY_FEEDBACK.md` |
+| D — Institutions | PortfolioIndicators embedded on ministries; cabinet/party identity | `PORTFOLIO_STATISTICS_MAPPING.md` |
+| E — Chronicle / continuity | Lead hierarchy retained; returning-player after 1-month sim | `RETURNING_PLAYER_CERTIFICATION.md` |
+| F — Verification | After screenshots desktop/mobile light+dark; before from Phase 9 archive | `visual-evidence/` |
+
+## Not complete / blocked
+
+| Item | Status |
 | --- | --- |
-| A Immediate defects | Floor contrast tokens; `/news` + nav; readable IDs; directory discovery; agenda fold trim; typography |
-| B Identity | Resolver allows approved NPC portraits; PoliticianIdentity variants; dossier hierarchy; DefaultPortrait immersion; atlas **awaiting licensed assets** |
-| C Player experience | Organizing/IG outcome feedback; agenda priority composition; Chronicle in desk links |
-| D/E Institutions + Chronicle | Party HQ personality framing; cabinet/ministry ↔ statistics; Chronicle lead story |
-| F Evidence/docs | Docs under `docs/phase10/`; visual-evidence dirs ready |
+| Full ~530 NPC portraits | Intentionally partial (50 priority) |
+| Photographic atlas | Not required — CC0 illustrated atlas used; photo pack needs separate license if desired |
+| Phase 8→10 migration reconstruction | Not re-run this stretch |
+| Full multiplayer certification | Shared world seeded; formal 2-player protocol outstanding |
+| Long-horizon electoral cycle | 1-month return sim only this stretch |
+| Production launch | Forbidden without approval |
 
-## Phase 9 leftovers (unchanged)
+## Honest immersion verdict
 
-Phase 8 dump upgrade execution; multi-account gallery; longer cycle sims — still open.
-
-## Defining question
-
-Would a player return tomorrow to see what happens next? Phase 10 improves recognition, feedback, feedback, and institutional readability. Full answer awaits authenticated stakeholder play + portrait atlas.
+Prominent national politicians now have distinct faces; ministries show real fiscal/labour/economy numbers; candidates can run a populated campaign desk with differentiated actions; organizing returns concrete feedback. The game is closer to “recognizable politicians pursuing objectives,” but atlas coverage, multiplayer certification, and long electoral horizons remain open.

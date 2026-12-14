@@ -83,7 +83,7 @@ export function PoliticianDirectory() {
               setPage(1);
               setDiscovery(d.id);
               if (d.id === "human") setControl("human");
-              else if (control === "human" && d.id !== "human") setControl("all");
+              else if (control === "human") setControl("all");
             }}
           >
             {d.label}

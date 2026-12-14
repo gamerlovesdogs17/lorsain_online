@@ -6,6 +6,7 @@ import { AppointMinisterForm, DismissMinisterForm } from "@/components/executive
 import { CensureBallotForm, CensureForm } from "@/components/executive/CensureActions";
 import { DirectiveForm } from "@/components/executive/DirectiveForm";
 import { MinisterialDirectiveDesk } from "@/components/executive/MinisterialDirectiveDesk";
+import { PortfolioIndicators } from "@/components/executive/PortfolioIndicators";
 import { getCurrentAccount } from "@/lib/auth-session";
 import { getOwnedPolitician } from "@/lib/owned-politician";
 import { isSittingAssemblyMember } from "@/lib/legislature";
@@ -104,6 +105,8 @@ export default async function MinistryPage({ params }: Params) {
         </p>
       </div>
       <ExecutiveSubnav current="cabinet" />
+
+      <PortfolioIndicators portfolioId={portfolioId} portfolioName={seat.portfolioName} />
 
       <MinisterialDirectiveDesk
         portfolioName={seat.portfolioName}
