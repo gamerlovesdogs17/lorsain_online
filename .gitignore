@@ -117,6 +117,9 @@ tmp/**
 # (gitignore cannot re-include a file under an excluded directory, hence docs/*)
 docs/*
 !docs/DESIGN.md
+# Lorsain 2.0 rebase documentation (tracked)
+!docs/rebase/
+!docs/rebase/**
 savant-protocol
 savant-protocol
 
