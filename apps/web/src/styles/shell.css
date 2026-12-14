@@ -1416,7 +1416,7 @@ textarea:focus:not(:focus-visible) {
   letter-spacing: 0.04em;
 }
 
-/* Phase 5D Wave A — shell / hero / auth / search */
+/* Phase 5D Wave A - shell / hero / auth / search */
 .lo-nav-tools { display: flex; align-items: center; gap: 10px; margin-left: auto; flex-shrink: 0; }
 .lo-nav-auth { display: flex; align-items: center; gap: 6px; }
 .lo-nav-group { position: relative; }
@@ -1595,7 +1595,7 @@ textarea:focus:not(:focus-visible) {
   .lo-create-preview { position: static; }
 }
 
-/* Phase 5D corrections — map picker, tutorial, institutional banners */
+/* Phase 5D corrections - map picker, tutorial, institutional banners */
 .lo-map-path.is-hover { fill: rgba(10,122,122,0.28); stroke: var(--color-accent); stroke-width: 1.2; cursor: pointer; }
 .lo-geo-picker { display: flex; flex-direction: column; gap: 12px; }
 .lo-geo-picker-toolbar { display: flex; flex-wrap: wrap; gap: 12px; }

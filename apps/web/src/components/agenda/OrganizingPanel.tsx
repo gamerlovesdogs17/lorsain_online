@@ -33,6 +33,16 @@ function pct(n: number) {
   return `${Math.round(Math.max(0, Math.min(1, n)) * 100)}%`;
 }
 
+function pp(n: number) {
+  return Math.round(Math.max(0, Math.min(1, n)) * 100);
+}
+
+function deltaPp(before: number, after: number) {
+  const d = pp(after) - pp(before);
+  if (d === 0) return null;
+  return `${d > 0 ? "+" : ""}${d} pp`;
+}
+
 export function OrganizingPanel({
   actions,
   standing,
@@ -49,6 +59,8 @@ export function OrganizingPanel({
   async function run(actionId: string, needsAlly: boolean) {
     setBusy(actionId);
     setMessage(null);
+    const beforeStanding = localStanding;
+    const beforeScore = localScore;
     try {
       const res = await fetch("/api/commands/political-organize", {
         method: "POST",
@@ -63,18 +75,36 @@ export function OrganizingPanel({
         setMessage(typeof data.error === "string" ? data.error : "Action failed");
         return;
       }
+      const nextStanding = data.standing ?? localStanding;
+      const nextScore =
+        typeof data.recognitionScore === "number" ? data.recognitionScore : localScore;
       if (data.standing) setLocalStanding(data.standing);
       if (typeof data.recognitionScore === "number") setLocalScore(data.recognitionScore);
       const label = actions.find((a) => a.id === actionId)?.label ?? "Organizing";
-      const scoreBit =
-        typeof data.recognitionScore === "number"
-          ? ` Recognition now ${Math.round(data.recognitionScore)}.`
-          : "";
+      const bits: string[] = [];
+      const recog = deltaPp(beforeStanding.publicRecognition, nextStanding.publicRecognition);
+      const fam = deltaPp(
+        beforeStanding.constituencyFamiliarity,
+        nextStanding.constituencyFamiliarity,
+      );
+      const party = deltaPp(beforeStanding.partyInfluence, nextStanding.partyInfluence);
+      const overall = deltaPp(beforeScore, nextScore);
+      if (recog) bits.push(`Recognition ${recog} → ${pct(nextStanding.publicRecognition)}`);
+      if (fam)
+        bits.push(
+          `Constituency familiarity ${fam} → ${pct(nextStanding.constituencyFamiliarity)}`,
+        );
+      if (party) bits.push(`Party influence ${party} → ${pct(nextStanding.partyInfluence)}`);
+      if (overall) bits.push(`Overall standing ${overall} → ${pct(nextScore)}`);
       const apBit =
         typeof data.remainingActions === "number"
           ? ` ${data.remainingActions} actions remain this month.`
           : "";
-      setMessage(`${label} recorded.${scoreBit}${apBit}`);
+      setMessage(
+        bits.length
+          ? `${label} completed. ${bits.join(". ")}.${apBit}`
+          : `${label} recorded.${apBit}`,
+      );
     } catch {
       setMessage("Network error");
     } finally {
@@ -159,8 +189,12 @@ export function OrganizingPanel({
                 className="lo-btn lo-btn-compact"
                 disabled={disabled}
                 onClick={() => run(a.id, a.requiresAllyTarget)}
+                aria-label={`${a.label} (${a.apCost} AP)`}
               >
-                {busy === a.id ? "…" : `${a.apCost} AP`}
+                {busy === a.id ? "Working…" : a.label}
+                <span className="lo-muted" style={{ marginLeft: 6, fontWeight: 500 }}>
+                  · {a.apCost} AP
+                </span>
               </button>
             </li>
           );

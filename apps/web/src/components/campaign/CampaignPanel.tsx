@@ -223,8 +223,12 @@ export function CampaignPanel({
                     className="lo-btn lo-btn-ghost lo-btn-compact"
                     disabled={!!pending}
                     onClick={() => act(a.id)}
+                    aria-label={`${a.label} (${a.cost} AP)`}
                   >
-                    {pending === a.id ? "Working…" : a.label.split(" ")[0]}
+                    {pending === a.id ? "Working…" : a.label}
+                    <span className="lo-muted" style={{ marginLeft: 6, fontWeight: 500 }}>
+                      · {a.cost} AP
+                    </span>
                   </button>
                 </div>
               </li>
