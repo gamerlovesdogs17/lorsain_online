@@ -148,6 +148,103 @@ textarea:focus:not(:focus-visible) {
 @media (max-width: 900px) {
   .lo-assembly-layout { grid-template-columns: 1fr; gap: 18px; }
 }
+/* Assembly floor desk — proceedings + chamber as one composition */
+.lo-floor-desk {
+  margin-bottom: 18px;
+  padding: 18px 20px 20px;
+  border-radius: 2px;
+  background:
+    linear-gradient(165deg, color-mix(in srgb, var(--lo-navy, #0b1c33) 88%, transparent), transparent 70%),
+    color-mix(in srgb, var(--lo-surface, #12243a) 92%, #000);
+  border: 1px solid color-mix(in srgb, var(--lo-gold, #c4a35a) 28%, var(--lo-border, #334));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 6%, transparent);
+}
+.lo-floor-desk-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: 20px 28px;
+  align-items: start;
+}
+@media (max-width: 960px) {
+  .lo-floor-desk-grid { grid-template-columns: 1fr; }
+}
+.lo-floor-desk-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: flex-start;
+  margin-bottom: 12px;
+}
+.lo-floor-desk-head h2 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.35rem;
+  letter-spacing: 0.01em;
+}
+.lo-floor-desk-lead {
+  margin: 6px 0 0;
+  font-size: 0.9rem;
+  opacity: 0.82;
+}
+.lo-floor-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0 0 14px;
+}
+.lo-floor-metrics dt {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  opacity: 0.65;
+}
+.lo-floor-metrics dd {
+  margin: 2px 0 0;
+  font-size: 1.15rem;
+  font-family: var(--font-serif);
+}
+.lo-floor-metrics-urgent {
+  color: var(--lo-gold, #c4a35a);
+}
+.lo-floor-bill-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.lo-floor-bill-list li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px;
+  align-items: baseline;
+  padding: 8px 0;
+  border-top: 1px solid color-mix(in srgb, var(--lo-border, #445) 55%, transparent);
+}
+.lo-floor-bill-stage {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  opacity: 0.7;
+}
+.lo-floor-bill-title {
+  color: inherit;
+  text-decoration: none;
+  font-size: 0.95rem;
+}
+.lo-floor-bill-title:hover {
+  color: var(--lo-gold, #c4a35a);
+}
+.lo-floor-bill-code {
+  font-weight: 600;
+  margin-right: 0.4em;
+  opacity: 0.85;
+}
+.lo-floor-chamber .lo-eyebrow {
+  margin-bottom: 6px;
+}
 .lo-hemicycle-container {
   display: flex;
   justify-content: center;

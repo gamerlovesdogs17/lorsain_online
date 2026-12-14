@@ -108,6 +108,9 @@ export default function AhdFixturePreviewsPage() {
           openVotes={2}
           governmentHint="welfare"
           oppositionHint="tax"
+          occupiedSeats={218}
+          totalSeats={420}
+          majorityThreshold={211}
           bills={[
             {
               id: "fixture-1",
