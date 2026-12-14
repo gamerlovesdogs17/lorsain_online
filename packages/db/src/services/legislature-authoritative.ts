@@ -331,7 +331,9 @@ export async function openLegislativeVote(
   const { assertNotPausedForCompetitiveAction } = await import("./pause-action-gate");
   const pauseGate = await assertNotPausedForCompetitiveAction(db, "open_legislative_vote");
   if (!pauseGate.ok) return { ok: false as const, error: pauseGate.error };
-  const opensAt = opts.opensAt ?? new Date();
+  const [wsOpen] = await db.select({ metadata: worldState.metadata }).from(worldState).limit(1);
+  const { resolveSimulationNow: resolveSimOpen } = await import("@lorsain/sim-core");
+  const opensAt = opts.opensAt ?? resolveSimOpen(wsOpen?.metadata);
 
   try {
     return await db.transaction(async (tx) => {
@@ -465,7 +467,9 @@ export async function castLegislativeBallot(
   }
   const vote = (await db.select().from(legislativeVotes).where(eq(legislativeVotes.id, opts.voteId)).limit(1))[0];
   if (!vote || vote.status !== "open") return { ok: false as const, error: "Vote not open" };
-  const now = Date.now();
+  const [wsClock] = await db.select({ metadata: worldState.metadata }).from(worldState).limit(1);
+  const { resolveSimulationNow } = await import("@lorsain/sim-core");
+  const now = resolveSimulationNow(wsClock?.metadata).getTime();
   if (now < vote.opensAt.getTime()) return { ok: false as const, error: "Vote not yet open" };
   if (now > vote.closesAt.getTime()) return { ok: false as const, error: "Vote closed" };
 

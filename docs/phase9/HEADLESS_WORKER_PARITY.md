@@ -33,12 +33,18 @@
 - Headless runner + `headlessAdvanceProcessingTicks` persist `metadata.simulationClock` and advance it by `processingIntervalHours` per tick
 - NPC career filing windows use `resolveSimulationNow` instead of raw `new Date()`
 
-Still need to migrate remaining wall-clock comparisons:
+**Migrated this stretch:**
 
-- legislative vote `closesAt` resolution
-- campaign / voting window helpers elsewhere
-- leadership contest deadlines
-- endorsement cooldowns expressed in ticks (already tick-based — OK)
+- Election resolve voting-close check → `resolveSimulationNow`
+- Legislative ballot open/close gates → `resolveSimulationNow`
+- Legislative vote default `opensAt` → `resolveSimulationNow`
+- NPC tick filing / campaigns already used sim clock
+
+Still remaining:
+
+- Leadership challenge cooldown (`leadership-challenge-cooldown.ts` still `Date.now()` for active-time)
+- Some audit `recordedAt` / `updatedAt` stamps (operational; OK as wall)
+- Campaign window checks in web `deriveStatus` paths — audit for headless fixture races
 
 ## Determinism
 
