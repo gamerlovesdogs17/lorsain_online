@@ -1,6 +1,6 @@
 # Phase 9G — Campaign system design
 
-**Status:** Design + AHD inventory; implementation not yet a full campaign desk.  
+**Status:** **Partial — implemented.** Differentiated AP costs, desk UI, NPC tick campaigns, geo/bloc targeting intensity. Fundraising still soft (support bump only).  
 **AHD revision:** `10b65b6c7b8c0be607a2a2011f3a99d780662e75`
 
 ## AHD subsystems investigated
@@ -35,9 +35,9 @@
 | Seek endorsement | 1 | Existing endorsement service | Already gated |
 | Mobilisation | 1 | Turnout-leaning blocs | Late campaign |
 
-## Targeting
+## Targeting (landed)
 
-Adapt AHD geographic targeting to Terena constituencies/provinces using authoritative geography. Demographic targeting only where voter-bloc data exists. Issue prioritisation from politician policy positions.
+`packages/sim-core/src/campaign-targeting.ts` — `home` / `regional` / `broad` scopes plus optional bloc archetype focus when present in `getVoterBlocsForConstituency`. Intensity multiplies `applyCampaignEffect`. Invalid invented blocs are penalised. Campaign desk exposes scope + bloc selectors.
 
 ## Verification plan
 
