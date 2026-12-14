@@ -84,8 +84,9 @@ export function wikiPublicPageMetadata(opts: {
   };
 }
 
-export const SITE_BRAND = "A House Divided";
-export const SITE_SUBTITLE = "Political & Economic Sim Game";
+/** Player-facing product name (Lorsain 2.0 on AHD foundation). Engine/upstream license text stays AHD. */
+export const SITE_BRAND = "Lorsain";
+export const SITE_SUBTITLE = "Political simulation · Republic of Terena";
 
 /**
  * Default unfurl / search snippet (no em dash), with the playable countries
