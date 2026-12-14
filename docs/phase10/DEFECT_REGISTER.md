@@ -14,7 +14,12 @@
 | P10-C2 | Returning-player signal | High | Fixed | Feb→March before/after with sim report |
 | P10-C3 | Campaign auth desk | Medium | Fixed | Windows fixture + populated desk evidence |
 | P10-C4 | Campaign page 404 without windows | High | Fixed | Seed windows + page fallback |
-| P10-R1 | Turbopack drops shell.css | Critical UX | **Fixed** | Invalid `0x97` bytes → unparsable CSS |
+| P10-R1 | Turbopack drops shell.css | Critical UX | **Fixed** | Invalid `0x97` bytes → unparsable CSS; UTF-8 gate `pnpm check:styles-utf8` |
+| P10-R2 | Organizing “Recognition now 0” | Feedback | **Fixed** | 0–1 fraction rounded; now pp deltas |
+| P10-R3 | Chronicle as event dump | Immersion | **Improved** | Editorial lead/secondary + endorsement roundup |
+| P10-R4 | Returning agenda unchanged | Continuity | **Improved** | Political digest from public records |
+| P10-R5 | Ministry numbers only | Immersion | **Improved** | Historical sparklines via statisticsSeries |
+| P10-R6 | Lorelei gravitas | Art | **Addressed (isolated)** | Notionists atlas; Lorelei backed up |
 | P10-R2 | Evidence captured unstyled | Critical process | **Fixed** | Production smoke gate + CSS checks |
 | P10-D1 | Party HQ directory feel | Medium | Fixed | Leadership personalities |
 | P10-D2 | Ministry sameness | Medium | Fixed | Embedded PortfolioIndicators |

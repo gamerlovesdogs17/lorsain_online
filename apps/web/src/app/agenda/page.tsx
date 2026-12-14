@@ -52,6 +52,7 @@ import {
   resolveAgendaRole,
   roleLabel,
 } from "@/lib/agenda-engagement";
+import { buildPoliticalDigest } from "@/lib/political-digest";
 import {
   AgendaDueItem,
   agendaUrgencyFromFlags,
@@ -147,6 +148,7 @@ export default async function AgendaPage() {
     .where(isNull(elections.resolvedAt))
     .limit(8);
 
+  let partyId: string | null = null;
   let partyName: string | null = null;
   let partyShort: string | null = null;
   let partyColor: string | null = null;
@@ -159,11 +161,17 @@ export default async function AgendaPage() {
 
   if (owned) {
     const mem = await db
-      .select({ name: parties.name, short: parties.shortName, color: parties.colorHex })
+      .select({
+        partyId: parties.id,
+        name: parties.name,
+        short: parties.shortName,
+        color: parties.colorHex,
+      })
       .from(partyMemberships)
       .innerJoin(parties, eq(partyMemberships.partyId, parties.id))
       .where(and(eq(partyMemberships.politicianId, owned.id), isNull(partyMemberships.leftAt)))
       .limit(1);
+    partyId = mem[0]?.partyId ?? null;
     partyName = mem[0]?.name ?? null;
     partyShort = mem[0]?.short ?? null;
     partyColor = mem[0]?.color ?? null;
@@ -485,20 +493,38 @@ export default async function AgendaPage() {
   const otherPending = decisions.filter(
     (i) => !electionItems.includes(i) && !legislativeItems.includes(i),
   );
+  const politicalDigest = owned
+    ? await buildPoliticalDigest(db, {
+        limit: 6,
+        partyId,
+        partyName,
+        politicianId: owned.id,
+        constituencyId: owned.homeConstituencyId,
+        actionsRemaining,
+      }).catch(() => [])
+    : [];
+
   const developments = [
+    ...politicalDigest.map((d) => ({
+      kind: d.kind,
+      title: d.title,
+      detail: d.detail,
+      href: d.href,
+    })),
     ...unread.map((m) => ({
       kind: "Correspondence",
       title: m.subject?.trim() || "Political message",
       detail: "Arrived while you were away",
       href: "/messages",
     })),
-    ...recentNotes.slice(0, 5).map((n) => ({
+    ...recentNotes.slice(0, 3).map((n) => ({
       kind: "Notice",
       title: humanizeInternalToken(n.type),
       detail: "Unread political notice",
       href: "/notifications",
     })),
   ];
+  const featuredOpportunity = opportunities.find((o) => o.priority === "high") ?? opportunities[0] ?? null;
 
   function renderList(list: AgendaItem[], empty: string) {
     if (!list.length) return <p className="lo-agenda-empty">{empty}</p>;
@@ -584,6 +610,26 @@ export default async function AgendaPage() {
 
         <div className="lo-agenda-grid lo-agenda-grid-command">
           <section className="lo-agenda-main">
+            {featuredOpportunity ? (
+              <section className="lo-card lo-agenda-featured" style={{ marginBottom: 12 }}>
+                <p className="lo-eyebrow">Most relevant now</p>
+                <h2 className="lo-agenda-heading" style={{ marginBottom: 6 }}>
+                  {featuredOpportunity.title}
+                </h2>
+                <p className="lo-agenda-panel-lead" style={{ marginTop: 0 }}>
+                  {featuredOpportunity.detail}
+                </p>
+                <div className="lo-agenda-actions">
+                  <Link href={featuredOpportunity.href} className="lo-btn lo-btn-primary lo-btn-compact">
+                    Take this action
+                  </Link>
+                  <Link href="/news" className="lo-btn lo-btn-ghost lo-btn-compact">
+                    Read the Chronicle
+                  </Link>
+                </div>
+              </section>
+            ) : null}
+
             <section className="lo-card" style={{ marginBottom: 12 }}>
               <h2 className="lo-agenda-heading">Recommended next actions</h2>
               <p className="lo-agenda-panel-lead">
@@ -594,11 +640,14 @@ export default async function AgendaPage() {
                   actions automatically.
                 </HelpTip>
               </p>
-              {opportunities.length === 0 ? (
-                <p className="lo-agenda-empty">No suggested opportunities right now.</p>
+              {opportunities.filter((op) => op.id !== featuredOpportunity?.id).length === 0 ? (
+                <p className="lo-agenda-empty">No additional suggestions right now.</p>
               ) : (
                 <ul className="lo-agenda-list">
-                  {opportunities.slice(0, 5).map((op) => (
+                  {opportunities
+                    .filter((op) => op.id !== featuredOpportunity?.id)
+                    .slice(0, 4)
+                    .map((op) => (
                     <AgendaDueItem
                       key={op.id}
                       kind="Opportunity"
@@ -643,11 +692,20 @@ export default async function AgendaPage() {
               </section>
             )}
 
-            {developments.length > 0 ? (
-              <section className="lo-card" style={{ marginBottom: 12 }}>
-                <h2 className="lo-agenda-heading">Since you were away</h2>
-                {renderList(
-                  developments.slice(0, 5).map((d) => ({
+            <section className="lo-card" style={{ marginBottom: 12 }}>
+              <h2 className="lo-agenda-heading">Since you were away</h2>
+              <p className="lo-agenda-panel-lead">
+                Public political continuity from the living republic — not internal simulation
+                counters. Open the Chronicle for the full newspaper edition.
+              </p>
+              {developments.length === 0 ? (
+                <p className="lo-agenda-empty">
+                  No new public developments tied to your politics yet. Check the{" "}
+                  <Link href="/news">Chronicle</Link> for the national edition.
+                </p>
+              ) : (
+                renderList(
+                  developments.slice(0, 6).map((d) => ({
                     kind: d.kind,
                     title: d.title,
                     detail: d.detail,
@@ -655,9 +713,12 @@ export default async function AgendaPage() {
                     urgent: d.kind === "Correspondence",
                   })),
                   "No unread developments.",
-                )}
-              </section>
-            ) : null}
+                )
+              )}
+              <p style={{ margin: "10px 0 0", fontSize: "0.85rem" }}>
+                <Link href="/news">Open Chronicle →</Link>
+              </p>
+            </section>
 
             {executiveBlock ? (
               <section className="lo-card" style={{ marginBottom: 12 }}>

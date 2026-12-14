@@ -1,10 +1,15 @@
 {
-  "generatedAt": "2026-12-14T01:33:01.982Z",
-  "style": "dicebear/lorelei",
+  "generatedAt": "2026-12-14T02:22:43.974Z",
+  "style": "dicebear/notionists",
   "styleLicense": "CC0-1.0",
+  "styleCreator": "Zoish",
+  "styleSource": "https://heyzoish.gumroad.com/l/notionists",
   "softwareLicense": "MIT (DiceBear)",
-  "note": "Deterministic illustrated NPC identities. Not AI-generated photographs. Not real-world politicians.",
-  "count": 50,
+  "generatorPackage": "@dicebear/collection@9.2.2",
+  "artDirection": "Muted slate/cream backgrounds; gestureProbability 0; low glasses; editorial Notionists plates.",
+  "note": "Deterministic illustrated NPC identities. Not AI-generated photographs. Not real-world politicians. Isolated development atlas — not a production deploy authorization.",
+  "priorStyleBackup": "docs/phase10/portrait-atlas-lorelei-backup",
+  "count": 200,
   "entries": [
     {
       "canonSeedId": "NPC001",
@@ -15,11 +20,12 @@
       ],
       "significanceRank": 0,
       "seed": "lorsain-terena-NPC001-Mara Velic",
-      "style": "dicebear-lorelei",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
       "license": "CC0-1.0",
-      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
       "assetDir": "assets/NPC001",
-      "contentHash": "a8827f4544de6540",
+      "contentHash": "247a3071e026861f",
       "approvalStatus": "approved-system-atlas"
     },
     {
@@ -32,11 +38,12 @@
       ],
       "significanceRank": 1,
       "seed": "lorsain-terena-NPC002-Daria Soren",
-      "style": "dicebear-lorelei",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
       "license": "CC0-1.0",
-      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
       "assetDir": "assets/NPC002",
-      "contentHash": "5f844495039811d8",
+      "contentHash": "9b46297d747e5a6f",
       "approvalStatus": "approved-system-atlas"
     },
     {
@@ -48,11 +55,12 @@
       ],
       "significanceRank": 2,
       "seed": "lorsain-terena-NPC004-Tomas Kalen",
-      "style": "dicebear-lorelei",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
       "license": "CC0-1.0",
-      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
       "assetDir": "assets/NPC004",
-      "contentHash": "96862e25f30076b2",
+      "contentHash": "d35686a6cb55184b",
       "approvalStatus": "approved-system-atlas"
     },
     {
@@ -65,11 +73,12 @@
       ],
       "significanceRank": 2,
       "seed": "lorsain-terena-NPC006-Mila Orsen",
-      "style": "dicebear-lorelei",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
       "license": "CC0-1.0",
-      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
       "assetDir": "assets/NPC006",
-      "contentHash": "107d1ed0315c261f",
+      "contentHash": "233104d18b0a824f",
       "approvalStatus": "approved-system-atlas"
     },
     {
@@ -82,11 +91,12 @@
       ],
       "significanceRank": 2,
       "seed": "lorsain-terena-NPC007-Sera Talin",
-      "style": "dicebear-lorelei",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
       "license": "CC0-1.0",
-      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
       "assetDir": "assets/NPC007",
-      "contentHash": "de4ce7dc90adc8ce",
+      "contentHash": "bafd6f02405d9004",
       "approvalStatus": "approved-system-atlas"
     },
     {
@@ -99,11 +109,12 @@
       ],
       "significanceRank": 2,
       "seed": "lorsain-terena-NPC008-Viktor Drazen",
-      "style": "dicebear-lorelei",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
       "license": "CC0-1.0",
-      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
       "assetDir": "assets/NPC008",
-      "contentHash": "fc741443ca484ae7",
+      "contentHash": "8cffe65470fa4939",
       "approvalStatus": "approved-system-atlas"
     },
     {
@@ -116,11 +127,12 @@
       ],
       "significanceRank": 2,
       "seed": "lorsain-terena-NPC012-Jonah Ravel",
-      "style": "dicebear-lorelei",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
       "license": "CC0-1.0",
-      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
       "assetDir": "assets/NPC012",
-      "contentHash": "11f253dcdb6ae0a9",
+      "contentHash": "e3c09b80d05872d7",
       "approvalStatus": "approved-system-atlas"
     },
     {
@@ -133,11 +145,12 @@
       ],
       "significanceRank": 2,
       "seed": "lorsain-terena-NPC018-Risa Vale",
-      "style": "dicebear-lorelei",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
       "license": "CC0-1.0",
-      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
       "assetDir": "assets/NPC018",
-      "contentHash": "65336614a06f0bd3",
+      "contentHash": "f79ace74116d82e7",
       "approvalStatus": "approved-system-atlas"
     },
     {
@@ -149,11 +162,12 @@
       ],
       "significanceRank": 3,
       "seed": "lorsain-terena-NPC005-Leon Veyr",
-      "style": "dicebear-lorelei",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
       "license": "CC0-1.0",
-      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
       "assetDir": "assets/NPC005",
-      "contentHash": "41fe8f60b5009525",
+      "contentHash": "81adad9ac2664b1a",
       "approvalStatus": "approved-system-atlas"
     },
     {
@@ -165,11 +179,12 @@
       ],
       "significanceRank": 3,
       "seed": "lorsain-terena-NPC009-Irena Sol",
-      "style": "dicebear-lorelei",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
       "license": "CC0-1.0",
-      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
       "assetDir": "assets/NPC009",
-      "contentHash": "3007f34dd7705c2a",
+      "contentHash": "189dd87494b647b4",
       "approvalStatus": "approved-system-atlas"
     },
     {
@@ -181,11 +196,12 @@
       ],
       "significanceRank": 3,
       "seed": "lorsain-terena-NPC010-Pavel Drin",
-      "style": "dicebear-lorelei",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
       "license": "CC0-1.0",
-      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
       "assetDir": "assets/NPC010",
-      "contentHash": "93ad274a0c513b0d",
+      "contentHash": "c569d18477f1948d",
       "approvalStatus": "approved-system-atlas"
     },
     {
@@ -197,11 +213,12 @@
       ],
       "significanceRank": 3,
       "seed": "lorsain-terena-NPC011-Marta Eren",
-      "style": "dicebear-lorelei",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
       "license": "CC0-1.0",
-      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
       "assetDir": "assets/NPC011",
-      "contentHash": "6344a83d09d0ab46",
+      "contentHash": "e0f86c317f0896b1",
       "approvalStatus": "approved-system-atlas"
     },
     {
@@ -213,11 +230,12 @@
       ],
       "significanceRank": 3,
       "seed": "lorsain-terena-NPC983-Gustav Gresham",
-      "style": "dicebear-lorelei",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
       "license": "CC0-1.0",
-      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
       "assetDir": "assets/NPC983",
-      "contentHash": "42c0a51d1faa36f4",
+      "contentHash": "1162c3742e2f2fc3",
       "approvalStatus": "approved-system-atlas"
     },
     {
@@ -229,11 +247,12 @@
       ],
       "significanceRank": 3,
       "seed": "lorsain-terena-NPC984-Dorina Ostrov",
-      "style": "dicebear-lorelei",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
       "license": "CC0-1.0",
-      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
       "assetDir": "assets/NPC984",
-      "contentHash": "35f9792c6633c680",
+      "contentHash": "618240d8e6ed8816",
       "approvalStatus": "approved-system-atlas"
     },
     {
@@ -245,11 +264,12 @@
       ],
       "significanceRank": 3,
       "seed": "lorsain-terena-NPC985-Freya Harlan",
-      "style": "dicebear-lorelei",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
       "license": "CC0-1.0",
-      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
       "assetDir": "assets/NPC985",
-      "contentHash": "40bb2e6c249f7ae2",
+      "contentHash": "3f67bd5766ad131b",
       "approvalStatus": "approved-system-atlas"
     },
     {
@@ -261,11 +281,12 @@
       ],
       "significanceRank": 3,
       "seed": "lorsain-terena-NPC986-Vasil Underwood",
-      "style": "dicebear-lorelei",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
       "license": "CC0-1.0",
-      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
       "assetDir": "assets/NPC986",
-      "contentHash": "868eeb3452e1dc19",
+      "contentHash": "df51f145ecf71dc7",
       "approvalStatus": "approved-system-atlas"
     },
     {
@@ -277,11 +298,12 @@
       ],
       "significanceRank": 3,
       "seed": "lorsain-terena-NPC987-Arlen Harn",
-      "style": "dicebear-lorelei",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
       "license": "CC0-1.0",
-      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
       "assetDir": "assets/NPC987",
-      "contentHash": "e2ff60d4b6125cc0",
+      "contentHash": "2015a3a022682602",
       "approvalStatus": "approved-system-atlas"
     },
     {
@@ -293,11 +315,12 @@
       ],
       "significanceRank": 3,
       "seed": "lorsain-terena-NPC988-Arlen Levic",
-      "style": "dicebear-lorelei",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
       "license": "CC0-1.0",
-      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
       "assetDir": "assets/NPC988",
-      "contentHash": "a5df613daec214c3",
+      "contentHash": "86a7582a26c51969",
       "approvalStatus": "approved-system-atlas"
     },
     {
@@ -309,11 +332,12 @@
       ],
       "significanceRank": 3,
       "seed": "lorsain-terena-NPC989-Ulric Linden",
-      "style": "dicebear-lorelei",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
       "license": "CC0-1.0",
-      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
       "assetDir": "assets/NPC989",
-      "contentHash": "5a3b87bca1693f64",
+      "contentHash": "6aa214fe723f101f",
       "approvalStatus": "approved-system-atlas"
     },
     {
@@ -325,11 +349,12 @@
       ],
       "significanceRank": 3,
       "seed": "lorsain-terena-NPC990-Amara Fenric",
-      "style": "dicebear-lorelei",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
       "license": "CC0-1.0",
-      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
       "assetDir": "assets/NPC990",
-      "contentHash": "1b08db42711ca7e5",
+      "contentHash": "e90bfb3828a64442",
       "approvalStatus": "approved-system-atlas"
     },
     {
@@ -342,11 +367,12 @@
       ],
       "significanceRank": 4,
       "seed": "lorsain-terena-NPC015-Adrian Kest",
-      "style": "dicebear-lorelei",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
       "license": "CC0-1.0",
-      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
       "assetDir": "assets/NPC015",
-      "contentHash": "4d8254ebc330a888",
+      "contentHash": "2076e7b11571bdfd",
       "approvalStatus": "approved-system-atlas"
     },
     {
@@ -359,11 +385,12 @@
       ],
       "significanceRank": 4,
       "seed": "lorsain-terena-NPC019-Corin Hal",
-      "style": "dicebear-lorelei",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
       "license": "CC0-1.0",
-      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
       "assetDir": "assets/NPC019",
-      "contentHash": "4ea6ed130218182d",
+      "contentHash": "b2bd07c5274741ff",
       "approvalStatus": "approved-system-atlas"
     },
     {
@@ -376,11 +403,12 @@
       ],
       "significanceRank": 5,
       "seed": "lorsain-terena-NPC013-Kira Melen",
-      "style": "dicebear-lorelei",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
       "license": "CC0-1.0",
-      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
       "assetDir": "assets/NPC013",
-      "contentHash": "c91c627d9583aa1b",
+      "contentHash": "9264bd44c5d52ee0",
       "approvalStatus": "approved-system-atlas"
     },
     {
@@ -392,11 +420,12 @@
       ],
       "significanceRank": 6,
       "seed": "lorsain-terena-NPC014-Emel Varic",
-      "style": "dicebear-lorelei",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
       "license": "CC0-1.0",
-      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
       "assetDir": "assets/NPC014",
-      "contentHash": "291224bc73174b99",
+      "contentHash": "503224b730436b2b",
       "approvalStatus": "approved-system-atlas"
     },
     {
@@ -408,11 +437,12 @@
       ],
       "significanceRank": 6,
       "seed": "lorsain-terena-NPC016-Mara Dovik",
-      "style": "dicebear-lorelei",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
       "license": "CC0-1.0",
-      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
       "assetDir": "assets/NPC016",
-      "contentHash": "9782e1e8e211d18a",
+      "contentHash": "d3bacd27236f25dd",
       "approvalStatus": "approved-system-atlas"
     },
     {
@@ -424,11 +454,12 @@
       ],
       "significanceRank": 6,
       "seed": "lorsain-terena-NPC017-Danek Rusk",
-      "style": "dicebear-lorelei",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
       "license": "CC0-1.0",
-      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
       "assetDir": "assets/NPC017",
-      "contentHash": "7dd77bc8133cef15",
+      "contentHash": "8cba08cf7501eb87",
       "approvalStatus": "approved-system-atlas"
     },
     {
@@ -440,11 +471,12 @@
       ],
       "significanceRank": 6,
       "seed": "lorsain-terena-NPC315-Halina Wex",
-      "style": "dicebear-lorelei",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
       "license": "CC0-1.0",
-      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
       "assetDir": "assets/NPC315",
-      "contentHash": "cc939a7482be65d5",
+      "contentHash": "b3d836aa321455bd",
       "approvalStatus": "approved-system-atlas"
     },
     {
@@ -456,11 +488,12 @@
       ],
       "significanceRank": 6,
       "seed": "lorsain-terena-NPC804-Petar Simic",
-      "style": "dicebear-lorelei",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
       "license": "CC0-1.0",
-      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
       "assetDir": "assets/NPC804",
-      "contentHash": "e8e8a0edecf02c2d",
+      "contentHash": "19f4797ff22d80be",
       "approvalStatus": "approved-system-atlas"
     },
     {
@@ -472,11 +505,12 @@
       ],
       "significanceRank": 6,
       "seed": "lorsain-terena-NPC926-Haris Northam",
-      "style": "dicebear-lorelei",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
       "license": "CC0-1.0",
-      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
       "assetDir": "assets/NPC926",
-      "contentHash": "5869a3e22ea0f2c7",
+      "contentHash": "18f5cd724e72b7de",
       "approvalStatus": "approved-system-atlas"
     },
     {
@@ -488,11 +522,12 @@
       ],
       "significanceRank": 7,
       "seed": "lorsain-terena-NPC020-Elian Mora",
-      "style": "dicebear-lorelei",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
       "license": "CC0-1.0",
-      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
       "assetDir": "assets/NPC020",
-      "contentHash": "f52caf238e20ac98",
+      "contentHash": "75dcd9c380528542",
       "approvalStatus": "approved-system-atlas"
     },
     {
@@ -504,11 +539,12 @@
       ],
       "significanceRank": 8,
       "seed": "lorsain-terena-NPC003-Ana Mirev",
-      "style": "dicebear-lorelei",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
       "license": "CC0-1.0",
-      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
       "assetDir": "assets/NPC003",
-      "contentHash": "e2a3cb2be4476640",
+      "contentHash": "df1893b33260f701",
       "approvalStatus": "approved-system-atlas"
     },
     {
@@ -520,11 +556,12 @@
       ],
       "significanceRank": 8,
       "seed": "lorsain-terena-NPC021-Nora Sarin",
-      "style": "dicebear-lorelei",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
       "license": "CC0-1.0",
-      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
       "assetDir": "assets/NPC021",
-      "contentHash": "8e5cb0e5d54acc9e",
+      "contentHash": "af2bfeb09e2f06da",
       "approvalStatus": "approved-system-atlas"
     },
     {
@@ -536,11 +573,12 @@
       ],
       "significanceRank": 8,
       "seed": "lorsain-terena-NPC022-Ivan Rel",
-      "style": "dicebear-lorelei",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
       "license": "CC0-1.0",
-      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
       "assetDir": "assets/NPC022",
-      "contentHash": "5f4b9e95c6eafc83",
+      "contentHash": "a0a8dfb616f3b6e0",
       "approvalStatus": "approved-system-atlas"
     },
     {
@@ -552,11 +590,12 @@
       ],
       "significanceRank": 8,
       "seed": "lorsain-terena-NPC023-Dalen Orr",
-      "style": "dicebear-lorelei",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
       "license": "CC0-1.0",
-      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
       "assetDir": "assets/NPC023",
-      "contentHash": "c42fa0a52e3a0991",
+      "contentHash": "f927a81800877b25",
       "approvalStatus": "approved-system-atlas"
     },
     {
@@ -568,11 +607,12 @@
       ],
       "significanceRank": 8,
       "seed": "lorsain-terena-NPC024-Petra Kovan",
-      "style": "dicebear-lorelei",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
       "license": "CC0-1.0",
-      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
       "assetDir": "assets/NPC024",
-      "contentHash": "7b9d1c9702ad20a2",
+      "contentHash": "28b2999bc36720b8",
       "approvalStatus": "approved-system-atlas"
     },
     {
@@ -584,11 +624,12 @@
       ],
       "significanceRank": 8,
       "seed": "lorsain-terena-NPC025-Leo Arven",
-      "style": "dicebear-lorelei",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
       "license": "CC0-1.0",
-      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
       "assetDir": "assets/NPC025",
-      "contentHash": "72372a1f44dfd1cc",
+      "contentHash": "66c95d20ec67bf72",
       "approvalStatus": "approved-system-atlas"
     },
     {
@@ -600,11 +641,12 @@
       ],
       "significanceRank": 8,
       "seed": "lorsain-terena-NPC026-Mira Voss",
-      "style": "dicebear-lorelei",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
       "license": "CC0-1.0",
-      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
       "assetDir": "assets/NPC026",
-      "contentHash": "204353db193f8af5",
+      "contentHash": "17597ebc36d259de",
       "approvalStatus": "approved-system-atlas"
     },
     {
@@ -616,11 +658,233 @@
       ],
       "significanceRank": 8,
       "seed": "lorsain-terena-NPC027-Anton Dres",
-      "style": "dicebear-lorelei",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
       "license": "CC0-1.0",
-      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
       "assetDir": "assets/NPC027",
-      "contentHash": "d53bdb30f50aeb84",
+      "contentHash": "9106562411a87580",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC028",
+      "name": "Helena Sorr",
+      "partyId": "PARTY_CR",
+      "roles": [
+        "governor"
+      ],
+      "significanceRank": 8,
+      "seed": "lorsain-terena-NPC028-Helena Sorr",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC028",
+      "contentHash": "b559856be2b468f0",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC029",
+      "name": "Selka Marin",
+      "partyId": "PARTY_RL",
+      "roles": [
+        "governor"
+      ],
+      "significanceRank": 8,
+      "seed": "lorsain-terena-NPC029-Selka Marin",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC029",
+      "contentHash": "d4efc662a715cc69",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC972",
+      "name": "Stellan Roszak",
+      "partyId": "PARTY_CR",
+      "roles": [
+        "governor"
+      ],
+      "significanceRank": 8,
+      "seed": "lorsain-terena-NPC972-Stellan Roszak",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC972",
+      "contentHash": "81e0c5e949d05a05",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC973",
+      "name": "Ana Urik",
+      "partyId": "PARTY_CR",
+      "roles": [
+        "governor"
+      ],
+      "significanceRank": 8,
+      "seed": "lorsain-terena-NPC973-Ana Urik",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC973",
+      "contentHash": "529440db43382520",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC974",
+      "name": "Ivan Sheffield",
+      "partyId": "PARTY_PM",
+      "roles": [
+        "governor"
+      ],
+      "significanceRank": 8,
+      "seed": "lorsain-terena-NPC974-Ivan Sheffield",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC974",
+      "contentHash": "5bc89fe010610d3c",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC975",
+      "name": "Sonia Underwood",
+      "partyId": "PARTY_GRN",
+      "roles": [
+        "governor"
+      ],
+      "significanceRank": 8,
+      "seed": "lorsain-terena-NPC975-Sonia Underwood",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC975",
+      "contentHash": "2d667ac6d0cf9aec",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC976",
+      "name": "Tessa Hartwell",
+      "partyId": "PARTY_CR",
+      "roles": [
+        "governor"
+      ],
+      "significanceRank": 8,
+      "seed": "lorsain-terena-NPC976-Tessa Hartwell",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC976",
+      "contentHash": "d676736f3fa1ff94",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC977",
+      "name": "Anton Merrick",
+      "partyId": "PARTY_PM",
+      "roles": [
+        "governor"
+      ],
+      "significanceRank": 8,
+      "seed": "lorsain-terena-NPC977-Anton Merrick",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC977",
+      "contentHash": "0a26be2ac967e34e",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC978",
+      "name": "Roman Carver",
+      "partyId": "PARTY_GRN",
+      "roles": [
+        "governor"
+      ],
+      "significanceRank": 8,
+      "seed": "lorsain-terena-NPC978-Roman Carver",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC978",
+      "contentHash": "36c4db2628fd5a4c",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC979",
+      "name": "Vasil Orvek",
+      "partyId": "PARTY_NU",
+      "roles": [
+        "governor"
+      ],
+      "significanceRank": 8,
+      "seed": "lorsain-terena-NPC979-Vasil Orvek",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC979",
+      "contentHash": "8627dcc807e309e3",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC980",
+      "name": "Maren Dorin",
+      "partyId": "PARTY_CR",
+      "roles": [
+        "governor"
+      ],
+      "significanceRank": 8,
+      "seed": "lorsain-terena-NPC980-Maren Dorin",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC980",
+      "contentHash": "7daa41ab0ba8f9b1",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC981",
+      "name": "Zoltan Hadley",
+      "partyId": "PARTY_LAB",
+      "roles": [
+        "governor"
+      ],
+      "significanceRank": 8,
+      "seed": "lorsain-terena-NPC981-Zoltan Hadley",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC981",
+      "contentHash": "658348a679c5db97",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC982",
+      "name": "Iskra Iven",
+      "partyId": "PARTY_NU",
+      "roles": [
+        "governor"
+      ],
+      "significanceRank": 8,
+      "seed": "lorsain-terena-NPC982-Iskra Iven",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC982",
+      "contentHash": "28c9dc1cbc5c5204",
       "approvalStatus": "approved-system-atlas"
     },
     {
@@ -632,11 +896,12 @@
       ],
       "significanceRank": 9,
       "seed": "lorsain-terena-NPC048-Joren Lurek",
-      "style": "dicebear-lorelei",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
       "license": "CC0-1.0",
-      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
       "assetDir": "assets/NPC048",
-      "contentHash": "ae9aa2aefde33552",
+      "contentHash": "3b37a08e99da8223",
       "approvalStatus": "approved-system-atlas"
     },
     {
@@ -648,11 +913,12 @@
       ],
       "significanceRank": 9,
       "seed": "lorsain-terena-NPC057-Vesna Gavril",
-      "style": "dicebear-lorelei",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
       "license": "CC0-1.0",
-      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
       "assetDir": "assets/NPC057",
-      "contentHash": "6d80fe33830cbc97",
+      "contentHash": "a4f9535c03f39f66",
       "approvalStatus": "approved-system-atlas"
     },
     {
@@ -664,11 +930,12 @@
       ],
       "significanceRank": 9,
       "seed": "lorsain-terena-NPC063-Kai Blazek",
-      "style": "dicebear-lorelei",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
       "license": "CC0-1.0",
-      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
       "assetDir": "assets/NPC063",
-      "contentHash": "f316b8ba42cba5a9",
+      "contentHash": "f48ac9473ba7fd9d",
       "approvalStatus": "approved-system-atlas"
     },
     {
@@ -680,11 +947,12 @@
       ],
       "significanceRank": 9,
       "seed": "lorsain-terena-NPC064-Kira Havel",
-      "style": "dicebear-lorelei",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
       "license": "CC0-1.0",
-      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
       "assetDir": "assets/NPC064",
-      "contentHash": "094b15dc1e81c428",
+      "contentHash": "53ef1d6e9b976eae",
       "approvalStatus": "approved-system-atlas"
     },
     {
@@ -696,11 +964,12 @@
       ],
       "significanceRank": 9,
       "seed": "lorsain-terena-NPC117-Milaia Savel",
-      "style": "dicebear-lorelei",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
       "license": "CC0-1.0",
-      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
       "assetDir": "assets/NPC117",
-      "contentHash": "2b33e2b1c061450b",
+      "contentHash": "70e7f7669b58e871",
       "approvalStatus": "approved-system-atlas"
     },
     {
@@ -712,11 +981,12 @@
       ],
       "significanceRank": 9,
       "seed": "lorsain-terena-NPC141-Belma Urban",
-      "style": "dicebear-lorelei",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
       "license": "CC0-1.0",
-      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
       "assetDir": "assets/NPC141",
-      "contentHash": "23d7ef3200f6d1be",
+      "contentHash": "3b467422e0126234",
       "approvalStatus": "approved-system-atlas"
     },
     {
@@ -728,11 +998,12 @@
       ],
       "significanceRank": 9,
       "seed": "lorsain-terena-NPC156-Wynn Rowley",
-      "style": "dicebear-lorelei",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
       "license": "CC0-1.0",
-      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
       "assetDir": "assets/NPC156",
-      "contentHash": "d8174322880b204b",
+      "contentHash": "afc84bdddacd5424",
       "approvalStatus": "approved-system-atlas"
     },
     {
@@ -744,11 +1015,12 @@
       ],
       "significanceRank": 9,
       "seed": "lorsain-terena-NPC160-Halina Forn",
-      "style": "dicebear-lorelei",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
       "license": "CC0-1.0",
-      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
       "assetDir": "assets/NPC160",
-      "contentHash": "fa640941d63ac098",
+      "contentHash": "9a9dfc4833dc9460",
       "approvalStatus": "approved-system-atlas"
     },
     {
@@ -760,11 +1032,12 @@
       ],
       "significanceRank": 9,
       "seed": "lorsain-terena-NPC197-Dorina Holt",
-      "style": "dicebear-lorelei",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
       "license": "CC0-1.0",
-      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
       "assetDir": "assets/NPC197",
-      "contentHash": "4012e56e9333ee72",
+      "contentHash": "284377f7cd21c9ec",
       "approvalStatus": "approved-system-atlas"
     },
     {
@@ -776,11 +1049,12 @@
       ],
       "significanceRank": 9,
       "seed": "lorsain-terena-NPC199-Olena Damaris",
-      "style": "dicebear-lorelei",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
       "license": "CC0-1.0",
-      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
       "assetDir": "assets/NPC199",
-      "contentHash": "ead4e5c267b598de",
+      "contentHash": "5abfd26811340811",
       "approvalStatus": "approved-system-atlas"
     },
     {
@@ -792,11 +1066,12 @@
       ],
       "significanceRank": 9,
       "seed": "lorsain-terena-NPC200-Mara Jast",
-      "style": "dicebear-lorelei",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
       "license": "CC0-1.0",
-      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
       "assetDir": "assets/NPC200",
-      "contentHash": "f567c7a34fcd64b5",
+      "contentHash": "76b1267790ecb6b8",
       "approvalStatus": "approved-system-atlas"
     },
     {
@@ -808,11 +1083,2341 @@
       ],
       "significanceRank": 9,
       "seed": "lorsain-terena-NPC220-Dimit Iordan",
-      "style": "dicebear-lorelei",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
       "license": "CC0-1.0",
-      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
       "assetDir": "assets/NPC220",
-      "contentHash": "76e612fe5b6699d4",
+      "contentHash": "2b777e173c85d3a3",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC239",
+      "name": "Yana Weiss",
+      "partyId": "PARTY_PM",
+      "roles": [
+        "notable"
+      ],
+      "significanceRank": 9,
+      "seed": "lorsain-terena-NPC239-Yana Weiss",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC239",
+      "contentHash": "a82bec6fbd8acf12",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC251",
+      "name": "Neris Jensen",
+      "partyId": "PARTY_CR",
+      "roles": [
+        "notable"
+      ],
+      "significanceRank": 9,
+      "seed": "lorsain-terena-NPC251-Neris Jensen",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC251",
+      "contentHash": "0dce771964463528",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC258",
+      "name": "Henrik Ullman",
+      "partyId": "PARTY_PM",
+      "roles": [
+        "notable"
+      ],
+      "significanceRank": 9,
+      "seed": "lorsain-terena-NPC258-Henrik Ullman",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC258",
+      "contentHash": "2eee5e641de56fd7",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC296",
+      "name": "Liora Belen",
+      "partyId": "PARTY_RL",
+      "roles": [
+        "notable"
+      ],
+      "significanceRank": 9,
+      "seed": "lorsain-terena-NPC296-Liora Belen",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC296",
+      "contentHash": "f80b2d21fc566b6d",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC297",
+      "name": "Haris Gres",
+      "partyId": "PARTY_PM",
+      "roles": [
+        "notable"
+      ],
+      "significanceRank": 9,
+      "seed": "lorsain-terena-NPC297-Haris Gres",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC297",
+      "contentHash": "cbf9c6fe5b6271f5",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC299",
+      "name": "Emel Pravic",
+      "partyId": "PARTY_LAB",
+      "roles": [
+        "notable"
+      ],
+      "significanceRank": 9,
+      "seed": "lorsain-terena-NPC299-Emel Pravic",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC299",
+      "contentHash": "8380e368843fc483",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC317",
+      "name": "Nolan Urban",
+      "partyId": "PARTY_PM",
+      "roles": [
+        "notable"
+      ],
+      "significanceRank": 9,
+      "seed": "lorsain-terena-NPC317-Nolan Urban",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC317",
+      "contentHash": "58923735eaa704f6",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC327",
+      "name": "Haris Fairwin",
+      "partyId": "PARTY_CR",
+      "roles": [
+        "notable"
+      ],
+      "significanceRank": 9,
+      "seed": "lorsain-terena-NPC327-Haris Fairwin",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC327",
+      "contentHash": "42ac261328d12f81",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC336",
+      "name": "Tova Lurek",
+      "partyId": "PARTY_PM",
+      "roles": [
+        "notable"
+      ],
+      "significanceRank": 9,
+      "seed": "lorsain-terena-NPC336-Tova Lurek",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC336",
+      "contentHash": "43fb607b381bc404",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC356",
+      "name": "Tessa Stanek",
+      "partyId": "PARTY_RL",
+      "roles": [
+        "notable"
+      ],
+      "significanceRank": 9,
+      "seed": "lorsain-terena-NPC356-Tessa Stanek",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC356",
+      "contentHash": "83e23d541f32f385",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC361",
+      "name": "Vesna Juric",
+      "partyId": "PARTY_LAB",
+      "roles": [
+        "notable"
+      ],
+      "significanceRank": 9,
+      "seed": "lorsain-terena-NPC361-Vesna Juric",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC361",
+      "contentHash": "c031e5bc00e4beba",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC415",
+      "name": "Halina Zane",
+      "partyId": "PARTY_RL",
+      "roles": [
+        "notable"
+      ],
+      "significanceRank": 9,
+      "seed": "lorsain-terena-NPC415-Halina Zane",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC415",
+      "contentHash": "e22c32804dfe6cdb",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC475",
+      "name": "Rina Nyland",
+      "partyId": "PARTY_PM",
+      "roles": [
+        "notable"
+      ],
+      "significanceRank": 9,
+      "seed": "lorsain-terena-NPC475-Rina Nyland",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC475",
+      "contentHash": "0056976458373f6c",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC490",
+      "name": "Radomir Warrick",
+      "partyId": "PARTY_CR",
+      "roles": [
+        "notable"
+      ],
+      "significanceRank": 9,
+      "seed": "lorsain-terena-NPC490-Radomir Warrick",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC490",
+      "contentHash": "eae2ba91b5c723e9",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC495",
+      "name": "Petra Caris",
+      "partyId": "PARTY_RL",
+      "roles": [
+        "notable"
+      ],
+      "significanceRank": 9,
+      "seed": "lorsain-terena-NPC495-Petra Caris",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC495",
+      "contentHash": "6752f26d59db4b7a",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC515",
+      "name": "Tessa Sorokin",
+      "partyId": "PARTY_RL",
+      "roles": [
+        "notable"
+      ],
+      "significanceRank": 9,
+      "seed": "lorsain-terena-NPC515-Tessa Sorokin",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC515",
+      "contentHash": "8aa0cb4b62788cc3",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC516",
+      "name": "Bogdan Kessler",
+      "partyId": "PARTY_PM",
+      "roles": [
+        "notable"
+      ],
+      "significanceRank": 9,
+      "seed": "lorsain-terena-NPC516-Bogdan Kessler",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC516",
+      "contentHash": "c1689dd46b0aa5bf",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC535",
+      "name": "Vasil Tomic",
+      "partyId": "PARTY_PM",
+      "roles": [
+        "notable"
+      ],
+      "significanceRank": 9,
+      "seed": "lorsain-terena-NPC535-Vasil Tomic",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC535",
+      "contentHash": "ef494512cdb78e71",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC551",
+      "name": "Brina Tarn",
+      "partyId": "PARTY_GRN",
+      "roles": [
+        "notable"
+      ],
+      "significanceRank": 9,
+      "seed": "lorsain-terena-NPC551-Brina Tarn",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC551",
+      "contentHash": "6a9bfc376046101d",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC556",
+      "name": "Saskia Nash",
+      "partyId": "PARTY_PM",
+      "roles": [
+        "notable"
+      ],
+      "significanceRank": 9,
+      "seed": "lorsain-terena-NPC556-Saskia Nash",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC556",
+      "contentHash": "02d32db6bea5afaf",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC570",
+      "name": "Milaia Cerny",
+      "partyId": "PARTY_GRN",
+      "roles": [
+        "notable"
+      ],
+      "significanceRank": 9,
+      "seed": "lorsain-terena-NPC570-Milaia Cerny",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC570",
+      "contentHash": "e78d64aeed16a613",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC573",
+      "name": "Emil Quen",
+      "partyId": "PARTY_PM",
+      "roles": [
+        "notable"
+      ],
+      "significanceRank": 9,
+      "seed": "lorsain-terena-NPC573-Emil Quen",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC573",
+      "contentHash": "86698af383080560",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC593",
+      "name": "Danek Johansen",
+      "partyId": "PARTY_RL",
+      "roles": [
+        "notable"
+      ],
+      "significanceRank": 9,
+      "seed": "lorsain-terena-NPC593-Danek Johansen",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC593",
+      "contentHash": "a46373fd3a7b2a84",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC610",
+      "name": "Tessa Linden",
+      "partyId": "PARTY_GRN",
+      "roles": [
+        "notable"
+      ],
+      "significanceRank": 9,
+      "seed": "lorsain-terena-NPC610-Tessa Linden",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC610",
+      "contentHash": "898b847419c6e586",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC628",
+      "name": "Eira Ullman",
+      "partyId": "PARTY_CR",
+      "roles": [
+        "notable"
+      ],
+      "significanceRank": 9,
+      "seed": "lorsain-terena-NPC628-Eira Ullman",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC628",
+      "contentHash": "a5d4e83335eeba66",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC635",
+      "name": "Mira Brenner",
+      "partyId": "PARTY_PM",
+      "roles": [
+        "notable"
+      ],
+      "significanceRank": 9,
+      "seed": "lorsain-terena-NPC635-Mira Brenner",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC635",
+      "contentHash": "0725f0be1c80352f",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC656",
+      "name": "Vespa Volan",
+      "partyId": "PARTY_PM",
+      "roles": [
+        "notable"
+      ],
+      "significanceRank": 9,
+      "seed": "lorsain-terena-NPC656-Vespa Volan",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC656",
+      "contentHash": "c0dfb8498be1cf6d",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC670",
+      "name": "Alina Fairwin",
+      "partyId": "PARTY_GRN",
+      "roles": [
+        "notable"
+      ],
+      "significanceRank": 9,
+      "seed": "lorsain-terena-NPC670-Alina Fairwin",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC670",
+      "contentHash": "6a9f32fe017f31ed",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC712",
+      "name": "Oleg Vlahovic",
+      "partyId": "PARTY_PM",
+      "roles": [
+        "notable"
+      ],
+      "significanceRank": 9,
+      "seed": "lorsain-terena-NPC712-Oleg Vlahovic",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC712",
+      "contentHash": "107b83533708ddaa",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC727",
+      "name": "Elara Jelen",
+      "partyId": "PARTY_GRN",
+      "roles": [
+        "notable"
+      ],
+      "significanceRank": 9,
+      "seed": "lorsain-terena-NPC727-Elara Jelen",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC727",
+      "contentHash": "50b07e1e148f1d06",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC763",
+      "name": "Joren Emery",
+      "partyId": "PARTY_RL",
+      "roles": [
+        "notable"
+      ],
+      "significanceRank": 9,
+      "seed": "lorsain-terena-NPC763-Joren Emery",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC763",
+      "contentHash": "acc1cc93878e9e79",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC779",
+      "name": "Elias Wren",
+      "partyId": "PARTY_CR",
+      "roles": [
+        "notable"
+      ],
+      "significanceRank": 9,
+      "seed": "lorsain-terena-NPC779-Elias Wren",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC779",
+      "contentHash": "0284e3dc51b4b555",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC782",
+      "name": "Talia Holt",
+      "partyId": "PARTY_RL",
+      "roles": [
+        "notable"
+      ],
+      "significanceRank": 9,
+      "seed": "lorsain-terena-NPC782-Talia Holt",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC782",
+      "contentHash": "3c52786786d1f2d9",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC801",
+      "name": "Leo Langford",
+      "partyId": "PARTY_RL",
+      "roles": [
+        "notable"
+      ],
+      "significanceRank": 9,
+      "seed": "lorsain-terena-NPC801-Leo Langford",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC801",
+      "contentHash": "f270eb510f9e8141",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC808",
+      "name": "Sera Pavlic",
+      "partyId": "PARTY_LAB",
+      "roles": [
+        "notable"
+      ],
+      "significanceRank": 9,
+      "seed": "lorsain-terena-NPC808-Sera Pavlic",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC808",
+      "contentHash": "34c5f3e13a6dd2e5",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC844",
+      "name": "Cyril Iskra",
+      "partyId": "PARTY_GRN",
+      "roles": [
+        "notable"
+      ],
+      "significanceRank": 9,
+      "seed": "lorsain-terena-NPC844-Cyril Iskra",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC844",
+      "contentHash": "654afcf9ed4cc3e0",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC867",
+      "name": "Lena Jensen",
+      "partyId": "PARTY_RL",
+      "roles": [
+        "notable"
+      ],
+      "significanceRank": 9,
+      "seed": "lorsain-terena-NPC867-Lena Jensen",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC867",
+      "contentHash": "eca29b3577c2624d",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC882",
+      "name": "Selka Volan",
+      "partyId": "PARTY_CR",
+      "roles": [
+        "notable"
+      ],
+      "significanceRank": 9,
+      "seed": "lorsain-terena-NPC882-Selka Volan",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC882",
+      "contentHash": "1bf3c697aae95e67",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC895",
+      "name": "Iskra Radovic",
+      "partyId": "PARTY_LAB",
+      "roles": [
+        "notable"
+      ],
+      "significanceRank": 9,
+      "seed": "lorsain-terena-NPC895-Iskra Radovic",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC895",
+      "contentHash": "efd2d9a9f44f52c2",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC899",
+      "name": "Emel Yaros",
+      "partyId": "PARTY_NU",
+      "roles": [
+        "notable"
+      ],
+      "significanceRank": 9,
+      "seed": "lorsain-terena-NPC899-Emel Yaros",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC899",
+      "contentHash": "607423137fb42880",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC911",
+      "name": "Wynn Gorski",
+      "partyId": "PARTY_RL",
+      "roles": [
+        "notable"
+      ],
+      "significanceRank": 9,
+      "seed": "lorsain-terena-NPC911-Wynn Gorski",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC911",
+      "contentHash": "96d50dce97ad6ad8",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC913",
+      "name": "Noe Elvek",
+      "partyId": "PARTY_PM",
+      "roles": [
+        "notable"
+      ],
+      "significanceRank": 9,
+      "seed": "lorsain-terena-NPC913-Noe Elvek",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC913",
+      "contentHash": "b0f6fae61f81bd36",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC941",
+      "name": "Iskra Easton",
+      "partyId": "PARTY_CR",
+      "roles": [
+        "notable"
+      ],
+      "significanceRank": 9,
+      "seed": "lorsain-terena-NPC941-Iskra Easton",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC941",
+      "contentHash": "b792429fc1cbd37a",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC030",
+      "name": "Oren Vask",
+      "partyId": "PARTY_LAB",
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC030-Oren Vask",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC030",
+      "contentHash": "43dbd1fa1f21d628",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC031",
+      "name": "Lukas Tesic",
+      "partyId": "PARTY_LAB",
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC031-Lukas Tesic",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC031",
+      "contentHash": "1b69ac71ead24a31",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC034",
+      "name": "Una Kovac",
+      "partyId": "PARTY_NU",
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC034-Una Kovac",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC034",
+      "contentHash": "0c64b969a571a6f8",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC035",
+      "name": "Eira Fenway",
+      "partyId": "PARTY_NU",
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC035-Eira Fenway",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC035",
+      "contentHash": "5cea7a048aa2ef47",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC039",
+      "name": "Rowan Palmas",
+      "partyId": "PARTY_CR",
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC039-Rowan Palmas",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC039",
+      "contentHash": "04d43e9065ce5b2d",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC041",
+      "name": "Tomasz Merrick",
+      "partyId": "PARTY_GRN",
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC041-Tomasz Merrick",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC041",
+      "contentHash": "b86f41bdd0627b0c",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC042",
+      "name": "Freya Brenner",
+      "partyId": "PARTY_GRN",
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC042-Freya Brenner",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC042",
+      "contentHash": "d66c72be4b4985b1",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC047",
+      "name": "Vesna Narev",
+      "partyId": "PARTY_RL",
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC047-Vesna Narev",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC047",
+      "contentHash": "e8de4cc2217124a4",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC049",
+      "name": "Milan Grell",
+      "partyId": "PARTY_LAB",
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC049-Milan Grell",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC049",
+      "contentHash": "a4e245d79e7ab906",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC050",
+      "name": "Saskia Cavren",
+      "partyId": "PARTY_LAB",
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC050-Saskia Cavren",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC050",
+      "contentHash": "0b30a5e99705a174",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC051",
+      "name": "Oleg Colvin",
+      "partyId": "PARTY_LAB",
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC051-Oleg Colvin",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC051",
+      "contentHash": "03b4f3a55be4427d",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC052",
+      "name": "Cyril Kolar",
+      "partyId": "PARTY_LAB",
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC052-Cyril Kolar",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC052",
+      "contentHash": "3b3c9d5026922be5",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC053",
+      "name": "Helena Yel",
+      "partyId": "PARTY_LAB",
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC053-Helena Yel",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC053",
+      "contentHash": "9b7eab0033ff8882",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC056",
+      "name": "Karel Ivanek",
+      "partyId": "PARTY_NU",
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC056-Karel Ivanek",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC056",
+      "contentHash": "915c7d296250d435",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC058",
+      "name": "Daria Varden",
+      "partyId": "PARTY_NU",
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC058-Daria Varden",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC058",
+      "contentHash": "fd9c240ba99104b0",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC060",
+      "name": "Goran Ashford",
+      "partyId": "PARTY_CR",
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC060-Goran Ashford",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC060",
+      "contentHash": "8b0a589676774c0c",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC065",
+      "name": "Ivo Orloff",
+      "partyId": "PARTY_PM",
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC065-Ivo Orloff",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC065",
+      "contentHash": "cdf8c0e1c23a0ee7",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC068",
+      "name": "Pavla Merrick",
+      "partyId": "PARTY_LAB",
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC068-Pavla Merrick",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC068",
+      "contentHash": "a6935da32b8d6946",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC069",
+      "name": "Filip Oakley",
+      "partyId": "PARTY_LAB",
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC069-Filip Oakley",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC069",
+      "contentHash": "3cbc83af9e19b853",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC070",
+      "name": "Anton Quade",
+      "partyId": "PARTY_LAB",
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC070-Anton Quade",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC070",
+      "contentHash": "48285d43ed95bdb4",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC071",
+      "name": "Vadim Holloway",
+      "partyId": "PARTY_LAB",
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC071-Vadim Holloway",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC071",
+      "contentHash": "382a1ef886826a05",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC074",
+      "name": "Zora Holloway",
+      "partyId": "PARTY_NU",
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC074-Zora Holloway",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC074",
+      "contentHash": "0d20c1c036f3d980",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC075",
+      "name": "Milan Ristic",
+      "partyId": "PARTY_NU",
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC075-Milan Ristic",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC075",
+      "contentHash": "a16167d92612a823",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC078",
+      "name": "Tomasz Thorne",
+      "partyId": "PARTY_CR",
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC078-Tomasz Thorne",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC078",
+      "contentHash": "ff31da568d0080a7",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC081",
+      "name": "Ana Lorik",
+      "partyId": "PARTY_GRN",
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC081-Ana Lorik",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC081",
+      "contentHash": "9c9f80076e29d010",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC085",
+      "name": "Klara Oakley",
+      "partyId": "PARTY_PM",
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC085-Klara Oakley",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC085",
+      "contentHash": "77834a3b313c90b1",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC088",
+      "name": "Risa Dragan",
+      "partyId": "PARTY_LAB",
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC088-Risa Dragan",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC088",
+      "contentHash": "c8ee4c37f8f19953",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC089",
+      "name": "Radomir Fitzroy",
+      "partyId": "PARTY_LAB",
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC089-Radomir Fitzroy",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC089",
+      "contentHash": "2d682d5d2a5259d1",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC090",
+      "name": "Vira Gres",
+      "partyId": "PARTY_LAB",
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC090-Vira Gres",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC090",
+      "contentHash": "77dba254c9403bf0",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC091",
+      "name": "Tomas Whitaker",
+      "partyId": "PARTY_LAB",
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC091-Tomas Whitaker",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC091",
+      "contentHash": "fb888e8ccc3eb634",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC094",
+      "name": "Maren Simic",
+      "partyId": "PARTY_NU",
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC094-Maren Simic",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC094",
+      "contentHash": "f0653bc36e622fd0",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC095",
+      "name": "Henrik Fitzroy",
+      "partyId": "PARTY_NU",
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC095-Henrik Fitzroy",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC095",
+      "contentHash": "be5b6ebe6f73d5eb",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC098",
+      "name": "Eden Dorin",
+      "partyId": "PARTY_CR",
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC098-Eden Dorin",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC098",
+      "contentHash": "5e9084ac0d832068",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC1000",
+      "name": "Henrik Beckett",
+      "partyId": "PARTY_LAB",
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC1000-Henrik Beckett",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC1000",
+      "contentHash": "47e49c9bee49ff54",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC1001",
+      "name": "Alina Iordan",
+      "partyId": "PARTY_NU",
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC1001-Alina Iordan",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC1001",
+      "contentHash": "1362d38167c826e5",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC1002",
+      "name": "Patrik Ingram",
+      "partyId": "PARTY_LAB",
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC1002-Patrik Ingram",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC1002",
+      "contentHash": "f196040e606db87a",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC1003",
+      "name": "Val Moravec",
+      "partyId": "PARTY_NU",
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC1003-Val Moravec",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC1003",
+      "contentHash": "08a3284d30a7b5d9",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC1004",
+      "name": "Saskia Dalton",
+      "partyId": "PARTY_NU",
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC1004-Saskia Dalton",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC1004",
+      "contentHash": "37158d444b846efc",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC1005",
+      "name": "Faye Perrin",
+      "partyId": "PARTY_LAB",
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC1005-Faye Perrin",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC1005",
+      "contentHash": "13a873e59defaf89",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC1006",
+      "name": "Helena Keating",
+      "partyId": "PARTY_NU",
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC1006-Helena Keating",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC1006",
+      "contentHash": "b62279780699cb28",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC1007",
+      "name": "Brina Blazek",
+      "partyId": "PARTY_CR",
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC1007-Brina Blazek",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC1007",
+      "contentHash": "e021a7114af0daa2",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC1008",
+      "name": "Radek Baranov",
+      "partyId": null,
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC1008-Radek Baranov",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC1008",
+      "contentHash": "c4f7d7a65d3616cb",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC1009",
+      "name": "Jonah Nalin",
+      "partyId": "PARTY_CR",
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC1009-Jonah Nalin",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC1009",
+      "contentHash": "e4eb72adbacaee30",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC1010",
+      "name": "Nolan Hartwell",
+      "partyId": "PARTY_GRN",
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC1010-Nolan Hartwell",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC1010",
+      "contentHash": "e54f7ddf068ef82c",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC103",
+      "name": "Dalen Falin",
+      "partyId": "PARTY_PM",
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC103-Dalen Falin",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC103",
+      "contentHash": "7a620e8bb69f68c7",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC106",
+      "name": "Arlen Iskra",
+      "partyId": "PARTY_LAB",
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC106-Arlen Iskra",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC106",
+      "contentHash": "89c5fbab8dd92a4e",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC107",
+      "name": "Zlata Linden",
+      "partyId": "PARTY_LAB",
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC107-Zlata Linden",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC107",
+      "contentHash": "51860267ce2a0dd2",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC108",
+      "name": "Oren Yel",
+      "partyId": "PARTY_LAB",
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC108-Oren Yel",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC108",
+      "contentHash": "7a050bff17eb3f1f",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC109",
+      "name": "Edina Volkov",
+      "partyId": "PARTY_LAB",
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC109-Edina Volkov",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC109",
+      "contentHash": "a7ce32dff3dad934",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC112",
+      "name": "Vasil Oakley",
+      "partyId": "PARTY_NU",
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC112-Vasil Oakley",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC112",
+      "contentHash": "fda3092bf544c1bf",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC113",
+      "name": "Dana Moravec",
+      "partyId": "PARTY_NU",
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC113-Dana Moravec",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC113",
+      "contentHash": "16f9f8e563175227",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC116",
+      "name": "Oskar Varden",
+      "partyId": "PARTY_CR",
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC116-Oskar Varden",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC116",
+      "contentHash": "f5d767f9cd662521",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC119",
+      "name": "Daria Calloway",
+      "partyId": "PARTY_GRN",
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC119-Daria Calloway",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC119",
+      "contentHash": "91aee757e6dfa44a",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC123",
+      "name": "Elias Volan",
+      "partyId": "PARTY_PM",
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC123-Elias Volan",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC123",
+      "contentHash": "a4c4501849f77f74",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC126",
+      "name": "Filip Lazic",
+      "partyId": "PARTY_LAB",
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC126-Filip Lazic",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC126",
+      "contentHash": "7a5f4fa5fab12c6a",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC127",
+      "name": "Ana Eldren",
+      "partyId": "PARTY_LAB",
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC127-Ana Eldren",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC127",
+      "contentHash": "666f8e6fbf9940ad",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC130",
+      "name": "Odette Mistral",
+      "partyId": "PARTY_NU",
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC130-Odette Mistral",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC130",
+      "contentHash": "98420a53c1fb7a23",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC131",
+      "name": "Milaia Langford",
+      "partyId": "PARTY_NU",
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC131-Milaia Langford",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC131",
+      "contentHash": "81c009e41ca6bf52",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC134",
+      "name": "Celina Frost",
+      "partyId": "PARTY_CR",
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC134-Celina Frost",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC134",
+      "contentHash": "149cc7c650c1a0cc",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC137",
+      "name": "Tessa Gorski",
+      "partyId": "PARTY_GRN",
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC137-Tessa Gorski",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC137",
+      "contentHash": "3124af684ac49606",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC142",
+      "name": "Val Keating",
+      "partyId": "PARTY_PM",
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC142-Val Keating",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC142",
+      "contentHash": "f3af2ea002d1caa0",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC144",
+      "name": "Calia Ellison",
+      "partyId": "PARTY_LAB",
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC144-Calia Ellison",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC144",
+      "contentHash": "e9b1d364ea561913",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC145",
+      "name": "Quinn Toran",
+      "partyId": "PARTY_LAB",
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC145-Quinn Toran",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC145",
+      "contentHash": "e9d24f33274efc35",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC146",
+      "name": "Adrian Joric",
+      "partyId": "PARTY_LAB",
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC146-Adrian Joric",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC146",
+      "contentHash": "a4a75aadd0b86539",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC149",
+      "name": "Greta Eldren",
+      "partyId": "PARTY_NU",
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC149-Greta Eldren",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC149",
+      "contentHash": "ab037c47c8f78d2b",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC150",
+      "name": "Vira Kovac",
+      "partyId": "PARTY_NU",
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC150-Vira Kovac",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC150",
+      "contentHash": "737024905880d293",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC153",
+      "name": "Helena Markan",
+      "partyId": "PARTY_CR",
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC153-Helena Markan",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC153",
+      "contentHash": "c5f2669e57a081b6",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC158",
+      "name": "Nora Underwood",
+      "partyId": "PARTY_GRN",
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC158-Nora Underwood",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC158",
+      "contentHash": "8409ee43a7d75556",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC161",
+      "name": "Milan Nyland",
+      "partyId": "PARTY_PM",
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC161-Milan Nyland",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC161",
+      "contentHash": "d5a105e502ca9c28",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC163",
+      "name": "Teodor Iskra",
+      "partyId": "PARTY_LAB",
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC163-Teodor Iskra",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC163",
+      "contentHash": "3870c3d53c27d277",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC164",
+      "name": "Milaia Nash",
+      "partyId": "PARTY_LAB",
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC164-Milaia Nash",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC164",
+      "contentHash": "6c79ecb16af6d7bb",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC165",
+      "name": "Leo Harlan",
+      "partyId": "PARTY_LAB",
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC165-Leo Harlan",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC165",
+      "contentHash": "3eca3314070a4923",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC168",
+      "name": "Mila Merrow",
+      "partyId": "PARTY_NU",
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC168-Mila Merrow",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC168",
+      "contentHash": "ef5ced5f91b051c2",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC169",
+      "name": "Eira Urban",
+      "partyId": "PARTY_NU",
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC169-Eira Urban",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC169",
+      "contentHash": "d56c458843b09bdf",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC172",
+      "name": "Filip Ibrahim",
+      "partyId": "PARTY_CR",
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC172-Filip Ibrahim",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC172",
+      "contentHash": "c8f0aa708e624a48",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC175",
+      "name": "Fedor Ristic",
+      "partyId": "PARTY_GRN",
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC175-Fedor Ristic",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC175",
+      "contentHash": "818bf557a3047ad4",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC178",
+      "name": "Nolan Ingram",
+      "partyId": "PARTY_RL",
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC178-Nolan Ingram",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC178",
+      "contentHash": "5f8dfd42c94541c2",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC182",
+      "name": "Emel Belen",
+      "partyId": "PARTY_LAB",
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC182-Emel Belen",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC182",
+      "contentHash": "7b7dff22ea581734",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC183",
+      "name": "Vesna Presh",
+      "partyId": "PARTY_LAB",
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC183-Vesna Presh",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC183",
+      "contentHash": "21f8a0f12d279fc7",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC185",
+      "name": "Mira Ermin",
+      "partyId": "PARTY_LAB",
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC185-Mira Ermin",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC185",
+      "contentHash": "9f11a68e9e197994",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC187",
+      "name": "Igor Ellison",
+      "partyId": "PARTY_NU",
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC187-Igor Ellison",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC187",
+      "contentHash": "2b9eee54d52161f8",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC188",
+      "name": "Wiktor Falin",
+      "partyId": "PARTY_NU",
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC188-Wiktor Falin",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC188",
+      "contentHash": "dd65ffe79a166e0b",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC189",
+      "name": "Igor Ostrov",
+      "partyId": "PARTY_NU",
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC189-Igor Ostrov",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC189",
+      "contentHash": "3bed63d43c4ccf38",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC192",
+      "name": "Patrik Perrin",
+      "partyId": "PARTY_CR",
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC192-Patrik Perrin",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC192",
+      "contentHash": "f8bdc9c49df0d5ea",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC193",
+      "name": "Halina Tesic",
+      "partyId": "PARTY_CR",
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC193-Halina Tesic",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC193",
+      "contentHash": "919b24b30da7eb09",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC196",
+      "name": "Maren Kerrin",
+      "partyId": "PARTY_GRN",
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC196-Maren Kerrin",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC196",
+      "contentHash": "97da418fbf2c09c2",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC201",
+      "name": "Milan Olan",
+      "partyId": "PARTY_LAB",
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC201-Milan Olan",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC201",
+      "contentHash": "be586a76a8e20ef1",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC203",
+      "name": "Dalen Jelen",
+      "partyId": "PARTY_LAB",
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC203-Dalen Jelen",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC203",
+      "contentHash": "843bc8e0835118d6",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC204",
+      "name": "Sami Underwood",
+      "partyId": "PARTY_LAB",
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC204-Sami Underwood",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC204",
+      "contentHash": "1734ee61caab3e82",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC206",
+      "name": "Tamara Jelen",
+      "partyId": "PARTY_NU",
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC206-Tamara Jelen",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC206",
+      "contentHash": "24c0218e27c2e060",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC207",
+      "name": "Zora Dunholt",
+      "partyId": "PARTY_NU",
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC207-Zora Dunholt",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC207",
+      "contentHash": "564554055b314e74",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC210",
+      "name": "Mara Merrick",
+      "partyId": "PARTY_CR",
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC210-Mara Merrick",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC210",
+      "contentHash": "21797e0adfe1b9af",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC212",
+      "name": "Oleg Toran",
+      "partyId": "PARTY_CR",
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC212-Oleg Toran",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC212",
+      "contentHash": "e88f7e3c328d922b",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC214",
+      "name": "Gustav Keld",
+      "partyId": "PARTY_GRN",
+      "roles": [
+        "assembly_member"
+      ],
+      "significanceRank": 50,
+      "seed": "lorsain-terena-NPC214-Gustav Keld",
+      "style": "dicebear-notionists",
+      "generatorVersion": "9.2.2",
+      "license": "CC0-1.0",
+      "attribution": "Notionists by Zoish via DiceBear — CC0 1.0 (https://heyzoish.gumroad.com/l/notionists)",
+      "assetDir": "assets/NPC214",
+      "contentHash": "d47a53893559adb8",
       "approvalStatus": "approved-system-atlas"
     }
   ]

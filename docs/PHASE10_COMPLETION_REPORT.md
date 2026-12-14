@@ -1,44 +1,41 @@
-# Phase 10 completion report — stabilization stretch
+# Phase 10 completion report — final continuation
 
 **Branch:** `phase10/political-immersion`  
-**Prior tip:** `c369ee1` / `eeef964`  
-**Focus:** Visual recovery + player experience — **not** simulation expansion.
+**Stabilization reference:** `525d54e`  
+**Focus:** Political storytelling, Notionists atlas, Chronicle, returning-player continuity, ministry charts — **not** Phase 11.
 
-## P0 — Rendering
-
-| Item | Status |
-| --- | --- |
-| Root cause | Turbopack dropped `shell.css` (invalid Windows-1252 `0x97` in comments) |
-| Fix | Replace invalid bytes; CSS restores under turbopack + production |
-| Production certification | `next build` + `next start` smoke captures with computed-style gate |
-| Doc | `docs/phase10/RENDERING_FAILURE_ROOT_CAUSE.md` |
-
-## P1 delivered
+## Implemented this stretch
 
 | Item | Status |
 | --- | --- |
-| Organizing feedback | Fixed 0–1→pp bug; descriptive action labels |
-| Agenda | Compact command center; organizing in first viewport |
-| Campaign map | Restored with CSS (was black silhouette from missing styles) |
-| Mobile campaign | Loads on production (not 404) |
-| Portrait proposals | 6 DiceBear directions in `docs/phase10/portrait-proposals/` — **atlas not replaced** |
+| UTF-8 stylesheet gate | `pnpm check:styles-utf8` |
+| Capture smoke gate | `scripts/lib/visual-smoke-gate.mjs` |
+| Notionists atlas | Priority + expand (~200); Lorelei backup retained |
+| Chronicle editorial | Lead / secondary / endorsement roundup |
+| Returning-player digest | `buildPoliticalDigest` on agenda |
+| Agenda featured opportunity | First-viewport hierarchy |
+| Ministry historical charts | `IndicatorSparkline` via `statisticsSeries` |
+| Weak portfolio mappings | Transport/Defence/FA cleared |
 
-## P2 progress
+## Demonstrated previously / still required
 
 | Item | Status |
 | --- | --- |
-| Chronicle timestamps | Public feed uses Terena calendar (March 2028), not December real-world |
-| Returning player | Feb→March genuine advance with before/after evidence |
-| Ministry charts | Still primarily numeric PortfolioIndicators — chart embed deferred |
+| Organizing pp feedback | Demonstrated |
+| Campaign desk styled | Demonstrated |
+| Feb→March return | Demonstrated; re-run with new digest |
+| Phase 8 upgrade | Partially complete |
+| Formal multiplayer | Partially complete |
+| Long-horizon electoral | Partially complete |
 
-## Open / blocked
+## Blocked without approval
 
-- Stakeholder portrait style selection before atlas replacement  
-- Phase 8 migration reconstruction  
-- Formal multiplayer certification  
-- Long-horizon electoral cycle  
-- Full ministry historical chart widgets  
+- Merge to `master`
+- Render deploy / production calendar
+- Replacing production portrait assets
 
-## Evidence archive
+## Evidence
 
-`lorsain-phase10-stabilization-review.zip` on the Desktop (when packaged this stretch).
+Final pack target: `C:\Users\zydlo\OneDrive\Desktop\lorsain-phase10-final-review.zip` (do not overwrite stabilization zip).
+
+Exact Git revision must be recorded in the archive `environment.md` after the packaging commit.

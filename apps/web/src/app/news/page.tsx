@@ -21,13 +21,16 @@ export default async function NewsPage() {
     <GameShell gameDateLabel={formatGameDate(gameDate)} player={player}>
       <section className="lo-paper-masthead" aria-label="Terena political journal">
         <p className="lo-eyebrow">The Terena Chronicle</p>
-        <h1 style={{ fontFamily: "var(--font-serif)", margin: "4px 0 8px" }}>Political news</h1>
+        <h1 style={{ fontFamily: "var(--font-serif)", margin: "4px 0 8px", fontSize: "clamp(1.8rem, 3.5vw, 2.4rem)" }}>
+          The Terena Chronicle
+        </h1>
         <p className="lo-paper-masthead-lead">
-          Authoritative reporting from the living republic — elections, government, parties, and the
-          Assembly. Developments are drawn from the public political record.
+          Political newspaper of the Republic of Terena. Lead national developments, government and
+          Assembly business, party affairs, and brief organizational updates — drawn only from the
+          public political record.
         </p>
         <p className="lo-meta" style={{ marginTop: 12 }}>
-          <Link href="/">Home</Link>
+          Edition date follows the fictional calendar · <Link href="/">Home</Link>
           {" · "}
           <Link href="/history">Historical record</Link>
           {" · "}
@@ -35,7 +38,7 @@ export default async function NewsPage() {
         </p>
       </section>
 
-      <PoliticalNewsFeed limit={24} />
+      <PoliticalNewsFeed limit={28} />
     </GameShell>
   );
 }

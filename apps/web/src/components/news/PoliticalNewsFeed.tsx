@@ -176,8 +176,53 @@ export async function PoliticalNewsFeed({ limit = 10 }: { limit?: number }) {
     }
   }
 
+  type NewsItem = {
+    id: string;
+    text: string;
+    when: string;
+    href?: string;
+    eventType: string;
+    category: "national" | "government" | "assembly" | "party" | "campaign" | "routine";
+    summary?: string;
+  };
+
+  function categorize(eventType: string): NewsItem["category"] {
+    if (eventType.startsWith("election.") || eventType.includes("candidacy") || eventType === "npc.career_filing")
+      return "campaign";
+    if (eventType.startsWith("legislature.") || eventType.startsWith("constitution.")) return "assembly";
+    if (eventType.startsWith("executive.") || eventType.startsWith("government.") || eventType.startsWith("opposition."))
+      return "government";
+    if (
+      eventType.includes("leadership") ||
+      eventType.startsWith("party.") ||
+      eventType === "faction_joined"
+    )
+      return "party";
+    if (eventType.includes("endorsement") || eventType === "political.organizing" || eventType === "npc.commitment_request")
+      return "routine";
+    return "national";
+  }
+
+  function significance(eventType: string): string | undefined {
+    switch (eventType) {
+      case "legislature.bill_introduced":
+        return "A new proposal enters the Assembly record and may shape the legislative calendar.";
+      case "legislature.bill_enacted":
+        return "Enacted law changes the statutory framework of the republic.";
+      case "executive.minister_appointed":
+        return "Cabinet composition affects how ministries execute government policy.";
+      case "election.resolved":
+        return "Electoral outcomes reshape representation and political leverage.";
+      case "party.leadership_changed":
+      case "leadership_contest_resolved":
+        return "Party leadership steers caucus priorities and public positioning.";
+      default:
+        return undefined;
+    }
+  }
+
   // Enrich endorsements that only store endorsementId  -  skip if we cannot name parties
-  const items: { id: string; text: string; when: string; href?: string }[] = [];
+  const items: NewsItem[] = [];
   const ranked = rankNewsCandidates(
     rows.filter((r) => INTERESTING.has(r.eventType) && shouldPublishNewsEvent(r.eventType)),
   );
@@ -185,9 +230,7 @@ export async function PoliticalNewsFeed({ limit = 10 }: { limit?: number }) {
 
   for (const row of ranked) {
     if (!INTERESTING.has(row.eventType) || !shouldPublishNewsEvent(row.eventType)) continue;
-    const dayBucket = row.createdAt
-      ? new Date(row.createdAt).toISOString().slice(0, 10)
-      : "day";
+    const dayBucket = gameDate;
     const dedupe = newsDedupeKey(row.eventType, row.targetId, dayBucket);
     if (seen.has(dedupe)) continue;
     seen.add(dedupe);
@@ -423,49 +466,114 @@ export async function PoliticalNewsFeed({ limit = 10 }: { limit?: number }) {
       text: headline.text,
       href: headline.href,
       when: terenaWhen,
+      eventType: row.eventType,
+      category: categorize(row.eventType),
+      summary: significance(row.eventType),
     });
-    if (items.length >= limit) break;
+    if (items.length >= limit * 2) break;
   }
 
-  const lead = items[0] ?? null;
-  const rest = items.slice(1);
+  // Prefer a non-routine item as lead when available.
+  const leadIdx = Math.max(
+    0,
+    items.findIndex((i) => i.category !== "routine"),
+  );
+  const lead = items[leadIdx] ?? items[0] ?? null;
+  const afterLead = items.filter((i) => i.id !== lead?.id);
+
+  const endorsementPool = afterLead.filter(
+    (i) => i.eventType === "endorsement_created" || i.eventType === "npc.endorsement",
+  );
+  const endorsementRoundup =
+    endorsementPool.length >= 3
+      ? {
+          count: endorsementPool.length,
+          samples: endorsementPool.slice(0, 4),
+        }
+      : null;
+  const skipIds = new Set(
+    endorsementRoundup ? endorsementPool.map((i) => i.id) : [],
+  );
+  const secondary = afterLead.filter((i) => !skipIds.has(i.id)).slice(0, Math.max(limit - 1, 8));
+
+  const categoryLabel: Record<NewsItem["category"], string> = {
+    national: "National",
+    government: "Government",
+    assembly: "Assembly",
+    party: "Parties",
+    campaign: "Elections",
+    routine: "Briefing",
+  };
 
   return (
-    <section className="lo-card lo-developments">
-      <h2 style={{ fontSize: "1.1rem", marginBottom: 10 }}>Recent developments</h2>
+    <section className="lo-chronicle-edition" aria-label="Chronicle edition">
+      <header className="lo-chronicle-dateline">
+        <span>{terenaWhen}</span>
+        <span className="lo-muted"> · Public political record</span>
+      </header>
       {items.length === 0 ? (
-        <p style={{ margin: 0, fontSize: "0.95rem", color: "var(--color-text-muted)" }}>
-          No public political developments recorded yet.
-        </p>
+        <div className="lo-chronicle-empty">
+          <p style={{ margin: 0, fontSize: "0.95rem" }}>
+            The Chronicle has no new public developments for this edition. Historical context remains
+            available through the Assembly, parties, and national statistics.
+          </p>
+          <p className="lo-meta" style={{ marginTop: 12 }}>
+            <Link href="/history">Historical record</Link>
+            {" · "}
+            <Link href="/assembly">Assembly</Link>
+            {" · "}
+            <Link href="/statistics">Statistics</Link>
+          </p>
+        </div>
       ) : (
-        <>
+        <div className="lo-chronicle-grid">
           {lead ? (
-            <article className="lo-news-lead">
-              <p className="lo-eyebrow">Lead story</p>
-              <h3>
+            <article className="lo-chronicle-lead">
+              <p className="lo-eyebrow">{categoryLabel[lead.category]} · Lead</p>
+              <h2>
                 {lead.href ? <Link href={lead.href}>{lead.text}</Link> : lead.text}
-              </h3>
-              {lead.when ? (
-                <div className="lo-developments-when">Recorded {lead.when}</div>
-              ) : null}
+              </h2>
+              {lead.summary ? <p className="lo-chronicle-dek">{lead.summary}</p> : null}
+              <div className="lo-developments-when">{lead.when}</div>
             </article>
           ) : null}
-          {rest.length ? (
-            <ul className="lo-developments-list">
-              {rest.map((item) => (
+
+          <div className="lo-chronicle-secondary">
+            <h3 className="lo-chronicle-rail-title">Secondary developments</h3>
+            <ul className="lo-chronicle-secondary-list">
+              {secondary.map((item) => (
                 <li key={item.id}>
-                  {item.href ? <Link href={item.href}>{item.text}</Link> : <span>{item.text}</span>}
-                  {item.when ? (
-                    <div className="lo-developments-when">Recorded {item.when}</div>
-                  ) : null}
+                  <span className="lo-chronicle-kicker">{categoryLabel[item.category]}</span>
+                  <div>
+                    {item.href ? <Link href={item.href}>{item.text}</Link> : <span>{item.text}</span>}
+                    {item.summary && item.category !== "routine" ? (
+                      <p className="lo-chronicle-brief">{item.summary}</p>
+                    ) : null}
+                  </div>
                 </li>
               ))}
             </ul>
-          ) : null}
-        </>
+
+            {endorsementRoundup ? (
+              <aside className="lo-chronicle-roundup">
+                <h4>Political endorsements · roundup</h4>
+                <p className="lo-muted" style={{ marginTop: 0 }}>
+                  {endorsementRoundup.count} related public endorsements were recorded. Selected
+                  notices:
+                </p>
+                <ul>
+                  {endorsementRoundup.samples.map((s) => (
+                    <li key={s.id}>
+                      {s.href ? <Link href={s.href}>{s.text}</Link> : s.text}
+                    </li>
+                  ))}
+                </ul>
+              </aside>
+            ) : null}
+          </div>
+        </div>
       )}
-      <p style={{ margin: "12px 0 0", fontSize: "0.85rem" }}>
-        Public political record.{" "}
+      <p style={{ margin: "16px 0 0", fontSize: "0.85rem" }}>
         <Link href="/news">Full chronicle</Link>
         {" · "}
         <Link href="/assembly">Assembly</Link>

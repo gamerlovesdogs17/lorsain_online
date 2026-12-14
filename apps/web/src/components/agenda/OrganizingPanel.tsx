@@ -119,8 +119,10 @@ export function OrganizingPanel({
         Build standing between elections
       </h2>
       <p className="lo-muted" style={{ marginTop: 0 }}>
-        Recognition and local familiarity feed career readiness. Soft caps prevent early runaway
-        advantages.
+        <strong>Recognition</strong> supports later public advancement where those pathways exist.{" "}
+        <strong>Constituency familiarity</strong> strengthens local organising and home-race
+        relevance. <strong>Party influence</strong> opens more organisational opportunities inside
+        your party. Soft caps prevent early runaway advantages — no guaranteed electoral outcomes.
       </p>
 
       <dl className="lo-desk-stats" style={{ marginBottom: 14 }}>
