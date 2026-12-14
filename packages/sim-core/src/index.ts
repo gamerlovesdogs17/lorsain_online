@@ -78,6 +78,12 @@ export {
   type CampaignActionMeta,
 } from "./campaign-action-costs";
 export {
+  campaignTargetIntensity,
+  CAMPAIGN_GEO_SCOPES,
+  type CampaignGeoScope,
+  type CampaignTargetingInput,
+} from "./campaign-targeting";
+export {
   evaluateDecisionSchedule,
   decisionBucket,
   decisionCycle,

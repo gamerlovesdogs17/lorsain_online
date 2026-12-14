@@ -2,24 +2,29 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { CAMPAIGN_ACTION_CATALOGUE } from "@lorsain/sim-core";
+import { CAMPAIGN_ACTION_CATALOGUE, CAMPAIGN_GEO_SCOPES } from "@lorsain/sim-core";
 
 export function CampaignPanel({
   electionId,
   status,
   isCandidate,
   actionsRemaining,
+  blocArchetypes = [],
 }: {
   electionId: string;
   status: string;
   isCandidate: boolean;
   /** Optional — shown when known from the server page */
   actionsRemaining?: number | null;
+  /** Authoritative voter-bloc archetypes for this constituency (if any). */
+  blocArchetypes?: string[];
 }) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
   const [pending, setPending] = useState<string | null>(null);
+  const [geoScope, setGeoScope] = useState<"home" | "regional" | "broad">("home");
+  const [blocArchetype, setBlocArchetype] = useState("");
 
   async function file() {
     setPending("file");
@@ -41,7 +46,11 @@ export function CampaignPanel({
     const res = await fetch(`/api/elections/${electionId}/campaign`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action }),
+      body: JSON.stringify({
+        action,
+        geoScope,
+        blocArchetype: blocArchetype || undefined,
+      }),
     });
     const data = await res.json().catch(() => ({}));
     setPending(null);
@@ -104,28 +113,65 @@ export function CampaignPanel({
       ) : null}
 
       {status === "campaign" && isCandidate ? (
-        <ul className="lo-campaign-action-list">
-          {CAMPAIGN_ACTION_CATALOGUE.map((a) => (
-            <li key={a.id} className="lo-campaign-action">
-              <div className="lo-campaign-action-main">
-                <span className="lo-campaign-action-title">{a.label}</span>
-                <span className="lo-campaign-action-blurb">{a.blurb}</span>
-                <span className="lo-campaign-action-hint">{a.bestWhen}</span>
-              </div>
-              <div className="lo-campaign-action-side">
-                <span className="lo-campaign-action-cost">{a.cost} AP</span>
-                <button
-                  type="button"
-                  className="lo-btn lo-btn-ghost lo-btn-compact"
-                  disabled={!!pending}
-                  onClick={() => act(a.id)}
+        <>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 12, marginBottom: 12 }}>
+            <label style={{ fontSize: "0.85rem" }}>
+              Geographic focus
+              <select
+                className="lo-input"
+                value={geoScope}
+                onChange={(e) => setGeoScope(e.target.value as typeof geoScope)}
+                style={{ display: "block", marginTop: 4 }}
+              >
+                {CAMPAIGN_GEO_SCOPES.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {blocArchetypes.length > 0 ? (
+              <label style={{ fontSize: "0.85rem" }}>
+                Voter bloc focus (optional)
+                <select
+                  className="lo-input"
+                  value={blocArchetype}
+                  onChange={(e) => setBlocArchetype(e.target.value)}
+                  style={{ display: "block", marginTop: 4 }}
                 >
-                  {pending === a.id ? "Working…" : "Run"}
-                </button>
-              </div>
-            </li>
-          ))}
-        </ul>
+                  <option value="">General electorate</option>
+                  {blocArchetypes.map((b) => (
+                    <option key={b} value={b}>
+                      {b.replace(/_/g, " ")}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ) : null}
+          </div>
+          <ul className="lo-campaign-action-list">
+            {CAMPAIGN_ACTION_CATALOGUE.map((a) => (
+              <li key={a.id} className="lo-campaign-action">
+                <div className="lo-campaign-action-main">
+                  <span className="lo-campaign-action-title">{a.label}</span>
+                  <span className="lo-campaign-action-blurb">{a.blurb}</span>
+                  <span className="lo-campaign-action-hint">{a.bestWhen}</span>
+                </div>
+                <div className="lo-campaign-action-side">
+                  <span className="lo-campaign-action-cost">{a.cost} AP</span>
+                  <button
+                    type="button"
+                    className="lo-btn lo-btn-ghost lo-btn-compact"
+                    disabled={!!pending}
+                    onClick={() => act(a.id)}
+                  >
+                    {pending === a.id ? "Working…" : "Run"}
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </>
       ) : null}
 
       {status === "voting" || status === "closed" ? (

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { and, eq, isNull } from "@lorsain/db/drizzle";
 import { GameShell } from "@/components/shell/GameShell";
 import { CampaignPanel } from "@/components/campaign/CampaignPanel";
+import { getVoterBlocsForConstituency } from "@lorsain/content/voter-blocs";
 import { ElectionStageTrack } from "@/components/elections/ElectionStageTrack";
 import { getCurrentAccount } from "@/lib/auth-session";
 import { getOwnedPolitician, getShellPlayer } from "@/lib/owned-politician";
@@ -249,6 +250,17 @@ export default async function CampaignPage({ params }: Props) {
                 status={status}
                 isCandidate={isCandidate}
                 actionsRemaining={actionsRemaining}
+                blocArchetypes={
+                  election.constituencyId
+                    ? [
+                        ...new Set(
+                          (
+                            getVoterBlocsForConstituency(election.constituencyId)?.blocs ?? []
+                          ).map((b) => b.archetype),
+                        ),
+                      ]
+                    : []
+                }
               />
             </div>
           ) : null}

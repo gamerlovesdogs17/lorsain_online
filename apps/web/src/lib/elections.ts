@@ -11,6 +11,7 @@ import {
 } from "@lorsain/db/schema";
 import {
   applyCampaignEffect,
+  campaignTargetIntensity,
   normalizeSupport,
   pollFromHidden,
   type CampaignActionType,
@@ -21,6 +22,7 @@ import {
 } from "@lorsain/sim-core";
 import { WORLD_CONFIG } from "@lorsain/content/world-config";
 import { getConstituency } from "@lorsain/content/geography";
+import { getVoterBlocsForConstituency } from "@lorsain/content/voter-blocs";
 import { getDb } from "@/lib/db";
 import { politicianActionAllowances, campaignActionLog } from "@lorsain/db/schema";
 import { sql } from "@lorsain/db/drizzle";
@@ -274,6 +276,8 @@ export async function runCampaignAction(opts: {
   electionId: string;
   politicianId: string;
   action: CampaignActionType;
+  geoScope?: "home" | "regional" | "broad";
+  blocArchetype?: string | null;
   idempotencyKey: string;
 }) {
   const db = getDb();
@@ -329,6 +333,44 @@ export async function runCampaignAction(opts: {
       const ws = await tx.select().from(worldState).limit(1);
       const tick = ws[0]?.tickIndex ?? 0;
 
+      const [electionRow] = await tx
+        .select({
+          constituencyId: elections.constituencyId,
+          electionType: elections.electionType,
+        })
+        .from(elections)
+        .where(eq(elections.id, opts.electionId))
+        .limit(1);
+      const [polRow] = await tx
+        .select({ homeConstituencyId: politicians.homeConstituencyId })
+        .from(politicians)
+        .where(eq(politicians.id, opts.politicianId))
+        .limit(1);
+
+      const geoScope = opts.geoScope ?? "home";
+      const constituencyId = electionRow?.constituencyId ?? null;
+      const blocs = constituencyId ? getVoterBlocsForConstituency(constituencyId) : undefined;
+      const blocArchetype = opts.blocArchetype?.trim() || null;
+      const blocPresent = Boolean(
+        blocArchetype &&
+          blocs?.blocs.some(
+            (b) => b.archetype === blocArchetype || b.id === blocArchetype,
+          ),
+      );
+      const isNationalRace =
+        !constituencyId ||
+        Boolean(electionRow?.electionType?.toLowerCase().includes("presidential"));
+      const intensity = campaignTargetIntensity({
+        action: opts.action,
+        geoScope,
+        inHomeConstituency:
+          Boolean(constituencyId) &&
+          constituencyId === (polRow?.homeConstituencyId ?? null),
+        isNationalRace,
+        blocArchetype,
+        blocPresent,
+      });
+
       // DEF-004: claim idempotency key first inside the transaction
       try {
         await tx.insert(campaignActionLog).values({
@@ -338,7 +380,12 @@ export async function runCampaignAction(opts: {
           cost,
           tickIndex: tick,
           idempotencyKey: opts.idempotencyKey,
-          payload: {},
+          payload: {
+            geoScope,
+            blocArchetype,
+            blocPresent,
+            intensity,
+          },
         });
       } catch {
         return { duplicate: true as const, remaining: undefined as number | undefined };
@@ -393,6 +440,7 @@ export async function runCampaignAction(opts: {
           opts.politicianId,
           opts.action,
           priorSameType.length,
+          intensity,
         );
         await tx
           .update(electionElectorates)

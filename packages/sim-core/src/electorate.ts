@@ -103,10 +103,13 @@ export function applyCampaignEffect(
   candidateId: string,
   action: CampaignActionType,
   priorSameActions: number,
+  /** Targeting intensity from geographic/demographic scope (default 1). */
+  intensity = 1,
 ): ElectorateState {
   const base = ACTION_EFFECT[action] ?? 0.02;
   const diminished = base / (1 + priorSameActions * 0.65);
-  const boost = diminished * (0.7 + state.salience * 0.6);
+  const scaled = Math.max(0.35, Math.min(1.45, intensity));
+  const boost = diminished * (0.7 + state.salience * 0.6) * scaled;
   const next = { ...state.support };
   next[candidateId] = (next[candidateId] ?? 0.01) + boost;
   for (const k of Object.keys(next)) {
