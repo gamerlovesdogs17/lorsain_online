@@ -2,30 +2,35 @@
 
 ## Principle
 
-Never show only “Action successful.” Name the action and the observable consequence. Prefer authoritative API fields (`remainingActions`, `resources`, standing deltas, directive status). Do not invent poll shifts or hidden NPC thresholds.
+Never show only “Action successful.” Name the action and the authoritative consequence. Prefer API fields (`standing`, `recognitionScore`, `remainingActions`, `resources`). Do not invent poll shifts.
 
-## Shared pattern
+## Organizing feedback fix
 
-1. **Identity** — catalogue label of the action  
-2. **Outcome** — what was recorded  
-3. **Resources** — AP remaining; funds/volunteers when applicable  
-4. **Standing / effect category** — only if the server returns it  
-5. **Next step** — implied by remaining allowance or linked desk  
+**Defect:** Walkthrough reported `Recognition now 0` while the desk showed 12%→14%.
 
-## Implemented surfaces
+**Cause:** Client used `Math.round(recognitionScore)` on a **0–1** composite. `Math.round(0.14) === 0`.
+
+**Fix:** Report percentage-point deltas from standing metrics:
+
+```text
+Constituency outreach completed. Recognition +1 pp → 15%.
+Constituency familiarity +5 pp → 25%. Overall standing +3 pp → 18%.
+3 actions remain this month.
+```
+
+Regression: `apps/web/src/components/agenda/organizing-feedback.test.ts`.
+
+Evidence: `visual-evidence/action-feedback/`.
+
+## Action labels
+
+Organizing and campaign buttons use the **action name** with cost as secondary text (`· 1 AP`), not bare `1 AP` / `Run`.
+
+## Surfaces
 
 | Action | Feedback |
 | --- | --- |
-| Political organize | `{Label} recorded. Recognition now N. X actions remain this month.` |
-| IG endorsement request | Endorsed / declined / recorded with campaign or profile implication |
-| Campaign actions | `{Label} recorded.` + funds delta + volunteers delta + effect summary + AP remaining |
-| Ministerial directive | Setting changed + portfolio + remaining actions + implementation note |
-
-## Evidence
-
-- Organizing: `visual-evidence/walkthroughs/02-organize-after-feedback.png` (status: Constituency outreach recorded…)  
-- Campaign: `visual-evidence/walkthroughs/04-campaign-action-after.png` (AP 5→4, ledger entry)  
-
-## Avoid
-
-Exposing hidden NPC thresholds, exact ballot math, or promising future polling gains when the sim only applied differentiated campaign effects.
+| Political organize | Label + pp deltas + remaining AP |
+| IG endorsement | Endorsed / declined / recorded |
+| Campaign actions | Label + funds/volunteers deltas + effect summary + AP |
+| Ministerial directive | Setting + portfolio + remaining AP |

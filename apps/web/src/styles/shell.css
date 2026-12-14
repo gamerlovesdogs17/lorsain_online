@@ -607,6 +607,32 @@ textarea:focus:not(:focus-visible) {
   gap: var(--space-5);
   align-items: start;
 }
+.lo-agenda-command {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.lo-agenda-grid-command {
+  grid-template-columns: minmax(0, 1.55fr) minmax(220px, 0.78fr);
+}
+.lo-agenda-more > summary,
+.lo-agenda-command details > summary {
+  list-style: none;
+  cursor: pointer;
+}
+.lo-agenda-more > summary::-webkit-details-marker,
+.lo-agenda-command details > summary::-webkit-details-marker {
+  display: none;
+}
+.lo-agenda-more > summary::after,
+.lo-agenda-side details > summary::after {
+  content: " ▾";
+  color: var(--color-text-muted);
+  font-weight: 400;
+}
+.lo-political-desk {
+  margin-bottom: 10px !important;
+}
 .lo-agenda-heading {
   font-size: 0.72rem;
   font-weight: 700;
