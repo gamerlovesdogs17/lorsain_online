@@ -6,14 +6,16 @@
 | P10-A2 | `/news` missing | High | Fixed | `/news` + nav |
 | P10-A3 | Raw constituency IDs | High | Fixed | Human-readable labels |
 | P10-A4 | Typography density | Medium | Fixed | Shared bumps |
-| P10-A5 | Agenda first-viewport clutter | Medium | Fixed | Organizing below fold |
-| P10-B1 | NPC portrait short-circuit | Critical immersion | **Mitigated** | 50 approved atlas portraits; not full 530 |
+| P10-A5 | Agenda first-viewport clutter | Medium | Fixed | Command center; organizing in main column |
+| P10-B1 | NPC portrait short-circuit | Critical immersion | **Mitigated** | 50 Lorelei portraits; art-direction proposals pending selection |
 | P10-B2 | Directory discovery | High | Fixed | Chips + identity rows; leadership filter shows portraits |
 | P10-B3 | Dossier hierarchy | High | Fixed | Office-led header + portrait |
-| P10-C1 | Action feedback generic | High | Fixed | Organize / IG / campaign / directive |
-| P10-C2 | Returning-player signal | High | Fixed | 1-month sim + agenda recapture |
+| P10-C1 | Action feedback wrong units | Critical | **Fixed** | Was `Math.round(0–1)`; now pp deltas |
+| P10-C2 | Returning-player signal | High | Fixed | Feb→March before/after with sim report |
 | P10-C3 | Campaign auth desk | Medium | Fixed | Windows fixture + populated desk evidence |
 | P10-C4 | Campaign page 404 without windows | High | Fixed | Seed windows + page fallback |
+| P10-R1 | Turbopack drops shell.css | Critical UX | **Fixed** | Invalid `0x97` bytes → unparsable CSS |
+| P10-R2 | Evidence captured unstyled | Critical process | **Fixed** | Production smoke gate + CSS checks |
 | P10-D1 | Party HQ directory feel | Medium | Fixed | Leadership personalities |
 | P10-D2 | Ministry sameness | Medium | Fixed | Embedded PortfolioIndicators |
 | P10-E1 | Chronicle as activity feed | High | Fixed | Lead story hierarchy |

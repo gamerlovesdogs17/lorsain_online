@@ -1,32 +1,44 @@
-# Phase 10 completion report — political immersion (continuation)
+# Phase 10 completion report — stabilization stretch
 
 **Branch:** `phase10/political-immersion`  
-**Baseline:** Phase 9 RC `ba880ad`  
-**Prior tip:** `cfe948d`  
-**Scope:** Portraits, authenticated evidence, action feedback, portfolio stats, returning-player demo — **no** production deploy, **no** master merge, **no** unauthorized AI imagery.
+**Prior tip:** `c369ee1` / `eeef964`  
+**Focus:** Visual recovery + player experience — **not** simulation expansion.
 
-## Delivered
-
-| Track | Status | Evidence |
-| --- | --- | --- |
-| A — Portraits & identity | **50** CC0 DiceBear Lorelei NPC portraits seeded; resolver serves approved variants | `PORTRAIT_ATLAS_REGISTER.md`, contact sheet, dossier/directory shots |
-| B — Authenticated XP | Isolated DB + roles A–G; agenda/campaign/ministry journeys | `AUTHENTICATED_GAMEPLAY_EVIDENCE.md` |
-| C — Action feedback | Organizing, IG, campaign (funds/volunteers/effects/AP), ministerial directives | walkthroughs + `GAMEPLAY_FEEDBACK.md` |
-| D — Institutions | PortfolioIndicators embedded on ministries; cabinet/party identity | `PORTFOLIO_STATISTICS_MAPPING.md` |
-| E — Chronicle / continuity | Lead hierarchy retained; returning-player after 1-month sim | `RETURNING_PLAYER_CERTIFICATION.md` |
-| F — Verification | After screenshots desktop/mobile light+dark; before from Phase 9 archive | `visual-evidence/` |
-
-## Not complete / blocked
+## P0 — Rendering
 
 | Item | Status |
 | --- | --- |
-| Full ~530 NPC portraits | Intentionally partial (50 priority) |
-| Photographic atlas | Not required — CC0 illustrated atlas used; photo pack needs separate license if desired |
-| Phase 8→10 migration reconstruction | Not re-run this stretch |
-| Full multiplayer certification | Shared world seeded; formal 2-player protocol outstanding |
-| Long-horizon electoral cycle | 1-month return sim only this stretch |
-| Production launch | Forbidden without approval |
+| Root cause | Turbopack dropped `shell.css` (invalid Windows-1252 `0x97` in comments) |
+| Fix | Replace invalid bytes; CSS restores under turbopack + production |
+| Production certification | `next build` + `next start` smoke captures with computed-style gate |
+| Doc | `docs/phase10/RENDERING_FAILURE_ROOT_CAUSE.md` |
 
-## Honest immersion verdict
+## P1 delivered
 
-Prominent national politicians now have distinct faces; ministries show real fiscal/labour/economy numbers; candidates can run a populated campaign desk with differentiated actions; organizing returns concrete feedback. The game is closer to “recognizable politicians pursuing objectives,” but atlas coverage, multiplayer certification, and long electoral horizons remain open.
+| Item | Status |
+| --- | --- |
+| Organizing feedback | Fixed 0–1→pp bug; descriptive action labels |
+| Agenda | Compact command center; organizing in first viewport |
+| Campaign map | Restored with CSS (was black silhouette from missing styles) |
+| Mobile campaign | Loads on production (not 404) |
+| Portrait proposals | 6 DiceBear directions in `docs/phase10/portrait-proposals/` — **atlas not replaced** |
+
+## P2 progress
+
+| Item | Status |
+| --- | --- |
+| Chronicle timestamps | Public feed uses Terena calendar (March 2028), not December real-world |
+| Returning player | Feb→March genuine advance with before/after evidence |
+| Ministry charts | Still primarily numeric PortfolioIndicators — chart embed deferred |
+
+## Open / blocked
+
+- Stakeholder portrait style selection before atlas replacement  
+- Phase 8 migration reconstruction  
+- Formal multiplayer certification  
+- Long-horizon electoral cycle  
+- Full ministry historical chart widgets  
+
+## Evidence archive
+
+`lorsain-phase10-stabilization-review.zip` on the Desktop (when packaged this stretch).

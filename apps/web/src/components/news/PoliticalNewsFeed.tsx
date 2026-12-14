@@ -7,14 +7,18 @@ import {
   electionWindows,
   parties,
   politicians,
+  worldState,
 } from "@lorsain/db/schema";
 import { constituencyDisplayName } from "@lorsain/content/geographic-names";
+import { SCENARIO_START_DATE } from "@lorsain/content/scenario";
 import { getDb } from "@/lib/db";
 import {
+  formatGameDate,
   newsDedupeKey,
   rankNewsCandidates,
   shouldPublishNewsEvent,
 } from "@lorsain/sim-core";
+import { labelGameCalendar } from "@/lib/format-display";
 
 type Headline = { text: string; href?: string };
 
@@ -44,29 +48,16 @@ function asObj(payload: unknown): Record<string, unknown> {
   return payload && typeof payload === "object" ? (payload as Record<string, unknown>) : {};
 }
 
-function formatWhen(value: Date | string | null | undefined): string {
-  if (!value) return "";
-  const d = value instanceof Date ? value : new Date(value);
-  if (Number.isNaN(d.getTime())) return "";
-  // Real-world event timestamp (not Terena game calendar)
-  try {
-    // Prefer player-facing presentation; news feed is server-rendered without account TZ,
-    // so default Central Time (America/Chicago) matching Phase 6.2 prefs.
-    return new Intl.DateTimeFormat("en-US", {
-      timeZone: "America/Chicago",
-      month: "long",
-      day: "numeric",
-      hour: "numeric",
-      minute: "2-digit",
-      hour12: true,
-    }).format(d);
-  } catch {
-    return "—";
-  }
+function formatTerenaWhen(gameDate: string): string {
+  // Public Chronicle uses fictional Terena chronology — not real-world capture time.
+  return labelGameCalendar(formatGameDate(gameDate));
 }
 
 export async function PoliticalNewsFeed({ limit = 10 }: { limit?: number }) {
   const db = getDb();
+  const ws = await db.select({ gameDate: worldState.gameDate }).from(worldState).limit(1);
+  const gameDate = ws[0]?.gameDate ?? SCENARIO_START_DATE;
+  const terenaWhen = formatTerenaWhen(gameDate);
   const rows = await db
     .select({
       id: auditLog.id,
@@ -431,7 +422,7 @@ export async function PoliticalNewsFeed({ limit = 10 }: { limit?: number }) {
       id: String(row.id),
       text: headline.text,
       href: headline.href,
-      when: formatWhen(row.createdAt),
+      when: terenaWhen,
     });
     if (items.length >= limit) break;
   }

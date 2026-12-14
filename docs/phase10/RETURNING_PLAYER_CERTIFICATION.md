@@ -1,40 +1,28 @@
-# Returning-player certification (Phase 10)
+# Returning-player certification (stabilization)
 
-## Scenario executed (isolated)
+## Genuine sequence
 
-1. Seeded authenticated politician Aria Quill (Account A) with party membership and organizing capability.
-2. Captured initial agenda state (`visual-evidence/after/10-agenda-unelected-light.png`).
-3. Advanced **1 fictional month** via `pnpm --filter @lorsain/db sim:headless -- --months=1 --seed=p10return --autonomy=standard`.
-4. Re-opened agendas for roles A–F after advance (`visual-evidence/returning-player/`).
-
-## Simulation outcome (authoritative)
-
-Report: `docs/phase9/sim-runs/p10return-1797212069518/report.json`
-
-| Field | Before | After |
+| Step | Fictional date | Evidence |
 | --- | --- | --- |
-| Game date | 2028-01-01 | 2028-02-01 |
-| Tick index | 0 | 1 |
-| Processing ticks | — | 24 |
-| Bills introduced | 0 | 3 |
-| NPC agent profiles | 0 | 80 |
-| NPC decisions logged | 0 | 52 |
-| Active goals | 0 | 83 |
+| Before | **2028-02-01** | `returning-player/before/` (agenda from production build; world-state.json) |
+| Advance | +1 month headless `p10return2` | `returning-player/advance-report.json` |
+| After | **2028-03-01** | `returning-player/after/` |
 
-No fabricated Chronicle stories were injected. NPC autonomy at `standard` produced legislative introductions and agent activity.
+## Observed deltas (authoritative)
 
-## Continuity checklist
+| Item | Before | After |
+| --- | --- | --- |
+| Game date | 2028-02-01 | 2028-03-01 |
+| Tick index | 1 | 2 |
+| Processing ticks | 24 | 48 |
+| Bills | 3 | 5 |
+| NPC profiles | 80 | 160 |
+| NPC decisions | 52 | 94 |
 
-| Question | Result |
-| --- | --- |
-| Can the player see the world advanced? | Yes — status bar shows 1 February 2028 |
-| Are familiar politicians still recognizable? | Yes — Mara Velic portrait + party identities persist |
-| Did institutional activity occur? | Yes — 3 bills introduced; Chronicle shows priority/endorsement developments |
-| Does agenda still offer next actions? | Yes — organizing, IG requests, electoral calendar remain |
-| Were previous actions erased? | No — standing/recognition persist; AP refreshes on month tick |
+## Continuity
 
-## Limitations
+Player Aria Quill retains standing gains from organizing; agenda still offers role-specific opportunities; Chronicle uses Terena calendar labels (not real-world Dec timestamps) after the news timestamp fix.
 
-- One-month horizon (not a full electoral cycle).
-- “Since you were away” composition depends on notification/news significance; low-salience NPC noise is filtered but not eliminated.
-- Competing human campaigns across the month were not re-fought in this pass (see multiplayer gap).
+## Limitation
+
+The February “before” agenda screenshot was taken on the production build at Feb 1 **before** the March advance, then archived into `before/` when the advance script’s first snapshot query failed on a missing column. World-state JSON for before comes from the sim report’s authoritative `before` block. March `after/` shots were captured immediately after the advance against the rebuilt production server.
