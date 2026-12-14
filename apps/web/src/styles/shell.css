@@ -1487,3 +1487,22 @@ textarea:focus:not(:focus-visible) {
 @media (max-width: 640px) {
   .lo-campaign-ledger-list li { grid-template-columns: 1fr; gap: 2px; }
 }
+
+/* Party / caucus / paper masthead (Phase 9 closure) */
+.lo-caucus-activity { margin-top: 12px; }
+.lo-caucus-activity-form {
+  display: grid; gap: 10px; margin-top: 8px;
+}
+.lo-caucus-activity-form label { display: grid; gap: 4px; font-size: 0.85rem; }
+.lo-paper-masthead {
+  margin: 0 0 18px; padding: 18px 20px 16px;
+  border-top: 3px solid var(--lo-gold, #c4a35a);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-border, #445) 80%, transparent);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--color-bg-surface, #12243a) 92%, #000), transparent);
+}
+.lo-paper-masthead h2 {
+  margin: 0; font-family: var(--font-serif); font-size: clamp(1.4rem, 3vw, 1.85rem);
+  letter-spacing: 0.02em;
+}
+.lo-paper-masthead-lead { margin: 6px 0 0; max-width: 62ch; opacity: 0.85; font-size: 0.95rem; }
+.lo-cabinet-hero { margin-bottom: 14px; }

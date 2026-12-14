@@ -535,6 +535,17 @@ export async function runProcessingTickNpcPass(
     }
   }
 
+  let caucus = 0;
+  if (autonomyAllows(autonomy, "career") || autonomyAllows(autonomy, "legislative")) {
+    try {
+      const { runNpcCaucusTickPass } = await import("./caucus-activity-authoritative");
+      const c = await runNpcCaucusTickPass(db, { limit: 3 });
+      caucus = c.recommendations;
+    } catch {
+      /* non-fatal */
+    }
+  }
+
   await updateWorldMetadata(db, (meta) => ({
     ...meta,
     npcTickSchedule: {
@@ -546,6 +557,7 @@ export async function runProcessingTickNpcPass(
       opposition,
       ministerial,
       interestGroups,
+      caucus,
       recordedAt: new Date().toISOString(),
     },
   }));

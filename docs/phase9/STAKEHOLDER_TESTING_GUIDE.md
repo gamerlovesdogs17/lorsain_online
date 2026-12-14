@@ -36,16 +36,17 @@ Open the local web URL shown by Next.js (typically `http://localhost:3000`).
 ## Recommended journey (≈45–90 minutes)
 
 1. **Register / sign in** and create a politician (home constituency + ideology).
-2. Open **Agenda** — note standing meter, organizing actions, interest-group panel.
-3. Join a **party** from Parties; open that party’s HQ and scan leadership / priorities.
-4. If an election is open (or create a by-election in a non-prod admin/dev path), **file** and open the **Campaign desk**.
-5. **Fundraise**, then **Advertise**; check the **ledger** and funds/volunteers.
-6. Request an **interest-group endorsement** from the agenda.
-7. Browse **Assembly** — floor desk + hemicycle; open a bill if listed.
-8. Browse **Cabinet / a ministry** if you hold or can view executive offices.
-9. Read **News / home** for political developments (significance-ranked).
+2. Open **Agenda** — standing meter, organizing, interest groups.
+3. Join a **party**; open HQ overview, then **Caucuses** — platforms and legislative recommendations.
+4. If an election is open, **file** and open the **Campaign desk** — fundraise vs advertise vs canvass; read the **ledger**.
+5. Request an **interest-group endorsement**.
+6. Browse **Assembly** (floor + hemicycle) and a bill.
+7. Browse **Cabinet** government programme and a ministry desk.
+8. Read the homepage **Terena Chronicle** feed.
 
-Defeat is OK — verify you still have organizing, relationships, and agenda opportunities.
+Optional second browser/profile: create a rival politician and compete for the same race or caucus attention.
+
+Defeat is OK — organizing and relationships should still be available.
 
 ## Safe time advancement (dev)
 

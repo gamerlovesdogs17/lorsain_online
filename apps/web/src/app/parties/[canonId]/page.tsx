@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { getLiveGameDateLabel } from "@/lib/live-world";
 import { notFound } from "next/navigation";
-import { and, eq, isNull } from "@lorsain/db/drizzle";
+import { and, desc, eq, isNull } from "@lorsain/db/drizzle";
 import { isAdminRole } from "@lorsain/db/services/admin";
 import { GameShell } from "@/components/shell/GameShell";
 import { PartyActions } from "@/components/parties/PartyActions";
@@ -14,7 +14,9 @@ import { PartyBrandingPanel } from "@/components/parties/PartyBrandingPanel";
 import { PartyPlatformPanel } from "@/components/parties/PartyPlatformPanel";
 import { FactionJoinButtons } from "@/components/parties/FactionJoinButtons";
 import { CaucusPlatformPanel } from "@/components/parties/CaucusPlatformPanel";
+import { CaucusActivityPanel } from "@/components/parties/CaucusActivityPanel";
 import { listPartyPlatform } from "@lorsain/db/services/party-platform-authoritative";
+import { getCaucusActivity } from "@lorsain/db/services/caucus-activity-authoritative";
 import { PoliticianIdentity } from "@/components/ui/PoliticianIdentity";
 import { getCurrentAccount } from "@/lib/auth-session";
 import { getShellPlayer } from "@/lib/owned-politician";
@@ -24,6 +26,7 @@ import { getDb } from "@/lib/db";
 import {
   accountOwnership,
   assemblySeats,
+  bills,
   parties,
   partyFactions,
   partyMemberships,
@@ -136,8 +139,30 @@ export default async function PartyDetailPage({ params, searchParams }: Props) {
     (myRole
       ? myRole === "leader" ||
         roleHasPermission(myRole, "manage_branding") ||
-        roleHasPermission(myRole, "issue_party_comms")
+        roleHasPermission(myRole, "issue_party_comms") ||
+        myRole === "whip" ||
+        myRole === "spokesperson"
       : false);
+
+  const caucusActivityById = new Map(
+    await Promise.all(
+      factions.map(async (f) => [f.id, await getCaucusActivity(db, f.id)] as const),
+    ),
+  );
+  let caucusBillOptions: Array<{ id: string; label: string }> = [];
+  try {
+    const recentBills = await db
+      .select({ id: bills.id, title: bills.title, shortCode: bills.shortCode })
+      .from(bills)
+      .orderBy(desc(bills.introducedAt))
+      .limit(12);
+    caucusBillOptions = recentBills.map((b) => ({
+      id: b.id,
+      label: `${b.shortCode} — ${b.title}`.slice(0, 72),
+    }));
+  } catch {
+    caucusBillOptions = [];
+  }
 
   const officialByRole = new Map(members.filter((m) => LEADERSHIP_ROLES.includes(m.role as (typeof LEADERSHIP_ROLES)[number])).map((m) => [m.role, m]));
 
@@ -233,9 +258,9 @@ export default async function PartyDetailPage({ params, searchParams }: Props) {
 
       <div className="lo-party-section-body">
         {section === "overview" ? (
-          <div className="lo-party-layout">
+          <div className="lo-party-layout lo-party-hq">
             <div className="lo-party-primary">
-              <section className="lo-card">
+              <section className="lo-card lo-party-hq-lead">
                 <h2>Leadership summary</h2>
                 <div className="lo-leadership-grid">
                   {(["leader", "deputy"] as const).map((role) => {
@@ -409,8 +434,8 @@ export default async function PartyDetailPage({ params, searchParams }: Props) {
           <section className="lo-card">
             <h2>Factions and caucuses</h2>
             <p className="lo-muted">
-              Official caucus platforms are organizational and informational. They are distinct from
-              the parent party platform and from derived member averages.
+              Caucus platforms and recommendations soft-bias affiliated NPC legislators. They do not
+              cast human votes or grant constitutional powers.
             </p>
             {isMember ? (
               <FactionJoinButtons factions={factions.map((f) => ({ id: f.id, name: f.name }))} />
@@ -423,6 +448,7 @@ export default async function PartyDetailPage({ params, searchParams }: Props) {
                     m.factionId === f.id &&
                     LEADERSHIP_ROLES.includes(m.role as (typeof LEADERSHIP_ROLES)[number]),
                 );
+                const activity = caucusActivityById.get(f.id);
                 return (
                   <li key={f.id}>
                     <div style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
@@ -449,6 +475,15 @@ export default async function PartyDetailPage({ params, searchParams }: Props) {
                           factionName={f.name}
                           canEdit={canEditCaucus}
                           partyPlatform={partyPlatformMap}
+                        />
+                        <CaucusActivityPanel
+                          factionId={f.id}
+                          factionName={f.name}
+                          canManage={canEditCaucus}
+                          billOptions={caucusBillOptions}
+                          initialStance={activity?.legislativeRec?.stance ?? "watch"}
+                          initialBillId={activity?.legislativeRec?.billId ?? null}
+                          initialNote={activity?.legislativeRec?.note ?? null}
                         />
                       </div>
                     </div>

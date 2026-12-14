@@ -16,6 +16,9 @@
 | Party hub priorities | Electoral priorities desk | `PartyPrioritiesPanel.tsx` | Landed | Party elections section |
 | Legislature floor / programme | Floor + agendas | `LegislativeFloorDesk.tsx`, `GovernmentOppositionDesk.tsx` | Landed | Assembly + harness |
 | Chamber + proceedings composition | Unified floor desk | Assembly page embeds hemicycle in `LegislativeFloorDesk` | Landed | `/assembly` first viewport |
+| Caucus activity | Recommendations UI | `CaucusActivityPanel` in party HQ | Landed | `/parties/[canonId]?section=caucuses` |
+| Chronicle masthead | Homepage editorial frame | `lo-paper-masthead` + news feed | Landed | `/` |
+| Cabinet hero | Executive first viewport | Cabinet banner + programme desk | Landed | `/executive/cabinet` |
 | Cabinet / ministry | Programme + directives | Cabinet page + `MinisterialDirectiveDesk.tsx` | Landed | Cabinet/ministry + harness |
 
 ## Screenshot evidence

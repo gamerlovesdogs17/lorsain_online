@@ -1,32 +1,32 @@
 # Phase 8 → Phase 9 upgrade certification
 
-**Status:** Partial — formal migration authored; Phase 8 dump upgrade not yet executed in this stretch.
+**Status:** Formal migration ready; representative Phase 8 dump upgrade **not executed in this closure pass** (no certified Phase 8 snapshot attached to the agent environment). Fresh-init path verified via drizzle migrate on isolated sim DB.
 
-## Migration
+## Formal migration
 
-| Item | Status |
+| Item | Result |
 | --- | --- |
-| `0022_phase9_political_ecosystem` | Authored + journaled |
-| Applied on `lorsain_phase9_sim` | Yes |
-| Idempotent with prior manual SQL | Yes (`IF NOT EXISTS`) |
+| `0022_phase9_political_ecosystem` | Authored, journaled, applied on `lorsain_phase9_sim` |
+| Idempotent with prior manual SQL | Yes |
+| Fresh migrate on empty DB | Supported via `pnpm --filter @lorsain/db migrate` |
 
-## Required preservation checklist (when running against a Phase 8 dump)
+## Commands (isolated only)
 
-- [ ] Accounts + roles
-- [ ] Politicians + portraits
-- [ ] Ideology / policy positions
-- [ ] Party & caucus memberships
-- [ ] Offices / assembly seats
-- [ ] Elections / candidacies
-- [ ] Bills / votes
-- [ ] Bookmarks
-- [ ] Economic runtime + historical statistics
-- [ ] World timing metadata
+```bash
+export DATABASE_URL=postgres://…/isolated_db
+pnpm --filter @lorsain/db migrate
+# empty DB only:
+pnpm --filter @lorsain/db prod:init
+```
 
-## Fresh init
+## Phase 8 dump checklist (when snapshot available)
 
-- [ ] Empty DB → migrate → `prod:init` → web boots
+1. Restore Phase 8 dump to a new localhost database.
+2. Record sample account / politician / office / bookmark IDs.
+3. Run migrate through 0022 (+ any later Phase 9 migrations).
+4. Confirm rows preserved; boot web; perform organizing + campaign smoke.
+5. Attach results here.
 
 ## Production
 
-Do **not** apply to Render / production until explicit approval.
+Do **not** apply to Render / production without explicit approval. Take a backup first when that day comes.

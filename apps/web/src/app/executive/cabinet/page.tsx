@@ -96,34 +96,30 @@ export default async function CabinetPage() {
 
   return (
     <GameShell gameDateLabel={gameDateLabel} player={shellPlayer}>
-      <div className="lo-inst-banner">
+      <div className="lo-inst-banner lo-cabinet-hero" data-institution="executive">
         <div>
           <p className="lo-eyebrow">Office of the President</p>
           <h1>The Cabinet</h1>
           <p className="lo-page-sub" style={{ margin: 0 }}>
-            Live ministerial appointments across the executive.
+            {roster.filter((s) => s.appointment).length} of {roster.length} portfolios filled
+            {roster.some((s) => !s.appointment) ? " · vacancies open to appointment" : ""} ·
+            government programme below.
+          </p>
+          <p className="lo-muted" style={{ margin: "8px 0 0", maxWidth: "62ch" }}>
+            The President appoints and dismisses ministers. Censure may vacate a portfolio without
+            falling the presidency.
           </p>
         </div>
-      </div>
-      <div className="lo-page-title">
-        <p className="lo-eyebrow">
-          <Link href="/executive">Office of the President</Link>
-        </p>
-        <h1 className="sr-only">The Cabinet</h1>
-        <p className="lo-page-sub">
-          Live ministerial appointments. The President appoints and dismisses ministers directly.
-          Individual censure may vacate a single portfolio; it does not fall the presidency.
-        </p>
+        <div className="lo-inst-banner-meta">
+          <Link href="/executive" className="lo-btn lo-btn-ghost lo-btn-compact">
+            Executive overview
+          </Link>
+          <Link href="/executive/programme" className="lo-btn lo-btn-ghost lo-btn-compact">
+            Programme
+          </Link>
+        </div>
       </div>
       <ExecutiveSubnav current="cabinet" />
-
-      <p className="lo-muted" style={{ marginTop: 0 }}>
-        {roster.filter((s) => s.appointment).length} of {roster.length} portfolios filled
-        {roster.some((s) => !s.appointment)
-          ? " · Vacancies may be filled by presidential appointment"
-          : ""}
-        .
-      </p>
 
       <GovernmentOppositionDesk
         governmentLabel={`Government · ${(typeof meta.governingPartyShort === "string" && meta.governingPartyShort) || "—"}`}

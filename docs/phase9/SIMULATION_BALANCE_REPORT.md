@@ -1,37 +1,44 @@
-# Phase 9L — Simulation balance report
+# Phase 9 — Simulation balance report
 
-## Smoke run — `tier1-smoke` (2026-12-13)
+**Latest long-horizon artifact:** `docs/phase9/sim-runs/closure-12m.json`  
+**Seed:** `closure12m` · **Autonomy:** inherited from prior full-autonomy world state  
+**Host:** isolated `lorsain_phase9_sim` (localhost)
 
-| Field | Value |
+## 12 in-game months
+
+| Metric | Result |
 | --- | --- |
-| DB | `lorsain_phase9_sim` @ localhost:54329 |
-| Seed | `tier1-smoke` |
-| Autonomy | `standard` |
-| Advance | 3 in-game months (72 processing ticks) |
-| Calendar | 2028-01-01 → 2028-04-01 |
-| Report | `docs/phase9/sim-runs/tier1-smoke/report.json` |
+| Processing ticks advanced | 288 |
+| Months completed | 12 |
+| Runtime | ~31 s (~2.6 s/month) |
+| Game date after | 2029-06-01 |
+| NPC decisions logged (cumulative) | 1193 |
+| Bills (introduced, active-cap visible) | 10 introduced |
+| Open elections after prior resolves | 0 openish (3 previously resolved fixtures) |
 
-### Diagnostics delta
+## Interpretation
 
-| Metric | Before | After |
+- Headless processing remains practical on modest hardware for year-scale runs.
+- Legislative autonomous introduction sits at the active-bill cap (~10) — expected; backlog risk if resolution is slow.
+- Prior competitive by-elections resolved with seat/office consequences (see `election-consequences-evidence.json`).
+- Full **national Assembly general election** scheduling + multi-year presidential cycle remains a documented limitation for this RC: by-election + monthly processing certified; NAGE pack deferred for stakeholder feedback rather than fake-shortened constitutional terms.
+
+## Focused fixtures (earlier)
+
+| Artifact | Finding |
+| --- | --- |
+| `ecosystem2-evidence.json` | Campaign actions, funds/volunteers, IG endorsements, opposition bills |
+| `election-resolve-evidence.json` | 3/3 races resolved under injected clock |
+| `election-consequences-evidence.json` | Winners → seats + office_holders |
+
+## Defects observed
+
+| Issue | Severity | Disposition |
 | --- | --- | --- |
-| NPC agent profiles | 0 | 240 |
-| Active NPC goals | 0 | 248 |
-| Relationships | 0 | 20 |
-| Decision log rows | 0 | 172 |
-| Assembly occupied | 420 | 420 |
-| Elections / candidacies | 0 / 0 | 0 / 0 |
-| Bills | 0 | 0 |
+| Bill introduction saturates at autonomous cap | Medium | Preserve cap; stakeholder feedback on throughput |
+| National general election not auto-scheduled in this DB | Medium | Deferred limitation — do not shorten terms for optics |
+| Tick lock can stick after interrupted runs | Low | Unlock via metadata clear in headless scripts |
 
-### Observations
+## Performance
 
-- Shared `processing-advance` path completed all 72 ticks without stall.
-- Monthly NPC agent pass is seeding profiles/goals and creating sparse endorsements/relationships.
-- No elections open at scenario start → career filings correctly idle (no open windows).
-- Legislative bill introduction remains on the hourly worker path (not solely month-boundary); headless month advance alone will not flood bills — expected for this smoke.
-
-### Next balance runs
-
-- Schedule / inject open Assembly filing windows, then re-run with career filings.
-- 12-month and full electoral-cycle horizons.
-- Compare autonomy `off` vs `full`.
+Year-scale headless (~31 s / 12 months) is acceptable for local stakeholder diagnostics.

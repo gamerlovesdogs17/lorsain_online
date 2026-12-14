@@ -706,6 +706,17 @@ export async function applyNpcBallots(db: Database, voteId: string) {
       m.politicianId,
       vote.billId,
     );
+    const { loadCaucusBallotBias } = await import("./caucus-activity-authoritative");
+    const issueLean: Record<string, number> = {};
+    for (const p of provisions) {
+      if (p.lever && typeof p.delta === "number") issueLean[String(p.lever)] = p.delta;
+      if (p.provisionId && typeof p.delta === "number") issueLean[p.provisionId] = p.delta;
+    }
+    const caucusBias = await loadCaucusBallotBias(db, {
+      politicianId: m.politicianId,
+      billId: vote.billId,
+      provisionIssueLean: issueLean,
+    });
     const { computeOppositionVoteBias } = await import("@lorsain/sim-core");
     const oppositionBias = computeOppositionVoteBias({
       voterPartyId: mem[0]?.partyId,
@@ -722,7 +733,7 @@ export async function applyNpcBallots(db: Database, voteId: string) {
       whip: whip[0]?.recommendation ?? null,
       agent: {
         goals: goals.map((g) => g.goalType),
-        relationshipBias: relationshipBias + commitmentBias,
+        relationshipBias: relationshipBias + commitmentBias + caucusBias,
         memoryValence,
         partyLoyalty: profile ? Number(profile.partyLoyalty) : undefined,
         ambition: profile ? Number(profile.ambition) : undefined,

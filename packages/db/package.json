@@ -52,7 +52,8 @@
     "./services/opposition-agenda-authoritative": "./src/services/opposition-agenda-authoritative.ts",
     "./services/party-priorities-authoritative": "./src/services/party-priorities-authoritative.ts",
     "./services/interest-group-runtime-authoritative": "./src/services/interest-group-runtime-authoritative.ts",
-    "./services/election-lifecycle-authoritative": "./src/services/election-lifecycle-authoritative.ts"
+    "./services/election-lifecycle-authoritative": "./src/services/election-lifecycle-authoritative.ts",
+    "./services/caucus-activity-authoritative": "./src/services/caucus-activity-authoritative.ts"
   },
   "scripts": {
     "generate": "drizzle-kit generate",

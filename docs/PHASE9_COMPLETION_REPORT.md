@@ -1,39 +1,47 @@
-# Phase 9 — Completion report (release-candidate track)
+# Phase 9 — Completion report (closure / stakeholder RC)
 
 **Branch:** `phase9/competitive-upgrade`  
-**Tip:** use `git log -1` (RC stretch after `291d20b`)  
+**Final tip:** run `git log -1 --oneline` (closure push after `8858974`)  
 **AHD reference:** `10b65b6c7b8c0be607a2a2011f3a99d780662e75`  
-**Production:** not deployed; Render not resumed  
-**Branding:** Concept B retained
+**Production:** not deployed · Render not resumed · Concept B retained · Phase 10 not started
 
-## This stretch (RC prep)
+## Wave status 9A–9M
 
-| Item | Evidence |
+| Wave | Theme | Status |
+| --- | --- | --- |
+| 9A | Audit | Done |
+| 9B | Visual | **Partial → RC** — Assembly floor, cabinet hero, chronicle masthead, party HQ/caucus panels; full screenshot pack stakeholder-assisted |
+| 9C | Engagement / agenda | Done (desk, organizing, IG, standing) |
+| 9D | NPC autonomy | Done (tick + monthly) |
+| 9E | Relationships / commitments | Done (fulfill/break on NPC ballots) |
+| 9F | Political actions | Done |
+| 9G | Campaigns | Done (funds, ledger, differentiated effects) |
+| 9H | Party / **caucus** | **Done for RC** — caucus platforms + legislative recommendations → NPC ballot bias |
+| 9I | Government / ministers | Done with uneven portfolio depth |
+| 9J | News | Done (significance + chronicle masthead) |
+| 9K | Interest groups | Done endorsements; deeper legislative UI deferred |
+| 9L | Headless | **Done for RC** — 12-month run + election resolve/consequences |
+| 9M | Multiplayer | **Limited** — shared-world systems ready; multi-account browser gallery stakeholder-led |
+
+## Closure deliverables
+
+| Requirement | Result |
 | --- | --- |
-| Differentiated campaign effects | `campaign-effects.ts` + `applyCampaignEffectDetailed` (support / salience / recognition) |
-| Campaign ledger UI | `CampaignLedger` on campaign desk from `campaign_action_log` |
-| Commitment fulfill/break | `settleLegislativeCommitmentsForBallot` after NPC ballots; withdraw helper |
-| Election consequences | 3/3 winners → seat + office_holder (`election-consequences-evidence.json`) |
-| RC docs | `RELEASE_CANDIDATE_CHECKLIST.md`, `STAKEHOLDER_TESTING_GUIDE.md`, `PHASE8_UPGRADE_CERTIFICATION.md` |
+| Caucus substance | Recommendations + platform bias + HQ UI + NPC tick |
+| Long-horizon sim | `closure-12m.json` — 12 months / 288 ticks / ~31 s |
+| Election consequences | Seats + offices certified |
+| Migration 0022 | Formal; applied on sim DB |
+| Stakeholder guide | `STAKEHOLDER_TESTING_GUIDE.md` |
+| RC checklist | `RELEASE_CANDIDATE_CHECKLIST.md` |
 
-## Honest status
+## Acceptable deferred limitations
 
-| Area | Tag |
-| --- | --- |
-| Standing → campaigns / placement / IG | Verified |
-| Campaign finances + ledger | Verified |
-| Campaign strategy differentiation | Verified (unit); multi-seed balance Open |
-| Shared election lifecycle + consequences | Certified (fixture races) |
-| Commitments lifecycle | Verified (NPC legislative path) |
-| Interest groups | Verified endorsements; legislative UI Limited |
-| Caucus substance | Open |
-| Long national electoral cycles | Open |
-| Multiplayer shared-world | Open (blocker for full close) |
-| Visual transformation | Partial (Assembly floor; Party/Cabinet/News remain) |
-| Phase 8 dump upgrade | Documented; not yet executed |
+- Full national Assembly general-election cycle pack (avoid shortened terms)
+- Five-account automated screenshot gallery
+- Deeper ministerial portfolios
+- Advanced presidential regional strategy
+- Phase 8 dump upgrade execution (process documented; run pending representative dump)
 
-## Stakeholder path
+## Do not
 
-See `docs/phase9/STAKEHOLDER_TESTING_GUIDE.md`.
-
-**Do not** merge to master, deploy, or begin Phase 10 without approval.
+Merge to master, resume Render, invite players to production, or begin Phase 10 without stakeholder approval.
