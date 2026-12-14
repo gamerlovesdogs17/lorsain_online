@@ -1,9 +1,10 @@
+import { sitePageTitle } from "@/lib/siteBrand";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { publicPageMetadata } from "@/lib/siteMetadata";
 
 export const metadata: Metadata = publicPageMetadata({
-  title: "Terms of service | A House Divided",
+  title: sitePageTitle("Terms of service"),
   description:
     "Terms of Service and community rules for A House Divided, including acceptable use, accounts, and conduct in the multiplayer simulation.",
   pathname: "/terms",

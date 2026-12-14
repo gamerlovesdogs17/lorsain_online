@@ -1,3 +1,4 @@
+import { sitePageTitle } from "@/lib/siteBrand";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { publicPageMetadata } from "@/lib/siteMetadata";
@@ -11,7 +12,7 @@ import {
 } from "@/app/guides/_components/GuideBlocks";
 
 export const metadata: Metadata = publicPageMetadata({
-  title: "Commodities guide | A House Divided",
+  title: sitePageTitle("Commodities guide"),
   description:
     "How commodities work in A House Divided: supply and demand, sector input and output chains, margin effects, operating strategies, and how to read the market.",
   pathname: "/guides/commodities",

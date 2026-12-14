@@ -1,3 +1,4 @@
+import { sitePageTitle } from "@/lib/siteBrand";
 import { CDN_LOGO_URL } from "@/lib/images/staticCdnAssets";
 import type { Metadata } from "next";
 import { ObjectId } from "mongodb";
@@ -75,7 +76,7 @@ export async function generateMetadata({
 
   const candidateName = candidate?.name ?? npp?.name ?? "Candidate";
   const electionLabel = describeElection(election);
-  const title = `${candidateName} · ${electionLabel} Campaign HQ | A House Divided`;
+  const title = sitePageTitle(`${candidateName} · ${electionLabel} Campaign HQ`);
   const description = `${candidateName}'s campaign for ${electionLabel}. Fundraising, ground game, and polling.`;
   const url = `${getSiteUrl()}/campaign/${id}`;
   const image = candidate?.avatarUrl ?? npp?.avatarUrl ?? CDN_LOGO_URL;

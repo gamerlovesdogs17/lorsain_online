@@ -8,7 +8,6 @@
     "regionLabel": "Province",
     "regionLabelPlural": "Provinces",
     "executiveTitle": "President",
-    "headOfStateTitle": "President",
     "executiveRealmPhrase": "Terena",
     "executiveLabel": "Presidency",
     "executivePath": "/country/ter/executive",
@@ -21,7 +20,7 @@
     "centralGovernmentLabel": "Federal Transfers",
     "exchangeName": "Valen Exchange",
     "financeMinisterCabinetId": "minister_of_finance",
-    "majorPartyIds": ["lab", "nu", "cr"],
+    "majorPartyIds": ["LAB", "NU", "CR"],
     "partyCreationNPPs": { "statesRequired": 2, "lockHomeState": false, "nppsPerState": 1 },
     "executiveTermLimit": {
       "officeKey": "president",
@@ -45,8 +44,8 @@
         "key": "president",
         "label": "President",
         "isExecutive": true,
-        "isHeadOfState": true,
         "isSubNational": false,
+        "isHeadOfState": true,
         "labelPlural": "Presidents"
       },
       {
@@ -77,6 +76,5 @@
       "defaultPrimeRate": 3
     },
     "usdExchangeRate": 1
-  },
-  "eraOverrides": {}
+  }
 }

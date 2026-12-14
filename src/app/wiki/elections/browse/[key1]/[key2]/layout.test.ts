@@ -8,5 +8,5 @@ it("humanizes a valid chamber key in browse metadata", async () => {
     params: Promise.resolve({ key1: "AT", key2: "nationalrat" }),
   });
 
-  expect(metadata.title).toBe("AT Nationalrat Elections | A House Divided");
+  expect(metadata.title).toBe("AT Nationalrat Elections | Lorsain");
 });

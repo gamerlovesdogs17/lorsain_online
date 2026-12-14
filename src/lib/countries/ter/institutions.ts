@@ -1,4 +1,9 @@
 import type { CountryInstitutions } from "../contract";
+import {
+  TER_CABINET_POSITIONS,
+  TER_CABINET_GROUPS,
+  TER_CABINET_MECHANICS,
+} from "./cabinet/positions";
 
 import {
   TER_CABINET_SEAT_IDS,
@@ -8,8 +13,8 @@ import {
 } from "./institutionsFacts";
 
 /**
- * Terena institutions. Facts live in `./institutionsFacts`; cabinet seats are
- * minimal stubs until a full Terena cabinet roster is authored (R3).
+ * Terena institutions compose the canonical cabinet and national configuration.
+ * Constitutional election and legislative resolution remain separately gated.
  */
 export const TER_INSTITUTIONS: CountryInstitutions = {
   config: TER_CONFIG,
@@ -18,5 +23,9 @@ export const TER_INSTITUTIONS: CountryInstitutions = {
     branches: TER_MILITARY_BRANCHES,
     scale: TER_MILITARY_SCALE,
   },
-  cabinet: {},
+  cabinet: {
+    positions: TER_CABINET_POSITIONS,
+    mechanics: TER_CABINET_MECHANICS,
+    groups: TER_CABINET_GROUPS,
+  },
 };

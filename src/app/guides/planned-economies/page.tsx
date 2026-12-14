@@ -1,3 +1,4 @@
+import { sitePageTitle } from "@/lib/siteBrand";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { publicPageMetadata } from "@/lib/siteMetadata";
@@ -9,7 +10,7 @@ import {
 } from "@/app/guides/_components/GuideBlocks";
 
 export const metadata: Metadata = publicPageMetadata({
-  title: "Planned / Command economies guide | A House Divided",
+  title: sitePageTitle("Planned / Command economies guide"),
   description:
     "How to play a planned economy in A House Divided: run state enterprises, hold the SOE Director / Gosplan / Gosbank seats, direct state credit and pay its shortage cost, and earn or lose marketization through black market, plan performance, and policy.",
   pathname: "/guides/planned-economies",

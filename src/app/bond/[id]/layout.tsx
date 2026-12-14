@@ -1,3 +1,4 @@
+import { sitePageTitle } from "@/lib/siteBrand";
 import { CDN_LOGO_URL } from "@/lib/images/staticCdnAssets";
 import type { Metadata } from "next";
 import { ObjectId } from "mongodb";
@@ -41,7 +42,7 @@ export async function generateMetadata({
     const coupon =
       typeof bond.couponRate === "number" ? `${bond.couponRate.toFixed(2)}% coupon` : "";
     const label = [issuer, maturity, "Bond"].filter(Boolean).join(" ");
-    const title = `${label} | A House Divided`;
+    const title = sitePageTitle(`${label}`);
     const description = [
       `Issuer: ${issuer}`,
       maturity && `Maturity: ${maturity}`,

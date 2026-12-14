@@ -1,3 +1,4 @@
+import { sitePageTitle } from "@/lib/siteBrand";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -8,7 +9,7 @@ import { getMarketedWorldSafe } from "@/lib/marketing/marketedWorldServer";
 export async function generateMetadata(): Promise<Metadata> {
   const world = await getMarketedWorldSafe();
   return publicPageMetadata({
-    title: "About | A House Divided",
+    title: sitePageTitle("About"),
     description: `Learn about A House Divided, a real-time multiplayer political and economic simulation set in ${formatNationList(world.playable)}: elections, legislation, parties, corporations, and markets on an hourly clock with no seasonal resets.`,
     pathname: "/about",
   });

@@ -1,3 +1,4 @@
+import { sitePageTitle } from "@/lib/siteBrand";
 import { displayCanadianRegionCode } from "@/lib/countries/ca/regionCodes";
 import Link from "next/link";
 import { Avatar } from "@/components/Avatar";
@@ -15,7 +16,7 @@ export async function generateMetadata({ params }: PageProps) {
   const data = await getSeatData(slug);
   if (!data) return { title: "Not found", robots: { index: false, follow: false } };
   return {
-    title: `${data.title} | Wiki | A House Divided`,
+    title: sitePageTitle(`${data.title} | Wiki`),
     description: `Current officeholders for ${data.title}`,
     robots:
       data.holders.length === 0 ? { index: false, follow: true } : { index: true, follow: true },

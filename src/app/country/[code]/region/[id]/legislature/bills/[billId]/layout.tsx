@@ -1,3 +1,4 @@
+import { sitePageTitle } from "@/lib/siteBrand";
 import { regionUrl } from "@/lib/urls";
 import { CDN_LOGO_URL } from "@/lib/images/staticCdnAssets";
 import type { Metadata } from "next";
@@ -30,7 +31,7 @@ export async function generateMetadata({
   );
   if (!bill) return {};
 
-  const title = `${bill.title} | A House Divided`;
+  const title = sitePageTitle(`${bill.title}`);
   const description =
     truncate(bill.summary) || `Sponsored by ${bill.sponsorName}. Status: ${bill.status}.`;
   const url = `${getSiteUrl()}${regionUrl(code, id)}/legislature/bills/${billId}`;

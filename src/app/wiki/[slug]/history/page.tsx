@@ -1,3 +1,4 @@
+import { sitePageTitle } from "@/lib/siteBrand";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getAuthUserWithCharacter } from "@/lib/auth";
@@ -10,7 +11,7 @@ interface HistoryPageProps {
   params: Promise<{ slug: string }>;
 }
 
-export const metadata = { title: "Page history | A House Divided", robots: { index: false } };
+export const metadata = { title: sitePageTitle("Page history"), robots: { index: false } };
 
 export default async function WikiHistoryPage({ params }: HistoryPageProps) {
   const { slug } = await params;

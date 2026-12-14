@@ -37,6 +37,7 @@ import { RTX_CABINET_SEATS } from "@/lib/countries/rtx/data/rtxCabinet";
 import { NEN_CABINET_SEATS } from "@/lib/countries/nen/data/nenCabinet";
 import { RCA_CABINET_SEATS } from "@/lib/countries/rca/data/rcaCabinet";
 import { devolvedCabinetPositions } from "@/lib/cabinet/rules/devolvedSeats";
+import { TER_CABINET_POSITIONS } from "@/lib/countries/ter/cabinet/positions";
 
 /** One era display-name band; the last band with `from <= year` wins. */
 export interface CabinetNameBand {
@@ -127,8 +128,7 @@ const POSITIONS_BY_COUNTRY: Record<string, ReadonlyArray<CabinetPositionDef>> = 
   RTX: devolvedCabinetPositions(RTX_CABINET_SEATS),
   NEN: devolvedCabinetPositions(NEN_CABINET_SEATS),
   RCA: devolvedCabinetPositions(RCA_CABINET_SEATS),
-  // Terena reuses the econ-country presidential cabinet stub until a bespoke roster lands.
-  TER: ECON_COUNTRY_CABINET_POSITIONS,
+  TER: TER_CABINET_POSITIONS,
 };
 
 /** Get cabinet positions list for a country. */

@@ -1,3 +1,4 @@
+import { sitePageTitle } from "@/lib/siteBrand";
 import { CDN_LOGO_URL } from "@/lib/images/staticCdnAssets";
 import type { Metadata } from "next";
 import { ObjectId } from "mongodb";
@@ -59,7 +60,7 @@ export async function generateMetadata({
     )
       ? ` — ${election.state}`
       : "";
-  const title = `${typeLabel}${stateStr} | A House Divided`;
+  const title = sitePageTitle(`${typeLabel}${stateStr}`);
   const description = `Follow the ${typeLabel.toLowerCase()}${stateStr} in A House Divided, the real-time political simulation game.`;
 
   return {

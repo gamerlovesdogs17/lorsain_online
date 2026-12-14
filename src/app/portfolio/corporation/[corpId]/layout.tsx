@@ -1,3 +1,4 @@
+import { sitePageTitle } from "@/lib/siteBrand";
 import { CDN_LOGO_URL } from "@/lib/images/staticCdnAssets";
 import type { Metadata } from "next";
 import { getDb } from "@/lib/mongodb";
@@ -25,7 +26,7 @@ export async function generateMetadata({
   });
   if (!corp) return {};
 
-  const title = `${corp.name} Portfolio | A House Divided`;
+  const title = sitePageTitle(`${corp.name} Portfolio`);
   const description = `${corp.name}'s investment holdings, bonds, and trading activity.`;
   const url = `${getSiteUrl()}/portfolio/corporation/${corpId}`;
   const image = corp.logoUrl || CDN_LOGO_URL;

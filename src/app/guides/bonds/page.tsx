@@ -1,3 +1,4 @@
+import { sitePageTitle } from "@/lib/siteBrand";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { publicPageMetadata } from "@/lib/siteMetadata";
@@ -11,7 +12,7 @@ import {
 } from "@/app/guides/_components/GuideBlocks";
 
 export const metadata: Metadata = publicPageMetadata({
-  title: "Bonds guide | A House Divided",
+  title: sitePageTitle("Bonds guide"),
   description:
     "How bonds work in A House Divided: face value, coupons, maturity, the price and rate relationship, sovereign vs corporate bonds, credit ratings, and defaults.",
   pathname: "/guides/bonds",

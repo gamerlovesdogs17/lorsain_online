@@ -1,9 +1,10 @@
+import { sitePageTitle } from "@/lib/siteBrand";
 import type { Metadata } from "next";
 import { publicPageMetadata } from "@/lib/siteMetadata";
 import WorldRankingsClient from "./WorldRankingsClient";
 
 export const metadata: Metadata = publicPageMetadata({
-  title: "Nation rankings | A House Divided",
+  title: sitePageTitle("Nation rankings"),
   description:
     "Rank every nation in the world by any national statistic, and compare any nations side by side on the same figures.",
   pathname: "/world/rankings",

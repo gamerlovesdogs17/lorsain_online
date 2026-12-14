@@ -1,3 +1,4 @@
+import { sitePageTitle } from "@/lib/siteBrand";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { iterationLabel } from "@/lib/wiki/officeIteration";
@@ -12,7 +13,7 @@ type Props = { params: Promise<{ characterId: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { characterId } = await params;
   const recap = await loadPublicRecap(characterId);
-  if (!recap) return { title: "Season wrapped | A House Divided" };
+  if (!recap) return { title: sitePageTitle("Season wrapped") };
 
   const season = recap.iteration ? iterationLabel(recap.iteration) : "Season";
   const title = `${recap.name}'s ${season} Wrapped`;

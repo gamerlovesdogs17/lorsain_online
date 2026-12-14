@@ -1,3 +1,4 @@
+import { sitePageTitle } from "@/lib/siteBrand";
 import { CDN_LOGO_URL } from "@/lib/images/staticCdnAssets";
 import type { Metadata } from "next";
 import { getDb } from "@/lib/mongodb";
@@ -31,7 +32,7 @@ export async function generateMetadata({
   );
   if (!coalition) return {};
 
-  const title = `${coalition.name} | A House Divided`;
+  const title = sitePageTitle(`${coalition.name}`);
   const description = `${coalition.name} — coalition in ${countryId}. Member parties, leadership, and combined legislative power.`;
   const url = `${getSiteUrl()}/country/${code}/parties/coalition/${id}`;
 

@@ -1,3 +1,4 @@
+import { sitePageTitle } from "@/lib/siteBrand";
 import { CDN_LOGO_URL } from "@/lib/images/staticCdnAssets";
 import type { Metadata } from "next";
 import { ObjectId } from "mongodb";
@@ -29,7 +30,7 @@ export async function generateMetadata({
 
   const pos = getCabinetPositionById(nomination.positionId);
   const positionName = pos?.name ?? nomination.positionId;
-  const title = `${nomination.nomineeCharacterName} — ${positionName} nomination | A House Divided`;
+  const title = sitePageTitle(`${nomination.nomineeCharacterName} — ${positionName} nomination`);
   const description = `Cabinet nomination of ${nomination.nomineeCharacterName}${nomination.nomineeParty ? ` (${nomination.nomineeParty})` : ""} for ${positionName}. Status: ${nomination.status}.`;
   const url = `${getSiteUrl()}/congress/nominations/${id}`;
 

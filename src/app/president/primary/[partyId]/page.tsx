@@ -1,3 +1,4 @@
+import { sitePageTitle } from "@/lib/siteBrand";
 import { CDN_LOGO_URL } from "@/lib/images/staticCdnAssets";
 import { WikiHelpLink } from "@/components/wiki/WikiHelpLink";
 import type { Metadata } from "next";
@@ -70,7 +71,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   }
   if (!party) return {};
 
-  const title = `${party.name} Presidential Primary | A House Divided`;
+  const title = sitePageTitle(`${party.name} Presidential Primary`);
   const description = `Live delegate count, state-by-state results, and projections for the ${party.name} presidential primary.`;
   const url = `${getSiteUrl()}/president/primary/${partyId}`;
   const image = party.logoUrl || CDN_LOGO_URL;

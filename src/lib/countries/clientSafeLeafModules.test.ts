@@ -178,7 +178,9 @@ describe("client-reachable country leaf modules carry no runtime imports", () =>
    * the real assertion pass while checking nothing.
    */
   it("checks every listed module, and every listed module exists", () => {
-    expect([...COUNTRY_DIRS].sort()).toEqual(CONVERTED.map((cc) => cc.toLowerCase()).sort());
+    expect([...COUNTRY_DIRS].sort()).toEqual(
+      [...CONVERTED.map((cc) => cc.toLowerCase()), "ter"].sort()
+    );
     for (const cc of COUNTRY_DIRS) {
       for (const leafModule of [
         "geographyFacts.ts",

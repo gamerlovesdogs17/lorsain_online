@@ -1,6 +1,6 @@
 /**
- * Terena coming-soon substrate for vacant 2027 worlds: provinces + default parties.
- * Gates on era roster (background) so absent presets write nothing.
+ * Terena reference data covers the vacant fallback and the unshipped draft.
+ * The world bootstrap independently enforces shipping-preset readiness.
  */
 import { ObjectId, type Db, type Document } from "mongodb";
 import type { PoliticalParty } from "@/lib/db/types/party";
@@ -17,15 +17,10 @@ const PRESET = "2027-default";
 type Log = (message: string) => void;
 
 export function seedsTerena(preset: string): boolean {
-  return preset === PRESET && tierFor(PRESET, "TER") !== "absent";
+  return preset === "2028-default" || (preset === PRESET && tierFor(PRESET, "TER") !== "absent");
 }
 
-export async function seedTER(
-  db: Db,
-  reset: boolean,
-  log: Log,
-  preset: string
-): Promise<void> {
+export async function seedTER(db: Db, reset: boolean, log: Log, preset: string): Promise<void> {
   if (!seedsTerena(preset)) return;
   await seedTERRegions(db, reset, log);
   await seedTERParties(db, log, preset);
@@ -75,8 +70,9 @@ export async function seedTERParties(db: Db, log: Log, preset?: string): Promise
   for (const party of filtered) {
     const { seedOrder: _seedOrder, ...partyData } = party;
     const existing = await politicalPartiesCollection(db).findOne({
-      name: party.name,
+      abbreviation: party.abbreviation,
       countryId: party.countryId,
+      isDefault: true,
     });
 
     if (existing) {

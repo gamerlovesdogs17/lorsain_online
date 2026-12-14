@@ -712,6 +712,28 @@
         "title": "Race detail",
         "turnout": "Turnout {pct}% of {basis, select, eligible {eligible voters} other {residents}} ({ballots} ballots)"
       }
+    },
+    "geographyAtlas": {
+      "title": "{country} atlas",
+      "reference": "Reference geography: {date}",
+      "capital": "Capital: {capital}",
+      "population": "Population",
+      "provinces": "Provinces and federal district",
+      "constituencies": "Assembly constituencies",
+      "layers": "Map layers",
+      "borderNote": "Assembly constituencies can cross province borders. Seats belong to constituencies, not provinces.",
+      "locationDetails": "Location details",
+      "selectLocation": "Select a location",
+      "populationValue": "Population: {value}",
+      "seatsValue": "{count, plural, one {# Assembly seat} other {# Assembly seats}}",
+      "covers": "Includes parts of: {provinces}",
+      "cities": "Canonical cities",
+      "capitalCity": "{city} (national capital)",
+      "noCities": "No city listed in the reference atlas.",
+      "location": "Location",
+      "assemblySeats": "Assembly seats",
+      "total": "National total",
+      "openAtlas": "Explore the national atlas"
     }
   }
 }

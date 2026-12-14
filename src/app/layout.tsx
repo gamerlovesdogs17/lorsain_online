@@ -156,8 +156,8 @@ export async function generateMetadata(): Promise<Metadata> {
       images: [
         {
           url: CDN_LOGO_URL,
-          width: 256,
-          height: 256,
+          width: 512,
+          height: 512,
           alt: SITE_BRAND,
         },
       ],

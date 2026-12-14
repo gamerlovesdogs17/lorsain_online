@@ -1,3 +1,4 @@
+import { sitePageTitle } from "@/lib/siteBrand";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { publicPageMetadata } from "@/lib/siteMetadata";
@@ -19,7 +20,7 @@ import {
 const pct = (rate: number) => `${(rate * 100).toFixed(2).replace(/\.?0+$/, "")}%`;
 
 export const metadata: Metadata = publicPageMetadata({
-  title: "Forex guide | A House Divided",
+  title: sitePageTitle("Forex guide"),
   description:
     "How currency exchange works in A House Divided: exchange rate mechanics, trading tiers, volume pressure, macro fundamentals, and cross-currency strategies across the US, UK, and Japan.",
   pathname: "/guides/forex",

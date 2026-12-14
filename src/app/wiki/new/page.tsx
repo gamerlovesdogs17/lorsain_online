@@ -1,3 +1,4 @@
+import { sitePageTitle } from "@/lib/siteBrand";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getAuthUserWithCharacter } from "@/lib/auth";
@@ -7,7 +8,7 @@ import { isPlayerSubmittableCategory } from "@/lib/wiki/categories";
 import { WIKI_CREATE_COOLDOWN_HOURS } from "@/lib/wiki/createCooldown";
 
 export const metadata: Metadata = wikiPublicPageMetadata({
-  title: "Create wiki page | A House Divided",
+  title: sitePageTitle("Create wiki page"),
   description:
     "Create or edit a wiki article for A House Divided: document mechanics, country rules, and strategy for other players (sign-in required).",
   pathname: "/wiki/new",

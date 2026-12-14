@@ -1,3 +1,4 @@
+import { sitePageTitle } from "@/lib/siteBrand";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -14,7 +15,7 @@ import { politicalPartiesCollection } from "@/lib/db/repositories/politicalParti
 import { wikiPagesCollection } from "@/lib/db/repositories/wikiPages";
 
 export const metadata: Metadata = wikiPublicPageMetadata({
-  title: "My wiki pages | A House Divided",
+  title: sitePageTitle("My wiki pages"),
   description:
     "Create and edit wiki pages for your politician, corporation, party, or a historical event.",
   pathname: "/wiki/my",

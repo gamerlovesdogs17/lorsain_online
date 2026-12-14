@@ -68,8 +68,8 @@ const executiveSurface: ExecutiveSurfaceConfig = {
   deskKind: "orders",
   deskLabel: "Presidential Desk",
   rosterTitle: "Cabinet",
-  heroImage: "/api/images/hero/terena",
-  heroAlt: "National Assembly, Valen",
+  heroImage: "/brand/terena-seal.svg",
+  heroAlt: "Seal of the Republic of Terena",
 };
 
 const commandFlavor: CountryCommandFlavor = {
@@ -80,6 +80,15 @@ const commandFlavor: CountryCommandFlavor = {
 };
 
 export const TER_IDENTITY: CountryIdentity = {
+  cabinet: {
+    glyph: national.glyph,
+    serif: national.serif,
+    gov: national.accent,
+    govSoft: national.accentSoft,
+    g0: national.palette[0],
+    g1: national.palette[1],
+    g2: national.palette[2],
+  },
   commandFlavor,
   displayName: "Republic of Terena",
   national,

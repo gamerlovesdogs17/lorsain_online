@@ -1,3 +1,4 @@
+import { sitePageTitle } from "@/lib/siteBrand";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { publicPageMetadata } from "@/lib/siteMetadata";
@@ -9,7 +10,7 @@ import {
 } from "@/app/guides/_components/GuideBlocks";
 
 export const metadata: Metadata = publicPageMetadata({
-  title: "Running for Office (UK & Japan) | A House Divided",
+  title: sitePageTitle("Running for Office (UK & Japan)"),
   description:
     "How parliamentary elections work in A House Divided: unique mechanics for the UK and Japan including proportional representation, snap elections, cabinet bills, and government formation.",
   pathname: "/guides/running-for-office/intl",

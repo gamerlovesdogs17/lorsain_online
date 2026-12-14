@@ -56,5 +56,9 @@ export const TER_MAP_REGISTRY: CountryMapConfig = {
   name: "Republic of Terena",
   overviewPath: "/country/ter",
   mapPath: "/country/ter/map",
-  hasRegionMap: false,
+  hasRegionMap: true,
+  geoUrl: "/maps/ter-provinces.json",
+  projection: "mercator",
+  projectionCenter: [-17.1768, 8.9615],
+  projectionScale: 850,
 };

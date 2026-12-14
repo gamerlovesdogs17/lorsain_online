@@ -45,7 +45,7 @@ export interface PublicCdnCatalog {
   urlPattern: string;
   defaultExtension: "webp";
   categories: PublicCdnCategory[];
-  /** Named, fully-resolved asset URLs and slug sets for keyed collections. */
+  /** Named asset URLs and slug sets. Application-owned branding uses a root-relative URL. */
   assets: {
     logo: string;
     heroFallback: string;

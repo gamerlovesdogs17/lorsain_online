@@ -1,3 +1,4 @@
+import { sitePageTitle } from "@/lib/siteBrand";
 import type { Metadata } from "next";
 import { COUNTRY_CONFIGS, type CountryId } from "@/lib/constants/countries";
 
@@ -10,7 +11,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const config = COUNTRY_CONFIGS[code.toUpperCase() as CountryId];
   const countryName = config?.name ?? "Unknown Country";
   return {
-    title: `Political Parties | ${countryName} | A House Divided`,
+    title: sitePageTitle(`Political Parties | ${countryName}`),
     description: `Browse political parties and coalitions in ${countryName}'s political simulation. View ideology positions, membership, and party strength.`,
   };
 }

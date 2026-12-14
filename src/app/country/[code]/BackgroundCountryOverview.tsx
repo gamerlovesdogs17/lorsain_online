@@ -23,6 +23,7 @@ interface Props {
   name: string;
   startingYear: number;
   clock: CalendarClock;
+  atlasLinkLabel?: string;
 }
 
 function Stat({ label, value }: { label: string; value: string }) {
@@ -58,12 +59,17 @@ const percent = (value: number | null, digits = 1): string =>
   value == null ? "n/a" : `${value.toFixed(digits)}%`;
 
 /**
- * The page a background country (#5702) shows instead of the full country
+ * The page a background country shows instead of the full country
  * overview. Server rendered from one loaded view; it links only to pages that
- * exist for every country (the currency market, bonds, funds, organisations and
- * crises), never to a region map, legislature or party page.
+ * exist for it: aggregate markets and, when registered, a reference atlas.
  */
-export function BackgroundCountryOverview({ view, name, startingYear, clock }: Props) {
+export function BackgroundCountryOverview({
+  view,
+  name,
+  startingYear,
+  clock,
+  atlasLinkLabel,
+}: Props) {
   const { economy, currency, trade, politics } = view;
   const code = currency?.currencyCode as CurrencyCode | undefined;
   const fiscalAmount = (amount: number) =>
@@ -88,6 +94,14 @@ export function BackgroundCountryOverview({ view, name, startingYear, clock }: P
                 {name}
               </h1>
             </div>
+            {atlasLinkLabel && (
+              <Link
+                className="mt-3 inline-block text-primary hover:underline"
+                href={`/country/${view.countryId.toLowerCase()}/map`}
+              >
+                {atlasLinkLabel}
+              </Link>
+            )}
             <p className="mt-1 text-body text-muted">
               Background nation. Its economy trades with the world, it holds national elections and
               issues bonds, but it has no regions, legislature or politicians to play.

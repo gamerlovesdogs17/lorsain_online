@@ -10,6 +10,7 @@ import { RU_IDENTITY } from "@/lib/countries/ru/identity";
 import { DD_IDENTITY } from "@/lib/countries/dd/identity";
 import { NG_IDENTITY } from "@/lib/countries/ng/identity";
 import { CA_IDENTITY } from "@/lib/countries/ca/identity";
+import { TER_IDENTITY } from "@/lib/countries/ter/identity";
 
 export interface CabinetIdentity {
   /** Large faded background glyph + chop fallback. */
@@ -24,6 +25,7 @@ export interface CabinetIdentity {
 
 /** Only cabinet-enabled countries have identities; others fall back to UK. */
 export const CABINET_IDENTITY: Partial<Record<CountryId, CabinetIdentity>> = {
+  TER: TER_IDENTITY.cabinet,
   US: US_IDENTITY.cabinet,
   UK: UK_FOLDER_IDENTITY.cabinet,
   CN: CN_IDENTITY.cabinet,

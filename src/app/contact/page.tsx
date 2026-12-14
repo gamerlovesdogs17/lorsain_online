@@ -1,9 +1,10 @@
+import { sitePageTitle } from "@/lib/siteBrand";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { publicPageMetadata } from "@/lib/siteMetadata";
 
 export const metadata: Metadata = publicPageMetadata({
-  title: "Contact | A House Divided",
+  title: sitePageTitle("Contact"),
   description:
     "Contact the A House Divided team by email or Discord for support, bug reports, or general questions about the political and economic simulation.",
   pathname: "/contact",

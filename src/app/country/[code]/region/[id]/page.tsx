@@ -1,3 +1,4 @@
+import { sitePageTitle } from "@/lib/siteBrand";
 import { type Metadata } from "next";
 import { Suspense } from "react";
 import { RegionPageSkeleton, RegionTabsSkeleton } from "./RegionPageSkeleton";
@@ -80,7 +81,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const region = UK_REGIONS.find((r) => r.id === id.toUpperCase());
     if (!region) return {};
     return {
-      title: `${region.name} | United Kingdom | A House Divided`,
+      title: sitePageTitle(`${region.name} | United Kingdom`),
       description: `${region.name} — ${region.constituencies} Westminster constituencies`,
     };
   }
@@ -91,7 +92,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!state) return {};
   const config = getCountryConfig(countryId);
   return {
-    title: `${state.name} | ${config.name} | A House Divided`,
+    title: sitePageTitle(`${state.name} | ${config.name}`),
     description: `${state.name} — ${config.regionLabel}`,
   };
 }

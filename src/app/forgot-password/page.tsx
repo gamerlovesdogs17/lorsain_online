@@ -1,9 +1,10 @@
+import { sitePageTitle } from "@/lib/siteBrand";
 import { AccountFieldsNoticePage } from "@/components/auth/AccountFieldsNotice";
 import { getAccountFieldsMode } from "@/lib/auth/accountFields/mode";
 import ForgotPasswordPageClient from "./ForgotPasswordPageClient";
 
 export const metadata = {
-  title: "Forgot password | A House Divided",
+  title: sitePageTitle("Forgot password"),
 };
 
 // The switch is read per request, not frozen at build time.

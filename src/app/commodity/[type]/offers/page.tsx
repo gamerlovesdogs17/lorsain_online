@@ -1,3 +1,4 @@
+import { sitePageTitle } from "@/lib/siteBrand";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { COMMODITY_LABELS, COMMODITY_TYPES, type CommodityType } from "@/lib/constants/commodities";
@@ -10,7 +11,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { type } = await params;
   if (!(COMMODITY_TYPES as readonly string[]).includes(type)) return {};
-  return { title: `${COMMODITY_LABELS[type as CommodityType]} supply offers | A House Divided` };
+  return { title: sitePageTitle(`${COMMODITY_LABELS[type as CommodityType]} supply offers`) };
 }
 
 export default async function CommodityOffersPage({

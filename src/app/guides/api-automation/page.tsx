@@ -1,9 +1,10 @@
+import { sitePageTitle } from "@/lib/siteBrand";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { publicPageMetadata } from "@/lib/siteMetadata";
 
 export const metadata: Metadata = publicPageMetadata({
-  title: "API automation guide | A House Divided",
+  title: sitePageTitle("API automation guide"),
   description:
     "What A House Divided API keys can and cannot automate: fund transfers, forex orders, donations, plus the security checklist and how to get started with a scoped key.",
   pathname: "/guides/api-automation",

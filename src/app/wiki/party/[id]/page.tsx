@@ -1,3 +1,4 @@
+import { sitePageTitle } from "@/lib/siteBrand";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getPartyData, getPartySeatHistory } from "@/lib/wiki/partyData";
@@ -23,7 +24,7 @@ export async function generateMetadata({ params, searchParams }: PageProps) {
   const data = await getPartyData(id, parseCountryParam(country));
   if (!data) return { title: "Not found" };
   return {
-    title: `${data.name} | Wiki | A House Divided`,
+    title: sitePageTitle(`${data.name} | Wiki`),
     description: `Political party: ${data.name}`,
   };
 }

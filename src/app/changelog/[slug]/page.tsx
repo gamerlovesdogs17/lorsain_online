@@ -1,3 +1,4 @@
+import { sitePageTitle } from "@/lib/siteBrand";
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { publicPageMetadata } from "@/lib/siteMetadata";
@@ -42,13 +43,13 @@ export async function generateMetadata({ params }: PageParams): Promise<Metadata
   const post = findPost(slug);
   if (!post) {
     return publicPageMetadata({
-      title: "Release not found | A House Divided",
+      title: sitePageTitle("Release not found"),
       description: "This release does not exist.",
       pathname: `/changelog/${slug}`,
     });
   }
   return publicPageMetadata({
-    title: `${post.title} (v${post.version}) | A House Divided`,
+    title: sitePageTitle(`${post.title} (v${post.version})`),
     description: post.summary || `Release notes for A House Divided v${post.version}.`,
     pathname: `/changelog/${post.slug}`,
   });

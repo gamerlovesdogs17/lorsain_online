@@ -1,9 +1,10 @@
+import { sitePageTitle } from "@/lib/siteBrand";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { publicPageMetadata } from "@/lib/siteMetadata";
 
 export const metadata: Metadata = publicPageMetadata({
-  title: "Guides | A House Divided",
+  title: sitePageTitle("Guides"),
   description:
     "Strategy guides for A House Divided: run corporations, win elections, invest in stocks, bonds, and forex, and navigate legislation and parties in a persistent hourly simulation.",
   pathname: "/guides",

@@ -1,3 +1,4 @@
+import { sitePageTitle } from "@/lib/siteBrand";
 import { getCountryAccessFromDb } from "@/lib/countryAccess";
 import { isConflictBulletin } from "@/lib/crises/rules/eventDisplay";
 import { getCountryDisplayName } from "@/lib/country/countryDisplayNames";
@@ -148,7 +149,7 @@ export async function generateMetadata({
       : crisis.countryIds && crisis.countryIds.length > 0
         ? `${crisis.scope === "country" ? "Country" : "Regional"} crisis — ${crisis.countryIds.join(", ")}`
         : `${crisis.scope} crisis`;
-  const title = `${crisis.name} | A House Divided`;
+  const title = sitePageTitle(`${crisis.name}`);
   const description = truncate(crisis.description) || scopeLabel;
   const url = `${getSiteUrl()}/world/crises/${id}`;
 

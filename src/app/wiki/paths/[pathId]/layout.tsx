@@ -1,3 +1,4 @@
+import { sitePageTitle } from "@/lib/siteBrand";
 import { CDN_LOGO_URL } from "@/lib/images/staticCdnAssets";
 import type { Metadata } from "next";
 import { getLearningPathBySlug } from "@/lib/wiki/learningPaths";
@@ -20,7 +21,7 @@ export async function generateMetadata({
   const path = getLearningPathBySlug(pathId);
   if (!path) return {};
 
-  const title = `${path.title} | Learning Path | A House Divided`;
+  const title = sitePageTitle(`${path.title} | Learning Path`);
   const description =
     truncate(path.description) || `${path.title}: a curated guide for learning A House Divided.`;
   const url = `${getWikiSiteUrl()}/paths/${pathId}`;

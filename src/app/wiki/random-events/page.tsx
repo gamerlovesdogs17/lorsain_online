@@ -1,3 +1,4 @@
+import { sitePageTitle } from "@/lib/siteBrand";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
@@ -6,7 +7,7 @@ import { eventDefinitionsCollection } from "@/lib/db/repositories/eventDefinitio
 import type { Document } from "mongodb";
 
 export const metadata: Metadata = {
-  title: "Random events | wiki | A House Divided",
+  title: sitePageTitle("Random events | wiki"),
   description:
     "Every random event in A House Divided, browse hero images, eligibility, and how each event plays out.",
 };

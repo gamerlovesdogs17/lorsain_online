@@ -1,3 +1,4 @@
+import { sitePageTitle } from "@/lib/siteBrand";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { COUNTRY_CONFIGS, type CountryId } from "@/lib/constants/countries";
@@ -23,7 +24,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { code } = await params;
   const id = code.toUpperCase() as CountryId;
   const config = COUNTRY_CONFIGS[id];
-  if (!config) return { title: "Executive not found | A House Divided" };
+  if (!config) return { title: sitePageTitle("Executive not found") };
   // Runtime governmentType so a post-Stage-4 conversion shows the new
   // title ("White House" appearing after a country converts to presidential).
   const db = await getDb();
@@ -33,7 +34,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       ? "White House"
       : `${config.executiveTitle} & Government`;
   return {
-    title: `${title} | A House Divided`,
+    title: sitePageTitle(`${title}`),
     description: `${config.name} executive leadership and cabinet.`,
   };
 }

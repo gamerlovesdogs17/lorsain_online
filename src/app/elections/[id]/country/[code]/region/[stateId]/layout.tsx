@@ -1,3 +1,4 @@
+import { sitePageTitle } from "@/lib/siteBrand";
 import { electionRegionUrl } from "@/lib/urls";
 import { CDN_LOGO_URL } from "@/lib/images/staticCdnAssets";
 import type { Metadata } from "next";
@@ -59,7 +60,7 @@ export async function generateMetadata({
     { projection: { name: 1 } }
   );
   const regionName = state?.name ?? stateId;
-  const title = `${typeLabel} — ${regionName} | A House Divided`;
+  const title = sitePageTitle(`${typeLabel} — ${regionName}`);
   const description = `Regional results for the ${typeLabel.toLowerCase()} in ${regionName}, ${countryId} — county / district breakdown.`;
   const url = `${getSiteUrl()}${electionRegionUrl(id, code, stateId)}`;
 

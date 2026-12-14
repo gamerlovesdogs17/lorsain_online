@@ -1,3 +1,4 @@
+import { sitePageTitle } from "@/lib/siteBrand";
 import { CDN_LOGO_URL } from "@/lib/images/staticCdnAssets";
 import type { Metadata } from "next";
 import { getDb } from "@/lib/mongodb";
@@ -29,7 +30,7 @@ export async function generateMetadata({
   });
   if (!corp) return {};
 
-  const title = `${corp.name} | A House Divided`;
+  const title = sitePageTitle(`${corp.name}`);
   const description = `${corp.name}: ${corp.type} corporation in ${corp.countryId}. Financials, sectors, shares, and bonds.`;
   const url = `${getSiteUrl()}/corporation/${id}`;
   const image = corp.logoUrl || CDN_LOGO_URL;

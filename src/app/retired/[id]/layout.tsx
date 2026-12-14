@@ -1,3 +1,4 @@
+import { sitePageTitle } from "@/lib/siteBrand";
 import { CDN_LOGO_URL } from "@/lib/images/staticCdnAssets";
 import type { Metadata } from "next";
 import { ObjectId } from "mongodb";
@@ -30,7 +31,7 @@ export async function generateMetadata({
   if (!retired?.snapshot) return {};
 
   const s = retired.snapshot;
-  const title = `${s.name} (Retired) | A House Divided`;
+  const title = sitePageTitle(`${s.name} (Retired)`);
   const description =
     truncate(s.bio) ||
     `${s.name}${s.partyName ? ` · ${s.partyName}` : ""}${s.homeState ? ` · ${s.homeState}` : ""}. Career history and achievements.`;

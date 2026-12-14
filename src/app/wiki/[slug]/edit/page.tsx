@@ -1,3 +1,4 @@
+import { sitePageTitle } from "@/lib/siteBrand";
 import { redirect, notFound } from "next/navigation";
 import { getAuthUserWithCharacter } from "@/lib/auth";
 import { getDb } from "@/lib/mongodb";
@@ -12,7 +13,7 @@ interface EditPageProps {
 export async function generateMetadata({ params }: EditPageProps) {
   const { slug } = await params;
   return {
-    title: `Edit ${slug} | A House Divided`,
+    title: sitePageTitle(`Edit ${slug}`),
     description: "Edit wiki page",
   };
 }

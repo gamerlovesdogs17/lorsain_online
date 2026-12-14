@@ -1,3 +1,4 @@
+import { sitePageTitle } from "@/lib/siteBrand";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -65,7 +66,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     { projection: { name: 1 } }
   );
   if (!party || !state) return {};
-  const title = `${state.name} — ${party.name} Presidential Primary | A House Divided`;
+  const title = sitePageTitle(`${state.name} — ${party.name} Presidential Primary`);
   const description = `${state.name} results, delegate allocation, and projection for the ${party.name} presidential primary.`;
   const url = `${getSiteUrl()}/president/primary/${partyId}/state/${stateId}`;
   return {

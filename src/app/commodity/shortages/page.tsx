@@ -1,7 +1,8 @@
+import { sitePageTitle } from "@/lib/siteBrand";
 import RegionalShortagesClient from "./RegionalShortagesClient";
 
 export const metadata = {
-  title: "Regional Commodity Markets | A House Divided",
+  title: sitePageTitle("Regional Commodity Markets"),
   description: "Compare commodity demand, supply and prices across national and regional markets.",
 };
 

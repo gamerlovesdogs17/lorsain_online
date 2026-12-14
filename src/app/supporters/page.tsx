@@ -1,3 +1,4 @@
+import { sitePageTitle } from "@/lib/siteBrand";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getDb } from "@/lib/mongodb";
@@ -8,7 +9,7 @@ import { isPatreonActive } from "@/lib/db/types/patreon";
 import { usersCollection } from "@/lib/db/repositories/users";
 
 export const metadata: Metadata = publicPageMetadata({
-  title: "Supporter wall | A House Divided",
+  title: sitePageTitle("Supporter wall"),
   description:
     "The players whose support keeps A House Divided running. Thank you to every Supporter, Supporter+, and Champion member.",
   pathname: "/supporters",

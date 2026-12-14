@@ -1,9 +1,10 @@
+import { sitePageTitle } from "@/lib/siteBrand";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { publicPageMetadata } from "@/lib/siteMetadata";
 
 export const metadata: Metadata = publicPageMetadata({
-  title: "Privacy policy | A House Divided",
+  title: sitePageTitle("Privacy policy"),
   description:
     "Privacy Policy for A House Divided: how we collect, use, store, and protect account and gameplay data.",
   pathname: "/privacy",

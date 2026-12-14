@@ -1,3 +1,4 @@
+import { sitePageTitle } from "@/lib/siteBrand";
 import { CDN_LOGO_URL } from "@/lib/images/staticCdnAssets";
 import type { Metadata } from "next";
 import { getSiteUrl } from "@/lib/siteMetadata";
@@ -32,7 +33,7 @@ export async function generateMetadata({
   const office = getOfficeTypeConfig(countryId, positionId);
   const label = office?.label ?? positionId;
 
-  const title = `${label} — ${country.name} | A House Divided`;
+  const title = sitePageTitle(`${label} — ${country.name}`);
   const description = `Office of the ${label} in ${country.name}. Actions, nominations, and delegated authority.`;
   const url = `${getSiteUrl()}/country/${code}/executive/cabinet/${positionId}/office`;
 

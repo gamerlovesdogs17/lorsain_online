@@ -1,3 +1,4 @@
+import { sitePageTitle } from "@/lib/siteBrand";
 import type { Metadata } from "next";
 import { getDb } from "@/lib/mongodb";
 import { publicPageMetadata } from "@/lib/siteMetadata";
@@ -5,7 +6,7 @@ import { loadWorldAlignment } from "@/lib/alignment/queries/worldAlignment";
 import { ColdWarLedgerClient } from "./ColdWarLedgerClient";
 
 export const metadata: Metadata = publicPageMetadata({
-  title: "World alignment | A House Divided",
+  title: sitePageTitle("World alignment"),
   description:
     "See diplomatic influence across the world, from historical alliances to present-day centers of influence.",
   pathname: "/world/cold-war-ledger",

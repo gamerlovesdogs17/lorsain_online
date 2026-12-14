@@ -1,3 +1,4 @@
+import { sitePageTitle } from "@/lib/siteBrand";
 import { CDN_LOGO_URL } from "@/lib/images/staticCdnAssets";
 import type { Metadata } from "next";
 import { ObjectId } from "mongodb";
@@ -87,7 +88,7 @@ export async function generateMetadata({
     )
       ? `, ${election.state}`
       : "";
-  const title = `${year} ${typeLabel}${stateStr} | Wiki | A House Divided`;
+  const title = sitePageTitle(`${year} ${typeLabel}${stateStr} | Wiki`);
   const description = `Historical results, candidates, and analysis for the ${year} ${typeLabel.toLowerCase()}${stateStr}.`;
   const url = `${getWikiSiteUrl()}/elections/${id}`;
 

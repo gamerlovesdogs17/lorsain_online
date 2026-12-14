@@ -1,30 +1,28 @@
 import type { MetadataRoute } from "next";
+import { SITE_BRAND } from "@/lib/siteMetadata";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "A House Divided",
-    short_name: "AHD",
-    description: "Political simulation game — run for office, pass legislation, shape the nation.",
+    name: SITE_BRAND,
+    short_name: SITE_BRAND,
+    description: "Political simulation in the Republic of Terena.",
     start_url: "/dashboard",
     display: "standalone",
     background_color: "#0a0a0a",
-    theme_color: "#6366f1",
+    theme_color: "#0b111c",
     orientation: "portrait-primary",
     icons: [
-      // The install icon keeps the full 500px artwork. It lives in /public
-      // rather than app/icon.png so the favicon route stays a 7 KB thumbnail
-      // instead of shipping 177 KB of PNG on every page load.
       {
-        src: "/icons/icon-500.png",
-        sizes: "500x500",
+        src: "/brand/lorsain-mark-192.png",
+        sizes: "192x192",
         type: "image/png",
         purpose: "any",
       },
       {
-        src: "/icons/icon-500.png",
-        sizes: "500x500",
+        src: "/brand/lorsain-mark-512.png",
+        sizes: "512x512",
         type: "image/png",
-        purpose: "maskable",
+        purpose: "any",
       },
     ],
   };

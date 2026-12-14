@@ -1,3 +1,4 @@
+import { sitePageTitle } from "@/lib/siteBrand";
 import { CDN_LOGO_URL } from "@/lib/images/staticCdnAssets";
 import type { Metadata } from "next";
 import { COUNTRY_CONFIGS, getCountryConfig, type CountryId } from "@/lib/constants/countries";
@@ -22,7 +23,7 @@ export async function generateMetadata({
   if (!(await isCountryEnabledForPlayers(db, countryId))) return {};
   const country = getCountryConfig(countryId);
 
-  const title = `${country.name} Approval Ratings | A House Divided`;
+  const title = sitePageTitle(`${country.name} Approval Ratings`);
   const description = `Government and party approval ratings across ${country.name}, tracked every turn.`;
   const url = `${getSiteUrl()}/country/${code}/approval`;
 

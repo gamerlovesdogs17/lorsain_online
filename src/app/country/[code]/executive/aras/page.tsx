@@ -1,3 +1,4 @@
+import { sitePageTitle } from "@/lib/siteBrand";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -26,9 +27,9 @@ interface PageProps {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { code } = await params;
   const id = code.toUpperCase() as CountryId;
-  if (!countryHasFeature("ieUi", id)) return { title: "Áras Not Found | A House Divided" };
+  if (!countryHasFeature("ieUi", id)) return { title: sitePageTitle("Áras Not Found") };
   return {
-    title: "Áras an Uachtaráin | A House Divided",
+    title: sitePageTitle("Áras an Uachtaráin"),
     description:
       "Office of the President of Ireland — sitting holder and Council of State ex-officio members.",
   };

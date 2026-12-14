@@ -1,3 +1,4 @@
+import { SITE_BRAND } from "./siteBrand";
 import type { Metadata } from "next";
 import { CDN_LOGO_URL } from "@/lib/images/staticCdnAssets";
 import {
@@ -85,8 +86,7 @@ export function wikiPublicPageMetadata(opts: {
 }
 
 /** Player-facing product name (Lorsain 2.0 on AHD foundation). Engine/upstream license text stays AHD. */
-export const SITE_BRAND = "Lorsain";
-export const SITE_SUBTITLE = "Political simulation · Republic of Terena";
+export { SITE_BRAND, SITE_SUBTITLE } from "./siteBrand";
 
 /**
  * Default unfurl / search snippet (no em dash), with the playable countries
@@ -110,13 +110,12 @@ export function buildSiteDescription(world: MarketedWorld): string {
  */
 export const DEFAULT_SITE_DESCRIPTION = buildSiteDescription(fallbackMarketedWorld());
 
-// Served from the CDN (R2) so crawler unfurl fetches don't hit Railway egress.
 const OG_IMAGE_PATH = CDN_LOGO_URL;
 
 const ogImageBlock = {
   url: OG_IMAGE_PATH,
-  width: 256,
-  height: 256,
+  width: 512,
+  height: 512,
   alt: SITE_BRAND,
 } as const;
 

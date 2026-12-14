@@ -1,8 +1,9 @@
+import { sitePageTitle } from "@/lib/siteBrand";
 import type { Metadata } from "next";
 import { ForecastLeagueClient } from "./ForecastLeagueClient";
 
 export const metadata: Metadata = {
-  title: "Forecast league | A House Divided",
+  title: sitePageTitle("Forecast league"),
   description: "Score the election result against the whole field, for free.",
 };
 

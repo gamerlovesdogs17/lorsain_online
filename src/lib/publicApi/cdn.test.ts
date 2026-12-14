@@ -73,6 +73,7 @@ describe("buildCdnCatalog", () => {
     const { assets } = buildCdnCatalog();
 
     expect(assets.logo).toBe(configured(CDN_LOGO_URL));
+    expect(assets.logo).toBe("/brand/lorsain-mark-512.png");
     expect(assets.heroFallback).toBe(configured(CDN_HERO_LINCOLN_URL));
     expect(assets.loginHeroByEra).toEqual(
       Object.fromEntries(
@@ -81,7 +82,6 @@ describe("buildCdnCatalog", () => {
     );
     expect(assets.geoJson).toEqual(CDN_GEO);
     for (const url of [
-      assets.logo,
       assets.heroFallback,
       assets.scotusBuilding,
       assets.techTierPlaceholder,

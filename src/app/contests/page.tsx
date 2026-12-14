@@ -1,3 +1,4 @@
+import { sitePageTitle } from "@/lib/siteBrand";
 import { iterationLabel } from "@/lib/wiki/officeIteration";
 import Link from "next/link";
 import {
@@ -34,7 +35,7 @@ import { AnchorAmount, AnchorUnitNote } from "@/components/currency/AnchorUnit";
 import { pillClass } from "@/components/ui/selectedState";
 
 export const metadata: Metadata = publicPageMetadata({
-  title: "Contests | A House Divided",
+  title: sitePageTitle("Contests"),
   description:
     "Weekly contests across business, politics and government: company and wealth growth, comebacks, National Influence, public image, kingmaking, approval, legislation and party growth, plus the referral leaderboard.",
   pathname: "/contests",

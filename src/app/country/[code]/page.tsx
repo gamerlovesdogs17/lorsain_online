@@ -1,3 +1,4 @@
+import { sitePageTitle } from "@/lib/siteBrand";
 import { type Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getCountryAccess } from "@/lib/countryAccess";
@@ -27,7 +28,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   );
   const name = identity.name;
   return {
-    title: `${name} | A House Divided`,
+    title: sitePageTitle(`${name}`),
     description: config.tagline,
   };
 }

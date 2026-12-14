@@ -1,5 +1,6 @@
+import { sitePageTitle } from "@/lib/siteBrand";
 export const metadata = {
-  title: "National news | A House Divided",
+  title: sitePageTitle("National news"),
   description: "Political updates and news from across the nation",
 };
 

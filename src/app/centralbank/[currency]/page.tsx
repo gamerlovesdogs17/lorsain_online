@@ -1,3 +1,4 @@
+import { sitePageTitle } from "@/lib/siteBrand";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getDb } from "@/lib/mongodb";
@@ -21,10 +22,10 @@ interface PageProps {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { currency } = await params;
   const resolved = resolveCentralBankCurrency(currency);
-  if (!resolved) return { title: "Central bank not found | A House Divided" };
+  if (!resolved) return { title: sitePageTitle("Central bank not found") };
   const bankName = resolved.config.centralBank.name;
   return {
-    title: `${bankName} | A House Divided`,
+    title: sitePageTitle(`${bankName}`),
     description: `${bankName} - prime rate, credit rating scale, and monetary policy.`,
   };
 }

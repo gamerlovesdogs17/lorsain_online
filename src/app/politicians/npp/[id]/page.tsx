@@ -1,3 +1,4 @@
+import { sitePageTitle } from "@/lib/siteBrand";
 import { displayCanadianRegionCode } from "@/lib/countries/ca/regionCodes";
 import { CDN_LOGO_URL } from "@/lib/images/staticCdnAssets";
 import type { Metadata } from "next";
@@ -71,7 +72,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!npp) return {};
 
   const officeLabel = getOfficeLabel(npp.currentOffice);
-  const title = `${npp.name} | A House Divided`;
+  const title = sitePageTitle(`${npp.name}`);
   const description = `${officeLabel} · ${npp.party} · ${npp.homeState}${npp.countryId ? `, ${npp.countryId}` : ""}. Non-player politician.`;
   const url = `${getSiteUrl()}/politicians/npp/${id}`;
   const image = npp.avatarUrl || CDN_LOGO_URL;

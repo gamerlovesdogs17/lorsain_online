@@ -48,7 +48,7 @@ describe("country map country validation", () => {
 
   it("keeps runtime identity in metadata for a known country", async () => {
     const metadata = await generateMetadata({ params: Promise.resolve({ code: "us" }) });
-    expect(metadata.title).toBe("United States Map | A House Divided");
+    expect(metadata.title).toBe("United States Map | Lorsain");
     expect(resolveCountryIdentity).toHaveBeenCalled();
   });
 });

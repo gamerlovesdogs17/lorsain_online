@@ -3,6 +3,7 @@
  * sovereign bonds, and how interest rates connect a portfolio to the wider
  * economy. Rendered by InvestingGuidePage.
  */
+import { sitePageTitle } from "@/lib/siteBrand";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { publicPageMetadata } from "@/lib/siteMetadata";
@@ -23,7 +24,7 @@ import {
 const pct = (rate: number) => `${(rate * 100).toFixed(2).replace(/\.?0+$/, "")}%`;
 
 export const metadata: Metadata = publicPageMetadata({
-  title: "Investing guide | A House Divided",
+  title: sitePageTitle("Investing guide"),
   description:
     "How to invest in A House Divided: stocks, currency exchange, sovereign bonds, and how interest rates connect portfolios to the wider economy.",
   pathname: "/guides/investing",

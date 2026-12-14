@@ -1,3 +1,4 @@
+import { sitePageTitle } from "@/lib/siteBrand";
 import { displayCanadianRegionCode } from "@/lib/countries/ca/regionCodes";
 import Link from "next/link";
 import { Avatar } from "@/components/Avatar";
@@ -15,7 +16,7 @@ export async function generateMetadata({ params }: PageProps) {
   const data = await getLeadershipData(role);
   if (!data) return { title: "Not found" };
   return {
-    title: `${data.label} | Wiki | A House Divided`,
+    title: sitePageTitle(`${data.label} | Wiki`),
     description: `Current holder of ${data.label} in Congress`,
   };
 }

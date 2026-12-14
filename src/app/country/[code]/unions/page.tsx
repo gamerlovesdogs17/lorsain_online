@@ -1,3 +1,4 @@
+import { sitePageTitle } from "@/lib/siteBrand";
 import type { Metadata } from "next";
 import { COUNTRY_CONFIGS, type CountryId } from "@/lib/constants/countries";
 import { publicPageMetadata } from "@/lib/siteMetadata";
@@ -12,10 +13,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const id = code.toUpperCase() as CountryId;
   const config = COUNTRY_CONFIGS[id];
   if (!config) {
-    return { title: "Unions | A House Divided" };
+    return { title: sitePageTitle("Unions") };
   }
   return publicPageMetadata({
-    title: `Unions | ${config.name} | A House Divided`,
+    title: sitePageTitle(`Unions | ${config.name}`),
     description: `Labour unions in ${config.name}: leadership, membership, treasuries, and wage demands for every organized industry in A House Divided.`,
     pathname: `/country/${code}/unions`,
   });

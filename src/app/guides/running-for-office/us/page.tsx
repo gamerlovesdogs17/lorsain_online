@@ -1,3 +1,4 @@
+import { sitePageTitle } from "@/lib/siteBrand";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { publicPageMetadata } from "@/lib/siteMetadata";
@@ -10,7 +11,7 @@ import {
 } from "@/app/guides/_components/GuideBlocks";
 
 export const metadata: Metadata = publicPageMetadata({
-  title: "Running for office (US) | A House Divided",
+  title: sitePageTitle("Running for office (US)"),
   description:
     "How to run for US office in A House Divided: eligibility, primaries, campaign strategy, vote mechanics, and what actually wins elections.",
   pathname: "/guides/running-for-office/us",

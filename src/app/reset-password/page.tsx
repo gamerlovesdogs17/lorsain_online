@@ -1,10 +1,11 @@
+import { sitePageTitle } from "@/lib/siteBrand";
 import { Suspense } from "react";
 import { AccountFieldsNoticePage } from "@/components/auth/AccountFieldsNotice";
 import { getAccountFieldsMode } from "@/lib/auth/accountFields/mode";
 import ResetPasswordPageClient from "./ResetPasswordPageClient";
 
 export const metadata = {
-  title: "Reset password | A House Divided",
+  title: sitePageTitle("Reset password"),
 };
 
 // The switch is read per request, not frozen at build time.

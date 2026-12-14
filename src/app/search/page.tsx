@@ -1,8 +1,9 @@
+import { sitePageTitle } from "@/lib/siteBrand";
 import type { Metadata } from "next";
 import { SearchResultsClient } from "./SearchResultsClient";
 
 export const metadata: Metadata = {
-  title: "Search | A House Divided",
+  title: sitePageTitle("Search"),
   robots: { index: false, follow: true },
 };
 

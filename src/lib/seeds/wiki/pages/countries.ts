@@ -1,4 +1,5 @@
 import type { WikiSeedPage } from "../types";
+import { TER_WIKI_PAGES } from "@/lib/countries/ter/wiki/pages";
 import { usOverviewContent } from "@/lib/countries/us/wiki/overview";
 import { ukOverviewContent } from "@/lib/countries/uk/wiki/overview";
 import { deOverviewContent } from "@/lib/countries/de/wiki/deOverview";
@@ -13,6 +14,7 @@ import { backgroundCountriesContent } from "../content/backgroundCountries";
 import { caOverviewContent } from "@/lib/countries/ca/wiki/caOverview";
 
 export const countriesPages: readonly WikiSeedPage[] = [
+  ...TER_WIKI_PAGES,
   {
     slug: "us-overview",
     title: "United States",

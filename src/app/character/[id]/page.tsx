@@ -1,3 +1,4 @@
+import { sitePageTitle } from "@/lib/siteBrand";
 import { getProfileArticles } from "@/lib/news/queries/profileArticles";
 import { PublishedArticles } from "@/app/profile/components/PublishedArticles";
 import { displayCanadianRegionCode } from "@/lib/countries/ca/regionCodes";
@@ -117,7 +118,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   const officeLabel = getOfficeLabel(character.currentOffice, character.countryId);
   const locality = `${displayCanadianRegionCode(character.homeState)}, ${character.countryId}`;
-  const title = `${character.name} | A House Divided`;
+  const title = sitePageTitle(`${character.name}`);
   const description =
     truncate(character.bio) ||
     `${officeLabel} · ${character.party} · ${locality}. Career history, policies, and achievements.`;

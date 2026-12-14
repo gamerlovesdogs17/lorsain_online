@@ -1,3 +1,4 @@
+import { sitePageTitle } from "@/lib/siteBrand";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { CDN_LOGO_URL } from "@/lib/images/staticCdnAssets";
@@ -16,7 +17,7 @@ import { retiredCharactersCollection } from "@/lib/db/repositories/retiredCharac
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = publicPageMetadata({
-  title: "Maintenance | A House Divided",
+  title: sitePageTitle("Maintenance"),
   description:
     "A House Divided is temporarily unavailable while we perform maintenance. Check back shortly for updates to the live simulation.",
   pathname: "/maintenance",

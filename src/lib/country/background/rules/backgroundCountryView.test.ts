@@ -11,6 +11,23 @@ import {
 } from "./backgroundCountryView";
 
 describe("backgroundCountryRoute", () => {
+  it("allows only the registered reference map without opening gameplay subpages", () => {
+    expect(backgroundCountryRoute("/country/ter/map", "TER", true)).toEqual({ kind: "subpage" });
+    for (const path of [
+      "/country/ter/region/FDV",
+      "/country/ter/legislature",
+      "/country/ter/map/results",
+    ]) {
+      expect(backgroundCountryRoute(path, "TER", true)).toEqual({
+        kind: "redirect",
+        to: "/country/ter",
+      });
+    }
+    expect(backgroundCountryRoute("/country/ter/map", "TER")).toEqual({
+      kind: "redirect",
+      to: "/country/ter",
+    });
+  });
   it("renders the overview at the country root and for an unknown path", () => {
     expect(backgroundCountryRoute("/country/fr", "FR")).toEqual({ kind: "overview" });
     expect(backgroundCountryRoute("/country/fr/", "FR")).toEqual({ kind: "overview" });

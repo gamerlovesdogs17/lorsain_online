@@ -1,8 +1,9 @@
+import { sitePageTitle } from "@/lib/siteBrand";
 import type { Metadata } from "next";
 import { wikiPublicPageMetadata } from "@/lib/siteMetadata";
 
 export const metadata: Metadata = wikiPublicPageMetadata({
-  title: "Election history | Wiki | A House Divided",
+  title: sitePageTitle("Election history | Wiki"),
   description:
     "Historical election results across every country and level of office. Browse by year, type, or region.",
   pathname: "/wiki/elections",

@@ -1,3 +1,4 @@
+import { sitePageTitle } from "@/lib/siteBrand";
 import { regionUrl } from "@/lib/urls";
 import { CDN_LOGO_URL } from "@/lib/images/staticCdnAssets";
 import type { Metadata } from "next";
@@ -20,7 +21,7 @@ export async function generateMetadata({
   // Honour per-region label overrides so OG/SEO titles read "Reunification
   // Desire" in NIR instead of the generic "Independence Desire".
   const label = def?.regionDisplayNames?.[id.toUpperCase()] ?? def?.name ?? metricId;
-  const title = `${label} — ${id} | A House Divided`;
+  const title = sitePageTitle(`${label} — ${id}`);
   const description = def?.description ?? `${label} trend for ${id}, updated every turn.`;
   const url = `${getSiteUrl()}${regionUrl(code, id)}/metrics/${category}/${metricId}`;
 

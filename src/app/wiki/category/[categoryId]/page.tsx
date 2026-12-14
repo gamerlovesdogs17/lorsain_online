@@ -1,4 +1,5 @@
 // src/app/wiki/category/[categoryId]/page.tsx
+import { sitePageTitle } from "@/lib/siteBrand";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -15,7 +16,7 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
   const category = getCategoryBySlug(categoryId);
   if (!category) return { title: "Category not found", robots: { index: false, follow: false } };
   return wikiPublicPageMetadata({
-    title: `${category.name} | Wiki | A House Divided`,
+    title: sitePageTitle(`${category.name} | Wiki`),
     description: `${category.description}. Browse the official A House Divided wiki pages in this section.`,
     pathname: `/wiki/category/${category.slug}`,
   });

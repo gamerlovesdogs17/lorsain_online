@@ -1,3 +1,4 @@
+import { sitePageTitle } from "@/lib/siteBrand";
 import { SupplyDocketLink } from "@/components/budget/SupplyDocketLink";
 import { SupplyExpirationBanner } from "@/components/budget/SupplyExpirationBanner";
 import { NationalImpeachmentAction } from "@/components/legislation/NationalImpeachmentAction";
@@ -85,23 +86,23 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { code } = await params;
   const id = code.toUpperCase() as CountryId;
   const config = COUNTRY_CONFIGS[id];
-  if (!config) return { title: "Legislature not found | A House Divided" };
+  if (!config) return { title: sitePageTitle("Legislature not found") };
   if (countryHasFeature("bgUi", id)) {
     const { name, seats } = await bgLegislaturePresentation();
     return {
-      title: `${name} | A House Divided`,
+      title: sitePageTitle(`${name}`),
       description: `Bulgaria ${name}, ${seats} deputies`,
     };
   }
   if (countryHasFeature("ruUi", id)) {
     const { name, seats } = await ruLegislaturePresentation();
     return {
-      title: `${name} | A House Divided`,
+      title: sitePageTitle(`${name}`),
       description: `Russia ${name}, ${seats} lower-chamber seats`,
     };
   }
   return {
-    title: `${config.legislature.name} | A House Divided`,
+    title: sitePageTitle(`${config.legislature.name}`),
     description: `${config.name} ${config.legislature.name} — ${config.legislature.lowerChamber.seats} ${config.regionLabelPlural}`,
   };
 }

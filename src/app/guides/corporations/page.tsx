@@ -3,6 +3,7 @@
  * profit margins, commodities, sprawl, shares, bonds and political strategy.
  * Rendered by CorporationGuidePage.
  */
+import { sitePageTitle } from "@/lib/siteBrand";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { publicPageMetadata } from "@/lib/siteMetadata";
@@ -16,7 +17,7 @@ import {
 } from "@/app/guides/_components/GuideBlocks";
 
 export const metadata: Metadata = publicPageMetadata({
-  title: "Corporation guide | A House Divided",
+  title: sitePageTitle("Corporation guide"),
   description:
     "How to run a successful corporation in A House Divided: sector focus, profit margins, commodities, sprawl, shares, bonds, and political strategy.",
   pathname: "/guides/corporations",

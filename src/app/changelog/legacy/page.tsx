@@ -1,3 +1,4 @@
+import { sitePageTitle } from "@/lib/siteBrand";
 import fs from "fs";
 import { Metadata } from "next";
 import { LEGACY_PUBLIC_PATH } from "@/lib/changelog/paths";
@@ -6,7 +7,7 @@ import { parsePublicChangelog } from "../changelogUtils";
 import { LegacyChangelogClient } from "./LegacyChangelogClient";
 
 export const metadata: Metadata = publicPageMetadata({
-  title: "Legacy changelog | A House Divided",
+  title: sitePageTitle("Legacy changelog"),
   description:
     "Archived player-facing release notes for A House Divided before the v0.4.0 post-style feed.",
   pathname: "/changelog/legacy",

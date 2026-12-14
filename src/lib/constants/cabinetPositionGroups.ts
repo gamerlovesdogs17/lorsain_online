@@ -16,6 +16,7 @@ import { IE_CABINET_GROUPS } from "@/lib/countries/ie/institutionsFacts";
 import { RU_CABINET_GROUPS } from "@/lib/countries/ru/institutionsFacts";
 import { NG_CABINET_GROUPS } from "@/lib/countries/ng/institutionsFacts";
 import { CA_CABINET_GROUPS } from "@/lib/countries/ca/institutionsFacts";
+import { TER_CABINET_GROUPS } from "@/lib/countries/ter/cabinet/positions";
 
 export const GROUPS: Record<string, Record<string, CabinetGroup>> = {
   US: US_CABINET_GROUPS,
@@ -34,6 +35,7 @@ export const GROUPS: Record<string, Record<string, CabinetGroup>> = {
   CN: CN_CABINET_GROUPS,
   RU: RU_CABINET_GROUPS,
   NG: NG_CABINET_GROUPS,
+  TER: TER_CABINET_GROUPS,
 };
 
 export function getCabinetPositionGroup(countryId: string, positionId: string): CabinetGroup {

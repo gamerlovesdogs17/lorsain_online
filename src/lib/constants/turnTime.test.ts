@@ -30,6 +30,12 @@ describe("getStartingYearForPreset", () => {
     expect(isDraftSeedPreset("2023-default")).toBe(false);
   });
 
+  it("recognizes Terena's draft calendar without offering an unfinished preset", () => {
+    expect(getStartingYearForPreset("2028-default")).toBe(2028);
+    expect(isDraftSeedPreset("2028-default")).toBe(true);
+    expect(SEED_PRESET_IDS).not.toContain("2028-default");
+  });
+
   it("1991-default → 1991", () => {
     expect(getStartingYearForPreset("1991-default")).toBe(1991);
   });

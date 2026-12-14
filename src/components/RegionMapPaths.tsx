@@ -26,6 +26,7 @@ export interface RegionMapPathsProps {
   labels?: Record<string, string>;
   /** Region ids that should render a smaller label (tiny polygons). */
   smallLabelIds?: ReadonlySet<string>;
+  ariaLabel?: string;
 }
 
 interface Shape {
@@ -84,6 +85,7 @@ export function RegionMapPaths({
   onRegionClick,
   labels,
   smallLabelIds,
+  ariaLabel,
 }: RegionMapPathsProps) {
   const [hovered, setHovered] = useState<string | null>(null);
   const [tooltipContent, setTooltipContent] = useState<string[]>([]);
@@ -178,6 +180,7 @@ export function RegionMapPaths({
       <svg
         viewBox={`0 0 ${width} ${height}`}
         className="w-full h-full max-w-full max-h-full object-contain"
+        aria-label={ariaLabel}
       >
         {shapes.map(({ id, pathD }) => {
           const data = regionData[id];
@@ -207,7 +210,18 @@ export function RegionMapPaths({
               }}
               onMouseMove={handleMouseMove}
               onClick={() => hasData && onRegionClick?.(id)}
-            />
+              role={hasData && onRegionClick ? "button" : undefined}
+              tabIndex={hasData && onRegionClick ? 0 : undefined}
+              aria-label={data?.label ?? id}
+              onKeyDown={(event) => {
+                if (hasData && onRegionClick && (event.key === "Enter" || event.key === " ")) {
+                  event.preventDefault();
+                  onRegionClick(id);
+                }
+              }}
+            >
+              <title>{data?.label ?? id}</title>
+            </path>
           );
         })}
         {shapes.map(({ id, centroid }) => {

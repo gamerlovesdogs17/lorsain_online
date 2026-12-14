@@ -1,3 +1,4 @@
+import { sitePageTitle } from "@/lib/siteBrand";
 import type { Metadata } from "next";
 import { COUNTRY_CONFIGS, type CountryId } from "@/lib/constants/countries";
 import { isCountryId } from "@/lib/country/countryIds";
@@ -14,10 +15,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const id = code.toUpperCase() as CountryId;
   const config = COUNTRY_CONFIGS[id];
   if (!config) {
-    return { title: "Economic outlook | A House Divided" };
+    return { title: sitePageTitle("Economic outlook") };
   }
   return publicPageMetadata({
-    title: `Economic Outlook | ${config.name} | A House Divided`,
+    title: sitePageTitle(`Economic Outlook | ${config.name}`),
     description: `GDP, growth, inflation, prime rate, credit standing, and the national sector mix for ${config.name} in A House Divided, with growth and inflation updated every half hour.`,
     pathname: `/country/${code}/economy`,
   });

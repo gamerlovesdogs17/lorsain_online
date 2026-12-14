@@ -1,3 +1,4 @@
+import { sitePageTitle } from "@/lib/siteBrand";
 import { CDN_LOGO_URL } from "@/lib/images/staticCdnAssets";
 import type { Metadata } from "next";
 import BackButton from "@/components/BackButton";
@@ -18,7 +19,7 @@ export async function generateMetadata({
   if (!COMMODITY_TYPES.includes(commodity)) return {};
 
   const label = COMMODITY_LABELS[commodity] ?? commodity;
-  const title = `${label} Market | A House Divided`;
+  const title = sitePageTitle(`${label} Market`);
   const description = `Live ${label.toLowerCase()} prices, production, consumption, and trade flows across all countries.`;
   const url = `${getSiteUrl()}/commodity/${type}`;
 

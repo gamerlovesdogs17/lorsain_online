@@ -1,3 +1,4 @@
+import { sitePageTitle } from "@/lib/siteBrand";
 import { CDN_LOGO_URL } from "@/lib/images/staticCdnAssets";
 import type { Metadata } from "next";
 import { getSiteUrl } from "@/lib/siteMetadata";
@@ -23,7 +24,7 @@ export async function generateMetadata({
   const country = getCountryConfig(countryId);
 
   const ccy = currency.toUpperCase();
-  const title = `${ccy} Exchange — ${country.name} | A House Divided`;
+  const title = sitePageTitle(`${ccy} Exchange — ${country.name}`);
   const description = `Real-time ${ccy} exchange rates, order book, and trade history on the ${country.name} forex market.`;
   const url = `${getSiteUrl()}/country/${code}/forex/${currency}`;
 

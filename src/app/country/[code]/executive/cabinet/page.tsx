@@ -1,3 +1,4 @@
+import { sitePageTitle } from "@/lib/siteBrand";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { COUNTRY_CONFIGS, type CountryId } from "@/lib/constants/countries";
@@ -13,9 +14,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { code } = await params;
   const id = code.toUpperCase() as CountryId;
   const config = COUNTRY_CONFIGS[id];
-  if (!config) return { title: "Cabinet not found | A House Divided" };
+  if (!config) return { title: sitePageTitle("Cabinet not found") };
   return {
-    title: `Cabinet | ${config.name} | A House Divided`,
+    title: sitePageTitle(`Cabinet | ${config.name}`),
     description: `${config.name} cabinet positions and appointments.`,
   };
 }

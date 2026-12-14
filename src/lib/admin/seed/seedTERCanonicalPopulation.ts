@@ -1,0 +1,236 @@
+/**
+ * Canonical Terena politicians populate the existing NPP and office collections.
+ * The seed only fills missing opening records in an empty draft world.
+ */
+import { createHash } from "node:crypto";
+import { ObjectId, type Db } from "mongodb";
+import type { NPP } from "@/lib/db/types/npp";
+import type { ElectedOfficial } from "@/lib/db/types/officials";
+import type { CabinetMember } from "@/lib/db/types/cabinet";
+import { nppsCollection } from "@/lib/db/repositories/npps";
+import { electedOfficialsCollection } from "@/lib/db/repositories/electedOfficials";
+import { cabinetMembersCollection } from "@/lib/db/repositories/cabinetMembers";
+import { politicalPartiesCollection } from "@/lib/db/repositories/politicalParties";
+import { charactersCollection } from "@/lib/db/repositories/characters";
+import { gameStateCollection } from "@/lib/db/repositories/gameState";
+import { reserveSequentialIds } from "@/lib/db/sequentialId";
+import { NPP_ECONOMY_DEFAULTS } from "@/lib/npp/economyDefaults";
+import { generateDefaultPersonality } from "@/lib/npp/seedHistorical";
+import canonParties from "@/lib/countries/ter/data/terena_parties.json";
+import scenario from "@/lib/countries/ter/data/scenario_terena_2028.json";
+import portraitAtlas from "@/lib/countries/ter/data/portraitAtlas.json";
+
+export function terenaOpeningId(kind: string, canonicalId: string): ObjectId {
+  return new ObjectId(
+    createHash("sha256")
+      .update(`lorsain:TER:2028:${kind}:${canonicalId}`)
+      .digest("hex")
+      .slice(0, 24)
+  );
+}
+
+export async function seedTERCanonicalPopulation(
+  db: Db,
+  options: {
+    now: Date;
+    makePersonality?: typeof generateDefaultPersonality;
+  }
+) {
+  const state = await gameStateCollection(db).findOne(
+    { _id: "current" },
+    { projection: { preset: 1, currentTurn: 1 } }
+  );
+  if (
+    state?.preset !== "2028-default" ||
+    !Number.isSafeInteger(state.currentTurn) ||
+    state.currentTurn < 0 ||
+    state.currentTurn > 1 ||
+    (await charactersCollection(db).countDocuments()) !== 0
+  )
+    throw new Error("Canonical population seed requires an empty opening 2028 draft world");
+  const { loadTerenaStartingPopulation } = await import("@/lib/countries/ter/startingPopulation");
+  const plan = await loadTerenaStartingPopulation();
+  if (!Number.isFinite(options.now.getTime()))
+    throw new Error("Opening seed timestamp must be valid");
+  const expectedPeople = new Map(
+    plan.people.map((person) => [terenaOpeningId("npp", person.id).toHexString(), person])
+  );
+  const peopleIds = [...expectedPeople.keys()].map((id) => new ObjectId(id));
+  const [parties, existingPeople, existingOfficials, existingCabinet] = await Promise.all([
+    politicalPartiesCollection(db)
+      .find({ countryId: "TER" }, { projection: { _id: 1, name: 1, sequentialId: 1 } })
+      .toArray(),
+    nppsCollection(db)
+      .find(
+        { $or: [{ countryId: "TER" }, { _id: { $in: peopleIds } }] },
+        { projection: { _id: 1, name: 1, countryId: 1 } }
+      )
+      .toArray(),
+    electedOfficialsCollection(db)
+      .find({ countryId: "TER" }, { projection: { _id: 1 } })
+      .toArray(),
+    cabinetMembersCollection(db)
+      .find({ countryId: "TER" }, { projection: { _id: 1 } })
+      .toArray(),
+  ]);
+  const partyIds = new Map(
+    canonParties.parties
+      .filter((p) => p.organization_type === "membership_party")
+      .map((p) => {
+        const matches = parties.filter((row) => row.name === p.name);
+        const native = matches[0];
+        if (!native) throw new Error(`Missing native party: ${p.name}`);
+        if (
+          matches.length !== 1 ||
+          !Number.isSafeInteger(native.sequentialId) ||
+          native.sequentialId < 1
+        )
+          throw new Error(`Invalid native party identity: ${p.name}`);
+        return [p.id, String(native.sequentialId)];
+      })
+  );
+  if (new Set(partyIds.values()).size !== partyIds.size)
+    throw new Error("Native party identifiers must be distinct");
+  const expectedOffices = new Set(
+    plan.offices.map((office) =>
+      terenaOpeningId("official", `${office.type}:${office.personId}`).toHexString()
+    )
+  );
+  const expectedCabinet = new Set(
+    plan.ministries.map((seat) => terenaOpeningId("cabinet", seat.positionId).toHexString())
+  );
+  if (
+    existingPeople.some(
+      (person) =>
+        person.countryId !== "TER" ||
+        expectedPeople.get(person._id.toHexString())?.name !== person.name
+    ) ||
+    existingOfficials.some((office) => !expectedOffices.has(office._id.toHexString())) ||
+    existingCabinet.some((seat) => !expectedCabinet.has(seat._id.toHexString()))
+  )
+    throw new Error("Draft world contains unrelated political records");
+  const existingIds = new Set(existingPeople.map((person) => person._id.toHexString()));
+  const missing = plan.people.filter(
+    (person) => !existingIds.has(terenaOpeningId("npp", person.id).toHexString())
+  );
+  const sequence = await reserveSequentialIds(db, "npp", missing.length);
+  const now = options.now;
+  const personality = options.makePersonality ?? generateDefaultPersonality;
+  const portraits = new Map(
+    portraitAtlas.portraits.map((portrait) => [portrait.id, portrait.path])
+  );
+  const docs: NPP[] = missing.map((person, index) => {
+    const office = plan.offices.find((row) => row.personId === person.id);
+    const minister = plan.ministries.find((row) => row.personId === person.id);
+    const currentOffice =
+      office?.type === "president"
+        ? { type: "president" }
+        : office
+          ? {
+              type: office.type,
+              state: office.provinceId,
+              ...(office.constituencyId
+                ? { seatsHeld: 1, constituencyId: office.constituencyId }
+                : {}),
+            }
+          : minister
+            ? { type: "parliamentaryCabinet", positionId: minister.positionId }
+            : null;
+    return {
+      _id: terenaOpeningId("npp", person.id),
+      sequentialId: sequence[index],
+      countryId: "TER",
+      name: person.name,
+      ...(portraits.has(person.id) ? { avatarUrl: portraits.get(person.id) } : {}),
+      birthYear: person.birthYear,
+      gender: person.sex === "F" ? "female" : "male",
+      homeState: person.home_province_id,
+      policies: person.nativePolicies,
+      party:
+        person.party_id && person.party_id !== "PARTY_IND"
+          ? partyIds.get(person.party_id)!
+          : "independent",
+      currentOffice,
+      ...(office ? { seededForOfficeType: office.type } : {}),
+      ...(person.id === plan.presidentId ? { executiveTermsServed: { TER: 2 } } : {}),
+      politicalInfluence: 10,
+      favorability: 50,
+      personality: { ...personality(), ...person.nativePersonality },
+      ...NPP_ECONOMY_DEFAULTS,
+      generatedAt: now,
+      retiredAt: null,
+      createdAt: now,
+      updatedAt: now,
+    };
+  });
+  if (docs.length)
+    await nppsCollection(db).bulkWrite(
+      docs.map((doc) => ({
+        updateOne: { filter: { _id: doc._id }, update: { $setOnInsert: doc }, upsert: true },
+      }))
+    );
+  const officialDocs: ElectedOfficial[] = plan.offices.map((office) => {
+    const person = expectedPeople.get(terenaOpeningId("npp", office.personId).toHexString())!;
+    return {
+      _id: terenaOpeningId("official", `${office.type}:${office.personId}`),
+      countryId: "TER",
+      officeType: office.type,
+      state: office.type === "president" ? "TER" : office.provinceId,
+      ...(office.constituencyId
+        ? {
+            constituencyId: office.constituencyId,
+            seatsHeld: 1,
+            electedAt: new Date(scenario.assembly.election_date),
+            termEnds: new Date(scenario.assembly.term_end),
+          }
+        : { termEnds: new Date(scenario.presidential_election.regular_term_begins) }),
+      characterId: null,
+      characterName: person.name,
+      isNPP: true,
+      nppId: terenaOpeningId("npp", person.id),
+      party:
+        person.party_id && person.party_id !== "PARTY_IND"
+          ? partyIds.get(person.party_id)!
+          : "independent",
+      isAppointment: false,
+      createdAt: now,
+      updatedAt: now,
+    };
+  });
+  await electedOfficialsCollection(db).bulkWrite(
+    officialDocs.map((doc) => ({
+      updateOne: { filter: { _id: doc._id }, update: { $setOnInsert: doc }, upsert: true },
+    }))
+  );
+  const cabinetDocs: CabinetMember[] = plan.ministries.map((seat) => {
+    const person = expectedPeople.get(terenaOpeningId("npp", seat.personId).toHexString())!;
+    return {
+      _id: terenaOpeningId("cabinet", seat.positionId),
+      countryId: "TER",
+      positionId: seat.positionId,
+      characterId: null,
+      characterName: person.name,
+      isNPP: true,
+      nppId: terenaOpeningId("npp", person.id),
+      party: person.party_id ? partyIds.get(person.party_id) : "independent",
+      appointedByPresidentId: terenaOpeningId("npp", plan.presidentId),
+      appointedByCharacterId: null,
+      appointedAt: now,
+      confirmedAt: now,
+      createdAt: now,
+      updatedAt: now,
+    };
+  });
+  await cabinetMembersCollection(db).bulkWrite(
+    cabinetDocs.map((doc) => ({
+      updateOne: { filter: { _id: doc._id }, update: { $setOnInsert: doc }, upsert: true },
+    }))
+  );
+  return {
+    nppsCreated: docs.length,
+    assemblySeats: plan.assemblySeats,
+    nationalOffices: officialDocs.length,
+    ministries: cabinetDocs.length,
+    pendingRoles: plan.pendingRoles.length,
+  };
+}

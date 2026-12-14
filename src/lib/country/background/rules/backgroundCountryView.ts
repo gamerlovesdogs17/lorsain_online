@@ -24,20 +24,21 @@ export type BackgroundCountryRoute =
 
 /**
  * What a request for a background country's page renders: the overview, a
- * sub-page that still works for it, or a redirect to the overview. Every
- * full-simulation sub-page (legislature, map, regions, parties, elections, ...)
- * routes to the overview. An unknown path reads as the overview, so the page
- * never falls through to a full-simulation view.
+ * sub-page that still works for it, or a redirect to the overview. A registered
+ * reference atlas can render without a live simulation. Gameplay sub-pages
+ * route to the overview; an unknown path never opens a full-simulation view.
  */
 export function backgroundCountryRoute(
   pathname: string | null | undefined,
-  code: string
+  code: string,
+  referenceAtlasAvailable = false
 ): BackgroundCountryRoute {
   const base = `/country/${code.toLowerCase()}`;
   const path = (pathname ?? "").toLowerCase().replace(/\/+$/, "");
   if (!path.startsWith(`${base}/`)) return { kind: "overview" };
   const subpage = path.slice(base.length + 1).split("/")[0];
-  return BACKGROUND_COUNTRY_SUBPAGES.includes(subpage)
+  return BACKGROUND_COUNTRY_SUBPAGES.includes(subpage) ||
+    (referenceAtlasAvailable && path === `${base}/map`)
     ? { kind: "subpage" }
     : { kind: "redirect", to: base };
 }

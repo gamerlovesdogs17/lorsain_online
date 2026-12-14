@@ -1,3 +1,4 @@
+import { sitePageTitle } from "@/lib/siteBrand";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -43,7 +44,7 @@ export async function generateMetadata({ params }: WikiPageProps): Promise<Metad
   if (!page && !generatedDefinition)
     return { title: "Not found", robots: { index: false, follow: false } };
   if (!page && generatedDefinition) {
-    const title = `${generatedDefinition.title} | Game Wiki | A House Divided`;
+    const title = sitePageTitle(`${generatedDefinition.title} | Game Wiki`);
     const description = generatedDefinition.description;
     const canonical = getWikiCanonicalUrl(`/wiki/${slug}`);
     return {
@@ -65,7 +66,7 @@ export async function generateMetadata({ params }: WikiPageProps): Promise<Metad
     };
   }
   if (!page) return { title: "Not found", robots: { index: false, follow: false } };
-  const title = `${page.title} | Game Wiki | A House Divided`;
+  const title = sitePageTitle(`${page.title} | Game Wiki`);
   const description = page.description;
   const canonical = getWikiCanonicalUrl(`/wiki/${slug}`);
   // Incomplete community pages stay out of search until the owner adds enough

@@ -46,7 +46,7 @@ export function seedPresetsFrom(first: SeedPresetId): SeedPresetId[] {
  * incomplete future preset there would make it look production-ready and could
  * quietly seed older data into a new world.
  */
-export const DRAFT_SEED_PRESET_IDS = [] as const;
+export const DRAFT_SEED_PRESET_IDS = ["2028-default"] as const;
 
 export type DraftSeedPresetId = (typeof DRAFT_SEED_PRESET_IDS)[number];
 
@@ -77,6 +77,7 @@ export function getStartingYearForPreset(presetId: string): number {
   if (presetId === "2007-default") return 2007;
   if (presetId === "2023-default") return 2023;
   if (presetId === "2027-default") return 2027;
+  if (presetId === "2028-default") return 2028;
   // 2019-default and any unknown / empty / "no-parties" variants default to 2019.
   return STARTING_YEAR;
 }

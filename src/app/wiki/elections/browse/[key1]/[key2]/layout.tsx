@@ -1,3 +1,4 @@
+import { sitePageTitle } from "@/lib/siteBrand";
 import { CDN_LOGO_URL } from "@/lib/images/staticCdnAssets";
 import type { Metadata } from "next";
 import { getWikiSiteUrl } from "@/lib/siteMetadata";
@@ -37,11 +38,11 @@ export async function generateMetadata({
 
   if (isYearKey(key1)) {
     const typeLabel = TYPE_LABELS[key2] ?? formatElectionTypeLabel(key2);
-    title = `${key1} ${typeLabel} Elections | Wiki | A House Divided`;
+    title = sitePageTitle(`${key1} ${typeLabel} Elections | Wiki`);
     description = `${typeLabel} election results from ${key1}. Historical outcomes, candidates, and margins.`;
   } else {
     const typeLabel = TYPE_LABELS[key2] ?? formatElectionTypeLabel(key2);
-    title = `${key1} ${typeLabel} Elections | A House Divided`;
+    title = sitePageTitle(`${key1} ${typeLabel} Elections`);
     description = `${typeLabel} election history for ${key1}. Cycles, winners, and results.`;
   }
 

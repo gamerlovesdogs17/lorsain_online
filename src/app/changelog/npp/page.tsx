@@ -1,3 +1,4 @@
+import { sitePageTitle } from "@/lib/siteBrand";
 import fs from "fs";
 import Link from "next/link";
 import { Metadata } from "next";
@@ -8,7 +9,7 @@ import { HeroStatsStrip } from "@/components/ui";
 import { ChangelogMarkdown } from "../components/ChangelogMarkdown";
 
 export const metadata: Metadata = publicPageMetadata({
-  title: "NPP engine changelog | A House Divided",
+  title: sitePageTitle("NPP engine changelog"),
   description:
     "Version history and roadmap for the non-player politician engine in A House Divided: elections, governing, legislation and companies.",
   pathname: "/changelog/npp",

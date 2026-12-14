@@ -1,3 +1,4 @@
+import { sitePageTitle } from "@/lib/siteBrand";
 import type { Metadata } from "next";
 import { publicPageMetadata } from "@/lib/siteMetadata";
 import { OPERATING_SECTOR_TYPES } from "@/lib/constants/corporations";
@@ -9,7 +10,7 @@ import {
 import { getMarketedWorldSafe } from "@/lib/marketing/marketedWorldServer";
 
 export const metadata: Metadata = publicPageMetadata({
-  title: "FAQ | A House Divided",
+  title: sitePageTitle("FAQ"),
   description:
     "Frequently asked questions about A House Divided: gameplay, accounts, elections, corporations, investing, and technical support.",
   pathname: "/faq",

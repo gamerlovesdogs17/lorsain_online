@@ -1,3 +1,4 @@
+import { sitePageTitle } from "@/lib/siteBrand";
 import type { Metadata } from "next";
 import { getDb } from "@/lib/mongodb";
 import { publicPageMetadata } from "@/lib/siteMetadata";
@@ -5,7 +6,7 @@ import { loadWorldTradeLedger } from "@/lib/trade/queries/loadWorldTradeLedger";
 import WorldTradeClient from "./WorldTradeClient";
 
 export const metadata: Metadata = publicPageMetadata({
-  title: "World trade ledger | A House Divided",
+  title: sitePageTitle("World trade ledger"),
   description:
     "Balance of trade between nations — surplus and deficit by country, commodity, and pair across the shared simulation.",
   pathname: "/world/trade",

@@ -1,3 +1,4 @@
+import { sitePageTitle } from "@/lib/siteBrand";
 import { CDN_LOGO_URL } from "@/lib/images/staticCdnAssets";
 import type { Metadata } from "next";
 import { ObjectId } from "mongodb";
@@ -37,7 +38,7 @@ export async function generateMetadata({
   }
   if (!imp) return {};
 
-  const title = `${imp.name}${imp.royalHouse ? `, House of ${imp.royalHouse}` : ""} | A House Divided`;
+  const title = sitePageTitle(`${imp.name}${imp.royalHouse ? `, House of ${imp.royalHouse}` : ""}`);
   const description =
     truncate(imp.bio) ||
     `${imp.name}${imp.royalHouse ? ` of the House of ${imp.royalHouse}` : ""} · ${imp.countryId}. Imperial profile.`;

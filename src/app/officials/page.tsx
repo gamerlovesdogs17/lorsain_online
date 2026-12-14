@@ -1,3 +1,4 @@
+import { sitePageTitle } from "@/lib/siteBrand";
 import type { Metadata } from "next";
 import { getAuthUserWithCharacter } from "@/lib/auth";
 import { getDb } from "@/lib/mongodb";
@@ -12,7 +13,7 @@ import { electedOfficialsCollection } from "@/lib/db/repositories/electedOfficia
 
 export const metadata: Metadata = {
   ...publicPageMetadata({
-    title: "Officials & vacancies | A House Divided",
+    title: sitePageTitle("Officials & vacancies"),
     description:
       "Browse current player and NPC elected officials across the simulation and find vacant offices you can run for in the next election cycle.",
     pathname: "/officials",

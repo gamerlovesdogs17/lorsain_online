@@ -1,3 +1,4 @@
+import { sitePageTitle } from "@/lib/siteBrand";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { wikiPublicPageMetadata } from "@/lib/siteMetadata";
@@ -12,7 +13,7 @@ import { getVisibleLearningPaths } from "@/lib/wiki/learningPaths";
 import { getAuthUser } from "@/lib/auth";
 
 export const metadata: Metadata = wikiPublicPageMetadata({
-  title: "Wiki | A House Divided",
+  title: sitePageTitle("Wiki"),
   description:
     "Official wiki for A House Divided: onboarding, elections, legislation, parties, corporations, forex, and country-specific systems across the playable world.",
   pathname: "/wiki",

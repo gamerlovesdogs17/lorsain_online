@@ -1,3 +1,4 @@
+import { sitePageTitle } from "@/lib/siteBrand";
 import { CDN_LOGO_URL } from "@/lib/images/staticCdnAssets";
 import type { Metadata } from "next";
 import { ObjectId } from "mongodb";
@@ -27,7 +28,7 @@ export async function generateMetadata({
   if (!nomination) return {};
 
   const positionName = `Supreme Court Seat #${nomination.seatNumber}`;
-  const title = `${nomination.nomineeName} — ${positionName} nomination | A House Divided`;
+  const title = sitePageTitle(`${nomination.nomineeName} — ${positionName} nomination`);
   const description = `Supreme Court nomination of ${nomination.nomineeName}${nomination.nomineeParty ? ` (${nomination.nomineeParty})` : ""} for ${positionName}. Status: ${nomination.status}.`;
   const url = `${getSiteUrl()}/congress/scotus-nominations/${id}`;
 

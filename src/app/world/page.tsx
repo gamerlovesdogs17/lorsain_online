@@ -1,3 +1,4 @@
+import { sitePageTitle } from "@/lib/siteBrand";
 import { Metadata } from "next";
 import type { CountryId, CountryStatus } from "@/lib/constants/countries";
 import { getAllCountryAccess } from "@/lib/countryAccess";
@@ -16,7 +17,7 @@ import WorldClient from "./WorldClient";
 import { DEFAULT_SEED_PRESET } from "@/lib/constants/seedPreset";
 
 export const metadata: Metadata = publicPageMetadata({
-  title: "World | A House Divided",
+  title: sitePageTitle("World"),
   description:
     "Choose a country to play in the US, UK, Soviet Union, or East Germany. Each country has its own political system, elections, legislature, and economic layer tied to the shared hourly simulation.",
   pathname: "/world",

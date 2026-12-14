@@ -1,3 +1,4 @@
+import { sitePageTitle } from "@/lib/siteBrand";
 import { SupplyDocketLink } from "@/components/budget/SupplyDocketLink";
 import { resolveAppropriationsStartTurn } from "@/lib/appropriations/runtimeFlag";
 import type { Metadata } from "next";
@@ -19,10 +20,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const id = code.toUpperCase() as CountryId;
   const config = COUNTRY_CONFIGS[id];
   if (!config) {
-    return { title: "National budget | A House Divided" };
+    return { title: sitePageTitle("National budget") };
   }
   return publicPageMetadata({
-    title: `National Budget | ${config.name} | A House Divided`,
+    title: sitePageTitle(`National Budget | ${config.name}`),
     description: `National revenue, spending, and fiscal indicators for ${config.name} in A House Divided, updated as the hourly simulation advances.`,
     pathname: `/country/${code}/budget`,
   });

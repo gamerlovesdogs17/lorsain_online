@@ -1,3 +1,4 @@
+import { sitePageTitle } from "@/lib/siteBrand";
 import { regionUrl } from "@/lib/urls";
 import { CDN_LOGO_URL } from "@/lib/images/staticCdnAssets";
 import type { Metadata } from "next";
@@ -46,7 +47,7 @@ export async function generateMetadata({
   );
   const regionName = state?.name ?? regionId;
 
-  const title = `${party.name} in ${regionName} | A House Divided`;
+  const title = sitePageTitle(`${party.name} in ${regionName}`);
   const { name: countryName } = await resolveCountryIdentity(db, countryId);
   const description = `${party.abbreviation ? `${party.abbreviation} · ` : ""}${party.name} in ${regionName}, ${countryName}. Regional support, candidates, and turnout.`;
   const url = `${getSiteUrl()}${regionUrl(code, regionId)}/party/${partyId}`;

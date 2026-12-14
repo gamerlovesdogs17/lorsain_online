@@ -18,8 +18,8 @@
         "label": "President",
         "labelPlural": "Presidents",
         "isExecutive": true,
-        "isHeadOfState": true,
-        "isSubNational": false
+        "isSubNational": false,
+        "isHeadOfState": true
       },
       {
         "key": "terAssembly",
@@ -38,6 +38,5 @@
       }
     ],
     "lowerElectionSystem": { "snapElectionsAllowed": false }
-  },
-  "eraOverrides": {}
+  }
 }

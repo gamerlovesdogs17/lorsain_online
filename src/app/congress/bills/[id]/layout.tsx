@@ -1,3 +1,4 @@
+import { sitePageTitle } from "@/lib/siteBrand";
 import { CDN_LOGO_URL } from "@/lib/images/staticCdnAssets";
 import type { Metadata } from "next";
 import { ObjectId } from "mongodb";
@@ -25,7 +26,7 @@ export async function generateMetadata({
   );
   if (!bill) return {};
 
-  const title = `${bill.title} | A House Divided`;
+  const title = sitePageTitle(`${bill.title}`);
   const description = bill.summary
     ? bill.summary.slice(0, 200)
     : `Sponsored by ${bill.sponsorName}. Status: ${bill.status}.`;

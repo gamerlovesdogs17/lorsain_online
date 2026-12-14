@@ -19,6 +19,8 @@ import { backgroundCountryRoute } from "@/lib/country/background/rules/backgroun
 import { loadBackgroundCountryView } from "@/lib/country/background/loadBackgroundCountryView";
 import { STARTING_YEAR } from "@/lib/constants/calendar";
 import { BackgroundCountryOverview } from "./BackgroundCountryOverview";
+import { hasReferenceAtlas } from "@/lib/maps/referenceAtlases";
+import { getTranslations } from "next-intl/server";
 
 interface Props {
   params: Promise<{ code: string }>;
@@ -86,12 +88,13 @@ export default async function CountryLayout({ params, children }: Props) {
   // are told a decision is waiting on them.
   const peacetime = peace ? <PeaceBanner notice={peace} countryName={name} /> : null;
 
-  // A background country has no regions, legislature, parties or politicians,
-  // so the full overview and its sub-pages have nothing to show. It gets one
-  // aggregate overview; every sub-page except the currency market redirects
-  // to it. Admins see the same page: there is nothing else.
+  // Reference atlases need no live simulation; gameplay pages do.
   if (tier === "background") {
-    const route = backgroundCountryRoute((await headers()).get("x-pathname"), countryId);
+    const route = backgroundCountryRoute(
+      (await headers()).get("x-pathname"),
+      countryId,
+      hasReferenceAtlas(countryId)
+    );
     if (route.kind === "redirect") redirect(route.to);
     if (route.kind === "subpage") {
       return (
@@ -110,6 +113,11 @@ export default async function CountryLayout({ params, children }: Props) {
         <BackgroundCountryOverview
           view={view}
           name={name}
+          atlasLinkLabel={
+            hasReferenceAtlas(countryId)
+              ? (await getTranslations("elections.geographyAtlas"))("openAtlas")
+              : undefined
+          }
           startingYear={gameState?.startingYear ?? STARTING_YEAR}
           clock={{
             preIterationActive: gameState?.preIteration?.active,

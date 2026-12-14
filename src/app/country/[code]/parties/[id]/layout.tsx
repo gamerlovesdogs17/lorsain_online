@@ -1,3 +1,4 @@
+import { sitePageTitle } from "@/lib/siteBrand";
 import { CDN_LOGO_URL } from "@/lib/images/staticCdnAssets";
 import type { Metadata } from "next";
 import { getDb } from "@/lib/mongodb";
@@ -31,7 +32,7 @@ export async function generateMetadata({
   );
   if (!party) return {};
 
-  const title = `${party.name} | A House Divided`;
+  const title = sitePageTitle(`${party.name}`);
   const description = `${party.abbreviation ? `${party.abbreviation} · ` : ""}${party.name} — political party in ${countryId}. Members, platform, finances, and leadership.`;
   const url = `${getSiteUrl()}/country/${code}/parties/${id}`;
   const image = party.logoUrl || party.heroImageUrl || CDN_LOGO_URL;

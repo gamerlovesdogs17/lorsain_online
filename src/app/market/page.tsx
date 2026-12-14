@@ -1,3 +1,4 @@
+import { sitePageTitle } from "@/lib/siteBrand";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { MarketHub } from "@/components/market/MarketHub";
@@ -5,7 +6,7 @@ import { parseMarketTab } from "@/lib/market/hubTabs";
 import { loadOverviewPreviews } from "@/lib/market/loadOverviewPreviews";
 
 export const metadata: Metadata = {
-  title: "The Market | A House Divided",
+  title: sitePageTitle("The Market"),
   description:
     "Stocks, bonds, funds, sectors for sale, commodities, supply deals and currencies in one place.",
 };

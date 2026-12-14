@@ -1,3 +1,4 @@
+import { sitePageTitle } from "@/lib/siteBrand";
 import type { Metadata } from "next";
 import { getDb } from "@/lib/mongodb";
 import { getAuthUserWithCharacter } from "@/lib/auth";
@@ -8,7 +9,7 @@ import { loadGermanQuestionWarNotice } from "@/lib/settlement/queries/warNotice"
 import { GermanQuestionClient } from "./GermanQuestionClient";
 
 export const metadata: Metadata = publicPageMetadata({
-  title: "The German question | A House Divided",
+  title: sitePageTitle("The German question"),
   description:
     "Four institutions decide whether West Germany stays sovereign inside NATO or dissolves into a reunified Germany in the Warsaw Pact, contested by East Berlin, Moscow, Washington and London.",
   pathname: "/world/german-question",

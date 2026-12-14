@@ -1,3 +1,4 @@
+import { sitePageTitle } from "@/lib/siteBrand";
 import { Suspense } from "react";
 import Link from "next/link";
 import type { WireEvent } from "@/lib/wireEvent";
@@ -18,7 +19,7 @@ import { newsPostsCollection } from "@/lib/db/repositories/newsPosts";
 
 export async function generateMetadata(): Promise<Metadata> {
   const base = publicPageMetadata({
-    title: "News & events | A House Divided",
+    title: sitePageTitle("News & events"),
     description:
       "In-character news wire, player posts, and headlines from the live simulation. Refreshes as the hourly game clock advances.",
     pathname: "/news",
