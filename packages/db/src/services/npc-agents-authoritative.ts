@@ -762,16 +762,56 @@ export async function attemptNpcCareerFilings(
   let filed = 0;
   const { rebuildElectionElectorate } = await import("./electorate-rebuild");
 
+  const meta =
+    wsRow?.metadata && typeof wsRow.metadata === "object"
+      ? (wsRow.metadata as Record<string, unknown>)
+      : {};
+  const partyPriorityMap =
+    meta.partyElectoralPriorities && typeof meta.partyElectoralPriorities === "object"
+      ? (meta.partyElectoralPriorities as Record<
+          string,
+          { priorities?: Array<{ constituencyId: string; weight: number }> }
+        >)
+      : {};
+
   for (const seeker of seekers) {
     if (filed >= cap) break;
-    const targets = openWindows.filter((w) =>
-      electoralTargetFitsGoal({
-        goalType: seeker.goalType,
-        electionType: w.electionType,
-        constituencyId: w.constituencyId,
-        homeConstituencyId: seeker.homeConstituencyId,
-      }),
-    );
+    const memEarly = await db
+      .select({ partyId: partyMemberships.partyId })
+      .from(partyMemberships)
+      .where(
+        and(
+          eq(partyMemberships.politicianId, seeker.politicianId),
+          isNull(partyMemberships.leftAt),
+        ),
+      )
+      .limit(1);
+    const priorityWeights = new Map<string, number>();
+    const partyPri = memEarly[0]?.partyId ? partyPriorityMap[memEarly[0].partyId] : null;
+    if (partyPri?.priorities) {
+      for (const p of partyPri.priorities) {
+        if (p?.constituencyId) priorityWeights.set(p.constituencyId, Number(p.weight) || 0);
+      }
+    }
+
+    const targets = openWindows
+      .filter((w) =>
+        electoralTargetFitsGoal({
+          goalType: seeker.goalType,
+          electionType: w.electionType,
+          constituencyId: w.constituencyId,
+          homeConstituencyId: seeker.homeConstituencyId,
+        }),
+      )
+      .sort((a, b) => {
+        const wa = a.constituencyId ? (priorityWeights.get(a.constituencyId) ?? 0) : 0;
+        const wb = b.constituencyId ? (priorityWeights.get(b.constituencyId) ?? 0) : 0;
+        if (wb !== wa) return wb - wa;
+        // Prefer home seat when weights tie
+        const ha = a.constituencyId === seeker.homeConstituencyId ? 1 : 0;
+        const hb = b.constituencyId === seeker.homeConstituencyId ? 1 : 0;
+        return hb - ha;
+      });
     for (const t of targets) {
       if (filed >= cap) break;
       attempted += 1;
@@ -788,16 +828,7 @@ export async function attemptNpcCareerFilings(
         .limit(1);
       if (existing[0]) continue;
 
-      const mem = await db
-        .select({ partyId: partyMemberships.partyId })
-        .from(partyMemberships)
-        .where(
-          and(
-            eq(partyMemberships.politicianId, seeker.politicianId),
-            isNull(partyMemberships.leftAt),
-          ),
-        )
-        .limit(1);
+      const mem = memEarly;
 
       await db.insert(candidacies).values({
         electionId: t.electionId,

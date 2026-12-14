@@ -16,6 +16,7 @@ import {
 } from "@lorsain/sim-core";
 import type { Database } from "../index";
 import {
+  assemblySeats,
   bills,
   cabinetAppointments,
   candidacies,
@@ -25,6 +26,7 @@ import {
   electionWindows,
   legislativeVotes,
   npcAgentDecisionLog,
+  partyMemberships,
   politicianActionAllowances,
   politicians,
   presidentialTerms,
@@ -77,13 +79,32 @@ export async function runProcessingTickNpcPass(
   immediate: number;
   campaign: number;
   government: number;
+  opposition: number;
   ministerial: number;
   skipped?: string;
 }> {
   const [ws] = await db.select().from(worldState).limit(1);
-  if (!ws) return { ok: true, immediate: 0, campaign: 0, government: 0, ministerial: 0, skipped: "no_world" };
+  if (!ws) {
+    return {
+      ok: true,
+      immediate: 0,
+      campaign: 0,
+      government: 0,
+      opposition: 0,
+      ministerial: 0,
+      skipped: "no_world",
+    };
+  }
   if (!politicalCalendarActive(ws.metadata)) {
-    return { ok: true, immediate: 0, campaign: 0, government: 0, ministerial: 0, skipped: "calendar_inactive" };
+    return {
+      ok: true,
+      immediate: 0,
+      campaign: 0,
+      government: 0,
+      opposition: 0,
+      ministerial: 0,
+      skipped: "calendar_inactive",
+    };
   }
 
   const autonomy = npcAutonomyFromWorldMeta(ws.metadata);
@@ -94,6 +115,7 @@ export async function runProcessingTickNpcPass(
   let immediate = 0;
   let campaign = 0;
   let government = 0;
+  let opposition = 0;
   let ministerial = 0;
 
   // --- Government + opposition agenda refresh ---
@@ -302,6 +324,69 @@ export async function runProcessingTickNpcPass(
     }
   }
 
+  // --- Opposition: counter-agenda bill sponsorship (not blind anti-government) ---
+  if (autonomyAllows(autonomy, "legislative")) {
+    const meta =
+      ws.metadata && typeof ws.metadata === "object"
+        ? (ws.metadata as Record<string, unknown>)
+        : {};
+    const oppositionPartyId =
+      typeof meta.oppositionPartyId === "string" ? meta.oppositionPartyId : null;
+    if (oppositionPartyId) {
+      const oppMps = await db
+        .select({ politicianId: politicians.id })
+        .from(politicians)
+        .innerJoin(
+          partyMemberships,
+          and(
+            eq(partyMemberships.politicianId, politicians.id),
+            eq(partyMemberships.partyId, oppositionPartyId),
+            isNull(partyMemberships.leftAt),
+          ),
+        )
+        .innerJoin(
+          assemblySeats,
+          and(
+            eq(assemblySeats.politicianId, politicians.id),
+            isNull(assemblySeats.vacatedAt),
+          ),
+        )
+        .where(and(eq(politicians.isNpc, true), eq(politicians.activityStatus, "active")))
+        .orderBy(asc(politicians.id))
+        .limit(24);
+
+      const { npcIntroducePriorityBill } = await import("./executive-authoritative");
+      for (const mp of oppMps) {
+        if (opposition >= budgets.opposition) break;
+        if (!(await revalidateNpc(db, mp.politicianId))) continue;
+        const claim = await claimNpcDecisionSlot(db, {
+          politicianId: mp.politicianId,
+          kind: "opposition",
+          tick,
+          autonomyAllowed: true,
+        });
+        if (!claim.run) continue;
+        const intro = await npcIntroducePriorityBill(db, {
+          politicianId: mp.politicianId,
+          agendaSource: "opposition",
+        });
+        const billId =
+          intro.ok && "bill" in intro && intro.bill && typeof intro.bill === "object"
+            ? String((intro.bill as { id?: string }).id ?? "ok")
+            : "skip";
+        await db.insert(npcAgentDecisionLog).values({
+          politicianId: mp.politicianId,
+          decisionType: "tick_opposition_legislation",
+          subjectRef: billId,
+          choice: intro.ok ? "introduce" : "no_proposal",
+          gameDate: opts.gameDate,
+          tickIndex: tick,
+        });
+        if (intro.ok) opposition += 1;
+      }
+    }
+  }
+
   // --- Ministerial: NPC ministers log portfolio attention (directives expanded separately) ---
   if (autonomyAllows(autonomy, "legislative")) {
     const ministers = await db
@@ -382,10 +467,11 @@ export async function runProcessingTickNpcPass(
       immediate,
       campaign,
       government,
+      opposition,
       ministerial,
       recordedAt: new Date().toISOString(),
     },
   }));
 
-  return { ok: true, immediate, campaign, government, ministerial };
+  return { ok: true, immediate, campaign, government, opposition, ministerial };
 }

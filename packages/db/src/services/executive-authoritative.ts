@@ -1177,6 +1177,11 @@ export async function npcIntroducePriorityBill(
     title?: string;
     summary?: string;
     /**
+     * Which published programme to bias selection toward.
+     * Opposition uses counter-agenda issues — not automatic anti-government votes.
+     */
+    agendaSource?: "government" | "opposition" | "auto";
+    /**
      * Scripted / integrity-only: skip stochastic propensity refusal.
      * Ordinary worker autonomy must omit this (and never pass it from public APIs).
      */
@@ -1279,6 +1284,22 @@ export async function npcIntroducePriorityBill(
     .limit(12);
   const memoryValence = recentMem.reduce((s, r) => s + Number(r.valence), 0);
 
+  const source = opts.agendaSource ?? "auto";
+  const govIssues = Array.isArray(meta.governingAgendaIssues)
+    ? (meta.governingAgendaIssues as string[])
+    : [];
+  const oppIssues = Array.isArray(meta.oppositionAgendaIssues)
+    ? (meta.oppositionAgendaIssues as string[])
+    : [];
+  const priorityIssues =
+    source === "opposition"
+      ? oppIssues
+      : source === "government"
+        ? govIssues
+        : govIssues.length
+          ? govIssues
+          : oppIssues;
+
   const pick = chooseNpcIntroduce({
     politicianId: opts.politicianId,
     ideology,
@@ -1286,16 +1307,14 @@ export async function npcIntroducePriorityBill(
     legislationSkill,
     issueSalience,
     partyPlatformIssueIds: membership[0]?.short ? [`PARTY_${membership[0].short}`] : [],
-    governingAgendaIssueIds: Array.isArray(meta.governingAgendaIssues)
-      ? (meta.governingAgendaIssues as string[])
-      : [],
+    governingAgendaIssueIds: priorityIssues,
     currentProvisionOptions,
     openProvisionIds,
     openTitleKeys,
     activeBillCount: openBills.length,
     // Autonomous NPC docket throttle — keep modest so player bills are not crowded out.
     maxActiveBills: 10,
-    seed: `${ws?.id ?? "world"}:${ws?.tickIndex ?? 0}`,
+    seed: `${ws?.id ?? "world"}:${ws?.tickIndex ?? 0}:${source}`,
     goals: agentGoals.map((g) => g.goalType),
     memoryValence,
     forceProposal: opts.forceProposal === true,
@@ -1324,6 +1343,7 @@ export async function npcIntroducePriorityBill(
       provenance: "npc_catalogue",
       npcIntroduced: true,
       selection: "policy_driven",
+      agendaSource: source,
     },
   });
 }

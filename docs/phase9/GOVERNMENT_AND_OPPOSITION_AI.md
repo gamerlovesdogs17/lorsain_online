@@ -17,10 +17,14 @@
 
 ## Not yet / remaining
 
-- Opposition-sponsored alternative bills as a regular tick action
 - Full AHD `oppositionBattles` / whip coordination UI
-- Player-facing government/opposition desks on executive & party pages (fixture pending)
-- Human HoG soft agenda already published for NPC ministers — deepen ministerial execution
+- Deeper ministerial execution tied to live economic indicators
+- Multi-seed balance certification of opposition bill volume vs active-bill cap
+
+## Landed after NPC-agent usage failure
+
+- Tick opposition legislation via `npcIntroducePriorityBill({ agendaSource: "opposition" })`
+- Party electoral priorities bias NPC career filing target order
 
 ## Integrity
 
