@@ -24,7 +24,7 @@ This is **not** Phase 11 and **not** selective component porting.
 | --- | --- | --- |
 | R0 | Preservation / archives / isolation status | **Done** |
 | R1 | Native AHD baseline running locally | **Done** (vacant 2027 + evidence) |
-| R2 | Lorsain identity + Terena world | **In progress** (brand + `CountryId` TER coming-soon; era/parties next) |
+| R2 | Lorsain identity + Terena world | **In progress** (brand + TER coming-soon + 2027 parties; STV/RCV next) |
 | R3 | Political / institutional integration | Pending |
 | R4 | Economic integration | Pending |
 | R5 | Lorsain-specific enhancements | Pending |

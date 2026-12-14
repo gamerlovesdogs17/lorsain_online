@@ -80,7 +80,7 @@ export const TER_CONFIG: CountryConfig = {
       partyStrengthWeight: 0,
     },
   ],
-  majorPartyIds: ["lab", "nu", "cr"],
+  majorPartyIds: ["LAB", "NU", "CR"],
   partyCreationNPPs: {
     statesRequired: 2,
     lockHomeState: false,

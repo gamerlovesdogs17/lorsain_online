@@ -102,6 +102,7 @@ export {
   ensureMissingIEStatePartyOrgRows,
 } from "./seedIE";
 export { seedIeBudgets } from "./seedIeBudgets";
+export { seedTER, seedTERParties, seedTERRegions, seedsTerena } from "./seedTER";
 
 export {
   seedBRRegions,

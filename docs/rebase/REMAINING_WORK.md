@@ -6,8 +6,9 @@
 2. ~~`npm ci` + vacant bootstrap + baseline screenshots + register smoke (R1).~~
 3. ~~Fill `TERENA_CANON_MAPPING.md` + stage canon under `src/lib/countries/ter/data`.~~
 4. ~~Wire `CountryId` `"TER"` across exhaustive AHD registries (keep all upstream countries).~~
-5. Flesh identity / institutions / geography / eras for full playability; player-facing Lorsain branding pass (partial: coming-soon modules landed; STV/RCV/cabinet/parties/era still open).
-6. Terena 2028 era/preset smoke beside vacant 2027 baseline.
+5. Flesh identity / institutions / geography / eras for full playability; remaining branding (hardcoded AHD titles, de locale, theme).
+6. ~~Terena parties under vacant 2027 (`terParties` + era background + `seedTER`).~~ Dedicated `2028-default` shipping preset still deferred.
+7. STV / national RCV / Dual-Mandate veto rules; full cabinet; enable TER for players when ready.
 
 ## Blocked
 

@@ -8,6 +8,7 @@ import { seedFRParties } from "./seedFR";
 import { seedIEParties } from "./seedIE";
 import { seedNGParties } from "./seedNG";
 import { seedNIParties, seedUKParties } from "./seedUK";
+import { seedTERParties } from "./seedTER";
 
 /**
  * Every party seeder must PRUNE as well as FILTER.
@@ -116,6 +117,13 @@ const CASES: SeederCase[] = [
     run: (db, preset) => seedNGParties(db, noop, preset),
     module: () => import("@/lib/countries/ng/data/ngParties").then((m) => m.ngParties),
     from: "2019-default",
+    to: "1953-default",
+  },
+  {
+    name: "seedTERParties",
+    run: (db, preset) => seedTERParties(db, noop, preset),
+    module: () => import("@/lib/countries/ter/data/terParties").then((m) => m.terParties),
+    from: "2027-default",
     to: "1953-default",
   },
 ];

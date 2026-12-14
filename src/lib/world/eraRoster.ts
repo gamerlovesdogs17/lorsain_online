@@ -267,6 +267,8 @@ const ERA_ROSTER_LITERAL = {
       "AT",
       "FI",
       "GR",
+      // Lorsain Terena: coming-soon Dual-Mandate; parties/regions seed, not player-enabled yet.
+      "TER",
     ],
   },
 } satisfies Record<ShippingPreset, EraRosterSpec>;

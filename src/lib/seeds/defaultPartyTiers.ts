@@ -7,6 +7,7 @@ import { IE_ELECTIONS } from "@/lib/countries/ie/elections";
 import { CN_ELECTIONS } from "@/lib/countries/cn/elections";
 import { NG_ELECTIONS } from "@/lib/countries/ng/elections";
 import { CA_MAJOR_DEFAULT_PARTIES } from "@/lib/countries/ca/data/caParties";
+import { TER_MAJOR_DEFAULT_PARTIES } from "@/lib/countries/ter/data/terParties";
 
 export interface MajorDefaultParty {
   abbr: string;
@@ -37,6 +38,7 @@ export const MAJOR_DEFAULT_PARTIES: Record<string, MajorDefaultParty[] | undefin
   CA: CA_MAJOR_DEFAULT_PARTIES,
   CN: CN_ELECTIONS.majorDefaultParties,
   NG: NG_ELECTIONS.majorDefaultParties,
+  TER: TER_MAJOR_DEFAULT_PARTIES,
 };
 
 /**
