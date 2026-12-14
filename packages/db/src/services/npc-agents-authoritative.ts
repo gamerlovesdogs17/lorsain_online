@@ -742,6 +742,28 @@ export async function attemptNpcCareerFilings(
     )
     .limit(120);
 
+  // Standing recognition feeds placement strength (not a universal power score).
+  const { politicianPoliticalStanding } = await import("../schema");
+  const { standingRecognitionScore } = await import("@lorsain/sim-core");
+  const standingByPol = new Map<string, number>();
+  for (const s of seekersRaw) {
+    const [row] = await db
+      .select()
+      .from(politicianPoliticalStanding)
+      .where(eq(politicianPoliticalStanding.politicianId, s.politicianId))
+      .limit(1);
+    if (row) {
+      standingByPol.set(
+        s.politicianId,
+        standingRecognitionScore({
+          publicRecognition: Number(row.publicRecognition),
+          constituencyFamiliarity: Number(row.constituencyFamiliarity),
+          partyInfluence: Number(row.partyInfluence),
+        }),
+      );
+    }
+  }
+
   // Strongest NPCs file first (AHD candidatePlacement ordering)
   const seekers = [...seekersRaw].sort((a, b) =>
     compareStrongestFirst(
@@ -749,11 +771,13 @@ export async function attemptNpcCareerFilings(
         politicianId: a.politicianId,
         ambition: Number(a.ambition ?? 0.5),
         partyLoyalty: Number(a.partyLoyalty ?? 0.5),
+        recognition: standingByPol.get(a.politicianId) ?? 0.2,
       },
       {
         politicianId: b.politicianId,
         ambition: Number(b.ambition ?? 0.5),
         partyLoyalty: Number(b.partyLoyalty ?? 0.5),
+        recognition: standingByPol.get(b.politicianId) ?? 0.2,
       },
     ),
   );

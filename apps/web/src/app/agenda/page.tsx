@@ -25,8 +25,10 @@ import {
   daysBetween,
   ORGANIZING_ACTIONS,
   standingRecognitionScore,
+  INTEREST_GROUPS,
 } from "@lorsain/sim-core";
 import { getPoliticalStanding } from "@lorsain/db/services/political-organizing-authoritative";
+import { listInterestGroupEndorsements } from "@lorsain/db/services/interest-group-runtime-authoritative";
 import {
   NEXT_ASSEMBLY_ELECTION,
   NEXT_PRESIDENTIAL_ELECTION,
@@ -56,6 +58,7 @@ import {
 } from "@/components/agenda/AgendaDueItem";
 import { PoliticalDesk } from "@/components/agenda/PoliticalDesk";
 import { OrganizingPanel } from "@/components/agenda/OrganizingPanel";
+import { InterestGroupsPanel } from "@/components/agenda/InterestGroupsPanel";
 
 export const dynamic = "force-dynamic";
 
@@ -461,6 +464,9 @@ export default async function AgendaPage() {
   });
 
   const politicalStanding = owned ? await getPoliticalStanding(db, owned.id).catch(() => null) : null;
+  const igEndorsements = owned
+    ? await listInterestGroupEndorsements(db, owned.id).catch(() => [])
+    : [];
   const showOrganizing =
     Boolean(owned) &&
     (agendaRole === "unelected" || agendaRole === "candidate" || agendaRole === "assembly");
@@ -580,6 +586,9 @@ export default async function AgendaPage() {
           actionsGranted={actionsGranted}
           urgentCount={decisions.length}
           opportunityCount={opportunities.length}
+          recognitionScore={
+            politicalStanding ? standingRecognitionScore(politicalStanding) : null
+          }
           profileHref={`/politicians/${owned.slug}`}
           links={[
             { href: "/elections", label: "Elections" },
@@ -606,6 +615,23 @@ export default async function AgendaPage() {
           standing={politicalStanding}
           recognitionScore={standingRecognitionScore(politicalStanding)}
           hasParty={Boolean(partyName)}
+        />
+      ) : null}
+
+      {owned ? (
+        <InterestGroupsPanel
+          groups={INTEREST_GROUPS.map((g) => ({
+            id: g.id,
+            name: g.name,
+            category: g.category,
+            summary: g.summary,
+            influenceWeight: g.influenceWeight,
+          }))}
+          existing={igEndorsements.map((e) => ({
+            groupId: e.groupId,
+            status: e.status,
+            alignment: Number(e.alignment),
+          }))}
         />
       ) : null}
 

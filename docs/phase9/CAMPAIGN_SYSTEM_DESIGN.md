@@ -58,11 +58,14 @@ Isolated headless seeds comparing:
 | Campaign desk UI | Adapted (CampaignPanel desk) |
 | Differentiated AP costs | Implemented (`campaign-action-costs.ts`) |
 
-## Landed this stretch
+## Landed
 
 - Differentiated AP costs (1–2) wired into `runCampaignAction`
-- Campaign desk UI with costs, hints, and remaining actions readout
+- Campaign desk UI with costs, funds/volunteers, geo/bloc targeting
+- `campaign_resources` + standing-scaled fundraising yield
+- NPC tick pass updates war chest and applies resource intensity
+- IG endorsement intensity multiplier
 
 ## Outstanding
 
-Geographic targeting, resource ledger beyond AP, NPC campaign behaviour parity in headless, multi-cycle balance.
+Dedicated transaction history UI, deeper turnout/issue differentiation, multi-seed strategy balance, election resolve under accelerated windows.

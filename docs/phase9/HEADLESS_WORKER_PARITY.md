@@ -33,18 +33,24 @@
 - Headless runner + `headlessAdvanceProcessingTicks` persist `metadata.simulationClock` and advance it by `processingIntervalHours` per tick
 - NPC career filing windows use `resolveSimulationNow` instead of raw `new Date()`
 
-**Migrated this stretch:**
+**Migrated:**
 
 - Election resolve voting-close check → `resolveSimulationNow`
 - Legislative ballot open/close gates → `resolveSimulationNow`
 - Legislative vote default `opensAt` → `resolveSimulationNow`
 - NPC tick filing / campaigns already used sim clock
+- Leadership challenge cooldown settle / start → `resolveSimulationNow` (pause/resume freeze also uses sim clock; operational `pausedAt` remains wall-clock)
 
 Still remaining:
 
-- Leadership challenge cooldown (`leadership-challenge-cooldown.ts` still `Date.now()` for active-time)
 - Some audit `recordedAt` / `updatedAt` stamps (operational; OK as wall)
 - Campaign window checks in web `deriveStatus` paths — audit for headless fixture races
+- Closing seeded election windows under injected clock so resolve runs in long sims
+
+## Competitive fixture evidence
+
+`packages/db/src/scripts/seed-competitive-cycle.ts` seeds multi-party by-elections.  
+`docs/phase9/sim-runs/ecosystem2-evidence.json` — after two in-game months: candidacies, campaign actions, campaign_resources balances, IG endorsements, opposition/government bill introductions. Elections remained in `campaign` (resolve not yet triggered).
 
 ## Determinism
 

@@ -297,6 +297,11 @@ export async function requestNpcEndorsement(
     )
     .limit(1);
 
+  const { getPoliticalStanding } = await import("./political-organizing-authoritative");
+  const { standingRecognitionScore } = await import("@lorsain/sim-core");
+  const humanStanding = await getPoliticalStanding(db, opts.humanPoliticianId);
+  const requesterStanding = standingRecognitionScore(humanStanding);
+
   const decision = evaluateNpcEndorsementRequest({
     ideologyDistance,
     affinity: rel ? Number(rel.affinity) : 0,
@@ -305,6 +310,7 @@ export async function requestNpcEndorsement(
       humanParty[0]?.partyId && humanParty[0].partyId === npcParty[0]?.partyId,
     ),
     relationshipsAutonomy: true,
+    requesterStanding,
   });
 
   await db.insert(auditLog).values({

@@ -151,6 +151,14 @@ export {
   type InterestGroupCategory,
 } from "./interest-groups";
 export {
+  evaluateInterestGroupEndorsement,
+  interestGroupEndorsementIntensityBonus,
+  interestGroupsForIssue,
+  interestGroupLegislativeResponse,
+  type InterestGroupDecision,
+  type LegislativeIgResponse,
+} from "./interest-group-runtime";
+export {
   OPPOSITION_BIAS_BASE,
   identifyOppositionParty,
   computeOppositionVoteBias,

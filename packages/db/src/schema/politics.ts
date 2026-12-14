@@ -312,6 +312,28 @@ export const campaignResources = pgTable(
   (t) => [uniqueIndex("campaign_resources_uidx").on(t.electionId, t.politicianId)],
 );
 
+/**
+ * Interest-group endorsements / refusals (Phase 9 ecosystem).
+ * group_id is a catalogue key (ig_*), not a FK table.
+ */
+export const interestGroupEndorsements = pgTable(
+  "interest_group_endorsements",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    groupId: text("group_id").notNull(),
+    politicianId: uuid("politician_id")
+      .notNull()
+      .references(() => politicians.id, { onDelete: "cascade" }),
+    electionId: uuid("election_id").references(() => elections.id, { onDelete: "set null" }),
+    status: text("status").notNull().default("endorsed"),
+    alignment: numeric("alignment").notNull().default("0"),
+    reason: text("reason"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    withdrawnAt: timestamp("withdrawn_at", { withTimezone: true }),
+  },
+  (t) => [index("ig_endorsements_pol_idx").on(t.politicianId)],
+);
+
 /** Extend election lifecycle fields via side table for filing/campaign/vote windows. */
 export const electionWindows = pgTable("election_windows", {
   electionId: uuid("election_id")

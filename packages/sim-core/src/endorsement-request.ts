@@ -15,6 +15,11 @@ export function evaluateNpcEndorsementRequest(input: {
   partyLoyalty: number; // 0…1
   sameParty: boolean;
   relationshipsAutonomy: boolean;
+  /**
+   * Soft-capped composite political standing of the requester (0…~0.92).
+   * Raises willingness slightly — never overrides strong opposition.
+   */
+  requesterStanding?: number | null;
 }): EndorsementDecision {
   if (!input.relationshipsAutonomy) {
     return { accept: false, reason: "autonomy_off", score: 0 };
@@ -22,7 +27,9 @@ export function evaluateNpcEndorsementRequest(input: {
   const compat = 1 - Math.max(0, Math.min(1, input.ideologyDistance));
   const aff = input.affinity;
   const partyBoost = input.sameParty ? 0.12 + input.partyLoyalty * 0.1 : -0.05;
-  const score = Number((compat * 0.55 + aff * 0.35 + partyBoost).toFixed(3));
+  const standing = Math.max(0, Math.min(1, input.requesterStanding ?? 0.2));
+  const standingBoost = standing * 0.12;
+  const score = Number((compat * 0.55 + aff * 0.35 + partyBoost + standingBoost).toFixed(3));
 
   if (score >= 0.45) {
     return {

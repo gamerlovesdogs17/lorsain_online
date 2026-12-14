@@ -50,7 +50,8 @@
     "./services/ministerial-directives-authoritative": "./src/services/ministerial-directives-authoritative.ts",
     "./services/political-organizing-authoritative": "./src/services/political-organizing-authoritative.ts",
     "./services/opposition-agenda-authoritative": "./src/services/opposition-agenda-authoritative.ts",
-    "./services/party-priorities-authoritative": "./src/services/party-priorities-authoritative.ts"
+    "./services/party-priorities-authoritative": "./src/services/party-priorities-authoritative.ts",
+    "./services/interest-group-runtime-authoritative": "./src/services/interest-group-runtime-authoritative.ts"
   },
   "scripts": {
     "generate": "drizzle-kit generate",

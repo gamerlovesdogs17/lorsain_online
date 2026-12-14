@@ -1,0 +1,26 @@
+{
+  "seed": "ecosystem2",
+  "gameDateAfter": "2028-06-01",
+  "openCampaignElections": 3,
+  "candidacies": 10,
+  "campaignActionLog": {
+    "issue_position": 4,
+    "rally": 3,
+    "regional_tour": 3,
+    "canvass": 2,
+    "fundraise": 1,
+    "advertise": 1
+  },
+  "campaignResourcesRows": 5,
+  "campaignFundsSum": 0.5,
+  "campaignVolunteersSum": 1.92,
+  "interestGroupEndorsements": 3,
+  "billsIntroduced": 9,
+  "npcTickScheduleSample": {
+    "campaign": 5,
+    "government": 2,
+    "opposition": 6,
+    "ministerial": 6
+  },
+  "notes": "Isolated lorsain_phase9_sim localhost. Seeded competitive by-elections via seed-competitive-cycle.ts. Elections remain in campaign (windows not yet closed relative to sim clock). Opposition legislation and IG endorsements observed."
+}

@@ -1,7 +1,9 @@
 /**
- * Member leadership-challenge cooldowns in *active* real-world time.
+ * Member leadership-challenge cooldowns in *active* gameplay time.
  * Progression freezes while the world is paused or awaiting launch.
+ * Uses resolveSimulationNow so headless injected clocks advance cooldowns.
  */
+import { resolveSimulationNow } from "@lorsain/sim-core";
 import type { Database } from "../index";
 import { worldState } from "../schema";
 import {
@@ -10,6 +12,11 @@ import {
 } from "@lorsain/content/leadership-challenge";
 import { readMeta, type Meta } from "./world-metadata";
 import { getWorldTiming } from "./world-timing-authoritative";
+
+async function simulationNowMs(db: Database): Promise<number> {
+  const [row] = await db.select({ metadata: worldState.metadata }).from(worldState).limit(1);
+  return resolveSimulationNow(row?.metadata).getTime();
+}
 
 export type PartyChallengeCooldownEntry = {
   /** Remaining active milliseconds before another member challenge may open. */
@@ -110,7 +117,8 @@ export async function getMemberChallengeCooldownStatus(
   if (!entry) {
     return { hoursConfigured, disabled: false, blocked: false, remainingMs: 0 };
   }
-  const settled = settleEntry(entry, Date.now(), worldRunning);
+  const nowMs = await simulationNowMs(db);
+  const settled = settleEntry(entry, nowMs, worldRunning);
   return {
     hoursConfigured,
     disabled: false,
@@ -128,7 +136,7 @@ export async function startMemberChallengeCooldown(
   if (hours <= 0) return { hours: 0, remainingMs: 0 };
   const timing = await getWorldTiming(db);
   const worldRunning = timing.lifecycleStatus === "running";
-  const nowMs = Date.now();
+  const nowMs = await simulationNowMs(db);
   const remainingMs = hours * 60 * 60 * 1000;
 
   const { updateWorldMetadata } = await import("./world-metadata");

@@ -388,8 +388,31 @@ export async function runCampaignAction(opts: {
         ? { funds: Number(resRow.funds), volunteers: Number(resRow.volunteers) }
         : { ...DEFAULT_CAMPAIGN_RESOURCES };
       const spent = campaignResourceIntensityBonus(opts.action, resources);
-      resources = applyCampaignResourceYield(spent.next, opts.action);
-      const intensity = Number((geoIntensity * spent.intensityMul).toFixed(3));
+      const { getPoliticalStanding } = await import(
+        "@lorsain/db/services/political-organizing-authoritative"
+      );
+      const { standingRecognitionScore } = await import("@lorsain/sim-core");
+      const standing = await getPoliticalStanding(tx as never, opts.politicianId);
+      const recognition = standingRecognitionScore(standing);
+      const partyInfluence = standing.partyInfluence;
+      resources = applyCampaignResourceYield(spent.next, opts.action, {
+        recognition,
+        partyInfluence,
+      });
+      let intensity = Number((geoIntensity * spent.intensityMul).toFixed(3));
+      try {
+        const { interestGroupCampaignIntensityMul } = await import(
+          "@lorsain/db/services/interest-group-runtime-authoritative"
+        );
+        const igMul = await interestGroupCampaignIntensityMul(
+          tx as never,
+          opts.politicianId,
+          opts.electionId,
+        );
+        intensity = Number((intensity * igMul).toFixed(3));
+      } catch {
+        /* table may be absent until migration */
+      }
 
       await tx
         .insert(campaignResources)

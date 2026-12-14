@@ -281,6 +281,62 @@ export async function runProcessingTickNpcPass(
             eq(campaignActionLog.actionType, action),
           ),
         );
+
+      const {
+        applyCampaignResourceYield,
+        campaignResourceIntensityBonus,
+        DEFAULT_CAMPAIGN_RESOURCES,
+        standingRecognitionScore,
+      } = await import("@lorsain/sim-core");
+      const { campaignResources, politicianPoliticalStanding } = await import("../schema");
+      const [resRow] = await db
+        .select()
+        .from(campaignResources)
+        .where(
+          and(
+            eq(campaignResources.electionId, row.electionId),
+            eq(campaignResources.politicianId, row.politicianId),
+          ),
+        )
+        .limit(1);
+      let resources = resRow
+        ? { funds: Number(resRow.funds), volunteers: Number(resRow.volunteers) }
+        : { ...DEFAULT_CAMPAIGN_RESOURCES };
+      const spentRes = campaignResourceIntensityBonus(action, resources);
+      const [standingRow] = await db
+        .select()
+        .from(politicianPoliticalStanding)
+        .where(eq(politicianPoliticalStanding.politicianId, row.politicianId))
+        .limit(1);
+      const recognition = standingRow
+        ? standingRecognitionScore({
+            publicRecognition: Number(standingRow.publicRecognition),
+            constituencyFamiliarity: Number(standingRow.constituencyFamiliarity),
+            partyInfluence: Number(standingRow.partyInfluence),
+          })
+        : 0.2;
+      resources = applyCampaignResourceYield(spentRes.next, action, {
+        recognition,
+        partyInfluence: standingRow ? Number(standingRow.partyInfluence) : 0.15,
+      });
+      await db
+        .insert(campaignResources)
+        .values({
+          electionId: row.electionId,
+          politicianId: row.politicianId,
+          funds: String(resources.funds),
+          volunteers: String(resources.volunteers),
+          updatedAt: new Date(),
+        })
+        .onConflictDoUpdate({
+          target: [campaignResources.electionId, campaignResources.politicianId],
+          set: {
+            funds: String(resources.funds),
+            volunteers: String(resources.volunteers),
+            updatedAt: new Date(),
+          },
+        });
+
       const [elec] = await db
         .select()
         .from(electionElectorates)
@@ -297,6 +353,7 @@ export async function runProcessingTickNpcPass(
           row.politicianId,
           action,
           priorSame.length,
+          spentRes.intensityMul,
         );
         await db
           .update(electionElectorates)
@@ -310,7 +367,12 @@ export async function runProcessingTickNpcPass(
         cost,
         tickIndex: tick,
         idempotencyKey: `npc-tick:${row.politicianId}:${row.electionId}:${tick}:${action}`,
-        payload: { via: "tick_pass" },
+        payload: {
+          via: "tick_pass",
+          resources,
+          resourceMul: spentRes.intensityMul,
+          spentFunds: spentRes.spentFunds,
+        },
       });
       await db.insert(npcAgentDecisionLog).values({
         politicianId: row.politicianId,
@@ -459,6 +521,20 @@ export async function runProcessingTickNpcPass(
     }
   }
 
+  // Interest-group autonomous endorsements (bounded)
+  let interestGroups = 0;
+  if (autonomyAllows(autonomy, "relationships") || autonomyAllows(autonomy, "career")) {
+    try {
+      const { runInterestGroupTickPass } = await import(
+        "./interest-group-runtime-authoritative"
+      );
+      const ig = await runInterestGroupTickPass(db, { limit: 6 });
+      interestGroups = ig.endorsed;
+    } catch {
+      /* schema may lag in isolated DBs */
+    }
+  }
+
   await updateWorldMetadata(db, (meta) => ({
     ...meta,
     npcTickSchedule: {
@@ -469,6 +545,7 @@ export async function runProcessingTickNpcPass(
       government,
       opposition,
       ministerial,
+      interestGroups,
       recordedAt: new Date().toISOString(),
     },
   }));

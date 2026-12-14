@@ -37,14 +37,20 @@ export function clampCampaignResources(r: CampaignResources): CampaignResources 
 }
 
 /** Resource deltas from performing an action (before soft caps). */
-export function campaignResourceYield(action: CampaignActionType): Partial<CampaignResources> {
+export function campaignResourceYield(
+  action: CampaignActionType,
+  opts?: { recognition?: number; partyInfluence?: number },
+): Partial<CampaignResources> {
+  const recognition = Math.max(0, Math.min(1, opts?.recognition ?? 0.2));
+  const partyInf = Math.max(0, Math.min(1, opts?.partyInfluence ?? 0.15));
   switch (action) {
     case "fundraise":
-      return { funds: 1.5 };
+      // Recognition improves fundraising; party influence slightly helps.
+      return { funds: 1.1 + recognition * 1.2 + partyInf * 0.4 };
     case "canvass":
-      return { volunteers: 0.35 };
+      return { volunteers: 0.35 + recognition * 0.15 };
     case "rally":
-      return { volunteers: 0.55, funds: 0.25 };
+      return { volunteers: 0.55 + recognition * 0.1, funds: 0.25 };
     case "regional_tour":
       return { volunteers: 0.4 };
     default:
@@ -55,8 +61,9 @@ export function campaignResourceYield(action: CampaignActionType): Partial<Campa
 export function applyCampaignResourceYield(
   current: CampaignResources,
   action: CampaignActionType,
+  opts?: { recognition?: number; partyInfluence?: number },
 ): CampaignResources {
-  const y = campaignResourceYield(action);
+  const y = campaignResourceYield(action, opts);
   return clampCampaignResources({
     funds: current.funds + (y.funds ?? 0),
     volunteers: current.volunteers + (y.volunteers ?? 0),

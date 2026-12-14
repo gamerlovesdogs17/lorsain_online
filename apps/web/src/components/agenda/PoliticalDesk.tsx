@@ -12,6 +12,8 @@ export type PoliticalDeskProps = {
   actionsGranted: number | null;
   urgentCount: number;
   opportunityCount: number;
+  /** Soft-capped composite standing (0–1) when known. */
+  recognitionScore?: number | null;
   profileHref?: string | null;
   links?: Array<{ href: string; label: string }>;
 };
@@ -23,12 +25,17 @@ export function PoliticalDesk({
   actionsGranted,
   urgentCount,
   opportunityCount,
+  recognitionScore = null,
   profileHref,
   links = [],
 }: PoliticalDeskProps) {
   const actionPct =
     actionsRemaining != null && actionsGranted != null && actionsGranted > 0
       ? Math.max(0, Math.min(100, (actionsRemaining / actionsGranted) * 100))
+      : null;
+  const standingPct =
+    recognitionScore != null
+      ? Math.max(0, Math.min(100, recognitionScore * 100))
       : null;
 
   return (
@@ -61,6 +68,15 @@ export function PoliticalDesk({
           {actionPct != null ? (
             <div className="lo-desk-meter" aria-hidden="true" style={{ marginTop: 8 }}>
               <span style={{ width: `${actionPct}%` }} />
+            </div>
+          ) : null}
+        </div>
+        <div className="lo-desk-stat">
+          <dt>Standing</dt>
+          <dd>{standingPct != null ? `${Math.round(standingPct)}%` : "—"}</dd>
+          {standingPct != null ? (
+            <div className="lo-desk-meter" aria-hidden="true" style={{ marginTop: 8 }}>
+              <span style={{ width: `${standingPct}%` }} />
             </div>
           ) : null}
         </div>
