@@ -1,7 +1,7 @@
 # Phase 9 — Completion report (in progress)
 
 **Branch:** `phase9/competitive-upgrade`  
-**Current tip:** `c5fb02f`  
+**Current tip:** `8177c97`  
 **AHD reference tip:** `10b65b6c7b8c0be607a2a2011f3a99d780662e75`  
 **Production:** not deployed; Render not resumed; auto-deploy off  
 **Branding:** Concept B retained
