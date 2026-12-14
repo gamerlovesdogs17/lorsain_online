@@ -11,7 +11,10 @@ import {
 } from "@lorsain/db/schema";
 import {
   applyCampaignEffect,
+  applyCampaignResourceYield,
+  campaignResourceIntensityBonus,
   campaignTargetIntensity,
+  DEFAULT_CAMPAIGN_RESOURCES,
   normalizeSupport,
   pollFromHidden,
   type CampaignActionType,
@@ -24,7 +27,7 @@ import { WORLD_CONFIG } from "@lorsain/content/world-config";
 import { getConstituency } from "@lorsain/content/geography";
 import { getVoterBlocsForConstituency } from "@lorsain/content/voter-blocs";
 import { getDb } from "@/lib/db";
-import { politicianActionAllowances, campaignActionLog } from "@lorsain/db/schema";
+import { politicianActionAllowances, campaignActionLog, campaignResources } from "@lorsain/db/schema";
 import { sql } from "@lorsain/db/drizzle";
 import { resolveAllowanceWhilePaused } from "@/lib/action-allowance-pause";
 import { rebuildElectionElectorate } from "@lorsain/db/services/electorate-rebuild";
@@ -360,7 +363,7 @@ export async function runCampaignAction(opts: {
       const isNationalRace =
         !constituencyId ||
         Boolean(electionRow?.electionType?.toLowerCase().includes("presidential"));
-      const intensity = campaignTargetIntensity({
+      const geoIntensity = campaignTargetIntensity({
         action: opts.action,
         geoScope,
         inHomeConstituency:
@@ -370,6 +373,41 @@ export async function runCampaignAction(opts: {
         blocArchetype,
         blocPresent,
       });
+
+      const [resRow] = await tx
+        .select()
+        .from(campaignResources)
+        .where(
+          and(
+            eq(campaignResources.electionId, opts.electionId),
+            eq(campaignResources.politicianId, opts.politicianId),
+          ),
+        )
+        .limit(1);
+      let resources = resRow
+        ? { funds: Number(resRow.funds), volunteers: Number(resRow.volunteers) }
+        : { ...DEFAULT_CAMPAIGN_RESOURCES };
+      const spent = campaignResourceIntensityBonus(opts.action, resources);
+      resources = applyCampaignResourceYield(spent.next, opts.action);
+      const intensity = Number((geoIntensity * spent.intensityMul).toFixed(3));
+
+      await tx
+        .insert(campaignResources)
+        .values({
+          electionId: opts.electionId,
+          politicianId: opts.politicianId,
+          funds: String(resources.funds),
+          volunteers: String(resources.volunteers),
+          updatedAt: new Date(),
+        })
+        .onConflictDoUpdate({
+          target: [campaignResources.electionId, campaignResources.politicianId],
+          set: {
+            funds: String(resources.funds),
+            volunteers: String(resources.volunteers),
+            updatedAt: new Date(),
+          },
+        });
 
       // DEF-004: claim idempotency key first inside the transaction
       try {
@@ -385,6 +423,10 @@ export async function runCampaignAction(opts: {
             blocArchetype,
             blocPresent,
             intensity,
+            geoIntensity,
+            resourceMul: spent.intensityMul,
+            spentFunds: spent.spentFunds,
+            resources,
           },
         });
       } catch {
@@ -451,13 +493,18 @@ export async function runCampaignAction(opts: {
       return {
         duplicate: false as const,
         remaining: spentRows[0].granted - spentRows[0].spent,
+        resources,
       };
     });
 
     if (remaining.duplicate) {
       return { ok: true as const, remainingActions: remaining.remaining, duplicate: true as const };
     }
-    return { ok: true as const, remainingActions: remaining.remaining };
+    return {
+      ok: true as const,
+      remainingActions: remaining.remaining,
+      resources: remaining.resources,
+    };
   } catch (err) {
     if (err instanceof Error && err.message === "no_actions") {
       return { ok: false as const, error: "No actions remaining this tick" };

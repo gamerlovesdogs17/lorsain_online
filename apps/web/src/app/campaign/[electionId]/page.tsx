@@ -17,6 +17,7 @@ import {
   parties,
   partyMemberships,
   politicians,
+  campaignResources,
   worldState,
 } from "@lorsain/db/schema";
 import { deriveStatus, ensureActionAllowance, publicPoll } from "@/lib/elections";
@@ -81,12 +82,32 @@ export default async function CampaignPage({ params }: Props) {
 
   const isCandidate = me ? cands.some((c) => c.politicianId === me.id) : false;
   let actionsRemaining: number | null = null;
+  let campaignFunds = 0;
+  let campaignVolunteers = 0;
   if (me) {
     try {
       const allowance = await ensureActionAllowance(me.id);
       actionsRemaining = Math.max(0, allowance.granted - allowance.spent);
     } catch {
       actionsRemaining = null;
+    }
+    try {
+      const [res] = await db
+        .select()
+        .from(campaignResources)
+        .where(
+          and(
+            eq(campaignResources.electionId, electionId),
+            eq(campaignResources.politicianId, me.id),
+          ),
+        )
+        .limit(1);
+      if (res) {
+        campaignFunds = Number(res.funds) || 0;
+        campaignVolunteers = Number(res.volunteers) || 0;
+      }
+    } catch {
+      /* table may be pending migration on older DBs */
     }
   }
   const portraitUrls = await getApprovedPortraitUrls(cands.map((c) => c.politicianId));
@@ -250,6 +271,8 @@ export default async function CampaignPage({ params }: Props) {
                 status={status}
                 isCandidate={isCandidate}
                 actionsRemaining={actionsRemaining}
+                initialFunds={campaignFunds}
+                initialVolunteers={campaignVolunteers}
                 blocArchetypes={
                   election.constituencyId
                     ? [

@@ -10,6 +10,8 @@ export function CampaignPanel({
   isCandidate,
   actionsRemaining,
   blocArchetypes = [],
+  initialFunds = 0,
+  initialVolunteers = 0,
 }: {
   electionId: string;
   status: string;
@@ -18,6 +20,8 @@ export function CampaignPanel({
   actionsRemaining?: number | null;
   /** Authoritative voter-bloc archetypes for this constituency (if any). */
   blocArchetypes?: string[];
+  initialFunds?: number;
+  initialVolunteers?: number;
 }) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
@@ -25,6 +29,8 @@ export function CampaignPanel({
   const [pending, setPending] = useState<string | null>(null);
   const [geoScope, setGeoScope] = useState<"home" | "regional" | "broad">("home");
   const [blocArchetype, setBlocArchetype] = useState("");
+  const [funds, setFunds] = useState(initialFunds);
+  const [volunteers, setVolunteers] = useState(initialVolunteers);
 
   async function file() {
     setPending("file");
@@ -58,6 +64,10 @@ export function CampaignPanel({
       setError(data.error ?? "Action failed");
       return;
     }
+    if (data.resources) {
+      if (typeof data.resources.funds === "number") setFunds(data.resources.funds);
+      if (typeof data.resources.volunteers === "number") setVolunteers(data.resources.volunteers);
+    }
     setInfo(`Action recorded. Actions left this month: ${data.remainingActions}`);
     router.refresh();
   }
@@ -87,13 +97,33 @@ export function CampaignPanel({
             Repeated actions of the same type yield diminishing returns.
           </p>
         </div>
-        {typeof actionsRemaining === "number" ? (
-          <div className="lo-campaign-resource" aria-live="polite">
-            <span className="lo-campaign-resource-label">Actions left</span>
-            <span className="lo-campaign-resource-value">{actionsRemaining}</span>
-          </div>
-        ) : null}
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
+          {typeof actionsRemaining === "number" ? (
+            <div className="lo-campaign-resource" aria-live="polite">
+              <span className="lo-campaign-resource-label">Actions left</span>
+              <span className="lo-campaign-resource-value">{actionsRemaining}</span>
+            </div>
+          ) : null}
+          {isCandidate ? (
+            <>
+              <div className="lo-campaign-resource" aria-live="polite">
+                <span className="lo-campaign-resource-label">Funds</span>
+                <span className="lo-campaign-resource-value">{funds.toFixed(1)}</span>
+              </div>
+              <div className="lo-campaign-resource" aria-live="polite">
+                <span className="lo-campaign-resource-label">Volunteers</span>
+                <span className="lo-campaign-resource-value">{volunteers.toFixed(1)}</span>
+              </div>
+            </>
+          ) : null}
+        </div>
       </div>
+      {isCandidate && status === "campaign" ? (
+        <p className="lo-muted" style={{ fontSize: "0.82rem", marginTop: 0 }}>
+          Fundraising builds a war chest that strengthens advertising. Volunteers improve canvassing
+          and rallies.
+        </p>
+      ) : null}
 
       {error ? (
         <p className="lo-form-error" role="alert">

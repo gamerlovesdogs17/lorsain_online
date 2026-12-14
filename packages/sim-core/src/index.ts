@@ -84,6 +84,26 @@ export {
   type CampaignTargetingInput,
 } from "./campaign-targeting";
 export {
+  DEFAULT_CAMPAIGN_RESOURCES,
+  CAMPAIGN_FUNDS_SOFT_CAP,
+  CAMPAIGN_VOLUNTEERS_SOFT_CAP,
+  ADVERTISE_FUND_COST,
+  clampCampaignResources,
+  campaignResourceYield,
+  applyCampaignResourceYield,
+  campaignResourceIntensityBonus,
+  type CampaignResources,
+} from "./campaign-resources";
+export {
+  newsEventWeight,
+  newsSignificanceBand,
+  NEWS_FEED_MIN_WEIGHT,
+  shouldPublishNewsEvent,
+  newsDedupeKey,
+  rankNewsCandidates,
+  type NewsSignificanceBand,
+} from "./news-significance";
+export {
   evaluateDecisionSchedule,
   decisionBucket,
   decisionCycle,

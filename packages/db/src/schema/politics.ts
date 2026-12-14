@@ -294,6 +294,24 @@ export const campaignActionLog = pgTable(
   (t) => [index("campaign_log_election_idx").on(t.electionId)],
 );
 
+/** Per-race campaign funds / volunteers — soft-capped, consumed by ads / boosts outreach. */
+export const campaignResources = pgTable(
+  "campaign_resources",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    electionId: uuid("election_id")
+      .notNull()
+      .references(() => elections.id, { onDelete: "cascade" }),
+    politicianId: uuid("politician_id")
+      .notNull()
+      .references(() => politicians.id, { onDelete: "cascade" }),
+    funds: numeric("funds").notNull().default("0"),
+    volunteers: numeric("volunteers").notNull().default("0"),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("campaign_resources_uidx").on(t.electionId, t.politicianId)],
+);
+
 /** Extend election lifecycle fields via side table for filing/campaign/vote windows. */
 export const electionWindows = pgTable("election_windows", {
   electionId: uuid("election_id")

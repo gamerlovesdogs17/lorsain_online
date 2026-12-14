@@ -10,6 +10,11 @@ import {
 } from "@lorsain/db/schema";
 import { constituencyDisplayName } from "@lorsain/content/geographic-names";
 import { getDb } from "@/lib/db";
+import {
+  newsDedupeKey,
+  rankNewsCandidates,
+  shouldPublishNewsEvent,
+} from "@lorsain/sim-core";
 
 type Headline = { text: string; href?: string };
 
@@ -182,9 +187,19 @@ export async function PoliticalNewsFeed({ limit = 10 }: { limit?: number }) {
 
   // Enrich endorsements that only store endorsementId  -  skip if we cannot name parties
   const items: { id: string; text: string; when: string; href?: string }[] = [];
+  const ranked = rankNewsCandidates(
+    rows.filter((r) => INTERESTING.has(r.eventType) && shouldPublishNewsEvent(r.eventType)),
+  );
+  const seen = new Set<string>();
 
-  for (const row of rows) {
-    if (!INTERESTING.has(row.eventType)) continue;
+  for (const row of ranked) {
+    if (!INTERESTING.has(row.eventType) || !shouldPublishNewsEvent(row.eventType)) continue;
+    const dayBucket = row.createdAt
+      ? new Date(row.createdAt).toISOString().slice(0, 10)
+      : "day";
+    const dedupe = newsDedupeKey(row.eventType, row.targetId, dayBucket);
+    if (seen.has(dedupe)) continue;
+    seen.add(dedupe);
     const p = asObj(row.payload);
     let headline: Headline | null = null;
 

@@ -1,6 +1,6 @@
 # Phase 9G — Campaign system design
 
-**Status:** **Partial — implemented.** Differentiated AP costs, desk UI, NPC tick campaigns, geo/bloc targeting intensity. Fundraising still soft (support bump only).  
+**Status:** **Partial — implemented.** Differentiated AP costs, desk UI, NPC tick campaigns, geo/bloc targeting, **funds/volunteers with advertise spend and outreach boosts**.  
 **AHD revision:** `10b65b6c7b8c0be607a2a2011f3a99d780662e75`
 
 ## AHD subsystems investigated
