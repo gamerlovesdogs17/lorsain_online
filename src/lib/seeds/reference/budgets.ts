@@ -191,6 +191,8 @@ import { getCountryConfig } from "@/lib/constants/countries";
 import { computeStateEnterpriseSeedRevenue } from "@/lib/seeds/reference/stateEnterpriseSizing";
 import { getStateResourceCapacity, lookupStateResourceCapacity } from "./stateResourceCapacity";
 import { CA_ECONOMY } from "@/lib/countries/ca/economy";
+import { terenaBudgetConfig } from "@/lib/countries/ter/budget";
+import { TER_ECONOMY } from "@/lib/countries/ter/economy";
 
 /**
  * Default legal structure stamped on each country's sovereign issuer corporation.
@@ -206,6 +208,7 @@ export const SOVEREIGN_CORP_LEGAL_STRUCTURE: Partial<Record<CountryId, LegalStru
   DE: DE_ECONOMY.sovereignCorpLegalStructure,
   IE: IE_ECONOMY.sovereignCorpLegalStructure,
   CA: CA_ECONOMY.sovereignCorpLegalStructure,
+  TER: TER_ECONOMY.sovereignCorpLegalStructure,
   BR: BR_ECONOMY.sovereignCorpLegalStructure,
   CN: CN_ECONOMY.sovereignCorpLegalStructure,
   NG: NG_ECONOMY.sovereignCorpLegalStructure,
@@ -295,7 +298,8 @@ type SupportedBudgetCountryId =
   | "UKR"
   | "CS"
   | "BAL"
-  | "CA";
+  | "CA"
+  | "TER";
 type SupportedNationalBudget = Omit<FederalBudget, "updatedAt">;
 
 export interface NationalBudgetSeedConfig {
@@ -342,7 +346,8 @@ export interface NationalBudgetSeedConfig {
     | "YUD"
     | "BGL"
     | "CSK"
-    | "CAD";
+    | "CAD"
+    | "TRN";
   economicFactors: SupportedNationalBudget["economicFactors"];
   taxBaseRatios: {
     taxableIncome: number;
@@ -2758,6 +2763,7 @@ const AUTHORED_MIX_OPENING_1991 = new Set(["BR"]);
 
 /** 1991 player budgets resize active programs while preserving receipts and historic debt. */
 export function getNationalBudgetSeedConfigsForPreset(preset: string): NationalBudgetSeedConfig[] {
+  if (preset === "2028-default") return [terenaBudgetConfig(new Date())];
   const configs = getUncalibratedNationalBudgetSeedConfigsForPreset(preset);
   if (preset !== "1991-default") return configs;
   return configs.map(calibrateOpeningInflation1991).map((config) => {

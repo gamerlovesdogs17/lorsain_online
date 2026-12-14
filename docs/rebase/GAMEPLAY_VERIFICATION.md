@@ -1,0 +1,53 @@
+# Gameplay verification
+
+## Current checkpoint
+
+Base revision: `83f095201546dcd86ae5ebc5cfbfcc4b949e42b8`, branch `rebase/ahd-integration`. December 14, 2026 continuation changes are local. This report records source evidence and missing runtime acceptance separately.
+
+| Requirement                           | Source / automated evidence                                                                                                                 | Runtime demonstrated                                   |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| Exact dependencies                    | Runtime diagnostic finds 20 direct-package/CLI defects; locked versions preserved                                                           | No complete install; registry ENOTFOUND                |
+| Local replica set and transactions    | Loopback-only diagnostic supports a read-only transaction probe                                                                             | No: MongoDB EACCES                                     |
+| Native 2027 fallback                  | Seed preflight and upstream seed-contract snapshot pass; fictional TER absent                                                               | No fresh database bootstrap in this session            |
+| Application                           | Next dev reaches Ready, then fails on node-cron junction creation, OS error 5                                                               | No usable page demonstrated                            |
+| Chromium                              | Matching revision 1248 absent                                                                                                               | No browser or screenshots                              |
+| Canonical foundation                  | Native collection fixture: 21 regions, 72 million population, six parties, 530 NPPs, 421 national officials, 12 ministers, three wiki pages | In-memory only                                         |
+| Retry safety                          | Regression reproduces and fixes party-state overwrite; NPP replay preserves changes                                                         | No live reseed attempted                               |
+| Geography                             | Canonical asset checks and rendered table reconciliation; exact reference route avoids live country access                                  | No live visual reconciliation                          |
+| 2028 starting world                   | Draft remains rejected by native preflight; no world entity manifest                                                                        | Not initialized, not shipping                          |
+| Registration / login / session        | Native architecture retained; no new auth system                                                                                            | Not demonstrated                                       |
+| Terena character creation             | TER remains closed to players                                                                                                               | Not demonstrated                                       |
+| Party membership / political activity | Native routes and resource systems retained                                                                                                 | Not demonstrated                                       |
+| Institutions                          | Canonical catalog and opening office records tested                                                                                         | No live responsibility/action checks                   |
+| Economy                               | Source indices documented; native engine retained                                                                                           | No calibrated nominal baseline or business progression |
+| Returning player / turn               | Native turn worker retained                                                                                                                 | No turn or state progression demonstrated              |
+
+## Acceptance sequence in an authorized local environment
+
+1. Follow LOCAL_STARTUP_GUIDE.md to obtain exact dependencies, a writable local rs0 primary, successful read-only transaction, matching Chromium and an application that stays running.
+2. Run native 2027 preflight, bootstrap a fresh isolated vacant fallback, and open its native pages. Registration, login, character creation and a dashboard in an upstream country establish only fallback behavior.
+3. Resolve the issue-first blocker described in REMAINING_WORK.md. Complete the explicit 2028 data, currency/budget/census/metric, presence, clock, reset/index and political lifecycle requirements in TERENA_CANON_MAPPING.md. Run the unmodified native preflight before intentionally initializing a new isolated Terena database. Never manually enable a blocked country or rewrite GameState to imitate initialization.
+4. Use a new fictional local test account through /register, /login and /create-character. Verify a real session and persisted Terena character created by POST /api/auth/character. Use the ordinary geographic, identity and political-position UI; no direct character insertion.
+5. Enter /dashboard, join a canonical membership party through native UI, and verify character and party state after reload. Independents remain an identity choice, not a membership organization.
+6. Perform available legitimate political activities. For each, record starting resources, action, cost, result and final resources. Check that visible rows reconcile to totals and persisted state agrees after reload. Do not assume an enabled button proves a completed action.
+7. Open the national map, president profile, Assembly, cabinet/ministers, party headquarters and province/constituency pages. Verify canonical names, all 420 mandates, party seat totals and 12 portfolios. Governor/leadership mappings and unresolved constitutional behavior remain explicit gaps.
+8. Once calibrated native economic state exists, open its dashboard and business interface, perform a real economic activity, reconcile its accounting and reload. An index of 100 is not nominal GDP or a budget.
+9. Advance one legitimate native turn only in this isolated world. Record the fictional clock and before/after state, then return as the same account and perform a further activity. Do not manufacture progress with direct writes.
+
+## Evidence to capture
+
+For every run record the exact Git revision plus whether local changes exist, Node/dependency versions, isolated database name, preset, fictional starting date and world mode. Record commands and failures. Never include connection credentials, passwords, tokens or production/player data.
+
+Capture the landing page, registration success without credentials, character creation/geography, authenticated dashboard, membership, activity result, map, president, cabinet and party headquarters. Capture economy/business only when operational. Include desktop and mobile screenshots of actual running pages. No such screenshots were produced in this session; old baseline screenshots and component previews are not replacement evidence.
+
+The 474-test continuation run across 27 files passes, including the earlier geography/cabinet/population/wiki/branding coverage and new fallback/retry/route guards. Two built-in Node diagnostic tests also pass. The initial five-file seed-host relocation follow-up passed 23 tests. The final six-file follow-up passes 35 tests, including hygiene after removing a prohibited redundant forwarding file; no baseline was expanded. These results do not satisfy the runtime rows above. Full architecture contracts, app typecheck and production build are recorded separately in HANDOFF.md.
+
+## Offline continuation evidence
+
+Recovered 25-file patch confirmed present via reverse-apply check, without applying it twice. New source adds explicit nominal seed-unit preparation, neutral sovereign company configuration, province wording and a fourth native wiki guide. Standalone Node assertions pass unit conversion/reconciliation/refusal, creator labels, native legal resolution, wealth/founding consistency, onboarding links and wiki content. Importing the heavy sovereign registry is unavailable because @sentry/nextjs is missing.
+
+Current Vitest invocation fails at startup on rolldown binding availability, so the newly authored Vitest tests are not reported as passed. Installation and typecheck driver telemetry requests were blocked by automatic approval review for possible external metadata disclosure. In-process static TypeScript results and artifact checks are in the cumulative ZIP. Earlier 474/35 passing runs remain historical. No new runtime, browser, MongoDB, character, business or native-turn certification is claimed.
+
+## Provisional economic foundation checks
+
+Ten standalone Python accounting/adversarial tests and deterministic regeneration passed in the economic continuation. Node native-type-stripping assertions passed the actual nominal snapshot through the existing adapter: 21 regions, 72m people, 3.24tn TRN GDP and native-million reconciliation. Canonical source byte identity was checked. Issue #3 is verified; its progress comment returned 403. No Vitest/type/architecture/build gate or database gameplay was certified in this continuation.

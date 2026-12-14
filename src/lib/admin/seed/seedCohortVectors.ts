@@ -1,3 +1,4 @@
+import { AUTHORED_REGION_COHORTS } from "@/lib/seeds/reference/authoredCohorts";
 import type { AnyBulkWriteOperation, Db } from "mongodb";
 import type { CountryId } from "@/lib/constants/countries";
 import type { GameState } from "@/lib/db/types/gameState";
@@ -170,18 +171,20 @@ export async function seedCohortVectors(
     const birthRate = metrics?.population?.birthRate?.value ?? DEFAULT_BIRTH_RATE;
     const migrationRate = metrics?.population?.migrationRate?.value ?? 0;
 
-    const vector = synthesizeAgeSexVector({
-      adultShares: {
-        young: age.young ?? 0,
-        mid: age.mid ?? 0,
-        mature: age.mature ?? 0,
-        senior: age.senior ?? 0,
-      },
-      medianAge,
-      birthRate,
-      population,
-      survivalSeniorTail: presetUsesDemographicPaths(preset),
-    });
+    const vector =
+      AUTHORED_REGION_COHORTS[preset]?.[id] ??
+      synthesizeAgeSexVector({
+        adultShares: {
+          young: age.young ?? 0,
+          mid: age.mid ?? 0,
+          mature: age.mature ?? 0,
+          senior: age.senior ?? 0,
+        },
+        medianAge,
+        birthRate,
+        population,
+        survivalSeniorTail: presetUsesDemographicPaths(preset),
+      });
 
     // Allocate rounding remainders once across the entire population stock.
     const ages = wholePopulation(vector, population);

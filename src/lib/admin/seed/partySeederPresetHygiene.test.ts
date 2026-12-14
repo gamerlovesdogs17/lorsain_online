@@ -123,7 +123,7 @@ const CASES: SeederCase[] = [
     name: "seedTERParties",
     run: (db, preset) => seedTERParties(db, noop, preset),
     module: () => import("@/lib/countries/ter/data/terParties").then((m) => m.terParties),
-    from: "2027-default",
+    from: "2028-default",
     to: "1953-default",
   },
 ];

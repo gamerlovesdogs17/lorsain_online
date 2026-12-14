@@ -1,25 +1,29 @@
-# Feature retention matrix (initial)
+# Feature retention matrix
 
-Default classification: **Retain**. Inventory will deepen as R1–R4 land. Entries below are first-pass from AHD README / package surface and archived Lorsain V1 knowledge — not a claim that every subsystem is already verified running under Terena.
+Default classification: **Retain**. All source remains retained by default. December 14 continuation prioritizes real initialization and player flow. No row below establishes runtime Terena gameplay; use GAMEPLAY_VERIFICATION.md for acceptance evidence.
 
-| Domain | Upstream (AHD) | Lorsain V1 | Intent | Status |
-| --- | --- | --- | --- | --- |
-| App shell / Next App Router | Full | Custom shell | Retain AHD; rebrand | Baseline |
-| Auth / registration | JWT jose | Custom sessions | Retain AHD; migrate accounts later | Baseline |
-| Character creation | Full | Create politician | Adapt to Terena | Pending R2 |
-| Politics / elections | Multi-system | Terena constitution | Adapt institutions | Pending R3 |
-| Parties / caucuses | Full | 7 canonical parties | Combine | Canon staged under `ter/data` |
-| Legislature / executive | Full | Assembly / cabinet | Adapt | Pending R3 |
-| NPC autonomy | Native AHD | Separate NPC agents | Prefer AHD; recover unique V1 | Pending R3 |
-| Corporations / markets | Full | Limited | Retain | Pending R4 |
-| Labor / unions | Full | Limited IG labels | Retain | Pending R4 |
-| Central bank / budget | Full | Aggregate stats | Retain + reconcile | Pending R4 |
-| National metrics | Native | Strong charts | Combine best UX | Pending R4–R5 |
-| Mail / notifications / wiki | Full | Partial | Retain | Baseline keep |
-| News | Native | Terena Chronicle | Combine | Pending R5 |
-| Portraits | Profile assets | Notionists atlas | Recover V1 atlas | Pending R5 |
-| Turn worker / headless | Full | Postgres ticks | Retain AHD time model; pace Terena | Pending R1–R4 |
-| Discord / external | Present | Disabled | Keep source; disable config | Isolated |
-| Geography | Real countries | Terena maps | Replace with Terena | Pending R2 |
+| Domain                      | Upstream (AHD) | Lorsain V1          | Intent                                  | Status                                                                                                    |
+| --------------------------- | -------------- | ------------------- | --------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| App shell / Next App Router | Full           | Custom shell        | Retain AHD; rebrand                     | Baseline                                                                                                  |
+| Auth / registration         | JWT jose       | Custom sessions     | Retain AHD; migrate accounts later      | Baseline                                                                                                  |
+| Character creation          | Full           | Create politician   | Adapt to Terena                         | Native creator retained; TER closed until complete 2028 preflight                                         |
+| Politics / elections        | Multi-system   | Terena constitution | Adapt institutions                      | Native rules retained; canonical catalogs/opening records tested where mapped; live actions pending       |
+| Parties / caucuses          | Full           | 7 canonical parties | Combine                                 | Six native membership-party seeds; replay preserves played state; organization/runtime membership pending |
+| Legislature / executive     | Full           | Assembly / cabinet  | Adapt                                   | Pending R3                                                                                                |
+| NPC autonomy                | Native AHD     | Separate NPC agents | Prefer AHD; recover unique V1           | Pending R3                                                                                                |
+| Corporations / markets      | Full           | Limited             | Retain                                  | Pending R4                                                                                                |
+| Labor / unions              | Full           | Limited IG labels   | Retain                                  | Pending R4                                                                                                |
+| Central bank / budget       | Full           | Aggregate stats     | Retain + reconcile                      | Pending R4                                                                                                |
+| National metrics            | Native         | Strong charts       | Combine best UX                         | Pending R4–R5                                                                                             |
+| Mail / notifications / wiki | Full           | Partial             | Retain                                  | Native retained; three TER wiki seeds tested; live mail/notification journey pending                      |
+| News                        | Native         | Terena Chronicle    | Combine                                 | Pending R5                                                                                                |
+| Portraits                   | Profile assets | Notionists atlas    | Recover V1 atlas                        | 200 approved CC0 Notionists restored and verified; native fallback for 330 uncovered NPPs                 |
+| Turn worker / headless      | Full           | Postgres ticks      | Retain AHD time model; pace Terena      | Pending R1–R4                                                                                             |
+| Discord / external          | Present        | Disabled            | Keep source; disable config             | Isolated                                                                                                  |
+| Geography                   | Real countries | Terena maps         | Add canonical Terena reference geometry | 21 provinces / 48 constituencies / 72m / 420 seats tested; exact map route independent of live world      |
 
 Update statuses with evidence paths as milestones complete.
+
+The repaired 2027 fallback preserves its original native countries and passes seed preflight. It excludes the fictional 2028 country instead of pretending its reference indices form a background national economy. The standalone canonical atlas and all authored Terena source remain. AHD economic, political, messaging, news, achievement and turn systems are retained; no competing V1 engine or authentication system is introduced.
+
+Offline continuation: explicit annual-TRN seed preparation validates and converts native GDP units without choosing starting money values. Native sovereign legal-form configuration uses the existing generic form. Character province labels now come from country config; abilities, wealth and costs are retained. A fourth native wiki page explains careers and canonical organizations. No player gate is opened, no production engine is replaced and no second Chronicle or progression engine is added.

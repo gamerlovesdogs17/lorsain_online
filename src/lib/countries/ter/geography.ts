@@ -1,4 +1,6 @@
+import { terenaCensus2028 } from "./population";
 import type { CountryGeography } from "../contract";
+import { terenaOpeningRegions } from "./openingRegions";
 import { terRegions } from "./data/terRegions";
 import {
   TER_ADJACENCY_MAP,
@@ -20,7 +22,7 @@ const regionNames: Record<string, string> = Object.fromEntries(
 );
 
 const regionBundles = {
-  "2027-default": terRegions,
+  "2028-default": terenaOpeningRegions(),
 };
 
 export const TER_GEOGRAPHY: CountryGeography = {
@@ -31,7 +33,7 @@ export const TER_GEOGRAPHY: CountryGeography = {
   nppCapitalState: TER_NPP_CAPITAL_STATE,
   adjacency: TER_ADJACENCY_MAP,
   regionNames,
-  censusBundles: {},
+  censusBundles: { "2028-default": terenaCensus2028 },
   populationAnchors: {},
   metricPresets: {},
   regionBundles,

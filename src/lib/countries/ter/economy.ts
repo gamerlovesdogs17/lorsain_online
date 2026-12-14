@@ -39,6 +39,7 @@ const treasuryPsRate = {
 
 export const TER_ECONOMY: CountryEconomy = {
   currencyCode,
+  sovereignCorpLegalStructure: "generic_corp",
   nationalPolicyStateId,
   legislationScope,
   monetary: {

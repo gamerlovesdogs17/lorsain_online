@@ -1,0 +1,94 @@
+# Terena provisional economic calibration
+
+Version: TER-2028-PROVISIONAL-1. Reference: January 1, 2028. Scope: issue #3. DRAFT ONLY; no world writes or shipping activation.
+
+## Basis and classification
+
+The canonical 72 million people, geography and province descriptions are unchanged. The archive calls Terena a major power; that does not establish income per capita. A diversified industrial/service economy with extensive lower-productivity agriculture, prosperous capital/coastal centers and declining industrial/highland areas supports an upper-middle-income provisional design. National GDP is assumed at 3.24 trillion TRN (45,000 per person); the explicit quote of 2 TRN per USD gives a proposed 22,500 USD equivalent per person. These comparisons are design assumptions, not external measurements or established fictional history.
+
+Regional productivity factors are individually authored in the assumption file, normalized against population and allocated by deterministic largest remainders. They are not calculated from reference index levels. Working-age shares and unemployment assumptions likewise reflect described employment differences without inferring a census from electoral blocs. Integer residuals are assigned deterministically. The proposed statistical working-age interval is 18-64 inclusive; native policy-bound cohort mapping is pending.
+
+All money, labor, wage, sector, FX and fiscal values below are provisional assumptions or calculations from them. Only geography/population and quoted provincial character are canonical. Generic corporation legal treatment is an existing native default. Tax laws, census buckets, ministry appropriations, ownership/funding receipts, plants/resources and bilateral counterparties remain pending. The five categories are carried in snapshot.classifications.
+
+## National starting conditions
+
+| Figure                        |         Value and unit |
+| ----------------------------- | ---------------------: |
+| population                    |        72,000,000.0000 |
+| gdpTrnPerYear                 | 3,240,000,000,000.0000 |
+| gdpPerCapitaTrn               |            45,000.0000 |
+| grossNationalIncomeTrnPerYear | 3,207,600,000,000.0000 |
+| workingAgePopulation          |        46,459,241.0000 |
+| laborForce                    |        34,379,828.0000 |
+| employed                      |        31,715,374.0000 |
+| unemployed                    |         2,664,454.0000 |
+| unemploymentPercent           |                 7.7501 |
+| annualMeanGrossWageTrn        |            53,122.5014 |
+| annualMedianGrossWageTrn      |            42,498.0011 |
+| inflationPercent              |                 3.2000 |
+| realGdpGrowthPercent          |                 0.8000 |
+
+Money flows and wages are annual TRN, population/labor entries are people and rates labelled Percent are percentages. National median wage is an explicit 80% of mean assumption; it is not derived from a nonexistent wage-distribution census.
+
+## Provincial accounts
+
+| Province                  |     People |  Annual GDP (TRN) | GDP/person (TRN) |
+| ------------------------- | ---------: | ----------------: | ---------------: |
+| Federal District of Valen |  1,072,532 |    71,028,946,475 |        66,225.48 |
+| Solenne                   |  3,594,086 |   188,774,538,573 |        52,523.66 |
+| Norval                    |  4,575,411 |   261,214,473,706 |        57,090.93 |
+| Varelia                   |  6,394,176 |   292,039,568,664 |        45,672.74 |
+| Galar                     |  5,880,075 |   228,275,290,155 |        38,821.83 |
+| Southmark                 |  9,537,810 |   313,644,932,708 |        32,884.38 |
+| Veyra                     |    892,614 |    52,998,570,857 |        59,374.57 |
+| Rethvale                  |  2,122,971 |   130,898,582,150 |        61,658.21 |
+| Eastbay                   |  1,574,838 |   107,890,761,117 |        68,509.12 |
+| Aurel                     | 11,888,592 |   488,686,165,618 |        41,105.47 |
+| Eastridge                 |  3,240,802 |   155,417,138,833 |        47,956.38 |
+| Shorren                   |  2,346,502 |   176,832,458,587 |        75,360.03 |
+| Darsen                    |  7,462,371 |   323,785,617,982 |        43,389.11 |
+| Karsen                    |  1,349,641 |    58,559,718,518 |        43,389.11 |
+| Arven                     |    674,227 |    43,111,316,793 |        63,941.84 |
+| Lyrden                    |  1,624,402 |    74,190,898,001 |        45,672.74 |
+| Miren                     |  3,063,209 |   123,116,543,379 |        40,192.02 |
+| Caldria                   |  3,577,080 |   106,193,790,283 |        29,687.28 |
+| Northmarch                |    724,675 |    29,788,106,705 |        41,105.47 |
+| Kintal                    |    278,843 |     9,551,643,884 |        34,254.56 |
+| Shuma                     |    125,143 |     4,000,937,012 |        31,970.92 |
+| Total                     | 72,000,000 | 3,240,000,000,000 |        45,000.00 |
+
+Population and monetary rows add exactly to totals. Per-capita figures are ratios, not additive columns.
+
+## Fiscal and monetary accounts
+
+| Annual spending purpose |          TRN/year |
+| ----------------------- | ----------------: |
+| health                  |   226,800,000,000 |
+| education               |   162,000,000,000 |
+| socialProtection        |   291,600,000,000 |
+| defence                 |    64,800,000,000 |
+| infrastructure          |    97,200,000,000 |
+| administration          |    97,200,000,000 |
+| other                   |   174,960,000,000 |
+| interest                |    84,240,000,000 |
+| Total expenditure       | 1,198,800,000,000 |
+
+Annual revenue: 1,101,600,000,000 TRN. Fiscal balance: -97,200,000,000 TRN; borrowing requirement is its positive deficit counterpart. Debt principal: 2,106,000,000,000 TRN, 65% of GDP. Interest is 4% of the debt stock, not 4% of GDP.
+
+Fiscal pressure 0.41 remains an independent canonical reference measure, not a conversion factor for revenue, spending or debt. Spending-purpose envelopes are not ministry appropriations. Government consumption is only one GDP component, and does not equal all government expenditure. Monthly display uses annual/12; native turn finance needs the established annual-to-turn mapping.
+
+TRN/USD: 2; USD/TRN: 0.5. Frozen campaign cost basis: 2 TRN/anchor. Proposed policy rate: 4.5%; neutral rate: 3.0%; inflation target: 2.0%. These values are prepared, not written to active native currency tables.
+
+## Companies, production and foreign economy
+
+Nine provisional private corporate candidates cover farming, manufacturing, energy, logistics, construction, retail, telecom, finance and technology. They are a small representative subset, not all national employment/output. Capital and value added are distinct stocks/flows. No capital is credited or taken from a budget; native holders and funding sources must be reconciled before seeding. Annual value added is not gross sales or physical plant capacity.
+
+The archived world has 48 country profiles. W41 lists neighbors Bharesh (W05), Krigh (W12), Graeven (W13), Vaskara (W40) and Nigis (W48). Profiles are not bilateral trade/monetary datasets. The proposal retains aggregate exports/imports only and introduces no foreign-world activation.
+
+## Native integration and remaining work
+
+prepareProvisionalTerenaEconomy consumes actual generated nominalInput through the existing strict nominal adapter. Native state GDP is million TRN/year; repEcon is full TRN/year. Working-age stocks, monetary quotes, fiscal inputs, native-sector references and company candidates are prepared in a country-owned draft plan. No global shipping, live 2027 configuration, turn phases or DB schemas are changed.
+
+Native NationalBudgetSeedConfig currently lacks TER/TRN support and needs reviewed tax-law, spending-category, baseline and debt-policy wiring. Native census/metric providers, money-supply/central-bank funding, company holders/CEO records, resource/recipe/capacity and reset/index qualification remain. No claim of running registration, businesses, production or turn progression.
+
+Regenerate: python scripts/rebase/build-terena-economy.py. Verify: python scripts/rebase/build-terena-economy.py --check and python scripts/rebase/test_terena_economy.py. No install hooks, telemetry, database or network are used.

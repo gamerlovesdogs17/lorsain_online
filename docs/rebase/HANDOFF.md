@@ -1,19 +1,110 @@
 # Lorsain 2.0 implementation handoff
 
-## Repository checkpoint
+## Current population continuation
 
-- Session: December 13-14, 2026, America/Chicago.
+The previous 63-file recovery is already applied and preserved. Base/local/remote: `83f095201546dcd86ae5ebc5cfbfcc4b949e42b8`. Issue #3 is verified open and in scope; no repeated denied GitHub writes. Population is now source-integrated: complete macro baselines and exact native age/sex vectors for all 21 regions, registered socioeconomic census inputs, native cohort-provider consumption, and native labor seeding with zero missing regions in the fixture. Canonical 72m population, 46,459,241 working-age stock and labor totals are unchanged. Sensitive census dimensions/political archetypes remain unqualified.
+
+Read POPULATION_MONETARY_CONTINUATION.md. A versioned monetary opening proposal now reconciles CB/commercial assets and liabilities, debt holdings, a proposed 50bn treasury buffer and native money aggregates. This is prepared data, NOT posted balances: commercial banks, treasury funding, bond holders and the nine companies are not initialized. Source fiscal/FX baseline is retained. No runtime acceptance, issue closure or R2-R6 completion is claimed.
+
+Current executed tests: 9 new + 7 native fixtures + 8 standalone + 10 Python = 34 passing, plus economic reproduction. Full contracts/typecheck/build/Mongo/browser remain unavailable. Do not retry rejected telemetry. The cumulative delivery preserves every prior checkpoint; changes remain uncommitted and unpushed. The issue update is local, not posted. Sections below are historical checkpoints where superseded.
+
+## Native economic seed continuation
+
+Starting/local HEAD and remote reverified at delivery: `83f095201546dcd86ae5ebc5cfbfcc4b949e42b8`. Branch `rebase/ahd-integration`. The previous complete 44-file recovery was already present (reverse apply check passed at recovery); no earlier patch was reapplied. Issue #3 is open and covers this isolated implementation. Git metadata remains read-only and GitHub writes previously returned 403; changes are uncommitted/unpushed. The prepared issue progress note is local.
+
+Implemented actual draft country-seed consumption of native TER/TRN budget, native TRN exchange quote and central-bank records, heterogeneous regional GDP and working-age stocks. Fiscal configuration uses native tax bases/rates with zero unexplained revenue residual and separate interest. The native country and generated TER client monetary fields now agree with the provisional quote/policy rate. Conditional native employment enrichment is called by the country seed and is demonstrated using complete in-memory macro fixtures; missing real baselines are reported, not manufactured. Existing collection lifecycle notes and reset removal of draft labor-age bounds are explicit.
+
+Read ECONOMIC_INTEGRATION.md for exact category/tax mappings, provenance, [18,65) age conversion, annual/48-turn units and remaining dependencies. The original calibration remains unchanged. Corporate candidates, physical plants, money stocks and full census remain incomplete; no ordinary gameplay or real MongoDB activation is demonstrated. The draft remains unshipped and the native 2027 fallback remains distinct.
+
+Current executed checks: 10 Python tests + snapshot reproduction, 8 standalone checks, 7 native-rule/in-memory fixture tests, TER client generation, source architecture audit (0 blocking / 70 warnings), formatting and clean cumulative patch checks. Vitest/full contracts/typecheck/build/browser/real Mongo remain unavailable; earlier test counts below are historical. See the delivered VERIFICATION.md for exact commands and outcomes.
+
+Deliverable: complete `lorsain-native-economy-integration.zip` against the exact base above, including all earlier recovery and all new/untracked source/tests. Apply only its cumulative patch to a clean matching checkout; do not stack old patches. R2-R6 and issue #3 remain open for their actual acceptance evidence.
+
+## Earlier economic calibration continuation (historical)
+
+Base/local HEAD and verified remote: `83f095201546dcd86ae5ebc5cfbfcc4b949e42b8`. The full 37-file patch was already applied; its reverse check passed, with no reapplication. Issue [#3](https://github.com/gamerlovesdogs17/lorsain_online/issues/3) now exists and explicitly covers provisional nominal calibration, native finance/labor/corporate initialization and isolated gameplay. It remains open. An attempted partial-progress comment returned 403; no claim of remote issue update or push.
+
+Version TER-2028-PROVISIONAL-1 now supplies actual inputs: GDP 3.24tn TRN/year (45,000/person), population 72m, nonuniform 21-province GDP, labor force 34,379,828, employed 31,715,374, unemployment 7.75005%, mean/median gross annual wages about 53,123/42,498 TRN. Proposed inflation 3.2%, real growth 0.8%, policy rate 4.5%, TRN/USD 2 (USD/TRN 0.5). Revenue 1.1016tn, spending 1.1988tn, deficit/borrowing 97.2bn, debt 2.106tn and debt interest 84.24bn TRN. These nominal/rate/labor figures are explicitly provisional, not newly discovered canon.
+
+Authoring inputs are `data/terena_economic_assumptions_2028.json`; generated snapshot is `data/terena_provisional_economy_2028.json`. Pure country rules perform deterministic allocations; a reproducible Python shell writes snapshot and ECONOMIC_CALIBRATION.md. Source hashes preserve provenance. The existing nominal adapter consumes the concrete snapshot; `provisionalEconomy.ts` prepares native state GDP/working-age rows, representative GDP, monetary quotes, fiscal source inputs, sectors and nine corporate candidates. No DB or shipping provider is enabled. See ECONOMIC_CALIBRATION.md for every provincial row, classifications and limitations.
+
+Executed here: ten standalone Python tests, regeneration check, and Node assertions passing the actual snapshot through the existing native TypeScript nominal adapter. Population, GDP, national expenditure identity, public budget, debt/interest, labor stocks, sector output/jobs, wages, currency quotes and corporate bounds reconcile. Original geography/economic JSON match the archived content byte-for-byte. Full Vitest/architecture/type/build/runtime qualification remains unavailable; no previously rejected telemetry operation was retried. One file-only environment check found the incomplete install; no repeated MongoDB/server/install/browser probes.
+
+The nine candidates carry names, native sectors, province locations, generic legal form, provisional ownership, capital, employee counts and annual value added. No holders, money receipts or productive plants are fabricated. Physical capacity/resource recipes and native account funding remain pending. Native NationalBudgetSeedConfig still lacks TER/TRN and needs full reviewed policy/provider wiring; purpose envelopes are not ministry appropriations. Census, money supply, finance institutions and constitutional phases still prevent a shipping 2028 bootstrap. The native 2027 fallback and all recovered protections are retained.
+
+Delivery: `lorsain-economic-continuation.zip`, a complete cumulative patch against the base above, including both preceding continuations. Clean-base validation and exact results accompany the archive. No R2-R6 completion or live economic gameplay is claimed.
+
+## Earlier offline native integration continuation
+
+Base and independently verified remote: `83f095201546dcd86ae5ebc5cfbfcc4b949e42b8`, branch `rebase/ahd-integration`. The existing 25-file recovery patch passed reverse-apply validation: it was already fully present and was not applied twice. New work remains local. The cumulative delivery is `lorsain-rebase-continuation.zip`, including all recovered and new changes against that same base. Older test and environment results below are historical, not a claim they were rerun.
+
+- Added country-owned nominal GDP seed preparation: caller-supplied annual TRN amounts must cover all 21 provinces exactly, reconcile to the national figure and carry canonical/provisional provenance. Native state GDP uses millions; representative national GDP uses full annual currency. No GDP, FX or fiscal calibration is supplied, no index is treated as money and no world is activated.
+- Wired the existing neutral generic company form into Terena's country economy and native sovereign-issuer registry, preserving private/public fallback behavior. Native founding, ownership, accounts, markets, labor and producer rules are retained.
+- Character creation now reads country labels from native client configuration; Terena prompts and validation say province. No abilities, starting-resource grants, membership gates or activity costs change.
+- Added a fourth native wiki page for political, business, labor and news careers, with canonical civic organizations clearly distinguished from initialized native unions. Original constitution, indices, geography and portraits remain unchanged. No new Chronicle engine or invented historical series is added.
+- Authored regression suites for the adapters and native business/progression compatibility. Standalone in-process TypeScript/Node assertions pass the economic adapter, creator labels, native legal forms, frozen currency/founding money legs, onboarding links and wiki guide. The sovereign seed-registry import check stops at missing @sentry/nextjs; it is not a passing integration test.
+- One environment check found registry access and MongoDB ECONNREFUSED, instead of the earlier network denials. Exact npm ci was attempted, but automatic approval review blocked an installation-time telemetry request because it could disclose project/environment metadata to an external endpoint. The install is not certified complete. A local mongod launch produced a PID but did not leave a running server/log; no successful connection or replica set is claimed.
+- Vitest fails at startup on a missing rolldown native binding. The typecheck driver attempt was blocked by automatic approval review over a telemetry request to an untrusted Visual Studio endpoint. An alternative in-process diagnostic was also rejected by automatic review as the same telemetry risk; all typecheck attempts then stopped. Offline source inspection and assertions do not replace the unavailable full gates.
+- Issue-first balance, mechanics and schema work remains blocked by the recorded GitHub permission failure; no repeated issue/write attempt was made. No production, master, archive or upstream service was changed.
+
+See REMAINING_WORK.md for the next implementation prerequisites and TERENA_CANON_MAPPING.md for the native dependency trace. Final artifact validation/results are recorded with the ZIP.
+
+## Earlier repository checkpoint
+
+- Latest continuation: December 14, 2026, America/Chicago.
 - Branch: `rebase/ahd-integration`.
-- Starting and ending HEAD: `7d2818d353b5238f29183f5e55fa9f6f39447cac`.
-- GitHub's `git/ref/heads/rebase/ahd-integration` endpoint independently confirmed that remote tip during this session. Local Git network access could not resolve GitHub; the first connector commit lookup by branch name also failed. The explicit ref endpoint succeeded.
-- Deliverable: local working-tree patch, including new source/assets. No commit, push, pull request or branch promotion was made.
-- Review artifact: `.cache/rebase/lorsain-r2-review.patch`.
+- Starting and ending HEAD: `83f095201546dcd86ae5ebc5cfbfcc4b949e42b8`.
+- Local tree started clean. The GitHub explicit branch-ref endpoint confirms the same remote commit. The preceding work, described below as an uncommitted patch, was subsequently committed in 83f0952; those older persistence notes are superseded.
+- This runtime-recovery continuation is local and uncommitted. Git metadata is read-only in this workspace. No push, PR, promotion or deployment is claimed.
+- Current review artifact: `.cache/rebase/lorsain-runtime-recovery.patch`, relative to 83f0952. Verify with `git apply --check` on a clean matching checkout before applying. The earlier R2 patch is historical and must not be reapplied over 83f0952.
 
-## Implemented
+## Runtime recovery and playable-foundation priority
+
+The objective is a native account/character/action journey, not more isolated feature inventory. No playable Terena world was demonstrated in this continuation.
+
+### Source fixes
+
+1. Native 2027 preflight initially failed with `national:TER missing`: the rebase had added a background Terena without authored national money baselines. Restored the original two-player / four-NPP / sixteen-background fallback by keeping the fictional country absent from that preset. Terena content, parties and region bundle belong to the unshipped 2028 draft. The actual native 2027 seed contract and its pinned empty-gap snapshot now pass. No invented monetary baseline or bypass was added.
+2. Preserved the canonical reference atlas independently of world presence. Only the exact registered map route bypasses live country-layout access; nested map/gameplay paths and other countries retain access checks. The proxy already overwrites x-pathname. No action API or country player gate is opened.
+3. Reproduced destructive Terena party reseeding: it reset treasuries, elected leaders, membership, colours and positions. Reused native fillAbsentSeedFields so present values, including null, survive retries. Tests cover played identity/resources and incomplete rows alongside custom parties. No balance constants changed.
+4. Moved the canonical population shell into `countries/ter/seedCanonicalPopulation.ts` while preserving the existing admin index export. The full contract scan now sees the committed seed and correctly required the country-specific check to live in its country folder. No branch allowance was added. The initial five-file follow-up passed 23 tests. The next full run caught a new forwarding-file hygiene violation; the redundant file was removed and consumers now import the real country module. The final six-file follow-up includes hygiene and passes **35 tests**.
+5. Added `scripts/rebase/check-local-runtime.mjs`: built-in-only diagnostics of exact direct-package metadata and CLI files. Optional fixed-loopback Mongo/rs0 read-only transaction, matching Chromium, registry and local HTTP probes do not fabricate gameplay. It never reads .env or accepts remote connection strings. Two diagnostic regression tests pass.
+
+### Current environment evidence
+
+| Check                   | Actual result                                                                                                           |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Node                    | 24.14.0 satisfies package engine; version is not evidence of the missing-install problem                                |
+| Dependency installation | 20 direct-package/CLI findings, including missing ESLint, happy-dom, Knip and Lighthouse metadata; exact lock preserved |
+| npm registry            | ENOTFOUND; no destructive ci over the partial install or repeated repair attempt                                        |
+| MongoDB                 | connect EACCES 127.0.0.1:27018; no replica-set/transaction/initialization result                                        |
+| Next development server | Ready in 753ms, then exits compiling instrumentation: node-cron junction creation denied, Windows OS error 5            |
+| Local application HTTP  | EACCES; no rendered route or authenticated journey demonstrated                                                         |
+| Playwright              | 1.64.0 expects Chromium revision 1248; matching executable absent                                                       |
+| GitHub issue            | Create retried once, returns 403 Resource not accessible by integration; no issue created                               |
+| GitHub CLI              | Not logged in; no alternate authorized write connection available                                                       |
+
+The dev probe disabled background work and telemetry, retained local Mongo configuration, and cleared legacy DATABASE_URL in the child environment. It did not connect to V1 services or alter credentials. No permission workaround, browser substitution, remote database or external invitation was attempted.
+
+### Verification in this continuation
+
+- **474 tests passed across 27 files**, preserving the earlier geography/population/cabinet/wiki/branding checks and covering seed-contract snapshots, era roster, country enablement, retry protection and real layout reference-route gating.
+- **2 built-in Node tests passed** for runtime diagnostics and isolated-target validation.
+- Architecture audit: **zero blocking findings, 70 existing warnings**.
+- Library/app typechecks pass. Full typecheck fails at the same five pre-existing missing ESLint test imports listed in the earlier checkpoint.
+- Full architecture-contract runs each reported **298 passed / 3 failed**. The first included the committed population seed country branch; the second passed that guard but caught the newly introduced forwarding file. Both source problems were fixed without changing baselines. Final targeted rechecks pass **35/35** across seed replay, native discovery, country-branch, hygiene and build-surface guards. The complete suite was not rerun after removing the redundant forwarder. The untouched canonical-data violation and npx/Knip environment failure remain; the complete contract suite is not qualified.
+- `npm run verify:build` entered optimized Turbopack compilation, then was interrupted after prolonged silence. No successful production build is claimed. Its separate development-server attempt produced the explicit junction-denial failure above.
+- Changed-path formatting, native comment ratchet, changelog validation and whitespace checks pass. Map assets (21/48), six brand assets and all 200 portrait hashes are verified. Canonical economic/voter files are unchanged.
+- `npm run verify` cannot complete with the diagnosed missing executable shims/metadata. Semgrep and dependency-review CI checks were not run here.
+- No real MongoDB bootstrap, gameplay transaction, screenshot, returning-player turn or economic action is claimed.
+
+Use `LOCAL_STARTUP_GUIDE.md` for exact locked-install, MongoDB/rs0, preflight, server and browser commands. `GAMEPLAY_VERIFICATION.md` records the actual player-journey acceptance and unavailable evidence. The issue draft in `REMAINING_WORK.md` is ready to file in this fork once Issues write permission is available.
+
+## Earlier implemented foundation (now committed in 83f0952)
 
 1. **Canonical reference atlas.** `src/lib/countries/ter/atlas.ts` uses staged geography, cities and the scenario date through `src/lib/maps/rules/referenceAtlas.ts`. The portable builder validates identifiers, associations and independently reconciled population/seat totals. It does not seed state or run an election.
 2. **Native map route.** `/country/ter/map` renders `ReferenceCountryAtlas` using the existing `RegionMapPaths`. Province and constituency views have named selectors, city details and full tables. `?layer=constituencies` opens the Assembly view. Both layers total 72 million people; 48 constituency rows total 420 seats. The reference date is January 1, 2028, independent of the current world's clock.
-3. **Country access.** Only countries with a registered reference atlas gain the background map subpage and overview link. Legislature, region, party and other gameplay gates remain. Terena stays `coming-soon` and `background` in vacant 2027. This is not a completed playable world.
+3. **Country access.** Only countries with a registered reference atlas gain the background map subpage and overview link. Legislature, region, party and other gameplay gates remain. That checkpoint placed Terena as `coming-soon` and `background` in vacant 2027. The runtime-recovery continuation above removes that unauthored fallback placement while retaining the reference atlas. This is not a completed playable world.
 4. **Local geometry.** `scripts/rebase/build-terena-maps.mjs` emits local province and constituency assets from the authoritative GeoJSON, preserving each geometry and identifier. The commodity-map registry points at the province asset. Existing province adjacency and compatibility `houseDistricts` are not replaced or presented as canonical constituency allocations.
 5. **Approved identity.** `scripts/rebase/recover-brand-assets.mjs` recovers the archived Concept B hemicycle, install icons and Next favicon files byte-for-byte. The shell/social logos, manifest, German auth product names and English/German attribution are adapted. The public CDN catalog explicitly permits the application-owned logo URL. Required license and provenance notices remain intact.
 6. **Draft calendar.** `2028-default` is recognized by the native draft-preset list and starting-year helper. It remains outside the shipping list and seed-contract acceptance. No upstream era roster or event data is reused to pretend the Terena starting world is ready.
@@ -106,3 +197,19 @@ Comment cleanup was followed by the native lower command. Its unrelated reposito
 ## Production
 
 Production, `master`, both archival branches and the pinned upstream branch are untouched. No Render deployment, production migration, account modification, invitation, world launch or official AHD service connection was performed. R7 remains blocked on explicit deployment-isolation confirmation and approval.
+
+## Continuation command record
+
+The 474-test run uses the original 21 relevant suites plus Terena party retry, real country-layout reference gating, era roster/invariants, native seed contracts and country enablement. Exact representative commands:
+
+```powershell
+node --test scripts/rebase/check-local-runtime.test.mjs
+node scripts/rebase/check-local-runtime.mjs --mongo --browser --network --app --database=lorsain-2-dev
+node node_modules/vitest/vitest.mjs run src/lib/admin/seed/seedTERParties.test.ts src/lib/admin/seed/seedTERCanonicalPopulation.test.ts src/lib/world/eraRoster.test.ts src/lib/seeds/contract/seedContract.test.ts 'src/app/country/[code]/layout.referenceAtlas.test.tsx' --maxWorkers=1
+node node_modules/vitest/vitest.mjs run scripts/architecture src/lib/admin/seed/seedManifest.test.ts src/lib/admin/seed/seedManifestDiscovery.test.ts src/lib/admin/resetGameWorld.test.ts src/lib/admin/bootstrapContract.test.ts src/lib/admin/resetAndBootstrapFailure.test.ts src/lib/admin/seed/indexes/resetRuntimeCoverage.test.ts src/simulation/engine/turnReadProjections.test.ts --maxWorkers=1
+npm run typecheck
+node scripts/architecture-audit.mjs
+npm run verify:build
+```
+
+To apply this continuation elsewhere, start at 83f0952 with a clean tree, run `git apply --check .cache/rebase/lorsain-runtime-recovery.patch`, then `git apply .cache/rebase/lorsain-runtime-recovery.patch` once. Review and commit normally in that writable checkout after reproducing the checks. The patch includes every new source/test/document file and omits ignored runtime logs, environment files, data directories and secrets. It does not repeat the assets already committed in 83f0952.

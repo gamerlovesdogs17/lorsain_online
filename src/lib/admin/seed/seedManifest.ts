@@ -146,7 +146,7 @@ const REFERENCE: CollectionEntry[] = [
     category: "reference",
     seededBy: "seedBudgets",
     notes:
-      "Reset with world budgets, including optional independently settled all-household resource controls. Historical source imports never create these cash-flow receipts.",
+      "Reset with world budgets, including optional independently settled all-household resource controls. Historical source imports never create these cash-flow receipts. The unshipped Terena draft also inserts its native opening budget through seedTER; replay preserves existing balances.",
   },
   {
     name: "stateBudgets",
@@ -273,14 +273,14 @@ const REFERENCE: CollectionEntry[] = [
     category: "reference",
     seededBy: "seedForex",
     notes:
-      "One row per preset-scoped country with both an active currency and an authored national fiscal model. Currency-only exclusions remain in exchangeRates and are exposed by the seed diagnostic's monetaryCoverage manifest. WIPED on reset and re-seeded by seedForex: `resetGameWorld` deletes this collection explicitly alongside statePolicies/commodityPrices/exchangeRates, because the seeder is $setOnInsert-only and would otherwise leave the previous world's accumulated CB state (prime rate, rate history) in place. (This note previously claimed CB state survives reset — it does not.)",
+      "One row per preset-scoped country with both an active currency and an authored national fiscal model. Currency-only exclusions remain in exchangeRates and are exposed by the seed diagnostic's monetaryCoverage manifest. WIPED on reset and re-seeded by seedForex: `resetGameWorld` deletes this collection explicitly alongside statePolicies/commodityPrices/exchangeRates, because the seeder is $setOnInsert-only and would otherwise leave the previous world's accumulated CB state (prime rate, rate history) in place. (This note previously claimed CB state survives reset — it does not.) The guarded Terena extension also inserts an opening draft bank without unsupported monetary stocks.",
   },
   {
     name: "exchangeRates",
     category: "reference",
     seededBy: "seedForex",
     notes:
-      "One row per forex-active currency at its starting rate. Rates float at runtime via forexTurn.ts; the seed sets the starting point.",
+      "One row per forex-active currency at its starting rate. Rates float at runtime via forexTurn.ts; the seed sets the starting point. The guarded unshipped Terena extension inserts its own TRN quote without enabling global forex.",
   },
   {
     name: "commodityPrices",

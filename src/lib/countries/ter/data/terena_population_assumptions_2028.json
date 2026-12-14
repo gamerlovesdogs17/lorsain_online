@@ -1,0 +1,231 @@
+{
+  "version": "TER-2028-POPULATION-1",
+  "classification": "provisional calibration assumption",
+  "referenceDate": "2028-01-01",
+  "sourceEconomy": "TER-2028-PROVISIONAL-1",
+  "rationale": "Regional design assumptions informed by canonical province descriptions; no electoral preferences used. Age vectors preserve the existing working-age stock exactly. Equal sex split is a neutral provisional model assumption. No ethnicity or religion distribution is invented.",
+  "workingAgeWeights": [22, 34, 44],
+  "householdMedianToMeanWage": 1.2,
+  "educationCategories": ["primary_or_less", "secondary", "post_secondary", "tertiary"],
+  "regions": [
+    {
+      "id": "FDV",
+      "urbanPercent": 98,
+      "povertyPercent": 10,
+      "costOfLivingIndex": 140,
+      "businessFormationPercent": 10,
+      "netMigrationPercent": 0.8,
+      "populationGrowthPercent": 0.7,
+      "youthOutsideWorkingPercent": 60
+    },
+    {
+      "id": "P01",
+      "urbanPercent": 82,
+      "povertyPercent": 14,
+      "costOfLivingIndex": 112,
+      "businessFormationPercent": 9,
+      "netMigrationPercent": 0.3,
+      "populationGrowthPercent": 0.5,
+      "youthOutsideWorkingPercent": 62
+    },
+    {
+      "id": "P02",
+      "urbanPercent": 86,
+      "povertyPercent": 11,
+      "costOfLivingIndex": 118,
+      "businessFormationPercent": 10,
+      "netMigrationPercent": 0.5,
+      "populationGrowthPercent": 0.6,
+      "youthOutsideWorkingPercent": 60
+    },
+    {
+      "id": "P03",
+      "urbanPercent": 64,
+      "povertyPercent": 16,
+      "costOfLivingIndex": 100,
+      "businessFormationPercent": 8,
+      "netMigrationPercent": 0.1,
+      "populationGrowthPercent": 0.4,
+      "youthOutsideWorkingPercent": 61
+    },
+    {
+      "id": "P04",
+      "urbanPercent": 48,
+      "povertyPercent": 19,
+      "costOfLivingIndex": 88,
+      "businessFormationPercent": 7,
+      "netMigrationPercent": -0.1,
+      "populationGrowthPercent": 0.3,
+      "youthOutsideWorkingPercent": 65
+    },
+    {
+      "id": "P05",
+      "urbanPercent": 38,
+      "povertyPercent": 23,
+      "costOfLivingIndex": 80,
+      "businessFormationPercent": 6,
+      "netMigrationPercent": -0.2,
+      "populationGrowthPercent": 0.4,
+      "youthOutsideWorkingPercent": 68
+    },
+    {
+      "id": "P06",
+      "urbanPercent": 90,
+      "povertyPercent": 12,
+      "costOfLivingIndex": 135,
+      "businessFormationPercent": 10,
+      "netMigrationPercent": 0.7,
+      "populationGrowthPercent": 0.8,
+      "youthOutsideWorkingPercent": 64
+    },
+    {
+      "id": "P07",
+      "urbanPercent": 78,
+      "povertyPercent": 9,
+      "costOfLivingIndex": 126,
+      "businessFormationPercent": 11,
+      "netMigrationPercent": 0.5,
+      "populationGrowthPercent": 0.6,
+      "youthOutsideWorkingPercent": 59
+    },
+    {
+      "id": "P08",
+      "urbanPercent": 89,
+      "povertyPercent": 10,
+      "costOfLivingIndex": 132,
+      "businessFormationPercent": 10,
+      "netMigrationPercent": 0.4,
+      "populationGrowthPercent": 0.5,
+      "youthOutsideWorkingPercent": 58
+    },
+    {
+      "id": "P09",
+      "urbanPercent": 76,
+      "povertyPercent": 22,
+      "costOfLivingIndex": 92,
+      "businessFormationPercent": 5,
+      "netMigrationPercent": -0.4,
+      "populationGrowthPercent": -0.2,
+      "youthOutsideWorkingPercent": 52
+    },
+    {
+      "id": "P10",
+      "urbanPercent": 65,
+      "povertyPercent": 16,
+      "costOfLivingIndex": 99,
+      "businessFormationPercent": 8,
+      "netMigrationPercent": 0.1,
+      "populationGrowthPercent": 0.3,
+      "youthOutsideWorkingPercent": 61
+    },
+    {
+      "id": "P11",
+      "urbanPercent": 94,
+      "povertyPercent": 9,
+      "costOfLivingIndex": 145,
+      "businessFormationPercent": 12,
+      "netMigrationPercent": 0.8,
+      "populationGrowthPercent": 0.9,
+      "youthOutsideWorkingPercent": 57
+    },
+    {
+      "id": "P12",
+      "urbanPercent": 73,
+      "povertyPercent": 21,
+      "costOfLivingIndex": 94,
+      "businessFormationPercent": 6,
+      "netMigrationPercent": -0.3,
+      "populationGrowthPercent": -0.1,
+      "youthOutsideWorkingPercent": 53
+    },
+    {
+      "id": "P13",
+      "urbanPercent": 42,
+      "povertyPercent": 22,
+      "costOfLivingIndex": 85,
+      "businessFormationPercent": 6,
+      "netMigrationPercent": -0.3,
+      "populationGrowthPercent": 0.1,
+      "youthOutsideWorkingPercent": 62
+    },
+    {
+      "id": "P14",
+      "urbanPercent": 84,
+      "povertyPercent": 12,
+      "costOfLivingIndex": 115,
+      "businessFormationPercent": 11,
+      "netMigrationPercent": 0.6,
+      "populationGrowthPercent": 0.7,
+      "youthOutsideWorkingPercent": 61
+    },
+    {
+      "id": "P15",
+      "urbanPercent": 61,
+      "povertyPercent": 18,
+      "costOfLivingIndex": 96,
+      "businessFormationPercent": 8,
+      "netMigrationPercent": 0,
+      "populationGrowthPercent": 0.2,
+      "youthOutsideWorkingPercent": 60
+    },
+    {
+      "id": "P16",
+      "urbanPercent": 51,
+      "povertyPercent": 20,
+      "costOfLivingIndex": 90,
+      "businessFormationPercent": 7,
+      "netMigrationPercent": -0.1,
+      "populationGrowthPercent": 0.2,
+      "youthOutsideWorkingPercent": 63
+    },
+    {
+      "id": "P17",
+      "urbanPercent": 35,
+      "povertyPercent": 25,
+      "costOfLivingIndex": 78,
+      "businessFormationPercent": 5,
+      "netMigrationPercent": -0.4,
+      "populationGrowthPercent": -0.2,
+      "youthOutsideWorkingPercent": 57
+    },
+    {
+      "id": "P18",
+      "urbanPercent": 47,
+      "povertyPercent": 21,
+      "costOfLivingIndex": 86,
+      "businessFormationPercent": 6,
+      "netMigrationPercent": -0.2,
+      "populationGrowthPercent": 0,
+      "youthOutsideWorkingPercent": 59
+    },
+    {
+      "id": "P19",
+      "urbanPercent": 58,
+      "povertyPercent": 18,
+      "costOfLivingIndex": 95,
+      "businessFormationPercent": 7,
+      "netMigrationPercent": 0,
+      "populationGrowthPercent": 0.2,
+      "youthOutsideWorkingPercent": 60
+    },
+    {
+      "id": "P20",
+      "urbanPercent": 40,
+      "povertyPercent": 23,
+      "costOfLivingIndex": 82,
+      "businessFormationPercent": 6,
+      "netMigrationPercent": -0.3,
+      "populationGrowthPercent": -0.1,
+      "youthOutsideWorkingPercent": 56
+    }
+  ],
+  "socioeconomicProxies": {
+    "urbanThresholds": [80, 60],
+    "tertiaryPercent": [35, 25, 15],
+    "primaryPercent": 15,
+    "postSecondaryPercent": 20,
+    "lowIncomePovertyMarginPoints": 12,
+    "highIncomePercent": [25, 15],
+    "seniorTailScaleYears": 9
+  }
+}

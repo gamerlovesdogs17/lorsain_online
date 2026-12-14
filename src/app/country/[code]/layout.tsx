@@ -19,7 +19,7 @@ import { backgroundCountryRoute } from "@/lib/country/background/rules/backgroun
 import { loadBackgroundCountryView } from "@/lib/country/background/loadBackgroundCountryView";
 import { STARTING_YEAR } from "@/lib/constants/calendar";
 import { BackgroundCountryOverview } from "./BackgroundCountryOverview";
-import { hasReferenceAtlas } from "@/lib/maps/referenceAtlases";
+import { hasReferenceAtlas, isReferenceAtlasRoute } from "@/lib/maps/referenceAtlases";
 import { getTranslations } from "next-intl/server";
 
 interface Props {
@@ -42,6 +42,9 @@ export default async function CountryLayout({ params, children }: Props) {
   const config = COUNTRY_CONFIGS[countryId];
 
   if (!config) notFound();
+
+  // Canonical reference maps describe a scenario independently of the active world.
+  if (isReferenceAtlasRoute(countryId, (await headers()).get("x-pathname"))) return children;
 
   // Parallelize independent DB lookups
   const [access, user, gameState, war, tier] = await Promise.all([

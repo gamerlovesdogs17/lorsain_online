@@ -103,7 +103,7 @@ export {
 } from "./seedIE";
 export { seedIeBudgets } from "./seedIeBudgets";
 export { seedTER, seedTERParties, seedTERRegions, seedsTerena } from "./seedTER";
-export { seedTERCanonicalPopulation } from "./seedTERCanonicalPopulation";
+export { seedTERCanonicalPopulation } from "@/lib/countries/ter/seedCanonicalPopulation";
 
 export {
   seedBRRegions,

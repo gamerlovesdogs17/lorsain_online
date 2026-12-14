@@ -3,7 +3,11 @@ import { describe, expect, it } from "vitest";
 import { TER_ATLAS } from "./atlas";
 import geography from "./data/terena_geography.json";
 import { buildReferenceAtlas } from "@/lib/maps/rules/referenceAtlas";
-import { hasReferenceAtlas, loadReferenceAtlas } from "@/lib/maps/referenceAtlases";
+import {
+  hasReferenceAtlas,
+  isReferenceAtlasRoute,
+  loadReferenceAtlas,
+} from "@/lib/maps/referenceAtlases";
 
 describe("Terena reference atlas", () => {
   it("reconciles both population layers and all Assembly seats to canon", () => {
@@ -80,5 +84,18 @@ describe("Terena reference atlas", () => {
     expect(await loadReferenceAtlas("ter")).toBe(TER_ATLAS);
     expect(await loadReferenceAtlas("US")).toBeNull();
     expect(await loadReferenceAtlas("toString")).toBeNull();
+  });
+
+  it("recognizes only the exact registered reference route outside a running world", () => {
+    expect(isReferenceAtlasRoute("TER", "/country/ter/map/")).toBe(true);
+    for (const path of [
+      null,
+      "/country/ter",
+      "/country/ter/legislature",
+      "/country/ter/map/results",
+      "/country/ter/map-other",
+    ])
+      expect(isReferenceAtlasRoute("TER", path)).toBe(false);
+    expect(isReferenceAtlasRoute("US", "/country/us/map")).toBe(false);
   });
 });

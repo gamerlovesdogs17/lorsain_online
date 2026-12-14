@@ -1,0 +1,309 @@
+{
+  "version": "TER-2028-PROVISIONAL-1",
+  "referenceDate": "2028-01-01",
+  "classification": "provisional calibration assumption",
+  "issue": 3,
+  "activation": "draft-only",
+  "rationale": "Upper-middle-income industrial/service economy with agricultural hinterland, skilled capital/coastal centers and deindustrializing interior. TRN is a nominal unit, not a price index. Provincial productivity multipliers are explicit design assumptions informed by canonical provincial descriptions.",
+  "nominalGdpTrnPerYear": 3240000000000,
+  "trnPerUsd": 2,
+  "workingAgeDefinition": "Proposed statistical ages 18 through 64 inclusive; native policy-bound cohort mapping pending",
+  "workingAgeParticipationBps": 7400,
+  "annualGrossWageToGdpPerWorkerBps": 5200,
+  "medianToMeanWageBps": 8000,
+  "inflationBps": 320,
+  "realGdpGrowthBps": 80,
+  "policyRateBps": 450,
+  "neutralRateBps": 300,
+  "inflationTargetBps": 200,
+  "revenueGdpBps": 3400,
+  "debtGdpBps": 6500,
+  "debtInterestBps": 400,
+  "consumptionGdpBps": 6000,
+  "governmentConsumptionGdpBps": 1800,
+  "investmentGdpBps": 2300,
+  "exportsGdpBps": 3000,
+  "importsGdpBps": 3100,
+  "netPrimaryIncomeGdpBps": -100,
+  "budgetGdpBps": {
+    "health": 700,
+    "education": 500,
+    "socialProtection": 900,
+    "defence": 200,
+    "infrastructure": 300,
+    "administration": 300,
+    "other": 540
+  },
+  "nativeSectorsGdpBps": {
+    "agriculture": 900,
+    "manufacturing": 1800,
+    "retail": 1000,
+    "construction": 700,
+    "energy": 600,
+    "financial": 800,
+    "healthcare": 600,
+    "technology": 600,
+    "logistics": 800,
+    "real_estate": 500,
+    "chemical_industries": 400,
+    "telecommunications": 400,
+    "media": 200,
+    "defense": 300,
+    "extraction": 400
+  },
+  "nativeSectorsEmploymentBps": {
+    "agriculture": 1800,
+    "manufacturing": 1900,
+    "retail": 1200,
+    "construction": 700,
+    "energy": 300,
+    "financial": 400,
+    "healthcare": 900,
+    "technology": 400,
+    "logistics": 800,
+    "real_estate": 200,
+    "chemical_industries": 300,
+    "telecommunications": 300,
+    "media": 200,
+    "defense": 300,
+    "extraction": 300
+  },
+  "provinces": [
+    {
+      "id": "FDV",
+      "relativeProductivity": 145,
+      "workingAgeShareBps": 7000,
+      "unemploymentBps": 430
+    },
+    {
+      "id": "P01",
+      "relativeProductivity": 115,
+      "workingAgeShareBps": 6600,
+      "unemploymentBps": 650
+    },
+    {
+      "id": "P02",
+      "relativeProductivity": 125,
+      "workingAgeShareBps": 6900,
+      "unemploymentBps": 480
+    },
+    {
+      "id": "P03",
+      "relativeProductivity": 100,
+      "workingAgeShareBps": 6500,
+      "unemploymentBps": 720
+    },
+    {
+      "id": "P04",
+      "relativeProductivity": 85,
+      "workingAgeShareBps": 6300,
+      "unemploymentBps": 620
+    },
+    {
+      "id": "P05",
+      "relativeProductivity": 72,
+      "workingAgeShareBps": 6200,
+      "unemploymentBps": 680
+    },
+    {
+      "id": "P06",
+      "relativeProductivity": 130,
+      "workingAgeShareBps": 7000,
+      "unemploymentBps": 500
+    },
+    {
+      "id": "P07",
+      "relativeProductivity": 135,
+      "workingAgeShareBps": 6900,
+      "unemploymentBps": 480
+    },
+    {
+      "id": "P08",
+      "relativeProductivity": 150,
+      "workingAgeShareBps": 6800,
+      "unemploymentBps": 420
+    },
+    {
+      "id": "P09",
+      "relativeProductivity": 90,
+      "workingAgeShareBps": 6300,
+      "unemploymentBps": 1100
+    },
+    {
+      "id": "P10",
+      "relativeProductivity": 105,
+      "workingAgeShareBps": 6500,
+      "unemploymentBps": 720
+    },
+    {
+      "id": "P11",
+      "relativeProductivity": 165,
+      "workingAgeShareBps": 7100,
+      "unemploymentBps": 400
+    },
+    {
+      "id": "P12",
+      "relativeProductivity": 95,
+      "workingAgeShareBps": 6400,
+      "unemploymentBps": 980
+    },
+    {
+      "id": "P13",
+      "relativeProductivity": 95,
+      "workingAgeShareBps": 6400,
+      "unemploymentBps": 900
+    },
+    {
+      "id": "P14",
+      "relativeProductivity": 140,
+      "workingAgeShareBps": 7000,
+      "unemploymentBps": 450
+    },
+    {
+      "id": "P15",
+      "relativeProductivity": 100,
+      "workingAgeShareBps": 6500,
+      "unemploymentBps": 800
+    },
+    {
+      "id": "P16",
+      "relativeProductivity": 88,
+      "workingAgeShareBps": 6300,
+      "unemploymentBps": 820
+    },
+    {
+      "id": "P17",
+      "relativeProductivity": 65,
+      "workingAgeShareBps": 6100,
+      "unemploymentBps": 1250
+    },
+    {
+      "id": "P18",
+      "relativeProductivity": 90,
+      "workingAgeShareBps": 6300,
+      "unemploymentBps": 820
+    },
+    {
+      "id": "P19",
+      "relativeProductivity": 75,
+      "workingAgeShareBps": 6100,
+      "unemploymentBps": 900
+    },
+    {
+      "id": "P20",
+      "relativeProductivity": 70,
+      "workingAgeShareBps": 6100,
+      "unemploymentBps": 1000
+    }
+  ],
+  "corporations": [
+    {
+      "id": "TER-CORP-01",
+      "name": "Southmark Foods",
+      "provinceId": "P05",
+      "sector": "agriculture",
+      "legalStructure": "generic_corp",
+      "ownership": "provisional private institution; native holders pending",
+      "capitalTrn": 240000000,
+      "employees": 2400,
+      "annualValueAddedTrn": 240000000,
+      "physicalCapacity": "pending native plant/resource calibration"
+    },
+    {
+      "id": "TER-CORP-02",
+      "name": "Aurel Engineering",
+      "provinceId": "P09",
+      "sector": "manufacturing",
+      "legalStructure": "generic_corp",
+      "ownership": "provisional private institution; native holders pending",
+      "capitalTrn": 300000000,
+      "employees": 1800,
+      "annualValueAddedTrn": 320000000,
+      "physicalCapacity": "pending native plant/resource calibration"
+    },
+    {
+      "id": "TER-CORP-03",
+      "name": "Northmarch Energy",
+      "provinceId": "P18",
+      "sector": "energy",
+      "legalStructure": "generic_corp",
+      "ownership": "provisional private institution; native holders pending",
+      "capitalTrn": 400000000,
+      "employees": 900,
+      "annualValueAddedTrn": 400000000,
+      "physicalCapacity": "pending native plant/resource calibration"
+    },
+    {
+      "id": "TER-CORP-04",
+      "name": "Solenne Freight",
+      "provinceId": "P01",
+      "sector": "logistics",
+      "legalStructure": "generic_corp",
+      "ownership": "provisional private institution; native holders pending",
+      "capitalTrn": 200000000,
+      "employees": 1600,
+      "annualValueAddedTrn": 200000000,
+      "physicalCapacity": "pending native plant/resource calibration"
+    },
+    {
+      "id": "TER-CORP-05",
+      "name": "Valen Construction",
+      "provinceId": "FDV",
+      "sector": "construction",
+      "legalStructure": "generic_corp",
+      "ownership": "provisional private institution; native holders pending",
+      "capitalTrn": 150000000,
+      "employees": 1000,
+      "annualValueAddedTrn": 130000000,
+      "physicalCapacity": "pending native plant/resource calibration"
+    },
+    {
+      "id": "TER-CORP-06",
+      "name": "Varelia Stores",
+      "provinceId": "P03",
+      "sector": "retail",
+      "legalStructure": "generic_corp",
+      "ownership": "provisional private institution; native holders pending",
+      "capitalTrn": 120000000,
+      "employees": 2200,
+      "annualValueAddedTrn": 150000000,
+      "physicalCapacity": "pending native plant/resource calibration"
+    },
+    {
+      "id": "TER-CORP-07",
+      "name": "Norval Networks",
+      "provinceId": "P02",
+      "sector": "telecommunications",
+      "legalStructure": "generic_corp",
+      "ownership": "provisional private institution; native holders pending",
+      "capitalTrn": 250000000,
+      "employees": 800,
+      "annualValueAddedTrn": 240000000,
+      "physicalCapacity": "pending native plant/resource calibration"
+    },
+    {
+      "id": "TER-CORP-08",
+      "name": "Shorren Finance",
+      "provinceId": "P11",
+      "sector": "financial",
+      "legalStructure": "generic_corp",
+      "ownership": "provisional private institution; native holders pending",
+      "capitalTrn": 500000000,
+      "employees": 700,
+      "annualValueAddedTrn": 300000000,
+      "physicalCapacity": "pending native plant/resource calibration"
+    },
+    {
+      "id": "TER-CORP-09",
+      "name": "Arven Software",
+      "provinceId": "P14",
+      "sector": "technology",
+      "legalStructure": "generic_corp",
+      "ownership": "provisional private institution; native holders pending",
+      "capitalTrn": 120000000,
+      "employees": 850,
+      "annualValueAddedTrn": 180000000,
+      "physicalCapacity": "pending native plant/resource calibration"
+    }
+  ]
+}

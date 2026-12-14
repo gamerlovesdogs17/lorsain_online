@@ -4,7 +4,7 @@ import canon from "./terena_parties.json";
 
 /**
  * Terena membership parties from V1 canon (`terena_parties.json`).
- * Country seed data covers the vacant 2027 fallback and the unshipped 2028 draft.
+ * Country seed data belongs to the unshipped fictional 2028 draft.
  * Independents (IND) are an electoral aggregate, not a membership party — omitted.
  */
 export const TER_PARTY_SLUGS = {
@@ -17,9 +17,9 @@ export const TER_PARTY_SLUGS = {
 } as const;
 
 export const TER_MAJOR_DEFAULT_PARTIES: MajorDefaultParty[] = [
-  { abbr: "LAB", presets: ["2027-default", "2028-default"] },
-  { abbr: "NU", presets: ["2027-default", "2028-default"] },
-  { abbr: "CR", presets: ["2027-default", "2028-default"] },
+  { abbr: "LAB", presets: ["2028-default"] },
+  { abbr: "NU", presets: ["2028-default"] },
+  { abbr: "CR", presets: ["2028-default"] },
 ];
 
 function terParty(
@@ -51,7 +51,7 @@ function terParty(
     treasurerId: null,
     committeeIds: [],
     createdBy: null,
-    validForPresets: ["2027-default", "2028-default"],
+    validForPresets: ["2028-default"],
   };
 }
 

@@ -1,29 +1,79 @@
+# Current native economic continuation
+
+## Current population continuation
+
+The previous 63-file recovery is already applied and preserved. Base/local/remote: `83f095201546dcd86ae5ebc5cfbfcc4b949e42b8`. Issue #3 is verified open and in scope; no repeated denied GitHub writes. Population is now source-integrated: complete macro baselines and exact native age/sex vectors for all 21 regions, registered socioeconomic census inputs, native cohort-provider consumption, and native labor seeding with zero missing regions in the fixture. Canonical 72m population, 46,459,241 working-age stock and labor totals are unchanged. Sensitive census dimensions/political archetypes remain unqualified.
+
+Read POPULATION_MONETARY_CONTINUATION.md. A versioned monetary opening proposal now reconciles CB/commercial assets and liabilities, debt holdings, a proposed 50bn treasury buffer and native money aggregates. This is prepared data, NOT posted balances: commercial banks, treasury funding, bond holders and the nine companies are not initialized. Source fiscal/FX baseline is retained. No runtime acceptance, issue closure or R2-R6 completion is claimed.
+
+Current executed tests: 9 new + 7 native fixtures + 8 standalone + 10 Python = 34 passing, plus economic reproduction. Full contracts/typecheck/build/Mongo/browser remain unavailable. Do not retry rejected telemetry. The cumulative delivery preserves every prior checkpoint; changes remain uncommitted and unpushed. The issue update is local, not posted. Sections below are historical checkpoints where superseded.
+
+Issue #3 covers this isolated work and remains open/partial. The 44-file cumulative recovery is preserved. Native budget/FX/bank insertion and calibrated regional GDP are now source-wired through the guarded country seed. Labor mapping uses native rules and updates complete macro baselines once; the actual baseline inputs are still missing. See ECONOMIC_INTEGRATION.md. Old sections below describe historical blockers/results, not current certification.
+
+Next requirements, in dependency order:
+
+1. Supply supported complete native census/age distributions and required macro baselines for all 21 regions. Keep canonical electoral blocs separate. The draft uses [18,65); reset clears this override. Current labor enrichment deliberately creates no partial macro documents.
+2. Run the native budget-builder and financial-seed/replay Vitest fixtures in a repaired development environment. Bind provisional effective taxes and spending purposes to native legislative/appropriation catalogs and cabinet responsibilities. Seed sovereign issuer/bonds, debt service counterparties and funded treasury liquidity; zero opening cash is not a funded spending plan.
+3. Complete draft monetary scope/rate providers and an explicit reconciled bank/broad-money stock calibration. The country extension writes quote/rate records only; do not run generic seedForex as a shortcut to unsupported money stocks or real-world rows.
+4. Resolve nine-company leaders/holders and opening funding using native spawn/starting-grant accounting; do not automatically select canonical politicians. Then supply funded producer-market recipes, physical capacities, resources, inventories and domestic/external inputs. Do not derive physical capacity from value added or count 12,250 jobs twice.
+5. Complete native 2028 presence/clock/seed dataset contracts, reset/index dependency ordering and remaining constitutional office/election phases (41/48 STV support remains insufficient). Keep player/business gates and shipping preflight closed.
+6. In an isolated local world, verify full 2027 preflight/fallback and 2028 bootstrap, then ordinary character creation, dashboards, corporate founding, ownership, production, finance and turn progression. Browser and real Mongo evidence remain mandatory for runtime acceptance. No R2-R6 completion is claimed.
+
+Current execution: 10 Python + 8 standalone + 7 native-rule/fixture tests passed, snapshot reproduction passed, TER client generator succeeded, source architecture audit 0 blocking / 70 warnings. The file-only environment check found 30 dependency findings. Full Vitest/architecture contracts/typecheck/build/runtime checks remain unavailable. Do not retry earlier auto-review-rejected telemetry operations. No commit/push completed; the full cumulative ZIP and local issue #3 update preserve continuation.
+
 # Remaining work
 
-## Immediate
+## Latest source integration
 
-1. ~~Finish isolated MongoDB availability.~~
-2. ~~`npm ci` + vacant bootstrap + baseline screenshots + register smoke (R1).~~
-3. ~~Fill `TERENA_CANON_MAPPING.md` + stage canon under `src/lib/countries/ter/data`.~~
-4. ~~Wire `CountryId` `"TER"` across exhaustive AHD registries (keep all upstream countries).~~
-5. Complete institutions and country support for full playability. Reference geography is implemented at `/country/ter/map` (province/constituency layers and named selectors); live country-route and browser verification remains blocked in this sandbox. Province adjacency remains a placeholder; do not treat the atlas as a completed transport or election pipeline.
-6. ~~Terena parties under vacant 2027 (`terParties` + era background + `seedTER`).~~ `2028-default` has a draft calendar identity, not a shipping world. Author and verify the Terena-only roster, seed-contract coverage, initial offices, economy and election anchors before offering it at bootstrap/reset.
-7. STV / national RCV / Dual-Mandate veto rules; remaining office roles and censure; enable TER for players when ready. The native cabinet catalog now contains all 12 canonical ministries with portfolio dashboards; ministerial policy controls remain pending. The opening seed supplies cabinet and national officeholders only in empty draft-world fixtures.
-8. Connect the guarded canonical seed to a complete, contract-accepted 2028 bootstrap after remaining country coverage is ready. Native fixtures now contain 530 NPPs, 420 Assembly officials, the president and 12 cabinet members. Governors, parliamentary leadership and other pending source roles need reviewed native mappings.
-9. Essential branding now includes the archived approved hemicycle, favicons, manifest, shell/social logos and German auth product names. The 123 product-title suffixes now use the shared Lorsain helper, and 200 approved Notionists portraits plus the national seal are local. Remaining marketing copy and upstream-hosted art/services need a deliberate isolation review. Required upstream attribution is retained.
-10. Restore a complete dependency install, run full verification/build, then demonstrate registration, login, character creation, party membership and dashboard access in an isolated replica-set world. See `HANDOFF.md` for exact environment failures and passing source checks.
+The cumulative continuation includes the recovered runtime corrections plus explicit nominal-economy seed preparation, native neutral sovereign-company configuration, configured province wording in character creation and a fourth native wiki onboarding guide. These are preparation and source integrations, not a playable or calibrated economy.
 
-## Source and activation blockers
+The nominal adapter deliberately requires authored national and all provincial annual TRN GDP inputs, labelled provenance and exact reconciliation. Do not feed it the reference indices or promote synthetic test values to canon. Its outputs target native state GDP units (millions) and national representative GDP units (full currency). Budget, FX, census, metrics, labor and production initialization remain separate requirements.
 
-- The existing STV engine reproduces 41 of 48 certified elected sets. Resolve C003, C012, C014, C021, C035, C039 and C042, canonical tie handling, receipt serialization and presidential continuing-ballot majority before activation.
-- GitHub issue creation returned `403 Resource not accessible by integration`. No issue was created. The required issue must exist before implementing new election mechanics, balance or schema changes.
-- Canonical economy values are reference indices, not nominal GDP, currency or budget baselines. The native wiki now labels these units; model calibration is still required.
+Dependency recovery was attempted after a single check found the registry reachable. Automatic approval review blocked install/typecheck telemetry requests that could disclose project/environment metadata externally; an alternative diagnostic was also rejected as the same risk, after which all typecheck attempts stopped. The install is incomplete and Vitest now reports a missing rolldown binding. Keep earlier passing test counts distinct from this continuation's standalone checks. The stakeholder can continue source work while away; runtime certification remains outstanding.
 
-## Blocked
+## Immediate continuation
 
-- R7 `master` promotion until Render isolation confirmed by stakeholder.
-- Production data migration / account linking (design only until authorized).
+1. Use an authorized local environment with registry access, loopback networking, writable development files and browser execution. Run the exact install, rs0 and runtime checks in LOCAL_STARTUP_GUIDE.md. This sandbox still has 20 direct-package/CLI defects, registry ENOTFOUND, loopback EACCES and denied Turbopack junction creation.
+2. Reproduce the native 2027 vacant fallback with a fresh isolated database. Its source preflight is repaired and passes; no new runtime bootstrap has been demonstrated. Terena is absent from this native fallback instead of requiring unauthored background money values. The canonical atlas remains independently routed.
+3. Resolve the issue-first blocker below before new mechanics, balance or schema work. Country-content and bug fixes can continue within existing policy; the party reseed clobber is now fixed using the native gap-fill helper.
+4. Complete the 2028 world through native architecture: shipping/entity/presence policy, authored native region/census/metric/budget/currency data, party organizations, remaining office mappings, clock and election/bill phases, manifest/index/reset contracts and guarded canonical seed wiring. Do not force-enable draft access or copy another era's values.
+5. Demonstrate /register, /login, native Terena character creation, dashboard, membership, actual actions and persistence, then a legitimate isolated turn. Follow GAMEPLAY_VERIFICATION.md. Direct DB character fixtures are not this journey.
+6. Demonstrate institutions and a calibrated native economy/business activity. Preserve AHD systems and source throughout.
 
-## Later implementation documentation
+## Existing implementation to retain
 
-The political, economic, calendar, feature recovery, migration, ordinary gameplay and performance reports remain acceptance evidence to produce with their implementations. These files do not yet exist; use `MASTER_PLAN.md`, `TERENA_CANON_MAPPING.md` and `HANDOFF.md` for current verified status.
+The committed 83f0952 foundation contains the canonical atlas, approved identity, 530-person seed, 421 national officials, 12 ministers, 200 portraits, three wiki pages and reconciled client data. These are tested source integrations, not a running world. The latest continuation fixes native fallback preflight and party replay, retains the exact reference route without live access, and adds a read-only environment diagnostic.
+
+## Constitutional and economic blockers
+
+The existing STV audit matches 41/48 certified elected sets. Resolve C003, C012, C014, C021, C035, C039 and C042, canonical ties/receipt serialization and national continuing-ballot majority before election activation. No new counter is enabled.
+
+Canonical economic values are indices, not nominal GDP, budgets or currency baselines. Canonical electoral blocs are not native census buckets. Preserve original files and document an approved mapping rather than renaming/moving content solely to evade the architecture ratchet. Existing terRegions GDP fields are provisional and do not establish calibrated native economic coverage.
+
+## Ready-to-file issue draft
+
+Repository: https://github.com/gamerlovesdogs17/lorsain_online
+
+Title: **feat: complete isolated Terena 2028 playable initialization**
+
+Goal: Make the existing AHD-based rebase playable in an isolated development world using native bootstrap, authentication, character creation, party membership, actions and persisted progression.
+
+Scope: Complete the draft preset, Terena presence policy, native census/economy coverage, party organizations, indexes/reset contracts and guarded canonical seed wiring. Document derived units and provisional assumptions. Describe election/legislative lifecycle changes explicitly, with deterministic rule/accounting tests. Do not activate unresolved counting.
+
+Acceptance:
+
+- [ ] Exact locked dependencies, writable local rs0 transactions, application and matching browser verified.
+- [ ] Native 2027 vacant fallback remains usable.
+- [ ] Native 2028 preflight accepts complete authored datasets before initialization.
+- [ ] Initial records reconcile 21 regions, 72 million people, six parties, 530 NPPs, 420 Assembly seats, president and 12 ministers; retry preserves played state.
+- [ ] Ordinary registration, character creation, dashboard, membership, political activity, reload and native-turn persistence demonstrated.
+- [ ] Canonical institutions and a coherent nominal native economy have real runtime evidence.
+- [ ] Source, architecture-contract, type, build and browser results recorded with failures and limitations.
+
+Restrictions: isolated local development only; no production services, deployments, migrations, accounts, invitations or master promotion. Preserve archives, upstream systems and licensing. Keep partial acceptance open.
+
+The integration's create attempt returned **403 Resource not accessible by integration** on December 14. GitHub CLI is not logged in. No issue exists. A stakeholder can create this draft at https://github.com/gamerlovesdogs17/lorsain_online/issues/new or grant the connected app Issues write access, then record the real issue number here before dependent work. This is an authorization prerequisite, not a claimed policy waiver.
+
+## Production
+
+R7 master promotion remains blocked until explicit stakeholder approval and external Render isolation confirmation. No production migration, account linking or deployment is authorized.

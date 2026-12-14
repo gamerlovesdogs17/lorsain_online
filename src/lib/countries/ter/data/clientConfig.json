@@ -73,8 +73,8 @@
     "centralBank": {
       "name": "Central Bank of Terena",
       "abbreviation": "CBT",
-      "defaultPrimeRate": 3
+      "defaultPrimeRate": 4.5
     },
-    "usdExchangeRate": 1
+    "usdExchangeRate": 0.5
   }
 }

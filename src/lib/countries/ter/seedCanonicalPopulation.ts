@@ -1,5 +1,5 @@
 /**
- * Canonical Terena politicians populate the existing NPP and office collections.
+ * seedTERCanonicalPopulation fills native NPP and office collections with Terena's cast.
  * The seed only fills missing opening records in an empty draft world.
  */
 import { createHash } from "node:crypto";

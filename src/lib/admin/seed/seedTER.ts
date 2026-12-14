@@ -1,8 +1,9 @@
 /**
- * Terena reference data covers the vacant fallback and the unshipped draft.
+ * Terena reference data belongs to the unshipped fictional 2028 draft.
  * The world bootstrap independently enforces shipping-preset readiness.
  */
 import { ObjectId, type Db, type Document } from "mongodb";
+import { fillAbsentSeedFields } from "./fillAbsentSeedFields";
 import type { PoliticalParty } from "@/lib/db/types/party";
 import type { PartySeed } from "@/lib/seeds/reference/politicalParties";
 import { getNextSequentialId } from "@/lib/db/sequentialId";
@@ -10,30 +11,43 @@ import { resolveSeedPartyTier } from "@/lib/seeds/defaultPartyTiers";
 import { DEFAULT_SEED_PRESET } from "@/lib/db/collections/gameState";
 import { gameStateCollection } from "@/lib/db/repositories/gameState";
 import { politicalPartiesCollection } from "@/lib/db/repositories/politicalParties";
+import { TERENA_LABOR_AGES } from "@/lib/countries/ter/rules/seedPolicy";
 import { statesCollection } from "@/lib/db/repositories/states";
-import { tierFor } from "@/lib/world/eraRoster";
-
-const PRESET = "2027-default";
 type Log = (message: string) => void;
 
 export function seedsTerena(preset: string): boolean {
-  return preset === "2028-default" || (preset === PRESET && tierFor(PRESET, "TER") !== "absent");
+  return preset === "2028-default";
 }
 
 export async function seedTER(db: Db, reset: boolean, log: Log, preset: string): Promise<void> {
   if (!seedsTerena(preset)) return;
+  const { assertTerenaOpeningWorld, seedTerenaEconomy } =
+    await import("@/lib/countries/ter/seedEconomy");
+  await assertTerenaOpeningWorld(db);
   await seedTERRegions(db, reset, log);
+  const { seedTerenaPopulation } = await import("@/lib/countries/ter/seedPopulation");
+  await seedTerenaPopulation(db, new Date());
   await seedTERParties(db, log, preset);
+  await seedTerenaEconomy(db, new Date());
+  const { seedTerenaLabour } = await import("@/lib/countries/ter/seedLabour");
+  const labour = await seedTerenaLabour(db);
+  log(
+    `TER labor records initialized: ${labour.initialized}; missing complete macro baselines: ${labour.missingBaselineIds.join(", ") || "none"}`
+  );
 }
 
 export async function seedTERRegions(db: Db, reset: boolean, log: Log): Promise<void> {
+  const { assertTerenaOpeningWorld } = await import("@/lib/countries/ter/seedEconomy");
+  await assertTerenaOpeningWorld(db);
+  await gameStateCollection(db).updateOne({ _id: "current" }, { $set: TERENA_LABOR_AGES });
   if (reset) {
     await statesCollection<Document>(db).deleteMany({ countryId: "TER" });
   }
-  const { terRegions } = await import("@/lib/countries/ter/data/terRegions");
+  const { terenaOpeningRegions } = await import("@/lib/countries/ter/openingRegions");
+  const terRegions = terenaOpeningRegions();
   const ops = terRegions.map((region) => {
     const { _id, ...regionData } = region;
-    return { updateOne: { filter: { _id }, update: { $set: regionData }, upsert: true } };
+    return { updateOne: { filter: { _id }, update: { $setOnInsert: regionData }, upsert: true } };
   });
   if (ops.length > 0) await statesCollection(db).bulkWrite(ops, { ordered: false });
   log(`Seeded ${terRegions.length} TER provinces`);
@@ -53,8 +67,7 @@ export async function seedTERParties(db: Db, log: Log, preset?: string): Promise
     activePreset = gameState?.preset ?? DEFAULT_SEED_PRESET;
   }
 
-  // Prune before filtering / gating so a preset downgrade does not strand
-  // 2027-only Terena parties (see partySeederPresetHygiene.test.ts).
+  // Pruning also removes defaults when the selected preset excludes Terena.
   await prunePresetMismatchedDefaultParties(db, terParties as PartySeed[], activePreset);
 
   if (!seedsTerena(activePreset)) {
@@ -68,7 +81,7 @@ export async function seedTERParties(db: Db, log: Log, preset?: string): Promise
 
   const now = new Date();
   for (const party of filtered) {
-    const { seedOrder: _seedOrder, ...partyData } = party;
+    const { seedOrder: _seedOrder, validForPresets: _validForPresets, ...partyData } = party;
     const existing = await politicalPartiesCollection(db).findOne({
       abbreviation: party.abbreviation,
       countryId: party.countryId,
@@ -76,10 +89,12 @@ export async function seedTERParties(db: Db, log: Log, preset?: string): Promise
     });
 
     if (existing) {
-      await politicalPartiesCollection(db).updateOne(
-        { _id: existing._id },
-        { $set: { ...partyData, updatedAt: now } }
-      );
+      const gaps = fillAbsentSeedFields(partyData, existing);
+      if (Object.keys(gaps).length > 0)
+        await politicalPartiesCollection(db).updateOne(
+          { _id: existing._id },
+          { $set: { ...gaps, updatedAt: now } }
+        );
     } else {
       const sequentialId = await getNextSequentialId(db, "party", party.countryId);
       const doc: PoliticalParty = {

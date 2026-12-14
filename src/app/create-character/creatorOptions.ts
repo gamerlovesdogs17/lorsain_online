@@ -4,6 +4,16 @@
  * Values must stay byte-identical to what `POST /api/auth/character` accepts —
  * only the presentation changed when these moved off native `<select>`s.
  */
+import { COUNTRY_CLIENT_CONFIGS } from "@/lib/constants/countryClientConfig";
+import type { CountryId } from "@/lib/constants/countriesCore";
+
+/** The creator uses the country's native geographic label in prompts and validation. */
+export function regionNounFor(countryId: string): string {
+  const id = countryId.toUpperCase();
+  return Object.hasOwn(COUNTRY_CLIENT_CONFIGS, id)
+    ? COUNTRY_CLIENT_CONFIGS[id as CountryId].regionLabel.toLowerCase()
+    : "state";
+}
 
 export const RACE_OPTIONS = [
   { value: "white", label: "White" },

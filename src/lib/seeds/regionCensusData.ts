@@ -56,7 +56,10 @@ import { RTX_GEOGRAPHY } from "@/lib/countries/rtx/geography";
 import { NEN_GEOGRAPHY } from "@/lib/countries/nen/geography";
 import { RCA_GEOGRAPHY } from "@/lib/countries/rca/geography";
 
+import { TER_GEOGRAPHY } from "@/lib/countries/ter/geography";
+
 export const CENSUS_BUNDLES: Partial<Record<CountryId, PresetBundles>> = {
+  TER: TER_GEOGRAPHY.censusBundles,
   PL: PL_GEOGRAPHY.censusBundles,
   CS: CS_GEOGRAPHY.censusBundles,
   HU: HU_GEOGRAPHY.censusBundles,

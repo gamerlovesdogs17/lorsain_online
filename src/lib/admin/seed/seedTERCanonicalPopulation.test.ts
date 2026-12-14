@@ -2,7 +2,10 @@ import { beforeAll, describe, expect, it } from "vitest";
 import type { Db } from "mongodb";
 import { ObjectId } from "mongodb";
 import { createInMemoryDb } from "@/lib/test-utils/inMemoryDb";
-import { seedTERCanonicalPopulation, terenaOpeningId } from "./seedTERCanonicalPopulation";
+import {
+  seedTERCanonicalPopulation,
+  terenaOpeningId,
+} from "@/lib/countries/ter/seedCanonicalPopulation";
 import { loadTerenaStartingPopulation } from "@/lib/countries/ter/startingPopulation";
 import parties from "@/lib/countries/ter/data/terena_parties.json";
 import { seedTER } from "./seedTER";
@@ -48,7 +51,7 @@ describe("canonical Terena population in native collections", () => {
     expect((await seedTERCanonicalPopulation(db as unknown as Db, options)).nppsCreated).toBe(530);
     expect(
       (await seedWikiPages(db as unknown as Db, new ObjectId(), { pages: TER_WIKI_PAGES })).inserted
-    ).toHaveLength(3);
+    ).toHaveLength(4);
     expect(await db.collection("cabinetMembers").countDocuments()).toBe(12);
     expect(() => assertSeedContractForReset("2028-default")).toThrow(/not a shipping preset/);
   });

@@ -11,14 +11,14 @@ describe("Terena native wiki references", () => {
     const db = createInMemoryDb();
     const adminId = new ObjectId();
     const result = await seedWikiPages(db as unknown as Db, adminId, { pages: TER_WIKI_PAGES });
-    expect(result.inserted).toHaveLength(3);
+    expect(result.inserted).toHaveLength(4);
     await seedWikiPages(db as unknown as Db, adminId, { pages: TER_WIKI_PAGES });
-    expect(await db.collection("wikiPages").countDocuments()).toBe(3);
+    expect(await db.collection("wikiPages").countDocuments()).toBe(4);
     const page = await db.collection("wikiPages").findOne({ slug: "terena-overview" });
     expect(page?.content).toContain("420");
     expect(page?.countryId).toBe("TER");
   });
-  it("registers all three references with native country scoping and valid links", () => {
+  it("registers all four pages with native country scoping and valid links", () => {
     for (const page of TER_WIKI_PAGES) {
       expect(WIKI_SEED_PAGES.find((entry) => entry.slug === page.slug)).toBe(page);
       expect(page.countryId).toBe("TER");
@@ -26,6 +26,13 @@ describe("Terena native wiki references", () => {
       for (const match of page.content.matchAll(/\]\(\/wiki\/([^)?#]+)/g))
         expect(WIKI_SEED_PAGES.some((entry) => entry.slug === match[1])).toBe(true);
     }
+  });
+  it("retains native careers and distinguishes canonical organizations from initialized unions", () => {
+    const guide = TER_WIKI_PAGES.find((page) => page.slug === "terena-getting-started")!;
+    expect(guide.content).toContain("/market?tab=stocks&exchange=TER");
+    expect(guide.content).toContain("Terenan Confederation of Labor");
+    expect(guide.content).toContain("does not claim that each organization");
+    expect(guide.content).toContain("not yet open for character creation");
   });
   it("reconciles the published opening Assembly table without inventing independent memberships", () => {
     const text = TER_WIKI_PAGES[0].content;

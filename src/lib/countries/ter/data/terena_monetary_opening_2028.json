@@ -1,0 +1,53 @@
+{
+  "version": "TER-2028-MONETARY-OPENING-1",
+  "classification": "provisional calibration assumption",
+  "status": "prepared; not posted to native accounts",
+  "referenceDate": "2028-01-01",
+  "currency": "TRN",
+  "rationale": {
+    "householdDeposits": "3000bn is approximately 1.78 years of the existing annual national gross wage bill: an accumulated liquid-savings stock, not annual income.",
+    "householdLoans": "1200bn is approximately 0.71 years of wage income; provisional housing/consumer-credit book.",
+    "businessCredit": "700bn proposed credit across the background economy, not nine-company candidate borrowing.",
+    "treasuryCash": "50bn covers approximately two 24.975bn native per-turn spending slices. It is unspent proceeds within the existing 2106bn debt stock, not an extra debt issuance or new revenue.",
+    "centralBankAssets": "540bn of existing sovereign debt; residual 1566bn held by aggregate commercial institutions. No fictional purchase transactions are fabricated.",
+    "equity": "Explicit opening bank equity balances reconcile assets and liabilities; household ownership/counterparty records remain required before activation.",
+    "nativeAggregate": "Native externalBroadMoney represents unmodeled cash and deposits (260+3346bn). Government funded cash is separately counted. It is not M0, a central-bank deposit liability or a licensed commercial-bank book.",
+    "companies": "Candidate starting capital 2.28bn is an ADDITIONAL proposed native system starting grant, not included in background deposits, and must be witnessed natively when spawned."
+  },
+  "centralBank": {
+    "sovereignAssetsTrn": 540000000000,
+    "currencyInCirculationTrn": 260000000000,
+    "bankReserveLiabilitiesTrn": 180000000000,
+    "governmentDepositLiabilitiesTrn": 50000000000,
+    "equityTrn": 50000000000
+  },
+  "backgroundCommercialBanks": {
+    "reservesTrn": 180000000000,
+    "householdLoansTrn": 1200000000000,
+    "businessLoansTrn": 700000000000,
+    "sovereignAssetsTrn": 1566000000000,
+    "householdDepositLiabilitiesTrn": 3000000000000,
+    "businessDepositLiabilitiesTrn": 346000000000,
+    "equityTrn": 300000000000
+  },
+  "government": {
+    "debtPrincipalTrn": 2106000000000,
+    "openingCashTrn": 50000000000,
+    "annualCouponPercent": 4
+  },
+  "nativeProjection": {
+    "externalBroadMoneyTrn": 3606000000000,
+    "governmentLiquidTrn": 50000000000,
+    "candidateGrantIncrementTrn": 2280000000,
+    "m2BeforeCandidateGrantsTrn": 3656000000000,
+    "m2AfterCandidateGrantsTrn": 3658280000000
+  },
+  "activationRequirements": [
+    "Native sovereign issuer, bond series and matching holders",
+    "Opening equity and deposit counterparties with seed ownership",
+    "Funded treasury opening-state mechanism and no additional issuance",
+    "Native company starting-grant witness and explicit business CEOs",
+    "Bank charter and deposit/loan-ledger initialization, not cached totals alone",
+    "Read-only reconciliation and isolated Mongo evidence"
+  ]
+}

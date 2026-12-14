@@ -1,0 +1,748 @@
+{
+  "version": "TER-2028-PROVISIONAL-1",
+  "referenceDate": "2028-01-01",
+  "issue": 3,
+  "activation": "draft-only, not shipping",
+  "units": {
+    "moneyStocks": "TRN",
+    "annualFlows": "TRN/year",
+    "nativeStateGdp": "million TRN/year",
+    "employment": "people",
+    "rates": "basis points unless explicitly percent"
+  },
+  "classifications": {
+    "canonical": [
+      "population",
+      "region ids/names/populations",
+      "canonicalCharacter",
+      "reference indices and reference trends (unmodified source)"
+    ],
+    "derivedFromCanon": ["regional population total"],
+    "provisionalCalibration": [
+      "all nominal values and their derived ratios",
+      "labor and wage estimates",
+      "sector shares",
+      "FX and monetary conditions",
+      "fiscal allocations",
+      "corporate candidates"
+    ],
+    "nativeAhdDefault": ["generic_corp legal form"],
+    "pendingDecision": [
+      "native census bucket distributions",
+      "tax-law options and revenue elasticity",
+      "company holders/CEO and funding receipts",
+      "plant technologies/capacity and resource deposits",
+      "foreign partner identities and bilateral flows"
+    ]
+  },
+  "nominalInput": {
+    "unit": "TRN/year",
+    "nationalGdp": 3240000000000,
+    "provinces": [
+      {
+        "id": "FDV",
+        "gdp": 71028946475
+      },
+      {
+        "id": "P01",
+        "gdp": 188774538573
+      },
+      {
+        "id": "P02",
+        "gdp": 261214473706
+      },
+      {
+        "id": "P03",
+        "gdp": 292039568664
+      },
+      {
+        "id": "P04",
+        "gdp": 228275290155
+      },
+      {
+        "id": "P05",
+        "gdp": 313644932708
+      },
+      {
+        "id": "P06",
+        "gdp": 52998570857
+      },
+      {
+        "id": "P07",
+        "gdp": 130898582150
+      },
+      {
+        "id": "P08",
+        "gdp": 107890761117
+      },
+      {
+        "id": "P09",
+        "gdp": 488686165618
+      },
+      {
+        "id": "P10",
+        "gdp": 155417138833
+      },
+      {
+        "id": "P11",
+        "gdp": 176832458587
+      },
+      {
+        "id": "P12",
+        "gdp": 323785617982
+      },
+      {
+        "id": "P13",
+        "gdp": 58559718518
+      },
+      {
+        "id": "P14",
+        "gdp": 43111316793
+      },
+      {
+        "id": "P15",
+        "gdp": 74190898001
+      },
+      {
+        "id": "P16",
+        "gdp": 123116543379
+      },
+      {
+        "id": "P17",
+        "gdp": 106193790283
+      },
+      {
+        "id": "P18",
+        "gdp": 29788106705
+      },
+      {
+        "id": "P19",
+        "gdp": 9551643884
+      },
+      {
+        "id": "P20",
+        "gdp": 4000937012
+      }
+    ],
+    "provenance": {
+      "source": "TER-2028-PROVISIONAL-1; issue #3; explicit calibration assumptions, not historical canon",
+      "status": "provisional"
+    }
+  },
+  "national": {
+    "workingAgeDefinition": "Proposed statistical ages 18 through 64 inclusive; native policy-bound cohort mapping pending",
+    "population": 72000000,
+    "gdpTrnPerYear": 3240000000000,
+    "gdpPerCapitaTrn": 45000.0,
+    "grossNationalIncomeTrnPerYear": 3207600000000,
+    "workingAgePopulation": 46459241,
+    "outsideWorkingAgePopulation": 25540759,
+    "laborForce": 34379828,
+    "outsideLaborForceWorkingAge": 12079413,
+    "employed": 31715374,
+    "unemployed": 2664454,
+    "unemploymentPercent": 7.75005040746568,
+    "annualMeanGrossWageTrn": 53122.50140893814,
+    "annualMedianGrossWageTrn": 42498.001127150514,
+    "inflationPercent": 3.2,
+    "realGdpGrowthPercent": 0.8
+  },
+  "provinces": [
+    {
+      "id": "FDV",
+      "name": "Federal District of Valen",
+      "population": 1072532,
+      "gdpTrnPerYear": 71028946475,
+      "gdpPerCapitaTrn": 66225.47996236943,
+      "workingAgePopulation": 750772,
+      "outsideWorkingAgePopulation": 321760,
+      "laborForce": 555571,
+      "outsideLaborForceWorkingAge": 195201,
+      "employed": 531682,
+      "unemployed": 23889,
+      "annualMeanGrossWageTrn": 69468.31408059705,
+      "canonicalCharacter": "National administration, universities, media, and a very tight capital housing market.",
+      "provisionalRelativeProductivity": 145
+    },
+    {
+      "id": "P01",
+      "name": "Solenne",
+      "population": 3594086,
+      "gdpTrnPerYear": 188774538573,
+      "gdpPerCapitaTrn": 52523.65652157461,
+      "workingAgePopulation": 2372096,
+      "outsideWorkingAgePopulation": 1221990,
+      "laborForce": 1755351,
+      "outsideLaborForceWorkingAge": 616745,
+      "employed": 1641254,
+      "unemployed": 114097,
+      "annualMeanGrossWageTrn": 59809.60902941288,
+      "canonicalCharacter": "Large coastal port economy with logistics, services, and maritime trade.",
+      "provisionalRelativeProductivity": 115
+    },
+    {
+      "id": "P02",
+      "name": "Norval",
+      "population": 4575411,
+      "gdpTrnPerYear": 261214473706,
+      "gdpPerCapitaTrn": 57090.93100182694,
+      "workingAgePopulation": 3157033,
+      "outsideWorkingAgePopulation": 1418378,
+      "laborForce": 2336204,
+      "outsideLaborForceWorkingAge": 820829,
+      "employed": 2224067,
+      "unemployed": 112137,
+      "annualMeanGrossWageTrn": 61073.48669222645,
+      "canonicalCharacter": "Administrative, university, and technology center with strong skilled employment.",
+      "provisionalRelativeProductivity": 125
+    },
+    {
+      "id": "P03",
+      "name": "Varelia",
+      "population": 6394176,
+      "gdpTrnPerYear": 292039568664,
+      "gdpPerCapitaTrn": 45672.74480151938,
+      "workingAgePopulation": 4156214,
+      "outsideWorkingAgePopulation": 2237962,
+      "laborForce": 3075598,
+      "outsideLaborForceWorkingAge": 1080616,
+      "employed": 2854155,
+      "unemployed": 221443,
+      "annualMeanGrossWageTrn": 53206.84255244722,
+      "canonicalCharacter": "A balanced, politically competitive economy without one dominant sector.",
+      "provisionalRelativeProductivity": 100
+    },
+    {
+      "id": "P04",
+      "name": "Galar",
+      "population": 5880075,
+      "gdpTrnPerYear": 228275290155,
+      "gdpPerCapitaTrn": 38821.8330812107,
+      "workingAgePopulation": 3704447,
+      "outsideWorkingAgePopulation": 2175628,
+      "laborForce": 2741290,
+      "outsideLaborForceWorkingAge": 963157,
+      "employed": 2571331,
+      "unemployed": 169959,
+      "annualMeanGrossWageTrn": 46164.088124243826,
+      "canonicalCharacter": "Growing agricultural and light-industrial province with food-processing strength.",
+      "provisionalRelativeProductivity": 85
+    },
+    {
+      "id": "P05",
+      "name": "Southmark",
+      "population": 9537810,
+      "gdpTrnPerYear": 313644932708,
+      "gdpPerCapitaTrn": 32884.37625702336,
+      "workingAgePopulation": 5913442,
+      "outsideWorkingAgePopulation": 3624368,
+      "laborForce": 4375947,
+      "outsideLaborForceWorkingAge": 1537495,
+      "employed": 4078383,
+      "unemployed": 297564,
+      "annualMeanGrossWageTrn": 39990.20322715155,
+      "canonicalCharacter": "The agricultural heartland, led by farming and food processing.",
+      "provisionalRelativeProductivity": 72
+    },
+    {
+      "id": "P06",
+      "name": "Veyra",
+      "population": 892614,
+      "gdpTrnPerYear": 52998570857,
+      "gdpPerCapitaTrn": 59374.56824226373,
+      "workingAgePopulation": 624829,
+      "outsideWorkingAgePopulation": 267785,
+      "laborForce": 462373,
+      "outsideLaborForceWorkingAge": 162456,
+      "employed": 439255,
+      "unemployed": 23118,
+      "annualMeanGrossWageTrn": 62740.90641117346,
+      "canonicalCharacter": "Capital-region growth, transport congestion, and the country's sharpest housing pressure.",
+      "provisionalRelativeProductivity": 130
+    },
+    {
+      "id": "P07",
+      "name": "Rethvale",
+      "population": 2122971,
+      "gdpTrnPerYear": 130898582150,
+      "gdpPerCapitaTrn": 61658.20548184596,
+      "workingAgePopulation": 1464849,
+      "outsideWorkingAgePopulation": 658122,
+      "laborForce": 1083988,
+      "outsideLaborForceWorkingAge": 380861,
+      "employed": 1031957,
+      "unemployed": 52031,
+      "annualMeanGrossWageTrn": 65959.39822880217,
+      "canonicalCharacter": "Professional commuter suburbs with strong employment and constrained housing.",
+      "provisionalRelativeProductivity": 135
+    },
+    {
+      "id": "P08",
+      "name": "Eastbay",
+      "population": 1574838,
+      "gdpTrnPerYear": 107890761117,
+      "gdpPerCapitaTrn": 68509.11720253131,
+      "workingAgePopulation": 1070889,
+      "outsideWorkingAgePopulation": 503949,
+      "laborForce": 792457,
+      "outsideLaborForceWorkingAge": 278432,
+      "employed": 759174,
+      "unemployed": 33283,
+      "annualMeanGrossWageTrn": 73900.3124196034,
+      "canonicalCharacter": "Wealthy coastal ports, naval activity, and high-value trade services.",
+      "provisionalRelativeProductivity": 150
+    },
+    {
+      "id": "P09",
+      "name": "Aurel",
+      "population": 11888592,
+      "gdpTrnPerYear": 488686165618,
+      "gdpPerCapitaTrn": 41105.47032129625,
+      "workingAgePopulation": 7489812,
+      "outsideWorkingAgePopulation": 4398780,
+      "laborForce": 5542460,
+      "outsideLaborForceWorkingAge": 1947352,
+      "employed": 4932790,
+      "unemployed": 609670,
+      "annualMeanGrossWageTrn": 51515.83710665972,
+      "canonicalCharacter": "The largest old-industrial province, with strong unions and continuing deindustrialization.",
+      "provisionalRelativeProductivity": 90
+    },
+    {
+      "id": "P10",
+      "name": "Eastridge",
+      "population": 3240802,
+      "gdpTrnPerYear": 155417138833,
+      "gdpPerCapitaTrn": 47956.382041544035,
+      "workingAgePopulation": 2106521,
+      "outsideWorkingAgePopulation": 1134281,
+      "laborForce": 1558825,
+      "outsideLaborForceWorkingAge": 547696,
+      "employed": 1446590,
+      "unemployed": 112235,
+      "annualMeanGrossWageTrn": 55867.18572170415,
+      "canonicalCharacter": "Eastern trade routes, security employment, and export exposure.",
+      "provisionalRelativeProductivity": 105
+    },
+    {
+      "id": "P11",
+      "name": "Shorren",
+      "population": 2346502,
+      "gdpTrnPerYear": 176832458587,
+      "gdpPerCapitaTrn": 75360.02892262611,
+      "workingAgePopulation": 1666016,
+      "outsideWorkingAgePopulation": 680486,
+      "laborForce": 1232851,
+      "outsideLaborForceWorkingAge": 433165,
+      "employed": 1183537,
+      "unemployed": 49314,
+      "annualMeanGrossWageTrn": 77693.28585860856,
+      "canonicalCharacter": "Finance, shipping, and liberal urban growth alongside severe housing scarcity.",
+      "provisionalRelativeProductivity": 165
+    },
+    {
+      "id": "P12",
+      "name": "Darsen",
+      "population": 7462371,
+      "gdpTrnPerYear": 323785617982,
+      "gdpPerCapitaTrn": 43389.10756139034,
+      "workingAgePopulation": 4775917,
+      "outsideWorkingAgePopulation": 2686454,
+      "laborForce": 3534178,
+      "outsideLaborForceWorkingAge": 1241739,
+      "employed": 3187829,
+      "unemployed": 346349,
+      "annualMeanGrossWageTrn": 52816.04544994101,
+      "canonicalCharacter": "Manufacturing and logistics base with union strength and weak recent employment.",
+      "provisionalRelativeProductivity": 95
+    },
+    {
+      "id": "P13",
+      "name": "Karsen",
+      "population": 1349641,
+      "gdpTrnPerYear": 58559718518,
+      "gdpPerCapitaTrn": 43389.1075611959,
+      "workingAgePopulation": 863770,
+      "outsideWorkingAgePopulation": 485871,
+      "laborForce": 639189,
+      "outsideLaborForceWorkingAge": 224581,
+      "employed": 581662,
+      "unemployed": 57527,
+      "annualMeanGrossWageTrn": 52351.801612207775,
+      "canonicalCharacter": "Border manufacturing economy exposed to cross-border trade and industrial cycles.",
+      "provisionalRelativeProductivity": 95
+    },
+    {
+      "id": "P14",
+      "name": "Arven",
+      "population": 674227,
+      "gdpTrnPerYear": 43111316793,
+      "gdpPerCapitaTrn": 63941.84272210991,
+      "workingAgePopulation": 471958,
+      "outsideWorkingAgePopulation": 202269,
+      "laborForce": 349248,
+      "outsideLaborForceWorkingAge": 122710,
+      "employed": 333532,
+      "unemployed": 15716,
+      "annualMeanGrossWageTrn": 67213.59489452286,
+      "canonicalCharacter": "University and research center with fast skilled-sector growth.",
+      "provisionalRelativeProductivity": 140
+    },
+    {
+      "id": "P15",
+      "name": "Lyrden",
+      "population": 1624402,
+      "gdpTrnPerYear": 74190898001,
+      "gdpPerCapitaTrn": 45672.744801471556,
+      "workingAgePopulation": 1055861,
+      "outsideWorkingAgePopulation": 568541,
+      "laborForce": 781337,
+      "outsideLaborForceWorkingAge": 274524,
+      "employed": 718831,
+      "unemployed": 62506,
+      "annualMeanGrossWageTrn": 53669.45354404581,
+      "canonicalCharacter": "Mixed industry and commuter communities caught between old and new growth.",
+      "provisionalRelativeProductivity": 100
+    },
+    {
+      "id": "P16",
+      "name": "Miren",
+      "population": 3063209,
+      "gdpTrnPerYear": 123116543379,
+      "gdpPerCapitaTrn": 40192.01542532684,
+      "workingAgePopulation": 1929821,
+      "outsideWorkingAgePopulation": 1133388,
+      "laborForce": 1428067,
+      "outsideLaborForceWorkingAge": 501754,
+      "employed": 1310966,
+      "unemployed": 117101,
+      "annualMeanGrossWageTrn": 48834.6780595988,
+      "canonicalCharacter": "Island maritime economy dependent on shipping, fisheries, and external demand.",
+      "provisionalRelativeProductivity": 88
+    },
+    {
+      "id": "P17",
+      "name": "Caldria",
+      "population": 3577080,
+      "gdpTrnPerYear": 106193790283,
+      "gdpPerCapitaTrn": 29687.284120847173,
+      "workingAgePopulation": 2182018,
+      "outsideWorkingAgePopulation": 1395062,
+      "laborForce": 1614693,
+      "outsideLaborForceWorkingAge": 567325,
+      "employed": 1412857,
+      "unemployed": 201836,
+      "annualMeanGrossWageTrn": 39084.472771950735,
+      "canonicalCharacter": "Highland communities coping with mine closures and long-run job loss.",
+      "provisionalRelativeProductivity": 65
+    },
+    {
+      "id": "P18",
+      "name": "Northmarch",
+      "population": 724675,
+      "gdpTrnPerYear": 29788106705,
+      "gdpPerCapitaTrn": 41105.47032117846,
+      "workingAgePopulation": 456545,
+      "outsideWorkingAgePopulation": 268130,
+      "laborForce": 337843,
+      "outsideLaborForceWorkingAge": 118702,
+      "employed": 310140,
+      "unemployed": 27703,
+      "annualMeanGrossWageTrn": 49944.5911091765,
+      "canonicalCharacter": "Northern frontier economy built on defense, forestry, and cross-border trade.",
+      "provisionalRelativeProductivity": 90
+    },
+    {
+      "id": "P19",
+      "name": "Kintal",
+      "population": 278843,
+      "gdpTrnPerYear": 9551643884,
+      "gdpPerCapitaTrn": 34254.55860107659,
+      "workingAgePopulation": 170094,
+      "outsideWorkingAgePopulation": 108749,
+      "laborForce": 125869,
+      "outsideLaborForceWorkingAge": 44225,
+      "employed": 114541,
+      "unemployed": 11328,
+      "annualMeanGrossWageTrn": 43363.11730891122,
+      "canonicalCharacter": "Small fisheries economy with strong local identity and maritime exposure.",
+      "provisionalRelativeProductivity": 75
+    },
+    {
+      "id": "P20",
+      "name": "Shuma",
+      "population": 125143,
+      "gdpTrnPerYear": 4000937012,
+      "gdpPerCapitaTrn": 31970.921361961915,
+      "workingAgePopulation": 76337,
+      "outsideWorkingAgePopulation": 48806,
+      "laborForce": 56489,
+      "outsideLaborForceWorkingAge": 19848,
+      "employed": 50841,
+      "unemployed": 5648,
+      "annualMeanGrossWageTrn": 40921.446199720696,
+      "canonicalCharacter": "Tiny island economy with high transport costs and dependence on maritime links.",
+      "provisionalRelativeProductivity": 70
+    }
+  ],
+  "currency": {
+    "code": "TRN",
+    "frozenTrnPerAnchor": 2,
+    "trnPerUsd": 2,
+    "usdPerTrn": 0.5,
+    "policyRatePercent": 4.5,
+    "targetInflationPercent": 2.0,
+    "neutralRatePercent": 3.0
+  },
+  "expenditureIdentity": {
+    "householdConsumption": 1944000000000,
+    "governmentConsumption": 583200000000,
+    "grossCapitalFormation": 745200000000,
+    "exports": 972000000000,
+    "imports": 1004400000000,
+    "note": "Government consumption is a GDP component, not the entire fiscal spending envelope. Investment includes public and private investment."
+  },
+  "government": {
+    "annualRevenueTrn": 1101600000000,
+    "annualExpenditureTrn": 1198800000000,
+    "annualFiscalBalanceTrn": -97200000000,
+    "annualBorrowingRequirementTrn": 97200000000,
+    "debtPrincipalTrn": 2106000000000,
+    "debtToGdpPercent": 65.0,
+    "annualDebtInterestTrn": 84240000000,
+    "annualSpendingByPurposeTrn": {
+      "health": 226800000000,
+      "education": 162000000000,
+      "socialProtection": 291600000000,
+      "defence": 64800000000,
+      "infrastructure": 97200000000,
+      "administration": 97200000000,
+      "other": 174960000000,
+      "interest": 84240000000
+    },
+    "periodNote": "Annual flows; monthly presentation divides by 12. Native turns require their own annual/turn conversion. No monthly tick rate assumed.",
+    "fiscalPressureReferenceIndex": 0.41,
+    "ministryBudgetStatus": "Purpose envelopes are not ministry appropriations; reviewed native law/category mapping pending."
+  },
+  "sectors": [
+    {
+      "type": "agriculture",
+      "annualValueAddedTrn": 291600000000,
+      "employees": 5708767
+    },
+    {
+      "type": "manufacturing",
+      "annualValueAddedTrn": 583200000000,
+      "employees": 6025921
+    },
+    {
+      "type": "retail",
+      "annualValueAddedTrn": 324000000000,
+      "employees": 3805845
+    },
+    {
+      "type": "construction",
+      "annualValueAddedTrn": 226800000000,
+      "employees": 2220076
+    },
+    {
+      "type": "energy",
+      "annualValueAddedTrn": 194400000000,
+      "employees": 951461
+    },
+    {
+      "type": "financial",
+      "annualValueAddedTrn": 259200000000,
+      "employees": 1268615
+    },
+    {
+      "type": "healthcare",
+      "annualValueAddedTrn": 194400000000,
+      "employees": 2854384
+    },
+    {
+      "type": "technology",
+      "annualValueAddedTrn": 194400000000,
+      "employees": 1268615
+    },
+    {
+      "type": "logistics",
+      "annualValueAddedTrn": 259200000000,
+      "employees": 2537230
+    },
+    {
+      "type": "real_estate",
+      "annualValueAddedTrn": 162000000000,
+      "employees": 634308
+    },
+    {
+      "type": "chemical_industries",
+      "annualValueAddedTrn": 129600000000,
+      "employees": 951461
+    },
+    {
+      "type": "telecommunications",
+      "annualValueAddedTrn": 129600000000,
+      "employees": 951461
+    },
+    {
+      "type": "media",
+      "annualValueAddedTrn": 64800000000,
+      "employees": 634308
+    },
+    {
+      "type": "defense",
+      "annualValueAddedTrn": 97200000000,
+      "employees": 951461
+    },
+    {
+      "type": "extraction",
+      "annualValueAddedTrn": 129600000000,
+      "employees": 951461
+    }
+  ],
+  "corporateCandidates": [
+    {
+      "id": "TER-CORP-01",
+      "name": "Southmark Foods",
+      "provinceId": "P05",
+      "sector": "agriculture",
+      "legalStructure": "generic_corp",
+      "ownership": "provisional private institution; native holders pending",
+      "capitalTrn": 240000000,
+      "employees": 2400,
+      "annualValueAddedTrn": 240000000,
+      "physicalCapacity": "pending native plant/resource calibration",
+      "classification": "provisional calibration assumption",
+      "activation": "candidate only; not seeded",
+      "fundingSource": "pending native holder and money-stock allocation; not a government expenditure"
+    },
+    {
+      "id": "TER-CORP-02",
+      "name": "Aurel Engineering",
+      "provinceId": "P09",
+      "sector": "manufacturing",
+      "legalStructure": "generic_corp",
+      "ownership": "provisional private institution; native holders pending",
+      "capitalTrn": 300000000,
+      "employees": 1800,
+      "annualValueAddedTrn": 320000000,
+      "physicalCapacity": "pending native plant/resource calibration",
+      "classification": "provisional calibration assumption",
+      "activation": "candidate only; not seeded",
+      "fundingSource": "pending native holder and money-stock allocation; not a government expenditure"
+    },
+    {
+      "id": "TER-CORP-03",
+      "name": "Northmarch Energy",
+      "provinceId": "P18",
+      "sector": "energy",
+      "legalStructure": "generic_corp",
+      "ownership": "provisional private institution; native holders pending",
+      "capitalTrn": 400000000,
+      "employees": 900,
+      "annualValueAddedTrn": 400000000,
+      "physicalCapacity": "pending native plant/resource calibration",
+      "classification": "provisional calibration assumption",
+      "activation": "candidate only; not seeded",
+      "fundingSource": "pending native holder and money-stock allocation; not a government expenditure"
+    },
+    {
+      "id": "TER-CORP-04",
+      "name": "Solenne Freight",
+      "provinceId": "P01",
+      "sector": "logistics",
+      "legalStructure": "generic_corp",
+      "ownership": "provisional private institution; native holders pending",
+      "capitalTrn": 200000000,
+      "employees": 1600,
+      "annualValueAddedTrn": 200000000,
+      "physicalCapacity": "pending native plant/resource calibration",
+      "classification": "provisional calibration assumption",
+      "activation": "candidate only; not seeded",
+      "fundingSource": "pending native holder and money-stock allocation; not a government expenditure"
+    },
+    {
+      "id": "TER-CORP-05",
+      "name": "Valen Construction",
+      "provinceId": "FDV",
+      "sector": "construction",
+      "legalStructure": "generic_corp",
+      "ownership": "provisional private institution; native holders pending",
+      "capitalTrn": 150000000,
+      "employees": 1000,
+      "annualValueAddedTrn": 130000000,
+      "physicalCapacity": "pending native plant/resource calibration",
+      "classification": "provisional calibration assumption",
+      "activation": "candidate only; not seeded",
+      "fundingSource": "pending native holder and money-stock allocation; not a government expenditure"
+    },
+    {
+      "id": "TER-CORP-06",
+      "name": "Varelia Stores",
+      "provinceId": "P03",
+      "sector": "retail",
+      "legalStructure": "generic_corp",
+      "ownership": "provisional private institution; native holders pending",
+      "capitalTrn": 120000000,
+      "employees": 2200,
+      "annualValueAddedTrn": 150000000,
+      "physicalCapacity": "pending native plant/resource calibration",
+      "classification": "provisional calibration assumption",
+      "activation": "candidate only; not seeded",
+      "fundingSource": "pending native holder and money-stock allocation; not a government expenditure"
+    },
+    {
+      "id": "TER-CORP-07",
+      "name": "Norval Networks",
+      "provinceId": "P02",
+      "sector": "telecommunications",
+      "legalStructure": "generic_corp",
+      "ownership": "provisional private institution; native holders pending",
+      "capitalTrn": 250000000,
+      "employees": 800,
+      "annualValueAddedTrn": 240000000,
+      "physicalCapacity": "pending native plant/resource calibration",
+      "classification": "provisional calibration assumption",
+      "activation": "candidate only; not seeded",
+      "fundingSource": "pending native holder and money-stock allocation; not a government expenditure"
+    },
+    {
+      "id": "TER-CORP-08",
+      "name": "Shorren Finance",
+      "provinceId": "P11",
+      "sector": "financial",
+      "legalStructure": "generic_corp",
+      "ownership": "provisional private institution; native holders pending",
+      "capitalTrn": 500000000,
+      "employees": 700,
+      "annualValueAddedTrn": 300000000,
+      "physicalCapacity": "pending native plant/resource calibration",
+      "classification": "provisional calibration assumption",
+      "activation": "candidate only; not seeded",
+      "fundingSource": "pending native holder and money-stock allocation; not a government expenditure"
+    },
+    {
+      "id": "TER-CORP-09",
+      "name": "Arven Software",
+      "provinceId": "P14",
+      "sector": "technology",
+      "legalStructure": "generic_corp",
+      "ownership": "provisional private institution; native holders pending",
+      "capitalTrn": 120000000,
+      "employees": 850,
+      "annualValueAddedTrn": 180000000,
+      "physicalCapacity": "pending native plant/resource calibration",
+      "classification": "provisional calibration assumption",
+      "activation": "candidate only; not seeded",
+      "fundingSource": "pending native holder and money-stock allocation; not a government expenditure"
+    }
+  ],
+  "internationalStatus": "Aggregate trade assumptions only. No new foreign countries or bilateral counterparties invented.",
+  "productionStatus": "Canonical agriculture, industrial, port and mining descriptions inform locations; native plant resource/recipe/capacity calibration is still required.",
+  "sourceHashes": {
+    "terena_economic_assumptions_2028.json": "d91ecfeaf1b95b3d28717d2d399e74af15d7d437b9d4a28f99a79895b1847bf5",
+    "terena_geography.json": "b863e4e3776ebe3b7033df2b09d408c4d51695ba08048663cafdb2ff77df8219",
+    "terena_economy_2028.json": "1c4bf06597576c50bc856cafa7ba25ac1e5076d07f8093f1e1736b2d1c553cb3"
+  }
+}

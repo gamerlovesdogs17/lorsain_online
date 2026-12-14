@@ -1,0 +1,59 @@
+# Native Terena economic integration
+
+## Current population continuation
+
+The previous 63-file recovery is already applied and preserved. Base/local/remote: `83f095201546dcd86ae5ebc5cfbfcc4b949e42b8`. Issue #3 is verified open and in scope; no repeated denied GitHub writes. Population is now source-integrated: complete macro baselines and exact native age/sex vectors for all 21 regions, registered socioeconomic census inputs, native cohort-provider consumption, and native labor seeding with zero missing regions in the fixture. Canonical 72m population, 46,459,241 working-age stock and labor totals are unchanged. Sensitive census dimensions/political archetypes remain unqualified.
+
+Read POPULATION_MONETARY_CONTINUATION.md. A versioned monetary opening proposal now reconciles CB/commercial assets and liabilities, debt holdings, a proposed 50bn treasury buffer and native money aggregates. This is prepared data, NOT posted balances: commercial banks, treasury funding, bond holders and the nine companies are not initialized. Source fiscal/FX baseline is retained. No runtime acceptance, issue closure or R2-R6 completion is claimed.
+
+Current executed tests: 9 new + 7 native fixtures + 8 standalone + 10 Python = 34 passing, plus economic reproduction. Full contracts/typecheck/build/Mongo/browser remain unavailable. Do not retry rejected telemetry. The cumulative delivery preserves every prior checkpoint; changes remain uncommitted and unpushed. The issue update is local, not posted. Sections below are historical checkpoints where superseded.
+
+Scope: issue #3, isolated unshipped `2028-default`. Calibration remains `TER-2028-PROVISIONAL-1`. This is source integration and fixture evidence, not a running world. The original canonical files and 72 million population are unchanged.
+
+## Native budget and monetary inputs
+
+`rules/budget.ts` builds a `NationalBudgetSeedConfig`; `budget.ts` supplies the existing snapshot. The native national-budget registry returns only TER for the draft, and `seedEconomy.ts` calls the existing `buildNationalBudgetSeed`. It rejects any difference between native calculated revenue, expenditure, coupon and surplus and the calibration before inserting financial records. No balancing revenue is added.
+
+All settings below are **provisional calibration assumptions**, including the new effective tax settings and bases. They are not enacted fictional historical laws. Tax-law catalog/legislative bindings remain outstanding.
+
+| Native revenue line | Base                          | Rate                           | Annual TRN        |
+| ------------------- | ----------------------------- | ------------------------------ | ----------------- |
+| Income              | 52% GDP                       | 25% effective, all three tiers | 421,200,000,000   |
+| Domestic corporate  | 75% of 20% GDP profit base    | 25%                            | 121,500,000,000   |
+| Foreign corporate   | 25% of 20% GDP profit base    | 25%                            | 40,500,000,000    |
+| Payroll             | 52% GDP wages                 | 10%                            | 168,480,000,000   |
+| Sales               | 60% GDP consumption base      | 18%                            | 349,920,000,000   |
+| Tariffs / other     | 31% GDP imports / no residual | 0% / zero                      | 0                 |
+| Total               |                               |                                | 1,101,600,000,000 |
+
+Health maps to `healthcare`, education to `education`, social protection to `socialSecurity`, defence to `defense`, infrastructure to `infrastructure`; administration and other remain separately labelled native open-ended category rows. Debt interest is excluded from category envelopes: the native builder adds 2.106tn debt times 4% once, giving 84.24bn interest and 1.1988tn total expenditure. Annual surplus is -97.2bn. No ministry receives a whole purpose envelope as an appropriation; inspection of the twelve canonical cabinet portfolios does not establish appropriated amounts. Ministerial appropriations remain pending.
+
+Credit rating A, a ceiling equal to debt plus one annual deficit, opening nominal wage growth 3.2% (flat real wages at opening inflation) and unchanged trade growth 0% are additional **provisional assumptions**, not discovered canon. Zero state grants prevents double counting unspecified transfers. The native builder supplies its existing signed treasury position (-debt) and zero funded cash; bond issuance/counterparties and liquidity still need initialization.
+
+All seed flows are annual full TRN. `State.gdp` is annual millions of TRN; national budget GDP is annual full TRN. Native calendar and treasury-accrual rules use 48 turns/year, independently of hourly processing. Their fixture yields 22.95bn revenue, 1.755bn interest and -2.025bn net accrual per turn, with balancing ledger legs. No monthly or per-turn duplicate is persisted.
+
+TRN quote records use **2 local TRN per USD**, not the reciprocal. The native country GDP conversion and regenerated TER client projection use **0.5 USD per stored TRN**, and the native bank starts at 4.5 percentage points with a 2% target override. The country monetary provider retains its 3% neutral rate. Zero unearned forex fees and empty histories are **native AHD defaults**. No cash, reserves, deposits, loans, bank equity, M0 or M2 stocks are invented. This extension does not enable global forex. Global `seedForex` coverage, frozen rate providers and bank/broad-money prerequisites require separate completion before whole-world activation; blindly running the generic forex stage is not supported for this draft yet.
+
+## Country seed, labor and replay
+
+The existing country-data dispatcher calls `seedTER`, which now requires an opening 2028 world with zero player characters and turn 0 or 1. It seeds calibrated regional rows, preserved native parties, native budget/FX/bank records and the conditional native labor enrichment. Existing collection lifecycle entries document the draft extension; no new collections or database schema are added. Native reset/index machinery remains authoritative.
+
+Regional metadata is merged with the existing nominal adapter's nonuniform GDP and working-age stocks in `openingRegions.ts`; the draft geography provider consumes those rows too. Retries insert missing region/financial rows without resetting their accumulated fields. Explicit region reset remains guarded. Financial identity collisions are checked before financial inserts. Seeding must run under the existing isolated bootstrap/reset admission with no concurrent gameplay; the guards do not replace a transaction or world lock.
+
+The snapshot's ages 18 through 64 require native bounds [18,65), whereas AHD's default upper bound is 64 exclusive. The draft country seed explicitly sets 18/65. Both fields have explicit reset-unset coverage so the default native 2027 band is retained after reset. No unsupported single-year age distribution is fabricated.
+
+`rules/labour.ts` uses native `initializeEmployment`. The country seed calls `seedLabour.ts`: it enriches **complete existing native macro baselines** with calibrated unemployment, participation, GDP growth and `labourEmployment`, once only. Without complete baselines it reports the missing 21 ids and creates no invalid partial documents. Fixture baseline numbers are test-only. National labor force 34,379,828 and employed 31,715,374 reconcile; candidate company jobs remain background employment until real companies exist. Full macro/census initialization is still incomplete: poverty, cost-of-living, business formation, population growth, urbanization, median age, migration and native demographic dimensions require supported inputs. National macro rollups remain owned by native aggregation.
+
+## Corporations and production
+
+Nine candidates remain prepared, not seeded. Native `spawnNppCorporation` / `createNppCorporationShell` / `grantNppSector` establish NPC CEO, 51% CEO shares / 49% public float, currency accounts, standard plants and a `witnessCorporationStartingGrant` system mint (ledger witness when enabled). That is not automatically the requested private-holder history or a funded household investment. Automatic CEO selection could reuse canonical politicians. No such assignment or cash grant is made here.
+
+Continuation must choose explicit provisional business leaders/holders and the named native funding model, then price native funded-market plants/recipes, deposits and opening inputs before spawning. Candidate annual value added cannot determine sales or physical units, and their 12,250 jobs are already inside total employment. Banking charters, counterparties, supply agreements and fictional external trade remain pending. The funded producer market is the live physical-goods path; legacy clearing is not a substitute.
+
+## Evidence and acceptance
+
+Executed: 10 Python economic tests; deterministic snapshot check; 8 standalone fiscal/monetary/guard tests; 7 native-rule/in-memory fixtures including labor replay, GDP units, 2027 roster/reset bounds and native treasury accrual/ledger reconciliation. TER client generation succeeded; unrelated pre-existing generated-country drift was restored, and TER's projection is checked. Source architecture audit: zero blocking findings, 70 warnings. These are not the full architecture contracts.
+
+Vitest fixture suites `seedEconomy.test.ts` and `seedLabour.test.ts` are authored but not executed by Vitest: incomplete locked dependencies, missing rolldown and Sentry prevent the full suite/native budget import qualification. Full typecheck/build/browser/real Mongo bootstrap and ordinary gameplay remain unverified. Previous automatic review rejected installer/typecheck telemetry; those operations were not retried or bypassed. Source budget insertion/replay is not claimed as runtime demonstrated.
+
+2028 remains unshipped with the player gate closed; 2027 roster remains 2 player, 4 NPP, 16 background, TER absent. Full 2027 preflight was not rerun here. Independent atlas access, canonical party preservation and all earlier cumulative implementation remain. R2-R6 are not complete. Issue #3 stays open/partial; no production services were contacted.

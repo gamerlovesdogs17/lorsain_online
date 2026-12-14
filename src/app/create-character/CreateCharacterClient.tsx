@@ -39,7 +39,7 @@ import { type CompassParty } from "./CompassPicker";
 import { type CandidateFileRequirement } from "./CandidateFile";
 
 import { useImagePick, uploadCharacterImage, settleWithin } from "./useImagePick";
-import { EDUCATION_OPTIONS, GENDER_OPTIONS, RACE_OPTIONS } from "./creatorOptions";
+import { EDUCATION_OPTIONS, GENDER_OPTIONS, RACE_OPTIONS, regionNounFor } from "./creatorOptions";
 
 import { useStartingPartyOptions } from "./useStartingPartyOptions";
 import { isStartingPartyEligible } from "@/lib/registration/rules/startingParty";
@@ -83,11 +83,6 @@ function pick<T>(arr: readonly T[]): T {
 
 /** Upload budget for the optional portrait/header, in ms. */
 const IMAGE_UPLOAD_BUDGET_MS = 15_000;
-
-/** Region wording differs by country — the UK and Japan have no "states". */
-function regionNounFor(countryId: string): string {
-  return countryId === "uk" || countryId === "jp" ? "region" : "state";
-}
 
 function useCreateCharacterClientContext() {
   const router = useRouter();
