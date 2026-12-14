@@ -50,7 +50,9 @@ Still remaining:
 ## Competitive fixture evidence
 
 `packages/db/src/scripts/seed-competitive-cycle.ts` seeds multi-party by-elections.  
-`docs/phase9/sim-runs/ecosystem2-evidence.json` — after two in-game months: candidacies, campaign actions, campaign_resources balances, IG endorsements, opposition/government bill introductions. Elections remained in `campaign` (resolve not yet triggered).
+`docs/phase9/sim-runs/ecosystem2-evidence.json` — after two in-game months: candidacies, campaign actions, campaign_resources balances, IG endorsements, opposition/government bill introductions.
+
+`docs/phase9/sim-runs/election-resolve-evidence.json` — **3/3 races resolved** after 8 processing ticks via shared `runElectionLifecyclePass` (status refresh + due resolve on `resolveSimulationNow`). Worker delegates to the same helpers.
 
 ## Determinism
 

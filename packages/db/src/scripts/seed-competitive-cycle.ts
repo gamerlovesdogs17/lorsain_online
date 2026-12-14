@@ -118,14 +118,18 @@ async function main() {
       })
       .returning();
 
+    // Short windows so a few processing ticks (injected clock) can close the race.
+    const fast = process.env.PHASE9_CERT_FAST !== "0";
+    const campaignHours = fast ? 2 : 14 * 24;
+    const voteHours = fast ? 4 : 21 * 24;
     await db.insert(electionWindows).values({
       electionId: el!.id,
-      filingOpensAt: new Date(now.getTime() - 86400000),
-      filingClosesAt: new Date(now.getTime() + 7 * 86400000),
-      campaignOpensAt: new Date(now.getTime() - 3600000),
-      campaignClosesAt: new Date(now.getTime() + 14 * 86400000),
-      votingOpensAt: new Date(now.getTime() + 14 * 86400000),
-      votingClosesAt: new Date(now.getTime() + 21 * 86400000),
+      filingOpensAt: new Date(now.getTime() - 3_600_000),
+      filingClosesAt: new Date(now.getTime() + 1_800_000),
+      campaignOpensAt: new Date(now.getTime() - 1_800_000),
+      campaignClosesAt: new Date(now.getTime() + campaignHours * 3_600_000),
+      votingOpensAt: new Date(now.getTime() + campaignHours * 3_600_000),
+      votingClosesAt: new Date(now.getTime() + voteHours * 3_600_000),
       title: `Phase9 cert — ${constituencyId}`,
       seats: 1,
     });

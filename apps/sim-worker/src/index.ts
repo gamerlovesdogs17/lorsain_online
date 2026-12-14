@@ -240,57 +240,21 @@ async function catchUpMissedTicks() {
 }
 
 async function processDueElections() {
-  const now = new Date();
-  const due = await db
-    .select({ electionId: electionWindows.electionId })
-    .from(electionWindows)
-    .innerJoin(elections, eq(electionWindows.electionId, elections.id))
-    .where(
-      and(
-        lt(electionWindows.votingClosesAt, now),
-        isNull(elections.resolvedAt),
-        ne(elections.status, "resolved"),
-        ne(elections.status, "counting"),
-      ),
-    )
-    .limit(10);
-
-  let resolved = 0;
-  for (const row of due) {
-    const result = await resolveElectionAuthoritative(db, row.electionId, WORKER_ID);
-    if (result.ok && !result.alreadyResolved) resolved += 1;
-    if (!result.ok) console.error("[sim-worker] election resolve failed", row.electionId, result.error);
+  const { processDueElectionsAuthoritative } = await import(
+    "@lorsain/db/services/election-lifecycle-authoritative"
+  );
+  const result = await processDueElectionsAuthoritative(db, WORKER_ID);
+  if (result.failed > 0) {
+    console.error("[sim-worker] election resolve failures", result.failed);
   }
-  return resolved;
+  return result.resolved;
 }
 
 async function refreshElectionStatuses() {
-  const open = await db
-    .select({
-      id: elections.id,
-      status: elections.status,
-      filingOpensAt: electionWindows.filingOpensAt,
-      filingClosesAt: electionWindows.filingClosesAt,
-      campaignClosesAt: electionWindows.campaignClosesAt,
-      votingClosesAt: electionWindows.votingClosesAt,
-    })
-    .from(elections)
-    .innerJoin(electionWindows, eq(elections.id, electionWindows.electionId))
-    .where(isNull(elections.resolvedAt))
-    .limit(50);
-
-  const now = Date.now();
-  for (const e of open) {
-    let next = e.status;
-    if (now < e.filingOpensAt.getTime()) next = "upcoming";
-    else if (now < e.filingClosesAt.getTime()) next = "filing";
-    else if (now < e.campaignClosesAt.getTime()) next = "campaign";
-    else if (now < e.votingClosesAt.getTime()) next = "voting";
-    else next = "awaiting_count";
-    if (next !== e.status && e.status !== "counting") {
-      await db.update(elections).set({ status: next }).where(eq(elections.id, e.id));
-    }
-  }
+  const { refreshElectionStatusesAuthoritative } = await import(
+    "@lorsain/db/services/election-lifecycle-authoritative"
+  );
+  await refreshElectionStatusesAuthoritative(db);
 }
 
 async function processPendingCommands() {

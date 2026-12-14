@@ -21,7 +21,7 @@
 | 9I | Government / ministers | **Partial** | Agenda refresh + opposition sponsorship + directives |
 | 9J | News | **Partial** | Significance ranking + expanded events |
 | 9K | Interest groups | **Runtime** | Endorsements table + tick + player API + campaign intensity |
-| 9L | Headless | **Partial** | Competitive fixtures + 2 in-game months evidenced; full cycle resolve TBD |
+| 9L | Headless | **Partial** | Competitive fixtures + months evidenced; **election resolve via shared lifecycle pass** |
 | 9M | Multiplayer cert | **Not started** | |
 
 ## Ecosystem consumers (this stretch)
@@ -51,10 +51,10 @@ See `docs/phase9/sim-runs/ecosystem2-evidence.json`:
 - 3 interest-group endorsements
 - 9 introduced bills (gov/opp activity)
 - Tick schedule showing campaign, government, opposition, ministerial counts
+- `election-resolve-evidence.json` — 3 competitive races resolved under injected clock
 
 ## Remaining (honest)
 
-- Election **resolution** under accelerated clock (windows still open in sample)
 - Full multiplayer human×human certification
 - Major Assembly / Cabinet / Party HQ page visual overhauls + dark/mobile populated shots
 - Caucus substantive actions

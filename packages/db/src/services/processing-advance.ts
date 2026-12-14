@@ -295,6 +295,14 @@ export async function maybeAdvanceProcessingTick(
     console.error(`${log} npc tick pass failed (non-fatal for tick claim)`, err);
   }
 
+  // Election window transitions + due resolves (shared with worker)
+  try {
+    const { runElectionLifecyclePass } = await import("./election-lifecycle-authoritative");
+    await runElectionLifecyclePass(db, { workerId });
+  } catch (err) {
+    console.error(`${log} election lifecycle pass failed (non-fatal)`, err);
+  }
+
   return {
     advanced: true,
     processingAdvanced: true,

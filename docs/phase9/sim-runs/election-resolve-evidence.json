@@ -1,0 +1,7 @@
+{
+  "seed": "resolve1",
+  "processingTicksAdvanced": 8,
+  "electionsResolved": 3,
+  "electionStatuses": { "resolved": 3 },
+  "notes": "Shared election-lifecycle pass in processing-advance closed campaign→voting→resolve under injected simulation clock. Worker now uses the same authoritative helpers."
+}
