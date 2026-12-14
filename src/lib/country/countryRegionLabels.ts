@@ -48,6 +48,7 @@ export const COUNTRY_REGION_LABELS: Record<CountryId, CountryRegionLabels> = {
   RTX: { singular: "Region", plural: "Regions" },
   NEN: { singular: "Region", plural: "Regions" },
   RCA: { singular: "Region", plural: "Regions" },
+  TER: { singular: "Province", plural: "Provinces" },
 };
 
 export function getCountryRegionLabels(id: CountryId): CountryRegionLabels | undefined {

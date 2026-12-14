@@ -81,6 +81,7 @@ export const MECHANICS_BY_COUNTRY: Record<string, Record<string, CabinetPosition
   RTX: devolvedCabinetMechanics(RTX_CABINET_SEATS, UK_CABINET_MECHANICS),
   NEN: devolvedCabinetMechanics(NEN_CABINET_SEATS, UK_CABINET_MECHANICS),
   RCA: devolvedCabinetMechanics(RCA_CABINET_SEATS, UK_CABINET_MECHANICS),
+  TER: ECON_COUNTRY_CABINET_MECHANICS,
 };
 
 /** Get mechanics for a specific position in a country. Returns undefined if not found. */

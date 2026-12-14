@@ -46,7 +46,8 @@ export type CountryId =
   | "AB"
   | "RTX"
   | "RCA"
-  | "NEN";
+  | "NEN"
+  | "TER";
 
 /**
  * Discrete government system enum driving executive and election mechanics.
@@ -87,6 +88,7 @@ export const COUNTRY_ORDER: CountryId[] = [
   "FI",
   "DD",
   "CA",
+  "TER",
 ];
 
 /**

@@ -2,7 +2,7 @@
 
 Source: `archive/lorsain-phase10-v1:packages/content/terena/*` (content_version `0.3.1-predev`, seed `TERENA-2028-CANON-01`).
 
-Staging copy (not yet wired into `CountryId` / `COUNTRY_CONFIGS`): `src/lib/countries/ter/data/`.
+Country folder: `src/lib/countries/ter/` (canon JSON under `data/`). `CountryId` `"TER"` is registered with `status: "coming-soon"`.
 
 ## Identity
 
@@ -71,14 +71,21 @@ V1 used 1 processing tick / active real hour, 24 ticks → 1 in-game month; pres
 
 ## Registration plan (R2+)
 
-1. **Staging (this wave):** canon JSON under `src/lib/countries/ter/data/` + this map + draft identity/institutionsFacts.
-2. **Wire `CountryId` `"TER"`** across exhaustive registries (countriesCoreTables, countriesTables, identity tables, currency, military, continents, display codes, etc.) — large mechanical change; keep AHD countries.
-3. **Folder modules:** identity, institutions, elections, economy, geography, eras (mirror `ie` / presidential peers).
+1. **Staging:** ~~canon JSON under `src/lib/countries/ter/data/` + this map + draft identity/institutionsFacts.~~
+2. **Wire `CountryId` `"TER"`:** ~~done across exhaustive registries (countriesCoreTables, countriesTables, identity, currency `TRN`, military, continents, display codes/labels, runtime seed, alignment roster, client configs, map registry, etc.). All upstream AHD countries retained. Status `coming-soon`.~~
+3. **Folder modules:** ~~identity, institutions, institutionsFacts, elections, economy, geography, geographyFacts, eras, index (mirror BLR/NEN).~~ Drafts remain as reference; live modules are the non-draft files.
 4. **Era / preset:** Terena 2028 scenario alongside vacant 2027 baseline for local smoke.
-5. **Branding:** replace “A House Divided” product chrome with Lorsain / Terena where player-facing; retain AHD engine strings in code comments / licenses.
+5. **Branding:** replace "A House Divided" product chrome with Lorsain / Terena where player-facing; retain AHD engine strings in code comments / licenses.
+
+## Remaining for full playability
+
+- Exact Dual-Mandate / STV / national RCV / suspensive-veto rules (R3); electionSystems currently use closest AHD methods (`pr_hareQuota` / `fptp`).
+- Party seed / NPP rosters for LAB/NU/CR/GRN/RL/PM/IND; Terena 2028 era preset.
+- Full cabinet roster (currently econ-country stub seats); census / metric bundles; GeoJSON map pipeline.
+- TRN forex / monetary calibration (R4); world entity W41 / SVG TERENA.
+- Player-facing Lorsain branding pass.
 
 ## Non-goals this wave
 
-- No `CountryId` exhaustive wiring (avoids half-broken TypeScript).
 - No production deploy, Discord, or master promotion.
 - No deletion of upstream US/UK/IE/… modules.

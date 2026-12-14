@@ -53,7 +53,8 @@ export type CurrencyCode =
   | "GRD"
   | "ATS"
   | "FIM"
-  | "DDM";
+  | "DDM"
+  | "TRN";
 
 /** Map country → home currency. Authoritative source for this mapping. */
 export const COUNTRY_CURRENCY_MAP: Record<CountryId, CurrencyCode> = {
@@ -95,6 +96,7 @@ export const COUNTRY_CURRENCY_MAP: Record<CountryId, CurrencyCode> = {
   RTX: "USD", // shares the US dollar (anchor stays US)
   NEN: "USD", // shares the US dollar (anchor stays US)
   RCA: "USD", // shares the US dollar (anchor stays US)
+  TER: "TRN", // Terena currency (not forex-active until R4)
 };
 
 /**
@@ -136,6 +138,7 @@ export const CURRENCY_ANCHOR_COUNTRY: Record<CurrencyCode, CountryId> = {
   ATS: "AT",
   FIM: "FI",
   DDM: "DD",
+  TRN: "TER",
 };
 
 /**
@@ -239,6 +242,7 @@ export const CURRENCY_SYMBOLS: Record<CurrencyCode, string> = {
   ATS: "öS",
   FIM: "mk",
   DDM: "M",
+  TRN: "₮",
 };
 
 /** Presets where the Eurozone currency union had not yet been formed.

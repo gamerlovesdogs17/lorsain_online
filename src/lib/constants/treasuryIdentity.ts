@@ -35,6 +35,7 @@ import { AB_IDENTITY } from "@/lib/countries/ab/identity";
 import { RTX_IDENTITY } from "@/lib/countries/rtx/identity";
 import { NEN_IDENTITY } from "@/lib/countries/nen/identity";
 import { RCA_IDENTITY } from "@/lib/countries/rca/identity";
+import { TER_IDENTITY } from "@/lib/countries/ter/identity";
 
 /**
  * Treasury / Finance-Ministry identity overlay for the National Budget surface.
@@ -112,6 +113,7 @@ export const TREASURY_TEXT: Record<
   RTX: RTX_IDENTITY.treasuryText,
   NEN: NEN_IDENTITY.treasuryText,
   RCA: RCA_IDENTITY.treasuryText,
+  TER: TER_IDENTITY.treasuryText,
 };
 
 export const TREASURY_IDENTITY: Record<CountryId, TreasuryIdentity> = Object.fromEntries(

@@ -5,10 +5,9 @@
 1. ~~Finish isolated MongoDB availability.~~
 2. ~~`npm ci` + vacant bootstrap + baseline screenshots + register smoke (R1).~~
 3. ~~Fill `TERENA_CANON_MAPPING.md` + stage canon under `src/lib/countries/ter/data`.~~
-4. Wire `CountryId` `"TER"` across exhaustive AHD registries (keep all upstream countries) — in progress.
-5. ~~Player-facing Lorsain branding (`SITE_BRAND` + en auth copy).~~ Remaining: hardcoded `| A House Divided` titles, de locale, theme chrome.
-6. Flesh identity / institutions / geography / eras modules from drafts into live folder modules.
-7. Terena 2028 era/preset smoke beside vacant 2027 baseline.
+4. ~~Wire `CountryId` `"TER"` across exhaustive AHD registries (keep all upstream countries).~~
+5. Flesh identity / institutions / geography / eras for full playability; player-facing Lorsain branding pass (partial: coming-soon modules landed; STV/RCV/cabinet/parties/era still open).
+6. Terena 2028 era/preset smoke beside vacant 2027 baseline.
 
 ## Blocked
 
@@ -17,4 +16,4 @@
 
 ## Parallel documentation stubs still to flesh out
 
-`TERENA_CANON_MAPPING.md`, `POLITICAL_INSTITUTION_MAPPING.md`, `ECONOMIC_INITIALIZATION.md`, `CALENDAR_AND_TURN_PROCESSING.md`, `LORSAIN_FEATURE_RECOVERY.md`, `DATA_MIGRATION.md`, `GAMEPLAY_VERIFICATION.md`, `PERFORMANCE_BASELINE.md`.
+`POLITICAL_INSTITUTION_MAPPING.md`, `ECONOMIC_INITIALIZATION.md`, `CALENDAR_AND_TURN_PROCESSING.md`, `LORSAIN_FEATURE_RECOVERY.md`, `DATA_MIGRATION.md`, `GAMEPLAY_VERIFICATION.md`, `PERFORMANCE_BASELINE.md`.

@@ -104,6 +104,7 @@ import { AB_CONFIG } from "@/lib/countries/ab/institutionsFacts";
 import { RTX_CONFIG } from "@/lib/countries/rtx/institutionsFacts";
 import { NEN_CONFIG } from "@/lib/countries/nen/institutionsFacts";
 import { RCA_CONFIG } from "@/lib/countries/rca/institutionsFacts";
+import { TER_CONFIG } from "@/lib/countries/ter/institutionsFacts";
 import { CA_IDENTITY } from "@/lib/countries/ca/identity";
 
 export const COUNTRY_CONFIGS: Record<CountryId, CountryConfig> = {
@@ -233,6 +234,9 @@ export const COUNTRY_CONFIGS: Record<CountryId, CountryConfig> = {
   RTX: RTX_CONFIG,
   NEN: NEN_CONFIG,
   RCA: RCA_CONFIG,
+
+  // ── Republic of Terena (Lorsain Dual-Mandate) — coming-soon until 2028 era seed
+  TER: TER_CONFIG,
 };
 
 /**

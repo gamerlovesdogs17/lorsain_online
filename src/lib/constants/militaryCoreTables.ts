@@ -359,6 +359,7 @@ export const MILITARY_COUNTRY_SCALE: Record<CountryId, number> = {
   RTX: 1,
   NEN: 1,
   RCA: 1,
+  TER: 1,
 };
 
 /** Defense cabinet position per country. */

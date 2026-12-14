@@ -70,6 +70,7 @@ const COUNTRY_ID_TO_ISO: Record<CountryId, string> = {
   DD: "278",
   SCO: "826", // shares GB code; not rendered until secession (absent from COUNTRY_ORDER)
   WAL: "826", // shares GB code; not rendered until secession (absent from COUNTRY_ORDER)
+  TER: "", // fictional sovereign; no Natural Earth ISO-numeric yet
 };
 
 /** One nation as the world metrics API returns it. */

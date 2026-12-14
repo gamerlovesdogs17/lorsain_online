@@ -34,6 +34,7 @@ import { AB_ECONOMY } from "@/lib/countries/ab/economy";
 import { RTX_ECONOMY } from "@/lib/countries/rtx/economy";
 import { NEN_ECONOMY } from "@/lib/countries/nen/economy";
 import { RCA_ECONOMY } from "@/lib/countries/rca/economy";
+import { TER_ECONOMY } from "@/lib/countries/ter/economy";
 
 /**
  * Mapping from country to the "stateId" used in collections like statePolicies
@@ -78,6 +79,7 @@ export const NATIONAL_POLICY_STATE_IDS: Record<CountryId, string> = {
   RTX: RTX_ECONOMY.nationalPolicyStateId,
   NEN: NEN_ECONOMY.nationalPolicyStateId,
   RCA: RCA_ECONOMY.nationalPolicyStateId,
+  TER: TER_ECONOMY.nationalPolicyStateId,
 };
 
 export function getNationalStateId(countryId: CountryId): string {

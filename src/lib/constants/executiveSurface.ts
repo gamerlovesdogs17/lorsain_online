@@ -34,6 +34,7 @@ import { AB_IDENTITY } from "@/lib/countries/ab/identity";
 import { RTX_IDENTITY } from "@/lib/countries/rtx/identity";
 import { NEN_IDENTITY } from "@/lib/countries/nen/identity";
 import { RCA_IDENTITY } from "@/lib/countries/rca/identity";
+import { TER_IDENTITY } from "@/lib/countries/ter/identity";
 
 /**
  * Per-country configuration for the shared executive shell (instrument strip
@@ -106,6 +107,7 @@ export const EXECUTIVE_SURFACE: Record<CountryId, ExecutiveSurfaceConfig> = {
   RTX: RTX_IDENTITY.executiveSurface,
   NEN: NEN_IDENTITY.executiveSurface,
   RCA: RCA_IDENTITY.executiveSurface,
+  TER: TER_IDENTITY.executiveSurface,
 };
 
 export function getExecutiveSurface(countryId: CountryId): ExecutiveSurfaceConfig {

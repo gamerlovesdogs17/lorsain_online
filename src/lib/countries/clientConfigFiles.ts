@@ -65,11 +65,13 @@ import abClient from "./ab/data/clientConfig.json";
 import rtxClient from "./rtx/data/clientConfig.json";
 import nenClient from "./nen/data/clientConfig.json";
 import rcaClient from "./rca/data/clientConfig.json";
+import terClient from "./ter/data/clientConfig.json";
 import qcOffices from "./qc/data/officesClient.json";
 import abOffices from "./ab/data/officesClient.json";
 import rtxOffices from "./rtx/data/officesClient.json";
 import nenOffices from "./nen/data/officesClient.json";
 import rcaOffices from "./rca/data/officesClient.json";
+import terOffices from "./ter/data/officesClient.json";
 
 /**
  * Every configured country, in registry order. Includes the latent secession
@@ -111,6 +113,7 @@ export const CLIENT_COUNTRY_IDS: readonly CountryId[] = [
   "RTX",
   "NEN",
   "RCA",
+  "TER",
 ];
 
 function restoreClearedValue(value: unknown): unknown {
@@ -163,6 +166,7 @@ export const CLIENT_FILES = {
   RTX: rtxClient,
   NEN: nenClient,
   RCA: rcaClient,
+  TER: terClient,
 } as Record<CountryId, CountryClientFile>;
 
 export const OFFICE_FILES = {
@@ -201,4 +205,5 @@ export const OFFICE_FILES = {
   RTX: rtxOffices,
   NEN: nenOffices,
   RCA: rcaOffices,
+  TER: terOffices,
 } as Record<CountryId, CountryOfficesFile>;

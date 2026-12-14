@@ -1157,7 +1157,8 @@ export interface LegislationType {
     | "ab"
     | "rtx"
     | "rca"
-    | "nen";
+    | "nen"
+    | "ter";
 
   /**
    * Political-legislation v2 (spec §6): the typed law's metric targets,

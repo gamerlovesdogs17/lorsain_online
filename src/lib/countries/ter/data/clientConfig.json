@@ -1,0 +1,82 @@
+{
+  "config": {
+    "id": "TER",
+    "name": "Republic of Terena",
+    "code": "TER",
+    "status": "coming-soon",
+    "flagEmoji": "🟦",
+    "regionLabel": "Province",
+    "regionLabelPlural": "Provinces",
+    "executiveTitle": "President",
+    "headOfStateTitle": "President",
+    "executiveRealmPhrase": "Terena",
+    "executiveLabel": "Presidency",
+    "executivePath": "/country/ter/executive",
+    "governmentType": "presidential",
+    "governmentTypeLabel": "Dual-Mandate Republic",
+    "descriptor": "The Republic of Terena is a Dual-Mandate presidential republic. The President is head of state and chief executive (5-year term, national RCV); the unicameral National Assembly holds 420 seats elected by STV.",
+    "overviewPath": "/country/ter",
+    "mapPath": "/country/ter/map",
+    "currencyCode": "TRN",
+    "centralGovernmentLabel": "Federal Transfers",
+    "exchangeName": "Valen Exchange",
+    "financeMinisterCabinetId": "minister_of_finance",
+    "majorPartyIds": ["lab", "nu", "cr"],
+    "partyCreationNPPs": { "statesRequired": 2, "lockHomeState": false, "nppsPerState": 1 },
+    "executiveTermLimit": {
+      "officeKey": "president",
+      "maxTermsPerCharacter": 2,
+      "blocksRunningMateSelection": false
+    },
+    "legislature": {
+      "name": "National Assembly",
+      "path": "/country/ter/legislature",
+      "bicameral": false,
+      "lowerChamber": {
+        "key": "terAssembly",
+        "name": "National Assembly",
+        "shortName": "Assembly",
+        "seats": 420,
+        "description": "420 members elected by STV across 48 constituencies (Terena Constitution)."
+      }
+    },
+    "officeTypes": [
+      {
+        "key": "president",
+        "label": "President",
+        "isExecutive": true,
+        "isHeadOfState": true,
+        "isSubNational": false,
+        "labelPlural": "Presidents"
+      },
+      {
+        "key": "terAssembly",
+        "label": "Assembly Member",
+        "chamberKey": "terAssembly",
+        "isExecutive": false,
+        "isSubNational": false,
+        "labelPlural": "Assembly Members"
+      },
+      {
+        "key": "centralBankChair",
+        "label": "Central Bank Governor",
+        "isExecutive": false,
+        "isSubNational": false,
+        "labelPlural": "Central Bank Governors"
+      }
+    ],
+    "electionSystems": {
+      "lowerChamber": "pr_hareQuota",
+      "headOfGovernment": "fptp",
+      "headOfState": "fptp"
+    },
+    "lowerElectionSystem": { "snapElectionsAllowed": false },
+    "centralBank": {
+      "name": "Central Bank of Terena",
+      "abbreviation": "CBT",
+      "defaultPrimeRate": 3
+    },
+    "usdExchangeRate": 1
+  },
+  "eraOverrides": {}
+}

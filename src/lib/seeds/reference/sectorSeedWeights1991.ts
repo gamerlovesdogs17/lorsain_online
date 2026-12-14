@@ -11,6 +11,7 @@ import { AB_ECONOMY } from "@/lib/countries/ab/economy";
 import { RTX_ECONOMY } from "@/lib/countries/rtx/economy";
 import { NEN_ECONOMY } from "@/lib/countries/nen/economy";
 import { RCA_ECONOMY } from "@/lib/countries/rca/economy";
+import { TER_ECONOMY } from "@/lib/countries/ter/economy";
 import { OPERATING_SECTOR_TYPES } from "@/lib/constants/corporations";
 import type { OperatingSectorType } from "@/lib/constants/corporations";
 import type { CountryId } from "@/lib/constants/countries";
@@ -90,6 +91,7 @@ export const COUNTRY_SECTOR_WEIGHTS_1991: Record<CountryId, SectorWeightMap> = {
   RTX: RTX_ECONOMY.sectorWeights.byEra["1991"],
   NEN: NEN_ECONOMY.sectorWeights.byEra["1991"],
   RCA: RCA_ECONOMY.sectorWeights.byEra["1991"],
+  TER: TER_ECONOMY.sectorWeights.byEra["1991"],
 };
 
 /**

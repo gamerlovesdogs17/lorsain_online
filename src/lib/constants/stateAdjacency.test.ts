@@ -38,6 +38,7 @@ import { abRegions } from "@/lib/countries/ab/data/abRegions";
 import { rtxRegions } from "@/lib/countries/rtx/data/rtxRegions";
 import { rcaRegions } from "@/lib/countries/rca/data/rcaRegions";
 import { nenRegions } from "@/lib/countries/nen/data/nenRegions";
+import { terRegions } from "@/lib/countries/ter/data/terRegions";
 import { yuRegions } from "@/lib/countries/yu/data/yuRegions";
 
 const COUNTRY_REGIONS: Readonly<Record<CountryId, readonly { _id: string }[]>> = {
@@ -76,6 +77,7 @@ const COUNTRY_REGIONS: Readonly<Record<CountryId, readonly { _id: string }[]>> =
   RTX: rtxRegions,
   RCA: rcaRegions,
   NEN: nenRegions,
+  TER: terRegions,
 };
 
 const ALL_COUNTRIES = Object.keys(COUNTRY_REGIONS) as CountryId[];

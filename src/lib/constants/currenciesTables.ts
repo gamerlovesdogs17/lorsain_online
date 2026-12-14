@@ -59,6 +59,7 @@ import { AB_ECONOMY } from "@/lib/countries/ab/economy";
 import { RTX_ECONOMY } from "@/lib/countries/rtx/economy";
 import { NEN_ECONOMY } from "@/lib/countries/nen/economy";
 import { RCA_ECONOMY } from "@/lib/countries/rca/economy";
+import { TER_ECONOMY } from "@/lib/countries/ter/economy";
 
 /** Zod-compatible tuple for CurrencyCode validation */
 export const ZOD_CURRENCY_ENUM: [CurrencyCode, CurrencyCode, ...CurrencyCode[]] = [
@@ -92,6 +93,7 @@ export const ZOD_CURRENCY_ENUM: [CurrencyCode, CurrencyCode, ...CurrencyCode[]] 
   "ATS",
   "FIM",
   "DDM",
+  "TRN",
 ];
 
 /**
@@ -316,6 +318,7 @@ export const INITIAL_RATES: Partial<Record<CountryId, number>> = {
   RTX: 1.0, // USD: shares the US rate (not forex-active)
   NEN: 1.0, // USD: shares the US rate (not forex-active)
   RCA: 1.0, // USD: shares the US rate (not forex-active)
+  TER: 1.0, // TRN: parity placeholder until R4 monetary calibration
 };
 
 /**
@@ -571,6 +574,7 @@ export const INITIAL_RATES_2027: Partial<Record<CountryId, number>> = {
   RTX: 1.0, // USD: shares the US rate (not forex-active)
   NEN: 1.0, // USD: shares the US rate (not forex-active)
   RCA: 1.0, // USD: shares the US rate (not forex-active)
+  TER: 1.0, // TRN: parity placeholder until R4 monetary calibration
 };
 
 /**
@@ -692,6 +696,7 @@ export const MONETARY_BASELINES: Record<CountryId, MonetaryBaseline> = {
   RTX: RTX_ECONOMY.monetary.baseline, // mirrors the US (US-dollar zone)
   NEN: NEN_ECONOMY.monetary.baseline, // mirrors the US (US-dollar zone)
   RCA: RCA_ECONOMY.monetary.baseline, // mirrors the US (US-dollar zone)
+  TER: TER_ECONOMY.monetary.baseline,
 };
 
 // ── FX Intervention (chair standing policy) ─────────────────────────────────

@@ -97,6 +97,7 @@ import { AB_NPP_CAPITAL_STATE } from "@/lib/countries/ab/geographyFacts";
 import { RTX_NPP_CAPITAL_STATE } from "@/lib/countries/rtx/geographyFacts";
 import { NEN_NPP_CAPITAL_STATE } from "@/lib/countries/nen/geographyFacts";
 import { RCA_NPP_CAPITAL_STATE } from "@/lib/countries/rca/geographyFacts";
+import { TER_NPP_CAPITAL_STATE } from "@/lib/countries/ter/geographyFacts";
 import { corporationsCollection } from "@/lib/db/repositories/corporations";
 import { gameStateCollection } from "@/lib/db/repositories/gameState";
 import { statesCollection } from "@/lib/db/repositories/states";
@@ -158,6 +159,7 @@ export const NPP_CAPITAL_STATES: Record<CountryId, string> = {
   RTX: RTX_NPP_CAPITAL_STATE, // latent: regions exist only after independence
   NEN: NEN_NPP_CAPITAL_STATE, // latent: regions exist only after independence
   RCA: RCA_NPP_CAPITAL_STATE, // latent: regions exist only after independence
+  TER: TER_NPP_CAPITAL_STATE, // FDV (Valen); regions authored, country coming-soon
 };
 
 export interface SpawnNppCorporationInput {

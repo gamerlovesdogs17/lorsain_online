@@ -34,6 +34,7 @@ import { AB_IDENTITY } from "@/lib/countries/ab/identity";
 import { RTX_IDENTITY } from "@/lib/countries/rtx/identity";
 import { NEN_IDENTITY } from "@/lib/countries/nen/identity";
 import { RCA_IDENTITY } from "@/lib/countries/rca/identity";
+import { TER_IDENTITY } from "@/lib/countries/ter/identity";
 
 /**
  * National-identity layer for state-owned / National Corporation surfaces.
@@ -135,6 +136,7 @@ export const NATIONAL_IDENTITY: Record<CountryId, NationalIdentity> = {
   RTX: RTX_IDENTITY.national,
   NEN: NEN_IDENTITY.national,
   RCA: RCA_IDENTITY.national,
+  TER: TER_IDENTITY.national,
 };
 
 export function getNationalIdentity(countryId: CountryId): NationalIdentity {

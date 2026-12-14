@@ -30,6 +30,7 @@ export const COUNTRY_DISPLAY_CODES: Readonly<Record<string, string>> = {
   RTX: "RTX",
   NEN: "NEN",
   RCA: "RCA",
+  TER: "TER",
   RO: "RO",
   RU: "RU",
   SCO: "SCO",

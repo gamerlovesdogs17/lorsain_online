@@ -41,6 +41,7 @@ import { AB_MAP_REGISTRY } from "@/lib/countries/ab/geographyFacts";
 import { RTX_MAP_REGISTRY } from "@/lib/countries/rtx/geographyFacts";
 import { NEN_MAP_REGISTRY } from "@/lib/countries/nen/geographyFacts";
 import { RCA_MAP_REGISTRY } from "@/lib/countries/rca/geographyFacts";
+import { TER_MAP_REGISTRY } from "@/lib/countries/ter/geographyFacts";
 
 export interface CountryMapConfig {
   /** Country ID */
@@ -123,6 +124,7 @@ export const COUNTRY_MAP_REGISTRY: Record<CountryId, CountryMapConfig> = {
   RTX: RTX_MAP_REGISTRY,
   NEN: NEN_MAP_REGISTRY,
   RCA: RCA_MAP_REGISTRY,
+  TER: TER_MAP_REGISTRY,
 };
 
 /**

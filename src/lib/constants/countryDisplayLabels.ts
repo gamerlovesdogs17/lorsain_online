@@ -301,6 +301,14 @@ export const COUNTRY_DISPLAY_LABELS: Record<CountryId, CountryDisplayLabel> = {
     regionLabel: "Region",
     regionLabelPlural: "Regions",
   },
+  TER: {
+    name: "Republic of Terena",
+    exchangeName: "Valen Exchange",
+    flagEmoji: "🟦",
+    executiveLabel: "Presidency",
+    regionLabel: "Province",
+    regionLabelPlural: "Provinces",
+  },
   DD: {
     exchangeKind: "stateRegister",
     name: "East Germany",

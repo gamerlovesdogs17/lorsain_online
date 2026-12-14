@@ -174,6 +174,7 @@ export type AlignmentCountryKey =
   | "RTX"
   | "NEN"
   | "RCA"
+  | "TER"
   | "RO"
   | "RU"
   | "RUA"
@@ -1890,6 +1891,14 @@ export const ALIGNMENT_ROSTER: readonly AlignmentRosterEntry[] = [
     status1953: "dependent",
     iso: [],
     metro: "CA",
+  },
+  {
+    key: "TER",
+    name: "Republic of Terena",
+    tier: "full-autonomous",
+    status1953: "sovereign",
+    iso: [],
+    metro: null,
   },
 ];
 

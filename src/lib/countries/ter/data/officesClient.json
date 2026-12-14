@@ -1,0 +1,43 @@
+{
+  "config": {
+    "governmentType": "presidential",
+    "regionLabel": "Province",
+    "legislature": {
+      "name": "National Assembly",
+      "lowerChamber": {
+        "key": "terAssembly",
+        "name": "National Assembly",
+        "shortName": "Assembly",
+        "seats": 420,
+        "description": "420 members elected by STV across 48 constituencies (Terena Constitution)."
+      }
+    },
+    "officeTypes": [
+      {
+        "key": "president",
+        "label": "President",
+        "labelPlural": "Presidents",
+        "isExecutive": true,
+        "isHeadOfState": true,
+        "isSubNational": false
+      },
+      {
+        "key": "terAssembly",
+        "label": "Assembly Member",
+        "labelPlural": "Assembly Members",
+        "chamberKey": "terAssembly",
+        "isExecutive": false,
+        "isSubNational": false
+      },
+      {
+        "key": "centralBankChair",
+        "label": "Central Bank Governor",
+        "labelPlural": "Central Bank Governors",
+        "isExecutive": false,
+        "isSubNational": false
+      }
+    ],
+    "lowerElectionSystem": { "snapElectionsAllowed": false }
+  },
+  "eraOverrides": {}
+}

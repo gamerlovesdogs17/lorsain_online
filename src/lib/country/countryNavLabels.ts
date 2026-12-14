@@ -264,6 +264,13 @@ export const COUNTRY_NAV_LABELS: Record<CountryId, Omit<CountryNavLabels, "id">>
     legislatureName: "Volkskammer",
     legislaturePath: "/country/dd/legislature",
   },
+  TER: {
+    governmentType: "presidential",
+    executiveLabel: "Presidency",
+    executivePath: "/country/ter/executive",
+    legislatureName: "National Assembly",
+    legislaturePath: "/country/ter/legislature",
+  },
 };
 
 export function getCountryNavLabels(id: CountryId): CountryNavLabels {
