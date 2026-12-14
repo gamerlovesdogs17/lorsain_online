@@ -1,7 +1,7 @@
 # Phase 9 — Completion report (in progress)
 
 **Branch:** `phase9/competitive-upgrade`  
-**Current tip:** (see branch HEAD after organizing commit)  
+**Current tip:** `c5fb02f`  
 **AHD reference tip:** `10b65b6c7b8c0be607a2a2011f3a99d780662e75`  
 **Production:** not deployed; Render not resumed; auto-deploy off  
 **Branding:** Concept B retained
@@ -16,8 +16,8 @@
 | 9D | NPC autonomy | **Implemented (tick)** | Per-tick claims + campaign/filing/presidential; monthly career remains |
 | 9E | Relationships | **Partial** | Endorsements + **commitments** biasing legislative ballots |
 | 9F | Political actions | **Partial** | Endorsement/commitment/ministerial AP costs |
-| 9G | Campaigns | **Partial** | Differentiated costs, desk UI, **NPC tick campaign actions** affecting electorate |
-| 9H | Party / caucus | **Research** | Still thin |
+| 9G | Campaigns | **Partial** | Costs, desk, NPC ticks, **geo/bloc targeting intensity** |
+| 9H | Party / caucus | **Partial** | Leadership electoral priorities command + HQ panel; caucus substance still thin |
 | 9I | Government / ministers | **Partial** | Governing agenda + **opposition counter-agenda/vote bias** + ministerial directives |
 | 9J | News | **Partial** | Expanded event types (opposition, organizing, commitments); full significance composer TBD |
 | 9K | Interest groups | **Scaffold** | Selective catalogue + alignment/endorse rules (`interest-groups.ts`); no org runtime yet |
@@ -44,12 +44,11 @@
 
 ## Remaining (honest)
 
-- Party HQ / legislature / cabinet page visual overhauls + populated screenshots
-- Opposition tick AI beyond ballots
-- Campaign geographic targeting
-- Unelected progression actions
-- News significance composer
-- Interest groups
+- Full legislature / cabinet page visual overhauls + dark-theme / more populated screenshots
+- Opposition-sponsored alternative bills as tick actions
+- Fundraising war-chest currency (still soft support bump)
+- Interest-group runtime endorsements (catalogue only)
+- Caucus substantive actions beyond platforms
 - 12-month / election-cycle headless certification
 - Full wall-clock → sim-clock migration audit
 
