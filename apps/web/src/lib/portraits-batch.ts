@@ -126,14 +126,9 @@ export async function resolvePortraitUrls(
     .from(politicians)
     .where(inArray(politicians.id, ids));
 
-  for (const r of rows) {
-    if (r.isNpc) {
-      out.set(r.id, { url: null, status: "npc", isOwnerPreview: false });
-    }
-  }
-
-  const nonNpc = rows.filter((r) => !r.isNpc);
-  if (!nonNpc.length) return out;
+  // NPCs may receive pre-approved system atlas portraits. Without an approved
+  // variant they remain status "npc" (initials). Humans keep pending owner preview.
+  const humanIds = rows.filter((r) => !r.isNpc).map((r) => r.id);
 
   const variants = await db
     .select({
@@ -144,12 +139,7 @@ export async function resolvePortraitUrls(
       storageKey: portraitVariants.storageKey,
     })
     .from(portraitVariants)
-    .where(
-      inArray(
-        portraitVariants.politicianId,
-        nonNpc.map((r) => r.id),
-      ),
-    );
+    .where(inArray(portraitVariants.politicianId, ids));
 
   const byPol = new Map<string, VariantRow[]>();
   for (const v of variants) {
@@ -157,6 +147,28 @@ export async function resolvePortraitUrls(
     list.push(v);
     byPol.set(v.politicianId, list);
   }
+
+  // System NPCs: approved variants only (never pending).
+  for (const r of rows) {
+    if (!r.isNpc) continue;
+    const list = byPol.get(r.id) ?? [];
+    const approved =
+      pickVariantRow(list, preferred, ["approved"], { requireActive: true }) ??
+      pickVariantRow(list, preferred, ["approved"], { requireActive: false });
+    if (approved) {
+      const url = urlForVariant(approved, r.portraitKey);
+      out.set(r.id, {
+        url,
+        status: url ? "approved" : "npc",
+        isOwnerPreview: false,
+        deliveredVariant: url ? approved.variant : undefined,
+      });
+    } else {
+      out.set(r.id, { url: null, status: "npc", isOwnerPreview: false });
+    }
+  }
+
+  if (!humanIds.length) return out;
 
   let ownedIds = new Set<string>();
   if (opts.viewerAccountId) {
@@ -169,16 +181,13 @@ export async function resolvePortraitUrls(
         and(
           eq(accountOwnership.accountId, opts.viewerAccountId),
           isNull(accountOwnership.releasedAt),
-          inArray(
-            accountOwnership.politicianId,
-            nonNpc.map((r) => r.id),
-          ),
+          inArray(accountOwnership.politicianId, humanIds),
         ),
       );
     ownedIds = new Set(owned.map((o) => o.politicianId));
   }
 
-  for (const r of nonNpc) {
+  for (const r of rows.filter((row) => !row.isNpc)) {
     const list = byPol.get(r.id) ?? [];
     const isOwner = ownedIds.has(r.id);
 

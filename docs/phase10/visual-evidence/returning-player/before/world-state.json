@@ -1,0 +1,8 @@
+{
+  "world": {
+    "game_date": "2028-02-01",
+    "tick_index": 1
+  },
+  "bills": 3,
+  "note": "Captured from sim before-state; agenda screenshot from production Feb build"
+}

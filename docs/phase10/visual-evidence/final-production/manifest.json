@@ -1,0 +1,356 @@
+{
+  "revision": "31274cf75ef579998984995f112d0bd35ef29493",
+  "shots": [
+    {
+      "file": "docs/phase10/visual-evidence/final-production/desktop-light/01-home.png",
+      "route": "/",
+      "theme": "light",
+      "viewport": "1440x1000",
+      "account": "public",
+      "revision": "31274cf75ef579998984995f112d0bd35ef29493",
+      "buildMode": "production",
+      "capturedAt": "2026-12-14T02:25:25.590Z"
+    },
+    {
+      "file": "docs/phase10/visual-evidence/final-production/desktop-light/02-news.png",
+      "route": "/news",
+      "theme": "light",
+      "viewport": "1440x1000",
+      "account": "public",
+      "revision": "31274cf75ef579998984995f112d0bd35ef29493",
+      "buildMode": "production",
+      "capturedAt": "2026-12-14T02:25:25.739Z"
+    },
+    {
+      "file": "docs/phase10/visual-evidence/final-production/desktop-light/03-directory.png",
+      "route": "/politicians",
+      "theme": "light",
+      "viewport": "1440x1000",
+      "account": "public",
+      "revision": "31274cf75ef579998984995f112d0bd35ef29493",
+      "buildMode": "production",
+      "capturedAt": "2026-12-14T02:25:25.862Z"
+    },
+    {
+      "file": "docs/phase10/visual-evidence/final-production/desktop-light/04-president.png",
+      "route": "/politicians/mara-velic-npc001",
+      "theme": "light",
+      "viewport": "1440x1000",
+      "account": "public",
+      "revision": "31274cf75ef579998984995f112d0bd35ef29493",
+      "buildMode": "production",
+      "capturedAt": "2026-12-14T02:25:26.047Z"
+    },
+    {
+      "file": "docs/phase10/visual-evidence/final-production/desktop-light/05-cabinet.png",
+      "route": "/executive/cabinet",
+      "theme": "light",
+      "viewport": "1440x1000",
+      "account": "public",
+      "revision": "31274cf75ef579998984995f112d0bd35ef29493",
+      "buildMode": "production",
+      "capturedAt": "2026-12-14T02:25:26.396Z"
+    },
+    {
+      "file": "docs/phase10/visual-evidence/final-production/desktop-light/06-ministry-finance.png",
+      "route": "/executive/ministry/finance",
+      "theme": "light",
+      "viewport": "1440x1000",
+      "account": "public",
+      "revision": "31274cf75ef579998984995f112d0bd35ef29493",
+      "buildMode": "production",
+      "capturedAt": "2026-12-14T02:25:26.593Z"
+    },
+    {
+      "file": "docs/phase10/visual-evidence/final-production/desktop-light/07-ministry-labour.png",
+      "route": "/executive/ministry/labour",
+      "theme": "light",
+      "viewport": "1440x1000",
+      "account": "public",
+      "revision": "31274cf75ef579998984995f112d0bd35ef29493",
+      "buildMode": "production",
+      "capturedAt": "2026-12-14T02:25:26.769Z"
+    },
+    {
+      "file": "docs/phase10/visual-evidence/final-production/desktop-light/08-ministry-economy.png",
+      "route": "/executive/ministry/economy",
+      "theme": "light",
+      "viewport": "1440x1000",
+      "account": "public",
+      "revision": "31274cf75ef579998984995f112d0bd35ef29493",
+      "buildMode": "production",
+      "capturedAt": "2026-12-14T02:25:26.980Z"
+    },
+    {
+      "file": "docs/phase10/visual-evidence/final-production/desktop-light/09-assembly.png",
+      "route": "/assembly",
+      "theme": "light",
+      "viewport": "1440x1000",
+      "account": "public",
+      "revision": "31274cf75ef579998984995f112d0bd35ef29493",
+      "buildMode": "production",
+      "capturedAt": "2026-12-14T02:25:27.226Z"
+    },
+    {
+      "file": "docs/phase10/visual-evidence/final-production/desktop-light/10-statistics.png",
+      "route": "/statistics",
+      "theme": "light",
+      "viewport": "1440x1000",
+      "account": "public",
+      "revision": "31274cf75ef579998984995f112d0bd35ef29493",
+      "buildMode": "production",
+      "capturedAt": "2026-12-14T02:25:27.419Z"
+    },
+    {
+      "file": "docs/phase10/visual-evidence/final-production/desktop-light/11-party-lab.png",
+      "route": "/parties/PARTY_LAB",
+      "theme": "light",
+      "viewport": "1440x1000",
+      "account": "public",
+      "revision": "31274cf75ef579998984995f112d0bd35ef29493",
+      "buildMode": "production",
+      "capturedAt": "2026-12-14T02:25:27.684Z"
+    },
+    {
+      "file": "docs/phase10/visual-evidence/final-production/desktop-light/12-agenda-unelected.png",
+      "route": "/agenda",
+      "theme": "light",
+      "viewport": "1440x1000",
+      "account": "unelected-A",
+      "revision": "31274cf75ef579998984995f112d0bd35ef29493",
+      "buildMode": "production",
+      "capturedAt": "2026-12-14T02:25:28.796Z"
+    },
+    {
+      "file": "docs/phase10/visual-evidence/final-production/authenticated/agenda-A-light.png",
+      "route": "/agenda",
+      "theme": "light",
+      "viewport": "1440x1000",
+      "account": "unelected-A",
+      "revision": "31274cf75ef579998984995f112d0bd35ef29493",
+      "buildMode": "production",
+      "capturedAt": "2026-12-14T02:25:28.911Z"
+    },
+    {
+      "file": "docs/phase10/visual-evidence/final-production/returning-player/before/agenda-before.png",
+      "route": "/agenda",
+      "theme": "light",
+      "viewport": "1440x1000",
+      "account": "unelected-A",
+      "note": "baseline before further advance in this pack",
+      "revision": "31274cf75ef579998984995f112d0bd35ef29493",
+      "buildMode": "production",
+      "capturedAt": "2026-12-14T02:25:29.029Z"
+    },
+    {
+      "file": "docs/phase10/visual-evidence/final-production/mobile-light/01-news.png",
+      "route": "/news",
+      "theme": "light",
+      "viewport": "390x844",
+      "account": "public",
+      "revision": "31274cf75ef579998984995f112d0bd35ef29493",
+      "buildMode": "production",
+      "capturedAt": "2026-12-14T02:25:29.301Z"
+    },
+    {
+      "file": "docs/phase10/visual-evidence/final-production/mobile-light/02-agenda.png",
+      "route": "/agenda",
+      "theme": "light",
+      "viewport": "390x844",
+      "account": "unelected-A",
+      "revision": "31274cf75ef579998984995f112d0bd35ef29493",
+      "buildMode": "production",
+      "capturedAt": "2026-12-14T02:25:30.335Z"
+    },
+    {
+      "file": "docs/phase10/visual-evidence/final-production/desktop-dark/01-home.png",
+      "route": "/",
+      "theme": "dark",
+      "viewport": "1440x1000",
+      "account": "public",
+      "revision": "31274cf75ef579998984995f112d0bd35ef29493",
+      "buildMode": "production",
+      "capturedAt": "2026-12-14T02:25:30.919Z"
+    },
+    {
+      "file": "docs/phase10/visual-evidence/final-production/desktop-dark/02-news.png",
+      "route": "/news",
+      "theme": "dark",
+      "viewport": "1440x1000",
+      "account": "public",
+      "revision": "31274cf75ef579998984995f112d0bd35ef29493",
+      "buildMode": "production",
+      "capturedAt": "2026-12-14T02:25:31.087Z"
+    },
+    {
+      "file": "docs/phase10/visual-evidence/final-production/desktop-dark/03-directory.png",
+      "route": "/politicians",
+      "theme": "dark",
+      "viewport": "1440x1000",
+      "account": "public",
+      "revision": "31274cf75ef579998984995f112d0bd35ef29493",
+      "buildMode": "production",
+      "capturedAt": "2026-12-14T02:25:31.235Z"
+    },
+    {
+      "file": "docs/phase10/visual-evidence/final-production/desktop-dark/04-president.png",
+      "route": "/politicians/mara-velic-npc001",
+      "theme": "dark",
+      "viewport": "1440x1000",
+      "account": "public",
+      "revision": "31274cf75ef579998984995f112d0bd35ef29493",
+      "buildMode": "production",
+      "capturedAt": "2026-12-14T02:25:31.412Z"
+    },
+    {
+      "file": "docs/phase10/visual-evidence/final-production/desktop-dark/05-cabinet.png",
+      "route": "/executive/cabinet",
+      "theme": "dark",
+      "viewport": "1440x1000",
+      "account": "public",
+      "revision": "31274cf75ef579998984995f112d0bd35ef29493",
+      "buildMode": "production",
+      "capturedAt": "2026-12-14T02:25:31.726Z"
+    },
+    {
+      "file": "docs/phase10/visual-evidence/final-production/desktop-dark/06-ministry-finance.png",
+      "route": "/executive/ministry/finance",
+      "theme": "dark",
+      "viewport": "1440x1000",
+      "account": "public",
+      "revision": "31274cf75ef579998984995f112d0bd35ef29493",
+      "buildMode": "production",
+      "capturedAt": "2026-12-14T02:25:31.927Z"
+    },
+    {
+      "file": "docs/phase10/visual-evidence/final-production/desktop-dark/07-ministry-labour.png",
+      "route": "/executive/ministry/labour",
+      "theme": "dark",
+      "viewport": "1440x1000",
+      "account": "public",
+      "revision": "31274cf75ef579998984995f112d0bd35ef29493",
+      "buildMode": "production",
+      "capturedAt": "2026-12-14T02:25:32.112Z"
+    },
+    {
+      "file": "docs/phase10/visual-evidence/final-production/desktop-dark/08-ministry-economy.png",
+      "route": "/executive/ministry/economy",
+      "theme": "dark",
+      "viewport": "1440x1000",
+      "account": "public",
+      "revision": "31274cf75ef579998984995f112d0bd35ef29493",
+      "buildMode": "production",
+      "capturedAt": "2026-12-14T02:25:32.295Z"
+    },
+    {
+      "file": "docs/phase10/visual-evidence/final-production/desktop-dark/09-assembly.png",
+      "route": "/assembly",
+      "theme": "dark",
+      "viewport": "1440x1000",
+      "account": "public",
+      "revision": "31274cf75ef579998984995f112d0bd35ef29493",
+      "buildMode": "production",
+      "capturedAt": "2026-12-14T02:25:32.683Z"
+    },
+    {
+      "file": "docs/phase10/visual-evidence/final-production/desktop-dark/10-statistics.png",
+      "route": "/statistics",
+      "theme": "dark",
+      "viewport": "1440x1000",
+      "account": "public",
+      "revision": "31274cf75ef579998984995f112d0bd35ef29493",
+      "buildMode": "production",
+      "capturedAt": "2026-12-14T02:25:32.890Z"
+    },
+    {
+      "file": "docs/phase10/visual-evidence/final-production/desktop-dark/11-party-lab.png",
+      "route": "/parties/PARTY_LAB",
+      "theme": "dark",
+      "viewport": "1440x1000",
+      "account": "public",
+      "revision": "31274cf75ef579998984995f112d0bd35ef29493",
+      "buildMode": "production",
+      "capturedAt": "2026-12-14T02:25:33.121Z"
+    },
+    {
+      "file": "docs/phase10/visual-evidence/final-production/desktop-dark/12-agenda-unelected.png",
+      "route": "/agenda",
+      "theme": "dark",
+      "viewport": "1440x1000",
+      "account": "unelected-A",
+      "revision": "31274cf75ef579998984995f112d0bd35ef29493",
+      "buildMode": "production",
+      "capturedAt": "2026-12-14T02:25:34.228Z"
+    },
+    {
+      "file": "docs/phase10/visual-evidence/final-production/authenticated/agenda-A-dark.png",
+      "route": "/agenda",
+      "theme": "dark",
+      "viewport": "1440x1000",
+      "account": "unelected-A",
+      "revision": "31274cf75ef579998984995f112d0bd35ef29493",
+      "buildMode": "production",
+      "capturedAt": "2026-12-14T02:25:34.347Z"
+    },
+    {
+      "file": "docs/phase10/visual-evidence/final-production/mobile-dark/01-news.png",
+      "route": "/news",
+      "theme": "dark",
+      "viewport": "390x844",
+      "account": "public",
+      "revision": "31274cf75ef579998984995f112d0bd35ef29493",
+      "buildMode": "production",
+      "capturedAt": "2026-12-14T02:25:34.634Z"
+    },
+    {
+      "file": "docs/phase10/visual-evidence/final-production/mobile-dark/02-agenda.png",
+      "route": "/agenda",
+      "theme": "dark",
+      "viewport": "390x844",
+      "account": "unelected-A",
+      "revision": "31274cf75ef579998984995f112d0bd35ef29493",
+      "buildMode": "production",
+      "capturedAt": "2026-12-14T02:25:35.671Z"
+    },
+    {
+      "file": "docs/phase10/visual-evidence/final-production/authenticated/agenda-B-member.png",
+      "route": "/agenda",
+      "theme": "light",
+      "viewport": "1440x1000",
+      "account": "B-member",
+      "revision": "31274cf75ef579998984995f112d0bd35ef29493",
+      "buildMode": "production",
+      "capturedAt": "2026-12-14T02:25:36.938Z"
+    },
+    {
+      "file": "docs/phase10/visual-evidence/final-production/authenticated/agenda-C-candidate.png",
+      "route": "/agenda",
+      "theme": "light",
+      "viewport": "1440x1000",
+      "account": "C-candidate",
+      "revision": "31274cf75ef579998984995f112d0bd35ef29493",
+      "buildMode": "production",
+      "capturedAt": "2026-12-14T02:25:37.982Z"
+    },
+    {
+      "file": "docs/phase10/visual-evidence/final-production/authenticated/agenda-D-legislator.png",
+      "route": "/agenda",
+      "theme": "light",
+      "viewport": "1440x1000",
+      "account": "D-legislator",
+      "revision": "31274cf75ef579998984995f112d0bd35ef29493",
+      "buildMode": "production",
+      "capturedAt": "2026-12-14T02:25:39.018Z"
+    },
+    {
+      "file": "docs/phase10/visual-evidence/final-production/authenticated/agenda-E-minister.png",
+      "route": "/agenda",
+      "theme": "light",
+      "viewport": "1440x1000",
+      "account": "E-minister",
+      "revision": "31274cf75ef579998984995f112d0bd35ef29493",
+      "buildMode": "production",
+      "capturedAt": "2026-12-14T02:25:40.048Z"
+    }
+  ]
+}

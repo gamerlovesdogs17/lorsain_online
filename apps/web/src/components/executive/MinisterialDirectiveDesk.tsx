@@ -40,10 +40,22 @@ export function MinisterialDirectiveDesk({
         setError(typeof data.error === "string" ? data.error : "Directive failed");
         return;
       }
+      const dirLabel =
+        typeof data.directiveId === "string"
+          ? data.directiveId.replaceAll("_", " ")
+          : typeof data.directive === "string"
+            ? data.directive
+            : "Directive";
+      const leverBit =
+        typeof data.lever === "string" ? ` Lever “${data.lever.replaceAll("_", " ")}” updated.` : "";
+      const apBit =
+        typeof data.remainingActions === "number"
+          ? ` ${data.remainingActions} actions remain this month.`
+          : "";
       setMessage(
         typeof data.message === "string"
           ? data.message
-          : `Directive recorded${typeof data.remainingActions === "number" ? ` · ${data.remainingActions} AP left` : ""}.`,
+          : `${dirLabel} issued for this portfolio.${leverBit}${apBit} Economic consequences appear over subsequent simulation months — not instantly.`,
       );
       router.refresh();
     } catch {

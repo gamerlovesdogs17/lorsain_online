@@ -1,0 +1,819 @@
+{
+  "generatedAt": "2026-12-14T01:33:01.982Z",
+  "style": "dicebear/lorelei",
+  "styleLicense": "CC0-1.0",
+  "softwareLicense": "MIT (DiceBear)",
+  "note": "Deterministic illustrated NPC identities. Not AI-generated photographs. Not real-world politicians.",
+  "count": 50,
+  "entries": [
+    {
+      "canonSeedId": "NPC001",
+      "name": "Mara Velic",
+      "partyId": "PARTY_CR",
+      "roles": [
+        "president"
+      ],
+      "significanceRank": 0,
+      "seed": "lorsain-terena-NPC001-Mara Velic",
+      "style": "dicebear-lorelei",
+      "license": "CC0-1.0",
+      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "assetDir": "assets/NPC001",
+      "contentHash": "a8827f4544de6540",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC002",
+      "name": "Daria Soren",
+      "partyId": "PARTY_LAB",
+      "roles": [
+        "faction_chair",
+        "assembly_speaker"
+      ],
+      "significanceRank": 1,
+      "seed": "lorsain-terena-NPC002-Daria Soren",
+      "style": "dicebear-lorelei",
+      "license": "CC0-1.0",
+      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "assetDir": "assets/NPC002",
+      "contentHash": "5f844495039811d8",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC004",
+      "name": "Tomas Kalen",
+      "partyId": "PARTY_NU",
+      "roles": [
+        "party_leader"
+      ],
+      "significanceRank": 2,
+      "seed": "lorsain-terena-NPC004-Tomas Kalen",
+      "style": "dicebear-lorelei",
+      "license": "CC0-1.0",
+      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "assetDir": "assets/NPC004",
+      "contentHash": "96862e25f30076b2",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC006",
+      "name": "Mila Orsen",
+      "partyId": "PARTY_GRN",
+      "roles": [
+        "faction_chair",
+        "party_leader"
+      ],
+      "significanceRank": 2,
+      "seed": "lorsain-terena-NPC006-Mila Orsen",
+      "style": "dicebear-lorelei",
+      "license": "CC0-1.0",
+      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "assetDir": "assets/NPC006",
+      "contentHash": "107d1ed0315c261f",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC007",
+      "name": "Sera Talin",
+      "partyId": "PARTY_RL",
+      "roles": [
+        "faction_chair",
+        "party_leader"
+      ],
+      "significanceRank": 2,
+      "seed": "lorsain-terena-NPC007-Sera Talin",
+      "style": "dicebear-lorelei",
+      "license": "CC0-1.0",
+      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "assetDir": "assets/NPC007",
+      "contentHash": "de4ce7dc90adc8ce",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC008",
+      "name": "Viktor Drazen",
+      "partyId": "PARTY_PM",
+      "roles": [
+        "faction_chair",
+        "party_leader"
+      ],
+      "significanceRank": 2,
+      "seed": "lorsain-terena-NPC008-Viktor Drazen",
+      "style": "dicebear-lorelei",
+      "license": "CC0-1.0",
+      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "assetDir": "assets/NPC008",
+      "contentHash": "fc741443ca484ae7",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC012",
+      "name": "Jonah Ravel",
+      "partyId": "PARTY_LAB",
+      "roles": [
+        "faction_chair",
+        "party_leader"
+      ],
+      "significanceRank": 2,
+      "seed": "lorsain-terena-NPC012-Jonah Ravel",
+      "style": "dicebear-lorelei",
+      "license": "CC0-1.0",
+      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "assetDir": "assets/NPC012",
+      "contentHash": "11f253dcdb6ae0a9",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC018",
+      "name": "Risa Vale",
+      "partyId": "PARTY_CR",
+      "roles": [
+        "faction_chair",
+        "party_leader"
+      ],
+      "significanceRank": 2,
+      "seed": "lorsain-terena-NPC018-Risa Vale",
+      "style": "dicebear-lorelei",
+      "license": "CC0-1.0",
+      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "assetDir": "assets/NPC018",
+      "contentHash": "65336614a06f0bd3",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC005",
+      "name": "Leon Veyr",
+      "partyId": "PARTY_CR",
+      "roles": [
+        "minister"
+      ],
+      "significanceRank": 3,
+      "seed": "lorsain-terena-NPC005-Leon Veyr",
+      "style": "dicebear-lorelei",
+      "license": "CC0-1.0",
+      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "assetDir": "assets/NPC005",
+      "contentHash": "41fe8f60b5009525",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC009",
+      "name": "Irena Sol",
+      "partyId": "PARTY_CR",
+      "roles": [
+        "minister"
+      ],
+      "significanceRank": 3,
+      "seed": "lorsain-terena-NPC009-Irena Sol",
+      "style": "dicebear-lorelei",
+      "license": "CC0-1.0",
+      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "assetDir": "assets/NPC009",
+      "contentHash": "3007f34dd7705c2a",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC010",
+      "name": "Pavel Drin",
+      "partyId": null,
+      "roles": [
+        "minister"
+      ],
+      "significanceRank": 3,
+      "seed": "lorsain-terena-NPC010-Pavel Drin",
+      "style": "dicebear-lorelei",
+      "license": "CC0-1.0",
+      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "assetDir": "assets/NPC010",
+      "contentHash": "93ad274a0c513b0d",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC011",
+      "name": "Marta Eren",
+      "partyId": "PARTY_CR",
+      "roles": [
+        "minister"
+      ],
+      "significanceRank": 3,
+      "seed": "lorsain-terena-NPC011-Marta Eren",
+      "style": "dicebear-lorelei",
+      "license": "CC0-1.0",
+      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "assetDir": "assets/NPC011",
+      "contentHash": "6344a83d09d0ab46",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC983",
+      "name": "Gustav Gresham",
+      "partyId": "PARTY_CR",
+      "roles": [
+        "minister"
+      ],
+      "significanceRank": 3,
+      "seed": "lorsain-terena-NPC983-Gustav Gresham",
+      "style": "dicebear-lorelei",
+      "license": "CC0-1.0",
+      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "assetDir": "assets/NPC983",
+      "contentHash": "42c0a51d1faa36f4",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC984",
+      "name": "Dorina Ostrov",
+      "partyId": "PARTY_LAB",
+      "roles": [
+        "minister"
+      ],
+      "significanceRank": 3,
+      "seed": "lorsain-terena-NPC984-Dorina Ostrov",
+      "style": "dicebear-lorelei",
+      "license": "CC0-1.0",
+      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "assetDir": "assets/NPC984",
+      "contentHash": "35f9792c6633c680",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC985",
+      "name": "Freya Harlan",
+      "partyId": "PARTY_LAB",
+      "roles": [
+        "minister"
+      ],
+      "significanceRank": 3,
+      "seed": "lorsain-terena-NPC985-Freya Harlan",
+      "style": "dicebear-lorelei",
+      "license": "CC0-1.0",
+      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "assetDir": "assets/NPC985",
+      "contentHash": "40bb2e6c249f7ae2",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC986",
+      "name": "Vasil Underwood",
+      "partyId": "PARTY_CR",
+      "roles": [
+        "minister"
+      ],
+      "significanceRank": 3,
+      "seed": "lorsain-terena-NPC986-Vasil Underwood",
+      "style": "dicebear-lorelei",
+      "license": "CC0-1.0",
+      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "assetDir": "assets/NPC986",
+      "contentHash": "868eeb3452e1dc19",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC987",
+      "name": "Arlen Harn",
+      "partyId": "PARTY_CR",
+      "roles": [
+        "minister"
+      ],
+      "significanceRank": 3,
+      "seed": "lorsain-terena-NPC987-Arlen Harn",
+      "style": "dicebear-lorelei",
+      "license": "CC0-1.0",
+      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "assetDir": "assets/NPC987",
+      "contentHash": "e2ff60d4b6125cc0",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC988",
+      "name": "Arlen Levic",
+      "partyId": "PARTY_LAB",
+      "roles": [
+        "minister"
+      ],
+      "significanceRank": 3,
+      "seed": "lorsain-terena-NPC988-Arlen Levic",
+      "style": "dicebear-lorelei",
+      "license": "CC0-1.0",
+      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "assetDir": "assets/NPC988",
+      "contentHash": "a5df613daec214c3",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC989",
+      "name": "Ulric Linden",
+      "partyId": "PARTY_LAB",
+      "roles": [
+        "minister"
+      ],
+      "significanceRank": 3,
+      "seed": "lorsain-terena-NPC989-Ulric Linden",
+      "style": "dicebear-lorelei",
+      "license": "CC0-1.0",
+      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "assetDir": "assets/NPC989",
+      "contentHash": "5a3b87bca1693f64",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC990",
+      "name": "Amara Fenric",
+      "partyId": "PARTY_LAB",
+      "roles": [
+        "minister"
+      ],
+      "significanceRank": 3,
+      "seed": "lorsain-terena-NPC990-Amara Fenric",
+      "style": "dicebear-lorelei",
+      "license": "CC0-1.0",
+      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "assetDir": "assets/NPC990",
+      "contentHash": "1b08db42711ca7e5",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC015",
+      "name": "Adrian Kest",
+      "partyId": "PARTY_NU",
+      "roles": [
+        "faction_chair",
+        "floor_leader"
+      ],
+      "significanceRank": 4,
+      "seed": "lorsain-terena-NPC015-Adrian Kest",
+      "style": "dicebear-lorelei",
+      "license": "CC0-1.0",
+      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "assetDir": "assets/NPC015",
+      "contentHash": "4d8254ebc330a888",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC019",
+      "name": "Corin Hal",
+      "partyId": "PARTY_CR",
+      "roles": [
+        "faction_chair",
+        "floor_leader"
+      ],
+      "significanceRank": 4,
+      "seed": "lorsain-terena-NPC019-Corin Hal",
+      "style": "dicebear-lorelei",
+      "license": "CC0-1.0",
+      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "assetDir": "assets/NPC019",
+      "contentHash": "4ea6ed130218182d",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC013",
+      "name": "Kira Melen",
+      "partyId": "PARTY_LAB",
+      "roles": [
+        "faction_chair",
+        "whip"
+      ],
+      "significanceRank": 5,
+      "seed": "lorsain-terena-NPC013-Kira Melen",
+      "style": "dicebear-lorelei",
+      "license": "CC0-1.0",
+      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "assetDir": "assets/NPC013",
+      "contentHash": "c91c627d9583aa1b",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC014",
+      "name": "Emel Varic",
+      "partyId": "PARTY_LAB",
+      "roles": [
+        "faction_chair"
+      ],
+      "significanceRank": 6,
+      "seed": "lorsain-terena-NPC014-Emel Varic",
+      "style": "dicebear-lorelei",
+      "license": "CC0-1.0",
+      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "assetDir": "assets/NPC014",
+      "contentHash": "291224bc73174b99",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC016",
+      "name": "Mara Dovik",
+      "partyId": "PARTY_NU",
+      "roles": [
+        "faction_chair"
+      ],
+      "significanceRank": 6,
+      "seed": "lorsain-terena-NPC016-Mara Dovik",
+      "style": "dicebear-lorelei",
+      "license": "CC0-1.0",
+      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "assetDir": "assets/NPC016",
+      "contentHash": "9782e1e8e211d18a",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC017",
+      "name": "Danek Rusk",
+      "partyId": "PARTY_NU",
+      "roles": [
+        "faction_chair"
+      ],
+      "significanceRank": 6,
+      "seed": "lorsain-terena-NPC017-Danek Rusk",
+      "style": "dicebear-lorelei",
+      "license": "CC0-1.0",
+      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "assetDir": "assets/NPC017",
+      "contentHash": "7dd77bc8133cef15",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC315",
+      "name": "Halina Wex",
+      "partyId": "PARTY_RL",
+      "roles": [
+        "faction_chair"
+      ],
+      "significanceRank": 6,
+      "seed": "lorsain-terena-NPC315-Halina Wex",
+      "style": "dicebear-lorelei",
+      "license": "CC0-1.0",
+      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "assetDir": "assets/NPC315",
+      "contentHash": "cc939a7482be65d5",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC804",
+      "name": "Petar Simic",
+      "partyId": "PARTY_PM",
+      "roles": [
+        "faction_chair"
+      ],
+      "significanceRank": 6,
+      "seed": "lorsain-terena-NPC804-Petar Simic",
+      "style": "dicebear-lorelei",
+      "license": "CC0-1.0",
+      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "assetDir": "assets/NPC804",
+      "contentHash": "e8e8a0edecf02c2d",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC926",
+      "name": "Haris Northam",
+      "partyId": "PARTY_GRN",
+      "roles": [
+        "faction_chair"
+      ],
+      "significanceRank": 6,
+      "seed": "lorsain-terena-NPC926-Haris Northam",
+      "style": "dicebear-lorelei",
+      "license": "CC0-1.0",
+      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "assetDir": "assets/NPC926",
+      "contentHash": "5869a3e22ea0f2c7",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC020",
+      "name": "Elian Mora",
+      "partyId": null,
+      "roles": [
+        "chief_justice"
+      ],
+      "significanceRank": 7,
+      "seed": "lorsain-terena-NPC020-Elian Mora",
+      "style": "dicebear-lorelei",
+      "license": "CC0-1.0",
+      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "assetDir": "assets/NPC020",
+      "contentHash": "f52caf238e20ac98",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC003",
+      "name": "Ana Mirev",
+      "partyId": "PARTY_LAB",
+      "roles": [
+        "governor"
+      ],
+      "significanceRank": 8,
+      "seed": "lorsain-terena-NPC003-Ana Mirev",
+      "style": "dicebear-lorelei",
+      "license": "CC0-1.0",
+      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "assetDir": "assets/NPC003",
+      "contentHash": "e2a3cb2be4476640",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC021",
+      "name": "Nora Sarin",
+      "partyId": "PARTY_LAB",
+      "roles": [
+        "governor"
+      ],
+      "significanceRank": 8,
+      "seed": "lorsain-terena-NPC021-Nora Sarin",
+      "style": "dicebear-lorelei",
+      "license": "CC0-1.0",
+      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "assetDir": "assets/NPC021",
+      "contentHash": "8e5cb0e5d54acc9e",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC022",
+      "name": "Ivan Rel",
+      "partyId": "PARTY_NU",
+      "roles": [
+        "governor"
+      ],
+      "significanceRank": 8,
+      "seed": "lorsain-terena-NPC022-Ivan Rel",
+      "style": "dicebear-lorelei",
+      "license": "CC0-1.0",
+      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "assetDir": "assets/NPC022",
+      "contentHash": "5f4b9e95c6eafc83",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC023",
+      "name": "Dalen Orr",
+      "partyId": "PARTY_CR",
+      "roles": [
+        "governor"
+      ],
+      "significanceRank": 8,
+      "seed": "lorsain-terena-NPC023-Dalen Orr",
+      "style": "dicebear-lorelei",
+      "license": "CC0-1.0",
+      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "assetDir": "assets/NPC023",
+      "contentHash": "c42fa0a52e3a0991",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC024",
+      "name": "Petra Kovan",
+      "partyId": "PARTY_RL",
+      "roles": [
+        "governor"
+      ],
+      "significanceRank": 8,
+      "seed": "lorsain-terena-NPC024-Petra Kovan",
+      "style": "dicebear-lorelei",
+      "license": "CC0-1.0",
+      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "assetDir": "assets/NPC024",
+      "contentHash": "7b9d1c9702ad20a2",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC025",
+      "name": "Leo Arven",
+      "partyId": "PARTY_NU",
+      "roles": [
+        "governor"
+      ],
+      "significanceRank": 8,
+      "seed": "lorsain-terena-NPC025-Leo Arven",
+      "style": "dicebear-lorelei",
+      "license": "CC0-1.0",
+      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "assetDir": "assets/NPC025",
+      "contentHash": "72372a1f44dfd1cc",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC026",
+      "name": "Mira Voss",
+      "partyId": "PARTY_GRN",
+      "roles": [
+        "governor"
+      ],
+      "significanceRank": 8,
+      "seed": "lorsain-terena-NPC026-Mira Voss",
+      "style": "dicebear-lorelei",
+      "license": "CC0-1.0",
+      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "assetDir": "assets/NPC026",
+      "contentHash": "204353db193f8af5",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC027",
+      "name": "Anton Dres",
+      "partyId": "PARTY_PM",
+      "roles": [
+        "governor"
+      ],
+      "significanceRank": 8,
+      "seed": "lorsain-terena-NPC027-Anton Dres",
+      "style": "dicebear-lorelei",
+      "license": "CC0-1.0",
+      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "assetDir": "assets/NPC027",
+      "contentHash": "d53bdb30f50aeb84",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC048",
+      "name": "Joren Lurek",
+      "partyId": "PARTY_PM",
+      "roles": [
+        "notable"
+      ],
+      "significanceRank": 9,
+      "seed": "lorsain-terena-NPC048-Joren Lurek",
+      "style": "dicebear-lorelei",
+      "license": "CC0-1.0",
+      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "assetDir": "assets/NPC048",
+      "contentHash": "ae9aa2aefde33552",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC057",
+      "name": "Vesna Gavril",
+      "partyId": "PARTY_NU",
+      "roles": [
+        "notable"
+      ],
+      "significanceRank": 9,
+      "seed": "lorsain-terena-NPC057-Vesna Gavril",
+      "style": "dicebear-lorelei",
+      "license": "CC0-1.0",
+      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "assetDir": "assets/NPC057",
+      "contentHash": "6d80fe33830cbc97",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC063",
+      "name": "Kai Blazek",
+      "partyId": "PARTY_GRN",
+      "roles": [
+        "notable"
+      ],
+      "significanceRank": 9,
+      "seed": "lorsain-terena-NPC063-Kai Blazek",
+      "style": "dicebear-lorelei",
+      "license": "CC0-1.0",
+      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "assetDir": "assets/NPC063",
+      "contentHash": "f316b8ba42cba5a9",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC064",
+      "name": "Kira Havel",
+      "partyId": "PARTY_RL",
+      "roles": [
+        "notable"
+      ],
+      "significanceRank": 9,
+      "seed": "lorsain-terena-NPC064-Kira Havel",
+      "style": "dicebear-lorelei",
+      "license": "CC0-1.0",
+      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "assetDir": "assets/NPC064",
+      "contentHash": "094b15dc1e81c428",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC117",
+      "name": "Milaia Savel",
+      "partyId": "PARTY_CR",
+      "roles": [
+        "notable"
+      ],
+      "significanceRank": 9,
+      "seed": "lorsain-terena-NPC117-Milaia Savel",
+      "style": "dicebear-lorelei",
+      "license": "CC0-1.0",
+      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "assetDir": "assets/NPC117",
+      "contentHash": "2b33e2b1c061450b",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC141",
+      "name": "Belma Urban",
+      "partyId": "PARTY_PM",
+      "roles": [
+        "notable"
+      ],
+      "significanceRank": 9,
+      "seed": "lorsain-terena-NPC141-Belma Urban",
+      "style": "dicebear-lorelei",
+      "license": "CC0-1.0",
+      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "assetDir": "assets/NPC141",
+      "contentHash": "23d7ef3200f6d1be",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC156",
+      "name": "Wynn Rowley",
+      "partyId": "PARTY_GRN",
+      "roles": [
+        "notable"
+      ],
+      "significanceRank": 9,
+      "seed": "lorsain-terena-NPC156-Wynn Rowley",
+      "style": "dicebear-lorelei",
+      "license": "CC0-1.0",
+      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "assetDir": "assets/NPC156",
+      "contentHash": "d8174322880b204b",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC160",
+      "name": "Halina Forn",
+      "partyId": "PARTY_PM",
+      "roles": [
+        "notable"
+      ],
+      "significanceRank": 9,
+      "seed": "lorsain-terena-NPC160-Halina Forn",
+      "style": "dicebear-lorelei",
+      "license": "CC0-1.0",
+      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "assetDir": "assets/NPC160",
+      "contentHash": "fa640941d63ac098",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC197",
+      "name": "Dorina Holt",
+      "partyId": "PARTY_GRN",
+      "roles": [
+        "notable"
+      ],
+      "significanceRank": 9,
+      "seed": "lorsain-terena-NPC197-Dorina Holt",
+      "style": "dicebear-lorelei",
+      "license": "CC0-1.0",
+      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "assetDir": "assets/NPC197",
+      "contentHash": "4012e56e9333ee72",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC199",
+      "name": "Olena Damaris",
+      "partyId": "PARTY_RL",
+      "roles": [
+        "notable"
+      ],
+      "significanceRank": 9,
+      "seed": "lorsain-terena-NPC199-Olena Damaris",
+      "style": "dicebear-lorelei",
+      "license": "CC0-1.0",
+      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "assetDir": "assets/NPC199",
+      "contentHash": "ead4e5c267b598de",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC200",
+      "name": "Mara Jast",
+      "partyId": "PARTY_PM",
+      "roles": [
+        "notable"
+      ],
+      "significanceRank": 9,
+      "seed": "lorsain-terena-NPC200-Mara Jast",
+      "style": "dicebear-lorelei",
+      "license": "CC0-1.0",
+      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "assetDir": "assets/NPC200",
+      "contentHash": "f567c7a34fcd64b5",
+      "approvalStatus": "approved-system-atlas"
+    },
+    {
+      "canonSeedId": "NPC220",
+      "name": "Dimit Iordan",
+      "partyId": "PARTY_PM",
+      "roles": [
+        "notable"
+      ],
+      "significanceRank": 9,
+      "seed": "lorsain-terena-NPC220-Dimit Iordan",
+      "style": "dicebear-lorelei",
+      "license": "CC0-1.0",
+      "attribution": "Lorelei (DiceBear remix of Lisa Wischofsky) — CC0 1.0",
+      "assetDir": "assets/NPC220",
+      "contentHash": "76e612fe5b6699d4",
+      "approvalStatus": "approved-system-atlas"
+    }
+  ]
+}

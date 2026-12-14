@@ -39,6 +39,7 @@
     "qa:phase5a-backup": "node scripts/qa-phase5a-backup-restore.mjs",
     "validate:blueprint": "node scripts/validate-render-blueprint.mjs",
     "check:writing": "node scripts/check-writing-standards.mjs",
+    "check:styles-utf8": "node scripts/check-stylesheet-utf8.mjs",
     "qa:worker-empty-db": "node scripts/qa-worker-empty-db.mjs",
     "ops:pause-world": "node scripts/ops-pause-world.mjs",
     "ops:rewind-paused": "node scripts/ops-rewind-world-paused.mjs",
@@ -64,6 +65,8 @@
     "pnpm": "9.15.9"
   },
   "devDependencies": {
+    "@dicebear/collection": "9.2.2",
+    "@dicebear/core": "9.2.2",
     "@fontsource/source-sans-3": "^5.3.2",
     "@fontsource/source-serif-4": "^5.3.2",
     "argon2": "^0.41.1",

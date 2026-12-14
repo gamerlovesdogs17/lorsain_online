@@ -1,0 +1,80 @@
+{
+  "before": {
+    "capturedAt": "2026-12-14T02:25:54.422Z",
+    "gameDate": "2028-03-01",
+    "tickIndex": 2,
+    "processingTickIndex": 48,
+    "autonomyLevel": "standard",
+    "politicians": {
+      "total": 537,
+      "npc": 530,
+      "human": 7,
+      "active": 537
+    },
+    "assembly": {
+      "occupied": 420,
+      "vacant": 0
+    },
+    "parties": 7,
+    "elections": {
+      "total": 1,
+      "openish": 1
+    },
+    "candidacies": 1,
+    "legislation": {
+      "totalBills": 5,
+      "introduced": 5
+    },
+    "npcAgents": {
+      "profiles": 160,
+      "activeGoals": 165,
+      "relationships": 8,
+      "decisionsLogged": 94
+    }
+  },
+  "after": {
+    "capturedAt": "2026-12-14T02:25:57.724Z",
+    "gameDate": "2028-04-01",
+    "tickIndex": 3,
+    "processingTickIndex": 72,
+    "autonomyLevel": "standard",
+    "politicians": {
+      "total": 537,
+      "npc": 530,
+      "human": 7,
+      "active": 537
+    },
+    "assembly": {
+      "occupied": 420,
+      "vacant": 0
+    },
+    "parties": 7,
+    "elections": {
+      "total": 1,
+      "openish": 1
+    },
+    "candidacies": 1,
+    "legislation": {
+      "totalBills": 10,
+      "introduced": 10
+    },
+    "npcAgents": {
+      "profiles": 240,
+      "activeGoals": 245,
+      "relationships": 11,
+      "decisionsLogged": 139
+    }
+  },
+  "result": {
+    "advanced": 24,
+    "months": 1,
+    "last": {
+      "advanced": true,
+      "processingAdvanced": true,
+      "monthAdvanced": true,
+      "tickIndex": 3,
+      "processingTickIndex": 72,
+      "gameDate": "2028-04-01"
+    }
+  }
+}

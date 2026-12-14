@@ -6,6 +6,7 @@ import { AppointMinisterForm, DismissMinisterForm } from "@/components/executive
 import { CensureBallotForm, CensureForm } from "@/components/executive/CensureActions";
 import { DirectiveForm } from "@/components/executive/DirectiveForm";
 import { MinisterialDirectiveDesk } from "@/components/executive/MinisterialDirectiveDesk";
+import { PortfolioIndicators } from "@/components/executive/PortfolioIndicators";
 import { getCurrentAccount } from "@/lib/auth-session";
 import { getOwnedPolitician } from "@/lib/owned-politician";
 import { isSittingAssemblyMember } from "@/lib/legislature";
@@ -94,8 +95,18 @@ export default async function MinistryPage({ params }: Params) {
             "Portfolio vacant"
           )}
         </p>
+        <p className="lo-muted" style={{ margin: "8px 0 0" }}>
+          Review national conditions on{" "}
+          <Link href="/statistics">Statistics</Link>
+          {seat.levers.length
+            ? ` · levers: ${seat.levers.slice(0, 4).map((l) => l.replaceAll("_", " ")).join(", ")}`
+            : " · limited portfolio depth in this build"}
+          .
+        </p>
       </div>
       <ExecutiveSubnav current="cabinet" />
+
+      <PortfolioIndicators portfolioId={portfolioId} portfolioName={seat.portfolioName} />
 
       <MinisterialDirectiveDesk
         portfolioName={seat.portfolioName}

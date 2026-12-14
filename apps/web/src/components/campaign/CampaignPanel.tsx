@@ -64,11 +64,40 @@ export function CampaignPanel({
       setError(data.error ?? "Action failed");
       return;
     }
+    const beforeFunds = funds;
+    const beforeVol = volunteers;
     if (data.resources) {
       if (typeof data.resources.funds === "number") setFunds(data.resources.funds);
       if (typeof data.resources.volunteers === "number") setVolunteers(data.resources.volunteers);
     }
-    setInfo(`Action recorded. Actions left this month: ${data.remainingActions}`);
+    const label =
+      CAMPAIGN_ACTION_CATALOGUE.find((a) => a.id === action)?.label ??
+      action.replaceAll("_", " ");
+    const afterFunds =
+      typeof data.resources?.funds === "number" ? data.resources.funds : funds;
+    const afterVol =
+      typeof data.resources?.volunteers === "number" ? data.resources.volunteers : volunteers;
+    const dFunds = afterFunds - beforeFunds;
+    const dVol = afterVol - beforeVol;
+    const moneyBit =
+      Math.abs(dFunds) >= 0.05
+        ? ` Funds ${dFunds >= 0 ? "+" : ""}${dFunds.toFixed(1)} → ${afterFunds.toFixed(1)}.`
+        : "";
+    const volBit =
+      Math.abs(dVol) >= 0.05
+        ? ` Volunteers ${dVol >= 0 ? "+" : ""}${dVol.toFixed(1)} → ${afterVol.toFixed(1)}.`
+        : "";
+    const effectBit =
+      typeof data.effectSummary === "string"
+        ? ` ${data.effectSummary}`
+        : data.effects
+          ? " Differentiated campaign effects applied to this race (not a guaranteed poll shift)."
+          : "";
+    const apBit =
+      typeof data.remainingActions === "number"
+        ? ` ${data.remainingActions} actions remain this month.`
+        : "";
+    setInfo(`${label} recorded.${moneyBit}${volBit}${effectBit}${apBit}`);
     router.refresh();
   }
 
@@ -194,8 +223,12 @@ export function CampaignPanel({
                     className="lo-btn lo-btn-ghost lo-btn-compact"
                     disabled={!!pending}
                     onClick={() => act(a.id)}
+                    aria-label={`${a.label} (${a.cost} AP)`}
                   >
-                    {pending === a.id ? "Working…" : "Run"}
+                    {pending === a.id ? "Working…" : a.label}
+                    <span className="lo-muted" style={{ marginLeft: 6, fontWeight: 500 }}>
+                      · {a.cost} AP
+                    </span>
                   </button>
                 </div>
               </li>

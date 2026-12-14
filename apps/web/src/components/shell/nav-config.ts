@@ -32,12 +32,12 @@ export const NAV_GROUPS: NavGroup[] = [
     id: "politics",
     label: "Politics",
     items: [
+      { href: "/news", label: "Chronicle", available: true, description: "Political developments" },
       { href: "/politicians", label: "Directory", available: true, description: "Search politicians" },
       { href: "/parties", label: "Parties", available: true, description: "Party landscape" },
       { href: "/politics/compare", label: "Compare parties", available: true, description: "Ideology and seats side by side" },
       { href: "/bookmarks", label: "Bookmarks", available: true, description: "Followed politicians and parties" },
       { href: "/notifications", label: "Notifications", available: true, description: "Organized alerts", requiresPolitician: true },
-      { href: "/calendar", label: "Calendar", available: true, description: "Political deadlines" },
       { href: "/issues", label: "Issues", available: true, description: "Political issues" },
     ],
   },
@@ -57,7 +57,6 @@ export const NAV_GROUPS: NavGroup[] = [
     label: "Elections",
     items: [
       { href: "/elections", label: "Electoral calendar", available: true, description: "Races and map" },
-      { href: "/calendar", label: "Political calendar", available: true, description: "Deadlines and contests" },
       { href: "/elections/polling", label: "Polling", available: true, description: "Published polls" },
       { href: "/executive/campaigns", label: "Presidential campaigns", available: true, description: "Executive contests" },
     ],
@@ -66,8 +65,10 @@ export const NAV_GROUPS: NavGroup[] = [
     id: "terena",
     label: "Terena",
     items: [
+      { href: "/news", label: "Chronicle", available: true, description: "Terena political journal" },
       { href: "/statistics", label: "Statistics", available: true, description: "National conditions" },
       { href: "/history", label: "History", available: true, description: "Historical record" },
+      { href: "/calendar", label: "Political calendar", available: true, description: "Deadlines and contests" },
     ],
   },
   {

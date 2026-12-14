@@ -8,6 +8,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { constituencyDisplayName } from "@lorsain/content/geographic-names";
 
 export type PriorityRow = { constituencyId: string; weight: number; note?: string };
 
@@ -66,7 +67,8 @@ export function PartyPrioritiesPanel({
         <ul style={{ margin: 0, paddingLeft: 18 }}>
           {(initial.length ? initial : rows).map((r) => (
             <li key={r.constituencyId}>
-              {constituencyOptions.find((c) => c.id === r.constituencyId)?.label ?? r.constituencyId}
+              {constituencyOptions.find((c) => c.id === r.constituencyId)?.label ??
+                constituencyDisplayName(r.constituencyId)}
               {" · "}
               {Math.round(r.weight * 100)}%
             </li>
