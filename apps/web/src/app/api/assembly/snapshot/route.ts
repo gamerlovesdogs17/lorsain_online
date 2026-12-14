@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { eq, sql } from "@lorsain/db/drizzle";
-import { legislativeVotes, politicians } from "@lorsain/db/schema";
+import { legislativeVotes, politicians, worldState } from "@lorsain/db/schema";
 import { formatGameDate } from "@lorsain/sim-core";
 import {
   isNonReleaseBillTitle,
@@ -64,6 +64,17 @@ export async function GET() {
     return { ...h, portraitUrl: portraits.get(h.id)?.url ?? null };
   };
 
+  const [ws] = await db.select({ metadata: worldState.metadata }).from(worldState).limit(1);
+  const meta = ws?.metadata && typeof ws.metadata === "object" ? (ws.metadata as Record<string, unknown>) : {};
+  const govAgenda =
+    meta.governingAgenda && typeof meta.governingAgenda === "object"
+      ? (meta.governingAgenda as { items?: Array<{ domain: string; direction: string; priority: number }> })
+      : null;
+  const oppAgenda =
+    meta.oppositionAgenda && typeof meta.oppositionAgenda === "object"
+      ? (meta.oppositionAgenda as { items?: Array<{ domain: string; direction: string; priority: number }> })
+      : null;
+
   return NextResponse.json({
     gameDateLabel: formatGameDate(live.gameDate),
     occupiedSeats: live.occupiedSeats,
@@ -75,5 +86,13 @@ export async function GET() {
     president: withPortrait(live.president),
     openVotes: Number(openVotes[0]?.n ?? 0),
     bills,
+    governmentLabel:
+      (typeof meta.governingPartyShort === "string" && meta.governingPartyShort) || "Government",
+    oppositionLabel:
+      (typeof meta.oppositionPartyShort === "string" && meta.oppositionPartyShort) ||
+      (typeof meta.oppositionPartyName === "string" && meta.oppositionPartyName) ||
+      "Opposition",
+    governmentItems: Array.isArray(govAgenda?.items) ? govAgenda!.items! : [],
+    oppositionItems: Array.isArray(oppAgenda?.items) ? oppAgenda!.items! : [],
   });
 }

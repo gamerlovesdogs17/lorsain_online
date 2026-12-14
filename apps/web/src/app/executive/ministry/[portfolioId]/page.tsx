@@ -5,12 +5,14 @@ import { ExecutiveSubnav } from "@/components/executive/ExecutiveSubnav";
 import { AppointMinisterForm, DismissMinisterForm } from "@/components/executive/CabinetForms";
 import { CensureBallotForm, CensureForm } from "@/components/executive/CensureActions";
 import { DirectiveForm } from "@/components/executive/DirectiveForm";
+import { MinisterialDirectiveDesk } from "@/components/executive/MinisterialDirectiveDesk";
 import { getCurrentAccount } from "@/lib/auth-session";
 import { getOwnedPolitician } from "@/lib/owned-politician";
 import { isSittingAssemblyMember } from "@/lib/legislature";
 import { getDb } from "@/lib/db";
-import { offices, officeHolders } from "@lorsain/db/schema";
+import { offices, officeHolders, worldState } from "@lorsain/db/schema";
 import { and, eq, isNull } from "@lorsain/db/drizzle";
+import { directivesForPortfolio } from "@lorsain/sim-core";
 import {
   formatStamp,
   getGameDateLabel,
@@ -63,6 +65,15 @@ export default async function MinistryPage({ params }: Params) {
 
   const people = isPresident ? await listPoliticianOptions(presidentId ? [presidentId] : []) : [];
   const openMotions = motions.filter((m) => m.status === "voting" || m.status === "tabled");
+  const catalogue = directivesForPortfolio(seat.portfolioName);
+  const dbMeta = getDb();
+  const [ws] = await dbMeta.select({ metadata: worldState.metadata }).from(worldState).limit(1);
+  const govDomains =
+    ws?.metadata &&
+    typeof ws.metadata === "object" &&
+    Array.isArray((ws.metadata as { governingAgendaIssues?: unknown }).governingAgendaIssues)
+      ? ((ws.metadata as { governingAgendaIssues: string[] }).governingAgendaIssues as string[])
+      : [];
 
   return (
     <GameShell gameDateLabel={gameDateLabel}>
@@ -85,6 +96,13 @@ export default async function MinistryPage({ params }: Params) {
         </p>
       </div>
       <ExecutiveSubnav current="cabinet" />
+
+      <MinisterialDirectiveDesk
+        portfolioName={seat.portfolioName}
+        directives={catalogue}
+        enabled={isThisMinister}
+        governmentDomains={govDomains.slice(0, 6)}
+      />
 
       <div className="lo-exec-grid">
         <section className="lo-exec-folio">

@@ -3,10 +3,17 @@
  * Not production navigation. Labelled for visual benchmarking evidence.
  */
 import Link from "next/link";
-import { ORGANIZING_ACTIONS, standingRecognitionScore } from "@lorsain/sim-core";
+import {
+  ORGANIZING_ACTIONS,
+  directivesForPortfolio,
+  standingRecognitionScore,
+} from "@lorsain/sim-core";
 import { PoliticalDesk } from "@/components/agenda/PoliticalDesk";
 import { AgendaDueItem } from "@/components/agenda/AgendaDueItem";
 import { OrganizingPanel } from "@/components/agenda/OrganizingPanel";
+import { LegislativeFloorDesk } from "@/components/assembly/LegislativeFloorDesk";
+import { GovernmentOppositionDesk } from "@/components/politics/GovernmentOppositionDesk";
+import { MinisterialDirectiveDesk } from "@/components/executive/MinisterialDirectiveDesk";
 
 export const dynamic = "force-dynamic";
 
@@ -96,36 +103,52 @@ export default function AhdFixturePreviewsPage() {
         </ul>
       </section>
 
-      <section className="lo-card" style={{ marginTop: 16 }}>
-        <p className="lo-eyebrow">Government &amp; opposition (fixture)</p>
-        <h2 style={{ margin: "0 0 8px", fontFamily: "var(--font-serif)", fontSize: "1.15rem" }}>
-          Competing agendas
-        </h2>
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
-            gap: 16,
-          }}
-        >
-          <div>
-            <strong>Government · Labour</strong>
-            <ul className="lo-muted" style={{ margin: "8px 0 0", paddingLeft: 18 }}>
-              <li>Raise welfare</li>
-              <li>Raise labor protections</li>
-              <li>Raise climate ambition</li>
-            </ul>
-          </div>
-          <div>
-            <strong>Opposition · National Unity</strong>
-            <ul className="lo-muted" style={{ margin: "8px 0 0", paddingLeft: 18 }}>
-              <li>Lower welfare growth</li>
-              <li>Lower labor burdens</li>
-              <li>Hold climate pace</li>
-            </ul>
-          </div>
-        </div>
-      </section>
+      <div style={{ marginTop: 16 }}>
+        <LegislativeFloorDesk
+          openVotes={2}
+          governmentHint="welfare"
+          oppositionHint="tax"
+          bills={[
+            {
+              id: "fixture-1",
+              shortCode: "HSB-12",
+              title: "Housing Support Bill",
+              stage: "Final reading",
+              href: "/assembly",
+            },
+            {
+              id: "fixture-2",
+              shortCode: "LAB-4",
+              title: "Workplace Bargaining Act",
+              stage: "Committee",
+              href: "/assembly",
+            },
+          ]}
+        />
+      </div>
+
+      <GovernmentOppositionDesk
+        governmentLabel="Government · Labour"
+        oppositionLabel="Opposition · National Unity"
+        governmentItems={[
+          { domain: "welfare", direction: "raise", priority: 0.9 },
+          { domain: "labor", direction: "raise", priority: 0.8 },
+          { domain: "climate", direction: "raise", priority: 0.7 },
+        ]}
+        oppositionItems={[
+          { domain: "welfare", direction: "lower", priority: 0.75 },
+          { domain: "labor", direction: "lower", priority: 0.65 },
+          { domain: "climate", direction: "hold", priority: 0.4 },
+        ]}
+        sourceNote="FIXTURE — not live world metadata."
+      />
+
+      <MinisterialDirectiveDesk
+        portfolioName="Social Affairs"
+        directives={directivesForPortfolio("Social Affairs")}
+        enabled={false}
+        governmentDomains={["ISS_WELFARE", "ISS_HOUSING"]}
+      />
 
       <section className="lo-card lo-influence-panel" style={{ marginTop: 16 }}>
         <header className="lo-influence-panel-head">

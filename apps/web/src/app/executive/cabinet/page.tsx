@@ -19,7 +19,9 @@ import {
   getSittingPresidentId,
 } from "@/lib/executive";
 import { getDb } from "@/lib/db";
+import { worldState } from "@lorsain/db/schema";
 import { getWorldTiming } from "@lorsain/db/services/world-timing";
+import { GovernmentOppositionDesk } from "@/components/politics/GovernmentOppositionDesk";
 
 export const dynamic = "force-dynamic";
 
@@ -54,6 +56,25 @@ export default async function CabinetPage() {
       portfolioId: s.portfolioId,
       label: `${s.portfolioName}  -  ${s.appointment!.fullName}`,
     }));
+
+  const db = getDb();
+  const [ws] = await db.select({ metadata: worldState.metadata }).from(worldState).limit(1);
+  const meta =
+    ws?.metadata && typeof ws.metadata === "object"
+      ? (ws.metadata as Record<string, unknown>)
+      : {};
+  const govAgenda =
+    meta.governingAgenda && typeof meta.governingAgenda === "object"
+      ? (meta.governingAgenda as {
+          items?: Array<{ domain: string; direction: string; priority: number }>;
+        })
+      : null;
+  const oppAgenda =
+    meta.oppositionAgenda && typeof meta.oppositionAgenda === "object"
+      ? (meta.oppositionAgenda as {
+          items?: Array<{ domain: string; direction: string; priority: number }>;
+        })
+      : null;
 
   const filledSeats = roster.filter((s) => s.appointment);
   const cabinetByParty = new Map<
@@ -103,6 +124,14 @@ export default async function CabinetPage() {
           : ""}
         .
       </p>
+
+      <GovernmentOppositionDesk
+        governmentLabel={`Government · ${(typeof meta.governingPartyShort === "string" && meta.governingPartyShort) || "—"}`}
+        oppositionLabel={`Opposition · ${(typeof meta.oppositionPartyShort === "string" && meta.oppositionPartyShort) || (typeof meta.oppositionPartyName === "string" && meta.oppositionPartyName) || "—"}`}
+        governmentItems={Array.isArray(govAgenda?.items) ? govAgenda!.items! : []}
+        oppositionItems={Array.isArray(oppAgenda?.items) ? oppAgenda!.items! : []}
+        sourceNote="Cabinet coordinates to the governing programme; opposition priorities are visible for political context."
+      />
 
       <section className="lo-card" style={{ marginBottom: 16 }}>
         <h2 style={{ fontSize: "1.05rem", marginTop: 0 }}>Cabinet by party</h2>

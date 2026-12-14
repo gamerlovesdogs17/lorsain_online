@@ -6,6 +6,8 @@ import { GameShell } from "@/components/shell/GameShell";
 import { InstitutionalSubnav } from "@/components/shell/InstitutionalSubnav";
 import { ASSEMBLY_SUBNAV } from "@/components/shell/nav-config";
 import { Hemicycle } from "@/components/assembly/Hemicycle";
+import { LegislativeFloorDesk } from "@/components/assembly/LegislativeFloorDesk";
+import { GovernmentOppositionDesk } from "@/components/politics/GovernmentOppositionDesk";
 import { SeatCompositionBar } from "@/components/viz/SeatCompositionBar";
 import { PoliticianIdentity } from "@/components/ui/PoliticianIdentity";
 import { initialsFromName } from "@/lib/slug";
@@ -42,6 +44,10 @@ type Snapshot = {
   } | null;
   openVotes: number;
   bills: { id: string; shortCode: string; title: string; statusLabel: string }[];
+  governmentLabel?: string;
+  oppositionLabel?: string;
+  governmentItems?: Array<{ domain: string; direction: string; priority: number }>;
+  oppositionItems?: Array<{ domain: string; direction: string; priority: number }>;
 };
 
 type MemberRow = {
@@ -150,6 +156,27 @@ export default function AssemblyPage() {
       </div>
 
       <InstitutionalSubnav items={ASSEMBLY_SUBNAV} label="Assembly sections" />
+
+      <LegislativeFloorDesk
+        openVotes={snap.openVotes}
+        governmentHint={snap.governmentItems?.[0]?.domain ?? null}
+        oppositionHint={snap.oppositionItems?.[0]?.domain ?? null}
+        bills={snap.bills.map((b) => ({
+          id: b.id,
+          shortCode: b.shortCode,
+          title: b.title,
+          stage: statusLabel(b.statusLabel),
+          href: `/assembly/bills/${b.id}`,
+        }))}
+      />
+
+      <GovernmentOppositionDesk
+        governmentLabel={`Government · ${snap.governmentLabel ?? "—"}`}
+        oppositionLabel={`Opposition · ${snap.oppositionLabel ?? "—"}`}
+        governmentItems={snap.governmentItems ?? []}
+        oppositionItems={snap.oppositionItems ?? []}
+        sourceNote="Published programmes that bias NPC legislative behaviour — not hidden vote tallies."
+      />
 
       <section className="lo-card lo-assembly-leadership" style={{ marginBottom: 16 }}>
         <h2 style={{ fontSize: "1.05rem", marginBottom: 12 }}>Chamber leadership</h2>

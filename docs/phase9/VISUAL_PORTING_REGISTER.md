@@ -12,8 +12,10 @@
 | `OfficeDashboardBody.tsx` + Meter | Political desk | `PoliticalDesk.tsx` | Landed | `/dev/ahd-previews` |
 | `InfluencePanelShared` / queue | Influence asks | `PoliticalInteractionPanel.tsx` + harness queue | Landed | Dossier + harness |
 | Influence / political-ops action lists | Organising desk | `OrganizingPanel.tsx` | Landed | Agenda + harness |
-| Campaign desk patterns | Campaign resources UI | `CampaignPanel.tsx` | Partial | Prior milestone |
-| Party hub / legislature / cabinet | Full page overhauls | TBD (parallel workstream) | In progress | — |
+| Campaign desk patterns | Campaign resources UI | `CampaignPanel.tsx` | Partial | Targeting selectors |
+| Party hub priorities | Electoral priorities desk | `PartyPrioritiesPanel.tsx` | Landed | Party elections section |
+| Legislature floor / programme | Floor + agendas | `LegislativeFloorDesk.tsx`, `GovernmentOppositionDesk.tsx` | Landed | Assembly + harness |
+| Cabinet / ministry | Programme + directives | Cabinet page + `MinisterialDirectiveDesk.tsx` | Landed | Cabinet/ministry + harness |
 
 ## Screenshot evidence
 
