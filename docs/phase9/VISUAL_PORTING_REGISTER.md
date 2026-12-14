@@ -15,6 +15,7 @@
 | Campaign desk patterns | Campaign resources UI | `CampaignPanel.tsx` | Partial | Targeting selectors |
 | Party hub priorities | Electoral priorities desk | `PartyPrioritiesPanel.tsx` | Landed | Party elections section |
 | Legislature floor / programme | Floor + agendas | `LegislativeFloorDesk.tsx`, `GovernmentOppositionDesk.tsx` | Landed | Assembly + harness |
+| Chamber + proceedings composition | Unified floor desk | Assembly page embeds hemicycle in `LegislativeFloorDesk` | Landed | `/assembly` first viewport |
 | Cabinet / ministry | Programme + directives | Cabinet page + `MinisterialDirectiveDesk.tsx` | Landed | Cabinet/ministry + harness |
 
 ## Screenshot evidence
@@ -31,7 +32,7 @@ Fixture page: `/dev/ahd-previews` (labelled FIXTURE PREVIEW — not live world d
 | # | AHD source | Lorsain target | Status |
 | --- | --- | --- | --- |
 | 5 | `party-hub/*` | Party HQ pages | Pending substantial port |
-| 6 | `legislature/*`, `bills/*` | Assembly bill / floor | Pending |
+| 6 | `legislature/*`, `bills/*` | Assembly bill detail / votes | Partial (floor composition landed) |
 | 7 | `cabinet/*` | Executive / ministry desk | Pending |
 | 8 | `news/*` | News presentation | Pending |
 | 9 | Charts / maps | Election readability | Optional |
