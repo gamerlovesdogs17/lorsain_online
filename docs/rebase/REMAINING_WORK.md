@@ -2,10 +2,12 @@
 
 ## Immediate
 
-1. Finish isolated MongoDB availability.
-2. `npm ci` + `bootstrap:full` + baseline screenshots (R1).
-3. Fill `TERENA_CANON_MAPPING.md` from `archive/lorsain-phase10-v1`.
-4. Begin R2 Terena world registration without stripping AHD economy/politics.
+1. ~~Finish isolated MongoDB availability.~~
+2. ~~`npm ci` + vacant bootstrap + baseline screenshots + register smoke (R1).~~
+3. ~~Fill `TERENA_CANON_MAPPING.md` + stage canon under `src/lib/countries/ter/data`.~~
+4. Wire `CountryId` `"TER"` across exhaustive AHD registries (keep all upstream countries).
+5. Flesh identity / institutions / geography / eras modules from drafts; player-facing Lorsain branding pass.
+6. Terena 2028 era/preset smoke beside vacant 2027 baseline.
 
 ## Blocked
 

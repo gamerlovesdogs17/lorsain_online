@@ -22,9 +22,9 @@ This is **not** Phase 11 and **not** selective component porting.
 
 | ID | Goal | Status |
 | --- | --- | --- |
-| R0 | Preservation / archives / isolation status | **In progress → complete this commit wave** |
-| R1 | Native AHD baseline running locally | In progress |
-| R2 | Lorsain identity + Terena world | Pending |
+| R0 | Preservation / archives / isolation status | **Done** |
+| R1 | Native AHD baseline running locally | **Done** (vacant 2027 + evidence) |
+| R2 | Lorsain identity + Terena world | **Started** (canon staged; CountryId wiring next) |
 | R3 | Political / institutional integration | Pending |
 | R4 | Economic integration | Pending |
 | R5 | Lorsain-specific enhancements | Pending |

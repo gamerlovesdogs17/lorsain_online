@@ -8,7 +8,7 @@ Default classification: **Retain**. Inventory will deepen as R1–R4 land. Entri
 | Auth / registration | JWT jose | Custom sessions | Retain AHD; migrate accounts later | Baseline |
 | Character creation | Full | Create politician | Adapt to Terena | Pending R2 |
 | Politics / elections | Multi-system | Terena constitution | Adapt institutions | Pending R3 |
-| Parties / caucuses | Full | 7 canonical parties | Combine | Pending R2–R3 |
+| Parties / caucuses | Full | 7 canonical parties | Combine | Canon staged under `ter/data` |
 | Legislature / executive | Full | Assembly / cabinet | Adapt | Pending R3 |
 | NPC autonomy | Native AHD | Separate NPC agents | Prefer AHD; recover unique V1 | Pending R3 |
 | Corporations / markets | Full | Limited | Retain | Pending R4 |
