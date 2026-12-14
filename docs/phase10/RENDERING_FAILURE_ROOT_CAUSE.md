@@ -44,11 +44,20 @@ Replace the invalid `0x97` bytes with ASCII `-` in those comments. After restart
 | `.lo-nav-links` display | `block` | `flex` |
 | `.lo-nav-toggle` display | `inline-block` | `none` |
 
+## Capture / environment amplifier
+
+Independent diagnosis confirmed the same symptom as a **truncated Turbopack CSS chunk** (~34 KB / ~233 rules, missing `.lo-nav-inner`) versus a healthy serve (~93 KB / ~688 rules). Mixing `next build` and `next dev` against one `.next` tree, plus evidence scripts that only waited on `domcontentloaded` without a style assert, allowed unstyled captures into the archive even though `GameShell` markup and source nav CSS matched Phase 9.
+
+Prefer a single healthy **`next build` + `next start`** process for certification screenshots.
+
 ## Capture quality gate (required going forward)
+
+Shared helper: `scripts/lib/visual-smoke-gate.mjs` (`assertStylesReady` / `gotoStyled`).
 
 Before accepting screenshots:
 
-1. Assert CSS response does not contain `unparsable`.
+1. Assert CSS does not contain `unparsable`.
 2. Assert computed `.lo-nav-links` → `display: flex` at desktop width.
 3. Assert `.lo-nav-toggle` → `display: none` at ≥768px.
 4. Prefer production `next start` captures for certification archives.
+5. Fail the capture run (do not write PNGs) if the gate fails.

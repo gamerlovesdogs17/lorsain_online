@@ -5,6 +5,7 @@ import { chromium } from "playwright";
 import fs from "node:fs";
 import path from "node:path";
 import postgres from "postgres";
+import { assertStylesReady, gotoStyled } from "./lib/visual-smoke-gate.mjs";
 
 const BASE = process.env.LORSAIN_EVIDENCE_BASE || "http://127.0.0.1:3010";
 const OUT = path.resolve("docs/phase10/visual-evidence/after");
@@ -14,13 +15,14 @@ const PASS = process.env.QA_PASSWORD || "Phase10-Auth-pass-32chars!!";
 for (const d of [OUT, RETURN_OUT, WALK_OUT]) fs.mkdirSync(d, { recursive: true });
 
 async function shot(page, dir, name, full = true) {
+  await assertStylesReady(page, { desktop: (page.viewportSize()?.width ?? 1440) >= 768 });
   const fp = path.join(dir, `${name}.png`);
   await page.screenshot({ path: fp, fullPage: full, type: "png" });
   console.log("shot", path.relative(process.cwd(), fp));
 }
 
 async function login(page, email) {
-  await page.goto(`${BASE}/login`, { waitUntil: "domcontentloaded", timeout: 60000 });
+  await gotoStyled(page, `${BASE}/login`, { waitUntil: "domcontentloaded" });
   await page.waitForTimeout(400);
   await page.locator('input[type="email"], input[name="email"]').first().fill(email);
   await page.locator('input[type="password"], input[name="password"]').first().fill(PASS);
@@ -89,8 +91,8 @@ for (const [name, route] of publicPages) {
     await shot(page, OUT, name);
     continue;
   }
-  await page.goto(`${BASE}${route}`, { waitUntil: "domcontentloaded", timeout: 90000 });
-  await page.waitForTimeout(900);
+  await gotoStyled(page, `${BASE}${route}`, { waitUntil: "load" });
+  await page.waitForTimeout(400);
   await shot(page, OUT, name);
 }
 

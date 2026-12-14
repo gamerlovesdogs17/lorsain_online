@@ -1,6 +1,7 @@
 import { chromium } from "playwright";
 import fs from "node:fs";
 import path from "node:path";
+import { assertStylesReady, gotoStyled } from "./lib/visual-smoke-gate.mjs";
 
 const BASE = "http://127.0.0.1:3010";
 const PASS = "Phase10-Auth-pass-32chars!!";
@@ -11,12 +12,14 @@ fs.mkdirSync(OUT, { recursive: true });
 fs.mkdirSync(WALK, { recursive: true });
 
 async function shot(page, dir, name) {
+  const desktop = (page.viewportSize()?.width ?? 1440) >= 768;
+  await assertStylesReady(page, { desktop });
   await page.screenshot({ path: path.join(dir, `${name}.png`), fullPage: true });
   console.log("shot", name);
 }
 
 async function login(page, email) {
-  await page.goto(`${BASE}/login`, { waitUntil: "domcontentloaded" });
+  await gotoStyled(page, `${BASE}/login`, { waitUntil: "domcontentloaded" });
   await page.waitForTimeout(400);
   await page.locator('input[type="email"]').first().fill(email);
   await page.locator('input[type="password"]').first().fill(PASS);
