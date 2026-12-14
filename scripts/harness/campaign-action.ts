@@ -90,7 +90,8 @@ export async function runCampaignAction(opts: {
       ),
     );
 
-  const cost = WORLD_CONFIG.actions.defaultActionCost;
+  const { campaignActionCost } = await import("@lorsain/sim-core");
+  const cost = campaignActionCost(opts.action);
 
   try {
     const remaining = await db.transaction(async (tx) => {

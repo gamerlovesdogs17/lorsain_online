@@ -39,7 +39,21 @@
     "./services/monthly-political-ledger": "./src/services/monthly-political-ledger.ts",
     "./services/canon-officeholders-repair": "./src/services/canon-officeholders-repair.ts",
     "./services/scenario-history-calibration": "./src/services/scenario-history-calibration.ts",
-    "./services/political-bookmarks": "./src/services/political-bookmarks.ts"
+    "./services/political-bookmarks": "./src/services/political-bookmarks.ts",
+    "./services/processing-advance": "./src/services/processing-advance.ts",
+    "./services/headless-diagnostics": "./src/services/headless-diagnostics.ts",
+    "./services/relationship-signals": "./src/services/relationship-signals.ts",
+    "./services/npc-endorsement-request": "./src/services/npc-endorsement-request.ts",
+    "./services/political-commitments": "./src/services/political-commitments.ts",
+    "./services/government-agenda-authoritative": "./src/services/government-agenda-authoritative.ts",
+    "./services/npc-tick-pass": "./src/services/npc-tick-pass.ts",
+    "./services/ministerial-directives-authoritative": "./src/services/ministerial-directives-authoritative.ts",
+    "./services/political-organizing-authoritative": "./src/services/political-organizing-authoritative.ts",
+    "./services/opposition-agenda-authoritative": "./src/services/opposition-agenda-authoritative.ts",
+    "./services/party-priorities-authoritative": "./src/services/party-priorities-authoritative.ts",
+    "./services/interest-group-runtime-authoritative": "./src/services/interest-group-runtime-authoritative.ts",
+    "./services/election-lifecycle-authoritative": "./src/services/election-lifecycle-authoritative.ts",
+    "./services/caucus-activity-authoritative": "./src/services/caucus-activity-authoritative.ts"
   },
   "scripts": {
     "generate": "drizzle-kit generate",
@@ -47,6 +61,7 @@
     "studio": "drizzle-kit studio",
     "seed": "tsx src/seed/index.ts",
     "prod:init": "tsx src/seed/production-init.ts",
+    "sim:headless": "tsx src/scripts/run-headless.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --passWithNoTests"
   },

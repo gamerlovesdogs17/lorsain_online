@@ -331,7 +331,9 @@ export async function openLegislativeVote(
   const { assertNotPausedForCompetitiveAction } = await import("./pause-action-gate");
   const pauseGate = await assertNotPausedForCompetitiveAction(db, "open_legislative_vote");
   if (!pauseGate.ok) return { ok: false as const, error: pauseGate.error };
-  const opensAt = opts.opensAt ?? new Date();
+  const [wsOpen] = await db.select({ metadata: worldState.metadata }).from(worldState).limit(1);
+  const { resolveSimulationNow: resolveSimOpen } = await import("@lorsain/sim-core");
+  const opensAt = opts.opensAt ?? resolveSimOpen(wsOpen?.metadata);
 
   try {
     return await db.transaction(async (tx) => {
@@ -465,7 +467,9 @@ export async function castLegislativeBallot(
   }
   const vote = (await db.select().from(legislativeVotes).where(eq(legislativeVotes.id, opts.voteId)).limit(1))[0];
   if (!vote || vote.status !== "open") return { ok: false as const, error: "Vote not open" };
-  const now = Date.now();
+  const [wsClock] = await db.select({ metadata: worldState.metadata }).from(worldState).limit(1);
+  const { resolveSimulationNow } = await import("@lorsain/sim-core");
+  const now = resolveSimulationNow(wsClock?.metadata).getTime();
   if (now < vote.opensAt.getTime()) return { ok: false as const, error: "Vote not yet open" };
   if (now > vote.closesAt.getTime()) return { ok: false as const, error: "Vote closed" };
 
@@ -509,6 +513,11 @@ export type NpcBallotContext = {
   memoryValence?: number;
   partyLoyalty?: number;
   ambition?: number;
+  /**
+   * Loyal-opposition lean (typically negative) on government-sponsored bills.
+   * From AHD oppositionBehavior — does not replace ideology.
+   */
+  oppositionBias?: number;
 };
 
 /** Dimension-aware NPC vote — ideology first, then goals/relationships/memories. */
@@ -565,6 +574,9 @@ export function npcEvaluateProvisions(opts: {
     }
     // Memories of human allies / rivals nudge without overriding ideology
     score += Math.max(-0.2, Math.min(0.2, (agent.memoryValence ?? 0) * 0.08));
+    if (typeof agent.oppositionBias === "number" && agent.oppositionBias !== 0) {
+      score += agent.oppositionBias;
+    }
     if ((agent.ambition ?? 0.5) > 0.7 && opts.whip == null) {
       // Ambitious free agents amplify their ideological conviction
       score *= 1.08;
@@ -590,6 +602,30 @@ export async function applyNpcBallots(db: Database, voteId: string) {
     .where(and(eq(billVersions.billId, vote.billId), eq(billVersions.version, vote.billVersion)))
     .limit(1);
   const provisions = ((ver[0]?.provisions ?? bill?.provisions) ?? []) as PolicyProvision[];
+
+  // Sponsor party for loyal-opposition bias (AHD oppositionBehavior adaptation)
+  let sponsorPartyId: string | null = null;
+  let governingPartyId: string | null = null;
+  let oppositionPartyId: string | null = null;
+  if (bill?.introducedBy) {
+    const [sp] = await db
+      .select({ partyId: partyMemberships.partyId })
+      .from(partyMemberships)
+      .where(
+        and(eq(partyMemberships.politicianId, bill.introducedBy), isNull(partyMemberships.leftAt)),
+      )
+      .limit(1);
+    sponsorPartyId = sp?.partyId ?? null;
+  }
+  {
+    const [wsRow] = await db.select({ metadata: worldState.metadata }).from(worldState).limit(1);
+    const meta = wsRow?.metadata;
+    if (meta && typeof meta === "object") {
+      const m = meta as Record<string, unknown>;
+      if (typeof m.governingPartyId === "string") governingPartyId = m.governingPartyId;
+      if (typeof m.oppositionPartyId === "string") oppositionPartyId = m.oppositionPartyId;
+    }
+  }
 
   const members = await db
     .select({
@@ -630,18 +666,16 @@ export async function applyNpcBallots(db: Database, voteId: string) {
           )
           .limit(1)
       : [];
-    const traits = (m.traits ?? {}) as { ideology?: Record<string, number> };
     const [profile] = await db
       .select()
       .from(npcAgentProfiles)
       .where(eq(npcAgentProfiles.politicianId, m.politicianId))
       .limit(1);
-    const profileIdeo =
-      profile?.ideology && typeof profile.ideology === "object"
-        ? (profile.ideology as Record<string, number>)
-        : {};
-    const ideology =
-      Object.keys(profileIdeo).length > 0 ? profileIdeo : (traits.ideology ?? {});
+    const { resolvePoliticianIdeology, legislativeIdeologyAxes } = await import(
+      "./ideology-resolution"
+    );
+    const resolved = await resolvePoliticianIdeology(db, m.politicianId);
+    const ideology = legislativeIdeologyAxes(resolved) as Record<string, number>;
 
     const goals = await db
       .select({ goalType: npcAgentGoals.goalType })
@@ -666,6 +700,31 @@ export async function applyNpcBallots(db: Database, voteId: string) {
       .orderBy(desc(npcAgentMemories.createdAt))
       .limit(12);
     const memoryValence = memories.reduce((s, row) => s + Number(row.valence), 0);
+    const { loadLegislativeCommitmentBias } = await import("./political-commitments");
+    const commitmentBias = await loadLegislativeCommitmentBias(
+      db,
+      m.politicianId,
+      vote.billId,
+    );
+    const { loadCaucusBallotBias } = await import("./caucus-activity-authoritative");
+    const issueLean: Record<string, number> = {};
+    for (const p of provisions) {
+      if (p.lever && typeof p.delta === "number") issueLean[String(p.lever)] = p.delta;
+      if (p.provisionId && typeof p.delta === "number") issueLean[p.provisionId] = p.delta;
+    }
+    const caucusBias = await loadCaucusBallotBias(db, {
+      politicianId: m.politicianId,
+      billId: vote.billId,
+      provisionIssueLean: issueLean,
+    });
+    const { computeOppositionVoteBias } = await import("@lorsain/sim-core");
+    const oppositionBias = computeOppositionVoteBias({
+      voterPartyId: mem[0]?.partyId,
+      sponsorPartyId,
+      governingPartyId,
+      oppositionPartyId,
+      loyalty: profile ? Number(profile.partyLoyalty) : 0.55,
+    });
 
     const choice = npcEvaluateProvisions({
       ideology,
@@ -674,10 +733,11 @@ export async function applyNpcBallots(db: Database, voteId: string) {
       whip: whip[0]?.recommendation ?? null,
       agent: {
         goals: goals.map((g) => g.goalType),
-        relationshipBias,
+        relationshipBias: relationshipBias + commitmentBias + caucusBias,
         memoryValence,
         partyLoyalty: profile ? Number(profile.partyLoyalty) : undefined,
         ambition: profile ? Number(profile.ambition) : undefined,
+        oppositionBias,
       },
     });
     await db.insert(legislativeBallots).values({
@@ -686,6 +746,18 @@ export async function applyNpcBallots(db: Database, voteId: string) {
       vote: choice,
       followedWhip: whip[0] ? whip[0].recommendation === choice : null,
     });
+    try {
+      const { settleLegislativeCommitmentsForBallot } = await import("./political-commitments");
+      const [wsSettle] = await db.select({ gameDate: worldState.gameDate }).from(worldState).limit(1);
+      await settleLegislativeCommitmentsForBallot(db, {
+        npcPoliticianId: m.politicianId,
+        billId: vote.billId,
+        vote: choice,
+        gameDate: wsSettle?.gameDate ?? "",
+      });
+    } catch {
+      /* non-fatal */
+    }
     applied += 1;
   }
   return { applied };
@@ -696,8 +768,13 @@ export async function resolveLegislativeVote(db: Database, voteId: string) {
   if (!vote) return { ok: false as const, error: "missing vote" };
   if (vote.status === "resolved") return { ok: true as const, alreadyResolved: true, vote };
   if (vote.status !== "open") return { ok: false as const, error: "not open" };
-  if (Date.now() < vote.closesAt.getTime()) {
-    return { ok: false as const, error: "Vote still open" };
+  {
+    const [wsClock] = await db.select({ metadata: worldState.metadata }).from(worldState).limit(1);
+    const { resolveSimulationNow } = await import("@lorsain/sim-core");
+    const now = resolveSimulationNow(wsClock?.metadata);
+    if (now.getTime() < vote.closesAt.getTime()) {
+      return { ok: false as const, error: "Vote still open" };
+    }
   }
 
   await applyNpcBallots(db, voteId);
@@ -970,7 +1047,11 @@ export async function npcPresidentialDecision(db: Database, billId: string) {
     .orderBy(desc(billVersions.version))
     .limit(1);
   const provisions = ((ver[0]?.provisions ?? bill.provisions) ?? []) as PolicyProvision[];
-  const ideology = ((pol.npcTraits as { ideology?: Record<string, number> })?.ideology) ?? {};
+  const { resolvePoliticianIdeology, legislativeIdeologyAxes } = await import(
+    "./ideology-resolution"
+  );
+  const resolved = await resolvePoliticianIdeology(db, presidentId);
+  const ideology = legislativeIdeologyAxes(resolved) as Record<string, number>;
   const choice = npcEvaluateProvisions({
     ideology,
     provisions,
@@ -986,7 +1067,9 @@ export async function npcPresidentialDecision(db: Database, billId: string) {
 }
 
 export async function resolveDueLegislativeVotes(db: Database) {
-  const now = new Date();
+  const [wsClock] = await db.select({ metadata: worldState.metadata }).from(worldState).limit(1);
+  const { resolveSimulationNow } = await import("@lorsain/sim-core");
+  const now = resolveSimulationNow(wsClock?.metadata);
   const due = await db
     .select({ id: legislativeVotes.id })
     .from(legislativeVotes)

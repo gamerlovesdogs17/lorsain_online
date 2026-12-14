@@ -1,9 +1,37 @@
-import { and, asc, count, desc, eq, inArray, isNull, ne, notInArray, sql } from "drizzle-orm";
-import { mulberry32 } from "@lorsain/sim-core";
+import {
+  and,
+  asc,
+  count,
+  desc,
+  eq,
+  gt,
+  inArray,
+  isNull,
+  lte,
+  ne,
+  notInArray,
+  sql,
+} from "drizzle-orm";
+import {
+  applyAffinityDelta,
+  autonomyAllows,
+  careerIntent,
+  compareStrongestFirst,
+  DEFAULT_MONTHLY_TIER_BUDGETS,
+  electoralTargetFitsGoal,
+  INTERACTION_DELTAS,
+  mulberry32,
+  npcAutonomyFromWorldMeta,
+  npcCareerStrength,
+  resolveSimulationNow,
+} from "@lorsain/sim-core";
 import { CANON_FIGURE_BY_ID } from "@lorsain/content/starting-figures";
 import type { Database } from "../index";
 import {
   auditLog,
+  candidacies,
+  elections,
+  electionWindows,
   legislativeVotes,
   npcAgentDecisionLog,
   npcAgentGoals,
@@ -16,10 +44,19 @@ import {
   worldState,
 } from "../schema";
 import { politicalCalendarActive } from "./monthly-political-ledger";
+import {
+  compareResolvedIdeologyCompatibility,
+  resolvePoliticianIdeologies,
+  resolvePoliticianIdeology,
+} from "./ideology-resolution";
+import { resolveOfficeSeniority } from "./office-seniority";
+import {
+  mergeScheduleDiagnosticsIntoMeta,
+  scheduleMonthlyNpcAgents,
+} from "./npc-decision-schedule";
 
 const MAX_MEMORIES_PER_NPC = 24;
 const SEED_BATCH = 80;
-const MONTHLY_DECISION_CAP = 48;
 
 function hashId(id: string): number {
   let h = 2166136261;
@@ -28,22 +65,6 @@ function hashId(id: string): number {
     h = Math.imul(h, 16777619);
   }
   return h >>> 0;
-}
-
-function ideologyDistance(
-  a: Record<string, number> | null | undefined,
-  b: Record<string, number> | null | undefined,
-): number {
-  if (!a || !b) return 1;
-  const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
-  if (keys.size === 0) return 1;
-  let dist = 0;
-  let n = 0;
-  for (const k of keys) {
-    dist += Math.abs((a[k] ?? 0) - (b[k] ?? 0));
-    n += 1;
-  }
-  return n ? dist / n : 1;
 }
 
 function traitsFromCanonOrNpc(
@@ -203,22 +224,26 @@ export async function bumpNpcRelationship(
     )
     .limit(1);
   if (existing[0]) {
-    const nextAff = Math.max(-1, Math.min(1, Number(existing[0].affinity) + affinityDelta));
-    const nextTrust = Math.max(-1, Math.min(1, Number(existing[0].trust) + trustDelta));
+    const next = applyAffinityDelta(
+      { affinity: Number(existing[0].affinity), trust: Number(existing[0].trust) },
+      affinityDelta,
+      trustDelta,
+    );
     await db
       .update(npcAgentRelationships)
       .set({
-        affinity: String(Number(nextAff.toFixed(3))),
-        trust: String(Number(nextTrust.toFixed(3))),
+        affinity: String(Number(next.affinity.toFixed(3))),
+        trust: String(Number(next.trust.toFixed(3))),
         updatedAt: new Date(),
       })
       .where(eq(npcAgentRelationships.id, existing[0].id));
   } else {
+    const next = applyAffinityDelta({ affinity: 0, trust: 0 }, affinityDelta, trustDelta);
     await db.insert(npcAgentRelationships).values({
       fromPoliticianId: fromId,
       toPoliticianId: toId,
-      affinity: String(Math.max(-1, Math.min(1, affinityDelta))),
-      trust: String(Math.max(-1, Math.min(1, trustDelta))),
+      affinity: String(Number(next.affinity.toFixed(3))),
+      trust: String(Number(next.trust.toFixed(3))),
     });
   }
 }
@@ -263,21 +288,10 @@ export async function recordHumanNpcInteraction(
   });
 }
 
-function rotateSlice<T>(items: T[], tick: number, cap: number): T[] {
-  if (items.length === 0) return [];
-  if (items.length <= cap) return items;
-  const start = (tick * cap) % items.length;
-  const out: T[] = [];
-  for (let i = 0; i < cap; i++) {
-    out.push(items[(start + i) % items.length]!);
-  }
-  return out;
-}
-
 async function pickEndorsementTarget(
   db: Database,
   agentId: string,
-  agentIdeology: Record<string, number>,
+  agentResolved: Awaited<ReturnType<typeof resolvePoliticianIdeology>>,
   partyId: string,
   rnd: () => number,
 ): Promise<string | null> {
@@ -285,8 +299,6 @@ async function pickEndorsementTarget(
     .select({
       id: politicians.id,
       isNpc: politicians.isNpc,
-      traits: politicians.npcTraits,
-      positions: sql<unknown>`null`,
     })
     .from(partyMemberships)
     .innerJoin(politicians, eq(partyMemberships.politicianId, politicians.id))
@@ -303,16 +315,7 @@ async function pickEndorsementTarget(
   if (!peers.length) return null;
 
   const peerIds = peers.map((p) => p.id);
-  const profiles = await db
-    .select({
-      id: npcAgentProfiles.politicianId,
-      ideology: npcAgentProfiles.ideology,
-    })
-    .from(npcAgentProfiles)
-    .where(inArray(npcAgentProfiles.politicianId, peerIds));
-  const ideoById = Object.fromEntries(
-    profiles.map((p) => [p.id, p.ideology as Record<string, number>]),
-  );
+  const ideoMap = await resolvePoliticianIdeologies(db, peerIds);
 
   const rels = await db
     .select()
@@ -346,31 +349,41 @@ async function pickEndorsementTarget(
 
   let best: { id: string; score: number } | null = null;
   for (const peer of peers) {
-    const peerIdeo =
-      ideoById[peer.id] ??
-      ((peer.traits as { ideology?: Record<string, number> } | null)?.ideology ?? {});
-    const compat = 1 - ideologyDistance(agentIdeology, peerIdeo);
+    const peerResolved = ideoMap.get(peer.id);
+    if (!peerResolved) continue;
+    const compat = compareResolvedIdeologyCompatibility(agentResolved, peerResolved);
+    if (!compat) continue;
     const aff = relById[peer.id] ?? 0;
     const mem = memBoost.get(peer.id) ?? 0;
-    // Prefer humans slightly for relationship-building; still require compatibility
     const humanBonus = peer.isNpc ? 0 : 0.08;
-    const score = compat * 1.2 + aff * 0.5 + mem * 0.25 + humanBonus + rnd() * 0.05;
+    const score =
+      compat.compatibility * 1.2 + aff * 0.5 + mem * 0.25 + humanBonus + rnd() * 0.05;
     if (!best || score > best.score) best = { id: peer.id, score };
   }
-  // Require meaningful compatibility
   if (!best || best.score < 0.35) return null;
   return best.id;
 }
 
 /**
- * Fair, bounded monthly NPC review. Rotates through all active agents so
- * politicians outside the first batch are not indefinitely neglected.
+ * Fair, bounded monthly NPC review with tiered political attention.
+ * Tier 1 (officeholders / urgent) get priority; Tier 3 rotates by lane.
+ * Honours world_state.metadata.npcAutonomy category gates (Phase 9D).
  */
 export async function runMonthlyNpcAgentPass(db: Database) {
   const [ws] = await db.select().from(worldState).limit(1);
   if (!ws) return { reviewed: 0, actions: 0 };
   if (!politicalCalendarActive(ws.metadata)) {
     return { reviewed: 0, actions: 0, reason: "calendar_inactive" as const };
+  }
+
+  const autonomy = npcAutonomyFromWorldMeta(ws.metadata);
+  if (!autonomyAllows(autonomy, "career") && !autonomyAllows(autonomy, "relationships")) {
+    return {
+      reviewed: 0,
+      actions: 0,
+      reason: "autonomy_off" as const,
+      autonomyLevel: autonomy.level,
+    };
   }
 
   await ensureNpcAgentProfiles(db);
@@ -388,7 +401,19 @@ export async function runMonthlyNpcAgentPass(db: Database) {
     .orderBy(asc(npcAgentProfiles.politicianId));
 
   const tick = Number(ws.tickIndex);
-  const agents = rotateSlice(allAgents, tick, MONTHLY_DECISION_CAP);
+  const scheduled = await scheduleMonthlyNpcAgents(
+    db,
+    allAgents,
+    tick,
+    DEFAULT_MONTHLY_TIER_BUDGETS,
+  );
+  const agents = scheduled.agents;
+  await db
+    .update(worldState)
+    .set({
+      metadata: mergeScheduleDiagnosticsIntoMeta(ws.metadata, scheduled.diagnostics, tick),
+    })
+    .where(eq(worldState.id, ws.id));
 
   let actions = 0;
   let reviewed = 0;
@@ -408,41 +433,103 @@ export async function runMonthlyNpcAgentPass(db: Database) {
     if (priorReview[0]) continue;
 
     const rnd = mulberry32((hashId(agent.politicianId) ^ tick * 131) >>> 0);
-    const ideology = (agent.ideology ?? {}) as Record<string, number>;
+    const resolvedIdeo = await resolvePoliticianIdeology(db, agent.politicianId);
+    const ambition = Number(agent.ambition);
+    const partyLoyalty = Number(agent.partyLoyalty);
 
-    if (Number(agent.ambition) > 0.7 && rnd() < 0.35) {
-      const goals = await db
-        .select()
-        .from(npcAgentGoals)
-        .where(
-          and(
-            eq(npcAgentGoals.politicianId, agent.politicianId),
-            eq(npcAgentGoals.status, "active"),
-            eq(npcAgentGoals.goalType, "seek_office"),
-          ),
-        )
-        .limit(1);
-      if (!goals[0]) {
-        await db.insert(npcAgentGoals).values({
-          politicianId: agent.politicianId,
-          goalType: "seek_office",
-          status: "active",
-          horizon: "near",
-          priority: String(0.7),
-        });
-        await db.insert(npcAgentDecisionLog).values({
-          politicianId: agent.politicianId,
-          decisionType: "goal_review",
-          choice: "add_seek_office",
-          gameDate: ws.gameDate,
-          tickIndex: tick,
-        });
-        actions += 1;
+    if (autonomyAllows(autonomy, "career")) {
+      const office = await resolveOfficeSeniority(db, agent.politicianId);
+      const strength = npcCareerStrength({
+        ambition,
+        partyLoyalty,
+        office,
+      });
+      const intent = careerIntent({ ambition, strength, office });
+      if (intent !== "hold" && rnd() < 0.45) {
+        const goalType =
+          intent === "seek_presidency"
+            ? "seek_presidency"
+            : intent === "retire_consider"
+              ? "consider_retirement"
+              : intent === "seek_assembly"
+                ? "seek_assembly"
+                : intent === "seek_party_leadership"
+                  ? "seek_party_leadership"
+                  : intent === "seek_ministry"
+                    ? "seek_ministry"
+                    : intent === "seek_caucus_leadership"
+                      ? "seek_caucus_leadership"
+                      : intent === "seek_party_office"
+                        ? "seek_party_office"
+                        : "seek_office";
+        const goals = await db
+          .select()
+          .from(npcAgentGoals)
+          .where(
+            and(
+              eq(npcAgentGoals.politicianId, agent.politicianId),
+              eq(npcAgentGoals.status, "active"),
+              eq(npcAgentGoals.goalType, goalType),
+            ),
+          )
+          .limit(1);
+        if (!goals[0]) {
+          await db.insert(npcAgentGoals).values({
+            politicianId: agent.politicianId,
+            goalType,
+            status: "active",
+            horizon: intent === "seek_presidency" ? "long" : "near",
+            priority: String(Math.min(0.95, 0.55 + ambition * 0.4)),
+            targetRef: office,
+          });
+          await db.insert(npcAgentDecisionLog).values({
+            politicianId: agent.politicianId,
+            decisionType: "career_intent",
+            choice: intent,
+            subjectRef: office,
+            gameDate: ws.gameDate,
+            tickIndex: tick,
+          });
+          actions += 1;
+        }
+      } else if (ambition > 0.7 && rnd() < 0.35) {
+        const goals = await db
+          .select()
+          .from(npcAgentGoals)
+          .where(
+            and(
+              eq(npcAgentGoals.politicianId, agent.politicianId),
+              eq(npcAgentGoals.status, "active"),
+              eq(npcAgentGoals.goalType, "seek_office"),
+            ),
+          )
+          .limit(1);
+        if (!goals[0]) {
+          await db.insert(npcAgentGoals).values({
+            politicianId: agent.politicianId,
+            goalType: "seek_office",
+            status: "active",
+            horizon: "near",
+            priority: String(0.7),
+          });
+          await db.insert(npcAgentDecisionLog).values({
+            politicianId: agent.politicianId,
+            decisionType: "goal_review",
+            choice: "add_seek_office",
+            gameDate: ws.gameDate,
+            tickIndex: tick,
+          });
+          actions += 1;
+        }
       }
     }
 
     // Compatibility-based endorsement (party colleagues + humans)
-    if (rnd() < 0.18 && Number(agent.partyLoyalty) > 0.4) {
+    if (
+      autonomyAllows(autonomy, "relationships") &&
+      rnd() < 0.18 &&
+      partyLoyalty > 0.4
+    ) {
       const mem = await db
         .select({ partyId: partyMemberships.partyId })
         .from(partyMemberships)
@@ -457,7 +544,7 @@ export async function runMonthlyNpcAgentPass(db: Database) {
         const targetId = await pickEndorsementTarget(
           db,
           agent.politicianId,
-          ideology,
+          resolvedIdeo,
           mem[0].partyId,
           rnd,
         );
@@ -480,7 +567,8 @@ export async function runMonthlyNpcAgentPass(db: Database) {
               context: "general",
               statement: null,
             });
-            await bumpNpcRelationship(db, agent.politicianId, targetId, 0.15, 0.05);
+            const d = INTERACTION_DELTAS.endorsement_given;
+            await bumpNpcRelationship(db, agent.politicianId, targetId, d.affinity, d.trust);
             await recordNpcMemory(db, {
               politicianId: agent.politicianId,
               kind: "endorsement",
@@ -518,7 +606,7 @@ export async function runMonthlyNpcAgentPass(db: Database) {
     }
 
     // Sparse legislative sponsorship interest when seek_office / influence goals active
-    if (rnd() < 0.1) {
+    if (autonomyAllows(autonomy, "legislative") && rnd() < 0.1) {
       const goals = await db
         .select()
         .from(npcAgentGoals)
@@ -573,7 +661,224 @@ export async function runMonthlyNpcAgentPass(db: Database) {
     reviewed += 1;
   }
 
-  return { reviewed, actions, pool: allAgents.length, batch: agents.length };
+  let filings = { attempted: 0, filed: 0 };
+  if (autonomyAllows(autonomy, "campaign")) {
+    filings = await attemptNpcCareerFilings(db, { tick, gameDate: ws.gameDate, cap: 16 });
+    actions += filings.filed;
+  }
+
+  return {
+    reviewed,
+    actions,
+    pool: allAgents.length,
+    batch: agents.length,
+    filings,
+    autonomyLevel: autonomy.level,
+    schedule: scheduled.diagnostics,
+  };
+}
+
+/**
+ * NPCs with active seek_office / seek_presidency goals file into open windows
+ * when campaign autonomy is enabled. Never touches human-owned politicians.
+ */
+export async function attemptNpcCareerFilings(
+  db: Database,
+  opts: { tick: number; gameDate: string; cap?: number },
+): Promise<{ attempted: number; filed: number }> {
+  const cap = opts.cap ?? 16;
+  const { assertNotPausedForCompetitiveAction } = await import("./pause-action-gate");
+  const pauseGate = await assertNotPausedForCompetitiveAction(db, "file_candidacy");
+  if (!pauseGate.ok) return { attempted: 0, filed: 0 };
+
+  const [wsRow] = await db.select({ metadata: worldState.metadata }).from(worldState).limit(1);
+  const now = resolveSimulationNow(wsRow?.metadata);
+
+  const openWindows = await db
+    .select({
+      electionId: electionWindows.electionId,
+      constituencyId: elections.constituencyId,
+      electionType: elections.electionType,
+      filingOpensAt: electionWindows.filingOpensAt,
+      filingClosesAt: electionWindows.filingClosesAt,
+    })
+    .from(electionWindows)
+    .innerJoin(elections, eq(elections.id, electionWindows.electionId))
+    .where(
+      and(
+        isNull(elections.resolvedAt),
+        lte(electionWindows.filingOpensAt, now),
+        gt(electionWindows.filingClosesAt, now),
+      ),
+    )
+    .limit(80);
+
+  if (!openWindows.length) return { attempted: 0, filed: 0 };
+
+  const seekersRaw = await db
+    .select({
+      politicianId: npcAgentGoals.politicianId,
+      goalType: npcAgentGoals.goalType,
+      homeConstituencyId: politicians.homeConstituencyId,
+      ambition: npcAgentProfiles.ambition,
+      partyLoyalty: npcAgentProfiles.partyLoyalty,
+    })
+    .from(npcAgentGoals)
+    .innerJoin(politicians, eq(politicians.id, npcAgentGoals.politicianId))
+    .leftJoin(npcAgentProfiles, eq(npcAgentProfiles.politicianId, politicians.id))
+    .where(
+      and(
+        eq(npcAgentGoals.status, "active"),
+        inArray(npcAgentGoals.goalType, [
+          "seek_office",
+          "seek_assembly",
+          "seek_presidency",
+          "seek_party_leadership",
+          "seek_ministry",
+        ]),
+        eq(politicians.isNpc, true),
+        eq(politicians.activityStatus, "active"),
+      ),
+    )
+    .limit(120);
+
+  // Standing recognition feeds placement strength (not a universal power score).
+  const { politicianPoliticalStanding } = await import("../schema");
+  const { standingRecognitionScore } = await import("@lorsain/sim-core");
+  const standingByPol = new Map<string, number>();
+  for (const s of seekersRaw) {
+    const [row] = await db
+      .select()
+      .from(politicianPoliticalStanding)
+      .where(eq(politicianPoliticalStanding.politicianId, s.politicianId))
+      .limit(1);
+    if (row) {
+      standingByPol.set(
+        s.politicianId,
+        standingRecognitionScore({
+          publicRecognition: Number(row.publicRecognition),
+          constituencyFamiliarity: Number(row.constituencyFamiliarity),
+          partyInfluence: Number(row.partyInfluence),
+        }),
+      );
+    }
+  }
+
+  // Strongest NPCs file first (AHD candidatePlacement ordering)
+  const seekers = [...seekersRaw].sort((a, b) =>
+    compareStrongestFirst(
+      {
+        politicianId: a.politicianId,
+        ambition: Number(a.ambition ?? 0.5),
+        partyLoyalty: Number(a.partyLoyalty ?? 0.5),
+        recognition: standingByPol.get(a.politicianId) ?? 0.2,
+      },
+      {
+        politicianId: b.politicianId,
+        ambition: Number(b.ambition ?? 0.5),
+        partyLoyalty: Number(b.partyLoyalty ?? 0.5),
+        recognition: standingByPol.get(b.politicianId) ?? 0.2,
+      },
+    ),
+  );
+
+  let attempted = 0;
+  let filed = 0;
+  const { rebuildElectionElectorate } = await import("./electorate-rebuild");
+
+  const meta =
+    wsRow?.metadata && typeof wsRow.metadata === "object"
+      ? (wsRow.metadata as Record<string, unknown>)
+      : {};
+  const partyPriorityMap =
+    meta.partyElectoralPriorities && typeof meta.partyElectoralPriorities === "object"
+      ? (meta.partyElectoralPriorities as Record<
+          string,
+          { priorities?: Array<{ constituencyId: string; weight: number }> }
+        >)
+      : {};
+
+  for (const seeker of seekers) {
+    if (filed >= cap) break;
+    const memEarly = await db
+      .select({ partyId: partyMemberships.partyId })
+      .from(partyMemberships)
+      .where(
+        and(
+          eq(partyMemberships.politicianId, seeker.politicianId),
+          isNull(partyMemberships.leftAt),
+        ),
+      )
+      .limit(1);
+    const priorityWeights = new Map<string, number>();
+    const partyPri = memEarly[0]?.partyId ? partyPriorityMap[memEarly[0].partyId] : null;
+    if (partyPri?.priorities) {
+      for (const p of partyPri.priorities) {
+        if (p?.constituencyId) priorityWeights.set(p.constituencyId, Number(p.weight) || 0);
+      }
+    }
+
+    const targets = openWindows
+      .filter((w) =>
+        electoralTargetFitsGoal({
+          goalType: seeker.goalType,
+          electionType: w.electionType,
+          constituencyId: w.constituencyId,
+          homeConstituencyId: seeker.homeConstituencyId,
+        }),
+      )
+      .sort((a, b) => {
+        const wa = a.constituencyId ? (priorityWeights.get(a.constituencyId) ?? 0) : 0;
+        const wb = b.constituencyId ? (priorityWeights.get(b.constituencyId) ?? 0) : 0;
+        if (wb !== wa) return wb - wa;
+        // Prefer home seat when weights tie
+        const ha = a.constituencyId === seeker.homeConstituencyId ? 1 : 0;
+        const hb = b.constituencyId === seeker.homeConstituencyId ? 1 : 0;
+        return hb - ha;
+      });
+    for (const t of targets) {
+      if (filed >= cap) break;
+      attempted += 1;
+      const existing = await db
+        .select({ id: candidacies.id })
+        .from(candidacies)
+        .where(
+          and(
+            eq(candidacies.electionId, t.electionId),
+            eq(candidacies.politicianId, seeker.politicianId),
+            isNull(candidacies.withdrewAt),
+          ),
+        )
+        .limit(1);
+      if (existing[0]) continue;
+
+      const mem = memEarly;
+
+      await db.insert(candidacies).values({
+        electionId: t.electionId,
+        politicianId: seeker.politicianId,
+        partyId: mem[0]?.partyId ?? null,
+      });
+      await rebuildElectionElectorate(db, t.electionId);
+      await db.insert(npcAgentDecisionLog).values({
+        politicianId: seeker.politicianId,
+        decisionType: "career_filing",
+        subjectRef: t.electionId,
+        choice: seeker.goalType,
+        gameDate: opts.gameDate,
+        tickIndex: opts.tick,
+      });
+      await db.insert(auditLog).values({
+        eventType: "npc.career_filing",
+        targetEntity: "election",
+        targetId: t.electionId,
+        payload: { politicianId: seeker.politicianId, goalType: seeker.goalType },
+      });
+      filed += 1;
+    }
+  }
+
+  return { attempted, filed };
 }
 
 export async function npcAgentStats(db: Database) {

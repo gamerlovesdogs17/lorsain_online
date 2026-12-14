@@ -83,7 +83,9 @@ export async function resolveElectionAuthoritative(
   }
 
   const leaseMs = opts.leaseMs ?? DEFAULT_LEASE_MS;
-  const now = new Date();
+  const [wsClock] = await db.select({ metadata: worldState.metadata }).from(worldState).limit(1);
+  const { resolveSimulationNow } = await import("@lorsain/sim-core");
+  const now = resolveSimulationNow(wsClock?.metadata);
 
   const el = await db.select().from(elections).where(eq(elections.id, electionId)).limit(1);
   const election = el[0];

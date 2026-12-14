@@ -19,7 +19,9 @@ import {
   getSittingPresidentId,
 } from "@/lib/executive";
 import { getDb } from "@/lib/db";
+import { worldState } from "@lorsain/db/schema";
 import { getWorldTiming } from "@lorsain/db/services/world-timing";
+import { GovernmentOppositionDesk } from "@/components/politics/GovernmentOppositionDesk";
 
 export const dynamic = "force-dynamic";
 
@@ -55,6 +57,25 @@ export default async function CabinetPage() {
       label: `${s.portfolioName}  -  ${s.appointment!.fullName}`,
     }));
 
+  const db = getDb();
+  const [ws] = await db.select({ metadata: worldState.metadata }).from(worldState).limit(1);
+  const meta =
+    ws?.metadata && typeof ws.metadata === "object"
+      ? (ws.metadata as Record<string, unknown>)
+      : {};
+  const govAgenda =
+    meta.governingAgenda && typeof meta.governingAgenda === "object"
+      ? (meta.governingAgenda as {
+          items?: Array<{ domain: string; direction: string; priority: number }>;
+        })
+      : null;
+  const oppAgenda =
+    meta.oppositionAgenda && typeof meta.oppositionAgenda === "object"
+      ? (meta.oppositionAgenda as {
+          items?: Array<{ domain: string; direction: string; priority: number }>;
+        })
+      : null;
+
   const filledSeats = roster.filter((s) => s.appointment);
   const cabinetByParty = new Map<
     string,
@@ -75,34 +96,38 @@ export default async function CabinetPage() {
 
   return (
     <GameShell gameDateLabel={gameDateLabel} player={shellPlayer}>
-      <div className="lo-inst-banner">
+      <div className="lo-inst-banner lo-cabinet-hero" data-institution="executive">
         <div>
           <p className="lo-eyebrow">Office of the President</p>
           <h1>The Cabinet</h1>
           <p className="lo-page-sub" style={{ margin: 0 }}>
-            Live ministerial appointments across the executive.
+            {roster.filter((s) => s.appointment).length} of {roster.length} portfolios filled
+            {roster.some((s) => !s.appointment) ? " · vacancies open to appointment" : ""} ·
+            government programme below.
+          </p>
+          <p className="lo-muted" style={{ margin: "8px 0 0", maxWidth: "62ch" }}>
+            The President appoints and dismisses ministers. Censure may vacate a portfolio without
+            falling the presidency.
           </p>
         </div>
-      </div>
-      <div className="lo-page-title">
-        <p className="lo-eyebrow">
-          <Link href="/executive">Office of the President</Link>
-        </p>
-        <h1 className="sr-only">The Cabinet</h1>
-        <p className="lo-page-sub">
-          Live ministerial appointments. The President appoints and dismisses ministers directly.
-          Individual censure may vacate a single portfolio; it does not fall the presidency.
-        </p>
+        <div className="lo-inst-banner-meta">
+          <Link href="/executive" className="lo-btn lo-btn-ghost lo-btn-compact">
+            Executive overview
+          </Link>
+          <Link href="/executive/programme" className="lo-btn lo-btn-ghost lo-btn-compact">
+            Programme
+          </Link>
+        </div>
       </div>
       <ExecutiveSubnav current="cabinet" />
 
-      <p className="lo-muted" style={{ marginTop: 0 }}>
-        {roster.filter((s) => s.appointment).length} of {roster.length} portfolios filled
-        {roster.some((s) => !s.appointment)
-          ? " · Vacancies may be filled by presidential appointment"
-          : ""}
-        .
-      </p>
+      <GovernmentOppositionDesk
+        governmentLabel={`Government · ${(typeof meta.governingPartyShort === "string" && meta.governingPartyShort) || "—"}`}
+        oppositionLabel={`Opposition · ${(typeof meta.oppositionPartyShort === "string" && meta.oppositionPartyShort) || (typeof meta.oppositionPartyName === "string" && meta.oppositionPartyName) || "—"}`}
+        governmentItems={Array.isArray(govAgenda?.items) ? govAgenda!.items! : []}
+        oppositionItems={Array.isArray(oppAgenda?.items) ? oppAgenda!.items! : []}
+        sourceNote="Cabinet coordinates to the governing programme; opposition priorities are visible for political context."
+      />
 
       <section className="lo-card" style={{ marginBottom: 16 }}>
         <h2 style={{ fontSize: "1.05rem", marginTop: 0 }}>Cabinet by party</h2>

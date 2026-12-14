@@ -16,6 +16,8 @@ const Body = z.object({
     "endorse_peer",
     "regional_tour",
   ]),
+  geoScope: z.enum(["home", "regional", "broad"]).optional(),
+  blocArchetype: z.string().max(80).optional(),
   idempotencyKey: z.string().uuid().optional(),
 });
 
@@ -38,6 +40,8 @@ export async function POST(request: Request, { params }: Params) {
     electionId: id,
     politicianId: me.id,
     action: parsed.data.action,
+    geoScope: parsed.data.geoScope,
+    blocArchetype: parsed.data.blocArchetype,
     idempotencyKey: parsed.data.idempotencyKey ?? randomUUID(),
   });
 

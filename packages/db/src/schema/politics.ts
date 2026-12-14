@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import {
   boolean,
   index,
@@ -35,8 +36,61 @@ export const politicalEndorsements = pgTable(
   (t) => [
     index("endorsements_to_idx").on(t.toPoliticianId),
     index("endorsements_from_idx").on(t.fromPoliticianId),
+    // One active endorsement per (from, to, context) — withdrawn rows may re-endorse later
+    uniqueIndex("endorsements_active_pair_ctx_uidx")
+      .on(t.fromPoliticianId, t.toPoliticianId, t.context)
+      .where(sql`${t.withdrawnAt} is null`),
   ],
 );
+
+/**
+ * Persistent political commitments (legislative support, leadership, campaign, etc.).
+ * Distinct from informal affinity and from completed endorsements.
+ */
+export const politicalCommitments = pgTable(
+  "political_commitments",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    fromPoliticianId: uuid("from_politician_id")
+      .notNull()
+      .references(() => politicians.id, { onDelete: "cascade" }),
+    toPoliticianId: uuid("to_politician_id")
+      .notNull()
+      .references(() => politicians.id, { onDelete: "cascade" }),
+    /** legislative | leadership | campaign | organizational | policy */
+    context: text("context").notNull(),
+    /** informal_interest | likely_support | explicit | fulfilled | withdrawn */
+    status: text("status").notNull().default("explicit"),
+    subjectRef: text("subject_ref"),
+    electionId: uuid("election_id").references(() => elections.id, { onDelete: "set null" }),
+    billId: uuid("bill_id"),
+    note: text("note"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }),
+    withdrawnAt: timestamp("withdrawn_at", { withTimezone: true }),
+  },
+  (t) => [
+    index("commitments_from_idx").on(t.fromPoliticianId),
+    index("commitments_to_idx").on(t.toPoliticianId),
+    uniqueIndex("commitments_active_pair_ctx_uidx")
+      .on(t.fromPoliticianId, t.toPoliticianId, t.context)
+      .where(sql`${t.withdrawnAt} is null`),
+  ],
+);
+
+/**
+ * Persistent political standing for humans and NPCs.
+ * Soft-capped metrics used by career/placement and unelected gameplay.
+ */
+export const politicianPoliticalStanding = pgTable("politician_political_standing", {
+  politicianId: uuid("politician_id")
+    .primaryKey()
+    .references(() => politicians.id, { onDelete: "cascade" }),
+  publicRecognition: numeric("public_recognition").notNull().default("0.12"),
+  constituencyFamiliarity: numeric("constituency_familiarity").notNull().default("0.15"),
+  partyInfluence: numeric("party_influence").notNull().default("0.1"),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
 
 /** Public political alliances declared by humans. */
 export const politicalAlliances = pgTable(
@@ -238,6 +292,46 @@ export const campaignActionLog = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("campaign_log_election_idx").on(t.electionId)],
+);
+
+/** Per-race campaign funds / volunteers — soft-capped, consumed by ads / boosts outreach. */
+export const campaignResources = pgTable(
+  "campaign_resources",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    electionId: uuid("election_id")
+      .notNull()
+      .references(() => elections.id, { onDelete: "cascade" }),
+    politicianId: uuid("politician_id")
+      .notNull()
+      .references(() => politicians.id, { onDelete: "cascade" }),
+    funds: numeric("funds").notNull().default("0"),
+    volunteers: numeric("volunteers").notNull().default("0"),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("campaign_resources_uidx").on(t.electionId, t.politicianId)],
+);
+
+/**
+ * Interest-group endorsements / refusals (Phase 9 ecosystem).
+ * group_id is a catalogue key (ig_*), not a FK table.
+ */
+export const interestGroupEndorsements = pgTable(
+  "interest_group_endorsements",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    groupId: text("group_id").notNull(),
+    politicianId: uuid("politician_id")
+      .notNull()
+      .references(() => politicians.id, { onDelete: "cascade" }),
+    electionId: uuid("election_id").references(() => elections.id, { onDelete: "set null" }),
+    status: text("status").notNull().default("endorsed"),
+    alignment: numeric("alignment").notNull().default("0"),
+    reason: text("reason"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    withdrawnAt: timestamp("withdrawn_at", { withTimezone: true }),
+  },
+  (t) => [index("ig_endorsements_pol_idx").on(t.politicianId)],
 );
 
 /** Extend election lifecycle fields via side table for filing/campaign/vote windows. */

@@ -9,12 +9,15 @@ import { AdminWorldTiming } from "@/components/admin/AdminWorldTiming";
 import { AdminOpsOverview } from "@/components/admin/AdminOpsOverview";
 import { AdminPartyBranding } from "@/components/admin/AdminPartyBranding";
 import { AdminUxSettings } from "@/components/admin/AdminUxSettings";
+import { AdminNpcAutonomy } from "@/components/admin/AdminNpcAutonomy";
 import { getCurrentAccount } from "@/lib/auth-session";
 import { getDb } from "@/lib/db";
 import { isAdminRole, isBootstrapUsername, loadAdminDashboard } from "@lorsain/db/services/admin";
 import { getAdminPath } from "@/lib/admin-path";
 import { getLiveGameDateLabel } from "@/lib/live-world";
 import { getShellPlayer } from "@/lib/owned-politician";
+import { npcAutonomyFromWorldMeta } from "@lorsain/sim-core";
+import { worldState } from "@lorsain/db/schema";
 
 export const dynamic = "force-dynamic";
 export const metadata = {
@@ -52,12 +55,15 @@ export default async function AdminPage() {
     );
   }
 
-  const data = await loadAdminDashboard(getDb(), {
+  const db = getDb();
+  const data = await loadAdminDashboard(db, {
     id: account.id,
     username: account.username,
     role: account.role,
   });
   const pop = data.population;
+  const [wsMeta] = await db.select({ metadata: worldState.metadata }).from(worldState).limit(1);
+  const npcAutonomy = npcAutonomyFromWorldMeta(wsMeta?.metadata);
 
   return (
     <GameShell gameDateLabel={gameDateLabel} player={shellPlayer}>
@@ -101,6 +107,7 @@ export default async function AdminPage() {
       <nav className="lo-admin-nav" aria-label="Admin sections">
         <a href="#ops">Operations</a>
         <a href="#world-timing">World timing</a>
+        <a href="#npc-autonomy">NPC autonomy</a>
         <a href="#ux-settings">UX settings</a>
         <a href="#party-branding">Party branding</a>
         <a href="#population">Population</a>
@@ -119,6 +126,11 @@ export default async function AdminPage() {
       <section className="lo-admin-section" id="world-timing">
         <h2>World timing and registration</h2>
         <AdminWorldTiming />
+      </section>
+
+      <section className="lo-admin-section" id="npc-autonomy">
+        <h2>NPC autonomy</h2>
+        <AdminNpcAutonomy initialLevel={npcAutonomy.level} />
       </section>
 
       <section className="lo-admin-section" id="ux-settings">

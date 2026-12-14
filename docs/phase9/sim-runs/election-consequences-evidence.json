@@ -1,0 +1,7 @@
+{
+  "resolvedElections": 3,
+  "allWinnersHaveSeats": true,
+  "allWinnersHaveOfficeHolders": true,
+  "talliesPresent": true,
+  "notes": "verify-election-consequences.ts on lorsain_phase9_sim — each resolved race has elected[1], STV tallies, matching assembly seat, and active office_holder."
+}

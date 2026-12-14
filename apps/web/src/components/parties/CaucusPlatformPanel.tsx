@@ -74,7 +74,7 @@ export function CaucusPlatformPanel({
         }
         return Array.from(byId.values());
       });
-      setMsg("Caucus platform updated (organizational — does not alter simulation scoring).");
+      setMsg("Caucus platform updated — soft-biases affiliated NPC legislators on matching issues.");
       return { ok: true as const };
     },
     [factionId],

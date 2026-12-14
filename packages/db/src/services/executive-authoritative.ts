@@ -1177,6 +1177,11 @@ export async function npcIntroducePriorityBill(
     title?: string;
     summary?: string;
     /**
+     * Which published programme to bias selection toward.
+     * Opposition uses counter-agenda issues — not automatic anti-government votes.
+     */
+    agendaSource?: "government" | "opposition" | "auto";
+    /**
      * Scripted / integrity-only: skip stochastic propensity refusal.
      * Ordinary worker autonomy must omit this (and never pass it from public APIs).
      */
@@ -1204,16 +1209,12 @@ export async function npcIntroducePriorityBill(
     pol.npcTraits && typeof pol.npcTraits === "object"
       ? (pol.npcTraits as Record<string, unknown>)
       : {};
-  const ideology =
-    traits.ideology && typeof traits.ideology === "object"
-      ? (traits.ideology as Record<string, number>)
-      : {
-          economic: Number(traits.economic ?? 0),
-          social: Number(traits.social ?? 0),
-          authority: Number(traits.authority ?? 0),
-          globalism: Number(traits.globalism ?? 0),
-          environment: Number(traits.environment ?? 0),
-        };
+  const { resolvePoliticianIdeology, legislativeIdeologyAxes } = await import(
+    "./ideology-resolution"
+  );
+  const resolvedIdeo = await resolvePoliticianIdeology(db, opts.politicianId);
+  // Authoritative axes only — never invent unset dimensions as 0
+  const ideology = legislativeIdeologyAxes(resolvedIdeo) as Record<string, number>;
   const ambition = Number(traits.ambition ?? (traits.traits as { ambition?: number } | undefined)?.ambition ?? 0.5);
   const legislationSkill = Number(
     traits.legislationSkill ??
@@ -1269,9 +1270,6 @@ export async function npcIntroducePriorityBill(
     .from(npcAgentProfiles)
     .where(eq(npcAgentProfiles.politicianId, opts.politicianId))
     .limit(1);
-  if (agentProfile?.ideology && typeof agentProfile.ideology === "object") {
-    Object.assign(ideology, agentProfile.ideology as Record<string, number>);
-  }
   const agentGoals = await db
     .select({ goalType: npcAgentGoals.goalType })
     .from(npcAgentGoals)
@@ -1286,6 +1284,22 @@ export async function npcIntroducePriorityBill(
     .limit(12);
   const memoryValence = recentMem.reduce((s, r) => s + Number(r.valence), 0);
 
+  const source = opts.agendaSource ?? "auto";
+  const govIssues = Array.isArray(meta.governingAgendaIssues)
+    ? (meta.governingAgendaIssues as string[])
+    : [];
+  const oppIssues = Array.isArray(meta.oppositionAgendaIssues)
+    ? (meta.oppositionAgendaIssues as string[])
+    : [];
+  const priorityIssues =
+    source === "opposition"
+      ? oppIssues
+      : source === "government"
+        ? govIssues
+        : govIssues.length
+          ? govIssues
+          : oppIssues;
+
   const pick = chooseNpcIntroduce({
     politicianId: opts.politicianId,
     ideology,
@@ -1293,16 +1307,14 @@ export async function npcIntroducePriorityBill(
     legislationSkill,
     issueSalience,
     partyPlatformIssueIds: membership[0]?.short ? [`PARTY_${membership[0].short}`] : [],
-    governingAgendaIssueIds: Array.isArray(meta.governingAgendaIssues)
-      ? (meta.governingAgendaIssues as string[])
-      : [],
+    governingAgendaIssueIds: priorityIssues,
     currentProvisionOptions,
     openProvisionIds,
     openTitleKeys,
     activeBillCount: openBills.length,
     // Autonomous NPC docket throttle — keep modest so player bills are not crowded out.
     maxActiveBills: 10,
-    seed: `${ws?.id ?? "world"}:${ws?.tickIndex ?? 0}`,
+    seed: `${ws?.id ?? "world"}:${ws?.tickIndex ?? 0}:${source}`,
     goals: agentGoals.map((g) => g.goalType),
     memoryValence,
     forceProposal: opts.forceProposal === true,
@@ -1331,6 +1343,7 @@ export async function npcIntroducePriorityBill(
       provenance: "npc_catalogue",
       npcIntroduced: true,
       selection: "policy_driven",
+      agendaSource: source,
     },
   });
 }

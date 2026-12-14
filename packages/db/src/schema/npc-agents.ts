@@ -106,3 +106,21 @@ export const npcAgentDecisionLog = pgTable(
   },
   (t) => [index("npc_decision_pol_idx").on(t.politicianId)],
 );
+
+/**
+ * Claim-before-act watermarks for per-tick NPC decision kinds.
+ * Compare-and-set on lastCompletedCycle prevents double-fire after restarts.
+ */
+export const npcDecisionWatermarks = pgTable(
+  "npc_decision_watermarks",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    politicianId: uuid("politician_id")
+      .notNull()
+      .references(() => politicians.id, { onDelete: "cascade" }),
+    kind: text("kind").notNull(),
+    lastCompletedCycle: integer("last_completed_cycle").notNull().default(-1),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("npc_decision_wm_uidx").on(t.politicianId, t.kind)],
+);

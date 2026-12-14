@@ -6,6 +6,8 @@ import { GameShell } from "@/components/shell/GameShell";
 import { InstitutionalSubnav } from "@/components/shell/InstitutionalSubnav";
 import { ASSEMBLY_SUBNAV } from "@/components/shell/nav-config";
 import { Hemicycle } from "@/components/assembly/Hemicycle";
+import { LegislativeFloorDesk } from "@/components/assembly/LegislativeFloorDesk";
+import { GovernmentOppositionDesk } from "@/components/politics/GovernmentOppositionDesk";
 import { SeatCompositionBar } from "@/components/viz/SeatCompositionBar";
 import { PoliticianIdentity } from "@/components/ui/PoliticianIdentity";
 import { initialsFromName } from "@/lib/slug";
@@ -42,6 +44,10 @@ type Snapshot = {
   } | null;
   openVotes: number;
   bills: { id: string; shortCode: string; title: string; statusLabel: string }[];
+  governmentLabel?: string;
+  oppositionLabel?: string;
+  governmentItems?: Array<{ domain: string; direction: string; priority: number }>;
+  oppositionItems?: Array<{ domain: string; direction: string; priority: number }>;
 };
 
 type MemberRow = {
@@ -132,7 +138,6 @@ export default function AssemblyPage() {
     );
   }
 
-  const largest = snap.parties[0];
   const selected = snap.parties.find((p) => p.short === selectedParty) ?? null;
   const pageCount = Math.max(1, Math.ceil(total / pageSize));
 
@@ -150,6 +155,70 @@ export default function AssemblyPage() {
       </div>
 
       <InstitutionalSubnav items={ASSEMBLY_SUBNAV} label="Assembly sections" />
+
+      <LegislativeFloorDesk
+        openVotes={snap.openVotes}
+        governmentHint={snap.governmentItems?.[0]?.domain ?? null}
+        oppositionHint={snap.oppositionItems?.[0]?.domain ?? null}
+        occupiedSeats={snap.occupiedSeats}
+        totalSeats={snap.totalSeats}
+        majorityThreshold={snap.majorityThreshold}
+        bills={snap.bills.map((b) => ({
+          id: b.id,
+          shortCode: b.shortCode,
+          title: b.title,
+          stage: statusLabel(b.statusLabel),
+          href: `/assembly/bills/${b.id}`,
+        }))}
+        chamberViz={
+          hemicycleParties.length > 0 ? (
+            <div className="lo-floor-chamber">
+              <p className="lo-eyebrow">Chamber</p>
+              <div className="lo-hemicycle-container">
+                <Hemicycle
+                  parties={hemicycleParties}
+                  onSelectParty={(id) => setSelectedParty(id)}
+                />
+              </div>
+              <div className="lo-stage-legend">
+                {snap.parties.map((p) => (
+                  <button
+                    key={p.canonId}
+                    type="button"
+                    className="lo-legend-item"
+                    style={{
+                      opacity: selectedParty && selectedParty !== p.short ? 0.45 : 1,
+                      cursor: "pointer",
+                      background: "transparent",
+                      border: "none",
+                      color: "inherit",
+                    }}
+                    onClick={() =>
+                      setSelectedParty(selectedParty === p.short ? null : p.short)
+                    }
+                  >
+                    <span className="lo-party-dot" style={{ background: p.color }} />
+                    {p.short} <strong>{p.seats}</strong>
+                  </button>
+                ))}
+              </div>
+              {selected ? (
+                <p className="lo-stage-note">
+                  Highlighted: {selected.name} ({selected.seats} seats)
+                </p>
+              ) : null}
+            </div>
+          ) : null
+        }
+      />
+
+      <GovernmentOppositionDesk
+        governmentLabel={`Government · ${snap.governmentLabel ?? "—"}`}
+        oppositionLabel={`Opposition · ${snap.oppositionLabel ?? "—"}`}
+        governmentItems={snap.governmentItems ?? []}
+        oppositionItems={snap.oppositionItems ?? []}
+        sourceNote="Published programmes that bias NPC legislative behaviour — not hidden vote tallies."
+      />
 
       <section className="lo-card lo-assembly-leadership" style={{ marginBottom: 16 }}>
         <h2 style={{ fontSize: "1.05rem", marginBottom: 12 }}>Chamber leadership</h2>
@@ -221,90 +290,6 @@ export default function AssemblyPage() {
           />
         </section>
       ) : null}
-
-      <div className="lo-assembly-layout">
-        <aside className="lo-assembly-side" style={{ order: 0 }}>
-          <section className="lo-agenda-panel">
-            <h2 className="lo-agenda-heading">Legislative business</h2>
-            <p className="lo-agenda-panel-lead">
-              Open floor votes: <strong>{snap.openVotes}</strong>
-            </p>
-            <div className="lo-agenda-actions">
-              <Link href="/assembly/bills" className="lo-btn lo-btn-primary">
-                Bill catalogue
-              </Link>
-              <Link href="/laws" className="lo-btn lo-btn-ghost">
-                Legislative archive
-              </Link>
-              <Link href="/assembly/bills/new" className="lo-btn lo-btn-ghost">
-                Draft a bill
-              </Link>
-            </div>
-            <ul className="lo-agenda-list" style={{ marginTop: 12 }}>
-              {snap.bills.map((b) => (
-                <li key={b.id} className="lo-agenda-item">
-                  <span className="lo-agenda-kind">{statusLabel(b.statusLabel)}</span>
-                  <Link href={`/assembly/bills/${b.id}`} className="lo-agenda-title">
-                    {b.title}
-                  </Link>
-                  <span className="lo-agenda-detail">{b.shortCode}</span>
-                </li>
-              ))}
-              {snap.bills.length === 0 ? (
-                <li className="lo-agenda-empty">No bills on the order paper.</li>
-              ) : null}
-            </ul>
-          </section>
-        </aside>
-
-        <div className="lo-stage">
-          <div className="lo-stage-header">
-            <span>Chamber overview</span>
-            <span>{snap.gameDateLabel}</span>
-          </div>
-          <p className="lo-stage-note" style={{ marginTop: 0 }}>
-            {snap.occupiedSeats}/{snap.totalSeats} seated · Majority {snap.majorityThreshold}
-            {snap.vacantSeats > 0 ? ` · ${snap.vacantSeats} vacant` : ""}
-            {largest
-              ? ` · Largest: ${largest.short} (${largest.seats})${
-                  largest.seats >= snap.majorityThreshold ? ", majority" : ""
-                }`
-              : ""}
-          </p>
-          {hemicycleParties.length > 0 ? (
-            <div className="lo-hemicycle-container">
-              <Hemicycle parties={hemicycleParties} onSelectParty={(id) => setSelectedParty(id)} />
-            </div>
-          ) : (
-            <p className="lo-stage-note">Assembly seats are not available yet.</p>
-          )}
-          <div className="lo-stage-legend">
-            {snap.parties.map((p) => (
-              <button
-                key={p.canonId}
-                type="button"
-                className="lo-legend-item"
-                style={{
-                  opacity: selectedParty && selectedParty !== p.short ? 0.45 : 1,
-                  cursor: "pointer",
-                  background: "transparent",
-                  border: "none",
-                  color: "inherit",
-                }}
-                onClick={() => setSelectedParty(selectedParty === p.short ? null : p.short)}
-              >
-                <span className="lo-party-dot" style={{ background: p.color }} />
-                {p.short} <strong>{p.seats}</strong>
-              </button>
-            ))}
-          </div>
-          {selected ? (
-            <p className="lo-stage-note">
-              Highlighted: {selected.name} ({selected.seats} seats)
-            </p>
-          ) : null}
-        </div>
-      </div>
 
       <section className="lo-card" style={{ marginTop: 18 }} id="membership">
         <h2 style={{ fontSize: "1.05rem", marginBottom: 8 }}>Membership directory</h2>

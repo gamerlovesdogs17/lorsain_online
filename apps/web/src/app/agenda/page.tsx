@@ -20,7 +20,15 @@ import {
   politicians,
   worldState,
 } from "@lorsain/db/schema";
-import { formatGameDate, daysBetween } from "@lorsain/sim-core";
+import {
+  formatGameDate,
+  daysBetween,
+  ORGANIZING_ACTIONS,
+  standingRecognitionScore,
+  INTEREST_GROUPS,
+} from "@lorsain/sim-core";
+import { getPoliticalStanding } from "@lorsain/db/services/political-organizing-authoritative";
+import { listInterestGroupEndorsements } from "@lorsain/db/services/interest-group-runtime-authoritative";
 import {
   NEXT_ASSEMBLY_ELECTION,
   NEXT_PRESIDENTIAL_ELECTION,
@@ -38,6 +46,19 @@ import { FirstStepsChecklist } from "@/components/onboarding/FirstStepsChecklist
 import { HelpTip } from "@/components/onboarding/HelpTip";
 import { RecentAndBookmarks } from "@/components/qol/RecentAndBookmarks";
 import { getPublicWorldStatus } from "@/lib/world-status";
+import { ensureActionAllowance } from "@/lib/elections";
+import {
+  engagementOpportunities,
+  resolveAgendaRole,
+  roleLabel,
+} from "@/lib/agenda-engagement";
+import {
+  AgendaDueItem,
+  agendaUrgencyFromFlags,
+} from "@/components/agenda/AgendaDueItem";
+import { PoliticalDesk } from "@/components/agenda/PoliticalDesk";
+import { OrganizingPanel } from "@/components/agenda/OrganizingPanel";
+import { InterestGroupsPanel } from "@/components/agenda/InterestGroupsPanel";
 
 export const dynamic = "force-dynamic";
 
@@ -407,41 +428,91 @@ export default async function AgendaPage() {
 
   const decisions = items.filter((i) => i.urgent);
   const rest = items.filter((i) => !i.urgent);
-  const roleHints: string[] = [];
+  let actionsRemaining: number | null = null;
+  let actionsGranted: number | null = null;
+  if (owned) {
+    try {
+      const allowance = await ensureActionAllowance(owned.id);
+      actionsGranted = allowance.granted;
+      actionsRemaining = Math.max(0, allowance.granted - allowance.spent);
+    } catch {
+      actionsRemaining = null;
+    }
+  }
+
+  const agendaRole = resolveAgendaRole({
+    hasPolitician: Boolean(owned),
+    hasSeat: Boolean(seatLabel),
+    isPresident: Boolean(executiveBlock?.office.isPresident),
+    isMinister: Boolean(executiveBlock?.office.minister),
+    hasActiveCandidacy: myCandidacies.length > 0,
+  });
+  const roleHints: string[] = [roleLabel(agendaRole)];
   if (executiveBlock?.office.isPresident) roleHints.push("President");
   else if (executiveBlock?.office.minister) roleHints.push(executiveBlock.office.minister.portfolioName);
   if (seatLabel) roleHints.push(`Assembly · ${seatLabel}`);
   if (partyName) roleHints.push(partyName);
-  if (!owned) roleHints.push("No politician yet");
-  else if (!seatLabel && !executiveBlock) roleHints.push("Unelected politician");
+
+  const opportunities = engagementOpportunities({
+    role: agendaRole,
+    partyHref: "/parties",
+    profileHref: owned ? `/politicians/${owned.slug}` : null,
+    campaignHref: myCandidacies[0] ? `/campaign/${myCandidacies[0].electionId}` : "/elections",
+    actionsRemaining,
+    openVotes: openVotes.length,
+    pendingSignatures: executiveBlock?.pendingBills.length ?? 0,
+  });
+
+  const politicalStanding = owned ? await getPoliticalStanding(db, owned.id).catch(() => null) : null;
+  const igEndorsements = owned
+    ? await listInterestGroupEndorsements(db, owned.id).catch(() => [])
+    : [];
+  const showOrganizing =
+    Boolean(owned) &&
+    (agendaRole === "unelected" || agendaRole === "candidate" || agendaRole === "assembly");
 
   const electionItems = items.filter((i) => i.kind === "Election" || i.kind === "Candidacy");
   const legislativeItems = items.filter(
-    (i) => i.kind === "Vote" || i.kind === "Legislation" || i.kind.toLowerCase().includes("bill"),
+    (i) =>
+      i.kind === "Vote" ||
+      i.kind === "Legislation" ||
+      i.kind === "Legislative vote" ||
+      i.kind.toLowerCase().includes("bill") ||
+      i.kind.toLowerCase().includes("legislative") ||
+      i.kind.toLowerCase().includes("override") ||
+      i.kind.toLowerCase().includes("presidential"),
   );
   const otherPending = decisions.filter(
     (i) => !electionItems.includes(i) && !legislativeItems.includes(i),
   );
+  const developments = [
+    ...unread.map((m) => ({
+      kind: "Correspondence",
+      title: m.subject?.trim() || "Political message",
+      detail: "Arrived while you were away",
+      href: "/messages",
+    })),
+    ...recentNotes.slice(0, 5).map((n) => ({
+      kind: "Notice",
+      title: humanizeInternalToken(n.type),
+      detail: "Unread political notice",
+      href: "/notifications",
+    })),
+  ];
 
   function renderList(list: AgendaItem[], empty: string) {
     if (!list.length) return <p className="lo-agenda-empty">{empty}</p>;
     return (
       <ul className="lo-agenda-list">
         {list.map((item, i) => (
-          <li
+          <AgendaDueItem
             key={`${item.kind}-${item.title}-${i}`}
-            className={item.urgent ? "lo-agenda-item is-urgent" : "lo-agenda-item"}
-          >
-            <span className="lo-agenda-kind">{item.kind}</span>
-            {item.href ? (
-              <Link href={item.href} className="lo-agenda-title">
-                {item.title}
-              </Link>
-            ) : (
-              <span className="lo-agenda-title">{item.title}</span>
-            )}
-            <span className="lo-agenda-detail">{item.detail}</span>
-          </li>
+            kind={item.kind}
+            title={item.title}
+            detail={item.detail}
+            href={item.href}
+            urgency={agendaUrgencyFromFlags(item.urgent)}
+          />
         ))}
       </ul>
     );
@@ -507,8 +578,111 @@ export default async function AgendaPage() {
 
       <FirstStepsChecklist steps={firstSteps} worldStatus={worldStatus} />
 
+      {owned ? (
+        <PoliticalDesk
+          name={owned.fullName}
+          roleHints={roleHints}
+          actionsRemaining={actionsRemaining}
+          actionsGranted={actionsGranted}
+          urgentCount={decisions.length}
+          opportunityCount={opportunities.length}
+          recognitionScore={
+            politicalStanding ? standingRecognitionScore(politicalStanding) : null
+          }
+          profileHref={`/politicians/${owned.slug}`}
+          links={[
+            { href: "/elections", label: "Elections" },
+            { href: "/parties", label: "Parties" },
+            { href: "/assembly", label: "Assembly" },
+            { href: "/messages", label: "Messages" },
+            ...(myCandidacies[0]
+              ? [{ href: `/campaign/${myCandidacies[0].electionId}`, label: "Campaign desk" }]
+              : []),
+          ]}
+        />
+      ) : null}
+
+      {showOrganizing && politicalStanding ? (
+        <OrganizingPanel
+          actions={ORGANIZING_ACTIONS.map((a) => ({
+            id: a.id,
+            label: a.label,
+            description: a.description,
+            apCost: a.apCost,
+            requiresParty: a.requiresParty,
+            requiresAllyTarget: a.requiresAllyTarget,
+          }))}
+          standing={politicalStanding}
+          recognitionScore={standingRecognitionScore(politicalStanding)}
+          hasParty={Boolean(partyName)}
+        />
+      ) : null}
+
+      {owned ? (
+        <InterestGroupsPanel
+          groups={INTEREST_GROUPS.map((g) => ({
+            id: g.id,
+            name: g.name,
+            category: g.category,
+            summary: g.summary,
+            influenceWeight: g.influenceWeight,
+          }))}
+          existing={igEndorsements.map((e) => ({
+            groupId: e.groupId,
+            status: e.status,
+            alignment: Number(e.alignment),
+          }))}
+        />
+      ) : null}
+
       <div className="lo-agenda-grid">
         <section className="lo-agenda-main">
+          {developments.length > 0 ? (
+            <section className="lo-card" style={{ marginBottom: 12 }}>
+              <h2 className="lo-agenda-heading">Since you were away</h2>
+              <p className="lo-agenda-panel-lead">
+                Developments waiting for your attention — not a full history dump.
+              </p>
+              {renderList(
+                developments.map((d) => ({
+                  kind: d.kind,
+                  title: d.title,
+                  detail: d.detail,
+                  href: d.href,
+                  urgent: d.kind === "Correspondence",
+                })),
+                "No unread developments.",
+              )}
+            </section>
+          ) : null}
+
+          <section className="lo-card" style={{ marginBottom: 12 }}>
+            <h2 className="lo-agenda-heading">What you can do now</h2>
+            <p className="lo-agenda-panel-lead">
+              Role-adaptive opportunities for {roleLabel(agendaRole).toLowerCase()}.
+            </p>
+            {opportunities.length === 0 ? (
+              <p className="lo-agenda-empty">No suggested opportunities right now.</p>
+            ) : (
+              <ul className="lo-agenda-list">
+                {opportunities.map((op) => (
+                  <li
+                    key={op.id}
+                    className={
+                      op.priority === "high" ? "lo-agenda-item is-urgent" : "lo-agenda-item"
+                    }
+                  >
+                    <span className="lo-agenda-kind">Opportunity</span>
+                    <Link href={op.href} className="lo-agenda-title">
+                      {op.title}
+                    </Link>
+                    <span className="lo-agenda-detail">{op.detail}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+
           <section className="lo-card" style={{ marginBottom: 12 }}>
             <h2 className="lo-agenda-heading">Urgent actions</h2>
             {renderList(
@@ -632,8 +806,11 @@ export default async function AgendaPage() {
                   {seatLabel ? `Assembly ${seatLabel}` : "Not currently holding an Assembly seat"}
                 </p>
                 <p className="lo-agenda-meta">
-                  Actions each in-game month: {WORLD_CONFIG.actions.standardActionsPerTick}
+                  {actionsRemaining != null && actionsGranted != null
+                    ? `Actions this month: ${actionsRemaining} / ${actionsGranted} remaining`
+                    : `Actions each in-game month: ${WORLD_CONFIG.actions.standardActionsPerTick}`}
                 </p>
+                <p className="lo-agenda-meta">Engagement role: {roleLabel(agendaRole)}</p>
               </>
             ) : (
               <p className="lo-agenda-meta">No politician linked to this account.</p>

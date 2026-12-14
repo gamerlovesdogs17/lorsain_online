@@ -2,30 +2,35 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-
-const ACTIONS = [
-  { id: "canvass", label: "Canvass constituency", blurb: "Doorstep outreach in the district" },
-  { id: "rally", label: "Campaign rally", blurb: "Public appearance with stronger but diminishing returns" },
-  { id: "advertise", label: "Advertise", blurb: "Paid visibility in the district" },
-  { id: "fundraise", label: "Fundraise", blurb: "Small support bump; builds capacity" },
-  { id: "issue_position", label: "Issue campaigning", blurb: "Push a salient policy message" },
-  { id: "endorse_peer", label: "Seek endorsements", blurb: "Court public support from other politicians" },
-  { id: "regional_tour", label: "Regional tour", blurb: "Broader geography push" },
-] as const;
+import { CAMPAIGN_ACTION_CATALOGUE, CAMPAIGN_GEO_SCOPES } from "@lorsain/sim-core";
 
 export function CampaignPanel({
   electionId,
   status,
   isCandidate,
+  actionsRemaining,
+  blocArchetypes = [],
+  initialFunds = 0,
+  initialVolunteers = 0,
 }: {
   electionId: string;
   status: string;
   isCandidate: boolean;
+  /** Optional — shown when known from the server page */
+  actionsRemaining?: number | null;
+  /** Authoritative voter-bloc archetypes for this constituency (if any). */
+  blocArchetypes?: string[];
+  initialFunds?: number;
+  initialVolunteers?: number;
 }) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
   const [pending, setPending] = useState<string | null>(null);
+  const [geoScope, setGeoScope] = useState<"home" | "regional" | "broad">("home");
+  const [blocArchetype, setBlocArchetype] = useState("");
+  const [funds, setFunds] = useState(initialFunds);
+  const [volunteers, setVolunteers] = useState(initialVolunteers);
 
   async function file() {
     setPending("file");
@@ -47,7 +52,11 @@ export function CampaignPanel({
     const res = await fetch(`/api/elections/${electionId}/campaign`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action }),
+      body: JSON.stringify({
+        action,
+        geoScope,
+        blocArchetype: blocArchetype || undefined,
+      }),
     });
     const data = await res.json().catch(() => ({}));
     setPending(null);
@@ -55,7 +64,11 @@ export function CampaignPanel({
       setError(data.error ?? "Action failed");
       return;
     }
-    setInfo(`Action recorded. Actions left this tick: ${data.remainingActions}`);
+    if (data.resources) {
+      if (typeof data.resources.funds === "number") setFunds(data.resources.funds);
+      if (typeof data.resources.volunteers === "number") setVolunteers(data.resources.volunteers);
+    }
+    setInfo(`Action recorded. Actions left this month: ${data.remainingActions}`);
     router.refresh();
   }
 
@@ -72,15 +85,53 @@ export function CampaignPanel({
   }
 
   return (
-    <div>
-      <h2 style={{ fontSize: "1rem", marginBottom: 8 }}>Your actions</h2>
+    <div className="lo-campaign-desk">
+      <div className="lo-campaign-desk-head">
+        <div>
+          <p className="lo-eyebrow" style={{ marginBottom: 4 }}>
+            Campaign desk
+          </p>
+          <h2 style={{ fontSize: "1.05rem", margin: 0 }}>Political activity</h2>
+          <p className="lo-muted" style={{ margin: "6px 0 0", fontSize: "0.85rem" }}>
+            Actions consume this month&apos;s political allowance and nudge published race dynamics.
+            Repeated actions of the same type yield diminishing returns.
+          </p>
+        </div>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
+          {typeof actionsRemaining === "number" ? (
+            <div className="lo-campaign-resource" aria-live="polite">
+              <span className="lo-campaign-resource-label">Actions left</span>
+              <span className="lo-campaign-resource-value">{actionsRemaining}</span>
+            </div>
+          ) : null}
+          {isCandidate ? (
+            <>
+              <div className="lo-campaign-resource" aria-live="polite">
+                <span className="lo-campaign-resource-label">Funds</span>
+                <span className="lo-campaign-resource-value">{funds.toFixed(1)}</span>
+              </div>
+              <div className="lo-campaign-resource" aria-live="polite">
+                <span className="lo-campaign-resource-label">Volunteers</span>
+                <span className="lo-campaign-resource-value">{volunteers.toFixed(1)}</span>
+              </div>
+            </>
+          ) : null}
+        </div>
+      </div>
+      {isCandidate && status === "campaign" ? (
+        <p className="lo-muted" style={{ fontSize: "0.82rem", marginTop: 0 }}>
+          Fundraising builds a war chest that strengthens advertising. Volunteers improve canvassing
+          and rallies.
+        </p>
+      ) : null}
+
       {error ? (
         <p className="lo-form-error" role="alert">
           {error}
         </p>
       ) : null}
       {info ? (
-        <p style={{ color: "var(--color-text-muted)", fontSize: "0.85rem" }} role="status">
+        <p className="lo-muted" style={{ fontSize: "0.85rem" }} role="status">
           {info}
         </p>
       ) : null}
@@ -92,31 +143,71 @@ export function CampaignPanel({
       ) : null}
 
       {status === "campaign" && isCandidate ? (
-        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-          {ACTIONS.map((a) => (
-            <button
-              key={a.id}
-              type="button"
-              className="lo-btn lo-btn-ghost"
-              style={{ textAlign: "left" }}
-              disabled={!!pending}
-              onClick={() => act(a.id)}
-            >
-              <strong>{a.label}</strong>
-              <div style={{ fontSize: "0.8rem", color: "var(--color-text-muted)" }}>{a.blurb}</div>
-            </button>
-          ))}
-        </div>
+        <>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 12, marginBottom: 12 }}>
+            <label style={{ fontSize: "0.85rem" }}>
+              Geographic focus
+              <select
+                className="lo-input"
+                value={geoScope}
+                onChange={(e) => setGeoScope(e.target.value as typeof geoScope)}
+                style={{ display: "block", marginTop: 4 }}
+              >
+                {CAMPAIGN_GEO_SCOPES.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {blocArchetypes.length > 0 ? (
+              <label style={{ fontSize: "0.85rem" }}>
+                Voter bloc focus (optional)
+                <select
+                  className="lo-input"
+                  value={blocArchetype}
+                  onChange={(e) => setBlocArchetype(e.target.value)}
+                  style={{ display: "block", marginTop: 4 }}
+                >
+                  <option value="">General electorate</option>
+                  {blocArchetypes.map((b) => (
+                    <option key={b} value={b}>
+                      {b.replace(/_/g, " ")}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ) : null}
+          </div>
+          <ul className="lo-campaign-action-list">
+            {CAMPAIGN_ACTION_CATALOGUE.map((a) => (
+              <li key={a.id} className="lo-campaign-action">
+                <div className="lo-campaign-action-main">
+                  <span className="lo-campaign-action-title">{a.label}</span>
+                  <span className="lo-campaign-action-blurb">{a.blurb}</span>
+                  <span className="lo-campaign-action-hint">{a.bestWhen}</span>
+                </div>
+                <div className="lo-campaign-action-side">
+                  <span className="lo-campaign-action-cost">{a.cost} AP</span>
+                  <button
+                    type="button"
+                    className="lo-btn lo-btn-ghost lo-btn-compact"
+                    disabled={!!pending}
+                    onClick={() => act(a.id)}
+                  >
+                    {pending === a.id ? "Working…" : "Run"}
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </>
       ) : null}
 
-      {status === "awaiting_count" || status === "voting" ? (
-        <button type="button" className="lo-btn lo-btn-primary" disabled={!!pending} onClick={resolve}>
-          Process election (after deadline)
+      {status === "voting" || status === "closed" ? (
+        <button type="button" className="lo-btn lo-btn-ghost" disabled={!!pending} onClick={resolve}>
+          Resolve (admin/debug)
         </button>
-      ) : null}
-
-      {status === "resolved" ? (
-        <p style={{ margin: 0, color: "var(--color-text-muted)" }}>Election resolved.</p>
       ) : null}
     </div>
   );

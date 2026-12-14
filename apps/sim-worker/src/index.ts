@@ -33,15 +33,15 @@ import {
 } from "@lorsain/db/services/population";
 import {
   advanceGameDateByMonths,
-  nextScheduledTickAfter,
-  isMonthBoundaryProcessingTick,
-  processingTickIndexFromMonthIndex,
   nextDueAfterIntervalHours,
+  nextScheduledTickAfter,
   processingIntervalHours,
+  processingTickIndexFromMonthIndex,
   processingTicksPerMonth,
 } from "@lorsain/sim-core";
 import { WORLD_CONFIG } from "@lorsain/content/world-config";
 import { updateWorldMetadata } from "@lorsain/db/services/world-metadata";
+import { maybeAdvanceProcessingTick as advanceProcessingTickShared } from "@lorsain/db/services/processing-advance";
 import { and, eq, isNull, lt, ne, or, sql } from "drizzle-orm";
 
 const url = process.env.DATABASE_URL;
@@ -212,265 +212,14 @@ async function recoverStaleCommands() {
 }
 
 /**
- * Phase 6.3: advance at most one *processing* tick if due (hourly by default).
- * Calendar month + monthly effects advance only on processing-tick month boundaries
- * (ticksPerMonth, default 24). world_state.tickIndex remains the month index.
+ * Phase 6.3 / 9L: advance at most one *processing* tick if due (hourly by default).
+ * Shared implementation lives in @lorsain/db so headless sims use identical rules.
  */
-async function maybeAdvanceProcessingTick(): Promise<{
-  advanced: boolean;
-  processingAdvanced?: boolean;
-  monthAdvanced?: boolean;
-  tickIndex?: number;
-  processingTickIndex?: number;
-  gameDate?: string;
-  reason?: string;
-}> {
-  const rows = await db.select().from(worldState).limit(1);
-  const ws = rows[0];
-  if (!ws) return { advanced: false, reason: "no_world" };
-
-  const meta = readMeta(ws.metadata) as TickMeta;
-  if (meta.worldInitialized !== true) {
-    return { advanced: false, reason: "world_not_initialized" };
-  }
-  if (!meta.officialStartedAt) {
-    return { advanced: false, reason: "awaiting_launch" };
-  }
-  if (meta.paused === true) {
-    return { advanced: false, reason: "world_paused" };
-  }
-
-  const now = new Date();
-  const intervalH = processingIntervalHours();
-
-  let dueAt: Date;
-  if (meta.nextProcessingDueAt) {
-    dueAt = new Date(meta.nextProcessingDueAt);
-  } else if (meta.nextTickDueAt) {
-    // Legacy monthly due — treat as next processing due so pause/resume remaining time is preserved.
-    dueAt = new Date(meta.nextTickDueAt);
-  } else if (ws.lastTickAt) {
-    dueAt = new Date(new Date(ws.lastTickAt).getTime() + intervalH * 3_600_000);
-  } else {
-    dueAt = new Date(now.getTime() + intervalH * 3_600_000);
-  }
-
-  if (now.getTime() < dueAt.getTime()) {
-    return {
-      advanced: false,
-      reason: "not_due",
-      tickIndex: ws.tickIndex,
-      gameDate: ws.gameDate,
-    };
-  }
-
-  if (meta.tickLockUntil && meta.tickLockHolder && meta.tickLockHolder !== WORKER_ID) {
-    if (new Date(meta.tickLockUntil).getTime() > now.getTime()) {
-      return { advanced: false, reason: "locked" };
-    }
-  }
-
-  const lockUntil = new Date(now.getTime() + 60_000).toISOString();
-  const priorProcessing =
-    typeof meta.processingTickIndex === "number" && Number.isFinite(meta.processingTickIndex)
-      ? meta.processingTickIndex
-      : processingTickIndexFromMonthIndex(ws.tickIndex);
-  const nextProcessing = priorProcessing + 1;
-  const monthBoundary = isMonthBoundaryProcessingTick(nextProcessing);
-  const nextMonthIndex = monthBoundary ? ws.tickIndex + 1 : ws.tickIndex;
-  const nextDate = monthBoundary ? advanceGameDateByMonths(ws.gameDate, 1) : ws.gameDate;
-  const nextProcessingDue = nextDueAfterIntervalHours(
-    meta.nextProcessingDueAt ?? meta.nextTickDueAt ?? null,
-    now.getTime(),
-    intervalH,
-  );
-  // Keep nextTickDueAt aligned to the next monthly boundary for older UIs.
-  const ticksIntoMonth = nextProcessing % processingTicksPerMonth();
-  const ticksUntilMonth =
-    ticksIntoMonth === 0 ? processingTicksPerMonth() : processingTicksPerMonth() - ticksIntoMonth;
-  const nextMonthDue = new Date(
-    new Date(nextProcessingDue).getTime() + (ticksUntilMonth - 1) * intervalH * 3_600_000,
-  ).toISOString();
-
-  const { advanceStatisticsForTick, recoverPendingStatistics } = await import(
-    "@lorsain/db/services/statistics-authoritative"
-  );
-  const { recoverPendingMonthlyPolitical } = await import(
-    "@lorsain/db/services/monthly-political-ledger"
-  );
-
-  if (monthBoundary) {
-    try {
-      await recoverPendingStatistics(db);
-    } catch (err) {
-      console.error("[sim-worker] statistics recovery failed; processing will not advance", err);
-      return { advanced: false, reason: "stats_recovery_failed" };
-    }
-    try {
-      await recoverPendingMonthlyPolitical(db);
-    } catch (err) {
-      console.error(
-        "[sim-worker] monthly political recovery failed; processing will not advance",
-        err,
-      );
-      return { advanced: false, reason: "monthly_political_recovery_failed" };
-    }
-  }
-
-  const claimed = await db.transaction(async (tx) => {
-    await tx.execute(sql`select id from world_state where id = ${ws.id} for update`);
-    const fresh = (await tx.select().from(worldState).where(eq(worldState.id, ws.id)).limit(1))[0];
-    if (!fresh) return null;
-    const freshMeta = readMeta(fresh.metadata) as TickMeta;
-    if (!freshMeta.officialStartedAt) return { awaiting_launch: true as const };
-    if (freshMeta.paused === true) return { paused: true as const };
-
-    const freshProcessing =
-      typeof freshMeta.processingTickIndex === "number" &&
-      Number.isFinite(freshMeta.processingTickIndex)
-        ? freshMeta.processingTickIndex
-        : processingTickIndexFromMonthIndex(fresh.tickIndex);
-    if (freshProcessing !== priorProcessing || fresh.tickIndex !== ws.tickIndex) {
-      return { lost: true as const };
-    }
-    if (monthBoundary && freshMeta.pendingStatisticsTick != null) {
-      return { stats_pending: true as const };
-    }
-    if (monthBoundary && freshMeta.pendingMonthlyPoliticalTick != null) {
-      return { monthly_pending: true as const };
-    }
-
-    const priorLedger =
-      freshMeta &&
-      typeof freshMeta === "object" &&
-      (freshMeta as { monthlyPoliticalLedger?: Record<string, unknown> }).monthlyPoliticalLedger
-        ? {
-            ...((freshMeta as { monthlyPoliticalLedger?: Record<string, unknown> })
-              .monthlyPoliticalLedger ?? {}),
-          }
-        : {};
-
-    const nextMeta: Record<string, unknown> = {
-      ...freshMeta,
-      worldInitialized: true,
-      tickLockHolder: WORKER_ID,
-      tickLockUntil: lockUntil,
-      processingTickIndex: nextProcessing,
-      nextProcessingDueAt: nextProcessingDue,
-      nextTickDueAt: nextMonthDue,
-      lastTickWorker: WORKER_ID,
-      lastProcessingAt: now.toISOString(),
-    };
-
-    if (monthBoundary) {
-      priorLedger[String(nextMonthIndex)] = {
-        tickIndex: nextMonthIndex,
-        gameDate: nextDate,
-        steps: { polls: false, salience: false, npc: false, platforms: false },
-      };
-      nextMeta.pendingStatisticsTick = nextMonthIndex;
-      nextMeta.pendingStatisticsGameDate = nextDate;
-      nextMeta.pendingMonthlyPoliticalTick = nextMonthIndex;
-      nextMeta.pendingMonthlyPoliticalGameDate = nextDate;
-      nextMeta.monthlyPoliticalLedger = priorLedger;
-    }
-
-    const [row] = await tx
-      .update(worldState)
-      .set({
-        tickIndex: nextMonthIndex,
-        gameDate: nextDate,
-        lastTickAt: monthBoundary ? now.toISOString() : fresh.lastTickAt,
-        metadata: nextMeta,
-      })
-      .where(and(eq(worldState.id, fresh.id), eq(worldState.tickIndex, fresh.tickIndex)))
-      .returning({ tickIndex: worldState.tickIndex, gameDate: worldState.gameDate });
-
-    return row
-      ? {
-          advanced: true as const,
-          monthAdvanced: monthBoundary,
-          processingTickIndex: nextProcessing,
-          ...row,
-        }
-      : { lost: true as const };
+async function maybeAdvanceProcessingTick() {
+  return advanceProcessingTickShared(db, {
+    workerId: WORKER_ID,
+    logPrefix: "[sim-worker]",
   });
-
-  if (!claimed || "paused" in claimed) {
-    return { advanced: false, reason: "world_paused" };
-  }
-  if ("awaiting_launch" in claimed) {
-    return { advanced: false, reason: "awaiting_launch" };
-  }
-  if ("lost" in claimed) {
-    return { advanced: false, reason: "lost_race" };
-  }
-  if ("stats_pending" in claimed) {
-    return { advanced: false, reason: "stats_pending" };
-  }
-  if ("monthly_pending" in claimed) {
-    return { advanced: false, reason: "monthly_political_pending" };
-  }
-
-  if (claimed.monthAdvanced) {
-    try {
-      const written = await advanceStatisticsForTick(db, claimed.tickIndex, claimed.gameDate);
-      if (!written.advanced && written.reason !== "already") {
-        console.error("[sim-worker] statistics write did not complete", written);
-        return {
-          advanced: false,
-          reason: "stats_write_incomplete",
-          tickIndex: claimed.tickIndex,
-          gameDate: claimed.gameDate,
-        };
-      }
-    } catch (err) {
-      console.error("[sim-worker] statistics write failed; pending ledger retained", err);
-      return {
-        advanced: false,
-        reason: "stats_write_failed",
-        tickIndex: claimed.tickIndex,
-        gameDate: claimed.gameDate,
-      };
-    }
-
-    try {
-      const { markMonthlyPoliticalPending, processMonthlyPoliticalSystems } = await import(
-        "@lorsain/db/services/monthly-political-ledger"
-      );
-      await markMonthlyPoliticalPending(db, claimed.tickIndex, claimed.gameDate);
-      const monthly = await processMonthlyPoliticalSystems(db, {
-        tickIndex: claimed.tickIndex,
-        gameDate: claimed.gameDate,
-      });
-      if (!monthly.ok) {
-        console.error("[sim-worker] monthly political systems incomplete", monthly);
-        return {
-          advanced: false,
-          reason: "monthly_political_incomplete",
-          tickIndex: claimed.tickIndex,
-          gameDate: claimed.gameDate,
-        };
-      }
-    } catch (err) {
-      console.error("[sim-worker] monthly political systems failed; ledger retained", err);
-      return {
-        advanced: false,
-        reason: "monthly_political_failed",
-        tickIndex: claimed.tickIndex,
-        gameDate: claimed.gameDate,
-      };
-    }
-  }
-
-  return {
-    advanced: true,
-    processingAdvanced: true,
-    monthAdvanced: claimed.monthAdvanced === true,
-    tickIndex: claimed.tickIndex,
-    processingTickIndex: claimed.processingTickIndex,
-    gameDate: claimed.gameDate,
-  };
 }
 
 /** Catch up a bounded number of missed *processing* ticks (hourly). */
@@ -491,57 +240,21 @@ async function catchUpMissedTicks() {
 }
 
 async function processDueElections() {
-  const now = new Date();
-  const due = await db
-    .select({ electionId: electionWindows.electionId })
-    .from(electionWindows)
-    .innerJoin(elections, eq(electionWindows.electionId, elections.id))
-    .where(
-      and(
-        lt(electionWindows.votingClosesAt, now),
-        isNull(elections.resolvedAt),
-        ne(elections.status, "resolved"),
-        ne(elections.status, "counting"),
-      ),
-    )
-    .limit(10);
-
-  let resolved = 0;
-  for (const row of due) {
-    const result = await resolveElectionAuthoritative(db, row.electionId, WORKER_ID);
-    if (result.ok && !result.alreadyResolved) resolved += 1;
-    if (!result.ok) console.error("[sim-worker] election resolve failed", row.electionId, result.error);
+  const { processDueElectionsAuthoritative } = await import(
+    "@lorsain/db/services/election-lifecycle-authoritative"
+  );
+  const result = await processDueElectionsAuthoritative(db, WORKER_ID);
+  if (result.failed > 0) {
+    console.error("[sim-worker] election resolve failures", result.failed);
   }
-  return resolved;
+  return result.resolved;
 }
 
 async function refreshElectionStatuses() {
-  const open = await db
-    .select({
-      id: elections.id,
-      status: elections.status,
-      filingOpensAt: electionWindows.filingOpensAt,
-      filingClosesAt: electionWindows.filingClosesAt,
-      campaignClosesAt: electionWindows.campaignClosesAt,
-      votingClosesAt: electionWindows.votingClosesAt,
-    })
-    .from(elections)
-    .innerJoin(electionWindows, eq(elections.id, electionWindows.electionId))
-    .where(isNull(elections.resolvedAt))
-    .limit(50);
-
-  const now = Date.now();
-  for (const e of open) {
-    let next = e.status;
-    if (now < e.filingOpensAt.getTime()) next = "upcoming";
-    else if (now < e.filingClosesAt.getTime()) next = "filing";
-    else if (now < e.campaignClosesAt.getTime()) next = "campaign";
-    else if (now < e.votingClosesAt.getTime()) next = "voting";
-    else next = "awaiting_count";
-    if (next !== e.status && e.status !== "counting") {
-      await db.update(elections).set({ status: next }).where(eq(elections.id, e.id));
-    }
-  }
+  const { refreshElectionStatusesAuthoritative } = await import(
+    "@lorsain/db/services/election-lifecycle-authoritative"
+  );
+  await refreshElectionStatusesAuthoritative(db);
 }
 
 async function processPendingCommands() {

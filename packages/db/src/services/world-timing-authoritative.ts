@@ -368,10 +368,15 @@ export async function pauseWorldAuthoritative(
     meta.pausedAt = new Date(now).toISOString();
     meta.pauseReason = opts.reason.trim();
     meta.deadlineFreeze = freeze;
+    const { resolveSimulationNow } = await import("@lorsain/sim-core");
     const { freezeLeadershipChallengeCooldownsInMeta } = await import(
       "./leadership-challenge-cooldown"
     );
-    Object.assign(meta, freezeLeadershipChallengeCooldownsInMeta(meta, now));
+    // Cooldown uses gameplay/sim clock; operational pause stamp stays wall-clock above.
+    Object.assign(
+      meta,
+      freezeLeadershipChallengeCooldownsInMeta(meta, resolveSimulationNow(meta).getTime()),
+    );
 
     await tx.update(worldState).set({ metadata: meta }).where(eq(worldState.id, row.id));
     await tx.insert(auditLog).values({
@@ -470,10 +475,14 @@ export async function resumeWorld(
     meta.pausedAt = null;
     meta.pauseReason = null;
     meta.deadlineFreeze = {};
+    const { resolveSimulationNow } = await import("@lorsain/sim-core");
     const { resumeLeadershipChallengeCooldownsInMeta } = await import(
       "./leadership-challenge-cooldown"
     );
-    Object.assign(meta, resumeLeadershipChallengeCooldownsInMeta(meta, now));
+    Object.assign(
+      meta,
+      resumeLeadershipChallengeCooldownsInMeta(meta, resolveSimulationNow(meta).getTime()),
+    );
 
     await tx.update(worldState).set({ metadata: meta }).where(eq(worldState.id, row.id));
     await tx.insert(auditLog).values({

@@ -81,6 +81,15 @@ export default async function HomePage() {
         </p>
       </section>
 
+      <section className="lo-paper-masthead" aria-label="Terena political journal">
+        <p className="lo-eyebrow">The Terena Chronicle</p>
+        <h2>Political developments</h2>
+        <p className="lo-paper-masthead-lead">
+          Authoritative reporting from the living republic — elections, government, parties, and
+          the Assembly.
+        </p>
+      </section>
+
       <div className="lo-home-board">
         <section className="lo-card">
           <p className="lo-label">Presidency</p>

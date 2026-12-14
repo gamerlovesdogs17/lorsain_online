@@ -1,9 +1,8 @@
 /**
  * Official caucus/faction platforms.
  *
- * Phase 6.1: organizational and informational only — these positions are NOT
- * consumed by electorate rebuild, polling, or NPC ballot scoring. Distinct from
- * derived member-average ideology (which is not stored here).
+ * Phase 9: platforms soft-bias affiliated NPC legislators (loadCaucusBallotBias).
+ * They do not rebuild electorates or expose hidden polling truth.
  */
 import { and, eq, isNull } from "drizzle-orm";
 import { CANON_ISSUES } from "@lorsain/content/issues";

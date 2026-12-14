@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { and, eq, isNull } from "@lorsain/db/drizzle";
+import { and, desc, eq, isNull } from "@lorsain/db/drizzle";
 import { GameShell } from "@/components/shell/GameShell";
 import { CampaignPanel } from "@/components/campaign/CampaignPanel";
+import { CampaignLedger } from "@/components/campaign/CampaignLedger";
+import { getVoterBlocsForConstituency } from "@lorsain/content/voter-blocs";
 import { ElectionStageTrack } from "@/components/elections/ElectionStageTrack";
 import { getCurrentAccount } from "@/lib/auth-session";
 import { getOwnedPolitician, getShellPlayer } from "@/lib/owned-politician";
@@ -16,9 +18,11 @@ import {
   parties,
   partyMemberships,
   politicians,
+  campaignActionLog,
+  campaignResources,
   worldState,
 } from "@lorsain/db/schema";
-import { deriveStatus, publicPoll } from "@/lib/elections";
+import { deriveStatus, ensureActionAllowance, publicPoll } from "@/lib/elections";
 import { formatGameDate } from "@lorsain/sim-core";
 import { formatElectionStage, formatRealDeadline, labelGameCalendar } from "@/lib/format-display";
 import { SCENARIO_START_DATE } from "@lorsain/content/scenario";
@@ -79,6 +83,76 @@ export default async function CampaignPage({ params }: Props) {
     .where(and(eq(candidacies.electionId, electionId), isNull(candidacies.withdrewAt)));
 
   const isCandidate = me ? cands.some((c) => c.politicianId === me.id) : false;
+  let actionsRemaining: number | null = null;
+  let campaignFunds = 0;
+  let campaignVolunteers = 0;
+  if (me) {
+    try {
+      const allowance = await ensureActionAllowance(me.id);
+      actionsRemaining = Math.max(0, allowance.granted - allowance.spent);
+    } catch {
+      actionsRemaining = null;
+    }
+    try {
+      const [res] = await db
+        .select()
+        .from(campaignResources)
+        .where(
+          and(
+            eq(campaignResources.electionId, electionId),
+            eq(campaignResources.politicianId, me.id),
+          ),
+        )
+        .limit(1);
+      if (res) {
+        campaignFunds = Number(res.funds) || 0;
+        campaignVolunteers = Number(res.volunteers) || 0;
+      }
+    } catch {
+      /* table may be pending migration on older DBs */
+    }
+  }
+  const ledgerRowsRaw =
+    me && isCandidate
+      ? await db
+          .select({
+            id: campaignActionLog.id,
+            actionType: campaignActionLog.actionType,
+            cost: campaignActionLog.cost,
+            createdAt: campaignActionLog.createdAt,
+            payload: campaignActionLog.payload,
+          })
+          .from(campaignActionLog)
+          .where(
+            and(
+              eq(campaignActionLog.electionId, electionId),
+              eq(campaignActionLog.politicianId, me.id),
+            ),
+          )
+          .orderBy(desc(campaignActionLog.createdAt))
+          .limit(40)
+      : [];
+  let totalRaised = 0;
+  let totalSpent = 0;
+  const ledgerRows = ledgerRowsRaw.map((r) => {
+    const payload = (r.payload ?? {}) as Record<string, unknown>;
+    const spentFunds = Number(payload.spentFunds ?? 0) || 0;
+    const resources = payload.resources as { funds?: number } | undefined;
+    if (r.actionType === "fundraise" && resources?.funds != null) {
+      totalRaised += 1.2; // soft aggregate from raise actions
+    }
+    if (spentFunds > 0) totalSpent += spentFunds;
+    return {
+      id: r.id,
+      actionType: r.actionType,
+      cost: r.cost,
+      createdAt: r.createdAt,
+      spentFunds,
+      fundsAfter: resources?.funds,
+      ledgerKind: typeof payload.ledgerKind === "string" ? payload.ledgerKind : undefined,
+    };
+  });
+
   const portraitUrls = await getApprovedPortraitUrls(cands.map((c) => c.politicianId));
   let poll = null as Awaited<ReturnType<typeof publicPoll>> | null;
   try {
@@ -235,7 +309,35 @@ export default async function CampaignPage({ params }: Props) {
 
           {account && me ? (
             <div className="lo-card" style={{ marginBottom: 12 }}>
-              <CampaignPanel electionId={electionId} status={status} isCandidate={isCandidate} />
+              <CampaignPanel
+                electionId={electionId}
+                status={status}
+                isCandidate={isCandidate}
+                actionsRemaining={actionsRemaining}
+                initialFunds={campaignFunds}
+                initialVolunteers={campaignVolunteers}
+                blocArchetypes={
+                  election.constituencyId
+                    ? [
+                        ...new Set(
+                          (
+                            getVoterBlocsForConstituency(election.constituencyId)?.blocs ?? []
+                          ).map((b) => b.archetype),
+                        ),
+                      ]
+                    : []
+                }
+              />
+            </div>
+          ) : null}
+
+          {me && isCandidate ? (
+            <div className="lo-card" style={{ marginBottom: 12 }}>
+              <CampaignLedger
+                rows={ledgerRows}
+                totalRaised={Math.max(totalRaised, campaignFunds + totalSpent)}
+                totalSpent={totalSpent}
+              />
             </div>
           ) : null}
 

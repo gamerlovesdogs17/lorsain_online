@@ -10,7 +10,12 @@ import {
   worldState,
 } from "@lorsain/db/schema";
 import {
-  applyCampaignEffect,
+  applyCampaignEffectDetailed,
+  applyCampaignResourceYield,
+  applyStandingDelta,
+  campaignResourceIntensityBonus,
+  campaignTargetIntensity,
+  DEFAULT_CAMPAIGN_RESOURCES,
   normalizeSupport,
   pollFromHidden,
   type CampaignActionType,
@@ -21,8 +26,9 @@ import {
 } from "@lorsain/sim-core";
 import { WORLD_CONFIG } from "@lorsain/content/world-config";
 import { getConstituency } from "@lorsain/content/geography";
+import { getVoterBlocsForConstituency } from "@lorsain/content/voter-blocs";
 import { getDb } from "@/lib/db";
-import { politicianActionAllowances, campaignActionLog } from "@lorsain/db/schema";
+import { politicianActionAllowances, campaignActionLog, campaignResources } from "@lorsain/db/schema";
 import { sql } from "@lorsain/db/drizzle";
 import { resolveAllowanceWhilePaused } from "@/lib/action-allowance-pause";
 import { rebuildElectionElectorate } from "@lorsain/db/services/electorate-rebuild";
@@ -274,6 +280,8 @@ export async function runCampaignAction(opts: {
   electionId: string;
   politicianId: string;
   action: CampaignActionType;
+  geoScope?: "home" | "regional" | "broad";
+  blocArchetype?: string | null;
   idempotencyKey: string;
 }) {
   const db = getDb();
@@ -321,12 +329,109 @@ export async function runCampaignAction(opts: {
       ),
     );
 
-  const cost = WORLD_CONFIG.actions.defaultActionCost;
+  const { campaignActionCost } = await import("@lorsain/sim-core");
+  const cost = campaignActionCost(opts.action);
 
   try {
     const remaining = await db.transaction(async (tx) => {
       const ws = await tx.select().from(worldState).limit(1);
       const tick = ws[0]?.tickIndex ?? 0;
+
+      const [electionRow] = await tx
+        .select({
+          constituencyId: elections.constituencyId,
+          electionType: elections.electionType,
+        })
+        .from(elections)
+        .where(eq(elections.id, opts.electionId))
+        .limit(1);
+      const [polRow] = await tx
+        .select({ homeConstituencyId: politicians.homeConstituencyId })
+        .from(politicians)
+        .where(eq(politicians.id, opts.politicianId))
+        .limit(1);
+
+      const geoScope = opts.geoScope ?? "home";
+      const constituencyId = electionRow?.constituencyId ?? null;
+      const blocs = constituencyId ? getVoterBlocsForConstituency(constituencyId) : undefined;
+      const blocArchetype = opts.blocArchetype?.trim() || null;
+      const blocPresent = Boolean(
+        blocArchetype &&
+          blocs?.blocs.some(
+            (b) => b.archetype === blocArchetype || b.id === blocArchetype,
+          ),
+      );
+      const isNationalRace =
+        !constituencyId ||
+        Boolean(electionRow?.electionType?.toLowerCase().includes("presidential"));
+      const geoIntensity = campaignTargetIntensity({
+        action: opts.action,
+        geoScope,
+        inHomeConstituency:
+          Boolean(constituencyId) &&
+          constituencyId === (polRow?.homeConstituencyId ?? null),
+        isNationalRace,
+        blocArchetype,
+        blocPresent,
+      });
+
+      const [resRow] = await tx
+        .select()
+        .from(campaignResources)
+        .where(
+          and(
+            eq(campaignResources.electionId, opts.electionId),
+            eq(campaignResources.politicianId, opts.politicianId),
+          ),
+        )
+        .limit(1);
+      let resources = resRow
+        ? { funds: Number(resRow.funds), volunteers: Number(resRow.volunteers) }
+        : { ...DEFAULT_CAMPAIGN_RESOURCES };
+      const spent = campaignResourceIntensityBonus(opts.action, resources);
+      const { getPoliticalStanding } = await import(
+        "@lorsain/db/services/political-organizing-authoritative"
+      );
+      const { standingRecognitionScore } = await import("@lorsain/sim-core");
+      const standing = await getPoliticalStanding(tx as never, opts.politicianId);
+      const recognition = standingRecognitionScore(standing);
+      const partyInfluence = standing.partyInfluence;
+      resources = applyCampaignResourceYield(spent.next, opts.action, {
+        recognition,
+        partyInfluence,
+      });
+      let intensity = Number((geoIntensity * spent.intensityMul).toFixed(3));
+      try {
+        const { interestGroupCampaignIntensityMul } = await import(
+          "@lorsain/db/services/interest-group-runtime-authoritative"
+        );
+        const igMul = await interestGroupCampaignIntensityMul(
+          tx as never,
+          opts.politicianId,
+          opts.electionId,
+        );
+        intensity = Number((intensity * igMul).toFixed(3));
+      } catch {
+        /* table may be absent until migration */
+      }
+
+      await tx
+        .insert(campaignResources)
+        .values({
+          electionId: opts.electionId,
+          politicianId: opts.politicianId,
+          funds: String(resources.funds),
+          volunteers: String(resources.volunteers),
+          updatedAt: new Date(),
+        })
+        .onConflictDoUpdate({
+          target: [campaignResources.electionId, campaignResources.politicianId],
+          set: {
+            funds: String(resources.funds),
+            volunteers: String(resources.volunteers),
+            updatedAt: new Date(),
+          },
+        });
 
       // DEF-004: claim idempotency key first inside the transaction
       try {
@@ -337,7 +442,23 @@ export async function runCampaignAction(opts: {
           cost,
           tickIndex: tick,
           idempotencyKey: opts.idempotencyKey,
-          payload: {},
+          payload: {
+            geoScope,
+            blocArchetype,
+            blocPresent,
+            intensity,
+            geoIntensity,
+            resourceMul: spent.intensityMul,
+            spentFunds: spent.spentFunds,
+            fundsDelta: (resources.funds ?? 0) - (spent.next.funds ?? 0) + (spent.spentFunds ?? 0),
+            resources,
+            ledgerKind:
+              opts.action === "fundraise"
+                ? "raise"
+                : spent.spentFunds > 0
+                  ? "spend"
+                  : "activity",
+          },
         });
       } catch {
         return { duplicate: true as const, remaining: undefined as number | undefined };
@@ -383,7 +504,7 @@ export async function runCampaignAction(opts: {
         .limit(1);
       if (elec[0]) {
         const state = elec[0].hiddenState as ElectorateState;
-        const next = applyCampaignEffect(
+        const detailed = applyCampaignEffectDetailed(
           {
             support: state.support ?? {},
             salience: state.salience ?? 0.55,
@@ -392,23 +513,68 @@ export async function runCampaignAction(opts: {
           opts.politicianId,
           opts.action,
           priorSameType.length,
+          intensity,
         );
         await tx
           .update(electionElectorates)
-          .set({ hiddenState: next, updatedAt: new Date() })
+          .set({ hiddenState: detailed.state, updatedAt: new Date() })
           .where(eq(electionElectorates.electionId, opts.electionId));
+
+        if (detailed.recognitionDelta > 0 || detailed.familiarityDelta > 0) {
+          const { politicianPoliticalStanding } = await import("@lorsain/db/schema");
+          const { DEFAULT_POLITICAL_STANDING } = await import("@lorsain/sim-core");
+          const [srow] = await tx
+            .select()
+            .from(politicianPoliticalStanding)
+            .where(eq(politicianPoliticalStanding.politicianId, opts.politicianId))
+            .limit(1);
+          const current = srow
+            ? {
+                publicRecognition: Number(srow.publicRecognition),
+                constituencyFamiliarity: Number(srow.constituencyFamiliarity),
+                partyInfluence: Number(srow.partyInfluence),
+              }
+            : { ...DEFAULT_POLITICAL_STANDING };
+          const nextStanding = applyStandingDelta(current, {
+            publicRecognition: detailed.recognitionDelta,
+            constituencyFamiliarity: detailed.familiarityDelta,
+          });
+          await tx
+            .insert(politicianPoliticalStanding)
+            .values({
+              politicianId: opts.politicianId,
+              publicRecognition: String(nextStanding.publicRecognition),
+              constituencyFamiliarity: String(nextStanding.constituencyFamiliarity),
+              partyInfluence: String(nextStanding.partyInfluence),
+              updatedAt: new Date(),
+            })
+            .onConflictDoUpdate({
+              target: politicianPoliticalStanding.politicianId,
+              set: {
+                publicRecognition: String(nextStanding.publicRecognition),
+                constituencyFamiliarity: String(nextStanding.constituencyFamiliarity),
+                partyInfluence: String(nextStanding.partyInfluence),
+                updatedAt: new Date(),
+              },
+            });
+        }
       }
 
       return {
         duplicate: false as const,
         remaining: spentRows[0].granted - spentRows[0].spent,
+        resources,
       };
     });
 
     if (remaining.duplicate) {
       return { ok: true as const, remainingActions: remaining.remaining, duplicate: true as const };
     }
-    return { ok: true as const, remainingActions: remaining.remaining };
+    return {
+      ok: true as const,
+      remainingActions: remaining.remaining,
+      resources: remaining.resources,
+    };
   } catch (err) {
     if (err instanceof Error && err.message === "no_actions") {
       return { ok: false as const, error: "No actions remaining this tick" };
