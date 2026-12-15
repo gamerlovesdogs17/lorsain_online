@@ -14,6 +14,7 @@ import { gameConfigCollection } from "@/lib/db/repositories/gameConfig";
 import { exchangeRatesCollection } from "@/lib/db/repositories/exchangeRates";
 import { ledgerEntriesCollection } from "@/lib/db/repositories/ledgerEntries";
 import { assertTerenaOpeningWorld } from "./seedEconomy";
+import { prepareTerenaOpeningProducer } from "./openingProducer";
 import { terenaOpeningId } from "./openingIds";
 import { allocateTerenaOpeningJobs, terenaCorporateOpening } from "./rules/corporateOpening";
 import snapshot from "./data/terena_provisional_economy_2028.json";
@@ -67,18 +68,6 @@ export async function seedTerenaCorporations(db: Db, now: Date) {
       if (people.length)
         throw new Error("Business leader identities already exist without their opening companies");
       const baselines = await macroMetricsCollection(tx).find({ countryId: "TER" }).toArray();
-      const jobs = snapshot.provinces.map((region) => {
-        const baseline = baselines.find((row) => row._id === region.id);
-        if (!baseline?.labourEmployment)
-          throw new Error("Complete native labour records must precede corporations");
-        const workers = plan
-          .filter((row) => row.provinceId === region.id)
-          .reduce((sum, row) => sum + row.employees, 0);
-        return {
-          id: region.id,
-          employment: allocateTerenaOpeningJobs(baseline.labourEmployment, workers),
-        };
-      });
       const sequentialIds = await reserveSequentialIds(tx, "npp", plan.length);
       const leaders: NPP[] = plan.map((row, index) => ({
         _id: terenaOpeningId("business-npp", row.id),
@@ -115,16 +104,43 @@ export async function seedTerenaCorporations(db: Db, now: Date) {
           { _id: terenaOpeningId("corporation", row.id) },
           { $set: { legalStructure: "generic_corp" } }
         );
-        await corporateSectorsCollection(tx).updateOne(
-          { corporationId: terenaOpeningId("corporation", row.id) },
-          { $set: { workers: row.employees } }
-        );
         const witness = await ledgerEntriesCollection(tx).findOne({
           txType: "corp_starting_grant",
           "legs.account": `corporation:${result.corporationId}:TRN`,
         });
         if (!witness) throw new Error("Native corporate starting-grant witness missing");
       }
+      const companies = await corporationsCollection(tx).find({ countryId: "TER" }).toArray();
+      const sites = await corporateSectorsCollection(tx).find({ countryId: "TER" }).toArray();
+      const byCompany = new Map(companies.map((company) => [company._id.toHexString(), company]));
+      const crews = sites.map((sector) => {
+        const corporation = byCompany.get(sector.corporationId.toHexString());
+        if (!corporation) throw new Error("Opening site has no domestic corporation");
+        const prepared = prepareTerenaOpeningProducer({
+          corporation,
+          sector,
+          worldEpoch: "terena-opening-staffing",
+          turn: 1,
+        });
+        return { sector, workers: prepared.headcount.workers };
+      });
+      await corporateSectorsCollection(tx).bulkWrite(
+        crews.map(({ sector, workers }) => ({
+          updateOne: { filter: { _id: sector._id }, update: { $set: { workers } } },
+        }))
+      );
+      const jobs = snapshot.provinces.map((region) => {
+        const baseline = baselines.find((row) => row._id === region.id);
+        if (!baseline?.labourEmployment)
+          throw new Error("Complete native labour records must precede corporations");
+        const workers = crews
+          .filter((row) => row.sector.stateId === region.id)
+          .reduce((sum, row) => sum + row.workers, 0);
+        return {
+          id: region.id,
+          employment: allocateTerenaOpeningJobs(baseline.labourEmployment, workers),
+        };
+      });
       const charter = await issueCharter(
         tx,
         terenaOpeningId("corporation", assumptions.bank.companyId),

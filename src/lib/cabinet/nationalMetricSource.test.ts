@@ -23,6 +23,17 @@ const budget = {
 const bank = { primeRate: 2 } as unknown as CentralBank;
 
 describe("resolveNationalMetricValue", () => {
+  it("reads national growth from the budget rather than averaging regional percentages", () => {
+    expect(
+      resolveNationalMetricValue({
+        metric: metric({ source: "budget" }),
+        nationalMetricsDoc: null,
+        stateMetrics: [{ economic: { gdpGrowth: { value: 90 } } } as unknown as StateMetrics],
+        budget: { economicFactors: { gdpGrowth: 0.8 } } as unknown as FederalBudget,
+        bank: null,
+      })
+    ).toBe(0.8);
+  });
   it("reads inflation from the federal budget when source is 'budget'", () => {
     const value = resolveNationalMetricValue({
       metric: metric({ metricId: "inflationRate", source: "budget" }),

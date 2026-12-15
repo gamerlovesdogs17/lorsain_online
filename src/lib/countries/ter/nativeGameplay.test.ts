@@ -1,4 +1,10 @@
 import { describe, expect, it } from "vitest";
+import { TER_CABINET_MECHANICS } from "./cabinet/positions";
+import { resolveNationalMetricValue } from "@/lib/cabinet/nationalMetricSource";
+import { buildTerenaBudgetConfig } from "./rules/budget";
+import snapshot from "./data/terena_provisional_economy_2028.json";
+import type { FederalBudget } from "@/lib/db/types/budget";
+import type { CentralBank } from "@/lib/db/types/centralBank";
 import { TER_ECONOMY } from "./economy";
 import { SOVEREIGN_CORP_LEGAL_STRUCTURE } from "@/lib/seeds/reference/budgets";
 import {
@@ -14,6 +20,29 @@ import { CORPORATION_STARTING_CAPITAL } from "@/lib/constants/corporations";
 import { buildOnboardingStepContent } from "@/lib/onboarding/checklist";
 
 describe("Terena using native business and player progression", () => {
+  it("connects the finance ministry to authoritative native fiscal and monetary indicators", () => {
+    const budget = buildTerenaBudgetConfig(snapshot, new Date(0));
+    const mechanics = TER_CABINET_MECHANICS.minister_of_finance;
+    const values = new Map(
+      mechanics.nationalMetrics
+        .filter((m) => m.source)
+        .map((metric) => [
+          metric.metricId,
+          resolveNationalMetricValue({
+            metric,
+            nationalMetricsDoc: null,
+            stateMetrics: [],
+            budget: { economicFactors: budget.economicFactors } as FederalBudget,
+            bank: { primeRate: 4.5 } as CentralBank,
+          }),
+        ])
+    );
+    expect(Object.fromEntries(values)).toEqual({
+      gdpGrowth: 0.8,
+      inflationRate: 3.2,
+      interestRate: 4.5,
+    });
+  });
   it("uses the existing neutral company form for private, public and sovereign issuers", () => {
     expect(TER_ECONOMY.sovereignCorpLegalStructure).toBe("generic_corp");
     expect(SOVEREIGN_CORP_LEGAL_STRUCTURE.TER).toBe("generic_corp");

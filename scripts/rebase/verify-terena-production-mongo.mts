@@ -79,6 +79,13 @@ async function main() {
     const { bondsCollection } = await import("../../src/lib/db/repositories/bonds");
     const { centralBanksCollection } = await import("../../src/lib/db/repositories/centralBanks");
     assert.equal(await bondsCollection(db).countDocuments(), 0);
+    const { producerWideEconomyBaselineCollection } =
+      await import("../../src/lib/db/repositories/producerWideEconomyBaseline");
+    assert.equal(
+      await producerWideEconomyBaselineCollection(db).countDocuments(),
+      0,
+      "Wholesale opening must roll back with financial records"
+    );
     assert.equal(await centralBanksCollection(db).countDocuments(), 0);
     assert.equal(
       (await gameStateCollection(db).findOne({ _id: "current" }))?.producerOpening,
@@ -159,8 +166,7 @@ async function main() {
         worldEpoch,
         turn,
         sectors,
-        households,
-        operating,
+        corporations,
         domesticSupplier,
         publicBuyer,
       });
@@ -169,7 +175,7 @@ async function main() {
           worldEpoch,
           turn,
           corporations,
-          walletScopes: scopes,
+          walletScopes: [...scopes, ...plan.walletScopes],
           rates: new Map([["TRN", 2]]),
           prepare: () => plan.prepared,
           demand: { externalOffers: plan.externalOffers, externalOrders: plan.externalOrders },

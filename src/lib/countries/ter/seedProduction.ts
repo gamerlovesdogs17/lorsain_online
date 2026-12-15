@@ -3,6 +3,10 @@ import { withTerenaOpeningAdmission } from "./openingAdmission";
 import { withSessionDb } from "@/lib/db/sessionDb";
 import { gameStateCollection } from "@/lib/db/repositories/gameState";
 import { corporationsCollection } from "@/lib/db/repositories/corporations";
+import { corporateSectorsCollection } from "@/lib/db/repositories/corporateSectors";
+import { producerWideEconomyBaselineCollection } from "@/lib/db/repositories/producerWideEconomyBaseline";
+import { prepareTerenaOpeningProducer } from "./openingProducer";
+import { terenaOpeningWholesaleBaseline } from "./rules/producerOpening";
 import { statesCollection } from "@/lib/db/repositories/states";
 import { commodityPricesCollection } from "@/lib/db/repositories/commodityPrices";
 import { seedCommodityPrices } from "@/lib/admin/seed/seedCommodityPrices";
@@ -50,11 +54,38 @@ export async function seedTerenaProduction(db: Db) {
       });
       if (captured.result.blockers.length || !captured.plan || !captured.planDigest)
         throw new Error(`Native producer opening blocked: ${captured.result.blockers.join(", ")}`);
-      return applyProducerOpening(tx, {
+      const result = await applyProducerOpening(tx, {
         plan: captured.plan,
         planDigest: captured.planDigest,
         approvedDigest: captured.planDigest,
       });
+      const sites = await corporateSectorsCollection(tx).find({ countryId: "TER" }).toArray();
+      const byCompany = new Map(companies.map((c) => [c._id.toHexString(), c]));
+      const plans = sites.map((sector) => {
+        const corporation = byCompany.get(sector.corporationId.toHexString());
+        if (!corporation) throw new Error("Opening producer corporation missing");
+        return prepareTerenaOpeningProducer({
+          corporation,
+          sector,
+          worldEpoch: world.worldEpochId!,
+          turn: 1,
+        }).prepared.plan;
+      });
+      const baseline = producerWideEconomyBaselineCollection<{
+        _id: string;
+        [key: string]: unknown;
+      }>(tx);
+      if (await baseline.findOne({ _id: world.worldEpochId }))
+        throw new Error("Conflicting pre-existing wholesale opening baseline");
+      await baseline.insertOne({
+        _id: world.worldEpochId,
+        worldEpoch: world.worldEpochId,
+        turn: 0,
+        classification: "provisional calibration assumption",
+        version: opening.version,
+        ...terenaOpeningWholesaleBaseline(plans),
+      });
+      return result;
     })
   );
 }

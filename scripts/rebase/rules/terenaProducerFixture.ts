@@ -1,70 +1,28 @@
-import type { CorporateSector } from "@/lib/db/types/corporation";
-import { COMMODITY_BASE_PRICES, type CommodityType } from "@/lib/constants/commodities";
-import { TURNS_PER_YEAR } from "@/lib/constants/turnTime";
-import { getEraUnitScale } from "@/lib/constants/sectorSeedEra";
-import { getEffectiveStrategyRates } from "@/lib/corporations/rules/sectorStrategies";
-import { commodityBookScope } from "@/lib/market/rules/commodityMarketScope";
-import { prepareProducerSector } from "@/lib/turn/corporation/producerSectorPlan";
+import type { Corporation, CorporateSector } from "@/lib/db/types/corporation";
+import { prepareTerenaOpeningProducer } from "@/lib/countries/ter/openingProducer";
 import type { ProducerOffer, PurchaseOrder } from "@/lib/market/producerMarket/producerQuotes";
-import { STORE_THROUGHPUT_BASIS } from "@/lib/stores/rules/storeRules";
 import opening from "@/lib/countries/ter/data/terena_producer_opening_2028.json";
-import economy from "@/lib/countries/ter/data/terena_provisional_economy_2028.json";
 
 /** Native plans for an isolated representative market; full-turn policy/effects remain with AHD's host. */
 export function prepareTerenaOpeningMarket(input: {
   worldEpoch: string;
   turn: number;
-  sectors: readonly (Parameters<typeof prepareProducerSector>[0]["sector"] &
-    Pick<CorporateSector, "countryId" | "workers">)[];
-  households: string;
-  operating: string;
+  sectors: readonly CorporateSector[];
+  corporations: readonly Corporation[];
   domesticSupplier: string;
   publicBuyer: string;
 }) {
-  const prepared = input.sectors.map((sector) => {
-    if (sector.countryId !== "TER" || sector.workers < 0)
-      throw new Error("Opening market requires native Terena sites and valid employment");
-    const recipe = getEffectiveStrategyRates(
-      sector.sectorType,
-      sector.strategyId ?? "standard",
-      null,
-      null,
-      input.turn,
-      "2028-default"
-    );
-    const markets = new Map(
-      (Object.entries(COMMODITY_BASE_PRICES) as [CommodityType, number][]).map(
-        ([commodity, price]) => [
-          commodity,
-          {
-            book: commodityBookScope(commodity) === "world" ? "world" : "TER",
-            referenceUnitPrice: price,
-            maximumInputUnitPrice: price * opening.backgroundSupply.priceMultiple,
-          },
-        ]
-      )
-    );
-    const wagesAnchor =
-      (sector.workers * economy.national.annualMeanGrossWageTrn) / TURNS_PER_YEAR / 2;
-    return prepareProducerSector({
+  const native = input.sectors.map((sector) => {
+    const corporation = input.corporations.find((row) => row._id.equals(sector.corporationId));
+    if (!corporation) throw new Error("Missing native Terena corporation");
+    return prepareTerenaOpeningProducer({
+      corporation,
+      sector,
       worldEpoch: input.worldEpoch,
       turn: input.turn,
-      sector,
-      recipe: {
-        ...recipe,
-        ...(sector.sectorType === "retail" ? { supply: STORE_THROUGHPUT_BASIS } : {}),
-        eraUnitScale: getEraUnitScale("2028-default"),
-      },
-      markets,
-      outputMultiplier: 1,
-      operatingRecipeRatio: 1,
-      recessionCapacityFactor: 1,
-      labourCost: wagesAnchor,
-      otherOperatingCost: wagesAnchor * opening.costs.otherOperatingCostShareOfWages,
-      labourRecipientAccountId: input.households,
-      operatingRecipientAccountId: input.operating,
     });
   });
+  const prepared = native.map((row) => row.prepared);
   const supplies = new Map<string, ProducerOffer>();
   const orders = new Map<string, PurchaseOrder>();
   for (const { plan } of prepared) {
@@ -99,5 +57,11 @@ export function prepareTerenaOpeningMarket(input: {
       });
     }
   }
-  return { prepared, externalOffers: [...supplies.values()], externalOrders: [...orders.values()] };
+  return {
+    prepared,
+    native,
+    walletScopes: native.flatMap((row) => row.walletScopes),
+    externalOffers: [...supplies.values()],
+    externalOrders: [...orders.values()],
+  };
 }

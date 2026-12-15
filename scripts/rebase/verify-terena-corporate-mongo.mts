@@ -82,9 +82,29 @@ async function main() {
       ),
       2_280_000_000
     );
-    assert.equal(
-      sectors.reduce((sum, row) => sum + row.workers, 0),
-      12_250
+    const { prepareTerenaOpeningProducer } =
+      await import("../../src/lib/countries/ter/openingProducer");
+    const crewEvidence = sectors.map((sector) => {
+      const corporation = companies.find((company) => company._id.equals(sector.corporationId))!;
+      const native = prepareTerenaOpeningProducer({
+        corporation,
+        sector,
+        worldEpoch: database,
+        turn: 1,
+      });
+      assert.equal(sector.workers, native.headcount.workers);
+      assert.ok(Number.isInteger(sector.workers) && sector.workers >= 0);
+      return {
+        company: corporation.name,
+        workers: sector.workers,
+        capacity: sector.capitalStock,
+        payrollAnchor: native.prepared.plan.labourCost,
+      };
+    });
+    const explicitJobs = sectors.reduce((sum, row) => sum + row.workers, 0);
+    assert.ok(
+      explicitJobs > 0 && explicitJobs < 12_250,
+      "Starter sites must not absorb unsupported enterprise jobs"
     );
     for (const company of companies) {
       assert.equal(company.liquidCurrencyCode, "TRN");
@@ -118,7 +138,7 @@ async function main() {
     const macro = await macroMetricsCollection(db).find({ countryId: "TER" }).toArray();
     assert.equal(
       macro.reduce((sum, row) => sum + row.labourEmployment!.corporateEmployed, 0),
-      12_250
+      explicitJobs
     );
     assert.ok(
       Math.abs(
@@ -134,8 +154,18 @@ async function main() {
     const first = terenaOpeningId("corporation", "TER-CORP-01");
     await corporationsCollection(db).updateOne({ _id: first }, { $inc: { liquidCapital: -123 } });
     const changed = await corporationsCollection(db).findOne({ _id: first });
+    await corporateSectorsCollection(db).updateOne(
+      { _id: sectors[0]._id },
+      { $inc: { workers: 2 } }
+    );
+    const playedWorkers = (await corporateSectorsCollection(db).findOne({ _id: sectors[0]._id }))!
+      .workers;
     assert.deepEqual(await seedTerenaCorporations(db, now), { inserted: 0, preserved: 9 });
     await seedTERCanonicalPopulation(db, { now });
+    assert.equal(
+      (await corporateSectorsCollection(db).findOne({ _id: sectors[0]._id }))!.workers,
+      playedWorkers
+    );
     assert.equal(
       (await corporationsCollection(db).findOne({ _id: first }))?.liquidCapital,
       changed!.liquidCapital
@@ -155,7 +185,8 @@ async function main() {
         businessLeaders: 9,
         canonicalPeople: 530,
         openingGrantTrn: 2_280_000_000,
-        explicitJobs: 12_250,
+        explicitJobs,
+        crewEvidence,
         nationalJobs: 31_715_374,
         nativePlants: true,
         replay: "passed",

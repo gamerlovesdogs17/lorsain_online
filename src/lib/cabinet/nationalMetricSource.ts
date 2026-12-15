@@ -23,6 +23,7 @@ import type { CentralBank } from "@/lib/db/types/centralBank";
 
 /** metricId → reader for `budget`-sourced metrics. */
 const BUDGET_METRIC_READERS: Record<string, (budget: FederalBudget) => number | undefined> = {
+  gdpGrowth: (budget) => budget.economicFactors?.gdpGrowth,
   inflationRate: (budget) => budget.economicFactors?.inflationRate,
 };
 
