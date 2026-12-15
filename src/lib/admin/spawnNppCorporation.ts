@@ -8,7 +8,6 @@ import {
 import type { Db } from "mongodb";
 import { ObjectId } from "mongodb";
 import type { Corporation, CorporateSector } from "@/lib/db/types/corporation";
-import type { GameState } from "@/lib/db/types/gameState";
 import type { NPP } from "@/lib/db/types/npp";
 import { chooseNppCorpCeo, type NppCorpCeoAffiliation } from "./nppCorpCeoSelection";
 import {
@@ -16,7 +15,6 @@ import {
   nppCeoSelectionLane,
   type GatherNppCeoAffiliationsOptions,
 } from "@/lib/corporations/nppCeoAffiliations";
-import type { State } from "@/lib/db/types/state";
 import type { CountryId } from "@/lib/constants/countries";
 import {
   assertPrivateEnterprisePermitted,
@@ -163,6 +161,9 @@ export const NPP_CAPITAL_STATES: Record<CountryId, string> = {
 };
 
 export interface SpawnNppCorporationInput {
+  corporationId?: ObjectId;
+  /** Explicit business leader; never falls back to selecting another NPP. */
+  ceoNppId?: ObjectId;
   /** Human-readable name for the corporation */
   name: string;
   /** Sector type of the corporation and its founding sector */
@@ -243,6 +244,8 @@ function pickBrandColor(inputColor?: string): string {
 }
 
 export interface CreateNppCorporationShellInput {
+  corporationId?: ObjectId;
+  ceoNppId?: ObjectId;
   name: string;
   type: CorporationType;
   countryId: CountryId;
@@ -336,30 +339,51 @@ export async function createNppCorporationShell(
   // Choose the CEO: prefer an existing NPP without a corp (balanced across
   // active parties + independents); only create a new NPP when none is free.
   // NPP engine 6: at v6 a free NPP with a good record in this lane wins.
-  const sectorLane = await nppCeoSelectionLane(db, countryId, type);
-  const affiliations = await gatherNppCorpCeoAffiliations(db, countryId, {
-    withTrackRecords: sectorLane != null,
-  });
-  const choice = chooseNppCorpCeo({
-    forcedParty: nppPartyId,
-    affiliations,
-    ...(sectorLane ? { sectorLane } : {}),
-  });
-
   let npp: NPP | null = null;
-  if (choice.kind === "existing") {
-    npp = await nppsCollection(db).findOne({ _id: new ObjectId(choice.nppId) });
-  }
-  // Fall back to creating a fresh NPP when told to (choice.kind === "new") or if
-  // the chosen existing NPP vanished between gather and fetch (defensive). Either
-  // way `choice.party` holds the affiliation the balancer settled on.
-  if (!npp) {
-    npp = await createNPP({
-      state: headquartersState,
-      party: choice.party,
-      countryId,
-      targetOffice: null,
+  if (input.ceoNppId) {
+    npp = await nppsCollection(db).findOne({ _id: input.ceoNppId });
+    if (
+      !npp ||
+      npp.countryId !== countryId ||
+      npp.homeState !== headquartersState ||
+      npp.retiredAt !== null ||
+      npp.currentOffice !== null ||
+      (nppPartyId !== undefined && npp.party !== nppPartyId) ||
+      (await corporationsCollection(db).findOne(
+        { ceoId: npp._id, ceoType: "npp" },
+        { projection: { _id: 1 } }
+      ))
+    )
+      throw new Error("Explicit corporation CEO must be an available local business NPP");
+  } else {
+    const sectorLane = await nppCeoSelectionLane(db, countryId, type);
+    const affiliations = await gatherNppCorpCeoAffiliations(db, countryId, {
+      withTrackRecords: sectorLane != null,
     });
+    const choice = chooseNppCorpCeo({
+      forcedParty: nppPartyId,
+      affiliations,
+      ...(sectorLane ? { sectorLane } : {}),
+    });
+
+    if (choice.kind === "existing") {
+      npp = await nppsCollection(db).findOne({ _id: new ObjectId(choice.nppId) });
+    }
+    // Fall back to creating a fresh NPP when told to (choice.kind === "new") or if
+    // the chosen existing NPP vanished between gather and fetch (defensive). Either
+    // way `choice.party` holds the affiliation the balancer settled on.
+    if (!npp) {
+      npp = await createNPP(
+        {
+          state: headquartersState,
+          party: choice.party,
+          countryId,
+          targetOffice: null,
+        },
+        undefined,
+        db
+      );
+    }
   }
 
   // Determine starting capital. Two normalizations, both on the default only
@@ -434,7 +458,7 @@ export async function createNppCorporationShell(
   );
 
   // Create the corporation document
-  const corpId = new ObjectId();
+  const corpId = input.corporationId ?? new ObjectId();
   const corpDoc: Omit<Corporation, "_id"> & { _id: ObjectId } = {
     _id: corpId,
     name,
@@ -699,6 +723,8 @@ export async function spawnNppCorporation(
 
   const { corpDoc, corpId, npp, startingCapital, sequentialId, tickerSymbol } =
     await createNppCorporationShell(db, {
+      corporationId: input.corporationId,
+      ceoNppId: input.ceoNppId,
       name,
       type,
       countryId,

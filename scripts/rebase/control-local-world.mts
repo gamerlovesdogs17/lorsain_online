@@ -9,10 +9,25 @@ async function main() {
     !databaseArg?.startsWith("--database=") ||
     !database ||
     !/^lorsain-2-(vacant|test)-[a-z0-9-]+$/.test(database) ||
-    !["start", "stop", "turn"].includes(action) ||
-    extra.length
+    !["start", "stop", "turn", "advance"].includes(action) ||
+    (action !== "advance" && extra.length)
   )
-    throw new Error("Supply --database=lorsain-2-vacant-<id> start|stop|turn");
+    throw new Error("Supply --database=lorsain-2-vacant-<id> start|stop|turn|advance");
+  const count = action === "advance" ? Number(extra[0]?.replace(/^--turns=/, "")) : 1;
+  const expectedTurn =
+    action === "advance" ? Number(extra[1]?.replace(/^--expect-turn=/, "")) : null;
+  if (
+    action === "advance" &&
+    (extra.length !== 2 ||
+      !extra[0]?.startsWith("--turns=") ||
+      !extra[1]?.startsWith("--expect-turn=") ||
+      !Number.isInteger(count) ||
+      count < 1 ||
+      count > 12 ||
+      !Number.isInteger(expectedTurn) ||
+      expectedTurn! < 0)
+  )
+    throw new Error("Advance requires --turns=1..12 --expect-turn=<current>");
 
   dotenv.config({ path: ".env.local", quiet: true });
   process.env.MONGODB_URI = localMongoTarget(database);
@@ -32,18 +47,47 @@ async function main() {
     assert.notEqual(world.isProcessing, true, "An existing turn must finish first");
     const { startTurnSystem, stopTurnSystem, processTurn } =
       await import("../../src/lib/turnSystem");
-    if (action === "turn") {
-      assert.equal(world.isActive, true, "Resume through start before requesting one turn");
+    if (action === "turn" || action === "advance") {
+      if (action === "advance") {
+        assert.equal(world.currentTurn, expectedTurn, "Unexpected world turn; no turns requested");
+        assert.equal(world.isActive, false, "Bounded advancement requires a paused world");
+        assert.equal((await startTurnSystem()).success, true);
+      } else assert.equal(world.isActive, true, "Resume through start before requesting one turn");
       try {
-        const result = await processTurn();
-        console.log(JSON.stringify({ database, ...result }));
-        assert.equal(result.success, true, result.message);
-        assert.equal(result.turn, world.currentTurn + 1, "The native turn must advance once");
-        assert.equal(result.warnings.length, 0, "Review native phase warnings before acceptance");
+        for (let step = 1; step <= count; step++) {
+          const result = await processTurn();
+          console.log(JSON.stringify({ database, ...result }));
+          assert.equal(result.success, true, result.message);
+          assert.equal(result.turn, world.currentTurn + step, "The native turn must advance once");
+          assert.equal(result.warnings.length, 0, "Review native phase warnings before acceptance");
+          const { drainDeferredTurnWork } = await import("../../src/lib/turn/deferredTurnWork");
+          await drainDeferredTurnWork();
+          const scanDeadline = Date.now() + 60_000;
+          while (globalThis._ahdPostTurnScansRunning && Date.now() < scanDeadline)
+            await new Promise((resolve) => setTimeout(resolve, 100));
+          assert.notEqual(
+            globalThis._ahdPostTurnScansRunning,
+            true,
+            "Post-turn scans did not finish"
+          );
+          assert.notEqual(
+            result.health?.qualification,
+            "non-passing",
+            "Native integrity checks require review before further turns"
+          );
+        }
       } finally {
+        assert.equal((await stopTurnSystem()).success, true);
         const { drainDeferredTurnWork } = await import("../../src/lib/turn/deferredTurnWork");
         await drainDeferredTurnWork();
-        assert.equal((await stopTurnSystem()).success, true);
+        const scanDeadline = Date.now() + 60_000;
+        while (globalThis._ahdPostTurnScansRunning && Date.now() < scanDeadline)
+          await new Promise((resolve) => setTimeout(resolve, 100));
+        assert.notEqual(
+          globalThis._ahdPostTurnScansRunning,
+          true,
+          "Post-turn scans did not finish"
+        );
       }
     } else {
       const result = await (action === "start" ? startTurnSystem() : stopTurnSystem());

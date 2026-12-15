@@ -80,6 +80,21 @@ afterEach(() => {
 });
 
 describe.each([false, true])("pinned chart gesture compatibility (production=%s)", (production) => {
+  it("checks missing compatibility patches without changing either bundle", () => {
+    const root = fixture();
+    patchLightweightChartGestures(root);
+    patchLightweightChartGestures(root, { checkOnly: true });
+    const source = readFileSync(join(root, "dist", files[0]), "utf8").replace(
+      "        if (this._private__scrollStartPoint !== null) {\n",
+      "        if (this._private__scrollStartPoint) {\n"
+    );
+    writeFileSync(join(root, "dist", files[0]), source);
+    const before = files.map((file) => readFileSync(join(root, "dist", file), "utf8"));
+    expect(() => patchLightweightChartGestures(root, { checkOnly: true })).toThrow(
+      "Required chart gesture patch missing"
+    );
+    expect(files.map((file) => readFileSync(join(root, "dist", file), "utf8"))).toEqual(before);
+  });
   it.each([0, 1, 120])("transitions a pan starting at %s into axis scaling", (start) => {
     const root = fixture();
     patchLightweightChartGestures(root);

@@ -1,5 +1,9 @@
 # Gameplay verification
 
+## Latest evidence
+
+The retained native 2027 QA journey reached turn 15 through ordinary turn processing and is paused. The actual company UI shows completed construction and positive funded production; read-only native P&L reconciles. This extends the earlier registration/character/campaign/company evidence below. It does not demonstrate Terena gameplay. Terena's nine-company/retail-charter initialization is verified only in inactive isolated Mongo fixtures, with replay mutations. Read the current RUNTIME_VERIFICATION.md for exact tests, historical integrity findings and remaining acceptance. R2-R6 remain incomplete.
+
 ## Current runtime checkpoint
 
 The historical limitations below are superseded by [RUNTIME_VERIFICATION.md](RUNTIME_VERIFICATION.md). Starting revision is `d34a67509cd35e720e5a8e41dac87c8b8d7de73c`; all cumulative recovery work is already committed there. Current isolated evidence includes real MongoDB Terena subset seeding/replay, native 2027 bootstrap, browser signup and character/party creation, persisted campaigning, ordinary corporate founding/ownership and native turns through turn 3. After a temporary interruption, the restored UI and MongoDB confirmed one campus under construction, due turn 15. The final native stop succeeded; the fallback remains at turn 3, paused. Terena remains unshipped and its banking, funded treasury, corporate seed and production dependencies remain incomplete. Full architecture contracts and production-build acceptance remain outstanding. No R2-R6 completion is claimed.

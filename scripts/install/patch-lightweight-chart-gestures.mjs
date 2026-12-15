@@ -26,7 +26,7 @@ const patches = [
   },
 ];
 
-export function patchLightweightChartGestures(packageRoot) {
+export function patchLightweightChartGestures(packageRoot, { checkOnly = false } = {}) {
   const version = JSON.parse(readFileSync(join(packageRoot, "package.json"), "utf8")).version;
   if (version !== "5.2.1")
     throw new Error(
@@ -44,6 +44,8 @@ export function patchLightweightChartGestures(packageRoot) {
       throw new Error("Chart gesture compatibility patch does not match the reviewed source");
     return { path, source, patched: original.replace(before, after) };
   });
+  if (checkOnly && plans.some(({ source, patched }) => source !== patched))
+    throw new Error("Required chart gesture patch missing; run locked dependency setup");
   for (const { path, source, patched } of plans)
     if (source !== patched) writeFileSync(path, patched);
 }

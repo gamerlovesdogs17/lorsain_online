@@ -1,0 +1,24 @@
+{
+  "version": "TER-2028-CORPORATE-OPENING-1",
+  "classification": "provisional calibration assumption",
+  "ownership": "Native listed NPP corporation: 51% independent CEO, 49% public float. No historical shareholder transactions are implied.",
+  "funding": "Native witnessed system starting grant, additional to background monetary stocks; no government debit or private-investment claim.",
+  "capacity": "Native standard opening facilities per operating lane. Physical capacity is independent of candidate annual value added and employment.",
+  "bank": {
+    "companyId": "TER-CORP-08",
+    "charterType": "retail",
+    "classification": "provisional calibration assumption",
+    "scope": "Explicit new retail charter for Shorren Finance, funded only from its existing 500m TRN system grant using native charter pricing. This representative bank does not own the proposed aggregate background bank balance sheet. No opening deposits or loans are fabricated. Banking remains gated by native world configuration."
+  },
+  "leaders": [
+    { "companyId": "TER-CORP-01", "name": "Mira Seldan", "ticker": "SFD" },
+    { "companyId": "TER-CORP-02", "name": "Tovan Arrel", "ticker": "AEN" },
+    { "companyId": "TER-CORP-03", "name": "Elna Veyran", "ticker": "NME" },
+    { "companyId": "TER-CORP-04", "name": "Darien Sollen", "ticker": "SFR" },
+    { "companyId": "TER-CORP-05", "name": "Neris Vallen", "ticker": "VCN" },
+    { "companyId": "TER-CORP-06", "name": "Oren Farell", "ticker": "VST" },
+    { "companyId": "TER-CORP-07", "name": "Liora Naven", "ticker": "NNW" },
+    { "companyId": "TER-CORP-08", "name": "Saren Elvar", "ticker": "SHF" },
+    { "companyId": "TER-CORP-09", "name": "Vela Dornan", "ticker": "ASW" }
+  ]
+}

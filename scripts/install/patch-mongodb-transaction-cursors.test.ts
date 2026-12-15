@@ -41,6 +41,22 @@ afterEach(() => {
   for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true });
 });
 describe("pinned Mongo transaction cursor compatibility", () => {
+  it("checks without modifying an unpatched or patched driver", () => {
+    const { root, path } = fixture();
+    patchMongoTransactionCursors(root);
+    const patched = readFileSync(path, "utf8");
+    patchMongoTransactionCursors(root, { checkOnly: true });
+    expect(readFileSync(path, "utf8")).toBe(patched);
+    const original = patched.replace(
+      /            \.\.\.this.options,\n            \/\/ A transaction deadline[^\n]+\n            omitMaxTimeMS: [^\n]+\n/,
+      "            ...this.options\n"
+    );
+    writeFileSync(path, original);
+    expect(() => patchMongoTransactionCursors(root, { checkOnly: true })).toThrow(
+      "Required Mongo cursor patch missing"
+    );
+    expect(readFileSync(path, "utf8")).toBe(original);
+  });
   it("suppresses the illegal server field without altering client deadline context", () => {
     const { root, path } = fixture();
     patchMongoTransactionCursors(root);

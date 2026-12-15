@@ -1,5 +1,41 @@
 # Isolated runtime verification
 
+## Current December 15 evidence
+
+Starting/ending committed local and independently reverified remote revision: `3d94668597a99c21267366c89db8a081d8a98d07`. All changes in this continuation are uncommitted. Earlier results below are historical unless explicitly rerun here.
+
+| Check executed this continuation                             | Result                                                                                                                                                                       |
+| ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Locked dependencies and required patches                     | Passed; patch checks are read-only                                                                                                                                           |
+| Existing MongoDB rs0, storage identity and transaction       | Passed on retained port 27018/data directory                                                                                                                                 |
+| Actual HTTP and DB identity, repeated Start                  | Passed at 3010; `/` and `/login` 200; no bootstrap/reset                                                                                                                     |
+| Stop against user-owned services                             | Passed: both left running                                                                                                                                                    |
+| Standalone launcher safety rules                             | 6 passed                                                                                                                                                                     |
+| Native/new source regressions                                | 89 passed in 13 files                                                                                                                                                        |
+| Native health/readiness regressions                          | 24 passed in 4 files                                                                                                                                                         |
+| Changed architecture checks                                  | 23 passed in 3 files (configuration boundary, build surface, comments)                                                                                                       |
+| Country/seed/atlas contracts                                 | 48 passed in 4 files, including shipping-preset preflight and Terena gates                                                                                                   |
+| Economic reconciliation/generation                           | 10 Python tests passed; generated snapshot matches its sources                                                                                                               |
+| Complete architecture contracts                              | 300 passed, 1 failed: original canonical JSON terminology; Knip passed                                                                                                       |
+| Source architecture audit                                    | 0 blocking, 70 warnings; not a complete contracts pass                                                                                                                       |
+| Application typechecking                                     | All five partitions passed after clearing only the dedicated typecheck cache; a stale incremental route signature had caused earlier failures                                |
+| Terena real Mongo company/charter fixtures                   | Passed, including required-transaction rollback and replay                                                                                                                   |
+| Native fallback turns                                        | 4 through 15 processed successfully and paused; turn 12 historical health non-passing                                                                                        |
+| Real UI production                                           | One campus, 98% running, 100% sold, $1.2K site revenue and $333 site profit per turn; margin breakdown stamped turn 15                                                       |
+| Read-only native P&L                                         | 28048.821680647114 revenue minus 20058.11658958389 costs equals 7990.705091063224 profit, native plant-P&L basis; native UI divides these figures by 24 for per-turn display |
+| Current read-only seat integrity                             | Zero orphaned officials after legacy-US compatibility repair; 277 vacancies still reported                                                                                   |
+| Isolated Webpack production build                            | Failed: external connect EACCES and Node 4GB heap exhaustion; live `.next` retained                                                                                          |
+| Owned supervisor lifecycle                                   | Implemented/source tested; full Windows cycle not runtime demonstrated                                                                                                       |
+| Full Terena initialization/player/banking/production journey | Not demonstrated; draft remains unshipped                                                                                                                                    |
+
+Some source tests overlap between commands; row counts are not an additive distinct-test total. No assertions or architecture baselines were weakened. Original canonical files are preserved.
+
+Corporate fixture command: `node --import tsx scripts/rebase/verify-terena-corporate-mongo.mts --database=lorsain-2-test-terena-corporate-<fresh-id>`. It refuses nonempty databases, creates an inactive subset fixture, induces rollback, creates nine native companies and a retail charter, verifies accounting/political coexistence and then mutates cash for replay. It is not a playable-world launcher.
+
+Read-only production check: `node --import tsx scripts/rebase/verify-local-production.mts --database=lorsain-2-vacant-<id> --corporation=<id> --expect-turn=15`. It verifies paused fallback state, finished construction, positive reconciled native P&L and current seat integrity without inserting player records or changing the world.
+
+The first bounded advancement checked processing warnings but not the separate health qualification; that allowed progression after turn 12's integrity finding. The CLI now checks both before another turn. The historical error was 535 US legislative rows with no countryId, not a production accounting failure; the compatibility fix is supported by actual aggregate records and native health regression tests. Historical snapshots are not rewritten. The initial turn-15 post-turn scan was interrupted when its client closed. A subsequent native execution completed all three scans while retaining paused turn 15; the anomaly scan flagged 72 of 1136 rows for review, and suspicious detection flagged zero. Completed scans do not mean all anomaly findings are cleared.
+
 Verification performed December 14, 2026, America/Chicago; availability rechecked December 15. Starting local and independently verified remote revision: `d34a67509cd35e720e5a8e41dac87c8b8d7de73c`, development branch `rebase/ahd-integration`. Its parent `83f095201546dcd86ae5ebc5cfbfcc4b949e42b8` is the original cumulative recovery base. All earlier recovery changes are already committed; no ZIP was applied again. Issue #3 is open and in scope.
 
 ## Runtime boundaries

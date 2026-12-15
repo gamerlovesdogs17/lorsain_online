@@ -80,6 +80,7 @@ const parsedBuildCpus = Number.parseInt(process.env.NEXT_BUILD_CPUS || "1", 10);
 const buildCpus = Number.isFinite(parsedBuildCpus) ? Math.max(1, Math.min(4, parsedBuildCpus)) : 1;
 
 const nextConfig: NextConfig = {
+  ...(process.env.LORSAIN_ISOLATED_BUILD === "1" ? { distDir: ".cache/lorsain-build" } : {}),
   // Browser qualification warms real routes without a production build. Keep
   // those development entries available through the serial sandbox journey.
   ...(process.env.NODE_ENV === "development" && process.env.AHD_BROWSER_JOURNEY === "1"

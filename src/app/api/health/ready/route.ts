@@ -3,6 +3,7 @@ import { serverEnv } from "@/lib/config/read";
 import { getGameState } from "@/lib/gameState";
 import { getLatestCompletedTurnRealTime } from "@/lib/turn/turnLogQueries";
 import { shouldStartHostedBackgroundServices } from "@/lib/startupMode";
+import { localDevelopmentStatus } from "@/lib/startupLocalStatus";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -25,7 +26,9 @@ async function bounded<T>(work: Promise<T>, timeout: number): Promise<T> {
   }
 }
 
-export async function GET() {
+export async function GET(request: Request) {
+  if (new URL(request.url).searchParams.get("local") === "1")
+    return localDevelopmentStatus(request);
   const reasons: string[] = [];
   let turn = "degraded";
   try {

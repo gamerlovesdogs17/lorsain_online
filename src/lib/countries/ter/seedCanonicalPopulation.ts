@@ -2,7 +2,6 @@
  * seedTERCanonicalPopulation fills native NPP and office collections with Terena's cast.
  * The seed only fills missing opening records in an empty draft world.
  */
-import { createHash } from "node:crypto";
 import { ObjectId, type Db } from "mongodb";
 import type { NPP } from "@/lib/db/types/npp";
 import type { ElectedOfficial } from "@/lib/db/types/officials";
@@ -19,15 +18,9 @@ import { generateDefaultPersonality } from "@/lib/npp/seedHistorical";
 import canonParties from "@/lib/countries/ter/data/terena_parties.json";
 import scenario from "@/lib/countries/ter/data/scenario_terena_2028.json";
 import portraitAtlas from "@/lib/countries/ter/data/portraitAtlas.json";
-
-export function terenaOpeningId(kind: string, canonicalId: string): ObjectId {
-  return new ObjectId(
-    createHash("sha256")
-      .update(`lorsain:TER:2028:${kind}:${canonicalId}`)
-      .digest("hex")
-      .slice(0, 24)
-  );
-}
+import businessOpening from "./data/terena_corporate_opening_2028.json";
+import { terenaOpeningId } from "./openingIds";
+export { terenaOpeningId } from "./openingIds";
 
 export async function seedTERCanonicalPopulation(
   db: Db,
@@ -54,6 +47,12 @@ export async function seedTERCanonicalPopulation(
     throw new Error("Opening seed timestamp must be valid");
   const expectedPeople = new Map(
     plan.people.map((person) => [terenaOpeningId("npp", person.id).toHexString(), person])
+  );
+  const businessPeople = new Map(
+    businessOpening.leaders.map((leader) => [
+      terenaOpeningId("business-npp", leader.companyId).toHexString(),
+      leader.name,
+    ])
   );
   const peopleIds = [...expectedPeople.keys()].map((id) => new ObjectId(id));
   const [parties, existingPeople, existingOfficials, existingCabinet] = await Promise.all([
@@ -103,7 +102,8 @@ export async function seedTERCanonicalPopulation(
     existingPeople.some(
       (person) =>
         person.countryId !== "TER" ||
-        expectedPeople.get(person._id.toHexString())?.name !== person.name
+        (expectedPeople.get(person._id.toHexString())?.name ??
+          businessPeople.get(person._id.toHexString())) !== person.name
     ) ||
     existingOfficials.some((office) => !expectedOffices.has(office._id.toHexString())) ||
     existingCabinet.some((seat) => !expectedCabinet.has(seat._id.toHexString()))

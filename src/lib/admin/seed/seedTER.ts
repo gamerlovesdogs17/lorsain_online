@@ -19,7 +19,13 @@ export function seedsTerena(preset: string): boolean {
   return preset === "2028-default";
 }
 
-export async function seedTER(db: Db, reset: boolean, log: Log, preset: string): Promise<void> {
+export async function seedTER(
+  db: Db,
+  reset: boolean,
+  log: Log,
+  preset: string,
+  options: { corporations?: boolean } = {}
+): Promise<void> {
   if (!seedsTerena(preset)) return;
   const { assertTerenaOpeningWorld, seedTerenaEconomy } =
     await import("@/lib/countries/ter/seedEconomy");
@@ -34,6 +40,11 @@ export async function seedTER(db: Db, reset: boolean, log: Log, preset: string):
   log(
     `TER labor records initialized: ${labour.initialized}; missing complete macro baselines: ${labour.missingBaselineIds.join(", ") || "none"}`
   );
+  if (options.corporations) {
+    const { seedTerenaCorporations } = await import("@/lib/countries/ter/seedCorporations");
+    const result = await seedTerenaCorporations(db, new Date());
+    log(`TER native companies inserted: ${result.inserted}; preserved: ${result.preserved}`);
+  }
 }
 
 export async function seedTERRegions(db: Db, reset: boolean, log: Log): Promise<void> {
@@ -43,8 +54,9 @@ export async function seedTERRegions(db: Db, reset: boolean, log: Log): Promise<
   if (reset) {
     await statesCollection<Document>(db).deleteMany({ countryId: "TER" });
   }
-  const { terenaOpeningRegions } = await import("@/lib/countries/ter/openingRegions");
-  const terRegions = terenaOpeningRegions();
+  const { TER } = await import("@/lib/countries/ter");
+  const terRegions = TER.geography.regionBundles["2028-default"];
+  if (!terRegions?.length) throw new Error("Missing native Terena opening region bundle");
   const ops = terRegions.map((region) => {
     const { _id, ...regionData } = region;
     return { updateOne: { filter: { _id }, update: { $setOnInsert: regionData }, upsert: true } };

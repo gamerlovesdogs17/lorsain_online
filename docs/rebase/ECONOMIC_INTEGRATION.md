@@ -1,5 +1,19 @@
 # Native Terena economic integration
 
+## Current native corporate checkpoint
+
+Starting revision `3d94668597a99c21267366c89db8a081d8a98d07`. This section supersedes historical claims below that all companies remain unseeded.
+
+`seedCorporations.ts` is consumed by the guarded `seedTER(..., { corporations: true })` pathway. It uses native `spawnNppCorporation`, plant grants, legal structures, NPP identities, grant witnesses, world admission, transactions and `issueCharter`. `terena_corporate_opening_2028.json` records the additional provisional assumptions: nine independent business leaders, native listed 51/49 ownership, system grants rather than private historical investment, native standard opening facilities, and an explicit retail charter for Shorren Finance. The original calibrated candidate snapshot is preserved.
+
+Stable company/leader ObjectIds derive from country-owned opening identities. Explicit CEO selection rejects missing, foreign, nonlocal, retired, officeholding or already-employed NPPs and never substitutes a politician. The original 530 political identities remain separate. Corporate grant funding totals 2.28bn TRN; Shorren's required charter capital moves from its parent cash into its ring-fenced bank vault without creating more money or charging government. No synthetic deposits or loans are inserted. The background commercial proposal (300bn equity, 3346bn deposits, 1900bn loans, 180bn reserves and 1566bn sovereign assets) is not this representative bank's balance sheet.
+
+`initializeEmployment` reallocates 12,250 jobs from background employment into explicit corporate demand. National employment remains 31,715,374; labor force and unemployment are unchanged. Facilities use native standard lane sizing, not annual value added as physical capacity. Native operating inputs, resource availability, recurring domestic supply, opening inventories and funded commodity-market qualification remain required before claiming operating Terena companies.
+
+Real replica-set fixtures passed grant/ownership/job/plant checks, charter funding, changed-cash replay, political seed coexistence and atomic rollback. No partial company, NPP or ledger witness survives the induced third-company failure. These fixtures have test mutations and are not starting worlds. No Terena ordinary gameplay or complete monetary economy is claimed.
+
+The fiscal and FX calibration below is unchanged. Funded opening treasury, actual sovereign instruments/holders, native background financial counterparties and frozen draft currency scope remain incomplete. Native cash-backed bank deposits, household credit-band loans, corporate named loans and central-bank unmodeled broad money have different accounting meanings. The 700bn background business-credit proposal cannot simply be relabelled as household bulk credit or assigned to the nine companies. Complete that mapping before posting the large aggregate bank books or manufacturing treasury liquidity.
+
 ## Current runtime checkpoint
 
 The historical limitations below are superseded by [RUNTIME_VERIFICATION.md](RUNTIME_VERIFICATION.md). Starting revision is `d34a67509cd35e720e5a8e41dac87c8b8d7de73c`; all cumulative recovery work is already committed there. Current isolated evidence includes real MongoDB Terena subset seeding/replay, native 2027 bootstrap, browser signup and character/party creation, persisted campaigning, ordinary corporate founding/ownership and native turns through turn 3. After a temporary interruption, the restored UI and MongoDB confirmed one campus under construction, due turn 15. The final native stop succeeded; the fallback remains at turn 3, paused. Terena remains unshipped and its banking, funded treasury, corporate seed and production dependencies remain incomplete. Full architecture contracts and production-build acceptance remain outstanding. No R2-R6 completion is claimed.

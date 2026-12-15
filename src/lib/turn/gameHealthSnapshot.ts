@@ -1,4 +1,5 @@
 import { loadValuationFxRates } from "@/lib/currency/corporationCapital";
+import { officialIntegrityCountry } from "./rules/officialIntegrityCountry";
 import { loadOwnerCurrencyInfo, sectorMoneyAnchor } from "@/lib/corporations/sectorRevenueScale";
 import type { Db } from "mongodb";
 import type {
@@ -438,7 +439,8 @@ export async function collectSeatIntegrity(
   const filledSeatIds = new Set<string>();
   let orphanedOfficialCount = 0;
 
-  for (const official of officials) {
+  for (const row of officials) {
+    const official = { ...row, countryId: officialIntegrityCountry(row) };
     if (!official.countryId) {
       orphanedOfficialCount += 1;
       continue;

@@ -1,5 +1,19 @@
 # Prepared issue #3 progress update
 
+## Current update: native corporations and fallback production
+
+Status: partial; NOT posted. Starting and independently reverified remote revision: `3d94668597a99c21267366c89db8a081d8a98d07`, branch `rebase/ahd-integration`. All earlier recovery work is already committed. No repeated GitHub write probe or Git staging attempt was made under the existing restrictions.
+
+Implemented the country-owned, opt-in corporate stage of `seedTER`, using native spawn, explicit CEO identity, legal structure, share allocation, grant witness, facilities, job allocation, world admission and required transaction. The nine provisional companies now persist with nine independent business leaders, 51/49 CEO/public float ownership and 2.28bn TRN total system grants. Their 12,250 workers are transferred out of background employment, retaining national jobs. Shorren Finance receives an explicit provisional native retail charter funded from its own capital; it does not inherit the aggregate proposed background bank books. Canonical political reseeding recognizes the separate nine business identities and preserves the original 530 politicians.
+
+Real Mongo fixtures passed normal creation, native charter funding, accounting, replay after changed cash, active-world rejection and rollback after the third company failed. No partial leaders, company balances or grant entries survived rollback. The fixtures remain inactive and deliberately mutated for tests. Full Terena gameplay remains unverified.
+
+The native fallback advanced naturally from turn 3 to turn 15 and was paused. Actual UI and read-only Mongo demonstrate completed campus construction, funded production and positive settled site profit. Health's mistaken orphaning of 535 legacy US legislators is repaired with a narrow country interpretation; read-only recheck now reports zero orphaned officials, retaining 277 vacancies. Historical health records are preserved. The turn CLI now stops bounded progression on integrity failures and waits for post-turn scans.
+
+Windows one-click launchers and ignored profiles are implemented; repeated reuse of the stakeholder-owned services, correct storage, transactions, HTTP checks and noninterference on Stop were verified. Full managed-process lifecycle still needs normal Windows evidence. Build output is isolated from the running server; the production build remains failed after external-access errors and heap exhaustion.
+
+Still open: sovereign instruments/holders, funded treasury, aggregate deposit/loan/reserve counterparties, full monetary scope, production supply/inventory, institutional initialization and ordinary Terena player/business gameplay. Existing fiscal/GDP/population calibration and the native 2027 fallback are retained. Current test details are in RUNTIME_VERIFICATION.md. No issue closure or R2-R6 completion is requested.
+
 Status: partial; this update has NOT been posted. The current connector content-write probe returned HTTP 403 and local Git staging is denied. Keep issue #3 open. Current evidence is in RUNTIME_VERIFICATION.md: real MongoDB subset seed/replay and active-world rejection; native fallback registration, character/party, campaign/reload, corporate books/ownership, funded construction queued for turn 15, and clean native turn 3/deferred reporting. All five application typecheck partitions pass. Full contracts remain 299 passed / 2 failed; production build is incomplete. Terena financial stocks, charters, sovereign holders, funded treasury, nine companies, production and full draft initialization remain incomplete. No R2-R6 completion is claimed.
 
 ## Current runtime checkpoint

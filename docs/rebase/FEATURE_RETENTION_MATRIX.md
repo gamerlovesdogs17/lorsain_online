@@ -1,5 +1,9 @@
 # Feature retention matrix
 
+## Latest continuation
+
+See the current section of RUNTIME_VERIFICATION.md and HANDOFF.md. Native fallback construction now completes and produces through the funded engine at paused turn 15. The isolated Terena corporate stage persists nine native companies, separate provisional business leaders, standard facilities, witnessed grants and a funded representative retail charter. Background bank books, funded sovereign/treasury state and full Terena gameplay remain incomplete. No upstream system, shipping preset or source implementation was replaced or removed.
+
 ## Current runtime checkpoint
 
 The historical limitations below are superseded by [RUNTIME_VERIFICATION.md](RUNTIME_VERIFICATION.md). Starting revision is `d34a67509cd35e720e5a8e41dac87c8b8d7de73c`; all cumulative recovery work is already committed there. Current isolated evidence includes real MongoDB Terena subset seeding/replay, native 2027 bootstrap, browser signup and character/party creation, persisted campaigning, ordinary corporate founding/ownership and native turns through turn 3. After a temporary interruption, the restored UI and MongoDB confirmed one campus under construction, due turn 15. The final native stop succeeded; the fallback remains at turn 3, paused. Terena remains unshipped and its banking, funded treasury, corporate seed and production dependencies remain incomplete. Full architecture contracts and production-build acceptance remain outstanding. No R2-R6 completion is claimed.

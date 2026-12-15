@@ -16,7 +16,7 @@ const original = "            timeoutContext,\n            ...this.options\n";
 const replacement =
   "            timeoutContext,\n            ...this.options,\n            // A transaction deadline must never become ordinary getMore.maxTimeMS.\n            omitMaxTimeMS: this.options.omitMaxTimeMS || !(this.options.tailable && this.options.awaitData)\n";
 
-export function patchMongoTransactionCursors(driverRoot) {
+export function patchMongoTransactionCursors(driverRoot, { checkOnly = false } = {}) {
   const version = JSON.parse(readFileSync(join(driverRoot, "package.json"), "utf8")).version;
   if (!["7.6.0", "7.7.0", "7.8.0"].includes(version))
     throw new Error(`Review or remove the Mongo cursor compatibility patch for driver ${version}`);
@@ -28,7 +28,11 @@ export function patchMongoTransactionCursors(driverRoot) {
     !reverted.includes(original)
   )
     throw new Error("Mongo cursor compatibility patch does not match the reviewed driver source");
-  if (source === reverted) writeFileSync(path, source.replace(original, replacement));
+  if (source === reverted) {
+    if (checkOnly)
+      throw new Error("Required Mongo cursor patch missing; run locked dependency setup");
+    writeFileSync(path, source.replace(original, replacement));
+  }
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

@@ -21,7 +21,7 @@ describe("readiness", () => {
     getDb.mockResolvedValue({ command: vi.fn().mockResolvedValue({ ok: 1 }) });
     getGameState.mockResolvedValue({});
     getLatestCompletedTurnRealTime.mockResolvedValue(new Date(Date.now() - 91 * 60_000));
-    const response = await GET();
+    const response = await GET(new Request("http://localhost/api/health/ready"));
     expect(response.status).toBe(200);
     expect((await response.json()).checks.turn).toBe("degraded");
     expect(response.headers.get("cache-control")).toContain("no-store");
@@ -31,7 +31,7 @@ describe("readiness", () => {
     globalThis.__ahdStartupMigrationsReady = true;
     getDb.mockResolvedValue({ command: vi.fn().mockResolvedValue({ ok: 1 }) });
     getGameState.mockRejectedValue(new Error("heartbeat unavailable"));
-    const response = await GET();
+    const response = await GET(new Request("http://localhost/api/health/ready"));
     expect(response.status).toBe(200);
     expect((await response.json()).checks.turn).toBe("degraded");
   });
@@ -39,7 +39,7 @@ describe("readiness", () => {
   it("rejects requests before startup migrations complete", async () => {
     getDb.mockResolvedValue({ command: vi.fn().mockResolvedValue({ ok: 1 }) });
     getGameState.mockResolvedValue(null);
-    const response = await GET();
+    const response = await GET(new Request("http://localhost/api/health/ready"));
     expect(response.status).toBe(503);
     expect((await response.json()).reasons).toContain("startup_migrations_incomplete");
   });
@@ -47,7 +47,7 @@ describe("readiness", () => {
   it("rejects a closed Mongo client", async () => {
     globalThis.__ahdStartupMigrationsReady = true;
     getDb.mockResolvedValue({ command: vi.fn().mockRejectedValue(new Error("closed")) });
-    const response = await GET();
+    const response = await GET(new Request("http://localhost/api/health/ready"));
     expect(response.status).toBe(503);
     expect((await response.json()).reasons).toContain("mongodb_unavailable");
   });
@@ -56,7 +56,7 @@ describe("readiness", () => {
     vi.useFakeTimers();
     globalThis.__ahdStartupMigrationsReady = true;
     getDb.mockReturnValue(new Promise(() => {}));
-    const pending = GET();
+    const pending = GET(new Request("http://localhost/api/health/ready"));
     await vi.advanceTimersByTimeAsync(2000);
     expect((await pending).status).toBe(503);
     vi.useRealTimers();
