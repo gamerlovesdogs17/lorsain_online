@@ -11,6 +11,23 @@ function fixture() {
   ]);
   return state;
 }
+it("keeps a paused-only opening guard on the atomic lock claim", async () => {
+  const { db, memory } = fixture();
+  let reached = false;
+  await expect(
+    withWorldResetAdmission(
+      db,
+      async () => {
+        reached = true;
+      },
+      undefined,
+      { isActive: false }
+    )
+  ).rejects.toThrow("processing");
+  expect(reached).toBe(false);
+  expect(memory.collection("gameState").docs[0].isActive).toBe(true);
+  expect(memory.collection("gameState").docs[0].resetAdmissionId).toBeUndefined();
+});
 it("rejects an in-flight turn before any teardown", async () => {
   const { db, memory } = fixture();
   memory.collection("gameState").docs[0].isProcessing = true;

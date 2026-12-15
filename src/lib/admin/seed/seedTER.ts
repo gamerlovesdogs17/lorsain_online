@@ -24,7 +24,13 @@ export async function seedTER(
   reset: boolean,
   log: Log,
   preset: string,
-  options: { corporations?: boolean } = {}
+  options: {
+    corporations?: boolean;
+    sovereignDebt?: boolean;
+    production?: boolean;
+    treasury?: boolean;
+    monetaryStocks?: boolean;
+  } = {}
 ): Promise<void> {
   if (!seedsTerena(preset)) return;
   const { assertTerenaOpeningWorld, seedTerenaEconomy } =
@@ -35,6 +41,11 @@ export async function seedTER(
   await seedTerenaPopulation(db, new Date());
   await seedTERParties(db, log, preset);
   await seedTerenaEconomy(db, new Date());
+  if (options.sovereignDebt) {
+    const { seedTerenaSovereign } = await import("@/lib/countries/ter/seedSovereign");
+    const result = await seedTerenaSovereign(db, new Date());
+    log(`TER sovereign instruments inserted: ${result.inserted}; preserved: ${result.preserved}`);
+  }
   const { seedTerenaLabour } = await import("@/lib/countries/ter/seedLabour");
   const labour = await seedTerenaLabour(db);
   log(
@@ -44,6 +55,23 @@ export async function seedTER(
     const { seedTerenaCorporations } = await import("@/lib/countries/ter/seedCorporations");
     const result = await seedTerenaCorporations(db, new Date());
     log(`TER native companies inserted: ${result.inserted}; preserved: ${result.preserved}`);
+  }
+  if (options.production) {
+    const { seedTerenaProduction } = await import("@/lib/countries/ter/seedProduction");
+    const result = await seedTerenaProduction(db);
+    log(`TER native producer opening: ${result.status}`);
+  }
+  if (options.treasury) {
+    const { seedTerenaTreasury } = await import("@/lib/countries/ter/seedTreasury");
+    const result = await seedTerenaTreasury(db);
+    log(`TER opening treasury funded: ${result.funded}; preserved: ${result.preserved}`);
+  }
+  if (options.monetaryStocks) {
+    const { seedTerenaMonetaryStocks } = await import("@/lib/countries/ter/seedMonetaryStocks");
+    const result = await seedTerenaMonetaryStocks(db);
+    log(
+      `TER native broad-money opening inserted: ${result.inserted}; preserved: ${result.preserved}`
+    );
   }
 }
 

@@ -1,0 +1,23 @@
+{
+  "version": "TER-2028-PRODUCER-OPENING-1",
+  "classification": "provisional calibration assumption",
+  "approvalReference": "Lorsain issue #3: isolated native Terena economic initialization",
+  "backgroundSupply": {
+    "scope": "Rest of Terena's domestic economy; existing background employment, not nine additional companies or foreign production",
+    "coverOfRepresentativeInputDemand": 1.1,
+    "priceMultiple": 1.25,
+    "meaning": "Finite per-turn supply at native recipe units; purchased services are delivered this turn, never opening service inventories. Physical goods are opening domestic wholesale availability, not proved recurring resource extraction.",
+    "cash": "Zero opening supplier cash; receipts come only from funded buyers. No monetary grant."
+  },
+  "verificationProcurement": {
+    "treasuryFundingTrn": 1000000,
+    "scope": "Isolated representative public goods/service procurement; not a ministry appropriation or automatic recurring national outlay"
+  },
+  "costs": {
+    "annualWage": "Existing provisional national mean annual gross wage, divided by 48 economic turns and valued at the observed TRN quotation",
+    "otherOperatingCostShareOfWages": 0.05,
+    "classification": "provisional calibration assumption; isolated physical-market verification, not a replacement for the complete turn host's labor and operating-cost calculation"
+  },
+  "inventory": "No free opening input or output inventories. Native funded purchases and production establish the first stocks.",
+  "limits": "Not a closed domestic input-output balance, geological resource distribution, operational international market or complete-world turn. Native full-host regional, grid, resource and demand calibration remain required."
+}

@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
-import type { Db } from "mongodb";
+import type { Db, Filter } from "mongodb";
+import type { GameState } from "@/lib/db/types/gameState";
 import { gameStateCollection } from "@/lib/db/repositories/gameState";
 
 export interface WorldResetReservation {
@@ -10,7 +11,8 @@ export interface WorldResetReservation {
 export async function withWorldResetAdmission<T>(
   db: Db,
   work: (reservation?: WorldResetReservation) => Promise<T>,
-  reservation?: WorldResetReservation
+  reservation?: WorldResetReservation,
+  admissionGuard?: Filter<GameState>
 ): Promise<T> {
   if (reservation) {
     const owned = await gameStateCollection(db).findOne(
@@ -33,6 +35,7 @@ export async function withWorldResetAdmission<T>(
         isProcessing: { $ne: true },
         resetAdmissionId: null,
         processingKind: { $nin: ["economyReset", "stockTaxMigration"] },
+        ...(admissionGuard ? { $and: [admissionGuard] } : {}),
       },
       { $set: { isActive: false, resetAdmissionId: id, updatedAt: new Date() } }
     );

@@ -1,0 +1,9 @@
+{
+  "version": "TER-2028-SOVEREIGN-OPENING-1",
+  "classification": "provisional calibration assumption",
+  "tenorWeights": { "48": 0.25, "96": 0.35, "240": 0.4 },
+  "tenorProvenance": "Native AHD opening sovereign mix, spread across native quarterly cohorts. Contractual issue offsets are opening modelling assumptions, not invented historical transactions.",
+  "valuation": "Opening market yield is the existing 4.5% policy rate plus native A-rated issuer spread, with provisional zero term premium. Contractual coupons remain 4%; face values are not market values.",
+  "institutionalCustody": "Native Bond.publicFloat belongs to the currency's BondMarketPool. This existing aggregate institutional counterparty represents the proposed 1566bn commercial securities holding. It does not create a licensed commercial-bank deposit/loan book or assign these assets to Shorren Finance.",
+  "poolCash": "Zero is the native empty-dealer cash default, not an assumption of unlimited secondary liquidity. No cash, deposits, treasury funding or securities purchase transactions are manufactured by instrumenting existing debt."
+}

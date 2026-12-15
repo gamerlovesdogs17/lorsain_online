@@ -1,6 +1,6 @@
 import type { Db } from "mongodb";
 import type { NPP } from "@/lib/db/types/npp";
-import { withWorldResetAdmission } from "@/lib/admin/resetAdmission";
+import { withTerenaOpeningAdmission } from "./openingAdmission";
 import { withSessionDb } from "@/lib/db/sessionDb";
 import { spawnNppCorporation } from "@/lib/admin/spawnNppCorporation";
 import { issueCharter } from "@/lib/banking/charter";
@@ -32,7 +32,7 @@ export async function seedTerenaCorporations(db: Db, now: Date) {
     monetary.nativeProjection.candidateGrantIncrementTrn
   )
     throw new Error("Corporate grants differ from the monetary opening increment");
-  return withWorldResetAdmission(db, () =>
+  return withTerenaOpeningAdmission(db, () =>
     withSessionDb(db, async (tx) => {
       await assertTerenaOpeningWorld(tx);
       const existing = await corporationsCollection(tx).find({ countryId: "TER" }).toArray();
