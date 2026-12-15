@@ -12,7 +12,7 @@ import { terenaBudgetConfig } from "./budget";
 const now = new Date("2028-01-01T00:00:00Z");
 function fixture(preset = "2028-default", currentTurn = 0) {
   const db = createInMemoryDb();
-  db.seed("gameState", [{ _id: "current", preset, currentTurn }]);
+  db.seed("gameState", [{ _id: "current", preset, currentTurn, isActive: false }]);
   return db;
 }
 
@@ -98,4 +98,18 @@ describe("native Terena economic initialization", () => {
     expect(await conflicting.collection("federalBudget").countDocuments()).toBe(0);
     expect(await conflicting.collection("exchangeRates").countDocuments()).toBe(0);
   });
+
+  it.each([{ isActive: true }, { isActive: undefined }, { isActive: false, isProcessing: true }])(
+    "rejects a running or unqualified draft before writes: %o",
+    async (state) => {
+      const db = fixture();
+      await db.collection("gameState").updateOne({ _id: "current" }, { $set: state });
+      await expect(seedTerenaEconomy(db as unknown as Db, now)).rejects.toThrow(/empty opening/);
+      await expect(seedTERRegions(db as unknown as Db, true, () => {})).rejects.toThrow(
+        /empty opening/
+      );
+      expect(await db.collection("federalBudget").countDocuments()).toBe(0);
+      expect(await db.collection("states").countDocuments()).toBe(0);
+    }
+  );
 });

@@ -183,6 +183,19 @@ describe("proxy() — static landing rewrite", () => {
     expect(res.headers.get("x-middleware-request-x-pathname")).toBe("/");
   });
 
+  it("keeps the home stamp on an internal landing rewrite hop", async () => {
+    const request = makeRequest("https://ahousedividedgame.com/landing-static", opts);
+    request.headers.set("x-pathname", "/");
+    const res = await proxy(request);
+    expect(res.headers.get("x-middleware-request-x-pathname")).toBeNull();
+    expect(res.headers.get("x-middleware-rewrite")).toBeNull();
+  });
+
+  it("does not manufacture a home stamp for a direct internal-route visit", async () => {
+    const res = await proxy(makeRequest("https://ahousedividedgame.com/landing-static", opts));
+    expect(res.headers.get("x-middleware-request-x-pathname")).toBe("/landing-static");
+  });
+
   it("keeps the query string for the page", async () => {
     const res = await proxy(makeRequest(`${home}?utm_source=x`, opts));
     expect(res.headers.get("x-middleware-rewrite")).toContain("/landing-static?utm_source=x");

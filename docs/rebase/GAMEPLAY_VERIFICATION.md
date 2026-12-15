@@ -1,5 +1,9 @@
 # Gameplay verification
 
+## Current runtime checkpoint
+
+The historical limitations below are superseded by [RUNTIME_VERIFICATION.md](RUNTIME_VERIFICATION.md). Starting revision is `d34a67509cd35e720e5a8e41dac87c8b8d7de73c`; all cumulative recovery work is already committed there. Current isolated evidence includes real MongoDB Terena subset seeding/replay, native 2027 bootstrap, browser signup and character/party creation, persisted campaigning, ordinary corporate founding/ownership and native turns through turn 3. After a temporary interruption, the restored UI and MongoDB confirmed one campus under construction, due turn 15. The final native stop succeeded; the fallback remains at turn 3, paused. Terena remains unshipped and its banking, funded treasury, corporate seed and production dependencies remain incomplete. Full architecture contracts and production-build acceptance remain outstanding. No R2-R6 completion is claimed.
+
 ## Current checkpoint
 
 Base revision: `83f095201546dcd86ae5ebc5cfbfcc4b949e42b8`, branch `rebase/ahd-integration`. December 14, 2026 continuation changes are local. This report records source evidence and missing runtime acceptance separately.

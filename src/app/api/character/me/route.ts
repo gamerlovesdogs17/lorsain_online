@@ -1,7 +1,7 @@
 import { GET as handleGET, PATCH as handlePATCH } from "@/lib/api/commands/character/me/handlers";
 
-export function GET(...args: Parameters<typeof handleGET>) {
-  return handleGET(...args);
+export function GET(request: Request) {
+  return handleGET(request);
 }
 
 export function PATCH(...args: Parameters<typeof handlePATCH>) {

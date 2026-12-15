@@ -15,7 +15,7 @@ import { describe, expect, it } from "vitest";
 import { RESET_PRESETS } from "@/lib/constants/historicalSeatsTables";
 import { getScotusPresetSeed } from "@/lib/scotus/presetData";
 import { getJusticePortrait } from "@/lib/scotus/justiceImages";
-import { PRESET_CHARACTER_CREATION_FLAVOR } from "@/app/api/game/countries/route";
+import { PRESET_CHARACTER_CREATION_FLAVOR } from "@/lib/registration/presetFlavor";
 import { REAL_POLITICIAN_NAME_SAMPLE } from "@/lib/test-utils/realPoliticianNames";
 import { isRosteredPreset, type RosterMap } from "./historicalRosters";
 

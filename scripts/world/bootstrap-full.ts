@@ -75,12 +75,23 @@ export async function runBootstrap(
 }
 
 async function main() {
-  await runBootstrap({
-    mode: getMode(),
-    preset: getPreset(),
-    skipRegionalCouncil: hasFlag("--skip-regional-council"),
-    resetReference: hasFlag("--reset-reference"),
-  });
+  try {
+    await runBootstrap({
+      mode: getMode(),
+      preset: getPreset(),
+      skipRegionalCouncil: hasFlag("--skip-regional-council"),
+      resetReference: hasFlag("--reset-reference"),
+      log: console.log,
+    });
+  } finally {
+    // Runtime initialization owns a separate pool from the CLI connection.
+    const pendingClient = global._mongoClientPromise;
+    if (pendingClient) {
+      global._mongoClientPromise = undefined;
+      const client = await pendingClient.catch(() => null);
+      await client?.close();
+    }
+  }
 }
 
 if (require.main === module) {

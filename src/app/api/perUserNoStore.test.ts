@@ -133,7 +133,10 @@ function expectNoStore(res: Response) {
 
 describe("per-user GET auth failures are never cacheable", () => {
   const cases: { name: string; run: () => Promise<Response> }[] = [
-    { name: "auth/character", run: async () => (await import("./auth/character/route")).GET() },
+    {
+      name: "auth/character",
+      run: async () => (await import("./auth/character/route")).GET(req("/api/auth/character")),
+    },
     {
       name: "auth/active-character",
       run: async () =>
@@ -355,7 +358,7 @@ describe("per-user GET success paths are never cacheable", () => {
       name: "auth/character",
       run: async () => {
         okBasic();
-        return (await import("./auth/character/route")).GET();
+        return (await import("./auth/character/route")).GET(req("/api/auth/character"));
       },
     },
     {

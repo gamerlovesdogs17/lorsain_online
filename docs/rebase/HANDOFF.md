@@ -1,5 +1,17 @@
 # Lorsain 2.0 implementation handoff
 
+## Current runtime continuation (December 14, 2026)
+
+Starting local and remote revision: `d34a67509cd35e720e5a8e41dac87c8b8d7de73c`, branch `rebase/ahd-integration`. All accumulated recovery work is committed in that revision; no recovery archive was reapplied. Issue #3 is open and its isolated initialization scope was reverified. Older sections below describe historical checkpoints and are superseded by this section and RUNTIME_VERIFICATION.md.
+
+The user-owned MongoDB rs0 and Webpack server were restored by the stakeholder after a temporary December 15 interruption. Both were reverified; turn 3 is now paused. Locked dependencies, writable replica transactions and Chromium revision 1248 are available. The stakeholder authorized Visual Studio tooling telemetry, npm registry access and the official Chromium download; optional Sentry build telemetry is disabled for local builds. No production systems were accessed.
+
+Native 2027 preflight and full vacant bootstrap/replay passed. The CLI now closes its own runtime Mongo pool and exits normally. Anonymous `/` is repaired and live returns HTML 200; direct `/landing-static` remains 404. Real browser registration and native character creation succeeded in the isolated 2027 world, including party membership, profile resources, achievements and a campaign action whose resource changes persisted after reload. This is fallback gameplay evidence, not playable Terena.
+
+Two separate, inactive Terena Mongo fixtures persisted 21 regions, macro baselines and cohort records, 72m population, 46,459,241 working-age residents, 34,379,828 labor force and 31,715,374 employed. Native fiscal, FX, policy-rate and canonical political seeds reconcile; replay preserves changed party, fiscal and labor state. The latest fixture also rejects active-world seeding before any region writes. These fixtures retain deliberate test mutations and must never be used as opening gameplay worlds.
+
+The 2028 preset remains unshipped and player admission remains closed. Commercial bank charters, actual deposit/loan books, sovereign holders, funded treasury, nine candidate companies and funded production remain outstanding. The existing monetary proposal remains prepared data. No R2-R6 completion is claimed. Full architecture contracts still fail on canonical archetype data and unused Terena modules; no baselines were raised. See RUNTIME_VERIFICATION.md for current test/build limitations and the remaining native dependencies.
+
 ## Current population continuation
 
 The previous 63-file recovery is already applied and preserved. Base/local/remote: `83f095201546dcd86ae5ebc5cfbfcc4b949e42b8`. Issue #3 is verified open and in scope; no repeated denied GitHub writes. Population is now source-integrated: complete macro baselines and exact native age/sex vectors for all 21 regions, registered socioeconomic census inputs, native cohort-provider consumption, and native labor seeding with zero missing regions in the fixture. Canonical 72m population, 46,459,241 working-age stock and labor totals are unchanged. Sensitive census dimensions/political archetypes remain unqualified.

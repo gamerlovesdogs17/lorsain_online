@@ -1007,7 +1007,7 @@ describe("GET /api/auth/character - Active character resolution", () => {
     vi.mocked(getDb).mockResolvedValue(mockDb as any);
 
     const { GET } = await import("../character/route");
-    const res = await GET();
+    const res = await GET(new Request("http://localhost/api/auth/character"));
     expect(res.status).toBe(200);
     const json = await res.json();
     expect(json.name).toBe("Test character");
@@ -1038,7 +1038,7 @@ describe("GET /api/auth/character - Active character resolution", () => {
     vi.mocked(getDb).mockResolvedValue(mockDb as any);
 
     const { GET } = await import("../character/route");
-    const res = await GET();
+    const res = await GET(new Request("http://localhost/api/auth/character"));
     expect(res.status).toBe(200);
     const json = await res.json();
     expect(json.name).toBe("Solo character");
@@ -1059,7 +1059,7 @@ describe("GET /api/auth/character - Active character resolution", () => {
     vi.mocked(getDb).mockResolvedValue(mockDb as any);
 
     const { GET } = await import("../character/route");
-    const res = await GET();
+    const res = await GET(new Request("http://localhost/api/auth/character"));
     expect(res.status).toBe(404);
   });
 
@@ -1071,7 +1071,7 @@ describe("GET /api/auth/character - Active character resolution", () => {
     } as any);
 
     const { GET } = await import("../character/route");
-    const res = await GET();
+    const res = await GET(new Request("http://localhost/api/auth/character"));
     expect(res.status).toBe(401);
   });
 
@@ -1101,7 +1101,7 @@ describe("GET /api/auth/character - Active character resolution", () => {
     } as any);
 
     const { GET } = await import("../character/route");
-    const res = await GET();
+    const res = await GET(new Request("http://localhost/api/auth/character"));
     expect(res.status).toBe(401);
     expect(cookieStore.set).toHaveBeenCalledWith(
       AUTH_COOKIE_NAME,

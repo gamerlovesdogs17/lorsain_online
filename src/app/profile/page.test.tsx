@@ -180,7 +180,7 @@ describe("successor-country profile server rendering", () => {
 
       const reopenFirstSteps = countryId === "SCO" && !officeHolder;
       const page = await ProfilePage(
-        reopenFirstSteps ? { searchParams: Promise.resolve({ firstSteps: "1" }) } : undefined
+        reopenFirstSteps ? { searchParams: Promise.resolve({ firstSteps: "1" }) } : {}
       );
       const html = renderToStaticMarkup(
         <NextIntlClientProvider

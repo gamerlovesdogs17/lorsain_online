@@ -19,7 +19,7 @@ import snapshot from "../../src/lib/countries/ter/data/terena_provisional_econom
 
 function fixture(preset = "2028-default", currentTurn = 0) {
   const db = createInMemoryDb();
-  db.seed("gameState", [{ _id: "current", preset, currentTurn }]);
+  db.seed("gameState", [{ _id: "current", preset, currentTurn, isActive: false }]);
   return db;
 }
 

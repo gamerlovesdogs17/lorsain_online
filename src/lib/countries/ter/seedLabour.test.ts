@@ -7,7 +7,9 @@ import snapshot from "./data/terena_provisional_economy_2028.json";
 
 function fixture() {
   const db = createInMemoryDb();
-  db.seed("gameState", [{ _id: "current", preset: "2028-default", currentTurn: 0 }]);
+  db.seed("gameState", [
+    { _id: "current", preset: "2028-default", currentTurn: 0, isActive: false },
+  ]);
   return db;
 }
 

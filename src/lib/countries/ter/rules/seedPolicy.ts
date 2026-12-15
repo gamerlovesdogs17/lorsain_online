@@ -1,12 +1,19 @@
 export const TERENA_LABOR_AGES = { workingAgeEligible: 18, retirementAgeEligible: 65 } as const;
 
 export function assertOpeningTerenaDraft(
-  world: { preset?: string; currentTurn?: number } | null,
+  world: {
+    preset?: string;
+    currentTurn?: number;
+    isActive?: boolean;
+    isProcessing?: boolean;
+  } | null,
   playerCount: number
 ): void {
   const turn = world?.currentTurn;
   if (
     world?.preset !== "2028-default" ||
+    world.isActive !== false ||
+    world.isProcessing === true ||
     typeof turn !== "number" ||
     !Number.isSafeInteger(turn) ||
     turn < 0 ||

@@ -105,11 +105,15 @@ test("monetary validation rejects inverted, invalid and unlabelled quotes", () =
 
 test("draft eligibility rejects other worlds, players and progressed turns", () => {
   for (const turn of [0, 1])
-    assertOpeningTerenaDraft({ preset: "2028-default", currentTurn: turn }, 0);
+    assertOpeningTerenaDraft({ preset: "2028-default", currentTurn: turn, isActive: false }, 0);
   for (const currentTurn of [-1, 2, 0.5, NaN, undefined])
-    assert.throws(() => assertOpeningTerenaDraft({ preset: "2028-default", currentTurn }, 0));
+    assert.throws(() =>
+      assertOpeningTerenaDraft({ preset: "2028-default", currentTurn, isActive: false }, 0)
+    );
   assert.throws(() => assertOpeningTerenaDraft({ preset: "2027-default", currentTurn: 0 }, 0));
-  assert.throws(() => assertOpeningTerenaDraft({ preset: "2028-default", currentTurn: 0 }, 1));
+  assert.throws(() =>
+    assertOpeningTerenaDraft({ preset: "2028-default", currentTurn: 0, isActive: false }, 1)
+  );
   assert.throws(() => assertOpeningTerenaDraft(null, 0));
   assert.equal(TERENA_LABOR_AGES.workingAgeEligible, 18);
   assert.equal(TERENA_LABOR_AGES.retirementAgeEligible, 65);

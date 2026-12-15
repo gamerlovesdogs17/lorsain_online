@@ -3,7 +3,12 @@ import assert from "node:assert/strict";
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
-import { checkInstalledPackages, localMongoTarget } from "./check-local-runtime.mjs";
+import {
+  checkInstalledPackages,
+  localMongoTarget,
+  describeRuntimeFailure,
+  assertLocalReplicaPrimary,
+} from "./check-local-runtime.mjs";
 
 test("a shim cannot conceal missing package metadata, a wrong version or a missing CLI", () => {
   const directory = mkdtempSync(join(tmpdir(), "lorsain-runtime-"));
@@ -53,4 +58,42 @@ test("the diagnostic accepts only explicitly isolated database names on fixed lo
     "mongodb://remote/world",
   ])
     assert.throws(() => localMongoTarget(name), /local development database/);
+});
+
+test("runtime failures identify missing browser and local service without disclosing arbitrary error text", () => {
+  assert.match(
+    describeRuntimeFailure(new Error("Executable doesn't exist at private-path")),
+    /Playwright browser executable missing/
+  );
+  const detail = describeRuntimeFailure({
+    name: "MongoServerSelectionError",
+    message: "sensitive connection string",
+    cause: { code: "ETIMEDOUT" },
+  });
+  assert.match(detail, /ETIMEDOUT/);
+  assert.doesNotMatch(detail, /sensitive connection string/);
+  assert.match(
+    describeRuntimeFailure({ name: "Error", cause: { code: "ECONNREFUSED" } }),
+    /No accepting local service/
+  );
+  assert.doesNotMatch(
+    describeRuntimeFailure({
+      name: "mongodb:\/\/private-user:private-password",
+      message: "private-password",
+    }),
+    /private/
+  );
+});
+
+test("local replica verification requires the exact set and a writable primary", () => {
+  assertLocalReplicaPrimary({ setName: "rs0", isWritablePrimary: true });
+  assert.throws(() => assertLocalReplicaPrimary({ isWritablePrimary: true }), /Expected isolated/);
+  assert.throws(
+    () => assertLocalReplicaPrimary({ setName: "other", isWritablePrimary: true }),
+    /Expected isolated/
+  );
+  assert.throws(
+    () => assertLocalReplicaPrimary({ setName: "rs0", isWritablePrimary: false }),
+    /no writable primary/
+  );
 });

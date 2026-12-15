@@ -85,7 +85,7 @@ describe("GET /api/character/me caching", () => {
       db.collection("users").findOne.mockResolvedValue({ lastCorporationFoundedTurn });
 
       const { GET } = await import("./route");
-      const res = await GET();
+      const res = await GET(new Request("http://localhost/api/character/me"));
       expect(res.status).toBe(200);
       expect((await res.json()).foundingCooldownTurnsRemaining).toBe(expected);
     }
@@ -126,7 +126,7 @@ describe("GET /api/character/me caching", () => {
         memory.collection("corporations").findOne(query)
       );
       const { GET } = await import("./route");
-      const res = await GET();
+      const res = await GET(new Request("http://localhost/api/character/me"));
       expect(res.status).toBe(200);
       expect((await res.json()).corporation?.sequentialId).toBe(expected);
     }
@@ -139,7 +139,7 @@ describe("GET /api/character/me caching", () => {
   // cacheable with a positive max-age.
   it("does not return a stale max-age Cache-Control header", async () => {
     const { GET } = await import("./route");
-    const res = await GET();
+    const res = await GET(new Request("http://localhost/api/character/me"));
 
     expect(res.status).toBe(200);
     const cacheControl = res.headers.get("Cache-Control") ?? "";

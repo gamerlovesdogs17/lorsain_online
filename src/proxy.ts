@@ -425,6 +425,11 @@ export async function proxy(request: NextRequest) {
     }
   }
 
+  // Internal rewrite hops must retain the original path checked by the handler.
+  if (pathname === "/landing-static" && request.headers.get("x-pathname") === "/") {
+    return NextResponse.next();
+  }
+
   // The signed-out home page is served as static HTML by an internal route
   // handler. The rewrite is the exact anonymous browser visit the light shell
   // already selects, evaluated after the maintenance gate above.

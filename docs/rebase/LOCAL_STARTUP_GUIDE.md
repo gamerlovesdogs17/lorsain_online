@@ -1,6 +1,8 @@
 # Local startup guide - Lorsain 2.0
 
-Use `rebase/ahd-integration`. The latest verified committed foundation is `83f095201546dcd86ae5ebc5cfbfcc4b949e42b8`. Runtime-recovery changes described here are local until committed separately.
+## Current runtime checkpoint
+
+See [RUNTIME_VERIFICATION.md](RUNTIME_VERIFICATION.md) for current commands and evidence. The user-owned rs0 and Webpack server were restored and reverified. Do not start replacements. Do not launch replacements. The isolated fallback reached turn 3 and is now paused. The restored UI and MongoDB confirm one campus under construction, due turn 15. Terena subset seeding passed in separate inactive fixtures; the 2028 draft remains unshipped. Historical infrastructure failures below are superseded; explicit authorizations covered Visual Studio tooling telemetry, npm registry access and the locked official Chromium download.
 
 ## What can start
 

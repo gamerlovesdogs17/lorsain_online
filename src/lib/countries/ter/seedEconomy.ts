@@ -18,7 +18,7 @@ type StringIdDocument = Document & { _id: string };
 export async function assertTerenaOpeningWorld(db: Db): Promise<void> {
   const world = await gameStateCollection(db).findOne(
     { _id: "current" },
-    { projection: { preset: 1, currentTurn: 1 } }
+    { projection: { preset: 1, currentTurn: 1, isActive: 1, isProcessing: 1 } }
   );
   assertOpeningTerenaDraft(world, await charactersCollection(db).countDocuments());
 }

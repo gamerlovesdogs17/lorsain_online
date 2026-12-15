@@ -41,10 +41,9 @@ export function scanRepo(root = process.cwd()): KnipIssues {
   try {
     stdout = openSync(output, "w");
     const result = spawnSync(
-      "npx",
+      process.execPath,
       [
-        "--no-install",
-        "knip",
+        join(root, "node_modules", "knip", "bin", "knip.js"),
         "--production",
         "--include",
         "files,dependencies",

@@ -469,7 +469,7 @@ export default async function ProfilePage({
   searchParams,
 }: {
   searchParams?: Promise<{ firstSteps?: string | string[] }>;
-} = {}) {
+}) {
   const [t, locale, query] = await Promise.all([
     getTranslations("profile"),
     getLocale(),

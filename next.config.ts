@@ -449,6 +449,7 @@ export default withNextIntl(
     org: sentryOrg,
     project: sentryProject,
     authToken: sentryAuthToken,
+    telemetry: Boolean(deploymentEnv),
     // Tie uploaded source-map artifacts to the same release the runtime tags
     // events with, so client stacks symbolicate against the right bundle.
     release: { name: SENTRY_RELEASE },

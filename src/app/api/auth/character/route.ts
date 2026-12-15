@@ -57,7 +57,7 @@ export async function POST(request: Request) {
 // Auth: requireBasicAuth
 // Errors: 401, 404
 // GET endpoint to fetch current user's character
-async function handleGET(request?: Request) {
+async function handleGET(request: Request) {
   try {
     const auth = await requireBasicAuth();
     if (!auth.ok) return auth.response;

@@ -177,11 +177,11 @@ export function CandidateFile({
         >
           {name || "Unnamed candidate"}
         </p>
-        <p className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-body-sm text-muted">
+        <div className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-body-sm text-muted">
           {partyName ? (
             // Logo and name share one flex item so the logo never orphans onto
             // its own line when a long party name wraps.
-            <span className="inline-flex min-w-0 items-baseline gap-1.5">
+            <div className="inline-flex min-w-0 items-baseline gap-1.5">
               {partyId && partyCountryId && (
                 <PartyLogo
                   partyId={partyId}
@@ -194,7 +194,7 @@ export function CandidateFile({
               <span className="font-medium" style={{ color: accent }}>
                 {partyName}
               </span>
-            </span>
+            </div>
           ) : (
             <span className="italic">No affiliation</span>
           )}
@@ -204,7 +204,7 @@ export function CandidateFile({
               <span>{regionName}</span>
             </>
           )}
-        </p>
+        </div>
       </div>
 
       <dl className="divide-y divide-card-border/60 border-y border-card-border/60">

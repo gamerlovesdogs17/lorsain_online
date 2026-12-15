@@ -1,0 +1,82 @@
+# Isolated runtime verification
+
+Verification performed December 14, 2026, America/Chicago; availability rechecked December 15. Starting local and independently verified remote revision: `d34a67509cd35e720e5a8e41dac87c8b8d7de73c`, development branch `rebase/ahd-integration`. Its parent `83f095201546dcd86ae5ebc5cfbfcc4b949e42b8` is the original cumulative recovery base. All earlier recovery changes are already committed; no ZIP was applied again. Issue #3 is open and in scope.
+
+## Runtime boundaries
+
+The user-owned local MongoDB rs0 on port 27018 and Webpack server on port 3010 were reused. Neither was replaced or stopped. Background development scheduling remains disabled and CRON_OWNER remains none. The supported native fallback is the isolated `lorsain-2-vacant-rc-20261214` database. Separate inactive Terena fixture databases were created only when empty; existing data was never reset. No production state was changed, official AHD gameplay API intentionally invoked, master promoted or deployment performed.
+
+Exact locked dependencies and rs0 writable-primary/read-only transaction checks passed. Chromium revision 1248 was installed from its official CDN with explicit authorization. Visual Studio tooling telemetry and npm registry access were also explicitly authorized. Local Sentry build-plugin telemetry is now disabled; deployment reporting behavior is retained.
+
+## Source repairs
+
+- The anonymous landing rewrite re-entered proxy handling with `/landing-static` and lost its original `/` stamp. Preserve that stamp on the internal hop after maintenance checks. Live `/` returns HTML 200; direct `/landing-static` returns 404. The internal route guard remains intact.
+- Remove invalid paragraph/inline wrapping around a party-logo fallback in the native character preview. No visual redesign or new creator was introduced.
+- Supply actual Request arguments at route boundaries and props at the profile boundary. Move the shared preset flavor catalog out of the route export surface. Update callers in tests without weakening assertions. This resolves four errors discovered by the generated Next.js route types.
+- Native bootstrap CLI closes its own additional runtime Mongo pool, including failures. Exported bootstrap callers retain ownership of their supplied database.
+- Invoke the installed Knip CLI through Node instead of the Windows `npx` shim. The scanner now executes; findings are not suppressed or baselined away.
+- Improve local runtime diagnostics with safe error classifications and explicit writable-rs0 verification.
+- Terena economic/population admission now requires an explicitly paused draft and rejects a processing world before region or financial writes. This supplements the native enclosing bootstrap lifecycle; it is not a new distributed lock.
+
+## Native fallback browser journey
+
+A fictional QA account was registered through the real UI with explicit terms acceptance authorization. No direct account or character insertion was used. The existing native creator offered US and Canada; Terena remained unavailable. A character was created in Illinois with a native party membership and balanced abilities.
+
+The actual profile showed 25 actions, 10% state influence, campaign funds and 2.5m personal cash, with native achievements, mail and notifications. A campaign first correctly failed while paused. After the supported startTurnSystem path resumed the isolated world, campaigning succeeded: one action spent and 0.94 percentage points gained. Reload confirmed 24 actions, 10.9% influence and approximately 314k campaign cash instead of 345k.
+
+The ordinary founding form created a private technology corporation from the player's personal funds: 1m founding cost, 1m corporate opening cash/assets, zero debt, 10m shares and 100% player ownership, no public float. The dashboard and ownership register were inspected and captured. The company had zero sectors and zero production at the ownership checkpoint. A native Connecticut technology-campus quote was then reviewed (about 67.4k upfront, 12-turn delivery) and Build it submitted. Both servers temporarily became unreachable, so the request was not resubmitted. After restoration, both MongoDB and the actual UI confirmed one Connecticut technology sector and one campus under construction: 25 native capacity units queued at turn 3, delivery turn 15, no operating campus yet. Corporate cash is 932,637.4576711626 USD; the native queue records 62,747.55683035715 anchor paid for the campus component. These are observed fictional gameplay results, not Terena calibration inputs. It must not be described as an operating producer or as one of Terena's nine candidates.
+
+Genuine screenshots are stored locally under `docs/qa/rebase-runtime/` and delivered separately from source. They contain only fictional QA gameplay. Credentials, cookies, account records and local databases are excluded from commits and archives. Cold route compilation caused substantial delays; this development journey is not production performance certification.
+
+## Native turn evidence
+
+Native processTurn advanced the fallback through turns 2 and 3 and refreshed the character's resources. Turn 3 returned success, no phase warnings, 5,123 Mongo round trips and 27,930ms processing time. The incomeTaxBases phase logged 15 trips against its budget of 10; no budget was raised. Health qualification remained unverified because integrity checking was not performed.
+
+The first verification command closed its client before deferred reporting finished, causing post-commit reporting errors on turn 2. The command now awaits native drainDeferredTurnWork. Turn 3 completed its deferred jobs and contests before cleanly pausing and closing the command-owned client. Both user-owned servers became unreachable during the December 15 recheck and were restored by the stakeholder. Native postconditions and the UI then confirmed the construction write. The final native stop command succeeded at 12:30:35 UTC on December 15, leaving turn 3 paused. No turn reset, skipped phase, invented action accrual or background scheduler was used.
+
+Reproduce local administrative control with the installed tsx CLI and `scripts/rebase/control-local-world.mts --database=<isolated-fallback-name> start|stop|turn`. It accepts only named local vacant/test databases, fixed loopback rs0 and the supported 2027 preset. A turn must begin active and pauses on completion, including failure cleanup. It never resets data or promotes user permissions.
+
+## Terena persisted native subset
+
+`verify-terena-mongo-fixture.ts --database=lorsain-2-test-terena-<fresh-id>` refuses every nonempty target and invokes native seedTER plus the canonical population seed. It asserts that shipping preflight still rejects the 2028 draft. The fixture header is inactive, not a bypass for a playable world. Its deterministic personality injection is confined to test NPCs.
+
+Two real MongoDB runs passed. The latest target was `lorsain-2-test-terena-qualified-20261214`. Both persisted 21 regions, 21 complete macros, 21 age/sex cohort documents, six parties, 530 canonical NPPs, 421 national officials and 12 ministers. Totals reconciled: 72m population; working-age 46,459,241; labor force 34,379,828; employed 31,715,374; regional GDP 3,240,000 native millions TRN/year, equivalent to 3.24tn full TRN/year. Fiscal revenue 1.1016tn, expenditure 1.1988tn, deficit 97.2bn and interest 84.24bn were checked; FX quote 2 and policy rate 4.5 were checked.
+
+The latest run rejected an active draft before any regions were inserted. Replay retained deliberately changed party treasury, treasury cash and FDV background employment while keeping entity counts unchanged. These retained test mutations are not calibrated opening balances. Do not use these databases for gameplay or run the app against them.
+
+## Verification executed in this continuation
+
+| Check                                                    | Result                                                                                                               |
+| -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Homepage proxy/route/eligibility suites                  | 57 passed                                                                                                            |
+| Native character preview/creator/server gate suites      | 22 passed                                                                                                            |
+| Native auth/character/profile/no-store route suites      | 118 passed                                                                                                           |
+| Native bootstrap and fictional identity suites           | 22 passed                                                                                                            |
+| Current Terena and fallback party suites                 | 40 passed, including 3 active/processing admission regressions                                                       |
+| Earlier broad native Terena/canonical/fallback selection | 71 passed; overlap is not added to the current counts                                                                |
+| Standalone population/native financial fixtures          | 16 passed                                                                                                            |
+| Standalone economic inputs                               | 8 passed                                                                                                             |
+| Runtime diagnostic regressions                           | 4 passed                                                                                                             |
+| Python accounting                                        | 10 passed; snapshot source reproduction passed                                                                       |
+| Application typecheck, all five partitions               | Passed with generated Next.js route types present                                                                    |
+| Targeted ESLint                                          | 0 errors; 11 pre-existing unused type-import warnings in profile page                                                |
+| Source architecture audit                                | 0 blocking findings; 70 migration warnings                                                                           |
+| Complete architecture contracts                          | 299 passed, 2 failed across 31 files                                                                                 |
+| Real MongoDB                                             | Fallback bootstrap/replay and two Terena subset fixtures passed                                                      |
+| Browser                                                  | Signup, native character/party, campaign persistence, corporate opening and ownership demonstrated                   |
+| Production build                                         | Incomplete; authorized attempt was interrupted before completion to avoid sharing output with the running dev server |
+
+The full contract failures remain explicit. The archetype ratchet finds unchanged canonical economy/voter-bloc source mentions (1 and 485). The final Knip subprocess failed allocating its parser buffer; an earlier successful scan exposed 13 unused Terena country/era/monetary modules. None was removed, artificially imported or admitted through a raised baseline. Zero blocking audit findings is not a complete contract pass. No full application verification or production build is claimed.
+
+## Exact remaining native dependencies
+
+1. Bind the provisional monetary opening stock to native sovereign issuer, bond cohorts and holders, equity owners, bank charter/deposit/loan records and witnessed treasury liquidity. The proposed 50bn treasury and 3.656tn native M2 are prepared, not posted. Do not duplicate the existing 2.106tn debt or the candidate 2.28bn grants.
+2. Seed the nine Terena companies with explicit provisional business CEOs, stable native ownership and the actual starting-grant witness; preserve the 12,250-job subset of existing employment. Canonical politicians must not become accidental CEOs. Author native plants, resources, inputs and inventories from physical requirements, not annual value added.
+3. Qualify political census/archetypes, frozen monetary scope, reset/index dependencies, clock and remaining constitutional election/office phases. STV remains unresolved for 7 of 48 constituencies. Keep global FX, player gates and shipping preflight closed until their real contracts pass.
+4. Demonstrate a full isolated Terena bootstrap and ordinary Terena player/business/production journey. Current fallback gameplay and inactive seed fixtures do not establish that acceptance. Keep issue #3 and R2-R6 incomplete.
+
+## Availability and repository status at delivery
+
+The stakeholder restored both existing servers after the December 15 interruption. The UI and read-only MongoDB postconditions confirmed the construction queue without a duplicate submission. The supported native stop command succeeded; the isolated fallback is at turn 3, paused. Server processes remain user-owned and were not replaced. A fresh password-login journey is still unverified; the fictional QA credential was transient in the browser session and was not saved. Existing authenticated browser-session persistence was observed after reconnection.
+
+Local staging failed because Git could not create `.git/index.lock` (permission denied). A single GitHub blob-write attempt returned HTTP 403 Resource not accessible by integration. No commit, branch update or push occurred. The issue #3 progress note remains a local draft and the issue stays open. No repeated denied writes or metadata permission workarounds were attempted. Deliver the complete cumulative patch relative to the original 83f0952 base; do not stack the older cumulative patches.

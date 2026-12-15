@@ -20,7 +20,9 @@ const now = new Date("2028-01-01T00:00:00Z"),
   rows = terenaPopulationRows(now);
 function fixture() {
   const db = createInMemoryDb();
-  db.seed("gameState", [{ _id: "current", preset: "2028-default", currentTurn: 0 }]);
+  db.seed("gameState", [
+    { _id: "current", preset: "2028-default", currentTurn: 0, isActive: false },
+  ]);
   return db;
 }
 
