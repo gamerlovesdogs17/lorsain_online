@@ -1,19 +1,29 @@
 # Native Terena economic integration
 
+## Current native staffing and recurring-market integration
+
+Country-owned `openingProducer.ts` calls native physical preparation for both fresh staffing and isolated runtime verification. `seedCorporations` now transfers the 67 supported crews into explicit jobs, preserving national employment and all grant/ownership/charter accounting. Original candidate enterprise employment remains recoverable; previously seeded worlds are preserved rather than silently resized.
+
+`rules/producerOpening.ts` derives a reproducible provisional wholesale coverage floor from actual native recipe quantities. Regional GDP shares allocate that floor; GDP is not physical capacity or gross commodity sales. `seedProduction` stores it atomically in the existing world-keyed native wider-economy baseline collection. The existing funded host reads it when enabled. Existing producer openings are preserved on replay; missing historical baseline records are not retroactively invented.
+
+The twelve-period fresh fixture consumes the same stored baseline through native wider-economy offers, household basket/store routing, funded settlement and native AI/operating-income close rules. Household opening cash is a single conserved withdrawal from the existing background-money pool; subsequent purchases use actual remaining cash and native income. No extra government outlay, grant, corporate job, free inventory or funded capacity is created. Money/inventory replay passed each period. Representative demand declines, retail later loses money, and explicit geological/grid/transport systems plus a complete native turn remain outstanding.
+
+Finance-ministry growth/inflation/policy-rate indicators now read native budget/central-bank sources. Appropriations and Dual-Mandate legislative authority remain gated. Detailed commercial business-credit/deposit/equity counterparties, M0/reserves and complete domestic monetary scope are still incomplete. Existing sovereign instruments, treasury, M2 and Shorren household claims remain preserved.
+
 ## Current monetary and production integration
 
 Starting published revision: `236703b52e2df1a6488472e8f6d4f1c72a04f56f`. The following supersedes earlier "unposted" statements only for the rows explicitly listed. Canonical population and provisional calibration provenance are retained.
 
-| Native subsystem | Actual consumption and evidence | Limit |
-| --- | --- | --- |
-| Sovereign stock | `seedSovereign.ts` creates 64 native bonds, 540bn CB face and 1.566tn institutional public float; native coupon book totals 2.106tn face / 84.24bn annual coupons | Institutional pool is not a complete named commercial-bank book |
-| Treasury | `seedTreasury.ts` posts 50bn opening cash from existing debt proceeds with native balanceSnapshot; real expense and funded sovereign coupon replay passed | Not new revenue, GDP, borrowing or a starting grant; not a complete appropriation plan |
-| Debt service | Native funded coupon shell transferred 1.305bn TRN to the institutional pool once | CB-held securities are consolidated, not a second external coupon recipient |
-| Broad money | `seedMonetaryStocks.ts` posts the authored 3.606tn into AHD's unmodeled-economy pool and observes it with native snapshotMoneySupply | Not a central-bank liability ledger or licensed deposit/loan book |
-| Observed opening M2 | 3,658,273,850,000 TRN, including 3.85m party cash and excluding 10m charter vault cash | Earlier proposal omitted those native components; M0 remains an unposted proposal |
-| Physical opening | `seedProduction.ts` uses native captureProducerOpening/applyProducerOpening and default commodity price seeding | No invented opening inventory or acquisition-cost basis |
-| Funded production | Native plans, bounded domestic input offers, treasury-funded orders and real settlement across two isolated periods | Fixture preparation lives under scripts/rebase/rules; it is not installed as an alternative production host |
-| Shorren | Existing retail charter processed natively: funded household deposits and four household loan records, with replay | Not the proposed background commercial sector; private banking remains closed outside the test pass |
+| Native subsystem    | Actual consumption and evidence                                                                                                                                   | Limit                                                                                                       |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Sovereign stock     | `seedSovereign.ts` creates 64 native bonds, 540bn CB face and 1.566tn institutional public float; native coupon book totals 2.106tn face / 84.24bn annual coupons | Institutional pool is not a complete named commercial-bank book                                             |
+| Treasury            | `seedTreasury.ts` posts 50bn opening cash from existing debt proceeds with native balanceSnapshot; real expense and funded sovereign coupon replay passed         | Not new revenue, GDP, borrowing or a starting grant; not a complete appropriation plan                      |
+| Debt service        | Native funded coupon shell transferred 1.305bn TRN to the institutional pool once                                                                                 | CB-held securities are consolidated, not a second external coupon recipient                                 |
+| Broad money         | `seedMonetaryStocks.ts` posts the authored 3.606tn into AHD's unmodeled-economy pool and observes it with native snapshotMoneySupply                              | Not a central-bank liability ledger or licensed deposit/loan book                                           |
+| Observed opening M2 | 3,658,273,850,000 TRN, including 3.85m party cash and excluding 10m charter vault cash                                                                            | Earlier proposal omitted those native components; M0 remains an unposted proposal                           |
+| Physical opening    | `seedProduction.ts` uses native captureProducerOpening/applyProducerOpening and default commodity price seeding                                                   | No invented opening inventory or acquisition-cost basis                                                     |
+| Funded production   | Native plans, bounded domestic input offers, treasury-funded orders and real settlement across two isolated periods                                               | Fixture preparation lives under scripts/rebase/rules; it is not installed as an alternative production host |
+| Shorren             | Existing retail charter processed natively: funded household deposits and four household loan records, with replay                                                | Not the proposed background commercial sector; private banking remains closed outside the test pass         |
 
 The former M2 proposal reconciles as `3,658,280,000,000 - 10,000,000 + 3,850,000`. Charter posted capital is an existing grant transfer, not a second grant. The native snapshot excludes reserve/vault cash and diagnostic demographic estimates from M2. The 3.606tn pool is explicitly the native abstraction for unmodeled cash/deposits, not fabricated individual deposit accounts.
 

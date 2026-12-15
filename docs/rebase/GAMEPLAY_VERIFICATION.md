@@ -1,5 +1,11 @@
 # Gameplay verification
 
+## Current acceptance boundary after recurring-market verification
+
+A fresh isolated Terena subsystem persisted twelve successive native funded-market periods with no between-period cash/inventory replenishment. All nine companies received receipts; Varelia made genuine funded household/store sales. Initial staffing is now 67 native facility jobs with the rest of the 12,250-job enterprise proposal retained in background employment. National employment remains unchanged. Cash conservation and cash/inventory replay passed every period.
+
+This demonstrates native economic subsystem continuity, not an ordinary Terena player journey, full-world turn, calibrated national consumer economy or complete banking/constitutional readiness. The country remains closed to ordinary players and the 2028 draft unshipped. The paused T15 fallback was read-only confirmed; no old construction journey or QA turn was repeated. New finance ministry provider tests pass, but the gated Terena cabinet UI has not been runtime accepted. See current RUNTIME_VERIFICATION for exact outcomes and limits.
+
 ## Current acceptance boundary: real Terena economic subsystems
 
 Eight of nine existing Terena companies produced and sold through AHD's funded producer engine across two fresh-fixture settlements. All nine persisted operating/inventory receipts; Varelia's retail site made no sales. Native household deposits and four credit-band loans were subsequently processed for Shorren, with replay. The treasury funded procurement and paid native sovereign coupons in a separate fresh fixture.

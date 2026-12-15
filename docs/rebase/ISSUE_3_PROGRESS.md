@@ -1,5 +1,20 @@
 # Prepared issue #3 progress update
 
+## Current stabilization progress update
+
+Progress posted to [issue #3](https://github.com/gamerlovesdogs17/lorsain_online/issues/3#issuecomment-7753625728). Implementation commit `aa0977ee7c50cc821a48e23a7822e68c8322a480`, based on `c461aaa8278da985b3d051acc7e0592f4bff8205`. Preserve the issue open.
+
+Native preparation now sets 67 supported opening site jobs, returning 12,183 proposed enterprise jobs to existing background employment without changing national employment, 2.28bn grants or ownership. Fresh native capture/apply also stores a fixed provisional wider-economy supply baseline. A fresh twelve-period Mongo fixture used recurring native residual supply, funded household/store demand and native closing distributions with no cash/inventory top-ups. Cash conservation and cash/inventory replay passed each period. Combined profit was -489.04 TRN at period 1, +219.14 at period 5 and +90.05 at period 12. Varelia made real funded retail sales, but later retail losses and declining demand remain explicit.
+
+Finance ministry growth/inflation/policy-rate indicators consume native budget/central-bank providers. The source does not activate appropriations, constitutional powers, player admission or a shipping 2028 preset. Full commercial credit/deposit/equity counterparties and full world-host requirements remain incomplete.
+
+Current tests: 100 focused tests, all five typecheck partitions, script typecheck and fresh Mongo corporate/financial/recurring fixtures pass. Full architecture remains 300 pass / one provenance-policy failure. Source audit has no blocking findings. Explicit Webpack worker isolation at 6GiB still OOMed during compilation; that experiment was reverted. Protected QA remains paused T15; login HTTP 200. Complete production/launcher/ordinary Terena UI acceptance remains outstanding.
+
+Narrow pending policy proposal: authorize a separately reviewed immutable provenance allowlist for exactly the two original source files, guarded by exact SHA-256 and failing on any source mutation or new matching path. Keep the active native census terminology ratchet unchanged, with tests proving altered bytes/new files still fail. No relocation, term escaping, higher terminology baseline or broad directory exception. This has not been approved or implemented. Exact current preservation hashes:
+
+- `src/lib/countries/ter/data/terena_economy_2028.json`: `1c4bf06597576c50bc856cafa7ba25ac1e5076d07f8093f1e1736b2d1c553cb3`.
+- `src/lib/countries/ter/data/terena_voter_blocs_2028.json`: `033abb89e48bc009a6b40aae370dfedbc3cffe1f2ea564fd02fcd031b00e1567`.
+
 Current financial progress was posted to [issue #3](https://github.com/gamerlovesdogs17/lorsain_online/issues/3#issuecomment-7748136384), referencing verified implementation commit `336111040fd79ce0e01f9fddbaf9e194299aa0ca`. Older drafts below remain historical. The issue remains open.
 
 ## Current update: native sovereign, treasury, monetary and producer records

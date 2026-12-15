@@ -1,16 +1,28 @@
 # Feature retention matrix
 
+## Current stabilization checkpoint
+
+| Native feature retained              | New evidence                                                                                                                 | Still required                                                                 |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| Physical preparation and payroll     | Fresh staffing and verification share native crew/recipe/site-bill rules; 67 explicit jobs and conserved national employment | National wage-proxy reconciliation; paid established capital stock if selected |
+| Wider-economy funded residual supply | Country seed stores fixed provisional baseline in native collection; 12 recurring subsystem periods                          | Explicit resource/grid/transport host and national input-output qualification  |
+| Household consumption and stores     | Native funded purchases and Varelia markup/sales; conserved single opening draw                                              | Complete background household income/demand; stable retail viability           |
+| Native financial lifecycle           | New wholesale opening rolls back with company/monetary state; inventory/cash replay every period                             | Complete commercial business credit, deposits, equity and monetary scope       |
+| Cabinet economic indicators          | TER finance ministry reads native budget growth/inflation and central-bank policy rate                                       | Appropriations and constitutional authority; gated UI acceptance               |
+
+No global production/payroll formula, shipping preset, ordinary player gate or protected QA state was changed. Architecture policy and production-build qualification remain incomplete; issue #3 and R2-R6 stay open.
+
 ## Current financial and producer checkpoint
 
-| Upstream feature retained | Current Terena evidence | Acceptance outstanding |
-| --- | --- | --- |
-| Sovereign bonds and institutional market pool | 64 persisted instruments; principal/coupons reconcile; native funded coupon replay | Full market activity, refinancing and complete institutional counterparties |
-| Funded treasury and native ledger baseline | 50bn opening cash; native expenditure and coupon debit | Appropriations and complete fiscal turn |
-| Native money-supply observation | Authored externalBroadMoney and observed M2 with vault/party reconciliation | Full central/commercial balance sheets and M0 |
-| Native banking | Existing Shorren charter captured deposits and persisted four household loan tranches | Detailed background business book and ordinary player banking |
-| Physical funded producer engine | Native physical opening, two actual subsystem settlements, eight sellers | Viable capacity/crew, retail demand, recurring resources and full host |
-| Native visual design and themes | Original font families self-hosted locally with their OFL notices; refreshed fallback company view verified | Production build and broader theme qualification |
-| Existing 2027 gameplay | Paused T15 checkpoint preserved | No need to repeat its completed construction journey |
+| Upstream feature retained                     | Current Terena evidence                                                                                     | Acceptance outstanding                                                      |
+| --------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| Sovereign bonds and institutional market pool | 64 persisted instruments; principal/coupons reconcile; native funded coupon replay                          | Full market activity, refinancing and complete institutional counterparties |
+| Funded treasury and native ledger baseline    | 50bn opening cash; native expenditure and coupon debit                                                      | Appropriations and complete fiscal turn                                     |
+| Native money-supply observation               | Authored externalBroadMoney and observed M2 with vault/party reconciliation                                 | Full central/commercial balance sheets and M0                               |
+| Native banking                                | Existing Shorren charter captured deposits and persisted four household loan tranches                       | Detailed background business book and ordinary player banking               |
+| Physical funded producer engine               | Native physical opening, two actual subsystem settlements, eight sellers                                    | Viable capacity/crew, retail demand, recurring resources and full host      |
+| Native visual design and themes               | Original font families self-hosted locally with their OFL notices; refreshed fallback company view verified | Production build and broader theme qualification                            |
+| Existing 2027 gameplay                        | Paused T15 checkpoint preserved                                                                             | No need to repeat its completed construction journey                        |
 
 No parallel Lorsain economic or character system was introduced. The 2028 draft remains unshipped; R2-R6 and issue #3 remain open. Historical rows below are superseded where they describe all sovereign, monetary or production work as merely prepared.
 

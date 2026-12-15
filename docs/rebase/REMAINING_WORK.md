@@ -1,5 +1,17 @@
 # Current native economic continuation
 
+## Current remaining work after staffing and recurring-market verification
+
+The current HANDOFF supersedes earlier 12,250 explicit-job and no-retail-sales statements. Fresh native sites use 67 jobs; historical mutated fixtures remain unchanged.
+
+1. Integrate native background household income, demand and complete resource/grid/transport providers. The 12-period representative market conserves money and makes retail sales, but demand contracts and the wider-economy abstraction is not explicit resource extraction or a closed industrial balance.
+2. Reconcile native plant wage/output conventions with the separate 53,123 TRN macro mean-wage assumption. Do not reintroduce whole-enterprise payroll, remove payroll or add revenue multipliers. Existing large grants and tiny starter plants are preserved; established-enterprise capital stock needs a legitimate paid opening basis, not free capacity.
+3. Complete 700bn background-business credit and the wider bank deposit/reserve/equity books with real native counterparties. Current named corporate loans and household `npcBulk` credit bands cannot impersonate aggregate background businesses. No national loans were assigned to the nine starter companies.
+4. Complete Dual-Mandate national RCV, Assembly STV, suspensive veto, priority-bill/year rules, June assumption/calendar, ministry appropriations and constitutional succession through native mechanisms. Finance ministry indicators now use authoritative fiscal/monetary sources; that is not spending authority or an enacted fiscal framework.
+5. Finish domestic monetary scope, frozen rates, national read models, dataset/manifests, reset/index and player contracts before enabling 2028. Keep ordinary admission closed. No subsystem command fence is a full-world preflight pass.
+6. Obtain explicit review of the narrowly proposed immutable canonical provenance mechanism; retain original source words/hashes and the existing strict active-census check. Full architecture still has one failure. Do not increase its baseline.
+7. Diagnose Webpack heap retention/module fan-out with bounded profiling and sufficient disk. Explicit build-worker isolation did not solve the OOM; the experiment was reverted. No repeated larger-heap build. Complete production smoke/memory measurement and owned-process launcher lifecycle separately, preserving user-owned services and QA T15.
+
 ## Current priorities after monetary and producer subsystem verification
 
 Starting published revision is `236703b52e2df1a6488472e8f6d4f1c72a04f56f`; older uncommitted/archive instructions below are historical. Sovereign instruments, funded treasury, native background money, physical opening books, funded sales and representative Shorren banking now have real isolated Mongo evidence. Issue #3 and R2-R6 remain open.

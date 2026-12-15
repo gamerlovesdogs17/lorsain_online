@@ -1,22 +1,64 @@
 # Isolated runtime verification
 
+## Current stabilization runtime evidence
+
+Starting verified remote: `c461aaa8278da985b3d051acc7e0592f4bff8205`. Implementation published and independently verified at `aa0977ee7c50cc821a48e23a7822e68c8322a480` on `rebase/ahd-integration`. Local Git metadata remains the historical `3d94668`; source contents and byte-verified connector publication are authoritative. No recovery archive, reset or force push was used.
+
+Fresh fixtures executed on the existing local rs0 instance:
+
+| Fixture                                                      | Actual result                                                                                                                                                                                                        |
+| ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `lorsain-2-test-terena-corporate-stabilization-20261215-a2`  | Nine native companies/independent CEOs, 67 supported site jobs, unchanged 31,715,374 national employment and 2.28bn grants; political coexistence; rollback; changed cash/staff preservation; active-world rejection |
+| `lorsain-2-test-terena-production-stabilization-20261215-a2` | Combined financial/physical/wholesale baseline rollback; two native settlements; M2 3,658,273,850,000 TRN; representative Shorren deposits/four household loans and replay preserved                                 |
+| `lorsain-2-test-terena-recurring-20261215-a2`                | Twelve persisted native funded settlements; fixed native wider-economy baseline; real household/store sales; no between-period cash/inventory top-ups; cash conservation and inventory/cash replay on every period   |
+
+All are isolated subsystem fixtures, with deliberate replay/admission mutations. They are not clean gameplay worlds. Full-world processing and an ordinary Terena player were not demonstrated. Source/receipt evidence is in `evidence/terena-stabilization-20261215.json`.
+
+| Period | Combined revenue TRN | Combined profit TRN | Varelia revenue TRN | Varelia profit TRN |
+| ------ | -------------------: | ------------------: | ------------------: | -----------------: |
+| 1      |             2,974.90 |             -489.04 |                4.63 |               2.05 |
+| 5      |               940.99 |              219.14 |                0.28 |              -1.58 |
+| 12     |               614.24 |               90.05 |                0.20 |              -1.64 |
+
+Final-period company outcomes (money in TRN per economic period; inventories, physical outputs, crews and utilization are recorded by commodity/site in the evidence JSON):
+
+| Company            | Opening jobs | Revenue | Inputs consumed | Payroll | Other operating | Profit | Remaining cash |
+| ------------------ | -----------: | ------: | --------------: | ------: | --------------: | -----: | -------------: |
+| Southmark Foods    |            6 |   35.51 |           10.39 |    9.02 |            3.72 |  12.38 | 240,000,140.24 |
+| Aurel Engineering  |           13 |   93.97 |           21.61 |   17.79 |            7.85 |  36.88 | 300,000,421.40 |
+| Northmarch Energy  |            7 |   40.32 |           13.17 |    6.31 |            4.39 |  16.45 | 400,000,176.70 |
+| Solenne Freight    |            9 |  113.83 |           56.88 |   32.80 |            8.84 |  15.31 | 199,999,582.12 |
+| Valen Construction |            5 |   66.58 |           30.31 |   19.13 |            4.04 |   9.29 | 149,999,525.76 |
+| Varelia Stores     |            6 |    0.20 |            0.02 |    0.03 |            1.80 |  -1.64 | 119,999,985.37 |
+| Norval Networks    |            7 |   67.68 |           28.32 |   19.10 |            5.28 |  14.98 | 250,000,034.65 |
+| Shorren Finance    |            6 |  110.60 |           59.03 |   80.55 |           10.27 | -39.25 | 489,998,478.88 |
+| Arven Software     |            8 |   85.54 |           18.09 |   35.83 |            5.99 |  25.65 | 120,000,162.68 |
+
+The former approximately 14.23m loss used a fixture-specific whole-enterprise wage bill. The current comparison uses native physical preparation and 67 supported opening jobs, not a global production formula change. Market run throttling bills running costs natively; unused staff/whole-enterprise wage assumptions remain a macro calibration question. Native mean annual wages are not certified against the provisional national wage proxy. The recurring wholesale source is an explicitly provisional background-enterprise baseline, not finite injected inventory and not proof of resource extraction or national material self-sufficiency.
+
+Reproduce with fresh names: `node --import tsx scripts/rebase/verify-terena-recurring-mongo.mts --database=lorsain-2-test-terena-recurring-<fresh-id>`. The script refuses nonempty databases. Household opening spending power is a conserved transfer from the existing pool, then ordinary wages/closing income; no new grant. Native recurring supply offers earn money only when funded buyers purchase them. No public procurement is injected in this twelve-period test.
+
+Current verification: **100 focused tests pass** (seven files, not added to overlapping preliminary runs); **all five application/library/test typecheck partitions pass** on a clean regeneration; isolated script typecheck passes with project ambient declarations. Full architecture **300 pass / one preserved canonical terminology failure**; source audit blocking checks pass, which is not a full contract pass. The restored development server returned login HTTP 200 and its DB remained paused T15, inactive and not processing. No new Terena browser acceptance journey; its gate remains closed.
+
+A supported different build experiment explicitly enabled Webpack build-worker isolation, after checking 12.2GiB free memory and leaving the heap at 6144MiB. The worker still exhausted its heap in optimized compilation, before typechecking/static page generation. The failed config change was reverted exactly; no production build, production-server memory result or launcher owned-process lifecycle claim. Older 8GiB failures remain historical. Do not repeat larger heaps or treat worker isolation as a fix.
+
 Publication receipt: native financial implementation was pushed and independently verified at `336111040fd79ce0e01f9fddbaf9e194299aa0ca` (parent `236703b52e2df1a6488472e8f6d4f1c72a04f56f`), branch `rebase/ahd-integration`. The source tree contains the 17 reviewed financial files; no force push or local Git metadata edit was used. Local build/font qualification and this report are delivered separately.
 
 ## Current monetary, funded producer and banking evidence
 
 Starting published source: `236703b52e2df1a6488472e8f6d4f1c72a04f56f`. Current implementation builds on that exact checkpoint without reapplying an archive. All new database work used the existing local rs0 instance and fresh, explicitly test-only database names. No production endpoint, existing QA reset or fallback turn advancement was used.
 
-| Fixture/check actually executed | Result |
-| --- | --- |
-| `lorsain-2-test-terena-finance-coupons-20261215-v2` | 64 native sovereign records; 2.106tn principal / 84.24bn annual coupons; 50bn treasury opening; 1bn native expense and 1.305bn institutional coupon payment exactly once; active-world rejection and changed-state replay |
-| `lorsain-2-test-terena-production-banking-20261215-v7` | Combined initialization deliberately rolled back, then seeded; 3.606tn native pool / 3,658,273,850,000 M2 at opening; two funded producer settlements with nine persisted receipts and eight sellers; conserved market cash and replay |
-| Native Shorren banking pass in that fixture | 89,961.5325 TRN household deposit liability; four actual household loan records / 1,132.257921 TRN total; 10,088,787.093093 TRN vault; replay unchanged; private banking disabled afterward |
-| Focused country/native producer/coupon/admission and interface-font suites | 103 passed in 15 files; launcher rules separately 6 passed. Overlapping earlier runs are not added to these counts |
-| Source architecture audit | Zero blocking findings, 70 warnings in this continuation; distinct from full contracts |
-| Full architecture contracts | Final current run: 300 passed / one failed in 31 files. Only preserved canonical terminology fails; Knip passes. The fixture-only market preparation belongs under scripts/rebase/rules, not production source. No fake production import or baseline increase |
-| Application typechecking | All five partitions passed. A transient run during Next's regeneration lacked generated declarations; the completed current run uses regenerated native files without weakened assertions |
-| Production build | Initial 6GiB attempt failed with a remaining Google font loader and heap exhaustion. All six families are now local and licensed. Both the optimized 6GiB attempt and final 8GiB attempt exhausted their heaps; the final attempt observed 12.5GiB free physical memory and reported no external connectivity error. No complete build or production-server smoke test |
-| Browser / existing fallback | Temporary recompilation stall cleared. Final read-only Mongo confirms paused T15, one operating campus, twelve workers and native PNL reconciliation. Homepage/login HTTP 200; refreshed browser confirms 98% running, 100% sold and native margin breakdown. No clock advance or server replacement |
+| Fixture/check actually executed                                            | Result                                                                                                                                                                                                                                                                                                                                                                 |
+| -------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `lorsain-2-test-terena-finance-coupons-20261215-v2`                        | 64 native sovereign records; 2.106tn principal / 84.24bn annual coupons; 50bn treasury opening; 1bn native expense and 1.305bn institutional coupon payment exactly once; active-world rejection and changed-state replay                                                                                                                                              |
+| `lorsain-2-test-terena-production-banking-20261215-v7`                     | Combined initialization deliberately rolled back, then seeded; 3.606tn native pool / 3,658,273,850,000 M2 at opening; two funded producer settlements with nine persisted receipts and eight sellers; conserved market cash and replay                                                                                                                                 |
+| Native Shorren banking pass in that fixture                                | 89,961.5325 TRN household deposit liability; four actual household loan records / 1,132.257921 TRN total; 10,088,787.093093 TRN vault; replay unchanged; private banking disabled afterward                                                                                                                                                                            |
+| Focused country/native producer/coupon/admission and interface-font suites | 103 passed in 15 files; launcher rules separately 6 passed. Overlapping earlier runs are not added to these counts                                                                                                                                                                                                                                                     |
+| Source architecture audit                                                  | Zero blocking findings, 70 warnings in this continuation; distinct from full contracts                                                                                                                                                                                                                                                                                 |
+| Full architecture contracts                                                | Final current run: 300 passed / one failed in 31 files. Only preserved canonical terminology fails; Knip passes. The fixture-only market preparation belongs under scripts/rebase/rules, not production source. No fake production import or baseline increase                                                                                                         |
+| Application typechecking                                                   | All five partitions passed. A transient run during Next's regeneration lacked generated declarations; the completed current run uses regenerated native files without weakened assertions                                                                                                                                                                              |
+| Production build                                                           | Initial 6GiB attempt failed with a remaining Google font loader and heap exhaustion. All six families are now local and licensed. Both the optimized 6GiB attempt and final 8GiB attempt exhausted their heaps; the final attempt observed 12.5GiB free physical memory and reported no external connectivity error. No complete build or production-server smoke test |
+| Browser / existing fallback                                                | Temporary recompilation stall cleared. Final read-only Mongo confirms paused T15, one operating campus, twelve workers and native PNL reconciliation. Homepage/login HTTP 200; refreshed browser confirms 98% running, 100% sold and native margin breakdown. No clock advance or server replacement                                                                   |
 
 Opening M2 is the original 3,658,280,000,000 proposal, less 10,000,000 excluded vault cash, plus 3,850,000 existing party cash. Native household-deposit capture transfers backing from externalBroadMoney into the charter; actual household loans are stored separately from cached totals. No 700bn business book was relabeled as household debt. Central-bank-held sovereign coupons are consolidated by the native funded coupon model; external institutional cash service is 62.64bn/year, or 1.305bn per 48-turn-year slice, distinct from gross 84.24bn contractual coupons.
 

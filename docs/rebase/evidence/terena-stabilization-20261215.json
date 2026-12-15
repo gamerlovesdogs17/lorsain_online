@@ -1,0 +1,2640 @@
+{
+  "sourceBase": "c461aaa8278da985b3d051acc7e0592f4bff8205",
+  "implementationCommit": "aa0977ee7c50cc821a48e23a7822e68c8322a480",
+  "database": "lorsain-2-test-terena-recurring-20261215-a2",
+  "classification": "isolated native subsystem evidence, not a shipping world",
+  "cashCreated": 0,
+  "periods": 12,
+  "cashConservation": "passed each period including native background-money pool",
+  "replay": "persisted cash and inventory unchanged on every replay",
+  "openingHouseholdFunding": "one conserved withdrawal of three representative native wage periods from existing externalBroadMoney",
+  "checkpoints": [
+    {
+      "turn": 1,
+      "sites": [
+        {
+          "name": "Southmark Foods",
+          "workers": 6,
+          "preparedCrew": 6,
+          "desiredCrew": 6,
+          "facilities": 1,
+          "utilization": 1,
+          "output": 1.3008827590151797,
+          "sold": 1.3008827590151795,
+          "payrollTrn": 79.29190150187762,
+          "inputCostTrn": 91.79309768662745,
+          "purchasesTrn": 91.79309768662745,
+          "otherOperatingTrn": 18.747743946026336,
+          "revenueTrn": 312.21186216364305,
+          "profitTrn": 122.37911902911165,
+          "cashTrn": 240000048.9516476,
+          "inventory": {
+            "worldEpoch": "lorsain-2-test-terena-recurring-20261215-a2",
+            "turn": 1,
+            "inputStock": [
+              {
+                "commodity": "fertilizers",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "vehicles",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "energy",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "freight",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "plastics",
+                "units": 0,
+                "value": 0
+              }
+            ],
+            "outputStock": [
+              {
+                "commodity": "food",
+                "book": "world",
+                "units": 0
+              }
+            ]
+          }
+        },
+        {
+          "name": "Aurel Engineering",
+          "workers": 13,
+          "preparedCrew": 13,
+          "desiredCrew": 13,
+          "facilities": 1,
+          "utilization": 1,
+          "output": 0.553339011450884,
+          "sold": 0.42328120931075514,
+          "payrollTrn": 180.7264110228938,
+          "inputCostTrn": 221.96906639220967,
+          "purchasesTrn": 221.96906639220967,
+          "otherOperatingTrn": 42.91532361957471,
+          "revenueTrn": 921.3338677576497,
+          "profitTrn": 375.79169301318507,
+          "cashTrn": 300000150.3166772,
+          "inventory": {
+            "worldEpoch": "lorsain-2-test-terena-recurring-20261215-a2",
+            "turn": 1,
+            "inputStock": [
+              {
+                "commodity": "energy",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "iron",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "coal",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "electronics",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "freight",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "real_estate_services",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "plastics",
+                "units": 0,
+                "value": 0
+              }
+            ],
+            "outputStock": [
+              {
+                "commodity": "steel",
+                "book": "world",
+                "units": 0.1297976865358486,
+                "quoteUnitCost": 365.68278740455054
+              },
+              {
+                "commodity": "building_materials",
+                "book": "world",
+                "units": 0
+              },
+              {
+                "commodity": "vehicles",
+                "book": "world",
+                "units": 0
+              }
+            ]
+          }
+        },
+        {
+          "name": "Northmarch Energy",
+          "workers": 7,
+          "preparedCrew": 7,
+          "desiredCrew": 7,
+          "facilities": 1,
+          "utilization": 1,
+          "output": 4.826256095995893,
+          "sold": 4.826256095995893,
+          "payrollTrn": 55.15721252566735,
+          "inputCostTrn": 115.17281022362677,
+          "purchasesTrn": 115.17281022362677,
+          "otherOperatingTrn": 21.11264168377823,
+          "revenueTrn": 352.55800781249997,
+          "profitTrn": 161.11534337942763,
+          "cashTrn": 400000064.44613737,
+          "inventory": {
+            "worldEpoch": "lorsain-2-test-terena-recurring-20261215-a2",
+            "turn": 1,
+            "inputStock": [
+              {
+                "commodity": "steel",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "coal",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "natural_gas",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "oil",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "construction_services",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "rare_earth",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "vehicles",
+                "units": 0,
+                "value": 0
+              }
+            ],
+            "outputStock": [
+              {
+                "commodity": "energy",
+                "book": "world",
+                "units": 0
+              }
+            ]
+          }
+        },
+        {
+          "name": "Solenne Freight",
+          "workers": 9,
+          "preparedCrew": 9,
+          "desiredCrew": 9,
+          "facilities": 1,
+          "utilization": 1,
+          "output": 0.17610989716963976,
+          "sold": 0.07501002802468326,
+          "payrollTrn": 211.33187660356768,
+          "inputCostTrn": 344.5827792230533,
+          "purchasesTrn": 344.5827792230533,
+          "otherOperatingTrn": 42.776744054677856,
+          "revenueTrn": 324.03525547811176,
+          "profitTrn": -274.65614440318706,
+          "cashTrn": 199999725.3438556,
+          "inventory": {
+            "worldEpoch": "lorsain-2-test-terena-recurring-20261215-a2",
+            "turn": 1,
+            "inputStock": [
+              {
+                "commodity": "energy",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "vehicles",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "software",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "food",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "real_estate_services",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "oil",
+                "units": 0,
+                "value": 0
+              }
+            ],
+            "outputStock": [
+              {
+                "commodity": "freight",
+                "book": "country:TER",
+                "units": 0
+              },
+              {
+                "commodity": "consulting_services",
+                "book": "world",
+                "units": 0
+              }
+            ]
+          }
+        },
+        {
+          "name": "Valen Construction",
+          "workers": 5,
+          "preparedCrew": 5,
+          "desiredCrew": 5,
+          "facilities": 1,
+          "utilization": 1,
+          "output": 0.09546839609109627,
+          "sold": 0.029332541026747413,
+          "payrollTrn": 168.0243771203294,
+          "inputCostTrn": 267.09334534508,
+          "purchasesTrn": 267.09334534508,
+          "otherOperatingTrn": 23.341006808769947,
+          "revenueTrn": 179.6618137888279,
+          "profitTrn": -312.21085411723516,
+          "cashTrn": 149999687.7891459,
+          "inventory": {
+            "worldEpoch": "lorsain-2-test-terena-recurring-20261215-a2",
+            "turn": 1,
+            "inputStock": [
+              {
+                "commodity": "building_materials",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "steel",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "energy",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "vehicles",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "financial_services",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "rare_earth",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "natural_gas",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "timber",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "plastics",
+                "units": 0,
+                "value": 0
+              }
+            ],
+            "outputStock": [
+              {
+                "commodity": "construction_services",
+                "book": "country:TER",
+                "units": 0
+              }
+            ]
+          }
+        },
+        {
+          "name": "Varelia Stores",
+          "workers": 6,
+          "preparedCrew": 6,
+          "desiredCrew": 6,
+          "facilities": 1,
+          "utilization": 1,
+          "output": 0.008575783013474853,
+          "sold": 0.008574402956413514,
+          "payrollTrn": 0.46799273016390774,
+          "inputCostTrn": 0.22705383102215115,
+          "purchasesTrn": 0.22705383102215115,
+          "otherOperatingTrn": 1.8828976511602407,
+          "revenueTrn": 4.630177596463298,
+          "profitTrn": 2.0522333841169984,
+          "cashTrn": 120000000.82089335,
+          "inventory": {
+            "worldEpoch": "lorsain-2-test-terena-recurring-20261215-a2",
+            "turn": 1,
+            "inputStock": [
+              {
+                "commodity": "energy",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "freight",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "advertising",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "software",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "financial_services",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "real_estate_services",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "plastics",
+                "units": 0,
+                "value": 0
+              }
+            ],
+            "outputStock": []
+          }
+        },
+        {
+          "name": "Norval Networks",
+          "workers": 7,
+          "preparedCrew": 7,
+          "desiredCrew": 7,
+          "facilities": 1,
+          "utilization": 1,
+          "output": 0.3914634784800456,
+          "sold": 0.11876555700637645,
+          "payrollTrn": 167.77006220573386,
+          "inputCostTrn": 249.82480654948745,
+          "purchasesTrn": 249.82480654948745,
+          "otherOperatingTrn": 30.712668137180486,
+          "revenueTrn": 192.40020235032983,
+          "profitTrn": -255.90733454207196,
+          "cashTrn": 249999744.09266546,
+          "inventory": {
+            "worldEpoch": "lorsain-2-test-terena-recurring-20261215-a2",
+            "turn": 1,
+            "inputStock": [
+              {
+                "commodity": "electronics",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "energy",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "building_materials",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "construction_services",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "real_estate_services",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "rare_earth",
+                "units": 0,
+                "value": 0
+              }
+            ],
+            "outputStock": [
+              {
+                "commodity": "software",
+                "book": "world",
+                "units": 0.14679880443001708,
+                "quoteUnitCost": 508.98182110890644
+              },
+              {
+                "commodity": "network_services",
+                "book": "world",
+                "units": 0
+              }
+            ]
+          }
+        },
+        {
+          "name": "Shorren Finance",
+          "workers": 6,
+          "preparedCrew": 6,
+          "desiredCrew": 6,
+          "facilities": 1,
+          "utilization": 1,
+          "output": 0.2315018382352941,
+          "sold": 0.07963404392475515,
+          "payrollTrn": 286.62132352941177,
+          "inputCostTrn": 165.29231249999998,
+          "purchasesTrn": 165.29231249999998,
+          "otherOperatingTrn": 31.96048235294117,
+          "revenueTrn": 135.37787467208375,
+          "profitTrn": -348.49624371026914,
+          "cashTrn": 489999651.5037563,
+          "inventory": {
+            "worldEpoch": "lorsain-2-test-terena-recurring-20261215-a2",
+            "turn": 1,
+            "inputStock": [
+              {
+                "commodity": "software",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "electronics",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "consulting_services",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "real_estate_services",
+                "units": 0,
+                "value": 0
+              }
+            ],
+            "outputStock": [
+              {
+                "commodity": "financial_services",
+                "book": "world",
+                "units": 0
+              }
+            ]
+          }
+        },
+        {
+          "name": "Arven Software",
+          "workers": 8,
+          "preparedCrew": 8,
+          "desiredCrew": 8,
+          "facilities": 1,
+          "utilization": 1,
+          "output": 0.7127526312437871,
+          "sold": 0.7020274848008383,
+          "payrollTrn": 316.7789472194609,
+          "inputCostTrn": 161.56147290528216,
+          "purchasesTrn": 161.56147290528216,
+          "otherOperatingTrn": 33.452578556873036,
+          "revenueTrn": 552.6874965196287,
+          "profitTrn": 40.89449783801258,
+          "cashTrn": 120000016.35779914,
+          "inventory": {
+            "worldEpoch": "lorsain-2-test-terena-recurring-20261215-a2",
+            "turn": 1,
+            "inputStock": [
+              {
+                "commodity": "energy",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "rare_earth",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "steel",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "consulting_services",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "real_estate_services",
+                "units": 0,
+                "value": 0
+              }
+            ],
+            "outputStock": [
+              {
+                "commodity": "electronics",
+                "book": "world",
+                "units": 0
+              },
+              {
+                "commodity": "software",
+                "book": "world",
+                "units": 0.010725146442948752,
+                "quoteUnitCost": 538.5385226026943
+              }
+            ]
+          }
+        }
+      ],
+      "storeSales": {
+        "markup": 0.4,
+        "stores": [
+          {
+            "storeId": "6b21cec775eb1b03354c89e4",
+            "accountId": "f541c9420944d0dde3a5689e",
+            "stateId": "P03",
+            "wholesaleByCommodity": {
+              "electronics": 1.767029299933345,
+              "food": 4.020692695645778
+            },
+            "goodsBoughtWholesale": 5.787721995579123,
+            "markupEarned": 2.315088798231649,
+            "capacityValue": 2361.3187500000004
+          }
+        ],
+        "channels": [
+          {
+            "commodity": "consumer_goods",
+            "stateId": "FDV",
+            "storeUnits": 0,
+            "storeValue": 0,
+            "directUnits": 0,
+            "directValue": 0
+          },
+          {
+            "commodity": "electronics",
+            "stateId": "FDV",
+            "storeUnits": 0,
+            "storeValue": 0,
+            "directUnits": 0.017837588591501943,
+            "directValue": 5.306682605971827
+          },
+          {
+            "commodity": "food",
+            "stateId": "FDV",
+            "storeUnits": 0,
+            "storeValue": 0,
+            "directUnits": 0.11739396922439879,
+            "directValue": 14.087276306927855
+          },
+          {
+            "commodity": "consumer_goods",
+            "stateId": "P01",
+            "storeUnits": 0,
+            "storeValue": 0,
+            "directUnits": 0,
+            "directValue": 0
+          },
+          {
+            "commodity": "electronics",
+            "stateId": "P01",
+            "storeUnits": 0,
+            "storeValue": 0,
+            "directUnits": 0.020692630714862957,
+            "directValue": 6.156057637671728
+          },
+          {
+            "commodity": "food",
+            "stateId": "P01",
+            "storeUnits": 0,
+            "storeValue": 0,
+            "directUnits": 0.1361837695073744,
+            "directValue": 16.34205234088493
+          },
+          {
+            "commodity": "consumer_goods",
+            "stateId": "P02",
+            "storeUnits": 0,
+            "storeValue": 0,
+            "directUnits": 0,
+            "directValue": 0
+          },
+          {
+            "commodity": "electronics",
+            "stateId": "P02",
+            "storeUnits": 0,
+            "storeValue": 0,
+            "directUnits": 0.017459472788090662,
+            "directValue": 5.194193154456971
+          },
+          {
+            "commodity": "food",
+            "stateId": "P02",
+            "storeUnits": 0,
+            "storeValue": 0,
+            "directUnits": 0.11490548740068021,
+            "directValue": 13.788658488081625
+          },
+          {
+            "commodity": "consumer_goods",
+            "stateId": "P03",
+            "storeUnits": 0,
+            "storeValue": 0,
+            "directUnits": 0,
+            "directValue": 0
+          },
+          {
+            "commodity": "electronics",
+            "stateId": "P03",
+            "storeUnits": 0.005939594285490236,
+            "storeValue": 1.7670292999333448,
+            "directUnits": 0.003563756571294144,
+            "directValue": 1.0602175799600075
+          },
+          {
+            "commodity": "food",
+            "stateId": "P03",
+            "storeUnits": 0.03350577246371481,
+            "storeValue": 4.020692695645778,
+            "directUnits": 0.03127205429946716,
+            "directValue": 3.752646515936059
+          },
+          {
+            "commodity": "consumer_goods",
+            "stateId": "P05",
+            "storeUnits": 0,
+            "storeValue": 0,
+            "directUnits": 0,
+            "directValue": 0
+          },
+          {
+            "commodity": "electronics",
+            "stateId": "P05",
+            "storeUnits": 0,
+            "storeValue": 0,
+            "directUnits": 0.011586423489975899,
+            "directValue": 3.446960988267829
+          },
+          {
+            "commodity": "food",
+            "stateId": "P05",
+            "storeUnits": 0,
+            "storeValue": 0,
+            "directUnits": 0.07625336999032971,
+            "directValue": 9.150404398839566
+          },
+          {
+            "commodity": "consumer_goods",
+            "stateId": "P09",
+            "storeUnits": 0,
+            "storeValue": 0,
+            "directUnits": 0,
+            "directValue": 0
+          },
+          {
+            "commodity": "electronics",
+            "stateId": "P09",
+            "storeUnits": 0,
+            "storeValue": 0,
+            "directUnits": 0.02594530170858146,
+            "directValue": 7.718727258302983
+          },
+          {
+            "commodity": "food",
+            "stateId": "P09",
+            "storeUnits": 0,
+            "storeValue": 0,
+            "directUnits": 0.170753010401082,
+            "directValue": 20.49036124812984
+          },
+          {
+            "commodity": "consumer_goods",
+            "stateId": "P11",
+            "storeUnits": 0,
+            "storeValue": 0,
+            "directUnits": 0,
+            "directValue": 0
+          },
+          {
+            "commodity": "electronics",
+            "stateId": "P11",
+            "storeUnits": 0,
+            "storeValue": 0,
+            "directUnits": 0.026137110975977058,
+            "directValue": 7.775790515353173
+          },
+          {
+            "commodity": "food",
+            "stateId": "P11",
+            "storeUnits": 0,
+            "storeValue": 0,
+            "directUnits": 0.17201535879072485,
+            "directValue": 20.641843054886984
+          },
+          {
+            "commodity": "consumer_goods",
+            "stateId": "P14",
+            "storeUnits": 0,
+            "storeValue": 0,
+            "directUnits": 0,
+            "directValue": 0
+          },
+          {
+            "commodity": "electronics",
+            "stateId": "P14",
+            "storeUnits": 0,
+            "storeValue": 0,
+            "directUnits": 0.03677423484107982,
+            "directValue": 10.940334865221244
+          },
+          {
+            "commodity": "food",
+            "stateId": "P14",
+            "storeUnits": 0,
+            "storeValue": 0,
+            "directUnits": 0.24202113256728255,
+            "directValue": 29.042535908073905
+          },
+          {
+            "commodity": "consumer_goods",
+            "stateId": "P18",
+            "storeUnits": 0,
+            "storeValue": 0,
+            "directUnits": 0,
+            "directValue": 0
+          },
+          {
+            "commodity": "electronics",
+            "stateId": "P18",
+            "storeUnits": 0,
+            "storeValue": 0,
+            "directUnits": 0.008911126494236817,
+            "directValue": 2.6510601320354525
+          },
+          {
+            "commodity": "food",
+            "stateId": "P18",
+            "storeUnits": 0,
+            "storeValue": 0,
+            "directUnits": 0.058646520747627454,
+            "directValue": 7.0375824897152945
+          }
+        ],
+        "transfers": [
+          {
+            "fromAccountId": "[\"lorsain-2-test-terena-recurring-20261215-a2\",\"households\",\"TER\",\"P03\",\"TRN\"]",
+            "toAccountId": "f541c9420944d0dde3a5689e",
+            "amount": 2.315088798231649
+          }
+        ],
+        "coverageByState": {
+          "P05": {
+            "capacityValue": 0,
+            "runUnits": 0,
+            "routedDemandValue": 61.03613333333332,
+            "coverage": 0
+          },
+          "P09": {
+            "capacityValue": 0,
+            "runUnits": 0,
+            "routedDemandValue": 136.27425288500814,
+            "coverage": 0
+          },
+          "P18": {
+            "capacityValue": 0,
+            "runUnits": 0,
+            "routedDemandValue": 47.68424062499998,
+            "coverage": 0
+          },
+          "P01": {
+            "capacityValue": 0,
+            "runUnits": 0,
+            "routedDemandValue": 100.1368098958333,
+            "coverage": 0
+          },
+          "FDV": {
+            "capacityValue": 0,
+            "runUnits": 0,
+            "routedDemandValue": 88.12058354166663,
+            "coverage": 0
+          },
+          "P03": {
+            "capacityValue": 2361.3187500000004,
+            "runUnits": 3.4982500000000005,
+            "routedDemandValue": 72.86155020833331,
+            "coverage": 1
+          },
+          "P02": {
+            "capacityValue": 0,
+            "runUnits": 0,
+            "routedDemandValue": 85.8318239583333,
+            "coverage": 0
+          },
+          "P11": {
+            "capacityValue": 0,
+            "runUnits": 0,
+            "routedDemandValue": 123.97940729166662,
+            "coverage": 0
+          },
+          "P14": {
+            "capacityValue": 0,
+            "runUnits": 0,
+            "routedDemandValue": 185.43924363425919,
+            "coverage": 0
+          }
+        }
+      }
+    },
+    {
+      "turn": 5,
+      "sites": [
+        {
+          "name": "Southmark Foods",
+          "workers": 6,
+          "preparedCrew": 1,
+          "desiredCrew": 1,
+          "facilities": 1,
+          "utilization": 1,
+          "output": 0.1314479839777446,
+          "sold": 0.13144798397774457,
+          "payrollTrn": 8.012067594833958,
+          "inputCostTrn": 8.116633614211672,
+          "purchasesTrn": 8.116633614211672,
+          "otherOperatingTrn": 3.5080839461463214,
+          "revenueTrn": 31.547516154658698,
+          "profitTrn": 11.910730999466747,
+          "cashTrn": 240000105.6511461,
+          "inventory": {
+            "worldEpoch": "lorsain-2-test-terena-recurring-20261215-a2",
+            "turn": 5,
+            "inputStock": [
+              {
+                "commodity": "fertilizers",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "vehicles",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "energy",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "freight",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "plastics",
+                "units": 0,
+                "value": 0
+              }
+            ],
+            "outputStock": [
+              {
+                "commodity": "food",
+                "book": "world",
+                "units": 0
+              }
+            ]
+          }
+        },
+        {
+          "name": "Aurel Engineering",
+          "workers": 13,
+          "preparedCrew": 1,
+          "desiredCrew": 1,
+          "facilities": 1,
+          "utilization": 1,
+          "output": 0.049349483198261226,
+          "sold": 0.045927834333540814,
+          "payrollTrn": 16.118066501168794,
+          "inputCostTrn": 17.45867851752086,
+          "purchasesTrn": 17.45867851752086,
+          "otherOperatingTrn": 7.500922328244132,
+          "revenueTrn": 94.40267108153839,
+          "profitTrn": 44.41263438088876,
+          "cashTrn": 300000316.4498798,
+          "inventory": {
+            "worldEpoch": "lorsain-2-test-terena-recurring-20261215-a2",
+            "turn": 5,
+            "inputStock": [
+              {
+                "commodity": "energy",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "iron",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "coal",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "electronics",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "freight",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "real_estate_services",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "plastics",
+                "units": 0,
+                "value": 0
+              }
+            ],
+            "outputStock": [
+              {
+                "commodity": "steel",
+                "book": "world",
+                "units": 0.16686901024644848,
+                "quoteUnitCost": 365.6422812607604
+              },
+              {
+                "commodity": "building_materials",
+                "book": "world",
+                "units": 0
+              },
+              {
+                "commodity": "vehicles",
+                "book": "world",
+                "units": 0
+              }
+            ]
+          }
+        },
+        {
+          "name": "Northmarch Energy",
+          "workers": 7,
+          "preparedCrew": 1,
+          "desiredCrew": 1,
+          "facilities": 1,
+          "utilization": 1,
+          "output": 0.5539102443891502,
+          "sold": 0.5539102443891502,
+          "payrollTrn": 6.330402793018859,
+          "inputCostTrn": 13.030032343157533,
+          "purchasesTrn": 13.030032343157533,
+          "otherOperatingTrn": 4.409378377400653,
+          "revenueTrn": 40.46314335262742,
+          "profitTrn": 16.189664205637893,
+          "cashTrn": 400000130.6016702,
+          "inventory": {
+            "worldEpoch": "lorsain-2-test-terena-recurring-20261215-a2",
+            "turn": 5,
+            "inputStock": [
+              {
+                "commodity": "steel",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "coal",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "natural_gas",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "oil",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "construction_services",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "rare_earth",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "vehicles",
+                "units": 0,
+                "value": 0
+              }
+            ],
+            "outputStock": [
+              {
+                "commodity": "energy",
+                "book": "world",
+                "units": 0
+              }
+            ]
+          }
+        },
+        {
+          "name": "Solenne Freight",
+          "workers": 9,
+          "preparedCrew": 2,
+          "desiredCrew": 2,
+          "facilities": 1,
+          "utilization": 1,
+          "output": 0.03709599711394936,
+          "sold": 0.03709599711394936,
+          "payrollTrn": 44.515196536739225,
+          "inputCostTrn": 68.6885212014956,
+          "purchasesTrn": 68.6885212014956,
+          "otherOperatingTrn": 11.076331401200024,
+          "revenueTrn": 154.5048279795991,
+          "profitTrn": 30.224778840164248,
+          "cashTrn": 199999532.59719354,
+          "inventory": {
+            "worldEpoch": "lorsain-2-test-terena-recurring-20261215-a2",
+            "turn": 5,
+            "inputStock": [
+              {
+                "commodity": "energy",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "vehicles",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "software",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "food",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "real_estate_services",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "oil",
+                "units": 0,
+                "value": 0
+              }
+            ],
+            "outputStock": [
+              {
+                "commodity": "freight",
+                "book": "country:TER",
+                "units": 0
+              },
+              {
+                "commodity": "consulting_services",
+                "book": "world",
+                "units": 0
+              }
+            ]
+          }
+        },
+        {
+          "name": "Valen Construction",
+          "workers": 5,
+          "preparedCrew": 1,
+          "desiredCrew": 1,
+          "facilities": 1,
+          "utilization": 1,
+          "output": 0.015822905264999916,
+          "sold": 0.015822905264999916,
+          "payrollTrn": 27.84831326639985,
+          "inputCostTrn": 38.878765045239255,
+          "purchasesTrn": 38.878765045239255,
+          "otherOperatingTrn": 5.178688835951721,
+          "revenueTrn": 96.91529474812448,
+          "profitTrn": 19.471510757783687,
+          "cashTrn": 149999497.86330092,
+          "inventory": {
+            "worldEpoch": "lorsain-2-test-terena-recurring-20261215-a2",
+            "turn": 5,
+            "inputStock": [
+              {
+                "commodity": "building_materials",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "steel",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "energy",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "vehicles",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "financial_services",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "rare_earth",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "natural_gas",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "timber",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "plastics",
+                "units": 0,
+                "value": 0
+              }
+            ],
+            "outputStock": [
+              {
+                "commodity": "construction_services",
+                "book": "country:TER",
+                "units": 0
+              }
+            ]
+          }
+        },
+        {
+          "name": "Varelia Stores",
+          "workers": 6,
+          "preparedCrew": 6,
+          "desiredCrew": 6,
+          "facilities": 1,
+          "utilization": 1,
+          "output": 0.0007762996715245659,
+          "sold": 0.000526563255284679,
+          "payrollTrn": 0.04236378207463076,
+          "inputCostTrn": 0.021789606766936573,
+          "purchasesTrn": 0.021789606766936573,
+          "otherOperatingTrn": 1.8030900545408883,
+          "revenueTrn": 0.2843441578537267,
+          "profitTrn": -1.582899285528729,
+          "cashTrn": 119999996.80717085,
+          "inventory": {
+            "worldEpoch": "lorsain-2-test-terena-recurring-20261215-a2",
+            "turn": 5,
+            "inputStock": [
+              {
+                "commodity": "energy",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "freight",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "advertising",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "software",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "financial_services",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "real_estate_services",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "plastics",
+                "units": 0,
+                "value": 0
+              }
+            ],
+            "outputStock": []
+          }
+        },
+        {
+          "name": "Norval Networks",
+          "workers": 7,
+          "preparedCrew": 1,
+          "desiredCrew": 1,
+          "facilities": 1,
+          "utilization": 1,
+          "output": 0.0705463215783285,
+          "sold": 0.14709059451997614,
+          "payrollTrn": 30.234137819283646,
+          "inputCostTrn": 41.38367801010884,
+          "purchasesTrn": 41.38367801010884,
+          "otherOperatingTrn": 7.189980127066885,
+          "revenueTrn": 277.42643766509923,
+          "profitTrn": 198.61864170863984,
+          "cashTrn": 249999936.24675876,
+          "inventory": {
+            "worldEpoch": "lorsain-2-test-terena-recurring-20261215-a2",
+            "turn": 5,
+            "inputStock": [
+              {
+                "commodity": "electronics",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "energy",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "building_materials",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "construction_services",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "real_estate_services",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "rare_earth",
+                "units": 0,
+                "value": 0
+              }
+            ],
+            "outputStock": [
+              {
+                "commodity": "software",
+                "book": "world",
+                "units": 0.06351023138703908,
+                "quoteUnitCost": 496.4230443383053
+              },
+              {
+                "commodity": "network_services",
+                "book": "world",
+                "units": 0
+              }
+            ]
+          }
+        },
+        {
+          "name": "Shorren Finance",
+          "workers": 6,
+          "preparedCrew": 3,
+          "desiredCrew": 3,
+          "facilities": 1,
+          "utilization": 1,
+          "output": 0.11168175306427856,
+          "sold": 0.07614801631274007,
+          "payrollTrn": 138.27264665101154,
+          "inputCostTrn": 102.20864973155938,
+          "purchasesTrn": 102.20864973155938,
+          "otherOperatingTrn": 16.346041468410856,
+          "revenueTrn": 129.4516277316581,
+          "profitTrn": -127.37571011932367,
+          "cashTrn": 489998841.31179047,
+          "inventory": {
+            "worldEpoch": "lorsain-2-test-terena-recurring-20261215-a2",
+            "turn": 5,
+            "inputStock": [
+              {
+                "commodity": "software",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "electronics",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "consulting_services",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "real_estate_services",
+                "units": 0,
+                "value": 0
+              }
+            ],
+            "outputStock": [
+              {
+                "commodity": "financial_services",
+                "book": "world",
+                "units": 0
+              }
+            ]
+          }
+        },
+        {
+          "name": "Arven Software",
+          "workers": 8,
+          "preparedCrew": 2,
+          "desiredCrew": 2,
+          "facilities": 1,
+          "utilization": 1,
+          "output": 0.12494785214884845,
+          "sold": 0.12494785214884846,
+          "payrollTrn": 55.53237873282151,
+          "inputCostTrn": 25.273280653066873,
+          "purchasesTrn": 25.273280653066873,
+          "otherOperatingTrn": 7.920062968768627,
+          "revenueTrn": 115.99325607818099,
+          "profitTrn": 27.267533723523975,
+          "cashTrn": 120000093.21536016,
+          "inventory": {
+            "worldEpoch": "lorsain-2-test-terena-recurring-20261215-a2",
+            "turn": 5,
+            "inputStock": [
+              {
+                "commodity": "energy",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "rare_earth",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "steel",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "consulting_services",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "real_estate_services",
+                "units": 0,
+                "value": 0
+              }
+            ],
+            "outputStock": [
+              {
+                "commodity": "electronics",
+                "book": "world",
+                "units": 0
+              },
+              {
+                "commodity": "software",
+                "book": "world",
+                "units": 0
+              }
+            ]
+          }
+        }
+      ],
+      "storeSales": {
+        "markup": 0.4,
+        "stores": [
+          {
+            "storeId": "6b21cec775eb1b03354c89e4",
+            "accountId": "f541c9420944d0dde3a5689e",
+            "stateId": "P03",
+            "wholesaleByCommodity": {
+              "electronics": 0.145041503122897,
+              "food": 0.21038869419426137
+            },
+            "goodsBoughtWholesale": 0.35543019731715836,
+            "markupEarned": 0.14217207892686334,
+            "capacityValue": 2356.599653297614
+          }
+        ],
+        "channels": [
+          {
+            "commodity": "consumer_goods",
+            "stateId": "FDV",
+            "storeUnits": 0,
+            "storeValue": 0,
+            "directUnits": 0,
+            "directValue": 0
+          },
+          {
+            "commodity": "electronics",
+            "stateId": "FDV",
+            "storeUnits": 0,
+            "storeValue": 0,
+            "directUnits": 0.0023124323440115897,
+            "directValue": 0.6879486223434478
+          },
+          {
+            "commodity": "food",
+            "stateId": "FDV",
+            "storeUnits": 0,
+            "storeValue": 0,
+            "directUnits": 0.009701785202460504,
+            "directValue": 1.1642142242952604
+          },
+          {
+            "commodity": "consumer_goods",
+            "stateId": "P01",
+            "storeUnits": 0,
+            "storeValue": 0,
+            "directUnits": 0,
+            "directValue": 0
+          },
+          {
+            "commodity": "electronics",
+            "stateId": "P01",
+            "storeUnits": 0,
+            "storeValue": 0,
+            "directUnits": 0.0027851844434690245,
+            "directValue": 0.8285923719320346
+          },
+          {
+            "commodity": "food",
+            "stateId": "P01",
+            "storeUnits": 0,
+            "storeValue": 0,
+            "directUnits": 0.011685211586728937,
+            "directValue": 1.4022253904074724
+          },
+          {
+            "commodity": "consumer_goods",
+            "stateId": "P02",
+            "storeUnits": 0,
+            "storeValue": 0,
+            "directUnits": 0,
+            "directValue": 0
+          },
+          {
+            "commodity": "electronics",
+            "stateId": "P02",
+            "storeUnits": 0,
+            "storeValue": 0,
+            "directUnits": 0.0026421890011958204,
+            "directValue": 0.7860512278557564
+          },
+          {
+            "commodity": "food",
+            "stateId": "P02",
+            "storeUnits": 0,
+            "storeValue": 0,
+            "directUnits": 0.01108527573586691,
+            "directValue": 1.3302330883040292
+          },
+          {
+            "commodity": "consumer_goods",
+            "stateId": "P03",
+            "storeUnits": 0,
+            "storeValue": 0,
+            "directUnits": 0,
+            "directValue": 0
+          },
+          {
+            "commodity": "electronics",
+            "stateId": "P03",
+            "storeUnits": 0.00048753446427864545,
+            "storeValue": 0.145041503122897,
+            "directUnits": 0.00029252067856718746,
+            "directValue": 0.08702490187373825
+          },
+          {
+            "commodity": "food",
+            "stateId": "P03",
+            "storeUnits": 0.0017532391182855113,
+            "storeValue": 0.21038869419426137,
+            "directUnits": 0.0016363565103998106,
+            "directValue": 0.19636278124797726
+          },
+          {
+            "commodity": "consumer_goods",
+            "stateId": "P05",
+            "storeUnits": 0,
+            "storeValue": 0,
+            "directUnits": 0,
+            "directValue": 0
+          },
+          {
+            "commodity": "electronics",
+            "stateId": "P05",
+            "storeUnits": 0,
+            "storeValue": 0,
+            "directUnits": 0.001545313656225399,
+            "directValue": 0.4597308127270561
+          },
+          {
+            "commodity": "food",
+            "stateId": "P05",
+            "storeUnits": 0,
+            "storeValue": 0,
+            "directUnits": 0.0064833469407019235,
+            "directValue": 0.7780016328842309
+          },
+          {
+            "commodity": "consumer_goods",
+            "stateId": "P09",
+            "storeUnits": 0,
+            "storeValue": 0,
+            "directUnits": 0,
+            "directValue": 0
+          },
+          {
+            "commodity": "electronics",
+            "stateId": "P09",
+            "storeUnits": 0,
+            "storeValue": 0,
+            "directUnits": 0.00393447165986261,
+            "directValue": 1.1705053188091263
+          },
+          {
+            "commodity": "food",
+            "stateId": "P09",
+            "storeUnits": 0,
+            "storeValue": 0,
+            "directUnits": 0.0165070338286896,
+            "directValue": 1.980844059442752
+          },
+          {
+            "commodity": "consumer_goods",
+            "stateId": "P11",
+            "storeUnits": 0,
+            "storeValue": 0,
+            "directUnits": 0,
+            "directValue": 0
+          },
+          {
+            "commodity": "electronics",
+            "stateId": "P11",
+            "storeUnits": 0,
+            "storeValue": 0,
+            "directUnits": 0.004030102610471072,
+            "directValue": 1.1989555266151437
+          },
+          {
+            "commodity": "food",
+            "stateId": "P11",
+            "storeUnits": 0,
+            "storeValue": 0,
+            "directUnits": 0.01690825246062626,
+            "directValue": 2.0289902952751513
+          },
+          {
+            "commodity": "consumer_goods",
+            "stateId": "P14",
+            "storeUnits": 0,
+            "storeValue": 0,
+            "directUnits": 0,
+            "directValue": 0
+          },
+          {
+            "commodity": "electronics",
+            "stateId": "P14",
+            "storeUnits": 0,
+            "storeValue": 0,
+            "directUnits": 0.004485087398274958,
+            "directValue": 1.3343135009867997
+          },
+          {
+            "commodity": "food",
+            "stateId": "P14",
+            "storeUnits": 0,
+            "storeValue": 0,
+            "directUnits": 0.018817136278607594,
+            "directValue": 2.2580563534329112
+          },
+          {
+            "commodity": "consumer_goods",
+            "stateId": "P18",
+            "storeUnits": 0,
+            "storeValue": 0,
+            "directUnits": 0,
+            "directValue": 0
+          },
+          {
+            "commodity": "electronics",
+            "stateId": "P18",
+            "storeUnits": 0,
+            "storeValue": 0,
+            "directUnits": 0.001360916046783528,
+            "directValue": 0.4048725239180995
+          },
+          {
+            "commodity": "food",
+            "stateId": "P18",
+            "storeUnits": 0,
+            "storeValue": 0,
+            "directUnits": 0.005709708739660063,
+            "directValue": 0.6851650487592076
+          }
+        ],
+        "transfers": [
+          {
+            "fromAccountId": "[\"lorsain-2-test-terena-recurring-20261215-a2\",\"households\",\"TER\",\"P03\",\"TRN\"]",
+            "toAccountId": "f541c9420944d0dde3a5689e",
+            "amount": 0.14217207892686334
+          }
+        ],
+        "coverageByState": {
+          "P05": {
+            "capacityValue": 0,
+            "runUnits": 0,
+            "routedDemandValue": 55.942244809075845,
+            "coverage": 0
+          },
+          "P09": {
+            "capacityValue": 0,
+            "runUnits": 0,
+            "routedDemandValue": 141.78236428067626,
+            "coverage": 0
+          },
+          "P18": {
+            "capacityValue": 0,
+            "runUnits": 0,
+            "routedDemandValue": 49.16194321903003,
+            "coverage": 0
+          },
+          "P01": {
+            "capacityValue": 0,
+            "runUnits": 0,
+            "routedDemandValue": 100.79001630985019,
+            "coverage": 0
+          },
+          "FDV": {
+            "capacityValue": 0,
+            "runUnits": 0,
+            "routedDemandValue": 83.72172522915587,
+            "coverage": 0
+          },
+          "P03": {
+            "capacityValue": 2356.599653297614,
+            "runUnits": 3.491258745626095,
+            "routedDemandValue": 52.85105960937628,
+            "coverage": 1
+          },
+          "P02": {
+            "capacityValue": 0,
+            "runUnits": 0,
+            "routedDemandValue": 95.27342107437269,
+            "coverage": 0
+          },
+          "P11": {
+            "capacityValue": 0,
+            "runUnits": 0,
+            "routedDemandValue": 145.08026135255466,
+            "coverage": 0
+          },
+          "P14": {
+            "capacityValue": 0,
+            "runUnits": 0,
+            "routedDemandValue": 163.41947965295557,
+            "coverage": 0
+          }
+        }
+      }
+    },
+    {
+      "turn": 12,
+      "sites": [
+        {
+          "name": "Southmark Foods",
+          "workers": 6,
+          "preparedCrew": 1,
+          "desiredCrew": 1,
+          "facilities": 1,
+          "utilization": 1,
+          "output": 0.14795355688804673,
+          "sold": 0.14795355688804673,
+          "payrollTrn": 9.01812156269999,
+          "inputCostTrn": 10.392185786577993,
+          "purchasesTrn": 10.392185786577993,
+          "otherOperatingTrn": 3.7168531345827667,
+          "revenueTrn": 35.50885365313122,
+          "profitTrn": 12.381693169270466,
+          "cashTrn": 240000140.2364869,
+          "inventory": {
+            "worldEpoch": "lorsain-2-test-terena-recurring-20261215-a2",
+            "turn": 12,
+            "inputStock": [
+              {
+                "commodity": "fertilizers",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "vehicles",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "energy",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "freight",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "plastics",
+                "units": 0,
+                "value": 0
+              }
+            ],
+            "outputStock": [
+              {
+                "commodity": "food",
+                "book": "world",
+                "units": 0
+              }
+            ]
+          }
+        },
+        {
+          "name": "Aurel Engineering",
+          "workers": 13,
+          "preparedCrew": 1,
+          "desiredCrew": 1,
+          "facilities": 1,
+          "utilization": 1,
+          "output": 0.054478189121184344,
+          "sold": 0.04385507196741663,
+          "payrollTrn": 17.793156446863012,
+          "inputCostTrn": 21.60992424065398,
+          "purchasesTrn": 21.60992424065398,
+          "otherOperatingTrn": 7.847126793769775,
+          "revenueTrn": 93.97216479901859,
+          "profitTrn": 36.88335898390599,
+          "cashTrn": 300000421.39666337,
+          "inventory": {
+            "worldEpoch": "lorsain-2-test-terena-recurring-20261215-a2",
+            "turn": 12,
+            "inputStock": [
+              {
+                "commodity": "energy",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "iron",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "coal",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "electronics",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "freight",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "real_estate_services",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "plastics",
+                "units": 0,
+                "value": 0
+              }
+            ],
+            "outputStock": [
+              {
+                "commodity": "steel",
+                "book": "world",
+                "units": 0.23374173550691899,
+                "quoteUnitCost": 378.3548055682182
+              },
+              {
+                "commodity": "building_materials",
+                "book": "world",
+                "units": 0
+              },
+              {
+                "commodity": "vehicles",
+                "book": "world",
+                "units": 0
+              }
+            ]
+          }
+        },
+        {
+          "name": "Northmarch Energy",
+          "workers": 7,
+          "preparedCrew": 1,
+          "desiredCrew": 1,
+          "facilities": 1,
+          "utilization": 1,
+          "output": 0.5519744641404254,
+          "sold": 0.5519744641404253,
+          "payrollTrn": 6.30827959017629,
+          "inputCostTrn": 13.172208217354282,
+          "purchasesTrn": 13.172208217354282,
+          "otherOperatingTrn": 4.393968683034847,
+          "revenueTrn": 40.32173460545806,
+          "profitTrn": 16.447278114892644,
+          "cashTrn": 400000176.69564444,
+          "inventory": {
+            "worldEpoch": "lorsain-2-test-terena-recurring-20261215-a2",
+            "turn": 12,
+            "inputStock": [
+              {
+                "commodity": "steel",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "coal",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "natural_gas",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "oil",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "construction_services",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "rare_earth",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "vehicles",
+                "units": 0,
+                "value": 0
+              }
+            ],
+            "outputStock": [
+              {
+                "commodity": "energy",
+                "book": "world",
+                "units": 0
+              }
+            ]
+          }
+        },
+        {
+          "name": "Solenne Freight",
+          "workers": 9,
+          "preparedCrew": 1,
+          "desiredCrew": 1,
+          "facilities": 1,
+          "utilization": 1,
+          "output": 0.02733028871665827,
+          "sold": 0.02733028871665827,
+          "payrollTrn": 32.79634645998991,
+          "inputCostTrn": 56.88365957467576,
+          "purchasesTrn": 56.88365957467576,
+          "otherOperatingTrn": 8.840599067791732,
+          "revenueTrn": 113.83065250488168,
+          "profitTrn": 15.310047402424278,
+          "cashTrn": 199999582.12359715,
+          "inventory": {
+            "worldEpoch": "lorsain-2-test-terena-recurring-20261215-a2",
+            "turn": 12,
+            "inputStock": [
+              {
+                "commodity": "energy",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "vehicles",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "software",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "food",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "real_estate_services",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "oil",
+                "units": 0,
+                "value": 0
+              }
+            ],
+            "outputStock": [
+              {
+                "commodity": "freight",
+                "book": "country:TER",
+                "units": 0
+              },
+              {
+                "commodity": "consulting_services",
+                "book": "world",
+                "units": 0
+              }
+            ]
+          }
+        },
+        {
+          "name": "Valen Construction",
+          "workers": 5,
+          "preparedCrew": 1,
+          "desiredCrew": 1,
+          "facilities": 1,
+          "utilization": 1,
+          "output": 0.010870013068911128,
+          "sold": 0.010870013068911128,
+          "payrollTrn": 19.13122300128358,
+          "inputCostTrn": 30.305981135019955,
+          "purchasesTrn": 30.305981135019955,
+          "otherOperatingTrn": 4.043938923947925,
+          "revenueTrn": 66.57883004708066,
+          "profitTrn": 9.293182412710303,
+          "cashTrn": 149999525.75882584,
+          "inventory": {
+            "worldEpoch": "lorsain-2-test-terena-recurring-20261215-a2",
+            "turn": 12,
+            "inputStock": [
+              {
+                "commodity": "building_materials",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "steel",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "energy",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "vehicles",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "financial_services",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "rare_earth",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "natural_gas",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "timber",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "plastics",
+                "units": 0,
+                "value": 0
+              }
+            ],
+            "outputStock": [
+              {
+                "commodity": "construction_services",
+                "book": "country:TER",
+                "units": 0
+              }
+            ]
+          }
+        },
+        {
+          "name": "Varelia Stores",
+          "workers": 6,
+          "preparedCrew": 6,
+          "desiredCrew": 6,
+          "facilities": 1,
+          "utilization": 1,
+          "output": 0.0006305008147931182,
+          "sold": 0.0003783315761628593,
+          "payrollTrn": 0.03440733017870912,
+          "inputCostTrn": 0.01847829753724879,
+          "purchasesTrn": 0.01847829753724879,
+          "otherOperatingTrn": 1.7953905442316227,
+          "revenueTrn": 0.20429905112794403,
+          "profitTrn": -1.6439771208196365,
+          "cashTrn": 119999985.37096278,
+          "inventory": {
+            "worldEpoch": "lorsain-2-test-terena-recurring-20261215-a2",
+            "turn": 12,
+            "inputStock": [
+              {
+                "commodity": "energy",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "freight",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "advertising",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "software",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "financial_services",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "real_estate_services",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "plastics",
+                "units": 0,
+                "value": 0
+              }
+            ],
+            "outputStock": []
+          }
+        },
+        {
+          "name": "Norval Networks",
+          "workers": 7,
+          "preparedCrew": 1,
+          "desiredCrew": 1,
+          "facilities": 1,
+          "utilization": 1,
+          "output": 0.044561233387647774,
+          "sold": 0.044561233387647774,
+          "payrollTrn": 19.097671451849045,
+          "inputCostTrn": 28.322627271081213,
+          "purchasesTrn": 28.322627271081213,
+          "otherOperatingTrn": 5.278585175141286,
+          "revenueTrn": 67.67737320749006,
+          "profitTrn": 14.978489309418515,
+          "cashTrn": 250000034.64597598,
+          "inventory": {
+            "worldEpoch": "lorsain-2-test-terena-recurring-20261215-a2",
+            "turn": 12,
+            "inputStock": [
+              {
+                "commodity": "electronics",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "energy",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "building_materials",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "construction_services",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "real_estate_services",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "rare_earth",
+                "units": 0,
+                "value": 0
+              }
+            ],
+            "outputStock": [
+              {
+                "commodity": "software",
+                "book": "world",
+                "units": 0
+              },
+              {
+                "commodity": "network_services",
+                "book": "world",
+                "units": 0
+              }
+            ]
+          }
+        },
+        {
+          "name": "Shorren Finance",
+          "workers": 6,
+          "preparedCrew": 2,
+          "desiredCrew": 2,
+          "facilities": 1,
+          "utilization": 1,
+          "output": 0.06505834868127124,
+          "sold": 0.06505834868127124,
+          "payrollTrn": 80.54843170062152,
+          "inputCostTrn": 59.03131948732132,
+          "purchasesTrn": 59.03131948732132,
+          "otherOperatingTrn": 10.265403078744123,
+          "revenueTrn": 110.5991927581611,
+          "profitTrn": -39.245961508525866,
+          "cashTrn": 489998478.8766779,
+          "inventory": {
+            "worldEpoch": "lorsain-2-test-terena-recurring-20261215-a2",
+            "turn": 12,
+            "inputStock": [
+              {
+                "commodity": "software",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "electronics",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "consulting_services",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "real_estate_services",
+                "units": 0,
+                "value": 0
+              }
+            ],
+            "outputStock": [
+              {
+                "commodity": "financial_services",
+                "book": "world",
+                "units": 0
+              }
+            ]
+          }
+        },
+        {
+          "name": "Arven Software",
+          "workers": 8,
+          "preparedCrew": 1,
+          "desiredCrew": 1,
+          "facilities": 1,
+          "utilization": 1,
+          "output": 0.08060784433133451,
+          "sold": 0.08060784433133453,
+          "payrollTrn": 35.82570859170423,
+          "inputCostTrn": 18.085816802666482,
+          "purchasesTrn": 18.085816802666482,
+          "otherOperatingTrn": 5.98572470657381,
+          "revenueTrn": 85.54297563401596,
+          "profitTrn": 25.645725533071435,
+          "cashTrn": 120000162.67600136,
+          "inventory": {
+            "worldEpoch": "lorsain-2-test-terena-recurring-20261215-a2",
+            "turn": 12,
+            "inputStock": [
+              {
+                "commodity": "energy",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "rare_earth",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "steel",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "consulting_services",
+                "units": 0,
+                "value": 0
+              },
+              {
+                "commodity": "real_estate_services",
+                "units": 0,
+                "value": 0
+              }
+            ],
+            "outputStock": [
+              {
+                "commodity": "electronics",
+                "book": "world",
+                "units": 0
+              },
+              {
+                "commodity": "software",
+                "book": "world",
+                "units": 0
+              }
+            ]
+          }
+        }
+      ],
+      "storeSales": {
+        "markup": 0.4,
+        "stores": [
+          {
+            "storeId": "6b21cec775eb1b03354c89e4",
+            "accountId": "f541c9420944d0dde3a5689e",
+            "stateId": "P03",
+            "wholesaleByCommodity": {
+              "electronics": 0.06006638921247027,
+              "food": 0.19530742469745974
+            },
+            "goodsBoughtWholesale": 0.25537381390993,
+            "markupEarned": 0.10214952556397201,
+            "capacityValue": 2348.3639163542844
+          }
+        ],
+        "channels": [
+          {
+            "commodity": "consumer_goods",
+            "stateId": "FDV",
+            "storeUnits": 0,
+            "storeValue": 0,
+            "directUnits": 0,
+            "directValue": 0
+          },
+          {
+            "commodity": "electronics",
+            "stateId": "FDV",
+            "storeUnits": 0,
+            "storeValue": 0,
+            "directUnits": 0.0012434447843638647,
+            "directValue": 0.36992482334824967
+          },
+          {
+            "commodity": "food",
+            "stateId": "FDV",
+            "storeUnits": 0,
+            "storeValue": 0,
+            "directUnits": 0.011694085001646185,
+            "directValue": 1.4032902001975422
+          },
+          {
+            "commodity": "consumer_goods",
+            "stateId": "P01",
+            "storeUnits": 0,
+            "storeValue": 0,
+            "directUnits": 0,
+            "directValue": 0
+          },
+          {
+            "commodity": "electronics",
+            "stateId": "P01",
+            "storeUnits": 0,
+            "storeValue": 0,
+            "directUnits": 0.0016094813313790829,
+            "directValue": 0.47882069608527705
+          },
+          {
+            "commodity": "food",
+            "stateId": "P01",
+            "storeUnits": 0,
+            "storeValue": 0,
+            "directUnits": 0.015136507655495561,
+            "directValue": 1.8163809186594673
+          },
+          {
+            "commodity": "consumer_goods",
+            "stateId": "P02",
+            "storeUnits": 0,
+            "storeValue": 0,
+            "directUnits": 0,
+            "directValue": 0
+          },
+          {
+            "commodity": "electronics",
+            "stateId": "P02",
+            "storeUnits": 0,
+            "storeValue": 0,
+            "directUnits": 0.001591855788107949,
+            "directValue": 0.47357709696211475
+          },
+          {
+            "commodity": "food",
+            "stateId": "P02",
+            "storeUnits": 0,
+            "storeValue": 0,
+            "directUnits": 0.014970746695455605,
+            "directValue": 1.7964896034546725
+          },
+          {
+            "commodity": "consumer_goods",
+            "stateId": "P03",
+            "storeUnits": 0,
+            "storeValue": 0,
+            "directUnits": 0,
+            "directValue": 0
+          },
+          {
+            "commodity": "electronics",
+            "stateId": "P03",
+            "storeUnits": 0.0002019038292856144,
+            "storeValue": 0.060066389212470275,
+            "directUnits": 0.00012114229757136875,
+            "directValue": 0.0360398335274822
+          },
+          {
+            "commodity": "food",
+            "stateId": "P03",
+            "storeUnits": 0.0016275618724788312,
+            "storeValue": 0.19530742469745974,
+            "directUnits": 0.0015190577476469089,
+            "directValue": 0.18228692971762905
+          },
+          {
+            "commodity": "consumer_goods",
+            "stateId": "P05",
+            "storeUnits": 0,
+            "storeValue": 0,
+            "directUnits": 0,
+            "directValue": 0
+          },
+          {
+            "commodity": "electronics",
+            "stateId": "P05",
+            "storeUnits": 0,
+            "storeValue": 0,
+            "directUnits": 0.0007993528899479967,
+            "directValue": 0.23780748475952898
+          },
+          {
+            "commodity": "food",
+            "stateId": "P05",
+            "storeUnits": 0,
+            "storeValue": 0,
+            "directUnits": 0.00751758402054467,
+            "directValue": 0.9021100824653604
+          },
+          {
+            "commodity": "consumer_goods",
+            "stateId": "P09",
+            "storeUnits": 0,
+            "storeValue": 0,
+            "directUnits": 0,
+            "directValue": 0
+          },
+          {
+            "commodity": "electronics",
+            "stateId": "P09",
+            "storeUnits": 0,
+            "storeValue": 0,
+            "directUnits": 0.0021007467416737425,
+            "directValue": 0.6249721556479383
+          },
+          {
+            "commodity": "food",
+            "stateId": "P09",
+            "storeUnits": 0,
+            "storeValue": 0,
+            "directUnits": 0.019756656083954625,
+            "directValue": 2.370798730074555
+          },
+          {
+            "commodity": "consumer_goods",
+            "stateId": "P11",
+            "storeUnits": 0,
+            "storeValue": 0,
+            "directUnits": 0,
+            "directValue": 0
+          },
+          {
+            "commodity": "electronics",
+            "stateId": "P11",
+            "storeUnits": 0,
+            "storeValue": 0,
+            "directUnits": 0.002564624298000208,
+            "directValue": 0.7629757286550617
+          },
+          {
+            "commodity": "food",
+            "stateId": "P11",
+            "storeUnits": 0,
+            "storeValue": 0,
+            "directUnits": 0.024119233049374765,
+            "directValue": 2.894307965924972
+          },
+          {
+            "commodity": "consumer_goods",
+            "stateId": "P14",
+            "storeUnits": 0,
+            "storeValue": 0,
+            "directUnits": 0,
+            "directValue": 0
+          },
+          {
+            "commodity": "electronics",
+            "stateId": "P14",
+            "storeUnits": 0,
+            "storeValue": 0,
+            "directUnits": 0.00231464056341436,
+            "directValue": 0.688605567615772
+          },
+          {
+            "commodity": "food",
+            "stateId": "P14",
+            "storeUnits": 0,
+            "storeValue": 0,
+            "directUnits": 0.021768239199035515,
+            "directValue": 2.6121887038842617
+          },
+          {
+            "commodity": "consumer_goods",
+            "stateId": "P18",
+            "storeUnits": 0,
+            "storeValue": 0,
+            "directUnits": 0,
+            "directValue": 0
+          },
+          {
+            "commodity": "electronics",
+            "stateId": "P18",
+            "storeUnits": 0,
+            "storeValue": 0,
+            "directUnits": 0.0007322429826895453,
+            "directValue": 0.2178422873501397
+          },
+          {
+            "commodity": "food",
+            "stateId": "P18",
+            "storeUnits": 0,
+            "storeValue": 0,
+            "directUnits": 0.00688644304042112,
+            "directValue": 0.8263731648505345
+          }
+        ],
+        "transfers": [
+          {
+            "fromAccountId": "[\"lorsain-2-test-terena-recurring-20261215-a2\",\"households\",\"TER\",\"P03\",\"TRN\"]",
+            "toAccountId": "f541c9420944d0dde3a5689e",
+            "amount": 0.10214952556397201
+          }
+        ],
+        "coverageByState": {
+          "P05": {
+            "capacityValue": 0,
+            "runUnits": 0,
+            "routedDemandValue": 51.17528225950403,
+            "coverage": 0
+          },
+          "P09": {
+            "capacityValue": 0,
+            "runUnits": 0,
+            "routedDemandValue": 133.8570893442567,
+            "coverage": 0
+          },
+          "P18": {
+            "capacityValue": 0,
+            "runUnits": 0,
+            "routedDemandValue": 46.829930137831134,
+            "coverage": 0
+          },
+          "P01": {
+            "capacityValue": 0,
+            "runUnits": 0,
+            "routedDemandValue": 102.03661384127973,
+            "coverage": 0
+          },
+          "FDV": {
+            "capacityValue": 0,
+            "runUnits": 0,
+            "routedDemandValue": 78.92439898296729,
+            "coverage": 0
+          },
+          "P03": {
+            "capacityValue": 2348.3639163542844,
+            "runUnits": 3.4790576538581988,
+            "routedDemandValue": 43.5174646427976,
+            "coverage": 1
+          },
+          "P02": {
+            "capacityValue": 0,
+            "runUnits": 0,
+            "routedDemandValue": 100.7821355303605,
+            "coverage": 0
+          },
+          "P11": {
+            "capacityValue": 0,
+            "runUnits": 0,
+            "routedDemandValue": 162.3758876417922,
+            "coverage": 0
+          },
+          "P14": {
+            "capacityValue": 0,
+            "runUnits": 0,
+            "routedDemandValue": 147.5073914168379,
+            "coverage": 0
+          }
+        }
+      }
+    }
+  ],
+  "limits": [
+    "Native wider-economy abstraction, not explicit extraction/grid/transport infrastructure or closed physical balance",
+    "Representative demand contracts; macro mean wage and native site wage scale remain distinct",
+    "No full-world turn, accepted constitution, ordinary Terena player or complete commercial financial book"
+  ]
+}
