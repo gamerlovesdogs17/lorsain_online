@@ -1,5 +1,30 @@
 # Lorsain 2.0 implementation handoff
 
+Publication receipt: native financial implementation was pushed and independently verified at `336111040fd79ce0e01f9fddbaf9e194299aa0ca` (parent `236703b52e2df1a6488472e8f6d4f1c72a04f56f`), branch `rebase/ahd-integration`. The source tree contains the 17 reviewed financial files; no force push or local Git metadata edit was used. Local build/font qualification and this report are delivered separately.
+
+## Current checkpoint: monetary stocks, sovereign service and native Terena production
+
+Final local build qualification remains blocked: the fully self-hosted-font Webpack build with memory optimizations still exhausted an 8GiB heap, after checking 12.5GiB free physical memory. No external font request occurred in that final attempt. Do not repeat the same build or increase its heap beyond a safe available budget. Full build and production-server smoke testing remain outstanding.
+
+This section supersedes earlier publication, unposted-sovereign and unverified-production statements below. Starting remote revision: `236703b52e2df1a6488472e8f6d4f1c72a04f56f`. Local Git HEAD remains `3d94668597a99c21267366c89db8a081d8a98d07` because its metadata is agent-read-only; all 47 previous checkpoint files matched the pushed manifest before this work. No recovery archive was applied. Issue #3 remains open; R2-R6 remain incomplete.
+
+The guarded `seedTER` now has opt-in sovereignDebt, treasury, production and monetaryStocks stages alongside corporations. Country-owned shells use native world admission and required transactions. A paused-only guard now participates in the admission lock's atomic claim, preventing a stale pre-read from pausing a newly activated world. The native 2027 path and player gates are unchanged.
+
+Actual isolated Mongo evidence:
+
+- 64 sovereign instruments: 540bn TRN central-bank holdings and 1.566tn institutional public float through AHD's existing bond pool. Contractual maturity cohorts are staggered; principal remains 2.106tn, annual coupons 84.24bn. No new issuance proceeds or historical transactions were invented.
+- Treasury opening cash of 50bn is the existing debt's unspent proceeds, witnessed by the native opening balance snapshot. A native 1bn expense replayed once. Native funded coupon settlement paid 1.305bn to the institutional pool once, leaving 47.695bn before the fixture's deliberate replay mutations. Central-bank holdings are consolidated by the native coupon path, not externally paid again.
+- Native externalBroadMoney is 3.606tn. The opening native M2 observation is **3,658,273,850,000 TRN**: the earlier 3,658,280,000,000 proposal less 10m transferred into Shorren's excluded vault, plus 3.85m existing party cash. No repeated corporate grant or unexplained balancing entry.
+- Nine companies' physical books were opened through native capture/apply, including the reviewed digest, generation markers and baseline commodity prices. No free input/output inventories were added.
+- Two real funded-market subsystem settlements persisted nine operating receipts each. Eight sites produced and sold; retail had no sales. Finite domestic background offers supplied missing inputs; companies paid from existing grants, and public procurement moved 2m from the funded treasury. Money conservation, settlement replay and a deliberate rollback of the combined financial/producer initialization passed.
+- A native banking pass on the existing Shorren charter captured 89,961.5325 TRN household deposits, persisted four household credit-band loans totaling 1,132.257921 TRN, and left 10,088,787.093093 TRN vault cash. Replay preserved its books. This is a representative bank, not the proposed aggregate commercial sector. Banking was disabled again after the isolated pass.
+
+Fixtures: `lorsain-2-test-terena-finance-coupons-20261215-v2` and `lorsain-2-test-terena-production-banking-20261215-v7`. They contain subsystem fences and deliberate replay state, not accepted opening gameplay worlds. Do not reset or reuse them as ordinary worlds. Reproduce only with fresh names using `scripts/rebase/verify-terena-sovereign-mongo.mts` and `verify-terena-production-mongo.mts`.
+
+Important limits: company facilities remain their small native opening grants while explicit employment totals 12,250. With the calibrated annual wages and 48 economic turns/year, the representative sites made heavy legitimate losses (about 14.23m TRN combined per settlement). Normalize productive facilities, crew and enterprise employment through native mechanisms before claiming a viable opening economy. The finite background supply is a fixture assumption, not proved recurring extraction or a closed industrial balance. Detailed 700bn business credit needs legitimate business borrowers; household credit bands are not a substitute. The proposed central-bank/commercial balance sheets and M0 are not fully posted.
+
+The fallback remains the separate paused turn-15 checkpoint. Final read-only Mongo verification reconfirmed its operating campus and reconciled native PNL. The temporary refresh stall cleared after recompilation: homepage/login return HTTP 200, and the refreshed browser company view confirms 98% running, 100% sold and the native margin breakdown at turn 15. No turn advancement, server replacement or data reset occurred. Licensed local copies now replace both Google font loaders. The final memory-optimized production build still exhausted an 8GiB heap without an external font request. Build and owned-process lifecycle qualification remain open. See RUNTIME_VERIFICATION.md for current checks and delivery revision status.
+
 ## Current checkpoint: December 15 native companies and production
 
 Starting local/remote commit: `3d94668597a99c21267366c89db8a081d8a98d07`, branch `rebase/ahd-integration`. The stakeholder committed the prior work; no recovery patch was reapplied. Issue #3 remains open. This section supersedes the historical checkpoints below.

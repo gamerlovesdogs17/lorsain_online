@@ -1,5 +1,15 @@
 # Gameplay verification
 
+## Current acceptance boundary: real Terena economic subsystems
+
+Eight of nine existing Terena companies produced and sold through AHD's funded producer engine across two fresh-fixture settlements. All nine persisted operating/inventory receipts; Varelia's retail site made no sales. Native household deposits and four credit-band loans were subsequently processed for Shorren, with replay. The treasury funded procurement and paid native sovereign coupons in a separate fresh fixture.
+
+These are genuine Mongo-persisted native subsystem results. They do **not** demonstrate a complete 2028 world turn, ordinary Terena character creation, a retail customer journey or an operational international economy. The subsystem command fences are test infrastructure, not preflight overrides. Private banking was closed again after its test pass.
+
+The companies retain their original grants, ownership, leadership and 12,250 jobs. Their small opening facilities and large calibrated enterprise workforce currently produce substantial losses. Resolve capacity/crew reconciliation and recurring input/demand before an ordinary-world acceptance journey.
+
+The separate fallback remains paused at turn 15. Final read-only Mongo and the refreshed browser page reconfirmed one operating campus, twelve workers, 98% running, 100% sold and about $1.2K revenue/$333 site profit per turn. The native margin breakdown and persisted revenue-minus-cost identity reconcile. The temporary recompilation stall cleared; homepage and login return HTTP 200. No turn advancement occurred. This verifies the existing fallback checkpoint, not a new Terena player journey. R2-R6 remain incomplete.
+
 ## Latest evidence
 
 The retained native 2027 QA journey reached turn 15 through ordinary turn processing and is paused. The actual company UI shows completed construction and positive funded production; read-only native P&L reconciles. This extends the earlier registration/character/campaign/company evidence below. It does not demonstrate Terena gameplay. Terena's nine-company/retail-charter initialization is verified only in inactive isolated Mongo fixtures, with replay mutations. Read the current RUNTIME_VERIFICATION.md for exact tests, historical integrity findings and remaining acceptance. R2-R6 remain incomplete.

@@ -103,7 +103,10 @@ const nextConfig: NextConfig = {
   // for the reasons above.
   // Each static-generation worker holds the server bundle. Use one on every
   // host by default; high-RAM dedicated builders can opt into NEXT_BUILD_CPUS.
-  experimental: { cpus: buildCpus },
+  experimental: {
+    cpus: buildCpus,
+    ...(process.env.LORSAIN_ISOLATED_BUILD === "1" ? { webpackMemoryOptimizations: true } : {}),
+  },
   ...(process.env.SINGLEPLAYER === "1"
     ? {
         output: "standalone" as const,

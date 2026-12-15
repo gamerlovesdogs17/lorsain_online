@@ -1,5 +1,21 @@
 # Prepared issue #3 progress update
 
+Current financial progress was posted to [issue #3](https://github.com/gamerlovesdogs17/lorsain_online/issues/3#issuecomment-7748136384), referencing verified implementation commit `336111040fd79ce0e01f9fddbaf9e194299aa0ca`. Older drafts below remain historical. The issue remains open.
+
+## Current update: native sovereign, treasury, monetary and producer records
+
+Starting published revision `236703b52e2df1a6488472e8f6d4f1c72a04f56f`; no archive recovery was reapplied. Keep this issue open.
+
+Implemented opt-in country-owned native sovereign, funded treasury, physical producer opening and broad-money stages in seedTER. Real isolated Mongo fixtures verified 64 staggered sovereign instruments totaling 2.106tn TRN, 84.24bn annual coupons, 50bn opening treasury liquidity, native exactly-once expense/coupon payment, 3.606tn native background money and an M2 observation of 3,658,273,850,000 TRN. The observation includes existing 3.85m party cash and excludes Shorren's 10m vault transfer; it does not duplicate the 2.28bn company grants.
+
+Two native funded producer-market settlements persisted operating/inventory results for all nine companies; eight sold output, retail did not. Finite domestic input availability and 2m treasury-funded procurement are explicit isolated-fixture assumptions. Cash conservation, combined initialization rollback and replay passed. A subsequent native Shorren banking pass captured about 89,962 TRN household deposits and created four household credit-band claims totaling about 1,132 TRN; replay preserved its books. This is representative banking, not a full aggregate commercial balance sheet.
+
+The real production receipts expose a facility/workforce mismatch: small native opening plants carry the full calibrated enterprise workforce and make substantial losses. Native capacity/crew reconciliation, retail demand and recurring physical resource supply remain required. The 700bn proposed background-business credit needs legitimate native business borrowers; household tranches cannot substitute. M0, bank equity/reserve/deposit counterparties, full monetary scope, appropriations, fictional constitutional/calendar requirements and ordinary player admission remain incomplete. 2028 stays unshipped; no full-world Terena turn or ordinary gameplay is claimed.
+
+Policy resolution still needed: preserving exact canonical JSON conflicts with the terminology ratchet in `terena_economy_2028.json` (one occurrence) and `terena_voter_blocs_2028.json` (485). Propose review of an immutable, hash-verified preservation mechanism for those exact authoritative sources, while active native census data continues to use legitimate demographic buckets. No terminology escape, file relocation, broad exception or raised baseline has been implemented or approved.
+
+The current source-test/build results and publication receipt belong in RUNTIME_VERIFICATION.md and HANDOFF.md; do not reuse older counts as current acceptance evidence.
+
 ## Current update: native corporations and fallback production
 
 Status: partial; NOT posted. Starting and independently reverified remote revision: `3d94668597a99c21267366c89db8a081d8a98d07`, branch `rebase/ahd-integration`. All earlier recovery work is already committed. No repeated GitHub write probe or Git staging attempt was made under the existing restrictions.

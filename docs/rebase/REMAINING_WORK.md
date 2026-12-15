@@ -1,5 +1,17 @@
 # Current native economic continuation
 
+## Current priorities after monetary and producer subsystem verification
+
+Starting published revision is `236703b52e2df1a6488472e8f6d4f1c72a04f56f`; older uncommitted/archive instructions below are historical. Sovereign instruments, funded treasury, native background money, physical opening books, funded sales and representative Shorren banking now have real isolated Mongo evidence. Issue #3 and R2-R6 remain open.
+
+1. Reconcile the 12,250 enterprise jobs with small granted native facilities and native crew/capacity rules. Eight companies can sell, but the current representative cost/physical-size combination produces heavy losses. Retail still needs ordinary household/store demand. Do not manufacture profits or grant free industrial capacity.
+2. Replace finite fixture wholesale availability and procurement with the complete native host's background demand, recurring resources, transport/grid inputs and funded supply. The two demonstrated settlements are subsystems, not complete-world turns.
+3. Establish the full commercial balance sheets, equity/deposit counterparties and 700bn background-business borrowers. Native `npcBulk` claims are household credit bands; current four Shorren claims must not be relabeled business loans. M0/reserve liabilities and all proposed aggregate loans remain distinct from the integrated native background monetary pool.
+4. Qualify full draft monetary scope, frozen rates, manifests, country national read models, appropriations, fictional constitutional/election requirements, calendar and player eligibility. Keep 2028 unshipped and ordinary admission closed.
+5. Resolve the precise provenance/policy conflict for two preserved canonical JSON sources through explicit approval of a preservation mechanism. Do not raise the terminology baseline or change source wording to hide it. The actual native census remains separate.
+6. Complete the production build and owned-process lifecycle qualification. The final fully self-hosted-font build still exhausted an 8GiB heap. Preserve manual services and the QA turn-15 database. Final HTTP readiness and the refreshed fallback company page passed; complete production-server qualification remains outstanding.
+7. Publish coherent development-branch commits and independently verify GitHub heads. Local metadata remains read-only; connector publication succeeded for the previous checkpoint. Recovery ZIP transfers are unnecessary while this path works.
+
 ## Current remaining work after December 15 continuation
 
 Base/current committed revision: `3d94668597a99c21267366c89db8a081d8a98d07`. This section supersedes historical turn-3 and unseeded-company notes below. No earlier work was reapplied or discarded. Issue #3 and R2-R6 remain incomplete.

@@ -1,5 +1,17 @@
 # Local startup guide - Lorsain 2.0
 
+## Current verification limits and build isolation
+
+Keep using the existing five launchers and ignored profiles. The user-owned MongoDB on 27018 was reused for all new fixtures; the QA database remains paused at turn 15. No existing database or development output was reset. Owned-process Mongo/Next start/recovery/stop still lacks complete normal-Windows qualification. Do not stop manual services to manufacture that evidence.
+
+The current production attempt in `.cache/lorsain-build` used a 6144MiB heap after observing 9.3GiB free physical memory (31.7GiB total). It exhausted that heap and requested a Google font. A generated 449MB failed-build trace was removed only after verifying its exact workspace path when drive free space reached zero; databases, source, development output and concise build logs were preserved.
+
+Both Google-font loader locations now use local, unmodified copies of the same families and weights. Licenses and upstream blob hashes are under public/fonts. Local builds use the separate output, optional telemetry disabled, bounded heap selected from free physical memory, at least 2GiB free workspace storage, and isolated Webpack memory optimizations. This is source configuration, not a successful build result.
+
+The optimized 6GiB build and final 8GiB build both exhausted their heaps. The final run observed 12.5GiB free physical memory and requested no external fonts. `node scripts/rebase/build-local.mjs --heap-mib=8192` is supported only when it leaves at least 3GiB free; ordinary invocation remains bounded at 6GiB. No further heap increase was attempted. Concise failure logs were retained and only the exact failed-output trace was removed. Completing production qualification requires a larger safe build budget or a measured reduction in the native module graph, not a dependency upgrade or QA reset.
+
+During cold recompilation, browser refresh stalled and the launcher check's HTTP request temporarily failed while port 3010 accepted TCP. Final checks recovered without replacing the user-owned server: homepage/login return HTTP 200, readiness identifies the correct paused T15 database, and the refreshed company page displays its native margin breakdown. Production-server smoke testing and complete owned-process lifecycle qualification remain outstanding; do not reset QA to fix a local compilation problem.
+
 ## Double-click local workflow
 
 Use the root `Start Lorsain.bat`, `Stop Lorsain.bat`, `Check Lorsain.bat` and `Setup Lorsain.bat`. They invoke installed Node directly and do not change PowerShell execution policy. `scripts/dev/Lorsain.ps1` is an optional PowerShell 5.1 entry point where local policy permits scripts; it is not an execution-policy workaround.

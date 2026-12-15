@@ -6,7 +6,7 @@ import {
   isIosStoreAppUserAgent,
   isStoreAppUserAgent,
 } from "@/lib/displayMode";
-import { Fraunces, Geist, Geist_Mono, JetBrains_Mono, Lora } from "next/font/google";
+import localFont from "next/font/local";
 import { redirect } from "next/navigation";
 import Script from "next/script";
 import { cookies, headers } from "next/headers";
@@ -60,15 +60,17 @@ import { DEFAULT_SEED_PRESET } from "@/lib/constants/seedPreset";
 // Variable classes go on <html>, not <body>: the Tailwind theme declares
 // --font-sans on :root as var(--font-geist-sans), and a custom property only
 // resolves against variables on its own element or an ancestor.
-const geistSans = Geist({
+const geistSans = localFont({
+  src: "../../public/fonts/Geist-Variable.ttf",
   variable: "--font-geist-sans",
-  subsets: ["latin"],
+  weight: "100 900",
   display: "swap",
 });
 
-const geistMono = Geist_Mono({
+const geistMono = localFont({
+  src: "../../public/fonts/GeistMono-Variable.ttf",
   variable: "--font-geist-mono",
-  subsets: ["latin"],
+  weight: "100 900",
   display: "swap",
   preload: false,
 });
@@ -76,17 +78,22 @@ const geistMono = Geist_Mono({
 // Classic interface headings use the same editorial families that shipped
 // before the October 3 redesign. Neither is preloaded because modern mode is
 // the default and should not pay for fonts it never renders.
-const lora = Lora({
+const lora = localFont({
+  src: [
+    { path: "../../public/fonts/Lora-Variable.ttf", style: "normal", weight: "400 700" },
+    { path: "../../public/fonts/Lora-Italic-Variable.ttf", style: "italic", weight: "400 700" },
+  ],
   variable: "--font-lora",
-  subsets: ["latin"],
-  style: ["normal", "italic"],
+  adjustFontFallback: "Times New Roman",
   display: "swap",
   preload: false,
 });
 
-const fraunces = Fraunces({
+const fraunces = localFont({
+  src: "../../public/fonts/Fraunces-Variable.ttf",
   variable: "--font-fraunces",
-  subsets: ["latin"],
+  weight: "100 900",
+  adjustFontFallback: "Times New Roman",
   display: "swap",
   preload: false,
 });
@@ -94,9 +101,10 @@ const fraunces = Fraunces({
 // Used by the 1953 CRT command theme (globals.css) and by the Blend campaign /
 // election screens, which set every numeric and label in it. Neither is the
 // default landing surface, so it stays out of the preload set.
-const jetbrainsMono = JetBrains_Mono({
+const jetbrainsMono = localFont({
+  src: "../../public/fonts/JetBrainsMono-Variable.ttf",
   variable: "--font-jetbrains-mono",
-  subsets: ["latin"],
+  weight: "100 800",
   display: "swap",
   preload: false,
 });

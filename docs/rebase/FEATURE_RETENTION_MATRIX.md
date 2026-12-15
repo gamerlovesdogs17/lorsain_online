@@ -1,5 +1,19 @@
 # Feature retention matrix
 
+## Current financial and producer checkpoint
+
+| Upstream feature retained | Current Terena evidence | Acceptance outstanding |
+| --- | --- | --- |
+| Sovereign bonds and institutional market pool | 64 persisted instruments; principal/coupons reconcile; native funded coupon replay | Full market activity, refinancing and complete institutional counterparties |
+| Funded treasury and native ledger baseline | 50bn opening cash; native expenditure and coupon debit | Appropriations and complete fiscal turn |
+| Native money-supply observation | Authored externalBroadMoney and observed M2 with vault/party reconciliation | Full central/commercial balance sheets and M0 |
+| Native banking | Existing Shorren charter captured deposits and persisted four household loan tranches | Detailed background business book and ordinary player banking |
+| Physical funded producer engine | Native physical opening, two actual subsystem settlements, eight sellers | Viable capacity/crew, retail demand, recurring resources and full host |
+| Native visual design and themes | Original font families self-hosted locally with their OFL notices; refreshed fallback company view verified | Production build and broader theme qualification |
+| Existing 2027 gameplay | Paused T15 checkpoint preserved | No need to repeat its completed construction journey |
+
+No parallel Lorsain economic or character system was introduced. The 2028 draft remains unshipped; R2-R6 and issue #3 remain open. Historical rows below are superseded where they describe all sovereign, monetary or production work as merely prepared.
+
 ## Latest continuation
 
 See the current section of RUNTIME_VERIFICATION.md and HANDOFF.md. Native fallback construction now completes and produces through the funded engine at paused turn 15. The isolated Terena corporate stage persists nine native companies, separate provisional business leaders, standard facilities, witnessed grants and a funded representative retail charter. Background bank books, funded sovereign/treasury state and full Terena gameplay remain incomplete. No upstream system, shipping preset or source implementation was replaced or removed.
