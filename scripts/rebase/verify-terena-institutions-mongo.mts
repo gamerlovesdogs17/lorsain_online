@@ -165,6 +165,8 @@ async function main() {
     assert(nativeAgeEligiblePopulation > 46_459_241 && nativeAgeEligiblePopulation < 72_000_000);
     assert.equal(macro.length, 21);
     assert.ok(national);
+    assert.equal(national.economic?.laborForce?.value, 34_379_828);
+    assert.equal(national.economic?.unemploymentRate?.value, 7.75);
     assert.equal(
       regions.reduce((s, r) => s + r.population, 0),
       72_000_000

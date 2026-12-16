@@ -15,6 +15,7 @@ export function terenaOpeningLabour(snapshot: typeof snapshotShape, turn: number
       id: row.id,
       employment: initializeEmployment(row.laborForce, unemploymentRate, undefined, turn),
       metrics: {
+        "economic.laborForce": { value: row.laborForce },
         "economic.unemploymentRate": { value: unemploymentRate },
         "economic.laborParticipation": { value: (100 * row.laborForce) / row.workingAgePopulation },
         "economic.gdpGrowth": { value: snapshot.national.realGdpGrowthPercent },

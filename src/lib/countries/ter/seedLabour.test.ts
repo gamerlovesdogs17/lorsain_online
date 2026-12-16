@@ -4,6 +4,9 @@ import { createInMemoryDb } from "@/lib/test-utils/inMemoryDb";
 import { seedTerenaLabour } from "./seedLabour";
 import { terenaOpeningLabour } from "./rules/labour";
 import snapshot from "./data/terena_provisional_economy_2028.json";
+import { computeNationalMetrics } from "@/lib/nationalMetrics";
+import { terenaOpeningRegions } from "./openingRegions";
+import { macroMetricsCollection } from "@/lib/db/repositories/macroMetrics";
 
 function fixture() {
   const db = createInMemoryDb();
@@ -63,6 +66,13 @@ describe("Terena native employment mapping", () => {
       }))
     );
     expect((await seedTerenaLabour(db as unknown as Db)).initialized).toBe(21);
+    db.seed("states", terenaOpeningRegions());
+    await computeNationalMetrics(db as unknown as Db);
+    const national = await macroMetricsCollection(db as unknown as Db).findOne({
+      _id: "ter_national",
+    });
+    expect(national?.economic?.laborForce?.value).toBe(34_379_828);
+    expect(national?.economic?.unemploymentRate?.value).toBe(7.75);
     await db
       .collection("macroMetrics")
       .updateOne({ _id: "FDV" }, { $set: { "labourEmployment.backgroundEmployed": 123 } });
