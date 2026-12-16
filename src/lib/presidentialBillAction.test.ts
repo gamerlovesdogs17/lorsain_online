@@ -43,6 +43,59 @@ describe("executePresidentialBillAction", () => {
     vi.clearAllMocks();
   });
 
+  it("rejects an NPC who is not the bill country's current President", async () => {
+    const bills = {
+      findOne: vi.fn().mockResolvedValue({ _id: billId, countryId: "TER", status: "enrolled" }),
+      updateOne: vi.fn(),
+    };
+    const offices = { findOne: vi.fn().mockResolvedValue(null) };
+    const db = { collection: (name: string) => (name === "bills" ? bills : offices) };
+    const result = await executePresidentialBillAction(
+      db as never,
+      billId,
+      charId,
+      "veto",
+      "Fixture objections",
+      "npp"
+    );
+    expect(result.success).toBe(false);
+    expect(offices.findOne).toHaveBeenCalledWith(
+      expect.objectContaining({
+        countryId: "TER",
+        officeType: "president",
+        isNPP: true,
+        nppId: charId,
+      }),
+      expect.anything()
+    );
+    expect(bills.updateOne).not.toHaveBeenCalled();
+  });
+
+  it("fences an NPC presidency change before changing the bill", async () => {
+    const bills = {
+      findOne: vi.fn().mockResolvedValue({ _id: billId, countryId: "TER", status: "enrolled" }),
+      updateOne: vi.fn(),
+    };
+    const offices = {
+      findOne: vi.fn().mockResolvedValue({ _id: new ObjectId() }),
+      updateOne: vi.fn().mockResolvedValue({ matchedCount: 0 }),
+    };
+    const db = { collection: (name: string) => (name === "bills" ? bills : offices) };
+    expect(
+      (
+        await executePresidentialBillAction(
+          db as never,
+          billId,
+          charId,
+          "veto",
+          "Fixture objections",
+          "npp"
+        )
+      ).success
+    ).toBe(false);
+    expect(bills.updateOne).not.toHaveBeenCalled();
+  });
+
   it("returns error when bill not found", async () => {
     const billsFindOne = vi.fn().mockResolvedValue(null);
     const mockDb = {

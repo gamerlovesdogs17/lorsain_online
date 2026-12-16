@@ -1093,9 +1093,25 @@ export async function getNationalBillDetail(
     // A resolved override has a frozen per-chamber display — use it so a later
     // election cannot recompute (and collapse) the historical override.
     overrideDisplay = bill.overrideDisplaySnapshot;
-  } else if (hasOverrideActivity && upperKey != null) {
+  } else if (hasOverrideActivity) {
+    const lowerOfficeType = getOfficeTypeForChamber(country, lowerKey, preset, config);
+    const upperOfficeType = upperKey
+      ? getOfficeTypeForChamber(country, upperKey, preset, config)
+      : undefined;
+    const seatLayout =
+      lowerOfficeType === "house" && upperOfficeType === "senate"
+        ? undefined
+        : {
+            lowerOfficeType,
+            upperOfficeType,
+            lowerSeats: config.legislature.lowerChamber.seats,
+            ...(upperOfficeType ? { upperSeats: config.legislature.upperChamber!.seats } : {}),
+          };
     const overrideOfficials = await electedOfficialsCollection(db)
-      .find({ officeType: { $in: ["house", "senate"] }, countryId: country })
+      .find({
+        officeType: { $in: [lowerOfficeType, ...(upperOfficeType ? [upperOfficeType] : [])] },
+        countryId: country,
+      })
       .project<ScopedVoteOfficial>({
         characterId: 1,
         countryId: 1,
@@ -1106,7 +1122,7 @@ export async function getNationalBillDetail(
       .toArray();
     overrideDisplay = buildOverrideDisplay(
       bill.vetoOverrideVotes,
-      buildChamberSeatMap(overrideOfficials)
+      buildChamberSeatMap(overrideOfficials, seatLayout)
     );
   }
 

@@ -6,6 +6,7 @@ import type { CountryId } from "./countries";
  * Adding a new country = one line here.
  */
 export const NATIONAL_SCOPE: Record<string, CountryId> = {
+  ter_national: "TER",
   federal: "US",
   uk_national: "UK",
   sco_national: "SCO",

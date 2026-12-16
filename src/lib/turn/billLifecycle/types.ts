@@ -79,6 +79,7 @@ export interface ExecutiveActionStage {
 }
 
 export interface OverrideStage {
+  seatLayout?: import("@/lib/congress/vetoOverrideTally").OverrideSeatLayout;
   kind: "override";
   status: string; // e.g. "veto_override"
   threshold: "twoThirdsSeats" | "twoThirdsCast";

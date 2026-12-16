@@ -26,6 +26,7 @@ export async function seedTER(
   preset: string,
   options: {
     corporations?: boolean;
+    canonicalPopulation?: boolean;
     sovereignDebt?: boolean;
     production?: boolean;
     treasury?: boolean;
@@ -56,6 +57,15 @@ export async function seedTER(
     const result = await seedTerenaCorporations(db, new Date());
     log(`TER native companies inserted: ${result.inserted}; preserved: ${result.preserved}`);
   }
+  if (options.canonicalPopulation) {
+    const { seedTERCanonicalPopulation } =
+      await import("@/lib/countries/ter/seedCanonicalPopulation");
+    const { withTerenaOpeningAdmission } = await import("@/lib/countries/ter/openingAdmission");
+    const { withSessionDb } = await import("@/lib/db/sessionDb");
+    await withTerenaOpeningAdmission(db, () =>
+      withSessionDb(db, (tx) => seedTERCanonicalPopulation(tx, { now: new Date() }))
+    );
+  }
   if (options.production) {
     const { seedTerenaProduction } = await import("@/lib/countries/ter/seedProduction");
     const result = await seedTerenaProduction(db);
@@ -73,6 +83,8 @@ export async function seedTER(
       `TER native broad-money opening inserted: ${result.inserted}; preserved: ${result.preserved}`
     );
   }
+  const { computeNationalMetrics } = await import("@/lib/nationalMetrics");
+  await computeNationalMetrics(db);
 }
 
 export async function seedTERRegions(db: Db, reset: boolean, log: Log): Promise<void> {

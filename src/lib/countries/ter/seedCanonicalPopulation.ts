@@ -19,6 +19,7 @@ import canonParties from "@/lib/countries/ter/data/terena_parties.json";
 import scenario from "@/lib/countries/ter/data/scenario_terena_2028.json";
 import portraitAtlas from "@/lib/countries/ter/data/portraitAtlas.json";
 import businessOpening from "./data/terena_corporate_opening_2028.json";
+import { terenaRegularElectionOnOrAfter, terenaAssumptionDate } from "./rules/constitution";
 import { terenaOpeningId } from "./openingIds";
 export { terenaOpeningId } from "./openingIds";
 
@@ -31,10 +32,12 @@ export async function seedTERCanonicalPopulation(
 ) {
   const state = await gameStateCollection(db).findOne(
     { _id: "current" },
-    { projection: { preset: 1, currentTurn: 1 } }
+    { projection: { preset: 1, currentTurn: 1, isActive: 1, isProcessing: 1 } }
   );
   if (
     state?.preset !== "2028-default" ||
+    state.isActive === true ||
+    state.isProcessing === true ||
     !Number.isSafeInteger(state.currentTurn) ||
     state.currentTurn < 0 ||
     state.currentTurn > 1 ||
@@ -129,7 +132,7 @@ export async function seedTERCanonicalPopulation(
           ? {
               type: office.type,
               state: office.provinceId,
-              ...(office.constituencyId
+              ...(office.type === "terAssembly" && office.constituencyId
                 ? { seatsHeld: 1, constituencyId: office.constituencyId }
                 : {}),
             }
@@ -176,14 +179,25 @@ export async function seedTERCanonicalPopulation(
       countryId: "TER",
       officeType: office.type,
       state: office.type === "president" ? "TER" : office.provinceId,
-      ...(office.constituencyId
+      ...(office.type === "terAssembly" && office.constituencyId
         ? {
             constituencyId: office.constituencyId,
             seatsHeld: 1,
             electedAt: new Date(scenario.assembly.election_date),
             termEnds: new Date(scenario.assembly.term_end),
           }
-        : { termEnds: new Date(scenario.presidential_election.regular_term_begins) }),
+        : {
+            seatsHeld: office.type === "speaker" ? 0 : 1,
+            termEnds: new Date(
+              terenaAssumptionDate(
+                office.type === "president" ? "president" : "terAssembly",
+                terenaRegularElectionOnOrAfter(
+                  office.type === "president" ? "president" : "terAssembly",
+                  "2028-01-01"
+                )
+              )
+            ),
+          }),
       characterId: null,
       characterName: person.name,
       isNPP: true,

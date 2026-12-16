@@ -1,3 +1,4 @@
+import { TER_NATIONAL_CONFIG } from "@/lib/countries/ter/elections/billLifecycle";
 import { runInLanes } from "@/lib/turn/settlementLanes";
 /**
  * src/lib/turn/countryPhases.ts
@@ -141,6 +142,7 @@ const SEAT_UPDATE_OVERRIDES: Partial<Record<CountryId, (currentTurn?: number) =>
 
 export interface CountryBillPhaseEntry {
   phaseName:
+    | "terBillLifecycle"
     | "scoBillLifecycle"
     | "walBillLifecycle"
     | "caBillLifecycle"
@@ -180,6 +182,11 @@ export interface CountryBillPhaseEntry {
 }
 
 export const COUNTRY_BILL_PHASES: Partial<Record<CountryId, CountryBillPhaseEntry>> = {
+  TER: {
+    phaseName: "terBillLifecycle",
+    fn: (now, context) => runBillLifecycleForCountry(TER_NATIONAL_CONFIG, now, context),
+    emptyResult: { enacted: 0, failed: 0 },
+  },
   SCO: {
     phaseName: "scoBillLifecycle",
     fn: (now, context) => runBillLifecycleForConfiguredCountry("SCO", now, context),

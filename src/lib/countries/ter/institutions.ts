@@ -8,6 +8,7 @@ import {
 import {
   TER_CABINET_SEAT_IDS,
   TER_CONFIG,
+  TER_LEGISLATIVE_PROCESS,
   TER_MILITARY_BRANCHES,
   TER_MILITARY_SCALE,
 } from "./institutionsFacts";
@@ -18,6 +19,7 @@ import {
  */
 export const TER_INSTITUTIONS: CountryInstitutions = {
   config: TER_CONFIG,
+  legislativeProcess: TER_LEGISLATIVE_PROCESS,
   positions: TER_CABINET_SEAT_IDS,
   military: {
     branches: TER_MILITARY_BRANCHES,

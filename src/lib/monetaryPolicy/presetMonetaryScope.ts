@@ -69,6 +69,8 @@ const POST_COLD_WAR_EXCLUSIONS: readonly MonetaryCoverageExclusion[] = [
  * authored national-budget configs.
  */
 export function getPresetMonetaryScope(preset: string): PresetMonetaryScope {
+  if (preset === "2028-default")
+    return { forexCountries: ["TER"], centralBankCountries: ["TER"], exclusions: [] };
   // The five 2019 transition fiscal books now exist, including RU. Their
   // modern currencies each need a seeded FX row and central bank.
   const exclusions = COLD_WAR_FISCAL_PRESETS.has(preset)

@@ -1,3 +1,4 @@
+import type { LegislativeProcess } from "@/lib/legislature/process";
 import type { Branch } from "@/lib/constants/military";
 import type { CountryConfig } from "@/lib/constants/countries";
 
@@ -67,6 +68,15 @@ export const TER_CONFIG: CountryConfig = {
       termYears: 4,
       actionBonus: 1,
       partyStrengthWeight: 0.85,
+    },
+    {
+      key: "speaker",
+      label: "Speaker of the National Assembly",
+      labelPlural: "Assembly Speakers",
+      isExecutive: false,
+      isSubNational: false,
+      actionBonus: 0,
+      partyStrengthWeight: 0,
     },
     {
       key: "centralBankChair",
@@ -144,3 +154,28 @@ export const TER_CABINET_SEAT_IDS = {
 } as const;
 
 export const TER_MILITARY_SCALE = 1;
+
+export const TER_LEGISLATIVE_PROCESS: LegislativeProcess = {
+  executive: {
+    title: "President",
+    canVeto: true,
+    signLabel: "Sign into law",
+    vetoLabel: "Return with objections",
+    signNote: "The President may return an ordinary bill once.",
+    override: {
+      threshold: "Two thirds of the Assembly",
+      body: "National Assembly",
+      note: "280 of 420 Assembly seats can repass a returned bill. Repassed legislation becomes law without a second presidential decision.",
+    },
+  },
+  upperNote: null,
+  dissolution: null,
+  seatingStyle: "hemicycle",
+  quirks: [
+    {
+      icon: "building",
+      title: "Separate democratic mandates",
+      body: "The President appoints Ministers. The Assembly controls legislation and public resources; it does not elect the executive.",
+    },
+  ],
+};

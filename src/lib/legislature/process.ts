@@ -1,3 +1,4 @@
+import { TER_LEGISLATIVE_PROCESS } from "@/lib/countries/ter/institutionsFacts";
 import type { CountryId } from "@/lib/constants/countries";
 import { JP_LEGISLATIVE_PROCESS } from "@/lib/countries/jp/institutionsFacts";
 import { DE_LEGISLATIVE_PROCESS } from "@/lib/countries/de/institutionsFacts";
@@ -103,6 +104,7 @@ const DEFAULT_PROCESS: LegislativeProcess = {
 };
 
 export const LEGISLATIVE_PROCESS: Partial<Record<CountryId, LegislativeProcess>> = {
+  TER: TER_LEGISLATIVE_PROCESS,
   US: US_LEGISLATIVE_PROCESS,
   UK: UK_LEGISLATIVE_PROCESS,
   DE,

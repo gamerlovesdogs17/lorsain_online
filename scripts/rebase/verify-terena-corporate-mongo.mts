@@ -135,7 +135,9 @@ async function main() {
         (row) => row.balanced && row.legs.reduce((sum, leg) => sum + leg.anchorAmount, 0) === 0
       )
     );
-    const macro = await macroMetricsCollection(db).find({ countryId: "TER" }).toArray();
+    const macro = await macroMetricsCollection(db)
+      .find({ countryId: "TER", _id: { $ne: "ter_national" } })
+      .toArray();
     assert.equal(
       macro.reduce((sum, row) => sum + row.labourEmployment!.corporateEmployed, 0),
       explicitJobs

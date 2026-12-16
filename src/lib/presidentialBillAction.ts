@@ -17,6 +17,7 @@ import { sendCountryGameEvent, buildBillVetoedDiscordEmbed } from "@/lib/discord
 import { billChamberVoteSplits } from "@/lib/charts/voteSplitChart";
 import { claimStatusTransition } from "@/lib/turn/atomicClaim";
 import { captureBillStatusChanged } from "@/lib/analytics/billStatusAnalytics";
+import { nppsCollection } from "@/lib/db/repositories/npps";
 import { charactersCollection } from "@/lib/db/repositories/characters";
 import { gameStateCollection } from "@/lib/db/repositories/gameState";
 import { electedOfficialsCollection } from "@/lib/db/repositories/electedOfficials";
@@ -44,10 +45,18 @@ export async function executePresidentialBillAction(
   billId: ObjectId,
   characterId: ObjectId,
   decision: PresidentialDecision,
-  vetoMessage?: string
+  vetoMessage?: string,
+  actorKind: "character" | "npp" = "character"
 ): Promise<PresidentialActionResult> {
   return withSessionDb(db, (tx) =>
-    executePresidentialBillActionInTransaction(tx, billId, characterId, decision, vetoMessage)
+    executePresidentialBillActionInTransaction(
+      tx,
+      billId,
+      characterId,
+      decision,
+      vetoMessage,
+      actorKind
+    )
   );
 }
 
@@ -56,7 +65,8 @@ async function executePresidentialBillActionInTransaction(
   billId: ObjectId,
   characterId: ObjectId,
   decision: PresidentialDecision,
-  vetoMessage?: string
+  vetoMessage: string | undefined,
+  actorKind: "character" | "npp"
 ): Promise<PresidentialActionResult> {
   const now = new Date();
 
@@ -67,6 +77,38 @@ async function executePresidentialBillActionInTransaction(
   if (bill.status !== "enrolled") {
     return { success: false, message: "", error: "This bill is not awaiting presidential action." };
   }
+
+  if (actorKind === "npp") {
+    const authority = await electedOfficialsCollection(db).findOne(
+      {
+        countryId: bill.countryId ?? "US",
+        officeType: "president",
+        isNPP: true,
+        nppId: characterId,
+      },
+      { projection: { _id: 1 } }
+    );
+    if (!authority)
+      return { success: false, message: "", error: "Only the seated NPC President can act." };
+    const fenced = await electedOfficialsCollection(db).updateOne(
+      {
+        _id: authority._id,
+        countryId: bill.countryId ?? "US",
+        officeType: "president",
+        isNPP: true,
+        nppId: characterId,
+      },
+      { $inc: { directiveRevision: 1 } }
+    );
+    if (fenced.matchedCount !== 1)
+      return { success: false, message: "", error: "The presidency changed. Please retry." };
+  }
+  if (bill.presidentAction === "vetoed" || bill.presidentAction === "override")
+    return {
+      success: false,
+      message: "",
+      error: "A returned bill cannot receive another presidential decision.",
+    };
 
   if (decision === "sign") {
     // Validate budget impact before signing
@@ -196,7 +238,9 @@ async function executePresidentialBillActionInTransaction(
           overrideVotingEndsAt: new Date(now.getTime() + OVERRIDE_WINDOW_MS),
           overrideVotingEndsOnTurn: vetoTurn + OVERRIDE_WINDOW_HOURS,
           ...(trimmedVetoMessage ? { vetoMessage: trimmedVetoMessage } : {}),
-          vetoedByCharacterId: characterId,
+          ...(actorKind === "npp"
+            ? { vetoedByNppId: characterId }
+            : { vetoedByCharacterId: characterId }),
           vetoedAtTurn: vetoTurn,
           updatedAt: now,
         },
@@ -325,10 +369,9 @@ async function executePresidentialBillActionInTransaction(
     );
 
     // Announce the veto on the bill country's game-events Discord webhook (fire-and-forget).
-    const president = await charactersCollection(db).findOne(
-      { _id: characterId },
-      { projection: { name: 1 } }
-    );
+    const president = await (
+      actorKind === "npp" ? nppsCollection(db) : charactersCollection(db)
+    ).findOne({ _id: characterId }, { projection: { name: 1 } });
     const baseUrl = runtimeConfig.publicBaseUrlOrDefault();
     const billUrl = `${baseUrl}/congress/bills/${bill._id.toString()}`;
     afterCommit(db, () =>

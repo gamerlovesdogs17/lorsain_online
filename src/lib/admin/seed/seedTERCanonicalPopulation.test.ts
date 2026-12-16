@@ -19,7 +19,9 @@ beforeAll(async () => {
 
 function fixture(preset = "2028-default") {
   const db = createInMemoryDb();
-  db.seed("gameState", [{ _id: "current", preset, currentTurn: 0 }]);
+  db.seed("gameState", [
+    { _id: "current", preset, currentTurn: 0, isActive: false, isProcessing: false },
+  ]);
   db.seed(
     "politicalParties",
     parties.parties
@@ -42,7 +44,15 @@ const options = {
 describe("canonical Terena population in native collections", () => {
   it("initializes the country foundation while the whole-world preset remains blocked", async () => {
     const db = createInMemoryDb();
-    db.seed("gameState", [{ _id: "current", preset: "2028-default", currentTurn: 0 }]);
+    db.seed("gameState", [
+      {
+        _id: "current",
+        preset: "2028-default",
+        currentTurn: 0,
+        isActive: false,
+        isProcessing: false,
+      },
+    ]);
     await seedTER(db as unknown as Db, false, () => {}, "2028-default");
     const regions = await db.collection("states").find({ countryId: "TER" }).toArray();
     expect(regions).toHaveLength(21);
@@ -61,7 +71,7 @@ describe("canonical Terena population in native collections", () => {
     expect(result).toEqual({
       nppsCreated: 530,
       assemblySeats: 420,
-      nationalOffices: 421,
+      nationalOffices: 422,
       ministries: 12,
       pendingRoles: TER_STARTING_POPULATION.pendingRoles.length,
     });
@@ -70,7 +80,7 @@ describe("canonical Terena population in native collections", () => {
     ).toHaveLength(21);
     expect(
       TER_STARTING_POPULATION.pendingRoles.filter((role) => role.type === "assembly_speaker")
-    ).toHaveLength(1);
+    ).toHaveLength(0);
     const officials = await db
       .collection("electedOfficials")
       .find({ countryId: "TER", officeType: "terAssembly" })
@@ -127,7 +137,7 @@ describe("canonical Terena population in native collections", () => {
       "/uploads/custom-portrait.webp"
     );
     expect(await db.collection("npps").countDocuments()).toBe(530);
-    expect(await db.collection("electedOfficials").countDocuments()).toBe(421);
+    expect(await db.collection("electedOfficials").countDocuments()).toBe(422);
     expect(await db.collection("counters").findOne({ _id: "npp" })).toEqual(before);
   });
 

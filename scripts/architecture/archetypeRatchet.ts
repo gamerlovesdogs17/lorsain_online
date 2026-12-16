@@ -2,6 +2,7 @@
  * The word "archetype" in src may only shrink, except for the concepts that
  * are not voter groups. Voters are described by census buckets (`dim:bucket`).
  */
+import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -68,6 +69,22 @@ export function countArchetypes(source: string): number {
   return source.match(/archetype/gi)?.length ?? 0;
 }
 
+const APPROVED_PROVENANCE_SOURCES: Readonly<Record<string, string>> = {
+  "src/lib/countries/ter/data/terena_economy_2028.json":
+    "1c4bf06597576c50bc856cafa7ba25ac1e5076d07f8093f1e1736b2d1c553cb3",
+  "src/lib/countries/ter/data/terena_voter_blocs_2028.json":
+    "033abb89e48bc009a6b40aae370dfedbc3cffe1f2ea564fd02fcd031b00e1567",
+};
+
+/** Only immutable original evidence is classified outside the active voter model. */
+export function isPreservedProvenanceSource(file: string, source: string): boolean {
+  const expectedHash = APPROVED_PROVENANCE_SOURCES[file];
+  if (!expectedHash) return false;
+  if (createHash("sha256").update(source, "utf8").digest("hex") !== expectedHash)
+    throw new Error(`Preserved canonical source changed: ${file}`);
+  return true;
+}
+
 export function scanRepo(root = process.cwd()): ArchetypeCounts {
   const listed = execFileSync("git", ["ls-files", "-z", "src"], {
     cwd: root,
@@ -84,6 +101,7 @@ export function scanRepo(root = process.cwd()): ArchetypeCounts {
     } catch {
       continue;
     }
+    if (isPreservedProvenanceSource(file, source)) continue;
     const count = countArchetypes(source);
     if (count > 0) out[file] = count;
   }

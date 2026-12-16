@@ -35,6 +35,33 @@ describe("buildChamberSeatMap", () => {
   });
 });
 
+describe("native named unicameral override", () => {
+  it("requires 280 of 420 constitutional seats even when some mandates are vacant", () => {
+    const id = new ObjectId();
+    const layout = { lowerOfficeType: "terAssembly", lowerSeats: 420 };
+    const data = buildChamberSeatMap(
+      [{ characterId: null, nppId: id, officeType: "terAssembly", seatsHeld: 279 }],
+      layout
+    );
+    const votes = { [`npp_${id}`]: "for" as const };
+    expect(didVetoOverridePass(tallyOverrideByChamber(votes, data), data, ["house"])).toBe(false);
+    const passed = buildChamberSeatMap(
+      [{ characterId: null, nppId: id, officeType: "terAssembly", seatsHeld: 280 }],
+      layout
+    );
+    expect(didVetoOverridePass(tallyOverrideByChamber(votes, passed), passed, ["house"])).toBe(
+      true
+    );
+    expect(buildOverrideDisplay(votes, passed).house).toEqual({ for: 280, against: 0, seats: 420 });
+    expect(() =>
+      buildChamberSeatMap(
+        [{ characterId: null, nppId: id, officeType: "terAssembly", seatsHeld: 421 }],
+        layout
+      )
+    ).toThrow();
+  });
+});
+
 describe("tallyOverrideByChamber", () => {
   it("weights for/against by seats per chamber, ignoring abstain and unseated voters", () => {
     const hFor = new ObjectId();

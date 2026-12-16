@@ -1,6 +1,8 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   countArchetypes,
+  isPreservedProvenanceSource,
   findRegressions,
   isAllowedConcept,
   isScannedFile,
@@ -58,4 +60,30 @@ describe("repository archetype mentions", () => {
         "\nDescribe voters with census buckets (dim:bucket). Only removals may lower the baseline: npm run archetypes:lower"
     ).toEqual([]);
   }, 90_000);
+});
+
+describe("immutable canonical provenance", () => {
+  const paths = [
+    "src/lib/countries/ter/data/terena_economy_2028.json",
+    "src/lib/countries/ter/data/terena_voter_blocs_2028.json",
+  ];
+  it.each(paths)("accepts only the exact original bytes at %s", (path) => {
+    const source = readFileSync(path, "utf8");
+    expect(isPreservedProvenanceSource(path, source)).toBe(true);
+    expect(() => isPreservedProvenanceSource(path, source + " ")).toThrow(
+      "Preserved canonical source changed"
+    );
+    expect(() =>
+      isPreservedProvenanceSource(path, source.replace(/archetype/i, "cohort"))
+    ).toThrow();
+    expect(isPreservedProvenanceSource(path + ".copy.json", source)).toBe(false);
+    expect(findRegressions({}, { [path + ".copy.json"]: countArchetypes(source) })).not.toEqual([]);
+    expect(isScannedFile(path)).toBe(true);
+  });
+  it("leaves active native voter models under the existing ratchet", () => {
+    const path = "src/lib/demographics/granularElectorate.ts";
+    expect(isPreservedProvenanceSource(path, "archetype")).toBe(false);
+    expect(isScannedFile(path)).toBe(true);
+    expect(findRegressions({}, { [path]: countArchetypes("archetype") })).toHaveLength(1);
+  });
 });

@@ -50,11 +50,13 @@ describe("portable canonical opening population compiler", () => {
     expect(result.people[0].ideology).toEqual({ economic: 0.4, social: 0.2 });
     expect(result.people[0].nativePolicies).toEqual({ economic: -2, social: -1 });
     expect(result.people[0].nativePersonality).toEqual({ ambition: 70, loyalty: 80 });
-    expect(result.offices).toHaveLength(2);
+    expect(result.offices).toHaveLength(3);
+    expect(result.offices.filter((row) => row.type === "terAssembly")).toHaveLength(1);
+    expect(result.offices.find((row) => row.type === "speaker")?.personId).toBe("speaker");
     expect(result.ministries).toEqual([
       { personId: "minister", positionId: "minister_of_finance" },
     ]);
-    expect(result.pendingRoles).toEqual([{ personId: "speaker", type: "assembly_speaker" }]);
+    expect(result.pendingRoles).toEqual([]);
   });
   it("rejects a changed election winner or mandate rather than silently rewriting canon", () => {
     const changed = input();

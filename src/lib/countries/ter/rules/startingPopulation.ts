@@ -23,7 +23,7 @@ export interface CertifiedDistrict {
 }
 export interface OpeningOffice {
   personId: string;
-  type: "president" | "terAssembly";
+  type: "president" | "terAssembly" | "speaker";
   provinceId: string;
   constituencyId?: string;
 }
@@ -145,6 +145,7 @@ export function compileStartingPopulation(input: StartingPopulationInput) {
     ministries.length !== Object.keys(input.ministerSeats).length
   )
     throw new Error("Ministerial roster does not reconcile");
+  offices.push({ personId: speaker.id, type: "speaker", provinceId: speaker.home_province_id });
   return {
     people: input.figures.map((person) => ({
       ...person,
@@ -167,7 +168,10 @@ export function compileStartingPopulation(input: StartingPopulationInput) {
     speakerId: speaker.id,
     pendingRoles: input.figures.flatMap((person) =>
       person.roles
-        .filter((role) => !["president", "assembly_member", "minister"].includes(role.type))
+        .filter(
+          (role) =>
+            !["president", "assembly_member", "minister", "assembly_speaker"].includes(role.type)
+        )
         .map((role) => ({ personId: person.id, ...role }))
     ),
   };

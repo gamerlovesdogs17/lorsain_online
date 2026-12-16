@@ -29,6 +29,7 @@ import type { CountryId } from "@/lib/constants/countries";
  * helper rather than as an inline check.
  */
 export const BILL_LIFECYCLE_COUNTRY_IDS: ReadonlySet<CountryId> = new Set<CountryId>([
+  "TER",
   "UK",
   "SCO",
   "WAL",

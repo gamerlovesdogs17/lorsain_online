@@ -597,6 +597,8 @@ export interface Bill {
   /** Public message attached to a presidential veto; 10-280 chars. */
   vetoMessage?: string;
   vetoedByCharacterId?: ObjectId;
+  /** Native NPC executive identity; absent on legacy player-issued vetoes. */
+  vetoedByNppId?: ObjectId;
   vetoedAtTurn?: number;
   enactedAt?: Date;
   failedAt?: Date;

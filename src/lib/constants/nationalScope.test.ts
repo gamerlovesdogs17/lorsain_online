@@ -6,6 +6,9 @@ import { SOVEREIGNTY_REGIONS } from "@/lib/referendum/rules/sovereigntyRegions";
 import type { CountryId } from "./countries";
 
 describe("NATIONAL_SCOPE", () => {
+  it("gives Terena its country-owned national read model", () => {
+    expect(getNationalDocId("TER")).toBe("ter_national");
+  });
   it("uses each country's national policy id for its metrics document", () => {
     for (const [docId, countryId] of Object.entries(NATIONAL_SCOPE)) {
       expect(NATIONAL_POLICY_STATE_IDS[countryId], countryId).toBe(docId);

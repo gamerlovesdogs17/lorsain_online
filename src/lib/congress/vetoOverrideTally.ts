@@ -62,14 +62,28 @@ export function didVetoOverridePass(
  * officials. Non-legislative office types are ignored. Votes are keyed by player
  * characterId or `npp_<nppId>`, so both keys are indexed.
  */
-export function buildChamberSeatMap(officials: ScopedVoteOfficial[]): ChamberSeatMap {
+export interface OverrideSeatLayout {
+  lowerOfficeType: string;
+  upperOfficeType?: string;
+  lowerSeats?: number;
+  upperSeats?: number;
+}
+
+export function buildChamberSeatMap(
+  officials: ScopedVoteOfficial[],
+  layout: OverrideSeatLayout = { lowerOfficeType: "house", upperOfficeType: "senate" }
+): ChamberSeatMap {
   let houseSeats = 0;
   let senateSeats = 0;
   const seatMap = new Map<string, { chamber: "house" | "senate"; seats: number }>();
 
   for (const o of officials) {
     const chamber: "house" | "senate" | null =
-      o.officeType === "house" ? "house" : o.officeType === "senate" ? "senate" : null;
+      o.officeType === layout.lowerOfficeType
+        ? "house"
+        : o.officeType === layout.upperOfficeType
+          ? "senate"
+          : null;
     if (chamber === null) continue;
     const seats = o.seatsHeld ?? 1;
     if (chamber === "house") houseSeats += seats;
@@ -78,7 +92,19 @@ export function buildChamberSeatMap(officials: ScopedVoteOfficial[]): ChamberSea
     if (o.nppId) seatMap.set(`npp_${o.nppId.toString()}`, { chamber, seats });
   }
 
-  return { houseSeats, senateSeats, seatMap };
+  for (const seats of [layout.lowerSeats, layout.upperSeats])
+    if (seats !== undefined && (!Number.isSafeInteger(seats) || seats < 1))
+      throw new Error("Invalid constitutional chamber size");
+  if (
+    (layout.lowerSeats !== undefined && houseSeats > layout.lowerSeats) ||
+    (layout.upperSeats !== undefined && senateSeats > layout.upperSeats)
+  )
+    throw new Error("Seated override mandates exceed constitutional chamber size");
+  return {
+    houseSeats: layout.lowerSeats ?? houseSeats,
+    senateSeats: layout.upperSeats ?? senateSeats,
+    seatMap,
+  };
 }
 
 /**

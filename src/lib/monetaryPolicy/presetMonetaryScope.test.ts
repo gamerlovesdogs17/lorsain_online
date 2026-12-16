@@ -7,6 +7,15 @@ import { SHIPPING_PRESETS, isRegisteredTier, tierFor } from "@/lib/world/eraRost
 import { getPresetMonetaryScope } from "./presetMonetaryScope";
 
 describe("getPresetMonetaryScope", () => {
+  it("isolates draft domestic monetary coverage without changing the shipping roster", () => {
+    expect(getPresetMonetaryScope("2028-default")).toEqual({
+      forexCountries: ["TER"],
+      centralBankCountries: ["TER"],
+      exclusions: [],
+    });
+    expect(SHIPPING_PRESETS).not.toContain("2028-default");
+    expect(getPresetMonetaryScope("2027-default").forexCountries).not.toContain("TER");
+  });
   it.each(SHIPPING_PRESETS)("keeps central-bank coverage inside %s fiscal coverage", (preset) => {
     const scope = getPresetMonetaryScope(preset);
     const budgeted = new Set<CountryId>(

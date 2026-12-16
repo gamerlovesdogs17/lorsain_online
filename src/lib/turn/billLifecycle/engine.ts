@@ -577,7 +577,7 @@ async function closeOverrideStage(
           seatsHeld: 1,
         })
         .toArray();
-      data = buildChamberSeatMap(officials);
+      data = buildChamberSeatMap(officials, stage.seatLayout);
       seatByCountry.set(countryId, data);
     }
     return data;
@@ -593,7 +593,13 @@ async function closeOverrideStage(
       // this concluded override against a new chamber composition (#0982).
       const overrideDisplaySnapshot = buildOverrideDisplay(bill.vetoOverrideVotes, seatData);
 
-      const overridePassed = didVetoOverridePass(tally, seatData, stage.chambers);
+      const overridePassed = didVetoOverridePass(
+        tally,
+        seatData,
+        stage.seatLayout
+          ? ["house", ...(stage.seatLayout.upperOfficeType ? ["senate"] : [])]
+          : stage.chambers
+      );
 
       if (overridePassed) {
         const enacted = await claimStatusTransition(
