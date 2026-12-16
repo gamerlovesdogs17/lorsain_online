@@ -30,6 +30,7 @@ export type UKElectionType =
 export type ElectionStatus = "upcoming" | "active" | "completed" | "resolved" | "cancelled";
 
 export interface Election {
+  terenaPresidentialMandate?: import("../../countries/ter/rules/presidentialElection").TerenaPresidentialMandate;
   /** Player forecast-league entries keyed by character id. Absent until the first entry. */
   forecastLeague?: Record<
     string,

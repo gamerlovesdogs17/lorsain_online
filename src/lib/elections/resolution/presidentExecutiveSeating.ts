@@ -27,6 +27,7 @@ import { electedOfficialsCollection } from "@/lib/db/repositories/electedOfficia
 import { nppsCollection } from "@/lib/db/repositories/npps";
 import { electionCandidatesCollection } from "@/lib/db/repositories/electionCandidates";
 import { governmentFormationsCollection } from "@/lib/db/repositories/governmentFormations";
+import { cabinetMembersCollection } from "@/lib/db/repositories/cabinetMembers";
 
 export interface SeatPresidentialExecutiveParams {
   election: Election;
@@ -40,6 +41,8 @@ export interface SeatPresidentialExecutiveParams {
    * toward term limits and the career entry reads as an appointment.
    */
   acting?: boolean;
+  /** Retain appointments where executive succession does not terminate the Cabinet. */
+  preserveCabinet?: boolean;
 }
 
 export async function seatPresidentialExecutive(
@@ -95,7 +98,17 @@ export async function seatPresidentialExecutive(
   const sameVicePresidentReelected =
     !!vpCharId && currentVicePresident?.characterId?.equals(vpCharId);
 
-  if (!sameIncumbentReelected) {
+  if (params.preserveCabinet) {
+    const winnerRef = winnerCandidate.isNPP
+      ? winnerCandidate.nppId
+        ? { nppId: winnerCandidate.nppId }
+        : null
+      : winnerCandidate.characterId
+        ? { characterId: winnerCandidate.characterId }
+        : null;
+    if (!winnerRef) throw new Error("Cabinet continuity requires a native executive holder");
+    await cabinetMembersCollection(db).deleteMany({ countryId: electionCountry, ...winnerRef });
+  } else if (!sameIncumbentReelected) {
     await clearCabinetOnTransition(db, electionCountry);
   }
 

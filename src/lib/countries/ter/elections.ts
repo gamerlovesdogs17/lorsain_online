@@ -1,9 +1,7 @@
 import type { CountryElections } from "../contract";
+import { processTerenaPresidentialPhase } from "./elections/presidentialTransition";
 
-/**
- * Terena elections. Coming-soon: no live spawners until the 2028 era seed lands.
- * Assembly STV and presidential RCV cycles are R3 work.
- */
+/** Result and assumption processing never opens the unqualified nomination pipeline. */
 export const TER_ELECTIONS: CountryElections = {
-  electionPhases: [],
+  electionPhases: [{ name: "terPresidentialTransition", fn: processTerenaPresidentialPhase }],
 };

@@ -1,0 +1,321 @@
+import type { Db } from "mongodb";
+import { createHash } from "node:crypto";
+import { getDb } from "@/lib/mongodb";
+import { withSessionDb } from "@/lib/db/sessionDb";
+import { gameStateCollection } from "@/lib/db/repositories/gameState";
+import { electionsCollection } from "@/lib/db/repositories/elections";
+import { electionVoteTalliesCollection } from "@/lib/db/repositories/electionVoteTallies";
+import { electedOfficialsCollection } from "@/lib/db/repositories/electedOfficials";
+import { nppsCollection } from "@/lib/db/repositories/npps";
+import { charactersCollection } from "@/lib/db/repositories/characters";
+import { countPrStv, validateRankedBallots } from "@/lib/elections/rules/prStv";
+import { loadGeneralElectionCandidates } from "@/lib/elections/resolution/generalResolutionCandidates";
+import { seatPresidentialExecutive } from "@/lib/elections/resolution/presidentExecutiveSeating";
+import { hasReachedExecutiveTermLimit } from "@/lib/elections/executiveTermLimits";
+import type { Election } from "@/lib/db/types/election";
+import type { Character } from "@/lib/db/types/character";
+import type { ElectionVoteTally } from "@/lib/db/types/voteTally";
+import {
+  assertTerenaPresidentialMandate,
+  terenaCivilDateReached,
+  terenaPresidentialTermEnd,
+  terenaPresidentialCycle,
+} from "../rules/presidentialElection";
+
+function countDigest(
+  tally: Pick<ElectionVoteTally, "rankedBallots" | "totalVotes" | "prStvResult">,
+  election: Election
+) {
+  return createHash("sha256")
+    .update(
+      JSON.stringify({
+        scope: {
+          id: election._id.toHexString(),
+          cycle: election.cycle,
+          pollDate: election.terenaPresidentialMandate?.pollDate,
+          assumptionDate: election.terenaPresidentialMandate?.assumptionDate,
+        },
+        ballots: tally.rankedBallots,
+        votes: Object.entries(tally.totalVotes).sort(([a], [b]) => a.localeCompare(b)),
+        count: tally.prStvResult,
+      })
+    )
+    .digest("hex");
+}
+
+async function eligibleField(db: Db, election: Election, tally: ElectionVoteTally) {
+  const loaded = await loadGeneralElectionCandidates({
+    db,
+    election,
+    tally,
+    effectiveVotes: { ...tally.totalVotes },
+    totalVotesCast: Object.values(tally.totalVotes).reduce((s, n) => s + n, 0),
+    isPrStv: true,
+    isJapanMixedShugiin: false,
+    bgOrdinaryCandidateSeats: undefined,
+    devolutionBonusContext: null,
+  });
+  const [players, npps] = await Promise.all([
+    charactersCollection(db)
+      .find({ _id: { $in: loaded.candidates.filter((c) => !c.isNPP).map((c) => c.characterId) } })
+      .toArray(),
+    nppsCollection(db)
+      .find({
+        _id: { $in: loaded.candidates.filter((c) => c.isNPP && c.nppId).map((c) => c.nppId!) },
+        retiredAt: null,
+      })
+      .toArray(),
+  ]);
+  const holders = new Map<
+    string,
+    Pick<Character, "careerHistory" | "executiveTermsServed"> & { countryId?: string }
+  >([
+    ...players.map(
+      (p) =>
+        [
+          `player:${p._id}`,
+          {
+            countryId: p.countryId,
+            careerHistory: p.careerHistory,
+            executiveTermsServed: p.executiveTermsServed,
+          },
+        ] as const
+    ),
+    ...npps.map(
+      (p) =>
+        [
+          `npp:${p._id}`,
+          {
+            countryId: p.countryId,
+            careerHistory: undefined,
+            executiveTermsServed: p.executiveTermsServed,
+          },
+        ] as const
+    ),
+  ]);
+  const candidates = loaded.candidates.filter((c) => {
+    const holder = holders.get(
+      `${c.isNPP ? "npp" : "player"}:${c.isNPP ? c.nppId : c.characterId}`
+    );
+    return (
+      !loaded.ineligibleCandidateIds.has(c._id.toHexString()) &&
+      holder?.countryId === "TER" &&
+      !hasReachedExecutiveTermLimit(holder, "TER")
+    );
+  });
+  const identities = candidates.map(
+    (c) => `${c.isNPP ? "npp" : "player"}:${c.isNPP ? c.nppId : c.characterId}`
+  );
+  if (new Set(identities).size !== identities.length)
+    throw new Error("Terena presidential candidates must have distinct native holder identities");
+  return candidates;
+}
+
+/** Certification freezes the native ranked count; assumption alone changes executive authority. */
+export async function processTerenaPresidentialTransition(
+  db: Db,
+  now: Date,
+  inFlightTurn?: number
+) {
+  if (!Number.isFinite(now.getTime())) throw new Error("Invalid presidential processing timestamp");
+  return withSessionDb(db, async (tx) => {
+    const state = await gameStateCollection(tx).findOne({ _id: "current" });
+    if (state?.preset !== "2028-default") return { certified: 0, assumed: 0 };
+    if (state.startingYear !== 2028)
+      throw new Error("Terena presidential calendar has no opening anchor");
+    const turn = inFlightTurn ?? state.currentTurn;
+    const clock = {
+      preIterationActive: state.preIteration?.active,
+      preIterationTurns: state.preIterationTurns,
+    };
+    const election = await electionsCollection(tx).findOne(
+      {
+        countryId: "TER",
+        electionType: { $in: ["president", "special_president"] },
+        status: "completed",
+      },
+      { sort: { electionYear: 1, cycle: 1, _id: 1 } }
+    );
+    if (!election) return { certified: 0, assumed: 0 };
+    if (election.electionType !== "president")
+      throw new Error(
+        "Terena special presidential ballots require the constitutional succession and remainder-term host"
+      );
+    const mandate = election.terenaPresidentialMandate;
+    assertTerenaPresidentialMandate(mandate);
+    if (
+      election.state !== "TER" ||
+      election.totalSeats !== 1 ||
+      !Number.isSafeInteger(election.cycle) ||
+      election.cycle < 1 ||
+      election.conversionTerms ||
+      election.electionYear !== Number(mandate.pollDate.slice(0, 4)) ||
+      election.cycle !== terenaPresidentialCycle(mandate.pollDate, state.startingYear)
+    )
+      throw new Error("Terena presidential ballot has inconsistent native scope");
+    if (!terenaCivilDateReached(mandate.pollDate, turn, state.startingYear, clock))
+      return { certified: 0, assumed: 0 };
+    const tally = await electionVoteTalliesCollection(tx).findOne({ electionId: election._id });
+    if (!tally || tally.countingMethod !== "pr_stv")
+      throw new Error("Terena certification requires native cast ranked ballots");
+    validateRankedBallots(tally.rankedBallots, tally.totalVotes);
+    const candidates = await eligibleField(tx, election, tally);
+    let certifiedCount = 0;
+    if (!mandate.certification) {
+      if (tally.finalized)
+        throw new Error("Terena tally finalized without native certification custody");
+      const count = countPrStv(
+        candidates.map((c) => c._id.toHexString()),
+        1,
+        tally.rankedBallots
+      );
+      const winner = count.elected[0];
+      if (!winner || count.elected.length !== 1)
+        throw new Error("Terena presidential count has no unique winner");
+      const person = candidates.find((c) => c._id.toHexString() === winner)!;
+      const winnerIdentity = `${person.isNPP ? "npp" : "player"}:${person.isNPP ? person.nppId : person.characterId}`;
+      const frozen = await electionVoteTalliesCollection(tx).updateOne(
+        {
+          _id: tally._id,
+          finalized: false,
+          updatedAt: tally.updatedAt,
+          totalVotes: tally.totalVotes,
+          rankedBallots: tally.rankedBallots,
+        },
+        {
+          $set: {
+            finalized: true,
+            prStvResult: count,
+            seatsEstimate: count.seats,
+            resolutionPath: "pr_stv",
+            updatedAt: now,
+          },
+        }
+      );
+      if (frozen.matchedCount !== 1)
+        throw new Error("Terena ranked tally changed during certification");
+      const certified = await electionsCollection(tx).updateOne(
+        {
+          _id: election._id,
+          status: "completed",
+          "terenaPresidentialMandate.certification": { $exists: false },
+        },
+        {
+          $set: {
+            "terenaPresidentialMandate.certification": {
+              winnerCandidateId: winner,
+              winnerIdentity,
+              countDigest: countDigest({ ...tally, prStvResult: count }, election),
+              at: now,
+              turn,
+            },
+            updatedAt: now,
+          },
+        }
+      );
+      if (certified.matchedCount !== 1)
+        throw new Error("Terena presidential certification custody changed");
+      mandate.certification = {
+        winnerCandidateId: winner,
+        winnerIdentity,
+        countDigest: countDigest({ ...tally, prStvResult: count }, election),
+        at: now,
+        turn,
+      };
+      tally.prStvResult = count;
+      tally.finalized = true;
+      certifiedCount = 1;
+    }
+    if (
+      !tally.finalized ||
+      tally.prStvResult?.elected[0] !== mandate.certification.winnerCandidateId ||
+      countDigest(tally, election) !== mandate.certification.countDigest
+    )
+      throw new Error("Terena certified winner disagrees with the frozen native count");
+    if (!terenaCivilDateReached(mandate.assumptionDate, turn, state.startingYear, clock))
+      return { certified: certifiedCount, assumed: 0 };
+    const winner = candidates.find(
+      (c) => c._id.toHexString() === mandate.certification!.winnerCandidateId
+    );
+    if (!winner)
+      throw new Error(
+        "Certified Terena President-elect is unavailable; constitutional continuity is required"
+      );
+    if (
+      `${winner.isNPP ? "npp" : "player"}:${winner.isNPP ? winner.nppId : winner.characterId}` !==
+      mandate.certification.winnerIdentity
+    )
+      throw new Error("Certified Terena presidential holder identity changed");
+    const claim = await electionsCollection(tx).updateOne(
+      {
+        _id: election._id,
+        status: "completed",
+        "terenaPresidentialMandate.certification.winnerCandidateId": winner._id.toHexString(),
+        "terenaPresidentialMandate.assumedAt": { $exists: false },
+      },
+      { $inc: { partyPositionRevision: 1 } }
+    );
+    if (claim.matchedCount !== 1) throw new Error("Terena assumption custody changed");
+    await seatPresidentialExecutive(tx, {
+      election,
+      winnerCandidate: winner,
+      now,
+      turn,
+      preserveCabinet: true,
+    });
+    const official = await electedOfficialsCollection(tx).updateOne(
+      {
+        countryId: "TER",
+        officeType: "president",
+        ...(winner.isNPP ? { nppId: winner.nppId } : { characterId: winner.characterId }),
+      },
+      {
+        $set: {
+          electionId: election._id,
+          electedAt: new Date(`${mandate.assumptionDate}T00:00:00Z`),
+          termEnds: new Date(`${terenaPresidentialTermEnd(mandate)}T00:00:00Z`),
+        },
+      }
+    );
+    if (official.matchedCount !== 1)
+      throw new Error("Native Terena presidential seating did not persist");
+    const receipt = await electionVoteTalliesCollection(tx).updateOne(
+      { _id: tally._id, finalized: true },
+      {
+        $set: {
+          resolvedAtTurn: turn,
+          resolvedTotalSeats: 1,
+          resolvedSeatHolders: [
+            {
+              identity: `${winner.isNPP ? "npp" : "player"}:${winner.isNPP ? winner.nppId : winner.characterId}`,
+              party: winner.party,
+              seats: 1,
+              seatSource: "direct",
+            },
+          ],
+          updatedAt: now,
+        },
+      }
+    );
+    if (receipt.matchedCount !== 1)
+      throw new Error("Terena presidential result receipt lost custody");
+    const seated = await electionsCollection(tx).updateOne(
+      { _id: election._id, status: "completed" },
+      {
+        $set: {
+          status: "resolved",
+          resolving: false,
+          "terenaPresidentialMandate.assumedAt": now,
+          updatedAt: now,
+        },
+      }
+    );
+    if (seated.matchedCount !== 1)
+      throw new Error("Terena presidential assumption receipt lost custody");
+    return { certified: certifiedCount, assumed: 1 };
+  });
+}
+
+export async function processTerenaPresidentialPhase(now: Date, currentTurn?: number) {
+  return processTerenaPresidentialTransition(await getDb(), now, currentTurn);
+}

@@ -438,8 +438,217 @@ async function main() {
     const { COUNTRY_BILL_PHASES, COUNTRY_ELECTION_PHASES } =
       await import("../../src/lib/turn/countryPhases");
     assert.equal(COUNTRY_BILL_PHASES.TER?.fn, processTerenaBills);
-    assert.equal(COUNTRY_ELECTION_PHASES.TER?.length ?? 0, 0);
+    assert.equal(COUNTRY_ELECTION_PHASES.TER?.length ?? 0, 1);
     assert.throws(() => getSuccessionRule("TER", "presidential"), /No executive succession rule/);
+    const { buildTerenaPresidentialMandate, terenaCivilDateTurn } =
+      await import("../../src/lib/countries/ter/rules/presidentialElection");
+    const { processTerenaPresidentialTransition } =
+      await import("../../src/lib/countries/ter/elections/presidentialTransition");
+    const { initElectionVoteTally } =
+      await import("../../src/lib/elections/engine/tallyInitialization");
+    const { electionsCollection } = await import("../../src/lib/db/repositories/elections");
+    const { electionCandidatesCollection } =
+      await import("../../src/lib/db/repositories/electionCandidates");
+    const { electionVoteTalliesCollection } =
+      await import("../../src/lib/db/repositories/electionVoteTallies");
+    const cabinetHolderIds = new Set(
+      (await cabinetMembersCollection(db).find({ countryId: "TER" }).toArray()).flatMap((m) =>
+        m.nppId ? [m.nppId.toHexString()] : []
+      )
+    );
+    const nominees = await nppsCollection(db)
+      .find({
+        _id: {
+          $in: assembly
+            .filter(
+              (a) =>
+                !a.nppId!.equals(speaker.nppId!) && !cabinetHolderIds.has(a.nppId!.toHexString())
+            )
+            .map((a) => a.nppId!),
+        },
+        countryId: "TER",
+        retiredAt: null,
+        birthYear: { $lte: 1992 },
+      })
+      .sort({ _id: 1 })
+      .limit(3)
+      .toArray();
+    assert.equal(nominees.length, 3);
+    const presidentialRaceId = new ObjectId();
+    const presidentialBinding = buildTerenaPresidentialMandate("2028-10-14");
+    await electionsCollection(db).insertOne({
+      _id: presidentialRaceId,
+      countryId: "TER",
+      electionType: "president",
+      state: "TER",
+      totalSeats: 1,
+      cycle: 1,
+      electionYear: 2028,
+      status: "completed",
+      terenaPresidentialMandate: presidentialBinding,
+      createdAt: now,
+      updatedAt: now,
+    });
+    const raceCandidates = nominees.map((npp) => ({
+      _id: new ObjectId(),
+      electionId: presidentialRaceId,
+      characterId: npp._id,
+      characterName: npp.name,
+      party: npp.party!,
+      nppId: npp._id,
+      isNPP: true,
+      status: "active" as const,
+      enteredAt: now,
+    }));
+    await electionCandidatesCollection(db).insertMany(raceCandidates);
+    await initElectionVoteTally(presidentialRaceId, raceCandidates, "TER", undefined, {
+      countingMethod: "pr_stv",
+    });
+    const candidateIds = raceCandidates.map((c) => c._id.toHexString());
+    // Authored ballot evidence exercises native counting, not nomination or voter accumulation.
+    await electionVoteTalliesCollection(db).updateOne(
+      { electionId: presidentialRaceId },
+      {
+        $set: {
+          totalVotes: { [candidateIds[0]]: 40, [candidateIds[1]]: 35, [candidateIds[2]]: 25 },
+          rankedBallots: [
+            { preferences: candidateIds, weight: 40 },
+            { preferences: [candidateIds[1], candidateIds[0], candidateIds[2]], weight: 35 },
+            { preferences: [candidateIds[2], candidateIds[1], candidateIds[0]], weight: 25 },
+          ],
+        },
+      }
+    );
+    const transitionPhase = COUNTRY_ELECTION_PHASES.TER![0];
+    assert.equal(transitionPhase.name, "terPresidentialTransition");
+    await assert.rejects(
+      withSessionDb(db, async (tx) => {
+        await processTerenaPresidentialTransition(tx, now, 49);
+        throw new Error("deliberate native presidential certification rollback");
+      }),
+      /deliberate native presidential certification rollback/
+    );
+    assert.equal(
+      (await electionVoteTalliesCollection(db).findOne({ electionId: presidentialRaceId }))!
+        .finalized,
+      false
+    );
+    assert.equal(
+      (await electionsCollection(db).findOne({ _id: presidentialRaceId }))!
+        .terenaPresidentialMandate!.certification,
+      undefined
+    );
+    assert.deepEqual(await transitionPhase.fn(now, 49), { certified: 1, assumed: 0 });
+    const certifiedRace = (await electionsCollection(db).findOne({ _id: presidentialRaceId }))!;
+    assert.equal(
+      certifiedRace.terenaPresidentialMandate!.certification!.winnerCandidateId,
+      candidateIds[1]
+    );
+    assert.equal(
+      (await electedOfficialsCollection(db).findOne({
+        countryId: "TER",
+        officeType: "president",
+      }))!.nppId!.toHexString(),
+      president.nppId!.toHexString()
+    );
+    assert.equal(
+      await electedOfficialsCollection(db).countDocuments({
+        countryId: "TER",
+        officeType: "terAssembly",
+        nppId: nominees[1]._id,
+      }),
+      1
+    );
+    const assumptionTurn = Math.ceil(terenaCivilDateTurn(presidentialBinding.assumptionDate, 2028));
+    assert.deepEqual(await transitionPhase.fn(now, assumptionTurn - 1), {
+      certified: 0,
+      assumed: 0,
+    });
+    const cabinetBeforeAssumption = JSON.stringify(
+      await cabinetMembersCollection(db).find({ countryId: "TER" }).sort({ _id: 1 }).toArray()
+    );
+    await assert.rejects(
+      withSessionDb(db, async (tx) => {
+        await processTerenaPresidentialTransition(tx, now, assumptionTurn);
+        throw new Error("deliberate native presidential assumption rollback");
+      }),
+      /deliberate native presidential assumption rollback/
+    );
+    assert.equal(
+      (await electedOfficialsCollection(db).findOne({
+        countryId: "TER",
+        officeType: "president",
+      }))!.nppId!.toHexString(),
+      president.nppId!.toHexString()
+    );
+    assert.equal(
+      JSON.stringify(
+        await cabinetMembersCollection(db).find({ countryId: "TER" }).sort({ _id: 1 }).toArray()
+      ),
+      cabinetBeforeAssumption
+    );
+    assert.equal(
+      (await nppsCollection(db).findOne({ _id: nominees[1]._id }))!.executiveTermsServed?.TER ?? 0,
+      0
+    );
+    assert.equal(
+      await electedOfficialsCollection(db).countDocuments({
+        countryId: "TER",
+        officeType: "terAssembly",
+        nppId: nominees[1]._id,
+      }),
+      1
+    );
+    const transitionStartedAt = performance.now();
+    const assumptionResults = await Promise.all([
+      transitionPhase.fn(now, assumptionTurn),
+      transitionPhase.fn(now, assumptionTurn),
+    ]);
+    assert.deepEqual(
+      assumptionResults.map((r) => (r as { assumed: number }).assumed).sort(),
+      [0, 1]
+    );
+    const presidentialAssumptionMs = performance.now() - transitionStartedAt;
+    const newPresident = (await electedOfficialsCollection(db).findOne({
+      countryId: "TER",
+      officeType: "president",
+    }))!;
+    assert.equal(newPresident.nppId!.toHexString(), nominees[1]._id.toHexString());
+    assert.equal(newPresident.termEnds!.toISOString().slice(0, 10), "2034-01-20");
+    assert.equal(
+      JSON.stringify(
+        await cabinetMembersCollection(db).find({ countryId: "TER" }).sort({ _id: 1 }).toArray()
+      ),
+      cabinetBeforeAssumption
+    );
+    assert.equal(
+      (await nppsCollection(db).findOne({ _id: nominees[1]._id }))!.executiveTermsServed!.TER,
+      1
+    );
+    assert.equal(
+      await electedOfficialsCollection(db).countDocuments({
+        countryId: "TER",
+        officeType: "terAssembly",
+        nppId: nominees[1]._id,
+      }),
+      0
+    );
+    assert.deepEqual(await transitionPhase.fn(now, assumptionTurn), { certified: 0, assumed: 0 });
+    assert.equal(
+      (await nppsCollection(db).findOne({ _id: nominees[1]._id }))!.executiveTermsServed!.TER,
+      1
+    );
+    assert.equal(
+      await electedOfficialsCollection(db).countDocuments({
+        countryId: "TER",
+        officeType: "vicePresident",
+      }),
+      0
+    );
+    assert.equal(
+      (await federalBudgetCollection(db).findOne({ _id: "TER" }))!.treasuryCashLocal,
+      50_000_000_000
+    );
     console.log(
       JSON.stringify({
         database,
@@ -449,6 +658,24 @@ async function main() {
         firstFullTurnAttempted: false,
         nativeSeedContractGaps: checkSeedContract("2028-default"),
         nativeElectionPhaseCount: COUNTRY_ELECTION_PHASES.TER?.length ?? 0,
+        presidentialTransition: {
+          nativeInitializedRankedTally: true,
+          authoredFixtureBallots: 100,
+          nativeVoterAccumulationDemonstrated: false,
+          ordinaryNominationDemonstrated: false,
+          incumbentPreservedBeforeAssumption: true,
+          assumptionDate: presidentialBinding.assumptionDate,
+          firstProcessingTurnOnOrAfterAssumption: assumptionTurn,
+          contractualTermEnd: "2034-01-20",
+          nativeExecutiveSeating: true,
+          cabinetContinuity: "other native appointments retained unchanged",
+          nativeIncompatibleOfficeVacatedAtAssumption: true,
+          certificationRollback: "passed",
+          concurrentAssumptionAttempts: 2,
+          rollback: "passed",
+          replay: "passed",
+          presidentialAssumptionMs,
+        },
         nativeSuccessionHost:
           "missing TER civil-calendar rule; generic turn deadlines are incompatible",
         population: 72_000_000,

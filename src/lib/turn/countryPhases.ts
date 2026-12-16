@@ -125,6 +125,7 @@ import { getDb } from "@/lib/mongodb";
 import { getGameStatePreset } from "@/lib/db/collections/gameState";
 import { JP_ELECTIONS } from "@/lib/countries/jp/elections";
 import { CA_ELECTIONS } from "@/lib/countries/ca/elections";
+import { TER_ELECTIONS } from "@/lib/countries/ter/elections";
 import { QC_ELECTIONS } from "@/lib/countries/qc/elections";
 import { AB_ELECTIONS } from "@/lib/countries/ab/elections";
 import { RTX_ELECTIONS } from "@/lib/countries/rtx/elections";
@@ -377,6 +378,7 @@ export interface CountryElectionPhaseEntry {
 }
 
 export const COUNTRY_ELECTION_PHASES: Partial<Record<CountryId, CountryElectionPhaseEntry[]>> = {
+  TER: TER_ELECTIONS.electionPhases,
   UK: [
     { name: "ukElections", fn: ensureUKElections },
     { name: "ukRegionalCouncilElections", fn: ensureUKRegionalCouncilElections },

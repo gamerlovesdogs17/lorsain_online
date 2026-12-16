@@ -56,6 +56,7 @@ import {
   applyGeneralElectionAftermath,
 } from "./generalResolutionAftermath";
 import { loadGeneralElectionCandidates } from "./generalResolutionCandidates";
+import { mustUseTerenaPresidentialLifecycle } from "@/lib/countries/ter/rules/presidentialElection";
 import { selectGeneralElectionWinners } from "./generalResolutionWinners";
 import { countryHasFeature } from "@/lib/countries/rules/countryFeatures";
 import { charactersCollection } from "@/lib/db/repositories/characters";
@@ -83,6 +84,7 @@ export async function resolveOneGeneralElection(
   devolutionBonusContext?: FirstMinisterBonusContext | null
 ): Promise<OneElectionResult> {
   if (
+    mustUseTerenaPresidentialLifecycle(election) ||
     isNativeRussianAssemblyElection(election) ||
     isHu1991AssemblyCampaign(election) ||
     isBgFoundingCampaign(election)

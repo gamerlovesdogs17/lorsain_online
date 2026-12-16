@@ -3,7 +3,7 @@ import type { ElectionCandidate } from "@/lib/db/types/election";
 import type { ElectionVoteTally, PrimaryResults } from "@/lib/db/types/voteTally";
 import { ObjectId } from "mongodb";
 
-import { countryHasFeature } from "@/lib/countries/rules/countryFeatures";
+import { supportsNativeRankedBallots } from "@/lib/elections/rules/rankedElection";
 
 import { electionsCollection } from "@/lib/db/repositories/elections";
 
@@ -60,11 +60,8 @@ export async function initElectionVoteTally(
     )
       throw new Error("Cannot reinitialize a PR-STV tally after ballots were cast");
     const election = await electionsCollection(db).findOne({ _id: electionId });
-    if (
-      !countryHasFeature("ieElections", election?.countryId) ||
-      !["dail", "localCouncil"].includes(election.electionType)
-    )
-      throw new Error("Ranked PR-STV is supported only for Irish Dail and local council races");
+    if (!supportsNativeRankedBallots(election))
+      throw new Error("Ranked ballots require an authored native election path");
   }
 
   const doc: ElectionVoteTally = {

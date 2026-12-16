@@ -83,6 +83,7 @@ import { type CrisisBlameShift } from "./crisisBlame";
 import { buildCurrentRegistrationBaseline } from "./electionFormulaFactors";
 
 import { validateRankedBallots } from "@/lib/elections/rules/prStv";
+import { supportsNativeRankedBallots } from "@/lib/elections/rules/rankedElection";
 import { countryHasFeature } from "@/lib/countries/rules/countryFeatures";
 import { gameStateCollection } from "@/lib/db/repositories/gameState";
 import { statesCollection } from "@/lib/db/repositories/states";
@@ -197,11 +198,8 @@ async function prepareAccumulateVoteTurn(
   // increments, and identical rankings merge by adding weights.
   const isPrStv = tally.countingMethod === "pr_stv";
   if (isPrStv) {
-    if (
-      !countryHasFeature("ieElections", election.countryId) ||
-      !["dail", "localCouncil"].includes(election.electionType)
-    )
-      throw new Error("Ranked PR-STV is supported only for Irish Dail and local council races");
+    if (!supportsNativeRankedBallots(election))
+      throw new Error("Ranked ballots require an authored native election path");
     validateRankedBallots(tally.rankedBallots, tally.totalVotes);
   }
 
