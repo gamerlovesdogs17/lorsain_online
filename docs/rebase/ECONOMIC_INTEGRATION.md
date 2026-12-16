@@ -1,5 +1,16 @@
 # Native Terena economic integration
 
+## Current checkpoint: constitutional source integration and native institutional fixtures
+
+This section supersedes historical checkpoints below. Starting remote: `cb412423f9fa53805e6bcd26018e926d39d4e77a`. Implementation published and independently verified at `37bb932dce7317c5d3df0f9d7da00d0ae96ff6b1` on `rebase/ahd-integration`. Local Git metadata remains historical; no reset, recovery archive or force push was used. Issue #3 and R2-R6 remain open. The 2028 preset remains unshipped and ordinary Terena admission closed.
+
+Native seedTER now optionally consumes canonical political population alongside existing financial, demographic, labor, corporate and production stages, and derives TER national metrics with the existing native national aggregation. The new national policy scope identifier is ter_national; regional employment validation excludes this aggregate to prevent double counting. Draft monetary scope explicitly contains TER and does not alter the shipping 2027 scope.
+
+The institutional fixture reconciled 72m population, 31,715,374 employment, 67 explicit starter jobs, 3.24tn TRN annual GDP, nine companies, 64 sovereign instruments and 50bn treasury. Legislative enactment changed native central-bank independence while preserving the aggregate fiscal baseline. No grant, debt, treasury, company or job was duplicated. No new ministry appropriations or aggregate business-credit books were posted.
+
+The twelve-period recurring producer regression passed without a new economic recalibration. National aggregation retains native weighting conventions; its regional weighted unemployment indicator is not asserted identical to the national labor-force ratio. Macro wage versus plant payroll, contracting household demand and 700bn background-business credit remain unresolved and must not be hidden behind passing institutional tests.
+
+---
 ## Current native staffing and recurring-market integration
 
 Country-owned `openingProducer.ts` calls native physical preparation for both fresh staffing and isolated runtime verification. `seedCorporations` now transfers the 67 supported crews into explicit jobs, preserving national employment and all grant/ownership/charter accounting. Original candidate enterprise employment remains recoverable; previously seeded worlds are preserved rather than silently resized.

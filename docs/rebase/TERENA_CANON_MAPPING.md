@@ -25,7 +25,8 @@ Country folder: `src/lib/countries/ter/` (canon JSON under `data/`). `CountryId`
 | Priority bills         | 3 / year                                              | executive desk rules (R3)                                                                                                   |
 | Assembly               | 420 seats, 4y, STV, 48 constituencies                 | unicameral `legislature.lowerChamber`; STV ≈ IE-style multi-seat PR path                                                    |
 | Absolute majority      | 211                                                   | coalition / confidence thresholds                                                                                           |
-| Assumption             | June 1                                                | calendar / term clocks                                                                                                      |
+| Assembly assumption    | June 1                                                | calendar / term clocks                                                                                                      |
+| Presidential assumption | January 20 following the October election | Country-owned constitutional calendar; independent Assembly mandate |
 | Effective constitution | 1971-07-01                                            | history / institutions metadata                                                                                             |
 
 ## Parties (canonical)

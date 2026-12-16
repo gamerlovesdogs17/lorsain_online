@@ -1,5 +1,14 @@
 # Lorsain 2.0 — AHD Foundation Rebase (master plan)
 
+## Current checkpoint: constitutional source integration and native institutional fixtures
+
+This section supersedes historical checkpoints below. Starting remote: `cb412423f9fa53805e6bcd26018e926d39d4e77a`. Implementation published and independently verified at `37bb932dce7317c5d3df0f9d7da00d0ae96ff6b1` on `rebase/ahd-integration`. Local Git metadata remains historical; no reset, recovery archive or force push was used. Issue #3 and R2-R6 remain open. The 2028 preset remains unshipped and ordinary Terena admission closed.
+
+The current breakthrough is native political/economic coexistence and an ordinary legislative lifecycle with real persisted consequences. Retain AHD by default; modify only for canonical rules. Implementation priority now moves to constitutional transition/succession hosts and appropriations, then the missing native full-world dependency graph. Calendar helpers, opening offices and subsystem receipts must not be promoted into full-world or player acceptance.
+
+Prepared: acting-successor selection and exact constitutional calendar calculations. Integrated: opening Speaker/term records, native ordinary bill lifecycle and read-model thresholds, NPC presidential authority, draft monetary scope and derived national metrics. Persisted subsystem evidence: combined initialization/replay/rollback and legislative consequences. Not demonstrated: complete-world bootstrap, complete native Terena turns, ordinary character creation or ministry appropriation consumption. The draft and player gate stay closed.
+
+---
 ## Philosophy
 
 **Retain by default, modify by necessity.**

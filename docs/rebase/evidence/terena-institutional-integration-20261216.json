@@ -1,0 +1,125 @@
+{
+  "sourceRevision": "37bb932dce7317c5d3df0f9d7da00d0ae96ff6b1",
+  "startingRevision": "cb412423f9fa53805e6bcd26018e926d39d4e77a",
+  "fixture": {
+    "database": "lorsain-2-test-terena-institutions-20261216-a4",
+    "cleanOpeningCoexistence": true,
+    "fullWorldBootstrap": false,
+    "completeNativeTurns": 0,
+    "population": 72000000,
+    "nationalEmployed": 31715374,
+    "nativeSiteJobs": 67,
+    "canonicalPoliticians": 530,
+    "independentBusinessNpcs": 9,
+    "assemblyMandates": 420,
+    "speakerRetainsMandate": true,
+    "presidencyAssumption": "2029-01-20",
+    "assemblyAssumption": "2030-06-01",
+    "monetaryScope": [
+      "TER"
+    ],
+    "fxLocalPerAnchor": 2,
+    "nativeNationalReadModel": {
+      "_id": "ter_national",
+      "countryId": "TER",
+      "economic": {
+        "costOfLiving": {
+          "value": 100
+        },
+        "gdpGrowth": {
+          "value": 0.8
+        },
+        "laborParticipation": {
+          "value": 74
+        },
+        "medianIncome": {
+          "value": 63171.744
+        },
+        "povertyRate": {
+          "value": 18.367
+        },
+        "smallBusinessFormation": {
+          "value": 7.216
+        },
+        "unemploymentRate": {
+          "value": 7.818
+        }
+      },
+      "governance": {
+        "budgetBalance": {
+          "value": -3
+        },
+        "debtToGdp": {
+          "value": 65
+        }
+      },
+      "population": {
+        "dependencyRatio": {
+          "value": 0.552
+        },
+        "medianAge": {
+          "value": 39.518
+        },
+        "migrationRate": {
+          "value": -0.028
+        },
+        "populationGrowth": {
+          "value": 0.237
+        },
+        "sexRatio": {
+          "value": 49.999
+        },
+        "urbanizationRate": {
+          "value": 64.748
+        }
+      }
+    },
+    "rollback": "passed",
+    "nativePolicyRollback": "passed",
+    "changedStateReplay": "passed",
+    "unauthorizedNpcRejected": true,
+    "secondReturnRejected": true,
+    "override280": "enacted with persisted central-bank policy consequence",
+    "override279": "failed without consequence",
+    "externalRequestsDenied": [],
+    "ordinaryPlayerAdmission": "closed",
+    "fixturePolicyMutated": true
+  },
+  "verification": {
+    "focusedSourceTests": 153,
+    "focusedSourceFiles": 19,
+    "architectureTests": 304,
+    "architectureFiles": 31,
+    "typecheckPartitions": 5,
+    "standaloneFixtureTypecheck": "passed",
+    "sourceAuditBlocking": 0,
+    "sourceAuditWarnings": 71,
+    "productionBuild": "not completed; no unchanged OOM attempt repeated"
+  },
+  "buildImportSample": {
+    "kind": "isolated module-import allocation sample, not Webpack build profiling",
+    "module": "src/lib/turn/countryPhases.ts",
+    "milliseconds": 15081.1561,
+    "before": {
+      "rss": 85794816,
+      "heapTotal": 18952192,
+      "heapUsed": 10858472,
+      "external": 4968924,
+      "arrayBuffers": 1127303
+    },
+    "after": {
+      "rss": 471769088,
+      "heapTotal": 312373248,
+      "heapUsed": 223861184,
+      "external": 50936452,
+      "arrayBuffers": 47007330
+    },
+    "maximumRssKiB": 460716
+  },
+  "limitations": [
+    "Not a complete-world bootstrap",
+    "Zero complete native Terena turns",
+    "No ordinary player admission",
+    "Election execution, runtime succession, amendments, appropriations and full infrastructure host remain incomplete"
+  ]
+}

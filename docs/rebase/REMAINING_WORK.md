@@ -1,5 +1,20 @@
 # Current native economic continuation
 
+## Current checkpoint: constitutional source integration and native institutional fixtures
+
+This section supersedes historical checkpoints below. Starting remote: `cb412423f9fa53805e6bcd26018e926d39d4e77a`. Implementation published and independently verified at `37bb932dce7317c5d3df0f9d7da00d0ae96ff6b1` on `rebase/ahd-integration`. Local Git metadata remains historical; no reset, recovery archive or force push was used. Issue #3 and R2-R6 remain open. The 2028 preset remains unshipped and ordinary Terena admission closed.
+
+1. Connect the canonical RCV/STV election calendar to native nominations, ballots and institutional transitions. Calculation of dates and stored office term ends is integrated; actual election execution is not.
+2. Implement exact civil-day succession, interim authority, special-election deadlines, vacancies, court/recall/censure requirements. The pure acting-successor selector is prepared, not a functioning runtime succession host.
+3. Complete Speaker agenda actions, priority bills (three per year), separate constitutional amendments, and constitutional government/opposition responsibilities.
+4. Map spending purposes into legitimate ministry appropriations, legislative authorization and essential continuing supply. Existing budget and treasury are preserved; no arbitrary ministry allocations were made.
+5. Complete native resource, grid, transport, frozen-rate and processing-host contracts, legitimate background household income/demand and business-credit/deposit/equity counterparties. Preserve 67 starter jobs and national employment 31,715,374.
+6. Satisfy full 2028 preflight and ordinary character admission before shipping. Current seedTER integrates substantial native subsystems but is not a complete-world bootstrap; no complete Terena turns or ordinary player acceptance yet.
+7. Diagnose Webpack compilation memory with bounded build-specific evidence. The successful module-import sample is not a production build. Qualify persistent owned-process lifecycle and production-server resources separately.
+
+The approved exact-hash canonical provenance conflict is resolved: full architecture now passes 304 tests without raising the terminology baseline. Preserve original source bytes and hash guards.
+
+---
 ## Current remaining work after staffing and recurring-market verification
 
 The current HANDOFF supersedes earlier 12,250 explicit-job and no-retail-sales statements. Fresh native sites use 67 jobs; historical mutated fixtures remain unchanged.

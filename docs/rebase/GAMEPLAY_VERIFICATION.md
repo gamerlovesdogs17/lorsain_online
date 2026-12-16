@@ -1,5 +1,14 @@
 # Gameplay verification
 
+## Current checkpoint: constitutional source integration and native institutional fixtures
+
+This section supersedes historical checkpoints below. Starting remote: `cb412423f9fa53805e6bcd26018e926d39d4e77a`. Implementation published and independently verified at `37bb932dce7317c5d3df0f9d7da00d0ae96ff6b1` on `rebase/ahd-integration`. Local Git metadata remains historical; no reset, recovery archive or force push was used. Issue #3 and R2-R6 remain open. The 2028 preset remains unshipped and ordinary Terena admission closed.
+
+Native isolated institutional actions now have MongoDB evidence: the canonical president returns an ordinary bill once; the Assembly enacts it with 280 votes out of 420; 279 fails; successful enactment persists a native central-bank policy consequence. Unauthorized NPC actions and a second return reject. This uses fixture-authored legislative inputs, not an ordinary player journey.
+
+The canonical Speaker shares the existing political identity and retains an Assembly mandate. A Speaker record is not proof of agenda/election/priority-bill functionality. Constitutional amendments, succession, ordinary election transitions and appropriations remain incomplete. Browser inspection confirmed the country remains under development. No alternate character creator, direct-insert player acceptance, shipping switch or full-world turn was introduced. Preserve the paused turn-15 fallback and prior operating campus.
+
+---
 ## Current acceptance boundary after recurring-market verification
 
 A fresh isolated Terena subsystem persisted twelve successive native funded-market periods with no between-period cash/inventory replenishment. All nine companies received receipts; Varelia made genuine funded household/store sales. Initial staffing is now 67 native facility jobs with the rest of the 12,250-job enterprise proposal retained in background employment. National employment remains unchanged. Cash conservation and cash/inventory replay passed every period.

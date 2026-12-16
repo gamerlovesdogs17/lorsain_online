@@ -1,5 +1,22 @@
 # Lorsain 2.0 implementation handoff
 
+## Current checkpoint: constitutional source integration and native institutional fixtures
+
+This section supersedes historical checkpoints below. Starting remote: `cb412423f9fa53805e6bcd26018e926d39d4e77a`. Implementation published and independently verified at `37bb932dce7317c5d3df0f9d7da00d0ae96ff6b1` on `rebase/ahd-integration`. Local Git metadata remains historical; no reset, recovery archive or force push was used. Issue #3 and R2-R6 remain open. The 2028 preset remains unshipped and ordinary Terena admission closed.
+
+The native ordinary-bill lifecycle now registers TER's unicameral Assembly, presidential return and override. Both resolution and read models use the constitutional 420-seat denominator: 280 votes are required even when seats are vacant. Native NPC presidential action checks the seated president and fences authority transactionally; players retain the existing API. A second return is rejected. Constitutional amendments still require a distinct no-assent path.
+
+Canonical opening population now includes the Speaker using the existing person's identity and Assembly mandate: 530 political NPCs, nine independent business NPCs, 420 mandates, 422 office records including President and Speaker, and 12 Cabinet records. Pure calendar rules preserve October presidential voting with January 20 assumption, and May Assembly voting with June 1 assumption. Opening term ends are 2029-01-20 and 2030-06-01 respectively. Calendar calculation and office records do not implement election execution or runtime succession.
+
+Guarded seedTER can opt into canonical population alongside existing economic providers, then derives the national read model through native aggregation. Draft monetary scope contains TER only; 2027 remains separate. Fresh MongoDB coexistence, seed rollback, changed-state replay, native presidential veto, 280-vote enactment with persisted central-bank consequences and 279-vote rejection passed. These are isolated native subsystem fixtures, not a complete-world bootstrap or native turns.
+
+The stakeholder approved the exact two-file hash-guarded provenance classification proposed in issue #3 comment 7770537492. Original source bytes and terminology baseline remain unchanged; changed bytes block and copies/new paths remain scanned. Current full architecture: 304 passed. Focused source suite: 153 passed across 19 files; all five typecheck partitions and standalone fixture types passed. Source audit: zero blocking findings, 71 warnings. These suites overlap and their counts must not be summed.
+
+Next: implement constitutional election/transition and succession hosts, Speaker agenda and three-priority-bill limit, amendments, censure/court/vacancy behavior, appropriations and continuing supply; complete resource/grid/transport, background income and legitimate business-credit counterparties. No full turn, ordinary player journey, production build or production-server qualification is claimed.
+
+Final December 16 verification used fresh `lorsain-2-test-terena-institutions-20261216-a4` against the stakeholder-started local MongoDB. Combined seed rollback and native policy-consequence rollback both passed, followed by successful enactment/rejection and replay checks. No external request was attempted. See `evidence/terena-institutional-integration-20261216.json` for the sanitized receipt. Existing QA data was not reset or advanced.
+
+---
 ## Current checkpoint: staffing reconciliation and twelve recurring settlements
 
 Starting verified remote: `c461aaa8278da985b3d051acc7e0592f4bff8205`. Implementation published and independently verified at `aa0977ee7c50cc821a48e23a7822e68c8322a480` on `rebase/ahd-integration`. Local Git metadata remains the historical `3d94668`; source contents and byte-verified connector publication are authoritative. No recovery archive, reset or force push was used.

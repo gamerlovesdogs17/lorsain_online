@@ -1,5 +1,18 @@
 # Prepared issue #3 progress update
 
+## Current checkpoint: constitutional source integration and native institutional fixtures
+
+This section supersedes historical checkpoints below. Starting remote: `cb412423f9fa53805e6bcd26018e926d39d4e77a`. Implementation published and independently verified at `37bb932dce7317c5d3df0f9d7da00d0ae96ff6b1` on `rebase/ahd-integration`. Local Git metadata remains historical; no reset, recovery archive or force push was used. Issue #3 and R2-R6 remain open. The 2028 preset remains unshipped and ordinary Terena admission closed.
+
+Implementation published at `37bb932dce7317c5d3df0f9d7da00d0ae96ff6b1`; issue #3 remains open. Native TER ordinary legislation, constitutional date calculations, Speaker office, guarded combined political/economic seed integration, national read model and draft-only monetary scope are implemented. Real isolated MongoDB evidence covers coexistence, seed rollback, changed-state replay, presidential authority/return rules and 280-vote policy enactment versus 279 failure.
+
+Stakeholder approval explicitly covers only the exact two-file SHA-256 provenance exception proposed in comment 7770537492. Approval/progress recorded in comment 7770814576. Original source bytes and terminology baseline are unchanged. Full architecture now passes 304 tests. Focused source suite passes 153 tests; all five typecheck partitions and fixture types pass.
+
+No issue closure, full-world acceptance, complete Terena turn, ordinary player admission, appropriation activation, completed business-credit books or production build is claimed. Next scope: constitutional election/transition/succession hosts, agenda/amendments/appropriations, then remaining native world infrastructure and processing contracts.
+
+Final December 16 verification used fresh `lorsain-2-test-terena-institutions-20261216-a4` against the stakeholder-started local MongoDB. Combined seed rollback and native policy-consequence rollback both passed, followed by successful enactment/rejection and replay checks. No external request was attempted. See `evidence/terena-institutional-integration-20261216.json` for the sanitized receipt. Existing QA data was not reset or advanced.
+
+---
 ## Current stabilization progress update
 
 Progress posted to [issue #3](https://github.com/gamerlovesdogs17/lorsain_online/issues/3#issuecomment-7753625728). Implementation commit `aa0977ee7c50cc821a48e23a7822e68c8322a480`, based on `c461aaa8278da985b3d051acc7e0592f4bff8205`. Preserve the issue open.

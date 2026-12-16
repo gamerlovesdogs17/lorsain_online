@@ -1,5 +1,24 @@
 # Isolated runtime verification
 
+## Current checkpoint: constitutional source integration and native institutional fixtures
+
+This section supersedes historical checkpoints below. Starting remote: `cb412423f9fa53805e6bcd26018e926d39d4e77a`. Implementation published and independently verified at `37bb932dce7317c5d3df0f9d7da00d0ae96ff6b1` on `rebase/ahd-integration`. Local Git metadata remains historical; no reset, recovery archive or force push was used. Issue #3 and R2-R6 remain open. The 2028 preset remains unshipped and ordinary Terena admission closed.
+
+Fresh isolated fixture `lorsain-2-test-terena-institutions-20261215-a3` persisted native population, labor, financial, corporate and institutional records together: 21 regions, 72 million people, 31,715,374 employed, 67 explicit site jobs, 539 NPCs, 420 mandates, President/Speaker, 12 Cabinet records, nine companies, 64 sovereign instruments and 50bn TRN opening treasury. The native national read model and draft TER-only monetary scope were verified. This is integrated subsystem coexistence, not complete-world initialization.
+
+The fixture verified combined seed transaction rollback, changed political-state replay, unauthorized NPC rejection, once-only presidential return, native 280/420 override enactment with a persisted central-bank independence consequence, 279-vote failure and consequence replay. Institutional fixture clock inputs were advanced only within its paused isolated target; zero complete native turns were executed. Fixtures contain deliberate mutations and are not playable opening worlds.
+
+The existing recurring-market verifier also passed twelve subsystem periods in fresh `lorsain-2-test-terena-recurring-institutions-20261215-a1`. This is regression evidence, not a new household-demand equilibrium or wage reconciliation.
+
+Current source verification: 153 focused tests/19 files; all five typecheck partitions; standalone fixture typecheck; 304 architecture tests/31 files; source audit zero blocking findings and 71 warnings. Historical 300/one architecture results below are superseded. Browser inspection of the native Terena legislature route confirmed the development/admission gate, not usable institutional gameplay.
+
+A bounded 1GiB import allocation sample of countryPhases completed in 15.08s with 223,861,184 bytes used heap and 471,769,088 bytes RSS. Loader/source-map/transform allocations appeared in the sample. This is not Webpack heap profiling and does not establish the cause of prior compilation OOMs. No unchanged production build was repeated; no production runtime resource qualification exists.
+
+Agent-started services reported Ready and HTTP 200, then became unreachable after the launcher command ended with no normal shutdown logged. Persistent normal-Windows service use is being verified separately. No existing database was reset or QA turn advanced. Complete owned-process restart/recovery/shutdown evidence remains outstanding.
+
+Final December 16 verification used fresh `lorsain-2-test-terena-institutions-20261216-a4` against the stakeholder-started local MongoDB. Combined seed rollback and native policy-consequence rollback both passed, followed by successful enactment/rejection and replay checks. No external request was attempted. See `evidence/terena-institutional-integration-20261216.json` for the sanitized receipt. Existing QA data was not reset or advanced.
+
+---
 ## Current stabilization runtime evidence
 
 Starting verified remote: `c461aaa8278da985b3d051acc7e0592f4bff8205`. Implementation published and independently verified at `aa0977ee7c50cc821a48e23a7822e68c8322a480` on `rebase/ahd-integration`. Local Git metadata remains the historical `3d94668`; source contents and byte-verified connector publication are authoritative. No recovery archive, reset or force push was used.
