@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 import assert from "node:assert/strict";
 import { MongoClient, ObjectId, type Db } from "mongodb";
 import { localMongoTarget, assertLocalReplicaPrimary } from "./check-local-runtime.mjs";
+import { validateRankedBallots } from "../../src/lib/elections/rules/prStv";
 
 async function main() {
   const [arg, ...extra] = process.argv.slice(2);
@@ -123,13 +124,45 @@ async function main() {
       cabinetMembersCollection(db),
     ])
       assert.equal(await collection.countDocuments(), 0);
+    for (const name of ["stateDemographics", "demographicDefaults"])
+      assert.equal(await db.collection(name).countDocuments(), 0);
     await seedTER(db, false, console.log, "2028-default", options);
+    const { getWorldEntityPresetManifest } =
+      await import("../../src/lib/world/worldEntityManifest");
+    const {
+      assessCountryReadiness,
+      assertCanOpenCountryToPlayers,
+      assertCanEnableCountryEconomyPreview,
+    } = await import("../../src/lib/world/countryReadinessContract");
+    const { resolveCampaignGdpBaseline } =
+      await import("../../src/lib/campaigns/rules/gdpBaseline");
+    const draftManifest = getWorldEntityPresetManifest("2028-default");
+    assert.deepEqual(
+      draftManifest.entries.map((row) => row.entityId),
+      ["TER"]
+    );
+    assert.equal(draftManifest.developmentQualification?.status, "draft");
+    assert.equal(assessCountryReadiness("TER", "2028-default").autonomous, "blocked");
+    assert.throws(() => assertCanOpenCountryToPlayers("TER", "2028-default"));
+    assert.throws(() => assertCanEnableCountryEconomyPreview("TER", "2028-default"));
+    assert.equal(resolveCampaignGdpBaseline("TER", "2028-default").baseline, 45_000);
+    assert.throws(() => resolveCampaignGdpBaseline("TER", "2027-default"));
+    assert.equal(await db.collection("stateDemographics").countDocuments({ countryId: "TER" }), 21);
+    assert.equal(
+      await db.collection("demographicDefaults").countDocuments({ countryId: "TER" }),
+      21
+    );
     const regions = await statesCollection(db).find({ countryId: "TER" }).toArray();
     const macro = await macroMetricsCollection(db)
       .find({ countryId: "TER", _id: { $ne: "ter_national" } })
       .toArray();
     const national = await macroMetricsCollection(db).findOne({ _id: "ter_national" });
     assert.equal(regions.length, 21);
+    const nativeAgeEligiblePopulation = regions.reduce(
+      (total, row) => total + (row.votingEligiblePopulation ?? 0),
+      0
+    );
+    assert(nativeAgeEligiblePopulation > 46_459_241 && nativeAgeEligiblePopulation < 72_000_000);
     assert.equal(macro.length, 21);
     assert.ok(national);
     assert.equal(
@@ -500,6 +533,81 @@ async function main() {
       status: "active" as const,
       enteredAt: now,
     }));
+    const { accumulateGeneralElectionVotes } = await import("../../src/lib/turn/primaryResolution");
+    const nativeRaceId = new ObjectId();
+    const nativeCandidates = raceCandidates.map((candidate) => ({
+      ...candidate,
+      _id: new ObjectId(),
+      electionId: nativeRaceId,
+    }));
+    await electionsCollection(db).insertOne({
+      _id: nativeRaceId,
+      countryId: "TER",
+      electionType: "president",
+      state: "TER",
+      totalSeats: 1,
+      cycle: 1,
+      electionYear: 2028,
+      status: "active",
+      terenaPresidentialMandate: presidentialBinding,
+      startTurn: 36,
+      primaryEndTurn: 36,
+      endTurn: 40,
+      startTime: now,
+      primaryEndTime: now,
+      endTime: new Date(now.getTime() + 4 * 3_600_000),
+      createdAt: now,
+      updatedAt: now,
+    });
+    await electionCandidatesCollection(db).insertMany(nativeCandidates);
+    await initElectionVoteTally(nativeRaceId, nativeCandidates, "TER");
+    assert.equal(
+      (await electionVoteTalliesCollection(db).findOne({ electionId: nativeRaceId }))!
+        .countingMethod,
+      "pr_stv"
+    );
+    const nativeScope = { electionIds: [nativeRaceId] };
+    const firstAccumulationStarted = performance.now();
+    await accumulateGeneralElectionVotes(now, 37, nativeScope);
+    const firstAccumulationMs = performance.now() - firstAccumulationStarted;
+    const firstNativeTally = (await electionVoteTalliesCollection(db).findOne({
+      electionId: nativeRaceId,
+    }))!;
+    validateRankedBallots(firstNativeTally.rankedBallots, firstNativeTally.totalVotes);
+    const firstNativeVotes = Object.values(firstNativeTally.totalVotes).reduce((a, b) => a + b, 0);
+    assert(firstNativeVotes > 0, "Native regional census must produce real ranked ballots");
+    await accumulateGeneralElectionVotes(now, 37, nativeScope);
+    assert.deepEqual(
+      (await electionVoteTalliesCollection(db).findOne({ electionId: nativeRaceId }))!.totalVotes,
+      firstNativeTally.totalVotes
+    );
+    const secondAccumulationStarted = performance.now();
+    await accumulateGeneralElectionVotes(now, 38, nativeScope);
+    const secondAccumulationMs = performance.now() - secondAccumulationStarted;
+    const secondNativeTally = (await electionVoteTalliesCollection(db).findOne({
+      electionId: nativeRaceId,
+    }))!;
+    validateRankedBallots(secondNativeTally.rankedBallots, secondNativeTally.totalVotes);
+    const secondNativeVotes = Object.values(secondNativeTally.totalVotes).reduce(
+      (a, b) => a + b,
+      0
+    );
+    assert(secondNativeVotes > firstNativeVotes);
+    const nativeElectionVoteAccumulation = {
+      nativeHost: "accumulateGeneralElectionVotes",
+      regionalCensusRecords: await db
+        .collection("stateDemographics")
+        .countDocuments({ countryId: "TER" }),
+      periods: [37, 38],
+      firstPeriodVotes: firstNativeVotes,
+      secondPeriodCumulativeVotes: secondNativeVotes,
+      nativeAgeEligiblePopulation,
+      firstAccumulationMs,
+      secondAccumulationMs,
+      weightedRankings: secondNativeTally.rankedBallots!.length,
+      samePeriodReplay: "passed",
+      ordinaryNominationDemonstrated: false,
+    };
     await electionCandidatesCollection(db).insertMany(raceCandidates);
     await initElectionVoteTally(presidentialRaceId, raceCandidates, "TER", undefined, {
       countingMethod: "pr_stv",
@@ -658,6 +766,13 @@ async function main() {
         firstFullTurnAttempted: false,
         nativeSeedContractGaps: checkSeedContract("2028-default"),
         nativeElectionPhaseCount: COUNTRY_ELECTION_PHASES.TER?.length ?? 0,
+        nativeDraftWorldManifest: {
+          entities: draftManifest.entries.map((row) => row.entityId),
+          qualification: draftManifest.developmentQualification,
+          autonomousAndPlayerGates: "blocked",
+          campaignGdpPerCapitaTrn: 45_000,
+        },
+        nativeElectionVoteAccumulation,
         presidentialTransition: {
           nativeInitializedRankedTally: true,
           authoredFixtureBallots: 100,

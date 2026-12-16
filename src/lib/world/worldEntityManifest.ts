@@ -44,12 +44,17 @@ import {
 import { isShippingPreset, tierFor } from "./eraRoster";
 import { expandManifestWithBackgroundCountries } from "./backgroundCountryRoster";
 import { COUNTRY_REGIONS, COUNTRY_UN_MEMBER_SINCE } from "./countryWorldFacts";
+import { TER_DRAFT_WORLD_ENTRY, TER_DRAFT_WORLD_BLOCKERS } from "@/lib/countries/ter/draftWorld";
 
 export { COUNTRY_REGIONS, COUNTRY_UN_MEMBER_SINCE } from "./countryWorldFacts";
 
 export interface WorldEntityPresetManifest {
   presetId: string;
   entries: readonly WorldEntityManifestEntry[];
+  developmentQualification?: {
+    status: "draft";
+    blockers: readonly string[];
+  };
 }
 
 const PLANNED_ECONOMIES = new Set<CountryId>([
@@ -1015,8 +1020,17 @@ export const WORLD_ENTITY_MANIFESTS: Readonly<Record<string, WorldEntityPresetMa
     ),
   });
 
+export const DEVELOPMENT_WORLD_ENTITY_MANIFESTS: Readonly<
+  Record<string, WorldEntityPresetManifest>
+> = Object.freeze({
+  [TER_DRAFT_WORLD_ENTRY.presetId]: {
+    ...defineWorldEntityPresetManifest(TER_DRAFT_WORLD_ENTRY.presetId, [TER_DRAFT_WORLD_ENTRY]),
+    developmentQualification: { status: "draft", blockers: TER_DRAFT_WORLD_BLOCKERS },
+  },
+});
+
 export function getWorldEntityPresetManifest(presetId: string): WorldEntityPresetManifest {
-  const manifest = WORLD_ENTITY_MANIFESTS[presetId];
+  const manifest = WORLD_ENTITY_MANIFESTS[presetId] ?? DEVELOPMENT_WORLD_ENTITY_MANIFESTS[presetId];
   if (!manifest) {
     throw new Error(
       `No world entity manifest exists for preset ${presetId}; refusing to use another era.`

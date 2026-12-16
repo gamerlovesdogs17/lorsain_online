@@ -44,6 +44,7 @@ import { eraForPreset } from "@/lib/seeds/presetSelector";
 import { DEFAULT_SEED_PRESET } from "@/lib/constants/seedPreset";
 import { aggregateNationalGdp } from "@/lib/utils/nationalGdp";
 import { GDP_DENOMINATION_1953 } from "@/lib/seeds/reference/gdpDenomination";
+import { terenaCampaignGdpBaseline } from "@/lib/countries/ter/rules/campaignGdp";
 
 export type GdpBaselineUnit = "local" | "usd";
 
@@ -64,11 +65,23 @@ export interface GdpBaselineResolution {
   /** National GDP per capita in the same unit as the era's `State.gdp`. */
   baseline: number;
   /** Era family the preset resolved to (e.g. "1953-default" -> "1953"). */
-  era: EraId;
+  era: EraId | "2028";
   /** Preset id of the region bundle the value was derived from. */
   bundlePreset: string;
   /** Denomination of `baseline`: "usd" only for USD-anchored 1953 seeds. */
   unit: GdpBaselineUnit;
+}
+
+const CALENDAR_GDP_BASELINES: Readonly<
+  Record<string, (preset?: string) => GdpBaselineResolution | undefined>
+> = {
+  TER: terenaCampaignGdpBaseline,
+};
+
+function resolveCalendarGdpBaseline(countryId: string, preset?: string) {
+  return Object.hasOwn(CALENDAR_GDP_BASELINES, countryId)
+    ? CALENDAR_GDP_BASELINES[countryId](preset)
+    : undefined;
 }
 
 /**
@@ -338,6 +351,8 @@ export function resolveCampaignGdpBaseline(
   // modern era; runtime money paths pass the world's gameState.preset.
   preset?: string
 ): GdpBaselineResolution {
+  const calendarBaseline = resolveCalendarGdpBaseline(countryId, preset);
+  if (calendarBaseline) return calendarBaseline;
   const eraPreset = preset ?? DEFAULT_SEED_PRESET;
   // Own-property lookup, not `[countryId]`: a country id that collides with an
   // Object.prototype key ("constructor", "toString", "valueOf", "__proto__")
@@ -375,8 +390,12 @@ export function gdpBaselinePerCapita(countryId: string, preset?: string): number
  * keys, which would make this disagree with `resolveCampaignGdpBaseline` for
  * exactly the ids that resolver refuses.
  */
-export function hasGdpBaseline(countryId: string): boolean {
-  return Object.hasOwn(GDP_BASELINE_TABLE, countryId);
+export function hasGdpBaseline(countryId: string, preset?: string): boolean {
+  return (
+    Object.hasOwn(GDP_BASELINE_TABLE, countryId) ||
+    (Object.hasOwn(CALENDAR_GDP_BASELINES, countryId) &&
+      (preset === undefined || resolveCalendarGdpBaseline(countryId, preset) != null))
+  );
 }
 
 /** Read-only view of the table for tests and diagnostics. */
@@ -453,7 +472,7 @@ export function eraGdpPerCapitaIndex(
 ): Map<string, number> {
   const index = new Map<string, number>();
   for (const countryId of countryIds) {
-    if (index.has(countryId) || !hasGdpBaseline(countryId)) continue;
+    if (index.has(countryId) || !hasGdpBaseline(countryId, preset ?? DEFAULT_SEED_PRESET)) continue;
     const baseline = gdpBaselinePerCapita(countryId, preset);
     if (Number.isFinite(baseline) && baseline > 0) index.set(countryId, baseline);
   }

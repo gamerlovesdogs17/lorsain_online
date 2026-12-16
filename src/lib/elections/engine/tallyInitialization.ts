@@ -4,6 +4,10 @@ import type { ElectionVoteTally, PrimaryResults } from "@/lib/db/types/voteTally
 import { ObjectId } from "mongodb";
 
 import { supportsNativeRankedBallots } from "@/lib/elections/rules/rankedElection";
+import {
+  isTerenaRankedPresidentialElection,
+  mustUseTerenaPresidentialLifecycle,
+} from "@/lib/countries/ter/rules/presidentialElection";
 
 import { electionsCollection } from "@/lib/db/repositories/elections";
 
@@ -50,7 +54,17 @@ export async function initElectionVoteTally(
       },
     }
   );
-  const countingMethod = options?.countingMethod ?? existing?.countingMethod;
+  const election = await electionsCollection(db).findOne({ _id: electionId });
+  if (
+    election &&
+    mustUseTerenaPresidentialLifecycle(election) &&
+    !isTerenaRankedPresidentialElection(election)
+  )
+    throw new Error("Terena presidential tally requires a complete authored regular mandate");
+  const countingMethod =
+    options?.countingMethod ??
+    existing?.countingMethod ??
+    (isTerenaRankedPresidentialElection(election) ? "pr_stv" : undefined);
   if (countingMethod === "pr_stv") {
     if (
       existing?.finalized ||
@@ -59,7 +73,6 @@ export async function initElectionVoteTally(
       Object.values(existing?.totalVotes ?? {}).some((votes) => votes > 0)
     )
       throw new Error("Cannot reinitialize a PR-STV tally after ballots were cast");
-    const election = await electionsCollection(db).findOne({ _id: electionId });
     if (!supportsNativeRankedBallots(election))
       throw new Error("Ranked ballots require an authored native election path");
   }

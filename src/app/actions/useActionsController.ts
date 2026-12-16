@@ -25,6 +25,7 @@ import { formatCurrencyFaceAmount } from "@/lib/currency/formatCurrencyFaceAmoun
 import { campaignAnchorToLocal } from "@/lib/campaigns/rules/currency";
 import { adPurchaseCost } from "@/lib/campaignTargeting/rules";
 import { hasGdpBaseline } from "@/lib/campaigns/rules/gdpBaseline";
+import { DEFAULT_SEED_PRESET } from "@/lib/constants/seedPreset";
 import { getActionArtEra, getActionImage } from "@/lib/images/actionImages";
 import { apiErrorText } from "@/lib/errors/catalog";
 import type { CampaignActionPrices } from "@/lib/actions/campaignActionPrices";
@@ -391,7 +392,9 @@ export function useActionsController({
     // can only be priced against the live national figure. Until world flags
     // load it is absent, and quoting would throw from the era table, so hold
     // the quote the same way as while home-state data is still loading.
-    const canPriceHome = liveNationalGdpPerCapita !== undefined || hasGdpBaseline(homeCountryId);
+    const canPriceHome =
+      liveNationalGdpPerCapita !== undefined ||
+      hasGdpBaseline(homeCountryId, worldFlags.preset ?? DEFAULT_SEED_PRESET);
     const quoteTarget =
       homeState && canPriceHome
         ? {

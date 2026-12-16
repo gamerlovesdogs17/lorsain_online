@@ -34,6 +34,7 @@ import { getAbModel } from "@/lib/countries/ab/layer1Model";
 import { getRtxModel } from "@/lib/countries/rtx/layer1Model";
 import { getRcaModel } from "@/lib/countries/rca/layer1Model";
 import { getNenModel } from "@/lib/countries/nen/layer1Model";
+import { getTerModelForYear } from "@/lib/countries/ter/layer1Model";
 import { getSuccessor1991Model, type Successor1991CountryId } from "./successor1991";
 
 export { buildModelRegionDemographics } from "./derive";
@@ -75,6 +76,20 @@ const LAYER1_MODEL_BUILDERS: Record<string, (era: EraId) => CountryLayer1Model |
   RCA: getRcaModel,
   NEN: getNenModel,
 };
+
+const CALENDAR_MODEL_BUILDERS: Record<string, (year: number) => CountryLayer1Model | null> = {
+  TER: getTerModelForYear,
+};
+
+/** Independently authored fictional calendars do not borrow a historical era's census. */
+export function getCountryCalendarLayer1Model(
+  countryId: string,
+  year: number
+): CountryLayer1Model | null {
+  return Object.hasOwn(CALENDAR_MODEL_BUILDERS, countryId)
+    ? CALENDAR_MODEL_BUILDERS[countryId](year)
+    : null;
+}
 
 /**
  * Resolve a country's historically-grounded Layer-1 model for an era, or null

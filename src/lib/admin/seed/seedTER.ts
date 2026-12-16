@@ -40,6 +40,8 @@ export async function seedTER(
   await seedTERRegions(db, reset, log);
   const { seedTerenaPopulation } = await import("@/lib/countries/ter/seedPopulation");
   await seedTerenaPopulation(db, new Date());
+  const { seedTerenaElectorate } = await import("@/lib/countries/ter/seedElectorate");
+  await seedTerenaElectorate(db, new Date());
   await seedTERParties(db, log, preset);
   await seedTerenaEconomy(db, new Date());
   if (options.sovereignDebt) {

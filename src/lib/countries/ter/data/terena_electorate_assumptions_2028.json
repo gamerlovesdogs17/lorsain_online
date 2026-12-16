@@ -1,0 +1,31 @@
+{
+  "version": "TER-2028-ELECTORATE-1",
+  "classification": "provisional_calibration_assumption",
+  "referenceDate": "2028-01-01",
+  "populationSource": "TER-2028-PROVISIONAL-1 and existing native census conversion",
+  "method": "Existing census marginals determine population shares. Independent provisional bucket positions use the native -5..5 axes; turnout is percent. Neither positions nor party preferences determine demographic counts.",
+  "futureTreatment": "Hold the opening fictional anchor until a later authored model exists; native live legislation and turnout overlays remain applicable.",
+  "dimensions": {
+    "age": {
+      "young": { "economicLean": -1.2, "socialLean": -1.5, "turnout": 58 },
+      "mid": { "economicLean": -0.4, "socialLean": -0.5, "turnout": 68 },
+      "mature": { "economicLean": 0.2, "socialLean": 0.4, "turnout": 76 },
+      "senior": { "economicLean": -0.3, "socialLean": 0.9, "turnout": 72 }
+    },
+    "education": {
+      "primary_or_less": { "economicLean": -1.0, "socialLean": 1.0, "turnout": 60 },
+      "secondary": { "economicLean": -0.5, "socialLean": 0.4, "turnout": 67 },
+      "post_secondary": { "economicLean": 0.1, "socialLean": -0.4, "turnout": 72 },
+      "tertiary": { "economicLean": 0.4, "socialLean": -1.4, "turnout": 77 }
+    },
+    "income": {
+      "low": { "economicLean": -2.0, "socialLean": 0.2, "turnout": 62 },
+      "middle": { "economicLean": -0.1, "socialLean": 0.0, "turnout": 70 },
+      "high": { "economicLean": 2.0, "socialLean": -0.2, "turnout": 76 }
+    },
+    "urbanization": {
+      "urban": { "economicLean": -0.5, "socialLean": -1.0, "turnout": 68 },
+      "rural": { "economicLean": 0.3, "socialLean": 1.0, "turnout": 72 }
+    }
+  }
+}

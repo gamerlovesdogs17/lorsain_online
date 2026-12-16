@@ -2,6 +2,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import type { Db } from "mongodb";
 import { ObjectId } from "mongodb";
 import { createInMemoryDb } from "@/lib/test-utils/inMemoryDb";
+import { createTransactionalMemoryDb } from "@/lib/test-utils/transactionalMemoryDb";
 import {
   seedTERCanonicalPopulation,
   terenaOpeningId,
@@ -43,8 +44,8 @@ const options = {
 
 describe("canonical Terena population in native collections", () => {
   it("initializes the country foundation while the whole-world preset remains blocked", async () => {
-    const db = createInMemoryDb();
-    db.seed("gameState", [
+    const { db, memory } = createTransactionalMemoryDb();
+    memory.seed("gameState", [
       {
         _id: "current",
         preset: "2028-default",

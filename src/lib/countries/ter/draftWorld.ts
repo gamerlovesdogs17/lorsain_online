@@ -1,0 +1,35 @@
+import type { WorldEntityManifestEntry } from "@/lib/world/worldEntityManifest";
+import { TER_UN_MEMBER_SINCE, TER_WORLD_REGION } from "./geographyFacts";
+
+export const TER_DRAFT_WORLD_BLOCKERS = [
+  "Native era, seed-dataset coverage and ordinary bootstrap ordering are not qualified.",
+  "Constitutional nomination, Assembly transition and civil-day succession hosts are incomplete.",
+  "Ministry appropriations and essential continuing supply are not integrated.",
+  "National resource, grid and transport processing is not qualified.",
+  "Complete native turns, reporting, deferred work and integrity checks are not demonstrated.",
+  "Ordinary character admission and persistent player gameplay are not demonstrated.",
+] as const;
+
+/** Presence and intended simulation depth do not confer initialization or admission readiness. */
+export const TER_DRAFT_WORLD_ENTRY: WorldEntityManifestEntry = {
+  entityId: "TER",
+  countryId: "TER",
+  presetId: "2028-default",
+  displayName: "Republic of Terena",
+  status: "sovereign",
+  region: TER_WORLD_REGION,
+  simulationTier: "full-autonomous",
+  economicArchetype: "market",
+  sphere: { canSponsor: false, relationships: [] },
+  lifecycle: { transitionRuleIds: [] },
+  recognition: { status: "widely-recognized" },
+  un: { state: "admitted", memberSinceYear: TER_UN_MEMBER_SINCE },
+  readiness: {
+    autonomous: "blocked",
+    player: "blocked",
+    hardBlockers: [...TER_DRAFT_WORLD_BLOCKERS],
+    flavorGaps: [],
+  },
+  legacyAccess: "hidden",
+  legacyStatus: "coming-soon",
+};

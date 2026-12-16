@@ -22,6 +22,7 @@ import { getNationalBudgetSeedConfigsForPreset } from "@/lib/seeds/reference/bud
 import { COUNTRY_BILL_PHASES, COUNTRY_ELECTION_PHASES } from "@/lib/turn/countryPhases";
 import {
   getWorldEntityOrThrow,
+  getWorldEntityPresetManifest,
   type ReadinessResult,
   type WorldEconomicArchetype,
 } from "@/lib/world/worldEntityManifest";
@@ -591,6 +592,13 @@ function inventoryKey(presetId: string, countryId: CountryId, capabilityId: Capa
 
 function probeFullAutonomousTier(countryId: CountryId, presetId: string): CapabilityEvidence {
   const entity = getWorldEntityOrThrow(presetId, countryId);
+  const qualification = getWorldEntityPresetManifest(presetId).developmentQualification;
+  if (qualification?.status === "draft") {
+    return {
+      present: false,
+      evidence: `Unqualified development world: ${qualification.blockers.join(" ")}`,
+    };
+  }
   const present = entity.simulationTier === "full-autonomous";
   return {
     present,

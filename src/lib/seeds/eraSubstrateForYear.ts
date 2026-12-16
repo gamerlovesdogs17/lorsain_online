@@ -24,7 +24,11 @@ import { presetForEra } from "./presetSelector";
 import { getRegionCensusData } from "./regionCensusData";
 import { stateCensusData } from "./stateDemographics";
 import type { Layer1Config } from "./stateDemographicsPure";
-import { getCountryLayer1Model, regionalElectoratePositions } from "./international";
+import {
+  getCountryLayer1Model,
+  getCountryCalendarLayer1Model,
+  regionalElectoratePositions,
+} from "./international";
 import {
   lerpNumericTree,
   recordEraInterpolationFallback,
@@ -275,6 +279,17 @@ export function getCountrySubstrateForYear(
   stateId: string,
   year: number
 ): CountryLayer1Substrate | null {
+  const calendarModel = getCountryCalendarLayer1Model(countryId, year);
+  if (calendarModel) {
+    const marginals = calendarModel.census[stateId];
+    if (!marginals) return null;
+    return {
+      dims: [...calendarModel.dims],
+      marginals,
+      positions: regionalElectoratePositions(calendarModel, stateId),
+      turnoutRates: calendarModel.turnoutRates,
+    };
+  }
   const { lo, hi, t } = resolveEraBlend(year);
   const atLo = countrySubstrateAtAnchor(countryId, stateId, lo);
   if (t === 0 || lo === hi) return atLo;
