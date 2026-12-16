@@ -1,5 +1,30 @@
 # Lorsain 2.0 — AHD Foundation Rebase (master plan)
 
+## Current checkpoint: native Speaker agenda and annual priority business
+
+This section supersedes historical checkpoints below. Starting remote `e8ccbb23adc7faaab99385f641a874c1c442a55c`; implementation published at `f5927d7192e9b68980f596e7c9026947b9cd4f23` on `rebase/ahd-integration`. No reset, archive reapplication, local Git metadata modification or force push. The 2028 draft remains unshipped, ordinary admission closed, issue #3 and R2-R6 open.
+
+### Authoritative current readiness matrix
+
+| Native requirement | Current classification and evidence | Exact remaining dependency |
+| --- | --- | --- |
+| Population, census, labor and regional/national metrics | Persisted subsystem coexistence: 21 regions, 72m people, 31,715,374 employed; native national aggregation | Ordinary bootstrap consumption and complete turn verification |
+| Ordinary legislation and Speaker agenda | Integrated in native commands, insertion and TER bill phase; real Mongo opening, rollback and enactment | Speaker election/continuity and complete-world invocation |
+| Presidential priority business | Native command/UI and NPC docket ordering; three annual designations, concurrent rejection and replay verified | Does not establish a new constitutional deadline or reserved opposition/government time |
+| Constitutional calendar | Pure canonical dates and opening term ends integrated | Native nomination, national RCV/constituency STV resolution, certification and assumption transitions; COUNTRY_ELECTION_PHASES.TER has zero entries |
+| Presidential succession | Canonical selector prepared | Native getSuccessionRule(TER, presidential) throws; integrate acting authority and exact civil-day deadlines, suspended duties, vacancy/special election and president-elect transitions |
+| Constitutional amendments | Canon specifies 280/420 plus 13/21 provincial ratifications, no presidential assent | No integrated provincial Assembly authority/ratification host or native amendment record/effect lifecycle; do not reuse ordinary assent |
+| Cabinet, opposition, censure and courts | Canonical opening offices and native catalogs exist | Functional censure/removal, vacancies, continuity, court/recall authority and political lifecycle |
+| Fiscal authority | Budget, debt, funded treasury and native settlement coexist | Legitimate ministry appropriations, authorization, continuing essential supply and project consumption; purpose envelopes are not ministry allocations |
+| Domestic monetary scope and frozen TRN rates | Integrated TER-only scope; native baseRate consumers retain 2 while live quote changes to 2.25 | Full native central-bank/bank processing and complete commercial counterparties |
+| Sovereign/corporate/producer records | Nine companies, 67 starter jobs, 64 bonds, grants/treasury/monetary stocks and recurring-market evidence preserved | Full resource/grid/transport host; household background income and macro/native wage reconciliation; 700bn business-credit counterparties |
+| Era/preset and bootstrap | Native seed contract explicitly rejects unshipped 2028-default | Authored native era/roster/dataset/manifest/index/reset/clock dependency integration before legitimate preflight; do not add shipping registration as a shortcut |
+| Complete turn and ordinary player | Not demonstrated; zero complete Terena turns, no first-turn attempt past failed preflight | Qualify whole native host, reporting/integrity/deferred phases, then ordinary admission and browser journey |
+| Production and launcher qualification | Existing self-hosted fonts and launchers preserved | Build-specific bounded diagnostics and normal-Windows lifecycle qualification; no new build or lifecycle success claimed |
+
+The completed scope supplies actual scheduling and designation commands with native persistence, rather than another disconnected adapter. It does not authorize bypassing the missing constitutional or world-host contracts. Next implementation should connect the existing native election engines to canonical TER calendars and term assumption, then succession and appropriations. Keep ordinary country admission and shipping separate from subsystem qualification.
+
+---
 ## Current checkpoint: constitutional source integration and native institutional fixtures
 
 This section supersedes historical checkpoints below. Starting remote: `cb412423f9fa53805e6bcd26018e926d39d4e77a`. Implementation published and independently verified at `37bb932dce7317c5d3df0f9d7da00d0ae96ff6b1` on `rebase/ahd-integration`. Local Git metadata remains historical; no reset, recovery archive or force push was used. Issue #3 and R2-R6 remain open. The 2028 preset remains unshipped and ordinary Terena admission closed.

@@ -1,5 +1,14 @@
 # Gameplay verification
 
+## Current checkpoint: native Speaker agenda and annual priority business
+
+This section supersedes historical checkpoints below. Starting remote `e8ccbb23adc7faaab99385f641a874c1c442a55c`; implementation published at `f5927d7192e9b68980f596e7c9026947b9cd4f23` on `rebase/ahd-integration`. No reset, archive reapplication, local Git metadata modification or force push. The 2028 draft remains unshipped, ordinary admission closed, issue #3 and R2-R6 open.
+
+Native bill detail now offers the current President priority designation and the seated Speaker floor opening, with authority labels supplied by native readers. Speaker rejection controls are absent; backend requests also reject that unsupported action. Native NPC/system insertion follows the same queue, and NPC Speakers process a priority-first docket through the native host registration.
+
+These are source-integrated native actions plus persisted isolated NPC fixtures. They are not ordinary player acceptance: Terena admission remains closed, no player was inserted as a substitute for character creation, and no full-world turn ran. Browser confirmation of the newly wired TER buttons remains unavailable behind that gate. Existing QA campus/player were preserved.
+
+---
 ## Current checkpoint: constitutional source integration and native institutional fixtures
 
 This section supersedes historical checkpoints below. Starting remote: `cb412423f9fa53805e6bcd26018e926d39d4e77a`. Implementation published and independently verified at `37bb932dce7317c5d3df0f9d7da00d0ae96ff6b1` on `rebase/ahd-integration`. Local Git metadata remains historical; no reset, recovery archive or force push was used. Issue #3 and R2-R6 remain open. The 2028 preset remains unshipped and ordinary Terena admission closed.

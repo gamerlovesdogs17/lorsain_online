@@ -1,0 +1,118 @@
+{
+  "startingRevision": "e8ccbb23adc7faaab99385f641a874c1c442a55c",
+  "sourceRevision": "f5927d7192e9b68980f596e7c9026947b9cd4f23",
+  "fixture": {
+    "database": "lorsain-2-test-terena-institutions-20261216-agenda-a5",
+    "cleanOpeningCoexistence": true,
+    "fullWorldBootstrap": false,
+    "completeNativeTurns": 0,
+    "firstFullTurnAttempted": false,
+    "nativeSeedContractGaps": [
+      {
+        "dataset": "preset",
+        "detail": "\"2028-default\" is not a shipping preset"
+      }
+    ],
+    "nativeElectionPhaseCount": 0,
+    "nativeSuccessionHost": "missing TER civil-calendar rule; generic turn deadlines are incompatible",
+    "population": 72000000,
+    "nationalEmployed": 31715374,
+    "nativeSiteJobs": 67,
+    "canonicalPoliticians": 530,
+    "independentBusinessNpcs": 9,
+    "assemblyMandates": 420,
+    "speakerRetainsMandate": true,
+    "presidencyAssumption": "2029-01-20",
+    "assemblyAssumption": "2030-06-01",
+    "monetaryScope": [
+      "TER"
+    ],
+    "fxLocalPerAnchor": 2,
+    "nativeNationalReadModel": {
+      "_id": "ter_national",
+      "countryId": "TER",
+      "economic": {
+        "costOfLiving": {
+          "value": 100
+        },
+        "gdpGrowth": {
+          "value": 0.8
+        },
+        "laborParticipation": {
+          "value": 74
+        },
+        "medianIncome": {
+          "value": 63171.744
+        },
+        "povertyRate": {
+          "value": 18.367
+        },
+        "smallBusinessFormation": {
+          "value": 7.216
+        },
+        "unemploymentRate": {
+          "value": 7.818
+        }
+      },
+      "governance": {
+        "budgetBalance": {
+          "value": -3
+        },
+        "debtToGdp": {
+          "value": 65
+        }
+      },
+      "population": {
+        "dependencyRatio": {
+          "value": 0.552
+        },
+        "medianAge": {
+          "value": 39.518
+        },
+        "migrationRate": {
+          "value": -0.028
+        },
+        "populationGrowth": {
+          "value": 0.237
+        },
+        "sexRatio": {
+          "value": 49.999
+        },
+        "urbanizationRate": {
+          "value": 64.748
+        }
+      }
+    },
+    "rollback": "passed",
+    "nativePolicyRollback": "passed",
+    "speakerSchedulingRollback": "passed",
+    "nativeNpcAgendaOpening": "passed",
+    "agendaOpeningMs": 23.890699999996286,
+    "priorityConcurrentAnnualLimit": "passed",
+    "frozenTrnConsumers": "passed",
+    "changedStateReplay": "passed",
+    "unauthorizedNpcRejected": true,
+    "secondReturnRejected": true,
+    "override280": "enacted with persisted central-bank policy consequence",
+    "override279": "failed without consequence",
+    "externalRequestsDenied": [],
+    "ordinaryPlayerAdmission": "closed",
+    "fixturePolicyMutated": true
+  },
+  "verification": {
+    "focusedTests": 215,
+    "focusedFiles": 25,
+    "architectureTests": 304,
+    "architectureFiles": 31,
+    "typecheckPartitions": 5,
+    "fixtureTypes": "passed",
+    "sourceAuditBlocking": 0,
+    "sourceAuditWarnings": 71
+  },
+  "limitations": [
+    "No full-world bootstrap",
+    "No complete Terena turns",
+    "No ordinary player admission",
+    "No production build or launcher lifecycle acceptance"
+  ]
+}

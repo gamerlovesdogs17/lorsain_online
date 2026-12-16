@@ -1,5 +1,14 @@
 # Terena canon → AHD country mapping
 
+## Current checkpoint: native Speaker agenda and annual priority business
+
+This section supersedes historical checkpoints below. Starting remote `e8ccbb23adc7faaab99385f641a874c1c442a55c`; implementation published at `f5927d7192e9b68980f596e7c9026947b9cd4f23` on `rebase/ahd-integration`. No reset, archive reapplication, local Git metadata modification or force push. The 2028 draft remains unshipped, ordinary admission closed, issue #3 and R2-R6 open.
+
+Article IV Speaker scheduling now maps to the native pending-floor gate and bill-opening command; the same canonical Speaker retains the existing Assembly mandate. Article III's three-priority-bill annual limit maps to optional native bill metadata and the native fictional calendar year. This ordering preserves normal voting, reconsideration and assent; it creates no extra veto or invented scheduling deadline.
+
+Article XII requires at least 280 of 420 Assembly members and 13 of 21 provincial ratifications. No presidential signature or veto applies. That amendment host remains missing; ordinary bill support does not satisfy it. The January 20 presidential and June 1 Assembly assumption dates remain distinct. MASTER_PLAN.md contains the authoritative current implementation/dependency matrix.
+
+---
 Source: `archive/lorsain-phase10-v1:packages/content/terena/*` (content_version `0.3.1-predev`, seed `TERENA-2028-CANON-01`).
 
 Country folder: `src/lib/countries/ter/` (canon JSON under `data/`). `CountryId` `"TER"` is registered with `status: "coming-soon"`.

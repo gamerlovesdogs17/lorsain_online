@@ -1,5 +1,20 @@
 # Isolated runtime verification
 
+## Current checkpoint: native Speaker agenda and annual priority business
+
+This section supersedes historical checkpoints below. Starting remote `e8ccbb23adc7faaab99385f641a874c1c442a55c`; implementation published at `f5927d7192e9b68980f596e7c9026947b9cd4f23` on `rebase/ahd-integration`. No reset, archive reapplication, local Git metadata modification or force push. The 2028 draft remains unshipped, ordinary admission closed, issue #3 and R2-R6 open.
+
+Fresh isolated database `lorsain-2-test-terena-institutions-20261216-agenda-a5` passed native central bill insertion into the Speaker queue, office-plus-mandate authority, scheduling transaction rollback, native NPC docket opening, replay preservation, and the previous 279/280 Assembly override with persisted central-bank consequences. Four concurrent presidential priority requests produced exactly three successes and one rejection. Replaying a designation left the count unchanged. Unit fixtures separately verify native year rollover and founding freeze/offsets.
+
+The batched opening phase for two native pending bills measured **23.89 ms** locally. This is a subsystem measurement, not complete-turn duration or a throughput guarantee. No per-row database-operation exception was added. Early current-work architecture failures exposed per-row writes and shared country branches; implementation was corrected with batched writes and country-owned policy/actions, without baseline changes.
+
+Native frozen campaign consumers retained TRN baseRate 2 when the isolated live quote was changed to 2.25, then restored. No replacement provider or money was introduced. The complete financial/political population and existing replay/rollback checks still reconcile. The fixture is deliberately mutated test evidence, not a clean gameplay world.
+
+Current final source suite: **215 passed across 25 files**. Full architecture: **304 passed across 31 files**. All five typecheck partitions passed; standalone fixture types passed. Counts overlap and are not additive. Source audit: zero blocking findings and 71 warnings. See `evidence/terena-speaker-agenda-20261216.json`.
+
+Full native preflight still rejects 2028-default as unshipped; native election phase count is zero and getSuccessionRule reports no TER presidential rule. Therefore first complete turn was not attempted and completeNativeTurns remains zero. No new ordinary player/browser acceptance, production build or launcher lifecycle qualification. Existing QA was not reset or advanced.
+
+---
 ## Current checkpoint: constitutional source integration and native institutional fixtures
 
 This section supersedes historical checkpoints below. Starting remote: `cb412423f9fa53805e6bcd26018e926d39d4e77a`. Implementation published and independently verified at `37bb932dce7317c5d3df0f9d7da00d0ae96ff6b1` on `rebase/ahd-integration`. Local Git metadata remains historical; no reset, recovery archive or force push was used. Issue #3 and R2-R6 remain open. The 2028 preset remains unshipped and ordinary Terena admission closed.

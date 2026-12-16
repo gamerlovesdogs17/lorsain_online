@@ -1,5 +1,18 @@
 # Lorsain 2.0 implementation handoff
 
+## Current checkpoint: native Speaker agenda and annual priority business
+
+This section supersedes historical checkpoints below. Starting remote `e8ccbb23adc7faaab99385f641a874c1c442a55c`; implementation published at `f5927d7192e9b68980f596e7c9026947b9cd4f23` on `rebase/ahd-integration`. No reset, archive reapplication, local Git metadata modification or force push. The 2028 draft remains unshipped, ordinary admission closed, issue #3 and R2-R6 open.
+
+Speaker scheduling now uses native bill commands and insertion. Ordinary player, NPC and system filings wait on the native floor gate; immediate-enactment paths retain their existing explicit behavior. The current Speaker must also retain an Assembly mandate. Both office rows and a docket batch are transactionally fenced; votes open with the existing native window and notifications. The Speaker has no new power to reject bills. Native NPC Speakers open a bounded priority-first docket through the same command core. No parallel legislative engine or unrestricted executive power was added.
+
+The President can designate three pending bills per fictional year through the native action schema and interface. The native calendar honors founding freeze/offsets, rather than wall-clock years or raw processing frequency. A presidency fence serializes concurrent designations; withdrawn/terminal bills still consume their recorded slot and replay consumes none. Optional metadata lives on existing bills, with no backfill, new collection or live migration. Shared readers expose authority and priority metadata; US floor behavior remains covered.
+
+Fresh isolated MongoDB verification passed Speaker authority, scheduling rollback, native NPC agenda opening, concurrent three-versus-four quota, changed-state replay and prior presidential/279-versus-280 consequence tests. Frozen campaign rates were verified through existing native consumers, not replaced by another provider. Read the authoritative readiness matrix in MASTER_PLAN.md before attempting world activation.
+
+Primary acceptance remains unmet: native preflight rejects the unshipped 2028 preset, TER has zero registered native election phases, and the generic succession host has no compatible TER rule. No complete-world bootstrap, complete turn or ordinary Terena player was fabricated. Next priority is the canonical election/assumption/succession host, followed by appropriation and infrastructure dependencies, not another opening economic recalibration.
+
+---
 ## Current checkpoint: constitutional source integration and native institutional fixtures
 
 This section supersedes historical checkpoints below. Starting remote: `cb412423f9fa53805e6bcd26018e926d39d4e77a`. Implementation published and independently verified at `37bb932dce7317c5d3df0f9d7da00d0ae96ff6b1` on `rebase/ahd-integration`. Local Git metadata remains historical; no reset, recovery archive or force push was used. Issue #3 and R2-R6 remain open. The 2028 preset remains unshipped and ordinary Terena admission closed.

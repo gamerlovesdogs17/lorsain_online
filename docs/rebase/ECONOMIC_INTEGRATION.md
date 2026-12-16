@@ -1,5 +1,14 @@
 # Native Terena economic integration
 
+## Current checkpoint: native Speaker agenda and annual priority business
+
+This section supersedes historical checkpoints below. Starting remote `e8ccbb23adc7faaab99385f641a874c1c442a55c`; implementation published at `f5927d7192e9b68980f596e7c9026947b9cd4f23` on `rebase/ahd-integration`. No reset, archive reapplication, local Git metadata modification or force push. The 2028 draft remains unshipped, ordinary admission closed, issue #3 and R2-R6 open.
+
+Existing native financial/economic records coexist with the new Speaker/priority workflow in the fresh institutional fixture. No GDP, wage, grant, treasury, debt, employment or producer calibration changed. National employment stays 31,715,374 and explicit starter jobs 67. Native central-bank policy consequences and their rollback/replay still pass.
+
+TRN frozen rates were already present in the native exchange row's baseRate. This continuation verifies real campaign consumers stay at 2 when the isolated live quote moves to 2.25; no duplicate rate provider was added. Appropriations, continuing supply, recurring background household income, complete infrastructure and remaining commercial books remain outstanding. The 700bn business-loan proposal is not assigned to household credit or the nine starter firms. No new production equilibrium or complete economic turn is claimed.
+
+---
 ## Current checkpoint: constitutional source integration and native institutional fixtures
 
 This section supersedes historical checkpoints below. Starting remote: `cb412423f9fa53805e6bcd26018e926d39d4e77a`. Implementation published and independently verified at `37bb932dce7317c5d3df0f9d7da00d0ae96ff6b1` on `rebase/ahd-integration`. Local Git metadata remains historical; no reset, recovery archive or force push was used. Issue #3 and R2-R6 remain open. The 2028 preset remains unshipped and ordinary Terena admission closed.

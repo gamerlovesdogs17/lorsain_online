@@ -1,5 +1,14 @@
 # Prepared issue #3 progress update
 
+## Current checkpoint: native Speaker agenda and annual priority business
+
+This section supersedes historical checkpoints below. Starting remote `e8ccbb23adc7faaab99385f641a874c1c442a55c`; implementation published at `f5927d7192e9b68980f596e7c9026947b9cd4f23` on `rebase/ahd-integration`. No reset, archive reapplication, local Git metadata modification or force push. The 2028 draft remains unshipped, ordinary admission closed, issue #3 and R2-R6 open.
+
+Scope and optional bill metadata/migration plan were posted in issue comment 7771193843. Implementation `f5927d7192e9b68980f596e7c9026947b9cd4f23` connects native Speaker scheduling, central NPC/system filings, presidency-fenced three-per-fictional-year priority designation and native readers/UI. The fresh `lorsain-2-test-terena-institutions-20261216-agenda-a5` fixture verifies batched native agenda opening, rollback, concurrent quota/replay, financial/political coexistence and frozen TRN consumers.
+
+Final current checks: 215 focused tests, all five typecheck partitions, standalone fixture types and 304 architecture contracts passed. No baseline or original provenance source changed. Full-world preflight, election/succession host, provincial amendment ratification, appropriations and ordinary player acceptance remain incomplete. Keep this issue and R2-R6 open. No production changes or master promotion.
+
+---
 ## Current checkpoint: constitutional source integration and native institutional fixtures
 
 This section supersedes historical checkpoints below. Starting remote: `cb412423f9fa53805e6bcd26018e926d39d4e77a`. Implementation published and independently verified at `37bb932dce7317c5d3df0f9d7da00d0ae96ff6b1` on `rebase/ahd-integration`. Local Git metadata remains historical; no reset, recovery archive or force push was used. Issue #3 and R2-R6 remain open. The 2028 preset remains unshipped and ordinary Terena admission closed.

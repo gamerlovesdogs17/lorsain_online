@@ -1,5 +1,16 @@
 # Current native economic continuation
 
+## Current checkpoint: native Speaker agenda and annual priority business
+
+This section supersedes historical checkpoints below. Starting remote `e8ccbb23adc7faaab99385f641a874c1c442a55c`; implementation published at `f5927d7192e9b68980f596e7c9026947b9cd4f23` on `rebase/ahd-integration`. No reset, archive reapplication, local Git metadata modification or force push. The 2028 draft remains unshipped, ordinary admission closed, issue #3 and R2-R6 open.
+
+Use MASTER_PLAN.md's current readiness matrix as the single detailed list. Highest priority: native TER RCV/STV scheduling/resolution/certification and January/June assumption transitions, then acting-presidential authority and exact civil-date succession. Existing generic fixed-turn succession deadlines are incompatible and remain unconfigured.
+
+Speaker scheduling and the three-priority-bill annual limit now have integrated source and persisted fixture evidence. Speaker election/continuity, provincial constitutional ratification (13/21 after 280 Assembly votes), censure/court/recall, ministry appropriations and continuing supply remain incomplete. Do not route amendments through ordinary assent.
+
+Complete world-era/presence/dataset/manifest/reset/index/clock and resource/grid/transport providers, legitimate background household income and business-credit counterparties before shipping preflight or native full turns. No ordinary player, production build or owned-process lifecycle acceptance yet. Preserve the QA fallback at T15 and all economic calibration/accounting.
+
+---
 ## Current checkpoint: constitutional source integration and native institutional fixtures
 
 This section supersedes historical checkpoints below. Starting remote: `cb412423f9fa53805e6bcd26018e926d39d4e77a`. Implementation published and independently verified at `37bb932dce7317c5d3df0f9d7da00d0ae96ff6b1` on `rebase/ahd-integration`. Local Git metadata remains historical; no reset, recovery archive or force push was used. Issue #3 and R2-R6 remain open. The 2028 preset remains unshipped and ordinary Terena admission closed.

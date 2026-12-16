@@ -1,5 +1,14 @@
 # Feature retention matrix
 
+## Current checkpoint: native Speaker agenda and annual priority business
+
+This section supersedes historical checkpoints below. Starting remote `e8ccbb23adc7faaab99385f641a874c1c442a55c`; implementation published at `f5927d7192e9b68980f596e7c9026947b9cd4f23` on `rebase/ahd-integration`. No reset, archive reapplication, local Git metadata modification or force push. The 2028 draft remains unshipped, ordinary admission closed, issue #3 and R2-R6 open.
+
+Native bill insertion, command routing, floor opening, voting windows, notifications, presidential action and policy consequences are retained. TER adds country-owned Speaker/priority policy and authority; upstream floor leadership tests pass. The existing frontend gains native controls/read-model labels without layout redesign or a second legislature.
+
+Preserved: canonical identities, 420 mandates, native economics/finance/production, 2027 fallback, original two-file provenance hashes and all architecture baselines. Outstanding: constitutional transition/succession/amendment/appropriation hosts, full world processing and ordinary admission. See MASTER_PLAN.md for the authoritative readiness classification.
+
+---
 ## Current checkpoint: constitutional source integration and native institutional fixtures
 
 This section supersedes historical checkpoints below. Starting remote: `cb412423f9fa53805e6bcd26018e926d39d4e77a`. Implementation published and independently verified at `37bb932dce7317c5d3df0f9d7da00d0ae96ff6b1` on `rebase/ahd-integration`. Local Git metadata remains historical; no reset, recovery archive or force push was used. Issue #3 and R2-R6 remain open. The 2028 preset remains unshipped and ordinary Terena admission closed.
