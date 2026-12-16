@@ -1,8 +1,18 @@
-# Lorsain 2.0 — AHD Foundation Rebase (master plan)
+# Lorsain 2.0 - AHD Foundation Rebase (master plan)
 
-## Current checkpoint: native Speaker agenda and annual priority business
+## Current checkpoint: native presidential certification and delayed assumption
 
-This section supersedes historical checkpoints below. Starting remote `e8ccbb23adc7faaab99385f641a874c1c442a55c`; implementation published at `f5927d7192e9b68980f596e7c9026947b9cd4f23` on `rebase/ahd-integration`. No reset, archive reapplication, local Git metadata modification or force push. The 2028 draft remains unshipped, ordinary admission closed, issue #3 and R2-R6 open.
+This section supersedes historical checkpoints below. Starting remote `2afb72a864745f74720305d500fb87f338536ab3`; implementation published and independently verified at `c03bfe52b7d05710f6397e7a54f775c599ce35c2` on `rebase/ahd-integration`. Local Git metadata remains historical. No reset, recovery archive, force push or existing QA advancement occurred. Issue #3 and R2-R6 remain open; 2028 remains unshipped and ordinary admission closed.
+
+The registered country-owned presidential phase consumes native ranked ballots, freezes certification and uses native executive seating only when the canonical assumption date is reached. The 2028 regular poll binds to 2028-10-14, assumption to 2029-01-20, and term end to 2034-01-20. Exact civil dates remain authoritative metadata; the native 48-period calendar processes the first observation on or after the date (turn 52 in the fixture). Founding freeze and offsets are honored. This adds one result/assumption phase, not nomination, ballot generation or a complete election host.
+
+Authoritative archived `packages/db/src/services/executive-authoritative.ts`, `applyDuePresidentialAssumptions`, preserves Cabinet appointments across presidential assumption. A narrowly opted-in native seating option now retains other ministers and vacates only the incoming president's incompatible ministry. Existing upstream seating defaults remain unchanged. The incoming president's Assembly mandate is vacated at assumption, not certification; 420 authorized slots then include 419 filled mandates in this fixture.
+
+Fresh MongoDB fixture `lorsain-2-test-terena-institutions-20261216-transition-b1` passed certification rollback, assumption rollback, two concurrent assumption attempts, single elected-term counting, changed-state replay and preservation of all 12 other Cabinet appointments. It used 100 authored weighted ballots with native tally initialization, ranked counting, the registered phase and native executive seating. Ordinary nomination and native voter accumulation were not demonstrated. The saved fixture clock remains turn 49; the phase received in-flight turn 52. Zero complete native turns were executed. The deliberately changed fixture is not a playable opening world.
+
+Current verification: 241 focused tests passed, nine existing skips, across 23 files; 304 architecture tests passed; all five typecheck partitions passed (library cache reused), standalone fixture types passed. Source audit reported zero blocking findings and 71 warnings. The MongoDB command closed its clients and exited 0; no external request was attempted. Concurrent assumption processing measured about 84.76 ms in this fixture, not a full-turn benchmark. Suites overlap and their totals must not be added. No new browser, production build or Windows launcher qualification is claimed.
+
+Next: complete native nomination/legal eligibility and nationwide RCV accumulation; map all 48 constituency electorates into native STV and June assumption; implement exact civil-day succession/special remainder terms and appropriations. Era/roster/datasets/manifests/index/reset/clock, infrastructure and full native processing still require qualification. Native preflight correctly rejects the unshipped preset. Read the authoritative current matrix in MASTER_PLAN.md before activation.
 
 ### Authoritative current readiness matrix
 
@@ -11,10 +21,10 @@ This section supersedes historical checkpoints below. Starting remote `e8ccbb23a
 | Population, census, labor and regional/national metrics | Persisted subsystem coexistence: 21 regions, 72m people, 31,715,374 employed; native national aggregation | Ordinary bootstrap consumption and complete turn verification |
 | Ordinary legislation and Speaker agenda | Integrated in native commands, insertion and TER bill phase; real Mongo opening, rollback and enactment | Speaker election/continuity and complete-world invocation |
 | Presidential priority business | Native command/UI and NPC docket ordering; three annual designations, concurrent rejection and replay verified | Does not establish a new constitutional deadline or reserved opposition/government time |
-| Constitutional calendar | Pure canonical dates and opening term ends integrated | Native nomination, national RCV/constituency STV resolution, certification and assumption transitions; COUNTRY_ELECTION_PHASES.TER has zero entries |
+| Constitutional calendar and presidency | One registered native result/assumption phase; ranked certification and January 20 seating verified in MongoDB, including rollback/replay | Native nomination/legal eligibility and nationwide ranked accumulation; 48-constituency STV and June Assembly assumption; exact civil succession and special terms |
 | Presidential succession | Canonical selector prepared | Native getSuccessionRule(TER, presidential) throws; integrate acting authority and exact civil-day deadlines, suspended duties, vacancy/special election and president-elect transitions |
 | Constitutional amendments | Canon specifies 280/420 plus 13/21 provincial ratifications, no presidential assent | No integrated provincial Assembly authority/ratification host or native amendment record/effect lifecycle; do not reuse ordinary assent |
-| Cabinet, opposition, censure and courts | Canonical opening offices and native catalogs exist | Functional censure/removal, vacancies, continuity, court/recall authority and political lifecycle |
+| Cabinet, opposition, censure and courts | Canonical opening offices and native catalogs exist | Cabinet continuity at regular presidential assumption integrated; functional censure/removal, other vacancies, court/recall authority and political lifecycle remain |
 | Fiscal authority | Budget, debt, funded treasury and native settlement coexist | Legitimate ministry appropriations, authorization, continuing essential supply and project consumption; purpose envelopes are not ministry allocations |
 | Domestic monetary scope and frozen TRN rates | Integrated TER-only scope; native baseRate consumers retain 2 while live quote changes to 2.25 | Full native central-bank/bank processing and complete commercial counterparties |
 | Sovereign/corporate/producer records | Nine companies, 67 starter jobs, 64 bonds, grants/treasury/monetary stocks and recurring-market evidence preserved | Full resource/grid/transport host; household background income and macro/native wage reconciliation; 700bn business-credit counterparties |
@@ -22,7 +32,6 @@ This section supersedes historical checkpoints below. Starting remote `e8ccbb23a
 | Complete turn and ordinary player | Not demonstrated; zero complete Terena turns, no first-turn attempt past failed preflight | Qualify whole native host, reporting/integrity/deferred phases, then ordinary admission and browser journey |
 | Production and launcher qualification | Existing self-hosted fonts and launchers preserved | Build-specific bounded diagnostics and normal-Windows lifecycle qualification; no new build or lifecycle success claimed |
 
-The completed scope supplies actual scheduling and designation commands with native persistence, rather than another disconnected adapter. It does not authorize bypassing the missing constitutional or world-host contracts. Next implementation should connect the existing native election engines to canonical TER calendars and term assumption, then succession and appropriations. Keep ordinary country admission and shipping separate from subsystem qualification.
 
 ---
 ## Current checkpoint: constitutional source integration and native institutional fixtures

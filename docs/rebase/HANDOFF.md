@@ -1,5 +1,20 @@
 # Lorsain 2.0 implementation handoff
 
+## Current checkpoint: native presidential certification and delayed assumption
+
+This section supersedes historical checkpoints below. Starting remote `2afb72a864745f74720305d500fb87f338536ab3`; implementation published and independently verified at `c03bfe52b7d05710f6397e7a54f775c599ce35c2` on `rebase/ahd-integration`. Local Git metadata remains historical. No reset, recovery archive, force push or existing QA advancement occurred. Issue #3 and R2-R6 remain open; 2028 remains unshipped and ordinary admission closed.
+
+The registered country-owned presidential phase consumes native ranked ballots, freezes certification and uses native executive seating only when the canonical assumption date is reached. The 2028 regular poll binds to 2028-10-14, assumption to 2029-01-20, and term end to 2034-01-20. Exact civil dates remain authoritative metadata; the native 48-period calendar processes the first observation on or after the date (turn 52 in the fixture). Founding freeze and offsets are honored. This adds one result/assumption phase, not nomination, ballot generation or a complete election host.
+
+Authoritative archived `packages/db/src/services/executive-authoritative.ts`, `applyDuePresidentialAssumptions`, preserves Cabinet appointments across presidential assumption. A narrowly opted-in native seating option now retains other ministers and vacates only the incoming president's incompatible ministry. Existing upstream seating defaults remain unchanged. The incoming president's Assembly mandate is vacated at assumption, not certification; 420 authorized slots then include 419 filled mandates in this fixture.
+
+Fresh MongoDB fixture `lorsain-2-test-terena-institutions-20261216-transition-b1` passed certification rollback, assumption rollback, two concurrent assumption attempts, single elected-term counting, changed-state replay and preservation of all 12 other Cabinet appointments. It used 100 authored weighted ballots with native tally initialization, ranked counting, the registered phase and native executive seating. Ordinary nomination and native voter accumulation were not demonstrated. The saved fixture clock remains turn 49; the phase received in-flight turn 52. Zero complete native turns were executed. The deliberately changed fixture is not a playable opening world.
+
+Current verification: 241 focused tests passed, nine existing skips, across 23 files; 304 architecture tests passed; all five typecheck partitions passed (library cache reused), standalone fixture types passed. Source audit reported zero blocking findings and 71 warnings. The MongoDB command closed its clients and exited 0; no external request was attempted. Concurrent assumption processing measured about 84.76 ms in this fixture, not a full-turn benchmark. Suites overlap and their totals must not be added. No new browser, production build or Windows launcher qualification is claimed.
+
+Next: complete native nomination/legal eligibility and nationwide RCV accumulation; map all 48 constituency electorates into native STV and June assumption; implement exact civil-day succession/special remainder terms and appropriations. Era/roster/datasets/manifests/index/reset/clock, infrastructure and full native processing still require qualification. Native preflight correctly rejects the unshipped preset. Read the authoritative current matrix in MASTER_PLAN.md before activation.
+
+---
 ## Current checkpoint: native Speaker agenda and annual priority business
 
 This section supersedes historical checkpoints below. Starting remote `e8ccbb23adc7faaab99385f641a874c1c442a55c`; implementation published at `f5927d7192e9b68980f596e7c9026947b9cd4f23` on `rebase/ahd-integration`. No reset, archive reapplication, local Git metadata modification or force push. The 2028 draft remains unshipped, ordinary admission closed, issue #3 and R2-R6 open.

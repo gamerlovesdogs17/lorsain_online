@@ -1,5 +1,14 @@
 # Current native economic continuation
 
+## Current checkpoint: native presidential certification and delayed assumption
+
+Implementation published and independently verified at `c03bfe52b7d05710f6397e7a54f775c599ce35c2`, starting from `2afb72a864745f74720305d500fb87f338536ab3`. This section supersedes historical checkpoints below. The registered native phase certifies ranked results and seats the president at the first native observation on or after January 20, preserving other Cabinet appointments. Read HANDOFF.md for current verification and MASTER_PLAN.md for the authoritative readiness matrix.
+
+2028 remains unshipped; ordinary admission remains closed; issue #3 and R2-R6 remain open. No complete-world bootstrap or complete native Terena turn was demonstrated.
+
+Next: native nomination/legal eligibility and nationwide ranked accumulation; 48-constituency STV and June Assembly assumption; exact civil-day succession/special terms; appropriations and continuing supply; era/manifest/index/reset/clock and full resource/grid/transport host. Preserve existing financial providers and the paused turn-15 fallback.
+
+---
 ## Current checkpoint: native Speaker agenda and annual priority business
 
 This section supersedes historical checkpoints below. Starting remote `e8ccbb23adc7faaab99385f641a874c1c442a55c`; implementation published at `f5927d7192e9b68980f596e7c9026947b9cd4f23` on `rebase/ahd-integration`. No reset, archive reapplication, local Git metadata modification or force push. The 2028 draft remains unshipped, ordinary admission closed, issue #3 and R2-R6 open.

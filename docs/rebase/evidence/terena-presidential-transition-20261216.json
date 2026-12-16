@@ -1,0 +1,140 @@
+{
+  "database": "lorsain-2-test-terena-institutions-20261216-transition-b1",
+  "cleanOpeningCoexistence": true,
+  "fullWorldBootstrap": false,
+  "completeNativeTurns": 0,
+  "firstFullTurnAttempted": false,
+  "nativeSeedContractGaps": [
+    {
+      "dataset": "preset",
+      "detail": "\"2028-default\" is not a shipping preset"
+    }
+  ],
+  "nativeElectionPhaseCount": 1,
+  "presidentialTransition": {
+    "nativeInitializedRankedTally": true,
+    "authoredFixtureBallots": 100,
+    "nativeVoterAccumulationDemonstrated": false,
+    "ordinaryNominationDemonstrated": false,
+    "incumbentPreservedBeforeAssumption": true,
+    "assumptionDate": "2029-01-20",
+    "firstProcessingTurnOnOrAfterAssumption": 52,
+    "contractualTermEnd": "2034-01-20",
+    "nativeExecutiveSeating": true,
+    "cabinetContinuity": "other native appointments retained unchanged",
+    "nativeIncompatibleOfficeVacatedAtAssumption": true,
+    "certificationRollback": "passed",
+    "concurrentAssumptionAttempts": 2,
+    "rollback": "passed",
+    "replay": "passed",
+    "presidentialAssumptionMs": 84.755799999999
+  },
+  "nativeSuccessionHost": "missing TER civil-calendar rule; generic turn deadlines are incompatible",
+  "population": 72000000,
+  "nationalEmployed": 31715374,
+  "nativeSiteJobs": 67,
+  "canonicalPoliticians": 530,
+  "independentBusinessNpcs": 9,
+  "assemblyMandates": 420,
+  "speakerRetainsMandate": true,
+  "presidencyAssumption": "2029-01-20",
+  "assemblyAssumption": "2030-06-01",
+  "monetaryScope": [
+    "TER"
+  ],
+  "fxLocalPerAnchor": 2,
+  "nativeNationalReadModel": {
+    "_id": "ter_national",
+    "countryId": "TER",
+    "economic": {
+      "costOfLiving": {
+        "value": 100
+      },
+      "gdpGrowth": {
+        "value": 0.8
+      },
+      "laborParticipation": {
+        "value": 74
+      },
+      "medianIncome": {
+        "value": 63171.744
+      },
+      "povertyRate": {
+        "value": 18.367
+      },
+      "smallBusinessFormation": {
+        "value": 7.216
+      },
+      "unemploymentRate": {
+        "value": 7.818
+      }
+    },
+    "governance": {
+      "budgetBalance": {
+        "value": -3
+      },
+      "debtToGdp": {
+        "value": 65
+      }
+    },
+    "population": {
+      "dependencyRatio": {
+        "value": 0.552
+      },
+      "medianAge": {
+        "value": 39.518
+      },
+      "migrationRate": {
+        "value": -0.028
+      },
+      "populationGrowth": {
+        "value": 0.237
+      },
+      "sexRatio": {
+        "value": 49.999
+      },
+      "urbanizationRate": {
+        "value": 64.748
+      }
+    }
+  },
+  "rollback": "passed",
+  "nativePolicyRollback": "passed",
+  "speakerSchedulingRollback": "passed",
+  "nativeNpcAgendaOpening": "passed",
+  "agendaOpeningMs": 45.8553000000029,
+  "priorityConcurrentAnnualLimit": "passed",
+  "frozenTrnConsumers": "passed",
+  "changedStateReplay": "passed",
+  "unauthorizedNpcRejected": true,
+  "secondReturnRejected": true,
+  "override280": "enacted with persisted central-bank policy consequence",
+  "override279": "failed without consequence",
+  "externalRequestsDenied": [],
+  "ordinaryPlayerAdmission": "closed",
+  "fixturePolicyMutated": true,
+  "sourceRevision": "c03bfe52b7d05710f6397e7a54f775c599ce35c2",
+  "startingRevision": "2afb72a864745f74720305d500fb87f338536ab3",
+  "verificationDate": "2026-12-16",
+  "savedFixtureTurn": 49,
+  "fixtureExitCode": 0,
+  "focusedTests": {
+    "passed": 241,
+    "skipped": 9,
+    "files": 23
+  },
+  "architectureTests": {
+    "passed": 304
+  },
+  "typecheck": "all five partitions passed; library cache reused; standalone fixture types passed",
+  "architectureAudit": {
+    "blocking": 0,
+    "warnings": 71
+  },
+  "limitations": [
+    "Authored weighted ballot inputs, not ordinary nomination or native voter accumulation",
+    "In-flight phase input, not global clock advancement or a complete native turn",
+    "2028 preset unshipped; ordinary admission closed",
+    "No new browser/build/launcher qualification"
+  ]
+}
