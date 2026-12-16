@@ -1,12 +1,16 @@
 # Current native economic continuation
 
-## Current checkpoint: native presidential certification and delayed assumption
+## Current checkpoint: native electorate and closed development world foundation
 
-Implementation published and independently verified at `c03bfe52b7d05710f6397e7a54f775c599ce35c2`, starting from `2afb72a864745f74720305d500fb87f338536ab3`. This section supersedes historical checkpoints below. The registered native phase certifies ranked results and seats the president at the first native observation on or after January 20, preserving other Cabinet appointments. Read HANDOFF.md for current verification and MASTER_PLAN.md for the authoritative readiness matrix.
+This section supersedes historical checkpoints below. Starting remote `bb1f34a5f2359aec486d54b5e1bdea719ba8d94e`; native host/provider implementation `72e4d8afe44eef094c6457c3df4fc354a643c833`; labor aggregation correction `3535de04022ac0a6a62183c5353cf8016c3ee314`. Both were published and independently verified on `rebase/ahd-integration`. No reset, recovery archive, force push or local Git metadata change was used. Issue #3 and R2-R6 remain open.
 
-2028 remains unshipped; ordinary admission remains closed; issue #3 and R2-R6 remain open. No complete-world bootstrap or complete native Terena turn was demonstrated.
+The first complete native Terena turn remains unachieved. Native preflight still rejects the deliberately unshipped preset. Ordinary admission and economy preview remain closed. Existing QA and the paused turn-15 fallback were not reset or advanced. See MASTER_PLAN.md for the authoritative current readiness matrix.
 
-Next: native nomination/legal eligibility and nationwide ranked accumulation; 48-constituency STV and June Assembly assumption; exact civil-day succession/special terms; appropriations and continuing supply; era/manifest/index/reset/clock and full resource/grid/transport host. Preserve existing financial providers and the paused turn-15 fallback.
+Resolved dependencies: native 21-region electorate/default records, age-eligible state projections, ranked campaign routing/initialization, preset-scoped campaign GDP denominator, labor-force national weighting and a closed TER-only development manifest.
+
+Blocking initialization: `constants/turnTime.ts`, `seeds/contract/checkSeedContract.ts` and `seeds/contract/registry.ts` still lack a qualified 2028 data/era path; `world/eraRoster.ts` and `admin/seed/seedCountryGameStates.ts` lack its ordinary presence contract; `admin/bootstrapGameWorld.ts` and `admin/seedCountryData.ts` do not yet consume a complete isolated Terena pack. Existing country-owned seedTER is not that full bootstrap.
+
+Blocking legitimate complete processing/admission: nomination/legal eligibility, 48 cross-province constituency electorates and STV/June assumption, succession and special remainder terms, lawful appropriations/essential supply, native resources/grid/transport, clock/phase/reporting/deferred/integrity contracts. Amendments, provincial institutions, censure/courts/recall and player acceptance remain incomplete. Preserve the old financial and production implementation while completing these chains. The 700bn TRN background-business credit proposal and household-income/wage reconciliation remain uncompleted.
 
 ---
 ## Current checkpoint: native Speaker agenda and annual priority business

@@ -1,12 +1,14 @@
 # Gameplay verification
 
-## Current checkpoint: native presidential certification and delayed assumption
+## Current checkpoint: native electorate and closed development world foundation
 
-Implementation published and independently verified at `c03bfe52b7d05710f6397e7a54f775c599ce35c2`, starting from `2afb72a864745f74720305d500fb87f338536ab3`. This section supersedes historical checkpoints below. The registered native phase certifies ranked results and seats the president at the first native observation on or after January 20, preserving other Cabinet appointments. Read HANDOFF.md for current verification and MASTER_PLAN.md for the authoritative readiness matrix.
+This section supersedes historical checkpoints below. Starting remote `bb1f34a5f2359aec486d54b5e1bdea719ba8d94e`; native host/provider implementation `72e4d8afe44eef094c6457c3df4fc354a643c833`; labor aggregation correction `3535de04022ac0a6a62183c5353cf8016c3ee314`. Both were published and independently verified on `rebase/ahd-integration`. No reset, recovery archive, force push or local Git metadata change was used. Issue #3 and R2-R6 remain open.
 
-2028 remains unshipped; ordinary admission remains closed; issue #3 and R2-R6 remain open. No complete-world bootstrap or complete native Terena turn was demonstrated.
+Acceptance level advanced to native population-driven ranked accumulation, persisted on the existing native host in an isolated database. Candidates are fixture inputs; ordinary nomination and player candidacy were not demonstrated. Generated ballots and the authored certification test are separate races. Two vote-accumulation periods are not complete world turns.
 
-Acceptance level: integrated native result/assumption consumer and persisted MongoDB subsystem evidence. Not demonstrated: ordinary nomination, native nationwide voting, complete-world initialization, complete turns or an ordinary Terena character journey. The paused turn-15 fallback and its QA character/campus were preserved.
+The actual native Actions quote now passes the selected preset to its shared GDP-baseline availability check; native cost and income functions reconcile at 45,000 TRN per person. This is source/fixture readiness, not an ordinary Terena player journey or browser acceptance. Existing registration, character creator, forms, navigation and progression are retained; country gates remain closed.
+
+The first complete native Terena turn remains unachieved. Native preflight still rejects the deliberately unshipped preset. Ordinary admission and economy preview remain closed. Existing QA and the paused turn-15 fallback were not reset or advanced. See MASTER_PLAN.md for the authoritative current readiness matrix.
 
 ---
 ## Current checkpoint: native Speaker agenda and annual priority business

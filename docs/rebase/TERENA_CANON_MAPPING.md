@@ -1,12 +1,16 @@
 # Terena canon → AHD country mapping
 
-## Current checkpoint: native presidential certification and delayed assumption
+## Current checkpoint: native electorate and closed development world foundation
 
-Implementation published and independently verified at `c03bfe52b7d05710f6397e7a54f775c599ce35c2`, starting from `2afb72a864745f74720305d500fb87f338536ab3`. This section supersedes historical checkpoints below. The registered native phase certifies ranked results and seats the president at the first native observation on or after January 20, preserving other Cabinet appointments. Read HANDOFF.md for current verification and MASTER_PLAN.md for the authoritative readiness matrix.
+This section supersedes historical checkpoints below. Starting remote `bb1f34a5f2359aec486d54b5e1bdea719ba8d94e`; native host/provider implementation `72e4d8afe44eef094c6457c3df4fc354a643c833`; labor aggregation correction `3535de04022ac0a6a62183c5353cf8016c3ee314`. Both were published and independently verified on `rebase/ahd-integration`. No reset, recovery archive, force push or local Git metadata change was used. Issue #3 and R2-R6 remain open.
 
-2028 remains unshipped; ordinary admission remains closed; issue #3 and R2-R6 remain open. No complete-world bootstrap or complete native Terena turn was demonstrated.
+The native electorate now consumes the existing provisional age/education/income/urbanization census marginals. Electoral turnout and bucket positions are separately authored provisional assumptions, version TER-2028-ELECTORATE-1. They do not redefine canonical population or derive demographic identity from party preferences. Original political-bloc source files and approved hash guards remain unchanged.
 
-Canon coverage added: national single-seat ranked result, five-year elected term, two-term cap using native counters, delayed January 20 assumption and Cabinet continuity. Serving Assembly/Cabinet candidates retain their offices until assumption. Age, citizenship, residency and legal nomination need their actual native admission provider; this result consumer is not evidence those rules are complete. Special elections and unavailable presidents-elect fail closed pending constitutional continuity.
+Age eligibility projects from persisted native cohorts using the native world/country voting-age rule. Working ages remain [18,65); voters include older adults and exclude children. Opening age-eligible total is 56,785,714; this does not establish citizenship, residency or legal candidate eligibility. The opening fictional model is held for later live years until another authored anchor exists, while existing native overlays remain applicable. It is never back-projected into historical AHD worlds.
+
+Preserved constitutional behavior: October regular presidential voting, January 20 assumption, five-year elected term, native term limits, Cabinet continuity, retained offices during campaigning and incompatible-office vacation at assumption. Assembly STV/June transition, succession and other constitutional responsibilities remain incomplete.
+
+The first complete native Terena turn remains unachieved. Native preflight still rejects the deliberately unshipped preset. Ordinary admission and economy preview remain closed. Existing QA and the paused turn-15 fallback were not reset or advanced. See MASTER_PLAN.md for the authoritative current readiness matrix.
 
 ---
 ## Current checkpoint: native Speaker agenda and annual priority business

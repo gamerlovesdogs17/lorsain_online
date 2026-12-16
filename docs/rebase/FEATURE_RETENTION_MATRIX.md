@@ -1,12 +1,14 @@
 # Feature retention matrix
 
-## Current checkpoint: native presidential certification and delayed assumption
+## Current checkpoint: native electorate and closed development world foundation
 
-Implementation published and independently verified at `c03bfe52b7d05710f6397e7a54f775c599ce35c2`, starting from `2afb72a864745f74720305d500fb87f338536ab3`. This section supersedes historical checkpoints below. The registered native phase certifies ranked results and seats the president at the first native observation on or after January 20, preserving other Cabinet appointments. Read HANDOFF.md for current verification and MASTER_PLAN.md for the authoritative readiness matrix.
+This section supersedes historical checkpoints below. Starting remote `bb1f34a5f2359aec486d54b5e1bdea719ba8d94e`; native host/provider implementation `72e4d8afe44eef094c6457c3df4fc354a643c833`; labor aggregation correction `3535de04022ac0a6a62183c5353cf8016c3ee314`. Both were published and independently verified on `rebase/ahd-integration`. No reset, recovery archive, force push or local Git metadata change was used. Issue #3 and R2-R6 remain open.
 
-2028 remains unshipped; ordinary admission remains closed; issue #3 and R2-R6 remain open. No complete-world bootstrap or complete native Terena turn was demonstrated.
+Native mechanisms retained and consumed: census/cohort vectors, granular electorate substrate, nationwide aggregation, preference casting, ranked tally persistence, campaign money formulas, national metric aggregation and world-manifest/readiness machinery. No replacement election, economy, bootstrap or character creator was introduced.
 
-Native ranked counting, tally storage, candidate loading, term counters, career/office transitions and executive seating are retained. Other countries retain their existing Cabinet-clearing behavior. No second election engine, replacement creator or political interface was added.
+Terena's fictional identity uses its own country-owned census/model and existing TRN calibration. Other countries' shipping manifests, historical census/GDP tables and campaign routes remain intact. The development world manifest contains TER only and blocks readiness; no unrelated historical country was added to it. Source tests and fresh native MongoDB accumulation pass; complete-world and ordinary-player retention acceptance remains outstanding.
+
+The first complete native Terena turn remains unachieved. Native preflight still rejects the deliberately unshipped preset. Ordinary admission and economy preview remain closed. Existing QA and the paused turn-15 fallback were not reset or advanced. See MASTER_PLAN.md for the authoritative current readiness matrix.
 
 ---
 ## Current checkpoint: native Speaker agenda and annual priority business

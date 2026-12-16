@@ -1,12 +1,16 @@
 # Prepared issue #3 progress update
 
-## Current checkpoint: native presidential certification and delayed assumption
+## Current checkpoint: native electorate and closed development world foundation
 
-Implementation published and independently verified at `c03bfe52b7d05710f6397e7a54f775c599ce35c2`, starting from `2afb72a864745f74720305d500fb87f338536ab3`. This section supersedes historical checkpoints below. The registered native phase certifies ranked results and seats the president at the first native observation on or after January 20, preserving other Cabinet appointments. Read HANDOFF.md for current verification and MASTER_PLAN.md for the authoritative readiness matrix.
+This section supersedes historical checkpoints below. Starting remote `bb1f34a5f2359aec486d54b5e1bdea719ba8d94e`; native host/provider implementation `72e4d8afe44eef094c6457c3df4fc354a643c833`; labor aggregation correction `3535de04022ac0a6a62183c5353cf8016c3ee314`. Both were published and independently verified on `rebase/ahd-integration`. No reset, recovery archive, force push or local Git metadata change was used. Issue #3 and R2-R6 remain open.
 
-2028 remains unshipped; ordinary admission remains closed; issue #3 and R2-R6 remain open. No complete-world bootstrap or complete native Terena turn was demonstrated.
+Implemented under issue #3: native opening-calendar electorate provider, existing-census integration, transactional and admitted native live/default seeding, age-eligible projections, native ranked accumulation routing, automatic bound tally initialization, native campaign GDP denomination, TER-only draft world manifest and labor-force read-model mapping. No new collection or production migration was added. Existing source provenance hashes and architecture thresholds remain unchanged.
 
-Issue #3 scope updates 7772633755 and 7773325811 record the optional election binding, calendar bridge, native seating and Cabinet continuity. No new collection, backfill or production migration is required; optional metadata is restricted to bound draft TER regular presidential elections. Keep this issue open until complete-world and ordinary gameplay acceptance.
+Fresh MongoDB fixture demonstrates native generated voting and replay alongside the prior institutional/financial checks. National labor force now sums to 34,379,828 and unemployment aggregates to 7.75%; employment is unchanged. Counts and limitations are in the current runtime report and sanitized receipt.
+
+Current verification: 352 focused tests passed across 33 files; nine existing Mongo-specific tests skipped. Full architecture: 304 passed. All five typecheck partitions passed, with valid cache reuse on the final type-only correction; standalone fixture typechecking passed. Source audit: zero blocking findings, 71 warnings. Targeted lint: zero errors, three existing warnings. Overlapping suites are not summed. No new production build, browser acceptance or launcher lifecycle success is claimed.
+
+The first complete native Terena turn remains unachieved. Native preflight still rejects the deliberately unshipped preset. Ordinary admission and economy preview remain closed. Existing QA and the paused turn-15 fallback were not reset or advanced. See MASTER_PLAN.md for the authoritative current readiness matrix.
 
 ---
 ## Current checkpoint: native Speaker agenda and annual priority business

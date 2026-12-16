@@ -1,12 +1,20 @@
 # Isolated runtime verification
 
-## Current checkpoint: native presidential certification and delayed assumption
+## Current checkpoint: native electorate and closed development world foundation
 
-Implementation published and independently verified at `c03bfe52b7d05710f6397e7a54f775c599ce35c2`, starting from `2afb72a864745f74720305d500fb87f338536ab3`. This section supersedes historical checkpoints below. The registered native phase certifies ranked results and seats the president at the first native observation on or after January 20, preserving other Cabinet appointments. Read HANDOFF.md for current verification and MASTER_PLAN.md for the authoritative readiness matrix.
+This section supersedes historical checkpoints below. Starting remote `bb1f34a5f2359aec486d54b5e1bdea719ba8d94e`; native host/provider implementation `72e4d8afe44eef094c6457c3df4fc354a643c833`; labor aggregation correction `3535de04022ac0a6a62183c5353cf8016c3ee314`. Both were published and independently verified on `rebase/ahd-integration`. No reset, recovery archive, force push or local Git metadata change was used. Issue #3 and R2-R6 remain open.
 
-2028 remains unshipped; ordinary admission remains closed; issue #3 and R2-R6 remain open. No complete-world bootstrap or complete native Terena turn was demonstrated.
+Fresh `lorsain-2-test-terena-institutions-20261216-electorate-a5` used the existing local replica set and exited 0 after cleanup. No other MongoDB or Next.js instance was started. Opening country seed coexistence/rollback, political consequences, Speaker priority/scheduling, frozen TRN, presidential certification/assumption and changed-state replay all passed. All 21 native live/default electorate rows and derived age-eligible state projections coexist with the existing 539 NPCs, 420 authorized Assembly slots, 12 Cabinet records, nine companies and financial opening.
 
-Reproduction uses the existing `scripts/rebase/verify-terena-institutions-mongo.mts` with a fresh explicitly isolated fixture name and the stakeholder-started local replica set. The receipt is `evidence/terena-presidential-transition-20261216.json`. Existing altered fixtures must not be reset or promoted. Failed preflight was observed; no first full-turn attempt was made past it.
+The actual native vote-accumulation host generated 2,950,639 then 5,901,278 cumulative fictional ballots over supplied periods 37/38, bounded by 56,785,714 age-eligible residents. Same-period replay preserved totals. Timings were 159.19/40.21 ms for these subsystem calls. The separate authored 100-weight race retains its existing certification and January 20 tests. No legal nomination, complete election cycle, bootstrap or full native turn was demonstrated. Saved fixture turn remains 49; no QA world clock was advanced.
+
+Reproduce using the existing command, with a fresh suffix: `node --import tsx scripts/rebase/verify-terena-institutions-mongo.mts --database=lorsain-2-test-terena-institutions-<fresh-id>`. The fixture refuses an existing target. Sanitized evidence: `evidence/terena-native-world-foundation-20261216.json`.
+
+Current verification: 352 focused tests passed across 33 files; nine existing Mongo-specific tests skipped. Full architecture: 304 passed. All five typecheck partitions passed, with valid cache reuse on the final type-only correction; standalone fixture typechecking passed. Source audit: zero blocking findings, 71 warnings. Targeted lint: zero errors, three existing warnings. Overlapping suites are not summed. No new production build, browser acceptance or launcher lifecycle success is claimed.
+
+Skipped coverage is explicit: eight existing half-turn tests require the separately opt-in isolated-mongod helper; one Council persistence test requires FEDERATION_TEST_MONGO_URI. No extra database server was launched merely to enable that helper. These skips are not passes or Terena acceptance evidence. The new native Terena path was independently exercised on the running replica set.
+
+The first complete native Terena turn remains unachieved. Native preflight still rejects the deliberately unshipped preset. Ordinary admission and economy preview remain closed. Existing QA and the paused turn-15 fallback were not reset or advanced. See MASTER_PLAN.md for the authoritative current readiness matrix.
 
 ---
 ## Current checkpoint: native Speaker agenda and annual priority business

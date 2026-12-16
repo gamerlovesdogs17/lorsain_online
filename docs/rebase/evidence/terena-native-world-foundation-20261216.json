@@ -1,0 +1,193 @@
+{
+  "database": "lorsain-2-test-terena-institutions-20261216-electorate-a5",
+  "cleanOpeningCoexistence": true,
+  "fullWorldBootstrap": false,
+  "completeNativeTurns": 0,
+  "firstFullTurnAttempted": false,
+  "nativeSeedContractGaps": [
+    {
+      "dataset": "preset",
+      "detail": "\"2028-default\" is not a shipping preset"
+    }
+  ],
+  "nativeElectionPhaseCount": 1,
+  "nativeDraftWorldManifest": {
+    "entities": [
+      "TER"
+    ],
+    "qualification": {
+      "status": "draft",
+      "blockers": [
+        "Native era, seed-dataset coverage and ordinary bootstrap ordering are not qualified.",
+        "Constitutional nomination, Assembly transition and civil-day succession hosts are incomplete.",
+        "Ministry appropriations and essential continuing supply are not integrated.",
+        "National resource, grid and transport processing is not qualified.",
+        "Complete native turns, reporting, deferred work and integrity checks are not demonstrated.",
+        "Ordinary character admission and persistent player gameplay are not demonstrated."
+      ]
+    },
+    "autonomousAndPlayerGates": "blocked",
+    "campaignGdpPerCapitaTrn": 45000
+  },
+  "nativeElectionVoteAccumulation": {
+    "nativeHost": "accumulateGeneralElectionVotes",
+    "regionalCensusRecords": 21,
+    "periods": [
+      37,
+      38
+    ],
+    "firstPeriodVotes": 2950639,
+    "secondPeriodCumulativeVotes": 5901278,
+    "nativeAgeEligiblePopulation": 56785714,
+    "firstAccumulationMs": 159.1880999999994,
+    "secondAccumulationMs": 40.20599999999831,
+    "weightedRankings": 3,
+    "samePeriodReplay": "passed",
+    "ordinaryNominationDemonstrated": false
+  },
+  "presidentialTransition": {
+    "nativeInitializedRankedTally": true,
+    "authoredFixtureBallots": 100,
+    "nativeVoterAccumulationDemonstrated": false,
+    "ordinaryNominationDemonstrated": false,
+    "incumbentPreservedBeforeAssumption": true,
+    "assumptionDate": "2029-01-20",
+    "firstProcessingTurnOnOrAfterAssumption": 52,
+    "contractualTermEnd": "2034-01-20",
+    "nativeExecutiveSeating": true,
+    "cabinetContinuity": "other native appointments retained unchanged",
+    "nativeIncompatibleOfficeVacatedAtAssumption": true,
+    "certificationRollback": "passed",
+    "concurrentAssumptionAttempts": 2,
+    "rollback": "passed",
+    "replay": "passed",
+    "presidentialAssumptionMs": 50.21310000000085
+  },
+  "nativeSuccessionHost": "missing TER civil-calendar rule; generic turn deadlines are incompatible",
+  "population": 72000000,
+  "nationalEmployed": 31715374,
+  "nativeSiteJobs": 67,
+  "canonicalPoliticians": 530,
+  "independentBusinessNpcs": 9,
+  "assemblyMandates": 420,
+  "speakerRetainsMandate": true,
+  "presidencyAssumption": "2029-01-20",
+  "assemblyAssumption": "2030-06-01",
+  "monetaryScope": [
+    "TER"
+  ],
+  "fxLocalPerAnchor": 2,
+  "nativeNationalReadModel": {
+    "_id": "ter_national",
+    "countryId": "TER",
+    "economic": {
+      "costOfLiving": {
+        "value": 100
+      },
+      "gdpGrowth": {
+        "value": 0.8
+      },
+      "laborForce": {
+        "value": 34379828
+      },
+      "laborParticipation": {
+        "value": 74
+      },
+      "medianIncome": {
+        "value": 63171.744
+      },
+      "povertyRate": {
+        "value": 18.367
+      },
+      "smallBusinessFormation": {
+        "value": 7.216
+      },
+      "unemploymentRate": {
+        "value": 7.75
+      }
+    },
+    "governance": {
+      "budgetBalance": {
+        "value": -3
+      },
+      "debtToGdp": {
+        "value": 65
+      }
+    },
+    "population": {
+      "dependencyRatio": {
+        "value": 0.552
+      },
+      "medianAge": {
+        "value": 39.518
+      },
+      "migrationRate": {
+        "value": -0.028
+      },
+      "populationGrowth": {
+        "value": 0.237
+      },
+      "sexRatio": {
+        "value": 49.999
+      },
+      "urbanizationRate": {
+        "value": 64.748
+      }
+    }
+  },
+  "rollback": "passed",
+  "nativePolicyRollback": "passed",
+  "speakerSchedulingRollback": "passed",
+  "nativeNpcAgendaOpening": "passed",
+  "agendaOpeningMs": 22.283800000001065,
+  "priorityConcurrentAnnualLimit": "passed",
+  "frozenTrnConsumers": "passed",
+  "changedStateReplay": "passed",
+  "unauthorizedNpcRejected": true,
+  "secondReturnRejected": true,
+  "override280": "enacted with persisted central-bank policy consequence",
+  "override279": "failed without consequence",
+  "externalRequestsDenied": [],
+  "ordinaryPlayerAdmission": "closed",
+  "fixturePolicyMutated": true,
+  "startingRevision": "bb1f34a5f2359aec486d54b5e1bdea719ba8d94e",
+  "sourceRevision": "3535de04022ac0a6a62183c5353cf8016c3ee314",
+  "implementationRevision": "72e4d8afe44eef094c6457c3df4fc354a643c833",
+  "verificationDate": "2026-12-16",
+  "fixtureExitCode": 0,
+  "savedFixtureTurn": 49,
+  "verification": {
+    "focusedPassed": 352,
+    "focusedSkipped": 9,
+    "focusedFiles": 33,
+    "architecturePassed": 304,
+    "typecheck": "all five partitions passed; valid cache reuse; standalone fixture types passed",
+    "auditBlocking": 0,
+    "auditWarnings": 71,
+    "targetedLintErrors": 0,
+    "targetedLintWarnings": 3
+  },
+  "skippedTests": [
+    "half-hour split turns per ballot engine (mongod) Irish PR-STV ranked ballots: early plus rest is one whole turn",
+    "half-hour split turns per ballot engine (mongod) Japan mixed-member Shugiin: early plus rest is one whole turn",
+    "half-hour split turns per ballot engine (mongod) Hungarian mixed assembly: early plus rest is one whole turn",
+    "half-hour split turns per ballot engine (mongod) Bulgarian founding assembly: early plus rest is one whole turn",
+    "half-hour split turns per ballot engine (mongod) Bulgarian ordinary assembly: early plus rest is one whole turn",
+    "half-hour split turns per ballot engine (mongod) Russian Duma deputy: early plus rest is one whole turn",
+    "half-hour split turns per ballot engine (mongod) Russian Federation Council: early plus rest is one whole turn",
+    "half-hour split turns per ballot engine (mongod) refuses a ranked rest write once the turn already holds a rest",
+    "accumulateVoteTurn \u00e2\u20ac\u201d vote accumulation persists Council voters and marks atomically on Mongo, retries a rejected write and replays once"
+  ],
+  "scopeLimitations": [
+    "Generated voting and authored certification use separate fixture races",
+    "No ordinary nomination, legal eligibility or complete election cycle demonstrated",
+    "No complete-world bootstrap, complete native turn, browser/player acceptance or production build",
+    "Native shipping seed preflight and development readiness gates remain closed"
+  ],
+  "nationalAggregationBeforeAfter": {
+    "beforeUnemploymentPercent": 7.818,
+    "afterUnemploymentPercent": 7.75,
+    "laborForcePeople": 34379828,
+    "reason": "Initialize the existing native laborForce projection; preserve calibrated employment"
+  }
+}

@@ -1,12 +1,16 @@
 # Native Terena economic integration
 
-## Current checkpoint: native presidential certification and delayed assumption
+## Current checkpoint: native electorate and closed development world foundation
 
-Implementation published and independently verified at `c03bfe52b7d05710f6397e7a54f775c599ce35c2`, starting from `2afb72a864745f74720305d500fb87f338536ab3`. This section supersedes historical checkpoints below. The registered native phase certifies ranked results and seats the president at the first native observation on or after January 20, preserving other Cabinet appointments. Read HANDOFF.md for current verification and MASTER_PLAN.md for the authoritative readiness matrix.
+This section supersedes historical checkpoints below. Starting remote `bb1f34a5f2359aec486d54b5e1bdea719ba8d94e`; native host/provider implementation `72e4d8afe44eef094c6457c3df4fc354a643c833`; labor aggregation correction `3535de04022ac0a6a62183c5353cf8016c3ee314`. Both were published and independently verified on `rebase/ahd-integration`. No reset, recovery archive, force push or local Git metadata change was used. Issue #3 and R2-R6 remain open.
 
-2028 remains unshipped; ordinary admission remains closed; issue #3 and R2-R6 remain open. No complete-world bootstrap or complete native Terena turn was demonstrated.
+The opening labor headcounts now feed economic.laborForce, the projection already used by native national aggregation. Before: the missing denominator yielded population-weighted unemployment of 7.818%. After: native labor force is 34,379,828 and native unemployment is 7.75% (the existing three-decimal display precision). Underlying employed/unemployed stocks and the provisional economic calibration were not recalibrated.
 
-Existing population, labor, treasury, debt, monetary stocks, nine companies, 67 facility jobs and grant witnesses remain unchanged. Prior coexistence and financial rollback assertions still pass. This work does not complete background household income, macro/native wage reconciliation, 700bn TRN business-credit counterparties or national resource/grid/transport processing.
+Campaign cost/income denominator uses the existing nominal GDP/population calibration: 3.24 trillion TRN / 72 million = 45,000 TRN per person. Native regional GDP stays in millions of annual TRN. Pure reconciliation and native cost/income assertions pass; no historical index is used as nominal money. The provider is scoped to 2028 and does not add fictional money to other presets.
+
+Existing debt, treasury, M2, grants, 67 facility jobs, nine companies and bank/producer records remain preserved. Native business-credit counterparties, background household income, payroll/wage reconciliation, resource/grid/transport and complete financial processing remain pending. No new producer settlement or complete economic world turn is claimed in this continuation.
+
+The first complete native Terena turn remains unachieved. Native preflight still rejects the deliberately unshipped preset. Ordinary admission and economy preview remain closed. Existing QA and the paused turn-15 fallback were not reset or advanced. See MASTER_PLAN.md for the authoritative current readiness matrix.
 
 ---
 ## Current checkpoint: native Speaker agenda and annual priority business
