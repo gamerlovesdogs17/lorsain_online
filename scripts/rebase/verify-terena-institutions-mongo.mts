@@ -488,7 +488,11 @@ async function main() {
     globalThis.fetch = originalFetch;
   }
 }
-main().catch((error) => {
-  console.error(error);
-  process.exitCode = 1;
-});
+// Native host imports can retain timers after the isolated database clients close.
+main().then(
+  () => process.stdout.write("", () => process.exit(0)),
+  (error) =>
+    process.stderr.write(`${error instanceof Error ? error.stack : String(error)}\n`, () =>
+      process.exit(1)
+    )
+);

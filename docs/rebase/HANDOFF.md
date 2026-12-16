@@ -12,6 +12,8 @@ Fresh isolated MongoDB verification passed Speaker authority, scheduling rollbac
 
 Primary acceptance remains unmet: native preflight rejects the unshipped 2028 preset, TER has zero registered native election phases, and the generic succession host has no compatible TER rule. No complete-world bootstrap, complete turn or ordinary Terena player was fabricated. Next priority is the canonical election/assumption/succession host, followed by appropriation and infrastructure dependencies, not another opening economic recalibration.
 
+Final fixture process qualification: fresh `lorsain-2-test-terena-institutions-20261216-agenda-a6` completed the same MongoDB assertions, closed its database clients and exited 0. Earlier successful assertion runs retained imported native timer handles and were interrupted after their receipts were written. The standalone CLI now exits only after its awaited cleanup; no stakeholder-owned server was stopped. This does not qualify the Windows launcher lifecycle.
+
 ---
 ## Current checkpoint: constitutional source integration and native institutional fixtures
 

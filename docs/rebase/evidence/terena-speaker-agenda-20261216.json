@@ -2,7 +2,7 @@
   "startingRevision": "e8ccbb23adc7faaab99385f641a874c1c442a55c",
   "sourceRevision": "f5927d7192e9b68980f596e7c9026947b9cd4f23",
   "fixture": {
-    "database": "lorsain-2-test-terena-institutions-20261216-agenda-a5",
+    "database": "lorsain-2-test-terena-institutions-20261216-agenda-a6",
     "cleanOpeningCoexistence": true,
     "fullWorldBootstrap": false,
     "completeNativeTurns": 0,
@@ -87,7 +87,7 @@
     "nativePolicyRollback": "passed",
     "speakerSchedulingRollback": "passed",
     "nativeNpcAgendaOpening": "passed",
-    "agendaOpeningMs": 23.890699999996286,
+    "agendaOpeningMs": 22.489699999998265,
     "priorityConcurrentAnnualLimit": "passed",
     "frozenTrnConsumers": "passed",
     "changedStateReplay": "passed",
@@ -107,7 +107,9 @@
     "typecheckPartitions": 5,
     "fixtureTypes": "passed",
     "sourceAuditBlocking": 0,
-    "sourceAuditWarnings": 71
+    "sourceAuditWarnings": 71,
+    "fixtureCliExitCode": 0,
+    "fixtureCleanup": "database clients closed before CLI exit; native imported timers do not retain the standalone test process"
   },
   "limitations": [
     "No full-world bootstrap",
