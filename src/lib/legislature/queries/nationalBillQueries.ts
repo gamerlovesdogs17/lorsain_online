@@ -1,4 +1,5 @@
 import { pendingFloorChamber, seatedPlayerFloorLeader } from "@/lib/congress/floorLeadership";
+import { isTerenaAgendaBill } from "@/lib/countries/ter/rules/legislativeAgenda";
 import {
   loadNationalSupplyExpirationSummary,
   resolveOmnibusBillDetailExtras,
@@ -1237,6 +1238,16 @@ export async function getNationalBillDetail(
       !bill.confidenceDesignation
     ),
     awaitingFloorLeadership: !!floorChamber,
+    canDesignatePriority: isTerenaAgendaBill(bill) && isPresident && !bill.terenaPriority,
+    priorityYear: bill.terenaPriority?.year,
+    floorAuthorityLabel:
+      floorChamber === "terAssembly"
+        ? "Assembly Speaker"
+        : `${floorChamber === "house" ? "House" : "Senate"} majority leader`,
+    canDeclineFloorVote:
+      floorChamber !== "terAssembly" &&
+      !!floorLeader &&
+      floorLeader.equals(viewerCharacterObjectId),
     canOpenFloorVote: !!floorLeader && floorLeader.equals(viewerCharacterObjectId),
   };
 }

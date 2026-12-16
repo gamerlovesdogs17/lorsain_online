@@ -3,11 +3,13 @@ import type { Db, ObjectId } from "mongodb";
 import type { Bill } from "@/lib/db/types/legislation";
 import { congressLeadersCollection } from "@/lib/db/repositories/congressLeaders";
 import { electedOfficialsCollection } from "@/lib/db/repositories/electedOfficials";
+import { isTerenaAgendaBill } from "@/lib/countries/ter/rules/legislativeAgenda";
 
-export type FloorChamber = "house" | "senate";
+export type FloorChamber = "house" | "senate" | "terAssembly";
 
 /** A gate is attached only to ordinary US legislation created with this feature. */
 export function pendingFloorChamber(bill: Bill): FloorChamber | null {
+  if (isTerenaAgendaBill(bill)) return "terAssembly";
   if (!isUsFloorLeadershipCountry(bill.countryId) || !bill.floorLeadershipGate) return null;
   if (bill.status !== "proposed" && bill.status !== "passed_origin") return null;
   if (bill.currentChamber === "house") return "house";
@@ -20,6 +22,10 @@ export async function seatedPlayerFloorLeader(
   db: Db,
   chamber: FloorChamber
 ): Promise<ObjectId | null> {
+  if (chamber === "terAssembly") {
+    const { seatedTerenaSpeaker } = await import("@/lib/countries/ter/legislature/scheduling");
+    return (await seatedTerenaSpeaker(db, "character"))?.id ?? null;
+  }
   const leader = await congressLeadersCollection(db).findOne({
     role: chamber === "house" ? "majority_leader_house" : "majority_leader_senate",
   });

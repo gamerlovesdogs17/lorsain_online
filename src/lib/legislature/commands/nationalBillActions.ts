@@ -1,4 +1,5 @@
 import { isUsFloorLeadershipCountry } from "@/lib/countries/us/elections/floorLeadership";
+import { performTerenaAgendaAction } from "@/lib/countries/ter/legislature/actions";
 import { afterCommit, unboundDb } from "@/lib/db/sessionDb";
 import { notifyBillsVoteOpen } from "@/lib/turn/billLifecycle/lifecycleHelpers";
 import {
@@ -57,6 +58,7 @@ import { logger } from "@/lib/observability/logger";
 import { reopenWithdrawnUKBudget } from "@/lib/countries/uk/db/budgets";
 
 export type NationalBillActionInput =
+  | { action: "designate_priority" }
   | { action: "designate_confidence" }
   | { action: "open_floor_vote" }
   | { action: "decline_floor_vote" }
@@ -112,6 +114,15 @@ async function performNationalBillActionInTransaction(
     getOfficeTypeForChamber(countryId, key, preset, config)
   );
   const action = input.action;
+  const agendaResult = await performTerenaAgendaAction(db, {
+    countryId,
+    bill,
+    actorId: character._id,
+    action,
+    now,
+    turn: currentTurn,
+  });
+  if (agendaResult) return agendaResult;
   if (action === "designate_confidence") {
     const { designateConfidenceBill } =
       await import("@/lib/countries/uk/confidence/billConfidence");
@@ -136,7 +147,7 @@ async function performNationalBillActionInTransaction(
   }
   if (action === "open_floor_vote" || action === "decline_floor_vote") {
     const chamber = pendingFloorChamber(bill);
-    if (!isUsFloorLeadershipCountry(countryId) || !chamber)
+    if (!isUsFloorLeadershipCountry(countryId) || !chamber || chamber === "terAssembly")
       return { status: 409, body: { error: "This bill is not awaiting a floor vote." } };
     const leader = await seatedPlayerFloorLeader(db, chamber);
     if (!leader?.equals(character._id))

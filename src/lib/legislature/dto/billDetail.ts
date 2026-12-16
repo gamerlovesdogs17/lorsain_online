@@ -14,6 +14,10 @@ export interface BillDetail {
   confidenceMatter?: boolean;
   confidenceMatterActive?: boolean;
   canDesignateConfidence?: boolean;
+  canDesignatePriority?: boolean;
+  priorityYear?: number;
+  floorAuthorityLabel?: string;
+  canDeclineFloorVote?: boolean;
   id: string;
   countryId?: CountryId;
   /** Plain-language passage requirement (two-thirds for nat/priv in free legislatures). */

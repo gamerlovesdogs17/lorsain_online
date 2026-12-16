@@ -100,7 +100,8 @@ export function BillHero({
     bill.canUncosponsor ||
     bill.canWithdraw ||
     bill.canFilibuster ||
-    bill.canOpenFloorVote;
+    bill.canOpenFloorVote ||
+    bill.canDesignatePriority;
 
   return (
     <section className="relative overflow-hidden rounded-xl border border-card-border bg-card shadow-panel">
@@ -173,8 +174,22 @@ export function BillHero({
             </div>
           </div>
 
+          {bill.priorityYear && (
+            <span className="text-body-sm text-primary">
+              Priority business: {bill.priorityYear}
+            </span>
+          )}
           {hasActions && (
             <div className="flex flex-wrap gap-2 lg:justify-end">
+              {bill.canDesignatePriority && (
+                <button
+                  type="button"
+                  onClick={() => onAction("designate_priority")}
+                  className="rounded-lg border border-primary/40 bg-primary/10 px-3 py-2 text-body-sm font-semibold text-primary hover:bg-primary/20"
+                >
+                  Designate priority bill
+                </button>
+              )}
               {bill.canOpenFloorVote && (
                 <button
                   type="button"
@@ -184,7 +199,7 @@ export function BillHero({
                   Open floor vote
                 </button>
               )}
-              {bill.canOpenFloorVote && (
+              {bill.canDeclineFloorVote && (
                 <button
                   type="button"
                   onClick={() => onAction("decline_floor_vote")}
@@ -235,8 +250,7 @@ export function BillHero({
 
         {bill.awaitingFloorLeadership && (
           <p className="text-body-sm text-muted">
-            Awaiting the {bill.currentChamber === "house" ? "House" : "Senate"} majority leader to
-            open the floor vote.
+            Awaiting the {bill.floorAuthorityLabel} to schedule the floor vote.
           </p>
         )}
         {/* At a glance */}

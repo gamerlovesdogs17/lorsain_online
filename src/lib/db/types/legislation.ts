@@ -522,8 +522,9 @@ export interface Bill {
   nppSponsored?: boolean;
   coSponsors?: { characterId: ObjectId; characterName: string }[];
   status: BillStatus;
-  /** Ordinary US bill awaits its chamber majority leader before opening each vote. */
+  /** Native chamber leadership schedules bills carrying this gate. */
   floorLeadershipGate?: boolean;
+  terenaPriority?: { year: number; designatedAt: Date; presidentOfficeId: ObjectId };
   floorDenial?: { chamber: "house" | "senate"; leaderId: ObjectId; decidedAt: Date };
   votesFor: number;
   votesAgainst: number;

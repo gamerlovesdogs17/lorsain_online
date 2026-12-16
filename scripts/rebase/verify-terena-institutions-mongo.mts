@@ -73,11 +73,14 @@ async function main() {
     const { centralBanksCollection } = await import("../../src/lib/db/repositories/centralBanks");
     const { billsCollection } = await import("../../src/lib/db/repositories/bills");
     const { executePresidentialBillAction } = await import("../../src/lib/presidentialBillAction");
-    const { runBillLifecycleForCountry } =
-      await import("../../src/lib/turn/billLifecycle/dispatch");
-    const { TER_NATIONAL_CONFIG } =
-      await import("../../src/lib/countries/ter/elections/billLifecycle");
-    const { getCurrencyFxRate } = await import("../../src/lib/currency/corporationCapital");
+    const { processTerenaBills } =
+      await import("../../src/lib/countries/ter/elections/processBills");
+    const { scheduleTerenaBill } =
+      await import("../../src/lib/countries/ter/legislature/scheduling");
+    const { designateTerenaPriority } =
+      await import("../../src/lib/countries/ter/legislature/priority");
+    const { getCurrencyFxRate, resetCorpFxRateCacheForTests } =
+      await import("../../src/lib/currency/corporationCapital");
     const { getPresetMonetaryScope } =
       await import("../../src/lib/monetaryPolicy/presetMonetaryScope");
     const { assertSeedContractForReset } = await import("../../src/lib/admin/resetPreflight");
@@ -155,6 +158,16 @@ async function main() {
     assert.equal(budget.treasuryCashLocal, 50_000_000_000);
     assert.equal(budget.gdp, 3_240_000_000_000);
     assert.equal(await getCurrencyFxRate(db, "TRN"), 2);
+    const { loadCampaignCurrencyRates, campaignLocalRate } =
+      await import("../../src/lib/campaigns/campaignCurrency");
+    const { exchangeRatesCollection } = await import("../../src/lib/db/repositories/exchangeRates");
+    assert.deepEqual(await loadCampaignCurrencyRates(db), { TRN: 2 });
+    await exchangeRatesCollection(db).updateOne({ _id: "TER" }, { $set: { rate: 2.25 } });
+    resetCorpFxRateCacheForTests();
+    assert.equal(campaignLocalRate("TER", await loadCampaignCurrencyRates(db), "2028-default"), 2);
+    assert.equal(await getCurrencyFxRate(db, "TRN"), 2.25);
+    await exchangeRatesCollection(db).updateOne({ _id: "TER" }, { $set: { rate: 2 } });
+    resetCorpFxRateCacheForTests();
     assert.deepEqual(getPresetMonetaryScope("2028-default").centralBankCountries, ["TER"]);
     const assembly = await electedOfficialsCollection(db)
       .find({ countryId: "TER", officeType: "terAssembly" })
@@ -217,8 +230,11 @@ async function main() {
     };
     const run = async (turn: number, target: Db = db) => {
       // An isolated institutional clock input, never a claim of complete world turns.
-      await gameStateCollection(target).updateOne({ _id: "current" }, { $set: { currentTurn: turn } });
-      return runBillLifecycleForCountry(TER_NATIONAL_CONFIG, now, {
+      await gameStateCollection(target).updateOne(
+        { _id: "current" },
+        { $set: { currentTurn: turn } }
+      );
+      return processTerenaBills(now, {
         db: target,
         currentTurn: turn,
         preset: "2028-default",
@@ -227,7 +243,59 @@ async function main() {
     };
     const passed = await create("TER fixture monetary oversight", "revoke");
     const failed = await create("TER fixture insufficient repassage", "grant");
+    assert.equal(
+      (
+        await scheduleTerenaBill(db, {
+          billId: passed,
+          actorId: president.nppId!,
+          actorKind: "npp",
+          now,
+          turn: 1,
+        })
+      ).status,
+      403
+    );
+    await assert.rejects(
+      withSessionDb(db, async (tx) => {
+        assert.equal(
+          (
+            await scheduleTerenaBill(tx, {
+              billId: passed,
+              actorId: speaker.nppId!,
+              actorKind: "npp",
+              now,
+              turn: 1,
+            })
+          ).status,
+          200
+        );
+        throw new Error("deliberate Speaker scheduling rollback");
+      }),
+      /deliberate Speaker scheduling rollback/
+    );
+    assert.equal((await billsCollection(db).findOne({ _id: passed }))!.status, "proposed");
+    const agendaStartedAt = performance.now();
     await run(1);
+    const agendaOpeningMs = performance.now() - agendaStartedAt;
+    assert.equal((await billsCollection(db).findOne({ _id: passed }))!.status, "active");
+    const opened = (await billsCollection(db).findOne({ _id: passed }))!;
+    assert.equal(
+      (
+        await scheduleTerenaBill(db, {
+          billId: passed,
+          actorId: speaker.nppId!,
+          actorKind: "npp",
+          now,
+          turn: 2,
+        })
+      ).status,
+      409
+    );
+    assert.equal(
+      (await billsCollection(db).findOne({ _id: passed }))!.votingEndsOnTurn,
+      opened.votingEndsOnTurn
+    );
+    await run(opened.votingEndsOnTurn!);
     assert.equal((await billsCollection(db).findOne({ _id: passed }))!.status, "enrolled");
     const unauthorized = await executePresidentialBillAction(
       db,
@@ -331,13 +399,58 @@ async function main() {
     const fiscalAfter = (await federalBudgetCollection(db).findOne({ _id: "TER" }))!;
     assert.equal(fiscalAfter.revenue.total, 1_101_600_000_000);
     assert.equal(fiscalAfter.spending.total, 1_198_800_000_000);
+    const priorityIds = await Promise.all(
+      Array.from({ length: 4 }, (_, i) => create(`TER priority fixture ${i}`, "grant"))
+    );
+    const priorityResults = await Promise.all(
+      priorityIds.map((billId) =>
+        designateTerenaPriority(db, {
+          billId,
+          actorId: president.nppId!,
+          actorKind: "npp",
+          now,
+        })
+      )
+    );
+    assert.deepEqual(priorityResults.map((r) => r.status).sort(), [200, 200, 200, 409]);
+    const designated = await billsCollection(db)
+      .find({ terenaPriority: { $exists: true } })
+      .toArray();
+    assert.equal(designated.length, 3);
+    assert.equal(
+      (
+        await designateTerenaPriority(db, {
+          billId: designated[0]._id,
+          actorId: president.nppId!,
+          actorKind: "npp",
+          now,
+        })
+      ).status,
+      200
+    );
+    assert.equal(
+      await billsCollection(db).countDocuments({ terenaPriority: { $exists: true } }),
+      3
+    );
     assert.throws(() => assertSeedContractForReset("2028-default"), /not a shipping preset/);
+    const { checkSeedContract } = await import("../../src/lib/seeds/contract/checkSeedContract");
+    const { getSuccessionRule } = await import("../../src/lib/elections/rules/executiveSuccession");
+    const { COUNTRY_BILL_PHASES, COUNTRY_ELECTION_PHASES } =
+      await import("../../src/lib/turn/countryPhases");
+    assert.equal(COUNTRY_BILL_PHASES.TER?.fn, processTerenaBills);
+    assert.equal(COUNTRY_ELECTION_PHASES.TER?.length ?? 0, 0);
+    assert.throws(() => getSuccessionRule("TER", "presidential"), /No executive succession rule/);
     console.log(
       JSON.stringify({
         database,
         cleanOpeningCoexistence: true,
         fullWorldBootstrap: false,
         completeNativeTurns: 0,
+        firstFullTurnAttempted: false,
+        nativeSeedContractGaps: checkSeedContract("2028-default"),
+        nativeElectionPhaseCount: COUNTRY_ELECTION_PHASES.TER?.length ?? 0,
+        nativeSuccessionHost:
+          "missing TER civil-calendar rule; generic turn deadlines are incompatible",
         population: 72_000_000,
         nationalEmployed: 31_715_374,
         nativeSiteJobs: 67,
@@ -352,6 +465,11 @@ async function main() {
         nativeNationalReadModel: national,
         rollback: "passed",
         nativePolicyRollback: "passed",
+        speakerSchedulingRollback: "passed",
+        nativeNpcAgendaOpening: "passed",
+        agendaOpeningMs,
+        priorityConcurrentAnnualLimit: "passed",
+        frozenTrnConsumers: "passed",
         changedStateReplay: "passed",
         unauthorizedNpcRejected: true,
         secondReturnRejected: true,

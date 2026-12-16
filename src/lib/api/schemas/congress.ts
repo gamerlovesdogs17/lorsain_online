@@ -393,6 +393,7 @@ export const proposeBillSchema = z
   );
 
 export const billActionSchema = z.union([
+  z.object({ action: z.literal("designate_priority") }),
   z.object({ action: z.literal("designate_confidence") }),
   z.object({ action: z.literal("open_floor_vote") }),
   z.object({ action: z.literal("decline_floor_vote") }),

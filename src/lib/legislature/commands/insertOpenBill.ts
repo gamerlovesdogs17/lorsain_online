@@ -9,6 +9,7 @@ import type { StateBill } from "@/lib/db/types/stateBill";
 import { billsCollection } from "@/lib/db/repositories/bills";
 import { createNotifications } from "@/lib/notifications";
 import { buildBillVoteOpenNotifications } from "@/lib/turn/billLifecycle/lifecycleHelpers";
+import { terenaFilingRequiresAgenda } from "@/lib/countries/ter/rules/legislativeAgenda";
 
 /** Bills inserted directly onto the floor skip the lifecycle's proposed-to-active notice. */
 export async function insertOpenBill(
@@ -16,6 +17,12 @@ export async function insertOpenBill(
   bill: Omit<Bill, "_id"> & { _id?: ObjectId },
   options: { immediatelyEnacted?: boolean } = {}
 ) {
+  if (terenaFilingRequiresAgenda(bill, options.immediatelyEnacted === true)) {
+    bill = { ...bill, status: "proposed", floorLeadershipGate: true };
+    delete bill.votingStartedAt;
+    delete bill.votingEndsAt;
+    delete bill.votingEndsOnTurn;
+  }
   const result = await billsCollection<Omit<Bill, "_id">>(db).insertOne(bill);
   if (!options.immediatelyEnacted && bill.status === "active") {
     try {

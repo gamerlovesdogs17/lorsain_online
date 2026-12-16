@@ -12,6 +12,7 @@ import { getNationalBudgetId } from "@/lib/bonds/sovereign";
 import { federalBudgetCollection } from "@/lib/db/repositories/federalBudget";
 import { notifyChambersVoteOpen } from "@/lib/turn/billLifecycle/lifecycleHelpers";
 import { insertOpenBill } from "@/lib/legislature/commands/insertOpenBill";
+import { usesTerenaSpeakerAgenda } from "@/lib/countries/ter/rules/legislativeAgenda";
 import { afterCommit } from "@/lib/db/sessionDb";
 import { withAtomicStatusResult } from "@/lib/api/withAtomicStatusResult";
 /**
@@ -817,7 +818,9 @@ async function proposeNationalBillInTransaction(
   const stateId = getNationalDocId(countryId) ?? `${countryId.toLowerCase()}_national`;
 
   const bypassUsFloorGate = isNationalOmnibusSupply;
-  const usesUsFloorGate = isUsCongress && !usingSovereignOverride && !bypassUsFloorGate;
+  const usesFloorGate =
+    (isUsCongress && !usingSovereignOverride && !bypassUsFloorGate) ||
+    (usesTerenaSpeakerAgenda(countryId) && !usingSovereignOverride);
   const omnibusTitle =
     isNationalOmnibusSupply && budgetProfile && supply.filing
       ? nationalOmnibusBillTitle(
@@ -868,8 +871,8 @@ async function proposeNationalBillInTransaction(
     ...(partySponsor ? { nppSponsored: true, proposalPayerId: character._id } : {}),
     sponsorParty: character.party ?? undefined,
     ...(usingAdminOverride ? { adminProposed: true } : {}),
-    status: usesUsFloorGate ? "proposed" : "active",
-    ...(usesUsFloorGate ? { floorLeadershipGate: true } : {}),
+    status: usesFloorGate ? "proposed" : "active",
+    ...(usesFloorGate ? { floorLeadershipGate: true } : {}),
     votesFor: 0,
     votesAgainst: 0,
     votesAbstain: 0,
@@ -885,7 +888,7 @@ async function proposeNationalBillInTransaction(
     ...(npiCost > 0 ? { proposalNpiCost: npiCost } : {}),
     ...(!isAdmin ? { proposalActionCost: actionCost } : {}),
     proposedAt: now,
-    ...(!usesUsFloorGate ? { votingStartedAt: now, votingEndsAt, votingEndsOnTurn } : {}),
+    ...(!usesFloorGate ? { votingStartedAt: now, votingEndsAt, votingEndsOnTurn } : {}),
     createdAt: now,
     updatedAt: now,
   };
@@ -909,7 +912,7 @@ async function proposeNationalBillInTransaction(
       body: {
         success: true,
         billId: result.insertedId.toString(),
-        ...(usesUsFloorGate ? { message: "Bill proposed; awaiting a floor vote." } : {}),
+        ...(usesFloorGate ? { message: "Bill proposed; awaiting a floor vote." } : {}),
         ...(isNationalOmnibusSupply && budgetProfile
           ? {
               message: omnibusAuthority?.isDelegate

@@ -1,4 +1,4 @@
-import { TER_NATIONAL_CONFIG } from "@/lib/countries/ter/elections/billLifecycle";
+import { processTerenaBills } from "@/lib/countries/ter/elections/processBills";
 import { runInLanes } from "@/lib/turn/settlementLanes";
 /**
  * src/lib/turn/countryPhases.ts
@@ -184,7 +184,7 @@ export interface CountryBillPhaseEntry {
 export const COUNTRY_BILL_PHASES: Partial<Record<CountryId, CountryBillPhaseEntry>> = {
   TER: {
     phaseName: "terBillLifecycle",
-    fn: (now, context) => runBillLifecycleForCountry(TER_NATIONAL_CONFIG, now, context),
+    fn: processTerenaBills,
     emptyResult: { enacted: 0, failed: 0 },
   },
   SCO: {
