@@ -40,6 +40,19 @@ const args = () => ({
 });
 
 describe("closed producer cash settlement", () => {
+  it("settles cancelling dust without requesting an impossible native balance mutation", () => {
+    const input = args();
+    const receipt = producerCashTransition({
+      ...input,
+      closing: input.opening,
+      cashChanges: [
+        { accountId: "buyer", change: -1.3408774796630075e-18 },
+        { accountId: "seller", change: 1.3408774796630075e-18 },
+      ],
+    });
+    expect(receipt.legs).toEqual([]);
+    expect(checkBalancedTransfer(receipt.legs, receipt.key)).toEqual([]);
+  });
   it("groups debit and credit legs by collection", () => {
     const accounts = [
       { id: "a-economy", cash: 20 },

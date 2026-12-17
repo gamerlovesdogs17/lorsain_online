@@ -57,6 +57,52 @@ function world() {
 }
 
 describe("producer cash on the durable settlement journal", () => {
+  it("records and replays cancelling sub-resolution dust without changing either balance", async () => {
+    const { memory } = world();
+    const db = memory as unknown as Db;
+    await db
+      .collection("producerEconomyAccounts")
+      .updateOne({ _id: "households:example" } as Record<string, unknown>, {
+        $set: { cash: 100_000 },
+      });
+    const opening = [
+      { id: "corp", cash: 1000 },
+      { id: "households", cash: 1000 },
+    ];
+    const transition = producerCashTransition({
+      worldEpoch: "example",
+      turn: 1,
+      receiptDigest: "a".repeat(64),
+      opening,
+      closing: opening,
+      cashChanges: [
+        { accountId: "corp", change: -1.3408774796630075e-18 },
+        { accountId: "households", change: 1.3408774796630075e-18 },
+      ],
+      bindings: [
+        {
+          kind: "corporation",
+          accountId: "corp",
+          corporationId: corpId.toHexString(),
+          currency: "USD",
+          localPerAnchor: 2,
+          openingCashLocal: 2000,
+        },
+        {
+          kind: "economyAccount",
+          accountId: "households",
+          economyAccountId: "households:example",
+          currency: "JPY",
+          localPerAnchor: 100,
+          openingCashLocal: 100_000,
+        },
+      ],
+    });
+    expect((await settleTransition(db, transition)).status).toBe("applied");
+    expect((await settleTransition(db, transition)).status).toBe("replayed");
+    expect(memory.collection("corporations").docs[0].liquidCapital).toBe(2000);
+    expect(memory.collection("producerEconomyAccounts").docs[0].cash).toBe(100_000);
+  });
   it("pays once, conserves anchor cash and leaves bank assets and liabilities unchanged", async () => {
     const { memory, transition } = world();
     const db = memory as unknown as Db;

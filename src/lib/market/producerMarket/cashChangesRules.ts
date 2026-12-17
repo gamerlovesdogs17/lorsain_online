@@ -116,3 +116,17 @@ export function producerCashSnapshotTolerance(a: number, b: number): number {
     magnitude > 0 ? 2 ** (Math.floor(Math.log2(magnitude)) - 51) : 0
   );
 }
+
+/** Cancellation dust with no representable balance change is not a cash mutation. */
+export function producerSettlementCashChange(
+  change: number,
+  openingLocal: number,
+  localPerAnchor: number
+): number {
+  const localChange = change * localPerAnchor;
+  return Math.abs(change) <= 1e-7 &&
+    Math.abs(localChange) <= 1e-7 &&
+    openingLocal + localChange === openingLocal
+    ? 0
+    : change;
+}

@@ -3,6 +3,7 @@ import { oid, type BankingTransition, type TransitionLeg } from "@/lib/banking/r
 import type { MarketAccount } from "./rules";
 import {
   producerCashChangeMap,
+  producerSettlementCashChange,
   producerCashSnapshotTolerance,
   type ProducerCashChange,
 } from "./cashChangesRules";
@@ -136,11 +137,16 @@ export function producerCashTransition(input: {
   const legs: TransitionLeg[] = [];
   const overdrawn: ProducerCashOverdraw[] = [];
   for (const [id, cash] of [...opening].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) {
-    const change = changes?.get(id) ?? closing.get(id)! - cash;
-    net += change;
-    gross += Math.abs(change);
-    if (change === 0) continue;
+    const witnessedChange = changes?.get(id) ?? closing.get(id)! - cash;
+    net += witnessedChange;
+    gross += Math.abs(witnessedChange);
     const binding = bindings.get(id)!;
+    const change = producerSettlementCashChange(
+      witnessedChange,
+      binding.openingCashLocal,
+      binding.localPerAnchor
+    );
+    if (change === 0) continue;
     let amount = Math.abs(change) * binding.localPerAnchor;
     if (!Number.isFinite(amount)) throw new Error("Non-finite native producer cash transfer");
     if (overdrawnByChange.has(id)) {

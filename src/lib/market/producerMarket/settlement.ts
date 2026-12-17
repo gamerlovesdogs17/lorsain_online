@@ -32,6 +32,7 @@ import {
   closingProducerCash,
   ProducerCashChanges,
   producerCashChangeMap,
+  producerSettlementCashChange,
 } from "./cashChangesRules";
 import { corporationsCollection } from "@/lib/db/repositories/corporations";
 import { gameStateCollection } from "@/lib/db/repositories/gameState";
@@ -124,9 +125,12 @@ function cashWithLedger(payload: FrozenProducerTurn, receiptDigest: string) {
   for (const binding of payload.bindings) {
     const currency = ZOD_CURRENCY_ENUM.find((code) => code === binding.currency);
     if (!currency) throw new Error("Producer settlement requires a native ledger currency");
-    const change =
+    const change = producerSettlementCashChange(
       changes?.get(binding.accountId) ??
-      closing.get(binding.accountId)! - opening.get(binding.accountId)!;
+        closing.get(binding.accountId)! - opening.get(binding.accountId)!,
+      binding.openingCashLocal,
+      binding.localPerAnchor
+    );
     if (change === 0) continue;
     ledgerLegs.push({
       account:

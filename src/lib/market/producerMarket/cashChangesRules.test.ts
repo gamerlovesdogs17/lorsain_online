@@ -4,9 +4,17 @@ import {
   ProducerCashChanges,
   producerCashChangeMap,
   producerCashSnapshotTolerance,
+  producerSettlementCashChange,
 } from "./cashChangesRules";
 
 describe("producer cash movement accounting", () => {
+  it("removes only sub-resolution cancellation dust and retains real or representable transfers", () => {
+    expect(producerSettlementCashChange(-1.3408774796630075e-18, 24_772.5, 2)).toBe(0);
+    expect(producerSettlementCashChange(0.01, 1e20, 1)).toBe(0.01);
+    expect(producerSettlementCashChange(-1e-9, 1e-9, 1)).toBe(-1e-9);
+    expect(producerSettlementCashChange(1e-9, 0, 1)).toBe(1e-9);
+    expect(producerSettlementCashChange(1e-8, 1e20, 1e8)).toBe(1e-8);
+  });
   it("keeps a small movement through cancelling large movements", () => {
     const changes = new ProducerCashChanges(["buyer", "seller"]);
     changes.transfer("buyer", "seller", 1e16);
