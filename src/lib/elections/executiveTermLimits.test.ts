@@ -23,6 +23,23 @@ const legacyPresidentHistory: CareerEvent[] = [
 ];
 
 describe("executiveTermLimits", () => {
+  it("excludes flagged acting appointments without excluding permanent appointments", () => {
+    const acting: CareerEvent = {
+      ...legacyPresidentHistory[1],
+      isActing: true,
+      partyCountryId: "TER",
+    };
+    expect(getExecutiveTermsServed({ careerHistory: [acting] }, "TER")).toBe(0);
+    expect(incrementExecutiveTermsServedUpdate({ careerHistory: [acting] }, "TER")).toEqual({
+      "executiveTermsServed.TER": 1,
+    });
+    expect(
+      getExecutiveTermsServed({ careerHistory: [acting, { ...acting, isActing: false }] }, "TER")
+    ).toBe(1);
+    expect(
+      getExecutiveTermsServed({ careerHistory: [acting], executiveTermsServed: { TER: 1 } }, "TER")
+    ).toBe(1);
+  });
   it("applies the same limit to an NPP's stored terms", () => {
     // The seeded 2027 president: two terms served, no career history.
     expect(hasReachedExecutiveTermLimit({ executiveTermsServed: { US: 2 } }, "US")).toBe(true);

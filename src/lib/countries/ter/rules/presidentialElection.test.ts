@@ -6,9 +6,62 @@ import {
   terenaCivilDateReached,
   terenaPresidentialTermEnd,
   terenaPresidentialCycle,
+  terenaCivilDateAtTurn,
+  assertTerenaPresidentElectContinuity,
 } from "./presidentialElection";
 
 describe("Terena civil dates on the native calendar", () => {
+  it("requires same-period vacancy custody after certification and before regular assumption", () => {
+    const mandate = {
+      ...buildTerenaPresidentialMandate("2028-10-14"),
+      certification: {
+        winnerCandidateId: "candidate",
+        winnerIdentity: "npp:holder",
+        countDigest: "frozen",
+        at: new Date(0),
+        turn: 39,
+      },
+    };
+    const input = {
+      mandate,
+      officeId: "president",
+      turn: 49,
+      civilDate: "2029-01-01",
+      vacancy: {
+        receiptId: "receipt",
+        officeId: "president",
+        vacatedHolder: "npp:incumbent",
+        cause: "resignation" as const,
+        civilDate: "2029-01-01",
+        turn: 49,
+      },
+    };
+    expect(() => assertTerenaPresidentElectContinuity(input)).not.toThrow();
+    expect(() => assertTerenaPresidentElectContinuity({ ...input, vacancy: undefined })).toThrow();
+    expect(() => assertTerenaPresidentElectContinuity({ ...input, turn: 50 })).toThrow();
+    expect(() => assertTerenaPresidentElectContinuity({ ...input, officeId: "other" })).toThrow();
+    expect(() =>
+      assertTerenaPresidentElectContinuity({
+        ...input,
+        mandate: { ...mandate, certification: { ...mandate.certification, turn: 50 } },
+      })
+    ).toThrow();
+    expect(() =>
+      assertTerenaPresidentElectContinuity({
+        ...input,
+        civilDate: "2029-01-20",
+        vacancy: { ...input.vacancy, civilDate: "2029-01-20" },
+      })
+    ).toThrow();
+  });
+  it("observes vacancy dates on native periods and keeps founding offsets out of civil time", () => {
+    expect(terenaCivilDateAtTurn(49, 2028)).toBe("2029-01-01");
+    expect(terenaCivilDateAtTurn(50, 2028)).toBe("2029-01-08");
+    expect(terenaCivilDateAtTurn(52, 2028)).toBe("2029-01-24");
+    expect(terenaCivilDateAtTurn(69, 2028, { preIterationTurns: 20 })).toBe("2029-01-01");
+    expect(() => terenaCivilDateAtTurn(49, 2028, { preIterationActive: true })).toThrow();
+    expect(() => terenaCivilDateAtTurn(0, 2028)).toThrow();
+  });
   it("preserves real month boundaries and the 48-turn year without a wall clock", () => {
     expect(terenaCivilDateTurn("2028-01-01", 2028)).toBe(1);
     expect(terenaCivilDateTurn("2028-02-01", 2028)).toBe(5);

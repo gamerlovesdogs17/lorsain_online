@@ -242,6 +242,7 @@ export async function seatPresidentialExecutive(
     const presidentOffice: OfficeType = { type: "president" };
     const presidentCareer: CareerEvent = {
       type: acting ? "appointed" : "elected",
+      ...(acting ? { isActing: true } : {}),
       office: presidentOffice,
       officeLabel: acting
         ? `Acting ${getOfficeLabel(presidentOffice, election.countryId)}`
@@ -389,7 +390,11 @@ export async function seatPresidentialExecutive(
   if (vpNppId) execIdentityOr.push({ nppId: vpNppId });
   if (execIdentityOr.length > 0) {
     await electionCandidatesCollection(db).updateMany(
-      { status: "active", $or: execIdentityOr },
+      {
+        status: "active",
+        $or: execIdentityOr,
+        ...(acting && election.countryId === "TER" ? { electionId: { $ne: election._id } } : {}),
+      },
       { $set: { status: "withdrawn", withdrawnAt: now } }
     );
   }

@@ -8,6 +8,7 @@ import { electionVoteTalliesCollection } from "@/lib/db/repositories/electionVot
 import { electedOfficialsCollection } from "@/lib/db/repositories/electedOfficials";
 import { nppsCollection } from "@/lib/db/repositories/npps";
 import { charactersCollection } from "@/lib/db/repositories/characters";
+import { cabinetMembersCollection } from "@/lib/db/repositories/cabinetMembers";
 import { countPrStv, validateRankedBallots } from "@/lib/elections/rules/prStv";
 import { loadGeneralElectionCandidates } from "@/lib/elections/resolution/generalResolutionCandidates";
 import { seatPresidentialExecutive } from "@/lib/elections/resolution/presidentExecutiveSeating";
@@ -20,6 +21,8 @@ import {
   terenaCivilDateReached,
   terenaPresidentialTermEnd,
   terenaPresidentialCycle,
+  terenaCivilDateAtTurn,
+  assertTerenaPresidentElectContinuity,
 } from "../rules/presidentialElection";
 
 function countDigest(
@@ -232,8 +235,87 @@ export async function processTerenaPresidentialTransition(
       countDigest(tally, election) !== mandate.certification.countDigest
     )
       throw new Error("Terena certified winner disagrees with the frozen native count");
-    if (!terenaCivilDateReached(mandate.assumptionDate, turn, state.startingYear, clock))
-      return { certified: certifiedCount, assumed: 0 };
+    const beforeAssumption = !terenaCivilDateReached(
+      mandate.assumptionDate,
+      turn,
+      state.startingYear,
+      clock
+    );
+    if (beforeAssumption) {
+      const office = await electedOfficialsCollection(tx).findOne({
+        countryId: "TER",
+        officeType: "president",
+      });
+      if (!office || office.characterId || office.nppId)
+        return { certified: certifiedCount, assumed: 0 };
+      const vacancy = office.terenaPresidentialVacancy;
+      const civilDate = terenaCivilDateAtTurn(turn, state.startingYear, clock);
+      assertTerenaPresidentElectContinuity({
+        vacancy,
+        mandate,
+        officeId: office._id.toHexString(),
+        turn,
+        civilDate,
+      });
+      if (!vacancy) throw new Error("Terena vacancy receipt is missing");
+      const winner = candidates.find(
+        (c) => c._id.toHexString() === mandate.certification!.winnerCandidateId
+      );
+      if (
+        !winner ||
+        `${winner.isNPP ? "npp" : "player"}:${winner.isNPP ? winner.nppId : winner.characterId}` !==
+          mandate.certification.winnerIdentity
+      )
+        throw new Error("Certified Terena President-elect is unavailable for continuity");
+      const holder = winner.isNPP ? { nppId: winner.nppId } : { characterId: winner.characterId };
+      const person = winner.isNPP
+        ? await nppsCollection(tx).findOne({ _id: winner.nppId })
+        : await charactersCollection(tx).findOne({ _id: winner.characterId });
+      if (
+        !person ||
+        person.currentOffice ||
+        (await electedOfficialsCollection(tx).findOne(holder)) ||
+        (await cabinetMembersCollection(tx).findOne(holder))
+      )
+        throw new Error(
+          "Terena acting continuity requires incompatible-office suspension before appointment"
+        );
+      const claimed = await electionsCollection(tx).updateOne(
+        {
+          _id: election._id,
+          status: "completed",
+          "terenaPresidentialMandate.actingAppointment": { $exists: false },
+        },
+        {
+          $set: {
+            "terenaPresidentialMandate.actingAppointment": {
+              vacancyReceiptId: vacancy.receiptId,
+              presidentOfficeId: office._id.toHexString(),
+              civilDate,
+              turn,
+              at: now,
+            },
+          },
+          $inc: { partyPositionRevision: 1 },
+        }
+      );
+      if (claimed.matchedCount !== 1) throw new Error("Terena acting appointment custody changed");
+      await seatPresidentialExecutive(tx, {
+        election,
+        winnerCandidate: winner,
+        now,
+        turn,
+        acting: true,
+        preserveCabinet: true,
+      });
+      const seated = await electedOfficialsCollection(tx).findOne({
+        _id: office._id,
+        ...holder,
+        isActing: true,
+      });
+      if (!seated) throw new Error("Native Terena acting authority did not persist");
+      return { certified: certifiedCount, assumed: 0, acting: 1 };
+    }
     const winner = candidates.find(
       (c) => c._id.toHexString() === mandate.certification!.winnerCandidateId
     );
@@ -275,6 +357,7 @@ export async function processTerenaPresidentialTransition(
           electedAt: new Date(`${mandate.assumptionDate}T00:00:00Z`),
           termEnds: new Date(`${terenaPresidentialTermEnd(mandate)}T00:00:00Z`),
         },
+        $unset: { terenaPresidentialVacancy: "" },
       }
     );
     if (official.matchedCount !== 1)

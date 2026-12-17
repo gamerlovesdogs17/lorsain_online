@@ -4,6 +4,7 @@ import type { CountryId } from "@/lib/constants/countriesCoreTables";
 export type SenateClass = 1 | 2 | 3;
 
 export interface ElectedOfficial {
+  terenaPresidentialVacancy?: import("@/lib/countries/ter/rules/presidentialElection").TerenaPresidentialVacancy;
   directiveRevision?: number;
   _id: ObjectId;
   impeachmentFilingRevision?: number;

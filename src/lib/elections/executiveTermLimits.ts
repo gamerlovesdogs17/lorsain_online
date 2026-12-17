@@ -20,6 +20,7 @@ function getHistoricalExecutiveTermsServed(
     character.careerHistory?.filter(
       (event) =>
         event.office?.type === officeKey &&
+        event.isActing !== true &&
         (event.type === "appointed" || event.type === "elected") &&
         (event.partyCountryId === countryId || event.partyCountryId == null)
     ).length ?? 0
@@ -45,6 +46,7 @@ function getFoundingExecutiveTerms(
     character.careerHistory?.filter(
       (event) =>
         event.foundingTerm === true &&
+        event.isActing !== true &&
         event.office?.type === officeKey &&
         (event.type === "appointed" || event.type === "elected") &&
         (event.partyCountryId === countryId || event.partyCountryId == null)

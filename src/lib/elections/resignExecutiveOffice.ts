@@ -14,15 +14,36 @@ import { captureOfficeTransition } from "@/lib/analytics/officeTransitionAnalyti
 import { charactersCollection } from "@/lib/db/repositories/characters";
 import { gameStateCollection } from "@/lib/db/repositories/gameState";
 import { electedOfficialsCollection } from "@/lib/db/repositories/electedOfficials";
+import { nppsCollection } from "@/lib/db/repositories/npps";
+import type { NPP } from "@/lib/db/types/npp";
 
-/** Vacate a US executive slot when the seated player resigns. */
+/** Vacate the native executive slot through the seated player's resignation. */
 export async function resignExecutiveOffice(
   db: Db,
   official: ElectedOfficial,
   character: Character,
   now: Date
 ): Promise<void> {
+  return resignNativeExecutiveOffice(db, official, { kind: "character", person: character }, now);
+}
+
+export async function resignNppExecutiveOffice(
+  db: Db,
+  official: ElectedOfficial,
+  npp: NPP,
+  now: Date
+): Promise<void> {
+  return resignNativeExecutiveOffice(db, official, { kind: "npp", person: npp }, now);
+}
+
+async function resignNativeExecutiveOffice(
+  db: Db,
+  official: ElectedOfficial,
+  actor: { kind: "character"; person: Character } | { kind: "npp"; person: NPP },
+  now: Date
+): Promise<void> {
   return withSessionDb(db, async (db) => {
+    const character = actor.person;
     const officeType = official.officeType;
     if (officeType !== "president" && officeType !== "vicePresident") {
       throw new Error("Not an executive office");
@@ -31,13 +52,19 @@ export async function resignExecutiveOffice(
     const countryId = official.countryId ?? COUNTRY_CONFIGS.US.id;
     const executiveOfficeType = officeType as ExecutiveOfficeType;
 
-    if (!official.characterId?.equals(character._id))
+    const holder =
+      actor.kind === "npp" ? { isNPP: true, nppId: character._id } : { characterId: character._id };
+    if (
+      actor.kind === "npp"
+        ? !official.isNPP || !official.nppId?.equals(character._id)
+        : !official.characterId?.equals(character._id)
+    )
       throw new ApiError(409, "Office holder changed. Refresh and try again.");
     const vacated = await electedOfficialsCollection(db).updateOne(
       {
         ...getExecutiveOfficialFilter(countryId, executiveOfficeType),
         _id: official._id,
-        characterId: character._id,
+        ...holder,
       },
       {
         $set: {
@@ -67,13 +94,25 @@ export async function resignExecutiveOffice(
       date: now,
     };
 
-    await charactersCollection(db).updateOne(
-      { _id: character._id, currentOffice: character.currentOffice ?? null },
-      {
-        $set: { currentOffice: null, updatedAt: now },
-        $push: { careerHistory: careerEvent },
-      }
-    );
+    if (actor.kind === "npp") {
+      await nppsCollection(db).updateOne(
+        { _id: character._id },
+        { $set: { currentOffice: null, updatedAt: now } }
+      );
+    } else
+      await charactersCollection(db).updateOne(
+        { _id: character._id, currentOffice: character.currentOffice ?? null },
+        {
+          $set: { currentOffice: null, updatedAt: now },
+          $push: { careerHistory: careerEvent },
+        }
+      );
+
+    if (countryId === "TER") {
+      const { continueTerenaPresidentElectAfterResignation } =
+        await import("@/lib/countries/ter/elections/presidentialVacancy");
+      await continueTerenaPresidentElectAfterResignation(db, official, now);
+    }
 
     const gameState = await gameStateCollection(db)
       .findOne({ _id: "current" }, { projection: { currentTurn: 1, iteration: 1 } })
@@ -86,7 +125,7 @@ export async function resignExecutiveOffice(
         partyId: character.party,
         selectionMethod: "resignation",
         tenureTurns: 0,
-        careerStage: character.careerHistory?.length ?? 0,
+        careerStage: actor.kind === "character" ? (actor.person.careerHistory?.length ?? 0) : 0,
         nationId: countryId,
         turn: gameState?.currentTurn ?? 0,
         iteration: gameState?.iteration,

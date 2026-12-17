@@ -14,6 +14,69 @@ export interface TerenaPresidentialMandate {
     turn: number;
   };
   assumedAt?: Date;
+  actingAppointment?: {
+    vacancyReceiptId: string;
+    presidentOfficeId: string;
+    civilDate: string;
+    turn: number;
+    at: Date;
+  };
+}
+
+export interface TerenaPresidentialVacancy {
+  receiptId: string;
+  officeId: string;
+  vacatedHolder: string;
+  cause: "resignation";
+  civilDate: string;
+  turn: number;
+}
+
+export function assertTerenaPresidentElectContinuity(input: {
+  vacancy?: TerenaPresidentialVacancy;
+  mandate: TerenaPresidentialMandate;
+  officeId: string;
+  turn: number;
+  civilDate: string;
+}): void {
+  const { vacancy, mandate, officeId, turn, civilDate } = input;
+  assertTerenaPresidentialMandate(mandate);
+  parseCivilDate(civilDate);
+  if (
+    !vacancy ||
+    vacancy.cause !== "resignation" ||
+    !vacancy.receiptId ||
+    vacancy.officeId !== officeId ||
+    vacancy.turn !== turn ||
+    vacancy.civilDate !== civilDate ||
+    !mandate.certification ||
+    vacancy.turn < mandate.certification.turn ||
+    civilDate < mandate.pollDate ||
+    civilDate >= mandate.assumptionDate ||
+    mandate.actingAppointment ||
+    mandate.assumedAt
+  )
+    throw new Error("Terena acting appointment requires current native vacancy custody");
+}
+
+/** The observed civil date of a native period, excluding the founding interval. */
+export function terenaCivilDateAtTurn(
+  rawTurn: number,
+  startingYear: number,
+  clock?: CalendarClock
+): string {
+  if (!Number.isSafeInteger(rawTurn) || rawTurn < 1 || !Number.isSafeInteger(startingYear))
+    throw new Error("Invalid native calendar position");
+  if (clock?.preIterationActive) throw new Error("Founding interval has no civil vacancy date");
+  if (!Number.isSafeInteger(clock?.preIterationTurns ?? 0) || (clock?.preIterationTurns ?? 0) < 0)
+    throw new Error("Invalid founding calendar offset");
+  const period = calendarTurn(rawTurn, clock) - 1;
+  const year = startingYear + Math.floor(period / TURNS_PER_YEAR);
+  const month = Math.floor((period % TURNS_PER_YEAR) / 4);
+  const days = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+  return new Date(Date.UTC(year, month, 1 + Math.floor(((period % 4) * days) / 4)))
+    .toISOString()
+    .slice(0, 10);
 }
 
 function parseCivilDate(value: string): Date {
