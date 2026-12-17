@@ -1,16 +1,28 @@
 # Current native economic continuation
 
-## Current checkpoint: native electorate and closed development world foundation
+## Current checkpoint: certified President-elect acting continuity
 
-This section supersedes historical checkpoints below. Starting remote `bb1f34a5f2359aec486d54b5e1bdea719ba8d94e`; native host/provider implementation `72e4d8afe44eef094c6457c3df4fc354a643c833`; labor aggregation correction `3535de04022ac0a6a62183c5353cf8016c3ee314`. Both were published and independently verified on `rebase/ahd-integration`. No reset, recovery archive, force push or local Git metadata change was used. Issue #3 and R2-R6 remain open.
+This section supersedes historical checkpoints below. Starting remote `43b2aeae5ea4decf63bc0830191001b92e106404`; implementation `1b13c7c67b0917fd25e321f2756dd199b1a83daa` was published and independently verified on `rebase/ahd-integration`. Local Git metadata remains historical. No reset, archive application or force push was used. Issue #3 and R2-R6 remain open.
 
-The first complete native Terena turn remains unachieved. Native preflight still rejects the deliberately unshipped preset. Ordinary admission and economy preview remain closed. Existing QA and the paused turn-15 fallback were not reset or advanced. See MASTER_PLAN.md for the authoritative current readiness matrix.
+Native resignation now atomically seats an already certified, unencumbered President-elect as Acting President before January 20. Vacancy custody is written on the existing office and acting custody on the existing election. Native acting seating preserves the Cabinet and frozen certification. The same registered presidential phase performs regular January 20 assumption and counts one elected term. New acting career entries are explicitly marked so the native history fallback does not count them as elected terms; unmarked historical appointments retain their existing treatment.
 
-Resolved dependencies: native 21-region electorate/default records, age-eligible state projections, ranked campaign routing/initialization, preset-scoped campaign GDP denominator, labor-force national weighting and a closed TER-only development manifest.
+This is a bounded constitutional case. An unavailable or encumbered President-elect, missing certification, other vacancy causes, or a general vacancy without this mandate remains unsupported and the resignation rolls back. Speaker/minister duty suspension, the general succession ladder, special remainder elections and their civil-day deadlines are not complete. No new collection, backfill or production migration was introduced.
 
-Blocking initialization: `constants/turnTime.ts`, `seeds/contract/checkSeedContract.ts` and `seeds/contract/registry.ts` still lack a qualified 2028 data/era path; `world/eraRoster.ts` and `admin/seed/seedCountryGameStates.ts` lack its ordinary presence contract; `admin/bootstrapGameWorld.ts` and `admin/seedCountryData.ts` do not yet consume a complete isolated Terena pack. Existing country-owned seedTER is not that full bootstrap.
+Immediate remaining work:
 
-Blocking legitimate complete processing/admission: nomination/legal eligibility, 48 cross-province constituency electorates and STV/June assumption, succession and special remainder terms, lawful appropriations/essential supply, native resources/grid/transport, clock/phase/reporting/deferred/integrity contracts. Amendments, provincial institutions, censure/courts/recall and player acceptance remain incomplete. Preserve the old financial and production implementation while completing these chains. The 700bn TRN background-business credit proposal and household-income/wage reconciliation remain uncompleted.
+1. Implement native incompatible-duty suspension/restoration and general vacancy succession, including special remainder mandates and civil deadlines.
+2. Complete legitimate 2028 era/dataset, roster/presence, ordinary bootstrap/reset/index and processing contracts; do not promote seedTER subsystem initialization into full-world evidence.
+3. Complete nomination/eligibility and 48 cross-province Assembly STV/June transitions.
+4. Connect ministry appropriations, essential supply, resources/grid/transport and household income to the native host.
+5. Qualify a fresh complete world and native turns before ordinary admission, browser acceptance or issue closure.
+
+Current verification: **81 focused tests passed across 10 files**, including native seating, dual-office, tenure, ordinary resignation and special presidential resolution regressions. The 35-test subset is included in that total, not added to it. Targeted lint: zero errors, two pre-existing unused-import warnings. Fresh MongoDB fixture `lorsain-2-test-terena-continuity-20261216-a3` passed atomic rollback, concurrent resignation (one winner), acting authority, replay and regular assumption. An actual native veto persisted under the acting President; the former incumbent was rejected. All 539 political/business NPCs and all 12 Cabinet appointments were preserved.
+
+The fixture used authored ranked-election and enrolled-bill inputs with supplied institutional clock positions 49 and 52. These are not complete-world turns or ordinary nomination/player acceptance. Existing databases and the paused turn-15 fallback were not reset or advanced. No external requests were made by the fixture.
+
+Automatic review blocked completion of the full typecheck and architecture-contract commands because of reported potentially sensitive project/environment telemetry to an external Visual Studio endpoint. An intermediate library typecheck completed before final edits; it is not a final complete typecheck. Blocked commands were not retried. Previous 304 architecture passes and five-partition typecheck results are historical evidence, not current results. No new build, browser or launcher lifecycle qualification is claimed.
+
+The 2028 preset remains unshipped, with autonomous/player/economy-preview gates closed. Native era/dataset/roster and ordinary bootstrap contracts, complete nomination and Assembly transitions, general succession, appropriations and essential continuing supply, resource/grid/transport host dependencies and complete-turn qualification remain outstanding. The next constitutional dependency is safe suspension/restoration of incompatible Speaker or ministerial duties; it must preserve mandates and identities rather than vacating them early. See MASTER_PLAN.md for the full native dependency matrix.
 
 ---
 ## Current checkpoint: native Speaker agenda and annual priority business

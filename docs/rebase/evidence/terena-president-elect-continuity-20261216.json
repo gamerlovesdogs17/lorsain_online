@@ -1,0 +1,69 @@
+{
+  "date": "2026-12-16",
+  "startingRevision": "43b2aeae5ea4decf63bc0830191001b92e106404",
+  "sourceRevision": "1b13c7c67b0917fd25e321f2756dd199b1a83daa",
+  "branch": "rebase/ahd-integration",
+  "scope": "Certified unencumbered President-elect continuity through native resignation and acting seating",
+  "verification": {
+    "focused": {
+      "files": 10,
+      "passed": 81,
+      "failed": 0,
+      "skipped": 0,
+      "log": "continuity-regressions-final.log"
+    },
+    "targetedLint": {
+      "errors": 0,
+      "preExistingWarnings": 2
+    },
+    "mongo": {
+      "database": "lorsain-2-test-terena-continuity-20261216-a3",
+      "exitCode": 0,
+      "nativeResignation": "passed",
+      "atomicRollback": "passed",
+      "concurrentResignation": "one success; stale attempt rejected",
+      "actingAuthority": "native veto persisted; former holder rejected",
+      "actingDate": "2029-01-01",
+      "regularAssumption": "2029-01-20",
+      "regularObservationPeriod": 52,
+      "electedTermsAdded": 1,
+      "cabinetAppointmentsPreserved": 12,
+      "politicalAndBusinessNpcs": 539,
+      "replay": "passed",
+      "externalRequests": 0
+    },
+    "intermediateTypecheck": {
+      "library": "passed before final edits",
+      "completeFinalCheck": "unavailable"
+    },
+    "fullTypecheck": "blocked by automatic review for reported sensitive Visual Studio endpoint telemetry; not retried",
+    "architectureContracts": "blocked by automatic review for reported sensitive Visual Studio endpoint telemetry; not retried",
+    "build": "not attempted",
+    "browser": "not attempted",
+    "launcherLifecycle": "not attempted"
+  },
+  "preservation": {
+    "fallback": "paused turn-15 checkpoint not modified",
+    "existingDatabases": "not reset",
+    "previousPublicationFilesVerified": 31,
+    "sourceProvenanceException": "unchanged",
+    "economicCalibration": "unchanged"
+  },
+  "classification": {
+    "nativeSourceIntegration": true,
+    "persistedInstitutionalSubsystem": true,
+    "completeWorldInitialization": false,
+    "completeNativeTurns": 0,
+    "ordinaryPlayerAdmission": "closed",
+    "shippingPreset": "unshipped",
+    "issue3": "open",
+    "r2ThroughR6": "open"
+  },
+  "limitations": [
+    "Author-controlled completed ranked election and enrolled bill are fixture inputs, not ordinary nomination or legislative-cycle evidence.",
+    "Observed institutional clock positions 49 and 52 are supplied inputs, not full native world turns.",
+    "Encumbered President-elect and general succession remain unsupported; the resignation rolls back.",
+    "No new collections, backfill or production migrations.",
+    "Earlier fixture a2 failed a harness assertion placed before resignation; corrected final fixture a3 passed; no existing fixture was reset."
+  ]
+}
