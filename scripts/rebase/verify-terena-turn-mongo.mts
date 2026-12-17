@@ -127,7 +127,15 @@ async function main() {
       );
       await gameConfigCollection(db).updateOne(
         { _id: "default" },
-        { $set: { simSandbox: true, producerMarketLiveFromTurn: 1, nppEconomyEnabled: false } }
+        {
+          $set: {
+            simSandbox: true,
+            producerMarketLiveFromTurn: 1,
+            nppEconomyEnabled: false,
+            producerDemandScaleRampStage: 2,
+            producerDemandScaleRampConserveM2: true,
+          },
+        }
       );
       await db
         .collection("systemSettings")

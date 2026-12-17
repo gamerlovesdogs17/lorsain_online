@@ -29,6 +29,7 @@ const opening: OpeningProcessingFacts = {
   pendingInstitutionalWork: 0,
   integrityEveryTurn: true,
   previousTurnQualified: true,
+  conservedHouseholds: true,
 };
 
 describe("bounded native opening host", () => {
@@ -50,6 +51,7 @@ describe("bounded native opening host", () => {
     { autonomyOff: false },
     { turnoverOff: false },
     { privateBankingOff: false },
+    { conservedHouseholds: false },
     { integrityEveryTurn: false },
     { expectedTurn: 2, turn: 2, previousTurnQualified: false },
     { population: 0 },

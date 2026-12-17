@@ -30,6 +30,7 @@ export interface OpeningProcessingFacts {
   pendingInstitutionalWork: number;
   integrityEveryTurn: boolean;
   previousTurnQualified: boolean;
+  conservedHouseholds: boolean;
 }
 
 export function openingProcessingGaps(facts: OpeningProcessingFacts): string[] {
@@ -50,6 +51,8 @@ export function openingProcessingGaps(facts: OpeningProcessingFacts): string[] {
   if (facts.players !== 0 || !facts.autonomyOff || !facts.turnoverOff)
     gaps.push("Player and autonomous lifecycle qualification are separate from this opening host");
   if (!facts.privateBankingOff) gaps.push("Private banking counterparties are not qualified");
+  if (!facts.conservedHouseholds)
+    gaps.push("Household purchasing power must use native conserved funding");
   if (!facts.integrityEveryTurn)
     gaps.push("Every verification turn requires native integrity checks");
   if (facts.turn > 1 && !facts.previousTurnQualified)

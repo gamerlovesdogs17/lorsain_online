@@ -137,6 +137,9 @@ export async function terenaOpeningProcessingRefusal(
     integrityEveryTurn: healthConfig?.integrityCheckCadenceTurns === 1,
     previousTurnQualified:
       priorHealth?.health?.qualification === "passing" && priorHealth.health.warningCount === 0,
+    conservedHouseholds:
+      config?.producerDemandScaleRampStage === 2 &&
+      config.producerDemandScaleRampConserveM2 === true,
   });
   return gaps.length ? `Terena opening processing is not qualified: ${gaps.join("; ")}` : null;
 }
