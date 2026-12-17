@@ -15,9 +15,9 @@ import type {
   ElectedOfficial,
 } from "@/lib/db/types";
 import type { CountryId } from "@/lib/constants/countries";
-import { COUNTRY_ORDER, COUNTRY_CONFIGS, getOfficeTypeConfig } from "@/lib/constants/countries";
+import { getOfficeTypeConfig } from "@/lib/constants/countries";
 import { COUNTRY_CURRENCY_MAP } from "@/lib/constants/currencies";
-import { getSimulatedCountryIds } from "@/lib/countryAccess";
+import { getFullSimulationCountryIds } from "@/lib/country/countryTier";
 import { NATIONAL_SCOPE } from "@/lib/constants/nationalScope";
 import { getNationalBudgetId } from "@/lib/bonds/sovereign";
 import { getSeatIdFromElection } from "@/lib/seats/seatId";
@@ -419,6 +419,7 @@ export async function collectSeatIntegrity(
             countryId: 1,
             officeType: 1,
             state: 1,
+            constituencyId: 1,
             senateClass: 1,
             chamberClass: 1,
             seatId: 1,
@@ -474,7 +475,7 @@ export async function collectSeatIntegrity(
       continue;
     }
 
-    if (official.officeType !== "president" && !official.state) {
+    if (official.officeType !== "president" && !official.state && !official.constituencyId) {
       orphanedOfficialCount += 1;
       continue;
     }
@@ -495,7 +496,7 @@ export async function collectSeatIntegrity(
     const derivedSeatId = getSeatIdFromElection({
       countryId: official.countryId,
       electionType: official.officeType,
-      state: official.state ?? official.countryId,
+      state: official.constituencyId ?? official.state ?? official.countryId,
       senateClass: official.senateClass,
       chamberClass: official.chamberClass,
     });
@@ -533,27 +534,14 @@ async function collectPopulationStats(db: Db): Promise<PopulationStats> {
     electionsCollection<Document>(db).countDocuments({ status: "active" }),
     electedOfficialsCollection<Document>(db).countDocuments(),
     // Simulated roster for the per-country breakdown below.
-    getSimulatedCountryIds(db),
+    getFullSimulationCountryIds(db),
   ]);
 
   const emptySeats = Math.max(0, totalSeats - filledSeats);
   const averagePartySize = partiesCount > 0 ? totalCharacters / partiesCount : 0;
 
-  // Per-country breakdown. Resolve the roster at RUNTIME rather than from the
-  // compile-time COUNTRY_CONFIGS status: that constant marks RU, DD, BR and NG
-  // `coming-soon`, so a world actively simulating them produced no economy rows
-  // and no population stats for them at all — a player country could be running
-  // a full economy and be invisible to every chart and check downstream.
-  // `getSimulatedCountryIds` resolves on STATUS, honouring the per-world
-  // `countryGameStates`
-  // override and falls back to config status, so a normal deployment keeps the
-  // exact roster it had while a sandbox that enables extra countries gets them
-  // instrumented. Flipping the global config instead would have been wrong: it
-  // is era-blind, and would put the USSR and East Germany on a 2019 roster.
-  const enabledSet = new Set<string>(enabledIds);
-  const activeCountries = COUNTRY_ORDER.filter(
-    (id) => enabledSet.has(id) || COUNTRY_CONFIGS[id].status === "active"
-  );
+  // Health follows the processing registry, including countries closed to player admission.
+  const activeCountries = enabledIds;
   const activeCountryIds = activeCountries as string[];
 
   // Batch per-country counts with $group aggregates instead of looping countDocuments
@@ -644,7 +632,7 @@ async function collectEconomyStats(db: Db): Promise<EconomyStats> {
     // anyway, so widening the match simply lets budget-only countries (the
     // Eastern-bloc stubs) carry real GDP and corporate-revenue figures instead
     // of zeroes.
-    getSimulatedCountryIds(db),
+    getFullSimulationCountryIds(db),
     // FX rates, so corporate revenue can be reported in a single comparable unit.
     exchangeRatesCollection<{ _id: string; rate?: number; currencyCode?: string }>(db)
       .find({}, { projection: { rate: 1, currencyCode: 1 } })

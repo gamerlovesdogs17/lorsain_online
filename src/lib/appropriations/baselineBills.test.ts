@@ -10,6 +10,18 @@ describe("appropriations in partially player-run governments", () => {
   beforeEach(() => vi.stubEnv("AHD_APPROPRIATIONS_START_TURN", "1"));
   afterEach(() => vi.unstubAllEnvs());
 
+  it("does not load foreign election anchors for an opening budget without a mapped cycle", async () => {
+    const db = createInMemoryDb() as unknown as Db;
+    await db
+      .collection<{ _id: string; countryId: string }>("federalBudget")
+      .insertOne({ _id: "TER", countryId: "TER" });
+    const foreignAnchors = vi.fn(() => {
+      throw new Error("Foreign anchors must not be borrowed");
+    });
+    expect(await renewUnopposedSupply(db, 4, "2028-default", foreignAnchors)).toBe(0);
+    expect(foreignAnchors).not.toHaveBeenCalled();
+  });
+
   it("assigns the vote and assent to the appropriate offices and jurisdictions", () => {
     const role = (office: string) =>
       supplyOfficeRole(getCountryConfig("US"), office, getRegionalExecutiveOfficeKey("US"));

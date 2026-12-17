@@ -26,6 +26,7 @@ import { TurnMustStopError } from "@/lib/turn/turnMustStop";
 import { hasPartyNppSeats } from "@/lib/legislature/rules/partyNppProposal";
 import {
   resolveCountryCycleAnchorTurn,
+  resolveCountryCycleAnchorKey,
   resolveNationalBudgetProfile,
   usesNationalOmnibus,
 } from "./rules/countryBudgetProfile";
@@ -40,12 +41,18 @@ export async function renewUnopposedSupply(
   db: Db,
   turn: number,
   preset?: string,
-  cycleAnchorsOrUsAnchor?: number | Partial<CycleAnchors>
+  cycleAnchorsOrUsAnchor?: number | Partial<CycleAnchors> | (() => Partial<CycleAnchors>)
 ) {
-  const anchors: Partial<CycleAnchors> | undefined =
-    typeof cycleAnchorsOrUsAnchor === "number"
-      ? { president: cycleAnchorsOrUsAnchor }
-      : cycleAnchorsOrUsAnchor;
+  let anchors: Partial<CycleAnchors> | undefined;
+  const anchorsFor = (country: CountryId) => {
+    if (!resolveCountryCycleAnchorKey(country)) return undefined;
+    return (anchors ??=
+      typeof cycleAnchorsOrUsAnchor === "function"
+        ? cycleAnchorsOrUsAnchor()
+        : typeof cycleAnchorsOrUsAnchor === "number"
+          ? { president: cycleAnchorsOrUsAnchor }
+          : cycleAnchorsOrUsAnchor);
+  };
   const activation = appropriationsStartTurn();
   if (activation === null || turn < activation) return 0;
   const yearBoundary = Object.values(COUNTRY_CONFIGS).some((country) => {
@@ -174,7 +181,7 @@ export async function renewUnopposedSupply(
         const countryConfig = configFor(countryId);
         const profile = resolveNationalBudgetProfile(countryId, countryConfig);
         const anchor =
-          resolveCountryCycleAnchorTurn(countryId, anchors) ??
+          resolveCountryCycleAnchorTurn(countryId, anchorsFor(countryId)) ??
           row.legislativeSupply?.presidentialAnchorTurn;
         const cycleTurns = row.legislativeSupply?.electionCycleTurns ?? profile.electionCycleTurns;
         const shared = {

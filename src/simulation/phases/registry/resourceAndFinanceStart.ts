@@ -110,7 +110,7 @@ export function getResourceAndFinanceStartPhases(
                 context.db,
                 context.newTurn,
                 context.gameState.preset,
-                getCycleAnchors(cycleAnchorContextFromGameState(context.gameState))
+                () => getCycleAnchors(cycleAnchorContextFromGameState(context.gameState))
               );
             } catch (error) {
               throw new TurnMustStopError("legislativeSupply", error);

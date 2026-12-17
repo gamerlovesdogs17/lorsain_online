@@ -24,6 +24,7 @@ import { isResetV2Country, resetSystemVersionsForCountry } from "@/lib/resetVers
 import { resolveAppropriationsStartTurn } from "./runtimeFlag";
 import {
   resolveCountryCycleAnchorTurn,
+  resolveCountryCycleAnchorKey,
   resolveNationalBudgetProfile,
   usesNationalOmnibus,
 } from "./rules/countryBudgetProfile";
@@ -210,7 +211,11 @@ export async function loadSupplyStatements(
   );
   const regionById = new Map(regions.map((b) => [b.countryId + ":" + b._id, b]));
   const startTurn = await resolveAppropriationsStartTurn(db);
-  const cycleAnchors = getCycleAnchors(cycleAnchorContextFromGameState(game));
+  const cycleAnchors = requests.some(
+    ({ scope }) => usesNationalOmnibus(scope) && resolveCountryCycleAnchorKey(scope.countryId)
+  )
+    ? getCycleAnchors(cycleAnchorContextFromGameState(game))
+    : undefined;
   const statements = requests.map(({ scope, turn, programs, fallbackSupplyPrograms }) => {
     const { countryId, stateId } = scope;
     const row = nationalById.get(getNationalBudgetId(countryId));

@@ -34,6 +34,32 @@ describe("processMinisterialOrders tier effect resolution", () => {
     vi.mocked(getDb).mockResolvedValue(db as unknown as Db);
   });
 
+  it("does not create a partial defense account from suppression metadata", async () => {
+    db.collection("federalBudget");
+    db.collectionMocks.federalBudget!.find.mockReturnValue(
+      cursorReturning([
+        {
+          _id: "TER",
+          countryId: "TER",
+          gdp: 3_240_000_000_000,
+          spending: { byCategory: { defense: 64_800_000_000 } },
+        },
+      ])
+    );
+    db.collection("gameConfig");
+    db.collectionMocks.gameConfig!.findOne.mockResolvedValue({ defenceBoardStage: 1 });
+    const { processMinisterialOrders } = await import("./ministerialOrderProcessing");
+    await processMinisterialOrders(2);
+    const operations = db.collectionMocks.federalBudget!.bulkWrite.mock.calls.flatMap(
+      ([ops]) => ops
+    );
+    expect(
+      operations.some((op: { updateOne?: { update?: { $set?: Record<string, unknown> } } }) =>
+        Object.hasOwn(op.updateOne?.update?.$set ?? {}, "defenseAppropriation.arsenalSuppression")
+      )
+    ).toBe(false);
+  });
+
   it("applies a CN tier effect to the resolved nested metric path", async () => {
     // One CN finance setting on the "stimulus" tier:
     //   tier effects { gdpGrowth: 0.02, unemploymentRate: -0.015, costOfLiving: 0.015 }

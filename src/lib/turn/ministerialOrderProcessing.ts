@@ -686,7 +686,12 @@ export async function processMinisterialOrders(
       ? defenseCountryIds.flatMap((cid) => {
           const budget = defenseBudgetByCountry.get(cid);
           const suppression = defenceBoardReadiness.get(cid)?.suppression ?? 0;
-          if (!budget || budget.defenseAppropriation?.arsenalSuppression === suppression) return [];
+          // Suppression metadata must not create a pot before its native funding initialization.
+          if (
+            !budget?.defenseAppropriation ||
+            budget.defenseAppropriation.arsenalSuppression === suppression
+          )
+            return [];
           return [
             {
               updateOne: {

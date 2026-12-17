@@ -23,6 +23,7 @@ import type { Character, OfficeType } from "@/lib/db/types";
 import type { SupplyDrafterDelegation, SupplyState } from "./rules";
 import {
   resolveCountryCycleAnchorTurn,
+  resolveCountryCycleAnchorKey,
   resolveNationalBudgetProfile,
   type NationalBudgetProfile,
 } from "./rules/countryBudgetProfile";
@@ -73,7 +74,9 @@ export async function resolveNationalElectionCycle(
   const preset = presetOverride ?? game?.preset;
   const { config } = await loadRuntimeCountryOffices(db, countryId, preset);
   const profile = resolveNationalBudgetProfile(countryId, config);
-  const anchors = getCycleAnchors(cycleAnchorContextFromGameState(game));
+  const anchors = resolveCountryCycleAnchorKey(countryId)
+    ? getCycleAnchors(cycleAnchorContextFromGameState(game))
+    : undefined;
   const anchorTurn = resolveCountryCycleAnchorTurn(countryId, anchors);
   return {
     anchorTurn,

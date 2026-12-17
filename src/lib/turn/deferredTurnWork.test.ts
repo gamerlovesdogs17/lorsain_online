@@ -4,6 +4,7 @@ import {
   drainDeferredTurnWork,
   drainDeferredTurnWorkWithin,
   pendingDeferredTurnWork,
+  deferredTurnWorkOutcome,
 } from "./deferredTurnWork";
 
 afterEach(async () => {
@@ -24,6 +25,7 @@ describe("deferred turn work", () => {
   });
 
   it("keeps draining after a job fails", async () => {
+    const before = deferredTurnWorkOutcome();
     vi.spyOn(console, "warn").mockImplementation(() => {});
     const ran: string[] = [];
     deferAfterTurn("fails", async () => {
@@ -32,6 +34,12 @@ describe("deferred turn work", () => {
     deferAfterTurn("after", async () => void ran.push("after"));
     await drainDeferredTurnWork();
     expect(ran).toEqual(["after"]);
+    expect(pendingDeferredTurnWork()).toBe(0);
+    expect(deferredTurnWorkOutcome()).toEqual({
+      completed: before.completed + 1,
+      failed: before.failed + 1,
+      lastFailedLabel: "fails",
+    });
   });
 
   it("shares one drain between concurrent callers, including work queued meanwhile", async () => {

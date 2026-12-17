@@ -12,6 +12,14 @@ type DeferredJob = { label: string; run: () => Promise<void> };
 
 const queue: DeferredJob[] = [];
 let draining: Promise<void> | null = null;
+let completed = 0;
+let failed = 0;
+let lastFailedLabel: string | null = null;
+
+/** Monotonic counters let hosts distinguish a drained queue from successful work. */
+export function deferredTurnWorkOutcome() {
+  return { completed, failed, lastFailedLabel };
+}
 
 export function deferAfterTurn(label: string, run: () => Promise<void>): void {
   queue.push({ label, run });
@@ -31,8 +39,11 @@ export function drainDeferredTurnWork(): Promise<void> {
       const started = Date.now();
       try {
         await job.run();
+        completed++;
         console.log(`[deferredTurnWork] ${job.label} finished in ${Date.now() - started}ms`);
       } catch (error) {
+        failed++;
+        lastFailedLabel = job.label;
         console.warn(`[deferredTurnWork] ${job.label} failed:`, error);
       }
     }

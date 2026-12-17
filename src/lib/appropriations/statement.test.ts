@@ -10,6 +10,30 @@ import {
 vi.mock("./config", () => ({ appropriationsStartTurn: () => 1 }));
 
 describe("funding statement sources", () => {
+  it("reports the TER opening budget without a foreign historical election schedule", async () => {
+    const memory = createInMemoryDb();
+    const db = memory as unknown as Db;
+    memory.seed("gameState", [
+      { _id: "current", preset: "2028-default", startingYear: 2028, currentTurn: 1 },
+    ]);
+    memory.seed("federalBudget", [
+      {
+        _id: "TER",
+        countryId: "TER",
+        currencyCode: "TRN",
+        spending: {
+          byCategory: { healthcare: 100 },
+          stateGrants: 0,
+          debtInterest: 0,
+          total: 100,
+        },
+      },
+    ]);
+    expect(await loadSupplyStatement(db, { countryId: "TER" }, 2)).toMatchObject({
+      baselineTotal: 100,
+      currentTotal: 100,
+    });
+  });
   it("loads the payable owner for each jurisdiction and retains real enacted titles in a batch", async () => {
     const memory = createInMemoryDb();
     const db = memory as unknown as Db;

@@ -39,6 +39,7 @@ import {
   runParliamentaryVacancyWatcher,
 } from "@/lib/turn/countryPhases";
 import { getFullSimulationCountryIds } from "@/lib/country/countryTier";
+import { COUNTRY_CONFIGS } from "@/lib/constants/countries";
 
 import {
   runCountryElectionEntries,
@@ -263,6 +264,15 @@ export function getElectionResolutionAndGovernmentPhases(): TurnPhaseAdapter[] {
         // cycle-1 before the offset lands. Reads the start-of-turn snapshot, so
         // the turn that completes the phase still suppresses (resume next turn).
         const foundingActive = context.gameState.preIteration?.active === true;
+        const inPlay = foundingActive
+          ? new Set<string>()
+          : new Set(await getFullSimulationCountryIds(db));
+        if (!foundingActive && !inPlay.has(COUNTRY_CONFIGS.US.id))
+          await runtime.markPhaseSkipped(
+            "perpetualElections",
+            "conditional",
+            "The US is absent from the native full-simulation registry."
+          );
 
         const parallelCoverage = await Promise.allSettled([
           runtime.runPhase("internationalOrganizations", () =>
@@ -279,7 +289,6 @@ export function getElectionResolutionAndGovernmentPhases(): TurnPhaseAdapter[] {
             // Registered countries only: a dissolved country's spawners still run queries every turn, and a config-driven fallback could resurrect ghost races.
             const countryElections: Promise<unknown>[] = [];
             if (!foundingActive) {
-              const inPlay = new Set(await getFullSimulationCountryIds(db));
               const entries = selectCountryElectionEntries(COUNTRY_ELECTION_PHASES, inPlay);
               countryElections.push(
                 runtime.runPhase("countryElections", () =>
@@ -297,7 +306,7 @@ export function getElectionResolutionAndGovernmentPhases(): TurnPhaseAdapter[] {
             );
 
             await Promise.all([
-              ...(foundingActive
+              ...(foundingActive || !inPlay.has(COUNTRY_CONFIGS.US.id)
                 ? []
                 : [
                     runtime.runPhase("perpetualElections", () =>

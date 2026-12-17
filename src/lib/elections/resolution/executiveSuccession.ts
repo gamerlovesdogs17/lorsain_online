@@ -29,6 +29,7 @@ import {
 } from "@/lib/elections/rules/executiveSuccession";
 import { postSuccessionNews } from "@/lib/elections/resolution/successionNews";
 import { processPresidentialSuccession } from "@/lib/turn/presidentialSuccession";
+import { TurnMustStopError } from "@/lib/turn/turnMustStop";
 import { logger } from "@/lib/observability/logger";
 
 export interface ExecutiveSuccessionResult {
@@ -52,12 +53,40 @@ export async function processExecutiveSuccession(
 
   const preset = await getGameStatePreset(db);
   const rules = new Map<CountryId, { rule: SuccessionRule; config: CountryConfig }>();
+  const unconfigured = new Map<CountryId, { office: string; error: unknown }>();
   for (const countryId of await getFullSimulationCountryIds(db)) {
     try {
       const config = getCountryConfig(countryId, preset);
       rules.set(countryId, { rule: getSuccessionRule(countryId, config.governmentType), config });
     } catch (err) {
-      logger.error("Turn", `Executive succession has no rule for ${countryId}`, err);
+      const config = getCountryConfig(countryId, preset);
+      const office = config.officeTypes.find((row) => row.isExecutive && !row.isSubNational)?.key;
+      if (!office) throw new TurnMustStopError("presidentialSuccession", err);
+      unconfigured.set(countryId, { office, error: err });
+    }
+  }
+  if (unconfigured.size) {
+    const holders = await (
+      await getElectedOfficialsCollection(db)
+    )
+      .find(
+        {
+          countryId: { $in: [...unconfigured.keys()] },
+          officeType: { $in: [...new Set([...unconfigured.values()].map((row) => row.office))] },
+        },
+        { projection: { countryId: 1, officeType: 1, characterId: 1, nppId: 1 } }
+      )
+      .toArray();
+    for (const [country, { office, error }] of unconfigured) {
+      if (
+        !holders.some(
+          (row) =>
+            row.countryId === country &&
+            row.officeType === office &&
+            (row.characterId != null || row.nppId != null)
+        )
+      )
+        throw new TurnMustStopError("presidentialSuccession", error);
     }
   }
   if (rules.size === 0) return result;

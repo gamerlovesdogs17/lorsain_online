@@ -1,0 +1,71 @@
+import { describe, expect, it } from "vitest";
+import { openingProcessingGaps, type OpeningProcessingFacts } from "./openingProcessing";
+
+const opening: OpeningProcessingFacts = {
+  database: "lorsain-2-dev-terena-processing-test",
+  expectedTurn: 1,
+  turn: 1,
+  initialized: true,
+  preset: "2028-default",
+  countries: ["TER"],
+  players: 0,
+  autonomyOff: true,
+  turnoverOff: true,
+  privateBankingOff: true,
+  appropriationsOn: true,
+  openingSupply: true,
+  fundedProduction: true,
+  regions: 21,
+  population: 72_000_000,
+  ministries: 12,
+  assembly: 420,
+  president: true,
+  speaker: true,
+  companies: 9,
+  monetary: true,
+  resources: 21,
+  energy: 9,
+  transport: 3,
+  pendingInstitutionalWork: 0,
+  integrityEveryTurn: true,
+  previousTurnQualified: true,
+};
+
+describe("bounded native opening host", () => {
+  it("requires all concrete opening contracts while keeping optional autonomy closed", () => {
+    expect(openingProcessingGaps(opening)).toEqual([]);
+    expect(openingProcessingGaps({ ...opening, expectedTurn: 12, turn: 12 })).toEqual([]);
+    expect(
+      openingProcessingGaps({ ...opening, expectedTurn: 2, turn: 2, population: 72_008_565 })
+    ).toEqual([]);
+  });
+  it.each([
+    { database: "lorsain-2-dev-terena-opening-20261216-b1" },
+    { database: "lorsain-2-vacant-rc-20261214" },
+    { expectedTurn: 2 },
+    { expectedTurn: 13, turn: 13 },
+    { initialized: false },
+    { countries: ["TER", "US"] },
+    { players: 1 },
+    { autonomyOff: false },
+    { turnoverOff: false },
+    { privateBankingOff: false },
+    { integrityEveryTurn: false },
+    { expectedTurn: 2, turn: 2, previousTurnQualified: false },
+    { population: 0 },
+    { appropriationsOn: false },
+    { openingSupply: false },
+    { fundedProduction: false },
+    { monetary: false },
+    { resources: 20 },
+    { energy: 0 },
+    { transport: 0 },
+    { president: false },
+    { speaker: false },
+    { ministries: 11 },
+    { assembly: 419 },
+    { pendingInstitutionalWork: 1 },
+  ])("refuses an unqualified opening: %j", (patch) => {
+    expect(openingProcessingGaps({ ...opening, ...patch }).length).toBeGreaterThan(0);
+  });
+});

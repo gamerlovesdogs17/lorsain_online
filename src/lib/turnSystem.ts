@@ -174,6 +174,7 @@ export type TurnProcessResult = {
 
 async function processTurnImpl(
   options: {
+    developmentTarget?: { databaseName: string; expectedTurn: number };
     /** Sandbox tooling hook. Production callers omit it. */
     onPhaseCompleted?: (phase: CompletedTurnPhaseObservation) => Promise<void>;
     /** Set by the automatic retry loop so the turn log tells the story. */
@@ -227,7 +228,12 @@ async function processTurnImpl(
     // steady game-clock offset after an outage does not false-positive.
     {
       const preLockState = await (await getGameStateCollection(db)).findOne({ _id: "current" });
-      const developmentRefusal = developmentProcessingRefusal(preLockState?.preset);
+      const developmentRefusal =
+        preLockState?.preset === "2028-default" && options.developmentTarget
+          ? await (
+              await import("@/lib/countries/ter/processingQualification")
+            ).terenaOpeningProcessingRefusal(db, preLockState, options.developmentTarget)
+          : developmentProcessingRefusal(preLockState?.preset);
       if (developmentRefusal)
         return {
           success: false,
@@ -357,6 +363,18 @@ async function processTurnImpl(
       {
         _id: "current",
         resetAdmissionId: null,
+        ...(options.developmentTarget
+          ? {
+              preset: "2028-default",
+              currentTurn: options.developmentTarget.expectedTurn,
+              "developmentInitialization.version": 1,
+              nppAutonomyLevel: "off" as const,
+              nppAutonomyEnabled: false,
+              nppTurnoverEnabled: false,
+              appropriationsEnabled: true,
+              appropriationsStartTurn: 1,
+            }
+          : {}),
         processingKind: { $nin: ["stockTaxMigration", "economyReset"] },
         // A held turn waits for a person; no path takes the lock over.
         processingHoldReason: null,

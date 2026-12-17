@@ -41,6 +41,7 @@ vi.mock("@/lib/turn/presidentialSuccession", () => ({
 }));
 
 import { processExecutiveSuccession } from "./executiveSuccession";
+import { getFullSimulationCountryIds } from "@/lib/country/countryTier";
 
 const now = new Date("2027-01-01T00:00:00Z");
 const db = {} as never;
@@ -56,10 +57,28 @@ function writes(): Array<{ updateOne: { filter: { _id: string }; update: Record<
 
 beforeEach(() => {
   vi.clearAllMocks();
+  vi.mocked(getFullSimulationCountryIds).mockResolvedValue(["FR", "UK", "US"]);
   promote.mockResolvedValue(false);
 });
 
 describe("processExecutiveSuccession", () => {
+  it("does not require a vacancy resolver when an unconfigured presidency is held", async () => {
+    vi.mocked(getFullSimulationCountryIds).mockResolvedValue(["TER"]);
+    world([], [{ officeType: "president", countryId: "TER", nppId: "incumbent" }]);
+    expect(await processExecutiveSuccession(db, 2, now)).toEqual({
+      opened: 0,
+      cleared: 0,
+      overdue: 0,
+      promoted: 0,
+    });
+    expect(govBulkWrite).not.toHaveBeenCalled();
+  });
+  it("stops an actual unsupported vacancy instead of silently omitting succession", async () => {
+    vi.mocked(getFullSimulationCountryIds).mockResolvedValue(["TER"]);
+    world([], [{ officeType: "president", countryId: "TER", nppId: null, characterId: null }]);
+    await expect(processExecutiveSuccession(db, 2, now)).rejects.toThrow();
+    expect(govBulkWrite).not.toHaveBeenCalled();
+  });
   it("opens a timetable when the French presidency is empty and never reads the US", async () => {
     world(
       [{ _id: "FR", status: "formed" }],
