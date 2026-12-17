@@ -15,14 +15,17 @@ import { TURN_HOLDER_ID } from "./turnLockHolder";
 
 import { nextScheduledTurnAfter, resolveTurnCronMinute } from "@/lib/cron/turnCronMinute";
 import { logger } from "@/lib/observability/logger";
+import type { Db } from "mongodb";
 
 // ─── Game state helpers ───────────────────────────────────────────────────────
 
 // Compatibility exports live above; turn orchestration state begins below.
 
-export async function initializeGameState(): Promise<GameState> {
-  const db = await getDb();
-  const existing = await getGameState(db);
+export async function initializeGameState(targetDb?: Db): Promise<GameState> {
+  const db = targetDb ?? (await getDb());
+  const existing = targetDb
+    ? await (await getGameStateCollection(db)).findOne({ _id: "current" })
+    : await getGameState(db);
   if (existing) return existing;
 
   const now = new Date();

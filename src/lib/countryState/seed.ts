@@ -55,7 +55,8 @@ export interface SeedCountryStateResult {
  */
 export async function seedAllCountryStates(
   db: Db,
-  preset?: string
+  preset?: string,
+  countryIds: readonly CountryId[] = COUNTRY_ORDER
 ): Promise<SeedCountryStateResult> {
   const coll = getCountryStateCollection(db);
   const existing = await coll.find({}).toArray();
@@ -70,7 +71,7 @@ export async function seedAllCountryStates(
   let created = 0;
   let skipped = 0;
 
-  for (const countryId of COUNTRY_ORDER) {
+  for (const countryId of countryIds) {
     if (existingIds.has(countryId)) {
       skipped++;
       continue;

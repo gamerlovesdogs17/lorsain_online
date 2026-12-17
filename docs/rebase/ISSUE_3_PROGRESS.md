@@ -1,5 +1,21 @@
 # Prepared issue #3 progress update
 
+## Current checkpoint: native isolated development initialization
+
+Issue #3 remains open and partially implemented. The native initialization milestone now has source, real MongoDB and independent clean-target evidence:
+
+- Native bootstrap and CLI consume authored development datasets plus the existing certified-roster compiler, without making 2028 shipping or relaxing reset/player protections.
+- Clean `lorsain-2-dev-terena-opening-20261216-b1`: paused T1/2028, 21 regions/72m residents, employment 31,715,374, LF 34,379,828; 539 NPCs, 420 mandates, 12 ministers; nine corporations/67 jobs; 64 sovereign instruments, 50bn treasury; 21 resource rows, nine energy plants and three operational transport assets; zero users, characters and processed turns.
+- Native registered/full-simulation country readers contain only TER. Other countryGameState rows are absence markers. Current measured M2 3,658,273,850,000 TRN reconciles to its labelled components; posted bank vault capital is excluded under native accounting.
+- Fresh a5 fixture passes transaction rollback, changed-state replay, indexes, roster and closed processing/admission checks. Shared reference catalogs remain after rollback. The clean target has no fixture mutations.
+- Full five-partition typecheck and 304 architecture contracts pass. Broad verify failed formatting; full lint/tests/build acceptance is not claimed. Browser reference tables reconcile population/seats, while ordinary Terena admission stays closed.
+
+Remaining acceptance: complete applicable constitutional/election/succession hosts, lawful appropriations/continuing supply, recurring economic/financial/grid/transport dependencies and global phase qualification; complete native turns/reporting/deferred/integrity evidence; ordinary authentication/character/party/dashboard/business/action persistence and production/launcher verification. Do not close #3 or R2-R6.
+
+The single authoritative stage matrix is in [MASTER_PLAN.md](MASTER_PLAN.md).
+
+---
+
 ## Current checkpoint: certified President-elect acting continuity
 
 This section supersedes historical checkpoints below. Starting remote `43b2aeae5ea4decf63bc0830191001b92e106404`; implementation `1b13c7c67b0917fd25e321f2756dd199b1a83daa` was published and independently verified on `rebase/ahd-integration`. Local Git metadata remains historical. No reset, archive application or force push was used. Issue #3 and R2-R6 remain open.
@@ -19,6 +35,7 @@ Automatic review blocked completion of the full typecheck and architecture-contr
 The 2028 preset remains unshipped, with autonomous/player/economy-preview gates closed. Native era/dataset/roster and ordinary bootstrap contracts, complete nomination and Assembly transitions, general succession, appropriations and essential continuing supply, resource/grid/transport host dependencies and complete-turn qualification remain outstanding. The next constitutional dependency is safe suspension/restoration of incompatible Speaker or ministerial duties; it must preserve mandates and identities rather than vacating them early. See MASTER_PLAN.md for the full native dependency matrix.
 
 ---
+
 ## Current checkpoint: native Speaker agenda and annual priority business
 
 This section supersedes historical checkpoints below. Starting remote `e8ccbb23adc7faaab99385f641a874c1c442a55c`; implementation published at `f5927d7192e9b68980f596e7c9026947b9cd4f23` on `rebase/ahd-integration`. No reset, archive reapplication, local Git metadata modification or force push. The 2028 draft remains unshipped, ordinary admission closed, issue #3 and R2-R6 open.
@@ -30,6 +47,7 @@ Final current checks: 215 focused tests, all five typecheck partitions, standalo
 Final fixture process qualification: fresh `lorsain-2-test-terena-institutions-20261216-agenda-a6` completed the same MongoDB assertions, closed its database clients and exited 0. Earlier successful assertion runs retained imported native timer handles and were interrupted after their receipts were written. The standalone CLI now exits only after its awaited cleanup; no stakeholder-owned server was stopped. This does not qualify the Windows launcher lifecycle.
 
 ---
+
 ## Current checkpoint: constitutional source integration and native institutional fixtures
 
 This section supersedes historical checkpoints below. Starting remote: `cb412423f9fa53805e6bcd26018e926d39d4e77a`. Implementation published and independently verified at `37bb932dce7317c5d3df0f9d7da00d0ae96ff6b1` on `rebase/ahd-integration`. Local Git metadata remains historical; no reset, recovery archive or force push was used. Issue #3 and R2-R6 remain open. The 2028 preset remains unshipped and ordinary Terena admission closed.
@@ -43,6 +61,7 @@ No issue closure, full-world acceptance, complete Terena turn, ordinary player a
 Final December 16 verification used fresh `lorsain-2-test-terena-institutions-20261216-a4` against the stakeholder-started local MongoDB. Combined seed rollback and native policy-consequence rollback both passed, followed by successful enactment/rejection and replay checks. No external request was attempted. See `evidence/terena-institutional-integration-20261216.json` for the sanitized receipt. Existing QA data was not reset or advanced.
 
 ---
+
 ## Current stabilization progress update
 
 Progress posted to [issue #3](https://github.com/gamerlovesdogs17/lorsain_online/issues/3#issuecomment-7753625728). Implementation commit `aa0977ee7c50cc821a48e23a7822e68c8322a480`, based on `c461aaa8278da985b3d051acc7e0592f4bff8205`. Preserve the issue open.

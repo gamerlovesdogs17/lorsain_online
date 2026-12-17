@@ -1,5 +1,11 @@
 # Terena canon → AHD country mapping
 
+## Current checkpoint: native isolated development initialization
+
+Native development initialization now consumes existing country-owned data through bootstrapGameWorld with explicit development qualification. The full certified roster is compiled before writes through its existing asynchronous loader. Canonical source bytes and approved hash checks are preserved. The native registry contains only TER, with other country rows marked absent. See MASTER_PLAN.md for the authoritative readiness stages and evidence/terena-native-bootstrap-20261216.json for persisted opening receipts. Production shipping, full processing and player admission remain blocked.
+
+---
+
 ## Current checkpoint: native electorate and closed development world foundation
 
 This section supersedes historical checkpoints below. Starting remote `bb1f34a5f2359aec486d54b5e1bdea719ba8d94e`; native host/provider implementation `72e4d8afe44eef094c6457c3df4fc354a643c833`; labor aggregation correction `3535de04022ac0a6a62183c5353cf8016c3ee314`. Both were published and independently verified on `rebase/ahd-integration`. No reset, recovery archive, force push or local Git metadata change was used. Issue #3 and R2-R6 remain open.
@@ -13,6 +19,7 @@ Preserved constitutional behavior: October regular presidential voting, January 
 The first complete native Terena turn remains unachieved. Native preflight still rejects the deliberately unshipped preset. Ordinary admission and economy preview remain closed. Existing QA and the paused turn-15 fallback were not reset or advanced. See MASTER_PLAN.md for the authoritative current readiness matrix.
 
 ---
+
 ## Current checkpoint: native Speaker agenda and annual priority business
 
 This section supersedes historical checkpoints below. Starting remote `e8ccbb23adc7faaab99385f641a874c1c442a55c`; implementation published at `f5927d7192e9b68980f596e7c9026947b9cd4f23` on `rebase/ahd-integration`. No reset, archive reapplication, local Git metadata modification or force push. The 2028 draft remains unshipped, ordinary admission closed, issue #3 and R2-R6 open.
@@ -22,6 +29,7 @@ Article IV Speaker scheduling now maps to the native pending-floor gate and bill
 Article XII requires at least 280 of 420 Assembly members and 13 of 21 provincial ratifications. No presidential signature or veto applies. That amendment host remains missing; ordinary bill support does not satisfy it. The January 20 presidential and June 1 Assembly assumption dates remain distinct. MASTER_PLAN.md contains the authoritative current implementation/dependency matrix.
 
 ---
+
 Source: `archive/lorsain-phase10-v1:packages/content/terena/*` (content_version `0.3.1-predev`, seed `TERENA-2028-CANON-01`).
 
 Country folder: `src/lib/countries/ter/` (canon JSON under `data/`). `CountryId` `"TER"` is registered with `status: "coming-soon"`.
@@ -40,16 +48,16 @@ Country folder: `src/lib/countries/ter/` (canon JSON under `data/`). `CountryId`
 
 ## Institutions
 
-| Canon                  | Value                                                 | AHD mapping notes                                                                                                           |
-| ---------------------- | ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| President              | 5y term, limit 2, national RCV, HoS + chief executive | `officeTypes` executive + `electionSystems.headOfGovernment` / HoS; RCV may need module extension if AHD lacks exact system |
-| Ordinary veto          | suspensive once                                       | legislative process / assent rules (R3)                                                                                     |
-| Priority bills         | 3 / year                                              | executive desk rules (R3)                                                                                                   |
-| Assembly               | 420 seats, 4y, STV, 48 constituencies                 | unicameral `legislature.lowerChamber`; STV ≈ IE-style multi-seat PR path                                                    |
-| Absolute majority      | 211                                                   | coalition / confidence thresholds                                                                                           |
-| Assembly assumption    | June 1                                                | calendar / term clocks                                                                                                      |
-| Presidential assumption | January 20 following the October election | Country-owned constitutional calendar; independent Assembly mandate |
-| Effective constitution | 1971-07-01                                            | history / institutions metadata                                                                                             |
+| Canon                   | Value                                                 | AHD mapping notes                                                                                                           |
+| ----------------------- | ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| President               | 5y term, limit 2, national RCV, HoS + chief executive | `officeTypes` executive + `electionSystems.headOfGovernment` / HoS; RCV may need module extension if AHD lacks exact system |
+| Ordinary veto           | suspensive once                                       | legislative process / assent rules (R3)                                                                                     |
+| Priority bills          | 3 / year                                              | executive desk rules (R3)                                                                                                   |
+| Assembly                | 420 seats, 4y, STV, 48 constituencies                 | unicameral `legislature.lowerChamber`; STV ≈ IE-style multi-seat PR path                                                    |
+| Absolute majority       | 211                                                   | coalition / confidence thresholds                                                                                           |
+| Assembly assumption     | June 1                                                | calendar / term clocks                                                                                                      |
+| Presidential assumption | January 20 following the October election             | Country-owned constitutional calendar; independent Assembly mandate                                                         |
+| Effective constitution  | 1971-07-01                                            | history / institutions metadata                                                                                             |
 
 ## Parties (canonical)
 

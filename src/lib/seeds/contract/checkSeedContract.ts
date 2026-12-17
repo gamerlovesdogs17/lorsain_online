@@ -39,6 +39,7 @@ import {
   type ScaleFinding,
 } from "./rules/scale";
 import { CURRENCY_UNIT_EXCEPTIONS, isCurrencyValidAt } from "./rules/currencyValidity";
+import { DEVELOPMENT_PRESET_DATASETS } from "./registry";
 
 function isEmpty(value: unknown): boolean {
   if (value == null) return true;
@@ -193,7 +194,52 @@ function scaleGaps(preset: SeedPresetId): SeedContractGap[] {
  * Every contract gap for `preset`, empty when it may seed. Aliases of the 2019
  * world are checked as 2019; an unknown preset is itself a gap.
  */
-export function checkSeedContract(preset: string): SeedContractGap[] {
+export function checkSeedContract(
+  preset: string,
+  qualification: "shipping" | "isolated-development" = "shipping"
+): SeedContractGap[] {
+  if (qualification === "isolated-development") {
+    if (preset !== "2028-default")
+      return [{ dataset: "developmentPreset", detail: "No authored isolated-development profile" }];
+    try {
+      const data = DEVELOPMENT_PRESET_DATASETS[preset]();
+      const gaps: SeedContractGap[] = Object.entries(data)
+        .filter(([, value]) => isEmpty(value))
+        .map(([dataset]) => ({ dataset, detail: "Missing required development input" }));
+      if (
+        data.regions?.length !== 21 ||
+        data.regions.reduce((s, r) => s + r.population, 0) !== 72_000_000
+      )
+        gaps.push({ dataset: "regions:TER", detail: "Regional population does not reconcile" });
+      if (
+        data.economy.reconciliation.nationalTotal !== 3_240_000_000_000 ||
+        data.economy.corporateCandidates.length !== 9
+      )
+        gaps.push({ dataset: "economy:TER", detail: "Native opening economy does not reconcile" });
+      if (
+        data.assembly.length !== 48 ||
+        data.assembly.reduce((s, r) => s + r.seats, 0) !== 420 ||
+        data.cabinet.length !== 12
+      )
+        gaps.push({
+          dataset: "institutions:TER",
+          detail: "Canonical opening mandates do not reconcile",
+        });
+      if (data.population.length !== 21 || Object.keys(data.electorate?.census ?? {}).length !== 21)
+        gaps.push({
+          dataset: "census:TER",
+          detail: "Native population/electorate coverage is incomplete",
+        });
+      return gaps;
+    } catch (error) {
+      return [
+        {
+          dataset: "development:TER",
+          detail: error instanceof Error ? error.message : String(error),
+        },
+      ];
+    }
+  }
   const target = dataPresetFor(preset);
   if (!(SEED_PRESET_IDS as readonly string[]).includes(target)) {
     return [{ dataset: "preset", detail: `"${preset}" is not a shipping preset` }];
@@ -212,7 +258,10 @@ export function checkSeedContract(preset: string): SeedContractGap[] {
 }
 
 /** Throws `SeedContractError` listing every gap when `preset` may not seed. */
-export function assertSeedContract(preset: string): void {
-  const gaps = checkSeedContract(preset);
+export function assertSeedContract(
+  preset: string,
+  qualification: "shipping" | "isolated-development" = "shipping"
+): void {
+  const gaps = checkSeedContract(preset, qualification);
   if (gaps.length > 0) throw new SeedContractError(preset, gaps);
 }

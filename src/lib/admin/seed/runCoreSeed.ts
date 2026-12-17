@@ -102,11 +102,7 @@ const US_COUNTRY_ID = "US";
 
 export type ResetDropScope = "countryId" | "stateIds" | "global";
 
-export const RESET_DROP_COLLECTIONS: ReadonlyArray<{
-  name: string;
-  scope: ResetDropScope;
-  note?: string;
-}> = [
+export const RESET_DROP_COLLECTIONS = [
   { name: "states", scope: "countryId" },
   { name: "stateDemographics", scope: "countryId" },
   { name: "demographicDefaults", scope: "countryId" },
@@ -158,7 +154,7 @@ export const RESET_DROP_COLLECTIONS: ReadonlyArray<{
     scope: "global",
     note: "US-only by construction — seedBudgets drops and rebuilds it.",
   },
-];
+] as const satisfies ReadonlyArray<{ name: string; scope: ResetDropScope; note?: string }>;
 
 export {
   STALE_MARKET_MODE_STAMP_UNSET,
@@ -239,61 +235,7 @@ export async function runSeed(
   const statePartyOrg = generateStatePartyOrg(preset);
 
   // Seed achievements if empty (runs regardless of main seed status)
-  const achievementCount = await achievementsCollection<Document>(db).countDocuments();
-  let achievementDocs: Array<Achievement & { _id: ObjectId }>;
-  if (achievementCount === 0) {
-    achievementDocs = getAchievementDocsForSeed();
-    await achievementsCollection(db).insertMany(achievementDocs);
-    await achievementsCollection<Document>(db)
-      .createIndex({ slug: 1 }, { unique: true })
-      .catch(() => {});
-    await characterAchievementsCollection<Document>(db)
-      .createIndex({ characterId: 1, achievementId: 1 }, { unique: true })
-      .catch(() => {});
-    await characterAchievementsCollection<Document>(db)
-      .createIndex({ achievementId: 1 })
-      .catch(() => {});
-    log(`Seeded ${achievementDocs.length} achievements`);
-  } else {
-    achievementDocs = (await achievementsCollection(db).find({}).toArray()) as Array<
-      Achievement & { _id: ObjectId }
-    >;
-  }
-
-  // Grant all achievements to admin characters (runs every seed)
-  if (achievementDocs.length > 0) {
-    const adminUsers = await usersCollection(db)
-      .find({ $or: [{ isAdmin: true }, { role: "admin" }] })
-      .toArray();
-    const adminUserIds = adminUsers.map((u) => u._id);
-    const adminCharacters =
-      adminUserIds.length > 0
-        ? await charactersCollection(db)
-            .find({ userId: { $in: adminUserIds } })
-            .toArray()
-        : [];
-    let adminGrants = 0;
-    for (const char of adminCharacters) {
-      for (const a of achievementDocs) {
-        try {
-          await characterAchievementsCollection<Document>(db).insertOne({
-            _id: new ObjectId(),
-            characterId: char._id,
-            achievementId: a._id,
-            earnedAt: new Date(),
-          });
-          adminGrants++;
-        } catch {
-          // Ignore duplicate (already has achievement)
-        }
-      }
-    }
-    if (adminGrants > 0) {
-      log(
-        `Granted all achievements to ${adminCharacters.length} admin character(s) (${adminGrants} total grants)`
-      );
-    }
-  }
+  await seedCoreAchievements(db, log);
 
   // Check if already seeded (states collection has data and reset not requested)
   if (!reset) {
@@ -378,10 +320,7 @@ export async function runSeed(
   );
 
   // Policies
-  for (const policy of policies) {
-    await policiesCollection(db).updateOne({ _id: policy._id }, { $set: policy }, { upsert: true });
-  }
-  log(`Seeded ${policies.length} policies`);
+  await seedCorePolicies(db, log);
 
   const is1991 = preset === "1991-default";
   const era = strictEraForPreset(preset);
@@ -418,13 +357,7 @@ export async function runSeed(
   // reference default later. A reset world has no economy to migrate and no
   // operator intent to protect, so it takes the reference tier, and the stamps
   // naming whoever chose the old world's tier go with it.
-  const seedYear = parseInt(era, 10);
-  await gameConfigCollection(db).updateOne(
-    { _id: gameConfig._id },
-    coreGameConfigUpdate(reset, seedYear),
-    { upsert: true }
-  );
-  log("Seeded game config");
+  await seedCoreConfiguration(db, reset, parseInt(era, 10), log);
 
   // Political parties — sort by seedOrder to guarantee deterministic sequentialId assignment
   const now = new Date();
@@ -534,42 +467,7 @@ export async function runSeed(
 
   // Legislation types (seed + admin-created permanent)
   // First delete any deprecated types that were replaced in the rework
-  const DEPRECATED_TYPE_IDS = [
-    "immigration", // Split into border_security_enforcement + legal_immigration_visas
-    "medicare", // Redundant with federal_healthcare_funding and drug_pricing_medicare
-  ];
-  const deleteResult = await legislationTypesCollection(db).deleteMany({
-    _id: { $in: DEPRECATED_TYPE_IDS },
-  });
-  if (deleteResult.deletedCount > 0) {
-    log(`Deleted ${deleteResult.deletedCount} deprecated legislation types`);
-  }
-
-  const { getProjectedPoliticalLegislationTypes } = await import("./seedPoliticalLegislation");
-  const allLegislationTypes = [
-    ...legislationTypes.map((lt) => ({ ...lt, source: "seed" as const })),
-    ...getProjectedPoliticalLegislationTypes(politicalSeedYear).map((lt) => ({
-      ...lt,
-      source: "seed" as const,
-    })),
-    ...adminLegislationTypes.map((lt) => ({
-      ...lt,
-      source: "admin" as const,
-      isPermanent: true,
-    })),
-  ];
-  if (allLegislationTypes.length > 0) {
-    await legislationTypesCollection(db).bulkWrite(
-      allLegislationTypes.map((lt) => ({
-        updateOne: { filter: { _id: lt._id }, update: { $set: lt }, upsert: true },
-      })),
-      { ordered: true }
-    );
-  }
-  log(
-    `Seeded ${legislationTypes.length} seed + ${adminLegislationTypes.length} admin legislation types` +
-      ` + ${allLegislationTypes.length - legislationTypes.length - adminLegislationTypes.length} projected political laws`
-  );
+  await seedCoreLegislation(db, politicalSeedYear, log);
 
   // Budgets — preset-aware. `seedBudgets` filters its FY1991 vs FY2020 config
   // by preset (see `getNationalBudgetSeedConfigsForPreset`). Without this arg
@@ -728,4 +626,138 @@ export async function runRegionDerivedStage(
   log(
     `Seeded nuclear programmes (year ${nuclearYear}): seeded=[${nuclear.seeded.join(", ")}], skipped=[${nuclear.skipped.join(", ")}]`
   );
+}
+
+async function seedCoreAchievements(db: Db, log: (message: string) => void): Promise<void> {
+  const achievementCount = await achievementsCollection<Document>(db).countDocuments();
+  let achievementDocs: Array<Achievement & { _id: ObjectId }>;
+  if (achievementCount === 0) {
+    achievementDocs = getAchievementDocsForSeed();
+    await achievementsCollection(db).insertMany(achievementDocs);
+    await achievementsCollection<Document>(db)
+      .createIndex({ slug: 1 }, { unique: true })
+      .catch(() => {});
+    await characterAchievementsCollection<Document>(db)
+      .createIndex({ characterId: 1, achievementId: 1 }, { unique: true })
+      .catch(() => {});
+    await characterAchievementsCollection<Document>(db)
+      .createIndex({ achievementId: 1 })
+      .catch(() => {});
+    log(`Seeded ${achievementDocs.length} achievements`);
+  } else {
+    achievementDocs = (await achievementsCollection(db).find({}).toArray()) as Array<
+      Achievement & { _id: ObjectId }
+    >;
+  }
+
+  // Grant all achievements to admin characters (runs every seed)
+  if (achievementDocs.length > 0) {
+    const adminUsers = await usersCollection(db)
+      .find({ $or: [{ isAdmin: true }, { role: "admin" }] })
+      .toArray();
+    const adminUserIds = adminUsers.map((u) => u._id);
+    const adminCharacters =
+      adminUserIds.length > 0
+        ? await charactersCollection(db)
+            .find({ userId: { $in: adminUserIds } })
+            .toArray()
+        : [];
+    let adminGrants = 0;
+    for (const char of adminCharacters) {
+      for (const a of achievementDocs) {
+        try {
+          await characterAchievementsCollection<Document>(db).insertOne({
+            _id: new ObjectId(),
+            characterId: char._id,
+            achievementId: a._id,
+            earnedAt: new Date(),
+          });
+          adminGrants++;
+        } catch {
+          // Ignore duplicate (already has achievement)
+        }
+      }
+    }
+    if (adminGrants > 0) {
+      log(
+        `Granted all achievements to ${adminCharacters.length} admin character(s) (${adminGrants} total grants)`
+      );
+    }
+  }
+}
+
+async function seedCorePolicies(db: Db, log: (message: string) => void): Promise<void> {
+  for (const policy of policies) {
+    await policiesCollection(db).updateOne({ _id: policy._id }, { $set: policy }, { upsert: true });
+  }
+  log(`Seeded ${policies.length} policies`);
+}
+
+async function seedCoreConfiguration(
+  db: Db,
+  reset: boolean,
+  seedYear: number,
+  log: (message: string) => void
+): Promise<void> {
+  await gameConfigCollection(db).updateOne(
+    { _id: gameConfig._id },
+    coreGameConfigUpdate(reset, seedYear),
+    { upsert: true }
+  );
+  log("Seeded game config");
+}
+
+async function seedCoreLegislation(
+  db: Db,
+  politicalSeedYear: number,
+  log: (message: string) => void
+): Promise<void> {
+  const DEPRECATED_TYPE_IDS = [
+    "immigration", // Split into border_security_enforcement + legal_immigration_visas
+    "medicare", // Redundant with federal_healthcare_funding and drug_pricing_medicare
+  ];
+  const deleteResult = await legislationTypesCollection(db).deleteMany({
+    _id: { $in: DEPRECATED_TYPE_IDS },
+  });
+  if (deleteResult.deletedCount > 0) {
+    log(`Deleted ${deleteResult.deletedCount} deprecated legislation types`);
+  }
+
+  const { getProjectedPoliticalLegislationTypes } = await import("./seedPoliticalLegislation");
+  const allLegislationTypes = [
+    ...legislationTypes.map((lt) => ({ ...lt, source: "seed" as const })),
+    ...getProjectedPoliticalLegislationTypes(politicalSeedYear).map((lt) => ({
+      ...lt,
+      source: "seed" as const,
+    })),
+    ...adminLegislationTypes.map((lt) => ({
+      ...lt,
+      source: "admin" as const,
+      isPermanent: true,
+    })),
+  ];
+  if (allLegislationTypes.length > 0) {
+    await legislationTypesCollection(db).bulkWrite(
+      allLegislationTypes.map((lt) => ({
+        updateOne: { filter: { _id: lt._id }, update: { $set: lt }, upsert: true },
+      })),
+      { ordered: true }
+    );
+  }
+  log(
+    `Seeded ${legislationTypes.length} seed + ${adminLegislationTypes.length} admin legislation types` +
+      ` + ${allLegislationTypes.length - legislationTypes.length - adminLegislationTypes.length} projected political laws`
+  );
+}
+
+/** Shared native catalogs, independent of any country's historical region pack. */
+export async function seedWorldReferenceData(
+  db: Db,
+  seedYear: number,
+  log: (message: string) => void
+): Promise<void> {
+  await seedCoreAchievements(db, log);
+  await seedCorePolicies(db, log);
+  await seedCoreConfiguration(db, false, seedYear, log);
+  await seedCoreLegislation(db, seedYear, log);
 }

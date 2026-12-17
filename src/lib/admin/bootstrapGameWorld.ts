@@ -153,6 +153,9 @@ async function seedInitialBudgetSnapshots(db: Db, log: (msg: string) => void): P
 export type BootstrapMode = "historical" | "vacant";
 
 export interface BootstrapOptions {
+  qualification?: "isolated-development";
+  /** Exact isolated local database assertion; never inferred from a preset. */
+  developmentTarget?: { databaseName: string };
   /** 1991 only: leave political offices vacant for player-created parties. */
   startingParties?: StartingPartiesMode;
   db: Db;
@@ -183,6 +186,125 @@ export interface BootstrapOptions {
 }
 
 export async function bootstrapGameWorld(options: BootstrapOptions) {
+  if (options.qualification === "isolated-development") {
+    const { db } = options;
+    const preset = options.preset;
+    const { assertSeedContract } = await import("@/lib/seeds/contract/checkSeedContract");
+    const { withSessionDb } = await import("@/lib/db/sessionDb");
+    const { developmentCountriesFor } = await import("@/lib/world/eraRoster");
+    const { seedWorldReferenceData } = await import("./seed/runCoreSeed");
+    const { seedAllCountryStates } = await import("@/lib/countryState/seed");
+    const { seedTerenaInfrastructure } = await import("@/lib/countries/ter/seedInfrastructure");
+    const { assertTerenaDevelopmentRoster } =
+      await import("@/lib/countries/ter/developmentDatasets");
+    const log = options.log ?? (() => {});
+    if (!preset) throw new Error("Development bootstrap requires an explicit preset");
+    assertSeedContract(preset, options.qualification);
+    await assertTerenaDevelopmentRoster();
+    if (
+      options.developmentTarget?.databaseName !== db.databaseName ||
+      !/^lorsain-2-dev-terena-[a-z0-9-]+$/.test(db.databaseName) ||
+      options.resetReference ||
+      options.seedOnly ||
+      options.preIteration ||
+      options.run ||
+      options.mode === "vacant" ||
+      (options.startingParties && options.startingParties !== "default")
+    )
+      throw new Error(
+        "Development bootstrap requires an exact isolated target and the complete default opening profile"
+      );
+    const hosts = db.client.options.hosts;
+    if (
+      !hosts?.length ||
+      hosts.some((host) => !host.host || !["127.0.0.1", "localhost", "::1"].includes(host.host))
+    )
+      throw new Error("Development bootstrap requires a local MongoDB replica set");
+    const hello = await db.admin().command({ hello: 1 });
+    if (hello.setName !== "rs0" || hello.isWritablePrimary !== true)
+      throw new Error("Development bootstrap requires the existing writable rs0 primary");
+    const existing = await gameStateCollection(db).findOne({ _id: "current" });
+    const { charactersCollection } = await import("@/lib/db/repositories/characters");
+    if (
+      (await charactersCollection(db).countDocuments()) ||
+      (existing &&
+        (existing.preset !== preset ||
+          existing.isActive ||
+          existing.isProcessing ||
+          existing.currentTurn !== (existing.developmentInitialization ? 1 : 0)))
+    )
+      throw new Error(
+        "Development bootstrap refuses played, active, processing or unrelated worlds"
+      );
+    if (!existing && (await db.listCollections().toArray()).some((row) => row.type !== "view"))
+      throw new Error("Development bootstrap requires an empty target");
+    const summary = async () => ({
+      states: await statesCollection(db).countDocuments(),
+      seats: await seatsCollection(db).countDocuments(),
+      elections: await electionsCollection(db).countDocuments(),
+      electedOfficials: await electedOfficialsCollection(db).countDocuments(),
+      partyBudget: await partyBudgetCollection(db).countDocuments(),
+    });
+    if (existing?.developmentInitialization) return summary();
+    const initial = await initializeGameState(db);
+    const clock = await gameStateCollection(db).updateOne(
+      {
+        _id: "current",
+        worldEpochId: initial.worldEpochId,
+        isActive: false,
+        isProcessing: { $ne: true },
+      },
+      {
+        $set: {
+          preset,
+          startingYear: 2028,
+          currentYear: 2028,
+          currentTurn: 0,
+          isActive: false,
+          nextScheduledTurn: null,
+          forexEnabled: false,
+          eurozoneEnabled: false,
+        },
+      }
+    );
+    if (clock.matchedCount !== 1) throw new Error("Development opening clock custody changed");
+    await seedWorldReferenceData(db, 2028, log);
+    await gameConfigCollection(db).updateOne(
+      { _id: "default" },
+      { $set: { privateBankingEnabled: false } }
+    );
+    await seedIndexes(db, log);
+    await withSessionDb(db, async (tx) => {
+      await seedAllCountryData(tx, false, log, preset, undefined, false, options.qualification);
+      await seedAllCountryStates(tx, preset, developmentCountriesFor(preset));
+      await seedCountryGameStates(tx, preset, 2028, log, { qualification: "isolated-development" });
+      await seedTerenaInfrastructure(tx, new Date());
+      await seedSeats(tx, false, log, preset, "isolated-development");
+      await seedPartyBudgets(tx, false, log);
+      await seedOfficeStates(tx, 1, preset, developmentCountriesFor(preset));
+      await seedInitialBudgetSnapshots(tx, log);
+      const completed = await gameStateCollection(tx).updateOne(
+        { _id: "current", currentTurn: 0, isActive: false },
+        {
+          $set: {
+            currentTurn: 1,
+            nextScheduledTurn: null,
+            developmentInitialization: {
+              preset: "2028-default",
+              version: 1,
+              completedAt: new Date(),
+            },
+          },
+        }
+      );
+      if (completed.matchedCount !== 1)
+        throw new Error("Development initialization custody changed");
+    });
+    log(
+      "Native isolated development initialization complete; processing and admission remain closed"
+    );
+    return summary();
+  }
   let mode = options.mode ?? "historical";
   const preset = options.preset ?? DEFAULT_SEED_PRESET;
   const skipRegionalCouncil = options.skipRegionalCouncil ?? false;

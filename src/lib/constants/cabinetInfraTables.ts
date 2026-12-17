@@ -137,6 +137,7 @@ export const INFRA_ARCHETYPES: InfraArchetype[] = [
 
 /** Transportation seat per country (clean — never an Estates or Energy seat). */
 export const INFRA_POSITION_BY_COUNTRY: Partial<Record<CountryId, string>> = {
+  TER: "minister_of_transport",
   SCO: SCO_CABINET_SEAT_IDS.infrastructure,
   WAL: WAL_CABINET_SEAT_IDS.infrastructure,
   US: US_CABINET_SEAT_IDS.infrastructure,

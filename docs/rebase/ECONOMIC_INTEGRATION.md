@@ -1,5 +1,11 @@
 # Native Terena economic integration
 
+## Current checkpoint: native isolated development initialization
+
+Native development bootstrap now persists the opening financial, labor, corporate, resource and infrastructure books together with the political world. The clean b1 target has nine companies/67 explicit jobs, 64 sovereign instruments, 50bn TRN treasury and unchanged national employment. Measured M2 is 3,658,273,850,000 TRN, reconciled as external broad money 3,606,000,000,000 + government liquid 50,000,000,000 + corporate liquid 2,270,000,000 + party liquid 3,850,000. Posted charter capital 10,000,000 TRN is conserved in bank vault cash and excluded by native M2 semantics. No balancing grant or duplicate debt was issued. Ministry appropriations, essential continuing supply, recurring economic hosts and legitimate background-business credit remain unqualified. Opening resource ceilings/public assets are provisional and do not demonstrate national equilibrium. See MASTER_PLAN.md and evidence/terena-native-bootstrap-20261216.json.
+
+---
+
 ## Current checkpoint: certified President-elect acting continuity
 
 This section supersedes historical checkpoints below. Starting remote `43b2aeae5ea4decf63bc0830191001b92e106404`; implementation `1b13c7c67b0917fd25e321f2756dd199b1a83daa` was published and independently verified on `rebase/ahd-integration`. Local Git metadata remains historical. No reset, archive application or force push was used. Issue #3 and R2-R6 remain open.
@@ -19,6 +25,7 @@ Automatic review blocked completion of the full typecheck and architecture-contr
 The 2028 preset remains unshipped, with autonomous/player/economy-preview gates closed. Native era/dataset/roster and ordinary bootstrap contracts, complete nomination and Assembly transitions, general succession, appropriations and essential continuing supply, resource/grid/transport host dependencies and complete-turn qualification remain outstanding. The next constitutional dependency is safe suspension/restoration of incompatible Speaker or ministerial duties; it must preserve mandates and identities rather than vacating them early. See MASTER_PLAN.md for the full native dependency matrix.
 
 ---
+
 ## Current checkpoint: native Speaker agenda and annual priority business
 
 This section supersedes historical checkpoints below. Starting remote `e8ccbb23adc7faaab99385f641a874c1c442a55c`; implementation published at `f5927d7192e9b68980f596e7c9026947b9cd4f23` on `rebase/ahd-integration`. No reset, archive reapplication, local Git metadata modification or force push. The 2028 draft remains unshipped, ordinary admission closed, issue #3 and R2-R6 open.
@@ -28,6 +35,7 @@ Existing native financial/economic records coexist with the new Speaker/priority
 TRN frozen rates were already present in the native exchange row's baseRate. This continuation verifies real campaign consumers stay at 2 when the isolated live quote moves to 2.25; no duplicate rate provider was added. Appropriations, continuing supply, recurring background household income, complete infrastructure and remaining commercial books remain outstanding. The 700bn business-loan proposal is not assigned to household credit or the nine starter firms. No new production equilibrium or complete economic turn is claimed.
 
 ---
+
 ## Current checkpoint: constitutional source integration and native institutional fixtures
 
 This section supersedes historical checkpoints below. Starting remote: `cb412423f9fa53805e6bcd26018e926d39d4e77a`. Implementation published and independently verified at `37bb932dce7317c5d3df0f9d7da00d0ae96ff6b1` on `rebase/ahd-integration`. Local Git metadata remains historical; no reset, recovery archive or force push was used. Issue #3 and R2-R6 remain open. The 2028 preset remains unshipped and ordinary Terena admission closed.
@@ -39,6 +47,7 @@ The institutional fixture reconciled 72m population, 31,715,374 employment, 67 e
 The twelve-period recurring producer regression passed without a new economic recalibration. National aggregation retains native weighting conventions; its regional weighted unemployment indicator is not asserted identical to the national labor-force ratio. Macro wage versus plant payroll, contracting household demand and 700bn background-business credit remain unresolved and must not be hidden behind passing institutional tests.
 
 ---
+
 ## Current native staffing and recurring-market integration
 
 Country-owned `openingProducer.ts` calls native physical preparation for both fresh staffing and isolated runtime verification. `seedCorporations` now transfers the 67 supported crews into explicit jobs, preserving national employment and all grant/ownership/charter accounting. Original candidate enterprise employment remains recoverable; previously seeded worlds are preserved rather than silently resized.

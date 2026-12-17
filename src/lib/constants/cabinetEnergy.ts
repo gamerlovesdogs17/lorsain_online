@@ -108,6 +108,7 @@ export const ENERGY_SOURCES: EnergySourceDef[] = [
  * metric sits on the reserved transport seat → environment_secretary (net-zero home).
  */
 export const ENERGY_POSITION_BY_COUNTRY: Partial<Record<CountryId, string>> = {
+  TER: "minister_of_energy",
   SCO: SCO_CABINET_SEAT_IDS.energy,
   WAL: WAL_CABINET_SEAT_IDS.energy,
   US: US_CABINET_SEAT_IDS.energy,

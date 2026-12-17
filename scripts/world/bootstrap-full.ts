@@ -7,6 +7,12 @@ import {
 } from "@/lib/admin/bootstrapGameWorld";
 import { initializeGameState } from "@/lib/turnSystem";
 import { DEFAULT_SEED_PRESET } from "@/lib/constants/seedPreset";
+import { assertSeedContract } from "@/lib/seeds/contract/checkSeedContract";
+import {
+  developmentBootstrapTarget,
+  developmentBootstrapUri,
+  type DevelopmentBootstrapTarget,
+} from "./developmentBootstrapCli";
 
 function hasFlag(flag: string) {
   return process.argv.includes(flag);
@@ -30,14 +36,30 @@ export async function runBootstrap(
     skipRegionalCouncil?: boolean;
     resetReference?: boolean;
     log?: (msg: string) => void;
-  } = {}
+  } & Partial<DevelopmentBootstrapTarget> = {}
 ) {
   // A preset with missing, copied or out-of-scale seed data never starts.
-  assertSeedContractForReset(options.preset ?? DEFAULT_SEED_PRESET);
+  if (options.qualification === "isolated-development")
+    assertSeedContract(options.preset ?? DEFAULT_SEED_PRESET, options.qualification);
+  else assertSeedContractForReset(options.preset ?? DEFAULT_SEED_PRESET);
   const externalDb = options.db;
-  const db = externalDb ?? (await connectDb());
+  let developmentUri: string | undefined;
+  if (options.qualification === "isolated-development") {
+    developmentUri = developmentBootstrapUri(options.developmentTarget?.databaseName ?? "");
+    if (!externalDb) {
+      process.env.MONGODB_URI = developmentUri;
+      process.env.MONGODB_DB = options.developmentTarget!.databaseName;
+      process.env.MONGO_DB_NAME = options.developmentTarget!.databaseName;
+      process.env.DISABLE_DEV_BACKGROUND = "1";
+      process.env.CRON_OWNER = "none";
+    }
+  }
+  const db =
+    externalDb ?? (await connectDb(options.developmentTarget?.databaseName, developmentUri));
 
   try {
+    if (options.qualification === "isolated-development")
+      return await bootstrapGameWorld({ ...options, db });
     // Only stamp the clock on a genuinely fresh world. bootstrapGameWorld()
     // is also legitimately called to re-seed reference data on an EXISTING,
     // already-running world (resetReference re-seeds without resetting) —
@@ -76,7 +98,9 @@ export async function runBootstrap(
 
 async function main() {
   try {
+    const development = developmentBootstrapTarget(process.argv.slice(2));
     await runBootstrap({
+      ...development,
       mode: getMode(),
       preset: getPreset(),
       skipRegionalCouncil: hasFlag("--skip-regional-council"),

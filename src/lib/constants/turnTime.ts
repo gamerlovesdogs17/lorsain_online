@@ -31,6 +31,10 @@ export const SEED_PRESET_IDS = [
 
 export type SeedPresetId = (typeof SEED_PRESET_IDS)[number];
 
+/** Explicit development initialization does not enroll a preset in shipping fallbacks. */
+export const DEVELOPMENT_SEED_PRESET_IDS = ["2028-default"] as const;
+export type DevelopmentSeedPresetId = (typeof DEVELOPMENT_SEED_PRESET_IDS)[number];
+
 /** `first` and every later shipping preset, so era ranges include new presets. */
 export function seedPresetsFrom(first: SeedPresetId): SeedPresetId[] {
   return SEED_PRESET_IDS.slice(SEED_PRESET_IDS.indexOf(first));

@@ -1,5 +1,20 @@
 # Current native economic continuation
 
+## Current checkpoint: native isolated development initialization
+
+The authoritative stage matrix is in [MASTER_PLAN.md](MASTER_PLAN.md). Native isolated initialization is persisted in clean `lorsain-2-dev-terena-opening-20261216-b1`; it is paused T1/2028, zero users/characters/processed turns. The TER-only native registry and opening resources/indexes are now verified. Earlier initialization-blocked statements below are historical.
+
+1. Qualify global native phase dispatch for the TER-only registry. Review unconditional US scheduling in electionResolutionAndGovernment.ts and other global-host assumptions, retaining every applicable phase rather than omitting failures.
+2. Complete constitutional nomination/eligibility, Assembly STV/June transition, general succession and civil-day special-election deadlines. Implement temporary incompatible-duty suspension/restoration without destroying mandates; preserve certified President-elect continuity and acting/elected term separation.
+3. Connect lawful ministry appropriations, budget amendments/projects and essential continuing supply to native spending. Preserve 1.1016tn revenue, 1.1988tn annual expenditure, 97.2bn deficit, 2.106tn debt and 50bn treasury; liquidity is not authorization.
+4. Qualify recurring household income/demand, grid/transport/logistics, funded resource supply and central/commercial financial hosts. Opening infrastructure is provisional public capital, not proof of national balance. Keep the 700bn business-credit proposal unposted until legitimate native counterparties exist.
+5. After these gates pass, execute a complete native turn, reporting, deferred work and integrity checks without editing the clock; then bounded turns and ordinary native player/browser acceptance. Keep admission, autonomous/economy-preview and shipping closed until supported.
+6. Resolve the broad formatting-gate conflict while preserving exact canonical bytes, complete full lint/tests and production build qualification, and qualify owned supervisor restart/shutdown without stopping user-owned services. The latest full typecheck and 304 architecture contracts pass; broad verify did not pass.
+
+Issue #3 and R2-R6 remain open. See the current runtime evidence and readiness matrix; an open item may be partially implemented.
+
+---
+
 ## Current checkpoint: certified President-elect acting continuity
 
 This section supersedes historical checkpoints below. Starting remote `43b2aeae5ea4decf63bc0830191001b92e106404`; implementation `1b13c7c67b0917fd25e321f2756dd199b1a83daa` was published and independently verified on `rebase/ahd-integration`. Local Git metadata remains historical. No reset, archive application or force push was used. Issue #3 and R2-R6 remain open.
@@ -25,6 +40,7 @@ Automatic review blocked completion of the full typecheck and architecture-contr
 The 2028 preset remains unshipped, with autonomous/player/economy-preview gates closed. Native era/dataset/roster and ordinary bootstrap contracts, complete nomination and Assembly transitions, general succession, appropriations and essential continuing supply, resource/grid/transport host dependencies and complete-turn qualification remain outstanding. The next constitutional dependency is safe suspension/restoration of incompatible Speaker or ministerial duties; it must preserve mandates and identities rather than vacating them early. See MASTER_PLAN.md for the full native dependency matrix.
 
 ---
+
 ## Current checkpoint: native Speaker agenda and annual priority business
 
 This section supersedes historical checkpoints below. Starting remote `e8ccbb23adc7faaab99385f641a874c1c442a55c`; implementation published at `f5927d7192e9b68980f596e7c9026947b9cd4f23` on `rebase/ahd-integration`. No reset, archive reapplication, local Git metadata modification or force push. The 2028 draft remains unshipped, ordinary admission closed, issue #3 and R2-R6 open.
@@ -36,6 +52,7 @@ Speaker scheduling and the three-priority-bill annual limit now have integrated 
 Complete world-era/presence/dataset/manifest/reset/index/clock and resource/grid/transport providers, legitimate background household income and business-credit counterparties before shipping preflight or native full turns. No ordinary player, production build or owned-process lifecycle acceptance yet. Preserve the QA fallback at T15 and all economic calibration/accounting.
 
 ---
+
 ## Current checkpoint: constitutional source integration and native institutional fixtures
 
 This section supersedes historical checkpoints below. Starting remote: `cb412423f9fa53805e6bcd26018e926d39d4e77a`. Implementation published and independently verified at `37bb932dce7317c5d3df0f9d7da00d0ae96ff6b1` on `rebase/ahd-integration`. Local Git metadata remains historical; no reset, recovery archive or force push was used. Issue #3 and R2-R6 remain open. The 2028 preset remains unshipped and ordinary Terena admission closed.
@@ -51,6 +68,7 @@ This section supersedes historical checkpoints below. Starting remote: `cb412423
 The approved exact-hash canonical provenance conflict is resolved: full architecture now passes 304 tests without raising the terminology baseline. Preserve original source bytes and hash guards.
 
 ---
+
 ## Current remaining work after staffing and recurring-market verification
 
 The current HANDOFF supersedes earlier 12,250 explicit-job and no-retail-sales statements. Fresh native sites use 67 jobs; historical mutated fixtures remain unchanged.

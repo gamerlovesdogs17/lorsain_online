@@ -1,5 +1,17 @@
 # Gameplay verification
 
+## Current checkpoint: native isolated development initialization
+
+Native development initialization is now verified, but ordinary Terena gameplay is not. The clean `lorsain-2-dev-terena-opening-20261216-b1` target is paused at T1/2028, with zero users, characters and complete turns. Its registry is TER-only. The a5 verification fixture passed rollback/replay and is deliberately mutated; it must never substitute for the clean target.
+
+The existing fallback browser atlas reconciles all 21 province rows to 72m and all 48 constituency rows to 72m/420 seats. The fallback remained paused T15. This reference route does not establish admission to Terena, an authenticated clean-world dashboard, institutional authority or economic gameplay.
+
+Processing and admission remain fail-closed. Required next evidence is unchanged: lawful processing dependencies, one complete ordinary native turn including deferred/integrity work, then native registration/character creation/province/party/dashboard/activity/persistence on a qualified isolated world. No direct player inserts or gate overrides are acceptable.
+
+See [MASTER_PLAN.md](MASTER_PLAN.md) for the single authoritative stage matrix and [RUNTIME_VERIFICATION.md](RUNTIME_VERIFICATION.md) for current executed evidence. Issue #3 and R2-R6 remain open.
+
+---
+
 ## Current checkpoint: certified President-elect acting continuity
 
 This section supersedes historical checkpoints below. Starting remote `43b2aeae5ea4decf63bc0830191001b92e106404`; implementation `1b13c7c67b0917fd25e321f2756dd199b1a83daa` was published and independently verified on `rebase/ahd-integration`. Local Git metadata remains historical. No reset, archive application or force push was used. Issue #3 and R2-R6 remain open.
@@ -19,6 +31,7 @@ Automatic review blocked completion of the full typecheck and architecture-contr
 The 2028 preset remains unshipped, with autonomous/player/economy-preview gates closed. Native era/dataset/roster and ordinary bootstrap contracts, complete nomination and Assembly transitions, general succession, appropriations and essential continuing supply, resource/grid/transport host dependencies and complete-turn qualification remain outstanding. The next constitutional dependency is safe suspension/restoration of incompatible Speaker or ministerial duties; it must preserve mandates and identities rather than vacating them early. See MASTER_PLAN.md for the full native dependency matrix.
 
 ---
+
 ## Current checkpoint: native Speaker agenda and annual priority business
 
 This section supersedes historical checkpoints below. Starting remote `e8ccbb23adc7faaab99385f641a874c1c442a55c`; implementation published at `f5927d7192e9b68980f596e7c9026947b9cd4f23` on `rebase/ahd-integration`. No reset, archive reapplication, local Git metadata modification or force push. The 2028 draft remains unshipped, ordinary admission closed, issue #3 and R2-R6 open.
@@ -28,6 +41,7 @@ Native bill detail now offers the current President priority designation and the
 These are source-integrated native actions plus persisted isolated NPC fixtures. They are not ordinary player acceptance: Terena admission remains closed, no player was inserted as a substitute for character creation, and no full-world turn ran. Browser confirmation of the newly wired TER buttons remains unavailable behind that gate. Existing QA campus/player were preserved.
 
 ---
+
 ## Current checkpoint: constitutional source integration and native institutional fixtures
 
 This section supersedes historical checkpoints below. Starting remote: `cb412423f9fa53805e6bcd26018e926d39d4e77a`. Implementation published and independently verified at `37bb932dce7317c5d3df0f9d7da00d0ae96ff6b1` on `rebase/ahd-integration`. Local Git metadata remains historical; no reset, recovery archive or force push was used. Issue #3 and R2-R6 remain open. The 2028 preset remains unshipped and ordinary Terena admission closed.
@@ -37,6 +51,7 @@ Native isolated institutional actions now have MongoDB evidence: the canonical p
 The canonical Speaker shares the existing political identity and retains an Assembly mandate. A Speaker record is not proof of agenda/election/priority-bill functionality. Constitutional amendments, succession, ordinary election transitions and appropriations remain incomplete. Browser inspection confirmed the country remains under development. No alternate character creator, direct-insert player acceptance, shipping switch or full-world turn was introduced. Preserve the paused turn-15 fallback and prior operating campus.
 
 ---
+
 ## Current acceptance boundary after recurring-market verification
 
 A fresh isolated Terena subsystem persisted twelve successive native funded-market periods with no between-period cash/inventory replenishment. All nine companies received receipts; Varelia made genuine funded household/store sales. Initial staffing is now 67 native facility jobs with the rest of the 12,250-job enterprise proposal retained in background employment. National employment remains unchanged. Cash conservation and cash/inventory replay passed every period.

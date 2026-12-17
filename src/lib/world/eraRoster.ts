@@ -283,6 +283,16 @@ const ERA_ROSTER_LITERAL = {
  */
 export const ERA_ROSTER: Record<ShippingPreset, EraRosterSpec> = ERA_ROSTER_LITERAL;
 
+/** Presence alone grants no autonomous, preview or player access. */
+export const DEVELOPMENT_ERA_ROSTER: Readonly<Record<string, EraRosterSpec>> = {
+  "2028-default": { default: "absent", npp: ["TER"] },
+};
+
+export function developmentCountriesFor(preset: string): CountryId[] {
+  const spec = DEVELOPMENT_ERA_ROSTER[preset];
+  return [...(spec?.npp ?? [])];
+}
+
 export function isShippingPreset(value: string): value is ShippingPreset {
   return (SHIPPING_PRESETS as readonly string[]).includes(value);
 }

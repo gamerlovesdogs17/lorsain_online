@@ -1,0 +1,20 @@
+{
+  "version": "TER-2028-INFRASTRUCTURE-1",
+  "classification": "provisional calibration assumption",
+  "resourceUnit": "native commodity units per financial day; extraction ceilings, not inventory or recurring free production",
+  "resourceRationale": "Representative northern energy, interior industrial and rural forestry capacity. These provisional ceilings are not proven geological reserves. Unlisted regions explicitly open with no licensed extraction capacity. Agriculture remains in the native wider-economy producer baseline.",
+  "resources": {
+    "P18": { "coal": 30000, "natural_gas": 90000 },
+    "P09": { "iron": 25000, "coal": 10000 },
+    "P12": { "iron": 15000 },
+    "P17": { "timber": 25000 },
+    "P19": { "timber": 15000 },
+    "P20": { "timber": 15000 },
+    "P05": { "timber": 5000 },
+    "P10": { "rare_earth": 1000 }
+  },
+  "publicAssets": "Native deterministic country fleet and operational transport-pipeline defaults, sited only in canonical Terena regions. Existing public opening capital stock, not new construction, corporate assets or treasury expenditure. No cash grant, depreciation history or completed financial transaction is invented.",
+  "energyOwner": "minister_of_energy",
+  "transportOwner": "minister_of_transport",
+  "limits": "Representative native opening assets, not a proven national energy/input-output balance. Future upkeep and construction still require constitutional appropriations and processing qualification. No new construction projects are authorized by initialization."
+}

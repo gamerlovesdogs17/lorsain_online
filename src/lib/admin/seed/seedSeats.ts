@@ -265,10 +265,26 @@ export async function seedSeats(
   db: Db,
   reset: boolean,
   log: (msg: string) => void,
-  preset: string
+  preset: string,
+  qualification?: "isolated-development"
 ): Promise<void> {
   const col = seatsCollection(db);
   const now = new Date();
+  if (qualification === "isolated-development") {
+    if (preset !== "2028-default" || reset)
+      throw new Error("Unsupported development seat initialization");
+    const { terenaOpeningSeats } = await import("@/lib/countries/ter/openingSeats");
+    await col.bulkWrite(
+      terenaOpeningSeats(now).map((row) => ({
+        updateOne: {
+          filter: { _id: row._id },
+          update: { $setOnInsert: row },
+          upsert: true,
+        },
+      }))
+    );
+    return;
+  }
   // House seat counts per state depend on the preset's apportionment era.
   const houseSeatsByState = getHouseSeats(preset);
   // Commons likewise uses era-specific regional maps for 1953 and 1991.

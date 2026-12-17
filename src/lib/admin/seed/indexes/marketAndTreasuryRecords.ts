@@ -6,6 +6,11 @@ const MARKET_AND_TREASURY_RECORDS_INDEXES: readonly {
   key: IndexSpecification;
   options: CreateIndexesOptions & { name: string };
 }[] = [
+  {
+    collection: "stateResourceCapacity",
+    key: { stateId: 1 },
+    options: { name: "stateId_1", unique: true },
+  },
   // The invite list orders a corporation's pending invitations newest first.
   {
     collection: "corporationShareInvites",

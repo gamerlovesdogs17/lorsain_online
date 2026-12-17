@@ -1,7 +1,12 @@
 import type { Db } from "mongodb";
 import { COUNTRY_CONFIGS, COUNTRY_ORDER, type CountryId } from "@/lib/constants/countries";
 import type { CountryStatus } from "@/lib/constants/countries";
-import { isShippingPreset, tierFor, type CountryEraTier } from "@/lib/world/eraRoster";
+import {
+  isShippingPreset,
+  tierFor,
+  developmentCountriesFor,
+  type CountryEraTier,
+} from "@/lib/world/eraRoster";
 import { isKnownPreset } from "@/lib/seeds/presetSelector";
 import { assertCanOpenCountryToPlayers } from "@/lib/world/countryReadinessContract";
 import { countryHasFeature } from "@/lib/countries/rules/countryFeatures";
@@ -123,8 +128,41 @@ export async function seedCountryGameStates(
   preset: string,
   startingYear: number,
   log: (msg: string) => void = () => {},
-  options?: { resetColdWarRepublicRegions?: boolean }
+  options?: { resetColdWarRepublicRegions?: boolean; qualification?: "isolated-development" }
 ) {
+  if (options?.qualification === "isolated-development") {
+    const countries = developmentCountriesFor(preset);
+    if (countries.length === 0) throw new Error("No authored development country roster");
+    const now = new Date();
+    await countryGameStatesCollection(db).bulkWrite(
+      COUNTRY_ORDER.map((countryId) => ({
+        updateOne: {
+          filter: { _id: countryId },
+          update: {
+            $setOnInsert: {
+              enabledForPlayers: false,
+              economyPreview: false,
+              status: "coming-soon",
+              absentInEra: !countries.includes(countryId),
+              backgroundCountry: false,
+              billPoliticalEffectTurns: {},
+              currentTurn: 1,
+              currentYear: startingYear,
+              cycleStartTurn: 1,
+              snapElectionPending: false,
+              isActive: false,
+              lastTurnProcessed: now,
+              nextScheduledTurn: null,
+              createdAt: now,
+              updatedAt: now,
+            },
+          },
+          upsert: true,
+        },
+      }))
+    );
+    return;
+  }
   assertRecognisedPreset(preset);
   if (!isShippingPreset(preset)) {
     log(`[countryGameStates] ${preset} seeds no era — no enablement rows written`);

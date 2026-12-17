@@ -103,6 +103,7 @@ export const GAME_STATE_RESET_PRESERVED_FIELD_REASONS: Readonly<Record<string, s
 
 /** Clear cadence guards and derived progress so each phase can start on the new timeline. */
 export const STALE_PROGRESS_GAME_STATE_UNSET: Readonly<Record<string, "">> = Object.freeze({
+  developmentInitialization: "",
   workingAgeEligible: "",
   retirementAgeEligible: "",
   lastCensusYear: "",

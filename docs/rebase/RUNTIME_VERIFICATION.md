@@ -1,5 +1,27 @@
 # Isolated runtime verification
 
+## Current checkpoint: native isolated development initialization
+
+Starting remote: `d0694bb84da09ac17edf5d712c577219102810e3`, branch `rebase/ahd-integration`. This checkpoint supersedes the initialization blockers in historical sections below. Issue #3 and R2-R6 remain open. No archive was reapplied, no existing world was reset, and no production target or master branch was used.
+
+The native `bootstrapGameWorld` entry point now accepts explicit isolated-development qualification. Its shared catalog providers and existing country-owned seeds initialize 2028 without enrolling it as a shipping preset. The CLI requires an exact `lorsain-2-dev-terena-<id>` assertion and connects only to loopback rs0 on 27018. Shipping/reset preflight, ordinary admission, economy preview and autonomous access remain closed. Private banking is frozen on its actual gameConfig flag, not an ineffective GameState field.
+
+The clean target is `lorsain-2-dev-terena-opening-20261216-b1`, initialized by the native CLI and independently read without mutations. It is paused at turn 1/year 2028, with zero users, characters and processed turns. It contains 21 regions and 72m residents; employment 31,715,374, labor force 34,379,828; 539 NPCs; 420 Assembly mandates; 12 ministers; nine companies and 67 explicit jobs; 64 sovereign instruments and 50bn TRN treasury; 21 resource-capacity rows, nine energy plants and three operational transport assets. A resource row with no commodities explicitly means no licensed opening extraction capacity. Resource ceilings are not inventory grants.
+
+Native country registration and full-simulation tier readers return only TER. Twenty-five other countryGameState rows are explicit absence markers, including the normally implicit US host; they are not seeded foreign countries, national economies or world entities. Only one countryState and TER-only region/economic records exist. The retained 2027 QA target remains paused at T15.
+
+Opening measured M2 is **3,658,273,850,000 TRN**: external broad money 3,606,000,000,000 + government liquid 50,000,000,000 + corporate liquid 2,270,000,000 + party liquid 3,850,000. The bank's posted 10,000,000 TRN is conserved in its vault and excluded from M2 by native accounting. The proposal's 3,658,280,000,000 after-grant figure omits that vault classification and the existing party cash. No balancing cash was created and the proposal source was not rewritten. The 700bn background-business credit proposal remains unposted; household claims are not business loans.
+
+Fresh fixture `lorsain-2-dev-terena-20261216-bootstrap-a5` passed complete country-transaction rollback, changed-state replay, TER-only native registration, index creation, resource/infrastructure initialization and closed-gate checks. Shared reference catalogs and the paused T0 clock remain after deliberate rollback; political/financial country writes roll back together. This fixture deliberately changes political influence and is not the clean opening target. Earlier a1-a4 and opening-without-suffix targets are superseded experiments, never admission worlds. No database was dropped to rerun a fixture.
+
+Current focused regression run passed 205 tests across 28 files. Current full typecheck passed all five partitions. Architecture contracts passed 304/304, with zero source-audit blocking findings and 72 warnings. The broad `npm run verify` attempt failed formatting (31 files at the time of that run), including preserved canonical inputs; its lint process was canceled and its unit-suite stage was not reached. Targeted lint passed with zero errors. Production build/server acceptance and complete supervisor recovery/shutdown qualification remain outstanding. No larger-heap build was repeated. Two duplicate heavy static imports were removed by using the existing asynchronous certified-roster compiler before bootstrap writes; no architecture baseline was increased. One obsolete dynamic-collection exception was removed after narrowing the reset registry to literal names.
+
+The existing localhost atlas was browser-checked: 21 province rows sum to 72m, and 48 constituency rows sum to 72m and 420 seats. That is reference-screen reconciliation on the retained fallback server, not native Terena player acceptance or a UI session against the clean opening database.
+
+Complete processing remains explicitly refused before lock acquisition or phase execution. The native registry is now TER-only, but global phase dispatch still needs review (including the unconditionally scheduled US `ensurePerpetualElections` call in `src/simulation/phases/registry/electionResolutionAndGovernment.ts`). General succession, incompatible-duty suspension/restoration, complete nomination/Assembly transitions, ministry appropriations and essential continuing supply, grid/transport/recurring household-income hosts and financial counterparties remain unqualified. No complete turn or ordinary admission is claimed.
+
+---
+
 ## Current checkpoint: certified President-elect acting continuity
 
 This section supersedes historical checkpoints below. Starting remote `43b2aeae5ea4decf63bc0830191001b92e106404`; implementation `1b13c7c67b0917fd25e321f2756dd199b1a83daa` was published and independently verified on `rebase/ahd-integration`. Local Git metadata remains historical. No reset, archive application or force push was used. Issue #3 and R2-R6 remain open.
@@ -19,6 +41,7 @@ Reproduce the new isolated check with `node --import tsx scripts/rebase/verify-t
 The 2028 preset remains unshipped, with autonomous/player/economy-preview gates closed. Native era/dataset/roster and ordinary bootstrap contracts, complete nomination and Assembly transitions, general succession, appropriations and essential continuing supply, resource/grid/transport host dependencies and complete-turn qualification remain outstanding. The next constitutional dependency is safe suspension/restoration of incompatible Speaker or ministerial duties; it must preserve mandates and identities rather than vacating them early. See MASTER_PLAN.md for the full native dependency matrix.
 
 ---
+
 ## Current checkpoint: native Speaker agenda and annual priority business
 
 This section supersedes historical checkpoints below. Starting remote `e8ccbb23adc7faaab99385f641a874c1c442a55c`; implementation published at `f5927d7192e9b68980f596e7c9026947b9cd4f23` on `rebase/ahd-integration`. No reset, archive reapplication, local Git metadata modification or force push. The 2028 draft remains unshipped, ordinary admission closed, issue #3 and R2-R6 open.
@@ -36,6 +59,7 @@ Full native preflight still rejects 2028-default as unshipped; native election p
 Final fixture process qualification: fresh `lorsain-2-test-terena-institutions-20261216-agenda-a6` completed the same MongoDB assertions, closed its database clients and exited 0. Earlier successful assertion runs retained imported native timer handles and were interrupted after their receipts were written. The standalone CLI now exits only after its awaited cleanup; no stakeholder-owned server was stopped. This does not qualify the Windows launcher lifecycle.
 
 ---
+
 ## Current checkpoint: constitutional source integration and native institutional fixtures
 
 This section supersedes historical checkpoints below. Starting remote: `cb412423f9fa53805e6bcd26018e926d39d4e77a`. Implementation published and independently verified at `37bb932dce7317c5d3df0f9d7da00d0ae96ff6b1` on `rebase/ahd-integration`. Local Git metadata remains historical; no reset, recovery archive or force push was used. Issue #3 and R2-R6 remain open. The 2028 preset remains unshipped and ordinary Terena admission closed.
@@ -55,6 +79,7 @@ Agent-started services reported Ready and HTTP 200, then became unreachable afte
 Final December 16 verification used fresh `lorsain-2-test-terena-institutions-20261216-a4` against the stakeholder-started local MongoDB. Combined seed rollback and native policy-consequence rollback both passed, followed by successful enactment/rejection and replay checks. No external request was attempted. See `evidence/terena-institutional-integration-20261216.json` for the sanitized receipt. Existing QA data was not reset or advanced.
 
 ---
+
 ## Current stabilization runtime evidence
 
 Starting verified remote: `c461aaa8278da985b3d051acc7e0592f4bff8205`. Implementation published and independently verified at `aa0977ee7c50cc821a48e23a7822e68c8322a480` on `rebase/ahd-integration`. Local Git metadata remains the historical `3d94668`; source contents and byte-verified connector publication are authoritative. No recovery archive, reset or force push was used.

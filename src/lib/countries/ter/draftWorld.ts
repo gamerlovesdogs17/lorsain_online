@@ -2,7 +2,7 @@ import type { WorldEntityManifestEntry } from "@/lib/world/worldEntityManifest";
 import { TER_UN_MEMBER_SINCE, TER_WORLD_REGION } from "./geographyFacts";
 
 export const TER_DRAFT_WORLD_BLOCKERS = [
-  "Native era, seed-dataset coverage and ordinary bootstrap ordering are not qualified.",
+  "Native isolated development initialization is separate from shipping and processing qualification.",
   "Constitutional nomination, Assembly transition and civil-day succession hosts are incomplete.",
   "Ministry appropriations and essential continuing supply are not integrated.",
   "National resource, grid and transport processing is not qualified.",

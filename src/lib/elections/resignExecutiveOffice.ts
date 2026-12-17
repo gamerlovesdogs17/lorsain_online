@@ -16,6 +16,7 @@ import { gameStateCollection } from "@/lib/db/repositories/gameState";
 import { electedOfficialsCollection } from "@/lib/db/repositories/electedOfficials";
 import { nppsCollection } from "@/lib/db/repositories/npps";
 import type { NPP } from "@/lib/db/types/npp";
+import { continueCountryExecutiveAfterResignation } from "@/lib/countries/executiveContinuity";
 
 /** Vacate the native executive slot through the seated player's resignation. */
 export async function resignExecutiveOffice(
@@ -108,11 +109,7 @@ async function resignNativeExecutiveOffice(
         }
       );
 
-    if (countryId === "TER") {
-      const { continueTerenaPresidentElectAfterResignation } =
-        await import("@/lib/countries/ter/elections/presidentialVacancy");
-      await continueTerenaPresidentElectAfterResignation(db, official, now);
-    }
+    await continueCountryExecutiveAfterResignation(db, official, now);
 
     const gameState = await gameStateCollection(db)
       .findOne({ _id: "current" }, { projection: { currentTurn: 1, iteration: 1 } })

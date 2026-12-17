@@ -43,6 +43,8 @@ export interface SeatPresidentialExecutiveParams {
   acting?: boolean;
   /** Retain appointments where executive succession does not terminate the Cabinet. */
   preserveCabinet?: boolean;
+  /** Acting custody can retain the certified candidacy for later elected assumption. */
+  preserveMandateCandidacy?: boolean;
 }
 
 export async function seatPresidentialExecutive(
@@ -393,7 +395,7 @@ export async function seatPresidentialExecutive(
       {
         status: "active",
         $or: execIdentityOr,
-        ...(acting && election.countryId === "TER" ? { electionId: { $ne: election._id } } : {}),
+        ...(acting && params.preserveMandateCandidacy ? { electionId: { $ne: election._id } } : {}),
       },
       { $set: { status: "withdrawn", withdrawnAt: now } }
     );

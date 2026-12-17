@@ -27,6 +27,12 @@ import { COHORT_NATIONAL_SOURCE_1991 } from "@/lib/seeds/reference/cohortAgeSour
 import { backgroundCountriesFor, isBackgroundInPreset } from "@/lib/world/eraRoster";
 import { background2027Scale, isAuthoredBackground2027 } from "@/lib/world/macro/background2027";
 import { REGION_TABLES } from "./regionTables";
+import { terenaDevelopmentDatasets } from "@/lib/countries/ter/developmentDatasets";
+
+/** Development coverage is explicit and never supplies a shipping-era fallback. */
+export const DEVELOPMENT_PRESET_DATASETS = {
+  "2028-default": terenaDevelopmentDatasets,
+} as const;
 
 export interface PresetDataset {
   readonly id: string;

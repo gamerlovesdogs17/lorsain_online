@@ -91,6 +91,8 @@ export interface IterationStampFields {
 }
 
 export interface GameState {
+  /** Native development initialization receipt; never grants processing or player access. */
+  developmentInitialization?: { preset: "2028-default"; version: 1; completedAt: Date };
   /** Changed by atomic player actions so turn acquisition cannot overlap their writes. */
   economicCommandRevision?: number;
   /** Set only after the stock holding and capital-gains migration completes. */

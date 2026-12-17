@@ -116,6 +116,7 @@ import { serverEnv } from "@/lib/config/read";
 import { workerConfig } from "@/lib/config/worker";
 import { gameConfigCollection } from "@/lib/db/repositories/gameConfig";
 import { turnLogsCollection } from "@/lib/db/repositories/turnLogs";
+import { developmentProcessingRefusal } from "@/lib/world/rules/developmentQualification";
 
 /** Read once per process: the deployment does not change under a running server. */
 const turnBuild = currentTurnBuild();
@@ -226,6 +227,15 @@ async function processTurnImpl(
     // steady game-clock offset after an outage does not false-positive.
     {
       const preLockState = await (await getGameStateCollection(db)).findOne({ _id: "current" });
+      const developmentRefusal = developmentProcessingRefusal(preLockState?.preset);
+      if (developmentRefusal)
+        return {
+          success: false,
+          turn: preLockState?.currentTurn ?? 0,
+          message: developmentRefusal,
+          warnings,
+          health: null,
+        };
       // SIM-ONLY: the drift guard models a LIVE deployment where an hourly cron
       // fires, so a long gap means it stopped. A headless sandbox has no cron (turns
       // run as fast as CPU allows), and a singleplayer world advances only on player

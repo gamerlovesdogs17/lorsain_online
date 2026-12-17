@@ -307,6 +307,7 @@ export async function processTerenaPresidentialTransition(
         turn,
         acting: true,
         preserveCabinet: true,
+        preserveMandateCandidacy: true,
       });
       const seated = await electedOfficialsCollection(tx).findOne({
         _id: office._id,

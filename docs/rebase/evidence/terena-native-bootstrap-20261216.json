@@ -1,0 +1,174 @@
+{
+  "date": "2026-12-16",
+  "startingRevision": "d0694bb84da09ac17edf5d712c577219102810e3",
+  "branch": "rebase/ahd-integration",
+  "scope": "Native explicit isolated development initialization, not complete processing or admission",
+  "bootstrapFixture": {
+    "database": "lorsain-2-dev-terena-20261216-bootstrap-a5",
+    "entryPoint": "bootstrapGameWorld",
+    "qualification": {
+      "initialization": "explicit-development-only",
+      "processing": "blocked",
+      "player": "blocked",
+      "autonomous": "blocked",
+      "shipping": "blocked",
+      "processingBlockers": [
+        "Native turn country dispatch must be qualified for the isolated TER-only presence roster.",
+        "Constitutional nomination, Assembly transition and general succession hosts remain incomplete.",
+        "Ministry appropriations and essential continuing supply must authorize native spending.",
+        "National grid, transport and recurring household-income host dependencies must be qualified."
+      ]
+    },
+    "summary": {
+      "states": 21,
+      "seats": 49,
+      "elections": 0,
+      "electedOfficials": 422,
+      "partyBudget": 132
+    },
+    "population": 72000000,
+    "employed": 31715374,
+    "laborForce": 34379828,
+    "nationalUnemploymentPercent": 7.75,
+    "npcs": 539,
+    "cabinet": 12,
+    "companies": 9,
+    "registeredCountries": ["TER"],
+    "fullSimulationCountries": ["TER"],
+    "sovereignInstruments": 64,
+    "treasuryTrn": 50000000000,
+    "measuredM2Trn": 3658273850000,
+    "moneyRows": {
+      "externalBroadMoneyTrn": 3606000000000,
+      "governmentLiquidTrn": 50000000000,
+      "corporateLiquidTrn": 2270000000,
+      "partyLiquidTrn": 3850000
+    },
+    "excludedBankVaultTrn": 10000000,
+    "resources": 21,
+    "energyPlants": 9,
+    "operationalTransportAssets": 3,
+    "nativeIndexes": "created",
+    "countryTransactionRollback": "passed; shared catalogs retained",
+    "changedStateReplay": "passed",
+    "initialClock": {
+      "turn": 1,
+      "year": 2028,
+      "paused": true
+    },
+    "completeTurns": 0,
+    "turnRefusal": "Terena development processing is not qualified: Native turn country dispatch must be qualified for the isolated TER-only presence roster. Constitutional nomination, Assembly transition and general succession hosts remain incomplete. Ministry appropriations and essential continuing supply must authorize native spending. National grid, transport and recurring household-income host dependencies must be qualified.",
+    "playerAdmission": "closed",
+    "externalRequests": []
+  },
+  "cleanOpeningReadOnly": {
+    "database": "lorsain-2-dev-terena-opening-20261216-b1",
+    "readOnly": true,
+    "preset": "2028-default",
+    "turn": 1,
+    "year": 2028,
+    "paused": true,
+    "initializedAt": "2026-12-17T01:43:42.571Z",
+    "presentCountries": ["TER"],
+    "legacyAbsenceMarkers": 25,
+    "population": 72000000,
+    "npcs": 539,
+    "cabinet": 12,
+    "assemblyMandates": 420,
+    "companies": 9,
+    "explicitJobs": 67,
+    "employed": 31715374,
+    "laborForce": 34379828,
+    "annualRevenueTrn": 1101600000000,
+    "annualExpenditureTrn": 1198800000000,
+    "treasuryTrn": 50000000000,
+    "sovereignInstruments": 64,
+    "m2Trn": 3658273850000,
+    "externalBroadMoneyTrn": 3606000000000,
+    "moneyRows": {
+      "externalBroadMoneyTrn": 3606000000000,
+      "governmentLiquidTrn": 50000000000,
+      "corporateLiquidTrn": 2270000000,
+      "partyLiquidTrn": 3850000
+    },
+    "excludedBankVaultTrn": 10000000,
+    "resourceRegions": 21,
+    "energyPlants": 9,
+    "operationalTransportAssets": 3,
+    "users": 0,
+    "characters": 0,
+    "completeTurns": 0,
+    "qa": {
+      "preset": "2027-default",
+      "turn": 15,
+      "paused": true
+    }
+  },
+  "verification": {
+    "focused": {
+      "files": 28,
+      "passed": 205,
+      "failed": 0
+    },
+    "architectureContracts": {
+      "files": 31,
+      "passed": 304,
+      "failed": 0
+    },
+    "sourceArchitecture": {
+      "blocking": 0,
+      "warnings": 72
+    },
+    "typecheck": {
+      "partitions": 5,
+      "result": "passed; app cache valid from earlier current full pass"
+    },
+    "targetedLint": {
+      "errors": 0,
+      "preExistingWarnings": 2
+    },
+    "verify": {
+      "result": "failed",
+      "reason": "format check: 31 files, including preserved canonical inputs; lint canceled; CI unit stage not reached"
+    },
+    "productionBuild": "not repeated; prior OOM still unqualified",
+    "browser": {
+      "url": "http://localhost:3010/country/ter/map",
+      "databaseScope": "existing fallback reference route, not clean TER gameplay",
+      "provinceRows": 21,
+      "provincePopulationSum": 72000000,
+      "constituencyRows": 48,
+      "constituencyPopulationSum": 72000000,
+      "constituencySeatSum": 420
+    },
+    "launcher": {
+      "result": "native QA launcher restored local Mongo on verified existing storage and reused HTTP app",
+      "mongo": "managed rs0; no initialization or reset",
+      "http": {
+        "/": 200,
+        "/login": 200
+      },
+      "qaTurn": 15,
+      "qaPaused": true,
+      "limits": "forced restart and shutdown not qualified"
+    }
+  },
+  "remaining": [
+    "TER-only global phase dispatch",
+    "constitutional nomination and Assembly transitions",
+    "general succession, incompatible-duty suspension/restoration and civil-day deadlines",
+    "lawful ministry appropriations and essential continuing supply",
+    "recurring household income, grid, transport and financial counterparties",
+    "complete native turns with reporting, deferred work and integrity",
+    "ordinary native player admission and persistence",
+    "full formatting/lint/tests/build and owned lifecycle qualification"
+  ],
+  "restrictions": {
+    "shipping": false,
+    "ordinaryAdmission": false,
+    "productionAccess": false,
+    "masterPromotion": false,
+    "issue3": "open",
+    "milestonesR2R6": "open"
+  }
+}

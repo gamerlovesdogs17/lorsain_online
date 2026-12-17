@@ -139,8 +139,24 @@ export async function seedAllCountryData(
   preset: string,
   /** See `BootstrapOptions.run`. Absent => today's abort-on-anything behaviour. */
   run?: ResetRunRecord,
-  includeColdWarRepublics = false
+  includeColdWarRepublics = false,
+  qualification: "shipping" | "isolated-development" = "shipping"
 ) {
+  if (qualification === "isolated-development") {
+    const { assertSeedContract } = await import("@/lib/seeds/contract/checkSeedContract");
+    assertSeedContract(preset, qualification);
+    if (resetReference) throw new Error("Development initialization never resets reference data");
+    const { seedTER } = await import("./seed/seedTER");
+    await seedTER(db, false, log, preset, {
+      corporations: true,
+      canonicalPopulation: true,
+      sovereignDebt: true,
+      production: true,
+      treasury: true,
+      monetaryStocks: true,
+    });
+    return;
+  }
   // `includeRegionDerived: false` — the region-derived seeders run once from
   // `runRegionDerivedStage` below, after every country has its regions. Running
   // them from inside `runSeed` covers the US and nothing else (only the US

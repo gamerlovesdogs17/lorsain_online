@@ -1,5 +1,11 @@
 # Local startup guide - Lorsain 2.0
 
+## Current checkpoint: native isolated development initialization
+
+The native bootstrap CLI supports explicit local development initialization: `node node_modules/tsx/dist/cli.mjs scripts/world/bootstrap-full.ts --preset=2028-default --qualification=isolated-development --expect-db=lorsain-2-dev-terena-<new-id>`. It uses loopback rs0 on 27018, asserts the exact disposable name, refuses existing played/unrelated state and never resets a database. Clean `lorsain-2-dev-terena-opening-20261216-b1` is already initialized and paused T1/2028; zero users, characters and processed turns. Do not reuse rollback/replay fixtures or silently point the QA launcher at this world. QA remains T15/paused. Native launcher startup restored Mongo on the previously verified storage and reused HTTP; forced restart/shutdown and production build qualification remain pending.
+
+---
+
 ## Current verification limits and build isolation
 
 Keep using the existing five launchers and ignored profiles. The user-owned MongoDB on 27018 was reused for all new fixtures; the QA database remains paused at turn 15. No existing database or development output was reset. Owned-process Mongo/Next start/recovery/stop still lacks complete normal-Windows qualification. Do not stop manual services to manufacture that evidence.

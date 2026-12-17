@@ -67,7 +67,8 @@ function resolveDevolutionPolicyDefault(
 export async function seedOfficeStates(
   db: Db,
   currentTurn: number,
-  preset?: string
+  preset?: string,
+  scope: readonly CountryId[] = COUNTRY_ORDER
 ): Promise<{ inserted: number; skipped: number }> {
   const now = new Date();
   let inserted = 0;
@@ -80,7 +81,7 @@ export async function seedOfficeStates(
     activePreset = await getGameStatePresetOrDefault(db);
   }
 
-  const countryIds: CountryId[] = COUNTRY_ORDER;
+  const countryIds = scope;
 
   // Pre-fetch existing rows so we can decide insert vs skip without a per-key
   // round-trip.
