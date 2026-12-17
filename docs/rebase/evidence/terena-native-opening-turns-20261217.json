@@ -2535,5 +2535,251 @@
         "evidence": "No COUNTRY_READINESS_EXPECTATIONS entry."
       }
     ]
-  }
+  },
+  "completedReporting": [
+    {
+      "turn": 2,
+      "postLockReporting": {
+        "status": "completed",
+        "startedAt": "2026-12-17T13:26:41.062Z",
+        "completedAt": "2026-12-17T13:26:41.463Z",
+        "ms": 401
+      }
+    },
+    {
+      "turn": 3,
+      "postLockReporting": {
+        "status": "completed",
+        "startedAt": "2026-12-17T13:26:44.828Z",
+        "completedAt": "2026-12-17T13:26:45.018Z",
+        "ms": 190
+      },
+      "postTurnScans": {
+        "status": "completed",
+        "completedAt": "2026-12-17T13:26:45.086Z",
+        "scans": {
+          "financialSuspectScan": {
+            "status": "completed",
+            "startedAt": "2026-12-17T13:26:45.055Z",
+            "completedAt": "2026-12-17T13:26:45.079Z",
+            "ms": 24,
+            "result": {}
+          },
+          "auditAnomalyScan": {
+            "status": "completed",
+            "startedAt": "2026-12-17T13:26:45.079Z",
+            "completedAt": "2026-12-17T13:26:45.083Z",
+            "ms": 4,
+            "result": {
+              "scannedRows": 0,
+              "flaggedRows": 0
+            }
+          },
+          "suspiciousDetection": {
+            "status": "completed",
+            "startedAt": "2026-12-17T13:26:45.083Z",
+            "completedAt": "2026-12-17T13:26:45.086Z",
+            "ms": 3,
+            "result": {
+              "flagged": 0,
+              "cleared": 0,
+              "deleted": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "turn": 4,
+      "postLockReporting": {
+        "status": "completed",
+        "startedAt": "2026-12-17T13:26:47.876Z",
+        "completedAt": "2026-12-17T13:26:48.035Z",
+        "ms": 159
+      }
+    },
+    {
+      "turn": 5,
+      "postLockReporting": {
+        "status": "completed",
+        "startedAt": "2026-12-17T13:26:50.748Z",
+        "completedAt": "2026-12-17T13:26:50.906Z",
+        "ms": 158
+      }
+    },
+    {
+      "turn": 6,
+      "postLockReporting": {
+        "status": "completed",
+        "startedAt": "2026-12-17T13:26:53.683Z",
+        "completedAt": "2026-12-17T13:26:53.852Z",
+        "ms": 169
+      },
+      "postTurnScans": {
+        "status": "completed",
+        "completedAt": "2026-12-17T13:26:53.888Z",
+        "scans": {
+          "financialSuspectScan": {
+            "status": "completed",
+            "startedAt": "2026-12-17T13:26:53.862Z",
+            "completedAt": "2026-12-17T13:26:53.881Z",
+            "ms": 19,
+            "result": {}
+          },
+          "auditAnomalyScan": {
+            "status": "completed",
+            "startedAt": "2026-12-17T13:26:53.881Z",
+            "completedAt": "2026-12-17T13:26:53.886Z",
+            "ms": 5,
+            "result": {
+              "scannedRows": 0,
+              "flaggedRows": 0
+            }
+          },
+          "suspiciousDetection": {
+            "status": "completed",
+            "startedAt": "2026-12-17T13:26:53.886Z",
+            "completedAt": "2026-12-17T13:26:53.888Z",
+            "ms": 2,
+            "result": {
+              "flagged": 0,
+              "cleared": 0,
+              "deleted": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "turn": 7,
+      "postLockReporting": {
+        "status": "completed",
+        "startedAt": "2026-12-17T13:27:20.681Z",
+        "completedAt": "2026-12-17T13:27:21.005Z",
+        "ms": 324
+      }
+    },
+    {
+      "turn": 8,
+      "postLockReporting": {
+        "status": "completed",
+        "startedAt": "2026-12-17T13:27:24.408Z",
+        "completedAt": "2026-12-17T13:27:24.583Z",
+        "ms": 175
+      }
+    },
+    {
+      "turn": 9,
+      "postLockReporting": {
+        "status": "completed",
+        "startedAt": "2026-12-17T13:27:27.626Z",
+        "completedAt": "2026-12-17T13:27:27.806Z",
+        "ms": 180
+      },
+      "postTurnScans": {
+        "status": "completed",
+        "completedAt": "2026-12-17T13:27:27.855Z",
+        "scans": {
+          "financialSuspectScan": {
+            "status": "completed",
+            "startedAt": "2026-12-17T13:27:27.819Z",
+            "completedAt": "2026-12-17T13:27:27.848Z",
+            "ms": 29,
+            "result": {}
+          },
+          "auditAnomalyScan": {
+            "status": "completed",
+            "startedAt": "2026-12-17T13:27:27.848Z",
+            "completedAt": "2026-12-17T13:27:27.853Z",
+            "ms": 5,
+            "result": {
+              "scannedRows": 0,
+              "flaggedRows": 0
+            }
+          },
+          "suspiciousDetection": {
+            "status": "completed",
+            "startedAt": "2026-12-17T13:27:27.853Z",
+            "completedAt": "2026-12-17T13:27:27.855Z",
+            "ms": 2,
+            "result": {
+              "flagged": 0,
+              "cleared": 0,
+              "deleted": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "turn": 10,
+      "postLockReporting": {
+        "status": "completed",
+        "startedAt": "2026-12-17T13:27:30.689Z",
+        "completedAt": "2026-12-17T13:27:30.853Z",
+        "ms": 164
+      }
+    },
+    {
+      "turn": 11,
+      "postLockReporting": {
+        "status": "completed",
+        "startedAt": "2026-12-17T13:27:33.256Z",
+        "completedAt": "2026-12-17T13:27:33.400Z",
+        "ms": 144
+      }
+    },
+    {
+      "turn": 12,
+      "postLockReporting": {
+        "status": "completed",
+        "startedAt": "2026-12-17T13:27:36.582Z",
+        "completedAt": "2026-12-17T13:27:36.744Z",
+        "ms": 162
+      },
+      "postTurnScans": {
+        "status": "completed",
+        "completedAt": "2026-12-17T13:27:36.778Z",
+        "scans": {
+          "financialSuspectScan": {
+            "status": "completed",
+            "startedAt": "2026-12-17T13:27:36.754Z",
+            "completedAt": "2026-12-17T13:27:36.771Z",
+            "ms": 17,
+            "result": {}
+          },
+          "auditAnomalyScan": {
+            "status": "completed",
+            "startedAt": "2026-12-17T13:27:36.771Z",
+            "completedAt": "2026-12-17T13:27:36.776Z",
+            "ms": 5,
+            "result": {
+              "scannedRows": 0,
+              "flaggedRows": 0
+            }
+          },
+          "suspiciousDetection": {
+            "status": "completed",
+            "startedAt": "2026-12-17T13:27:36.776Z",
+            "completedAt": "2026-12-17T13:27:36.778Z",
+            "ms": 2,
+            "result": {
+              "flagged": 0,
+              "cleared": 0,
+              "deleted": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "turn": 13,
+      "postLockReporting": {
+        "status": "completed",
+        "startedAt": "2026-12-17T13:27:39.248Z",
+        "completedAt": "2026-12-17T13:27:39.398Z",
+        "ms": 150
+      }
+    }
+  ]
 }
