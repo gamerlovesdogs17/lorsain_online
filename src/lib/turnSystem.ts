@@ -370,6 +370,7 @@ async function processTurnImpl(
               "developmentInitialization.version": 1,
               nppAutonomyLevel: "off" as const,
               nppAutonomyEnabled: false,
+              nppCorpStrategyEnabled: false,
               nppTurnoverEnabled: false,
               appropriationsEnabled: true,
               appropriationsStartTurn: 1,

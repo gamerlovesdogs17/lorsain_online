@@ -106,6 +106,7 @@ export async function terenaOpeningProcessingRefusal(
     autonomyOff:
       state?.nppAutonomyLevel === "off" &&
       state.nppAutonomyEnabled === false &&
+      state.nppCorpStrategyEnabled === false &&
       config?.nppEconomyEnabled === false,
     turnoverOff: state?.nppTurnoverEnabled === false,
     privateBankingOff: config?.privateBankingEnabled === false,

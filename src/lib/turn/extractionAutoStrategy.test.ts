@@ -112,6 +112,15 @@ describe("processExtractionAutoStrategy", () => {
     });
   });
 
+  it("respects the native corporate-strategy off flag before reading or granting a new miner", async () => {
+    expect(
+      await processExtractionAutoStrategy(db as unknown as Db, 4, { nppCorpStrategyEnabled: false })
+    ).toEqual({ converted: 0, byResource: {}, skippedReason: "disabled" });
+    expect(spawnNppCorporation).not.toHaveBeenCalled();
+    expect(db.collectionMocks.commodityPrices.find).not.toHaveBeenCalled();
+    expect(db.collectionMocks.gameState.updateOne).not.toHaveBeenCalled();
+  });
+
   it("places a new NPP miner on idle iron capacity when no miner can be re-pointed", async () => {
     db.collectionMocks.commodityPrices.find.mockReturnValue(
       cursor([

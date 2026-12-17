@@ -318,6 +318,7 @@ export async function processExtractionAutoStrategy(
   db: Db,
   currentTurn: number,
   preloadedGameState?: {
+    nppCorpStrategyEnabled?: boolean;
     lastExtractionAutoStrategyTurn?: number;
     nppEntryViabilityMode?: NppEntryViabilityMode;
     /** With producerOpening, selects the funded sold share (rules/fundedSellThrough). */
@@ -325,6 +326,8 @@ export async function processExtractionAutoStrategy(
     producerOpening?: { worldEpoch: string; turn: number };
   }
 ): Promise<ExtractionAutoStrategyResult> {
+  if (preloadedGameState?.nppCorpStrategyEnabled === false)
+    return { converted: 0, byResource: {}, skippedReason: "disabled" };
   const lastTurn = preloadedGameState?.lastExtractionAutoStrategyTurn ?? 0;
   if (currentTurn - lastTurn < EXTRACTION_AUTO_STRATEGY_CADENCE_TURNS) {
     return { converted: 0, byResource: {}, skippedReason: "cadence" };
