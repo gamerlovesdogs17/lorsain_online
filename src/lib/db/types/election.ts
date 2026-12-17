@@ -1,6 +1,7 @@
 import type { ObjectId } from "mongodb";
 import type { SenateClass } from "./officials";
 import type { CountryId, ElectionMethod } from "@/lib/constants/countriesCoreTables";
+import type { TerenaPresidentialMandate } from "../../countries/ter/rules/presidentialElection";
 
 /**
  * Known US election types. Still valid values for `Election.electionType`.
@@ -30,7 +31,7 @@ export type UKElectionType =
 export type ElectionStatus = "upcoming" | "active" | "completed" | "resolved" | "cancelled";
 
 export interface Election {
-  terenaPresidentialMandate?: import("../../countries/ter/rules/presidentialElection").TerenaPresidentialMandate;
+  terenaPresidentialMandate?: TerenaPresidentialMandate;
   /** Player forecast-league entries keyed by character id. Absent until the first entry. */
   forecastLeague?: Record<
     string,

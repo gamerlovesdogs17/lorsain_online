@@ -30,6 +30,13 @@
         "isSubNational": false
       },
       {
+        "key": "speaker",
+        "label": "Speaker of the National Assembly",
+        "labelPlural": "Assembly Speakers",
+        "isExecutive": false,
+        "isSubNational": false
+      },
+      {
         "key": "centralBankChair",
         "label": "Central Bank Governor",
         "labelPlural": "Central Bank Governors",

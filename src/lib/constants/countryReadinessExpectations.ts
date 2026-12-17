@@ -9,6 +9,8 @@ import type { Db } from "mongodb";
 import type { CountryId } from "@/lib/constants/countries";
 import { checkGovernmentFormation } from "@/lib/constants/readinessChecks";
 import { JP_READINESS_EXPECTATIONS } from "@/lib/countries/jp/data/jpReadinessExpectations";
+import { TER_READINESS_EXPECTATIONS } from "@/lib/countries/ter/readinessExpectations";
+import { TER_READINESS_CHECKS } from "@/lib/admin/terenaReadinessChecks";
 import { charactersCollection } from "@/lib/db/repositories/characters";
 import { landeslistenCollection } from "@/lib/db/repositories/landeslisten";
 import type { Document } from "mongodb";
@@ -105,6 +107,7 @@ async function checkDELandeslisten(db: Db): Promise<ReadinessCheck> {
 export const COUNTRY_READINESS_EXPECTATIONS: Partial<
   Record<CountryId, CountryReadinessExpectations>
 > = {
+  TER: { ...TER_READINESS_EXPECTATIONS, extras: TER_READINESS_CHECKS },
   US: {
     regionCount: 51,
     partyMin: 2,

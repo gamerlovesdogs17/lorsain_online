@@ -44,7 +44,12 @@ import {
 import { isShippingPreset, tierFor } from "./eraRoster";
 import { expandManifestWithBackgroundCountries } from "./backgroundCountryRoster";
 import { COUNTRY_REGIONS, COUNTRY_UN_MEMBER_SINCE } from "./countryWorldFacts";
-import { TER_DRAFT_WORLD_ENTRY, TER_DRAFT_WORLD_BLOCKERS } from "@/lib/countries/ter/draftWorld";
+import { terenaDraftWorldEntry, TER_DRAFT_WORLD_BLOCKERS } from "@/lib/countries/ter/draftWorld";
+
+const TER_DRAFT_WORLD_ENTRY = terenaDraftWorldEntry({
+  region: COUNTRY_REGIONS.TER,
+  memberSinceYear: COUNTRY_UN_MEMBER_SINCE.TER,
+});
 
 export { COUNTRY_REGIONS, COUNTRY_UN_MEMBER_SINCE } from "./countryWorldFacts";
 

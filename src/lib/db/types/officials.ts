@@ -1,10 +1,11 @@
 import type { ObjectId } from "mongodb";
 import type { CountryId } from "@/lib/constants/countriesCoreTables";
+import type { TerenaPresidentialVacancy } from "@/lib/countries/ter/rules/presidentialElection";
 
 export type SenateClass = 1 | 2 | 3;
 
 export interface ElectedOfficial {
-  terenaPresidentialVacancy?: import("@/lib/countries/ter/rules/presidentialElection").TerenaPresidentialVacancy;
+  terenaPresidentialVacancy?: TerenaPresidentialVacancy;
   directiveRevision?: number;
   _id: ObjectId;
   impeachmentFilingRevision?: number;
