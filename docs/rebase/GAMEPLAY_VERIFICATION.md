@@ -1,6 +1,26 @@
 # Gameplay verification
 
-## Current checkpoint: native isolated development initialization
+## Current checkpoint: complete native opening turns
+
+The actual native admission report remains blocked on `fullAutonomousTier` and `adminDiagnostics` (no `COUNTRY_READINESS_EXPECTATIONS` entry). No access flag was opened.
+
+The first complete native Terena turn and twelve-turn bounded processing milestone are achieved. Source revision `4f587651887dfebddc22a1f6bb1c2957d6174025` ran the ordinary native host on `lorsain-2-dev-terena-processing-20261217-a9`: **T1 to T13, January 1 to April 1, 2028**, without resetting between successful turns or manually replenishing cash/resources. All twelve turns have passing native integrity, zero phase warnings, completed post-lock reporting and completed deferred work. The target is paused. See [executed MongoDB evidence](evidence/terena-native-opening-turns-20261217.json).
+
+The isolated profile explicitly activates the existing native M4 conserved funding mode. Twelve acknowledged transfers debit background monetary stock and credit household wallets; each debit/credit pair reconciles, and purchasing-power top-up minting is zero. Native GDP-growth income, public procurement/transfer and investment mint categories remain explicitly itemized in the evidence; this is not a claim that all native economic funding is M2-neutral. No out-of-host replenishment occurred. The nine starter corporations and 539 NPCs remain intact; profitability is not guaranteed. The proposed 700bn business-credit stock remains unposted and private banking remains disabled.
+
+This is complete native host acceptance on an isolated development target, not ordinary Terena player acceptance. Country access remains hidden, player-enabled false and 2028 unshipped. No direct player insertion, registration, native dashboard/action or business-player acceptance is claimed. The existing fallback atlas evidence remains reference-only.
+
+This qualifies the existing host's bounded opening contract, not general autonomous readiness, ordinary admission or release. Optional institutional autonomy, turnover, corporate strategy and private banking remain closed. Native opening supply covers the existing budget before its fiscal boundary; this is not a new ministry appropriation, enacted law, or unrestricted continuing-supply power. Future constitutional events and post-opening supply remain fail-closed.
+
+Ordinary admission is still blocked by the real autonomous/constitutional readiness contract, including general succession, incompatible-duty restoration, nomination/Assembly transitions and post-opening fiscal authority. The first ordinary player must use the real browser workflow after those requirements pass.
+
+Current all-five-partition typecheck and **316/316 architecture contracts** pass. Formatting passes without changing canonical source bytes: eleven exact archival paths have hash guards and narrow formatter exclusions; the existing economy/voter provenance guards and terminology baseline remain intact. Broad verification now passes lint (zero errors, existing warnings), formatting, typecheck and architecture, then encounters unit failures. Its long unit stage was interrupted after observed failures and repeated refused localhost:3000 requests. The evidence lists 21 observed failing files; the fallback full-turn fixture was subsequently corrected to model native era absence and passes 17/17. No complete broad-unit or production-build pass is claimed.
+
+See [MASTER_PLAN.md](MASTER_PLAN.md) and [executed MongoDB evidence](evidence/terena-native-opening-turns-20261217.json).
+
+---
+
+## Historical checkpoint: native isolated development initialization
 
 Published native initialization: `a019e7efd71d2f6ff9d618d1b1c79c32ca63fcaf`, independently verified through Git and the GitHub ref API. The publication worktree also passed 205 focused tests and all five typecheck partitions. A Git-tracked-source audit exposed a non-voter `economicArchetype` manifest-key false positive that the historical checkout had missed. The counter now recognizes exact native market/planned property assignments through the TypeScript AST; comments, escaped keys and voter terminology remain checked. No baseline was raised and no canonical source bytes changed. The complete architecture rerun passed 305/305; the tightened counter also passed its 10-test suite. Full formatting/lint/test/build release acceptance remains incomplete. Issue #3 is open with `status: partial` and an executed-evidence update.
 

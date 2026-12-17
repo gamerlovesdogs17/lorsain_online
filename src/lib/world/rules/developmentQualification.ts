@@ -1,12 +1,11 @@
 /**
- * Terena's development qualification permits explicit initialization only.
- * developmentProcessingRefusal keeps native turns closed while dependencies remain.
+ * Default development admission stays closed; bounded opening turns have a separate contract.
  */
 export const TER_DEVELOPMENT_PROCESSING_BLOCKERS = [
-  "Native turn country dispatch must be qualified for the isolated TER-only presence roster.",
+  "Native processing requires explicit exact isolated opening-target qualification.",
   "Constitutional nomination, Assembly transition and general succession hosts remain incomplete.",
-  "Ministry appropriations and essential continuing supply must authorize native spending.",
-  "National grid, transport and recurring household-income host dependencies must be qualified.",
+  "Ministry appropriations and essential continuing supply beyond native opening funding remain incomplete.",
+  "Physical national dispatch and broader autonomous economic processing remain unqualified.",
 ] as const;
 
 export function developmentWorldQualification(preset: string) {

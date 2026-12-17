@@ -1,6 +1,29 @@
 # Current native economic continuation
 
-## Current checkpoint: native isolated development initialization
+## Current checkpoint: complete native opening turns
+
+The actual native admission report remains blocked on `fullAutonomousTier` and `adminDiagnostics` (no `COUNTRY_READINESS_EXPECTATIONS` entry). No access flag was opened.
+
+The first complete native Terena turn and twelve-turn bounded processing milestone are achieved. Source revision `4f587651887dfebddc22a1f6bb1c2957d6174025` ran the ordinary native host on `lorsain-2-dev-terena-processing-20261217-a9`: **T1 to T13, January 1 to April 1, 2028**, without resetting between successful turns or manually replenishing cash/resources. All twelve turns have passing native integrity, zero phase warnings, completed post-lock reporting and completed deferred work. The target is paused. See [executed MongoDB evidence](evidence/terena-native-opening-turns-20261217.json).
+
+This qualifies the existing host's bounded opening contract, not general autonomous readiness, ordinary admission or release. Optional institutional autonomy, turnover, corporate strategy and private banking remain closed. Native opening supply covers the existing budget before its fiscal boundary; this is not a new ministry appropriation, enacted law, or unrestricted continuing-supply power. Future constitutional events and post-opening supply remain fail-closed.
+
+Remaining requirements by blocking scope:
+
+- **Longer/event-driven processing:** legally bounded post-opening supply, ministry appropriations, general succession and incompatible-duty restoration; civil-day special elections; nomination and Assembly/June lifecycle. Investigate sovereign maturity/rollover liquidity before extending the run.
+- **Autonomous gameplay:** enable only after complete constitutional lifecycle, native office continuity and economic counterparty contracts pass; finish physical national dispatch and necessary wage-unit integration.
+- **Ordinary admission:** autonomous readiness plus country/province eligibility, real character creation, party membership, starting resources, activities and browser persistence. No player was inserted as acceptance.
+- **Production release:** resolve observed broad unit failures, obtain a completed production build and separate server-memory measurements, and finish owned-process Windows launcher recovery/shutdown qualification.
+
+Initialization and the bounded first complete native turn are achieved; do not list either entire workstream as missing.
+
+Current all-five-partition typecheck and **316/316 architecture contracts** pass. Formatting passes without changing canonical source bytes: eleven exact archival paths have hash guards and narrow formatter exclusions; the existing economy/voter provenance guards and terminology baseline remain intact. Broad verification now passes lint (zero errors, existing warnings), formatting, typecheck and architecture, then encounters unit failures. Its long unit stage was interrupted after observed failures and repeated refused localhost:3000 requests. The evidence lists 21 observed failing files; the fallback full-turn fixture was subsequently corrected to model native era absence and passes 17/17. No complete broad-unit or production-build pass is claimed.
+
+See [MASTER_PLAN.md](MASTER_PLAN.md) for the authoritative readiness matrix.
+
+---
+
+## Historical checkpoint: native isolated development initialization
 
 Published native initialization: `a019e7efd71d2f6ff9d618d1b1c79c32ca63fcaf`, independently verified through Git and the GitHub ref API. The publication worktree also passed 205 focused tests and all five typecheck partitions. A Git-tracked-source audit exposed a non-voter `economicArchetype` manifest-key false positive that the historical checkout had missed. The counter now recognizes exact native market/planned property assignments through the TypeScript AST; comments, escaped keys and voter terminology remain checked. No baseline was raised and no canonical source bytes changed. The complete architecture rerun passed 305/305; the tightened counter also passed its 10-test suite. Full formatting/lint/test/build release acceptance remains incomplete. Issue #3 is open with `status: partial` and an executed-evidence update.
 

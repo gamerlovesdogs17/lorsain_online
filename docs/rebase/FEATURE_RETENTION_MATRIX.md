@@ -1,6 +1,20 @@
 # Feature retention matrix
 
-## Current checkpoint: certified President-elect acting continuity
+## Current checkpoint: complete native opening turns
+
+The first complete native Terena turn and twelve-turn bounded processing milestone are achieved. Source revision `4f587651887dfebddc22a1f6bb1c2957d6174025` ran the ordinary native host on `lorsain-2-dev-terena-processing-20261217-a9`: **T1 to T13, January 1 to April 1, 2028**, without resetting between successful turns or manually replenishing cash/resources. All twelve turns have passing native integrity, zero phase warnings, completed post-lock reporting and completed deferred work. The target is paused. See [executed MongoDB evidence](evidence/terena-native-opening-turns-20261217.json).
+
+Native dispatch now checks the registered full-simulation roster before US perpetual elections and lazily resolves foreign election anchors only for countries that use them. Historical fallback paths retain their schedules. Succession distinguishes a held executive with no event from an actual unsupported vacancy; an unsupported vacancy stops the host. Integrity matches Assembly mandates to stored constituencies and reports the actual processing roster. Additional runtime fixes prevent suppression metadata from creating an unfunded partial defense account, omit only unrepresentable cancellation dust through one shared producer/ledger rule, and honor the native corporate-strategy off flag for extraction autopilot. No phase registry or simulation engine was replaced.
+
+All 21 resource-capacity records, nine energy plants and three operational transport projects remain present, with no unmatched asset regions. Existing energy fleet mixes drive regional metrics and budget-envelope effects. Operational transport produced twelve idempotent native effect receipts. Capacity is a ceiling, not free inventory; no extraction operator is manufactured by the opening profile. The electricity network remains in native shadow mode. These results do not qualify a physical national fuel/grid dispatch market or a new ministry service-spending ledger.
+
+This qualifies the existing host's bounded opening contract, not general autonomous readiness, ordinary admission or release. Optional institutional autonomy, turnover, corporate strategy and private banking remain closed. Native opening supply covers the existing budget before its fiscal boundary; this is not a new ministry appropriation, enacted law, or unrestricted continuing-supply power. Future constitutional events and post-opening supply remain fail-closed.
+
+Retained AHD systems include native bootstrap/providers, country registry, one phase graph, processing locks and recovery, funded producer market, monetary journals, annual fiscal/sovereign settlement, country legislative hosts, standing cabinet effects, post-lock health/reporting and deferred queues. The 2027 fallback is preserved. Changes qualify explicit development scope and fix demonstrated integration defects; they do not introduce a separate simulation or simplify Terena.
+
+---
+
+## Historical checkpoint: certified President-elect acting continuity
 
 This section supersedes historical checkpoints below. Starting remote `43b2aeae5ea4decf63bc0830191001b92e106404`; implementation `1b13c7c67b0917fd25e321f2756dd199b1a83daa` was published and independently verified on `rebase/ahd-integration`. Local Git metadata remains historical. No reset, archive application or force push was used. Issue #3 and R2-R6 remain open.
 

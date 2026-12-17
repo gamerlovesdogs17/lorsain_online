@@ -1,0 +1,2539 @@
+{
+  "database": "lorsain-2-dev-terena-processing-20261217-a9",
+  "sourceRevision": "4f587651887dfebddc22a1f6bb1c2957d6174025",
+  "uncommittedSourceNote": "Only the pre-existing countryPhases.ts line-ending difference was present; no semantic runtime source changes.",
+  "startingCivilDate": "2028-01-01",
+  "endingCivilDate": "2028-04-01",
+  "startingTurn": 1,
+  "endingTurn": 13,
+  "completedTurns": 12,
+  "paused": true,
+  "profile": "Complete ordinary native host, explicit development target; closed autonomous institutional and corporate-strategy rollouts; private banking closed; existing native conserved M4 household funding active.",
+  "nativeAdapters": [
+    "expiredBannedShareholderCleanup",
+    "inactiveShareholderShareRelease",
+    "resourceAndFinanceStart",
+    "financialTail",
+    "demographicsAndPartySetup",
+    "billsCampaignsAndActivity",
+    "electionResolutionAndGovernment",
+    "electionCoverageAndSuccession",
+    "fiscalYearBoundary",
+    "stateEffectsAndNationalAggregation",
+    "indexFunds",
+    "playerIncomeTax",
+    "ledgerBalanceSnapshot"
+  ],
+  "turns": [
+    {
+      "turn": 2,
+      "durationMs": 7750,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "money": {
+        "_id": "2:TRN",
+        "turn": 2,
+        "accountingVersion": 3,
+        "countryId": "TER",
+        "bankId": "TER",
+        "currencyCode": "TRN",
+        "householdLiquid": 6770434.896035939,
+        "campaignLiquid": 0,
+        "nppLiquid": 0,
+        "corporateLiquid": 2266180472.630878,
+        "partyLiquid": 3850000,
+        "governmentLiquid": 48695000000,
+        "fundLiquid": 5048605.200000003,
+        "bankDeposits": 0,
+        "organizationLiquid": 0,
+        "householdSavings": 0,
+        "externalBroadMoney": 3605993996523.63,
+        "bankReserves": 0,
+        "centralBankForexRevenue": 0,
+        "centralBankSpreadReserves": 0,
+        "bankVaultCash": 10000000,
+        "creditOutstanding": 0,
+        "sovereignBondsOutstanding": 2106000000000,
+        "centralBankBondHoldings": 540000000000,
+        "bondPoolCash": 1399951394.7999997,
+        "equityPoolCash": 0,
+        "estimatedHouseholdLiquid": 213232769957.57812,
+        "estimatedHouseholdSavings": 852931079830.3125,
+        "m1": 50976849512.72691,
+        "m2": 3656970846036.357,
+        "observedBondPoolCash": 0,
+        "excludedBondPoolCash": 1399951394.7999997,
+        "annualizedM2GrowthPct": null,
+        "netMoneyCreatedLifetime": 0,
+        "newHouseholdIncomeTurn": 12003.422840453395,
+        "newHouseholdIncomeLifetime": 12003.422840453395,
+        "householdSpendingPowerTurn": 0,
+        "householdSpendingPowerLifetime": 0,
+        "overnightRepoBalance": 0,
+        "createdAt": "2026-12-17T13:26:41.230Z"
+      },
+      "treasuryCashTrn": 48695000000,
+      "sovereignDebtTrn": 2106000000000,
+      "treasuryAccrual": {
+        "turn": 2,
+        "openingCash": -2106000000000,
+        "currencyCode": "TRN",
+        "anchorRate": 2,
+        "anchorRateSource": "observed",
+        "anchorRatePreset": "2028-default",
+        "ledgerShadow": true,
+        "cashDelta": -2025000000,
+        "components": {
+          "revenue": 22950000000,
+          "primarySpending": -23220000000,
+          "debtService": -1755000000,
+          "enforcement": 0,
+          "rounding": 0
+        },
+        "treasuryCashLedgerEnabled": true
+      }
+    },
+    {
+      "turn": 3,
+      "durationMs": 3493,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "money": {
+        "_id": "3:TRN",
+        "turn": 3,
+        "accountingVersion": 3,
+        "countryId": "TER",
+        "bankId": "TER",
+        "currencyCode": "TRN",
+        "householdLiquid": 13364432.41160885,
+        "campaignLiquid": 0,
+        "nppLiquid": 0,
+        "corporateLiquid": 2266180469.134691,
+        "partyLiquid": 3850000,
+        "governmentLiquid": 47390000000.011375,
+        "fundLiquid": 5129262.700000003,
+        "bankDeposits": 0,
+        "organizationLiquid": 0,
+        "householdSavings": 0,
+        "externalBroadMoney": 3605988161941.4297,
+        "bankReserves": 0,
+        "centralBankForexRevenue": 0,
+        "centralBankSpreadReserves": 0,
+        "bankVaultCash": 10000000,
+        "creditOutstanding": 0,
+        "sovereignBondsOutstanding": 2106000000000,
+        "centralBankBondHoldings": 540000000000,
+        "bondPoolCash": 2704870737.2999997,
+        "equityPoolCash": 0,
+        "estimatedHouseholdLiquid": 213282399663.09375,
+        "estimatedHouseholdSavings": 853129598652.375,
+        "m1": 49678524164.257675,
+        "m2": 3655666686105.6875,
+        "observedBondPoolCash": 0,
+        "excludedBondPoolCash": 2704870737.2999997,
+        "annualizedM2GrowthPct": null,
+        "netMoneyCreatedLifetime": 0,
+        "newHouseholdIncomeTurn": 11558.489669708573,
+        "newHouseholdIncomeLifetime": 23561.91251016197,
+        "householdSpendingPowerTurn": 0,
+        "householdSpendingPowerLifetime": 0,
+        "overnightRepoBalance": 0,
+        "createdAt": "2026-12-17T13:26:44.916Z"
+      },
+      "treasuryCashTrn": 47390000000.011375,
+      "sovereignDebtTrn": 2106000000000,
+      "treasuryAccrual": {
+        "turn": 3,
+        "openingCash": -2108024999999.9885,
+        "currencyCode": "TRN",
+        "anchorRate": 2,
+        "anchorRateSource": "observed",
+        "anchorRatePreset": "2028-default",
+        "ledgerShadow": true,
+        "cashDelta": -2858183132.0114746,
+        "components": {
+          "revenue": 22116816868.275734,
+          "primarySpending": -23220000000,
+          "debtService": -1755000000,
+          "enforcement": 0,
+          "rounding": -0.28720855712890625
+        },
+        "treasuryCashLedgerEnabled": true
+      }
+    },
+    {
+      "turn": 4,
+      "durationMs": 2833,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "money": {
+        "_id": "4:TRN",
+        "turn": 4,
+        "accountingVersion": 3,
+        "countryId": "TER",
+        "bankId": "TER",
+        "currencyCode": "TRN",
+        "householdLiquid": 18822632.192886446,
+        "campaignLiquid": 0,
+        "nppLiquid": 0,
+        "corporateLiquid": 2206282290.127312,
+        "partyLiquid": 3850000,
+        "governmentLiquid": 46085000000.2521,
+        "fundLiquid": 5057892.900000004,
+        "bankDeposits": 0,
+        "organizationLiquid": 0,
+        "householdSavings": 0,
+        "externalBroadMoney": 3605983461415.8096,
+        "bankReserves": 0,
+        "centralBankForexRevenue": 0,
+        "centralBankSpreadReserves": 0,
+        "bankVaultCash": 10000000,
+        "creditOutstanding": 0,
+        "sovereignBondsOutstanding": 2106000000000,
+        "centralBankBondHoldings": 540000000000,
+        "bondPoolCash": 4069840286.966666,
+        "equityPoolCash": 0,
+        "estimatedHouseholdLiquid": 213312240110.53125,
+        "estimatedHouseholdSavings": 853248960442.125,
+        "m1": 48319012815.4723,
+        "m2": 3654302474231.2817,
+        "observedBondPoolCash": 0,
+        "excludedBondPoolCash": 4069840286.966666,
+        "annualizedM2GrowthPct": null,
+        "netMoneyCreatedLifetime": 0,
+        "newHouseholdIncomeTurn": 9823.211160798026,
+        "newHouseholdIncomeLifetime": 33385.12367095999,
+        "householdSpendingPowerTurn": 0,
+        "householdSpendingPowerLifetime": 0,
+        "overnightRepoBalance": 0,
+        "createdAt": "2026-12-17T13:26:47.961Z"
+      },
+      "treasuryCashTrn": 46085000000.2521,
+      "sovereignDebtTrn": 2106000000000,
+      "treasuryAccrual": {
+        "turn": 4,
+        "openingCash": -2110883183131.7593,
+        "currencyCode": "TRN",
+        "anchorRate": 2,
+        "anchorRateSource": "observed",
+        "anchorRatePreset": "2028-default",
+        "ledgerShadow": true,
+        "cashDelta": -2847690958.2407227,
+        "components": {
+          "revenue": 22127309041.96016,
+          "primarySpending": -23220000000,
+          "debtService": -1755000000,
+          "enforcement": 0,
+          "rounding": -0.2008819580078125
+        },
+        "treasuryCashLedgerEnabled": true
+      }
+    },
+    {
+      "turn": 5,
+      "durationMs": 2783,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "money": {
+        "_id": "5:TRN",
+        "turn": 5,
+        "accountingVersion": 3,
+        "countryId": "TER",
+        "bankId": "TER",
+        "currencyCode": "TRN",
+        "householdLiquid": 17288739.49085671,
+        "campaignLiquid": 0,
+        "nppLiquid": 1237,
+        "corporateLiquid": 2206328376.0396786,
+        "partyLiquid": 3850000,
+        "governmentLiquid": 44780002553.74615,
+        "fundLiquid": 5138679.566666671,
+        "bankDeposits": 0,
+        "organizationLiquid": 0,
+        "householdSavings": 0,
+        "externalBroadMoney": 3605985751381.219,
+        "bankReserves": 0,
+        "centralBankForexRevenue": 0,
+        "centralBankSpreadReserves": 0,
+        "bankVaultCash": 10000000,
+        "creditOutstanding": 0,
+        "sovereignBondsOutstanding": 2106000000000,
+        "centralBankBondHoldings": 540000000000,
+        "bondPoolCash": 5374708434.466667,
+        "equityPoolCash": 0,
+        "estimatedHouseholdLiquid": 213390868650.375,
+        "estimatedHouseholdSavings": 853563474601.5,
+        "m1": 47012609585.843346,
+        "m2": 3652998360967.0625,
+        "observedBondPoolCash": 0,
+        "excludedBondPoolCash": 5374708434.466667,
+        "annualizedM2GrowthPct": null,
+        "netMoneyCreatedLifetime": 0,
+        "newHouseholdIncomeTurn": 8222.025705330987,
+        "newHouseholdIncomeLifetime": 41607.14937629098,
+        "householdSpendingPowerTurn": 0,
+        "householdSpendingPowerLifetime": 0,
+        "overnightRepoBalance": 0,
+        "createdAt": "2026-12-17T13:26:50.830Z"
+      },
+      "treasuryCashTrn": 44780002553.74615,
+      "sovereignDebtTrn": 2106000000000,
+      "treasuryAccrual": {
+        "turn": 5,
+        "openingCash": -2113730871536.5059,
+        "currencyCode": "TRN",
+        "anchorRate": 2,
+        "anchorRateSource": "observed",
+        "anchorRatePreset": "2028-default",
+        "ledgerShadow": true,
+        "cashDelta": -2837276610.4941406,
+        "components": {
+          "revenue": 22137723389.45761,
+          "primarySpending": -23220000000,
+          "debtService": -1755000000,
+          "enforcement": 0,
+          "rounding": 0.048248291015625
+        },
+        "treasuryCashLedgerEnabled": true
+      }
+    },
+    {
+      "turn": 6,
+      "durationMs": 2902,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "money": {
+        "_id": "6:TRN",
+        "turn": 6,
+        "accountingVersion": 3,
+        "countryId": "TER",
+        "bankId": "TER",
+        "currencyCode": "TRN",
+        "householdLiquid": 17786414.485121414,
+        "campaignLiquid": 0,
+        "nppLiquid": 2474,
+        "corporateLiquid": 2206374461.8022647,
+        "partyLiquid": 3850000,
+        "governmentLiquid": 43475005107.2171,
+        "fundLiquid": 5066422.633333339,
+        "bankDeposits": 0,
+        "organizationLiquid": 0,
+        "householdSavings": 0,
+        "externalBroadMoney": 3605986008401.4795,
+        "bankReserves": 0,
+        "centralBankForexRevenue": 0,
+        "centralBankSpreadReserves": 0,
+        "bankVaultCash": 10000000,
+        "creditOutstanding": 0,
+        "sovereignBondsOutstanding": 2106000000000,
+        "centralBankBondHoldings": 540000000000,
+        "bondPoolCash": 6679729625.5666685,
+        "equityPoolCash": 0,
+        "estimatedHouseholdLiquid": 213463334307.75,
+        "estimatedHouseholdSavings": 853853337231,
+        "m1": 45708084880.13782,
+        "m2": 3651694093281.617,
+        "observedBondPoolCash": 0,
+        "excludedBondPoolCash": 6679729625.5666685,
+        "annualizedM2GrowthPct": null,
+        "netMoneyCreatedLifetime": 0,
+        "newHouseholdIncomeTurn": 6844.355899004026,
+        "newHouseholdIncomeLifetime": 48451.50527529501,
+        "householdSpendingPowerTurn": 0,
+        "householdSpendingPowerLifetime": 0,
+        "overnightRepoBalance": 0,
+        "createdAt": "2026-12-17T13:26:53.758Z"
+      },
+      "treasuryCashTrn": 43475005107.2171,
+      "sovereignDebtTrn": 2106000000000,
+      "treasuryAccrual": {
+        "turn": 6,
+        "openingCash": -2116568145593.529,
+        "currencyCode": "TRN",
+        "anchorRate": 2,
+        "anchorRateSource": "observed",
+        "anchorRatePreset": "2028-default",
+        "ledgerShadow": true,
+        "cashDelta": -2826932140.4709473,
+        "components": {
+          "revenue": 22148067859.840977,
+          "primarySpending": -23220000000,
+          "debtService": -1755000000,
+          "enforcement": 0,
+          "rounding": -0.3119239807128906
+        },
+        "treasuryCashLedgerEnabled": true
+      }
+    },
+    {
+      "turn": 7,
+      "durationMs": 4684,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "money": {
+        "_id": "7:TRN",
+        "turn": 7,
+        "accountingVersion": 3,
+        "countryId": "TER",
+        "bankId": "TER",
+        "currencyCode": "TRN",
+        "householdLiquid": 17633844.591503207,
+        "campaignLiquid": 0,
+        "nppLiquid": 3711,
+        "corporateLiquid": 2206420547.523651,
+        "partyLiquid": 3850000,
+        "governmentLiquid": 42170007660.68687,
+        "fundLiquid": 5147339.300000006,
+        "bankDeposits": 0,
+        "organizationLiquid": 0,
+        "householdSavings": 0,
+        "externalBroadMoney": 3605986914377.8193,
+        "bankReserves": 0,
+        "centralBankForexRevenue": 0,
+        "centralBankSpreadReserves": 0,
+        "bankVaultCash": 10000000,
+        "creditOutstanding": 0,
+        "sovereignBondsOutstanding": 2106000000000,
+        "centralBankBondHoldings": 540000000000,
+        "bondPoolCash": 7984597643.0666685,
+        "equityPoolCash": 0,
+        "estimatedHouseholdLiquid": 213533782369.21875,
+        "estimatedHouseholdSavings": 854135129476.875,
+        "m1": 44403063103.10202,
+        "m2": 3650389977480.9214,
+        "observedBondPoolCash": 0,
+        "excludedBondPoolCash": 7984597643.0666685,
+        "annualizedM2GrowthPct": null,
+        "netMoneyCreatedLifetime": 0,
+        "newHouseholdIncomeTurn": 5555.523968108589,
+        "newHouseholdIncomeLifetime": 54007.029243403595,
+        "householdSpendingPowerTurn": 0,
+        "householdSpendingPowerLifetime": 0,
+        "overnightRepoBalance": 0,
+        "createdAt": "2026-12-17T13:27:20.863Z"
+      },
+      "treasuryCashTrn": 42170007660.68687,
+      "sovereignDebtTrn": 2106000000000,
+      "treasuryAccrual": {
+        "turn": 7,
+        "openingCash": -2119395075180.5303,
+        "currencyCode": "TRN",
+        "anchorRate": 2,
+        "anchorRateSource": "observed",
+        "anchorRatePreset": "2028-default",
+        "ledgerShadow": true,
+        "cashDelta": -2816653775.4697266,
+        "components": {
+          "revenue": 22158346224.603302,
+          "primarySpending": -23220000000,
+          "debtService": -1755000000,
+          "enforcement": 0,
+          "rounding": -0.073028564453125
+        },
+        "treasuryCashLedgerEnabled": true
+      }
+    },
+    {
+      "turn": 8,
+      "durationMs": 3460,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "money": {
+        "_id": "8:TRN",
+        "turn": 8,
+        "accountingVersion": 3,
+        "countryId": "TER",
+        "bankId": "TER",
+        "currencyCode": "TRN",
+        "householdLiquid": 17689048.503684327,
+        "campaignLiquid": 0,
+        "nppLiquid": 4948,
+        "corporateLiquid": 2206466633.281911,
+        "partyLiquid": 3850000,
+        "governmentLiquid": 40865010214.16983,
+        "fundLiquid": 5076169.866666673,
+        "bankDeposits": 0,
+        "organizationLiquid": 0,
+        "householdSavings": 0,
+        "externalBroadMoney": 3605987611408.929,
+        "bankReserves": 0,
+        "centralBankForexRevenue": 0,
+        "centralBankSpreadReserves": 0,
+        "bankVaultCash": 10000000,
+        "creditOutstanding": 0,
+        "sovereignBondsOutstanding": 2106000000000,
+        "centralBankBondHoldings": 540000000000,
+        "bondPoolCash": 9289617746.666668,
+        "equityPoolCash": 0,
+        "estimatedHouseholdLiquid": 213604734548.39062,
+        "estimatedHouseholdSavings": 854418938193.5625,
+        "m1": 43098097013.8221,
+        "m2": 3649085708422.7515,
+        "observedBondPoolCash": 0,
+        "excludedBondPoolCash": 9289617746.666668,
+        "annualizedM2GrowthPct": null,
+        "netMoneyCreatedLifetime": 0,
+        "newHouseholdIncomeTurn": 4384.235194043348,
+        "newHouseholdIncomeLifetime": 58391.26443744694,
+        "householdSpendingPowerTurn": 0,
+        "householdSpendingPowerLifetime": 0,
+        "overnightRepoBalance": 0,
+        "createdAt": "2026-12-17T13:27:24.493Z"
+      },
+      "treasuryCashTrn": 40865010214.16983,
+      "sovereignDebtTrn": 2106000000000,
+      "treasuryAccrual": {
+        "turn": 8,
+        "openingCash": -2122211726402.517,
+        "currencyCode": "TRN",
+        "anchorRate": 2,
+        "anchorRateSource": "observed",
+        "anchorRatePreset": "2028-default",
+        "ledgerShadow": true,
+        "cashDelta": -2806665611.48291,
+        "components": {
+          "revenue": 22168334388.77992,
+          "primarySpending": -23220000000,
+          "debtService": -1755000000,
+          "enforcement": 0,
+          "rounding": -0.2628288269042969
+        },
+        "treasuryCashLedgerEnabled": true
+      }
+    },
+    {
+      "turn": 9,
+      "durationMs": 3106,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "money": {
+        "_id": "9:TRN",
+        "turn": 9,
+        "accountingVersion": 3,
+        "countryId": "TER",
+        "bankId": "TER",
+        "currencyCode": "TRN",
+        "householdLiquid": 17677974.772723168,
+        "campaignLiquid": 0,
+        "nppLiquid": 6158,
+        "corporateLiquid": 2206511702.438312,
+        "partyLiquid": 3850000,
+        "governmentLiquid": 39560013837.85507,
+        "fundLiquid": 5157215.700000006,
+        "bankDeposits": 0,
+        "organizationLiquid": 0,
+        "householdSavings": 0,
+        "externalBroadMoney": 3605988373693.009,
+        "bankReserves": 0,
+        "centralBankForexRevenue": 0,
+        "centralBankSpreadReserves": 0,
+        "bankVaultCash": 10000000,
+        "creditOutstanding": 0,
+        "sovereignBondsOutstanding": 2106000000000,
+        "centralBankBondHoldings": 540000000000,
+        "bondPoolCash": 10594485635.000002,
+        "equityPoolCash": 0,
+        "estimatedHouseholdLiquid": 213678369978.89062,
+        "estimatedHouseholdSavings": 854713479915.5625,
+        "m1": 41793216888.766106,
+        "m2": 3647781590581.775,
+        "observedBondPoolCash": 0,
+        "excludedBondPoolCash": 10594485635.000002,
+        "annualizedM2GrowthPct": null,
+        "netMoneyCreatedLifetime": 0,
+        "newHouseholdIncomeTurn": 3359.785146547296,
+        "newHouseholdIncomeLifetime": 61751.04958399424,
+        "householdSpendingPowerTurn": 0,
+        "householdSpendingPowerLifetime": 0,
+        "overnightRepoBalance": 0,
+        "createdAt": "2026-12-17T13:27:27.702Z"
+      },
+      "treasuryCashTrn": 39560013837.85507,
+      "sovereignDebtTrn": 2106000000000,
+      "treasuryAccrual": {
+        "turn": 9,
+        "openingCash": -2125018388390.3147,
+        "currencyCode": "TRN",
+        "anchorRate": 2,
+        "anchorRateSource": "observed",
+        "anchorRatePreset": "2028-default",
+        "ledgerShadow": true,
+        "cashDelta": -2796957435.6853027,
+        "components": {
+          "revenue": 22178042564.332836,
+          "primarySpending": -23220000000,
+          "debtService": -1755000000,
+          "enforcement": 0,
+          "rounding": -0.018138885498046875
+        },
+        "treasuryCashLedgerEnabled": true
+      }
+    },
+    {
+      "turn": 10,
+      "durationMs": 2880,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "money": {
+        "_id": "10:TRN",
+        "turn": 10,
+        "accountingVersion": 3,
+        "countryId": "TER",
+        "bankId": "TER",
+        "currencyCode": "TRN",
+        "householdLiquid": 17688508.116482943,
+        "campaignLiquid": 0,
+        "nppLiquid": 7135,
+        "corporateLiquid": 2206548084.928521,
+        "partyLiquid": 3850000,
+        "governmentLiquid": 38255026605.50583,
+        "fundLiquid": 5085158.033333338,
+        "bankDeposits": 0,
+        "organizationLiquid": 0,
+        "householdSavings": 0,
+        "externalBroadMoney": 3605989113436.129,
+        "bankReserves": 0,
+        "centralBankForexRevenue": 0,
+        "centralBankSpreadReserves": 0,
+        "bankVaultCash": 10000000,
+        "creditOutstanding": 0,
+        "sovereignBondsOutstanding": 2106000000000,
+        "centralBankBondHoldings": 540000000000,
+        "bondPoolCash": 11899506626.833338,
+        "equityPoolCash": 0,
+        "estimatedHouseholdLiquid": 213749192922.84375,
+        "estimatedHouseholdSavings": 854996771691.375,
+        "m1": 40488205491.58417,
+        "m2": 3646477318927.713,
+        "observedBondPoolCash": 0,
+        "excludedBondPoolCash": 11899506626.833338,
+        "annualizedM2GrowthPct": null,
+        "netMoneyCreatedLifetime": 0,
+        "newHouseholdIncomeTurn": 2426.1643735252187,
+        "newHouseholdIncomeLifetime": 64177.21395751945,
+        "householdSpendingPowerTurn": 0,
+        "householdSpendingPowerLifetime": 0,
+        "overnightRepoBalance": 0,
+        "createdAt": "2026-12-17T13:27:30.759Z"
+      },
+      "treasuryCashTrn": 38255026605.50583,
+      "sovereignDebtTrn": 2106000000000,
+      "treasuryAccrual": {
+        "turn": 10,
+        "openingCash": -2127815333058.349,
+        "currencyCode": "TRN",
+        "anchorRate": 2,
+        "anchorRateSource": "observed",
+        "anchorRatePreset": "2028-default",
+        "ledgerShadow": true,
+        "cashDelta": -2787471992.650879,
+        "components": {
+          "revenue": 22187528007.707504,
+          "primarySpending": -23220000000,
+          "debtService": -1755000000,
+          "enforcement": 0,
+          "rounding": -0.3583831787109375
+        },
+        "treasuryCashLedgerEnabled": true
+      }
+    },
+    {
+      "turn": 11,
+      "durationMs": 2495,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "money": {
+        "_id": "11:TRN",
+        "turn": 11,
+        "accountingVersion": 3,
+        "countryId": "TER",
+        "bankId": "TER",
+        "currencyCode": "TRN",
+        "householdLiquid": 17691863.751428872,
+        "campaignLiquid": 0,
+        "nppLiquid": 8112,
+        "corporateLiquid": 2206584467.353322,
+        "partyLiquid": 3850000,
+        "governmentLiquid": 36950039373.270836,
+        "fundLiquid": 5166333.866666671,
+        "bankDeposits": 0,
+        "organizationLiquid": 0,
+        "householdSavings": 0,
+        "externalBroadMoney": 3605989859467.6987,
+        "bankReserves": 0,
+        "centralBankForexRevenue": 0,
+        "centralBankSpreadReserves": 0,
+        "bankVaultCash": 10000000,
+        "creditOutstanding": 0,
+        "sovereignBondsOutstanding": 2106000000000,
+        "centralBankBondHoldings": 540000000000,
+        "bondPoolCash": 13204374385.166672,
+        "equityPoolCash": 0,
+        "estimatedHouseholdLiquid": 213822659689.92188,
+        "estimatedHouseholdSavings": 855290638759.6875,
+        "m1": 39183340150.242256,
+        "m2": 3645173199617.941,
+        "observedBondPoolCash": 0,
+        "excludedBondPoolCash": 13204374385.166672,
+        "annualizedM2GrowthPct": null,
+        "netMoneyCreatedLifetime": 0,
+        "newHouseholdIncomeTurn": 1537.1899356819129,
+        "newHouseholdIncomeLifetime": 65714.40389320136,
+        "householdSpendingPowerTurn": 0,
+        "householdSpendingPowerLifetime": 0,
+        "overnightRepoBalance": 0,
+        "createdAt": "2026-12-17T13:27:33.331Z"
+      },
+      "treasuryCashTrn": 36950039373.270836,
+      "sovereignDebtTrn": 2106000000000,
+      "treasuryAccrual": {
+        "turn": 11,
+        "openingCash": -2130602792283.235,
+        "currencyCode": "TRN",
+        "anchorRate": 2,
+        "anchorRateSource": "observed",
+        "anchorRatePreset": "2028-default",
+        "ledgerShadow": true,
+        "cashDelta": -2778197509.7648926,
+        "components": {
+          "revenue": 22196802490.497505,
+          "primarySpending": -23220000000,
+          "debtService": -1755000000,
+          "enforcement": 0,
+          "rounding": -0.26239776611328125
+        },
+        "treasuryCashLedgerEnabled": true
+      }
+    },
+    {
+      "turn": 12,
+      "durationMs": 3298,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "money": {
+        "_id": "12:TRN",
+        "turn": 12,
+        "accountingVersion": 3,
+        "countryId": "TER",
+        "bankId": "TER",
+        "currencyCode": "TRN",
+        "householdLiquid": 17697899.307344034,
+        "campaignLiquid": 0,
+        "nppLiquid": 9089,
+        "corporateLiquid": 2161612466.933303,
+        "partyLiquid": 3850000,
+        "governmentLiquid": 5625784141.18026,
+        "fundLiquid": 5098776.000000006,
+        "bankDeposits": 0,
+        "organizationLiquid": 0,
+        "householdSavings": 0,
+        "externalBroadMoney": 3605990602020.319,
+        "bankReserves": 44550000000,
+        "centralBankForexRevenue": 0,
+        "centralBankSpreadReserves": 0,
+        "bankVaultCash": 10000000,
+        "creditOutstanding": 0,
+        "sovereignBondsOutstanding": 2075993831000,
+        "centralBankBondHoldings": 495450000000,
+        "bondPoolCash": 10568260.033339692,
+        "equityPoolCash": 0,
+        "estimatedHouseholdLiquid": 213896667500.57812,
+        "estimatedHouseholdSavings": 855586670002.3125,
+        "m1": 7814052372.420906,
+        "m2": 3613804654392.7397,
+        "observedBondPoolCash": 0,
+        "excludedBondPoolCash": 10568260.033339692,
+        "annualizedM2GrowthPct": -4.774372971588581,
+        "netMoneyCreatedLifetime": 0,
+        "newHouseholdIncomeTurn": 738.4634777467564,
+        "newHouseholdIncomeLifetime": 66452.86737094812,
+        "householdSpendingPowerTurn": 0,
+        "householdSpendingPowerLifetime": 0,
+        "overnightRepoBalance": 0,
+        "createdAt": "2026-12-17T13:27:36.657Z"
+      },
+      "treasuryCashTrn": 5625784141.18026,
+      "sovereignDebtTrn": 2075993831000,
+      "treasuryAccrual": {
+        "turn": 12,
+        "openingCash": -2133380977025.0906,
+        "currencyCode": "TRN",
+        "anchorRate": 2,
+        "anchorRateSource": "observed",
+        "anchorRatePreset": "2028-default",
+        "ledgerShadow": true,
+        "cashDelta": -2769109856.909424,
+        "components": {
+          "revenue": 22205890143.197384,
+          "primarySpending": -23220000000,
+          "debtService": -1755000000,
+          "enforcement": 0,
+          "rounding": -0.10680770874023438
+        },
+        "treasuryCashLedgerEnabled": true
+      }
+    },
+    {
+      "turn": 13,
+      "durationMs": 2576,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "money": {
+        "_id": "13:TRN",
+        "turn": 13,
+        "accountingVersion": 3,
+        "countryId": "TER",
+        "bankId": "TER",
+        "currencyCode": "TRN",
+        "householdLiquid": 17703275.48858579,
+        "campaignLiquid": 0,
+        "nppLiquid": 10799,
+        "corporateLiquid": 2161676169.527915,
+        "partyLiquid": 3850000,
+        "governmentLiquid": 4284972325.22972,
+        "fundLiquid": 5180500.429166672,
+        "bankDeposits": 0,
+        "organizationLiquid": 0,
+        "householdSavings": 0,
+        "externalBroadMoney": 3605991344553.819,
+        "bankReserves": 44550000000,
+        "centralBankForexRevenue": 0,
+        "centralBankSpreadReserves": 0,
+        "bankVaultCash": 10000000,
+        "creditOutstanding": 0,
+        "sovereignBondsOutstanding": 2077209939000,
+        "centralBankBondHoldings": 495450000000,
+        "bondPoolCash": 135123295.64167333,
+        "equityPoolCash": 0,
+        "estimatedHouseholdLiquid": 213970686606.28125,
+        "estimatedHouseholdSavings": 855882746425.125,
+        "m1": 6473393069.675388,
+        "m2": 3612464737623.494,
+        "observedBondPoolCash": 0,
+        "excludedBondPoolCash": 135123295.64167333,
+        "annualizedM2GrowthPct": -4.546140899105666,
+        "netMoneyCreatedLifetime": 0,
+        "newHouseholdIncomeTurn": 60.28350660450082,
+        "newHouseholdIncomeLifetime": 66513.15087755263,
+        "householdSpendingPowerTurn": 0,
+        "householdSpendingPowerLifetime": 0,
+        "overnightRepoBalance": 0,
+        "createdAt": "2026-12-17T13:27:39.319Z"
+      },
+      "treasuryCashTrn": 4284972325.22972,
+      "sovereignDebtTrn": 2077209939000,
+      "treasuryAccrual": {
+        "turn": 13,
+        "openingCash": -2166156233527.913,
+        "currencyCode": "TRN",
+        "anchorRate": 2,
+        "anchorRateSource": "observed",
+        "anchorRatePreset": "2028-default",
+        "ledgerShadow": true,
+        "cashDelta": -2751502995.086914,
+        "components": {
+          "revenue": 22214823362.9373,
+          "primarySpending": -23220000000,
+          "debtService": -1746326357.5375001,
+          "enforcement": 0,
+          "rounding": -0.48671555519104004
+        },
+        "treasuryCashLedgerEnabled": true
+      }
+    }
+  ],
+  "phaseOutcomes": [
+    {
+      "turn": 2,
+      "outcome": "clean",
+      "warnings": [],
+      "failedPhases": [],
+      "completed": 183,
+      "skipped": [
+        {
+          "phase": "perpetualElections",
+          "reason": "conditional",
+          "message": "The US is absent from the native full-simulation registry."
+        },
+        {
+          "phase": "regionalBudgetProcessing",
+          "reason": "conditional",
+          "message": "skipped: regional budgets run every 4 turns"
+        },
+        {
+          "phase": "deRegionalBudgetProcessing",
+          "reason": "conditional",
+          "message": "skipped: regional budgets run every 4 turns"
+        },
+        {
+          "phase": "jpRegionalBudgetProcessing",
+          "reason": "conditional",
+          "message": "skipped: regional budgets run every 4 turns"
+        },
+        {
+          "phase": "cnRegionalBudgetProcessing",
+          "reason": "conditional",
+          "message": "skipped: regional budgets run every 4 turns"
+        },
+        {
+          "phase": "ruRegionalBudgetProcessing",
+          "reason": "conditional",
+          "message": "skipped: regional budgets run every 4 turns"
+        },
+        {
+          "phase": "fiscalYear",
+          "reason": "conditional",
+          "message": "Skipped because this turn is not a fiscal year boundary."
+        },
+        {
+          "phase": "stateOwnershipConcentration",
+          "reason": "conditional",
+          "message": "Skipped until the next 4-turn state ownership refresh."
+        },
+        {
+          "phase": "tradeGrowthMirror",
+          "reason": "featureDisabled",
+          "message": "Skipped because the forex system is disabled."
+        },
+        {
+          "phase": "forexTurn",
+          "reason": "featureDisabled",
+          "message": "Skipped because the forex system is disabled."
+        },
+        {
+          "phase": "resetMetricRefresh",
+          "reason": "featureDisabled",
+          "message": "Skipped because the reset metrics v2 gate is inactive."
+        }
+      ]
+    },
+    {
+      "turn": 3,
+      "outcome": "clean",
+      "warnings": [],
+      "failedPhases": [],
+      "completed": 181,
+      "skipped": [
+        {
+          "phase": "perpetualElections",
+          "reason": "conditional",
+          "message": "The US is absent from the native full-simulation registry."
+        },
+        {
+          "phase": "regionalBudgetProcessing",
+          "reason": "conditional",
+          "message": "skipped: regional budgets run every 4 turns"
+        },
+        {
+          "phase": "deRegionalBudgetProcessing",
+          "reason": "conditional",
+          "message": "skipped: regional budgets run every 4 turns"
+        },
+        {
+          "phase": "jpRegionalBudgetProcessing",
+          "reason": "conditional",
+          "message": "skipped: regional budgets run every 4 turns"
+        },
+        {
+          "phase": "cnRegionalBudgetProcessing",
+          "reason": "conditional",
+          "message": "skipped: regional budgets run every 4 turns"
+        },
+        {
+          "phase": "ruRegionalBudgetProcessing",
+          "reason": "conditional",
+          "message": "skipped: regional budgets run every 4 turns"
+        },
+        {
+          "phase": "fiscalYear",
+          "reason": "conditional",
+          "message": "Skipped because this turn is not a fiscal year boundary."
+        },
+        {
+          "phase": "tradeGrowthMirror",
+          "reason": "featureDisabled",
+          "message": "Skipped because the forex system is disabled."
+        },
+        {
+          "phase": "forexTurn",
+          "reason": "featureDisabled",
+          "message": "Skipped because the forex system is disabled."
+        },
+        {
+          "phase": "investorRankingSnapshot",
+          "reason": "conditional",
+          "message": "Skipped by snapshot cadence."
+        },
+        {
+          "phase": "partyHistorySnapshot",
+          "reason": "conditional",
+          "message": "Skipped by snapshot cadence."
+        },
+        {
+          "phase": "researchTelemetry",
+          "reason": "conditional",
+          "message": "Skipped by snapshot cadence."
+        },
+        {
+          "phase": "resetMetricRefresh",
+          "reason": "featureDisabled",
+          "message": "Skipped because the reset metrics v2 gate is inactive."
+        }
+      ]
+    },
+    {
+      "turn": 4,
+      "outcome": "clean",
+      "warnings": [],
+      "failedPhases": [],
+      "completed": 181,
+      "skipped": [
+        {
+          "phase": "perpetualElections",
+          "reason": "conditional",
+          "message": "The US is absent from the native full-simulation registry."
+        },
+        {
+          "phase": "jpRegionalBudgetProcessing",
+          "reason": "conditional",
+          "message": "skipped: regional budgets run every 4 turns"
+        },
+        {
+          "phase": "cnRegionalBudgetProcessing",
+          "reason": "conditional",
+          "message": "skipped: regional budgets run every 4 turns"
+        },
+        {
+          "phase": "fiscalYear",
+          "reason": "conditional",
+          "message": "Skipped because this turn is not a fiscal year boundary."
+        },
+        {
+          "phase": "stateOwnershipConcentration",
+          "reason": "conditional",
+          "message": "Skipped until the next 4-turn state ownership refresh."
+        },
+        {
+          "phase": "tradeGrowthMirror",
+          "reason": "featureDisabled",
+          "message": "Skipped because the forex system is disabled."
+        },
+        {
+          "phase": "forexTurn",
+          "reason": "featureDisabled",
+          "message": "Skipped because the forex system is disabled."
+        },
+        {
+          "phase": "careerPostSync",
+          "reason": "conditional",
+          "message": "Skipped by snapshot cadence."
+        },
+        {
+          "phase": "corpPortfolioSnapshot",
+          "reason": "conditional",
+          "message": "Skipped by snapshot cadence."
+        },
+        {
+          "phase": "partyHistorySnapshot",
+          "reason": "conditional",
+          "message": "Skipped by snapshot cadence."
+        },
+        {
+          "phase": "portfolioSnapshot",
+          "reason": "conditional",
+          "message": "Skipped by snapshot cadence."
+        },
+        {
+          "phase": "researchTelemetry",
+          "reason": "conditional",
+          "message": "Skipped by snapshot cadence."
+        },
+        {
+          "phase": "resetMetricRefresh",
+          "reason": "featureDisabled",
+          "message": "Skipped because the reset metrics v2 gate is inactive."
+        }
+      ]
+    },
+    {
+      "turn": 5,
+      "outcome": "clean",
+      "warnings": [],
+      "failedPhases": [],
+      "completed": 180,
+      "skipped": [
+        {
+          "phase": "perpetualElections",
+          "reason": "conditional",
+          "message": "The US is absent from the native full-simulation registry."
+        },
+        {
+          "phase": "regionalBudgetProcessing",
+          "reason": "conditional",
+          "message": "skipped: regional budgets run every 4 turns"
+        },
+        {
+          "phase": "deRegionalBudgetProcessing",
+          "reason": "conditional",
+          "message": "skipped: regional budgets run every 4 turns"
+        },
+        {
+          "phase": "ruRegionalBudgetProcessing",
+          "reason": "conditional",
+          "message": "skipped: regional budgets run every 4 turns"
+        },
+        {
+          "phase": "fiscalYear",
+          "reason": "conditional",
+          "message": "Skipped because this turn is not a fiscal year boundary."
+        },
+        {
+          "phase": "stateOwnershipConcentration",
+          "reason": "conditional",
+          "message": "Skipped until the next 4-turn state ownership refresh."
+        },
+        {
+          "phase": "tradeGrowthMirror",
+          "reason": "featureDisabled",
+          "message": "Skipped because the forex system is disabled."
+        },
+        {
+          "phase": "forexTurn",
+          "reason": "featureDisabled",
+          "message": "Skipped because the forex system is disabled."
+        },
+        {
+          "phase": "careerPostSync",
+          "reason": "conditional",
+          "message": "Skipped by snapshot cadence."
+        },
+        {
+          "phase": "corpPortfolioSnapshot",
+          "reason": "conditional",
+          "message": "Skipped by snapshot cadence."
+        },
+        {
+          "phase": "investorRankingSnapshot",
+          "reason": "conditional",
+          "message": "Skipped by snapshot cadence."
+        },
+        {
+          "phase": "portfolioSnapshot",
+          "reason": "conditional",
+          "message": "Skipped by snapshot cadence."
+        },
+        {
+          "phase": "researchTelemetry",
+          "reason": "conditional",
+          "message": "Skipped by snapshot cadence."
+        },
+        {
+          "phase": "resetMetricRefresh",
+          "reason": "featureDisabled",
+          "message": "Skipped because the reset metrics v2 gate is inactive."
+        }
+      ]
+    },
+    {
+      "turn": 6,
+      "outcome": "clean",
+      "warnings": [],
+      "failedPhases": [],
+      "completed": 180,
+      "skipped": [
+        {
+          "phase": "perpetualElections",
+          "reason": "conditional",
+          "message": "The US is absent from the native full-simulation registry."
+        },
+        {
+          "phase": "regionalBudgetProcessing",
+          "reason": "conditional",
+          "message": "skipped: regional budgets run every 4 turns"
+        },
+        {
+          "phase": "deRegionalBudgetProcessing",
+          "reason": "conditional",
+          "message": "skipped: regional budgets run every 4 turns"
+        },
+        {
+          "phase": "jpRegionalBudgetProcessing",
+          "reason": "conditional",
+          "message": "skipped: regional budgets run every 4 turns"
+        },
+        {
+          "phase": "cnRegionalBudgetProcessing",
+          "reason": "conditional",
+          "message": "skipped: regional budgets run every 4 turns"
+        },
+        {
+          "phase": "ruRegionalBudgetProcessing",
+          "reason": "conditional",
+          "message": "skipped: regional budgets run every 4 turns"
+        },
+        {
+          "phase": "fiscalYear",
+          "reason": "conditional",
+          "message": "Skipped because this turn is not a fiscal year boundary."
+        },
+        {
+          "phase": "stateOwnershipConcentration",
+          "reason": "conditional",
+          "message": "Skipped until the next 4-turn state ownership refresh."
+        },
+        {
+          "phase": "tradeGrowthMirror",
+          "reason": "featureDisabled",
+          "message": "Skipped because the forex system is disabled."
+        },
+        {
+          "phase": "forexTurn",
+          "reason": "featureDisabled",
+          "message": "Skipped because the forex system is disabled."
+        },
+        {
+          "phase": "careerPostSync",
+          "reason": "conditional",
+          "message": "Skipped by snapshot cadence."
+        },
+        {
+          "phase": "investorRankingSnapshot",
+          "reason": "conditional",
+          "message": "Skipped by snapshot cadence."
+        },
+        {
+          "phase": "partyHistorySnapshot",
+          "reason": "conditional",
+          "message": "Skipped by snapshot cadence."
+        },
+        {
+          "phase": "resetMetricRefresh",
+          "reason": "featureDisabled",
+          "message": "Skipped because the reset metrics v2 gate is inactive."
+        }
+      ]
+    },
+    {
+      "turn": 7,
+      "outcome": "clean",
+      "warnings": [],
+      "failedPhases": [],
+      "completed": 179,
+      "skipped": [
+        {
+          "phase": "perpetualElections",
+          "reason": "conditional",
+          "message": "The US is absent from the native full-simulation registry."
+        },
+        {
+          "phase": "regionalBudgetProcessing",
+          "reason": "conditional",
+          "message": "skipped: regional budgets run every 4 turns"
+        },
+        {
+          "phase": "deRegionalBudgetProcessing",
+          "reason": "conditional",
+          "message": "skipped: regional budgets run every 4 turns"
+        },
+        {
+          "phase": "jpRegionalBudgetProcessing",
+          "reason": "conditional",
+          "message": "skipped: regional budgets run every 4 turns"
+        },
+        {
+          "phase": "cnRegionalBudgetProcessing",
+          "reason": "conditional",
+          "message": "skipped: regional budgets run every 4 turns"
+        },
+        {
+          "phase": "ruRegionalBudgetProcessing",
+          "reason": "conditional",
+          "message": "skipped: regional budgets run every 4 turns"
+        },
+        {
+          "phase": "fiscalYear",
+          "reason": "conditional",
+          "message": "Skipped because this turn is not a fiscal year boundary."
+        },
+        {
+          "phase": "tradeGrowthMirror",
+          "reason": "featureDisabled",
+          "message": "Skipped because the forex system is disabled."
+        },
+        {
+          "phase": "forexTurn",
+          "reason": "featureDisabled",
+          "message": "Skipped because the forex system is disabled."
+        },
+        {
+          "phase": "corpPortfolioSnapshot",
+          "reason": "conditional",
+          "message": "Skipped by snapshot cadence."
+        },
+        {
+          "phase": "investorRankingSnapshot",
+          "reason": "conditional",
+          "message": "Skipped by snapshot cadence."
+        },
+        {
+          "phase": "partyHistorySnapshot",
+          "reason": "conditional",
+          "message": "Skipped by snapshot cadence."
+        },
+        {
+          "phase": "portfolioSnapshot",
+          "reason": "conditional",
+          "message": "Skipped by snapshot cadence."
+        },
+        {
+          "phase": "researchTelemetry",
+          "reason": "conditional",
+          "message": "Skipped by snapshot cadence."
+        },
+        {
+          "phase": "resetMetricRefresh",
+          "reason": "featureDisabled",
+          "message": "Skipped because the reset metrics v2 gate is inactive."
+        }
+      ]
+    },
+    {
+      "turn": 8,
+      "outcome": "clean",
+      "warnings": [],
+      "failedPhases": [],
+      "completed": 181,
+      "skipped": [
+        {
+          "phase": "perpetualElections",
+          "reason": "conditional",
+          "message": "The US is absent from the native full-simulation registry."
+        },
+        {
+          "phase": "jpRegionalBudgetProcessing",
+          "reason": "conditional",
+          "message": "skipped: regional budgets run every 4 turns"
+        },
+        {
+          "phase": "cnRegionalBudgetProcessing",
+          "reason": "conditional",
+          "message": "skipped: regional budgets run every 4 turns"
+        },
+        {
+          "phase": "fiscalYear",
+          "reason": "conditional",
+          "message": "Skipped because this turn is not a fiscal year boundary."
+        },
+        {
+          "phase": "stateOwnershipConcentration",
+          "reason": "conditional",
+          "message": "Skipped until the next 4-turn state ownership refresh."
+        },
+        {
+          "phase": "tradeGrowthMirror",
+          "reason": "featureDisabled",
+          "message": "Skipped because the forex system is disabled."
+        },
+        {
+          "phase": "forexTurn",
+          "reason": "featureDisabled",
+          "message": "Skipped because the forex system is disabled."
+        },
+        {
+          "phase": "careerPostSync",
+          "reason": "conditional",
+          "message": "Skipped by snapshot cadence."
+        },
+        {
+          "phase": "corpPortfolioSnapshot",
+          "reason": "conditional",
+          "message": "Skipped by snapshot cadence."
+        },
+        {
+          "phase": "partyHistorySnapshot",
+          "reason": "conditional",
+          "message": "Skipped by snapshot cadence."
+        },
+        {
+          "phase": "portfolioSnapshot",
+          "reason": "conditional",
+          "message": "Skipped by snapshot cadence."
+        },
+        {
+          "phase": "researchTelemetry",
+          "reason": "conditional",
+          "message": "Skipped by snapshot cadence."
+        },
+        {
+          "phase": "resetMetricRefresh",
+          "reason": "featureDisabled",
+          "message": "Skipped because the reset metrics v2 gate is inactive."
+        }
+      ]
+    },
+    {
+      "turn": 9,
+      "outcome": "clean",
+      "warnings": [],
+      "failedPhases": [],
+      "completed": 182,
+      "skipped": [
+        {
+          "phase": "perpetualElections",
+          "reason": "conditional",
+          "message": "The US is absent from the native full-simulation registry."
+        },
+        {
+          "phase": "regionalBudgetProcessing",
+          "reason": "conditional",
+          "message": "skipped: regional budgets run every 4 turns"
+        },
+        {
+          "phase": "deRegionalBudgetProcessing",
+          "reason": "conditional",
+          "message": "skipped: regional budgets run every 4 turns"
+        },
+        {
+          "phase": "ruRegionalBudgetProcessing",
+          "reason": "conditional",
+          "message": "skipped: regional budgets run every 4 turns"
+        },
+        {
+          "phase": "fiscalYear",
+          "reason": "conditional",
+          "message": "Skipped because this turn is not a fiscal year boundary."
+        },
+        {
+          "phase": "stateOwnershipConcentration",
+          "reason": "conditional",
+          "message": "Skipped until the next 4-turn state ownership refresh."
+        },
+        {
+          "phase": "tradeGrowthMirror",
+          "reason": "featureDisabled",
+          "message": "Skipped because the forex system is disabled."
+        },
+        {
+          "phase": "forexTurn",
+          "reason": "featureDisabled",
+          "message": "Skipped because the forex system is disabled."
+        },
+        {
+          "phase": "careerPostSync",
+          "reason": "conditional",
+          "message": "Skipped by snapshot cadence."
+        },
+        {
+          "phase": "investorRankingSnapshot",
+          "reason": "conditional",
+          "message": "Skipped by snapshot cadence."
+        },
+        {
+          "phase": "researchTelemetry",
+          "reason": "conditional",
+          "message": "Skipped by snapshot cadence."
+        },
+        {
+          "phase": "resetMetricRefresh",
+          "reason": "featureDisabled",
+          "message": "Skipped because the reset metrics v2 gate is inactive."
+        }
+      ]
+    },
+    {
+      "turn": 10,
+      "outcome": "clean",
+      "warnings": [],
+      "failedPhases": [],
+      "completed": 178,
+      "skipped": [
+        {
+          "phase": "perpetualElections",
+          "reason": "conditional",
+          "message": "The US is absent from the native full-simulation registry."
+        },
+        {
+          "phase": "regionalBudgetProcessing",
+          "reason": "conditional",
+          "message": "skipped: regional budgets run every 4 turns"
+        },
+        {
+          "phase": "deRegionalBudgetProcessing",
+          "reason": "conditional",
+          "message": "skipped: regional budgets run every 4 turns"
+        },
+        {
+          "phase": "jpRegionalBudgetProcessing",
+          "reason": "conditional",
+          "message": "skipped: regional budgets run every 4 turns"
+        },
+        {
+          "phase": "cnRegionalBudgetProcessing",
+          "reason": "conditional",
+          "message": "skipped: regional budgets run every 4 turns"
+        },
+        {
+          "phase": "ruRegionalBudgetProcessing",
+          "reason": "conditional",
+          "message": "skipped: regional budgets run every 4 turns"
+        },
+        {
+          "phase": "fiscalYear",
+          "reason": "conditional",
+          "message": "Skipped because this turn is not a fiscal year boundary."
+        },
+        {
+          "phase": "stateOwnershipConcentration",
+          "reason": "conditional",
+          "message": "Skipped until the next 4-turn state ownership refresh."
+        },
+        {
+          "phase": "tradeGrowthMirror",
+          "reason": "featureDisabled",
+          "message": "Skipped because the forex system is disabled."
+        },
+        {
+          "phase": "forexTurn",
+          "reason": "featureDisabled",
+          "message": "Skipped because the forex system is disabled."
+        },
+        {
+          "phase": "careerPostSync",
+          "reason": "conditional",
+          "message": "Skipped by snapshot cadence."
+        },
+        {
+          "phase": "corpPortfolioSnapshot",
+          "reason": "conditional",
+          "message": "Skipped by snapshot cadence."
+        },
+        {
+          "phase": "investorRankingSnapshot",
+          "reason": "conditional",
+          "message": "Skipped by snapshot cadence."
+        },
+        {
+          "phase": "partyHistorySnapshot",
+          "reason": "conditional",
+          "message": "Skipped by snapshot cadence."
+        },
+        {
+          "phase": "portfolioSnapshot",
+          "reason": "conditional",
+          "message": "Skipped by snapshot cadence."
+        },
+        {
+          "phase": "resetMetricRefresh",
+          "reason": "featureDisabled",
+          "message": "Skipped because the reset metrics v2 gate is inactive."
+        }
+      ]
+    },
+    {
+      "turn": 11,
+      "outcome": "clean",
+      "warnings": [],
+      "failedPhases": [],
+      "completed": 179,
+      "skipped": [
+        {
+          "phase": "perpetualElections",
+          "reason": "conditional",
+          "message": "The US is absent from the native full-simulation registry."
+        },
+        {
+          "phase": "regionalBudgetProcessing",
+          "reason": "conditional",
+          "message": "skipped: regional budgets run every 4 turns"
+        },
+        {
+          "phase": "deRegionalBudgetProcessing",
+          "reason": "conditional",
+          "message": "skipped: regional budgets run every 4 turns"
+        },
+        {
+          "phase": "jpRegionalBudgetProcessing",
+          "reason": "conditional",
+          "message": "skipped: regional budgets run every 4 turns"
+        },
+        {
+          "phase": "cnRegionalBudgetProcessing",
+          "reason": "conditional",
+          "message": "skipped: regional budgets run every 4 turns"
+        },
+        {
+          "phase": "ruRegionalBudgetProcessing",
+          "reason": "conditional",
+          "message": "skipped: regional budgets run every 4 turns"
+        },
+        {
+          "phase": "fiscalYear",
+          "reason": "conditional",
+          "message": "Skipped because this turn is not a fiscal year boundary."
+        },
+        {
+          "phase": "tradeGrowthMirror",
+          "reason": "featureDisabled",
+          "message": "Skipped because the forex system is disabled."
+        },
+        {
+          "phase": "forexTurn",
+          "reason": "featureDisabled",
+          "message": "Skipped because the forex system is disabled."
+        },
+        {
+          "phase": "corpPortfolioSnapshot",
+          "reason": "conditional",
+          "message": "Skipped by snapshot cadence."
+        },
+        {
+          "phase": "investorRankingSnapshot",
+          "reason": "conditional",
+          "message": "Skipped by snapshot cadence."
+        },
+        {
+          "phase": "partyHistorySnapshot",
+          "reason": "conditional",
+          "message": "Skipped by snapshot cadence."
+        },
+        {
+          "phase": "portfolioSnapshot",
+          "reason": "conditional",
+          "message": "Skipped by snapshot cadence."
+        },
+        {
+          "phase": "researchTelemetry",
+          "reason": "conditional",
+          "message": "Skipped by snapshot cadence."
+        },
+        {
+          "phase": "resetMetricRefresh",
+          "reason": "featureDisabled",
+          "message": "Skipped because the reset metrics v2 gate is inactive."
+        }
+      ]
+    },
+    {
+      "turn": 12,
+      "outcome": "clean",
+      "warnings": [],
+      "failedPhases": [],
+      "completed": 183,
+      "skipped": [
+        {
+          "phase": "perpetualElections",
+          "reason": "conditional",
+          "message": "The US is absent from the native full-simulation registry."
+        },
+        {
+          "phase": "jpRegionalBudgetProcessing",
+          "reason": "conditional",
+          "message": "skipped: regional budgets run every 4 turns"
+        },
+        {
+          "phase": "cnRegionalBudgetProcessing",
+          "reason": "conditional",
+          "message": "skipped: regional budgets run every 4 turns"
+        },
+        {
+          "phase": "fiscalYear",
+          "reason": "conditional",
+          "message": "Skipped because this turn is not a fiscal year boundary."
+        },
+        {
+          "phase": "stateOwnershipConcentration",
+          "reason": "conditional",
+          "message": "Skipped until the next 4-turn state ownership refresh."
+        },
+        {
+          "phase": "tradeGrowthMirror",
+          "reason": "featureDisabled",
+          "message": "Skipped because the forex system is disabled."
+        },
+        {
+          "phase": "forexTurn",
+          "reason": "featureDisabled",
+          "message": "Skipped because the forex system is disabled."
+        },
+        {
+          "phase": "careerPostSync",
+          "reason": "conditional",
+          "message": "Skipped by snapshot cadence."
+        },
+        {
+          "phase": "partyHistorySnapshot",
+          "reason": "conditional",
+          "message": "Skipped by snapshot cadence."
+        },
+        {
+          "phase": "researchTelemetry",
+          "reason": "conditional",
+          "message": "Skipped by snapshot cadence."
+        },
+        {
+          "phase": "resetMetricRefresh",
+          "reason": "featureDisabled",
+          "message": "Skipped because the reset metrics v2 gate is inactive."
+        }
+      ]
+    },
+    {
+      "turn": 13,
+      "outcome": "clean",
+      "warnings": [],
+      "failedPhases": [],
+      "completed": 180,
+      "skipped": [
+        {
+          "phase": "perpetualElections",
+          "reason": "conditional",
+          "message": "The US is absent from the native full-simulation registry."
+        },
+        {
+          "phase": "regionalBudgetProcessing",
+          "reason": "conditional",
+          "message": "skipped: regional budgets run every 4 turns"
+        },
+        {
+          "phase": "deRegionalBudgetProcessing",
+          "reason": "conditional",
+          "message": "skipped: regional budgets run every 4 turns"
+        },
+        {
+          "phase": "ruRegionalBudgetProcessing",
+          "reason": "conditional",
+          "message": "skipped: regional budgets run every 4 turns"
+        },
+        {
+          "phase": "fiscalYear",
+          "reason": "conditional",
+          "message": "Skipped because this turn is not a fiscal year boundary."
+        },
+        {
+          "phase": "stateOwnershipConcentration",
+          "reason": "conditional",
+          "message": "Skipped until the next 4-turn state ownership refresh."
+        },
+        {
+          "phase": "tradeGrowthMirror",
+          "reason": "featureDisabled",
+          "message": "Skipped because the forex system is disabled."
+        },
+        {
+          "phase": "forexTurn",
+          "reason": "featureDisabled",
+          "message": "Skipped because the forex system is disabled."
+        },
+        {
+          "phase": "careerPostSync",
+          "reason": "conditional",
+          "message": "Skipped by snapshot cadence."
+        },
+        {
+          "phase": "corpPortfolioSnapshot",
+          "reason": "conditional",
+          "message": "Skipped by snapshot cadence."
+        },
+        {
+          "phase": "investorRankingSnapshot",
+          "reason": "conditional",
+          "message": "Skipped by snapshot cadence."
+        },
+        {
+          "phase": "portfolioSnapshot",
+          "reason": "conditional",
+          "message": "Skipped by snapshot cadence."
+        },
+        {
+          "phase": "researchTelemetry",
+          "reason": "conditional",
+          "message": "Skipped by snapshot cadence."
+        },
+        {
+          "phase": "resetMetricRefresh",
+          "reason": "featureDisabled",
+          "message": "Skipped because the reset metrics v2 gate is inactive."
+        }
+      ]
+    }
+  ],
+  "integrity": [
+    {
+      "turn": 2,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "dataIntegrity": {
+        "lastCheckTurn": 2,
+        "checkCadenceTurns": 1,
+        "orphanedCandidates": 0,
+        "orphanedOfficials": 0,
+        "partiesWithoutMembers": 0,
+        "membersInDeletedParties": 0,
+        "electionsWithoutCandidates": 0,
+        "seatBackedSeatsWithoutOfficials": 0,
+        "issues": []
+      },
+      "byCountry": {
+        "TER": {
+          "players": 0,
+          "npps": 539,
+          "emptySeats": 0,
+          "parties": 6
+        }
+      }
+    },
+    {
+      "turn": 3,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "dataIntegrity": {
+        "lastCheckTurn": 3,
+        "checkCadenceTurns": 1,
+        "orphanedCandidates": 0,
+        "orphanedOfficials": 0,
+        "partiesWithoutMembers": 0,
+        "membersInDeletedParties": 0,
+        "electionsWithoutCandidates": 0,
+        "seatBackedSeatsWithoutOfficials": 0,
+        "issues": []
+      },
+      "byCountry": {
+        "TER": {
+          "players": 0,
+          "npps": 539,
+          "emptySeats": 0,
+          "parties": 6
+        }
+      }
+    },
+    {
+      "turn": 4,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "dataIntegrity": {
+        "lastCheckTurn": 4,
+        "checkCadenceTurns": 1,
+        "orphanedCandidates": 0,
+        "orphanedOfficials": 0,
+        "partiesWithoutMembers": 0,
+        "membersInDeletedParties": 0,
+        "electionsWithoutCandidates": 0,
+        "seatBackedSeatsWithoutOfficials": 0,
+        "issues": []
+      },
+      "byCountry": {
+        "TER": {
+          "players": 0,
+          "npps": 539,
+          "emptySeats": 0,
+          "parties": 6
+        }
+      }
+    },
+    {
+      "turn": 5,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "dataIntegrity": {
+        "lastCheckTurn": 5,
+        "checkCadenceTurns": 1,
+        "orphanedCandidates": 0,
+        "orphanedOfficials": 0,
+        "partiesWithoutMembers": 0,
+        "membersInDeletedParties": 0,
+        "electionsWithoutCandidates": 0,
+        "seatBackedSeatsWithoutOfficials": 0,
+        "issues": []
+      },
+      "byCountry": {
+        "TER": {
+          "players": 0,
+          "npps": 539,
+          "emptySeats": 0,
+          "parties": 6
+        }
+      }
+    },
+    {
+      "turn": 6,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "dataIntegrity": {
+        "lastCheckTurn": 6,
+        "checkCadenceTurns": 1,
+        "orphanedCandidates": 0,
+        "orphanedOfficials": 0,
+        "partiesWithoutMembers": 0,
+        "membersInDeletedParties": 0,
+        "electionsWithoutCandidates": 0,
+        "seatBackedSeatsWithoutOfficials": 0,
+        "issues": []
+      },
+      "byCountry": {
+        "TER": {
+          "players": 0,
+          "npps": 539,
+          "emptySeats": 0,
+          "parties": 6
+        }
+      }
+    },
+    {
+      "turn": 7,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "dataIntegrity": {
+        "lastCheckTurn": 7,
+        "checkCadenceTurns": 1,
+        "orphanedCandidates": 0,
+        "orphanedOfficials": 0,
+        "partiesWithoutMembers": 0,
+        "membersInDeletedParties": 0,
+        "electionsWithoutCandidates": 0,
+        "seatBackedSeatsWithoutOfficials": 0,
+        "issues": []
+      },
+      "byCountry": {
+        "TER": {
+          "players": 0,
+          "npps": 539,
+          "emptySeats": 0,
+          "parties": 6
+        }
+      }
+    },
+    {
+      "turn": 8,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "dataIntegrity": {
+        "lastCheckTurn": 8,
+        "checkCadenceTurns": 1,
+        "orphanedCandidates": 0,
+        "orphanedOfficials": 0,
+        "partiesWithoutMembers": 0,
+        "membersInDeletedParties": 0,
+        "electionsWithoutCandidates": 0,
+        "seatBackedSeatsWithoutOfficials": 0,
+        "issues": []
+      },
+      "byCountry": {
+        "TER": {
+          "players": 0,
+          "npps": 539,
+          "emptySeats": 0,
+          "parties": 6
+        }
+      }
+    },
+    {
+      "turn": 9,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "dataIntegrity": {
+        "lastCheckTurn": 9,
+        "checkCadenceTurns": 1,
+        "orphanedCandidates": 0,
+        "orphanedOfficials": 0,
+        "partiesWithoutMembers": 0,
+        "membersInDeletedParties": 0,
+        "electionsWithoutCandidates": 0,
+        "seatBackedSeatsWithoutOfficials": 0,
+        "issues": []
+      },
+      "byCountry": {
+        "TER": {
+          "players": 0,
+          "npps": 539,
+          "emptySeats": 0,
+          "parties": 6
+        }
+      }
+    },
+    {
+      "turn": 10,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "dataIntegrity": {
+        "lastCheckTurn": 10,
+        "checkCadenceTurns": 1,
+        "orphanedCandidates": 0,
+        "orphanedOfficials": 0,
+        "partiesWithoutMembers": 0,
+        "membersInDeletedParties": 0,
+        "electionsWithoutCandidates": 0,
+        "seatBackedSeatsWithoutOfficials": 0,
+        "issues": []
+      },
+      "byCountry": {
+        "TER": {
+          "players": 0,
+          "npps": 539,
+          "emptySeats": 0,
+          "parties": 6
+        }
+      }
+    },
+    {
+      "turn": 11,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "dataIntegrity": {
+        "lastCheckTurn": 11,
+        "checkCadenceTurns": 1,
+        "orphanedCandidates": 0,
+        "orphanedOfficials": 0,
+        "partiesWithoutMembers": 0,
+        "membersInDeletedParties": 0,
+        "electionsWithoutCandidates": 0,
+        "seatBackedSeatsWithoutOfficials": 0,
+        "issues": []
+      },
+      "byCountry": {
+        "TER": {
+          "players": 0,
+          "npps": 539,
+          "emptySeats": 0,
+          "parties": 6
+        }
+      }
+    },
+    {
+      "turn": 12,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "dataIntegrity": {
+        "lastCheckTurn": 12,
+        "checkCadenceTurns": 1,
+        "orphanedCandidates": 0,
+        "orphanedOfficials": 0,
+        "partiesWithoutMembers": 0,
+        "membersInDeletedParties": 0,
+        "electionsWithoutCandidates": 0,
+        "seatBackedSeatsWithoutOfficials": 0,
+        "issues": []
+      },
+      "byCountry": {
+        "TER": {
+          "players": 0,
+          "npps": 539,
+          "emptySeats": 0,
+          "parties": 6
+        }
+      }
+    },
+    {
+      "turn": 13,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "dataIntegrity": {
+        "lastCheckTurn": 13,
+        "checkCadenceTurns": 1,
+        "orphanedCandidates": 0,
+        "orphanedOfficials": 0,
+        "partiesWithoutMembers": 0,
+        "membersInDeletedParties": 0,
+        "electionsWithoutCandidates": 0,
+        "seatBackedSeatsWithoutOfficials": 0,
+        "issues": []
+      },
+      "byCountry": {
+        "TER": {
+          "players": 0,
+          "npps": 539,
+          "emptySeats": 0,
+          "parties": 6
+        }
+      }
+    }
+  ],
+  "deferred": {
+    "firstBatch": {
+      "completed": 66,
+      "failed": 0,
+      "lastFailedLabel": null
+    },
+    "secondBatch": {
+      "completed": 95,
+      "failed": 0,
+      "lastFailedLabel": null
+    },
+    "pending": 0,
+    "scansRunning": false
+  },
+  "foreignRows": {
+    "states": 0,
+    "centralBanks": 0,
+    "federalBudget": 0,
+    "exchangeRates": 0,
+    "regionalBudgets": 0,
+    "elections": 0,
+    "npps": 0,
+    "corporations": 0,
+    "corporateSectors": 0,
+    "energyPlants": 0,
+    "infraProjects": 0,
+    "stateResourceCapacity": 0,
+    "governmentFormations": 0,
+    "parliamentaryGovernments": 0
+  },
+  "preservedCheckpoints": [
+    {
+      "database": "lorsain-2-dev-terena-opening-20261216-b1",
+      "turn": 1,
+      "paused": true,
+      "characters": 0,
+      "turnLogs": 0
+    },
+    {
+      "database": "lorsain-2-vacant-rc-20261214",
+      "turn": 15,
+      "paused": true,
+      "characters": 1,
+      "turnLogs": 14
+    }
+  ],
+  "openingFiscal": {
+    "revenue": 1101600000000,
+    "expenditure": 1198800000000,
+    "deficit": 97200000000,
+    "debt": 2106000000000,
+    "treasury": 50000000000,
+    "m2": 3658273850000
+  },
+  "closingFiscal": {
+    "debt": 2077209939000,
+    "outstandingSovereignPrincipal": 2077209939000,
+    "totalBondRecords": 70,
+    "maturedSovereignRecords": 5,
+    "treasury": 4284972325.22972
+  },
+  "fiscalTransactions": [
+    {
+      "_id": "gov_bond_issuance",
+      "nativeAmount": 15768903000,
+      "records": 3
+    },
+    {
+      "_id": "gov_bond_maturity_payment",
+      "nativeAmount": -44558964000,
+      "records": 5
+    },
+    {
+      "_id": "gov_tax_revenue",
+      "nativeAmount": 74494,
+      "records": 11
+    }
+  ],
+  "conservedHouseholdTransfers": [
+    {
+      "turn": 10,
+      "debitLocal": 1916352.8,
+      "creditLocal": 1916352.7999999998,
+      "allLegsAcknowledged": true
+    },
+    {
+      "turn": 11,
+      "debitLocal": 1912561.79,
+      "creditLocal": 1912561.7899999998,
+      "allLegsAcknowledged": true
+    },
+    {
+      "turn": 12,
+      "debitLocal": 1916200.17,
+      "creditLocal": 1916200.1699999997,
+      "allLegsAcknowledged": true
+    },
+    {
+      "turn": 13,
+      "debitLocal": 1917210.17,
+      "creditLocal": 1917210.1699999997,
+      "allLegsAcknowledged": true
+    },
+    {
+      "turn": 2,
+      "debitLocal": 6003476.37,
+      "creditLocal": 6003476.369999997,
+      "allLegsAcknowledged": true
+    },
+    {
+      "turn": 3,
+      "debitLocal": 6006420.98,
+      "creditLocal": 6006420.98,
+      "allLegsAcknowledged": true
+    },
+    {
+      "turn": 4,
+      "debitLocal": 6009616.9,
+      "creditLocal": 6009616.899999999,
+      "allLegsAcknowledged": true
+    },
+    {
+      "turn": 5,
+      "debitLocal": 736838.43,
+      "creditLocal": 736838.4299999999,
+      "allLegsAcknowledged": true
+    },
+    {
+      "turn": 6,
+      "debitLocal": 2278213.57,
+      "creditLocal": 2278213.57,
+      "allLegsAcknowledged": true
+    },
+    {
+      "turn": 7,
+      "debitLocal": 1787441.52,
+      "creditLocal": 1787441.5199999998,
+      "allLegsAcknowledged": true
+    },
+    {
+      "turn": 8,
+      "debitLocal": 1946718.17,
+      "creditLocal": 1946718.1700000002,
+      "allLegsAcknowledged": true
+    },
+    {
+      "turn": 9,
+      "debitLocal": 1898268.97,
+      "creditLocal": 1898268.97,
+      "allLegsAcknowledged": true
+    }
+  ],
+  "nativeMintKinds": [
+    {
+      "_id": "producer_household_new_income",
+      "nativeAmount": 66513.15087755263,
+      "legs": 252
+    },
+    {
+      "_id": "producer_background_funding",
+      "nativeAmount": 2.4486576787163914,
+      "legs": 12
+    },
+    {
+      "_id": "producer_public_funding",
+      "nativeAmount": 18297481.03448276,
+      "legs": 12
+    },
+    {
+      "_id": "producer_household_transfer",
+      "nativeAmount": 8974241.379310345,
+      "legs": 252
+    },
+    {
+      "_id": "producer_investment_funding",
+      "nativeAmount": 1719506.2842907715,
+      "legs": 6
+    }
+  ],
+  "infrastructure": {
+    "resourceRows": 21,
+    "energyPlants": 9,
+    "operationalTransport": 3,
+    "unmatchedEnergyRegions": 0,
+    "unmatchedTransportRegions": 0,
+    "transportEffectReceipts": 12,
+    "transportEffectTurns": [10, 11, 12, 13, 2, 3, 4, 5, 6, 7, 8, 9],
+    "contract": "Native public fleets drive regional energy metrics and budget-envelope effects; operational transport runs standing effects through idempotent native receipts. Resource capacities remain ceilings, not inventory. Electricity network mode remains native shadow; this does not certify a physical national dispatch market."
+  },
+  "verification": {
+    "architecture": "316/316 passed",
+    "typecheck": "all five partitions passed",
+    "format": "passed",
+    "lint": "passed with existing warnings after explicit-preset fixture correction",
+    "broadVerify": "unit stage interrupted after observed failures and repeated refused localhost:3000 requests; no complete unit-suite pass",
+    "observedFailingFiles": [
+      "src/lib/countries/clientSafeLeafModules.test.ts",
+      "src/lib/constants/alignmentRoster.test.ts",
+      "src/lib/__tests__/phase3-integration.test.ts",
+      "src/lib/constants/countryClientConfig.test.ts",
+      "src/lib/maps/historicalGeometry.test.ts",
+      "src/lib/elections/officeResolution.test.ts",
+      "src/lib/seeds/reference/ordersOfBattle.test.ts",
+      "src/lib/constants/cabinetEnergy.test.ts",
+      "src/lib/marketing/publicCopy.test.ts",
+      "src/lib/elections/rules/executiveSuccession.test.ts",
+      "src/app/flatButtons.test.ts",
+      "src/lib/countries/noClientBarrelImport.test.ts",
+      "src/app/focusVisibility.test.ts",
+      "src/lib/constants/executiveSurface.test.ts",
+      "src/lib/constants/executiveSeals.test.ts",
+      "src/lib/utils/office-verify.test.ts",
+      "scripts/countries/verify-country-runtime.test.ts",
+      "src/lib/demographics/substrateCoverage.test.ts",
+      "scripts/ci/typecheckPartition.test.ts",
+      "src/app/api/cron/turn/fullTurnFlow.integration.test.ts",
+      "src/lib/turn/corporation/__fixtures__/productionTurn.golden.test.ts"
+    ],
+    "correctedAfterBroadAttempt": {
+      "file": "src/app/api/cron/turn/fullTurnFlow.integration.test.ts",
+      "result": "17/17 passed with native era absence fixture"
+    },
+    "build": "bounded retained-allocation sample only; production build remains unqualified",
+    "energyTransportMoneyRules": "32 passed across three files; one Mongo-only case skipped in this run, then executed separately",
+    "realMongoDefenseCAS": "1/1 passed on a fresh isolated fixture; concurrent settlement has one winner and no double treasury debit"
+  },
+  "remaining": {
+    "futureInstitutionalEvents": [
+      "incompatible-duty suspension and restoration",
+      "general succession and civil-day special remainder elections",
+      "nomination and Assembly lifecycle and June assumption",
+      "constitutional amendment, provincial authority, censure, courts and recall"
+    ],
+    "fiscal": [
+      "ministry-level appropriations and legally limited essential continuation beyond native opening supply",
+      "investigate the observed sovereign maturity and rollover liquidity draw before any longer run"
+    ],
+    "admission": [
+      "autonomous readiness remains closed",
+      "ordinary character and party workflow not accepted"
+    ],
+    "release": [
+      "broad unit failures",
+      "production build and production-server memory",
+      "complete Windows owned-process lifecycle"
+    ]
+  },
+  "admissionProof": {
+    "database": "lorsain-2-dev-terena-processing-20261217-a9",
+    "ordinaryRefused": true,
+    "staleTurnRefused": true,
+    "wrongTargetRefused": true,
+    "lockAcquisitions": 0,
+    "gameStateUnchanged": true,
+    "turn": 13,
+    "paused": true
+  },
+  "nativeAdmissionReadiness": {
+    "autonomous": "blocked",
+    "player": "blocked",
+    "playerBlockers": [
+      {
+        "capabilityId": "fullAutonomousTier",
+        "label": "Full-autonomous simulation tier",
+        "evidence": "Unqualified development world: Native isolated development initialization is separate from shipping and processing qualification. Constitutional nomination, Assembly transition and civil-day succession hosts are incomplete. Ministry appropriations and essential continuing supply are not integrated. Native standing infrastructure effects do not qualify a physical national dispatch market. Only bounded isolated opening turns are qualified; autonomous institutional processing remains closed. Ordinary character admission and persistent player gameplay are not demonstrated."
+      },
+      {
+        "capabilityId": "adminDiagnostics",
+        "label": "Admin readiness diagnostics registered",
+        "evidence": "No COUNTRY_READINESS_EXPECTATIONS entry."
+      }
+    ]
+  }
+}

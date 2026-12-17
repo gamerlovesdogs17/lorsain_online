@@ -1,6 +1,26 @@
 # Lorsain 2.0 implementation handoff
 
-## Current checkpoint: native isolated development initialization
+## Current checkpoint: complete native opening turns
+
+The first complete native Terena turn and twelve-turn bounded processing milestone are achieved. Source revision `4f587651887dfebddc22a1f6bb1c2957d6174025` ran the ordinary native host on `lorsain-2-dev-terena-processing-20261217-a9`: **T1 to T13, January 1 to April 1, 2028**, without resetting between successful turns or manually replenishing cash/resources. All twelve turns have passing native integrity, zero phase warnings, completed post-lock reporting and completed deferred work. The target is paused. See [executed MongoDB evidence](evidence/terena-native-opening-turns-20261217.json).
+
+The original `lorsain-2-dev-terena-opening-20261216-b1` remains paused at T1 with zero processed turns. The retained `lorsain-2-vacant-rc-20261214` remains paused at T15. Neither checkpoint was reset, advanced or substituted with a mutated fixture. No production database, deployment, migration or master promotion was used.
+
+Native dispatch now checks the registered full-simulation roster before US perpetual elections and lazily resolves foreign election anchors only for countries that use them. Historical fallback paths retain their schedules. Succession distinguishes a held executive with no event from an actual unsupported vacancy; an unsupported vacancy stops the host. Integrity matches Assembly mandates to stored constituencies and reports the actual processing roster. Additional runtime fixes prevent suppression metadata from creating an unfunded partial defense account, omit only unrepresentable cancellation dust through one shared producer/ledger rule, and honor the native corporate-strategy off flag for extraction autopilot. No phase registry or simulation engine was replaced.
+
+This qualifies the existing host's bounded opening contract, not general autonomous readiness, ordinary admission or release. Optional institutional autonomy, turnover, corporate strategy and private banking remain closed. Native opening supply covers the existing budget before its fiscal boundary; this is not a new ministry appropriation, enacted law, or unrestricted continuing-supply power. Future constitutional events and post-opening supply remain fail-closed.
+
+Opening fiscal stocks remain 1.1016tn revenue, 1.1988tn expenditure, 97.2bn deficit, 2.106tn debt and 50bn treasury, all TRN. Opening M2 is 3,658,273,850,000 TRN. At T13 native M2 is 3,612,464,737,623.494 TRN, household liquid cash 17,703,275.489 TRN and treasury 4,284,972,325.230 TRN. Outstanding sovereign principal, independently summed from native claims, equals the budget's 2,077,209,939,000 TRN. The twelve-period financial trail records 44,558,964,000 TRN in maturity payments and 15,768,903,000 TRN in issuance cash. This liquidity draw needs investigation before any longer run; a passing integrity grade is not a solvency guarantee.
+
+Resume only from the new processing target after reviewing its low treasury and remaining contracts. The qualification deliberately ends at T13; it refuses longer processing, player characters, unsupported pending institutional work and unhealthy preceding turns. Do not reopen the clean opening target for experiments.
+
+Current all-five-partition typecheck and **316/316 architecture contracts** pass. Formatting passes without changing canonical source bytes: eleven exact archival paths have hash guards and narrow formatter exclusions; the existing economy/voter provenance guards and terminology baseline remain intact. Broad verification now passes lint (zero errors, existing warnings), formatting, typecheck and architecture, then encounters unit failures. Its long unit stage was interrupted after observed failures and repeated refused localhost:3000 requests. The evidence lists 21 observed failing files; the fallback full-turn fixture was subsequently corrected to model native era absence and passes 17/17. No complete broad-unit or production-build pass is claimed.
+
+Next work: ministry appropriations/essential continuation and incompatible-duty/general succession, followed by broader institutional and physical infrastructure contracts. Keep issue #3 partial. The authoritative stage matrix is in [MASTER_PLAN.md](MASTER_PLAN.md).
+
+---
+
+## Historical checkpoint: native isolated development initialization
 
 Published native initialization: `a019e7efd71d2f6ff9d618d1b1c79c32ca63fcaf`, independently verified through Git and the GitHub ref API. The publication worktree also passed 205 focused tests and all five typecheck partitions. A Git-tracked-source audit exposed a non-voter `economicArchetype` manifest-key false positive that the historical checkout had missed. The counter now recognizes exact native market/planned property assignments through the TypeScript AST; comments, escaped keys and voter terminology remain checked. No baseline was raised and no canonical source bytes changed. The complete architecture rerun passed 305/305; the tightened counter also passed its 10-test suite. Full formatting/lint/test/build release acceptance remains incomplete. Issue #3 is open with `status: partial` and an executed-evidence update.
 

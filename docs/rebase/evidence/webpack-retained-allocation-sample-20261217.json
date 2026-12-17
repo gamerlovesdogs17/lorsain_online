@@ -1,0 +1,299 @@
+{
+  "completedBuild": false,
+  "sourceRevision": "4f5876518",
+  "samples": [
+    {
+      "seconds": 5,
+      "usedSize": 1594883624,
+      "totalSize": 1703878656,
+      "embedderHeapUsedSize": 64,
+      "backingStorageSize": 5261945
+    },
+    {
+      "seconds": 10,
+      "usedSize": 2290460528,
+      "totalSize": 2623479808,
+      "embedderHeapUsedSize": 128,
+      "backingStorageSize": 5292312
+    },
+    {
+      "seconds": 15,
+      "usedSize": 1868255784,
+      "totalSize": 2285338624,
+      "embedderHeapUsedSize": 128,
+      "backingStorageSize": 39631396
+    },
+    {
+      "seconds": 20,
+      "usedSize": 2419538232,
+      "totalSize": 2537185280,
+      "embedderHeapUsedSize": 129096,
+      "backingStorageSize": 45008661
+    },
+    {
+      "seconds": 25,
+      "usedSize": 2908690736,
+      "totalSize": 3023372288,
+      "embedderHeapUsedSize": 386904,
+      "backingStorageSize": 49945041
+    },
+    {
+      "seconds": 30,
+      "usedSize": 2981726792,
+      "totalSize": 3074478080,
+      "embedderHeapUsedSize": 256,
+      "backingStorageSize": 39549491
+    },
+    {
+      "seconds": 35,
+      "usedSize": 2929082544,
+      "totalSize": 3510108160,
+      "embedderHeapUsedSize": 256,
+      "backingStorageSize": 44929829
+    },
+    {
+      "seconds": 40,
+      "usedSize": 3348168552,
+      "totalSize": 3512672256,
+      "embedderHeapUsedSize": 256,
+      "backingStorageSize": 46185395
+    },
+    {
+      "seconds": 45,
+      "usedSize": 3397833816,
+      "totalSize": 3706785792,
+      "embedderHeapUsedSize": 256,
+      "backingStorageSize": 46628812
+    },
+    {
+      "seconds": 50,
+      "usedSize": 3561167752,
+      "totalSize": 3876118528,
+      "embedderHeapUsedSize": 256,
+      "backingStorageSize": 48749591
+    },
+    {
+      "seconds": 55,
+      "usedSize": 3799785272,
+      "totalSize": 3964588032,
+      "embedderHeapUsedSize": 256,
+      "backingStorageSize": 47348016
+    }
+  ],
+  "largestRetainedAllocationFrames": [
+    {
+      "frame": "get ",
+      "bytes": 1001781680
+    },
+    {
+      "frame": " ",
+      "bytes": 845592256
+    },
+    {
+      "frame": "set ",
+      "bytes": 413100120
+    },
+    {
+      "frame": "test ",
+      "bytes": 227146896
+    },
+    {
+      "frame": "endsWith ",
+      "bytes": 221915856
+    },
+    {
+      "frame": " node_modules/next/dist/compiled/webpack/bundle5.js",
+      "bytes": 107001576
+    },
+    {
+      "frame": "Set ",
+      "bytes": 89031976
+    },
+    {
+      "frame": "(V8 API) ",
+      "bytes": 78805464
+    },
+    {
+      "frame": "add ",
+      "bytes": 72984064
+    },
+    {
+      "frame": "expandNextJsTemplate node_modules/next/dist/build/swc/index.js",
+      "bytes": 69318728
+    },
+    {
+      "frame": "parse node_modules/next/dist/build/swc/index.js",
+      "bytes": 35789136
+    },
+    {
+      "frame": "Map ",
+      "bytes": 31212512
+    },
+    {
+      "frame": "isSubPath node_modules/next/dist/compiled/webpack/bundle5.js",
+      "bytes": 26632008
+    },
+    {
+      "frame": "readFileSync node:fs",
+      "bytes": 24314864
+    },
+    {
+      "frame": "checkDependencies node_modules/next/dist/compiled/webpack/bundle5.js",
+      "bytes": 23867080
+    },
+    {
+      "frame": "HarmonyImportSpecifierDependency node_modules/next/dist/compiled/webpack/bundle5.js",
+      "bytes": 18507264
+    },
+    {
+      "frame": "slice ",
+      "bytes": 17626288
+    },
+    {
+      "frame": "setResolvedModule node_modules/next/dist/compiled/webpack/bundle5.js",
+      "bytes": 16002272
+    },
+    {
+      "frame": "stringifyLoadersAndResource node_modules/next/dist/compiled/webpack/bundle5.js",
+      "bytes": 13895872
+    },
+    {
+      "frame": "normalize node:path",
+      "bytes": 13895848
+    },
+    {
+      "frame": "createSnapshot node_modules/next/dist/compiled/webpack/bundle5.js",
+      "bytes": 12984640
+    },
+    {
+      "frame": "processCacheResult node_modules/next/dist/compiled/webpack/bundle5.js",
+      "bytes": 12847584
+    },
+    {
+      "frame": "NormalModule node_modules/next/dist/compiled/webpack/bundle5.js",
+      "bytes": 12728336
+    },
+    {
+      "frame": "getCondition node_modules/next/dist/compiled/webpack/bundle5.js",
+      "bytes": 11275512
+    },
+    {
+      "frame": "Module node_modules/next/dist/compiled/webpack/bundle5.js",
+      "bytes": 10503616
+    }
+  ],
+  "note": "Retained allocation sample; stopped at memory bound during compilation. No successful production build. Inspector targeted only the freshly spawned diagnostic child.",
+  "largestRetainedAllocationStacks": [
+    {
+      "bytes": 281324520,
+      "stack": [
+        "anonymous node_modules/next/dist/compiled/webpack/bundle5.js:1",
+        "doResolve node_modules/next/dist/compiled/webpack/bundle5.js:1",
+        "anonymous :1",
+        "anonymous node_modules/next/dist/build/webpack/plugins/jsconfig-paths-plugin.js:159",
+        "forEachBail node_modules/next/dist/build/webpack/plugins/jsconfig-paths-plugin.js:131",
+        "doResolve node_modules/next/dist/compiled/webpack/bundle5.js:1",
+        "anonymous :1",
+        "anonymous node_modules/next/dist/compiled/webpack/bundle5.js:29",
+        "anonymous :1"
+      ]
+    },
+    {
+      "bytes": 179974368,
+      "stack": [
+        "anonymous node_modules/next/dist/build/webpack-config.js:803",
+        "anonymous node_modules/next/dist/compiled/webpack/bundle5.js:29",
+        "resolve node_modules/next/dist/compiled/webpack/bundle5.js:1",
+        "doResolve node_modules/next/dist/compiled/webpack/bundle5.js:1",
+        "anonymous :1",
+        "anonymous node_modules/next/dist/compiled/webpack/bundle5.js:29",
+        "get node_modules/next/dist/compiled/webpack/bundle5.js:29",
+        "anonymous :1",
+        "get :0"
+      ]
+    },
+    {
+      "bytes": 175470256,
+      "stack": [
+        "anonymous node_modules/next/dist/compiled/webpack/bundle5.js:1",
+        "anonymous node_modules/next/dist/compiled/webpack/bundle5.js:1",
+        "doResolve node_modules/next/dist/compiled/webpack/bundle5.js:1",
+        "anonymous :1",
+        "anonymous node_modules/next/dist/build/webpack/plugins/jsconfig-paths-plugin.js:159",
+        "doResolve node_modules/next/dist/compiled/webpack/bundle5.js:1",
+        "anonymous :1",
+        "anonymous node_modules/next/dist/compiled/webpack/bundle5.js:29",
+        "anonymous :1"
+      ]
+    },
+    {
+      "bytes": 167720872,
+      "stack": [
+        "anonymous node_modules/next/dist/build/webpack-config.js:803",
+        "anonymous node_modules/next/dist/compiled/webpack/bundle5.js:29",
+        "resolve node_modules/next/dist/compiled/webpack/bundle5.js:1",
+        "doResolve node_modules/next/dist/compiled/webpack/bundle5.js:1",
+        "anonymous :1",
+        "anonymous node_modules/next/dist/compiled/webpack/bundle5.js:29",
+        "get node_modules/next/dist/compiled/webpack/bundle5.js:29",
+        "anonymous :1",
+        "get :0"
+      ]
+    },
+    {
+      "bytes": 155638360,
+      "stack": [
+        "processImmediate node:internal/timers:456",
+        "_ensureProcessing node_modules/next/dist/compiled/webpack/bundle5.js:29",
+        "anonymous :1",
+        "anonymous node_modules/next/dist/compiled/webpack/bundle5.js:29",
+        "_buildModule node_modules/next/dist/compiled/webpack/bundle5.js:29",
+        "needBuild node_modules/next/dist/compiled/webpack/bundle5.js:29",
+        "anonymous node_modules/next/dist/compiled/webpack/bundle5.js:29",
+        "anonymous node_modules/next/dist/build/webpack/plugins/profiling-plugin.js:130",
+        "endsWith :0"
+      ]
+    },
+    {
+      "bytes": 145304152,
+      "stack": [
+        "(root) :0",
+        "processImmediate node:internal/timers:456",
+        "_ensureProcessing node_modules/next/dist/compiled/webpack/bundle5.js:29",
+        "_startProcessing node_modules/next/dist/compiled/webpack/bundle5.js:29",
+        "anonymous :1",
+        "anonymous node_modules/next/dist/compiled/webpack/bundle5.js:29",
+        "_addModule node_modules/next/dist/compiled/webpack/bundle5.js:29",
+        "get :0"
+      ]
+    },
+    {
+      "bytes": 134223896,
+      "stack": [
+        "anonymous node_modules/next/dist/compiled/webpack/bundle5.js:29",
+        "handleParseResult node_modules/next/dist/compiled/webpack/bundle5.js:29",
+        "handleBuildDone node_modules/next/dist/compiled/webpack/bundle5.js:29",
+        "createSnapshot node_modules/next/dist/compiled/webpack/bundle5.js:29",
+        "jobDone node_modules/next/dist/compiled/webpack/bundle5.js:29",
+        "anonymous node_modules/next/dist/compiled/webpack/bundle5.js:29",
+        "anonymous node_modules/next/dist/compiled/webpack/bundle5.js:29",
+        "anonymous :1",
+        "set :0"
+      ]
+    },
+    {
+      "bytes": 106037560,
+      "stack": [
+        "anonymous node_modules/next/dist/compiled/webpack/bundle5.js:1",
+        "doResolve node_modules/next/dist/compiled/webpack/bundle5.js:1",
+        "anonymous :1",
+        "anonymous node_modules/next/dist/build/webpack/plugins/jsconfig-paths-plugin.js:159",
+        "forEachBail node_modules/next/dist/build/webpack/plugins/jsconfig-paths-plugin.js:131",
+        "doResolve node_modules/next/dist/compiled/webpack/bundle5.js:1",
+        "anonymous :1",
+        "anonymous node_modules/next/dist/compiled/webpack/bundle5.js:29",
+        "anonymous :1"
+      ]
+    }
+  ]
+}
