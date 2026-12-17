@@ -17,7 +17,7 @@ import { terenaOpeningLabour } from "../../src/lib/countries/ter/rules/labour";
 import { terenaOpeningRegions } from "../../src/lib/countries/ter/openingRegions";
 import snapshot from "../../src/lib/countries/ter/data/terena_provisional_economy_2028.json";
 
-function fixture(preset = "2028-default", currentTurn = 0) {
+function fixture(preset: string, currentTurn = 0) {
   const db = createInMemoryDb();
   db.seed("gameState", [{ _id: "current", preset, currentTurn, isActive: false }]);
   return db;
@@ -58,7 +58,7 @@ test("country region provider supplies heterogeneous native GDP and preserved po
 });
 
 test("native labor persistence refuses to manufacture missing census baselines", async () => {
-  const db = fixture();
+  const db = fixture("2028-default");
   const result = await seedTerenaLabour(db as unknown as Db);
   assert.equal(result.initialized, 0);
   assert.equal(result.missingBaselineIds.length, 21);
@@ -66,7 +66,7 @@ test("native labor persistence refuses to manufacture missing census baselines",
 });
 
 test("native labor writes reconcile, are retry-safe and retain fixture metric categories", async () => {
-  const db = fixture();
+  const db = fixture("2028-default");
   db.seed(
     "macroMetrics",
     snapshot.provinces.map((row) => ({
@@ -130,7 +130,7 @@ test("economic host rejects progressed or occupied worlds before any financial w
     );
     assert.equal(await db.collection("federalBudget").countDocuments(), 0);
   }
-  const occupied = fixture();
+  const occupied = fixture("2028-default");
   occupied.seed("characters", [{ _id: "player" }]);
   await assert.rejects(
     seedTerenaEconomy(occupied as unknown as Db, new Date("2028-01-01")),
