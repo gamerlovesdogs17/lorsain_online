@@ -15,3 +15,16 @@ src/data/
 docs/design-handoffs/
 src/lib/turn/npp/__fixtures__/strategyCadence.golden.json
 rust/producer-market-wasm/pkg/
+
+# Original canonical sources. Exact bytes are checked by canonicalSourceFormatting.test.ts.
+src/lib/countries/ter/data/terena_constituencies.geojson
+src/lib/countries/ter/data/terena_constitution.json
+src/lib/countries/ter/data/terena_economy_2028.json
+src/lib/countries/ter/data/terena_election_assembly_2026.json
+src/lib/countries/ter/data/terena_electoral_counting.json
+src/lib/countries/ter/data/terena_nomination_rules.json
+src/lib/countries/ter/data/terena_offices.json
+src/lib/countries/ter/data/terena_organizations.json
+src/lib/countries/ter/data/terena_pollsters.json
+src/lib/countries/ter/data/terena_provinces.geojson
+src/lib/countries/ter/data/terena_starting_figures.json

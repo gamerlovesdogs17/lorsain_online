@@ -12,20 +12,20 @@ Run unmodified upstream AHD locally before Terena adaptations (Milestone R1).
 
 ## Status
 
-| Step | Status |
-| --- | --- |
-| Source on `rebase/ahd-integration` | **Done** |
-| `upstream/ahd-original` pushed | **Done** |
-| Local MongoDB | **Done** — single-node replica set on `127.0.0.1:27018` (`rs0`) |
-| `npm ci` | **Done** (`HUSKY=0` / `--ignore-scripts` then manual patches; husky fails on Windows PATH) |
-| `bootstrap:full` historical | **Aborted** — ~40m with near-zero CPU after partial seed; abandoned |
+| Step                                                 | Status                                                                                        |
+| ---------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Source on `rebase/ahd-integration`                   | **Done**                                                                                      |
+| `upstream/ahd-original` pushed                       | **Done**                                                                                      |
+| Local MongoDB                                        | **Done** — single-node replica set on `127.0.0.1:27018` (`rs0`)                               |
+| `npm ci`                                             | **Done** (`HUSKY=0` / `--ignore-scripts` then manual patches; husky fails on Windows PATH)    |
+| `bootstrap:full` historical                          | **Aborted** — ~40m with near-zero CPU after partial seed; abandoned                           |
 | `bootstrap:full --mode=vacant --preset=2027-default` | **Used** — ~402 collections; parties/seats/corps/npps present; Discord chart spam killed late |
-| Default `2019-default` preset | Upstream seed-contract failure — use `2027-default` |
-| Standalone mongod (no replSet) | Rejected transactions — replica set required |
-| `npm run dev` | **Done** — Next ready on `http://127.0.0.1:3000` (homepage 200, title “A House Divided”) |
-| Screenshots | **Done** — `docs/rebase/evidence/ahd-baseline/` |
-| Register smoke | **Done** — `POST /api/auth/register` → **201** (`Account created successfully`) |
-| Upstream test/build record | Pending (not blocking R2 start) |
+| Default `2019-default` preset                        | Upstream seed-contract failure — use `2027-default`                                           |
+| Standalone mongod (no replSet)                       | Rejected transactions — replica set required                                                  |
+| `npm run dev`                                        | **Done** — Next ready on `http://127.0.0.1:3000` (homepage 200, title “A House Divided”)      |
+| Screenshots                                          | **Done** — `docs/rebase/evidence/ahd-baseline/`                                               |
+| Register smoke                                       | **Done** — `POST /api/auth/register` → **201** (`Account created successfully`)               |
+| Upstream test/build record                           | Pending (not blocking R2 start)                                                               |
 
 ## Evidence
 
@@ -33,15 +33,15 @@ Run unmodified upstream AHD locally before Terena adaptations (Milestone R1).
 
 Captured with `node scripts/rebase/capture-ahd-baseline.mjs` (Playwright Chromium):
 
-| File | Route |
-| --- | --- |
-| `01-landing.png` | `/` |
-| `01-landing-mobile.png` | `/` @ 390×844 |
-| `02-login.png` | `/login` |
-| `03-register.png` | `/register` |
-| `04-contests.png` | `/contests` |
-| `05-changelog.png` | `/changelog` |
-| `MANIFEST.md` | capture metadata |
+| File                    | Route            |
+| ----------------------- | ---------------- |
+| `01-landing.png`        | `/`              |
+| `01-landing-mobile.png` | `/` @ 390×844    |
+| `02-login.png`          | `/login`         |
+| `03-register.png`       | `/register`      |
+| `04-contests.png`       | `/contests`      |
+| `05-changelog.png`      | `/changelog`     |
+| `MANIFEST.md`           | capture metadata |
 
 ### Register smoke
 
@@ -54,12 +54,12 @@ Body: email/username/password + `ageConfirmed`/`termsAccepted` true. No admin ke
 
 ### Local stack
 
-| Component | Value |
-| --- | --- |
-| Mongo | `mongodb://127.0.0.1:27018/?replicaSet=rs0` |
-| DB name | `lorsain-2-vacant` |
-| Preset | `2027-default` / vacant |
-| App | `http://127.0.0.1:3000` |
+| Component | Value                                       |
+| --------- | ------------------------------------------- |
+| Mongo     | `mongodb://127.0.0.1:27018/?replicaSet=rs0` |
+| DB name   | `lorsain-2-vacant`                          |
+| Preset    | `2027-default` / vacant                     |
+| App       | `http://127.0.0.1:3000`                     |
 
 Exact startup steps: `LOCAL_STARTUP_GUIDE.md`.
 

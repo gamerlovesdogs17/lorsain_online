@@ -1,0 +1,13 @@
+{
+  "src/lib/countries/ter/data/terena_constituencies.geojson": "b5224611b86022ab48e0869a1b40fef69f766f66f558fda0e05e4d0849a49d4b",
+  "src/lib/countries/ter/data/terena_constitution.json": "b43793640aab5444550ed4e475c8fd4c41f016f8d6b8500f97a6b54e575511ce",
+  "src/lib/countries/ter/data/terena_economy_2028.json": "1c4bf06597576c50bc856cafa7ba25ac1e5076d07f8093f1e1736b2d1c553cb3",
+  "src/lib/countries/ter/data/terena_election_assembly_2026.json": "bbbc59a85a4523fb2bc79802fa29a444343e3205bb5ca7eb0fa1c1045d802a9f",
+  "src/lib/countries/ter/data/terena_electoral_counting.json": "b4d28221c830a2d39451d5f6f2a7a65e359da6da122a83db98d4b62d5533b57c",
+  "src/lib/countries/ter/data/terena_nomination_rules.json": "cabf6abbb1ec522c4bfda345f009ce78163fec4b8ce95b0ce0b1ef006ecfc134",
+  "src/lib/countries/ter/data/terena_offices.json": "cab1532a479e1890e8d243f6b71be07f23983afadc26b6caaa4caf939cb989e4",
+  "src/lib/countries/ter/data/terena_organizations.json": "617ec6cc10f71fe2dd28bb91b5ed4751fab7d666c87a535cd0c22d3dea9d0737",
+  "src/lib/countries/ter/data/terena_pollsters.json": "0c02fc1fd3f26442f6fe1a3174a9938564ca90a11fe6bdf50240b8798fa5a0af",
+  "src/lib/countries/ter/data/terena_provinces.geojson": "68191c0d0369f7e43f7b51a5680df593d20accd04fd2177a8004deceb4b1bc21",
+  "src/lib/countries/ter/data/terena_starting_figures.json": "8cae84961c0faf681e80c008b23302f0064df743614c98c9912e34c463f7a023"
+}

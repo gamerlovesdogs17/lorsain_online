@@ -2,12 +2,12 @@
 
 ## Repository-side
 
-| Control | Status |
-| --- | --- |
-| V1 `render.yaml` `autoDeployTrigger` | **off** (archived V1 tree) |
-| Active branch for 2.0 work | `rebase/ahd-integration` (not `master`) |
-| Master promotion | **Blocked** until stakeholder confirms Render isolation |
-| MongoDB target | Local / isolated only — never V1 Postgres production |
+| Control                              | Status                                                  |
+| ------------------------------------ | ------------------------------------------------------- |
+| V1 `render.yaml` `autoDeployTrigger` | **off** (archived V1 tree)                              |
+| Active branch for 2.0 work           | `rebase/ahd-integration` (not `master`)                 |
+| Master promotion                     | **Blocked** until stakeholder confirms Render isolation |
+| MongoDB target                       | Local / isolated only — never V1 Postgres production    |
 
 ## Upstream AHD workflows
 

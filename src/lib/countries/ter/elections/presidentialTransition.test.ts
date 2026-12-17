@@ -199,16 +199,14 @@ describe("native Terena presidential certification and assumption", () => {
         $unset: { nppId: "" },
       }
     );
-    await f.db
-      .collection("characters")
-      .insertOne({
-        _id: winner.nppId,
-        countryId: "TER",
-        name: winner.name,
-        party: "independent",
-        currentOffice: null,
-        careerHistory: [],
-      });
+    await f.db.collection("characters").insertOne({
+      _id: winner.nppId,
+      countryId: "TER",
+      name: winner.name,
+      party: "independent",
+      currentOffice: null,
+      careerHistory: [],
+    });
     await f.db
       .collection("gameState")
       .updateOne({ _id: "current" as never }, { $set: { currentTurn: 49 } });

@@ -46,7 +46,7 @@ await mobile.close();
 
 fs.writeFileSync(
   path.join(OUT, "MANIFEST.md"),
-  `# AHD baseline screenshots\n\n- Git: \`${rev}\`\n- Base: ${BASE}\n- Preset DB: lorsain-2-vacant / 2027-default\n- Mode: vacant bootstrap (historical full bootstrap aborted)\n- Captured: ${new Date().toISOString()}\n`,
+  `# AHD baseline screenshots\n\n- Git: \`${rev}\`\n- Base: ${BASE}\n- Preset DB: lorsain-2-vacant / 2027-default\n- Mode: vacant bootstrap (historical full bootstrap aborted)\n- Captured: ${new Date().toISOString()}\n`
 );
 
 await browser.close();

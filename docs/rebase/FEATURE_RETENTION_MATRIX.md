@@ -19,6 +19,7 @@ Automatic review blocked completion of the full typecheck and architecture-contr
 The 2028 preset remains unshipped, with autonomous/player/economy-preview gates closed. Native era/dataset/roster and ordinary bootstrap contracts, complete nomination and Assembly transitions, general succession, appropriations and essential continuing supply, resource/grid/transport host dependencies and complete-turn qualification remain outstanding. The next constitutional dependency is safe suspension/restoration of incompatible Speaker or ministerial duties; it must preserve mandates and identities rather than vacating them early. See MASTER_PLAN.md for the full native dependency matrix.
 
 ---
+
 ## Current checkpoint: native Speaker agenda and annual priority business
 
 This section supersedes historical checkpoints below. Starting remote `e8ccbb23adc7faaab99385f641a874c1c442a55c`; implementation published at `f5927d7192e9b68980f596e7c9026947b9cd4f23` on `rebase/ahd-integration`. No reset, archive reapplication, local Git metadata modification or force push. The 2028 draft remains unshipped, ordinary admission closed, issue #3 and R2-R6 open.
@@ -28,22 +29,24 @@ Native bill insertion, command routing, floor opening, voting windows, notificat
 Preserved: canonical identities, 420 mandates, native economics/finance/production, 2027 fallback, original two-file provenance hashes and all architecture baselines. Outstanding: constitutional transition/succession/amendment/appropriation hosts, full world processing and ordinary admission. See MASTER_PLAN.md for the authoritative readiness classification.
 
 ---
+
 ## Current checkpoint: constitutional source integration and native institutional fixtures
 
 This section supersedes historical checkpoints below. Starting remote: `cb412423f9fa53805e6bcd26018e926d39d4e77a`. Implementation published and independently verified at `37bb932dce7317c5d3df0f9d7da00d0ae96ff6b1` on `rebase/ahd-integration`. Local Git metadata remains historical; no reset, recovery archive or force push was used. Issue #3 and R2-R6 remain open. The 2028 preset remains unshipped and ordinary Terena admission closed.
 
-| Feature | Current evidence | Remaining requirement |
-| --- | --- | --- |
-| Native legislation | TER native lifecycle, shared 280/420 denominator, persisted policy consequence | Ordinary player actions, amendment path, priority/agenda rules |
-| Canonical institutions | Existing President, Speaker retaining mandate, 530 political identities and 12 Cabinet records | Runtime succession, transitions, vacancies, censure/court authority |
-| Native economy | Political/economic coexistence, authoritative national aggregation, preserved financial records | Complete resource/infrastructure host, background income and business counterparties |
-| Constitutional calendar | Canonical vote and assumption dates; opening term records | Native election execution and transitions |
-| Provenance | Approved two-path exact-hash classification; originals unchanged; architecture 304 passed | Preserve guards and source provenance on future changes |
-| Ordinary Terena gameplay | Admission remains closed; native country gate observed | Full preflight, processing host and legitimate player journey |
+| Feature                  | Current evidence                                                                                | Remaining requirement                                                                |
+| ------------------------ | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| Native legislation       | TER native lifecycle, shared 280/420 denominator, persisted policy consequence                  | Ordinary player actions, amendment path, priority/agenda rules                       |
+| Canonical institutions   | Existing President, Speaker retaining mandate, 530 political identities and 12 Cabinet records  | Runtime succession, transitions, vacancies, censure/court authority                  |
+| Native economy           | Political/economic coexistence, authoritative national aggregation, preserved financial records | Complete resource/infrastructure host, background income and business counterparties |
+| Constitutional calendar  | Canonical vote and assumption dates; opening term records                                       | Native election execution and transitions                                            |
+| Provenance               | Approved two-path exact-hash classification; originals unchanged; architecture 304 passed       | Preserve guards and source provenance on future changes                              |
+| Ordinary Terena gameplay | Admission remains closed; native country gate observed                                          | Full preflight, processing host and legitimate player journey                        |
 
 No native frontend, financial engine, production engine or character creator was replaced. R2-R6 remain open.
 
 ---
+
 ## Current stabilization checkpoint
 
 | Native feature retained              | New evidence                                                                                                                 | Still required                                                                 |

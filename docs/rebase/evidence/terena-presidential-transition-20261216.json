@@ -39,9 +39,7 @@
   "speakerRetainsMandate": true,
   "presidencyAssumption": "2029-01-20",
   "assemblyAssumption": "2030-06-01",
-  "monetaryScope": [
-    "TER"
-  ],
+  "monetaryScope": ["TER"],
   "fxLocalPerAnchor": 2,
   "nativeNationalReadModel": {
     "_id": "ter_national",
