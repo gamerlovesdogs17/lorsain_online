@@ -1,0 +1,88 @@
+{
+  "sourceRevision": "5ec6f525693c5542f03efb3b1a111fcb73f14138",
+  "scope": "Fiscal read-only audit, native diagnostics, client projection and dependency fixes; no new integrated turn",
+  "focusedRun": {
+    "files": 11,
+    "passed": 552,
+    "failed": 0,
+    "log": ".cache/sustainability-final-focused.log"
+  },
+  "cashRulesAfterFiniteArithmeticGuard": {
+    "passed": 5,
+    "failed": 0,
+    "overlapsFocusedRun": true,
+    "log": ".cache/sustainability-final-cash.log"
+  },
+  "typecheck": {
+    "allFivePartitionsPassed": true,
+    "unchangedPartitionsMayUseValidatedCache": true,
+    "log": ".cache/sustainability-final-typecheck3.log"
+  },
+  "architectureContracts": {
+    "passed": 316,
+    "failed": 0,
+    "log": ".cache/sustainability-architecture.log",
+    "broadArchitectureAuditAlsoPassed": true
+  },
+  "format": {
+    "passed": true,
+    "log": ".cache/sustainability-final-format.log",
+    "canonicalBytesChanged": false
+  },
+  "broadVerification": {
+    "complete": false,
+    "preUnitStagesPassed": [
+      "lint",
+      "format",
+      "all five typecheck partitions",
+      "architecture audit and contracts"
+    ],
+    "unitStage": "Interrupted after observed failures and repeated refused/reset localhost:3000 connections; no complete unit result",
+    "observedFailingFiles": [
+      "src/lib/constants/alignmentRoster.test.ts",
+      "src/lib/__tests__/phase3-integration.test.ts",
+      "src/lib/maps/historicalGeometry.test.ts",
+      "src/lib/seeds/reference/ordersOfBattle.test.ts",
+      "src/lib/constants/cabinetEnergy.test.ts",
+      "src/lib/marketing/publicCopy.test.ts",
+      "src/lib/elections/rules/executiveSuccession.test.ts",
+      "src/app/flatButtons.test.ts",
+      "src/lib/countries/noClientBarrelImport.test.ts",
+      "src/app/focusVisibility.test.ts",
+      "src/lib/constants/executiveSurface.test.ts",
+      "scripts/countries/verify-country-runtime.test.ts",
+      "src/lib/constants/executiveSeals.test.ts",
+      "src/lib/demographics/substrateCoverage.test.ts",
+      "scripts/ci/typecheckPartition.test.ts"
+    ],
+    "log": ".cache/sustainability-verify.log"
+  },
+  "checkpointsReadBack": [
+    {
+      "database": "lorsain-2-dev-terena-opening-20261216-b1",
+      "turn": 1,
+      "paused": true
+    },
+    {
+      "database": "lorsain-2-dev-terena-processing-20261217-a9",
+      "turn": 13,
+      "paused": true
+    },
+    {
+      "database": "lorsain-2-vacant-rc-20261214",
+      "turn": 15,
+      "paused": true
+    }
+  ],
+  "notQualified": [
+    "Sustainable fiscal continuation and funded refinancing",
+    "Ministry appropriations and legally bounded essential continuation",
+    "General succession and incompatible-duty restoration",
+    "Ordinary player admission and browser acceptance",
+    "Longer native simulation",
+    "Production build and production-server memory"
+  ],
+  "productionBuildAttemptedInThisSlice": false,
+  "playerAdmissionOpened": false,
+  "newTurnsExecuted": 0
+}

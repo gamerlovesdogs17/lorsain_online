@@ -1,0 +1,468 @@
+{
+  "database": "lorsain-2-dev-terena-processing-20261217-a9",
+  "openingDatabase": "lorsain-2-dev-terena-opening-20261216-b1",
+  "auditedSourceRevision": "5ec6f525693c5542f03efb3b1a111fcb73f14138",
+  "mode": "Read-only persisted cash and liability audit; no turn execution or settlement",
+  "turn": 13,
+  "currencyCode": "TRN",
+  "cash": {
+    "openingCashLocal": 50000000000,
+    "closingCashLocal": 4284972325.22972,
+    "rows": [
+      {
+        "source": "sovereign_coupon_funded_batch_payout",
+        "amountLocal": -15695834170.037502
+      },
+      {
+        "source": "sovereign_maturity_funding",
+        "amountLocal": -44558964000
+      },
+      {
+        "source": "sovereign_primary_placement",
+        "amountLocal": 14539696000
+      },
+      {
+        "source": "settled corporate tax",
+        "amountLocal": 74495.26723312138
+      }
+    ],
+    "movementLocal": -45715027674.77027,
+    "expectedClosingLocal": 4284972325.2297287,
+    "unexplainedLocal": -0.00000858306884765625,
+    "toleranceLocal": 0.00017763568394002505,
+    "reconciled": true
+  },
+  "shadowAccrual": {
+    "turn": 13,
+    "openingCash": -2166156233527.913,
+    "currencyCode": "TRN",
+    "anchorRate": 2,
+    "anchorRateSource": "observed",
+    "anchorRatePreset": "2028-default",
+    "ledgerShadow": true,
+    "cashDelta": -2751502995.086914,
+    "components": {
+      "revenue": 22214823362.9373,
+      "primarySpending": -23220000000,
+      "debtService": -1746326357.5375001,
+      "enforcement": 0,
+      "rounding": -0.48671555519104004
+    },
+    "treasuryCashLedgerEnabled": true
+  },
+  "shadowBalanceLocal": -2167691628523,
+  "fiscalScaleStage": 0,
+  "countryDataReadiness": {
+    "ready": false,
+    "summary": {
+      "ok": 10,
+      "warning": 1,
+      "missing": 1
+    },
+    "checks": [
+      {
+        "name": "Regions",
+        "status": "ok",
+        "count": 21,
+        "detail": "Expected 21, found 21"
+      },
+      {
+        "name": "Parties",
+        "status": "ok",
+        "count": 6,
+        "detail": "Expected ≥6 (LAB, NU, CR, GRN, RL, PM), found 6"
+      },
+      {
+        "name": "StatePartyOrg",
+        "status": "missing",
+        "count": 0,
+        "detail": "Expected ≥126, found 0"
+      },
+      {
+        "name": "Seats",
+        "status": "ok",
+        "count": 421,
+        "detail": "420 Assembly mandates across 48 constituencies plus the presidency, found 421"
+      },
+      {
+        "name": "NPPs",
+        "status": "ok",
+        "count": 539,
+        "detail": "530 canonical political people; business leaders are counted separately, found 539"
+      },
+      {
+        "name": "ElectedOfficials",
+        "status": "ok",
+        "count": 421,
+        "detail": "Expected ≥421, found 421"
+      },
+      {
+        "name": "Demographics",
+        "status": "ok",
+        "count": 21,
+        "detail": "Expected 21, found 21"
+      },
+      {
+        "name": "RegionMetrics",
+        "status": "ok",
+        "count": 21,
+        "detail": "Expected ≥21, found 21"
+      },
+      {
+        "name": "LegislationTypes",
+        "status": "ok",
+        "count": 0,
+        "detail": "Found 0 TER legislation types"
+      },
+      {
+        "name": "CanonicalMinistries",
+        "status": "ok",
+        "count": 12,
+        "detail": "All twelve canonical ministries have native holders"
+      },
+      {
+        "name": "NationalAuthority",
+        "status": "ok",
+        "count": 420,
+        "detail": "Requires exactly 420 held Assembly mandates, President and Speaker; Speaker is a retained mandate"
+      },
+      {
+        "name": "SovereignMaturities",
+        "status": "warning",
+        "count": 1,
+        "detail": "1 unsettled due instrument(s); 22395793000 TRN unfunded frozen claims; an unfrozen claim still requires resolution"
+      }
+    ]
+  },
+  "debt": {
+    "openingFaceLocal": 2106000000000,
+    "outstandingFaceLocal": 2077209939000,
+    "grossIssuanceLocal": 15768903000,
+    "cashIssuanceLocal": 14539696000,
+    "issuanceRoutedOutsideTreasuryLocal": 1229207000,
+    "fundedPoolDebitLocal": 15768903000,
+    "fundedEscrowCreditLocal": 1229207000,
+    "fundingReceipts": [
+      {
+        "_id": "sovereign-primary:scheduled:TER:12",
+        "kind": "sovereign_primary_placement",
+        "turn": 12,
+        "status": "applied",
+        "legs": [
+          {
+            "kind": "debit",
+            "amount": 14539696000,
+            "note": "Primary buyer pays issuer",
+            "applied": true,
+            "collection": "bondMarketPools",
+            "filter": {
+              "_id": "TRN",
+              "cashLocal": {
+                "$gte": 14539696000
+              }
+            },
+            "path": "cashLocal"
+          },
+          {
+            "kind": "credit",
+            "amount": 14539696000,
+            "note": "Issuer receives funded proceeds",
+            "applied": true,
+            "collection": "federalBudget",
+            "filter": {
+              "_id": "TER"
+            },
+            "path": "treasuryCashLocal"
+          }
+        ]
+      },
+      {
+        "_id": "sovereign-refunding:sovereign-maturity:0cce40bf00ff92805f9082b0:12:holders:12",
+        "kind": "sovereign_primary_placement",
+        "status": "applied",
+        "turn": 12,
+        "legs": [
+          {
+            "kind": "debit",
+            "amount": 13099000,
+            "collection": "bondMarketPools",
+            "filter": {
+              "_id": "TRN",
+              "cashLocal": {
+                "$gte": 13099000
+              }
+            },
+            "path": "cashLocal",
+            "note": "Primary buyer pays issuer",
+            "applied": true
+          },
+          {
+            "kind": "credit",
+            "collection": "bonds",
+            "filter": {
+              "_id": "0cce40bf00ff92805f9082b0",
+              "sovereignMaturityClaim.id": "sovereign-maturity:0cce40bf00ff92805f9082b0:12"
+            },
+            "amount": 13099000,
+            "path": "sovereignMaturityClaim.escrowLocal",
+            "note": "Route market proceeds to the frozen maturity claim",
+            "applied": true
+          }
+        ]
+      },
+      {
+        "_id": "sovereign-refunding:sovereign-maturity:0cce40bf00ff92805f9082b0:12:holders:13",
+        "kind": "sovereign_primary_placement",
+        "status": "applied",
+        "turn": 13,
+        "legs": [
+          {
+            "kind": "debit",
+            "amount": 1216108000,
+            "collection": "bondMarketPools",
+            "filter": {
+              "_id": "TRN",
+              "cashLocal": {
+                "$gte": 1216108000
+              }
+            },
+            "path": "cashLocal",
+            "note": "Primary buyer pays issuer",
+            "applied": true
+          },
+          {
+            "kind": "credit",
+            "collection": "bonds",
+            "filter": {
+              "_id": "0cce40bf00ff92805f9082b0",
+              "sovereignMaturityClaim.id": "sovereign-maturity:0cce40bf00ff92805f9082b0:12"
+            },
+            "amount": 1216108000,
+            "path": "sovereignMaturityClaim.escrowLocal",
+            "note": "Route market proceeds to the frozen maturity claim",
+            "applied": true
+          }
+        ]
+      }
+    ],
+    "issuance": [
+      {
+        "_id": "21304b43c06fb6ea237e715a",
+        "turn": 12,
+        "amount": 13099000,
+        "meta": {
+          "settlementKey": "sovereign-refunding:sovereign-maturity:0cce40bf00ff92805f9082b0:12:holders:12",
+          "ledgerOwnedBySettlement": true,
+          "poolCash": 13099000,
+          "monetaryCash": 0,
+          "face": 13099000
+        }
+      },
+      {
+        "_id": "9dafbe4d5cbb08511a65d125",
+        "turn": 12,
+        "amount": 14539696000,
+        "meta": {
+          "settlementKey": "sovereign-primary:scheduled:TER:12",
+          "ledgerOwnedBySettlement": true,
+          "poolCash": 14539696000,
+          "monetaryCash": 0,
+          "face": 14539696000
+        }
+      },
+      {
+        "_id": "dde5ae53ebbed2d61d47a68d",
+        "turn": 13,
+        "amount": 1216108000,
+        "meta": {
+          "settlementKey": "sovereign-refunding:sovereign-maturity:0cce40bf00ff92805f9082b0:12:holders:13",
+          "ledgerOwnedBySettlement": true,
+          "poolCash": 1216108000,
+          "monetaryCash": 0,
+          "face": 1216108000
+        }
+      }
+    ],
+    "maturities": [
+      {
+        "_id": "6b23e3489edeb981fd0f3b5a",
+        "turn": 12,
+        "amount": -33750000000,
+        "meta": {
+          "bondId": "d9adc767c2464f1f081918be",
+          "units": 33750000,
+          "couponRate": 4,
+          "treasuryCashMovement": false,
+          "anchorRate": 2,
+          "anchorRateSource": "observed",
+          "anchorRatePreset": "2028-default"
+        }
+      },
+      {
+        "_id": "6b23e3489edeb981fd0f3b5b",
+        "turn": 12,
+        "amount": -10800000000,
+        "meta": {
+          "bondId": "b4e3b85092158f74395cbfe6",
+          "units": 10800000,
+          "couponRate": 4,
+          "treasuryCashMovement": false,
+          "anchorRate": 2,
+          "anchorRateSource": "observed",
+          "anchorRatePreset": "2028-default"
+        }
+      },
+      {
+        "_id": "6b23e3489edeb981fd0f3b5d",
+        "turn": 12,
+        "amount": -2987000,
+        "meta": {
+          "bondId": "29b795fdaafffedea754807b",
+          "units": 2987,
+          "couponRate": 4,
+          "treasuryCashMovement": false,
+          "anchorRate": 2,
+          "anchorRateSource": "observed",
+          "anchorRatePreset": "2028-default"
+        }
+      },
+      {
+        "_id": "6b23e3489edeb981fd0f3b5f",
+        "turn": 12,
+        "amount": -2988000,
+        "meta": {
+          "bondId": "aa0916dea2b6692865350b64",
+          "units": 2988,
+          "couponRate": 4,
+          "treasuryCashMovement": false,
+          "anchorRate": 2,
+          "anchorRateSource": "observed",
+          "anchorRatePreset": "2028-default"
+        }
+      },
+      {
+        "_id": "6b23e3489edeb981fd0f3b61",
+        "turn": 12,
+        "amount": -2989000,
+        "meta": {
+          "bondId": "c14162b991ecdf7e2a499843",
+          "units": 2989,
+          "couponRate": 4,
+          "treasuryCashMovement": false,
+          "anchorRate": 2,
+          "anchorRateSource": "observed",
+          "anchorRatePreset": "2028-default"
+        }
+      }
+    ],
+    "unpaidMaturities": [
+      {
+        "bondId": "0cce40bf00ff92805f9082b0",
+        "dueTurn": 12,
+        "faceLocal": 23625000000,
+        "claim": {
+          "id": "sovereign-maturity:0cce40bf00ff92805f9082b0:12",
+          "dueTurn": 12,
+          "currencyCode": "TRN",
+          "treasuryLocalPerAnchor": 2,
+          "amountLocal": 23625000000,
+          "escrowLocal": 1229207000,
+          "sourceHolders": [],
+          "sourcePublicFloat": 0,
+          "sourceCentralBankHoldings": 23625000,
+          "holderLegs": [
+            {
+              "collection": "centralBanks",
+              "filter": {
+                "_id": "TER"
+              },
+              "path": "reserveBalance",
+              "amount": 23625000000,
+              "currencyCode": "TRN",
+              "localPerAnchor": 2,
+              "note": "Redeem central-bank sovereign holdings to reserves"
+            }
+          ],
+          "publicFloatDisposition": {
+            "mode": "cash",
+            "status": "refused",
+            "acceptedUnits": 0,
+            "refusal": "no_source_units"
+          },
+          "refundedFaceLocal": 1229207000,
+          "refundedHolderFaceLocal": 1229207000
+        },
+        "unfundedClaimLocal": 22395793000
+      }
+    ],
+    "upcomingMaturities": [
+      {
+        "_id": "0dbb65bece631155bc6dda7f",
+        "issuedAtTurn": -24,
+        "maturityTurn": 24,
+        "totalIssued": 33750000000,
+        "publicFloat": 0,
+        "centralBankHoldings": 33750000,
+        "defaulted": false,
+        "matured": false
+      },
+      {
+        "_id": "3f6720decaa9bd40cb2c5c03",
+        "issuedAtTurn": -72,
+        "maturityTurn": 24,
+        "totalIssued": 68512500000,
+        "publicFloat": 68509237,
+        "centralBankHoldings": 0,
+        "defaulted": false,
+        "matured": false
+      },
+      {
+        "_id": "610b4ca42f7c7f3f53e600b9",
+        "issuedAtTurn": -216,
+        "maturityTurn": 24,
+        "totalIssued": 31320000000,
+        "publicFloat": 31316736,
+        "centralBankHoldings": 0,
+        "defaulted": false,
+        "matured": false
+      },
+      {
+        "_id": "7656cf5ad04dbb742db8beed",
+        "issuedAtTurn": -72,
+        "maturityTurn": 24,
+        "totalIssued": 23625000000,
+        "publicFloat": 0,
+        "centralBankHoldings": 23625000,
+        "defaulted": false,
+        "matured": false
+      },
+      {
+        "_id": "8cd17ba68ade1446775c6a42",
+        "issuedAtTurn": -24,
+        "maturityTurn": 24,
+        "totalIssued": 97875000000,
+        "publicFloat": 97871735,
+        "centralBankHoldings": 0,
+        "defaulted": false,
+        "matured": false
+      },
+      {
+        "_id": "cb511ba607f6c9222293fa4a",
+        "issuedAtTurn": -216,
+        "maturityTurn": 24,
+        "totalIssued": 10800000000,
+        "publicFloat": 0,
+        "centralBankHoldings": 10800000,
+        "defaulted": false,
+        "matured": false
+      }
+    ]
+  },
+  "sustainableContinuationQualified": false,
+  "limitations": [
+    "Shadow revenue and primary spending are not settled treasury cash.",
+    "Applied journal legs and the corporate-tax witness reconcile cash; mirrored ledger legs and financial-log amounts cannot be summed indiscriminately.",
+    "Outstanding liabilities include unpaid claims. Integrity acceptance does not establish solvency or lawful future appropriations.",
+    "Opening counterpart and complete appropriation authorization remain separate qualifications."
+  ]
+}

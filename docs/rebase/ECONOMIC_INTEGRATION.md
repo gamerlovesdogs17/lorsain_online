@@ -1,6 +1,16 @@
 # Native Terena economic integration
 
-## Current checkpoint: native isolated development initialization
+## Current economic evidence: bounded processing achieved, continuation unqualified
+
+Native initialization and twelve complete turns are achieved; historical initialization-only statements below are superseded. The preserved processing world remains paused at T13. A new [fiscal cash audit](FISCAL_CONTINUATION.md) distinguishes spendable government liquidity, signed shadow accruals, claim escrow, outstanding debt and actual funded settlement.
+
+Treasury cash reconciles from 50bn to 4.284972325bn TRN: +14.539696bn treasury issuance, -44.558964bn matured principal, -15.695834170bn external coupons and +74,495.267233 TRN actual corporate tax. A further 1.229207bn issuance proceeds funded escrow directly. A 23.625bn T12 instrument is still outstanding, leaving 22.395793bn unfunded after escrow. The outstanding liability, including this instrument, reconciles to 2.077209939tn debt. Native financial-log rounded totals and mirror ledger entries cannot be summed as cash movements.
+
+Annual aggregate revenue/expenditure are shadow accruals in the observed fiscal stage, not proof of treasury-funded primary receipts/procurement or ministry spending authority. Funded public-buyer activity and standing infrastructure effects remain distinguished from lawful treasury disbursement. Do not mint balancing cash, alter existing instruments, activate private banking, post the proposed 700bn business credit or reopen central-bank primary financing to make this result look sustainable.
+
+Next: funded finite refinancing and primary cash relationships; legitimate ministry appropriations/consumption and essential continuation; physical dispatch/wage/counterparty qualification; then a fresh longer native host run. All original economic stocks, nine starter corporations, grants, resources and assets remain preserved. See MASTER_PLAN for the current stage-specific matrix.
+
+## Historical checkpoint: native isolated development initialization
 
 Native development bootstrap now persists the opening financial, labor, corporate, resource and infrastructure books together with the political world. The clean b1 target has nine companies/67 explicit jobs, 64 sovereign instruments, 50bn TRN treasury and unchanged national employment. Measured M2 is 3,658,273,850,000 TRN, reconciled as external broad money 3,606,000,000,000 + government liquid 50,000,000,000 + corporate liquid 2,270,000,000 + party liquid 3,850,000. Posted charter capital 10,000,000 TRN is conserved in bank vault cash and excluded by native M2 semantics. No balancing grant or duplicate debt was issued. Ministry appropriations, essential continuing supply, recurring economic hosts and legitimate background-business credit remain unqualified. Opening resource ceilings/public assets are provisional and do not demonstrate national equilibrium. See MASTER_PLAN.md and evidence/terena-native-bootstrap-20261216.json.
 

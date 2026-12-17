@@ -1,6 +1,16 @@
 # Isolated runtime verification
 
-## Current checkpoint: complete native opening turns
+## Current evidence: read-only fiscal and readiness qualification
+
+No turn beyond historical T13 was executed. The original T1 and retained fallback T15 were not reset or advanced. The [persisted fiscal audit](evidence/terena-fiscal-audit-20261217.json) reconciles actual treasury cash, independent outstanding bond face and applied issuance counterparty funding. A 23.625bn T12 instrument remains unpaid with 22.395793bn unfunded after escrow. This is a concrete continuation blocker that the historical passing integrity grade did not resolve. [Accounting explanation and reproduction](FISCAL_CONTINUATION.md).
+
+New diagnostics exercise actual native ministry positions, held mandates/President/Speaker and due sovereign claims. T13 has ten successful data checks, missing regional party organizations and one unsettled maturity warning. Static readiness no longer reports an absent admin diagnostic entry, but full-autonomous/player gates remain blocked. Speaker client projections were regenerated from native configuration.
+
+The original exact client boundary now passes unchanged, together with campaign denominator and manifest regressions (189 tests in that focused run). Two inline type references became explicit type imports; the campaign denominator is a tested small projection and draft-world construction consumes shared geographic facts. This removes unnecessary graph edges without altering gameplay or increasing the boundary baseline. All five typecheck partitions and 316 architecture contracts passed during this work; final broad-gate results are recorded in the completion evidence below. Do not combine overlapping focused suites into a cumulative total or infer a production build pass.
+
+Final combined focused run: **552/552 across eleven files**. The subsequent five cash-rule tests include the finite-arithmetic guard and overlap that run. Current typechecks pass across all five partitions (unchanged partitions can use validated cache), formatting passes, and the broad gate passed lint and the architecture audit/contracts. Its unit stage was interrupted after fifteen observed failing files and repeated refused/reset localhost:3000 connections; it did not complete. [Verification receipt and exact failing-file list](evidence/terena-sustainability-verification-20261217.json). No production build or browser admission was attempted in this slice.
+
+## Historical checkpoint: complete native opening turns
 
 The first complete native Terena turn and twelve-turn bounded processing milestone are achieved. Source revision `4f587651887dfebddc22a1f6bb1c2957d6174025` ran the ordinary native host on `lorsain-2-dev-terena-processing-20261217-a9`: **T1 to T13, January 1 to April 1, 2028**, without resetting between successful turns or manually replenishing cash/resources. All twelve turns have passing native integrity, zero phase warnings, completed post-lock reporting and completed deferred work. The target is paused. See [executed MongoDB evidence](evidence/terena-native-opening-turns-20261217.json).
 

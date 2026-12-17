@@ -1,6 +1,12 @@
 # Gameplay verification
 
-## Current checkpoint: complete native opening turns
+## Current player-readiness checkpoint
+
+Ordinary Terena admission remains closed. Native twelve-turn acceptance remains achieved, but the [read-only fiscal audit](FISCAL_CONTINUATION.md) identifies an unsettled sovereign liability and unqualified sustainable continuation. No ordinary character was inserted and no registration, party-membership, business or time-progression browser acceptance is claimed.
+
+The native admin readiness entry is implemented and actually queries canonical ministry holders, national authority and due sovereign instruments. Missing regional party organizations and an unpaid maturity remain visible. `adminDiagnostics` registration is satisfied; `fullAutonomousTier` and shipping/player safeguards remain blocked. Native generated office data now includes Speaker, resolving office grouping and label drift. The [NPC roadmap](NPC_INTEGRATION_PLAN.md) preserves manual interaction, political costs, human control and notification restraint, with ordinary UI acceptance still pending.
+
+## Historical checkpoint: complete native opening turns
 
 The actual native admission report remains blocked on `fullAutonomousTier` and `adminDiagnostics` (no `COUNTRY_READINESS_EXPECTATIONS` entry). No access flag was opened.
 

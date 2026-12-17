@@ -1,6 +1,14 @@
 # Lorsain 2.0 implementation handoff
 
-## Current checkpoint: complete native opening turns
+## Current checkpoint: sustainable continuation remains blocked
+
+Continue from the published twelve-turn milestone, with all three checkpoints preserved and paused. Do not resume `lorsain-2-dev-terena-processing-20261217-a9`. The read-only [fiscal audit](FISCAL_CONTINUATION.md) finds a 23.625bn T12 bond still outstanding, 1.229207bn funded escrow and 22.395793bn unfunded. Actual treasury cash is 4.284972325bn TRN; shadow budget accrual cannot fund it. Gross issuance and spendable treasury proceeds differ by the claim escrow.
+
+Implemented next: portable cash bridge and unpaid-claim rules, exact-target read-only Mongo audit, actual TER admin readiness diagnostics and regenerated Speaker client office data. Native full-autonomous and player/shipping gates remain closed. The diagnostic exposes missing regional party organizations and unresolved sovereign maturity; it does not hide them behind successful counts. Type-only references and small native helper boundaries were corrected without changing the exact legacy boundary or canonical bytes.
+
+Next dependencies: finite funded refinancing/counterparties, recurring primary fiscal cash, law-backed ministry authority and bounded essential continuation, incompatible-duty restoration/general succession and later political transitions. Then qualify a fresh longer-run target and ordinary browser workflow. [NPC integration plan](NPC_INTEGRATION_PLAN.md) recovers original relationship/memory/commitment intent through native AHD authorities and attention budgets. It adds no second engine or enabled autonomy. MASTER_PLAN contains the sole current readiness matrix.
+
+## Historical checkpoint: complete native opening turns
 
 The first complete native Terena turn and twelve-turn bounded processing milestone are achieved. Source revision `4f587651887dfebddc22a1f6bb1c2957d6174025` ran the ordinary native host on `lorsain-2-dev-terena-processing-20261217-a9`: **T1 to T13, January 1 to April 1, 2028**, without resetting between successful turns or manually replenishing cash/resources. All twelve turns have passing native integrity, zero phase warnings, completed post-lock reporting and completed deferred work. The target is paused. See [executed MongoDB evidence](evidence/terena-native-opening-turns-20261217.json).
 

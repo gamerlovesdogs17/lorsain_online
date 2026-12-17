@@ -1,6 +1,14 @@
 # Current native economic continuation
 
-## Current checkpoint: complete native opening turns
+## Current priorities after the fiscal audit
+
+Initialization and twelve complete opening turns are achieved. Do not repeat them or resume the preserved T13 world. [Fiscal continuation](FISCAL_CONTINUATION.md) identifies an overdue 23.625bn instrument with 22.395793bn unfunded after escrow, finite institutional buyers, concentrated provisional maturities and missing recurring primary fiscal cash. The first prerequisite is legitimate funded continuation, not a larger processing bound.
+
+Ministry allocations require responsibility mapping and enacted spending authority, amendments, consumption, settlement accountability and law-bounded essential supply. The constitutional source does not itself set numeric continuation limits. General succession, civil-day deadlines, incompatible-duty suspension/restoration, special remainder terms, nomination/Assembly/June transitions and remaining institutional duties continue to block the applicable world/player/autonomous contracts. No unsupported event was manufactured in a retained checkpoint.
+
+`adminDiagnostics` is now registered. Runtime diagnostics still expose 0/126 regional party organizations and an unsettled-maturity warning; `fullAutonomousTier` remains blocked. Ordinary browser acceptance, physical national infrastructure dispatch, wider wage/financial counterparties, broad verification and production build/server memory remain unqualified. [NPC recovery](NPC_INTEGRATION_PLAN.md) is a staged plan, not implemented interpersonal acceptance. See MASTER_PLAN for stage-specific blockers.
+
+## Historical checkpoint: complete native opening turns
 
 The actual native admission report remains blocked on `fullAutonomousTier` and `adminDiagnostics` (no `COUNTRY_READINESS_EXPECTATIONS` entry). No access flag was opened.
 

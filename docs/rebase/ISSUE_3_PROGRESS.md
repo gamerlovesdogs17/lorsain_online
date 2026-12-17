@@ -1,6 +1,14 @@
 # Prepared issue #3 progress update
 
-## Current checkpoint: complete native opening turns
+## Current partial progress: fiscal continuation and diagnostics
+
+Issue #3 remains open with `status: partial`. The twelve-turn milestone is preserved. New [executed fiscal evidence](evidence/terena-fiscal-audit-20261217.json) independently reconciles treasury cash, debt and issuance counterparties, and exposes an unpaid 23.625bn T12 instrument with 22.395793bn unfunded after escrow. The historical T13 target was not resumed.
+
+Implemented source includes a portable cash bridge, unpaid-claim calculation, guarded read-only audit CLI, real TER readiness diagnostics, regenerated Speaker client data and removal of unnecessary client-boundary dependencies without a baseline change. Actual data diagnostics remain unready: regional party organizations are absent and a due sovereign instrument is unsettled. Player/full-autonomous/shipping protections stay closed. [Fiscal next contracts](FISCAL_CONTINUATION.md), [NPC recovery plan](NPC_INTEGRATION_PLAN.md) and MASTER_PLAN retain every remaining acceptance stage. No longer simulation, new appropriation, restored succession, ordinary player journey or production build is claimed.
+
+The combined focused run passed 552 tests across eleven files. All five current typecheck partitions, formatting and 316 architecture contracts pass; the broad gate reached units after passing its earlier stages, then was interrupted after fifteen observed failing files and repeated refused/reset localhost:3000 connections. See the [verification receipt](evidence/terena-sustainability-verification-20261217.json). Four formerly failing files now pass: client leaf boundary, country client projection, election office resolution and office labels. Existing assertions and the exact import-boundary baseline were retained.
+
+## Historical checkpoint: complete native opening turns
 
 The first complete native Terena turn and twelve-turn bounded processing milestone are achieved. Source revision `4f587651887dfebddc22a1f6bb1c2957d6174025` ran the ordinary native host on `lorsain-2-dev-terena-processing-20261217-a9`: **T1 to T13, January 1 to April 1, 2028**, without resetting between successful turns or manually replenishing cash/resources. All twelve turns have passing native integrity, zero phase warnings, completed post-lock reporting and completed deferred work. The target is paused. See [executed MongoDB evidence](evidence/terena-native-opening-turns-20261217.json).
 

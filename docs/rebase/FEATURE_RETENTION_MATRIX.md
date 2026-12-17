@@ -1,6 +1,12 @@
 # Feature retention matrix
 
-## Current checkpoint: complete native opening turns
+## Current retention checkpoint: sustainable continuation work
+
+The existing native host's twelve-turn milestone remains retained. New work adds read-only fiscal/debt/counterparty reconciliation and accurate admin diagnostics; it does not replace the AHD market, finance, institutional or turn engines. It identifies an unpaid sovereign claim rather than hiding fiscal stress. The preserved T1/T13/T15 targets were not advanced or reset.
+
+Native Speaker labels are regenerated from the office registry. Client import dependencies were reduced with the exact boundary assertion unchanged. [NPC recovery planning](NPC_INTEGRATION_PLAN.md) explicitly retains native identity, scheduling, action budgets, endorsements, manual player control and notification limits while recovering the original interpersonal design. No PostgreSQL worker, simplified player system or unrestricted executive spending is introduced. MASTER_PLAN is the authoritative readiness matrix; [fiscal continuation](FISCAL_CONTINUATION.md) records the next mandatory contracts.
+
+## Historical checkpoint: complete native opening turns
 
 The first complete native Terena turn and twelve-turn bounded processing milestone are achieved. Source revision `4f587651887dfebddc22a1f6bb1c2957d6174025` ran the ordinary native host on `lorsain-2-dev-terena-processing-20261217-a9`: **T1 to T13, January 1 to April 1, 2028**, without resetting between successful turns or manually replenishing cash/resources. All twelve turns have passing native integrity, zero phase warnings, completed post-lock reporting and completed deferred work. The target is paused. See [executed MongoDB evidence](evidence/terena-native-opening-turns-20261217.json).
 

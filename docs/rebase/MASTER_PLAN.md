@@ -1,6 +1,28 @@
 # Lorsain 2.0 - AHD Foundation Rebase (master plan)
 
-## Current checkpoint: complete native opening turns
+## Current checkpoint: fiscal continuation audit and native diagnostics
+
+The twelve-turn milestone remains achieved; sustainable continuation and ordinary admission remain blocked. A read-only persisted audit reconciles 50 billion TRN opening treasury to 4,284,972,325.22972 TRN. It finds a T12 central-bank-held maturity still outstanding: 23.625 billion face, 1.229207 billion escrow and 22.395793 billion unfunded. Do not resume the historical T13 target. See [fiscal continuation contracts](FISCAL_CONTINUATION.md) and [executed audit](evidence/terena-fiscal-audit-20261217.json).
+
+Gross issuance was 15.768903 billion TRN, but only 14.539696 billion entered treasury; the remainder funded claim escrow directly. External coupons used 15.695834170 billion. Shadow budget accruals are not settled primary receipts/expenditure. Opening debt, issued face and retired face independently reconcile to the 2.077209939 trillion closing liability, including the unpaid instrument. No cash, debt, maturity or original source calibration was changed.
+
+Terena now has a real admin diagnostic entry with canonical region/mandate units, unique occupied ministries, held national authority and unsettled due instruments. The persisted T13 report has ten successful checks, a missing regional-party-organization check (0 of 126) and an unsettled-maturity warning. Registry registration no longer blocks `adminDiagnostics`; `fullAutonomousTier` and the actual shipping/player gates remain closed. Generated client office projections now include Speaker. The original exact client-import boundary passes after removing two type-reference false edges and two unnecessary module dependencies; its baseline is unchanged.
+
+### Authoritative readiness matrix
+
+| Requirement                                   | Native processing                                                                                                 | Ordinary player admission              | Autonomous gameplay                                         | Production release                                |
+| --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | -------------------------------------- | ----------------------------------------------------------- | ------------------------------------------------- |
+| Initialization and retained checkpoints       | Achieved; T1 and fallback T15 preserved                                                                           | Does not confer admission              | Separate qualification                                      | Unshipped                                         |
+| Complete opening host                         | Twelve accepted turns T1-T13; paused                                                                              | Not acceptance                         | Optional autonomy remains off                               | Not release qualification                         |
+| Sovereign finance and liquidity               | Cash/debt audit passes; overdue claim blocks continuation                                                         | Blocked by sustainable world contract  | Finite funded refinancing and recurring primary cash needed | Unqualified                                       |
+| Ministry appropriations and continuing supply | Opening supply only; enacted ministry authority/consumption remain                                                | Blocked                                | Blocked                                                     | Blocked                                           |
+| Constitutional lifecycle                      | Held opening offices qualified; general vacancies, incompatible-duty restoration and later transitions incomplete | Blocked                                | Blocked                                                     | Blocked                                           |
+| Resources, grid, transport and households     | Existing bounded evidence retained; physical dispatch and wider financial relationships remain                    | Closed                                 | Unqualified beyond opening                                  | Unqualified                                       |
+| Admin diagnostics and party geography         | Registered; actual missing organizations and unsettled liabilities exposed                                        | Counts are not admission authorization | No readiness upgrade inferred                               | Not release acceptance                            |
+| NPC interpersonal depth                       | [Recovery roadmap](NPC_INTEGRATION_PLAN.md) based on archived and native sources                                  | Ordinary interaction unaccepted        | Bounded native integration pending                          | Unqualified                                       |
+| Verification/build/operations                 | See current RUNTIME_VERIFICATION; no new complete turn executed                                                   | Browser admission remains unaccepted   | Long-horizon run not started                                | Broad unit/build/lifecycle acceptance outstanding |
+
+## Historical checkpoint: complete native opening turns
 
 The first complete native Terena turn and twelve-turn bounded processing milestone are achieved. Source revision `4f587651887dfebddc22a1f6bb1c2957d6174025` ran the ordinary native host on `lorsain-2-dev-terena-processing-20261217-a9`: **T1 to T13, January 1 to April 1, 2028**, without resetting between successful turns or manually replenishing cash/resources. All twelve turns have passing native integrity, zero phase warnings, completed post-lock reporting and completed deferred work. The target is paused. See [executed MongoDB evidence](evidence/terena-native-opening-turns-20261217.json).
 
@@ -22,7 +44,7 @@ Current all-five-partition typecheck and **316/316 architecture contracts** pass
 
 A new bounded allocation sample of the actual Webpack build grew from about 1.59 GB used heap at 5 seconds to 3.80 GB at 55 seconds. Sampling stopped at its safety bound and only the owned diagnostic process was terminated. Large retained allocation stacks pass through Next's jsconfig path resolver, Webpack module addition/construction and filesystem snapshots; SWC template expansion also appears. This is allocation evidence, not proof of a single root cause. It suggests resolver/module-graph retention as the next diagnostic target. No 6/8 GiB retry, gameplay removal or deployment was performed, and no production build/server-memory acceptance is claimed. The existing development server and output were preserved.
 
-### Authoritative readiness matrix
+### Historical readiness matrix
 
 This matrix supersedes all historical matrices below. Initialization remains achieved. "Qualified" processing means only the explicit isolated opening contract and the observed T1-T13 run.
 
@@ -63,7 +85,7 @@ The existing localhost atlas was browser-checked: 21 province rows sum to 72m, a
 
 Complete processing remains explicitly refused before lock acquisition or phase execution. The native registry is now TER-only, but global phase dispatch still needs review (including the unconditionally scheduled US `ensurePerpetualElections` call in `src/simulation/phases/registry/electionResolutionAndGovernment.ts`). General succession, incompatible-duty suspension/restoration, complete nomination/Assembly transitions, ministry appropriations and essential continuing supply, grid/transport/recurring household-income hosts and financial counterparties remain unqualified. No complete turn or ordinary admission is claimed.
 
-### Authoritative readiness matrix
+### Historical readiness matrix
 
 `Ready` below qualifies isolated development initialization only. The clean database receipt is separate from source readiness. All release columns remain blocked until the ordinary gameplay and production gates pass.
 
