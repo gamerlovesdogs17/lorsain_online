@@ -175,6 +175,10 @@ describe("processTurn() — full turn flow", () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date(mockGameState.lastTurnProcessed.getTime() + 60 * 60 * 1000));
     db = createMockDb();
+    db.collection("countryGameStates");
+    db.collectionMocks.countryGameStates.find.mockReturnValue({
+      toArray: vi.fn().mockResolvedValue([{ _id: "TER", absentInEra: true }]),
+    });
 
     const { getDb } = await import("@/lib/mongodb");
     vi.mocked(getDb).mockResolvedValue(db as unknown as Db);
