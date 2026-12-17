@@ -108,12 +108,21 @@
     "focused": {
       "files": 28,
       "passed": 205,
-      "failed": 0
+      "failed": 0,
+      "location": "original checkout and publication worktree"
     },
     "architectureContracts": {
       "files": 31,
-      "passed": 304,
-      "failed": 0
+      "passed": 305,
+      "failed": 0,
+      "location": "publication worktree with all native files tracked",
+      "firstPublicationRun": {
+        "passed": 303,
+        "failed": 1,
+        "reason": "native economicArchetype property assignment misclassified as voter terminology"
+      },
+      "correction": "AST recognition of exact native market/planned property assignments; comments, escaped keys and voter names still counted; no baseline increase",
+      "focusedCounterChecks": 10
     },
     "sourceArchitecture": {
       "blocking": 0,
@@ -121,7 +130,7 @@
     },
     "typecheck": {
       "partitions": 5,
-      "result": "passed; app cache valid from earlier current full pass"
+      "result": "all five partitions passed in publication worktree"
     },
     "targetedLint": {
       "errors": 0,
@@ -170,5 +179,13 @@
     "masterPromotion": false,
     "issue3": "open",
     "milestonesR2R6": "open"
+  },
+  "bootstrapImplementationRevision": "a019e7efd71d2f6ff9d618d1b1c79c32ca63fcaf",
+  "publication": {
+    "independentlyVerifiedImplementation": "a019e7efd71d2f6ff9d618d1b1c79c32ca63fcaf",
+    "methods": ["git ls-remote", "GitHub Git ref API"],
+    "issueComment": "https://github.com/gamerlovesdogs17/lorsain_online/issues/3#issuecomment-7792274480",
+    "issueStatus": "open",
+    "issueLabel": "status: partial"
   }
 }

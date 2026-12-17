@@ -6,6 +6,7 @@ import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import ts from "typescript";
 
 export type ArchetypeCounts = Record<string, number>;
 
@@ -66,7 +67,26 @@ export function isScannedFile(file: string): boolean {
 }
 
 export function countArchetypes(source: string): number {
-  return source.match(/archetype/gi)?.length ?? 0;
+  let mentions = source.match(/archetype/gi)?.length ?? 0;
+  if (!source.includes("economicArchetype")) return mentions;
+  const parsed = ts.createSourceFile("source.ts", source, ts.ScriptTarget.Latest, false);
+  function visit(node: ts.Node): void {
+    // Native world economy classification is independent of voter buckets.
+    if (
+      ts.isPropertyAssignment(node) &&
+      (ts.isIdentifier(node.name) || ts.isStringLiteral(node.name)) &&
+      node.name.text === "economicArchetype" &&
+      ["economicArchetype", '"economicArchetype"', "'economicArchetype'"].includes(
+        node.name.getText(parsed)
+      ) &&
+      ts.isStringLiteral(node.initializer) &&
+      ["market", "planned"].includes(node.initializer.text)
+    )
+      mentions--;
+    ts.forEachChild(node, visit);
+  }
+  visit(parsed);
+  return mentions;
 }
 
 const APPROVED_PROVENANCE_SOURCES: Readonly<Record<string, string>> = {

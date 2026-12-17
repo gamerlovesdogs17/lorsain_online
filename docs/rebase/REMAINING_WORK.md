@@ -2,6 +2,8 @@
 
 ## Current checkpoint: native isolated development initialization
 
+Published native initialization: `a019e7efd71d2f6ff9d618d1b1c79c32ca63fcaf`, independently verified through Git and the GitHub ref API. The publication worktree also passed 205 focused tests and all five typecheck partitions. A Git-tracked-source audit exposed a non-voter `economicArchetype` manifest-key false positive that the historical checkout had missed. The counter now recognizes exact native market/planned property assignments through the TypeScript AST; comments, escaped keys and voter terminology remain checked. No baseline was raised and no canonical source bytes changed. The complete architecture rerun passed 305/305; the tightened counter also passed its 10-test suite. Full formatting/lint/test/build release acceptance remains incomplete. Issue #3 is open with `status: partial` and an executed-evidence update.
+
 The authoritative stage matrix is in [MASTER_PLAN.md](MASTER_PLAN.md). Native isolated initialization is persisted in clean `lorsain-2-dev-terena-opening-20261216-b1`; it is paused T1/2028, zero users/characters/processed turns. The TER-only native registry and opening resources/indexes are now verified. Earlier initialization-blocked statements below are historical.
 
 1. Qualify global native phase dispatch for the TER-only registry. Review unconditional US scheduling in electionResolutionAndGovernment.ts and other global-host assumptions, retaining every applicable phase rather than omitting failures.
@@ -9,7 +11,7 @@ The authoritative stage matrix is in [MASTER_PLAN.md](MASTER_PLAN.md). Native is
 3. Connect lawful ministry appropriations, budget amendments/projects and essential continuing supply to native spending. Preserve 1.1016tn revenue, 1.1988tn annual expenditure, 97.2bn deficit, 2.106tn debt and 50bn treasury; liquidity is not authorization.
 4. Qualify recurring household income/demand, grid/transport/logistics, funded resource supply and central/commercial financial hosts. Opening infrastructure is provisional public capital, not proof of national balance. Keep the 700bn business-credit proposal unposted until legitimate native counterparties exist.
 5. After these gates pass, execute a complete native turn, reporting, deferred work and integrity checks without editing the clock; then bounded turns and ordinary native player/browser acceptance. Keep admission, autonomous/economy-preview and shipping closed until supported.
-6. Resolve the broad formatting-gate conflict while preserving exact canonical bytes, complete full lint/tests and production build qualification, and qualify owned supervisor restart/shutdown without stopping user-owned services. The latest full typecheck and 304 architecture contracts pass; broad verify did not pass.
+6. Resolve the broad formatting-gate conflict while preserving exact canonical bytes, complete full lint/tests and production build qualification, and qualify owned supervisor restart/shutdown without stopping user-owned services. The latest full typecheck and 305 architecture contracts pass; broad verify did not pass.
 
 Issue #3 and R2-R6 remain open. See the current runtime evidence and readiness matrix; an open item may be partially implemented.
 

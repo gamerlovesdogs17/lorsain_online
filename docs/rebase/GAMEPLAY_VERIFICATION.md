@@ -2,6 +2,8 @@
 
 ## Current checkpoint: native isolated development initialization
 
+Published native initialization: `a019e7efd71d2f6ff9d618d1b1c79c32ca63fcaf`, independently verified through Git and the GitHub ref API. The publication worktree also passed 205 focused tests and all five typecheck partitions. A Git-tracked-source audit exposed a non-voter `economicArchetype` manifest-key false positive that the historical checkout had missed. The counter now recognizes exact native market/planned property assignments through the TypeScript AST; comments, escaped keys and voter terminology remain checked. No baseline was raised and no canonical source bytes changed. The complete architecture rerun passed 305/305; the tightened counter also passed its 10-test suite. Full formatting/lint/test/build release acceptance remains incomplete. Issue #3 is open with `status: partial` and an executed-evidence update.
+
 Native development initialization is now verified, but ordinary Terena gameplay is not. The clean `lorsain-2-dev-terena-opening-20261216-b1` target is paused at T1/2028, with zero users, characters and complete turns. Its registry is TER-only. The a5 verification fixture passed rollback/replay and is deliberately mutated; it must never substitute for the clean target.
 
 The existing fallback browser atlas reconciles all 21 province rows to 72m and all 48 constituency rows to 72m/420 seats. The fallback remained paused T15. This reference route does not establish admission to Terena, an authenticated clean-world dashboard, institutional authority or economic gameplay.

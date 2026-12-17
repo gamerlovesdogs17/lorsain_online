@@ -16,6 +16,19 @@ describe("archetype counter", () => {
     expect(countArchetypes("an Archetype and ARCHETYPES, archetype")).toBe(3);
     expect(countArchetypes("bucketApprovals")).toBe(0);
   });
+  it("distinguishes native world economy assignments from voter terminology", () => {
+    expect(countArchetypes('const world = { economicArchetype: "market" };')).toBe(0);
+    expect(countArchetypes('const world = { "economicArchetype": "planned" };')).toBe(0);
+    expect(countArchetypes('const world = { economicArchetype: "voter" };')).toBe(1);
+    expect(countArchetypes('const world = { voterArchetype: "market" };')).toBe(1);
+    expect(countArchetypes('// economicArchetype: "market"')).toBe(1);
+    expect(
+      countArchetypes('const world = { economic\\u0041rchetype: "market" }; // voter archetype')
+    ).toBe(1);
+    expect(
+      countArchetypes('const world = { economicArchetype: "market", voterArchetypes: [] };')
+    ).toBe(1);
+  });
   it("exempts the non-voter concepts only", () => {
     expect(isAllowedConcept("src/lib/nppAutonomy/governingArchetype.ts")).toBe(true);
     expect(isAllowedConcept("src/lib/cabinet/rules/estates.ts")).toBe(true);

@@ -2,13 +2,15 @@
 
 ## Current checkpoint: native isolated development initialization
 
+Published native initialization: `a019e7efd71d2f6ff9d618d1b1c79c32ca63fcaf`, independently verified through Git and the GitHub ref API. The publication worktree also passed 205 focused tests and all five typecheck partitions. A Git-tracked-source audit exposed a non-voter `economicArchetype` manifest-key false positive that the historical checkout had missed. The counter now recognizes exact native market/planned property assignments through the TypeScript AST; comments, escaped keys and voter terminology remain checked. No baseline was raised and no canonical source bytes changed. The complete architecture rerun passed 305/305; the tightened counter also passed its 10-test suite. Full formatting/lint/test/build release acceptance remains incomplete. Issue #3 is open with `status: partial` and an executed-evidence update.
+
 Issue #3 remains open and partially implemented. The native initialization milestone now has source, real MongoDB and independent clean-target evidence:
 
 - Native bootstrap and CLI consume authored development datasets plus the existing certified-roster compiler, without making 2028 shipping or relaxing reset/player protections.
 - Clean `lorsain-2-dev-terena-opening-20261216-b1`: paused T1/2028, 21 regions/72m residents, employment 31,715,374, LF 34,379,828; 539 NPCs, 420 mandates, 12 ministers; nine corporations/67 jobs; 64 sovereign instruments, 50bn treasury; 21 resource rows, nine energy plants and three operational transport assets; zero users, characters and processed turns.
 - Native registered/full-simulation country readers contain only TER. Other countryGameState rows are absence markers. Current measured M2 3,658,273,850,000 TRN reconciles to its labelled components; posted bank vault capital is excluded under native accounting.
 - Fresh a5 fixture passes transaction rollback, changed-state replay, indexes, roster and closed processing/admission checks. Shared reference catalogs remain after rollback. The clean target has no fixture mutations.
-- Full five-partition typecheck and 304 architecture contracts pass. Broad verify failed formatting; full lint/tests/build acceptance is not claimed. Browser reference tables reconcile population/seats, while ordinary Terena admission stays closed.
+- Full five-partition typecheck and 305 architecture contracts pass. Broad verify failed formatting; full lint/tests/build acceptance is not claimed. Browser reference tables reconcile population/seats, while ordinary Terena admission stays closed.
 
 Remaining acceptance: complete applicable constitutional/election/succession hosts, lawful appropriations/continuing supply, recurring economic/financial/grid/transport dependencies and global phase qualification; complete native turns/reporting/deferred/integrity evidence; ordinary authentication/character/party/dashboard/business/action persistence and production/launcher verification. Do not close #3 or R2-R6.
 
