@@ -131,13 +131,82 @@ export function countPrStv(
   const totalBallots = ballots.reduce((sum, ballot) => sum + ballot.weight, 0);
   if (!Number.isSafeInteger(totalBallots) || totalBallots <= 0)
     throw new Error("PR-STV requires a positive safe integer ballot total");
-  const totalExact = fraction(BigInt(totalBallots));
-  const quotaExact = fraction(BigInt(totalBallots) / BigInt(seatCount + 1) + BigInt(1));
-  const quota = displayValue(quotaExact);
+  return countExactPrStv(
+    candidateIds,
+    seatCount,
+    ballots.map((ballot) => ({
+      preferences: ballot.preferences,
+      weight: BigInt(ballot.weight),
+    }))
+  );
+}
+
+export interface RationalRankedBallot {
+  preferences: string[];
+  weight: { numerator: string; denominator: string };
+}
+
+export function rankedBallotWeight(numerator: bigint, denominator: bigint) {
+  const value = fraction(numerator, denominator);
+  if (value.numerator <= BigInt(0)) throw new Error("Ranked ballot weight must be positive");
+  return { numerator: String(value.numerator), denominator: String(value.denominator) };
+}
+
+/** A single-seat count preserves exact college shares without rounding them into people. */
+export function countRationalIrv(
+  candidateIds: readonly string[],
+  ballots: readonly RationalRankedBallot[]
+) {
+  if (
+    !candidateIds.length ||
+    new Set(candidateIds).size !== candidateIds.length ||
+    candidateIds.some((id) => !id)
+  )
+    throw new Error("Ranked nomination requires distinct candidate identities");
+  const weights = ballots.map((ballot) => {
+    if (
+      !/^[1-9]\d*$/.test(ballot.weight.numerator) ||
+      !/^[1-9]\d*$/.test(ballot.weight.denominator) ||
+      !ballot.preferences.length ||
+      new Set(ballot.preferences).size !== ballot.preferences.length ||
+      ballot.preferences.some((id) => !candidateIds.includes(id))
+    )
+      throw new Error("Ranked nomination requires positive exact weights and valid preferences");
+    return fraction(BigInt(ballot.weight.numerator), BigInt(ballot.weight.denominator));
+  });
+  if (!weights.length) throw new Error("Ranked nomination requires actual ballots");
+  const denominator = weights.reduce((common, value) => {
+    const reduced = fraction(common, value.denominator);
+    return reduced.numerator * value.denominator;
+  }, BigInt(1));
+  const result = countExactPrStv(
+    candidateIds,
+    1,
+    ballots.map((ballot, i) => ({
+      preferences: ballot.preferences,
+      weight: weights[i].numerator * (denominator / weights[i].denominator),
+    })),
+    denominator
+  );
+  return { ...result, ballotWeightUnit: "college_share" as const, ballotsCast: ballots.length };
+}
+
+function countExactPrStv(
+  candidateIds: readonly string[],
+  seatCount: number,
+  ballots: readonly { preferences: readonly string[]; weight: bigint }[],
+  displayScale = BigInt(1)
+): PrStvResult {
+  const total = ballots.reduce((sum, ballot) => sum + ballot.weight, BigInt(0));
+  const totalExact = fraction(total);
+  const quotaExact = fraction(total / BigInt(seatCount + 1) + BigInt(1));
+  const display = (value: Fraction) => displayValue(divide(value, fraction(displayScale)));
+  const totalBallots = display(totalExact);
+  const quota = display(quotaExact);
   const continuing = new Set(candidateIds);
   const parcels = ballots.map((ballot) => ({
     preferences: [...ballot.preferences],
-    value: fraction(BigInt(ballot.weight)),
+    value: fraction(ballot.weight),
     holder: ballot.preferences.find((id) => continuing.has(id)),
   }));
   let exhausted = parcels.filter((p) => !p.holder).reduce((sum, p) => add(sum, p.value), ZERO);
@@ -152,7 +221,7 @@ export function countPrStv(
     for (const p of parcels)
       if (p.holder) exactTotals[p.holder] = add(exactTotals[p.holder], p.value);
     const totals = Object.fromEntries(
-      Object.entries(exactTotals).map(([id, value]) => [id, displayValue(value)])
+      Object.entries(exactTotals).map(([id, value]) => [id, display(value)])
     );
     const compare = (a: string, b: string): number => {
       const current = compareFractions(exactTotals[b], exactTotals[a]);
@@ -221,9 +290,9 @@ export function countPrStv(
       action,
       candidates: selected,
       transferValue: displayValue(transferFraction),
-      exhausted: displayValue(exhausted),
-      retained: displayValue(retained),
-      continuing: displayValue(continuingValue),
+      exhausted: display(exhausted),
+      retained: display(retained),
+      continuing: display(continuingValue),
       conservationResidual: 0,
     });
   }

@@ -1,5 +1,68 @@
 import { describe, expect, it } from "vitest";
-import { castRankedBallots, countPrStv, mergeRankedBallots, validateRankedBallots } from "./prStv";
+import {
+  castRankedBallots,
+  countPrStv,
+  countRationalIrv,
+  mergeRankedBallots,
+  validateRankedBallots,
+} from "./prStv";
+
+describe("exact weighted native single-seat counts", () => {
+  it("distinguishes a strict majority smaller than floating-point precision", () => {
+    const denominator = BigInt(10) ** BigInt(40);
+    const result = countRationalIrv(
+      ["a", "b"],
+      [
+        {
+          preferences: ["a", "b"],
+          weight: {
+            numerator: String(denominator / BigInt(2) + BigInt(1)),
+            denominator: String(denominator),
+          },
+        },
+        {
+          preferences: ["b", "a"],
+          weight: { numerator: String(denominator / BigInt(2)), denominator: String(denominator) },
+        },
+      ]
+    );
+    expect(result.elected).toEqual(["a"]);
+    expect(result.rounds[0].action).toBe("elect");
+    expect(result.ballotsCast).toBe(2);
+    expect(result.totalBallots).toBe(1);
+  });
+  it("transfers real preferences and reconciles weighted shares", () => {
+    const result = countRationalIrv(
+      ["a", "b", "c"],
+      [
+        { preferences: ["a"], weight: { numerator: "2", denominator: "5" } },
+        { preferences: ["b"], weight: { numerator: "3", denominator: "10" } },
+        { preferences: ["c", "b"], weight: { numerator: "3", denominator: "10" } },
+      ]
+    );
+    expect(result.elected).toEqual(["b"]);
+    expect(result.rounds.map((row) => row.action)).toEqual(["eliminate", "elect"]);
+    for (const row of result.rounds) {
+      expect(row.retained + row.exhausted + row.continuing).toBeCloseTo(result.totalBallots, 10);
+      expect(row.conservationResidual).toBe(0);
+    }
+  });
+  it("retains the integer ballot API and rejects invalid rational evidence", () => {
+    expect(() => countPrStv(["a"], 1, [{ preferences: ["a"], weight: 0.5 }])).toThrow();
+    for (const weight of [
+      { numerator: "1", denominator: "0" },
+      { numerator: "0", denominator: "1" },
+      { numerator: "1.5", denominator: "2" },
+    ])
+      expect(() => countRationalIrv(["a"], [{ preferences: ["a"], weight }])).toThrow();
+    expect(() =>
+      countRationalIrv(
+        ["a"],
+        [{ preferences: ["foreign"], weight: { numerator: "1", denominator: "1" } }]
+      )
+    ).toThrow();
+  });
+});
 
 describe("persisted ranked PR-STV ballots", () => {
   it("elects a transfer winner who loses on first preferences", () => {

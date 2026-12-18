@@ -5,6 +5,8 @@ import {
   terenaLabourVotingRoll,
   TERENA_DEVELOPMENT_NOMINATION_POLICY,
   type TerenaNominationEvidence,
+  countTerenaNomination,
+  terenaRegionalVotingRoll,
 } from "./nomination";
 
 const evidence = (partyId: string): TerenaNominationEvidence => ({
@@ -84,6 +86,48 @@ describe("approved isolated native nomination rules", () => {
     expect(roll.reduce((sum, row) => sum + row.weight, 0)).toBeCloseTo(1, 12);
     expect(() => terenaLabourVotingRoll(["a"], [])).toThrow();
   });
+  it("counts the two Labour colleges exactly through the native ranked counter", () => {
+    const roll = terenaLabourVotingRoll(["a", "b", "c"], ["b"]);
+    expect(roll.map((row) => row.exactWeight)).toEqual([
+      { numerator: "4", denominator: "15" },
+      { numerator: "7", denominator: "15" },
+      { numerator: "4", denominator: "15" },
+    ]);
+    const candidates = ["x", "y"].map((candidateIdentity) => ({
+      ...evidence("PARTY_LAB"),
+      candidateIdentity,
+      memberNominations: [{ identity: "a", partyId: "PARTY_LAB", activeMember: true }],
+    }));
+    const submissions = [
+      { identity: "a", preferences: ["x", "y"] },
+      { identity: "b", preferences: ["y", "x"] },
+      { identity: "c", preferences: ["x", "y"] },
+    ];
+    const result = countTerenaNomination(candidates, roll, submissions);
+    expect(result.elected).toEqual(["x"]);
+    expect(result.totalBallots).toBe(1);
+    expect(result.ballotsCast).toBe(3);
+    expect(result.ballotWeightUnit).toBe("college_share");
+    expect(result.rounds[0].totals.x).toBeCloseTo(8 / 15, 10);
+    expect(result.rounds[0].totals.y).toBeCloseTo(7 / 15, 10);
+    expect(() =>
+      countTerenaNomination(candidates, roll, [...submissions, submissions[0]!])
+    ).toThrow();
+    expect(() =>
+      countTerenaNomination(candidates, roll, [{ identity: "outsider", preferences: ["x"] }])
+    ).toThrow();
+    const abstained = countTerenaNomination(candidates, roll, submissions.slice(0, 2));
+    expect(abstained.abstentions).toBe(1);
+    expect(abstained.totalBallots).toBeCloseTo(11 / 15, 10);
+    expect(abstained.elected).toEqual(["y"]);
+    expect(() =>
+      countTerenaNomination(
+        candidates.map((row) => ({ ...row, authority: null })),
+        roll,
+        submissions
+      )
+    ).toThrow();
+  });
   it("reconciles provincial weights while protecting a zero-membership province", () => {
     expect(terenaNominationGaps(evidence("PARTY_RL"))).toContain(
       "Actual native provincial nomination support is required"
@@ -96,8 +140,38 @@ describe("approved isolated native nomination rules", () => {
     const weights = terenaRegionalDelegateWeights(rows);
     expect(weights.reduce((sum, row) => sum + row.weight, 0)).toBeCloseTo(1, 12);
     expect(weights.every((row) => row.weight >= 0.01)).toBe(true);
+    expect(weights.every((row) => BigInt(row.exactWeight.numerator) > BigInt(0))).toBe(true);
+    expect(
+      terenaRegionalDelegateWeights(
+        rows.map((row) => ({ ...row, voteStrength: Number(`${row.voteStrength}e-8`) }))
+      ).map((row) => row.weight)
+    ).toEqual(weights.map((row) => row.weight));
     expect(() =>
       terenaRegionalDelegateWeights(rows.map((row) => ({ ...row, members: 0 })))
     ).toThrow("denominators");
+  });
+  it("splits each provincial share over authorized delegates and reserves empty provinces", () => {
+    const provinces = evidence("PARTY_RL").provinceIds.map((provinceId) => ({
+      provinceId,
+      members: 1,
+      voteStrength: 1,
+    }));
+    const result = terenaRegionalVotingRoll(provinces, [
+      { identity: "one", provinceId: provinces[0]!.provinceId },
+      { identity: "two", provinceId: provinces[0]!.provinceId },
+      { identity: "three", provinceId: provinces[1]!.provinceId },
+    ]);
+    expect(result.roll.map((row) => row.exactWeight)).toEqual([
+      { numerator: "1", denominator: "42" },
+      { numerator: "1", denominator: "42" },
+      { numerator: "1", denominator: "21" },
+    ]);
+    expect(result.unrepresentedProvinces).toHaveLength(19);
+    expect(
+      result.unrepresentedProvinces.reduce((sum, row) => sum + row.weight, 0) + 2 / 21
+    ).toBeCloseTo(1, 12);
+    expect(() =>
+      terenaRegionalVotingRoll(provinces, [{ identity: "one", provinceId: "foreign" }])
+    ).toThrow();
   });
 });
