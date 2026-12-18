@@ -23,6 +23,7 @@ import {
 } from "@/lib/parties/rules/displayedPlayers";
 import { usersCollection } from "@/lib/db/repositories/users";
 import { loadPartyOrganizationByRegion } from "@/lib/registration/partyOrganization";
+import { loadNationalNppChairs } from "@/lib/parties/queries/nppChairs";
 
 // GET /api/country/[code]/parties — Return all political parties in the country with member counts and leadership
 // Auth: public
@@ -58,6 +59,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ code
         economicPosition: 1,
         socialPosition: 1,
         chairId: 1,
+        chairNppId: 1,
         viceChairId: 1,
         treasurerId: 1,
         leadershipTitles: 1,
@@ -98,7 +100,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ code
           .toArray()
       : Promise.resolve([]);
 
-    const [leaders, nppAgg, orgAgg, partyMembers, orgByRegion] = await Promise.all([
+    const [leaders, nppAgg, orgAgg, partyMembers, orgByRegion, nppChairs] = await Promise.all([
       charactersCollection(db)
         .find(
           { _id: { $in: leaderIds } },
@@ -137,6 +139,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ code
       includeRegionalOrg
         ? loadPartyOrganizationByRegion(db, countryId, partyIdStrings)
         : Promise.resolve(new Map<string, Record<string, number>>()),
+      loadNationalNppChairs(db, parties),
     ]);
 
     // Same rule as the party HQ roster: unbanned and active players only.
@@ -203,7 +206,9 @@ export async function GET(request: Request, { params }: { params: Promise<{ code
         discordInviteUrl: party.discordInviteUrl ?? null,
         economicPosition: party.economicPosition,
         socialPosition: party.socialPosition,
-        chair: party.chairId ? leaderMap.get(party.chairId.toString()) || null : null,
+        chair: party.chairId
+          ? leaderMap.get(party.chairId.toString()) || null
+          : (nppChairs.get(party._id.toHexString()) ?? null),
         viceChair: party.viceChairId ? leaderMap.get(party.viceChairId.toString()) || null : null,
         treasurer: party.treasurerId ? leaderMap.get(party.treasurerId.toString()) || null : null,
         leadershipTitles: party.leadershipTitles,

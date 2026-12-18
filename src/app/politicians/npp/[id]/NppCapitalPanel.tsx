@@ -40,6 +40,10 @@ interface PanelState {
   homeCurrency: string;
   currencySymbol: string;
   relationship: { score: number };
+  interpersonal?: {
+    politicalAgreement: { agreement: number | null; observedShare: number };
+    recentInteractions: { receiptId: string; turn: number; action: string; summary: string }[];
+  };
   isRetired: boolean;
   actions: ActionEntry[];
   pickerOptions: {
@@ -226,6 +230,34 @@ export function NppCapitalPanel({ nppId, nppName }: { nppId: string; nppName: st
           No RNG - deterministic
         </span>
       </div>
+
+      {state.interpersonal && (
+        <section
+          aria-label="Interpersonal context"
+          className="rounded-lg border border-zinc-800 p-3 text-body-sm"
+        >
+          <p>
+            Observed political agreement:{" "}
+            {state.interpersonal.politicalAgreement.agreement === null
+              ? "Unknown"
+              : `${Math.round(state.interpersonal.politicalAgreement.agreement * 100)}%`}
+            {` (${Math.round(state.interpersonal.politicalAgreement.observedShare * 100)}% of positions known)`}
+          </p>
+          <p className="text-zinc-500">Personal trust and affinity are not yet established.</p>
+          <h3 className="mt-3 font-semibold">Recent interactions</h3>
+          {state.interpersonal.recentInteractions.length ? (
+            <ul className="mt-1 space-y-1">
+              {state.interpersonal.recentInteractions.map((interaction) => (
+                <li key={interaction.receiptId}>
+                  Turn {interaction.turn}: {interaction.summary}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-zinc-500">No recent interactions recorded.</p>
+          )}
+        </section>
+      )}
 
       <div className="grid gap-2 sm:grid-cols-2">
         {state.actions.map((action) => {

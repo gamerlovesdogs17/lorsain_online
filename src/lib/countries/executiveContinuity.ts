@@ -15,6 +15,18 @@ const handlers: Readonly<Record<string, ContinuityHandler | undefined>> = {
   },
 };
 
+export async function prepareCountryExecutiveResignation(
+  db: Db,
+  official: ElectedOfficial,
+  now: Date
+): Promise<boolean> {
+  if (official.countryId !== "TER" || official.officeType !== "president" || !official.isActing)
+    return false;
+  const { prepareTerenaActingResignation } = await import("./ter/elections/presidentialVacancy");
+  await prepareTerenaActingResignation(db, official, now);
+  return true;
+}
+
 export async function continueCountryExecutiveAfterResignation(
   db: Db,
   official: ElectedOfficial,

@@ -51,6 +51,7 @@ import { gameStateCollection } from "@/lib/db/repositories/gameState";
 import { stateDemographicTurnoutCollection } from "@/lib/db/repositories/stateDemographicTurnout";
 import { resolvePartyPurgeEnabled } from "@/lib/parties/rules/memberExpulsion";
 import type { Document } from "mongodb";
+import { loadNationalNppChairs } from "./nppChairs";
 
 const recordedAxis = (value: number | undefined): number | null =>
   typeof value === "number" && Number.isFinite(value) ? value : null;
@@ -135,6 +136,7 @@ export async function getPartyDetail(db: Db, party: PoliticalParty): Promise<Par
     nationalGdpPerCapita,
     { presence, frontier },
     purgeGateState,
+    nppChairs,
   ] = await Promise.all([
     loadPartyLeaders(db, [
       party.chairId,
@@ -214,11 +216,14 @@ export async function getPartyDetail(db: Db, party: PoliticalParty): Promise<Par
     loadNationalGdpPerCapita(db, partyCountry),
     getPartyFrontier(db, partyCountry, String(party.sequentialId)),
     gameStateCollection(db).findOne({ _id: "current" }, { projection: { partyPurgeEnabled: 1 } }),
+    loadNationalNppChairs(db, [party]),
   ]);
 
   const leader = (id: ObjectId | null | undefined) =>
     id ? (leaderById.get(id.toString()) ?? null) : null;
-  const chair = leader(party.chairId);
+  const chair = party.chairId
+    ? leader(party.chairId)
+    : (nppChairs.get(party._id.toHexString()) ?? null);
   const viceChair = leader(party.viceChairId);
   const treasurer = leader(party.treasurerId);
   const campaigners = (party.campaignerIds ?? [])

@@ -3,6 +3,8 @@ import type { Bill } from "@/lib/db/types/legislation";
 import {
   isTerenaOpeningFiscalProposal,
   isTerenaAnnualRenewalProposal,
+  hasUniqueApprovedTerenaFiscalProposals,
+  terenaApprovedRenewalFilingPeriods,
   terenaFiscalContinuationGaps,
   type TerenaFiscalContinuationFacts,
 } from "./fiscalContinuation";
@@ -21,6 +23,20 @@ const continuationFacts: TerenaFiscalContinuationFacts = {
 };
 
 describe("bounded native fiscal continuation", () => {
+  it("defers later approved decisions until the native filing window opens", () => {
+    expect(
+      terenaApprovedRenewalFilingPeriods({ periodStart: 1, nextPeriodStart: 40 }, true)
+    ).toEqual([40]);
+    expect(
+      terenaApprovedRenewalFilingPeriods({ periodStart: 40, nextPeriodStart: 88 }, true)
+    ).toEqual([40, 88]);
+    expect(
+      terenaApprovedRenewalFilingPeriods({ periodStart: 40, nextPeriodStart: 88 }, false)
+    ).toEqual([40]);
+    expect(
+      terenaApprovedRenewalFilingPeriods({ periodStart: 88, nextPeriodStart: 136 }, true)
+    ).toEqual([88]);
+  });
   it("requires conserved resources and actual current receipts without promising future solvency", () => {
     expect(terenaFiscalContinuationGaps(continuationFacts)).toEqual([]);
     expect(terenaFiscalContinuationGaps({ ...continuationFacts, dealerCash: 0 })).toEqual([]);
@@ -72,14 +88,25 @@ describe("bounded native fiscal continuation", () => {
     expect(isTerenaOpeningFiscalProposal(bill)).toBe(true);
     const renewal = { ...bill, supplyPlan: { ...bill.supplyPlan!, periodStart: 40 } };
     expect(isTerenaAnnualRenewalProposal(renewal)).toBe(true);
+    expect(
+      isTerenaAnnualRenewalProposal({ ...renewal, status: "signed", supplyOutcome: "ineligible" })
+    ).toBe(false);
+    expect(
+      isTerenaAnnualRenewalProposal({ ...renewal, status: "signed", supplyOutcome: "enacted" })
+    ).toBe(true);
     expect(isTerenaOpeningFiscalProposal(renewal)).toBe(false);
     expect(isTerenaAnnualRenewalProposal(bill)).toBe(false);
+    const later = { ...renewal, supplyPlan: { ...renewal.supplyPlan, periodStart: 88 } };
+    expect(isTerenaAnnualRenewalProposal(later)).toBe(true);
     expect(
       isTerenaAnnualRenewalProposal({
-        ...renewal,
-        supplyPlan: { ...renewal.supplyPlan, periodStart: 88 },
+        ...later,
+        supplyPlan: { ...later.supplyPlan, periodStart: 136 },
       })
     ).toBe(false);
+    expect(hasUniqueApprovedTerenaFiscalProposals([bill, renewal, later])).toBe(true);
+    expect(hasUniqueApprovedTerenaFiscalProposals([bill, renewal, renewal])).toBe(false);
+    expect(hasUniqueApprovedTerenaFiscalProposals([bill, later, later])).toBe(false);
     expect(isTerenaOpeningFiscalProposal({ ...bill, category: "custom" })).toBe(false);
     expect(isTerenaOpeningFiscalProposal({ ...bill, status: "vetoed" })).toBe(false);
     expect(

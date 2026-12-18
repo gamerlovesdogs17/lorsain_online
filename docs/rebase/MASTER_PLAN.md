@@ -1,6 +1,28 @@
 # Lorsain 2.0 - AHD Foundation Rebase (master plan)
 
-## Current checkpoint: acting duties and approved annual renewal
+## Current checkpoint: integrated alpha foundations
+
+Native general acting-holder replacement now preserves original vacancy dates, restores retained duties and advances through the canonical succession chain. Fresh MongoDB rollback/concurrency evidence preserves 420 mandates and twelve ministries. Canonical party leaders bind to existing native identities without new resources. The actual browser now displays the Assembly, its Speaker and 420 reconciled mandates, all six party chairs and Labour headquarters persistence. The native paid-action workflow exposes owned bounded interaction history and political uncertainty; trust, affinity and commitments remain incomplete.
+
+Recurring wholesale GDP units and explicit native country-book attribution now support material funded public purchases on T26-T29. G2 reproduces 28 complete native turns with passing health and reconciled finite cash. The newly approved T88 decision is deferred until its native filing window: G4's premature signed bill had no appropriation authority and is retained as experimental evidence. The corrected verifier checks actual supply outcome and cash grants. All protected checkpoints remain paused. T40/T49, ordinary admission, broad autonomy and Internal Alpha 1 are not qualified.
+
+The converted-country runtime, executive seal and demographic tests now pass. The consolidated 18-file run passed 205 tests; all five typecheck partitions and 316 architecture contracts have passing recorded runs. Lint reports zero errors and 2,370 existing warnings. Full broad-unit completion, production build and complete Windows lifecycle remain unqualified. See [executed scope and remaining dependencies](TERENA_INTEGRATED_ALPHA_PROGRESS.md). This section and the latest MASTER_PLAN matrix supersede the historical checkpoints below.
+
+### Authoritative readiness matrix
+
+| Requirement                        | Native processing                                                                                                          | Ordinary admission                          | Autonomy                                   | Release                                                                  |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- | ------------------------------------------ | ------------------------------------------------------------------------ |
+| Initialization and bounded host    | Achieved through T29; protected checkpoints paused                                                                         | Closed                                      | Broad autonomy off                         | Unshipped                                                                |
+| Acting duties and succession       | General acting replacement, restoration, rollback and concurrency verified; early special host and other causes incomplete | Full lifecycle remains blocked              | Unqualified                                | Unqualified                                                              |
+| Nomination and political lifecycle | Approved portable bylaws and canonical leaders; actual authorization and ballots incomplete                                | Blocked                                     | Unqualified                                | Unqualified                                                              |
+| Fiscal authority                   | Opening and T40 renewal enacted; T88 filing deferred; no annual boundary acceptance                                        | Other contracts remain                      | No autonomous policy selection claimed     | Unqualified                                                              |
+| Finite fiscal continuation         | Reconciled T29; finite dealer and no overdue maturity                                                                      | Sustainability not established              | Finite liquidity can fail                  | Unqualified                                                              |
+| Physical supply                    | GDP unit boundary corrected; native funded public purchases and refunds verified                                           | National dispatch and wage contracts remain | Unqualified                                | Unqualified                                                              |
+| Public political views             | Assembly, Speaker, mandate reconciliation, six party chairs and headquarters reload verified in browser                    | No ordinary player journey                  | No autonomy enabled                        | Further affected views remain                                            |
+| Interpersonal NPC slice            | Owned native paid-action history and political uncertainty integrated                                                      | Admission still closed                      | Trust, affinity and commitments incomplete | Fixture evidence only                                                    |
+| Verification                       | Five typechecks and 316 architecture contracts passed; three named broad failures resolved                                 | Public browser checks only                  | T40/T49 unqualified                        | Full broad units, build, server memory and Windows lifecycle outstanding |
+
+## Historical checkpoint: acting duties and approved annual renewal
 
 Current verification: all five typecheck partitions and 316 architecture contracts pass. The targeted 14-file run passed 183 tests with one known failure in the converted-country roster assertion; seal and demographic coverage tests pass. Lint reports zero errors and 2,370 existing warnings. Full broad-unit verification, affected-screen acceptance and production build remain unqualified.
 
@@ -10,7 +32,7 @@ Native acting-duty suspension retains Speaker, Assembly and ministerial rows, de
 
 T40 and T49 are **not qualified or executed**. Nomination and later election/Assembly hosts still block extension beyond T29. Ordinary admission, broad autonomy and private banking remain closed. The local browser reached a concrete compiler error caused by the junctioned Next installation; no affected-screen or ordinary-player acceptance is claimed. Public procurement remains unfilled for demonstrated supplier/price constraints, with refunds unspent. The NPC interpersonal slice, broad unit completion, production build and Windows lifecycle remain outstanding. All five pre-existing checkpoints remain preserved; the new renewal checkpoint is also protected from further fiscal mutation.
 
-### Authoritative readiness matrix
+### Historical readiness matrix
 
 | Requirement                     | Native processing                                                                                     | Ordinary admission             | Autonomy                          | Release                                 |
 | ------------------------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------ | --------------------------------- | --------------------------------------- |

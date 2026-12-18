@@ -7,9 +7,11 @@ async function main() {
   const [arg, ...extra] = process.argv.slice(2);
   const database = arg?.replace(/^--database=/, "");
   const general = extra.includes("--general-succession");
+  const replacement = extra.includes("--acting-replacement");
   if (
     !arg?.startsWith("--database=") ||
-    extra.some((value) => value !== "--general-succession") ||
+    extra.some((value) => !["--general-succession", "--acting-replacement"].includes(value)) ||
+    (replacement && !general) ||
     !database ||
     !/^lorsain-2-test-terena-continuity-[a-z0-9-]+$/.test(database)
   )
@@ -102,7 +104,7 @@ async function main() {
     });
     assert.equal(await nppsCollection(db).countDocuments(), 539);
     if (general) {
-      await verifyGeneralSuccession(db, now);
+      await verifyGeneralSuccession(db, now, replacement);
       assert.deepEqual(deniedExternalRequests, []);
       return;
     }
@@ -358,7 +360,7 @@ async function main() {
   }
 }
 
-async function verifyGeneralSuccession(db: import("mongodb").Db, now: Date) {
+async function verifyGeneralSuccession(db: import("mongodb").Db, now: Date, replacement: boolean) {
   const { gameStateCollection } = await import("../../src/lib/db/repositories/gameState");
   const { electedOfficialsCollection } =
     await import("../../src/lib/db/repositories/electedOfficials");
@@ -425,6 +427,104 @@ async function verifyGeneralSuccession(db: import("mongodb").Db, now: Date) {
   );
   assert.equal(await electionsCollection(db).countDocuments(), 0);
   assert.equal(await electionCandidatesCollection(db).countDocuments(), 0);
+  if (replacement) {
+    assert(acting?.terenaPresidentialVacancy && acting.nppId);
+    const actingPerson = (await nppsCollection(db).findOne({ _id: acting.nppId }))!;
+    await assert.rejects(
+      withSessionDb(db, async (tx) => {
+        await resignNppExecutiveOffice(tx, acting, actingPerson, now);
+        throw new Error("acting replacement rollback");
+      }),
+      /acting replacement rollback/
+    );
+    assert.equal(
+      (await electedOfficialsCollection(db).findOne({ _id: original._id }))?.nppId?.toHexString(),
+      acting.nppId.toHexString()
+    );
+    assert.equal(await seatedTerenaSpeaker(db, "npp"), null);
+    const attempts = await Promise.allSettled([
+      resignNppExecutiveOffice(db, acting, actingPerson, now),
+      resignNppExecutiveOffice(db, acting, actingPerson, now),
+    ]);
+    assert.equal(attempts.filter((row) => row.status === "fulfilled").length, 1);
+    assert.equal(
+      (await seatedTerenaSpeaker(db, "npp"))?.id.toHexString(),
+      speaker.id.toHexString()
+    );
+    const successiveHolders: string[] = [speaker.id.toHexString()];
+    for (const positionId of [
+      "minister_of_justice",
+      "minister_of_finance",
+      "minister_of_foreign_affairs",
+    ]) {
+      const current: import("../../src/lib/db/types/officials").ElectedOfficial =
+        (await electedOfficialsCollection(db).findOne({ _id: original._id }))!;
+      const retained = cabinet.find((row) => row.positionId === positionId)!;
+      assert(retained.nppId && current.nppId);
+      assert.equal(current.nppId.toHexString(), retained.nppId.toHexString());
+      assert.deepEqual(current.termEnds, original.termEnds);
+      assert.deepEqual(current.terenaPresidentialVacancy?.origin, {
+        receiptId: acting.terenaPresidentialVacancy.receiptId,
+        civilDate: "2028-08-01",
+        turn: 29,
+      });
+      assert(!successiveHolders.includes(current.nppId.toHexString()));
+      successiveHolders.push(current.nppId.toHexString());
+      assert(
+        hasSuspendedTerenaDuties(
+          (await cabinetMembersCollection(db).findOne({ _id: retained._id }))!
+        )
+      );
+      const currentPerson = (await nppsCollection(db).findOne({ _id: current.nppId }))!;
+      if (positionId === "minister_of_foreign_affairs") {
+        await assert.rejects(
+          resignNppExecutiveOffice(db, current, currentPerson, now),
+          /no available constitutional successor/
+        );
+        assert.equal(
+          (
+            await electedOfficialsCollection(db).findOne({ _id: original._id })
+          )?.nppId?.toHexString(),
+          current.nppId.toHexString()
+        );
+      } else {
+        await resignNppExecutiveOffice(db, current, currentPerson, now);
+        assert(
+          !hasSuspendedTerenaDuties(
+            (await cabinetMembersCollection(db).findOne({ _id: retained._id }))!
+          )
+        );
+      }
+    }
+    assert.equal(await nppsCollection(db).countDocuments(), 539);
+    assert.equal(
+      await electedOfficialsCollection(db).countDocuments({
+        countryId: "TER",
+        officeType: "terAssembly",
+        seatsHeld: 1,
+      }),
+      420
+    );
+    assert.equal(await cabinetMembersCollection(db).countDocuments({ countryId: "TER" }), 12);
+    assert.equal(await electionsCollection(db).countDocuments(), 0);
+    assert.equal(await electionCandidatesCollection(db).countDocuments(), 0);
+    console.log(
+      JSON.stringify({
+        fixture: db.databaseName,
+        actingReplacement: "Speaker, Justice, Finance, Foreign",
+        originalCivilDate: "2028-08-01",
+        rollback: "passed",
+        concurrency: "one winner",
+        successionCycles: 0,
+        exhaustion: "refused with final holder preserved",
+        retainedAssemblyMandates: 420,
+        retainedMinistries: 12,
+        completeWorldTurns: "not executed",
+        ordinaryPlayerAdmission: "closed",
+      })
+    );
+    return;
+  }
   const winner = await nppsCollection(db).findOne({
     countryId: "TER",
     currentOffice: null,

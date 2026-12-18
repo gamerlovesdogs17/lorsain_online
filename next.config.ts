@@ -2,7 +2,8 @@ import type { NextConfig } from "next";
 import { withSentryConfig } from "@sentry/nextjs/config";
 import createNextIntlPlugin from "next-intl/plugin";
 import { execSync } from "child_process";
-import { readFileSync } from "fs";
+import { readFileSync, realpathSync } from "fs";
+import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
 import { configuredBuildCommit, deploymentEnvironment } from "./src/lib/config/deployment";
 import {
   PRIVATE_PAGE_CACHE_CONTROL,
@@ -78,6 +79,16 @@ if (publicSentryDsn) process.env.NEXT_PUBLIC_SENTRY_DSN = publicSentryDsn;
 
 const parsedBuildCpus = Number.parseInt(process.env.NEXT_BUILD_CPUS || "1", 10);
 const buildCpus = Number.isFinite(parsedBuildCpus) ? Math.max(1, Math.min(4, parsedBuildCpus)) : 1;
+const linkedDependencyRoot =
+  process.env.NODE_ENV === "development" && process.env.AHD_BROWSER_JOURNEY === "1"
+    ? realpathSync(resolve("node_modules"))
+    : null;
+const dependencyRelativePath = linkedDependencyRoot
+  ? relative(process.cwd(), linkedDependencyRoot)
+  : "";
+const externalDevelopmentDependencies =
+  linkedDependencyRoot &&
+  (dependencyRelativePath.startsWith(`..${sep}`) || isAbsolute(dependencyRelativePath));
 
 const nextConfig: NextConfig = {
   ...(process.env.LORSAIN_ISOLATED_BUILD === "1" ? { distDir: ".cache/lorsain-build" } : {}),
@@ -104,6 +115,13 @@ const nextConfig: NextConfig = {
   // Each static-generation worker holds the server bundle. Use one on every
   // host by default; high-RAM dedicated builders can opt into NEXT_BUILD_CPUS.
   experimental: {
+    ...(externalDevelopmentDependencies
+      ? {
+          turbopackAdditionalRoots: {
+            linkedDependencies: { path: dirname(linkedDependencyRoot!) },
+          },
+        }
+      : {}),
     cpus: buildCpus,
     ...(process.env.LORSAIN_ISOLATED_BUILD === "1" ? { webpackMemoryOptimizations: true } : {}),
   },

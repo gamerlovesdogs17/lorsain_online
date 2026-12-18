@@ -30,6 +30,78 @@ export interface TerenaPresidentialVacancy {
   cause: "resignation";
   civilDate: string;
   turn: number;
+  origin?: { receiptId: string; civilDate: string; turn: number };
+  unavailableHolders?: string[];
+}
+
+/** Replacement acting service does not restart the constitutional vacancy deadline. */
+export function terenaResignationVacancy(input: {
+  receiptId: string;
+  officeId: string;
+  vacatedHolder: string;
+  civilDate: string;
+  turn: number;
+  prior?: TerenaPresidentialVacancy;
+}): TerenaPresidentialVacancy {
+  parseCivilDate(input.civilDate);
+  if (
+    !input.receiptId ||
+    !input.officeId ||
+    !/^(npp|player):[a-f\d]{24}$/.test(input.vacatedHolder) ||
+    !Number.isSafeInteger(input.turn) ||
+    input.turn < 1
+  )
+    throw new Error("Invalid native presidential resignation custody");
+  const prior = input.prior;
+  if (prior) {
+    parseCivilDate(prior.civilDate);
+    if (
+      !prior.receiptId ||
+      !Number.isSafeInteger(prior.turn) ||
+      prior.turn < 1 ||
+      !/^(npp|player):[a-f\d]{24}$/.test(prior.vacatedHolder) ||
+      prior.unavailableHolders?.some((holder) => !/^(npp|player):[a-f\d]{24}$/.test(holder))
+    )
+      throw new Error("Invalid prior presidential vacancy custody");
+  }
+  if (
+    prior &&
+    (prior.officeId !== input.officeId ||
+      prior.civilDate > input.civilDate ||
+      prior.turn > input.turn ||
+      prior.receiptId === input.receiptId)
+  )
+    throw new Error("Acting replacement requires the existing constitutional vacancy");
+  const origin = prior
+    ? (prior.origin ?? { receiptId: prior.receiptId, civilDate: prior.civilDate, turn: prior.turn })
+    : undefined;
+  if (origin) {
+    parseCivilDate(origin.civilDate);
+    if (
+      !origin.receiptId ||
+      !Number.isSafeInteger(origin.turn) ||
+      origin.turn < 1 ||
+      origin.civilDate > prior!.civilDate ||
+      origin.turn > prior!.turn
+    )
+      throw new Error("Invalid original presidential vacancy custody");
+  }
+  return {
+    receiptId: input.receiptId,
+    officeId: input.officeId,
+    vacatedHolder: input.vacatedHolder,
+    cause: "resignation",
+    civilDate: input.civilDate,
+    turn: input.turn,
+    ...(origin ? { origin } : {}),
+    unavailableHolders: [
+      ...new Set([
+        ...(prior?.unavailableHolders ?? []),
+        ...(prior ? [prior.vacatedHolder] : []),
+        input.vacatedHolder,
+      ]),
+    ],
+  };
 }
 
 export function assertTerenaPresidentElectContinuity(input: {

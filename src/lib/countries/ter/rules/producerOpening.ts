@@ -7,7 +7,10 @@ import opening from "../data/terena_producer_opening_2028.json";
 export function terenaOpeningWholesaleBaseline(
   plans: readonly ProductionPlan[]
 ): WideEconomyBaseline {
-  const realGdp = Object.fromEntries(snapshot.provinces.map((r) => [r.id, r.gdpTrnPerYear]));
+  // Native regional GDP is recorded in millions of local currency.
+  const realGdp = Object.fromEntries(
+    snapshot.provinces.map((r) => [r.id, r.gdpTrnPerYear / 1_000_000])
+  );
   const total = snapshot.provinces.reduce((sum, r) => sum + r.gdpTrnPerYear, 0);
   const weight = Object.fromEntries(snapshot.provinces.map((r) => [r.id, r.gdpTrnPerYear / total]));
   const requirements = new Map<string, Map<string, number>>();

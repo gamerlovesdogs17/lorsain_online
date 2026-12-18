@@ -3,8 +3,8 @@ import type { WorldEntityManifestEntry } from "@/lib/world/worldEntityManifest";
 export const TER_DRAFT_WORLD_BLOCKERS = [
   "Native isolated development initialization is separate from shipping and processing qualification.",
   "Constitutional nomination, Assembly transition and civil-day succession hosts are incomplete.",
-  "Ministry appropriations and essential continuing supply are not integrated.",
-  "Sustainable fiscal continuation requires settled maturity claims and funded refinancing counterparties.",
+  "Isolated enacted appropriations do not yet qualify the annual boundary or general continuing government.",
+  "Finite funded refinancing and recurring cash have bounded evidence, not indefinite fiscal sustainability.",
   "Native standing infrastructure effects do not qualify a physical national dispatch market.",
   "Only bounded isolated opening turns are qualified; autonomous institutional processing remains closed.",
   "Ordinary character admission and persistent player gameplay are not demonstrated.",

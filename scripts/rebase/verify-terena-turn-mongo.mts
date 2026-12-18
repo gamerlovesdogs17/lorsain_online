@@ -12,6 +12,8 @@ async function main() {
   const institutionalLiquidity = extra.includes("--institutional-liquidity");
   const fiscalContinuation = extra.includes("--fiscal-continuation");
   const annualRenewal = extra.includes("--annual-renewal");
+  const laterAnnualRenewal = extra.includes("--later-annual-renewal");
+  const fundedCountryBooks = extra.includes("--funded-country-books");
   const throughTurn = Number(
     extra.find((value) => value.startsWith("--through-turn="))?.split("=")[1] ?? 2
   );
@@ -23,6 +25,8 @@ async function main() {
         value !== "--institutional-liquidity" &&
         value !== "--fiscal-continuation" &&
         value !== "--annual-renewal" &&
+        value !== "--later-annual-renewal" &&
+        value !== "--funded-country-books" &&
         !value.startsWith("--through-turn=")
     ) ||
     !Number.isSafeInteger(throughTurn) ||
@@ -30,6 +34,8 @@ async function main() {
     throughTurn > (fiscalContinuation && institutionalLiquidity ? 29 : 13) ||
     (fiscalContinuation && !institutionalLiquidity) ||
     (annualRenewal && !fiscalContinuation) ||
+    (laterAnnualRenewal && !annualRenewal) ||
+    (fundedCountryBooks && !fiscalContinuation) ||
     !database ||
     database === "lorsain-2-dev-terena-processing-20261217-a9" ||
     database === "lorsain-2-dev-terena-processing-20261217-funded-c2" ||
@@ -73,6 +79,8 @@ async function main() {
     institutionalLiquidityRequested: institutionalLiquidity,
     fiscalContinuationRequested: fiscalContinuation,
     annualRenewalRequested: annualRenewal,
+    laterAnnualRenewalRequested: laterAnnualRenewal,
+    fundedCountryBooksRequested: fundedCountryBooks,
   };
   const acceptedTurns: unknown[] = [];
   report.acceptedTurns = acceptedTurns;
@@ -172,6 +180,7 @@ async function main() {
             nppEconomyEnabled: false,
             producerDemandScaleRampStage: 2,
             producerDemandScaleRampConserveM2: true,
+            ...(fundedCountryBooks ? { producerFundedBookStage: 1 } : {}),
           },
         }
       );
@@ -214,46 +223,62 @@ async function main() {
       const scheduled = await db.collection("bills").findOne({ _id: proposed!._id });
       assert.equal(scheduled?.votingEndsOnTurn, 25);
     }
-    if (
-      annualRenewal &&
-      (await gameStateCollection(db).findOne({ _id: "current" }))?.currentTurn === 1 &&
-      !(await db.collection("bills").findOne({
-        "supplyPlan.terenaCashPolicy": "TER-DEV-FISCAL-1",
-        "supplyPlan.periodStart": 40,
-      }))
-    ) {
-      const { tableBaselineBills } = await import("../../src/lib/appropriations/baselineBills");
-      const { scheduleTerenaNpcBusiness } =
-        await import("../../src/lib/countries/ter/legislature/scheduling");
-      assert.equal(
-        await tableBaselineBills(
-          db,
-          [
-            {
-              countryId: "TER",
-              chamber: "terAssembly",
-              officeType: "terAssembly",
-              periodStart: 40,
-              terenaCashPolicy: "TER-DEV-FISCAL-1",
-            },
-          ],
-          1,
-          "2028-default"
-        ),
-        1
-      );
-      const renewal = await db.collection("bills").findOne({
-        "supplyPlan.terenaCashPolicy": "TER-DEV-FISCAL-1",
-        "supplyPlan.periodStart": 40,
-      });
-      assert.equal(renewal?.status, "proposed");
-      assert.deepEqual(renewal?.votes, {});
-      await scheduleTerenaNpcBusiness(db, new Date(), 1);
-      const opened = await db.collection("bills").findOne({ _id: renewal!._id });
-      assert.equal(opened?.votingEndsOnTurn, 25);
-      report.annualRenewalProposal = opened;
+    const { fiscalPeriod } = await import("../../src/lib/appropriations/rules");
+    const { terenaApprovedRenewalFilingPeriods } =
+      await import("../../src/lib/countries/ter/rules/fiscalContinuation");
+    const filingTurn = (await gameStateCollection(db).findOne({ _id: "current" }))!.currentTurn;
+    const renewalFilingPeriods = annualRenewal
+      ? terenaApprovedRenewalFilingPeriods(fiscalPeriod(filingTurn, 40), laterAnnualRenewal)
+      : [];
+    report.renewalFilingPeriods = renewalFilingPeriods;
+    report.deferredApprovedRenewalPeriods =
+      laterAnnualRenewal && !renewalFilingPeriods.includes(88) ? [88] : [];
+    for (const periodStart of renewalFilingPeriods) {
+      if (
+        !(await db.collection("bills").findOne({
+          "supplyPlan.terenaCashPolicy": "TER-DEV-FISCAL-1",
+          "supplyPlan.periodStart": periodStart,
+        }))
+      ) {
+        const { tableBaselineBills } = await import("../../src/lib/appropriations/baselineBills");
+        const { scheduleTerenaNpcBusiness } =
+          await import("../../src/lib/countries/ter/legislature/scheduling");
+        assert.equal(
+          await tableBaselineBills(
+            db,
+            [
+              {
+                countryId: "TER",
+                chamber: "terAssembly",
+                officeType: "terAssembly",
+                periodStart,
+                terenaCashPolicy: "TER-DEV-FISCAL-1",
+              },
+            ],
+            filingTurn,
+            "2028-default"
+          ),
+          1
+        );
+        const renewal = await db.collection("bills").findOne({
+          "supplyPlan.terenaCashPolicy": "TER-DEV-FISCAL-1",
+          "supplyPlan.periodStart": periodStart,
+        });
+        assert.equal(renewal?.status, "proposed");
+        assert.deepEqual(renewal?.votes, {});
+        await scheduleTerenaNpcBusiness(db, new Date(), filingTurn);
+        const opened = await db.collection("bills").findOne({ _id: renewal!._id });
+        assert.equal(opened?.votingEndsOnTurn, filingTurn + 24);
+        report[periodStart === 40 ? "annualRenewalProposal" : "laterAnnualRenewalProposal"] =
+          opened;
+      }
     }
     const before = await gameStateCollection(db).findOne({ _id: "current" });
+    if (fundedCountryBooks)
+      assert.equal(
+        (await gameConfigCollection(db).findOne({ _id: "default" }))?.producerFundedBookStage,
+        1
+      );
     assert(before);
     assert.equal(before.isActive, false, "Verification begins from a paused checkpoint");
     assert(before.currentTurn < throughTurn, "The requested bound must advance the native host");
@@ -382,7 +407,14 @@ async function main() {
           .find({ "supplyPlan.terenaCashPolicy": "TER-DEV-FISCAL-1" })
           .sort({ "supplyPlan.periodStart": 1 })
           .toArray();
-        assert.equal(fiscalBills.length, annualRenewal ? 2 : 1);
+        assert.deepEqual(
+          fiscalBills.map((bill) => bill.supplyPlan.periodStart),
+          [
+            1,
+            ...(annualRenewal ? [40] : []),
+            ...(laterAnnualRenewal && filingTurn >= 40 ? [88] : []),
+          ]
+        );
         for (const bill of fiscalBills) {
           if (bill.status === "enrolled") {
             assert.ok(Object.keys(bill.votes ?? {}).length > 0, "Native NPC ballots are required");
@@ -411,8 +443,26 @@ async function main() {
             };
           }
           const persistedBill = await db.collection("bills").findOne({ _id: bill._id });
+          if (persistedBill?.status === "signed") {
+            assert.equal(
+              persistedBill.supplyOutcome,
+              "enacted",
+              "A signed bill without native supply authority is not fiscal acceptance"
+            );
+            const authority = await db.collection("federalBudget").findOne(
+              {
+                countryId: "TER",
+                "legislativeSupply.terenaCashLaws.billId": bill._id.toHexString(),
+              },
+              { projection: { _id: 1 } }
+            );
+            assert(authority, "Native signed supply requires its persisted cash-authority grant");
+          }
           if (bill.supplyPlan.periodStart === 1) report.fiscalBill = persistedBill;
-          else report.annualRenewalBill = persistedBill;
+          else
+            report[
+              bill.supplyPlan.periodStart === 40 ? "annualRenewalBill" : "laterAnnualRenewalBill"
+            ] = persistedBill;
         }
       }
       acceptedTurns.push({

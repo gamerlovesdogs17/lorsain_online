@@ -183,8 +183,8 @@ export default async function CountryLayout({ params, children }: Props) {
         {peacetime}
         {crisisNotice}
         <div className="bg-primary/10 border-b border-primary/20 px-4 py-2 text-center text-body text-primary">
-          {name} is an econ-only nation. You can view every page here, but you cannot run for
-          office, join a party, or vote.
+          Player participation in {name} is currently closed. You can browse its pages, but you
+          cannot run for office, join a party, or vote.
         </div>
         {children}
       </>

@@ -337,6 +337,62 @@ const ECONOMY_TIER = ["FR", "IT", "ES", "SE", "TR"];
 const ECONOMY_TIER_NO_CENSUS = ["GR", "AT", "FI"];
 
 const ABSENT_UPSTREAM: Record<string, Record<string, string>> = {
+  TER: {
+    NATIONAL_ADDRESS_NAME: "No authored national-address label; native default applies",
+    NATIONAL_STATS_IDENTITY: "No statistics identity override; native default applies",
+    ECONOMY_TEXT: "No economy-text override; native default applies",
+    COUNTRY_HISTORICAL_NAMES: "Private NPC banking counterparties remain unqualified",
+    COUNTRY_MODERN_NAMES: "Private NPC banking counterparties remain unqualified",
+    ESTATE_PORTFOLIO_BY_COUNTRY: "No Cabinet estate portfolio is initialized",
+    ORDERS_BY_COUNTRY: "No qualified Terena ministerial-order catalog is registered",
+    ORDERS_OF_BATTLE: "No military order of battle is authored for the isolated opening",
+    ECONOMIC_BASELINES:
+      "The isolated provider supplies the opening economy; no forex baseline is registered",
+    REP_ECON:
+      "No shared representative-income profile is registered; wage reconciliation remains outstanding",
+    COST_SCALE_ANCHORS: "No country cost-scale override is registered",
+    PLAYER_PAYOUT_CAP_PER_TURN: "No payout-cap override is registered; admission remains closed",
+    DEFAULT_STRATEGIC_SECTORS:
+      "No native opening strategic designations have been authorized or seeded",
+    NEUTRAL_FEDERAL_SALES_TAX_BY_COUNTRY:
+      "No shared sales-tax override; native fiscal tax bases remain separate",
+    NEUTRAL_STATE_SALES_TAX_BY_COUNTRY: "No provincial sales-tax override is registered",
+    COUNTRY_TO_ISO_NUMERIC: "Fictional Terena has no real ISO numeric assignment",
+    CONSCRIPTION_SEED: "No authored conscription policy override",
+    COUNTRY_ANCHOR: "The fictional map has no real-world coordinate anchor",
+    MEDIAN_INCOME_THRESHOLDS: "No country median-income scoring thresholds are authored",
+    POPULATION_MULTIPLIERS:
+      "No historical cohort multipliers; the opening population uses its native provider",
+    SPAWN_ELECTIONS_REGISTRY:
+      "Election spawning remains unqualified; result processing is country-owned",
+    COUNTRY_SECTOR_WEIGHTS_1979: "No authored historical sector-weight override",
+    MONETARY_BASELINES_1953: "No authored historical monetary override",
+    MONETARY_BASELINES_1971: "No authored historical monetary override",
+    MONETARY_BASELINES_1979: "No authored historical monetary override",
+    MONETARY_BASELINES_1991:
+      "No registered historical monetary override; retain the actual native base rates",
+    M2_TO_GDP_1953: "No historical money-supply ratio; the isolated opening seeds explicit stocks",
+    GDP_DENOMINATION_1953: "No historical denomination; the isolated opening uses TRN",
+    RAW_BUNDLES:
+      "Opening metrics come from the isolated native provider, not a historical raw bundle",
+    NON_PARTY_BUCKET_INDEPENDENT_BIAS_BY_COUNTRY: "No independent-bias override is authored",
+    COUNTRY_BUCKET_LABELS: "No country bucket-label override is authored",
+    COUNTRY_MODIFIER_PATCHES: "No country metric-modifier patches are authored",
+    DOMAIN_BUCKET_AFFINITIES: "No legacy bucket-affinity overrides are authored",
+    SURFACES: "Terena has a presidential executive surface",
+    REGION_CENSUS_LABELS: "No census-label override; native generic dimension labels apply",
+    STATE_DISPLAY_NAMES: "Canonical province ids are not real-world map aliases",
+    METRIC_PRESET_BUNDLES: "The isolated opening provider supplies native metrics directly",
+    POPULATION_ANCHOR_BUNDLES: "The isolated census provider supplies population directly",
+    COUNTRY_SECTOR_WEIGHTS_1953: "No historical sector-weight override is authored",
+    REGIONAL_BILL_ASSENT_OFFICE_KEY: "Provincial legislative assent remains unqualified",
+    INCOME_ANCHORS: "No historical income interpolation anchors are authored",
+    TARGETS: "The isolated economy uses its explicit calibration provider",
+    COUNTRY_ERA1991_PATCHES: "No historical metric patches are authored",
+    HAZARD_GROUPS: "No country hazard-group override is authored",
+    REGION_DEMOGRAPHIC_CATEGORY_IDS:
+      "Native granular cells replace legacy region category-id overrides",
+  },
   DE: {
     COUNTRY_UN_MEMBER_SINCE: "the FRG was admitted in 1973; the 1953 world has no entry",
     PLAYER_PAYOUT_CAP_PER_TURN: "no payout cap is configured for Germany",

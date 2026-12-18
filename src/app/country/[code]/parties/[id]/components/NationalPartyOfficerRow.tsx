@@ -34,7 +34,7 @@ export function NationalPartyOfficerRow({ party }: { party: PartyData }) {
                 holder={
                   officer && {
                     ...officer,
-                    href: `/character/${officer.sequentialId ?? officer.id}`,
+                    href: `/${officer.isNPP ? "politicians/npp" : "character"}/${officer.sequentialId ?? officer.id}`,
                   }
                 }
               />

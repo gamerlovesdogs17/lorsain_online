@@ -94,6 +94,7 @@ export const POST = withAdminRoute(
         $set: {
           ...leadershipReset,
           [field]: characterId ? new ObjectId(characterId) : null,
+          ...(position === "chair" && party.chairNppId ? { chairNppId: null } : {}),
           updatedAt: now,
         },
       }

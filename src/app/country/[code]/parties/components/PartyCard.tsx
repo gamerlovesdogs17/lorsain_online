@@ -134,7 +134,7 @@ export function PartyCard({
         <div className="flex min-w-0 items-center gap-2 text-body">
           {party.chair ? (
             <Link
-              href={`/character/${party.chair.sequentialId ?? party.chair.id}`}
+              href={`/${party.chair.isNPP ? "politicians/npp" : "character"}/${party.chair.sequentialId ?? party.chair.id}`}
               className="flex min-w-0 items-center gap-2 text-muted hover:text-foreground"
             >
               <Avatar

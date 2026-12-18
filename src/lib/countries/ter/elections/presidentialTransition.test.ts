@@ -422,6 +422,121 @@ describe("native Terena presidential certification and assumption", () => {
       expect(hasSuspendedTerenaDuties(retained!)).toBe(true);
     }
   );
+  it("replaces resigning general acting holders without cycling or restarting the vacancy", async () => {
+    const f = fixture();
+    await f.db
+      .collection("gameState")
+      .updateOne({ _id: "current" as never }, { $set: { currentTurn: 29 } });
+    const [speaker, justice, finance] = f.candidates.map((candidate) => candidate.nppId);
+    const speakerRow = {
+      _id: new ObjectId(),
+      countryId: "TER" as const,
+      officeType: "speaker",
+      nppId: speaker,
+      characterId: null,
+      isNPP: true,
+      createdAt: f.now,
+      updatedAt: f.now,
+    };
+    await electedOfficialsCollection(f.db).insertMany([
+      speakerRow,
+      { ...speakerRow, _id: new ObjectId(), officeType: "terAssembly", seatsHeld: 1 },
+    ]);
+    await cabinetMembersCollection(f.db).insertMany([
+      {
+        ...speakerRow,
+        _id: new ObjectId(),
+        nppId: justice,
+        positionId: "minister_of_justice",
+        characterName: "Justice",
+        appointedByPresidentId: f.incumbent,
+        appointedByCharacterId: null,
+        appointedAt: f.now,
+        confirmedAt: f.now,
+      },
+      {
+        ...speakerRow,
+        _id: new ObjectId(),
+        nppId: finance,
+        positionId: "minister_of_finance",
+        characterName: "Finance",
+        appointedByPresidentId: f.incumbent,
+        appointedByCharacterId: null,
+        appointedAt: f.now,
+        confirmedAt: f.now,
+      },
+    ]);
+    await nppsCollection(f.db).updateOne(
+      { _id: speaker },
+      { $set: { currentOffice: { type: "terAssembly" } } }
+    );
+    for (const id of [justice, finance])
+      await nppsCollection(f.db).updateOne(
+        { _id: id },
+        { $set: { currentOffice: { type: "terCabinet" } } }
+      );
+    const president = () => electedOfficialsCollection(f.db).findOne({ officeType: "president" });
+    const resign = async () => {
+      const office = (await president())!;
+      const person = (await nppsCollection(f.db).findOne({ _id: office.nppId! }))!;
+      await resignNppExecutiveOffice(f.db, office, person, f.now);
+    };
+    await resign();
+    const first = (await president())!;
+    expect(first.nppId).toEqual(speaker);
+    await f.db
+      .collection("gameState")
+      .updateOne({ _id: "current" as never }, { $set: { currentTurn: 30 } });
+    await expect(
+      withSessionDb(f.db, async (tx) => {
+        await resignNppExecutiveOffice(
+          tx,
+          first,
+          (await nppsCollection(tx).findOne({ _id: speaker }))!,
+          f.now
+        );
+        throw new Error("replacement rollback");
+      })
+    ).rejects.toThrow("replacement rollback");
+    expect((await president())?.nppId).toEqual(speaker);
+    expect(
+      hasSuspendedTerenaDuties(
+        (await electedOfficialsCollection(f.db).findOne({ _id: speakerRow._id }))!
+      )
+    ).toBe(true);
+    const actingSpeaker = (await nppsCollection(f.db).findOne({ _id: speaker }))!;
+    const attempts = await Promise.allSettled([
+      resignNppExecutiveOffice(f.db, first, actingSpeaker, f.now),
+      resignNppExecutiveOffice(f.db, first, actingSpeaker, f.now),
+    ]);
+    expect(attempts.filter((row) => row.status === "fulfilled")).toHaveLength(1);
+    expect((await president())?.nppId).toEqual(justice);
+    expect((await nppsCollection(f.db).findOne({ _id: speaker }))?.currentOffice).toEqual({
+      type: "terAssembly",
+    });
+    expect(
+      hasSuspendedTerenaDuties(
+        (await electedOfficialsCollection(f.db).findOne({ _id: speakerRow._id }))!
+      )
+    ).toBe(false);
+    await resign();
+    const last = (await president())!;
+    expect(last.nppId).toEqual(finance);
+    expect(last.terenaPresidentialVacancy?.origin).toEqual({
+      receiptId: first.terenaPresidentialVacancy!.receiptId,
+      civilDate: "2028-08-01",
+      turn: 29,
+    });
+    expect(last.terenaPresidentialVacancy?.unavailableHolders).toHaveLength(3);
+    expect(last.termEnds).toEqual(first.termEnds);
+    await expect(resign()).rejects.toThrow("no available constitutional successor");
+    expect((await president())?.nppId).toEqual(finance);
+    expect(await f.db.collection("elections").countDocuments()).toBe(1);
+    expect(await f.db.collection("electionCandidates").countDocuments()).toBe(3);
+    for (const id of [speaker, justice, finance])
+      expect((await nppsCollection(f.db).findOne({ _id: id }))?.executiveTermsServed?.TER).toBe(0);
+  });
+
   it("refuses an early vacancy while the mandatory special-election host remains unqualified", async () => {
     const f = fixture();
     await f.db
@@ -453,6 +568,27 @@ describe("native Terena presidential certification and assumption", () => {
       f.incumbent
     );
   });
+  it("refuses party certification without its canonical nomination lifecycle", async () => {
+    const f = fixture();
+    await f.db
+      .collection("politicalParties")
+      .insertOne({ _id: new ObjectId(), countryId: "TER", sequentialId: 1, name: "Labour Party" });
+    await f.db
+      .collection("electionCandidates")
+      .updateOne({ _id: f.candidates[0]._id }, { $set: { party: "1" } });
+    await nppsCollection(f.db).updateOne({ _id: f.candidates[0].nppId }, { $set: { party: "1" } });
+    await expect(processTerenaPresidentialTransition(f.db, f.now, 39)).rejects.toThrow(
+      "native weighted_ranked_choice nomination authorization and certification"
+    );
+    expect(
+      (await electedOfficialsCollection(f.db).findOne({ officeType: "president" }))?.nppId
+    ).toEqual(f.incumbent);
+    expect(
+      (await f.db.collection("elections").findOne({ _id: f.election._id }))
+        ?.terenaPresidentialMandate
+    ).not.toHaveProperty("certification");
+  });
+
   it("counts native rankings and keeps the incumbent until the canonical assumption", async () => {
     const f = fixture();
     expect(await processTerenaPresidentialTransition(f.db, f.now, 38)).toEqual({

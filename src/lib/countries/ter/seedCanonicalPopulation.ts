@@ -60,7 +60,21 @@ export async function seedTERCanonicalPopulation(
   const peopleIds = [...expectedPeople.keys()].map((id) => new ObjectId(id));
   const [parties, existingPeople, existingOfficials, existingCabinet] = await Promise.all([
     politicalPartiesCollection(db)
-      .find({ countryId: "TER" }, { projection: { _id: 1, name: 1, sequentialId: 1 } })
+      .find(
+        { countryId: "TER" },
+        {
+          projection: {
+            _id: 1,
+            name: 1,
+            sequentialId: 1,
+            chairId: 1,
+            chairNppId: 1,
+            chairNppOpeningApplied: 1,
+            interimChair: 1,
+            interimChairVacancy: 1,
+          },
+        }
+      )
       .toArray(),
     nppsCollection(db)
       .find(
@@ -239,6 +253,51 @@ export async function seedTERCanonicalPopulation(
     cabinetDocs.map((doc) => ({
       updateOne: { filter: { _id: doc._id }, update: { $setOnInsert: doc }, upsert: true },
     }))
+  );
+  const partyLeaders = plan.people.filter((person) =>
+    person.roles.some((role) => role.type === "party_leader")
+  );
+  if (
+    partyLeaders.length !== partyIds.size ||
+    new Set(partyLeaders.map((person) => person.party_id)).size !== partyIds.size
+  )
+    throw new Error("Canonical party leadership must cover each membership party once");
+  const nativeLeaders = await nppsCollection(db)
+    .find(
+      { _id: { $in: partyLeaders.map((person) => terenaOpeningId("npp", person.id)) } },
+      { projection: { countryId: 1, party: 1, retiredAt: 1 } }
+    )
+    .toArray();
+  const leaderById = new Map(nativeLeaders.map((person) => [person._id.toHexString(), person]));
+  await politicalPartiesCollection(db).bulkWrite(
+    partyLeaders.map((person) => {
+      const partyId = partyIds.get(person.party_id!);
+      const party = parties.find((row) => String(row.sequentialId) === partyId);
+      const nppId = terenaOpeningId("npp", person.id);
+      const holder = leaderById.get(nppId.toHexString());
+      if (!party || !holder || holder.countryId !== "TER")
+        throw new Error("Native party leader identity is missing");
+      const eligible =
+        !party.chairId &&
+        !party.chairNppId &&
+        !party.interimChair &&
+        !party.interimChairVacancy &&
+        holder.party === partyId &&
+        !holder.retiredAt;
+      return {
+        updateOne: {
+          filter: {
+            _id: party._id,
+            chairNppOpeningApplied: { $ne: true },
+            chairId: party.chairId ?? null,
+            chairNppId: party.chairNppId ?? null,
+          },
+          update: {
+            $set: { chairNppOpeningApplied: true, ...(eligible ? { chairNppId: nppId } : {}) },
+          },
+        },
+      };
+    })
   );
   return {
     nppsCreated: docs.length,

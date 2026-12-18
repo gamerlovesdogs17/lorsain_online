@@ -15,8 +15,9 @@ function isTerenaApprovedFiscalProposal(
     | "supplyPlan"
     | "provisions"
     | "status"
+    | "supplyOutcome"
   >,
-  periodStart: 1 | 40
+  periodStart: 1 | 40 | 88
 ) {
   const plan = bill.supplyPlan;
   return (
@@ -25,6 +26,7 @@ function isTerenaApprovedFiscalProposal(
     bill.originChamber === "terAssembly" &&
     bill.currentChamber === "terAssembly" &&
     ["proposed", "active", "enrolled", "signed"].includes(bill.status) &&
+    (bill.status !== "signed" || bill.supplyOutcome === "enacted") &&
     !bill.provisions?.length &&
     !!plan &&
     plan.kind === "annual" &&
@@ -44,7 +46,34 @@ export function isTerenaOpeningFiscalProposal(
 export function isTerenaAnnualRenewalProposal(
   bill: Parameters<typeof isTerenaApprovedFiscalProposal>[0]
 ) {
-  return isTerenaApprovedFiscalProposal(bill, 40);
+  return isTerenaApprovedFiscalProposal(bill, 40) || isTerenaApprovedFiscalProposal(bill, 88);
+}
+
+export function terenaApprovedRenewalFilingPeriods(
+  docket: { periodStart: number; nextPeriodStart: number },
+  laterApproved: boolean
+) {
+  return [40, ...(laterApproved ? [88] : [])].filter(
+    (period) => period === docket.periodStart || period === docket.nextPeriodStart
+  );
+}
+
+export function hasUniqueApprovedTerenaFiscalProposals(
+  bills: readonly Parameters<typeof isTerenaApprovedFiscalProposal>[0][]
+) {
+  return (
+    bills.every(
+      (bill) => isTerenaOpeningFiscalProposal(bill) || isTerenaAnnualRenewalProposal(bill)
+    ) &&
+    bills.filter(isTerenaOpeningFiscalProposal).length === 1 &&
+    [40, 88].every(
+      (periodStart) =>
+        bills.filter(
+          (bill) =>
+            isTerenaAnnualRenewalProposal(bill) && bill.supplyPlan?.periodStart === periodStart
+        ).length <= 1
+    )
+  );
 }
 
 export interface TerenaFiscalContinuationFacts {

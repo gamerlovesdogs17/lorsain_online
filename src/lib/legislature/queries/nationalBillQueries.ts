@@ -22,7 +22,7 @@ import type { AuthUser } from "@/lib/auth";
 import { getPartyMap } from "@/lib/db/partyMap";
 import { getCharacterByUserId } from "@/lib/db/characterLookup";
 import { getGovernmentFormationsCollection } from "@/lib/db/collections/governmentFormation";
-import { getEnabledCountryIds } from "@/lib/countryAccess";
+import { getEnabledCountryIds, getCountryAccessFromDb } from "@/lib/countryAccess";
 import { loadRuntimeCountryOffices } from "@/lib/countries/runtimeOffices";
 import { COUNTRY_CONFIGS, type CountryId, type CountryConfig } from "@/lib/constants/countries";
 import type { Character } from "@/lib/db/types/character";
@@ -268,11 +268,12 @@ export async function listNationalLegislatureBills(
     ],
   };
 
-  // The bill list is already scoped to this country. If the viewed country
-  // is not enabled for this non-admin viewer, show nothing, but do NOT
-  // replace the scope with `{ $in: enabledCountries }`, which would pull in
-  // every enabled country's bills.
-  if (enabledCountries && !enabledCountries.includes(countryId)) {
+  // Registered read-only countries expose their public record without granting player actions.
+  if (
+    enabledCountries &&
+    !enabledCountries.includes(countryId) &&
+    !(await getCountryAccessFromDb(db, countryId)).registered
+  ) {
     billFilter.countryId = "__disabled__";
   }
 
@@ -448,7 +449,9 @@ export async function listNationalLegislatureBills(
   }
 
   const sponsorIds = [
-    ...new Set(bills.flatMap((b) => (b.sponsorId ? [b.sponsorId.toString()] : []))),
+    ...new Set(
+      bills.flatMap((b) => (b.sponsorId && !b.nppSponsored ? [b.sponsorId.toString()] : []))
+    ),
   ];
   const sponsorChars =
     sponsorIds.length > 0
@@ -460,6 +463,18 @@ export async function listNationalLegislatureBills(
           .toArray()
       : [];
   const sponsorMap = new Map(sponsorChars.map((c) => [c._id.toString(), c]));
+  const nppSponsorIds = bills.flatMap((bill) =>
+    bill.nppSponsored && bill.sponsorId ? [bill.sponsorId] : []
+  );
+  const sponsorNpps = nppSponsorIds.length
+    ? await nppsCollection(db)
+        .find(
+          { _id: { $in: nppSponsorIds }, countryId },
+          { projection: { sequentialId: 1, avatarUrl: 1 } }
+        )
+        .toArray()
+    : [];
+  const nppSponsorMap = new Map(sponsorNpps.map((person) => [person._id.toHexString(), person]));
 
   const billDisplays: BillDisplay[] = bills.map((bill) => {
     const { origin: originTally, other: otherTally } = nationalBillListTallies(
@@ -642,8 +657,12 @@ export async function listNationalLegislatureBills(
       originChamber: bill.originChamber,
       currentChamber: bill.currentChamber,
       sponsorId: bill.sponsorId?.toString() ?? null,
+      nppSponsored: bill.nppSponsored,
+      supplyOutcome: bill.supplyOutcome,
       sponsorName: bill.sponsorName,
-      ...sponsorProfileFields(sponsorMap.get(bill.sponsorId?.toString() ?? "")),
+      ...sponsorProfileFields(
+        (bill.nppSponsored ? nppSponsorMap : sponsorMap).get(bill.sponsorId?.toString() ?? "")
+      ),
       sponsorParty: partySlug,
       sponsorPartyName: party?.name ?? (partySlug || "Independent"),
       sponsorPartyColor: getPartyHex(partySlug, party?.color),

@@ -16,7 +16,10 @@ import { gameStateCollection } from "@/lib/db/repositories/gameState";
 import { electedOfficialsCollection } from "@/lib/db/repositories/electedOfficials";
 import { nppsCollection } from "@/lib/db/repositories/npps";
 import type { NPP } from "@/lib/db/types/npp";
-import { continueCountryExecutiveAfterResignation } from "@/lib/countries/executiveContinuity";
+import {
+  continueCountryExecutiveAfterResignation,
+  prepareCountryExecutiveResignation,
+} from "@/lib/countries/executiveContinuity";
 
 /** Vacate the native executive slot through the seated player's resignation. */
 export async function resignExecutiveOffice(
@@ -61,6 +64,7 @@ async function resignNativeExecutiveOffice(
         : !official.characterId?.equals(character._id)
     )
       throw new ApiError(409, "Office holder changed. Refresh and try again.");
+    const retainedDuties = await prepareCountryExecutiveResignation(db, official, now);
     const vacated = await electedOfficialsCollection(db).updateOne(
       {
         ...getExecutiveOfficialFilter(countryId, executiveOfficeType),
@@ -95,16 +99,19 @@ async function resignNativeExecutiveOffice(
       date: now,
     };
 
-    if (actor.kind === "npp") {
+    if (actor.kind === "npp" && !retainedDuties) {
       await nppsCollection(db).updateOne(
         { _id: character._id },
         { $set: { currentOffice: null, updatedAt: now } }
       );
-    } else
+    } else if (actor.kind === "character")
       await charactersCollection(db).updateOne(
-        { _id: character._id, currentOffice: character.currentOffice ?? null },
         {
-          $set: { currentOffice: null, updatedAt: now },
+          _id: character._id,
+          ...(!retainedDuties ? { currentOffice: character.currentOffice ?? null } : {}),
+        },
+        {
+          $set: { ...(!retainedDuties ? { currentOffice: null } : {}), updatedAt: now },
           $push: { careerHistory: careerEvent },
         }
       );

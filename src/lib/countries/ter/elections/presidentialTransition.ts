@@ -16,6 +16,9 @@ import { hasReachedExecutiveTermLimit } from "@/lib/elections/executiveTermLimit
 import type { Election } from "@/lib/db/types/election";
 import type { Character } from "@/lib/db/types/character";
 import type { ElectionVoteTally } from "@/lib/db/types/voteTally";
+import { politicalPartiesCollection } from "@/lib/db/repositories/politicalParties";
+import canonicalParties from "../data/terena_parties.json";
+import { terenaNominationRule } from "../rules/nomination";
 import {
   assertTerenaPresidentialMandate,
   terenaCivilDateReached,
@@ -109,6 +112,21 @@ async function eligibleField(db: Db, election: Election, tally: ElectionVoteTall
       !hasReachedExecutiveTermLimit(holder, "TER")
     );
   });
+  const partyCandidate = candidates.find(
+    (candidate) => candidate.party && candidate.party !== "independent"
+  );
+  if (partyCandidate) {
+    const party = await politicalPartiesCollection(db).findOne(
+      { countryId: "TER", sequentialId: Number(partyCandidate.party) },
+      { projection: { name: 1 } }
+    );
+    const canonical = canonicalParties.parties.find((row) => row.name === party?.name);
+    if (!canonical) throw new Error("Terena presidential candidate has no canonical native party");
+    const rule = terenaNominationRule(canonical.id);
+    throw new Error(
+      `Terena party candidacy requires native ${rule.method} nomination authorization and certification`
+    );
+  }
   const identities = candidates.map(
     (c) => `${c.isNPP ? "npp" : "player"}:${c.isNPP ? c.nppId : c.characterId}`
   );

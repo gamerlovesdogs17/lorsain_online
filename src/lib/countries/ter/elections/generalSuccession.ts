@@ -19,9 +19,19 @@ export async function appointTerenaGeneralSuccessor(
   now: Date
 ) {
   assertTerenaConstitutionalTarget(db);
-  if (!boundSession(db) || office.isActing)
-    throw new Error("General succession host requires an ordinary native presidency vacancy");
-  const calendar = terenaVacancyCalendar(vacancy.civilDate);
+  if (!boundSession(db))
+    throw new Error("General succession host requires the native vacancy transaction");
+  if (office.isActing) {
+    const restored = await electedOfficialsCollection(db).findOne({
+      _id: office._id,
+      "terenaPresidentialVacancy.receiptId": vacancy.receiptId,
+      "terenaActingService.receiptId": office.terenaActingService?.receiptId,
+      "terenaActingService.endedAt": { $exists: true },
+    });
+    if (!vacancy.origin || !restored)
+      throw new Error("Acting replacement requires restored native vacancy custody");
+  }
+  const calendar = terenaVacancyCalendar(vacancy.origin?.civilDate ?? vacancy.civilDate);
   if (calendar.specialRequired)
     throw new Error(
       `General succession host requires a qualified special election by ${calendar.specialPollDeadline}`
@@ -114,7 +124,10 @@ export async function appointTerenaGeneralSuccessor(
       return [key, available ? id : null];
     })
   );
-  const successor = terenaActingSuccessor(holders);
+  const successor = terenaActingSuccessor(
+    holders,
+    new Set(vacancy.unavailableHolders ?? [vacancy.vacatedHolder])
+  );
   const person = successor ? identities.get(successor) : null;
   if (!person) throw new Error("General succession host has no available constitutional successor");
   const holder = person.isNPP ? { nppId: person.nppId } : { characterId: person.characterId };

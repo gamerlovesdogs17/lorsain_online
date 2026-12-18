@@ -18,6 +18,9 @@ import { nppsCollection } from "@/lib/db/repositories/npps";
 import { electionsCollection } from "@/lib/db/repositories/elections";
 import { electionCandidatesCollection } from "@/lib/db/repositories/electionCandidates";
 import { nppRelationshipsCollection } from "@/lib/db/repositories/nppRelationships";
+import { gameStateCollection } from "@/lib/db/repositories/gameState";
+import { isSameCountry } from "@/lib/api/sameCountry";
+import { loadInterpersonalContext } from "./interpersonal";
 
 interface EndorsementRequestEvaluation {
   relationshipRequirement: number;
@@ -59,7 +62,7 @@ export async function getNppDirectActionView(
 ) {
   const forexEnabled = await isForexEnabled();
   const relationshipKey = `${characterId.toString()}_${nppId.toString()}`;
-  const [npp, characterDoc, relationship] = await Promise.all([
+  const [npp, characterDoc, relationship, gameState] = await Promise.all([
     nppsCollection(db).findOne({ _id: nppId }),
     charactersCollection(db).findOne(
       { _id: characterId },
@@ -75,6 +78,7 @@ export async function getNppDirectActionView(
       }
     ),
     nppRelationshipsCollection(db).findOne({ _id: relationshipKey }),
+    gameStateCollection(db).findOne({ _id: "current" }, { projection: { currentTurn: 1 } }),
   ]);
 
   if (!npp) {
@@ -83,6 +87,21 @@ export async function getNppDirectActionView(
   if (!characterDoc) {
     return { error: "Character not found", status: 404 } as const;
   }
+  if (!isSameCountry(characterDoc, npp))
+    return {
+      error: "You cannot interact with politicians from other countries",
+      status: 400,
+    } as const;
+  const interpersonal = await loadInterpersonalContext(db, {
+    characterId,
+    nppId,
+    turn: gameState?.currentTurn ?? 1,
+    observations: ["economic", "social"].map((axis) => ({
+      player: characterDoc.policies?.[axis as "economic" | "social"] ?? null,
+      npc: npp.policies?.[axis as "economic" | "social"] ?? null,
+      weight: 1,
+    })),
+  });
 
   const currentActions = characterDoc.actions ?? 0;
   const useForexCampaignBalance =
@@ -228,6 +247,7 @@ export async function getNppDirectActionView(
     homeCurrency,
     currencySymbol,
     relationship: { score: currentRelationship },
+    interpersonal,
     isRetired,
     actions,
     pickerOptions: {

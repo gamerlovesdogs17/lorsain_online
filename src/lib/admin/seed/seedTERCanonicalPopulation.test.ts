@@ -33,6 +33,7 @@ function fixture(preset = "2028-default") {
         countryId: "TER",
         name: p.name,
         memberCount: 0,
+        chairId: null,
       }))
   );
   return db;
@@ -119,6 +120,75 @@ describe("canonical Terena population in native collections", () => {
     ).toBe(12);
     const membership = await db.collection("politicalParties").find({}).toArray();
     expect(membership.every((p) => p.memberCount === 0)).toBe(true);
+    for (const party of membership) {
+      const leader = await db.collection("npps").findOne({ _id: party.chairNppId });
+      expect(party.chairNppOpeningApplied).toBe(true);
+      expect(party.chairId).toBeNull();
+      expect(leader?.party).toBe(String(party.sequentialId));
+      const canonical = TER_STARTING_POPULATION.people.find((person) =>
+        terenaOpeningId("npp", person.id).equals(party.chairNppId as ObjectId)
+      );
+      expect(canonical?.roles.some((role) => role.type === "party_leader")).toBe(true);
+    }
+  });
+
+  it("preserves changed party leadership and does not revive a removed opening chair", async () => {
+    const db = fixture();
+    await seedTERCanonicalPopulation(db as unknown as Db, options);
+    const rows = await db.collection("politicalParties").find({}).toArray();
+    const player = new ObjectId();
+    await db.collection("politicalParties").updateOne(
+      { _id: rows[0]!._id },
+      {
+        $set: { chairId: player, chairNppId: null },
+      }
+    );
+    await db.collection("politicalParties").updateOne(
+      { _id: rows[1]!._id },
+      {
+        $set: { chairNppId: null },
+      }
+    );
+    await seedTERCanonicalPopulation(db as unknown as Db, options);
+    const changed = await db.collection("politicalParties").findOne({ _id: rows[0]!._id });
+    expect(changed?.chairId).toEqual(player);
+    expect(changed?.chairNppId).toBeNull();
+    expect(
+      (await db.collection("politicalParties").findOne({ _id: rows[1]!._id }))?.chairNppId
+    ).toBeNull();
+    expect(await db.collection("npps").countDocuments()).toBe(530);
+    expect(await db.collection("electedOfficials").countDocuments()).toBe(422);
+  });
+
+  it("keeps an existing player chair when applying the opening leadership marker", async () => {
+    const db = fixture();
+    const row = await db.collection("politicalParties").findOne({ sequentialId: 1 });
+    const player = new ObjectId();
+    await db
+      .collection("politicalParties")
+      .updateOne({ _id: row!._id }, { $set: { chairId: player } });
+    await seedTERCanonicalPopulation(db as unknown as Db, options);
+    const party = await db.collection("politicalParties").findOne({ _id: row!._id });
+    expect(party?.chairId).toEqual(player);
+    expect(party?.chairNppId).toBeUndefined();
+    expect(party?.chairNppOpeningApplied).toBe(true);
+  });
+
+  it("preserves an existing native NPC chair before the opening marker is applied", async () => {
+    const db = fixture();
+    const person = TER_STARTING_POPULATION.people.find(
+      (row) =>
+        row.party_id === "PARTY_LAB" && row.roles.some((role) => role.type === "assembly_member")
+    )!;
+    const chairNppId = terenaOpeningId("npp", person.id);
+    await db
+      .collection("politicalParties")
+      .updateOne({ sequentialId: 1 }, { $set: { chairNppId } });
+    await seedTERCanonicalPopulation(db as unknown as Db, options);
+    expect(
+      (await db.collection("politicalParties").findOne({ sequentialId: 1 }))?.chairNppId
+    ).toEqual(chairNppId);
+    expect(await db.collection("npps").countDocuments()).toBe(530);
   });
 
   it("replays without duplicates or resetting changed politicians and consumes no new IDs", async () => {

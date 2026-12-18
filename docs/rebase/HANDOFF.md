@@ -1,6 +1,14 @@
 # Lorsain 2.0 implementation handoff
 
-## Current checkpoint: acting duties and approved annual renewal
+## Current checkpoint: integrated alpha foundations
+
+Native general acting-holder replacement now preserves original vacancy dates, restores retained duties and advances through the canonical succession chain. Fresh MongoDB rollback/concurrency evidence preserves 420 mandates and twelve ministries. Canonical party leaders bind to existing native identities without new resources. The actual browser now displays the Assembly, its Speaker and 420 reconciled mandates, all six party chairs and Labour headquarters persistence. The native paid-action workflow exposes owned bounded interaction history and political uncertainty; trust, affinity and commitments remain incomplete.
+
+Recurring wholesale GDP units and explicit native country-book attribution now support material funded public purchases on T26-T29. G2 reproduces 28 complete native turns with passing health and reconciled finite cash. The newly approved T88 decision is deferred until its native filing window: G4's premature signed bill had no appropriation authority and is retained as experimental evidence. The corrected verifier checks actual supply outcome and cash grants. All protected checkpoints remain paused. T40/T49, ordinary admission, broad autonomy and Internal Alpha 1 are not qualified.
+
+The converted-country runtime, executive seal and demographic tests now pass. The consolidated 18-file run passed 205 tests; all five typecheck partitions and 316 architecture contracts have passing recorded runs. Lint reports zero errors and 2,370 existing warnings. Full broad-unit completion, production build and complete Windows lifecycle remain unqualified. See [executed scope and remaining dependencies](TERENA_INTEGRATED_ALPHA_PROGRESS.md). This section and the latest MASTER_PLAN matrix supersede the historical checkpoints below.
+
+## Historical checkpoint: acting duties and approved annual renewal
 
 Current verification: all five typecheck partitions and 316 architecture contracts pass. The targeted 14-file run passed 183 tests with one known failure in the converted-country roster assertion; seal and demographic coverage tests pass. Lint reports zero errors and 2,370 existing warnings. Full broad-unit verification, affected-screen acceptance and production build remain unqualified.
 

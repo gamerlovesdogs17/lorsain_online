@@ -55,6 +55,10 @@ const NGAssemblyPage = dynamic(
   () => import("./NGAssemblyPage").then((m) => ({ default: m.NGAssemblyPage })),
   { ssr: false }
 );
+const TerenaAssemblyPage = dynamic(
+  () => import("./TerenaAssemblyPage").then((m) => ({ default: m.TerenaAssemblyPage })),
+  { ssr: false }
+);
 
 /** Registry of legislature page components keyed by country ID. */
 const LEGISLATURE_COMPONENTS: Partial<
@@ -76,6 +80,7 @@ const LEGISLATURE_COMPONENTS: Partial<
   NEN: SingleChamberParliamentPage,
   RCA: SingleChamberParliamentPage,
   CA: SingleChamberParliamentPage,
+  TER: TerenaAssemblyPage,
 };
 
 interface Props {

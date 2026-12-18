@@ -1,5 +1,9 @@
 # Native NPC interaction recovery plan
 
+## Current implemented slice
+
+The native direct-action workflow now reads an owned, bounded view of actual paid-action receipts and observed political agreement with explicit uncertainty. It preserves the authoritative action ledger, native costs and existing outcomes. A transactional fixture verifies paid meeting persistence, rollback and exhausted-action refusal. This is source integration and fixture evidence, not an ordinary player interaction accepted in a browser. Trust, affinity, commitments, notifications and autonomous interpersonal decisions remain subsequent work. See [integrated alpha progress](TERENA_INTEGRATED_ALPHA_PROGRESS.md). The roadmap below remains the intended architecture.
+
 ## Scope and source review
 
 This is an implementation roadmap, not an enabled feature or an admission qualification. Native Terena has 539 persistent NPPs, but its bounded opening profile disables institutional autonomy and corporate strategy. Fiscal and constitutional continuation take priority over new interpersonal mechanics.

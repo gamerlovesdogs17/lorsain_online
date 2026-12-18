@@ -71,6 +71,37 @@ afterEach(() => {
 });
 
 describe("BillCard override deadline (ticket #936)", () => {
+  it("distinguishes a signed but ineligible appropriation and links its native NPC sponsor", () => {
+    render(
+      <BillCard
+        bill={overrideBill({
+          countryId: "TER",
+          originChamber: "terAssembly",
+          currentChamber: "terAssembly",
+          status: "signed",
+          category: "appropriations",
+          sponsorId: "native-npc",
+          sponsorSequentialId: 42,
+          sponsorName: "Native sponsor",
+          nppSponsored: true,
+          supplyOutcome: "ineligible",
+          votesFor: 110,
+          votesAgainst: 0,
+          votesAbstain: 310,
+          totalVotes: 420,
+        })}
+      />
+    );
+    expect(screen.getByRole("link", { name: "Native sponsor" }).getAttribute("href")).toBe(
+      "/politicians/npp/42"
+    );
+    expect(screen.getByText("National Assembly")).toBeTruthy();
+    expect(
+      screen.getByText(
+        "Spending authority not granted. This measure did not create appropriation authority."
+      )
+    ).toBeTruthy();
+  });
   it("shows economic and social leans for each bill provision", () => {
     render(
       <BillCard

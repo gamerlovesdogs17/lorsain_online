@@ -702,6 +702,7 @@ async function processCompletedNationalElectionsInTransaction(
       setUpdates[field] = r.winnerId;
       assignedFields.add(field);
       if (r.election.position === "chair") {
+        if (party.chairNppId) setUpdates.chairNppId = null;
         chairChanges.push({ partyOid: party._id as ObjectId, newChairId: r.winnerId });
       }
     }

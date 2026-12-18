@@ -6,6 +6,7 @@
  */
 import { NextResponse } from "next/server";
 import { getDb } from "@/lib/mongodb";
+import { loadCountryLegislatureLeadership } from "@/lib/countries/legislatureLeadership";
 import { handleRouteError, errorResponse } from "@/lib/api/errors";
 import { COUNTRY_CONFIGS, isParliamentarySystem, type CountryId } from "@/lib/constants/countries";
 import { getGovernmentFormationsCollection } from "@/lib/db/collections/governmentFormation";
@@ -28,6 +29,8 @@ export async function GET(_request: Request, { params }: { params: Promise<{ cod
     }
 
     const db = await getDb();
+    const ownedLeadership = await loadCountryLegislatureLeadership(db, countryId);
+    if (ownedLeadership) return NextResponse.json(ownedLeadership);
 
     // Determine the head-of-government office type from country config
     const executiveOffice = config.officeTypes.find((o) => o.isExecutive);

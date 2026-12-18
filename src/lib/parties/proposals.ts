@@ -575,6 +575,7 @@ export async function applyInterimChairAppointmentEffect(
     {
       $set: {
         chairId: isVice ? null : nomination.targetCharacterId,
+        ...(party.chairNppId && !isVice ? { chairNppId: null } : {}),
         interimChair: {
           characterId: nomination.targetCharacterId,
           vacancyId: nomination.vacancyId,

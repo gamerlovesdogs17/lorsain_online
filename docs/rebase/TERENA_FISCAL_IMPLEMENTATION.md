@@ -1,6 +1,14 @@
 # Terena fiscal authority and regional organization implementation
 
-## Current checkpoint: acting duties and approved annual renewal
+## Current checkpoint: integrated alpha foundations
+
+Native general acting-holder replacement now preserves original vacancy dates, restores retained duties and advances through the canonical succession chain. Fresh MongoDB rollback/concurrency evidence preserves 420 mandates and twelve ministries. Canonical party leaders bind to existing native identities without new resources. The actual browser now displays the Assembly, its Speaker and 420 reconciled mandates, all six party chairs and Labour headquarters persistence. The native paid-action workflow exposes owned bounded interaction history and political uncertainty; trust, affinity and commitments remain incomplete.
+
+Recurring wholesale GDP units and explicit native country-book attribution now support material funded public purchases on T26-T29. G2 reproduces 28 complete native turns with passing health and reconciled finite cash. The newly approved T88 decision is deferred until its native filing window: G4's premature signed bill had no appropriation authority and is retained as experimental evidence. The corrected verifier checks actual supply outcome and cash grants. All protected checkpoints remain paused. T40/T49, ordinary admission, broad autonomy and Internal Alpha 1 are not qualified.
+
+The converted-country runtime, executive seal and demographic tests now pass. The consolidated 18-file run passed 205 tests; all five typecheck partitions and 316 architecture contracts have passing recorded runs. Lint reports zero errors and 2,370 existing warnings. Full broad-unit completion, production build and complete Windows lifecycle remain unqualified. See [executed scope and remaining dependencies](TERENA_INTEGRATED_ALPHA_PROGRESS.md). This section and the latest MASTER_PLAN matrix supersede the historical checkpoints below.
+
+## Historical checkpoint: acting duties and approved annual renewal
 
 Fresh `lorsain-2-dev-terena-processing-renewal-20261218-f2` completed 28 complete native turns and is paused at T29, August 1, 2028. Both measures passed actual native Assembly processing at T25 and received stakeholder-authorized presidential signing. The opening vote was 128/0/292; the renewal was 35/0/385, each with 420 voter records. Persisted cash authority covers T26-T39 and the separate renewal T40-T87. No dealer replenishment occurred. All accepted turns passed integrity without phase warnings and completed deferred work. [Executed evidence](evidence/terena-constitutional-renewal-20261218.json).
 

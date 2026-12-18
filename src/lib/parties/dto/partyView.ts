@@ -5,6 +5,7 @@ import type { PositionShiftAxis, RetiredPositionShiftAxis } from "@/lib/db/types
 import type { TreasuryPresetId } from "@/lib/treasury/partyTreasuryPresets";
 
 export interface PartyLeader {
+  isNPP?: boolean;
   id: string;
   sequentialId?: number;
   name: string;

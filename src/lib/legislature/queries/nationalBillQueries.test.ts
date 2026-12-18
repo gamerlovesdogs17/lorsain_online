@@ -84,6 +84,39 @@ describe("getNationalBillDetail — frozen snapshot for concluded bills (#0982)"
 });
 
 describe("listNationalLegislatureBills — chamber tabs", () => {
+  it.each([false, true])(
+    "keeps a read-only country's public record scoped when absent=%s",
+    async (absent) => {
+      const db = createMockDb();
+      db.collection("countryGameStates").findOne.mockResolvedValue({
+        _id: "TER",
+        status: "active",
+        enabledForPlayers: false,
+        absentInEra: absent,
+      });
+      db.collection("bills").find.mockReturnValue({
+        toArray: async () => [],
+        project: () => ({
+          sort: () => ({ skip: () => ({ limit: () => ({ toArray: async () => [] }) }) }),
+        }),
+      });
+      db.collection("bills").countDocuments.mockResolvedValue(0);
+      for (const name of ["politicalParties", "legislationTypes", "electedOfficials"])
+        db.collection(name).find.mockReturnValue({ toArray: async () => [] });
+      await listNationalLegislatureBills(db as unknown as Db, {
+        countryId: "TER",
+        chamber: "terAssembly",
+        authUser: null,
+      });
+      const filter = db.collectionMocks.bills!.find.mock.calls[0]![0];
+      expect(filter.countryId).toBe(absent ? "__disabled__" : "TER");
+      expect(filter.$and).toEqual(
+        expect.arrayContaining([
+          { $or: [{ currentChamber: "terAssembly" }, { status: "active_both" }] },
+        ])
+      );
+    }
+  );
   it("lists a concurrent bill in the upper chamber's tab and keeps the UK country scope", async () => {
     const db = createMockDb();
     db.collection("bills");

@@ -53,6 +53,10 @@ export function localEnvironment(profile) {
       for (const key of Object.keys(dotenv.parse(fs.readFileSync(candidate)))) defaults[key] = "";
   }
   const env = buildLocalEnvironment({ ...defaults, ...process.env }, values, profile);
+  const dependencyDirectory = path.join(root, "node_modules");
+  const resolvedDependencies = fs.realpathSync.native(dependencyDirectory);
+  if (resolvedDependencies.toLowerCase() !== dependencyDirectory.toLowerCase())
+    env.NODE_PATH = resolvedDependencies;
   for (const key of ["AUTH_SECRET", "ADMIN_REGISTRATION_KEY", "CRON_SECRET"])
     if (!env[key])
       throw new Error("Missing " + key + "; preserve or prepare ignored local secrets first");

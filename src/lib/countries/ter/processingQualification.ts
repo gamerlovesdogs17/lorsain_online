@@ -27,6 +27,7 @@ import { openingProcessingGaps } from "./rules/openingProcessing";
 import {
   isTerenaOpeningFiscalProposal,
   isTerenaAnnualRenewalProposal,
+  hasUniqueApprovedTerenaFiscalProposals,
 } from "./rules/fiscalContinuation";
 import { loadTerenaFiscalContinuation } from "./loadFiscalContinuation";
 
@@ -151,8 +152,7 @@ export async function terenaOpeningProcessingRefusal(
           state,
           budget,
           bank?.externalBroadMoney ?? -1,
-          qualifiedBills.filter(isTerenaOpeningFiscalProposal).length === 1 &&
-            qualifiedBills.filter(isTerenaAnnualRenewalProposal).length <= 1
+          hasUniqueApprovedTerenaFiscalProposals(qualifiedBills)
         )
       : undefined;
   const gaps = openingProcessingGaps({

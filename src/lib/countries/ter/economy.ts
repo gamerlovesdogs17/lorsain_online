@@ -1,6 +1,5 @@
 import type { CountryEconomy } from "../contract";
 import type { CurrencyCode } from "@/lib/constants/currencies";
-import type { OperatingSectorType } from "@/lib/constants/corporations";
 
 /**
  * Terena economy (2028 canon baselines, coming-soon).
@@ -31,7 +30,6 @@ const sectorWeightsBase = {
   defense: 3,
   extraction: 2,
 };
-const strategicSectors = ["manufacturing", "energy"] as OperatingSectorType[];
 const treasuryPsRate = {
   national: 50000,
   state: 25000,
@@ -44,13 +42,7 @@ export const TER_ECONOMY: CountryEconomy = {
   legislationScope,
   monetary: {
     baseline: baselineMonetary,
-    byEra: {
-      "1991": {
-        targetInflation: 3,
-        neutralPrimeRate: 4,
-        trendGdpGrowth: 2.5,
-      },
-    },
+    byEra: {},
   },
   sectorWeights: {
     base: sectorWeightsBase,
@@ -58,7 +50,6 @@ export const TER_ECONOMY: CountryEconomy = {
       "1991": sectorWeightsBase,
     },
   },
-  strategicSectors,
   tax: {
     treasuryPsRate,
   },

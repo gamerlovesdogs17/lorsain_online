@@ -29,6 +29,7 @@ const CHAMBER_LABELS: Record<string, string> = {
   npc: "National People's Congress",
   cabinet: "Cabinet",
   joint: "Joint Session",
+  terAssembly: "National Assembly",
 };
 const chamberLabel = (c: string) => CHAMBER_LABELS[c] ?? c.charAt(0).toUpperCase() + c.slice(1);
 
@@ -149,7 +150,7 @@ export function BillCard({
 
   const href = detailHref ?? `/congress/bills/${bill.id}`;
   const sponsorHref = bill.sponsorId
-    ? `/character/${bill.sponsorSequentialId ?? bill.sponsorId}`
+    ? `/${bill.nppSponsored ? "politicians/npp" : "character"}/${bill.sponsorSequentialId ?? bill.sponsorId}`
     : null;
   const sponsorAvatar = (
     <Avatar url={bill.sponsorAvatarUrl} name={bill.sponsorName} size="h-6 w-6" />
@@ -204,6 +205,11 @@ export function BillCard({
             {bill.summary}
           </p>
         </Link>
+        {bill.supplyOutcome === "ineligible" && (
+          <p className="mt-2 text-body-sm text-warning">
+            Spending authority not granted. This measure did not create appropriation authority.
+          </p>
+        )}
         {bill.provisions
           ?.filter((provision) => provision.economic != null || provision.social != null)
           .map((provision, index) => (

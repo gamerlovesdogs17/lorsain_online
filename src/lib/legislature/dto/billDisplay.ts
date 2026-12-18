@@ -1,4 +1,4 @@
-import type { BillChamber, BillStatus } from "@/lib/db/types/legislation";
+import type { Bill, BillChamber, BillStatus } from "@/lib/db/types/legislation";
 import type { SupplyExpirationSummary } from "@/lib/appropriations/rules/amendments";
 import type { CountryId } from "@/lib/constants/countries";
 import type { BillProposalAutoFailWarning } from "@/lib/legislature/billAutoFailWarning";
@@ -14,6 +14,8 @@ export interface BillDisplay {
   originChamber: BillChamber;
   currentChamber: BillChamber;
   sponsorId: string | null;
+  nppSponsored?: boolean;
+  supplyOutcome?: Bill["supplyOutcome"];
   /** Prefer for `/character/{id}` links when present. */
   sponsorSequentialId?: number;
   sponsorName: string;

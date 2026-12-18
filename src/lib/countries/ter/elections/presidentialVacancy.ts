@@ -3,9 +3,45 @@ import type { ElectedOfficial } from "@/lib/db/types/officials";
 import { gameStateCollection } from "@/lib/db/repositories/gameState";
 import { electionsCollection } from "@/lib/db/repositories/elections";
 import { electedOfficialsCollection } from "@/lib/db/repositories/electedOfficials";
-import { terenaCivilDateAtTurn } from "../rules/presidentialElection";
+import { terenaCivilDateAtTurn, terenaResignationVacancy } from "../rules/presidentialElection";
+import { boundSession } from "@/lib/db/sessionDb";
+import { assertTerenaConstitutionalTarget } from "../constitutionalTarget";
+import { restoreTerenaActingDuties } from "../actingDuties";
 import { processTerenaPresidentialTransition } from "./presidentialTransition";
 import { appointTerenaGeneralSuccessor } from "./generalSuccession";
+
+/** Restoration happens while the resigning actor still holds native presidential custody. */
+export async function prepareTerenaActingResignation(db: Db, official: ElectedOfficial, now: Date) {
+  assertTerenaConstitutionalTarget(db);
+  if (!boundSession(db))
+    throw new Error("Acting resignation requires the native authority transaction");
+  const office = await electedOfficialsCollection(db).findOne({
+    _id: official._id,
+    countryId: "TER",
+    officeType: "president",
+  });
+  const identity = official.nppId ? `npp:${official.nppId}` : `player:${official.characterId}`;
+  if (
+    !office?.isActing ||
+    !office.terenaPresidentialVacancy ||
+    !office.terenaActingService ||
+    official.terenaActingService?.receiptId !== office.terenaActingService.receiptId ||
+    official.terenaPresidentialVacancy?.receiptId !== office.terenaPresidentialVacancy.receiptId ||
+    office.terenaActingService.endedAt ||
+    office.terenaActingService.holderIdentity !== identity ||
+    (office.nppId ? `npp:${office.nppId}` : `player:${office.characterId}`) !== identity
+  )
+    throw new Error("Acting resignation lost current native custody");
+  const mandate = await electionsCollection(db).findOne({
+    countryId: "TER",
+    electionType: "president",
+    "terenaPresidentialMandate.actingAppointment.vacancyReceiptId":
+      office.terenaActingService.receiptId,
+  });
+  if (mandate)
+    throw new Error("President-elect acting resignation requires its certified mandate lifecycle");
+  await restoreTerenaActingDuties(db, now);
+}
 
 /** The caller's native resignation transaction owns both vacancy and continuity. */
 export async function continueTerenaPresidentElectAfterResignation(
@@ -38,14 +74,14 @@ export async function continueTerenaPresidentElectAfterResignation(
     civilDate < mandate.assumptionDate &&
     official.termEnds?.toISOString().slice(0, 10) === mandate.assumptionDate
   );
-  const vacancy = {
+  const vacancy = terenaResignationVacancy({
     receiptId: new ObjectId().toHexString(),
     officeId: official._id.toHexString(),
     vacatedHolder: `${official.isNPP ? "npp" : "player"}:${official.isNPP ? official.nppId : official.characterId}`,
-    cause: "resignation" as const,
     civilDate,
     turn: state.currentTurn,
-  };
+    ...(official.isActing ? { prior: official.terenaPresidentialVacancy } : {}),
+  });
   const claimed = await electedOfficialsCollection(db).updateOne(
     {
       _id: official._id,
