@@ -1,0 +1,1003 @@
+{
+  "database": "lorsain-2-dev-terena-processing-alpha-20261218-g6",
+  "scope": "Fresh isolated native world; no ordinary player admission or annual transition acceptance",
+  "sourceRuns": [
+    {
+      "revision": "910ceee1fc7951cbf9c75ea270c7e027d3293b62",
+      "source": {
+        "revision": "910ceee1fc7951cbf9c75ea270c7e027d3293b62",
+        "diffDigest": "1ab8d8b0bce05025f97c99e8e10b2cec193f461e828302794f5912929b2df15e",
+        "newFiles": {}
+      },
+      "turns": [2, 25],
+      "acceptedTurns": 24,
+      "subsequentRefusal": "T26 refused before lock acquisition because the bill projection omitted supplyOutcome; no failed native phase was omitted"
+    },
+    {
+      "revision": "dd566e9f69f53c2314e435634ceaba0aca397d33",
+      "source": {
+        "revision": "dd566e9f69f53c2314e435634ceaba0aca397d33",
+        "diffDigest": "1ab8d8b0bce05025f97c99e8e10b2cec193f461e828302794f5912929b2df15e",
+        "newFiles": {}
+      },
+      "turns": [26, 29],
+      "acceptedTurns": 4,
+      "correction": "Project persisted supplyOutcome; strict enacted-supply predicate remains unchanged"
+    }
+  ],
+  "dates": {
+    "opening": "2028-01-01",
+    "ending": "2028-08-01"
+  },
+  "pausedWorld": {
+    "_id": "current",
+    "currentTurn": 29,
+    "isActive": false,
+    "isProcessing": false
+  },
+  "acceptedTurns": [
+    {
+      "turn": 2,
+      "durationMs": 6411,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "deferred": {
+        "completed": 13,
+        "failed": 0,
+        "lastFailedLabel": null
+      }
+    },
+    {
+      "turn": 3,
+      "durationMs": 4475,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "deferred": {
+        "completed": 26,
+        "failed": 0,
+        "lastFailedLabel": null
+      }
+    },
+    {
+      "turn": 4,
+      "durationMs": 4143,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "deferred": {
+        "completed": 41,
+        "failed": 0,
+        "lastFailedLabel": null
+      }
+    },
+    {
+      "turn": 5,
+      "durationMs": 5407,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "deferred": {
+        "completed": 55,
+        "failed": 0,
+        "lastFailedLabel": null
+      }
+    },
+    {
+      "turn": 6,
+      "durationMs": 9951,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "deferred": {
+        "completed": 69,
+        "failed": 0,
+        "lastFailedLabel": null
+      }
+    },
+    {
+      "turn": 7,
+      "durationMs": 6732,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "deferred": {
+        "completed": 83,
+        "failed": 0,
+        "lastFailedLabel": null
+      }
+    },
+    {
+      "turn": 8,
+      "durationMs": 4361,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "deferred": {
+        "completed": 99,
+        "failed": 0,
+        "lastFailedLabel": null
+      }
+    },
+    {
+      "turn": 9,
+      "durationMs": 4221,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "deferred": {
+        "completed": 113,
+        "failed": 0,
+        "lastFailedLabel": null
+      }
+    },
+    {
+      "turn": 10,
+      "durationMs": 3906,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "deferred": {
+        "completed": 127,
+        "failed": 0,
+        "lastFailedLabel": null
+      }
+    },
+    {
+      "turn": 11,
+      "durationMs": 5721,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "deferred": {
+        "completed": 141,
+        "failed": 0,
+        "lastFailedLabel": null
+      }
+    },
+    {
+      "turn": 12,
+      "durationMs": 5748,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "deferred": {
+        "completed": 157,
+        "failed": 0,
+        "lastFailedLabel": null
+      }
+    },
+    {
+      "turn": 13,
+      "durationMs": 5939,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "deferred": {
+        "completed": 171,
+        "failed": 0,
+        "lastFailedLabel": null
+      }
+    },
+    {
+      "turn": 14,
+      "durationMs": 3522,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "deferred": {
+        "completed": 185,
+        "failed": 0,
+        "lastFailedLabel": null
+      }
+    },
+    {
+      "turn": 15,
+      "durationMs": 3570,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "deferred": {
+        "completed": 199,
+        "failed": 0,
+        "lastFailedLabel": null
+      }
+    },
+    {
+      "turn": 16,
+      "durationMs": 3582,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "deferred": {
+        "completed": 215,
+        "failed": 0,
+        "lastFailedLabel": null
+      }
+    },
+    {
+      "turn": 17,
+      "durationMs": 3396,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "deferred": {
+        "completed": 230,
+        "failed": 0,
+        "lastFailedLabel": null
+      }
+    },
+    {
+      "turn": 18,
+      "durationMs": 3392,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "deferred": {
+        "completed": 244,
+        "failed": 0,
+        "lastFailedLabel": null
+      }
+    },
+    {
+      "turn": 19,
+      "durationMs": 3145,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "deferred": {
+        "completed": 258,
+        "failed": 0,
+        "lastFailedLabel": null
+      }
+    },
+    {
+      "turn": 20,
+      "durationMs": 3057,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "deferred": {
+        "completed": 274,
+        "failed": 0,
+        "lastFailedLabel": null
+      }
+    },
+    {
+      "turn": 21,
+      "durationMs": 2971,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "deferred": {
+        "completed": 288,
+        "failed": 0,
+        "lastFailedLabel": null
+      }
+    },
+    {
+      "turn": 22,
+      "durationMs": 6619,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "deferred": {
+        "completed": 302,
+        "failed": 0,
+        "lastFailedLabel": null
+      }
+    },
+    {
+      "turn": 23,
+      "durationMs": 3913,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "deferred": {
+        "completed": 317,
+        "failed": 0,
+        "lastFailedLabel": null
+      }
+    },
+    {
+      "turn": 24,
+      "durationMs": 4279,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "deferred": {
+        "completed": 333,
+        "failed": 0,
+        "lastFailedLabel": null
+      }
+    },
+    {
+      "turn": 25,
+      "durationMs": 4002,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "deferred": {
+        "completed": 348,
+        "failed": 0,
+        "lastFailedLabel": null
+      }
+    },
+    {
+      "turn": 26,
+      "durationMs": 5365,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "deferred": {
+        "completed": 15,
+        "failed": 0,
+        "lastFailedLabel": null
+      }
+    },
+    {
+      "turn": 27,
+      "durationMs": 3823,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "deferred": {
+        "completed": 29,
+        "failed": 0,
+        "lastFailedLabel": null
+      }
+    },
+    {
+      "turn": 28,
+      "durationMs": 3783,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "deferred": {
+        "completed": 45,
+        "failed": 0,
+        "lastFailedLabel": null
+      }
+    },
+    {
+      "turn": 29,
+      "durationMs": 3252,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "deferred": {
+        "completed": 59,
+        "failed": 0,
+        "lastFailedLabel": null
+      }
+    }
+  ],
+  "nativePhaseObservations": 5049,
+  "observedPhaseNames": [
+    "actionRefresh",
+    "activityLogging",
+    "alignment",
+    "approvalSnapshot",
+    "autoCrisisTurn",
+    "autoDisasterTurn",
+    "autoReelectionEntry",
+    "bankSolvencyTurn",
+    "bankSupervision",
+    "bankingTurn",
+    "bannedShareholderRelease",
+    "billLifecycle",
+    "boardTurnResolution",
+    "bondTurn",
+    "brettonWoodsTurn",
+    "bucketApprovalDecay",
+    "byElectionWatcher",
+    "cabinetNominations",
+    "cabinetYearCrossing",
+    "campaignBoostDecay",
+    "campaignFieldOffices",
+    "campaignSpendReset",
+    "campaignTurn",
+    "candidatePartySweep",
+    "careerPostSync",
+    "caucusTax",
+    "census",
+    "centralBankChairExecutiveRemoval",
+    "centralBankChairSelection",
+    "centralBankChairTurn",
+    "clearResolvedSupport",
+    "cnPresidentSync",
+    "cnRegionalBudgetProcessing",
+    "coalitionDisbandVotes",
+    "coldWarTension",
+    "commandEconomy",
+    "commodityPrices",
+    "commonsByElectionWatcher",
+    "contractSettlement",
+    "corpPortfolioSnapshot",
+    "corporationTurn",
+    "countryBillLifecycle",
+    "countryBriefs",
+    "countryElections",
+    "crisisTurn",
+    "crisisV2Turn",
+    "deRegionalBudgetProcessing",
+    "decolonization",
+    "defenceWindfallRecovery",
+    "demographicEffects",
+    "demographicFlows",
+    "departmentProgramSettlement",
+    "detectPreIterationComplete",
+    "economicModel",
+    "economicVitalSigns",
+    "electionResolution",
+    "electionTimers",
+    "emptyPartyCleanup",
+    "eraCrossing",
+    "executiveEndorsements",
+    "expireCharters",
+    "extractionAutoStrategy",
+    "federationFacilityCompensation",
+    "fiscalBaseGrowth",
+    "fomcMeetings",
+    "fomcNominations",
+    "frontierRaces",
+    "fundGeneration",
+    "gameHealthSnapshot",
+    "generateChallengers",
+    "governmentContractExpiry",
+    "governmentContractMaximaRefresh",
+    "governorAPRegen",
+    "governorAddressExpiry",
+    "governorEndorsements",
+    "governorExecutiveOrders",
+    "governorLegislationQueue",
+    "impeachmentLifecycle",
+    "inactiveShareholderShareRelease",
+    "incomeTaxBases",
+    "independenceDesireDrift",
+    "indexFunds",
+    "inflationRecalc",
+    "intelligenceTurn",
+    "interestRateSnapshot",
+    "internationalOrganizations",
+    "investorConfidenceDecay",
+    "investorRankingSnapshot",
+    "jpRegionalBudgetProcessing",
+    "justiceActionReset",
+    "leadershipElections",
+    "leadershipPartyEligibility",
+    "leadershipVacate",
+    "ledgerBalanceSnapshot",
+    "ledgerPreForexSnapshot",
+    "ledgerReconcile",
+    "legislativeSupply",
+    "lineOfCreditTurn",
+    "longHorizonContext",
+    "macroCountryTurn",
+    "metricActivation",
+    "metricDecay",
+    "metricEngine",
+    "metricHistory",
+    "militaryBranchYearCrossing",
+    "ministerialOrders",
+    "moneySupplySnapshot",
+    "mutualDefence",
+    "nationalCommitteeElections",
+    "nationalMetrics",
+    "nationalPartyElections",
+    "navairOperations",
+    "npcBankPolicyTurn",
+    "nppActionProcessing",
+    "nppBehavior",
+    "nppBillSponsorship",
+    "nppCorporateAttacks",
+    "nppFundGeneration",
+    "nppGovernmentPhases",
+    "nppMonetaryOperations",
+    "nppPartyRenewal",
+    "nppRelationshipMaintenance",
+    "nppStanceDrift",
+    "nppUnionBehavior",
+    "offTypeHandover",
+    "officeStateSeed",
+    "parliamentaryGovernmentConfidence",
+    "parliamentaryGovernmentFormation",
+    "parliamentaryGovernmentPhases",
+    "parliamentaryVacancyWatcher",
+    "partyActionGeneration",
+    "partyGOTV",
+    "partyHistorySnapshot",
+    "partyInfluenceTurn",
+    "partyMemberCountReconcile",
+    "partyOrgTurn",
+    "partyTierTurn",
+    "pensionTurn",
+    "playerEndorsementPartySweep",
+    "playerIncomeTax",
+    "playerRandomEvents",
+    "policyEffects",
+    "politicalMetricsDynamics",
+    "portfolioSnapshot",
+    "postConversionElections",
+    "presidentialSuccession",
+    "pressureDecay",
+    "primaryResolution",
+    "primarySnapshots",
+    "priorityRegionDecay",
+    "prospectingResolution",
+    "recomputeSharePrices",
+    "referendumLifecycle",
+    "regDriftDecay",
+    "regionalBudgetProcessing",
+    "regionalDebtService",
+    "researchTelemetry",
+    "resetLawEnactmentReconciliation",
+    "ruRegionalBudgetProcessing",
+    "runningMateSurrogateActionReset",
+    "savingsInterestTurn",
+    "savingsShadowTurn",
+    "scotusTurn",
+    "senateExpulsion",
+    "settlement",
+    "socialAxisDrift",
+    "sphereSponsorTurn",
+    "staleCandidateCleanup",
+    "stateBillTimers",
+    "stateOwnershipConcentration",
+    "statePartyElections",
+    "statehood",
+    "stockExchangeSnapshot",
+    "subsidyBudget",
+    "supportAccrual",
+    "supportDecay",
+    "topSectorsRecompute",
+    "treasuryTurn",
+    "turnoutDecay",
+    "ukJrSurpriseTurn",
+    "ukLeadershipChallenges",
+    "ukPartyConferences",
+    "unionsTurn",
+    "vicePresidentActionReset",
+    "voteAccumulation",
+    "wealthListSnapshot",
+    "withdrawInactiveCandidates",
+    "worldEventsMaintenance",
+    "worldEventsScheduler"
+  ],
+  "finalReporting": [
+    {
+      "turn": 29,
+      "success": true,
+      "outcome": "clean"
+    }
+  ],
+  "pendingDeferredWork": 0,
+  "postTurnScansRunning": false,
+  "cash": {
+    "openingCashLocal": 50000000000,
+    "closingCashLocal": 73005769653.75691,
+    "rows": [
+      {
+        "source": "sovereign_coupon_funded_batch_payout",
+        "amountLocal": -39493781430.520836
+      },
+      {
+        "source": "sovereign_maturity_funding",
+        "amountLocal": -136368459000
+      },
+      {
+        "source": "sovereign_primary_placement",
+        "amountLocal": 202324063000
+      },
+      {
+        "source": "terena_background_tax",
+        "amountLocal": 89412698920.47218
+      },
+      {
+        "source": "terena_market_advance",
+        "amountLocal": -9090574.137931034
+      },
+      {
+        "source": "terena_market_return",
+        "amountLocal": 5871929.914603381
+      },
+      {
+        "source": "terena_recurring_primary",
+        "amountLocal": -92870909425.86206
+      },
+      {
+        "source": "settled corporate tax",
+        "amountLocal": 5376233.890969778
+      }
+    ],
+    "movementLocal": 23005769653.75692,
+    "expectedClosingLocal": 73005769653.75693,
+    "unexplainedLocal": -0.0000152587890625,
+    "toleranceLocal": 0.0007187994661705943,
+    "reconciled": true
+  },
+  "finiteDealerCashLocal": 208311174044.74158,
+  "openingDealerAllocationLocal": 369900000000,
+  "outstandingPrincipalLocal": 2171955604000,
+  "overdueInstruments": 0,
+  "fiscalTurns": [
+    {
+      "turn": 26,
+      "marketAdvanceLocal": 2272643.534482759,
+      "publicAdvanceLocal": 1524790.0862068965,
+      "householdTransfersLocal": 747853.4482758623,
+      "publicPurchasesLocal": 62479.091204735916,
+      "publicReturnRoundingLocal": 0,
+      "returnedProcurementRemainsUnspent": true,
+      "returnedLocal": 1462310.9950021605,
+      "backgroundPrimaryLocal": 23217727356.465515,
+      "primaryLocal": 23218537689.004997,
+      "consumedLocal": 23218537689.004997,
+      "backgroundTaxLocal": 22339852359.017654,
+      "modeledCorporateTaxLocal": 416793.0638412263,
+      "authorityBillId": "e82527b342e0df5e50c3ca69",
+      "appliedReceipts": 4
+    },
+    {
+      "turn": 27,
+      "marketAdvanceLocal": 2272643.534482759,
+      "publicAdvanceLocal": 1524790.0862068958,
+      "householdTransfersLocal": 747853.4482758621,
+      "publicPurchasesLocal": 54213.20154435397,
+      "publicReturnRoundingLocal": 0,
+      "returnedProcurementRemainsUnspent": true,
+      "returnedLocal": 1470576.8846625418,
+      "backgroundPrimaryLocal": 23217727356.465515,
+      "primaryLocal": 23218529423.115334,
+      "consumedLocal": 23218529423.115337,
+      "backgroundTaxLocal": 22348654782.897655,
+      "modeledCorporateTaxLocal": 464525.91291887173,
+      "authorityBillId": "e82527b342e0df5e50c3ca69",
+      "appliedReceipts": 4
+    },
+    {
+      "turn": 28,
+      "marketAdvanceLocal": 2272643.534482758,
+      "publicAdvanceLocal": 1524790.0862068958,
+      "householdTransfersLocal": 747853.4482758619,
+      "publicPurchasesLocal": 52819.98405952589,
+      "publicReturnRoundingLocal": 0,
+      "returnedProcurementRemainsUnspent": true,
+      "returnedLocal": 1471970.1021473699,
+      "backgroundPrimaryLocal": 23217727356.465515,
+      "primaryLocal": 23218528029.89785,
+      "consumedLocal": 23218528029.897854,
+      "backgroundTaxLocal": 22357586407.525738,
+      "modeledCorporateTaxLocal": 484807.24722856615,
+      "authorityBillId": "e82527b342e0df5e50c3ca69",
+      "appliedReceipts": 4
+    },
+    {
+      "turn": 29,
+      "marketAdvanceLocal": 2272643.5344827585,
+      "publicAdvanceLocal": 1524790.0862068958,
+      "householdTransfersLocal": 747853.4482758621,
+      "publicPurchasesLocal": 57718.15341558657,
+      "publicReturnRoundingLocal": 0,
+      "returnedProcurementRemainsUnspent": true,
+      "returnedLocal": 1467071.9327913092,
+      "backgroundPrimaryLocal": 23217727356.465515,
+      "primaryLocal": 23218532928.067207,
+      "consumedLocal": 23218532928.067207,
+      "backgroundTaxLocal": 22366605371.031136,
+      "modeledCorporateTaxLocal": 511982.85582458146,
+      "authorityBillId": "e82527b342e0df5e50c3ca69",
+      "appliedReceipts": 4
+    }
+  ],
+  "nativeSupplyLaws": [
+    {
+      "policy": "TER-DEV-FISCAL-1",
+      "billId": "e82527b342e0df5e50c3ca69",
+      "kind": "annual",
+      "periodStart": 1,
+      "effectiveTurn": 26,
+      "through": 39,
+      "lines": []
+    },
+    {
+      "policy": "TER-DEV-FISCAL-1",
+      "billId": "569b57105cc53099cc2062dd",
+      "kind": "annual",
+      "periodStart": 40,
+      "effectiveTurn": 40,
+      "through": 87,
+      "lines": []
+    }
+  ],
+  "fiscalBills": [
+    {
+      "billId": "e82527b342e0df5e50c3ca69",
+      "status": "signed",
+      "votesFor": 128,
+      "votesAgainst": 0,
+      "votesAbstain": 292,
+      "voterRecords": 420,
+      "votingEndsOnTurn": 25,
+      "supplyPlan": {
+        "kind": "annual",
+        "periodStart": 1,
+        "lines": [],
+        "terenaCashPolicy": "TER-DEV-FISCAL-1"
+      }
+    },
+    {
+      "billId": "569b57105cc53099cc2062dd",
+      "status": "signed",
+      "votesFor": 35,
+      "votesAgainst": 0,
+      "votesAbstain": 385,
+      "voterRecords": 420,
+      "votingEndsOnTurn": 25,
+      "supplyPlan": {
+        "kind": "annual",
+        "periodStart": 40,
+        "lines": [],
+        "terenaCashPolicy": "TER-DEV-FISCAL-1"
+      }
+    }
+  ],
+  "deferredApprovedRenewalPeriods": [88],
+  "administrativeChecks": {
+    "ok": 13,
+    "warning": 0,
+    "missing": 0
+  },
+  "users": 0,
+  "characters": 0,
+  "politicalNpcs": 539,
+  "corporations": 9,
+  "foreignRows": {
+    "states": 0,
+    "centralBanks": 0,
+    "federalBudget": 0,
+    "exchangeRates": 0,
+    "regionalBudgets": 0,
+    "elections": 0,
+    "npps": 0,
+    "corporations": 0,
+    "corporateSectors": 0,
+    "energyPlants": 0,
+    "infraProjects": 0,
+    "stateResourceCapacity": 0,
+    "governmentFormations": 0,
+    "parliamentaryGovernments": 0
+  },
+  "sustainabilityQualified": false,
+  "limitations": [
+    "No qualification beyond T29; T40 and T49 remain blocked by incomplete political lifecycle hosts",
+    "T88 remains deferred, not enacted; stakeholder approval is not native legislative authority",
+    "Public procurement is partial; unused funding is refunded and remains unspent",
+    "No direct player insertion, autonomous policy selection, private banking or production launch"
+  ]
+}
