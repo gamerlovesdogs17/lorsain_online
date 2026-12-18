@@ -1,0 +1,948 @@
+{
+  "date": "2026-12-18",
+  "database": "lorsain-2-dev-terena-processing-recurring-20261218-e2",
+  "implementationCommit": "5416037eb6940ffa379f3a8d544e708d3d4b8078",
+  "executedSourceParent": "a0924a0af129597c91b5d4e48eacdb9a72bb7e22",
+  "provenance": {
+    "newRuntimeFilesMatchAcceptedSource": true,
+    "newRuntimeFileHashes": {
+      "src/lib/appropriations/terenaBaselineBills.test.ts": "776a44b77e2c8ad8bb9f383d8e7c06c44a5834296e44d2d51b1dfa12bbec4628",
+      "src/lib/countries/ter/closeMarketFiscalFunding.ts": "86b57827c22180e75a4da10b45d30c98e929309c7eefb667cffd0300c3ded604",
+      "src/lib/countries/ter/fiscalMinistryAuthority.ts": "122c56a015259d096fc53012c1e0c2f632ff475682c347ac66ee60e781f4f675",
+      "src/lib/countries/ter/loadAuthorizedCategories.ts": "cba9882ee5dfefff777bb2041c6b72daf1078d8049f53eab732a7ec5a00bb986",
+      "src/lib/countries/ter/loadFiscalContinuation.ts": "84cea2c2ac1317218860fef1f75aab08fbcbc06312de7fef2db6252cac2033c5",
+      "src/lib/countries/ter/marketFiscalSettlement.ts": "3a687b72eb661c1630b89888a8b4add31e1a915ed690f5b730a5e14728af253f",
+      "src/lib/countries/ter/prepareMarketFiscalFunding.ts": "ec7d5dd865713e6862b4bbe93e652cc35fe046f5672aafbc03081b37437abda1",
+      "src/lib/countries/ter/returnMarketFiscalAdvance.ts": "1fa398b227eb15fe427c82a8818cb99bf621fa312daab7d1d1ed611c017f1536",
+      "src/lib/countries/ter/rules/authorizedCategories.ts": "da88c655126d18e304772bc37d6df43fcc66ecb890ad899cc1589025bdbdedd5",
+      "src/lib/countries/ter/rules/fiscalAdvances.test.ts": "874203602a1a06a6e2aaa2e4b944416faed4e0d453048160620131b27af99a4b",
+      "src/lib/countries/ter/rules/fiscalAdvances.ts": "44615cef8a95f5ceb9c4d6db05b333c0f5894e819a929fc04727f6bd90a377e9",
+      "src/lib/countries/ter/rules/fiscalContinuation.test.ts": "43293c758d66b494da03225d1eb49d7beaaa8c6964fa401953fa11d333dd486c",
+      "src/lib/countries/ter/rules/fiscalContinuation.ts": "49792761a5ace98a31a97ba7e6e4ee789be7aaf6dc924de4373a2a1114d5e8bd",
+      "src/lib/countries/ter/rules/marketFiscalDemand.test.ts": "833e7363059cce6e8fa829f92a77cadc9257b8e57113b1d2cb3194cbcd9d00fb",
+      "src/lib/countries/ter/rules/marketFiscalDemand.ts": "987bd3127139f09ba55e32967e881c04b14f09ad04a6622bdd34c878132e9068",
+      "src/lib/countries/ter/rules/recurringPrimary.test.ts": "14a61fb9547ce4f0e0edcdce4ce2f60f4a71a2ddea467627c1e0abb521bca034",
+      "src/lib/countries/ter/rules/recurringPrimary.ts": "2099e0adc9997388527d147123fe5d0fbaa0ea5bd6a8e9b400b8d40a81bb185f",
+      "src/lib/countries/ter/settleRecurringPrimary.ts": "4b75db4a507dd9410b640d7f297498c86e9e0248d06b0f63d853d4d1da6829d0"
+    },
+    "perRunSource": [
+      {
+        "throughTurn": 6,
+        "revision": "a0924a0af129597c91b5d4e48eacdb9a72bb7e22",
+        "diffDigest": "b6327e09ba0c7d704247b475c0a3031b13a3a624e0e6fef32b348b4cca6cec18"
+      },
+      {
+        "throughTurn": 13,
+        "revision": "a0924a0af129597c91b5d4e48eacdb9a72bb7e22",
+        "diffDigest": "b6327e09ba0c7d704247b475c0a3031b13a3a624e0e6fef32b348b4cca6cec18"
+      },
+      {
+        "throughTurn": 25,
+        "revision": "a0924a0af129597c91b5d4e48eacdb9a72bb7e22",
+        "diffDigest": "b6327e09ba0c7d704247b475c0a3031b13a3a624e0e6fef32b348b4cca6cec18"
+      },
+      {
+        "throughTurn": 29,
+        "revision": "a0924a0af129597c91b5d4e48eacdb9a72bb7e22",
+        "diffDigest": "a07ef568f4e90ba242db8fc0c9b43df4af23db861f4a575b5188a2a018a73ec8"
+      }
+    ]
+  },
+  "nativeHost": {
+    "startingTurn": 1,
+    "endingTurn": 29,
+    "processedTurns": 28,
+    "startingCivilDate": "2028-01-01",
+    "endingCivilDate": "2028-08-01",
+    "milestoneT25": "2028-07-01",
+    "sumNativeProcessingDurationMs": 87155,
+    "pausedWorld": {
+      "_id": "current",
+      "currentTurn": 29,
+      "isActive": false,
+      "isProcessing": false
+    },
+    "health": {
+      "severity": "ok",
+      "warningCount": 0,
+      "errorCount": 0,
+      "processingWarningCount": 0,
+      "processingErrorCount": 0,
+      "integrityWarningCount": 0,
+      "integrityErrorCount": 0,
+      "integrityChecked": true,
+      "qualification": "passing"
+    },
+    "everyTurnIntegrityCheckedAndPassing": true,
+    "noPhaseWarnings": true,
+    "deferredOutcome": {
+      "completed": 50,
+      "failed": 0,
+      "lastFailedLabel": null
+    },
+    "pendingDeferredWork": 0,
+    "postLockReporting": {
+      "status": "completed",
+      "startedAt": "2026-12-18T12:42:19.659Z",
+      "completedAt": "2026-12-18T12:42:19.833Z",
+      "ms": 174
+    },
+    "failedPhases": [],
+    "abortedPhases": [],
+    "nativeAdapters": [
+      "expiredBannedShareholderCleanup",
+      "inactiveShareholderShareRelease",
+      "resourceAndFinanceStart",
+      "financialTail",
+      "demographicsAndPartySetup",
+      "billsCampaignsAndActivity",
+      "electionResolutionAndGovernment",
+      "electionCoverageAndSuccession",
+      "fiscalYearBoundary",
+      "stateEffectsAndNationalAggregation",
+      "indexFunds",
+      "playerIncomeTax",
+      "ledgerBalanceSnapshot"
+    ],
+    "executedPhaseNames": [
+      "actionRefresh",
+      "activityLogging",
+      "alignment",
+      "approvalSnapshot",
+      "autoCrisisTurn",
+      "autoDisasterTurn",
+      "autoReelectionEntry",
+      "bankSolvencyTurn",
+      "bankSupervision",
+      "bankingTurn",
+      "bannedShareholderRelease",
+      "billLifecycle",
+      "boardTurnResolution",
+      "bondTurn",
+      "brettonWoodsTurn",
+      "bucketApprovalDecay",
+      "byElectionWatcher",
+      "cabinetNominations",
+      "cabinetYearCrossing",
+      "campaignBoostDecay",
+      "campaignFieldOffices",
+      "campaignSpendReset",
+      "campaignTurn",
+      "candidatePartySweep",
+      "careerPostSync",
+      "caucusTax",
+      "census",
+      "centralBankChairExecutiveRemoval",
+      "centralBankChairSelection",
+      "centralBankChairTurn",
+      "clearResolvedSupport",
+      "cnPresidentSync",
+      "cnRegionalBudgetProcessing",
+      "coalitionDisbandVotes",
+      "coldWarTension",
+      "commandEconomy",
+      "commodityPrices",
+      "commonsByElectionWatcher",
+      "contractSettlement",
+      "corpPortfolioSnapshot",
+      "corporationTurn",
+      "countryBillLifecycle",
+      "countryBriefs",
+      "countryElections",
+      "crisisTurn",
+      "crisisV2Turn",
+      "deRegionalBudgetProcessing",
+      "decolonization",
+      "defenceWindfallRecovery",
+      "demographicEffects",
+      "demographicFlows",
+      "departmentProgramSettlement",
+      "detectPreIterationComplete",
+      "economicModel",
+      "economicVitalSigns",
+      "electionResolution",
+      "electionTimers",
+      "emptyPartyCleanup",
+      "eraCrossing",
+      "executiveEndorsements",
+      "expireCharters",
+      "extractionAutoStrategy",
+      "federationFacilityCompensation",
+      "fiscalBaseGrowth",
+      "fomcMeetings",
+      "fomcNominations",
+      "frontierRaces",
+      "fundGeneration",
+      "gameHealthSnapshot",
+      "generateChallengers",
+      "governmentContractExpiry",
+      "governmentContractMaximaRefresh",
+      "governorAPRegen",
+      "governorAddressExpiry",
+      "governorEndorsements",
+      "governorExecutiveOrders",
+      "governorLegislationQueue",
+      "impeachmentLifecycle",
+      "inactiveShareholderShareRelease",
+      "incomeTaxBases",
+      "independenceDesireDrift",
+      "indexFunds",
+      "inflationRecalc",
+      "intelligenceTurn",
+      "interestRateSnapshot",
+      "internationalOrganizations",
+      "investorConfidenceDecay",
+      "investorRankingSnapshot",
+      "jpRegionalBudgetProcessing",
+      "justiceActionReset",
+      "leadershipElections",
+      "leadershipPartyEligibility",
+      "leadershipVacate",
+      "ledgerBalanceSnapshot",
+      "ledgerPreForexSnapshot",
+      "ledgerReconcile",
+      "legislativeSupply",
+      "lineOfCreditTurn",
+      "longHorizonContext",
+      "macroCountryTurn",
+      "metricActivation",
+      "metricDecay",
+      "metricEngine",
+      "metricHistory",
+      "militaryBranchYearCrossing",
+      "ministerialOrders",
+      "moneySupplySnapshot",
+      "mutualDefence",
+      "nationalCommitteeElections",
+      "nationalMetrics",
+      "nationalPartyElections",
+      "navairOperations",
+      "npcBankPolicyTurn",
+      "nppActionProcessing",
+      "nppBehavior",
+      "nppBillSponsorship",
+      "nppCorporateAttacks",
+      "nppFundGeneration",
+      "nppGovernmentPhases",
+      "nppMonetaryOperations",
+      "nppPartyRenewal",
+      "nppRelationshipMaintenance",
+      "nppStanceDrift",
+      "nppUnionBehavior",
+      "offTypeHandover",
+      "officeStateSeed",
+      "parliamentaryGovernmentConfidence",
+      "parliamentaryGovernmentFormation",
+      "parliamentaryGovernmentPhases",
+      "parliamentaryVacancyWatcher",
+      "partyActionGeneration",
+      "partyGOTV",
+      "partyHistorySnapshot",
+      "partyInfluenceTurn",
+      "partyMemberCountReconcile",
+      "partyOrgTurn",
+      "partyTierTurn",
+      "pensionTurn",
+      "playerEndorsementPartySweep",
+      "playerIncomeTax",
+      "playerRandomEvents",
+      "policyEffects",
+      "politicalMetricsDynamics",
+      "portfolioSnapshot",
+      "postConversionElections",
+      "presidentialSuccession",
+      "pressureDecay",
+      "primaryResolution",
+      "primarySnapshots",
+      "priorityRegionDecay",
+      "prospectingResolution",
+      "recomputeSharePrices",
+      "referendumLifecycle",
+      "regDriftDecay",
+      "regionalBudgetProcessing",
+      "regionalDebtService",
+      "researchTelemetry",
+      "resetLawEnactmentReconciliation",
+      "ruRegionalBudgetProcessing",
+      "runningMateSurrogateActionReset",
+      "savingsInterestTurn",
+      "savingsShadowTurn",
+      "scotusTurn",
+      "senateExpulsion",
+      "settlement",
+      "socialAxisDrift",
+      "sphereSponsorTurn",
+      "staleCandidateCleanup",
+      "stateBillTimers",
+      "stateOwnershipConcentration",
+      "statePartyElections",
+      "statehood",
+      "stockExchangeSnapshot",
+      "subsidyBudget",
+      "supportAccrual",
+      "supportDecay",
+      "topSectorsRecompute",
+      "treasuryTurn",
+      "turnoutDecay",
+      "ukJrSurpriseTurn",
+      "ukLeadershipChallenges",
+      "ukPartyConferences",
+      "unionsTurn",
+      "vicePresidentActionReset",
+      "voteAccumulation",
+      "wealthListSnapshot",
+      "withdrawInactiveCandidates",
+      "worldEventsMaintenance",
+      "worldEventsScheduler"
+    ],
+    "foreignRowsUnchanged": true,
+    "corporateCountUnchanged": 9,
+    "nppCountUnchanged": 539,
+    "fourRetainedCheckpointsComparedAfterEveryTurn": true,
+    "retainedCheckpoints": {
+      "lorsain-2-dev-terena-opening-20261216-b1": 1,
+      "lorsain-2-dev-terena-processing-20261217-a9": 13,
+      "lorsain-2-dev-terena-processing-20261217-funded-c2": 13,
+      "lorsain-2-vacant-rc-20261214": 15
+    },
+    "currentCorporateHostCounters": {
+      "corporationsProcessed": 9,
+      "sectorsProcessed": 10,
+      "totalRevenueGenerated": 117,
+      "totalIncomeGenerated": -22494
+    },
+    "corporateCounterUnit": "Native host counters; no TRN conversion asserted for these counters",
+    "performance": {
+      "beforeCashT25": [
+        {
+          "phase": "corporationTurn",
+          "roundTrips": 368,
+          "documents": 2853,
+          "bytes": 1696003,
+          "writeCommands": 107,
+          "documentsWritten": 324,
+          "writeBytes": 169764,
+          "topCollections": [
+            {
+              "collection": "producerEconomyAccounts",
+              "roundTrips": 38,
+              "documents": 236,
+              "bytes": 719351,
+              "writeCommands": 19,
+              "documentsWritten": 181,
+              "writeBytes": 0
+            },
+            {
+              "collection": "legislationTypes",
+              "roundTrips": 2,
+              "documents": 1788,
+              "bytes": 536671,
+              "writeCommands": 0,
+              "documentsWritten": 0,
+              "writeBytes": 0
+            },
+            {
+              "collection": "corporateSectors",
+              "roundTrips": 8,
+              "documents": 41,
+              "bytes": 81237,
+              "writeCommands": 2,
+              "documentsWritten": 21,
+              "writeBytes": 0
+            }
+          ]
+        },
+        {
+          "phase": "treasuryTurn",
+          "roundTrips": 37,
+          "documents": 101,
+          "bytes": 20147,
+          "writeCommands": 14,
+          "documentsWritten": 17,
+          "writeBytes": 9647,
+          "topCollections": [
+            {
+              "collection": "bonds",
+              "roundTrips": 1,
+              "documents": 60,
+              "bytes": 14610,
+              "writeCommands": 0,
+              "documentsWritten": 0,
+              "writeBytes": 0
+            },
+            {
+              "collection": "federalBudget",
+              "roundTrips": 7,
+              "documents": 4,
+              "bytes": 2381,
+              "writeCommands": 3,
+              "documentsWritten": 3,
+              "writeBytes": 0
+            },
+            {
+              "collection": "countryGameStates",
+              "roundTrips": 1,
+              "documents": 26,
+              "bytes": 1431,
+              "writeCommands": 0,
+              "documentsWritten": 0,
+              "writeBytes": 0
+            }
+          ]
+        },
+        {
+          "phase": "partyOrgTurn",
+          "roundTrips": 10,
+          "documents": 128,
+          "bytes": 16864,
+          "writeCommands": 4,
+          "documentsWritten": 4,
+          "writeBytes": 306,
+          "topCollections": [
+            {
+              "collection": "statePartyOrg",
+              "roundTrips": 2,
+              "documents": 126,
+              "bytes": 16624,
+              "writeCommands": 0,
+              "documentsWritten": 0,
+              "writeBytes": 0
+            },
+            {
+              "collection": "gameState",
+              "roundTrips": 5,
+              "documents": 2,
+              "bytes": 240,
+              "writeCommands": 3,
+              "documentsWritten": 3,
+              "writeBytes": 0
+            },
+            {
+              "collection": "bankMoneyMoves",
+              "roundTrips": 2,
+              "documents": 0,
+              "bytes": 0,
+              "writeCommands": 1,
+              "documentsWritten": 1,
+              "writeBytes": 306
+            }
+          ]
+        }
+      ],
+      "cashT29": [
+        {
+          "phase": "corporationTurn",
+          "roundTrips": 383,
+          "documents": 2869,
+          "bytes": 1930434,
+          "writeCommands": 109,
+          "documentsWritten": 344,
+          "writeBytes": 251502,
+          "topCollections": [
+            {
+              "collection": "producerEconomyAccounts",
+              "roundTrips": 36,
+              "documents": 236,
+              "bytes": 824654,
+              "writeCommands": 17,
+              "documentsWritten": 180,
+              "writeBytes": 0
+            },
+            {
+              "collection": "legislationTypes",
+              "roundTrips": 2,
+              "documents": 1788,
+              "bytes": 536671,
+              "writeCommands": 0,
+              "documentsWritten": 0,
+              "writeBytes": 0
+            },
+            {
+              "collection": "bankMoneyMoves",
+              "roundTrips": 66,
+              "documents": 13,
+              "bytes": 128872,
+              "writeCommands": 33,
+              "documentsWritten": 34,
+              "writeBytes": 127939
+            }
+          ]
+        },
+        {
+          "phase": "treasuryTurn",
+          "roundTrips": 135,
+          "documents": 191,
+          "bytes": 297934,
+          "writeCommands": 37,
+          "documentsWritten": 58,
+          "writeBytes": 17014,
+          "topCollections": [
+            {
+              "collection": "bankMoneyMoves",
+              "roundTrips": 30,
+              "documents": 14,
+              "bytes": 233580,
+              "writeCommands": 9,
+              "documentsWritten": 9,
+              "writeBytes": 10241
+            },
+            {
+              "collection": "federalBudget",
+              "roundTrips": 22,
+              "documents": 15,
+              "bytes": 21459,
+              "writeCommands": 7,
+              "documentsWritten": 7,
+              "writeBytes": 0
+            },
+            {
+              "collection": "centralBanks",
+              "roundTrips": 13,
+              "documents": 9,
+              "bytes": 20611,
+              "writeCommands": 4,
+              "documentsWritten": 4,
+              "writeBytes": 0
+            }
+          ]
+        },
+        {
+          "phase": "partyOrgTurn",
+          "roundTrips": 9,
+          "documents": 128,
+          "bytes": 16864,
+          "writeCommands": 3,
+          "documentsWritten": 3,
+          "writeBytes": 306,
+          "topCollections": [
+            {
+              "collection": "statePartyOrg",
+              "roundTrips": 2,
+              "documents": 126,
+              "bytes": 16624,
+              "writeCommands": 0,
+              "documentsWritten": 0,
+              "writeBytes": 0
+            },
+            {
+              "collection": "gameState",
+              "roundTrips": 4,
+              "documents": 2,
+              "bytes": 240,
+              "writeCommands": 2,
+              "documentsWritten": 2,
+              "writeBytes": 0
+            },
+            {
+              "collection": "bankMoneyMoves",
+              "roundTrips": 2,
+              "documents": 0,
+              "bytes": 0,
+              "writeCommands": 1,
+              "documentsWritten": 1,
+              "writeBytes": 306
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "legislature": {
+    "bills": [
+      {
+        "billId": "e82527b342e0df5e50c3ca69",
+        "status": "signed",
+        "votesFor": 128,
+        "votesAgainst": 0,
+        "votesAbstain": 292,
+        "voterRecords": 420,
+        "votingEndsOnTurn": 25,
+        "supplyPlan": {
+          "kind": "annual",
+          "periodStart": 1,
+          "lines": [],
+          "terenaCashPolicy": "TER-DEV-FISCAL-1"
+        }
+      }
+    ],
+    "signing": {
+      "turn": 25,
+      "billId": "e82527b342e0df5e50c3ca69",
+      "outcome": {
+        "success": true,
+        "message": "\"Annual appropriations for turn 1\" has been signed into law."
+      },
+      "actorKind": "npp",
+      "authority": "stakeholder-approved isolated policy after actual Assembly passage"
+    },
+    "laws": [
+      {
+        "policy": "TER-DEV-FISCAL-1",
+        "billId": "e82527b342e0df5e50c3ca69",
+        "kind": "annual",
+        "periodStart": 1,
+        "effectiveTurn": 26,
+        "through": 39,
+        "lines": []
+      }
+    ],
+    "autonomousPresidentialPolicySelectionClaimed": false
+  },
+  "cash": {
+    "openingCashLocal": 50000000000,
+    "closingCashLocal": 73099123280.37221,
+    "rows": [
+      {
+        "source": "sovereign_coupon_funded_batch_payout",
+        "amountLocal": -39495029265.729164
+      },
+      {
+        "source": "sovereign_maturity_funding",
+        "amountLocal": -136368459000
+      },
+      {
+        "source": "sovereign_primary_placement",
+        "amountLocal": 202464616000
+      },
+      {
+        "source": "terena_background_tax",
+        "amountLocal": 89371370134.2462
+      },
+      {
+        "source": "terena_market_advance",
+        "amountLocal": -9090574.137931034
+      },
+      {
+        "source": "terena_market_return",
+        "amountLocal": 6099160.344827586
+      },
+      {
+        "source": "terena_recurring_primary",
+        "amountLocal": -92870909425.86206
+      },
+      {
+        "source": "settled corporate tax",
+        "amountLocal": 526251.5103019488
+      }
+    ],
+    "movementLocal": 23099123280.372196,
+    "expectedClosingLocal": 73099123280.3722,
+    "unexplainedLocal": 0.0000152587890625,
+    "toleranceLocal": 0.0007192988107362908,
+    "reconciled": true
+  },
+  "recurringFiscal": {
+    "turns": [
+      {
+        "turn": 26,
+        "marketAdvanceLocal": 2272643.534482759,
+        "publicAdvanceLocal": 1524790.0862068974,
+        "householdTransfersLocal": 747853.4482758621,
+        "publicPurchasesLocal": 0,
+        "publicReturnRoundingLocal": 6.984919309616089e-10,
+        "returnedProcurementRemainsUnspent": true,
+        "returnedLocal": 1524790.0862068967,
+        "backgroundPrimaryLocal": 23217727356.465515,
+        "primaryLocal": 23218475209.91379,
+        "consumedLocal": 23218475209.91379,
+        "backgroundTaxLocal": 22330416593.45025,
+        "modeledCorporateTaxLocal": 31997.49901271129,
+        "authorityBillId": "e82527b342e0df5e50c3ca69",
+        "appliedReceipts": 4
+      },
+      {
+        "turn": 27,
+        "marketAdvanceLocal": 2272643.5344827585,
+        "publicAdvanceLocal": 1524790.0862068967,
+        "householdTransfersLocal": 747853.4482758621,
+        "publicPurchasesLocal": 0,
+        "publicReturnRoundingLocal": 2.3283064365386963e-10,
+        "returnedProcurementRemainsUnspent": true,
+        "returnedLocal": 1524790.0862068965,
+        "backgroundPrimaryLocal": 23217727356.465515,
+        "primaryLocal": 23218475209.91379,
+        "consumedLocal": 23218475209.91379,
+        "backgroundTaxLocal": 22338717521.350063,
+        "modeledCorporateTaxLocal": 31997.82239513053,
+        "authorityBillId": "e82527b342e0df5e50c3ca69",
+        "appliedReceipts": 4
+      },
+      {
+        "turn": 28,
+        "marketAdvanceLocal": 2272643.534482758,
+        "publicAdvanceLocal": 1524790.0862068967,
+        "householdTransfersLocal": 747853.4482758618,
+        "publicPurchasesLocal": 0,
+        "publicReturnRoundingLocal": 4.656612873077393e-10,
+        "returnedProcurementRemainsUnspent": true,
+        "returnedLocal": 1524790.0862068962,
+        "backgroundPrimaryLocal": 23217727356.465515,
+        "primaryLocal": 23218475209.91379,
+        "consumedLocal": 23218475209.91379,
+        "backgroundTaxLocal": 22346990998.2161,
+        "modeledCorporateTaxLocal": 31998.180098749486,
+        "authorityBillId": "e82527b342e0df5e50c3ca69",
+        "appliedReceipts": 4
+      },
+      {
+        "turn": 29,
+        "marketAdvanceLocal": 2272643.5344827585,
+        "publicAdvanceLocal": 1524790.086206897,
+        "householdTransfersLocal": 747853.4482758619,
+        "publicPurchasesLocal": 0,
+        "publicReturnRoundingLocal": 4.656612873077393e-10,
+        "returnedProcurementRemainsUnspent": true,
+        "returnedLocal": 1524790.0862068965,
+        "backgroundPrimaryLocal": 23217727356.465515,
+        "primaryLocal": 23218475209.91379,
+        "consumedLocal": 23218475209.91379,
+        "backgroundTaxLocal": 22355245021.229794,
+        "modeledCorporateTaxLocal": 39297.66174899029,
+        "authorityBillId": "e82527b342e0df5e50c3ca69",
+        "appliedReceipts": 4
+      }
+    ],
+    "totalPrimaryLocal": 92873900839.65517,
+    "householdTransfersLocal": 2991413.7931034476,
+    "backgroundPrimaryLocal": 92870909425.86206,
+    "unusedPublicFundingReturnedLocal": 6099160.344827586,
+    "modeledPublicPurchasesLocal": 0,
+    "backgroundTaxLocal": 89371370134.2462,
+    "corporateTaxIncludedInCurrentFiscalAssessmentsLocal": 135291.1632555816,
+    "counterpartyStocks": {
+      "dealer": {
+        "_id": "TRN",
+        "cashLocal": 207205846087.08704,
+        "lifetime": {
+          "openingAllocationIn": 369900000000,
+          "couponsIn": 39490424842.1875,
+          "purchasesIn": 280037244.9000004,
+          "issuanceOut": 202464616000
+        }
+      },
+      "background": {
+        "_id": "TER",
+        "externalBroadMoney": 3239601645495.6733
+      },
+      "nativeMoneySupply": {
+        "_id": "29:TRN",
+        "turn": 29,
+        "accountingVersion": 3,
+        "countryId": "TER",
+        "bankId": "TER",
+        "currencyCode": "TRN",
+        "householdLiquid": 18907065.72674115,
+        "campaignLiquid": 0,
+        "nppLiquid": 45358,
+        "corporateLiquid": 2103502554.1956854,
+        "partyLiquid": 3850000,
+        "governmentLiquid": 73099123280.37221,
+        "fundLiquid": 5088944.041666655,
+        "bankDeposits": 0,
+        "organizationLiquid": 0,
+        "householdSavings": 0,
+        "externalBroadMoney": 3239601645495.6733,
+        "bankReserves": 136350000000,
+        "centralBankForexRevenue": 0,
+        "centralBankSpreadReserves": 0,
+        "bankVaultCash": 10000000,
+        "creditOutstanding": 0,
+        "sovereignBondsOutstanding": 2172096157000,
+        "centralBankBondHoldings": 403650000000,
+        "bondPoolCash": 207205846087.08704,
+        "equityPoolCash": 0,
+        "estimatedHouseholdLiquid": 215253073863.75,
+        "estimatedHouseholdSavings": 861012295455,
+        "bondPoolOpeningAllocationIn": 369900000000,
+        "m1": 75230517202.3363,
+        "m2": 3522038008785.0967,
+        "observedBondPoolCash": 207205846087.08704,
+        "excludedBondPoolCash": 0,
+        "annualizedM2GrowthPct": -7.04148948448291,
+        "netMoneyCreatedLifetime": 0,
+        "newHouseholdIncomeTurn": 0,
+        "newHouseholdIncomeLifetime": 66513.15087755263,
+        "householdSpendingPowerTurn": 0,
+        "householdSpendingPowerLifetime": 0,
+        "overnightRepoBalance": 0,
+        "createdAt": "2026-12-18T12:42:19.737Z"
+      }
+    },
+    "currentRevenueForecast": 1073476772721.5824,
+    "currentPrimaryForecast": 1114560000000
+  },
+  "sovereign": {
+    "openingFaceLocal": 2106000000000,
+    "outstandingFaceLocal": 2172096157000,
+    "grossIssuanceLocal": 202464616000,
+    "cashIssuanceLocal": 202464616000,
+    "fundedPoolDebitLocal": 202464616000,
+    "fundedEscrowCreditLocal": 0,
+    "overdueCount": 0,
+    "t24RetiredFaceLocal": 68184663000
+  },
+  "dataReadiness": {
+    "ready": true,
+    "summary": {
+      "ok": 13,
+      "warning": 0,
+      "missing": 0
+    },
+    "checks": [
+      {
+        "name": "Regions",
+        "status": "ok",
+        "count": 21,
+        "detail": "Expected 21, found 21"
+      },
+      {
+        "name": "Parties",
+        "status": "ok",
+        "count": 6,
+        "detail": "Expected ≥6 (LAB, NU, CR, GRN, RL, PM), found 6"
+      },
+      {
+        "name": "StatePartyOrg",
+        "status": "ok",
+        "count": 126,
+        "detail": "Expected ≥126, found 126"
+      },
+      {
+        "name": "Seats",
+        "status": "ok",
+        "count": 421,
+        "detail": "420 Assembly mandates across 48 constituencies plus the presidency, found 421"
+      },
+      {
+        "name": "NPPs",
+        "status": "ok",
+        "count": 539,
+        "detail": "530 canonical political people; business leaders are counted separately, found 539"
+      },
+      {
+        "name": "ElectedOfficials",
+        "status": "ok",
+        "count": 421,
+        "detail": "Expected ≥421, found 421"
+      },
+      {
+        "name": "Demographics",
+        "status": "ok",
+        "count": 21,
+        "detail": "Expected 21, found 21"
+      },
+      {
+        "name": "RegionMetrics",
+        "status": "ok",
+        "count": 21,
+        "detail": "Expected ≥21, found 21"
+      },
+      {
+        "name": "LegislationTypes",
+        "status": "ok",
+        "count": 0,
+        "detail": "Found 0 TER legislation types"
+      },
+      {
+        "name": "CanonicalMinistries",
+        "status": "ok",
+        "count": 12,
+        "detail": "All twelve canonical ministries have native holders"
+      },
+      {
+        "name": "NationalAuthority",
+        "status": "ok",
+        "count": 420,
+        "detail": "Requires exactly 420 held Assembly mandates, President and Speaker; Speaker is a retained mandate"
+      },
+      {
+        "name": "SovereignMaturities",
+        "status": "ok",
+        "count": 0,
+        "detail": "No unsettled due sovereign instruments; this does not forecast future liquidity"
+      },
+      {
+        "name": "RecurringFiscalCash",
+        "status": "ok",
+        "count": 4,
+        "detail": "4/4 current-turn market funding, return, revenue and net primary receipts; accounting qualification does not forecast future solvency"
+      }
+    ]
+  },
+  "isolatedFixtures": {
+    "recurringCash": {
+      "database": "lorsain-2-dev-terena-processing-recurring-20261218-e1",
+      "accepted": true,
+      "fixtureOnly": true,
+      "ordinaryEnactment": false,
+      "completeNativeTurnAcceptance": false,
+      "openingTreasury": 50000000000,
+      "tax": 22950000000,
+      "householdTransfer": 100000000,
+      "publicAdvanceReturned": 200000000,
+      "backgroundPrimary": 22920000000,
+      "totalPrimary": 23020000000,
+      "returnedProcurementRemainsUnspent": true,
+      "closingTreasury": 49930000000,
+      "closingBackgroundMoney": 3605970000000,
+      "rollback": true,
+      "concurrentReplay": true
+    },
+    "retainedAuthority": {
+      "database": "lorsain-2-dev-terena-processing-20261218-fiscal-e3",
+      "accepted": true,
+      "fixtureOnly": true,
+      "nativeAssentSharedCeilingsContinuingSupplyRollbackReplay": true
+    },
+    "supersededIntermediateRuns": [
+      "lorsain-2-dev-terena-processing-recurring-20261217-d3",
+      "lorsain-2-dev-terena-processing-recurring-20261217-d4"
+    ],
+    "intermediateLimitation": "Earlier intermediate remainder calculation consumed refunded procurement as background spending. Those targets were preserved and excluded from final acceptance; e2 keeps the refund unspent."
+  },
+  "verification": {
+    "focused": {
+      "files": 25,
+      "tests": 160,
+      "passed": true
+    },
+    "architectureContracts": {
+      "files": 32,
+      "tests": 316,
+      "passed": true
+    },
+    "typecheck": {
+      "partitions": 5,
+      "passed": true
+    },
+    "lint": {
+      "errors": 0,
+      "warnings": 2370
+    },
+    "broadUnitVerificationComplete": false,
+    "knownFailureRecheck": {
+      "files": 3,
+      "failedTests": 3,
+      "passedTests": 72,
+      "paths": [
+        "scripts/countries/verify-country-runtime.test.ts",
+        "src/lib/constants/executiveSeals.test.ts",
+        "src/lib/demographics/substrateCoverage.test.ts"
+      ]
+    },
+    "formatting": {
+      "passed": true,
+      "scope": "whole repository",
+      "command": "npm run format:check"
+    }
+  },
+  "limitations": [
+    "All modeled public procurement orders were unfilled; refunds remain unspent. No claim of completed public goods supply or corporate profitability.",
+    "Dynamic native forecasts changed during ordinary activity; opening fiscal calibration was not rewritten.",
+    "T29 is the end of the reviewed isolated fiscal window. T49 requires further constitutional/economic qualification and lawful fiscal renewal at T40.",
+    "General succession, incompatible-duty restoration, nomination and later institutional contracts remain incomplete.",
+    "Country data readiness is not ordinary admission, full autonomy or production readiness.",
+    "Affected-screen reconciliation, ordinary browser journey, broad units, production build and complete owned Windows lifecycle remain unaccepted.",
+    "No production, master, deployment, paid infrastructure or checkpoint-reset action was performed."
+  ]
+}

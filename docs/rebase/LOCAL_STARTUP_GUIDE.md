@@ -1,5 +1,11 @@
 # Local startup guide - Lorsain 2.0
 
+## Current processing boundary
+
+The [recurring fiscal run](evidence/terena-recurring-fiscal-20261218.json) reached paused T29 through the ordinary native host. Reproduction uses `scripts/rebase/verify-terena-turn-mongo.mts` with a fresh exact processing database, `--institutional-liquidity --fiscal-continuation`, and bounded stops. The verifier initializes only its new isolated target; it does not reset QA or a retained checkpoint. Do not point the normal QA launcher at an accepted comparison world. The reviewed fiscal window ends at T29.
+
+The existing service helpers restored MongoDB against the original nonempty storage and verified rs0, writable primary and transactions; QA remained paused T15. The five launchers and profiles were retained. This is Mongo startup evidence, not complete Next.js start/recovery/shutdown or production qualification. Older startup/build evidence below remains historical.
+
 ## Current checkpoint: native isolated development initialization
 
 The native bootstrap CLI supports explicit local development initialization: `node node_modules/tsx/dist/cli.mjs scripts/world/bootstrap-full.ts --preset=2028-default --qualification=isolated-development --expect-db=lorsain-2-dev-terena-<new-id>`. It uses loopback rs0 on 27018, asserts the exact disposable name, refuses existing played/unrelated state and never resets a database. Clean `lorsain-2-dev-terena-opening-20261216-b1` is already initialized and paused T1/2028; zero users, characters and processed turns. Do not reuse rollback/replay fixtures or silently point the QA launcher at this world. QA remains T15/paused. Native launcher startup restored Mongo on the previously verified storage and reused HTTP; forced restart/shutdown and production build qualification remain pending.
