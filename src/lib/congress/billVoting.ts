@@ -1,6 +1,7 @@
 import { getPartyHex } from "@/lib/utils/politics";
 import type { ElectedOfficial } from "@/lib/db/types/officials";
 import type { PoliticalParty } from "@/lib/db/types/party";
+import { terenaDutyIsSuspended } from "@/lib/countries/ter/rules/actingDuties";
 
 export interface VoteByParty {
   party: string;
@@ -21,18 +22,30 @@ export interface ScopedVoteInputs {
 
 export type ScopedVoteOfficial = Pick<
   ElectedOfficial,
-  "characterId" | "countryId" | "nppId" | "officeType" | "seatsHeld"
+  "characterId" | "countryId" | "nppId" | "officeType" | "seatsHeld" | "terenaDutySuspension"
 >;
 
 function officialCountryId(official: Pick<ElectedOfficial, "countryId">): string {
   return official.countryId ?? "US";
 }
 
-function voteKeyForOfficial(
+export function voteKeyForOfficial(
   official: Pick<ElectedOfficial, "characterId" | "nppId">
 ): string | null {
   if (official.nppId) return `npp_${official.nppId.toString()}`;
   return official.characterId?.toString() ?? null;
+}
+
+export function isVoteOfficialDutySuspended(official: ScopedVoteOfficial) {
+  return terenaDutyIsSuspended({
+    countryId: official.countryId,
+    holderIdentity: official.nppId
+      ? `npp:${official.nppId}`
+      : official.characterId
+        ? `player:${official.characterId}`
+        : null,
+    terenaDutySuspension: official.terenaDutySuspension,
+  });
 }
 
 /**
@@ -59,6 +72,7 @@ export function buildScopedVoteInputs(
     }
     const voteKey = voteKeyForOfficial(official);
     if (!voteKey) continue;
+    if (isVoteOfficialDutySuspended(official)) continue;
     validWeights.set(voteKey, (validWeights.get(voteKey) ?? 0) + (official.seatsHeld ?? 1));
   }
 

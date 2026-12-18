@@ -28,10 +28,14 @@ import { nppsCollection } from "@/lib/db/repositories/npps";
 import { electionCandidatesCollection } from "@/lib/db/repositories/electionCandidates";
 import { governmentFormationsCollection } from "@/lib/db/repositories/governmentFormations";
 import { cabinetMembersCollection } from "@/lib/db/repositories/cabinetMembers";
+import { assertTerenaActingRetention } from "@/lib/countries/ter/actingDuties";
 
-export interface SeatPresidentialExecutiveParams {
-  election: Election;
-  winnerCandidate: ElectionCandidate;
+interface PresidentialSeatingOptions {
+  winnerCandidate: Pick<
+    ElectionCandidate,
+    "isNPP" | "nppId" | "characterId" | "characterName" | "party"
+  > &
+    Partial<Pick<ElectionCandidate, "_id">>;
   vpCharId?: ObjectId;
   vpNppId?: ObjectId;
   now: Date;
@@ -45,20 +49,53 @@ export interface SeatPresidentialExecutiveParams {
   preserveCabinet?: boolean;
   /** Acting custody can retain the certified candidacy for later elected assumption. */
   preserveMandateCandidacy?: boolean;
+  retainedDutiesReceiptId?: string;
 }
+
+export type SeatPresidentialExecutiveParams = PresidentialSeatingOptions &
+  (
+    | { election: Election; appointment?: never }
+    | { election?: never; appointment: { countryId: CountryId; receiptId: string } }
+  );
 
 export async function seatPresidentialExecutive(
   db: Db,
   params: SeatPresidentialExecutiveParams
 ): Promise<void> {
-  const { election, winnerCandidate, vpCharId, vpNppId, now } = params;
+  const { winnerCandidate, vpCharId, vpNppId, now } = params;
   const acting = params.acting === true;
+  if (
+    params.appointment &&
+    (!acting ||
+      params.retainedDutiesReceiptId !== params.appointment.receiptId ||
+      vpCharId ||
+      vpNppId)
+  )
+    throw new Error("Native acting appointment requires its Terena vacancy receipt");
+  const election: Pick<Election, "_id" | "countryId" | "cycle" | "endTurn"> = params.election ?? {
+    _id: new ObjectId(params.appointment!.receiptId),
+    countryId: params.appointment!.countryId,
+    cycle: 0,
+    endTurn: params.turn,
+  };
   const electionCountry = (election.countryId ??
     COUNTRY_CONFIGS.US.id) as typeof COUNTRY_CONFIGS.US.id;
   const resolutionCountryId = election.countryId ?? "US";
+  const retainActingDuties = !!params.retainedDutiesReceiptId;
+  if (retainActingDuties)
+    await assertTerenaActingRetention(db, {
+      countryId: resolutionCountryId,
+      acting,
+      receiptId: params.retainedDutiesReceiptId!,
+      holder: winnerCandidate.isNPP
+        ? { nppId: winnerCandidate.nppId }
+        : { characterId: winnerCandidate.characterId },
+    });
 
   const pinned = await pinnedSingleplayerHeadOfState(db, electionCountry);
   if (pinned) {
+    if (params.appointment || retainActingDuties)
+      throw new Error("Pinned executive ownership cannot replace retained acting duties");
     const preset = await getGameStatePresetOrDefault(db);
     // The pinned head of state can already hold a legislative seat won in the
     // same founding wave. Vacate it through the shared vacancy path in
@@ -109,7 +146,8 @@ export async function seatPresidentialExecutive(
         ? { characterId: winnerCandidate.characterId }
         : null;
     if (!winnerRef) throw new Error("Cabinet continuity requires a native executive holder");
-    await cabinetMembersCollection(db).deleteMany({ countryId: electionCountry, ...winnerRef });
+    if (!retainActingDuties)
+      await cabinetMembersCollection(db).deleteMany({ countryId: electionCountry, ...winnerRef });
   } else if (!sameIncumbentReelected) {
     await clearCabinetOnTransition(db, electionCountry);
   }
@@ -168,7 +206,7 @@ export async function seatPresidentialExecutive(
   // the holder keeps no other office (including seating retries).
   // Character currentOffice is cleared here and restamped with the executive
   // office below; NPP currentOffice is stamped with the executive office below.
-  if (!winnerCandidate.isNPP && winnerCandidate.characterId) {
+  if (!retainActingDuties && !winnerCandidate.isNPP && winnerCandidate.characterId) {
     await vacateNonExecutiveOfficesForExecutive(
       db,
       { characterId: winnerCandidate.characterId },
@@ -179,7 +217,7 @@ export async function seatPresidentialExecutive(
       { $set: { currentOffice: null, updatedAt: now } }
     );
   }
-  if (winnerCandidate.isNPP && winnerCandidate.nppId) {
+  if (!retainActingDuties && winnerCandidate.isNPP && winnerCandidate.nppId) {
     await vacateNonExecutiveOfficesForExecutive(db, { nppId: winnerCandidate.nppId }, now);
   }
 
@@ -251,7 +289,9 @@ export async function seatPresidentialExecutive(
         : getOfficeLabel(presidentOffice, election.countryId),
       party: winnerCandidate.party,
       partyCountryId: election.countryId,
-      electionId: election._id.toString(),
+      ...(params.appointment
+        ? { actingVacancyReceiptId: params.appointment.receiptId }
+        : { electionId: election._id.toString() }),
       ...(!acting && election.cycle === 0 ? { foundingTerm: true } : {}),
       date: now,
     };
@@ -262,7 +302,9 @@ export async function seatPresidentialExecutive(
           $not: {
             $elemMatch: {
               type: presidentCareer.type,
-              electionId: election._id.toString(),
+              ...(params.appointment
+                ? { actingVacancyReceiptId: params.appointment.receiptId }
+                : { electionId: election._id.toString() }),
               "office.type": "president",
             },
           },
@@ -390,7 +432,7 @@ export async function seatPresidentialExecutive(
     execIdentityOr.push({ nppId: winnerCandidate.nppId });
   if (vpCharId) execIdentityOr.push({ characterId: vpCharId });
   if (vpNppId) execIdentityOr.push({ nppId: vpNppId });
-  if (execIdentityOr.length > 0) {
+  if (execIdentityOr.length > 0 && !params.appointment) {
     await electionCandidatesCollection(db).updateMany(
       {
         status: "active",
@@ -480,7 +522,7 @@ export async function seatPresidentialExecutive(
         officeType: transition.officeType,
         transitionType: transition.transitionType,
         partyId: transition.partyId,
-        selectionMethod: "election",
+        selectionMethod: acting ? "appointment" : "election",
         tenureTurns: 0,
         careerStage: 0,
         nationId: electionCountry,

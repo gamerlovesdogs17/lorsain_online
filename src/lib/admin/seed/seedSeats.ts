@@ -19,6 +19,7 @@ import { cnRegions } from "@/lib/countries/cn/data/cnRegions";
 import { ieRegions } from "@/lib/countries/ie/data/ieRegions";
 import { TERRITORY_ADMISSIONS } from "@/lib/elections/statehoodAdmission";
 import { JP_GEOGRAPHY } from "@/lib/countries/jp/geography";
+import { TER_GEOGRAPHY } from "@/lib/countries/ter/geography";
 import { UK_GEOGRAPHY } from "@/lib/countries/uk/geography";
 import { DE_GEOGRAPHY } from "@/lib/countries/de/geography";
 import { CN_GEOGRAPHY } from "@/lib/countries/cn/geography";
@@ -43,6 +44,7 @@ const STATE_NAMES = US_STATE_NAMES;
  */
 
 export const REGION_NAME_MAPS: Partial<Record<CountryId, Record<string, string>>> = {
+  TER: TER_GEOGRAPHY.regionNames,
   UK: UK_GEOGRAPHY.regionNames,
   JP: JP_GEOGRAPHY.regionNames,
   DE: DE_GEOGRAPHY.regionNames,

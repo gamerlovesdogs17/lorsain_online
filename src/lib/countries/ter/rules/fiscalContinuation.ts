@@ -5,7 +5,7 @@ import { TERENA_INSTITUTIONAL_OPENING_ALLOCATION } from "./institutionalLiquidit
 /** This window ends before the unqualified autumn nomination and fiscal renewal hosts. */
 export const TERENA_FISCAL_CONTINUATION_THROUGH = 29;
 
-export function isTerenaOpeningFiscalProposal(
+function isTerenaApprovedFiscalProposal(
   bill: Pick<
     Bill,
     | "countryId"
@@ -15,7 +15,8 @@ export function isTerenaOpeningFiscalProposal(
     | "supplyPlan"
     | "provisions"
     | "status"
-  >
+  >,
+  periodStart: 1 | 40
 ) {
   const plan = bill.supplyPlan;
   return (
@@ -27,11 +28,23 @@ export function isTerenaOpeningFiscalProposal(
     !bill.provisions?.length &&
     !!plan &&
     plan.kind === "annual" &&
-    plan.periodStart === 1 &&
+    plan.periodStart === periodStart &&
     !plan.packageId &&
     !terenaCashPlanProblem(plan) &&
     plan.lines.every((line) => line.percent === 100)
   );
+}
+
+export function isTerenaOpeningFiscalProposal(
+  bill: Parameters<typeof isTerenaApprovedFiscalProposal>[0]
+) {
+  return isTerenaApprovedFiscalProposal(bill, 1);
+}
+
+export function isTerenaAnnualRenewalProposal(
+  bill: Parameters<typeof isTerenaApprovedFiscalProposal>[0]
+) {
+  return isTerenaApprovedFiscalProposal(bill, 40);
 }
 
 export interface TerenaFiscalContinuationFacts {

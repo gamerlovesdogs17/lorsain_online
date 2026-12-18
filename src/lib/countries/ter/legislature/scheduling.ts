@@ -6,6 +6,7 @@ import { electedOfficialsCollection } from "@/lib/db/repositories/electedOfficia
 import { floorOpeningFields } from "@/lib/congress/floorLeadership";
 import { notifyBillsVoteOpen } from "@/lib/turn/billLifecycle/lifecycleHelpers";
 import { isTerenaAgendaBill } from "../rules/legislativeAgenda";
+import { hasSuspendedTerenaDuties } from "../actingDuties";
 
 export async function seatedTerenaSpeaker(db: Db, kind: "character" | "npp") {
   const key = kind === "npp" ? "nppId" : "characterId";
@@ -16,14 +17,14 @@ export async function seatedTerenaSpeaker(db: Db, kind: "character" | "npp") {
     ...(kind === "character" ? { isNPP: { $ne: true } } : { isNPP: true }),
   });
   const id = speaker?.[key];
-  if (!id) return null;
+  if (!id || hasSuspendedTerenaDuties(speaker!)) return null;
   const mandate = await electedOfficialsCollection(db).findOne({
     countryId: "TER",
     officeType: "terAssembly",
     [key]: id,
     seatsHeld: { $gt: 0 },
   });
-  return mandate ? { speaker, mandate, id } : null;
+  return mandate && !hasSuspendedTerenaDuties(mandate) ? { speaker, mandate, id } : null;
 }
 
 /** A docket batch fences both offices and opens its ballots atomically. */

@@ -1,5 +1,6 @@
 import { pendingFloorChamber, seatedPlayerFloorLeader } from "@/lib/congress/floorLeadership";
 import { isTerenaAgendaBill } from "@/lib/countries/ter/rules/legislativeAgenda";
+import { hasSuspendedTerenaDuties } from "@/lib/countries/ter/actingDuties";
 import {
   loadNationalSupplyExpirationSummary,
   resolveOmnibusBillDetailExtras,
@@ -314,6 +315,7 @@ export async function listNationalLegislatureBills(
           nppId: 1,
           officeType: 1,
           seatsHeld: 1,
+          terenaDutySuspension: 1,
         },
       }
     )
@@ -355,9 +357,11 @@ export async function listNationalLegislatureBills(
           ...buildActiveNationalBillFilter(countryId, NATIONAL_TERMINAL_STATUSES as BillStatus[]),
         }),
       ]);
-      isMember = officials.length > 0;
+      isMember = officials.some((official) => !hasSuspendedTerenaDuties(official));
       isMemberOfViewedChamber = officials.some(
-        (o) => o.officeType === getOfficeTypeForChamber(countryId, chamber, preset, config)
+        (o) =>
+          !hasSuspendedTerenaDuties(o) &&
+          o.officeType === getOfficeTypeForChamber(countryId, chamber, preset, config)
       );
       hasActiveBill = !!activeBill;
       canPropose = isMember && !hasActiveBill;
@@ -791,11 +795,13 @@ export async function getNationalBillDetail(
         ]);
         isHouseMember = officials.some(
           (official) =>
+            !hasSuspendedTerenaDuties(official) &&
             official.officeType === getOfficeTypeForChamber(country, lowerKey, preset, config)
         );
         isSenateMember = upperKey
           ? officials.some(
               (official) =>
+                !hasSuspendedTerenaDuties(official) &&
                 official.officeType === getOfficeTypeForChamber(country, upperKey, preset, config)
             )
           : false;
@@ -831,11 +837,13 @@ export async function getNationalBillDetail(
         .toArray();
       isHouseMember = officials.some(
         (official) =>
+          !hasSuspendedTerenaDuties(official) &&
           official.officeType === getOfficeTypeForChamber(country, lowerKey, preset, config)
       );
       isSenateMember = upperKey
         ? officials.some(
             (official) =>
+              !hasSuspendedTerenaDuties(official) &&
               official.officeType === getOfficeTypeForChamber(country, upperKey, preset, config)
           )
         : false;
@@ -962,6 +970,7 @@ export async function getNationalBillDetail(
             nppId: 1,
             officeType: 1,
             seatsHeld: 1,
+            terenaDutySuspension: 1,
           })
           .toArray()
       : [];
@@ -1119,6 +1128,7 @@ export async function getNationalBillDetail(
         nppId: 1,
         officeType: 1,
         seatsHeld: 1,
+        terenaDutySuspension: 1,
       })
       .toArray();
     overrideDisplay = buildOverrideDisplay(

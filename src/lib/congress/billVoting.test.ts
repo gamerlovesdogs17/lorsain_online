@@ -15,6 +15,36 @@ function makeOfficial(overrides: Partial<ElectedOfficial>): ElectedOfficial {
 }
 
 describe("buildScopedVoteInputs", () => {
+  it("reconciles party rows with active Assembly votes while retaining suspended mandates", () => {
+    const ids = [new ObjectId(), new ObjectId(), new ObjectId()];
+    const officials = ids.map((id, i) =>
+      makeOfficial({
+        countryId: "TER",
+        officeType: "terAssembly",
+        nppId: id,
+        seatsHeld: [1, 210, 209][i],
+        ...(i === 0
+          ? { terenaDutySuspension: { receiptId: "vacancy", holderIdentity: `npp:${id}` } }
+          : {}),
+      })
+    );
+    const input = buildScopedVoteInputs(
+      { [`npp_${ids[0]}`]: "for", [`npp_${ids[1]}`]: "for", [`npp_${ids[2]}`]: "against" },
+      officials,
+      { countryId: "TER", officeType: "terAssembly" }
+    );
+    const rows = buildVotesByParty(
+      input.votes,
+      new Map(ids.map((id, i) => [`npp_${id}`, `party-${i}`])),
+      new Map(),
+      input.weightMap
+    );
+    expect(officials.reduce((sum, row) => sum + row.seatsHeld!, 0)).toBe(420);
+    expect(rows.reduce((sum, row) => sum + row.total, 0)).toBe(419);
+    expect(rows.reduce((sum, row) => sum + row.for, 0)).toBe(210);
+    expect(rows.reduce((sum, row) => sum + row.against, 0)).toBe(209);
+    expect(rows.every((row) => row.total === row.for + row.against + row.abstain)).toBe(true);
+  });
   it("filters foreign same-office voters out of a chamber tally", () => {
     const usNppId = new ObjectId();
     const brNppId = new ObjectId();

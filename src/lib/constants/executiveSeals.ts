@@ -11,6 +11,7 @@
  * so these are an enhancement, never a hard dependency.
  */
 import type { CountryId } from "./countries";
+import { TER_IDENTITY } from "@/lib/countries/ter/identity";
 import { JP_IDENTITY } from "@/lib/countries/jp/identity";
 import { US_IDENTITY } from "@/lib/countries/us/identity";
 import { UK_IDENTITY } from "@/lib/countries/uk/identity";
@@ -53,6 +54,7 @@ export interface ExecutiveSeal {
 }
 
 export const EXECUTIVE_SEALS: Partial<Record<CountryId, ExecutiveSeal>> = {
+  TER: TER_IDENTITY.executiveSeal,
   US: US_IDENTITY.executiveSeal,
   UK: UK_IDENTITY.executiveSeal,
   DE: DE_IDENTITY.executiveSeal,

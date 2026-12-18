@@ -1,5 +1,6 @@
 import { isUsFloorLeadershipCountry } from "@/lib/countries/us/elections/floorLeadership";
 import { performTerenaAgendaAction } from "@/lib/countries/ter/legislature/actions";
+import { hasSuspendedTerenaDuties } from "@/lib/countries/ter/actingDuties";
 import { afterCommit, unboundDb } from "@/lib/db/sessionDb";
 import { notifyBillsVoteOpen } from "@/lib/turn/billLifecycle/lifecycleHelpers";
 import {
@@ -366,7 +367,7 @@ async function performNationalBillActionInTransaction(
       officeType: officeTypeFilter,
       countryId,
     });
-    if (!official) {
+    if (!official || hasSuspendedTerenaDuties(official)) {
       const chamberLabel =
         config.legislature.lowerChamber.key === chamberType
           ? config.legislature.lowerChamber.shortName
@@ -568,7 +569,7 @@ async function performNationalBillActionInTransaction(
       officeType: { $in: chamberOfficeTypes },
       countryId,
     });
-    if (!memberOfEither) {
+    if (!memberOfEither || hasSuspendedTerenaDuties(memberOfEither)) {
       return {
         status: 403,
         body: { error: `Only ${config.legislature.name} members can vote on a veto override.` },
@@ -665,7 +666,7 @@ async function performNationalBillActionInTransaction(
       officeType: { $in: chamberOfficeTypes },
       countryId,
     });
-    if (!official) {
+    if (!official || hasSuspendedTerenaDuties(official)) {
       return {
         status: 403,
         body: { error: `Only ${config.legislature.name} members can co-sponsor.` },

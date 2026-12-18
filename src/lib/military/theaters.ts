@@ -4,6 +4,7 @@
 // per-country `theaterState` collection via the gated theaters PUT.
 
 import type { Posture } from "@/lib/db/types/militaryUnit";
+import { TER_IDENTITY } from "@/lib/countries/ter/identity";
 import { isAtConflict } from "./theaterConstants";
 import type { WorldBloc } from "@/lib/world/bloc";
 
@@ -70,6 +71,7 @@ export const DEFAULT_COMMAND_FLAVOR: CountryCommandFlavor = {
 };
 
 export const COUNTRY_COMMAND_FLAVOR: Record<string, CountryCommandFlavor> = {
+  TER: TER_IDENTITY.commandFlavor!,
   US: US_IDENTITY.commandFlavor,
   UK: UK_IDENTITY.commandFlavor,
   IE: IE_IDENTITY.commandFlavor,

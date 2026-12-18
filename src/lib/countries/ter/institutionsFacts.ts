@@ -147,8 +147,8 @@ export const TER_MILITARY_BRANCHES: Branch[] = [
 ];
 
 export const TER_CABINET_SEAT_IDS = {
-  energy: undefined,
-  infrastructure: undefined,
+  energy: "minister_of_energy",
+  infrastructure: "minister_of_transport",
   defense: "minister_of_defence",
   foreignAffairs: "minister_of_foreign_affairs",
   tradeMinister: "minister_of_economy",

@@ -3,6 +3,7 @@ import { SCO_CABINET_SEAT_IDS } from "@/lib/countries/sco/institutionsFacts";
 import type { CountryId } from "./countries";
 import type { BuildFundingLevel } from "@/lib/db/types/infraProject";
 import { JP_CABINET_SEAT_IDS } from "@/lib/countries/jp/institutionsFacts";
+import { TER_CABINET_SEAT_IDS } from "@/lib/countries/ter/institutionsFacts";
 import { US_CABINET_SEAT_IDS } from "@/lib/countries/us/institutionsFacts";
 import { UK_CABINET_SEAT_IDS } from "@/lib/countries/uk/institutionsFacts";
 import { DE_CABINET_SEAT_IDS } from "@/lib/countries/de/institutionsFacts";
@@ -137,7 +138,7 @@ export const INFRA_ARCHETYPES: InfraArchetype[] = [
 
 /** Transportation seat per country (clean — never an Estates or Energy seat). */
 export const INFRA_POSITION_BY_COUNTRY: Partial<Record<CountryId, string>> = {
-  TER: "minister_of_transport",
+  TER: TER_CABINET_SEAT_IDS.infrastructure,
   SCO: SCO_CABINET_SEAT_IDS.infrastructure,
   WAL: WAL_CABINET_SEAT_IDS.infrastructure,
   US: US_CABINET_SEAT_IDS.infrastructure,

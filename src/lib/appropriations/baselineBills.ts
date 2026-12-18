@@ -37,6 +37,7 @@ import { NPP_BILL_VOTING_DURATION_HOURS } from "@/lib/nppAutonomy/constants";
 import { usesTerenaSpeakerAgenda } from "@/lib/countries/ter/rules/legislativeAgenda";
 import { assertTerenaDevelopmentFiscalTarget } from "@/lib/countries/ter/developmentFiscalTarget";
 import { terenaCashFilingProblem } from "@/lib/countries/ter/rules/fiscalAuthority";
+import { hasSuspendedTerenaDuties } from "@/lib/countries/ter/actingDuties";
 
 export interface BaselineBillTarget {
   countryId: CountryId;
@@ -132,14 +133,23 @@ export async function tableBaselineBills(
               ]
         ),
       },
-      { projection: { countryId: 1, officeType: 1, state: 1, nppId: 1, seatsHeld: 1 } }
+      {
+        projection: {
+          countryId: 1,
+          officeType: 1,
+          state: 1,
+          nppId: 1,
+          seatsHeld: 1,
+          terenaDutySuspension: 1,
+        },
+      }
     )
     .sort({ _id: 1 })
     .toArray();
   if (!offices.length) return 0;
   const candidates = new Map<string, ElectedOfficial[]>();
   for (const office of offices) {
-    if (!hasPartyNppSeats(office.seatsHeld)) continue;
+    if (!hasPartyNppSeats(office.seatsHeld) || hasSuspendedTerenaDuties(office)) continue;
     const country = office.countryId ?? "US";
     const region = seatKey(country, office.officeType, office.state);
     const key = constituencies.has(region) ? region : seatKey(country, office.officeType);
@@ -174,8 +184,22 @@ export async function tableBaselineBills(
       nationalCountries.length
         ? billsCollection(db)
             .find(
-              { sponsorId: { $in: ids }, status: { $nin: NATIONAL_TERMINAL_STATUSES } },
-              { projection: { countryId: 1, sponsorId: 1 } }
+              {
+                $or: [
+                  { sponsorId: { $in: ids } },
+                  { countryId: { $in: nationalCountries }, nppSponsored: true },
+                ],
+                status: { $nin: NATIONAL_TERMINAL_STATUSES },
+              },
+              {
+                projection: {
+                  countryId: 1,
+                  sponsorId: 1,
+                  sponsorParty: 1,
+                  nppSponsored: 1,
+                  "supplyPlan.packageId": 1,
+                },
+              }
             )
             .toArray()
         : [],
@@ -206,6 +230,11 @@ export async function tableBaselineBills(
   );
   const busyNational = new Set(
     nationalSponsors.map((b) => `${b.countryId ?? "US"}:${b.sponsorId}`)
+  );
+  const busyNationalParties = new Set(
+    nationalSponsors
+      .filter((bill) => bill.nppSponsored && !bill.supplyPlan?.packageId)
+      .map((bill) => `${bill.countryId ?? "US"}:${bill.sponsorParty}`)
   );
   const busyRegional = new Set(regionalSponsors.map((b) => b.sponsorNppId?.toString()));
   const national: AnyBulkWriteOperation<Bill>[] = [];
@@ -243,13 +272,15 @@ export async function tableBaselineBills(
         !banned.has(`${countryId}:${actor.party}`) &&
         (target.packageId ||
           target.omnibus ||
-          !(stateId ? busyRegional.has(id) : busyNational.has(`${countryId}:${id}`)))
+          !(stateId ? busyRegional.has(id) : busyNational.has(`${countryId}:${id}`))) &&
+        (stateId || target.packageId || !busyNationalParties.has(`${countryId}:${actor.party}`))
       );
     });
     if (!seat?.nppId) continue;
     const actor = actors.get(seat.nppId.toString())!;
     filings.push({ target, seat, actor });
     if (stateId) busyRegional.add(actor._id.toString());
+    else if (!target.packageId) busyNationalParties.add(`${countryId}:${actor.party}`);
   }
   if (!filings.length) return 0;
   const budgetKey = (t: BaselineBillTarget) => JSON.stringify([t.countryId, t.stateId ?? null]);

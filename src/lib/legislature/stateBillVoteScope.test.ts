@@ -162,6 +162,27 @@ describe("scopeStateBillVotesWithOfficials (list-card path, #973)", () => {
 });
 
 describe("resolveBillCardTally (ticket #1075)", () => {
+  it("does not restore a suspended member's stale aggregate when their ballot was the only vote", () => {
+    const id = new ObjectId();
+    expect(
+      resolveBillCardTally(
+        { [`npp_${id}`]: "for" },
+        { for: 1, against: 0, abstain: 0 },
+        undefined,
+        [
+          {
+            countryId: "TER",
+            officeType: "terAssembly",
+            characterId: null,
+            nppId: id,
+            seatsHeld: 1,
+            terenaDutySuspension: { receiptId: "vacancy", holderIdentity: `npp:${id}` },
+          },
+        ],
+        { countryId: "TER", officeType: "terAssembly" }
+      )
+    ).toEqual({ for: 0, against: 0, abstain: 0 });
+  });
   const player = new ObjectId();
   const nppOld = new ObjectId();
   const nppDem = new ObjectId();

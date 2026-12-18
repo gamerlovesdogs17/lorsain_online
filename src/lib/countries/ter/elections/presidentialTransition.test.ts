@@ -9,6 +9,12 @@ import type { Election } from "@/lib/db/types/election";
 import { resignNppExecutiveOffice } from "@/lib/elections/resignExecutiveOffice";
 import { electedOfficialsCollection } from "@/lib/db/repositories/electedOfficials";
 import { nppsCollection } from "@/lib/db/repositories/npps";
+import { cabinetMembersCollection } from "@/lib/db/repositories/cabinetMembers";
+import { restoreTerenaActingDuties, hasSuspendedTerenaDuties } from "../actingDuties";
+import { seatedTerenaSpeaker } from "../legislature/scheduling";
+import { buildScopedVoteInputs } from "@/lib/congress/billVoting";
+import { seatPresidentialExecutive } from "@/lib/elections/resolution/presidentExecutiveSeating";
+import type { ElectionCandidate } from "@/lib/db/types/election";
 
 vi.mock("@/lib/analytics/officeTransitionAnalytics", () => ({
   captureOfficeTransition: vi.fn().mockResolvedValue(undefined),
@@ -20,6 +26,8 @@ vi.mock("@/lib/notifications", () => ({
 
 function fixture() {
   const { db, memory } = createTransactionalMemoryDb();
+  Object.assign(db, { databaseName: "lorsain-2-dev-terena-processing-constitutional-unit" });
+  Object.assign(db.client, { options: { hosts: [{ host: "127.0.0.1" }] } });
   const now = new Date("2026-12-16T14:00:00Z");
   const incumbent = new ObjectId();
   const candidates = ["A", "B", "C"].map((name) => ({
@@ -170,6 +178,109 @@ describe("native Terena presidential certification and assumption", () => {
       assumed: 0,
     });
   });
+  it.each(["speaker", "minister"] as const)(
+    "suspends and restores retained %s duties without erasing the Assembly mandate",
+    async (role) => {
+      const f = await continuityFixture();
+      const id = f.candidates[1].nppId;
+      const mandate = {
+        _id: new ObjectId(),
+        countryId: "TER" as const,
+        officeType: "terAssembly" as const,
+        nppId: id,
+        isNPP: true,
+        characterId: null,
+        seatsHeld: 1,
+        createdAt: f.now,
+        updatedAt: f.now,
+      };
+      await electedOfficialsCollection(f.db).insertOne(mandate);
+      if (role === "speaker")
+        await electedOfficialsCollection(f.db).insertOne({
+          ...mandate,
+          _id: new ObjectId(),
+          officeType: "speaker",
+        });
+      else
+        await f.db.collection("cabinetMembers").insertOne({
+          _id: new ObjectId(),
+          countryId: "TER",
+          positionId: "minister_of_justice",
+          characterId: null,
+          nppId: id,
+        });
+      const priorOffice = { type: role === "speaker" ? "speaker" : "terCabinet" };
+      await nppsCollection(f.db).updateOne({ _id: id }, { $set: { currentOffice: priorOffice } });
+      await expect(
+        withSessionDb(f.db, async (tx) => {
+          await resignNppExecutiveOffice(tx, f.office, f.incumbentPerson, f.now);
+          throw new Error("retained-duty rollback");
+        })
+      ).rejects.toThrow("retained-duty rollback");
+      expect(
+        (await electedOfficialsCollection(f.db).findOne({ _id: mandate._id }))?.terenaDutySuspension
+      ).toBeUndefined();
+      expect((await nppsCollection(f.db).findOne({ _id: id }))?.currentOffice).toEqual(priorOffice);
+      const attempts = await Promise.allSettled([
+        resignNppExecutiveOffice(f.db, f.office, f.incumbentPerson, f.now),
+        resignNppExecutiveOffice(f.db, f.office, f.incumbentPerson, f.now),
+      ]);
+      expect(attempts.filter((row) => row.status === "fulfilled")).toHaveLength(1);
+      const retained = (await electedOfficialsCollection(f.db).findOne({ _id: mandate._id }))!;
+      expect(retained.nppId).toEqual(id);
+      expect(hasSuspendedTerenaDuties(retained)).toBe(true);
+      expect(
+        buildScopedVoteInputs({ [`npp_${id}`]: "for" }, [retained], {
+          countryId: "TER",
+          officeType: "terAssembly",
+        }).votes
+      ).toEqual({});
+      if (role === "speaker") expect(await seatedTerenaSpeaker(f.db, "npp")).toBeNull();
+      else
+        expect(
+          hasSuspendedTerenaDuties((await cabinetMembersCollection(f.db).findOne({ nppId: id }))!)
+        ).toBe(true);
+      expect((await nppsCollection(f.db).findOne({ _id: id }))?.executiveTermsServed?.TER).toBe(0);
+      const replacement = (await f.db
+        .collection<ElectionCandidate>("electionCandidates")
+        .findOne({ _id: f.candidates[0]._id }))!;
+      const replace = (tx: typeof f.db) =>
+        seatPresidentialExecutive(tx, {
+          election: { ...f.election, _id: new ObjectId(), cycle: 2 },
+          winnerCandidate: replacement,
+          now: f.now,
+          preserveCabinet: true,
+        });
+      await expect(
+        withSessionDb(f.db, async (tx) => {
+          await restoreTerenaActingDuties(tx, f.now);
+          await replace(tx);
+          throw new Error("restoration rollback");
+        })
+      ).rejects.toThrow("restoration rollback");
+      expect(
+        hasSuspendedTerenaDuties(
+          (await electedOfficialsCollection(f.db).findOne({ _id: mandate._id }))!
+        )
+      ).toBe(true);
+      await withSessionDb(f.db, async (tx) => {
+        await restoreTerenaActingDuties(tx, f.now);
+        await replace(tx);
+      });
+      expect(
+        hasSuspendedTerenaDuties(
+          (await electedOfficialsCollection(f.db).findOne({ _id: mandate._id }))!
+        )
+      ).toBe(false);
+      expect((await nppsCollection(f.db).findOne({ _id: id }))?.currentOffice).toEqual(priorOffice);
+      if (role === "speaker") expect((await seatedTerenaSpeaker(f.db, "npp"))?.id).toEqual(id);
+      else
+        expect(
+          (await f.db.collection("cabinetMembers").findOne({ nppId: id }))?.terenaDutySuspension
+        ).toBeUndefined();
+      expect(await withSessionDb(f.db, (tx) => restoreTerenaActingDuties(tx, f.now))).toBe(0);
+    }
+  );
   it("rolls resignation, vacancy custody and acting seating back together", async () => {
     const f = await continuityFixture();
     await expect(
@@ -226,8 +337,11 @@ describe("native Terena presidential certification and assumption", () => {
     expect(elected?.careerHistory).toHaveLength(2);
     expect(elected?.executiveTermsServed.TER).toBe(1);
   });
-  it("does not vacate a presidency without a certified continuity mandate", async () => {
+  it("does not vacate a presidency without an available constitutional successor", async () => {
     const f = fixture();
+    await f.db
+      .collection("gameState")
+      .updateOne({ _id: "current" as never }, { $set: { currentTurn: 29 } });
     await expect(
       resignNppExecutiveOffice(
         f.db,
@@ -235,10 +349,96 @@ describe("native Terena presidential certification and assumption", () => {
         (await nppsCollection(f.db).findOne({ _id: f.incumbent }))!,
         f.now
       )
-    ).rejects.toThrow("general succession host");
+    ).rejects.toThrow("no available constitutional successor");
     expect(
       (await electedOfficialsCollection(f.db).findOne({ officeType: "president" }))?.nppId
     ).toEqual(f.incumbent);
+  });
+  it.each(["speaker", "justice", "finance", "foreign"] as const)(
+    "uses the available %s for general acting continuity without fabricating a ballot",
+    async (role) => {
+      const f = fixture();
+      await f.db
+        .collection("gameState")
+        .updateOne({ _id: "current" as never }, { $set: { currentTurn: 29 } });
+      const id = f.candidates[0].nppId;
+      const held = {
+        _id: new ObjectId(),
+        countryId: "TER" as const,
+        nppId: id,
+        characterId: null,
+        isNPP: true,
+        createdAt: f.now,
+        updatedAt: f.now,
+      };
+      const priorOffice =
+        role === "speaker"
+          ? { type: "speaker" }
+          : {
+              type: "parliamentaryCabinet",
+              positionId: `minister_of_${role === "foreign" ? "foreign_affairs" : role}`,
+            };
+      await nppsCollection(f.db).updateOne({ _id: id }, { $set: { currentOffice: priorOffice } });
+      if (role === "speaker") {
+        await electedOfficialsCollection(f.db).insertMany([
+          { ...held, officeType: "speaker" },
+          { ...held, _id: new ObjectId(), officeType: "terAssembly", seatsHeld: 1 },
+        ]);
+      } else {
+        await f.db
+          .collection("cabinetMembers")
+          .insertOne({ ...held, positionId: priorOffice.positionId });
+      }
+      const office = (await electedOfficialsCollection(f.db).findOne({ officeType: "president" }))!;
+      const incumbent = (await nppsCollection(f.db).findOne({ _id: f.incumbent }))!;
+      const electionsBefore = await f.db.collection("elections").find({}).toArray();
+      const candidatesBefore = await f.db.collection("electionCandidates").find({}).toArray();
+      await expect(
+        withSessionDb(f.db, async (tx) => {
+          await resignNppExecutiveOffice(tx, office, incumbent, f.now);
+          throw new Error("general rollback");
+        })
+      ).rejects.toThrow("general rollback");
+      expect((await nppsCollection(f.db).findOne({ _id: id }))?.currentOffice).toEqual(priorOffice);
+      const attempts = await Promise.allSettled([
+        resignNppExecutiveOffice(f.db, office, incumbent, f.now),
+        resignNppExecutiveOffice(f.db, office, incumbent, f.now),
+      ]);
+      expect(attempts.filter((row) => row.status === "fulfilled")).toHaveLength(1);
+      expect(await electedOfficialsCollection(f.db).findOne({ _id: office._id })).toMatchObject({
+        nppId: id,
+        isActing: true,
+        termEnds: office.termEnds,
+      });
+      expect((await nppsCollection(f.db).findOne({ _id: id }))?.executiveTermsServed?.TER).toBe(0);
+      expect(await f.db.collection("elections").find({}).toArray()).toEqual(electionsBefore);
+      expect(await f.db.collection("electionCandidates").find({}).toArray()).toEqual(
+        candidatesBefore
+      );
+      const retained =
+        role === "speaker"
+          ? await electedOfficialsCollection(f.db).findOne({ _id: held._id })
+          : await cabinetMembersCollection(f.db).findOne({ _id: held._id });
+      expect(hasSuspendedTerenaDuties(retained!)).toBe(true);
+    }
+  );
+  it("refuses an early vacancy while the mandatory special-election host remains unqualified", async () => {
+    const f = fixture();
+    await f.db
+      .collection("gameState")
+      .updateOne({ _id: "current" as never }, { $set: { currentTurn: 1 } });
+    const office = (await electedOfficialsCollection(f.db).findOne({ officeType: "president" }))!;
+    await expect(
+      resignNppExecutiveOffice(
+        f.db,
+        office,
+        (await nppsCollection(f.db).findOne({ _id: f.incumbent }))!,
+        f.now
+      )
+    ).rejects.toThrow("special election by 2028-03-31");
+    expect((await electedOfficialsCollection(f.db).findOne({ _id: office._id }))?.nppId).toEqual(
+      f.incumbent
+    );
   });
   it("rejects incompatible duties and preserves the incumbent instead of vacating early", async () => {
     const f = await continuityFixture();

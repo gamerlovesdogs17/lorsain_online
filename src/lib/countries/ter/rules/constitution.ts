@@ -56,3 +56,40 @@ export function terenaActingSuccessor(
   }
   return null;
 }
+
+export function terenaVacancyCalendar(vacancyDate: string) {
+  const vacancy = civilDate(vacancyDate);
+  const regularPoll = terenaRegularElectionOnOrAfter("president", vacancyDate);
+  const daysToRegularPoll = (civilDate(regularPoll).getTime() - vacancy.getTime()) / 86_400_000;
+  const special = constitution.presidential_vacancy.special_election;
+  const deadline = new Date(
+    vacancy.getTime() + special.must_occur_within_days_of_vacancy * 86_400_000
+  );
+  return {
+    regularPoll,
+    regularAssumption: terenaAssumptionDate("president", regularPoll),
+    daysToRegularPoll,
+    specialRequired: daysToRegularPoll > special.required_if_more_than_days_before_regular_election,
+    specialPollDeadline: deadline.toISOString().slice(0, 10),
+  };
+}
+
+/** Strictly more than half of the actual civil term counts; acting service never does. */
+export function terenaRemainderCountsAsElectedTerm(input: {
+  assumptionDate: string;
+  termStart: string;
+  termEnd: string;
+  acting: boolean;
+}) {
+  const start = civilDate(input.termStart).getTime();
+  const end = civilDate(input.termEnd).getTime();
+  const assumption = civilDate(input.assumptionDate).getTime();
+  const expectedEnd = civilDate(input.termStart);
+  expectedEnd.setUTCFullYear(
+    expectedEnd.getUTCFullYear() +
+      constitution.presidential_vacancy.term_limit_treatment.normal_elected_term_years
+  );
+  if (end !== expectedEnd.getTime() || assumption < start || assumption >= end)
+    throw new Error("Invalid constitutional remainder term");
+  return !input.acting && (end - assumption) * 2 > end - start;
+}

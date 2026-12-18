@@ -1,0 +1,1330 @@
+{
+  "database": "lorsain-2-dev-terena-processing-renewal-20261218-f2",
+  "executedBaseRevision": "0d146c5c26c0ada339322e1377f44fa878f5ce97",
+  "scope": "Fresh isolated development world; annual boundary and ordinary admission remain unqualified",
+  "completeNativeTurns": [
+    {
+      "turn": 2,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "deferred": {
+        "completed": 12,
+        "failed": 0,
+        "lastFailedLabel": null
+      }
+    },
+    {
+      "turn": 3,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "deferred": {
+        "completed": 25,
+        "failed": 0,
+        "lastFailedLabel": null
+      }
+    },
+    {
+      "turn": 4,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "deferred": {
+        "completed": 40,
+        "failed": 0,
+        "lastFailedLabel": null
+      }
+    },
+    {
+      "turn": 5,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "deferred": {
+        "completed": 53,
+        "failed": 0,
+        "lastFailedLabel": null
+      }
+    },
+    {
+      "turn": 6,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "deferred": {
+        "completed": 66,
+        "failed": 0,
+        "lastFailedLabel": null
+      }
+    },
+    {
+      "turn": 7,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "deferred": {
+        "completed": 13,
+        "failed": 0,
+        "lastFailedLabel": null
+      }
+    },
+    {
+      "turn": 8,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "deferred": {
+        "completed": 28,
+        "failed": 0,
+        "lastFailedLabel": null
+      }
+    },
+    {
+      "turn": 9,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "deferred": {
+        "completed": 41,
+        "failed": 0,
+        "lastFailedLabel": null
+      }
+    },
+    {
+      "turn": 10,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "deferred": {
+        "completed": 54,
+        "failed": 0,
+        "lastFailedLabel": null
+      }
+    },
+    {
+      "turn": 11,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "deferred": {
+        "completed": 67,
+        "failed": 0,
+        "lastFailedLabel": null
+      }
+    },
+    {
+      "turn": 12,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "deferred": {
+        "completed": 82,
+        "failed": 0,
+        "lastFailedLabel": null
+      }
+    },
+    {
+      "turn": 13,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "deferred": {
+        "completed": 95,
+        "failed": 0,
+        "lastFailedLabel": null
+      }
+    },
+    {
+      "turn": 14,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "deferred": {
+        "completed": 13,
+        "failed": 0,
+        "lastFailedLabel": null
+      }
+    },
+    {
+      "turn": 15,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "deferred": {
+        "completed": 26,
+        "failed": 0,
+        "lastFailedLabel": null
+      }
+    },
+    {
+      "turn": 16,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "deferred": {
+        "completed": 41,
+        "failed": 0,
+        "lastFailedLabel": null
+      }
+    },
+    {
+      "turn": 17,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "deferred": {
+        "completed": 54,
+        "failed": 0,
+        "lastFailedLabel": null
+      }
+    },
+    {
+      "turn": 18,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "deferred": {
+        "completed": 66,
+        "failed": 0,
+        "lastFailedLabel": null
+      }
+    },
+    {
+      "turn": 19,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "deferred": {
+        "completed": 78,
+        "failed": 0,
+        "lastFailedLabel": null
+      }
+    },
+    {
+      "turn": 20,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "deferred": {
+        "completed": 92,
+        "failed": 0,
+        "lastFailedLabel": null
+      }
+    },
+    {
+      "turn": 21,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "deferred": {
+        "completed": 104,
+        "failed": 0,
+        "lastFailedLabel": null
+      }
+    },
+    {
+      "turn": 22,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "deferred": {
+        "completed": 116,
+        "failed": 0,
+        "lastFailedLabel": null
+      }
+    },
+    {
+      "turn": 23,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "deferred": {
+        "completed": 128,
+        "failed": 0,
+        "lastFailedLabel": null
+      }
+    },
+    {
+      "turn": 24,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "deferred": {
+        "completed": 142,
+        "failed": 0,
+        "lastFailedLabel": null
+      }
+    },
+    {
+      "turn": 25,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "deferred": {
+        "completed": 154,
+        "failed": 0,
+        "lastFailedLabel": null
+      }
+    },
+    {
+      "turn": 26,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "deferred": {
+        "completed": 166,
+        "failed": 0,
+        "lastFailedLabel": null
+      }
+    },
+    {
+      "turn": 27,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "deferred": {
+        "completed": 178,
+        "failed": 0,
+        "lastFailedLabel": null
+      }
+    },
+    {
+      "turn": 28,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "deferred": {
+        "completed": 192,
+        "failed": 0,
+        "lastFailedLabel": null
+      }
+    },
+    {
+      "turn": 29,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "deferred": {
+        "completed": 204,
+        "failed": 0,
+        "lastFailedLabel": null
+      }
+    }
+  ],
+  "pausedTurn": 29,
+  "endingCivilDate": "2028-08-01",
+  "pendingDeferredWork": 0,
+  "bills": [
+    {
+      "id": "e82527b342e0df5e50c3ca69",
+      "status": "signed",
+      "periodStart": 1,
+      "votesFor": 128,
+      "votesAgainst": 0,
+      "votesAbstain": 292,
+      "voterRecords": 420
+    },
+    {
+      "id": "569b57105cc53099cc2062dd",
+      "status": "signed",
+      "periodStart": 40,
+      "votesFor": 35,
+      "votesAgainst": 0,
+      "votesAbstain": 385,
+      "voterRecords": 420
+    }
+  ],
+  "cashLaws": [
+    {
+      "policy": "TER-DEV-FISCAL-1",
+      "billId": "e82527b342e0df5e50c3ca69",
+      "kind": "annual",
+      "periodStart": 1,
+      "effectiveTurn": 26,
+      "through": 39,
+      "lines": []
+    },
+    {
+      "policy": "TER-DEV-FISCAL-1",
+      "billId": "569b57105cc53099cc2062dd",
+      "kind": "annual",
+      "periodStart": 40,
+      "effectiveTurn": 40,
+      "through": 87,
+      "lines": []
+    }
+  ],
+  "treasuryCashLocal": 73099123280.37221,
+  "fiscalAudit": {
+    "database": "lorsain-2-dev-terena-processing-renewal-20261218-f2",
+    "openingDatabase": "lorsain-2-dev-terena-opening-20261216-b1",
+    "auditedSourceRevision": "0d146c5c26c0ada339322e1377f44fa878f5ce97",
+    "mode": "Read-only persisted cash and liability audit; no turn execution or settlement",
+    "turn": 29,
+    "currencyCode": "TRN",
+    "cash": {
+      "openingCashLocal": 50000000000,
+      "closingCashLocal": 73099123280.37221,
+      "rows": [
+        {
+          "source": "sovereign_coupon_funded_batch_payout",
+          "amountLocal": -39495029265.729164
+        },
+        {
+          "source": "sovereign_maturity_funding",
+          "amountLocal": -136368459000
+        },
+        {
+          "source": "sovereign_primary_placement",
+          "amountLocal": 202464616000
+        },
+        {
+          "source": "terena_background_tax",
+          "amountLocal": 89371370134.2462
+        },
+        {
+          "source": "terena_market_advance",
+          "amountLocal": -9090574.137931034
+        },
+        {
+          "source": "terena_market_return",
+          "amountLocal": 6099160.344827586
+        },
+        {
+          "source": "terena_recurring_primary",
+          "amountLocal": -92870909425.86206
+        },
+        {
+          "source": "settled corporate tax",
+          "amountLocal": 526251.5103019488
+        }
+      ],
+      "movementLocal": 23099123280.372196,
+      "expectedClosingLocal": 73099123280.3722,
+      "unexplainedLocal": 0.0000152587890625,
+      "toleranceLocal": 0.0007192988107362908,
+      "reconciled": true
+    },
+    "shadowAccrual": {
+      "turn": 29,
+      "openingCash": -2114690816204.3381,
+      "currencyCode": "TRN",
+      "anchorRate": 2,
+      "anchorRateSource": "observed",
+      "anchorRatePreset": "2028-default",
+      "ledgerShadow": true,
+      "cashDelta": -2774507879.661865,
+      "components": {
+        "revenue": 22355284318.891544,
+        "primarySpending": -23220000000,
+        "debtService": -1909792198.6458333,
+        "enforcement": 0,
+        "rounding": 0.09242367744445801
+      },
+      "treasuryCashLedgerEnabled": true
+    },
+    "shadowBalanceLocal": -2117465324084,
+    "fiscalScaleStage": 0,
+    "countryDataReadiness": {
+      "ready": true,
+      "summary": {
+        "ok": 13,
+        "warning": 0,
+        "missing": 0
+      },
+      "checks": [
+        {
+          "name": "Regions",
+          "status": "ok",
+          "count": 21,
+          "detail": "Expected 21, found 21"
+        },
+        {
+          "name": "Parties",
+          "status": "ok",
+          "count": 6,
+          "detail": "Expected ≥6 (LAB, NU, CR, GRN, RL, PM), found 6"
+        },
+        {
+          "name": "StatePartyOrg",
+          "status": "ok",
+          "count": 126,
+          "detail": "Expected ≥126, found 126"
+        },
+        {
+          "name": "Seats",
+          "status": "ok",
+          "count": 421,
+          "detail": "420 Assembly mandates across 48 constituencies plus the presidency, found 421"
+        },
+        {
+          "name": "NPPs",
+          "status": "ok",
+          "count": 539,
+          "detail": "530 canonical political people; business leaders are counted separately, found 539"
+        },
+        {
+          "name": "ElectedOfficials",
+          "status": "ok",
+          "count": 421,
+          "detail": "Expected ≥421, found 421"
+        },
+        {
+          "name": "Demographics",
+          "status": "ok",
+          "count": 21,
+          "detail": "Expected 21, found 21"
+        },
+        {
+          "name": "RegionMetrics",
+          "status": "ok",
+          "count": 21,
+          "detail": "Expected ≥21, found 21"
+        },
+        {
+          "name": "LegislationTypes",
+          "status": "ok",
+          "count": 0,
+          "detail": "Found 0 TER legislation types"
+        },
+        {
+          "name": "CanonicalMinistries",
+          "status": "ok",
+          "count": 12,
+          "detail": "All twelve canonical ministries have native holders"
+        },
+        {
+          "name": "NationalAuthority",
+          "status": "ok",
+          "count": 420,
+          "detail": "Requires exactly 420 held Assembly mandates, President and Speaker; Speaker is a retained mandate"
+        },
+        {
+          "name": "SovereignMaturities",
+          "status": "ok",
+          "count": 0,
+          "detail": "No unsettled due sovereign instruments; this does not forecast future liquidity"
+        },
+        {
+          "name": "RecurringFiscalCash",
+          "status": "ok",
+          "count": 4,
+          "detail": "4/4 current-turn market funding, return, revenue and net primary receipts; accounting qualification does not forecast future solvency"
+        }
+      ]
+    },
+    "recurringFiscalCash": {
+      "turns": [
+        {
+          "turn": 26,
+          "marketAdvanceLocal": 2272643.534482759,
+          "publicAdvanceLocal": 1524790.0862068974,
+          "householdTransfersLocal": 747853.4482758621,
+          "publicPurchasesLocal": 0,
+          "publicReturnRoundingLocal": 6.984919309616089e-10,
+          "returnedProcurementRemainsUnspent": true,
+          "returnedLocal": 1524790.0862068967,
+          "backgroundPrimaryLocal": 23217727356.465515,
+          "primaryLocal": 23218475209.91379,
+          "consumedLocal": 23218475209.91379,
+          "backgroundTaxLocal": 22330416593.45025,
+          "modeledCorporateTaxLocal": 31997.49901271129,
+          "authorityBillId": "e82527b342e0df5e50c3ca69",
+          "appliedReceipts": 4
+        },
+        {
+          "turn": 27,
+          "marketAdvanceLocal": 2272643.5344827585,
+          "publicAdvanceLocal": 1524790.0862068967,
+          "householdTransfersLocal": 747853.4482758621,
+          "publicPurchasesLocal": 0,
+          "publicReturnRoundingLocal": 2.3283064365386963e-10,
+          "returnedProcurementRemainsUnspent": true,
+          "returnedLocal": 1524790.0862068965,
+          "backgroundPrimaryLocal": 23217727356.465515,
+          "primaryLocal": 23218475209.91379,
+          "consumedLocal": 23218475209.91379,
+          "backgroundTaxLocal": 22338717521.350063,
+          "modeledCorporateTaxLocal": 31997.82239513053,
+          "authorityBillId": "e82527b342e0df5e50c3ca69",
+          "appliedReceipts": 4
+        },
+        {
+          "turn": 28,
+          "marketAdvanceLocal": 2272643.534482758,
+          "publicAdvanceLocal": 1524790.0862068967,
+          "householdTransfersLocal": 747853.4482758618,
+          "publicPurchasesLocal": 0,
+          "publicReturnRoundingLocal": 4.656612873077393e-10,
+          "returnedProcurementRemainsUnspent": true,
+          "returnedLocal": 1524790.0862068962,
+          "backgroundPrimaryLocal": 23217727356.465515,
+          "primaryLocal": 23218475209.91379,
+          "consumedLocal": 23218475209.91379,
+          "backgroundTaxLocal": 22346990998.2161,
+          "modeledCorporateTaxLocal": 31998.180098749486,
+          "authorityBillId": "e82527b342e0df5e50c3ca69",
+          "appliedReceipts": 4
+        },
+        {
+          "turn": 29,
+          "marketAdvanceLocal": 2272643.5344827585,
+          "publicAdvanceLocal": 1524790.086206897,
+          "householdTransfersLocal": 747853.4482758619,
+          "publicPurchasesLocal": 0,
+          "publicReturnRoundingLocal": 4.656612873077393e-10,
+          "returnedProcurementRemainsUnspent": true,
+          "returnedLocal": 1524790.0862068965,
+          "backgroundPrimaryLocal": 23217727356.465515,
+          "primaryLocal": 23218475209.91379,
+          "consumedLocal": 23218475209.91379,
+          "backgroundTaxLocal": 22355245021.229794,
+          "modeledCorporateTaxLocal": 39297.66174899029,
+          "authorityBillId": "e82527b342e0df5e50c3ca69",
+          "appliedReceipts": 4
+        }
+      ],
+      "nativeSupplyLaws": [
+        {
+          "policy": "TER-DEV-FISCAL-1",
+          "billId": "e82527b342e0df5e50c3ca69",
+          "kind": "annual",
+          "periodStart": 1,
+          "effectiveTurn": 26,
+          "through": 39,
+          "lines": []
+        },
+        {
+          "policy": "TER-DEV-FISCAL-1",
+          "billId": "569b57105cc53099cc2062dd",
+          "kind": "annual",
+          "periodStart": 40,
+          "effectiveTurn": 40,
+          "through": 87,
+          "lines": []
+        }
+      ],
+      "fiscalBills": [
+        {
+          "billId": "e82527b342e0df5e50c3ca69",
+          "status": "signed",
+          "votesFor": 128,
+          "votesAgainst": 0,
+          "votesAbstain": 292,
+          "voterRecords": 420,
+          "votingEndsOnTurn": 25,
+          "supplyPlan": {
+            "kind": "annual",
+            "periodStart": 1,
+            "lines": [],
+            "terenaCashPolicy": "TER-DEV-FISCAL-1"
+          }
+        },
+        {
+          "billId": "569b57105cc53099cc2062dd",
+          "status": "signed",
+          "votesFor": 35,
+          "votesAgainst": 0,
+          "votesAbstain": 385,
+          "voterRecords": 420,
+          "votingEndsOnTurn": 25,
+          "supplyPlan": {
+            "kind": "annual",
+            "periodStart": 40,
+            "lines": [],
+            "terenaCashPolicy": "TER-DEV-FISCAL-1"
+          }
+        }
+      ],
+      "counterpartyStocks": {
+        "dealer": {
+          "_id": "TRN",
+          "cashLocal": 207205846087.08704,
+          "lifetime": {
+            "openingAllocationIn": 369900000000,
+            "couponsIn": 39490424842.1875,
+            "purchasesIn": 280037244.9000004,
+            "issuanceOut": 202464616000
+          }
+        },
+        "background": {
+          "_id": "TER",
+          "externalBroadMoney": 3239601645495.6733
+        },
+        "nativeMoneySupply": {
+          "_id": "29:TRN",
+          "turn": 29,
+          "accountingVersion": 3,
+          "countryId": "TER",
+          "bankId": "TER",
+          "currencyCode": "TRN",
+          "householdLiquid": 18907065.72674115,
+          "campaignLiquid": 0,
+          "nppLiquid": 45358,
+          "corporateLiquid": 2103502554.1956854,
+          "partyLiquid": 3850000,
+          "governmentLiquid": 73099123280.37221,
+          "fundLiquid": 5088944.041666655,
+          "bankDeposits": 0,
+          "organizationLiquid": 0,
+          "householdSavings": 0,
+          "externalBroadMoney": 3239601645495.6733,
+          "bankReserves": 136350000000,
+          "centralBankForexRevenue": 0,
+          "centralBankSpreadReserves": 0,
+          "bankVaultCash": 10000000,
+          "creditOutstanding": 0,
+          "sovereignBondsOutstanding": 2172096157000,
+          "centralBankBondHoldings": 403650000000,
+          "bondPoolCash": 207205846087.08704,
+          "equityPoolCash": 0,
+          "estimatedHouseholdLiquid": 215253073863.75,
+          "estimatedHouseholdSavings": 861012295455,
+          "bondPoolOpeningAllocationIn": 369900000000,
+          "m1": 75230517202.3363,
+          "m2": 3522038008785.0967,
+          "observedBondPoolCash": 207205846087.08704,
+          "excludedBondPoolCash": 0,
+          "annualizedM2GrowthPct": -7.04148948448291,
+          "netMoneyCreatedLifetime": 0,
+          "newHouseholdIncomeTurn": 0,
+          "newHouseholdIncomeLifetime": 66513.15087755263,
+          "householdSpendingPowerTurn": 0,
+          "householdSpendingPowerLifetime": 0,
+          "overnightRepoBalance": 0,
+          "createdAt": "2026-12-18T13:33:09.069Z"
+        }
+      },
+      "currentRevenueForecast": 1073476772721.5824,
+      "currentPrimaryForecast": 1114560000000,
+      "ordinaryAdmissionQualified": false,
+      "users": 0,
+      "characters": 0
+    },
+    "debt": {
+      "openingFaceLocal": 2106000000000,
+      "outstandingFaceLocal": 2172096157000,
+      "grossIssuanceLocal": 202464616000,
+      "cashIssuanceLocal": 202464616000,
+      "issuanceRoutedOutsideTreasuryLocal": 0,
+      "fundedPoolDebitLocal": 202464616000,
+      "fundedEscrowCreditLocal": 0,
+      "fundingReceipts": [
+        {
+          "_id": "sovereign-primary:scheduled:TER:12",
+          "kind": "sovereign_primary_placement",
+          "turn": 12,
+          "status": "applied",
+          "legs": [
+            {
+              "kind": "debit",
+              "amount": 101413112000,
+              "note": "Primary buyer pays issuer",
+              "applied": true,
+              "collection": "bondMarketPools",
+              "filter": {
+                "_id": "TRN",
+                "cashLocal": {
+                  "$gte": 101413112000
+                }
+              },
+              "path": "cashLocal"
+            },
+            {
+              "kind": "credit",
+              "amount": 101413112000,
+              "note": "Issuer receives funded proceeds",
+              "applied": true,
+              "collection": "federalBudget",
+              "filter": {
+                "_id": "TER"
+              },
+              "path": "treasuryCashLocal"
+            }
+          ]
+        },
+        {
+          "_id": "sovereign-primary:scheduled:TER:24",
+          "kind": "sovereign_primary_placement",
+          "turn": 24,
+          "status": "applied",
+          "legs": [
+            {
+              "kind": "debit",
+              "amount": 101051504000,
+              "note": "Primary buyer pays issuer",
+              "applied": true,
+              "collection": "bondMarketPools",
+              "filter": {
+                "_id": "TRN",
+                "cashLocal": {
+                  "$gte": 101051504000
+                }
+              },
+              "path": "cashLocal"
+            },
+            {
+              "kind": "credit",
+              "amount": 101051504000,
+              "note": "Issuer receives funded proceeds",
+              "applied": true,
+              "collection": "federalBudget",
+              "filter": {
+                "_id": "TER"
+              },
+              "path": "treasuryCashLocal"
+            }
+          ]
+        }
+      ],
+      "issuance": [
+        {
+          "_id": "9dafbe4d5cbb08511a65d125",
+          "turn": 12,
+          "amount": 101413112000,
+          "meta": {
+            "settlementKey": "sovereign-primary:scheduled:TER:12",
+            "ledgerOwnedBySettlement": true,
+            "poolCash": 101413112000,
+            "monetaryCash": 0,
+            "face": 101413112000
+          }
+        },
+        {
+          "_id": "59060f0ef1f911128d2e2762",
+          "turn": 24,
+          "amount": 101051504000,
+          "meta": {
+            "settlementKey": "sovereign-primary:scheduled:TER:24",
+            "ledgerOwnedBySettlement": true,
+            "poolCash": 101051504000,
+            "monetaryCash": 0,
+            "face": 101051504000
+          }
+        }
+      ],
+      "maturities": [
+        {
+          "_id": "6b2535b07cc33a4d1811a76f",
+          "turn": 12,
+          "amount": -33750000000,
+          "meta": {
+            "bondId": "d9adc767c2464f1f081918be",
+            "units": 33750000,
+            "couponRate": 4,
+            "treasuryCashMovement": false,
+            "anchorRate": 2,
+            "anchorRateSource": "observed",
+            "anchorRatePreset": "2028-default"
+          }
+        },
+        {
+          "_id": "6b2535b07cc33a4d1811a770",
+          "turn": 12,
+          "amount": -23625000000,
+          "meta": {
+            "bondId": "0cce40bf00ff92805f9082b0",
+            "units": 23625000,
+            "couponRate": 4,
+            "treasuryCashMovement": false,
+            "anchorRate": 2,
+            "anchorRateSource": "observed",
+            "anchorRatePreset": "2028-default"
+          }
+        },
+        {
+          "_id": "6b2535b07cc33a4d1811a771",
+          "turn": 12,
+          "amount": -10800000000,
+          "meta": {
+            "bondId": "b4e3b85092158f74395cbfe6",
+            "units": 10800000,
+            "couponRate": 4,
+            "treasuryCashMovement": false,
+            "anchorRate": 2,
+            "anchorRateSource": "observed",
+            "anchorRatePreset": "2028-default"
+          }
+        },
+        {
+          "_id": "6b2535b07cc33a4d1811a773",
+          "turn": 12,
+          "amount": -2932000,
+          "meta": {
+            "bondId": "29b795fdaafffedea754807b",
+            "units": 2932,
+            "couponRate": 4,
+            "treasuryCashMovement": false,
+            "anchorRate": 2,
+            "anchorRateSource": "observed",
+            "anchorRatePreset": "2028-default"
+          }
+        },
+        {
+          "_id": "6b2535b07cc33a4d1811a775",
+          "turn": 12,
+          "amount": -2932000,
+          "meta": {
+            "bondId": "aa0916dea2b6692865350b64",
+            "units": 2932,
+            "couponRate": 4,
+            "treasuryCashMovement": false,
+            "anchorRate": 2,
+            "anchorRateSource": "observed",
+            "anchorRatePreset": "2028-default"
+          }
+        },
+        {
+          "_id": "6b2535b07cc33a4d1811a777",
+          "turn": 12,
+          "amount": -2932000,
+          "meta": {
+            "bondId": "c14162b991ecdf7e2a499843",
+            "units": 2932,
+            "couponRate": 4,
+            "treasuryCashMovement": false,
+            "anchorRate": 2,
+            "anchorRateSource": "observed",
+            "anchorRatePreset": "2028-default"
+          }
+        },
+        {
+          "_id": "6b253603134a6a20774358bc",
+          "turn": 24,
+          "amount": -33750000000,
+          "meta": {
+            "bondId": "0dbb65bece631155bc6dda7f",
+            "units": 33750000,
+            "couponRate": 4,
+            "treasuryCashMovement": false,
+            "anchorRate": 2,
+            "anchorRateSource": "observed",
+            "anchorRatePreset": "2028-default"
+          }
+        },
+        {
+          "_id": "6b253603134a6a20774358bd",
+          "turn": 24,
+          "amount": -23625000000,
+          "meta": {
+            "bondId": "7656cf5ad04dbb742db8beed",
+            "units": 23625000,
+            "couponRate": 4,
+            "treasuryCashMovement": false,
+            "anchorRate": 2,
+            "anchorRateSource": "observed",
+            "anchorRatePreset": "2028-default"
+          }
+        },
+        {
+          "_id": "6b253603134a6a20774358be",
+          "turn": 24,
+          "amount": -10800000000,
+          "meta": {
+            "bondId": "cb511ba607f6c9222293fa4a",
+            "units": 10800000,
+            "couponRate": 4,
+            "treasuryCashMovement": false,
+            "anchorRate": 2,
+            "anchorRateSource": "observed",
+            "anchorRatePreset": "2028-default"
+          }
+        },
+        {
+          "_id": "6b253603134a6a20774358c0",
+          "turn": 24,
+          "amount": -3221000,
+          "meta": {
+            "bondId": "8cd17ba68ade1446775c6a42",
+            "units": 3221,
+            "couponRate": 4,
+            "treasuryCashMovement": false,
+            "anchorRate": 2,
+            "anchorRateSource": "observed",
+            "anchorRatePreset": "2028-default"
+          }
+        },
+        {
+          "_id": "6b253603134a6a20774358c2",
+          "turn": 24,
+          "amount": -3221000,
+          "meta": {
+            "bondId": "3f6720decaa9bd40cb2c5c03",
+            "units": 3221,
+            "couponRate": 4,
+            "treasuryCashMovement": false,
+            "anchorRate": 2,
+            "anchorRateSource": "observed",
+            "anchorRatePreset": "2028-default"
+          }
+        },
+        {
+          "_id": "6b253603134a6a20774358c4",
+          "turn": 24,
+          "amount": -3221000,
+          "meta": {
+            "bondId": "610b4ca42f7c7f3f53e600b9",
+            "units": 3221,
+            "couponRate": 4,
+            "treasuryCashMovement": false,
+            "anchorRate": 2,
+            "anchorRateSource": "observed",
+            "anchorRatePreset": "2028-default"
+          }
+        }
+      ],
+      "unpaidMaturities": [],
+      "upcomingMaturities": [
+        {
+          "_id": "2eea6026f3c3ad279e77a939",
+          "issuedAtTurn": -204,
+          "maturityTurn": 36,
+          "totalIssued": 31320000000,
+          "publicFloat": 31316481,
+          "centralBankHoldings": 0,
+          "defaulted": false,
+          "matured": false
+        },
+        {
+          "_id": "4e43538ff0242150e72506ec",
+          "issuedAtTurn": -60,
+          "maturityTurn": 36,
+          "totalIssued": 68512500000,
+          "publicFloat": 68508981,
+          "centralBankHoldings": 0,
+          "defaulted": false,
+          "matured": false
+        },
+        {
+          "_id": "50645a77731b5340ac7ca6b6",
+          "issuedAtTurn": -12,
+          "maturityTurn": 36,
+          "totalIssued": 97875000000,
+          "publicFloat": 97871481,
+          "centralBankHoldings": 0,
+          "defaulted": false,
+          "matured": false
+        },
+        {
+          "_id": "a01fd480c39b9a05f8adb9bb",
+          "issuedAtTurn": -60,
+          "maturityTurn": 36,
+          "totalIssued": 23625000000,
+          "publicFloat": 0,
+          "centralBankHoldings": 23625000,
+          "defaulted": false,
+          "matured": false
+        },
+        {
+          "_id": "b735c2004341736201dca0ab",
+          "issuedAtTurn": -204,
+          "maturityTurn": 36,
+          "totalIssued": 10800000000,
+          "publicFloat": 0,
+          "centralBankHoldings": 10800000,
+          "defaulted": false,
+          "matured": false
+        },
+        {
+          "_id": "f4a9fd40fe9606b85dd5bf73",
+          "issuedAtTurn": -12,
+          "maturityTurn": 36,
+          "totalIssued": 33750000000,
+          "publicFloat": 0,
+          "centralBankHoldings": 33750000,
+          "defaulted": false,
+          "matured": false
+        }
+      ]
+    },
+    "sustainableContinuationQualified": false,
+    "limitations": [
+      "Shadow revenue and primary spending are not settled treasury cash.",
+      "Applied journal legs and the corporate-tax witness reconcile cash; mirrored ledger legs and financial-log amounts cannot be summed indiscriminately.",
+      "Outstanding liabilities include unpaid claims. Integrity acceptance does not establish solvency or lawful future appropriations.",
+      "Opening counterpart and complete appropriation authorization remain separate qualifications."
+    ]
+  },
+  "constitutionalFixture": {
+    "database": "lorsain-2-test-terena-continuity-general-20261218-f1",
+    "appointment": "Native Speaker succession without fabricated election or candidacy",
+    "restoration": "Native regular assumption by another winner restores retained Speaker and Assembly duties",
+    "rollback": ["appointment", "restoration"],
+    "concurrentResignation": "one winner",
+    "cabinetPreserved": 12,
+    "replay": "passed",
+    "clockInputs": [29, 49, 52],
+    "hypotheticalElectionInputs": true,
+    "completeWorldTurns": false
+  },
+  "browser": {
+    "result": "Internal Server Error; no affected-screen acceptance",
+    "cause": "Turbopack cannot resolve the junctioned Next package outside the worktree root",
+    "ownedDiagnosticStopped": true
+  },
+  "procurement": {
+    "source": "Read-only E2 T29 native decoded market receipt",
+    "requestedCommodityLines": 25,
+    "noMatchingOffers": 24,
+    "advertising": {
+      "priceCap": 546.8125,
+      "cheapestMatchingOffer": 560.0463163043478
+    },
+    "refundsRemainUnspent": true
+  },
+  "sourceEvidence": {
+    "revision": "0d146c5c26c0ada339322e1377f44fa878f5ce97",
+    "diffDigest": "c91a18c72072600da5d57aa2941a61a15824354aad1efcfcc9c3983848ce0a87",
+    "newFiles": {
+      "docs/rebase/TERENA_FISCAL_RENEWAL_PROPOSAL.md": "12e69da1d21995f5e4ac8a42cd6874cf9cf2cbf90cac57e85db8a07651ffc85b",
+      "src/lib/countries/ter/actingDuties.ts": "80ca3f1bc57f091ec96f7aafc8f1eb0abf0773d6f5c1d826dae74dbee0905520",
+      "src/lib/countries/ter/constitutionalTarget.ts": "c6e7484af1b247c983015b396e5c4ef0c8470cfa58eda2045e5d3ec505892348",
+      "src/lib/countries/ter/elections/generalSuccession.ts": "5cad612b5ff47bcf8adc73c1d7e9b2ed75058d43b0809d5950d882972decf315",
+      "src/lib/countries/ter/rules/actingDuties.ts": "1236267f79367ff035489a23370653fecd4d0eacca797685e3d912072395c7eb"
+    }
+  },
+  "verification": {
+    "typecheck": "All five partitions passed",
+    "architectureContracts": {
+      "passed": 316,
+      "failed": 0
+    },
+    "targetedTests": {
+      "passed": 183,
+      "failed": 1,
+      "files": 14,
+      "remainingFailure": "scripts/countries/verify-country-runtime.test.ts converted roster assertion"
+    },
+    "lint": {
+      "errors": 0,
+      "warnings": 2370
+    },
+    "fullBroadUnitSuite": "not qualified",
+    "browserAcceptance": "not qualified"
+  }
+}

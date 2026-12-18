@@ -3,11 +3,41 @@ import {
   terenaRegularElectionOnOrAfter,
   terenaAssumptionDate,
   terenaActingSuccessor,
+  terenaVacancyCalendar,
+  terenaRemainderCountsAsElectedTerm,
 } from "./constitution";
 import { TER_NATIONAL_CONFIG } from "../elections/billLifecycle";
 import { getLegislativeProcess } from "@/lib/legislature/process";
 
 describe("canonical Terena constitutional adapters", () => {
+  it("uses strict 180-day and 90-day civil deadlines across leap years", () => {
+    expect(terenaVacancyCalendar("2028-04-16")).toMatchObject({
+      daysToRegularPoll: 181,
+      specialRequired: true,
+      specialPollDeadline: "2028-07-15",
+    });
+    expect(terenaVacancyCalendar("2028-04-17")).toMatchObject({
+      daysToRegularPoll: 180,
+      specialRequired: false,
+    });
+    expect(terenaVacancyCalendar("2028-01-01").specialPollDeadline).toBe("2028-03-31");
+    expect(() => terenaVacancyCalendar("2028-02-30")).toThrow();
+  });
+  it("counts elected remainders strictly above half, never acting service", () => {
+    const term = { termStart: "2029-01-20", termEnd: "2034-01-20", acting: false };
+    expect(terenaRemainderCountsAsElectedTerm({ ...term, assumptionDate: "2031-07-21" })).toBe(
+      true
+    );
+    expect(terenaRemainderCountsAsElectedTerm({ ...term, assumptionDate: "2031-07-22" })).toBe(
+      false
+    );
+    expect(
+      terenaRemainderCountsAsElectedTerm({ ...term, assumptionDate: "2029-01-20", acting: true })
+    ).toBe(false);
+    expect(() =>
+      terenaRemainderCountsAsElectedTerm({ ...term, assumptionDate: "2034-01-20" })
+    ).toThrow();
+  });
   it("keeps the independent October/January presidency and May/June Assembly cycles", () => {
     expect(terenaRegularElectionOnOrAfter("president", "2028-01-01")).toBe("2028-10-14");
     expect(terenaAssumptionDate("president", "2028-10-14")).toBe("2029-01-20");

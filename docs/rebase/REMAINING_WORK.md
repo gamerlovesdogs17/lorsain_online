@@ -1,5 +1,15 @@
 # Current native economic continuation
 
+## Current checkpoint: acting duties and approved annual renewal
+
+Current verification: all five typecheck partitions and 316 architecture contracts pass. The targeted 14-file run passed 183 tests with one known failure in the converted-country roster assertion; seal and demographic coverage tests pass. Lint reports zero errors and 2,370 existing warnings. Full broad-unit verification, affected-screen acceptance and production build remain unqualified.
+
+Fresh `lorsain-2-dev-terena-processing-renewal-20261218-f2` completed 28 complete native turns and is paused at T29, August 1, 2028. Both measures passed actual native Assembly processing at T25 and received stakeholder-authorized presidential signing. The opening vote was 128/0/292; the renewal was 35/0/385, each with 420 voter records. Persisted cash authority covers T26-T39 and the separate renewal T40-T87. No dealer replenishment occurred. All accepted turns passed integrity without phase warnings and completed deferred work. [Executed evidence](evidence/terena-constitutional-renewal-20261218.json).
+
+Native acting-duty suspension retains Speaker, Assembly and ministerial rows, denies incompatible duties and restores still-owned offices during the next regular assumption. A real MongoDB Speaker fixture passed appointment/restoration rollback, concurrent resignation and replay with twelve Cabinet records preserved. Unit cases cover all four ordered successors. General resignation succession is supported within the late-vacancy window; early vacancies requiring special elections still refuse. Other vacancy causes, acting-holder replacement, temporary Speaker procedure and the special-election/remainder host remain incomplete.
+
+T40 and T49 are **not qualified or executed**. Nomination and later election/Assembly hosts still block extension beyond T29. Ordinary admission, broad autonomy and private banking remain closed. The local browser reached a concrete compiler error caused by the junctioned Next installation; no affected-screen or ordinary-player acceptance is claimed. Public procurement remains unfilled for demonstrated supplier/price constraints, with refunds unspent. The NPC interpersonal slice, broad unit completion, production build and Windows lifecycle remain outstanding. All five pre-existing checkpoints remain preserved; the new renewal checkpoint is also protected from further fiscal mutation.
+
 ## Current checkpoint: recurring fiscal cash and T29 native processing
 
 Fresh `lorsain-2-dev-terena-processing-recurring-20261218-e2` completed **28 complete ordinary native turns, T1-T29**, January 1-August 1, 2028. T25 reached July 1. Every turn passed integrity with zero phase warnings, completed deferred work and completed post-lock reporting. The actual Assembly vote recorded 128 for, zero against and 292 abstentions across 420 native voter records. After the unchanged T25 deadline and real passage, the seated President executed the stakeholder-authorized native signing command. This is ordinary native legislative processing, not a claim of autonomous presidential policy selection.

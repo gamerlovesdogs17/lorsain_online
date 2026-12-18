@@ -24,7 +24,10 @@ import { activeSupplyGrant, supplyStatus } from "@/lib/appropriations/rules";
 import { terenaCashLawProblem } from "./rules/fiscalAuthority";
 import { COUNTRY_CONFIGS } from "@/lib/constants/countries";
 import { openingProcessingGaps } from "./rules/openingProcessing";
-import { isTerenaOpeningFiscalProposal } from "./rules/fiscalContinuation";
+import {
+  isTerenaOpeningFiscalProposal,
+  isTerenaAnnualRenewalProposal,
+} from "./rules/fiscalContinuation";
 import { loadTerenaFiscalContinuation } from "./loadFiscalContinuation";
 
 export async function terenaOpeningProcessingRefusal(
@@ -135,7 +138,7 @@ export async function terenaOpeningProcessingRefusal(
     ));
   const qualifiedBills = bills.filter(
     (bill) =>
-      isTerenaOpeningFiscalProposal(bill) &&
+      (isTerenaOpeningFiscalProposal(bill) || isTerenaAnnualRenewalProposal(bill)) &&
       offices.some(
         (office) =>
           office.officeType === "terAssembly" && office.nppId && office.nppId.equals(bill.sponsorId)
@@ -148,7 +151,8 @@ export async function terenaOpeningProcessingRefusal(
           state,
           budget,
           bank?.externalBroadMoney ?? -1,
-          qualifiedBills.length === 1
+          qualifiedBills.filter(isTerenaOpeningFiscalProposal).length === 1 &&
+            qualifiedBills.filter(isTerenaAnnualRenewalProposal).length <= 1
         )
       : undefined;
   const gaps = openingProcessingGaps({

@@ -68,6 +68,7 @@ import { getGovernmentFormationsCollection } from "@/lib/db/collections/governme
 import { caretakerBlocksBill, CARETAKER_BILL_MESSAGE } from "@/lib/elections/rules/caretaker";
 import { charactersCollection } from "@/lib/db/repositories/characters";
 import { electedOfficialsCollection } from "@/lib/db/repositories/electedOfficials";
+import { hasSuspendedTerenaDuties } from "@/lib/countries/ter/actingDuties";
 import { politicalPartiesCollection } from "@/lib/db/repositories/politicalParties";
 import { billsCollection } from "@/lib/db/repositories/bills";
 
@@ -283,10 +284,11 @@ async function proposeNationalBillInTransaction(
       ? { $or: [{ countryId: usCountryId }, { countryId: { $exists: false } }] }
       : { countryId }),
   };
-  const official =
+  const heldOfficial =
     partySponsor || isNationalOmnibusSupply
       ? null
       : await electedOfficialsCollection(db).findOne(officialFilter);
+  const official = heldOfficial && !hasSuspendedTerenaDuties(heldOfficial) ? heldOfficial : null;
   const usingAdminOverride =
     isAdmin && !official && !(isNationalOmnibusSupply && omnibusAuthority?.canDraft);
   const usingSovereignOverride =

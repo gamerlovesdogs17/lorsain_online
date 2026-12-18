@@ -96,4 +96,8 @@ export const TER_IDENTITY: CountryIdentity = {
   executiveText,
   policyText,
   executiveSurface,
+  executiveSeal: {
+    src: "/brand/terena-seal.svg",
+    alt: "Seal of the Republic of Terena",
+  },
 };

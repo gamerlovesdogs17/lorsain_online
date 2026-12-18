@@ -7,6 +7,7 @@
  */
 
 import { getDb } from "@/lib/mongodb";
+import { hasSuspendedTerenaDuties } from "@/lib/countries/ter/actingDuties";
 import type { Db, Filter, ObjectId } from "mongodb";
 import type {
   NPP,
@@ -418,7 +419,8 @@ export async function loadNPPContext(now: Date, options?: NPPContextOptions): Pr
     electionsCollection(db).find(electionFilter).toArray(),
     electedOfficialsCollection(db)
       .find({ isNPP: true, nppId: { $exists: true } })
-      .toArray(),
+      .toArray()
+      .then((rows) => rows.filter((row) => !hasSuspendedTerenaDuties(row))),
     billsCollection(db)
       .find(
         buildActiveBillFilter({

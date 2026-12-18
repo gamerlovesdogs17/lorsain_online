@@ -8,6 +8,7 @@ import {
   TRADE_MINISTER_POSITION_BY_COUNTRY,
 } from "@/lib/constants/internationalOrganizations";
 import { getCabinetMembersCollection } from "@/lib/db/collections/cabinetMembers";
+import { hasSuspendedTerenaDuties } from "@/lib/countries/ter/actingDuties";
 
 export type MinisterAuth = {
   countryId: CountryId;
@@ -67,7 +68,10 @@ export async function requireMinister(
       : getCabinetMembersCollection(database);
   const member = await cabinetCol.findOne({ countryId, positionId });
   const holderCharacterId = member?.characterId ?? null;
-  return holderCharacterId && holderCharacterId.toString() === actorCharacterId.toString()
+  return member &&
+    !hasSuspendedTerenaDuties(member) &&
+    holderCharacterId &&
+    holderCharacterId.toString() === actorCharacterId.toString()
     ? authorize(positionId)
     : deny();
 }

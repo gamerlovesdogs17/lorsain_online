@@ -3,6 +3,8 @@ import type { ElectedOfficial } from "@/lib/db/types/officials";
 import type { BillVoteSnapshot } from "@/lib/db/types/voteSnapshot";
 import {
   buildScopedVoteInputs,
+  isVoteOfficialDutySuspended,
+  voteKeyForOfficial,
   type BillVoteValue,
   type ScopedVoteInputs,
   type ScopedVoteOfficial,
@@ -32,7 +34,20 @@ export function resolveBillCardTally(
   if (snapshot) return { ...snapshot.totals };
   if (!scope) return stored;
   const scoped = scopeStateBillVotesWithOfficials(votes, officials, scope);
-  if (Object.keys(scoped.votes ?? {}).length === 0) return stored;
+  if (
+    Object.keys(scoped.votes ?? {}).length === 0 &&
+    !officials.some((official) => {
+      const key = voteKeyForOfficial(official);
+      return (
+        official.countryId === scope.countryId &&
+        official.officeType === scope.officeType &&
+        isVoteOfficialDutySuspended(official) &&
+        key != null &&
+        votes?.[key] != null
+      );
+    })
+  )
+    return stored;
   return scoped.totals;
 }
 
@@ -181,6 +196,7 @@ export async function scopeVotesToCurrentSeatHolders(
       nppId: 1,
       officeType: 1,
       seatsHeld: 1,
+      terenaDutySuspension: 1,
     })
     .toArray();
 

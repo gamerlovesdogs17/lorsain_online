@@ -175,6 +175,7 @@ export interface CareerEvent {
   partyCountryId?: string;
   /** For election events */
   electionId?: string;
+  actingVacancyReceiptId?: string;
   /** Executive term won at a founding (pre-iteration, cycle 0) election; excluded from the executive term limit, still a served term for display. */
   foundingTerm?: boolean;
   /** Acting executive authority does not constitute an elected term. */

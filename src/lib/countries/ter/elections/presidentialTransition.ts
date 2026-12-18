@@ -8,7 +8,7 @@ import { electionVoteTalliesCollection } from "@/lib/db/repositories/electionVot
 import { electedOfficialsCollection } from "@/lib/db/repositories/electedOfficials";
 import { nppsCollection } from "@/lib/db/repositories/npps";
 import { charactersCollection } from "@/lib/db/repositories/characters";
-import { cabinetMembersCollection } from "@/lib/db/repositories/cabinetMembers";
+import { suspendTerenaActingDuties, restoreTerenaActingDuties } from "../actingDuties";
 import { countPrStv, validateRankedBallots } from "@/lib/elections/rules/prStv";
 import { loadGeneralElectionCandidates } from "@/lib/elections/resolution/generalResolutionCandidates";
 import { seatPresidentialExecutive } from "@/lib/elections/resolution/presidentExecutiveSeating";
@@ -63,10 +63,13 @@ async function eligibleField(db: Db, election: Election, tally: ElectionVoteTall
       .find({ _id: { $in: loaded.candidates.filter((c) => !c.isNPP).map((c) => c.characterId) } })
       .toArray(),
     nppsCollection(db)
-      .find({
-        _id: { $in: loaded.candidates.filter((c) => c.isNPP && c.nppId).map((c) => c.nppId!) },
-        retiredAt: null,
-      })
+      .find(
+        {
+          _id: { $in: loaded.candidates.filter((c) => c.isNPP && c.nppId).map((c) => c.nppId!) },
+          retiredAt: null,
+        },
+        { projection: { countryId: 1, executiveTermsServed: 1 } }
+      )
       .toArray(),
   ]);
   const holders = new Map<
@@ -269,17 +272,20 @@ export async function processTerenaPresidentialTransition(
         throw new Error("Certified Terena President-elect is unavailable for continuity");
       const holder = winner.isNPP ? { nppId: winner.nppId } : { characterId: winner.characterId };
       const person = winner.isNPP
-        ? await nppsCollection(tx).findOne({ _id: winner.nppId })
-        : await charactersCollection(tx).findOne({ _id: winner.characterId });
-      if (
-        !person ||
-        person.currentOffice ||
-        (await electedOfficialsCollection(tx).findOne(holder)) ||
-        (await cabinetMembersCollection(tx).findOne(holder))
-      )
-        throw new Error(
-          "Terena acting continuity requires incompatible-office suspension before appointment"
-        );
+        ? await nppsCollection(tx).findOne({ _id: winner.nppId }, { projection: { _id: 1 } })
+        : await charactersCollection(tx).findOne(
+            { _id: winner.characterId },
+            { projection: { _id: 1 } }
+          );
+      if (!person)
+        throw new Error("Certified Terena President-elect is unavailable for continuity");
+      await suspendTerenaActingDuties(tx, {
+        presidentOfficeId: office._id,
+        receiptId: vacancy.receiptId,
+        holder,
+        civilDate,
+        turn,
+      });
       const claimed = await electionsCollection(tx).updateOne(
         {
           _id: election._id,
@@ -308,6 +314,7 @@ export async function processTerenaPresidentialTransition(
         acting: true,
         preserveCabinet: true,
         preserveMandateCandidacy: true,
+        retainedDutiesReceiptId: vacancy.receiptId,
       });
       const seated = await electedOfficialsCollection(tx).findOne({
         _id: office._id,
@@ -339,6 +346,7 @@ export async function processTerenaPresidentialTransition(
       { $inc: { partyPositionRevision: 1 } }
     );
     if (claim.matchedCount !== 1) throw new Error("Terena assumption custody changed");
+    await restoreTerenaActingDuties(tx, now);
     await seatPresidentialExecutive(tx, {
       election,
       winnerCandidate: winner,

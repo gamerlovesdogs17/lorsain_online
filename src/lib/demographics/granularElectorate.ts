@@ -550,9 +550,10 @@ function deriveCellsForState(
   // Same shape as the US branch: year-driven when the clock is live, legacy
   // era lookup otherwise, and never a throw into the vote path.
   let substrate: CountryLayer1Substrate | null = null;
-  if (year != null) {
+  const substrateYear = year ?? (preset === "2028-default" ? 2028 : null);
+  if (substrateYear != null) {
     try {
-      substrate = getCountrySubstrateForYear(countryId, stateId, year);
+      substrate = getCountrySubstrateForYear(countryId, stateId, substrateYear);
     } catch (err) {
       recordEraInterpolationFallback(
         `granularElectorate:${countryId}/${stateId}`,

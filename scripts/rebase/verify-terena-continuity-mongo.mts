@@ -6,9 +6,10 @@ import { localMongoTarget, assertLocalReplicaPrimary } from "./check-local-runti
 async function main() {
   const [arg, ...extra] = process.argv.slice(2);
   const database = arg?.replace(/^--database=/, "");
+  const general = extra.includes("--general-succession");
   if (
     !arg?.startsWith("--database=") ||
-    extra.length ||
+    extra.some((value) => value !== "--general-succession") ||
     !database ||
     !/^lorsain-2-test-terena-continuity-[a-z0-9-]+$/.test(database)
   )
@@ -100,6 +101,11 @@ async function main() {
       monetaryStocks: true,
     });
     assert.equal(await nppsCollection(db).countDocuments(), 539);
+    if (general) {
+      await verifyGeneralSuccession(db, now);
+      assert.deepEqual(deniedExternalRequests, []);
+      return;
+    }
     const incumbentOffice = await electedOfficialsCollection(db).findOne({
       countryId: "TER",
       officeType: "president",
@@ -350,6 +356,177 @@ async function main() {
     await (await pending?.catch(() => null))?.close();
     globalThis.fetch = originalFetch;
   }
+}
+
+async function verifyGeneralSuccession(db: import("mongodb").Db, now: Date) {
+  const { gameStateCollection } = await import("../../src/lib/db/repositories/gameState");
+  const { electedOfficialsCollection } =
+    await import("../../src/lib/db/repositories/electedOfficials");
+  const { cabinetMembersCollection } = await import("../../src/lib/db/repositories/cabinetMembers");
+  const { nppsCollection } = await import("../../src/lib/db/repositories/npps");
+  const { electionsCollection } = await import("../../src/lib/db/repositories/elections");
+  const { electionCandidatesCollection } =
+    await import("../../src/lib/db/repositories/electionCandidates");
+  const { electionVoteTalliesCollection } =
+    await import("../../src/lib/db/repositories/electionVoteTallies");
+  const { withSessionDb } = await import("../../src/lib/db/sessionDb");
+  const { resignNppExecutiveOffice } =
+    await import("../../src/lib/elections/resignExecutiveOffice");
+  const { processTerenaPresidentialTransition } =
+    await import("../../src/lib/countries/ter/elections/presidentialTransition");
+  const { buildTerenaPresidentialMandate } =
+    await import("../../src/lib/countries/ter/rules/presidentialElection");
+  const { hasSuspendedTerenaDuties } = await import("../../src/lib/countries/ter/actingDuties");
+  const { seatedTerenaSpeaker } =
+    await import("../../src/lib/countries/ter/legislature/scheduling");
+  const original = await electedOfficialsCollection(db).findOne({
+    countryId: "TER",
+    officeType: "president",
+  });
+  const speaker = await seatedTerenaSpeaker(db, "npp");
+  assert(original?.nppId && speaker);
+  const incumbent = await nppsCollection(db).findOne({ _id: original.nppId });
+  const speakerPerson = await nppsCollection(db).findOne({ _id: speaker.id });
+  assert(incumbent && speakerPerson);
+  const cabinet = await cabinetMembersCollection(db)
+    .find({ countryId: "TER" })
+    .sort({ positionId: 1 })
+    .toArray();
+  await gameStateCollection(db).updateOne({ _id: "current" }, { $set: { currentTurn: 29 } });
+  await assert.rejects(
+    withSessionDb(db, async (tx) => {
+      await resignNppExecutiveOffice(tx, original, incumbent, now);
+      throw new Error("general succession rollback");
+    }),
+    /general succession rollback/
+  );
+  assert.equal(
+    (await electedOfficialsCollection(db).findOne({ _id: original._id }))?.nppId?.toHexString(),
+    original.nppId.toHexString()
+  );
+  assert.equal(
+    (await nppsCollection(db).findOne({ _id: speaker.id }))?.currentOffice?.type,
+    speakerPerson.currentOffice?.type
+  );
+  const attempts = await Promise.allSettled([
+    resignNppExecutiveOffice(db, original, incumbent, now),
+    resignNppExecutiveOffice(db, original, incumbent, now),
+  ]);
+  assert.equal(attempts.filter((row) => row.status === "fulfilled").length, 1);
+  const acting = await electedOfficialsCollection(db).findOne({ _id: original._id });
+  assert.equal(acting?.nppId?.toHexString(), speaker.id.toHexString());
+  assert.equal(acting?.isActing, true);
+  assert.deepEqual(acting?.termEnds, original.termEnds);
+  assert.equal(await seatedTerenaSpeaker(db, "npp"), null);
+  assert(
+    hasSuspendedTerenaDuties(
+      (await electedOfficialsCollection(db).findOne({ _id: speaker.mandate._id }))!
+    )
+  );
+  assert.equal(await electionsCollection(db).countDocuments(), 0);
+  assert.equal(await electionCandidatesCollection(db).countDocuments(), 0);
+  const winner = await nppsCollection(db).findOne({
+    countryId: "TER",
+    currentOffice: null,
+    retiredAt: null,
+    _id: { $ne: original.nppId },
+  });
+  assert(winner);
+  const electionId = new ObjectId(),
+    candidateId = new ObjectId();
+  await electionsCollection(db).insertOne({
+    _id: electionId,
+    countryId: "TER",
+    electionType: "president",
+    state: "TER",
+    cycle: 1,
+    electionYear: 2028,
+    totalSeats: 1,
+    status: "completed",
+    createdAt: now,
+    updatedAt: now,
+    terenaPresidentialMandate: buildTerenaPresidentialMandate("2028-10-14"),
+  } as never);
+  await electionCandidatesCollection(db).insertOne({
+    _id: candidateId,
+    electionId,
+    characterId: winner._id,
+    nppId: winner._id,
+    isNPP: true,
+    characterName: winner.name,
+    party: winner.party ?? "independent",
+    status: "active",
+    enteredAt: now,
+  } as never);
+  await electionVoteTalliesCollection(db).insertOne({
+    _id: electionId,
+    electionId,
+    state: "TER",
+    countingMethod: "pr_stv",
+    finalized: false,
+    updatedAt: now,
+    totalVotes: { [candidateId.toHexString()]: 100 },
+    candidateNames: { [candidateId.toHexString()]: winner.name },
+    candidateParties: { [candidateId.toHexString()]: winner.party ?? "independent" },
+    turnSnapshots: [],
+    rankedBallots: [{ preferences: [candidateId.toHexString()], weight: 100 }],
+  } as never);
+  await gameStateCollection(db).updateOne(
+    { _id: "current" },
+    { $set: { currentTurn: 49, currentYear: 2029 } }
+  );
+  assert.deepEqual(await processTerenaPresidentialTransition(db, now, 49), {
+    certified: 1,
+    assumed: 0,
+  });
+  await gameStateCollection(db).updateOne({ _id: "current" }, { $set: { currentTurn: 52 } });
+  await assert.rejects(
+    withSessionDb(db, async (tx) => {
+      await processTerenaPresidentialTransition(tx, now, 52);
+      throw new Error("restoration rollback");
+    }),
+    /restoration rollback/
+  );
+  assert.equal(await seatedTerenaSpeaker(db, "npp"), null);
+  assert.deepEqual(await processTerenaPresidentialTransition(db, now, 52), {
+    certified: 0,
+    assumed: 1,
+  });
+  assert.equal((await seatedTerenaSpeaker(db, "npp"))?.id.toHexString(), speaker.id.toHexString());
+  assert.deepEqual(
+    (await nppsCollection(db).findOne({ _id: speaker.id }))?.currentOffice,
+    speakerPerson.currentOffice
+  );
+  assert.equal(
+    (await nppsCollection(db).findOne({ _id: speaker.id }))?.executiveTermsServed?.TER ?? 0,
+    speakerPerson.executiveTermsServed?.TER ?? 0
+  );
+  assert.deepEqual(
+    await cabinetMembersCollection(db).find({ countryId: "TER" }).sort({ positionId: 1 }).toArray(),
+    cabinet
+  );
+  assert.deepEqual(await processTerenaPresidentialTransition(db, now, 52), {
+    certified: 0,
+    assumed: 0,
+  });
+  assert.equal(await nppsCollection(db).countDocuments(), 539);
+  assert.equal(await db.collection("characters").countDocuments(), 0);
+  console.log(
+    JSON.stringify({
+      fixture: db.databaseName,
+      generalSuccession: "native Speaker appointment; no fabricated election or candidacy",
+      dutySuspension: "Speaker and Assembly duties denied; rows retained",
+      restoration: "native regular assumption restores Speaker and mandate",
+      rollback: "appointment and restoration passed",
+      concurrency: "one successful resignation",
+      replay: "passed",
+      cabinetPreserved: cabinet.length,
+      completeWorldTurns: "not executed",
+      fixtureClockInputs: [29, 49, 52],
+      electionInput: "hypothetical ranked ballots for isolated assumption fixture only",
+      ordinaryPlayerAdmission: "closed",
+    })
+  );
 }
 // Native host imports can retain timers after the isolated database clients close.
 main().then(

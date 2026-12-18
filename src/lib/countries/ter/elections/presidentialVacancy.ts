@@ -5,6 +5,7 @@ import { electionsCollection } from "@/lib/db/repositories/elections";
 import { electedOfficialsCollection } from "@/lib/db/repositories/electedOfficials";
 import { terenaCivilDateAtTurn } from "../rules/presidentialElection";
 import { processTerenaPresidentialTransition } from "./presidentialTransition";
+import { appointTerenaGeneralSuccessor } from "./generalSuccession";
 
 /** The caller's native resignation transaction owns both vacancy and continuity. */
 export async function continueTerenaPresidentElectAfterResignation(
@@ -31,16 +32,12 @@ export async function continueTerenaPresidentElectAfterResignation(
     { sort: { electionYear: 1, cycle: 1, _id: 1 } }
   );
   const mandate = election?.terenaPresidentialMandate;
-  if (
-    !mandate?.certification ||
-    mandate.certification.turn > state.currentTurn ||
-    civilDate >= mandate.assumptionDate ||
-    !official.termEnds ||
-    official.termEnds.toISOString().slice(0, 10) !== mandate.assumptionDate
-  )
-    throw new Error(
-      "Terena vacancy requires certified President-elect continuity or the general succession host"
-    );
+  const presidentElectAvailable = !!(
+    mandate?.certification &&
+    mandate.certification.turn <= state.currentTurn &&
+    civilDate < mandate.assumptionDate &&
+    official.termEnds?.toISOString().slice(0, 10) === mandate.assumptionDate
+  );
   const vacancy = {
     receiptId: new ObjectId().toHexString(),
     officeId: official._id.toHexString(),
@@ -60,6 +57,10 @@ export async function continueTerenaPresidentElectAfterResignation(
     { $set: { terenaPresidentialVacancy: vacancy } }
   );
   if (claimed.matchedCount !== 1) throw new Error("Terena vacancy custody changed");
+  if (!presidentElectAvailable) {
+    await appointTerenaGeneralSuccessor(db, official, vacancy, now);
+    return;
+  }
   const result = await processTerenaPresidentialTransition(db, now, state.currentTurn);
   if (!("acting" in result) || result.acting !== 1)
     throw new Error("Terena vacancy has no supported acting appointment");

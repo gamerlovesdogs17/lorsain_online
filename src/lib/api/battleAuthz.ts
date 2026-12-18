@@ -12,6 +12,7 @@ import { getMilitaryFormations } from "@/lib/db/collections/militaryFormations";
 import { theaterCommanderOf } from "@/lib/military/assignments";
 import { DEFENSE_POSITION_BY_COUNTRY } from "@/lib/constants/military";
 import { errorResponse } from "@/lib/api/errors";
+import { hasSuspendedTerenaDuties } from "@/lib/countries/ter/actingDuties";
 
 export type BattleAuthzResult =
   | { error: NextResponse; db?: undefined }
@@ -59,6 +60,7 @@ export async function authorizeBattleAction(
   const member = await getCabinetMembersCollection(db).findOne({ countryId, positionId });
   const isHolder = Boolean(
     member?.characterId &&
+    !hasSuspendedTerenaDuties(member) &&
     auth.user.character &&
     member.characterId.toString() === auth.user.character._id.toString()
   );

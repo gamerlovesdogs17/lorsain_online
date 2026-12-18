@@ -3,6 +3,7 @@ import { SCO_CABINET_SEAT_IDS } from "@/lib/countries/sco/institutionsFacts";
 import type { CountryId } from "./countries";
 import type { EnergyPlant, EnergySource } from "@/lib/db/types/energyPlant";
 import { JP_CABINET_SEAT_IDS } from "@/lib/countries/jp/institutionsFacts";
+import { TER_CABINET_SEAT_IDS } from "@/lib/countries/ter/institutionsFacts";
 import { US_CABINET_SEAT_IDS } from "@/lib/countries/us/institutionsFacts";
 import { UK_CABINET_SEAT_IDS } from "@/lib/countries/uk/institutionsFacts";
 import { DE_CABINET_SEAT_IDS } from "@/lib/countries/de/institutionsFacts";
@@ -108,7 +109,7 @@ export const ENERGY_SOURCES: EnergySourceDef[] = [
  * metric sits on the reserved transport seat → environment_secretary (net-zero home).
  */
 export const ENERGY_POSITION_BY_COUNTRY: Partial<Record<CountryId, string>> = {
-  TER: "minister_of_energy",
+  TER: TER_CABINET_SEAT_IDS.energy,
   SCO: SCO_CABINET_SEAT_IDS.energy,
   WAL: WAL_CABINET_SEAT_IDS.energy,
   US: US_CABINET_SEAT_IDS.energy,

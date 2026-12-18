@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { COUNTRY_ORDER } from "./countries";
 import { getExecutiveSeal } from "./executiveSeals";
+import { existsSync, readFileSync } from "node:fs";
+import { resolve } from "node:path";
 
 describe("getExecutiveSeal", () => {
   it("returns the presidential seal for the US", () => {
@@ -26,6 +28,13 @@ describe("getExecutiveSeal", () => {
       const seal = getExecutiveSeal(id);
       expect(seal, id).not.toBeNull();
       expect(seal!.alt.length, id).toBeGreaterThan(0);
+      if (id === "TER") {
+        expect(seal!.src).toBe("/brand/terena-seal.svg");
+        const asset = resolve("public", seal!.src.slice(1));
+        expect(existsSync(asset)).toBe(true);
+        expect(readFileSync(asset, "utf8")).toContain("<svg");
+        continue;
+      }
       expect(seal!.src, id).toContain("https://upload.wikimedia.org/");
       expect(seal!.src, id).toContain("/330px-");
     }

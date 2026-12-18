@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Bill } from "@/lib/db/types/legislation";
 import {
   isTerenaOpeningFiscalProposal,
+  isTerenaAnnualRenewalProposal,
   terenaFiscalContinuationGaps,
   type TerenaFiscalContinuationFacts,
 } from "./fiscalContinuation";
@@ -69,6 +70,16 @@ describe("bounded native fiscal continuation", () => {
       },
     };
     expect(isTerenaOpeningFiscalProposal(bill)).toBe(true);
+    const renewal = { ...bill, supplyPlan: { ...bill.supplyPlan!, periodStart: 40 } };
+    expect(isTerenaAnnualRenewalProposal(renewal)).toBe(true);
+    expect(isTerenaOpeningFiscalProposal(renewal)).toBe(false);
+    expect(isTerenaAnnualRenewalProposal(bill)).toBe(false);
+    expect(
+      isTerenaAnnualRenewalProposal({
+        ...renewal,
+        supplyPlan: { ...renewal.supplyPlan, periodStart: 88 },
+      })
+    ).toBe(false);
     expect(isTerenaOpeningFiscalProposal({ ...bill, category: "custom" })).toBe(false);
     expect(isTerenaOpeningFiscalProposal({ ...bill, status: "vetoed" })).toBe(false);
     expect(

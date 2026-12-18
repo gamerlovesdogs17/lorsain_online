@@ -5,6 +5,7 @@ import type { CountryId } from "@/lib/constants/countries";
 import { FOREIGN_AFFAIRS_POSITION_BY_COUNTRY } from "@/lib/constants/internationalOrganizations";
 import { getCabinetMembersCollection } from "@/lib/db/collections/cabinetMembers";
 import { getHeadOfGovernmentCharacterId } from "@/lib/api/headOfGovernment";
+import { hasSuspendedTerenaDuties } from "@/lib/countries/ter/actingDuties";
 
 export type PeaceNegotiatorResult =
   | { ok: true; via: "head_of_government" | "foreign_minister" | "admin" }
@@ -50,7 +51,11 @@ export async function requirePeaceNegotiator(
     });
     // An NPP-held seat carries a null characterId: it belongs to no player, so it
     // authorizes nobody — and it does not block the head of government above.
-    if (member?.characterId && member.characterId.toString() === actor) {
+    if (
+      member?.characterId &&
+      !hasSuspendedTerenaDuties(member) &&
+      member.characterId.toString() === actor
+    ) {
       return { ok: true, via: "foreign_minister" };
     }
   }

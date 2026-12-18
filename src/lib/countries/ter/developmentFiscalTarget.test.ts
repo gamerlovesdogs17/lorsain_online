@@ -17,6 +17,8 @@ describe("approved isolated fiscal policy boundary", () => {
   it.each([
     ["lorsain-2-dev-terena-processing-20261217-a9", ["127.0.0.1"]],
     ["lorsain-2-dev-terena-processing-20261217-funded-c2", ["127.0.0.1"]],
+    ["lorsain-2-dev-terena-processing-recurring-20261218-e2", ["127.0.0.1"]],
+    ["lorsain-2-dev-terena-processing-renewal-20261218-f2", ["127.0.0.1"]],
     ["lorsain-2-dev-terena-opening-20261216-b1", ["127.0.0.1"]],
     ["lorsain-2-vacant-rc-20261214", ["127.0.0.1"]],
     ["a-house-divided", ["127.0.0.1"]],

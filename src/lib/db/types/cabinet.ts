@@ -1,4 +1,5 @@
 import type { ObjectId } from "mongodb";
+import type { TerenaDutySuspension } from "@/lib/countries/ter/rules/actingDuties";
 import type { CountryId } from "@/lib/constants/countriesCoreTables";
 import type { WhippedFromVoteMap } from "./legislation";
 import type { IterationStampFields } from "./gameState";
@@ -14,6 +15,7 @@ export type CabinetNominationStatus =
 export type CabinetNominationRejectionReason = "senate_vote" | "incompatible_bank_office";
 
 export interface CabinetMember extends IterationStampFields {
+  terenaDutySuspension?: TerenaDutySuspension;
   fiscalAuthorityRevision?: number;
   _id: ObjectId;
   impeachmentFilingRevision?: number;

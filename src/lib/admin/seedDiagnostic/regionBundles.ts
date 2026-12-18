@@ -27,6 +27,7 @@ import { CS_GEOGRAPHY } from "@/lib/countries/cs/geography";
 import { PL_GEOGRAPHY } from "@/lib/countries/pl/geography";
 import { RU_GEOGRAPHY } from "@/lib/countries/ru/geography";
 import { countryHasFeature } from "@/lib/countries/rules/countryFeatures";
+import { TER_GEOGRAPHY } from "@/lib/countries/ter/geography";
 import {
   MODERN_2019_NATIONALS,
   modernRegions2019,
@@ -36,6 +37,7 @@ import {
 export const FULL_ERA_REGION_BUNDLES: Partial<
   Record<CountryId, Partial<Record<ResetPresetId, State[]>>>
 > = {
+  TER: TER_GEOGRAPHY.regionBundles,
   DE: DE_GEOGRAPHY.regionBundles,
   JP: JP_GEOGRAPHY.regionBundles,
   BR: BR_GEOGRAPHY.regionBundles,

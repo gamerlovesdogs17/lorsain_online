@@ -96,6 +96,7 @@ export async function listStateLegislatureBills(
           nppId: 1,
           officeType: 1,
           seatsHeld: 1,
+          terenaDutySuspension: 1,
         })
         .toArray()
     : [];

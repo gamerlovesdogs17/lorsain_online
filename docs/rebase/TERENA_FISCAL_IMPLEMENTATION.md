@@ -1,5 +1,13 @@
 # Terena fiscal authority and regional organization implementation
 
+## Current checkpoint: acting duties and approved annual renewal
+
+Fresh `lorsain-2-dev-terena-processing-renewal-20261218-f2` completed 28 complete native turns and is paused at T29, August 1, 2028. Both measures passed actual native Assembly processing at T25 and received stakeholder-authorized presidential signing. The opening vote was 128/0/292; the renewal was 35/0/385, each with 420 voter records. Persisted cash authority covers T26-T39 and the separate renewal T40-T87. No dealer replenishment occurred. All accepted turns passed integrity without phase warnings and completed deferred work. [Executed evidence](evidence/terena-constitutional-renewal-20261218.json).
+
+Native acting-duty suspension retains Speaker, Assembly and ministerial rows, denies incompatible duties and restores still-owned offices during the next regular assumption. A real MongoDB Speaker fixture passed appointment/restoration rollback, concurrent resignation and replay with twelve Cabinet records preserved. Unit cases cover all four ordered successors. General resignation succession is supported within the late-vacancy window; early vacancies requiring special elections still refuse. Other vacancy causes, acting-holder replacement, temporary Speaker procedure and the special-election/remainder host remain incomplete.
+
+T40 and T49 are **not qualified or executed**. Nomination and later election/Assembly hosts still block extension beyond T29. Ordinary admission, broad autonomy and private banking remain closed. The local browser reached a concrete compiler error caused by the junctioned Next installation; no affected-screen or ordinary-player acceptance is claimed. Public procurement remains unfilled for demonstrated supplier/price constraints, with refunds unspent. The NPC interpersonal slice, broad unit completion, production build and Windows lifecycle remain outstanding. All five pre-existing checkpoints remain preserved; the new renewal checkpoint is also protected from further fiscal mutation.
+
 ## Scope and legal status
 
 The stakeholder approved [TER-DEV-FISCAL-1](TERENA_FISCAL_PROPOSAL.md) for fresh isolated development calibration and testing. The approval is not an Assembly vote, presidential assent, a historical enactment, production access or ordinary admission. Its native cash services accept only loopback `lorsain-2-dev-terena-processing-<id>` databases. Native enactment also requires the qualified 2028 world identity and a bound MongoDB transaction.
