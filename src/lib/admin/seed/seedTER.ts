@@ -68,6 +68,12 @@ export async function seedTER(
       withSessionDb(db, (tx) => seedTERCanonicalPopulation(tx, { now: new Date() }))
     );
   }
+  const { seedTerenaRegionalOrganizations } =
+    await import("@/lib/countries/ter/seedRegionalOrganizations");
+  const organizations = await seedTerenaRegionalOrganizations(db, new Date());
+  log(
+    `TER regional organizations inserted: ${organizations.inserted}; preserved: ${organizations.preserved}`
+  );
   if (options.production) {
     const { seedTerenaProduction } = await import("@/lib/countries/ter/seedProduction");
     const result = await seedTerenaProduction(db);

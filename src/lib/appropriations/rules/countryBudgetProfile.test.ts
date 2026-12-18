@@ -17,7 +17,7 @@ describe("universal country budget profile", () => {
   it("resolves a valid national budget profile and cosmetic skin for every configured nation", () => {
     const anchors2027 = getCycleAnchors({ startingYear: 2027, preset: "2027-default" });
     for (const countryId of ALL_COUNTRY_IDS) {
-      expect(usesNationalOmnibus({ countryId })).toBe(true);
+      expect(usesNationalOmnibus({ countryId })).toBe(countryId !== "TER");
       expect(usesNationalOmnibus({ countryId, stateId: "CA" })).toBe(false);
 
       const profile = resolveNationalBudgetProfile(countryId);

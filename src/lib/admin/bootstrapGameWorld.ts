@@ -10,6 +10,7 @@ import { withCampaignRules } from "@/lib/campaignTargeting/rules";
 import type { Db } from "mongodb";
 import type { ResetRunRecord } from "@/lib/admin/resetRunRecord";
 import { countryGameStatesCollection } from "@/lib/db/repositories/countryGameStates";
+export { seedTerenaInstitutionalLiquidity } from "@/lib/countries/ter/seedInstitutionalLiquidity";
 
 import { reconcileCommandEconomySoes } from "@/lib/admin/seed/reconcileCommandEconomySoes";
 

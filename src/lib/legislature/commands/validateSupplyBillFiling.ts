@@ -59,6 +59,11 @@ export async function validateSupplyBillFiling(
   }
 
   const isNationalOmnibus = usesNationalOmnibus(scope);
+  if (input.supplyPlan.terenaCashPolicy) {
+    const { terenaCashFilingProblem } = await import("@/lib/countries/ter/rules/fiscalAuthority");
+    const problem = terenaCashFilingProblem(scope, input.supplyPlan);
+    if (problem) return reject(400, problem);
+  }
   const game = await gameStateCollection(db).findOne(
     { _id: "current" },
     { projection: { currentYear: 1, preset: 1 } }

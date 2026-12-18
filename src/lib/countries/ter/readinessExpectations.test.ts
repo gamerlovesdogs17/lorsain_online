@@ -3,6 +3,7 @@ import type { Db } from "mongodb";
 import { TER_CABINET_POSITIONS } from "./cabinet/positions";
 import { TER_READINESS_CHECKS } from "@/lib/admin/terenaReadinessChecks";
 import { getReadinessExpectations } from "@/lib/constants/readinessExpectations";
+import { grantSupply } from "@/lib/appropriations/rules";
 import {
   assessCountryReadiness,
   readinessBlockersForScope,
@@ -99,5 +100,55 @@ describe("Terena readiness diagnostics", () => {
     ).toBe("warning");
     expect((await check(fixture({}).db)).status).toBe("ok");
     expect((await check(fixture({}, null).db)).status).toBe("missing");
+  });
+
+  it("requires current enacted fiscal receipts even when organizational diagnostics pass", async () => {
+    const billId = "111111111111111111111111";
+    const supply = grantSupply(
+      undefined,
+      { kind: "annual", periodStart: 1, lines: [] },
+      1,
+      40,
+      billId
+    );
+    supply.terenaCashLaws = [
+      {
+        policy: "TER-DEV-FISCAL-1",
+        billId,
+        kind: "annual",
+        periodStart: 1,
+        effectiveTurn: 1,
+        through: 39,
+        lines: [],
+      },
+    ];
+    const receipts = vi.fn().mockResolvedValue(0);
+    let cash = 50_000_000_000;
+    let authority: typeof supply | undefined = undefined;
+    const db = {
+      collection: (name: string) => ({
+        findOne: async () =>
+          name === "gameState"
+            ? { currentTurn: 1, worldEpochId: "fixture" }
+            : { legislativeSupply: authority, treasuryCashLocal: cash },
+        countDocuments: receipts,
+      }),
+    } as unknown as Db;
+    const check = TER_READINESS_CHECKS[3]!;
+    expect((await check(db)).status).toBe("missing");
+    expect(receipts).not.toHaveBeenCalled();
+    authority = supply;
+    expect((await check(db)).status).toBe("missing");
+    receipts.mockResolvedValue(1);
+    expect((await check(db)).status).toBe("missing");
+    receipts.mockResolvedValue(2);
+    expect((await check(db)).status).toBe("ok");
+    cash = -1;
+    expect((await check(db)).status).toBe("missing");
+    expect(receipts).toHaveBeenLastCalledWith({
+      _id: { $in: ["terena-background-tax:fixture:1", "terena-recurring-primary:fixture:1"] },
+      status: "applied",
+      "event.meta.billId": billId,
+    });
   });
 });

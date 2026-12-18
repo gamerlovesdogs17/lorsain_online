@@ -1,4 +1,5 @@
 import type { Db, Collection } from "mongodb";
+export { spendTerenaAppropriation } from "@/lib/countries/ter/fiscalSettlement";
 import { COUNTRY_CONFIGS } from "@/lib/constants/countriesTables";
 import { getFiscalCalendarConfig } from "@/lib/countrySystems/fiscalCalendar";
 import { getNationalBudgetId } from "@/lib/bonds/sovereign";
@@ -250,6 +251,11 @@ export async function enactSupplyBill(
     electionCycleTurns: cycle?.cycleTurns,
     baselineEconomicRate,
   });
+  if (plan.terenaCashPolicy) {
+    const { attachTerenaCashAuthority } =
+      await import("@/lib/countries/ter/fiscalAuthorityEnactment");
+    await attachTerenaCashAuthority(db, scope, billId, plan, state, prior);
+  }
   const write = await collection.updateOne(
     {
       _id: budget._id,

@@ -328,6 +328,7 @@ const omnibusSubsidyChangeSchema = z
   });
 
 export const supplyPlanSchema = z.strictObject({
+  terenaCashPolicy: z.literal("TER-DEV-FISCAL-1").optional(),
   packageId: z.enum(US_APPROPRIATIONS.map((bill) => bill.id)).optional(),
   periodStart: z.number().int().positive(),
   kind: z.enum(["annual", "continuation", "omnibus"]),

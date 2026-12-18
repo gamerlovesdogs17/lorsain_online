@@ -1,4 +1,5 @@
 import { TURNS_PER_YEAR } from "@/lib/constants/calendar";
+import { usesTerenaAnnualBudget } from "@/lib/countries/ter/rules/fiscalAuthority";
 import type { CountryConfig, CountryId } from "@/lib/constants/countries";
 import { COUNTRY_CONFIGS } from "@/lib/constants/countriesTables";
 import { isParliamentarySystem } from "@/lib/constants/countriesCore";
@@ -239,7 +240,11 @@ const GOVERNING_CYCLE_ANCHOR_BY_COUNTRY: Partial<Record<CountryId, keyof CycleAn
 };
 
 export function usesNationalOmnibus(scope: { countryId: string; stateId?: string }): boolean {
-  return !scope.stateId && Object.hasOwn(COUNTRY_CONFIGS, scope.countryId.toUpperCase());
+  return (
+    !scope.stateId &&
+    !usesTerenaAnnualBudget(scope) &&
+    Object.hasOwn(COUNTRY_CONFIGS, scope.countryId.toUpperCase())
+  );
 }
 
 export function nationalBudgetDurationYears(config: CountryConfig): number {

@@ -72,7 +72,7 @@ const REFERENCE: CollectionEntry[] = [
     category: "reference",
     seededBy: "seedParties",
     notes:
-      "Default-party rows are reference. Rows tied to player-created parties are runtime. Seeded for US/UK/JP/DE/BR/IE/CN via seedParties; the Cold-War one-party states have their own seeders — seedRuStatePartyOrg (CPSU), seedDdStatePartyOrg (National Front), seedCnStatePartyOrg (advisory parties), and seedEasternBlocStatePartyOrg (the six satellites' ruling parties plus the republican parties of UKR/BLR/BAL).",
+      "Default-party rows are reference. Rows tied to player-created parties are runtime. Seeded for US/UK/JP/DE/BR/IE/CN via seedParties; the Cold-War one-party states have their own seeders — seedRuStatePartyOrg (CPSU), seedDdStatePartyOrg (National Front), seedCnStatePartyOrg (advisory parties), and seedEasternBlocStatePartyOrg (the six satellites' ruling parties plus the republican parties of UKR/BLR/BAL). TER uses seedTerenaRegionalOrganizations with insert-only played-state replay.",
   },
   {
     name: "macroMetrics",
@@ -146,7 +146,7 @@ const REFERENCE: CollectionEntry[] = [
     category: "reference",
     seededBy: "seedBudgets",
     notes:
-      "Reset with world budgets, including optional independently settled all-household resource controls. Historical source imports never create these cash-flow receipts. The unshipped Terena draft also inserts its native opening budget through seedTER; replay preserves existing balances.",
+      "Reset with world budgets, including optional independently settled all-household resource controls. Historical source imports never create these cash-flow receipts. The unshipped Terena draft also inserts its native opening budget through seedTER; replay preserves existing balances and enacted legislativeSupply cash authority/consumption. The unshipped 2028 bootstrap accepts fresh isolated targets rather than resetting checkpoints.",
   },
   {
     name: "stateBudgets",
@@ -328,7 +328,7 @@ const REFERENCE: CollectionEntry[] = [
     category: "reference",
     seededBy: "seedRegistrationLanes",
     notes:
-      "Idempotent upsert from bootstrap's seedRegistrationLanes; per-turn registration drift mutates it like stateMetrics.",
+      "Bootstrap seedRegistrationLanes owns ordinary countries; seedTerenaRegionalOrganizations owns canonical TER projections with insert-only played-state replay. Per-turn registration drift mutates the pools.",
   },
 ];
 

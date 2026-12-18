@@ -33,6 +33,7 @@ import {
   runNppPhaseWithHourlyFallback,
 } from "@/lib/turn/subhour/nppSubhourTick";
 import { processTreasuryTurn } from "@/lib/turn/treasuryTurn";
+import { processTerenaFiscalReceipts } from "@/lib/countries/ter/collectBackgroundTax";
 import { processDepartmentProgramSettlement } from "@/lib/turn/departmentProgramSettlement";
 import { processCommodityPriceTurn } from "@/lib/turn/commodityPriceTurn";
 import { processMacroCountryTurn } from "@/lib/world/macro";
@@ -295,7 +296,14 @@ export function getResourceAndFinanceStartPhases(
         );
         const startFinance = () =>
           waitForResourceWork([
-            runtime.runPhase("treasuryTurn", () => processTreasuryTurn(newTurn)),
+            runtime.runPhase("treasuryTurn", async () => {
+              try {
+                await processTerenaFiscalReceipts(context.db, newTurn, context.gameState);
+              } catch (error) {
+                throw new TurnMustStopError("terenaFiscalReceipts", error);
+              }
+              return processTreasuryTurn(newTurn);
+            }),
             runtime.runPhase("departmentProgramSettlement", () =>
               processDepartmentProgramSettlement(context.db, newTurn, context.gameState)
             ),

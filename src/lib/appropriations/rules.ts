@@ -1,4 +1,5 @@
 import { TURNS_PER_YEAR } from "@/lib/constants/calendar";
+import type { TerenaCashLaw } from "@/lib/countries/ter/rules/fiscalAuthority";
 import {
   MAX_OMNIBUS_YEARS,
   MAX_SUPPLY_PERCENT,
@@ -58,6 +59,7 @@ export interface SupplyLine {
 }
 
 export interface SupplyPlan {
+  terenaCashPolicy?: "TER-DEV-FISCAL-1";
   packageId?: USAppropriationId;
   periodStart: number;
   kind: "annual" | "continuation" | "omnibus";
@@ -79,6 +81,10 @@ export interface SupplyGrant extends SupplyPlan {
 }
 
 export interface SupplyState {
+  terenaCashLaws?: TerenaCashLaw[];
+  cashRevenueByTurn?: Record<string, number>;
+  cashSpentByPeriod?: Record<string, Record<string, number>>;
+  cashSpentByTurn?: Record<string, Record<string, number>>;
   revision: number;
   grants: SupplyGrant[];
   presidentialAnchorTurn?: number;
@@ -568,6 +574,10 @@ export function grantSupply(
   return {
     revision: (state?.revision ?? 0) + 1,
     grants: [...history, ...retained, ...grants],
+    ...(state?.terenaCashLaws ? { terenaCashLaws: state.terenaCashLaws } : {}),
+    ...(state?.cashSpentByPeriod ? { cashSpentByPeriod: state.cashSpentByPeriod } : {}),
+    ...(state?.cashSpentByTurn ? { cashSpentByTurn: state.cashSpentByTurn } : {}),
+    ...(state?.cashRevenueByTurn ? { cashRevenueByTurn: state.cashRevenueByTurn } : {}),
     ...(presidentialAnchorTurn !== undefined ? { presidentialAnchorTurn } : {}),
     ...(electionCycleTurns !== undefined ? { electionCycleTurns } : {}),
     ...(state?.drafterDelegation ? { drafterDelegation: state.drafterDelegation } : {}),

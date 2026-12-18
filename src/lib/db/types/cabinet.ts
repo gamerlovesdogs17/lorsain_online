@@ -14,6 +14,7 @@ export type CabinetNominationStatus =
 export type CabinetNominationRejectionReason = "senate_vote" | "incompatible_bank_office";
 
 export interface CabinetMember extends IterationStampFields {
+  fiscalAuthorityRevision?: number;
   _id: ObjectId;
   impeachmentFilingRevision?: number;
   countryId: CountryId;

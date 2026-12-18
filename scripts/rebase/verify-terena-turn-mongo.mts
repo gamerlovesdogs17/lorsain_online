@@ -9,12 +9,18 @@ async function main() {
   const [arg, ...extra] = process.argv.slice(2);
   const database = arg?.replace(/^--database=/, "");
   const resume = extra.includes("--resume");
+  const institutionalLiquidity = extra.includes("--institutional-liquidity");
   const throughTurn = Number(
     extra.find((value) => value.startsWith("--through-turn="))?.split("=")[1] ?? 2
   );
   if (
     !arg?.startsWith("--database=") ||
-    extra.some((value) => value !== "--resume" && !value.startsWith("--through-turn=")) ||
+    extra.some(
+      (value) =>
+        value !== "--resume" &&
+        value !== "--institutional-liquidity" &&
+        !value.startsWith("--through-turn=")
+    ) ||
     !Number.isSafeInteger(throughTurn) ||
     throughTurn < 2 ||
     throughTurn > 13 ||
@@ -50,7 +56,12 @@ async function main() {
   };
   const client = new MongoClient(localMongoTarget(database), { serverSelectionTimeoutMS: 5000 });
   const phases: string[] = [];
-  const report: Record<string, unknown> = { database, completeTurnAccepted: false };
+  const report: Record<string, unknown> = {
+    database,
+    sourceRevision: execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim(),
+    completeTurnAccepted: false,
+    institutionalLiquidity,
+  };
   const acceptedTurns: unknown[] = [];
   report.acceptedTurns = acceptedTurns;
   const reportPath = `.cache/${database}-${resume ? `through-${throughTurn}` : "report"}.json`;
@@ -75,9 +86,11 @@ async function main() {
     const originals = await Promise.all([
       checkpoint("lorsain-2-dev-terena-opening-20261216-b1"),
       checkpoint("lorsain-2-vacant-rc-20261214"),
+      checkpoint("lorsain-2-dev-terena-processing-20261217-a9"),
     ]);
     assert.equal(originals[0]?.currentTurn, 1);
     assert.equal(originals[1]?.currentTurn, 15);
+    assert.equal(originals[2]?.currentTurn, 13);
     assert(originals.every((row) => row?.isActive === false));
     const { bootstrapGameWorld } = await import("../../src/lib/admin/bootstrapGameWorld");
     const { gameStateCollection } = await import("../../src/lib/db/repositories/gameState");
@@ -85,6 +98,7 @@ async function main() {
     const { terenaOpeningProcessingRefusal } =
       await import("../../src/lib/countries/ter/processingQualification");
     const { getTurnPhaseRegistry } = await import("../../src/simulation/phases/turnPhaseRegistry");
+    const { roundTripReport } = await import("../../src/lib/observability/mongoRoundTrips");
     const { terenaCivilDateAtTurn } =
       await import("../../src/lib/countries/ter/rules/presidentialElection");
     const { startTurnSystem, stopTurnSystem, processTurn } =
@@ -102,6 +116,14 @@ async function main() {
           if (!message.includes("✓")) console.log(message);
         },
       });
+      if (institutionalLiquidity) {
+        const { seedTerenaInstitutionalLiquidity } =
+          await import("../../src/lib/admin/bootstrapGameWorld");
+        report.institutionalOpeningAllocation = await seedTerenaInstitutionalLiquidity(
+          db,
+          database
+        );
+      }
       assert.match(
         (await terenaOpeningProcessingRefusal(
           db,
@@ -244,6 +266,7 @@ async function main() {
       const afterOriginals = await Promise.all([
         checkpoint("lorsain-2-dev-terena-opening-20261216-b1"),
         checkpoint("lorsain-2-vacant-rc-20261214"),
+        checkpoint("lorsain-2-dev-terena-processing-20261217-a9"),
       ]);
       assert.deepEqual(afterOriginals, originals, "Comparison checkpoints must remain unchanged");
       assert.equal(result.success, true, result.message);
@@ -267,6 +290,9 @@ async function main() {
       assert.deepEqual(deniedExternalRequests, []);
       acceptedTurns.push({
         turn: after.currentTurn,
+        measuredPhases: roundTripReport(1000).filter((row) =>
+          ["treasuryTurn", "corporationTurn", "partyOrgTurn"].includes(row.phase)
+        ),
         durationMs: report.durationMs,
         health: result.health,
         deferred: deferredTurnWorkOutcome(),

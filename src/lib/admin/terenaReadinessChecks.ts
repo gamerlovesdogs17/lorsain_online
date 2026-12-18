@@ -5,6 +5,9 @@ import { electedOfficialsCollection } from "@/lib/db/repositories/electedOfficia
 import { bondsCollection } from "@/lib/db/repositories/bonds";
 import { gameStateCollection } from "@/lib/db/repositories/gameState";
 import { sovereignClaimCashShortfall } from "@/lib/budget/rules/treasuryCashBridge";
+import { federalBudgetCollection } from "@/lib/db/repositories/federalBudget";
+import { bankMoneyMovesCollection } from "@/lib/db/repositories/bankMoneyMoves";
+import { activeSupplyGrant } from "@/lib/appropriations/rules";
 
 export const TER_READINESS_CHECKS: NonNullable<CountryReadinessExpectations["extras"]> = [
   async (db) => {
@@ -82,6 +85,53 @@ export const TER_READINESS_CHECKS: NonNullable<CountryReadinessExpectations["ext
       detail: due.length
         ? `${due.length} unsettled due instrument(s); ${unfundedLocal} TRN unfunded frozen claims; an unfrozen claim still requires resolution`
         : "No unsettled due sovereign instruments; this does not forecast future liquidity",
+    };
+  },
+  async (db) => {
+    const [state, budget] = await Promise.all([
+      gameStateCollection(db).findOne(
+        { _id: "current" },
+        { projection: { currentTurn: 1, worldEpochId: 1 } }
+      ),
+      federalBudgetCollection(db).findOne(
+        { _id: "TER", countryId: "TER" },
+        { projection: { legislativeSupply: 1, treasuryCashLocal: 1 } }
+      ),
+    ]);
+    const grant = state
+      ? activeSupplyGrant(budget?.legislativeSupply, state.currentTurn)
+      : undefined;
+    const law = budget?.legislativeSupply?.terenaCashLaws?.find(
+      (row) => row.billId === grant?.billId
+    );
+    if (
+      !state?.worldEpochId ||
+      !law ||
+      law.policy !== "TER-DEV-FISCAL-1" ||
+      state.currentTurn < law.effectiveTurn ||
+      state.currentTurn > law.through
+    )
+      return {
+        name: "RecurringFiscalCash",
+        status: "missing",
+        detail:
+          "No effective enacted cash authority; opening budget supply does not establish recurring fiscal settlement",
+      };
+    const count = await bankMoneyMovesCollection<{ _id: string }>(db).countDocuments({
+      _id: {
+        $in: [
+          `terena-background-tax:${state.worldEpochId}:${state.currentTurn}`,
+          `terena-recurring-primary:${state.worldEpochId}:${state.currentTurn}`,
+        ],
+      },
+      status: "applied",
+      "event.meta.billId": law.billId,
+    });
+    return {
+      name: "RecurringFiscalCash",
+      status: count === 2 && (budget?.treasuryCashLocal ?? -1) >= 0 ? "ok" : "missing",
+      count,
+      detail: `${count}/2 current-turn revenue and primary-spending receipts; accounting qualification does not forecast future solvency`,
     };
   },
 ];
