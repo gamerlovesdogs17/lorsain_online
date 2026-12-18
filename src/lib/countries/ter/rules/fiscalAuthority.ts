@@ -48,6 +48,23 @@ export interface TerenaCashLaw {
   lines: readonly { programId: string; percent: number }[];
 }
 
+/** A new cash regime cannot retroactively replace a market already funded this turn. */
+export function terenaCashActivationTurn(
+  grantEffectiveTurn: number,
+  processingTargetTurn?: number
+) {
+  if (
+    !Number.isSafeInteger(grantEffectiveTurn) ||
+    grantEffectiveTurn < 1 ||
+    (processingTargetTurn !== undefined &&
+      (!Number.isSafeInteger(processingTargetTurn) || processingTargetTurn < 1))
+  )
+    throw new Error("Invalid fiscal activation clock");
+  return processingTargetTurn === undefined
+    ? grantEffectiveTurn
+    : Math.max(grantEffectiveTurn, processingTargetTurn + 1);
+}
+
 export function terenaCashPlanProblem(plan: {
   kind: string;
   lines: readonly { programId: string; percent: number }[];

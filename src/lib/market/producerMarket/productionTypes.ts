@@ -188,6 +188,8 @@ export type ProducerEconomyResult = {
     stateId?: string;
     requestedUnits: number;
     deliveredUnits: number;
+    /** Actual cleared public procurement cost, in anchor currency per turn. */
+    spentAnchor?: number;
     /**
      * Measurement only: the part of `requestedUnits` placed as household
      * spillover after a first choice sold out. Absent when none.

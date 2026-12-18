@@ -34,6 +34,9 @@ import type { Bill, StateBill, ElectedOfficial } from "@/lib/db/types";
 import { caretakerBlocksBill } from "@/lib/elections/rules/caretaker";
 import { hasPartyNppSeats } from "@/lib/legislature/rules/partyNppProposal";
 import { NPP_BILL_VOTING_DURATION_HOURS } from "@/lib/nppAutonomy/constants";
+import { usesTerenaSpeakerAgenda } from "@/lib/countries/ter/rules/legislativeAgenda";
+import { assertTerenaDevelopmentFiscalTarget } from "@/lib/countries/ter/developmentFiscalTarget";
+import { terenaCashFilingProblem } from "@/lib/countries/ter/rules/fiscalAuthority";
 
 export interface BaselineBillTarget {
   countryId: CountryId;
@@ -45,6 +48,7 @@ export interface BaselineBillTarget {
   packageId?: USAppropriationId;
   omnibus?: boolean;
   durationYears?: number;
+  terenaCashPolicy?: "TER-DEV-FISCAL-1";
 }
 
 function seatKey(countryId: CountryId, office: string, state?: string) {
@@ -89,6 +93,17 @@ export async function tableBaselineBills(
       ? proposed.filter((t) => t !== northernIreland)
       : proposed;
   if (!targets.length) return 0;
+  for (const target of targets) {
+    if (!target.terenaCashPolicy) continue;
+    assertTerenaDevelopmentFiscalTarget(db);
+    const problem = terenaCashFilingProblem(target, {
+      kind: target.omnibus ? "omnibus" : "annual",
+      lines: [],
+      terenaCashPolicy: target.terenaCashPolicy,
+    });
+    if (problem || preset !== "2028-default")
+      throw new Error(problem ?? "Cash proposals require the qualified development preset");
+  }
   const constituencies = new Map(
     targets.map((t) => [seatKey(t.countryId, t.officeType, t.stateId), t])
   );
@@ -267,6 +282,7 @@ export async function tableBaselineBills(
           periodStart,
           lines: [],
           ...(packageId && { packageId }),
+          ...(target.terenaCashPolicy ? { terenaCashPolicy: target.terenaCashPolicy } : {}),
         };
     const projectedStatement = projectSupplyStatement(statement, supplyPlan);
     // The identity must survive turn retries, changes of sponsor and a veto.
@@ -276,6 +292,7 @@ export async function tableBaselineBills(
       stateId ?? null,
       periodStart,
       ...(omnibus ? ["omnibus"] : packageId ? [packageId] : []),
+      ...(target.terenaCashPolicy ? [target.terenaCashPolicy] : []),
     ]);
     const _id = new ObjectId(createHash("sha256").update(identity).digest("hex").slice(0, 24));
     const common = {
@@ -330,7 +347,8 @@ export async function tableBaselineBills(
         currentChamber: chamber,
         sponsorId: actor._id,
         ...(!omnibus ? { nppSponsored: true } : {}),
-        ...(isUsFloorLeadershipCountry(countryId) && !omnibus
+        ...((isUsFloorLeadershipCountry(countryId) || usesTerenaSpeakerAgenda(countryId)) &&
+        !omnibus
           ? { status: "proposed", floorLeadershipGate: true }
           : { status: "active", ...voting }),
       };

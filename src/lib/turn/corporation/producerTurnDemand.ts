@@ -1,4 +1,5 @@
 import { buildElectricityNetwork } from "@/lib/electricityNetwork/rules/network";
+import { loadTerenaAuthorizedCategories } from "@/lib/countries/ter/loadAuthorizedCategories";
 /** Funded-market demand construction shared by the producer shadow and the live funded market. */
 import {
   markPublicFairShare,
@@ -689,6 +690,12 @@ export async function buildProducerTurnDemand(
     ...input.demandScaleRampContext,
   });
   const effectivePublicPlantShareByCountry = new Map<string, number>();
+  const authorizedCategories = await loadTerenaAuthorizedCategories(
+    db,
+    lookups.preset,
+    input.turn,
+    lookups.federalBudgets
+  );
   const baseFunding = publicBuyerFunding(
     lookups.federalBudgets.map((b) => {
       const countryId = String(b.countryId);
@@ -702,7 +709,9 @@ export async function buildProducerTurnDemand(
       );
       effectivePublicPlantShareByCountry.set(countryId, plantShare);
       const byCategory = Object.fromEntries(
-        Object.entries(b.spending?.byCategory ?? {}).map(([k, v]) => [k, (v as number) / rate])
+        Object.entries(authorizedCategories.get(countryId) ?? b.spending?.byCategory ?? {}).map(
+          ([k, v]) => [k, (v as number) / rate]
+        )
       );
       return {
         countryId,
@@ -772,7 +781,9 @@ export async function buildProducerTurnDemand(
     return {
       countryId: String(b.countryId),
       byCategory: Object.fromEntries(
-        Object.entries(b.spending?.byCategory ?? {}).map(([k, v]) => [k, (v as number) / rate])
+        Object.entries(
+          authorizedCategories.get(String(b.countryId)) ?? b.spending?.byCategory ?? {}
+        ).map(([k, v]) => [k, (v as number) / rate])
       ),
     };
   });

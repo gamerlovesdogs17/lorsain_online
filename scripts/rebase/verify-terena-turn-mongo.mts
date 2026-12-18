@@ -10,6 +10,7 @@ async function main() {
   const database = arg?.replace(/^--database=/, "");
   const resume = extra.includes("--resume");
   const institutionalLiquidity = extra.includes("--institutional-liquidity");
+  const fiscalContinuation = extra.includes("--fiscal-continuation");
   const throughTurn = Number(
     extra.find((value) => value.startsWith("--through-turn="))?.split("=")[1] ?? 2
   );
@@ -19,13 +20,16 @@ async function main() {
       (value) =>
         value !== "--resume" &&
         value !== "--institutional-liquidity" &&
+        value !== "--fiscal-continuation" &&
         !value.startsWith("--through-turn=")
     ) ||
     !Number.isSafeInteger(throughTurn) ||
     throughTurn < 2 ||
-    throughTurn > 13 ||
+    throughTurn > (fiscalContinuation && institutionalLiquidity ? 29 : 13) ||
+    (fiscalContinuation && !institutionalLiquidity) ||
     !database ||
     database === "lorsain-2-dev-terena-processing-20261217-a9" ||
+    database === "lorsain-2-dev-terena-processing-20261217-funded-c2" ||
     !/^lorsain-2-dev-terena-processing-[a-z0-9-]+$/.test(database)
   )
     throw new Error("Supply a fresh --database=lorsain-2-dev-terena-processing-<id>");
@@ -62,6 +66,7 @@ async function main() {
     sourceRevision: execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim(),
     completeTurnAccepted: false,
     institutionalLiquidityRequested: institutionalLiquidity,
+    fiscalContinuationRequested: fiscalContinuation,
   };
   const acceptedTurns: unknown[] = [];
   report.acceptedTurns = acceptedTurns;
@@ -88,10 +93,12 @@ async function main() {
       checkpoint("lorsain-2-dev-terena-opening-20261216-b1"),
       checkpoint("lorsain-2-vacant-rc-20261214"),
       checkpoint("lorsain-2-dev-terena-processing-20261217-a9"),
+      checkpoint("lorsain-2-dev-terena-processing-20261217-funded-c2"),
     ]);
     assert.equal(originals[0]?.currentTurn, 1);
     assert.equal(originals[1]?.currentTurn, 15);
     assert.equal(originals[2]?.currentTurn, 13);
+    assert.equal(originals[3]?.currentTurn, 13);
     assert(originals.every((row) => row?.isActive === false));
     const { bootstrapGameWorld } = await import("../../src/lib/admin/bootstrapGameWorld");
     const { gameStateCollection } = await import("../../src/lib/db/repositories/gameState");
@@ -167,6 +174,37 @@ async function main() {
           { $set: { integrityCheckCadenceTurns: 1 } },
           { upsert: true }
         );
+    }
+    if (!resume && fiscalContinuation) {
+      const { tableBaselineBills } = await import("../../src/lib/appropriations/baselineBills");
+      const { scheduleTerenaNpcBusiness } =
+        await import("../../src/lib/countries/ter/legislature/scheduling");
+      assert.equal(
+        await tableBaselineBills(
+          db,
+          [
+            {
+              countryId: "TER",
+              chamber: "terAssembly",
+              officeType: "terAssembly",
+              periodStart: 1,
+              terenaCashPolicy: "TER-DEV-FISCAL-1",
+            },
+          ],
+          1,
+          "2028-default"
+        ),
+        1
+      );
+      const proposed = await db
+        .collection("bills")
+        .findOne({ "supplyPlan.terenaCashPolicy": "TER-DEV-FISCAL-1" });
+      assert.equal(proposed?.status, "proposed");
+      assert.deepEqual(proposed?.votes, {});
+      report.fiscalProposal = proposed;
+      await scheduleTerenaNpcBusiness(db, new Date(), 1);
+      const scheduled = await db.collection("bills").findOne({ _id: proposed!._id });
+      assert.equal(scheduled?.votingEndsOnTurn, 25);
     }
     const before = await gameStateCollection(db).findOne({ _id: "current" });
     assert(before);
@@ -268,6 +306,7 @@ async function main() {
         checkpoint("lorsain-2-dev-terena-opening-20261216-b1"),
         checkpoint("lorsain-2-vacant-rc-20261214"),
         checkpoint("lorsain-2-dev-terena-processing-20261217-a9"),
+        checkpoint("lorsain-2-dev-terena-processing-20261217-funded-c2"),
       ]);
       assert.deepEqual(afterOriginals, originals, "Comparison checkpoints must remain unchanged");
       assert.equal(result.success, true, result.message);
@@ -289,6 +328,39 @@ async function main() {
       assert.equal(deferredTurnWorkOutcome().failed, deferredBefore.failed);
       assert.notEqual(globalThis._ahdPostTurnScansRunning, true);
       assert.deepEqual(deniedExternalRequests, []);
+      if (fiscalContinuation) {
+        const bill = await db
+          .collection("bills")
+          .findOne({ "supplyPlan.terenaCashPolicy": "TER-DEV-FISCAL-1" });
+        assert(bill, "The actual approved proposal must persist");
+        if (bill.status === "enrolled") {
+          assert.ok(Object.keys(bill.votes ?? {}).length > 0, "Native NPC ballots are required");
+          assert.ok(bill.votesFor > bill.votesAgainst, "The real native floor result must pass");
+          const president = await db
+            .collection("electedOfficials")
+            .findOne({ countryId: "TER", officeType: "president" });
+          assert(president?.nppId);
+          const { executePresidentialBillAction } =
+            await import("../../src/lib/presidentialBillAction");
+          const assent = await executePresidentialBillAction(
+            db,
+            bill._id,
+            president.nppId,
+            "sign",
+            undefined,
+            "npp"
+          );
+          assert.equal(assent.success, true, assent.error ?? "Native assent failed");
+          report.approvedPolicyNativeAssent = {
+            turn: after.currentTurn,
+            billId: bill._id,
+            outcome: assent,
+            actorKind: "npp",
+            authority: "stakeholder-approved isolated policy after actual Assembly passage",
+          };
+        }
+        report.fiscalBill = await db.collection("bills").findOne({ _id: bill._id });
+      }
       acceptedTurns.push({
         turn: after.currentTurn,
         measuredPhases: roundTripReport(1000).filter((row) =>

@@ -33,8 +33,54 @@ const opening: OpeningProcessingFacts = {
 };
 
 describe("bounded native opening host", () => {
+  it("extends only the funded reviewed fiscal lifecycle and stops before autumn", () => {
+    const continuationFacts = {
+      openingAllocation: 369_900_000_000,
+      allocationApplied: true,
+      treasuryCash: 50_000_000_000,
+      backgroundCash: 3_236_100_000_000,
+      dealerCash: 369_900_000_000,
+      overdueInstruments: 0,
+      regionalOrganizations: 126,
+      approvedNativeBill: true,
+      priorCashRequired: false,
+      priorCashReceipts: 0,
+    };
+    const current = {
+      ...opening,
+      fiscalContinuation: continuationFacts,
+      turn: 25,
+      expectedTurn: 25,
+    };
+    expect(openingProcessingGaps(current)).toEqual([]);
+    expect(
+      openingProcessingGaps({ ...current, turn: 29, expectedTurn: 29 }).length
+    ).toBeGreaterThan(0);
+    expect(
+      openingProcessingGaps({
+        ...current,
+        fiscalContinuation: { ...continuationFacts, overdueInstruments: 1 },
+      }).length
+    ).toBeGreaterThan(0);
+    expect(openingProcessingGaps({ ...current, autonomyOff: false }).length).toBeGreaterThan(0);
+    expect(
+      openingProcessingGaps({ ...current, pendingInstitutionalWork: 1 }).length
+    ).toBeGreaterThan(0);
+  });
   it("requires all concrete opening contracts while keeping optional autonomy closed", () => {
     expect(openingProcessingGaps(opening)).toEqual([]);
+    expect(
+      openingProcessingGaps({ ...opening, openingSupply: false, enactedCashSupply: true })
+    ).toEqual([]);
+    expect(
+      openingProcessingGaps({
+        ...opening,
+        openingSupply: false,
+        enactedCashSupply: true,
+        turn: 13,
+        expectedTurn: 13,
+      })
+    ).not.toEqual([]);
     expect(openingProcessingGaps({ ...opening, expectedTurn: 12, turn: 12 })).toEqual([]);
     expect(
       openingProcessingGaps({ ...opening, expectedTurn: 2, turn: 2, population: 72_008_565 })

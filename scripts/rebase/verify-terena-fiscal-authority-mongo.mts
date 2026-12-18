@@ -309,10 +309,10 @@ async function main() {
       .findOne({ _id: wallet } as never);
     await assert.rejects(
       withSessionDb(db, async (tx) => {
-        // Only a rolled-back financial fixture clock; no complete world turn is claimed.
+        // Future supply is enacted before its first funded turn.
         await tx
           .collection("gameState")
-          .updateOne({ _id: "current" } as never, { $set: { currentTurn: 40 } });
+          .updateOne({ _id: "current" } as never, { $set: { currentTurn: 39 } });
         await enactFixture(
           "Synthetic essential continuing-supply instrument",
           [],
@@ -325,6 +325,10 @@ async function main() {
         assert.equal(law.originalBillId, amendment);
         assert.equal(law.periodStart, 1);
         assert.equal(law.through, 43);
+        assert.equal(law.effectiveTurn, 40);
+        await tx
+          .collection("gameState")
+          .updateOne({ _id: "current" } as never, { $set: { currentTurn: 40 } });
         const request = {
           ...base,
           turn: 40,

@@ -11,6 +11,29 @@ import {
 } from "./plan";
 
 describe("collectSeedIndexPlan (#2699)", () => {
+  it("prepares native party budget identity and seat lookup indexes before transactional seed writes", async () => {
+    const plan = await collectSeedIndexPlan();
+    expect(
+      plan.find((entry) => entry.collection === "partyBudget" && entry.options.unique === true)
+    ).toMatchObject({
+      key: { countryId: 1, partyId: 1, scope: 1, stateId: 1 },
+      options: { unique: true },
+    });
+    expect(
+      plan.some(
+        (entry) =>
+          entry.collection === "partyBudget" &&
+          JSON.stringify(entry.key) === JSON.stringify({ partyId: 1, scope: 1, stateId: 1 })
+      )
+    ).toBe(true);
+    expect(
+      plan.some(
+        (entry) =>
+          entry.collection === "seats" &&
+          JSON.stringify(entry.key) === JSON.stringify({ countryId: 1, electionType: 1 })
+      )
+    ).toBe(true);
+  });
   it("keeps the existing achievement slug guard and allows rival union lookups", async () => {
     const plan = await collectSeedIndexPlan();
     expect(

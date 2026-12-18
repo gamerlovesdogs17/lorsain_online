@@ -60,6 +60,7 @@ export function productionOrderOutcomes(
         ...where,
         requestedUnits,
         deliveredUnits: o.deliveredUnits,
+        ...(o.id.startsWith("public:") ? { spentAnchor: o.cost } : {}),
         ...(spilled > 0 ? { spilloverRequestedUnits: spilled, spilloverOrderId: o.id } : {}),
       },
     ];

@@ -1,4 +1,5 @@
 import { logger } from "@/lib/observability/logger";
+import { prepareTerenaMarketFiscalFunding } from "@/lib/countries/ter/prepareMarketFiscalFunding";
 import { recordPhaseSubstep } from "@/lib/observability/phaseSubsteps";
 import { ObjectId, type Db } from "mongodb";
 import { recoverFloatPayoutMoves } from "./fundingRetryReconcile";
@@ -556,6 +557,20 @@ async function prepareRunFundedProducerTurn(
       localPerAnchor: rate,
     };
   });
+  const fiscalFundedCountry = await prepareTerenaMarketFiscalFunding(db, {
+    preset: lookups.preset,
+    worldEpoch,
+    turn,
+    publicCarryShare: carryShare,
+    legacyFiscalScaleStage: input.env.fiscalScaleStage ?? 0,
+    funding: demand.funding,
+    publicFundingRows,
+    householdTransfers: demand.householdTransfers,
+    walletScopes: scopeById,
+  });
+  const legacyPublicFundingRows = publicFundingRows.filter(
+    (row) => row.countryId !== fiscalFundedCountry
+  );
   // Fiscal scale stage 2: the Treasury pays for public purchases from its real
   // cash, at most book primary spending times the country's scale, instead of
   // the outlay being minted. Unspent funding returns to it at close.
@@ -569,7 +584,7 @@ async function prepareRunFundedProducerTurn(
           treasuryPublicFundingMoves(
             worldEpoch,
             turn,
-            publicFundingRows.flatMap((row) => {
+            legacyPublicFundingRows.flatMap((row) => {
               const budget = treasuryFunded.get(row.countryId);
               if (!budget) return [];
               return [
@@ -592,7 +607,7 @@ async function prepareRunFundedProducerTurn(
           batchProducerMoves(
             worldEpoch,
             turn,
-            publicFundingMoves(worldEpoch, turn, publicFundingRows)
+            publicFundingMoves(worldEpoch, turn, legacyPublicFundingRows)
           )
         );
   const { statePublicFunded, moves: statePublicMoves } = planStatePublicFundingMoves({
@@ -668,7 +683,13 @@ async function prepareRunFundedProducerTurn(
   const transfers = batchProducerMoves(
     worldEpoch,
     turn,
-    householdTransferMoves(worldEpoch, turn, demand.householdTransfers.map(walletAmount))
+    householdTransferMoves(
+      worldEpoch,
+      turn,
+      demand.householdTransfers
+        .filter((row) => scopeById.get(row.walletId)?.countryId !== fiscalFundedCountry)
+        .map(walletAmount)
+    )
   );
   const newIncomeMoves = newHouseholdIncomeMoves(
     worldEpoch,
@@ -1231,6 +1252,7 @@ async function prepareRunFundedProducerTurn(
     tariffScopes,
     traders,
     treasuryFunded,
+    ...(fiscalFundedCountry ? { fiscalFundedCountry } : {}),
     turn,
     validRevenueShare,
     worldEpoch,

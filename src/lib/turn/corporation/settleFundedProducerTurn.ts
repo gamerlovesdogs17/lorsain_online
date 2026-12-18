@@ -1,4 +1,5 @@
 import { setImmediate } from "node:timers/promises";
+import { closeTerenaMarketFiscalFunding } from "@/lib/countries/ter/closeMarketFiscalFunding";
 import { regionalGovernmentPurchases } from "@/lib/market/producerMarket/regionalGovernmentPurchases";
 import { logger } from "@/lib/observability/logger";
 import {
@@ -415,6 +416,7 @@ export type FundedPublicationContext = Pick<
   | "countryCurrency"
   | "rateOf"
   | "treasuryFunded"
+  | "fiscalFundedCountry"
   | "budgetIdByCountry"
   | "apply"
   | "input"
@@ -1043,6 +1045,7 @@ async function completeFundedPublication(
     const treasuryReturnRows = [];
     const unfundedReturnRows = [];
     for (const row of publicReturnRows) {
+      if (row.countryId === context.fiscalFundedCountry) continue;
       const budget = treasuryFunded?.get(row.countryId);
       if (budget) treasuryReturnRows.push({ ...row, budgetId: budget.budgetId });
       else unfundedReturnRows.push(row);
@@ -1122,6 +1125,18 @@ async function completeFundedPublication(
         );
     };
     const returns = Promise.allSettled([
+      context.fiscalFundedCountry
+        ? closeTerenaMarketFiscalFunding(context.db, {
+            countryId: context.fiscalFundedCountry,
+            worldEpoch: context.worldEpoch,
+            turn: context.turn,
+            publicWalletId: context.publicWallet(context.fiscalFundedCountry),
+            localPerAnchor: context.rateOf(
+              context.countryCurrency.get(context.fiscalFundedCountry)
+            ),
+            outcomes: settled.result.orderOutcomes ?? [],
+          })
+        : undefined,
       ...walletReturns.map(async (moves) => (0, context.apply)(moves)),
       returnStatePublicWallets(),
     ]);

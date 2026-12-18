@@ -2,7 +2,7 @@
  * Terena opening-host admission checks persisted native dependencies before a turn.
  * It authorizes neither ordinary players, autonomous institutions nor shipping.
  */
-import type { Db } from "mongodb";
+import { ObjectId, type Db } from "mongodb";
 import type { GameState } from "@/lib/db/types/gameState";
 import { loadCountryTiers } from "@/lib/country/countryTier";
 import { statesCollection } from "@/lib/db/repositories/states";
@@ -20,9 +20,12 @@ import { billsCollection } from "@/lib/db/repositories/bills";
 import { gameConfigCollection } from "@/lib/db/repositories/gameConfig";
 import { systemSettingsCollection } from "@/lib/db/repositories/systemSettings";
 import { gameHealthSnapshotsCollection } from "@/lib/db/repositories/gameHealthSnapshots";
-import { supplyStatus } from "@/lib/appropriations/rules";
+import { activeSupplyGrant, supplyStatus } from "@/lib/appropriations/rules";
+import { terenaCashLawProblem } from "./rules/fiscalAuthority";
 import { COUNTRY_CONFIGS } from "@/lib/constants/countries";
 import { openingProcessingGaps } from "./rules/openingProcessing";
+import { isTerenaOpeningFiscalProposal } from "./rules/fiscalContinuation";
+import { loadTerenaFiscalContinuation } from "./loadFiscalContinuation";
 
 export async function terenaOpeningProcessingRefusal(
   db: Db,
@@ -75,9 +78,26 @@ export async function terenaOpeningProcessingRefusal(
     getEnergyPlantsCollection(db).countDocuments({ countryId: "TER" }),
     getInfraProjectsCollection(db).countDocuments({ countryId: "TER", status: "operational" }),
     electionsCollection(db).countDocuments({ status: { $in: ["active", "upcoming"] } }),
-    billsCollection(db).countDocuments({
-      status: { $nin: ["signed", "failed", "withdrawn", "vetoed"] },
-    }),
+    billsCollection(db)
+      .find(
+        {
+          status: { $nin: ["failed", "withdrawn", "vetoed"] },
+        },
+        {
+          projection: {
+            countryId: 1,
+            category: 1,
+            originChamber: 1,
+            currentChamber: 1,
+            supplyPlan: 1,
+            provisions: 1,
+            status: 1,
+            sponsorId: 1,
+            sponsorNppId: 1,
+          },
+        }
+      )
+      .toArray(),
     gameConfigCollection(db).findOne({ _id: "default" }),
     systemSettingsCollection(db).findOne({ _id: "healthConfig" }),
     gameHealthSnapshotsCollection(db).findOne(
@@ -95,6 +115,42 @@ export async function terenaOpeningProcessingRefusal(
     state?.appropriationsStartTurn ?? null,
     COUNTRY_CONFIGS.TER.fiscalYearStartTurnInYear
   );
+  const nextTurn = (state?.currentTurn ?? 0) + 1;
+  const activeGrant = activeSupplyGrant(budget?.legislativeSupply, nextTurn);
+  const cashLaw = budget?.legislativeSupply?.terenaCashLaws?.find(
+    (row) => row.billId === activeGrant?.billId
+  );
+  const enactedCashSupply =
+    !!cashLaw &&
+    !terenaCashLawProblem(cashLaw, nextTurn) &&
+    !!(await billsCollection(db).findOne(
+      {
+        _id: new ObjectId(cashLaw.billId),
+        countryId: "TER",
+        category: "appropriations",
+        status: { $in: ["signed", "veto_override"] },
+        "supplyPlan.terenaCashPolicy": cashLaw.policy,
+      },
+      { projection: { _id: 1 } }
+    ));
+  const qualifiedBills = bills.filter(
+    (bill) =>
+      isTerenaOpeningFiscalProposal(bill) &&
+      offices.some(
+        (office) =>
+          office.officeType === "terAssembly" && office.nppId && office.nppId.equals(bill.sponsorId)
+      )
+  );
+  const fiscalContinuation =
+    state && budget
+      ? await loadTerenaFiscalContinuation(
+          db,
+          state,
+          budget,
+          bank?.externalBroadMoney ?? -1,
+          qualifiedBills.length === 1
+        )
+      : undefined;
   const gaps = openingProcessingGaps({
     database: db.databaseName,
     expectedTurn: assertion.expectedTurn,
@@ -115,6 +171,8 @@ export async function terenaOpeningProcessingRefusal(
       supply.status === "opening" &&
       budget?.fiscalYear === 2028 &&
       (supply.fundedThrough ?? 0) >= (state?.currentTurn ?? 0) + 1,
+    enactedCashSupply,
+    fiscalContinuation,
     fundedProduction:
       config?.marketSystemMode === "plants" &&
       typeof config.producerMarketLiveFromTurn === "number" &&
@@ -133,7 +191,9 @@ export async function terenaOpeningProcessingRefusal(
     resources,
     energy,
     transport,
-    pendingInstitutionalWork: elections + bills,
+    pendingInstitutionalWork:
+      elections +
+      bills.filter((bill) => bill.status !== "signed" && !qualifiedBills.includes(bill)).length,
     integrityEveryTurn: healthConfig?.integrityCheckCadenceTurns === 1,
     previousTurnQualified:
       priorHealth?.health?.qualification === "passing" && priorHealth.health.warningCount === 0,

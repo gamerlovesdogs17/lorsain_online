@@ -5,6 +5,7 @@ import type { State } from "@/lib/db/types/state";
 import { statesCollection } from "@/lib/db/repositories/states";
 import { politicalPartiesCollection } from "@/lib/db/repositories/politicalParties";
 import { partyBudgetCollection } from "@/lib/db/repositories/partyBudget";
+import { boundSession } from "@/lib/db/sessionDb";
 
 export async function seedPartyBudgets(db: Db, reset: boolean, log: (msg: string) => void) {
   const collection = partyBudgetCollection(db);
@@ -97,11 +98,13 @@ export async function seedPartyBudgets(db: Db, reset: boolean, log: (msg: string
     await collection.bulkWrite(operations, { ordered: false });
   }
 
-  await collection.createIndex(
-    { countryId: 1, partyId: 1, scope: 1, stateId: 1 },
-    { unique: true }
-  );
-  await collection.createIndex({ partyId: 1, scope: 1, stateId: 1 });
+  if (!boundSession(db)) {
+    await collection.createIndex(
+      { countryId: 1, partyId: 1, scope: 1, stateId: 1 },
+      { unique: true }
+    );
+    await collection.createIndex({ partyId: 1, scope: 1, stateId: 1 });
+  }
 
   log(`Seeded party budgets for ${parties.length} default parties across ${states.length} states`);
 }

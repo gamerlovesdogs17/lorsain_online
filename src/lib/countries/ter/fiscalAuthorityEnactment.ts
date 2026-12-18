@@ -9,6 +9,7 @@ import {
   TERENA_PRIMARY_APPROPRIATIONS,
   terenaAnnualPurposeLimit,
   terenaCashPlanProblem,
+  terenaCashActivationTurn,
   type TerenaCashLaw,
   type TerenaSpendingPurpose,
 } from "./rules/fiscalAuthority";
@@ -35,7 +36,16 @@ export async function attachTerenaCashAuthority(
     throw new Error("Terena cash authority requires transactional native national enactment");
   const world = await gameStateCollection(db).findOne(
     { _id: "current" },
-    { projection: { preset: 1, worldEpochId: 1, developmentInitialization: 1 } }
+    {
+      projection: {
+        preset: 1,
+        worldEpochId: 1,
+        developmentInitialization: 1,
+        isProcessing: 1,
+        processingTargetTurn: 1,
+        currentTurn: 1,
+      },
+    }
   );
   if (
     world?.preset !== "2028-default" ||
@@ -62,6 +72,18 @@ export async function attachTerenaCashAuthority(
     throw new Error("Cash authority must match its actually enacted native bill");
   const grant = state.grants.find((row) => row.billId === billId);
   if (!grant) throw new Error("Enacted supply grant is missing");
+  if (world.isProcessing && world.processingTargetTurn == null)
+    throw new Error("Fiscal enactment requires the active processing clock");
+  grant.effectiveTurn = terenaCashActivationTurn(
+    grant.effectiveTurn,
+    world.isProcessing
+      ? world.processingTargetTurn!
+      : world.currentTurn > 1
+        ? world.currentTurn
+        : undefined
+  );
+  if (grant.effectiveTurn > grant.through)
+    throw new Error("Cash authority cannot activate after its enacted fiscal period");
   const parent = prior?.terenaCashLaws
     ?.filter((row) => row.kind === "annual" && row.effectiveTurn <= grant.effectiveTurn)
     .reduce<TerenaCashLaw | undefined>(

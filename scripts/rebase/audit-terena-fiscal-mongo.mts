@@ -4,6 +4,7 @@ import { writeFileSync } from "node:fs";
 import { MongoClient } from "mongodb";
 import { localMongoTarget, assertLocalReplicaPrimary } from "./check-local-runtime.mjs";
 import { buildCountryReadinessReport } from "../../src/lib/admin/countryReadinessReport";
+import { terenaAdvanceRowsSchema } from "../../src/lib/countries/ter/returnMarketFiscalAdvance";
 import {
   sovereignClaimCashShortfall,
   treasuryCashBridge,
@@ -192,6 +193,117 @@ try {
     "Issuance must be funded by the native pool"
   );
   assert.equal(fundedEscrowCreditLocal + cashIssuanceLocal, grossIssuanceLocal);
+  const [fiscalReceipts, pool, background, money, fiscalBills, users, characters] =
+    await Promise.all([
+      db
+        .collection("bankMoneyMoves")
+        .find(
+          {
+            kind: {
+              $in: [
+                "terena_market_advance",
+                "terena_market_return",
+                "terena_background_tax",
+                "terena_recurring_primary",
+              ],
+            },
+            status: "applied",
+          },
+          { projection: { kind: 1, turn: 1, event: 1, legs: 1 } }
+        )
+        .toArray(),
+      db
+        .collection("bondMarketPools")
+        .findOne({ _id: "TRN" } as never, { projection: { cashLocal: 1, lifetime: 1 } }),
+      db
+        .collection("centralBanks")
+        .findOne({ _id: "TER" } as never, { projection: { externalBroadMoney: 1 } }),
+      db.collection("moneySupplySnapshots").findOne({ countryId: "TER", turn: state.currentTurn }),
+      db
+        .collection("bills")
+        .find(
+          { "supplyPlan.terenaCashPolicy": "TER-DEV-FISCAL-1" },
+          {
+            projection: {
+              status: 1,
+              votes: 1,
+              votesFor: 1,
+              votesAgainst: 1,
+              votesAbstain: 1,
+              votingEndsOnTurn: 1,
+              supplyPlan: 1,
+            },
+          }
+        )
+        .toArray(),
+      db.collection("users").countDocuments(),
+      db.collection("characters").countDocuments(),
+    ]);
+  const fiscalTurns = [...new Set(fiscalReceipts.map((row) => row.turn as number))]
+    .sort((a, b) => a - b)
+    .map((turn) => {
+      const receipts = fiscalReceipts.filter((row) => row.turn === turn);
+      assert.equal(
+        receipts.length,
+        4,
+        "Every cash-authorized turn requires all four native receipts"
+      );
+      assert.ok(
+        receipts.every((row) => row.legs.every((leg: { applied: boolean }) => leg.applied))
+      );
+      const amount = (kind: string) =>
+        receipts.find((row) => row.kind === kind)!.event.amount as number;
+      const advanced = amount("terena_market_advance");
+      const advanceReceipt = receipts.find((row) => row.kind === "terena_market_advance")!;
+      const advanceRows = terenaAdvanceRowsSchema.parse(
+        JSON.parse(advanceReceipt.event.meta.rowsJson)
+      );
+      const householdTransfersLocal = advanceRows
+        .filter((row) => row.walletKind === "households")
+        .reduce((sum, row) => sum + row.amount, 0);
+      const publicAdvanceLocal = advanceRows
+        .filter((row) => row.walletKind === "publicBuyer")
+        .reduce((sum, row) => sum + row.amount, 0);
+      const returned = amount("terena_market_return");
+      const primary = receipts.find((row) => row.kind === "terena_recurring_primary")!;
+      const backgroundPrimaryLocal = primary.event.amount as number;
+      const primaryLocal = advanced - returned + backgroundPrimaryLocal;
+      const consumedLocal = Object.values(
+        budget.legislativeSupply.cashSpentByTurn[turn] as Record<string, number>
+      ).reduce((sum, value) => sum + value, 0);
+      const tolerance = Number.EPSILON * 64 * Math.max(1, primaryLocal);
+      assert.ok(Math.abs(advanced - publicAdvanceLocal - householdTransfersLocal) <= tolerance);
+      assert.ok(Math.abs(primaryLocal - consumedLocal) <= tolerance);
+      assert.ok(Math.abs(primaryLocal - primary.event.meta.totalPrimaryLocal) <= tolerance);
+      const tax = receipts.find((row) => row.kind === "terena_background_tax")!;
+      return {
+        turn,
+        marketAdvanceLocal: advanced,
+        publicAdvanceLocal,
+        householdTransfersLocal,
+        publicPurchasesLocal:
+          Math.abs(publicAdvanceLocal - returned) <=
+          Number.EPSILON * 64 * Math.max(1, publicAdvanceLocal)
+            ? 0
+            : publicAdvanceLocal - returned,
+        publicReturnRoundingLocal:
+          Math.abs(publicAdvanceLocal - returned) <=
+          Number.EPSILON * 64 * Math.max(1, publicAdvanceLocal)
+            ? publicAdvanceLocal - returned
+            : 0,
+        returnedProcurementRemainsUnspent:
+          typeof primary.event.meta.unusedPublicAdvanceLocal === "number" &&
+          Math.abs(primary.event.meta.unusedPublicAdvanceLocal - returned) <= tolerance,
+        returnedLocal: returned,
+        backgroundPrimaryLocal,
+        primaryLocal,
+        consumedLocal,
+        backgroundTaxLocal: tax.event.amount,
+        modeledCorporateTaxLocal: tax.event.meta.corporateReceiptsLocal,
+        authorityBillId: primary.event.meta.billId,
+        appliedReceipts: receipts.length,
+      };
+    });
   const report = {
     database,
     openingDatabase,
@@ -204,6 +316,26 @@ try {
     shadowBalanceLocal: budget.treasuryBalance,
     fiscalScaleStage: configs?.fiscalScaleStage ?? 0,
     countryDataReadiness: await buildCountryReadinessReport(db, "TER", "2028-default"),
+    recurringFiscalCash: {
+      turns: fiscalTurns,
+      nativeSupplyLaws: budget.legislativeSupply?.terenaCashLaws ?? [],
+      fiscalBills: fiscalBills.map((bill) => ({
+        billId: bill._id,
+        status: bill.status,
+        votesFor: bill.votesFor,
+        votesAgainst: bill.votesAgainst,
+        votesAbstain: bill.votesAbstain,
+        voterRecords: Object.keys(bill.votes ?? {}).length,
+        votingEndsOnTurn: bill.votingEndsOnTurn,
+        supplyPlan: bill.supplyPlan,
+      })),
+      counterpartyStocks: { dealer: pool, background, nativeMoneySupply: money },
+      currentRevenueForecast: budget.revenue.total,
+      currentPrimaryForecast: budget.spending.total - budget.spending.debtInterest,
+      ordinaryAdmissionQualified: false,
+      users,
+      characters,
+    },
     debt: {
       openingFaceLocal: openingBudget.debt.principal,
       outstandingFaceLocal,

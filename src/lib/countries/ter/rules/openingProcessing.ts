@@ -2,6 +2,12 @@
  * Terena opening processing is a bounded native-host qualification.
  * openingProcessingGaps keeps autonomous and player activity outside that scope.
  */
+import {
+  terenaFiscalContinuationGaps,
+  TERENA_FISCAL_CONTINUATION_THROUGH,
+  type TerenaFiscalContinuationFacts,
+} from "./fiscalContinuation";
+
 export interface OpeningProcessingFacts {
   database: string;
   expectedTurn: number;
@@ -15,6 +21,8 @@ export interface OpeningProcessingFacts {
   privateBankingOff: boolean;
   appropriationsOn: boolean;
   openingSupply: boolean;
+  enactedCashSupply?: boolean;
+  fiscalContinuation?: TerenaFiscalContinuationFacts;
   fundedProduction: boolean;
   regions: number;
   population: number;
@@ -35,6 +43,8 @@ export interface OpeningProcessingFacts {
 
 export function openingProcessingGaps(facts: OpeningProcessingFacts): string[] {
   const gaps: string[] = [];
+  const continuation =
+    facts.fiscalContinuation && terenaFiscalContinuationGaps(facts.fiscalContinuation).length === 0;
   if (!/^lorsain-2-dev-terena-processing-[a-z0-9-]+$/.test(facts.database))
     gaps.push("Only a fresh processing-verification target is eligible");
   if (facts.preset !== "2028-default" || !facts.initialized)
@@ -43,9 +53,15 @@ export function openingProcessingGaps(facts: OpeningProcessingFacts): string[] {
     !Number.isSafeInteger(facts.turn) ||
     facts.turn !== facts.expectedTurn ||
     facts.turn < 1 ||
-    facts.turn >= 13
+    facts.turn >= (continuation ? TERENA_FISCAL_CONTINUATION_THROUGH : 13)
   )
-    gaps.push("The reviewed opening window is at most twelve native turns from T1");
+    gaps.push(
+      continuation
+        ? "The qualified fiscal window ends before autumn institutional processing"
+        : "The reviewed opening window is at most twelve native turns from T1"
+    );
+  if (facts.turn >= 13 && facts.fiscalContinuation)
+    gaps.push(...terenaFiscalContinuationGaps(facts.fiscalContinuation));
   if (facts.countries.length !== 1 || facts.countries[0] !== "TER")
     gaps.push("The native registry must contain only TER");
   if (facts.players !== 0 || !facts.autonomyOff || !facts.turnoverOff)
@@ -57,7 +73,7 @@ export function openingProcessingGaps(facts: OpeningProcessingFacts): string[] {
     gaps.push("Every verification turn requires native integrity checks");
   if (facts.turn > 1 && !facts.previousTurnQualified)
     gaps.push("The preceding native turn must have passing integrity without warnings");
-  if (!facts.appropriationsOn || !facts.openingSupply)
+  if (!facts.appropriationsOn || (!facts.openingSupply && !facts.enactedCashSupply))
     gaps.push(
       "Native opening legislative supply must cover the existing budget; treasury liquidity is insufficient"
     );

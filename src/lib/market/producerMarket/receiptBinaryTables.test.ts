@@ -31,6 +31,19 @@ function roundTrip(chunks: Buffer[]): Record<string, unknown>[] {
 }
 
 describe("binary receipt tables", () => {
+  it("retains exact public expenditure across persisted mixed-generation order observations", () => {
+    const rows = Array.from({ length: 130 }, (_, index) => ({
+      accountId: "native-public-buyer",
+      commodity: "pharmaceuticals",
+      book: "world",
+      requestedUnits: 10,
+      deliveredUnits: index % 3,
+      ...(index % 2 ? { spentAnchor: index * 0.125 } : {}),
+    }));
+    expect(
+      roundTrip(encodeBinaryTable(rows, undefined, undefined, "orderOutcomes")!)
+    ).toStrictEqual(rows);
+  });
   it("counts JSON bytes exactly for ASCII and escaped strings", () => {
     const strings = ["", " ~offer:1", '"', "\\", "\n\u0000", "\u007f", "日本", "🎮", "\uD800"];
     for (const value of strings) {

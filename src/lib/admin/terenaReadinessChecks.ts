@@ -122,9 +122,15 @@ export const TER_READINESS_CHECKS: NonNullable<CountryReadinessExpectations["ext
         $in: [
           `terena-background-tax:${state.worldEpochId}:${state.currentTurn}`,
           `terena-recurring-primary:${state.worldEpochId}:${state.currentTurn}`,
+          `terena-market-advance:${state.worldEpochId}:${state.currentTurn}`,
+          `terena-market-return:${state.worldEpochId}:${state.currentTurn}`,
         ],
       },
       status: "applied",
+      $or: [
+        { kind: { $ne: "terena_recurring_primary" } },
+        { "event.meta.unusedPublicAdvanceLocal": { $gte: 0 } },
+      ],
       "event.meta.billId": {
         $in: budget!
           .legislativeSupply!.terenaCashLaws!.filter(
@@ -135,9 +141,9 @@ export const TER_READINESS_CHECKS: NonNullable<CountryReadinessExpectations["ext
     });
     return {
       name: "RecurringFiscalCash",
-      status: count === 2 && (budget?.treasuryCashLocal ?? -1) >= 0 ? "ok" : "missing",
+      status: count === 4 && (budget?.treasuryCashLocal ?? -1) >= 0 ? "ok" : "missing",
       count,
-      detail: `${count}/2 current-turn revenue and primary-spending receipts; accounting qualification does not forecast future solvency`,
+      detail: `${count}/4 current-turn market funding, return, revenue and net primary receipts; accounting qualification does not forecast future solvency`,
     };
   },
 ];

@@ -1,4 +1,5 @@
 import type { Db } from "mongodb";
+import { boundSession } from "@/lib/db/sessionDb";
 import type { Seat } from "@/lib/db/types/seat";
 import type { CountryId } from "@/lib/constants/countries";
 import { buildSeatId, getLocalRegionId } from "@/lib/seats/seatId";
@@ -699,7 +700,7 @@ export async function seedSeats(
   upserted = bulkResult.upsertedCount;
 
   // Create indexes
-  await col.createIndex({ countryId: 1, electionType: 1 });
+  if (!boundSession(db)) await col.createIndex({ countryId: 1, electionType: 1 });
 
   log(`Seeded ${seats.length} seats (${upserted} new, ${seats.length - upserted} updated)`);
 }

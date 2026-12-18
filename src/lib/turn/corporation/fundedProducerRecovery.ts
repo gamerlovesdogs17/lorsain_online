@@ -40,6 +40,7 @@ export function snapshotFundedHost(context: P) {
     backgroundWarnings: context.background.warnings,
     stateAdvances: [...context.stateAdvances],
     treasuryFunded: context.treasuryFunded ? [...context.treasuryFunded] : null,
+    fiscalFundedCountry: context.fiscalFundedCountry ?? null,
     statePublicFunded: context.statePublicFunded ? [...context.statePublicFunded] : null,
     openingShareByCountry: context.openingShareByCountry
       ? [...context.openingShareByCountry]
@@ -142,6 +143,7 @@ function restore(snapshot: Snapshot, db: Db, input: Input): P {
       ? new Map(snapshot.openingShareByCountry)
       : undefined,
     treasuryFunded: snapshot.treasuryFunded ? new Map(snapshot.treasuryFunded) : null,
+    fiscalFundedCountry: snapshot.fiscalFundedCountry ?? undefined,
     statePublicFunded: snapshot.statePublicFunded ? new Map(snapshot.statePublicFunded) : null,
     tariffCollector: new Map(snapshot.tariffCollector),
     corpById: new Map(input.lookups.corporations.map((c) => [String(c._id), c])),
@@ -211,10 +213,18 @@ async function legacySnapshot(db: Db, input: Input, resumed: Resumed): Promise<S
       valuation?: { localPerAnchor: number };
     }[];
     status?: string;
+    event?: { subjectId?: string };
   }>(db)
     .find(
-      { _id: { $in: stateIds.map((id) => stateAdvanceKey(input.worldEpoch, input.turn, id)) } },
-      { projection: { legs: 1, status: 1 } }
+      {
+        _id: {
+          $in: [
+            ...stateIds.map((id) => stateAdvanceKey(input.worldEpoch, input.turn, id)),
+            `terena-market-advance:${input.worldEpoch}:${input.turn}`,
+          ],
+        },
+      },
+      { projection: { legs: 1, status: 1, "event.subjectId": 1 } }
     )
     .toArray();
   const advances: [string, number][] = [];
@@ -282,6 +292,12 @@ async function legacySnapshot(db: Db, input: Input, resumed: Resumed): Promise<S
           ])
         : null,
     statePublicFunded: null,
+    fiscalFundedCountry:
+      moves.find(
+        (move) =>
+          move._id === `terena-market-advance:${input.worldEpoch}:${input.turn}` &&
+          move.status === "applied"
+      )?.event?.subjectId ?? null,
     openingShareByCountry: null,
     shortageOn: (input.env.shortageGrowthStage ?? 0) >= 1,
     carryShare: input.env.publicCarryShare ?? 0,
