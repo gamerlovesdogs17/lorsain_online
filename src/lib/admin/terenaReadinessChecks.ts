@@ -125,7 +125,13 @@ export const TER_READINESS_CHECKS: NonNullable<CountryReadinessExpectations["ext
         ],
       },
       status: "applied",
-      "event.meta.billId": law.billId,
+      "event.meta.billId": {
+        $in: budget!
+          .legislativeSupply!.terenaCashLaws!.filter(
+            (row) => row.effectiveTurn <= state.currentTurn && row.through >= state.currentTurn
+          )
+          .map((row) => row.billId),
+      },
     });
     return {
       name: "RecurringFiscalCash",

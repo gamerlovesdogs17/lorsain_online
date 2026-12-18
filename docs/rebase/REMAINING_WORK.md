@@ -1,6 +1,24 @@
 # Current native economic continuation
 
-## Current priorities after the fiscal audit
+## Current checkpoint: finite refinancing, fiscal authority and regional organizations
+
+The stakeholder-approved isolated policy now has native finite-buyer, enacted cash-authority and regional organization implementations. Fresh funded `lorsain-2-dev-terena-processing-20261217-funded-c2` completed twelve ordinary native turns, T1-T13, January 1-April 1, 2028, with passing health, zero phase warnings and completed deferred work. Its Treasury cash reconciles to 67,434,978,555.89223 TRN with no overdue sovereign instruments. This is a separate finite-funded world; historical T13 `a9` remains paused with its original unpaid claim. Original opening T1 and fallback T15 remain preserved.
+
+Native initialization inserts 126 regional party organizations and 21 registration pools from certified first preferences and canonical province shares, with unequal native organization units, no new party funding and played-state replay. Native assent/override attaches the approved seven shared purpose ceilings to actual enacted bills. Transactional spending verifies ministry authority, consumes shared balances, debits Treasury and credits a native recipient. Amendments cannot erase consumption. Essential continuation is bounded to four turns under the approved restrictions. The existing Treasury phase collects finite background tax only after actual cash enactment, net of settled corporate withholding, and stops on required collection failure.
+
+The fiscal fixture uses explicitly hypothetical Assembly passage followed by actual native presidential assent and settlement. It is not ordinary Assembly-voting acceptance or complete-world fiscal enactment. Opening supply is not enacted cash authority. Recurring primary expenditure still needs conserved public-buyer/household funding, unused-funding returns and net background service settlement. The twelve-turn limit, ordinary admission, autonomy and shipping safeguards remain closed. T25/T49 and sustainable continuation are not claimed.
+
+See [implementation and exact remaining contracts](TERENA_FISCAL_IMPLEMENTATION.md), [approved policy](TERENA_FISCAL_PROPOSAL.md) and [executed source-specific evidence](evidence/terena-funded-fiscal-authority-20261217.json). Issue #3 remains partial. No archive, production target, deployment, master promotion or retained-checkpoint reset was used.
+
+Immediate dependencies:
+
+1. Replace applicable public-buyer and household-transfer minting with law-backed Treasury funding, returning unused funding and authority. Settle the net background primary remainder once; do not duplicate public expenditure.
+2. Demonstrate actual native filing, Assembly voting, assent and recurring receipt/spending execution on a fresh complete world. The passed fiscal fixture has hypothetical Assembly inputs and cannot satisfy this criterion.
+3. Qualify applicable incompatible-duty restoration, general succession, nominations, Assembly/June transitions and later institutional events. Keep unsupported events fail-closed.
+4. Extend isolated processing beyond T13 only after these contracts pass. Verify finite buyer capacity and tax/spending/liability cash, not just accounting integrity. T49 also crosses the T40 fiscal boundary and later institutional events.
+5. Verify ordinary regional party membership/leadership/activity and the full player journey when legitimate readiness permits; complete affected-screen reconciliation, broad units, production compilation and owned Windows lifecycle qualification.
+
+## Historical priorities after the fiscal audit
 
 Initialization and twelve complete opening turns are achieved. Do not repeat them or resume the preserved T13 world. [Fiscal continuation](FISCAL_CONTINUATION.md) identifies an overdue 23.625bn instrument with 22.395793bn unfunded after escrow, finite institutional buyers, concentrated provisional maturities and missing recurring primary fiscal cash. The first prerequisite is legitimate funded continuation, not a larger processing bound.
 

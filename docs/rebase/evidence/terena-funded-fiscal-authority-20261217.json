@@ -1,0 +1,2483 @@
+{
+  "scope": "Isolated fictional development only; no ordinary admission or production acceptance",
+  "implementationRevision": "e1f97c3ab9a97cae76d104230263c07bfa40c5d8",
+  "nativeSourceSnapshot": {
+    "revision": "e1f97c3ab9a97cae76d104230263c07bfa40c5d8",
+    "diffDigest": "eeb918098d7a799a534c4554e2fc5a3230d5c65641124a21abd6fa6e183fa0dd",
+    "newFiles": {
+      "src/lib/countries/ter/rules/budgetEligibility.ts": "a3427c5a02f76468b0df5cc7dc6a53e931f12eb33e6e1dc7e99394f0e1a2aebd"
+    }
+  },
+  "sourceNote": "The native runner records its base revision and working-tree digest. Client-leaf, metadata and amendment-diagnostic corrections were verified separately after this runtime snapshot.",
+  "policy": "TER-DEV-FISCAL-1, approved for fresh isolated calibration; native legislative enactment still required",
+  "completeNativeOpeningRun": {
+    "database": "lorsain-2-dev-terena-processing-20261217-funded-c2",
+    "accepted": true,
+    "startingCivilDate": "2028-01-01",
+    "endingCivilDate": "2028-04-01",
+    "startingTurn": 1,
+    "endingTurn": 13,
+    "nativeAdapters": [
+      "expiredBannedShareholderCleanup",
+      "inactiveShareholderShareRelease",
+      "resourceAndFinanceStart",
+      "financialTail",
+      "demographicsAndPartySetup",
+      "billsCampaignsAndActivity",
+      "electionResolutionAndGovernment",
+      "electionCoverageAndSuccession",
+      "fiscalYearBoundary",
+      "stateEffectsAndNationalAggregation",
+      "indexFunds",
+      "playerIncomeTax",
+      "ledgerBalanceSnapshot"
+    ],
+    "phaseCompletionEvents": 2167,
+    "executedPhaseNames": [
+      "actionRefresh",
+      "activityLogging",
+      "alignment",
+      "approvalSnapshot",
+      "autoCrisisTurn",
+      "autoDisasterTurn",
+      "autoReelectionEntry",
+      "bankSolvencyTurn",
+      "bankSupervision",
+      "bankingTurn",
+      "bannedShareholderRelease",
+      "billLifecycle",
+      "boardTurnResolution",
+      "bondTurn",
+      "brettonWoodsTurn",
+      "bucketApprovalDecay",
+      "byElectionWatcher",
+      "cabinetNominations",
+      "cabinetYearCrossing",
+      "campaignBoostDecay",
+      "campaignFieldOffices",
+      "campaignSpendReset",
+      "campaignTurn",
+      "candidatePartySweep",
+      "careerPostSync",
+      "caucusTax",
+      "census",
+      "centralBankChairExecutiveRemoval",
+      "centralBankChairSelection",
+      "centralBankChairTurn",
+      "clearResolvedSupport",
+      "cnPresidentSync",
+      "cnRegionalBudgetProcessing",
+      "coalitionDisbandVotes",
+      "coldWarTension",
+      "commandEconomy",
+      "commodityPrices",
+      "commonsByElectionWatcher",
+      "contractSettlement",
+      "corpPortfolioSnapshot",
+      "corporationTurn",
+      "countryBillLifecycle",
+      "countryBriefs",
+      "countryElections",
+      "crisisTurn",
+      "crisisV2Turn",
+      "deRegionalBudgetProcessing",
+      "decolonization",
+      "defenceWindfallRecovery",
+      "demographicEffects",
+      "demographicFlows",
+      "departmentProgramSettlement",
+      "detectPreIterationComplete",
+      "economicModel",
+      "economicVitalSigns",
+      "electionResolution",
+      "electionTimers",
+      "emptyPartyCleanup",
+      "eraCrossing",
+      "executiveEndorsements",
+      "expireCharters",
+      "extractionAutoStrategy",
+      "federationFacilityCompensation",
+      "fiscalBaseGrowth",
+      "fomcMeetings",
+      "fomcNominations",
+      "frontierRaces",
+      "fundGeneration",
+      "gameHealthSnapshot",
+      "generateChallengers",
+      "governmentContractExpiry",
+      "governmentContractMaximaRefresh",
+      "governorAPRegen",
+      "governorAddressExpiry",
+      "governorEndorsements",
+      "governorExecutiveOrders",
+      "governorLegislationQueue",
+      "impeachmentLifecycle",
+      "inactiveShareholderShareRelease",
+      "incomeTaxBases",
+      "independenceDesireDrift",
+      "indexFunds",
+      "inflationRecalc",
+      "intelligenceTurn",
+      "interestRateSnapshot",
+      "internationalOrganizations",
+      "investorConfidenceDecay",
+      "investorRankingSnapshot",
+      "jpRegionalBudgetProcessing",
+      "justiceActionReset",
+      "leadershipElections",
+      "leadershipPartyEligibility",
+      "leadershipVacate",
+      "ledgerBalanceSnapshot",
+      "ledgerPreForexSnapshot",
+      "ledgerReconcile",
+      "legislativeSupply",
+      "lineOfCreditTurn",
+      "longHorizonContext",
+      "macroCountryTurn",
+      "metricActivation",
+      "metricDecay",
+      "metricEngine",
+      "metricHistory",
+      "militaryBranchYearCrossing",
+      "ministerialOrders",
+      "moneySupplySnapshot",
+      "mutualDefence",
+      "nationalCommitteeElections",
+      "nationalMetrics",
+      "nationalPartyElections",
+      "navairOperations",
+      "npcBankPolicyTurn",
+      "nppActionProcessing",
+      "nppBehavior",
+      "nppBillSponsorship",
+      "nppCorporateAttacks",
+      "nppFundGeneration",
+      "nppGovernmentPhases",
+      "nppMonetaryOperations",
+      "nppPartyRenewal",
+      "nppRelationshipMaintenance",
+      "nppStanceDrift",
+      "nppUnionBehavior",
+      "offTypeHandover",
+      "officeStateSeed",
+      "parliamentaryGovernmentConfidence",
+      "parliamentaryGovernmentFormation",
+      "parliamentaryGovernmentPhases",
+      "parliamentaryVacancyWatcher",
+      "partyActionGeneration",
+      "partyGOTV",
+      "partyHistorySnapshot",
+      "partyInfluenceTurn",
+      "partyMemberCountReconcile",
+      "partyOrgTurn",
+      "partyTierTurn",
+      "pensionTurn",
+      "playerEndorsementPartySweep",
+      "playerIncomeTax",
+      "playerRandomEvents",
+      "policyEffects",
+      "politicalMetricsDynamics",
+      "portfolioSnapshot",
+      "postConversionElections",
+      "presidentialSuccession",
+      "pressureDecay",
+      "primaryResolution",
+      "primarySnapshots",
+      "priorityRegionDecay",
+      "prospectingResolution",
+      "recomputeSharePrices",
+      "referendumLifecycle",
+      "regDriftDecay",
+      "regionalBudgetProcessing",
+      "regionalDebtService",
+      "researchTelemetry",
+      "resetLawEnactmentReconciliation",
+      "ruRegionalBudgetProcessing",
+      "runningMateSurrogateActionReset",
+      "savingsInterestTurn",
+      "savingsShadowTurn",
+      "scotusTurn",
+      "senateExpulsion",
+      "settlement",
+      "socialAxisDrift",
+      "sphereSponsorTurn",
+      "staleCandidateCleanup",
+      "stateBillTimers",
+      "stateOwnershipConcentration",
+      "statePartyElections",
+      "statehood",
+      "stockExchangeSnapshot",
+      "subsidyBudget",
+      "supportAccrual",
+      "supportDecay",
+      "topSectorsRecompute",
+      "treasuryTurn",
+      "turnoutDecay",
+      "ukJrSurpriseTurn",
+      "ukLeadershipChallenges",
+      "ukPartyConferences",
+      "unionsTurn",
+      "vicePresidentActionReset",
+      "voteAccumulation",
+      "wealthListSnapshot",
+      "withdrawInactiveCandidates",
+      "worldEventsMaintenance",
+      "worldEventsScheduler"
+    ],
+    "institutionalOpeningAllocation": {
+      "status": "applied",
+      "amount": 369900000000
+    },
+    "openingMoney": {
+      "_id": "0:TRN",
+      "turn": 0,
+      "accountingVersion": 3,
+      "countryId": "TER",
+      "bankId": "TER",
+      "currencyCode": "TRN",
+      "householdLiquid": 0,
+      "campaignLiquid": 0,
+      "nppLiquid": 0,
+      "corporateLiquid": 2270000000,
+      "partyLiquid": 3850000,
+      "governmentLiquid": 50000000000,
+      "fundLiquid": 0,
+      "bankDeposits": 0,
+      "organizationLiquid": 0,
+      "householdSavings": 0,
+      "externalBroadMoney": 3606000000000,
+      "bankReserves": 0,
+      "centralBankForexRevenue": 0,
+      "centralBankSpreadReserves": 0,
+      "bankVaultCash": 10000000,
+      "creditOutstanding": 0,
+      "sovereignBondsOutstanding": 2106000000000,
+      "centralBankBondHoldings": 540000000000,
+      "bondPoolCash": 0,
+      "equityPoolCash": 0,
+      "estimatedHouseholdLiquid": 213204637659.8496,
+      "estimatedHouseholdSavings": 852818550639.3984,
+      "m1": 52273850000,
+      "m2": 3658273850000,
+      "observedBondPoolCash": 0,
+      "excludedBondPoolCash": 0,
+      "annualizedM2GrowthPct": null,
+      "netMoneyCreatedLifetime": 0,
+      "newHouseholdIncomeTurn": 0,
+      "newHouseholdIncomeLifetime": 0,
+      "householdSpendingPowerTurn": 0,
+      "householdSpendingPowerLifetime": 0,
+      "overnightRepoBalance": 0,
+      "createdAt": "2026-12-18T00:58:33.225Z"
+    },
+    "turns": [
+      {
+        "turn": 2,
+        "durationMs": 5193,
+        "health": {
+          "severity": "ok",
+          "warningCount": 0,
+          "errorCount": 0,
+          "processingWarningCount": 0,
+          "processingErrorCount": 0,
+          "integrityWarningCount": 0,
+          "integrityErrorCount": 0,
+          "integrityChecked": true,
+          "qualification": "passing"
+        },
+        "deferred": {
+          "completed": 12,
+          "failed": 0,
+          "lastFailedLabel": null
+        },
+        "treasuryCashLocal": 48695000000,
+        "m2": 3656970797694.257,
+        "sovereignBondsOutstanding": 2106000000000,
+        "measuredPhases": [
+          {
+            "phase": "corporationTurn",
+            "roundTrips": 427,
+            "documents": 2699,
+            "bytes": 842776,
+            "writeCommands": 154,
+            "documentsWritten": 522,
+            "writeBytes": 222719,
+            "topCollections": [
+              {
+                "collection": "legislationTypes",
+                "roundTrips": 2,
+                "documents": 1788,
+                "bytes": 536671,
+                "writeCommands": 0,
+                "documentsWritten": 0,
+                "writeBytes": 0
+              },
+              {
+                "collection": "bonds",
+                "roundTrips": 6,
+                "documents": 192,
+                "bytes": 63616,
+                "writeCommands": 0,
+                "documentsWritten": 0,
+                "writeBytes": 0
+              },
+              {
+                "collection": "corporations",
+                "roundTrips": 25,
+                "documents": 110,
+                "bytes": 63376,
+                "writeCommands": 4,
+                "documentsWritten": 36,
+                "writeBytes": 0
+              }
+            ]
+          },
+          {
+            "phase": "treasuryTurn",
+            "roundTrips": 40,
+            "documents": 99,
+            "bytes": 16308,
+            "writeCommands": 17,
+            "documentsWritten": 16,
+            "writeBytes": 6753,
+            "topCollections": [
+              {
+                "collection": "bonds",
+                "roundTrips": 1,
+                "documents": 64,
+                "bytes": 13184,
+                "writeCommands": 0,
+                "documentsWritten": 0,
+                "writeBytes": 0
+              },
+              {
+                "collection": "countryGameStates",
+                "roundTrips": 1,
+                "documents": 26,
+                "bytes": 1431,
+                "writeCommands": 0,
+                "documentsWritten": 0,
+                "writeBytes": 0
+              },
+              {
+                "collection": "federalBudget",
+                "roundTrips": 6,
+                "documents": 3,
+                "bytes": 857,
+                "writeCommands": 3,
+                "documentsWritten": 3,
+                "writeBytes": 0
+              }
+            ]
+          },
+          {
+            "phase": "partyOrgTurn",
+            "roundTrips": 12,
+            "documents": 130,
+            "bytes": 13036,
+            "writeCommands": 4,
+            "documentsWritten": 129,
+            "writeBytes": 305,
+            "topCollections": [
+              {
+                "collection": "statePartyOrg",
+                "roundTrips": 3,
+                "documents": 126,
+                "bytes": 12718,
+                "writeCommands": 1,
+                "documentsWritten": 126,
+                "writeBytes": 0
+              },
+              {
+                "collection": "gameState",
+                "roundTrips": 4,
+                "documents": 3,
+                "bytes": 273,
+                "writeCommands": 2,
+                "documentsWritten": 2,
+                "writeBytes": 0
+              },
+              {
+                "collection": "gameConfig",
+                "roundTrips": 1,
+                "documents": 1,
+                "bytes": 45,
+                "writeCommands": 0,
+                "documentsWritten": 0,
+                "writeBytes": 0
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "turn": 3,
+        "durationMs": 3870,
+        "health": {
+          "severity": "ok",
+          "warningCount": 0,
+          "errorCount": 0,
+          "processingWarningCount": 0,
+          "processingErrorCount": 0,
+          "integrityWarningCount": 0,
+          "integrityErrorCount": 0,
+          "integrityChecked": true,
+          "qualification": "passing"
+        },
+        "deferred": {
+          "completed": 25,
+          "failed": 0,
+          "lastFailedLabel": null
+        },
+        "treasuryCashLocal": 47390000000.011375,
+        "m2": 3655666635426.0874,
+        "sovereignBondsOutstanding": 2106000000000,
+        "measuredPhases": [
+          {
+            "phase": "corporationTurn",
+            "roundTrips": 392,
+            "documents": 2803,
+            "bytes": 1000002,
+            "writeCommands": 134,
+            "documentsWritten": 569,
+            "writeBytes": 234586,
+            "topCollections": [
+              {
+                "collection": "legislationTypes",
+                "roundTrips": 2,
+                "documents": 1788,
+                "bytes": 536671,
+                "writeCommands": 0,
+                "documentsWritten": 0,
+                "writeBytes": 0
+              },
+              {
+                "collection": "producerEconomyAccounts",
+                "roundTrips": 50,
+                "documents": 261,
+                "bytes": 81961,
+                "writeCommands": 26,
+                "documentsWritten": 233,
+                "writeBytes": 0
+              },
+              {
+                "collection": "corporateSectors",
+                "roundTrips": 8,
+                "documents": 40,
+                "bytes": 78261,
+                "writeCommands": 4,
+                "documentsWritten": 58,
+                "writeBytes": 0
+              }
+            ]
+          },
+          {
+            "phase": "treasuryTurn",
+            "roundTrips": 33,
+            "documents": 101,
+            "bytes": 19841,
+            "writeCommands": 13,
+            "documentsWritten": 13,
+            "writeBytes": 7701,
+            "topCollections": [
+              {
+                "collection": "bonds",
+                "roundTrips": 1,
+                "documents": 64,
+                "bytes": 15172,
+                "writeCommands": 0,
+                "documentsWritten": 0,
+                "writeBytes": 0
+              },
+              {
+                "collection": "federalBudget",
+                "roundTrips": 6,
+                "documents": 3,
+                "bytes": 2227,
+                "writeCommands": 3,
+                "documentsWritten": 3,
+                "writeBytes": 0
+              },
+              {
+                "collection": "countryGameStates",
+                "roundTrips": 1,
+                "documents": 26,
+                "bytes": 1431,
+                "writeCommands": 0,
+                "documentsWritten": 0,
+                "writeBytes": 0
+              }
+            ]
+          },
+          {
+            "phase": "partyOrgTurn",
+            "roundTrips": 13,
+            "documents": 130,
+            "bytes": 16942,
+            "writeCommands": 5,
+            "documentsWritten": 25,
+            "writeBytes": 7558,
+            "topCollections": [
+              {
+                "collection": "statePartyOrg",
+                "roundTrips": 2,
+                "documents": 126,
+                "bytes": 16624,
+                "writeCommands": 0,
+                "documentsWritten": 0,
+                "writeBytes": 0
+              },
+              {
+                "collection": "gameState",
+                "roundTrips": 6,
+                "documents": 3,
+                "bytes": 273,
+                "writeCommands": 3,
+                "documentsWritten": 3,
+                "writeBytes": 0
+              },
+              {
+                "collection": "gameConfig",
+                "roundTrips": 1,
+                "documents": 1,
+                "bytes": 45,
+                "writeCommands": 0,
+                "documentsWritten": 0,
+                "writeBytes": 0
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "turn": 4,
+        "durationMs": 3927,
+        "health": {
+          "severity": "ok",
+          "warningCount": 0,
+          "errorCount": 0,
+          "processingWarningCount": 0,
+          "processingErrorCount": 0,
+          "integrityWarningCount": 0,
+          "integrityErrorCount": 0,
+          "integrityChecked": true,
+          "qualification": "passing"
+        },
+        "deferred": {
+          "completed": 40,
+          "failed": 0,
+          "lastFailedLabel": null
+        },
+        "treasuryCashLocal": 46085000000.2521,
+        "m2": 3654302332702.882,
+        "sovereignBondsOutstanding": 2106000000000,
+        "measuredPhases": [
+          {
+            "phase": "corporationTurn",
+            "roundTrips": 404,
+            "documents": 2891,
+            "bytes": 1080838,
+            "writeCommands": 136,
+            "documentsWritten": 429,
+            "writeBytes": 191568,
+            "topCollections": [
+              {
+                "collection": "legislationTypes",
+                "roundTrips": 2,
+                "documents": 1788,
+                "bytes": 536671,
+                "writeCommands": 0,
+                "documentsWritten": 0,
+                "writeBytes": 0
+              },
+              {
+                "collection": "producerEconomyAccounts",
+                "roundTrips": 49,
+                "documents": 262,
+                "bytes": 122771,
+                "writeCommands": 25,
+                "documentsWritten": 225,
+                "writeBytes": 0
+              },
+              {
+                "collection": "corporateSectors",
+                "roundTrips": 8,
+                "documents": 41,
+                "bytes": 80042,
+                "writeCommands": 2,
+                "documentsWritten": 42,
+                "writeBytes": 0
+              }
+            ]
+          },
+          {
+            "phase": "treasuryTurn",
+            "roundTrips": 36,
+            "documents": 104,
+            "bytes": 20597,
+            "writeCommands": 14,
+            "documentsWritten": 16,
+            "writeBytes": 9278,
+            "topCollections": [
+              {
+                "collection": "bonds",
+                "roundTrips": 1,
+                "documents": 64,
+                "bytes": 15218,
+                "writeCommands": 0,
+                "documentsWritten": 0,
+                "writeBytes": 0
+              },
+              {
+                "collection": "federalBudget",
+                "roundTrips": 6,
+                "documents": 3,
+                "bytes": 2235,
+                "writeCommands": 3,
+                "documentsWritten": 3,
+                "writeBytes": 0
+              },
+              {
+                "collection": "countryGameStates",
+                "roundTrips": 1,
+                "documents": 26,
+                "bytes": 1431,
+                "writeCommands": 0,
+                "documentsWritten": 0,
+                "writeBytes": 0
+              }
+            ]
+          },
+          {
+            "phase": "partyOrgTurn",
+            "roundTrips": 13,
+            "documents": 130,
+            "bytes": 16942,
+            "writeCommands": 4,
+            "documentsWritten": 24,
+            "writeBytes": 7558,
+            "topCollections": [
+              {
+                "collection": "statePartyOrg",
+                "roundTrips": 2,
+                "documents": 126,
+                "bytes": 16624,
+                "writeCommands": 0,
+                "documentsWritten": 0,
+                "writeBytes": 0
+              },
+              {
+                "collection": "gameState",
+                "roundTrips": 6,
+                "documents": 3,
+                "bytes": 273,
+                "writeCommands": 2,
+                "documentsWritten": 2,
+                "writeBytes": 0
+              },
+              {
+                "collection": "gameConfig",
+                "roundTrips": 1,
+                "documents": 1,
+                "bytes": 45,
+                "writeCommands": 0,
+                "documentsWritten": 0,
+                "writeBytes": 0
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "turn": 5,
+        "durationMs": 3268,
+        "health": {
+          "severity": "ok",
+          "warningCount": 0,
+          "errorCount": 0,
+          "processingWarningCount": 0,
+          "processingErrorCount": 0,
+          "integrityWarningCount": 0,
+          "integrityErrorCount": 0,
+          "integrityChecked": true,
+          "qualification": "passing"
+        },
+        "deferred": {
+          "completed": 53,
+          "failed": 0,
+          "lastFailedLabel": null
+        },
+        "treasuryCashLocal": 44780002553.74615,
+        "m2": 3652998217170.329,
+        "sovereignBondsOutstanding": 2106000000000,
+        "measuredPhases": [
+          {
+            "phase": "corporationTurn",
+            "roundTrips": 391,
+            "documents": 2893,
+            "bytes": 1126109,
+            "writeCommands": 124,
+            "documentsWritten": 399,
+            "writeBytes": 191696,
+            "topCollections": [
+              {
+                "collection": "legislationTypes",
+                "roundTrips": 2,
+                "documents": 1788,
+                "bytes": 536671,
+                "writeCommands": 0,
+                "documentsWritten": 0,
+                "writeBytes": 0
+              },
+              {
+                "collection": "producerEconomyAccounts",
+                "roundTrips": 49,
+                "documents": 263,
+                "bytes": 163857,
+                "writeCommands": 25,
+                "documentsWritten": 227,
+                "writeBytes": 0
+              },
+              {
+                "collection": "corporateSectors",
+                "roundTrips": 8,
+                "documents": 41,
+                "bytes": 80980,
+                "writeCommands": 2,
+                "documentsWritten": 25,
+                "writeBytes": 0
+              }
+            ]
+          },
+          {
+            "phase": "treasuryTurn",
+            "roundTrips": 36,
+            "documents": 104,
+            "bytes": 20601,
+            "writeCommands": 14,
+            "documentsWritten": 17,
+            "writeBytes": 9326,
+            "topCollections": [
+              {
+                "collection": "bonds",
+                "roundTrips": 1,
+                "documents": 64,
+                "bytes": 15214,
+                "writeCommands": 0,
+                "documentsWritten": 0,
+                "writeBytes": 0
+              },
+              {
+                "collection": "federalBudget",
+                "roundTrips": 6,
+                "documents": 3,
+                "bytes": 2235,
+                "writeCommands": 3,
+                "documentsWritten": 3,
+                "writeBytes": 0
+              },
+              {
+                "collection": "countryGameStates",
+                "roundTrips": 1,
+                "documents": 26,
+                "bytes": 1431,
+                "writeCommands": 0,
+                "documentsWritten": 0,
+                "writeBytes": 0
+              }
+            ]
+          },
+          {
+            "phase": "partyOrgTurn",
+            "roundTrips": 8,
+            "documents": 128,
+            "bytes": 16864,
+            "writeCommands": 3,
+            "documentsWritten": 3,
+            "writeBytes": 305,
+            "topCollections": [
+              {
+                "collection": "statePartyOrg",
+                "roundTrips": 2,
+                "documents": 126,
+                "bytes": 16624,
+                "writeCommands": 0,
+                "documentsWritten": 0,
+                "writeBytes": 0
+              },
+              {
+                "collection": "gameState",
+                "roundTrips": 3,
+                "documents": 2,
+                "bytes": 240,
+                "writeCommands": 2,
+                "documentsWritten": 2,
+                "writeBytes": 0
+              },
+              {
+                "collection": "bankMoneyMoves",
+                "roundTrips": 2,
+                "documents": 0,
+                "bytes": 0,
+                "writeCommands": 1,
+                "documentsWritten": 1,
+                "writeBytes": 305
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "turn": 6,
+        "durationMs": 3387,
+        "health": {
+          "severity": "ok",
+          "warningCount": 0,
+          "errorCount": 0,
+          "processingWarningCount": 0,
+          "processingErrorCount": 0,
+          "integrityWarningCount": 0,
+          "integrityErrorCount": 0,
+          "integrityChecked": true,
+          "qualification": "passing"
+        },
+        "deferred": {
+          "completed": 66,
+          "failed": 0,
+          "lastFailedLabel": null
+        },
+        "treasuryCashLocal": 43475005107.2171,
+        "m2": 3651693951688.2505,
+        "sovereignBondsOutstanding": 2106000000000,
+        "measuredPhases": [
+          {
+            "phase": "corporationTurn",
+            "roundTrips": 396,
+            "documents": 2895,
+            "bytes": 1167642,
+            "writeCommands": 126,
+            "documentsWritten": 402,
+            "writeBytes": 193896,
+            "topCollections": [
+              {
+                "collection": "legislationTypes",
+                "roundTrips": 2,
+                "documents": 1788,
+                "bytes": 536671,
+                "writeCommands": 0,
+                "documentsWritten": 0,
+                "writeBytes": 0
+              },
+              {
+                "collection": "producerEconomyAccounts",
+                "roundTrips": 49,
+                "documents": 262,
+                "bytes": 204794,
+                "writeCommands": 25,
+                "documentsWritten": 225,
+                "writeBytes": 0
+              },
+              {
+                "collection": "corporateSectors",
+                "roundTrips": 8,
+                "documents": 41,
+                "bytes": 80870,
+                "writeCommands": 2,
+                "documentsWritten": 23,
+                "writeBytes": 0
+              }
+            ]
+          },
+          {
+            "phase": "treasuryTurn",
+            "roundTrips": 38,
+            "documents": 104,
+            "bytes": 20601,
+            "writeCommands": 14,
+            "documentsWritten": 17,
+            "writeBytes": 9326,
+            "topCollections": [
+              {
+                "collection": "bonds",
+                "roundTrips": 1,
+                "documents": 64,
+                "bytes": 15214,
+                "writeCommands": 0,
+                "documentsWritten": 0,
+                "writeBytes": 0
+              },
+              {
+                "collection": "federalBudget",
+                "roundTrips": 6,
+                "documents": 3,
+                "bytes": 2235,
+                "writeCommands": 3,
+                "documentsWritten": 3,
+                "writeBytes": 0
+              },
+              {
+                "collection": "countryGameStates",
+                "roundTrips": 1,
+                "documents": 26,
+                "bytes": 1431,
+                "writeCommands": 0,
+                "documentsWritten": 0,
+                "writeBytes": 0
+              }
+            ]
+          },
+          {
+            "phase": "partyOrgTurn",
+            "roundTrips": 10,
+            "documents": 128,
+            "bytes": 16864,
+            "writeCommands": 4,
+            "documentsWritten": 4,
+            "writeBytes": 305,
+            "topCollections": [
+              {
+                "collection": "statePartyOrg",
+                "roundTrips": 2,
+                "documents": 126,
+                "bytes": 16624,
+                "writeCommands": 0,
+                "documentsWritten": 0,
+                "writeBytes": 0
+              },
+              {
+                "collection": "gameState",
+                "roundTrips": 5,
+                "documents": 2,
+                "bytes": 240,
+                "writeCommands": 3,
+                "documentsWritten": 3,
+                "writeBytes": 0
+              },
+              {
+                "collection": "bankMoneyMoves",
+                "roundTrips": 2,
+                "documents": 0,
+                "bytes": 0,
+                "writeCommands": 1,
+                "documentsWritten": 1,
+                "writeBytes": 305
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "turn": 7,
+        "durationMs": 3010,
+        "health": {
+          "severity": "ok",
+          "warningCount": 0,
+          "errorCount": 0,
+          "processingWarningCount": 0,
+          "processingErrorCount": 0,
+          "integrityWarningCount": 0,
+          "integrityErrorCount": 0,
+          "integrityChecked": true,
+          "qualification": "passing"
+        },
+        "deferred": {
+          "completed": 79,
+          "failed": 0,
+          "lastFailedLabel": null
+        },
+        "treasuryCashLocal": 42170007660.68687,
+        "m2": 3650389833611.721,
+        "sovereignBondsOutstanding": 2106000000000,
+        "measuredPhases": [
+          {
+            "phase": "corporationTurn",
+            "roundTrips": 381,
+            "documents": 2824,
+            "bytes": 1172508,
+            "writeCommands": 123,
+            "documentsWritten": 383,
+            "writeBytes": 191216,
+            "topCollections": [
+              {
+                "collection": "legislationTypes",
+                "roundTrips": 2,
+                "documents": 1788,
+                "bytes": 536671,
+                "writeCommands": 0,
+                "documentsWritten": 0,
+                "writeBytes": 0
+              },
+              {
+                "collection": "producerEconomyAccounts",
+                "roundTrips": 49,
+                "documents": 262,
+                "bytes": 245819,
+                "writeCommands": 25,
+                "documentsWritten": 225,
+                "writeBytes": 0
+              },
+              {
+                "collection": "corporateSectors",
+                "roundTrips": 6,
+                "documents": 40,
+                "bytes": 80704,
+                "writeCommands": 2,
+                "documentsWritten": 22,
+                "writeBytes": 0
+              }
+            ]
+          },
+          {
+            "phase": "treasuryTurn",
+            "roundTrips": 36,
+            "documents": 104,
+            "bytes": 20625,
+            "writeCommands": 14,
+            "documentsWritten": 17,
+            "writeBytes": 9322,
+            "topCollections": [
+              {
+                "collection": "bonds",
+                "roundTrips": 1,
+                "documents": 64,
+                "bytes": 15238,
+                "writeCommands": 0,
+                "documentsWritten": 0,
+                "writeBytes": 0
+              },
+              {
+                "collection": "federalBudget",
+                "roundTrips": 6,
+                "documents": 3,
+                "bytes": 2235,
+                "writeCommands": 3,
+                "documentsWritten": 3,
+                "writeBytes": 0
+              },
+              {
+                "collection": "countryGameStates",
+                "roundTrips": 1,
+                "documents": 26,
+                "bytes": 1431,
+                "writeCommands": 0,
+                "documentsWritten": 0,
+                "writeBytes": 0
+              }
+            ]
+          },
+          {
+            "phase": "partyOrgTurn",
+            "roundTrips": 10,
+            "documents": 128,
+            "bytes": 16864,
+            "writeCommands": 3,
+            "documentsWritten": 3,
+            "writeBytes": 305,
+            "topCollections": [
+              {
+                "collection": "statePartyOrg",
+                "roundTrips": 2,
+                "documents": 126,
+                "bytes": 16624,
+                "writeCommands": 0,
+                "documentsWritten": 0,
+                "writeBytes": 0
+              },
+              {
+                "collection": "gameState",
+                "roundTrips": 5,
+                "documents": 2,
+                "bytes": 240,
+                "writeCommands": 2,
+                "documentsWritten": 2,
+                "writeBytes": 0
+              },
+              {
+                "collection": "bankMoneyMoves",
+                "roundTrips": 2,
+                "documents": 0,
+                "bytes": 0,
+                "writeCommands": 1,
+                "documentsWritten": 1,
+                "writeBytes": 305
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "turn": 8,
+        "durationMs": 2984,
+        "health": {
+          "severity": "ok",
+          "warningCount": 0,
+          "errorCount": 0,
+          "processingWarningCount": 0,
+          "processingErrorCount": 0,
+          "integrityWarningCount": 0,
+          "integrityErrorCount": 0,
+          "integrityChecked": true,
+          "qualification": "passing"
+        },
+        "deferred": {
+          "completed": 94,
+          "failed": 0,
+          "lastFailedLabel": null
+        },
+        "treasuryCashLocal": 40865010214.16983,
+        "m2": 3649085565763.018,
+        "sovereignBondsOutstanding": 2106000000000,
+        "measuredPhases": [
+          {
+            "phase": "corporationTurn",
+            "roundTrips": 391,
+            "documents": 2894,
+            "bytes": 1250805,
+            "writeCommands": 123,
+            "documentsWritten": 380,
+            "writeBytes": 189569,
+            "topCollections": [
+              {
+                "collection": "legislationTypes",
+                "roundTrips": 2,
+                "documents": 1788,
+                "bytes": 536671,
+                "writeCommands": 0,
+                "documentsWritten": 0,
+                "writeBytes": 0
+              },
+              {
+                "collection": "producerEconomyAccounts",
+                "roundTrips": 49,
+                "documents": 262,
+                "bytes": 286852,
+                "writeCommands": 25,
+                "documentsWritten": 225,
+                "writeBytes": 0
+              },
+              {
+                "collection": "corporateSectors",
+                "roundTrips": 8,
+                "documents": 42,
+                "bytes": 80870,
+                "writeCommands": 2,
+                "documentsWritten": 21,
+                "writeBytes": 0
+              }
+            ]
+          },
+          {
+            "phase": "treasuryTurn",
+            "roundTrips": 36,
+            "documents": 104,
+            "bytes": 20625,
+            "writeCommands": 14,
+            "documentsWritten": 17,
+            "writeBytes": 9322,
+            "topCollections": [
+              {
+                "collection": "bonds",
+                "roundTrips": 1,
+                "documents": 64,
+                "bytes": 15238,
+                "writeCommands": 0,
+                "documentsWritten": 0,
+                "writeBytes": 0
+              },
+              {
+                "collection": "federalBudget",
+                "roundTrips": 6,
+                "documents": 3,
+                "bytes": 2235,
+                "writeCommands": 3,
+                "documentsWritten": 3,
+                "writeBytes": 0
+              },
+              {
+                "collection": "countryGameStates",
+                "roundTrips": 1,
+                "documents": 26,
+                "bytes": 1431,
+                "writeCommands": 0,
+                "documentsWritten": 0,
+                "writeBytes": 0
+              }
+            ]
+          },
+          {
+            "phase": "partyOrgTurn",
+            "roundTrips": 10,
+            "documents": 128,
+            "bytes": 16864,
+            "writeCommands": 4,
+            "documentsWritten": 4,
+            "writeBytes": 305,
+            "topCollections": [
+              {
+                "collection": "statePartyOrg",
+                "roundTrips": 2,
+                "documents": 126,
+                "bytes": 16624,
+                "writeCommands": 0,
+                "documentsWritten": 0,
+                "writeBytes": 0
+              },
+              {
+                "collection": "gameState",
+                "roundTrips": 5,
+                "documents": 2,
+                "bytes": 240,
+                "writeCommands": 3,
+                "documentsWritten": 3,
+                "writeBytes": 0
+              },
+              {
+                "collection": "bankMoneyMoves",
+                "roundTrips": 2,
+                "documents": 0,
+                "bytes": 0,
+                "writeCommands": 1,
+                "documentsWritten": 1,
+                "writeBytes": 305
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "turn": 9,
+        "durationMs": 3038,
+        "health": {
+          "severity": "ok",
+          "warningCount": 0,
+          "errorCount": 0,
+          "processingWarningCount": 0,
+          "processingErrorCount": 0,
+          "integrityWarningCount": 0,
+          "integrityErrorCount": 0,
+          "integrityChecked": true,
+          "qualification": "passing"
+        },
+        "deferred": {
+          "completed": 107,
+          "failed": 0,
+          "lastFailedLabel": null
+        },
+        "treasuryCashLocal": 39560013837.85507,
+        "m2": 3647781445639.5415,
+        "sovereignBondsOutstanding": 2106000000000,
+        "measuredPhases": [
+          {
+            "phase": "corporationTurn",
+            "roundTrips": 372,
+            "documents": 2884,
+            "bytes": 1286801,
+            "writeCommands": 111,
+            "documentsWritten": 366,
+            "writeBytes": 186654,
+            "topCollections": [
+              {
+                "collection": "legislationTypes",
+                "roundTrips": 2,
+                "documents": 1788,
+                "bytes": 536671,
+                "writeCommands": 0,
+                "documentsWritten": 0,
+                "writeBytes": 0
+              },
+              {
+                "collection": "producerEconomyAccounts",
+                "roundTrips": 41,
+                "documents": 256,
+                "bytes": 323581,
+                "writeCommands": 21,
+                "documentsWritten": 221,
+                "writeBytes": 0
+              },
+              {
+                "collection": "corporateSectors",
+                "roundTrips": 8,
+                "documents": 41,
+                "bytes": 80502,
+                "writeCommands": 2,
+                "documentsWritten": 20,
+                "writeBytes": 0
+              }
+            ]
+          },
+          {
+            "phase": "treasuryTurn",
+            "roundTrips": 36,
+            "documents": 104,
+            "bytes": 20629,
+            "writeCommands": 14,
+            "documentsWritten": 17,
+            "writeBytes": 9334,
+            "topCollections": [
+              {
+                "collection": "bonds",
+                "roundTrips": 1,
+                "documents": 64,
+                "bytes": 15242,
+                "writeCommands": 0,
+                "documentsWritten": 0,
+                "writeBytes": 0
+              },
+              {
+                "collection": "federalBudget",
+                "roundTrips": 6,
+                "documents": 3,
+                "bytes": 2235,
+                "writeCommands": 3,
+                "documentsWritten": 3,
+                "writeBytes": 0
+              },
+              {
+                "collection": "countryGameStates",
+                "roundTrips": 1,
+                "documents": 26,
+                "bytes": 1431,
+                "writeCommands": 0,
+                "documentsWritten": 0,
+                "writeBytes": 0
+              }
+            ]
+          },
+          {
+            "phase": "partyOrgTurn",
+            "roundTrips": 8,
+            "documents": 128,
+            "bytes": 16864,
+            "writeCommands": 2,
+            "documentsWritten": 2,
+            "writeBytes": 305,
+            "topCollections": [
+              {
+                "collection": "statePartyOrg",
+                "roundTrips": 2,
+                "documents": 126,
+                "bytes": 16624,
+                "writeCommands": 0,
+                "documentsWritten": 0,
+                "writeBytes": 0
+              },
+              {
+                "collection": "gameState",
+                "roundTrips": 3,
+                "documents": 2,
+                "bytes": 240,
+                "writeCommands": 1,
+                "documentsWritten": 1,
+                "writeBytes": 0
+              },
+              {
+                "collection": "bankMoneyMoves",
+                "roundTrips": 2,
+                "documents": 0,
+                "bytes": 0,
+                "writeCommands": 1,
+                "documentsWritten": 1,
+                "writeBytes": 305
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "turn": 10,
+        "durationMs": 3263,
+        "health": {
+          "severity": "ok",
+          "warningCount": 0,
+          "errorCount": 0,
+          "processingWarningCount": 0,
+          "processingErrorCount": 0,
+          "integrityWarningCount": 0,
+          "integrityErrorCount": 0,
+          "integrityChecked": true,
+          "qualification": "passing"
+        },
+        "deferred": {
+          "completed": 120,
+          "failed": 0,
+          "lastFailedLabel": null
+        },
+        "treasuryCashLocal": 38255026605.50583,
+        "m2": 3646477175178.78,
+        "sovereignBondsOutstanding": 2106000000000,
+        "measuredPhases": [
+          {
+            "phase": "corporationTurn",
+            "roundTrips": 379,
+            "documents": 2890,
+            "bytes": 1328981,
+            "writeCommands": 115,
+            "documentsWritten": 378,
+            "writeBytes": 189437,
+            "topCollections": [
+              {
+                "collection": "legislationTypes",
+                "roundTrips": 2,
+                "documents": 1788,
+                "bytes": 536671,
+                "writeCommands": 0,
+                "documentsWritten": 0,
+                "writeBytes": 0
+              },
+              {
+                "collection": "producerEconomyAccounts",
+                "roundTrips": 41,
+                "documents": 256,
+                "bytes": 364249,
+                "writeCommands": 21,
+                "documentsWritten": 221,
+                "writeBytes": 0
+              },
+              {
+                "collection": "corporateSectors",
+                "roundTrips": 8,
+                "documents": 44,
+                "bytes": 80937,
+                "writeCommands": 2,
+                "documentsWritten": 20,
+                "writeBytes": 0
+              }
+            ]
+          },
+          {
+            "phase": "treasuryTurn",
+            "roundTrips": 37,
+            "documents": 104,
+            "bytes": 20633,
+            "writeCommands": 14,
+            "documentsWritten": 17,
+            "writeBytes": 9342,
+            "topCollections": [
+              {
+                "collection": "bonds",
+                "roundTrips": 1,
+                "documents": 64,
+                "bytes": 15242,
+                "writeCommands": 0,
+                "documentsWritten": 0,
+                "writeBytes": 0
+              },
+              {
+                "collection": "federalBudget",
+                "roundTrips": 6,
+                "documents": 3,
+                "bytes": 2235,
+                "writeCommands": 3,
+                "documentsWritten": 3,
+                "writeBytes": 0
+              },
+              {
+                "collection": "countryGameStates",
+                "roundTrips": 1,
+                "documents": 26,
+                "bytes": 1431,
+                "writeCommands": 0,
+                "documentsWritten": 0,
+                "writeBytes": 0
+              }
+            ]
+          },
+          {
+            "phase": "partyOrgTurn",
+            "roundTrips": 10,
+            "documents": 128,
+            "bytes": 16864,
+            "writeCommands": 3,
+            "documentsWritten": 3,
+            "writeBytes": 306,
+            "topCollections": [
+              {
+                "collection": "statePartyOrg",
+                "roundTrips": 2,
+                "documents": 126,
+                "bytes": 16624,
+                "writeCommands": 0,
+                "documentsWritten": 0,
+                "writeBytes": 0
+              },
+              {
+                "collection": "gameState",
+                "roundTrips": 5,
+                "documents": 2,
+                "bytes": 240,
+                "writeCommands": 2,
+                "documentsWritten": 2,
+                "writeBytes": 0
+              },
+              {
+                "collection": "bankMoneyMoves",
+                "roundTrips": 2,
+                "documents": 0,
+                "bytes": 0,
+                "writeCommands": 1,
+                "documentsWritten": 1,
+                "writeBytes": 306
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "turn": 11,
+        "durationMs": 3221,
+        "health": {
+          "severity": "ok",
+          "warningCount": 0,
+          "errorCount": 0,
+          "processingWarningCount": 0,
+          "processingErrorCount": 0,
+          "integrityWarningCount": 0,
+          "integrityErrorCount": 0,
+          "integrityChecked": true,
+          "qualification": "passing"
+        },
+        "deferred": {
+          "completed": 133,
+          "failed": 0,
+          "lastFailedLabel": null
+        },
+        "treasuryCashLocal": 36950039373.270836,
+        "m2": 3645173053579.841,
+        "sovereignBondsOutstanding": 2106000000000,
+        "measuredPhases": [
+          {
+            "phase": "corporationTurn",
+            "roundTrips": 369,
+            "documents": 2819,
+            "bytes": 1337800,
+            "writeCommands": 114,
+            "documentsWritten": 410,
+            "writeBytes": 207713,
+            "topCollections": [
+              {
+                "collection": "legislationTypes",
+                "roundTrips": 2,
+                "documents": 1788,
+                "bytes": 536671,
+                "writeCommands": 0,
+                "documentsWritten": 0,
+                "writeBytes": 0
+              },
+              {
+                "collection": "producerEconomyAccounts",
+                "roundTrips": 41,
+                "documents": 256,
+                "bytes": 405248,
+                "writeCommands": 21,
+                "documentsWritten": 221,
+                "writeBytes": 0
+              },
+              {
+                "collection": "corporateSectors",
+                "roundTrips": 6,
+                "documents": 40,
+                "bytes": 80328,
+                "writeCommands": 2,
+                "documentsWritten": 20,
+                "writeBytes": 0
+              }
+            ]
+          },
+          {
+            "phase": "treasuryTurn",
+            "roundTrips": 36,
+            "documents": 104,
+            "bytes": 20633,
+            "writeCommands": 14,
+            "documentsWritten": 17,
+            "writeBytes": 9334,
+            "topCollections": [
+              {
+                "collection": "bonds",
+                "roundTrips": 1,
+                "documents": 64,
+                "bytes": 15242,
+                "writeCommands": 0,
+                "documentsWritten": 0,
+                "writeBytes": 0
+              },
+              {
+                "collection": "federalBudget",
+                "roundTrips": 6,
+                "documents": 3,
+                "bytes": 2235,
+                "writeCommands": 3,
+                "documentsWritten": 3,
+                "writeBytes": 0
+              },
+              {
+                "collection": "countryGameStates",
+                "roundTrips": 1,
+                "documents": 26,
+                "bytes": 1431,
+                "writeCommands": 0,
+                "documentsWritten": 0,
+                "writeBytes": 0
+              }
+            ]
+          },
+          {
+            "phase": "partyOrgTurn",
+            "roundTrips": 10,
+            "documents": 128,
+            "bytes": 16864,
+            "writeCommands": 3,
+            "documentsWritten": 3,
+            "writeBytes": 306,
+            "topCollections": [
+              {
+                "collection": "statePartyOrg",
+                "roundTrips": 2,
+                "documents": 126,
+                "bytes": 16624,
+                "writeCommands": 0,
+                "documentsWritten": 0,
+                "writeBytes": 0
+              },
+              {
+                "collection": "gameState",
+                "roundTrips": 5,
+                "documents": 2,
+                "bytes": 240,
+                "writeCommands": 2,
+                "documentsWritten": 2,
+                "writeBytes": 0
+              },
+              {
+                "collection": "bankMoneyMoves",
+                "roundTrips": 2,
+                "documents": 0,
+                "bytes": 0,
+                "writeCommands": 1,
+                "documentsWritten": 1,
+                "writeBytes": 306
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "turn": 12,
+        "durationMs": 3423,
+        "health": {
+          "severity": "ok",
+          "warningCount": 0,
+          "errorCount": 0,
+          "processingWarningCount": 0,
+          "processingErrorCount": 0,
+          "integrityWarningCount": 0,
+          "integrityErrorCount": 0,
+          "integrityChecked": true,
+          "qualification": "passing"
+        },
+        "deferred": {
+          "completed": 148,
+          "failed": 0,
+          "lastFailedLabel": null
+        },
+        "treasuryCashLocal": 68874368141.18027,
+        "m2": 3590203321652.7725,
+        "sovereignBondsOutstanding": 2139229316000,
+        "measuredPhases": [
+          {
+            "phase": "corporationTurn",
+            "roundTrips": 387,
+            "documents": 2884,
+            "bytes": 1408986,
+            "writeCommands": 120,
+            "documentsWritten": 395,
+            "writeBytes": 190512,
+            "topCollections": [
+              {
+                "collection": "legislationTypes",
+                "roundTrips": 2,
+                "documents": 1788,
+                "bytes": 536671,
+                "writeCommands": 0,
+                "documentsWritten": 0,
+                "writeBytes": 0
+              },
+              {
+                "collection": "producerEconomyAccounts",
+                "roundTrips": 41,
+                "documents": 256,
+                "bytes": 446247,
+                "writeCommands": 21,
+                "documentsWritten": 221,
+                "writeBytes": 0
+              },
+              {
+                "collection": "corporateSectors",
+                "roundTrips": 8,
+                "documents": 41,
+                "bytes": 80478,
+                "writeCommands": 2,
+                "documentsWritten": 21,
+                "writeBytes": 0
+              }
+            ]
+          },
+          {
+            "phase": "treasuryTurn",
+            "roundTrips": 36,
+            "documents": 104,
+            "bytes": 20617,
+            "writeCommands": 14,
+            "documentsWritten": 17,
+            "writeBytes": 9230,
+            "topCollections": [
+              {
+                "collection": "bonds",
+                "roundTrips": 1,
+                "documents": 64,
+                "bytes": 15242,
+                "writeCommands": 0,
+                "documentsWritten": 0,
+                "writeBytes": 0
+              },
+              {
+                "collection": "federalBudget",
+                "roundTrips": 6,
+                "documents": 3,
+                "bytes": 2235,
+                "writeCommands": 3,
+                "documentsWritten": 3,
+                "writeBytes": 0
+              },
+              {
+                "collection": "countryGameStates",
+                "roundTrips": 1,
+                "documents": 26,
+                "bytes": 1431,
+                "writeCommands": 0,
+                "documentsWritten": 0,
+                "writeBytes": 0
+              }
+            ]
+          },
+          {
+            "phase": "partyOrgTurn",
+            "roundTrips": 8,
+            "documents": 128,
+            "bytes": 16864,
+            "writeCommands": 3,
+            "documentsWritten": 3,
+            "writeBytes": 306,
+            "topCollections": [
+              {
+                "collection": "statePartyOrg",
+                "roundTrips": 2,
+                "documents": 126,
+                "bytes": 16624,
+                "writeCommands": 0,
+                "documentsWritten": 0,
+                "writeBytes": 0
+              },
+              {
+                "collection": "gameState",
+                "roundTrips": 3,
+                "documents": 2,
+                "bytes": 240,
+                "writeCommands": 2,
+                "documentsWritten": 2,
+                "writeBytes": 0
+              },
+              {
+                "collection": "bankMoneyMoves",
+                "roundTrips": 2,
+                "documents": 0,
+                "bytes": 0,
+                "writeCommands": 1,
+                "documentsWritten": 1,
+                "writeBytes": 306
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "turn": 13,
+        "durationMs": 2898,
+        "health": {
+          "severity": "ok",
+          "warningCount": 0,
+          "errorCount": 0,
+          "processingWarningCount": 0,
+          "processingErrorCount": 0,
+          "integrityWarningCount": 0,
+          "integrityErrorCount": 0,
+          "integrityChecked": true,
+          "qualification": "passing"
+        },
+        "deferred": {
+          "completed": 161,
+          "failed": 0,
+          "lastFailedLabel": null
+        },
+        "treasuryCashLocal": 67434978555.89223,
+        "m2": 3590204067919.1357,
+        "sovereignBondsOutstanding": 2139229316000,
+        "measuredPhases": [
+          {
+            "phase": "corporationTurn",
+            "roundTrips": 378,
+            "documents": 2882,
+            "bytes": 1453006,
+            "writeCommands": 114,
+            "documentsWritten": 377,
+            "writeBytes": 189493,
+            "topCollections": [
+              {
+                "collection": "legislationTypes",
+                "roundTrips": 2,
+                "documents": 1788,
+                "bytes": 536671,
+                "writeCommands": 0,
+                "documentsWritten": 0,
+                "writeBytes": 0
+              },
+              {
+                "collection": "producerEconomyAccounts",
+                "roundTrips": 41,
+                "documents": 256,
+                "bytes": 487246,
+                "writeCommands": 21,
+                "documentsWritten": 221,
+                "writeBytes": 0
+              },
+              {
+                "collection": "corporateSectors",
+                "roundTrips": 8,
+                "documents": 41,
+                "bytes": 80468,
+                "writeCommands": 2,
+                "documentsWritten": 20,
+                "writeBytes": 0
+              }
+            ]
+          },
+          {
+            "phase": "treasuryTurn",
+            "roundTrips": 36,
+            "documents": 102,
+            "bytes": 20264,
+            "writeCommands": 14,
+            "documentsWritten": 17,
+            "writeBytes": 9383,
+            "topCollections": [
+              {
+                "collection": "bonds",
+                "roundTrips": 1,
+                "documents": 62,
+                "bytes": 14885,
+                "writeCommands": 0,
+                "documentsWritten": 0,
+                "writeBytes": 0
+              },
+              {
+                "collection": "federalBudget",
+                "roundTrips": 6,
+                "documents": 3,
+                "bytes": 2235,
+                "writeCommands": 3,
+                "documentsWritten": 3,
+                "writeBytes": 0
+              },
+              {
+                "collection": "countryGameStates",
+                "roundTrips": 1,
+                "documents": 26,
+                "bytes": 1431,
+                "writeCommands": 0,
+                "documentsWritten": 0,
+                "writeBytes": 0
+              }
+            ]
+          },
+          {
+            "phase": "partyOrgTurn",
+            "roundTrips": 10,
+            "documents": 128,
+            "bytes": 16864,
+            "writeCommands": 4,
+            "documentsWritten": 4,
+            "writeBytes": 306,
+            "topCollections": [
+              {
+                "collection": "statePartyOrg",
+                "roundTrips": 2,
+                "documents": 126,
+                "bytes": 16624,
+                "writeCommands": 0,
+                "documentsWritten": 0,
+                "writeBytes": 0
+              },
+              {
+                "collection": "gameState",
+                "roundTrips": 5,
+                "documents": 2,
+                "bytes": 240,
+                "writeCommands": 3,
+                "documentsWritten": 3,
+                "writeBytes": 0
+              },
+              {
+                "collection": "bankMoneyMoves",
+                "roundTrips": 2,
+                "documents": 0,
+                "bytes": 0,
+                "writeCommands": 1,
+                "documentsWritten": 1,
+                "writeBytes": 306
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "postLockReporting": [
+      {
+        "turn": 13,
+        "outcome": "clean",
+        "reporting": {
+          "status": "completed",
+          "startedAt": "2026-12-18T00:59:16.570Z",
+          "completedAt": "2026-12-18T00:59:16.748Z",
+          "ms": 178
+        }
+      }
+    ],
+    "foreignRowsUnchanged": true,
+    "pendingDeferredWork": 0,
+    "deferredOutcome": {
+      "completed": 161,
+      "failed": 0,
+      "lastFailedLabel": null
+    },
+    "pausedWorld": {
+      "_id": "current",
+      "currentTurn": 13,
+      "isActive": false,
+      "isProcessing": false
+    },
+    "externalRequests": [],
+    "retainedCheckpointChecks": "Runner compares original paused T1, historical paused T13 and fallback paused T15 before and after every accepted turn."
+  },
+  "freshFundedFiscalAudit": {
+    "database": "lorsain-2-dev-terena-processing-20261217-funded-c2",
+    "openingDatabase": "lorsain-2-dev-terena-opening-20261216-b1",
+    "auditedSourceRevision": "e1f97c3ab9a97cae76d104230263c07bfa40c5d8",
+    "mode": "Read-only persisted cash and liability audit; no turn execution or settlement",
+    "turn": 13,
+    "currencyCode": "TRN",
+    "cash": {
+      "openingCashLocal": 50000000000,
+      "closingCashLocal": 67434978555.89223,
+      "rows": [
+        {
+          "source": "sovereign_coupon_funded_batch_payout",
+          "amountLocal": -15794411939.374998
+        },
+        {
+          "source": "sovereign_maturity_funding",
+          "amountLocal": -68183796000
+        },
+        {
+          "source": "sovereign_primary_placement",
+          "amountLocal": 101413112000
+        },
+        {
+          "source": "settled corporate tax",
+          "amountLocal": 74495.26723312138
+        }
+      ],
+      "movementLocal": 17434978555.892235,
+      "expectedClosingLocal": 67434978555.892235,
+      "unexplainedLocal": -7.62939453125e-6,
+      "toleranceLocal": 0.0003602917502121272,
+      "reconciled": true
+    },
+    "shadowAccrual": {
+      "turn": 13,
+      "openingCash": -2102920748527.913,
+      "currencyCode": "TRN",
+      "anchorRate": 2,
+      "anchorRateSource": "observed",
+      "anchorRatePreset": "2028-default",
+      "ledgerShadow": true,
+      "cashDelta": -2837776076.086914,
+      "components": {
+        "revenue": 22214823362.9373,
+        "primarySpending": -23220000000,
+        "debtService": -1832599439.375,
+        "enforcement": 0,
+        "rounding": 0.3507843017578125
+      },
+      "treasuryCashLedgerEnabled": true
+    },
+    "shadowBalanceLocal": -2105758524604,
+    "fiscalScaleStage": 0,
+    "countryDataReadiness": {
+      "ready": false,
+      "summary": {
+        "ok": 12,
+        "warning": 0,
+        "missing": 1
+      },
+      "checks": [
+        {
+          "name": "Regions",
+          "status": "ok",
+          "count": 21,
+          "detail": "Expected 21, found 21"
+        },
+        {
+          "name": "Parties",
+          "status": "ok",
+          "count": 6,
+          "detail": "Expected \u00e2\u2030\u00a56 (LAB, NU, CR, GRN, RL, PM), found 6"
+        },
+        {
+          "name": "StatePartyOrg",
+          "status": "ok",
+          "count": 126,
+          "detail": "Expected \u00e2\u2030\u00a5126, found 126"
+        },
+        {
+          "name": "Seats",
+          "status": "ok",
+          "count": 421,
+          "detail": "420 Assembly mandates across 48 constituencies plus the presidency, found 421"
+        },
+        {
+          "name": "NPPs",
+          "status": "ok",
+          "count": 539,
+          "detail": "530 canonical political people; business leaders are counted separately, found 539"
+        },
+        {
+          "name": "ElectedOfficials",
+          "status": "ok",
+          "count": 421,
+          "detail": "Expected \u00e2\u2030\u00a5421, found 421"
+        },
+        {
+          "name": "Demographics",
+          "status": "ok",
+          "count": 21,
+          "detail": "Expected 21, found 21"
+        },
+        {
+          "name": "RegionMetrics",
+          "status": "ok",
+          "count": 21,
+          "detail": "Expected \u00e2\u2030\u00a521, found 21"
+        },
+        {
+          "name": "LegislationTypes",
+          "status": "ok",
+          "count": 0,
+          "detail": "Found 0 TER legislation types"
+        },
+        {
+          "name": "CanonicalMinistries",
+          "status": "ok",
+          "count": 12,
+          "detail": "All twelve canonical ministries have native holders"
+        },
+        {
+          "name": "NationalAuthority",
+          "status": "ok",
+          "count": 420,
+          "detail": "Requires exactly 420 held Assembly mandates, President and Speaker; Speaker is a retained mandate"
+        },
+        {
+          "name": "SovereignMaturities",
+          "status": "ok",
+          "count": 0,
+          "detail": "No unsettled due sovereign instruments; this does not forecast future liquidity"
+        },
+        {
+          "name": "RecurringFiscalCash",
+          "status": "missing",
+          "detail": "No effective enacted cash authority; opening budget supply does not establish recurring fiscal settlement"
+        }
+      ]
+    },
+    "debt": {
+      "openingFaceLocal": 2106000000000,
+      "outstandingFaceLocal": 2139229316000,
+      "grossIssuanceLocal": 101413112000,
+      "cashIssuanceLocal": 101413112000,
+      "issuanceRoutedOutsideTreasuryLocal": 0,
+      "fundedPoolDebitLocal": 101413112000,
+      "fundedEscrowCreditLocal": 0,
+      "fundingReceipts": [
+        {
+          "_id": "sovereign-primary:scheduled:TER:12",
+          "kind": "sovereign_primary_placement",
+          "turn": 12,
+          "status": "applied",
+          "legs": [
+            {
+              "kind": "debit",
+              "amount": 101413112000,
+              "note": "Primary buyer pays issuer",
+              "applied": true,
+              "collection": "bondMarketPools",
+              "filter": {
+                "_id": "TRN",
+                "cashLocal": {
+                  "$gte": 101413112000
+                }
+              },
+              "path": "cashLocal"
+            },
+            {
+              "kind": "credit",
+              "amount": 101413112000,
+              "note": "Issuer receives funded proceeds",
+              "applied": true,
+              "collection": "federalBudget",
+              "filter": {
+                "_id": "TER"
+              },
+              "path": "treasuryCashLocal"
+            }
+          ]
+        }
+      ],
+      "issuance": [
+        {
+          "_id": "9dafbe4d5cbb08511a65d125",
+          "turn": 12,
+          "amount": 101413112000,
+          "meta": {
+            "settlementKey": "sovereign-primary:scheduled:TER:12",
+            "ledgerOwnedBySettlement": true,
+            "poolCash": 101413112000,
+            "monetaryCash": 0,
+            "face": 101413112000
+          }
+        }
+      ],
+      "maturities": [
+        {
+          "_id": "6b248561825e452fac43ee21",
+          "turn": 12,
+          "amount": -33750000000,
+          "meta": {
+            "bondId": "d9adc767c2464f1f081918be",
+            "units": 33750000,
+            "couponRate": 4,
+            "treasuryCashMovement": false,
+            "anchorRate": 2,
+            "anchorRateSource": "observed",
+            "anchorRatePreset": "2028-default"
+          }
+        },
+        {
+          "_id": "6b248561825e452fac43ee22",
+          "turn": 12,
+          "amount": -23625000000,
+          "meta": {
+            "bondId": "0cce40bf00ff92805f9082b0",
+            "units": 23625000,
+            "couponRate": 4,
+            "treasuryCashMovement": false,
+            "anchorRate": 2,
+            "anchorRateSource": "observed",
+            "anchorRatePreset": "2028-default"
+          }
+        },
+        {
+          "_id": "6b248561825e452fac43ee23",
+          "turn": 12,
+          "amount": -10800000000,
+          "meta": {
+            "bondId": "b4e3b85092158f74395cbfe6",
+            "units": 10800000,
+            "couponRate": 4,
+            "treasuryCashMovement": false,
+            "anchorRate": 2,
+            "anchorRateSource": "observed",
+            "anchorRatePreset": "2028-default"
+          }
+        },
+        {
+          "_id": "6b248561825e452fac43ee25",
+          "turn": 12,
+          "amount": -2932000,
+          "meta": {
+            "bondId": "29b795fdaafffedea754807b",
+            "units": 2932,
+            "couponRate": 4,
+            "treasuryCashMovement": false,
+            "anchorRate": 2,
+            "anchorRateSource": "observed",
+            "anchorRatePreset": "2028-default"
+          }
+        },
+        {
+          "_id": "6b248561825e452fac43ee27",
+          "turn": 12,
+          "amount": -2932000,
+          "meta": {
+            "bondId": "aa0916dea2b6692865350b64",
+            "units": 2932,
+            "couponRate": 4,
+            "treasuryCashMovement": false,
+            "anchorRate": 2,
+            "anchorRateSource": "observed",
+            "anchorRatePreset": "2028-default"
+          }
+        },
+        {
+          "_id": "6b248561825e452fac43ee29",
+          "turn": 12,
+          "amount": -2932000,
+          "meta": {
+            "bondId": "c14162b991ecdf7e2a499843",
+            "units": 2932,
+            "couponRate": 4,
+            "treasuryCashMovement": false,
+            "anchorRate": 2,
+            "anchorRateSource": "observed",
+            "anchorRatePreset": "2028-default"
+          }
+        }
+      ],
+      "unpaidMaturities": [],
+      "upcomingMaturities": [
+        {
+          "_id": "0dbb65bece631155bc6dda7f",
+          "issuedAtTurn": -24,
+          "maturityTurn": 24,
+          "totalIssued": 33750000000,
+          "publicFloat": 0,
+          "centralBankHoldings": 33750000,
+          "defaulted": false,
+          "matured": false
+        },
+        {
+          "_id": "3f6720decaa9bd40cb2c5c03",
+          "issuedAtTurn": -72,
+          "maturityTurn": 24,
+          "totalIssued": 68512500000,
+          "publicFloat": 68509299,
+          "centralBankHoldings": 0,
+          "defaulted": false,
+          "matured": false
+        },
+        {
+          "_id": "610b4ca42f7c7f3f53e600b9",
+          "issuedAtTurn": -216,
+          "maturityTurn": 24,
+          "totalIssued": 31320000000,
+          "publicFloat": 31316799,
+          "centralBankHoldings": 0,
+          "defaulted": false,
+          "matured": false
+        },
+        {
+          "_id": "7656cf5ad04dbb742db8beed",
+          "issuedAtTurn": -72,
+          "maturityTurn": 24,
+          "totalIssued": 23625000000,
+          "publicFloat": 0,
+          "centralBankHoldings": 23625000,
+          "defaulted": false,
+          "matured": false
+        },
+        {
+          "_id": "8cd17ba68ade1446775c6a42",
+          "issuedAtTurn": -24,
+          "maturityTurn": 24,
+          "totalIssued": 97875000000,
+          "publicFloat": 97871799,
+          "centralBankHoldings": 0,
+          "defaulted": false,
+          "matured": false
+        },
+        {
+          "_id": "cb511ba607f6c9222293fa4a",
+          "issuedAtTurn": -216,
+          "maturityTurn": 24,
+          "totalIssued": 10800000000,
+          "publicFloat": 0,
+          "centralBankHoldings": 10800000,
+          "defaulted": false,
+          "matured": false
+        }
+      ]
+    },
+    "sustainableContinuationQualified": false,
+    "limitations": [
+      "Shadow revenue and primary spending are not settled treasury cash.",
+      "Applied journal legs and the corporate-tax witness reconcile cash; mirrored ledger legs and financial-log amounts cannot be summed indiscriminately.",
+      "Outstanding liabilities include unpaid claims. Integrity acceptance does not establish solvency or lawful future appropriations.",
+      "Opening counterpart and complete appropriation authorization remain separate qualifications."
+    ]
+  },
+  "authorityFixture": {
+    "database": "lorsain-2-dev-terena-processing-20261217-fiscal-a3",
+    "sourceRevision": "b0580c3581d8fedaf442559cc6f43638ddbd516b",
+    "fixtureOnly": true,
+    "completeNativeTurnAcceptance": false,
+    "organizations": {
+      "rows": 126,
+      "pools": 21,
+      "registrationReconciled": true,
+      "partyAndNpcResourcesPreserved": true
+    },
+    "institutionalFunding": {
+      "status": "applied",
+      "amount": 369900000000,
+      "nativeM2Before": 3658273850000,
+      "nativeM2After": 3658273850000,
+      "openingInstrumentCount": 64
+    },
+    "cashAuthority": {
+      "billId": "6b24822de342ab7e295f3740",
+      "actualNativePresidentialAssent": true,
+      "hypotheticalAssemblyInputs": true,
+      "treasuryDebitAndRecipientCredit": 700001000,
+      "taxCollected": 22950000000,
+      "unauthorizedAndUnfundedRefused": true,
+      "concurrentSharedCeilingSingleWinner": true,
+      "rollback": true,
+      "replay": true,
+      "consumedAuthorityPreservedByAmendment": true,
+      "continuingSupplyNativeEnactmentAndLimitsVerifiedWithinRolledBackTransaction": true,
+      "playedOrganizationReplayVerifiedWithinRolledBackTransaction": true
+    },
+    "endingTurn": 1
+  },
+  "verification": {
+    "focused": {
+      "files": 11,
+      "passed": 431,
+      "failed": 0
+    },
+    "focusedFiles": [
+      {
+        "path": "src/lib/appropriations/rules.test.ts",
+        "status": "passed",
+        "assertions": 6
+      },
+      {
+        "path": "src/lib/countries/clientSafeLeafModules.test.ts",
+        "status": "passed",
+        "assertions": 161
+      },
+      {
+        "path": "src/lib/__tests__/phase3-integration.test.ts",
+        "status": "passed",
+        "assertions": 193
+      },
+      {
+        "path": "src/lib/appropriations/rules/countryBudgetProfile.test.ts",
+        "status": "passed",
+        "assertions": 4
+      },
+      {
+        "path": "src/lib/countries/ter/developmentFiscalTarget.test.ts",
+        "status": "passed",
+        "assertions": 7
+      },
+      {
+        "path": "src/lib/countries/ter/readinessExpectations.test.ts",
+        "status": "passed",
+        "assertions": 5
+      },
+      {
+        "path": "src/lib/countries/ter/rules/fiscalAuthority.test.ts",
+        "status": "passed",
+        "assertions": 13
+      },
+      {
+        "path": "src/lib/countries/ter/rules/regionalOrganizations.test.ts",
+        "status": "passed",
+        "assertions": 3
+      },
+      {
+        "path": "src/simulation/phases/electionCoveragePresence.test.ts",
+        "status": "passed",
+        "assertions": 4
+      },
+      {
+        "path": "src/lib/turn/corporation/corporateTaxPriority.test.ts",
+        "status": "passed",
+        "assertions": 18
+      },
+      {
+        "path": "src/app/api/cron/turn/fullTurnFlow.integration.test.ts",
+        "status": "passed",
+        "assertions": 17
+      }
+    ],
+    "broadUnit": {
+      "complete": false,
+      "passed": false,
+      "observedFailingFiles": [
+        "src/lib/countries/clientSafeLeafModules.test.ts",
+        "src/lib/constants/alignmentRoster.test.ts",
+        "src/lib/__tests__/phase3-integration.test.ts",
+        "src/lib/maps/historicalGeometry.test.ts",
+        "src/lib/seeds/reference/ordersOfBattle.test.ts",
+        "src/lib/constants/cabinetEnergy.test.ts",
+        "src/lib/marketing/publicCopy.test.ts",
+        "src/lib/countries/noClientBarrelImport.test.ts",
+        "src/lib/elections/rules/executiveSuccession.test.ts",
+        "src/app/flatButtons.test.ts",
+        "src/app/focusVisibility.test.ts",
+        "src/lib/constants/executiveSurface.test.ts",
+        "scripts/countries/verify-country-runtime.test.ts",
+        "src/lib/constants/executiveSeals.test.ts",
+        "src/lib/demographics/substrateCoverage.test.ts"
+      ],
+      "subsequentlyResolvedByFocusedRegression": [
+        "src/lib/countries/clientSafeLeafModules.test.ts",
+        "src/lib/__tests__/phase3-integration.test.ts"
+      ],
+      "reasonStopped": "Observed unresolved failures and increasing process commit pressure; no complete broad-unit pass is claimed."
+    },
+    "architectureParserMode": "KNIP_DISABLE_RAW_TRANSFER=1, supported ordinary parser; no audit baseline or assertion change",
+    "browser": {
+      "accepted": false,
+      "result": "Registration screen rendered; affected party-page cold compilation exhausted native process memory. No account or character was created."
+    },
+    "productionBuild": {
+      "attempted": false,
+      "qualified": false
+    },
+    "typecheck": {
+      "partitionsPassed": 5
+    },
+    "architecture": {
+      "passed": 316,
+      "failed": 0,
+      "baselineRaised": false
+    },
+    "lint": {
+      "errors": 0,
+      "warnings": 2370
+    },
+    "retainedTargetPreflightRefusal": "Historical a9 resume is rejected before MongoDB connection."
+  },
+  "remaining": [
+    "Actual native Assembly voting/enactment on an ordinary complete world",
+    "Treasury-funded public-buyer and household transfers with unused funding/authority returns",
+    "Net recurring background primary expenditure and longer finite-liquidity qualification",
+    "Applicable constitutional succession, incompatible duties and institutional lifecycle contracts",
+    "T25/T49 qualification without bypassing the twelve-turn bound",
+    "Ordinary party/player journey and affected-screen reconciliation",
+    "Broad unit, production build and Windows lifecycle acceptance"
+  ],
+  "authorityFixtureSourceNote": "The fixture ran on the b058 base plus the implementation working tree subsequently committed as e1f97c3ab; its recorded base revision does not imply that b058 already contained these services."
+}

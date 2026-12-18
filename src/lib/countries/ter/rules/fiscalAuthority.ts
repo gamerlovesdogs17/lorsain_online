@@ -1,5 +1,6 @@
 import type { BankingTransition } from "@/lib/banking/rules/boundary";
 import { TERENA_DEVELOPMENT_FISCAL_POLICY } from "./institutionalLiquidity";
+import { usesTerenaAnnualBudget } from "./budgetEligibility";
 
 export const TERENA_PRIMARY_APPROPRIATIONS = {
   healthcare: { annual: 226_800_000_000, ministries: ["minister_of_health"] },
@@ -25,10 +26,6 @@ export const TERENA_PRIMARY_APPROPRIATIONS = {
   },
 } as const;
 export type TerenaSpendingPurpose = keyof typeof TERENA_PRIMARY_APPROPRIATIONS;
-
-export function usesTerenaAnnualBudget(scope: { countryId: string; stateId?: string }) {
-  return !scope.stateId && scope.countryId.toUpperCase() === "TER";
-}
 
 export function terenaCashFilingProblem(
   scope: { countryId: string; stateId?: string },

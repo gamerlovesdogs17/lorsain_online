@@ -143,12 +143,15 @@ describe("Terena readiness diagnostics", () => {
     expect((await check(db)).status).toBe("missing");
     receipts.mockResolvedValue(2);
     expect((await check(db)).status).toBe("ok");
+    const amendmentId = "222222222222222222222222";
+    supply.terenaCashLaws.push({ ...supply.terenaCashLaws[0], billId: amendmentId });
+    expect((await check(db)).status).toBe("ok");
     cash = -1;
     expect((await check(db)).status).toBe("missing");
     expect(receipts).toHaveBeenLastCalledWith({
       _id: { $in: ["terena-background-tax:fixture:1", "terena-recurring-primary:fixture:1"] },
       status: "applied",
-      "event.meta.billId": billId,
+      "event.meta.billId": { $in: [billId, amendmentId] },
     });
   });
 });

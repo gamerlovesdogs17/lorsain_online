@@ -112,6 +112,7 @@ export const TER_CONFIG: CountryConfig = {
   fiscalYearStartTurnInYear: 40,
   financeMinisterCabinetId: "minister_of_finance",
   status: "coming-soon",
+  heroImage: "/brand/terena-seal.svg",
   tagline:
     "A Dual-Mandate presidential republic: an elected President and a 420-seat STV National Assembly, capital Valen.",
   descriptor:

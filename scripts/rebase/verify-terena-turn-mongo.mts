@@ -25,6 +25,7 @@ async function main() {
     throughTurn < 2 ||
     throughTurn > 13 ||
     !database ||
+    database === "lorsain-2-dev-terena-processing-20261217-a9" ||
     !/^lorsain-2-dev-terena-processing-[a-z0-9-]+$/.test(database)
   )
     throw new Error("Supply a fresh --database=lorsain-2-dev-terena-processing-<id>");
@@ -60,7 +61,7 @@ async function main() {
     database,
     sourceRevision: execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim(),
     completeTurnAccepted: false,
-    institutionalLiquidity,
+    institutionalLiquidityRequested: institutionalLiquidity,
   };
   const acceptedTurns: unknown[] = [];
   report.acceptedTurns = acceptedTurns;

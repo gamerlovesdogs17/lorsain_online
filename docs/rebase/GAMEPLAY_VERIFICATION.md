@@ -1,6 +1,18 @@
 # Gameplay verification
 
-## Current player-readiness checkpoint
+## Current checkpoint: finite refinancing, fiscal authority and regional organizations
+
+The stakeholder-approved isolated policy now has native finite-buyer, enacted cash-authority and regional organization implementations. Fresh funded `lorsain-2-dev-terena-processing-20261217-funded-c2` completed twelve ordinary native turns, T1-T13, January 1-April 1, 2028, with passing health, zero phase warnings and completed deferred work. Its Treasury cash reconciles to 67,434,978,555.89223 TRN with no overdue sovereign instruments. This is a separate finite-funded world; historical T13 `a9` remains paused with its original unpaid claim. Original opening T1 and fallback T15 remain preserved.
+
+Native initialization inserts 126 regional party organizations and 21 registration pools from certified first preferences and canonical province shares, with unequal native organization units, no new party funding and played-state replay. Native assent/override attaches the approved seven shared purpose ceilings to actual enacted bills. Transactional spending verifies ministry authority, consumes shared balances, debits Treasury and credits a native recipient. Amendments cannot erase consumption. Essential continuation is bounded to four turns under the approved restrictions. The existing Treasury phase collects finite background tax only after actual cash enactment, net of settled corporate withholding, and stops on required collection failure.
+
+The fiscal fixture uses explicitly hypothetical Assembly passage followed by actual native presidential assent and settlement. It is not ordinary Assembly-voting acceptance or complete-world fiscal enactment. Opening supply is not enacted cash authority. Recurring primary expenditure still needs conserved public-buyer/household funding, unused-funding returns and net background service settlement. The twelve-turn limit, ordinary admission, autonomy and shipping safeguards remain closed. T25/T49 and sustainable continuation are not claimed.
+
+See [implementation and exact remaining contracts](TERENA_FISCAL_IMPLEMENTATION.md), [approved policy](TERENA_FISCAL_PROPOSAL.md) and [executed source-specific evidence](evidence/terena-funded-fiscal-authority-20261217.json). Issue #3 remains partial. No archive, production target, deployment, master promotion or retained-checkpoint reset was used.
+
+The regional organization rules also pass native durable Build Org reconciliation. No ordinary party membership, leadership election, player character or business journey is accepted from that rule-level result. Fiscal/organization fixtures contain no player character. An isolated affected-screen browser attempt reached the native registration page, but the party-page cold Webpack compilation later exhausted native process memory; screen reconciliation remains unverified. No admission gate was weakened and no account or character was inserted for a claimed ordinary acceptance.
+
+## Historical player-readiness checkpoint
 
 Ordinary Terena admission remains closed. Native twelve-turn acceptance remains achieved, but the [read-only fiscal audit](FISCAL_CONTINUATION.md) identifies an unsettled sovereign liability and unqualified sustainable continuation. No ordinary character was inserted and no registration, party-membership, business or time-progression browser acceptance is claimed.
 

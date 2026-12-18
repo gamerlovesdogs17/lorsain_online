@@ -1,6 +1,18 @@
 # Feature retention matrix
 
-## Current retention checkpoint: sustainable continuation work
+## Current checkpoint: finite refinancing, fiscal authority and regional organizations
+
+The stakeholder-approved isolated policy now has native finite-buyer, enacted cash-authority and regional organization implementations. Fresh funded `lorsain-2-dev-terena-processing-20261217-funded-c2` completed twelve ordinary native turns, T1-T13, January 1-April 1, 2028, with passing health, zero phase warnings and completed deferred work. Its Treasury cash reconciles to 67,434,978,555.89223 TRN with no overdue sovereign instruments. This is a separate finite-funded world; historical T13 `a9` remains paused with its original unpaid claim. Original opening T1 and fallback T15 remain preserved.
+
+Native initialization inserts 126 regional party organizations and 21 registration pools from certified first preferences and canonical province shares, with unequal native organization units, no new party funding and played-state replay. Native assent/override attaches the approved seven shared purpose ceilings to actual enacted bills. Transactional spending verifies ministry authority, consumes shared balances, debits Treasury and credits a native recipient. Amendments cannot erase consumption. Essential continuation is bounded to four turns under the approved restrictions. The existing Treasury phase collects finite background tax only after actual cash enactment, net of settled corporate withholding, and stops on required collection failure.
+
+The fiscal fixture uses explicitly hypothetical Assembly passage followed by actual native presidential assent and settlement. It is not ordinary Assembly-voting acceptance or complete-world fiscal enactment. Opening supply is not enacted cash authority. Recurring primary expenditure still needs conserved public-buyer/household funding, unused-funding returns and net background service settlement. The twelve-turn limit, ordinary admission, autonomy and shipping safeguards remain closed. T25/T49 and sustainable continuation are not claimed.
+
+See [implementation and exact remaining contracts](TERENA_FISCAL_IMPLEMENTATION.md), [approved policy](TERENA_FISCAL_PROPOSAL.md) and [executed source-specific evidence](evidence/terena-funded-fiscal-authority-20261217.json). Issue #3 remains partial. No archive, production target, deployment, master promotion or retained-checkpoint reset was used.
+
+Retained: native world bootstrap, sovereign issuance/maturity/coupon settlement, finite institutional pool, observed-M2 boundary, appropriation grants, presidential assent/override, shared monetary journal/ledger, one turn graph, native registration pools and durable party organization rules. No second simulation, NPC engine, banking shortcut, duplicated grant, hidden claim write-off or free inventory is introduced. Canonical archive bytes, source hash guards, exact client boundary, upstream attribution and licensing remain preserved.
+
+## Historical retention checkpoint: sustainable continuation work
 
 The existing native host's twelve-turn milestone remains retained. New work adds read-only fiscal/debt/counterparty reconciliation and accurate admin diagnostics; it does not replace the AHD market, finance, institutional or turn engines. It identifies an unpaid sovereign claim rather than hiding fiscal stress. The preserved T1/T13/T15 targets were not advanced or reset.
 

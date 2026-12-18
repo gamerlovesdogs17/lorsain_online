@@ -1,5 +1,5 @@
 import { TURNS_PER_YEAR } from "@/lib/constants/calendar";
-import { usesTerenaAnnualBudget } from "@/lib/countries/ter/rules/fiscalAuthority";
+import { usesTerenaAnnualBudget } from "@/lib/countries/ter/rules/budgetEligibility";
 import type { CountryConfig, CountryId } from "@/lib/constants/countries";
 import { COUNTRY_CONFIGS } from "@/lib/constants/countriesTables";
 import { isParliamentarySystem } from "@/lib/constants/countriesCore";
