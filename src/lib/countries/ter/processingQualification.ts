@@ -31,6 +31,28 @@ import {
 } from "./rules/fiscalContinuation";
 import { loadTerenaFiscalContinuation } from "./loadFiscalContinuation";
 
+export function loadTerenaProcessingBills(db: Db) {
+  return billsCollection(db)
+    .find(
+      { status: { $nin: ["failed", "withdrawn", "vetoed"] } },
+      {
+        projection: {
+          countryId: 1,
+          category: 1,
+          originChamber: 1,
+          currentChamber: 1,
+          supplyPlan: 1,
+          provisions: 1,
+          status: 1,
+          supplyOutcome: 1,
+          sponsorId: 1,
+          sponsorNppId: 1,
+        },
+      }
+    )
+    .toArray();
+}
+
 export async function terenaOpeningProcessingRefusal(
   db: Db,
   state: GameState | null,
@@ -82,26 +104,7 @@ export async function terenaOpeningProcessingRefusal(
     getEnergyPlantsCollection(db).countDocuments({ countryId: "TER" }),
     getInfraProjectsCollection(db).countDocuments({ countryId: "TER", status: "operational" }),
     electionsCollection(db).countDocuments({ status: { $in: ["active", "upcoming"] } }),
-    billsCollection(db)
-      .find(
-        {
-          status: { $nin: ["failed", "withdrawn", "vetoed"] },
-        },
-        {
-          projection: {
-            countryId: 1,
-            category: 1,
-            originChamber: 1,
-            currentChamber: 1,
-            supplyPlan: 1,
-            provisions: 1,
-            status: 1,
-            sponsorId: 1,
-            sponsorNppId: 1,
-          },
-        }
-      )
-      .toArray(),
+    loadTerenaProcessingBills(db),
     gameConfigCollection(db).findOne({ _id: "default" }),
     systemSettingsCollection(db).findOne({ _id: "healthConfig" }),
     gameHealthSnapshotsCollection(db).findOne(
