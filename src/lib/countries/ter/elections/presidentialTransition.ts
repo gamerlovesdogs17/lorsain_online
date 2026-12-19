@@ -22,7 +22,7 @@ import type { ElectionVoteTally } from "@/lib/db/types/voteTally";
 import { politicalPartiesCollection } from "@/lib/db/repositories/politicalParties";
 import canonicalParties from "../data/terena_parties.json";
 import { terenaNominationRule } from "../rules/nomination";
-import { loadTerenaNominationAuthorization } from "./nominationAuthorization";
+import { terenaNominationAuthorizationCovers } from "../rules/nominationAuthorization";
 import {
   terenaPresidentialEligibility,
   type TerenaPresidentialFacts,
@@ -183,6 +183,29 @@ async function eligibleField(
     throw new Error(
       `Terena presidential public-law eligibility is incomplete: ${[...new Set(eligibilityGaps)].join("; ")}`
     );
+  const partyCandidates = candidates.filter(
+    (candidate) => candidate.party && candidate.party !== "independent"
+  );
+  const partySequentialIds = [
+    ...new Set(partyCandidates.map((candidate) => Number(candidate.party))),
+  ];
+  const [partyRows, authorizationRow] = await Promise.all([
+    partySequentialIds.length
+      ? politicalPartiesCollection(db)
+          .find(
+            { countryId: "TER", sequentialId: { $in: partySequentialIds } },
+            { projection: { name: 1, sequentialId: 1 } }
+          )
+          .toArray()
+      : [],
+    partySequentialIds.length
+      ? electionsCollection(db).findOne(
+          { _id: election._id, countryId: "TER" },
+          { projection: { terenaNominationAuthorizations: 1 } }
+        )
+      : null,
+  ]);
+  const partyBySequentialId = new Map(partyRows.map((row) => [row.sequentialId, row]));
   const certifiedCandidates: typeof candidates = [];
   const seenParties = new Set<string>();
   const certifiedParties = new Set<string>();
@@ -191,18 +214,19 @@ async function eligibleField(
       certifiedCandidates.push(candidate);
       continue;
     }
-    const party = await politicalPartiesCollection(db).findOne(
-      { countryId: "TER", sequentialId: Number(candidate.party) },
-      { projection: { name: 1 } }
-    );
+    const party = partyBySequentialId.get(Number(candidate.party));
     const canonical = canonicalParties.parties.find((row) => row.name === party?.name);
     if (!canonical) throw new Error("Terena presidential candidate has no canonical native party");
     const rule = terenaNominationRule(canonical.id);
-    const authorization = await loadTerenaNominationAuthorization(db, {
-      electionId: election._id,
-      nativePartyId: party!._id,
+    const rawAuthorization =
+      authorizationRow?.terenaNominationAuthorizations?.[party!._id.toHexString()];
+    const authorization = terenaNominationAuthorizationCovers(rawAuthorization, {
+      electionId: election._id.toHexString(),
+      nativePartyId: party!._id.toHexString(),
       canonicalPartyId: canonical.id,
-    });
+    })
+      ? rawAuthorization
+      : undefined;
     if (!authorization?.certification)
       throw new Error(
         authorization

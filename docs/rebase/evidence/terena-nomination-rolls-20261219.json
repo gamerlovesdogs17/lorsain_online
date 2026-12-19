@@ -7,7 +7,9 @@
     "ownedMongoEnabled": true,
     "typecheckPartitionsPassed": 5,
     "changedSourceLintErrors": 0,
-    "commentRatchet": "passed"
+    "commentRatchet": "passed",
+    "architectureFilesPassed": 25,
+    "architectureTestsPassed": 153
   },
   "supportedPartyRolls": [
     "Labour member and affiliated-union weighted roll",

@@ -1,9 +1,7 @@
 import type { Db, ObjectId } from "mongodb";
 import { withSessionDb } from "@/lib/db/sessionDb";
 import { electionCandidatesCollection } from "@/lib/db/repositories/electionCandidates";
-import { electionsCollection } from "@/lib/db/repositories/elections";
 import { gameStateCollection } from "@/lib/db/repositories/gameState";
-import { politicalPartiesCollection } from "@/lib/db/repositories/politicalParties";
 import { nppsCollection } from "@/lib/db/repositories/npps";
 import { charactersCollection } from "@/lib/db/repositories/characters";
 import { electedOfficialsCollection } from "@/lib/db/repositories/electedOfficials";
@@ -11,15 +9,15 @@ import { statePartyOrgCollection } from "@/lib/db/repositories/statePartyOrg";
 import { partyChairAuthority } from "@/lib/parties/rules/chairAuthority";
 import { assertTerenaConstitutionalTarget } from "../constitutionalTarget";
 import {
-  assertTerenaPresidentialMandate,
-  terenaCivilDateTurn,
-} from "../rules/presidentialElection";
-import { terenaNominationFilingWindow } from "../rules/nomination";
-import {
   buildTerenaNominationSupport,
   type TerenaNominationSupport,
 } from "../rules/nominationSupport";
-import { loadTerenaNominationAuthorization } from "./nominationAuthorization";
+import {
+  fenceTerenaNominationContest,
+  fenceTerenaNominationParty,
+  fenceTerenaNominationSupporter,
+  loadTerenaNominationFilingContest,
+} from "./nominationCustody";
 import geography from "../data/terena_geography.json";
 
 /** Callers supply an authenticated actor or an explicitly exercised native NPC decision. */
@@ -67,51 +65,11 @@ export async function recordTerenaNominationSupport(input: {
       throw new Error(
         "Support requires an active authorized party application and current membership"
       );
-    const [election, party] = await Promise.all([
-      electionsCollection(tx).findOne({
-        _id: candidate.electionId,
-        countryId: "TER",
-        electionType: "president",
-      }),
-      politicalPartiesCollection(tx).findOne(
-        {
-          countryId: "TER",
-          sequentialId: Number(candidate.party),
-          regimeStatus: { $ne: "banned" },
-        },
-        { projection: { sequentialId: 1 } }
-      ),
-    ]);
-    if (
-      !election ||
-      !party ||
-      election.state !== "TER" ||
-      election.totalSeats !== 1 ||
-      election.conversionTerms
-    )
-      throw new Error("Native presidential contest or party is unavailable");
-    assertTerenaPresidentialMandate(election.terenaPresidentialMandate);
-    if (
-      election.terenaPresidentialMandate.certification ||
-      !terenaNominationFilingWindow({
-        status: election.status,
-        currentTurn: state.currentTurn,
-        primaryEndTurn: election.primaryEndTurn,
-        pollTurn: terenaCivilDateTurn(
-          election.terenaPresidentialMandate.pollDate,
-          state.startingYear
-        ),
-        processing: state.isProcessing === true,
-      })
-    )
-      throw new Error("The nomination support window is closed");
-    const authorization = await loadTerenaNominationAuthorization(tx, {
-      electionId: election._id,
-      nativePartyId: party._id,
-      canonicalPartyId: application.canonicalPartyId,
+    const { election, party, authorization } = await loadTerenaNominationFilingContest(tx, {
+      candidate,
+      application,
+      state,
     });
-    if (authorization?.receiptId !== application.authorityReceiptId)
-      throw new Error("The application has no current native contest custody");
     const [mandate, organization] = await Promise.all([
       input.kind === "caucus"
         ? electedOfficialsCollection(tx).findOne(
@@ -185,22 +143,8 @@ export async function recordTerenaNominationSupport(input: {
         throw new Error("Nomination support already has a different native receipt");
       return { applied: false, receipt: existing };
     }
-    const partyFence = await politicalPartiesCollection(tx).updateOne(
-      { _id: party._id, countryId: "TER", regimeStatus: { $ne: "banned" } },
-      { $inc: { nominationAuthorizationRevision: 1 } }
-    );
-    if (partyFence.matchedCount !== 1) throw new Error("Nomination support party custody changed");
-    const memberFilter = { _id: actor.id, countryId: "TER" as const, party: candidate.party };
-    const memberFence =
-      actor.kind === "npp"
-        ? await nppsCollection(tx).updateOne(
-            { ...memberFilter, retiredAt: null },
-            { $inc: { nominationSupportRevision: 1 } }
-          )
-        : await charactersCollection(tx).updateOne(memberFilter, {
-            $inc: { nominationSupportRevision: 1 },
-          });
-    if (memberFence.matchedCount !== 1) throw new Error("Nomination support membership changed");
+    await fenceTerenaNominationParty(tx, party, now);
+    await fenceTerenaNominationSupporter(tx, actor, candidate.party);
     if (mandate) {
       const officeFence = await electedOfficialsCollection(tx).updateOne(
         {
@@ -226,11 +170,7 @@ export async function recordTerenaNominationSupport(input: {
       if (organizationFence.matchedCount !== 1)
         throw new Error("Provincial support authority changed");
     }
-    const fenced = await electionsCollection(tx).updateOne(
-      { _id: election._id, status: election.status, primaryEndTurn: election.primaryEndTurn },
-      { $inc: { primarySnapshotRevision: 1 }, $set: { updatedAt: now } }
-    );
-    if (fenced.matchedCount !== 1) throw new Error("Nomination support contest custody changed");
+    await fenceTerenaNominationContest(tx, election, now);
     const saved = await electionCandidatesCollection(tx).updateOne(
       {
         _id: candidate._id,
