@@ -1,0 +1,185 @@
+{
+  "openingM2": 3658273850000,
+  "sovereignInstrumentCount": 64,
+  "openingSovereignPrincipal": 2106000000000,
+  "database": "lorsain-2-dev-terena-opening-eligibility-20261219-h1",
+  "sourceRevision": "e03b3a64ad1f9762b1bb1609568ea52f05578d73",
+  "scope": "Fresh isolated opening registry only; no election or player acceptance",
+  "state": {
+    "turn": 1,
+    "isActive": false,
+    "isProcessing": false
+  },
+  "counts": {
+    "npps": 539,
+    "corporations": 9,
+    "users": 0,
+    "characters": 0,
+    "elections": 0,
+    "electionCandidates": 0
+  },
+  "treasuryCashLocal": 50000000000,
+  "registry": [
+    {
+      "canonicalId": "NPC001",
+      "name": "Mara Velic",
+      "electedTerms": 2,
+      "eligible": false,
+      "gaps": ["The elected presidential term limit is reached"],
+      "ageOnPollDay": 59
+    },
+    {
+      "canonicalId": "NPC003",
+      "name": "Ana Mirev",
+      "electedTerms": 0,
+      "eligible": true,
+      "gaps": [],
+      "ageOnPollDay": 48
+    },
+    {
+      "canonicalId": "NPC004",
+      "name": "Tomas Kalen",
+      "electedTerms": 0,
+      "eligible": true,
+      "gaps": [],
+      "ageOnPollDay": 55
+    },
+    {
+      "canonicalId": "NPC005",
+      "name": "Leon Veyr",
+      "electedTerms": 0,
+      "eligible": true,
+      "gaps": [],
+      "ageOnPollDay": 46
+    },
+    {
+      "canonicalId": "NPC006",
+      "name": "Mila Orsen",
+      "electedTerms": 0,
+      "eligible": true,
+      "gaps": [],
+      "ageOnPollDay": 40
+    },
+    {
+      "canonicalId": "NPC007",
+      "name": "Sera Talin",
+      "electedTerms": 0,
+      "eligible": true,
+      "gaps": [],
+      "ageOnPollDay": 51
+    },
+    {
+      "canonicalId": "NPC008",
+      "name": "Viktor Drazen",
+      "electedTerms": 0,
+      "eligible": true,
+      "gaps": [],
+      "ageOnPollDay": 49
+    },
+    {
+      "canonicalId": "NPC009",
+      "name": "Irena Sol",
+      "electedTerms": 0,
+      "eligible": true,
+      "gaps": [],
+      "ageOnPollDay": 58
+    },
+    {
+      "canonicalId": "NPC011",
+      "name": "Marta Eren",
+      "electedTerms": 0,
+      "eligible": true,
+      "gaps": [],
+      "ageOnPollDay": 46
+    },
+    {
+      "canonicalId": "NPC012",
+      "name": "Jonah Ravel",
+      "electedTerms": 0,
+      "eligible": true,
+      "gaps": [],
+      "ageOnPollDay": 44
+    },
+    {
+      "canonicalId": "NPC014",
+      "name": "Emel Varic",
+      "electedTerms": 0,
+      "eligible": true,
+      "gaps": [],
+      "ageOnPollDay": 42
+    },
+    {
+      "canonicalId": "NPC015",
+      "name": "Adrian Kest",
+      "electedTerms": 0,
+      "eligible": true,
+      "gaps": [],
+      "ageOnPollDay": 57
+    },
+    {
+      "canonicalId": "NPC018",
+      "name": "Risa Vale",
+      "electedTerms": 0,
+      "eligible": true,
+      "gaps": [],
+      "ageOnPollDay": 38
+    },
+    {
+      "canonicalId": "NPC021",
+      "name": "Nora Sarin",
+      "electedTerms": 0,
+      "eligible": true,
+      "gaps": [],
+      "ageOnPollDay": 48
+    },
+    {
+      "canonicalId": "NPC022",
+      "name": "Ivan Rel",
+      "electedTerms": 0,
+      "eligible": true,
+      "gaps": [],
+      "ageOnPollDay": 58
+    },
+    {
+      "canonicalId": "NPC026",
+      "name": "Mira Voss",
+      "electedTerms": 0,
+      "eligible": true,
+      "gaps": [],
+      "ageOnPollDay": 41
+    },
+    {
+      "canonicalId": "NPC027",
+      "name": "Anton Dres",
+      "electedTerms": 0,
+      "eligible": true,
+      "gaps": [],
+      "ageOnPollDay": 47
+    },
+    {
+      "canonicalId": "NPC029",
+      "name": "Selka Marin",
+      "electedTerms": 0,
+      "eligible": true,
+      "gaps": [],
+      "ageOnPollDay": 46
+    }
+  ],
+  "verification": {
+    "focused": {
+      "files": 11,
+      "passed": 163,
+      "skipped": 0,
+      "ownedMongoEnabled": true
+    },
+    "typecheckPartitions": 5,
+    "architectureContracts": 316,
+    "changedSourceLint": {
+      "errors": 0,
+      "existingWarnings": 10
+    },
+    "fullBroadUnitSuite": "unqualified",
+    "annualTransition": "unqualified",
+    "ordinaryAdmission": "closed"
+  }
+}
