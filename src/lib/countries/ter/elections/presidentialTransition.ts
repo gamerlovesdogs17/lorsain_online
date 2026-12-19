@@ -131,7 +131,9 @@ async function eligibleField(db: Db, election: Election, tally: ElectionVoteTall
     });
     if (authorization)
       throw new Error(
-        "Terena authorized party contest still requires actual delegate appointment, nomination ballots and certification"
+        authorization.delegateRoll
+          ? "Terena authorized party contest still requires actual nomination ballots and certification"
+          : "Terena authorized party contest still requires actual delegate appointment, nomination ballots and certification"
       );
     throw new Error(
       `Terena party candidacy requires native ${rule.method} nomination authorization and certification`

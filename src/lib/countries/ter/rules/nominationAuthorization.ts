@@ -9,6 +9,61 @@ export interface TerenaNominationAuthorization {
   authorizedBy: string;
   authorizedTurn: number;
   authorizedAt: string;
+  delegateRoll?: TerenaNominationDelegateRoll;
+}
+
+export interface TerenaNominationDelegateRoll {
+  receiptId: string;
+  contestReceiptId: string;
+  kind: "union" | "convention" | "provincial";
+  authorizedBy: string;
+  authorizedTurn: number;
+  authorizedAt: string;
+  delegates: { identity: string; provinceId: string }[];
+}
+
+export function buildTerenaNominationDelegateRoll(input: {
+  contest: TerenaNominationAuthorization;
+  chairDecision: TerenaNominationAuthorization;
+  identities: readonly string[];
+  members: readonly { identity: string; provinceId: string; canonicalUnionBackground: boolean }[];
+  provinces: readonly string[];
+  organizedProvinces: readonly string[];
+}): TerenaNominationDelegateRoll {
+  if (!terenaNominationAuthorizationCovers(input.contest, input.chairDecision))
+    throw new Error("Delegate appointment requires existing native contest authority");
+  const kind = ({ PARTY_LAB: "union", PARTY_GRN: "convention", PARTY_RL: "provincial" } as const)[
+    input.contest.canonicalPartyId as "PARTY_LAB" | "PARTY_GRN" | "PARTY_RL"
+  ];
+  if (!kind) throw new Error("This canonical nomination method has no delegate college");
+  if (!input.identities.length || new Set(input.identities).size !== input.identities.length)
+    throw new Error("Delegate appointment requires distinct actual member identities");
+  const members = new Map(input.members.map((row) => [row.identity, row]));
+  const delegates = [...input.identities].sort().map((identity) => {
+    const person = members.get(identity);
+    if (
+      !person ||
+      !/^(npp|player):[a-f\d]{24}$/.test(identity) ||
+      !input.provinces.includes(person.provinceId)
+    )
+      throw new Error("Delegate is not an active native party member in a known province");
+    if (kind === "union" && (!identity.startsWith("npp:") || !person.canonicalUnionBackground))
+      throw new Error(
+        "Provisional union delegates require the approved canonical union background"
+      );
+    if (kind === "provincial" && !input.organizedProvinces.includes(person.provinceId))
+      throw new Error("Provincial delegates require the existing native party organization");
+    return { identity, provinceId: person.provinceId };
+  });
+  return {
+    receiptId: input.chairDecision.receiptId,
+    contestReceiptId: input.contest.receiptId,
+    kind,
+    authorizedBy: input.chairDecision.authorizedBy,
+    authorizedTurn: input.chairDecision.authorizedTurn,
+    authorizedAt: input.chairDecision.authorizedAt,
+    delegates,
+  };
 }
 
 /** Convening a contest does not appoint delegates, approve candidates or certify a ballot. */

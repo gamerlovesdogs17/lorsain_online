@@ -11,9 +11,12 @@ import {
 import {
   authorizeTerenaNominationContest,
   loadTerenaNominationAuthorization,
+  appointTerenaNominationDelegates,
 } from "./nominationAuthorization";
 import { buildTerenaPresidentialMandate } from "../rules/presidentialElection";
 import canonicalParties from "../data/terena_parties.json";
+import figures from "../data/terena_starting_figures.json";
+import { terenaOpeningId } from "../openingIds";
 
 const now = new Date("2026-12-18T23:00:00Z");
 
@@ -61,6 +64,163 @@ async function seed(db: Db) {
 }
 
 function runCases(makeDb: () => Promise<Db>) {
+  async function delegates(db: Db, canonicalPartyId = "PARTY_LAB") {
+    const input = await seed(db);
+    await db.collection("politicalParties").updateOne(
+      { _id: input.partyId },
+      {
+        $set: {
+          name: canonicalParties.parties.find((row) => row.id === canonicalPartyId)!.name,
+        },
+      }
+    );
+    const figure = figures.figures.find(
+      (row) => row.party_id === "PARTY_LAB" && row.background === "unions"
+    )!;
+    const id = terenaOpeningId("npp", figure.id);
+    await db.collection("npps").insertOne({
+      _id: id,
+      countryId: "TER",
+      party: "1",
+      homeState: figure.home_province_id,
+      retiredAt: null,
+    });
+    return {
+      input,
+      appointment: {
+        ...input,
+        receiptId: new ObjectId(),
+        delegates: [{ kind: "npp" as const, id }],
+      },
+      provinceId: figure.home_province_id,
+    };
+  }
+  it("records union appointments only after explicit contest authority and preserves finite people", async () => {
+    const db = await makeDb(),
+      f = await delegates(db);
+    await expect(appointTerenaNominationDelegates(db, f.appointment, now)).rejects.toThrow(
+      "explicitly authorized"
+    );
+    const original = await authorizeTerenaNominationContest(db, f.input, now);
+    const result = await appointTerenaNominationDelegates(db, f.appointment, now);
+    expect(result.applied).toBe(true);
+    expect(result.delegateRoll.kind).toBe("union");
+    expect(result.delegateRoll.contestReceiptId).toBe(original.authorization.receiptId);
+    expect(result.delegateRoll.delegates).toEqual([
+      { identity: `npp:${f.appointment.delegates[0]!.id}`, provinceId: f.provinceId },
+    ]);
+    expect((await appointTerenaNominationDelegates(db, f.appointment, now)).applied).toBe(false);
+    expect(await db.collection("npps").countDocuments()).toBe(2);
+    expect(await db.collection("electionCandidates").countDocuments()).toBe(0);
+    expect(await db.collection("politicalParties").findOne({ _id: f.input.partyId })).toMatchObject(
+      {
+        memberCount: 143,
+        treasury: 125000,
+        politicalStrength: 50,
+        nominationAuthorizationRevision: 2,
+      }
+    );
+  });
+  it("refuses duplicate, retired and noncanonical union delegates", async () => {
+    const db = await makeDb(),
+      f = await delegates(db);
+    await authorizeTerenaNominationContest(db, f.input, now);
+    await expect(
+      appointTerenaNominationDelegates(
+        db,
+        { ...f.appointment, delegates: [...f.appointment.delegates, ...f.appointment.delegates] },
+        now
+      )
+    ).rejects.toThrow("distinct actual member identities");
+    await db
+      .collection("npps")
+      .updateOne({ _id: f.appointment.delegates[0]!.id }, { $set: { retiredAt: now } });
+    await expect(appointTerenaNominationDelegates(db, f.appointment, now)).rejects.toThrow(
+      "active native party member"
+    );
+    const other = new ObjectId();
+    await db.collection("npps").insertOne({
+      _id: other,
+      countryId: "TER",
+      party: "1",
+      homeState: f.provinceId,
+      retiredAt: null,
+    });
+    await expect(
+      appointTerenaNominationDelegates(
+        db,
+        { ...f.appointment, delegates: [{ kind: "npp", id: other }] },
+        now
+      )
+    ).rejects.toThrow("canonical union background");
+  });
+  it("rolls back appointments and admits one concurrent conflicting delegate receipt", async () => {
+    const db = await makeDb(),
+      f = await delegates(db);
+    await authorizeTerenaNominationContest(db, f.input, now);
+    await expect(
+      withSessionDb(db, async (tx) => {
+        await appointTerenaNominationDelegates(tx, f.appointment, now);
+        throw new Error("delegate rollback");
+      })
+    ).rejects.toThrow("delegate rollback");
+    const scope = {
+      electionId: f.input.electionId,
+      nativePartyId: f.input.partyId,
+      canonicalPartyId: "PARTY_LAB",
+    };
+    expect((await loadTerenaNominationAuthorization(db, scope))?.delegateRoll).toBeUndefined();
+    const outcomes = await Promise.allSettled([
+      appointTerenaNominationDelegates(db, f.appointment, now),
+      appointTerenaNominationDelegates(db, { ...f.appointment, receiptId: new ObjectId() }, now),
+    ]);
+    expect(outcomes.filter((row) => row.status === "fulfilled")).toHaveLength(1);
+    expect(outcomes.filter((row) => row.status === "rejected")).toHaveLength(1);
+    expect(
+      (await db.collection("politicalParties").findOne({ _id: f.input.partyId }))
+        ?.nominationAuthorizationRevision
+    ).toBe(2);
+  });
+  it("uses actual convention members and requires native provincial organization", async () => {
+    const db = await makeDb(),
+      f = await delegates(db, "PARTY_RL");
+    await authorizeTerenaNominationContest(db, f.input, now);
+    await expect(appointTerenaNominationDelegates(db, f.appointment, now)).rejects.toThrow(
+      "existing native party organization"
+    );
+    await db.collection("statePartyOrg").insertOne({
+      _id: `${f.provinceId}_1` as never,
+      countryId: "TER",
+      partyId: "1",
+      stateId: f.provinceId,
+    });
+    expect((await appointTerenaNominationDelegates(db, f.appointment, now)).delegateRoll.kind).toBe(
+      "provincial"
+    );
+    const greenDb = await makeDb(),
+      green = await delegates(greenDb, "PARTY_GRN");
+    await authorizeTerenaNominationContest(greenDb, green.input, now);
+    expect(
+      (await appointTerenaNominationDelegates(greenDb, green.appointment, now)).delegateRoll.kind
+    ).toBe("convention");
+  });
+  it("allows a legitimate successor chair to appoint against the retained contest authority", async () => {
+    const db = await makeDb(),
+      f = await delegates(db),
+      player = new ObjectId();
+    const original = await authorizeTerenaNominationContest(db, f.input, now);
+    await db.collection("characters").insertOne({ _id: player, countryId: "TER", party: "1" });
+    await db
+      .collection("politicalParties")
+      .updateOne({ _id: f.input.partyId }, { $set: { chairId: player } });
+    const result = await appointTerenaNominationDelegates(
+      db,
+      { ...f.appointment, actor: { kind: "player", id: player } },
+      now
+    );
+    expect(result.delegateRoll.authorizedBy).toBe(`player:${player}`);
+    expect(result.delegateRoll.contestReceiptId).toBe(original.authorization.receiptId);
+  });
   it("persists explicit native chair authority without changing members, resources or candidacies", async () => {
     const db = await makeDb(),
       input = await seed(db);

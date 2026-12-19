@@ -5,6 +5,7 @@ import { politicalPartiesCollection } from "@/lib/db/repositories/politicalParti
 import { nppsCollection } from "@/lib/db/repositories/npps";
 import { charactersCollection } from "@/lib/db/repositories/characters";
 import { gameStateCollection } from "@/lib/db/repositories/gameState";
+import { statePartyOrgCollection } from "@/lib/db/repositories/statePartyOrg";
 import { assertTerenaConstitutionalTarget } from "../constitutionalTarget";
 import {
   assertTerenaPresidentialMandate,
@@ -12,9 +13,12 @@ import {
 } from "../rules/presidentialElection";
 import {
   buildTerenaNominationAuthorization,
+  buildTerenaNominationDelegateRoll,
   terenaNominationAuthorizationCovers,
 } from "../rules/nominationAuthorization";
 import canonicalParties from "../data/terena_parties.json";
+import geography from "../data/terena_geography.json";
+import { terenaOpeningId } from "../openingIds";
 
 export async function loadTerenaNominationAuthorization(
   db: Db,
@@ -34,73 +38,28 @@ export async function loadTerenaNominationAuthorization(
     : undefined;
 }
 
+export interface TerenaNominationCommand {
+  electionId: ObjectId;
+  partyId: ObjectId;
+  receiptId: ObjectId;
+  actor: { kind: "npp" | "player"; id: ObjectId };
+}
+
 /** The caller supplies an authenticated actor or an explicitly exercised native NPC decision. */
 export async function authorizeTerenaNominationContest(
   db: Db,
-  input: {
-    electionId: ObjectId;
-    partyId: ObjectId;
-    receiptId: ObjectId;
-    actor: { kind: "npp" | "player"; id: ObjectId };
-  },
+  input: TerenaNominationCommand,
   now: Date
 ) {
   assertTerenaConstitutionalTarget(db);
   if (!Number.isFinite(now.getTime()))
     throw new Error("Invalid nomination authorization timestamp");
   return withSessionDb(db, async (tx) => {
-    const [party, election, state, person] = await Promise.all([
-      politicalPartiesCollection(tx).findOne({ _id: input.partyId, countryId: "TER" }),
-      electionsCollection(tx).findOne({
-        _id: input.electionId,
-        countryId: "TER",
-        electionType: "president",
-        status: { $in: ["upcoming", "active"] },
-      }),
-      gameStateCollection(tx).findOne({ _id: "current" }),
-      input.actor.kind === "npp"
-        ? nppsCollection(tx).findOne(
-            { _id: input.actor.id, countryId: "TER", retiredAt: null },
-            { projection: { party: 1 } }
-          )
-        : charactersCollection(tx).findOne(
-            { _id: input.actor.id, countryId: "TER" },
-            { projection: { party: 1 } }
-          ),
-    ]);
-    if (!party || !election || state?.preset !== "2028-default" || state.startingYear !== 2028)
-      throw new Error("Nomination authorization requires an existing isolated native contest");
-    assertTerenaPresidentialMandate(election.terenaPresidentialMandate);
-    if (
-      election.state !== "TER" ||
-      election.totalSeats !== 1 ||
-      election.conversionTerms ||
-      election.terenaPresidentialMandate.certification
-    )
-      throw new Error("A certified contest cannot acquire new nomination authority");
-    const canonical = canonicalParties.parties.find((row) => row.name === party.name);
-    if (!canonical) throw new Error("Nomination authority requires a canonical native party");
-    const chairIdentity = party.chairId
-      ? `player:${party.chairId}`
-      : party.chairNppId
-        ? `npp:${party.chairNppId}`
-        : null;
-    const authorization = buildTerenaNominationAuthorization({
-      receiptId: input.receiptId.toHexString(),
-      electionId: input.electionId.toHexString(),
-      nativePartyId: input.partyId.toHexString(),
-      canonicalPartyId: canonical.id,
-      actorIdentity: `${input.actor.kind}:${input.actor.id}`,
-      chairIdentity,
-      activeMember: person?.party === String(party.sequentialId),
-      turn: state.currentTurn,
-      civilDate: terenaCivilDateAtTurn(state.currentTurn, state.startingYear, {
-        preIterationActive: state.preIteration?.active,
-        preIterationTurns: state.preIterationTurns,
-      }),
-      pollDate: election.terenaPresidentialMandate.pollDate,
-      at: now.toISOString(),
-    });
+    const { party, election, authorization } = await loadTerenaNominationChairContext(
+      tx,
+      input,
+      now
+    );
     const key = input.partyId.toHexString();
     const existing = election.terenaNominationAuthorizations?.[key];
     if (existing) {
@@ -133,4 +92,168 @@ export async function authorizeTerenaNominationContest(
       throw new Error("Native nomination authorization custody changed");
     return { applied: true, authorization };
   });
+}
+
+export async function appointTerenaNominationDelegates(
+  db: Db,
+  input: TerenaNominationCommand & { delegates: { kind: "npp" | "player"; id: ObjectId }[] },
+  now: Date
+) {
+  assertTerenaConstitutionalTarget(db);
+  if (!Number.isFinite(now.getTime())) throw new Error("Invalid delegate appointment timestamp");
+  return withSessionDb(db, async (tx) => {
+    const {
+      party,
+      election,
+      authorization: chairDecision,
+    } = await loadTerenaNominationChairContext(tx, input, now);
+    const key = party._id.toHexString();
+    const contest = election.terenaNominationAuthorizations?.[key];
+    if (!contest || !terenaNominationAuthorizationCovers(contest, chairDecision))
+      throw new Error("Delegate appointment requires an explicitly authorized native contest");
+    const [npps, players, organizations, unionPeople] = await Promise.all([
+      nppsCollection(tx)
+        .find(
+          {
+            _id: { $in: input.delegates.filter((row) => row.kind === "npp").map((row) => row.id) },
+            countryId: "TER",
+            party: String(party.sequentialId),
+            retiredAt: null,
+          },
+          { projection: { homeState: 1 } }
+        )
+        .toArray(),
+      charactersCollection(tx)
+        .find(
+          {
+            _id: {
+              $in: input.delegates.filter((row) => row.kind === "player").map((row) => row.id),
+            },
+            countryId: "TER",
+            party: String(party.sequentialId),
+          },
+          { projection: { homeState: 1 } }
+        )
+        .toArray(),
+      contest.canonicalPartyId === "PARTY_RL"
+        ? statePartyOrgCollection(tx)
+            .find(
+              { countryId: "TER", partyId: String(party.sequentialId) },
+              { projection: { stateId: 1 } }
+            )
+            .toArray()
+        : Promise.resolve([]),
+      contest.canonicalPartyId === "PARTY_LAB"
+        ? import("../data/terena_starting_figures.json").then(({ default: pack }) =>
+            pack.figures
+              .filter((person) => person.party_id === "PARTY_LAB" && person.background === "unions")
+              .map((person) => terenaOpeningId("npp", person.id).toHexString())
+          )
+        : Promise.resolve([]),
+    ]);
+    const roll = buildTerenaNominationDelegateRoll({
+      contest,
+      chairDecision,
+      identities: input.delegates.map((row) => `${row.kind}:${row.id}`),
+      members: [
+        ...npps.map((person) => ({
+          identity: `npp:${person._id}`,
+          provinceId: person.homeState,
+          canonicalUnionBackground: unionPeople.includes(person._id.toHexString()),
+        })),
+        ...players.map((person) => ({
+          identity: `player:${person._id}`,
+          provinceId: person.homeState,
+          canonicalUnionBackground: false,
+        })),
+      ],
+      provinces: geography.provinces.map((row) => row.id),
+      organizedProvinces: organizations.map((row) => row.stateId),
+    });
+    if (contest.delegateRoll) {
+      if (
+        contest.delegateRoll.receiptId !== roll.receiptId ||
+        contest.delegateRoll.authorizedBy !== roll.authorizedBy ||
+        JSON.stringify(contest.delegateRoll.delegates) !== JSON.stringify(roll.delegates)
+      )
+        throw new Error("The native contest already has a different delegate appointment");
+      return { applied: false, delegateRoll: contest.delegateRoll };
+    }
+    const chairFilter =
+      input.actor.kind === "npp"
+        ? { chairId: null, chairNppId: input.actor.id }
+        : { chairId: input.actor.id };
+    const locked = await politicalPartiesCollection(tx).updateOne(
+      { _id: party._id, countryId: "TER", ...chairFilter },
+      { $inc: { nominationAuthorizationRevision: 1 }, $set: { updatedAt: now } }
+    );
+    if (locked.matchedCount !== 1) throw new Error("Native party chair authority changed");
+    const saved = await electionsCollection(tx).updateOne(
+      {
+        _id: election._id,
+        status: election.status,
+        [`terenaNominationAuthorizations.${key}.receiptId`]: contest.receiptId,
+        [`terenaNominationAuthorizations.${key}.delegateRoll`]: { $exists: false },
+      },
+      { $set: { [`terenaNominationAuthorizations.${key}.delegateRoll`]: roll, updatedAt: now } }
+    );
+    if (saved.matchedCount !== 1) throw new Error("Native delegate appointment custody changed");
+    return { applied: true, delegateRoll: roll };
+  });
+}
+
+async function loadTerenaNominationChairContext(tx: Db, input: TerenaNominationCommand, now: Date) {
+  const [party, election, state, person] = await Promise.all([
+    politicalPartiesCollection(tx).findOne({ _id: input.partyId, countryId: "TER" }),
+    electionsCollection(tx).findOne({
+      _id: input.electionId,
+      countryId: "TER",
+      electionType: "president",
+      status: { $in: ["upcoming", "active"] },
+    }),
+    gameStateCollection(tx).findOne({ _id: "current" }),
+    input.actor.kind === "npp"
+      ? nppsCollection(tx).findOne(
+          { _id: input.actor.id, countryId: "TER", retiredAt: null },
+          { projection: { party: 1 } }
+        )
+      : charactersCollection(tx).findOne(
+          { _id: input.actor.id, countryId: "TER" },
+          { projection: { party: 1 } }
+        ),
+  ]);
+  if (!party || !election || state?.preset !== "2028-default" || state.startingYear !== 2028)
+    throw new Error("Nomination authorization requires an existing isolated native contest");
+  assertTerenaPresidentialMandate(election.terenaPresidentialMandate);
+  if (
+    election.state !== "TER" ||
+    election.totalSeats !== 1 ||
+    election.conversionTerms ||
+    election.terenaPresidentialMandate.certification
+  )
+    throw new Error("A certified contest cannot acquire new nomination authority");
+  const canonical = canonicalParties.parties.find((row) => row.name === party.name);
+  if (!canonical) throw new Error("Nomination authority requires a canonical native party");
+  const chairIdentity = party.chairId
+    ? `player:${party.chairId}`
+    : party.chairNppId
+      ? `npp:${party.chairNppId}`
+      : null;
+  const authorization = buildTerenaNominationAuthorization({
+    receiptId: input.receiptId.toHexString(),
+    electionId: input.electionId.toHexString(),
+    nativePartyId: input.partyId.toHexString(),
+    canonicalPartyId: canonical.id,
+    actorIdentity: `${input.actor.kind}:${input.actor.id}`,
+    chairIdentity,
+    activeMember: person?.party === String(party.sequentialId),
+    turn: state.currentTurn,
+    civilDate: terenaCivilDateAtTurn(state.currentTurn, state.startingYear, {
+      preIterationActive: state.preIteration?.active,
+      preIterationTurns: state.preIterationTurns,
+    }),
+    pollDate: election.terenaPresidentialMandate.pollDate,
+    at: now.toISOString(),
+  });
+  return { party, election, authorization };
 }
