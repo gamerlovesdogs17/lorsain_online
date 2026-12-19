@@ -23,9 +23,11 @@ import {
 import { loadTerenaNominationAuthorization } from "./nominationAuthorization";
 import parties from "../data/terena_parties.json";
 import type { CountryCandidateFilingProvider } from "../../contract";
+import { recordTerenaNominationSupport } from "./nominationSupport";
 
 export const TER_CANDIDATE_FILING: Record<string, CountryCandidateFilingProvider> = {
   president: {
+    recordNominationSupport: recordTerenaNominationSupport,
     register: registerTerenaPresidentialFiling,
     confirmation: (name) => `${name} has filed a presidential candidacy application.`,
   },

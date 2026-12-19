@@ -44,6 +44,7 @@ export type NPPGender = "male" | "female";
 export type NPPEthnicity = "white" | "black" | "hispanic" | "asian" | "other";
 
 export interface NPP {
+  nominationSupportRevision?: number;
   /** Serializes party-affiliated admissions against a party transfer. */
   partyAdmissionRevision?: number;
   /** Most recent autonomous party change, measured in game turns. */

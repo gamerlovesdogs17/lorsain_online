@@ -349,6 +349,7 @@ export async function finalizeResetGameWorld(
         $unset: {
           nppRecruitmentCooldownUntil: "",
           nppRecruitmentCooldownUntilTurn: "",
+          nominationSupportRevision: "",
         },
       }
     );

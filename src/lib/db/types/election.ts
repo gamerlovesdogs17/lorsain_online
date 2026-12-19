@@ -223,6 +223,10 @@ export interface ElectionCandidate {
     factsSource: string;
     pollDate: string;
     ageOnPollDay: number;
+    support?: Record<
+      string,
+      import("@/lib/countries/ter/rules/nominationSupport").TerenaNominationSupport
+    >;
   };
   partyPositionRevision?: number;
   /** Candidate-owned regional ad flights; effects expire by game turn. */

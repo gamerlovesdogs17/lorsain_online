@@ -2,6 +2,7 @@ import type { ObjectId } from "mongodb";
 import type { CountryId } from "@/lib/constants/countriesCoreTables";
 
 export interface StatePartyOrg {
+  nominationSupportRevision?: number;
   _id: string;
   countryId: CountryId;
   stateId: string;

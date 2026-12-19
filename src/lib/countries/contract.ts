@@ -233,6 +233,15 @@ export interface CountryElectionPhaseEntry {
 }
 
 export interface CountryCandidateFilingProvider {
+  recordNominationSupport?(input: {
+    db: Db;
+    candidateId: ObjectId;
+    actor: { kind: "npp" | "player"; id: ObjectId };
+    receiptId: ObjectId;
+    kind: "member" | "caucus" | "provincial";
+    provinceId?: string;
+    now: Date;
+  }): Promise<{ applied: boolean }>;
   register(input: {
     db: Db;
     electionId: ObjectId;

@@ -251,6 +251,7 @@ describe("finalizeResetGameWorld", () => {
         $unset: expect.objectContaining({
           nppRecruitmentCooldownUntil: "",
           nppRecruitmentCooldownUntilTurn: "",
+          nominationSupportRevision: "",
         }),
       })
     );

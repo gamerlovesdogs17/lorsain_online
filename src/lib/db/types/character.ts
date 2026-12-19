@@ -193,6 +193,7 @@ export interface CareerEvent {
 }
 
 export interface Character {
+  nominationSupportRevision?: number;
   partyPositionRevision?: number;
   /** Write fence shared by concurrent news publications and their cooldown checks. */
   newsPublicationRevision?: number;
