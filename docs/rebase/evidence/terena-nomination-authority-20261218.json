@@ -1,0 +1,44 @@
+{
+  "sourceRevision": "c932f5e0ecb4accbcb341e135cc3e867a76435b6",
+  "scope": "Source integration and owned isolated fixtures, not complete-world nomination or ordinary player acceptance",
+  "policy": "TER-DEV-NOMINATION-1",
+  "host": "authorizeTerenaNominationContest",
+  "ownership": "Existing native election document keyed by native party ObjectId; no new collection or index",
+  "authority": "Explicit current chair decision with current native country and party membership verified",
+  "persistedEffects": [
+    "Scoped election receipt with actor, election, native and canonical party, native turn and timestamp",
+    "Atomic party revision fence, explicitly unset by default-party reset finalization"
+  ],
+  "verifiedCases": [
+    "Active NPC chair authorization and projected readback",
+    "Player chair precedence over a retained NPC chair reference",
+    "Unchanged membership, political strength, treasury, people and candidacies",
+    "Idempotent replay without another revision increment",
+    "One successful concurrent conflicting authorization on owned isolated replica set",
+    "Rollback of election receipt and party fence together",
+    "Retired, departed and replaced chair refusal",
+    "Closed, foreign and retrospective contest refusal",
+    "Wrong canonical-party or native-party receipt scope refusal",
+    "Native presidential certification still refuses without actual nomination ballots",
+    "Preserved default-party reset clears the authority revision"
+  ],
+  "testRun": {
+    "filesPassed": 5,
+    "testsPassed": 92,
+    "testsSkipped": 0,
+    "realMongoEnabled": true,
+    "mongoOwnership": "Private temporary dbpath, owned child PID checked, loopback port, explicitly initialized isolated replica set",
+    "ephemeralMongoStopped": true
+  },
+  "architectureContracts": { "passed": 316, "filesPassed": 32 },
+  "typecheckPartitions": { "passed": 5 },
+  "changedSourceLint": { "errors": 0, "existingWarnings": 4 },
+  "formatting": "Touched source and documentation passed; earlier complete repository formatting passed",
+  "limitations": [
+    "No delegate appointment, affiliated-union mandate, supporter registration or nomination ballot is manufactured",
+    "No party candidate is certified solely because a chair convened a contest",
+    "No retained development checkpoint is changed by the isolated fixtures",
+    "No ordinary admission route or unqualified autonomy is enabled",
+    "No complete annual transition, ordinary player journey or full broad-unit qualification is claimed"
+  ]
+}
