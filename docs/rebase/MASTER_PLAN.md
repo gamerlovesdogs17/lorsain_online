@@ -8,6 +8,44 @@ Fresh isolated `lorsain-2-dev-terena-processing-alpha-20261219-h2`, cloned from 
 
 The extended G11 run accepted T50-T88 and stopped on T89 under the previous strict throw. G11, G13 and G8 remain paused and unchanged. New policy remains proposed only: lawful amendments, refinancing and any emergency response require native enactment or the existing crisis pipeline. Paid direct actions persist private trust/affinity with bounded decay; commitments, negotiation, role opportunities and proactive behavior remain incomplete. Focused tests 18/18 across three files, five typechecks and 316/316 architecture contracts pass. T52/T73/T88/T96 are demonstrated; T97, Assembly regular election/June transition, special remainder term, RL/PM provincial officers, ordinary admission/browser acceptance, broad units, build and Windows lifecycle remain outstanding.
 
+## Permanent stakeholder roadmap after Internal Alpha 1
+
+The following requirements are permanently adopted. They do not replace current Internal Alpha 1 work.
+
+Immediately after Internal Alpha 1, run a complete Lorsain identity and visual overhaul before advanced gameplay expansion.
+
+- Use the Republic of Terena as the only active simulated country.
+- Remove Earth geography, real-world countries and inherited historical scenarios from active gameplay.
+- Restore the original Lorsain national map with canonical archived province and constituency assets.
+- Show `Ŧ` as the visible currency symbol instead of `TRN` or `USD`.
+- Remove unnecessary AHD branding, external links, inherited services and irrelevant functionality.
+- Simplify registration to local username and password authentication.
+- Remove unused Google, Discord and other external sign-in integrations.
+- Replace inherited commercial legal pages and declarations with concise, accurate private-project notices. Keep applicable legal requirements.
+- Keep essential authentication, authorization, data protection and required upstream licensing.
+- Audit inherited features across the repository before and after the overhaul.
+- Establish one navy, steel and gold Lorsain design system.
+- Redesign national dashboards, political profiles, party headquarters, the Assembly, the Chronicle, economic interfaces, navigation and maps.
+
+After the overhaul, restore and expand the original party system.
+
+- Restore all 15 canonical factions.
+- Implement actual faction membership and leadership.
+- Implement party-specific leadership and organizational rules.
+- Add party and faction platforms and full canonical issue integration.
+- Add internal faction competition and political influence.
+- Add legislative recommendations and NPC responses to party and faction decisions.
+- Add party leadership contests and political career opportunities.
+- Combine original Lorsain mechanics with useful existing AHD party infrastructure.
+
+Also complete the full constitutional amendment catalogue. All original 21 subjects and 79 alternatives are preserved. Alternatives become selectable only when their mechanics are operative. Future work must make the remaining alternative constitutional arrangements mechanically operative, not merely visible data.
+
+## Current batch: amendment catalogue and NPC commitments
+
+Added native Terena amendment rules, persistence and API. The catalogue preserves 21 subjects and 79 alternatives across Articles I to XII. Four Article XII alternatives are selectable and enforced now: three-fifths Assembly approval with 11 provinces, three-quarters Assembly approval without provincial ratification, heightened core entrenchment and hard-core entrenchment. Unsupported alternatives stay listed but cannot be proposed. The process has a separate Assembly seat-weighted ballot, a provincial ratification stage, no presidential signature or veto, and persistent ratified clause text and prior text. Provincial ratification currently needs an approved administrative actor because native provincial assemblies are not complete.
+
+Added native NPC commitment rules on existing `nppRelationships` rows. A player can offer a commitment only after a paid interaction. The NPC accepts or refuses from existing private trust and affinity. An accepted commitment needs a later paid interaction before its due turn. A due accepted commitment becomes a breach and reduces trust and affinity. Fulfillment increases trust and affinity. The direct-action view now includes bounded commitment history and derives commitment memories from their outcomes. Ordinary player admission, browser acceptance, provincial assemblies, fiscal default handling and full alternative mechanics remain incomplete. Current checks: 41 focused tests across 8 files pass, all five typecheck partitions pass, comment ratchet passes and architecture contracts pass 316/316 across 32 files.
+
 ### Authoritative readiness matrix
 
 | Requirement                       | Native processing                                                                                               | Ordinary admission             | Autonomy                                                                       | Release                                                                  |

@@ -1,4 +1,5 @@
 import type { ObjectId } from "mongodb";
+import type { InterpersonalCommitment } from "@/lib/influence/rules/interpersonal";
 
 export type InfluenceType =
   | "boost_favorability"
@@ -63,6 +64,8 @@ export interface NPPRelationship {
   /** Private derived dimensions; absent on legacy relationship rows. */
   trustScore?: number;
   affinityScore?: number;
+  /** Bounded private commitments, offers and outcomes for this pair. */
+  commitments?: InterpersonalCommitment[];
   totalAttempts: number;
   successfulAttempts: number;
   lastAttemptTurn: number;

@@ -45,7 +45,8 @@ export function updateInterpersonalScores(input: InterpersonalScoreUpdate) {
   if (
     !Number.isSafeInteger(input.turn) ||
     input.turn < 1 ||
-    (input.lastTurn !== null && (!Number.isSafeInteger(input.lastTurn) || input.lastTurn > input.turn)) ||
+    (input.lastTurn !== null &&
+      (!Number.isSafeInteger(input.lastTurn) || input.lastTurn > input.turn)) ||
     !Number.isFinite(input.relationshipDelta)
   )
     throw new Error("Invalid interpersonal score context");
@@ -73,6 +74,182 @@ export interface InterpersonalMemory {
   turn: number;
   expiresAfterTurn: number;
   kind: "interaction" | "commitment_fulfilled" | "commitment_breached";
+}
+
+export const INTERPERSONAL_COMMITMENT_KINDS = ["meeting_followup", "policy_consultation"] as const;
+export type InterpersonalCommitmentKind = (typeof INTERPERSONAL_COMMITMENT_KINDS)[number];
+export type InterpersonalCommitmentStatus =
+  "offered" | "accepted" | "refused" | "fulfilled" | "breached";
+
+export interface InterpersonalCommitment {
+  id: string;
+  ownerCharacterId: string;
+  nppId: string;
+  kind: InterpersonalCommitmentKind;
+  terms: string;
+  status: InterpersonalCommitmentStatus;
+  offeredTurn: number;
+  dueTurn: number;
+  respondedTurn?: number;
+  resolvedTurn?: number;
+}
+
+const COMMITMENT_LIMIT = 24;
+const ACTIVE_COMMITMENT_LIMIT = 4;
+const COMMITMENT_WINDOW = 12;
+
+function validateCommitments(
+  commitments: readonly InterpersonalCommitment[],
+  ownerCharacterId: string,
+  nppId: string
+) {
+  if (!ownerCharacterId || !nppId) throw new Error("Invalid interpersonal commitment owner");
+  if (commitments.some((row) => row.ownerCharacterId !== ownerCharacterId || row.nppId !== nppId))
+    throw new Error("Interpersonal commitment ownership changed");
+  if (new Set(commitments.map((row) => row.id)).size !== commitments.length)
+    throw new Error("Duplicate interpersonal commitment id");
+}
+
+export function offerInterpersonalCommitment(input: {
+  commitments: readonly InterpersonalCommitment[];
+  id: string;
+  ownerCharacterId: string;
+  nppId: string;
+  kind: InterpersonalCommitmentKind;
+  terms: string;
+  turn: number;
+  dueTurn: number;
+}):
+  | { ok: true; commitment: InterpersonalCommitment; commitments: InterpersonalCommitment[] }
+  | { ok: false; error: string } {
+  validateCommitments(input.commitments, input.ownerCharacterId, input.nppId);
+  if (!input.id || input.id.length > 80) return { ok: false, error: "Invalid commitment id" };
+  if (input.commitments.some((row) => row.id === input.id))
+    return { ok: false, error: "Commitment id already exists" };
+  if (!Number.isSafeInteger(input.turn) || input.turn < 1)
+    return { ok: false, error: "Invalid turn" };
+  if (
+    !Number.isSafeInteger(input.dueTurn) ||
+    input.dueTurn <= input.turn ||
+    input.dueTurn > input.turn + COMMITMENT_WINDOW
+  )
+    return { ok: false, error: "Commitment due turn is outside the allowed window" };
+  const terms = input.terms.trim();
+  if (!terms || terms.length > 280)
+    return { ok: false, error: "Commitment terms must be 1 to 280 characters" };
+  if (!INTERPERSONAL_COMMITMENT_KINDS.includes(input.kind))
+    return { ok: false, error: "Unknown commitment kind" };
+  if (
+    input.commitments.filter((row) => row.status === "offered" || row.status === "accepted")
+      .length >= ACTIVE_COMMITMENT_LIMIT
+  )
+    return { ok: false, error: "Too many active commitments with this politician" };
+  const commitment: InterpersonalCommitment = {
+    id: input.id,
+    ownerCharacterId: input.ownerCharacterId,
+    nppId: input.nppId,
+    kind: input.kind,
+    terms,
+    status: "offered",
+    offeredTurn: input.turn,
+    dueTurn: input.dueTurn,
+  };
+  return {
+    ok: true,
+    commitment,
+    commitments: [...input.commitments, commitment].slice(-COMMITMENT_LIMIT),
+  };
+}
+
+export function respondInterpersonalCommitment(input: {
+  commitments: readonly InterpersonalCommitment[];
+  id: string;
+  ownerCharacterId: string;
+  nppId: string;
+  accept: boolean;
+  turn: number;
+}):
+  | { ok: true; commitment: InterpersonalCommitment; commitments: InterpersonalCommitment[] }
+  | { ok: false; error: string } {
+  validateCommitments(input.commitments, input.ownerCharacterId, input.nppId);
+  const current = input.commitments.find((row) => row.id === input.id);
+  if (!current) return { ok: false, error: "Commitment not found" };
+  if (current.status !== "offered")
+    return { ok: false, error: "Commitment is not awaiting a response" };
+  if (!Number.isSafeInteger(input.turn) || input.turn < current.offeredTurn)
+    return { ok: false, error: "Invalid response turn" };
+  const commitment: InterpersonalCommitment = {
+    ...current,
+    status: input.accept ? "accepted" : "refused",
+    respondedTurn: input.turn,
+  };
+  return {
+    ok: true,
+    commitment,
+    commitments: input.commitments.map((row) => (row.id === input.id ? commitment : row)),
+  };
+}
+
+export function resolveInterpersonalCommitment(input: {
+  commitments: readonly InterpersonalCommitment[];
+  id: string;
+  ownerCharacterId: string;
+  nppId: string;
+  fulfilled: boolean;
+  turn: number;
+}):
+  | {
+      ok: true;
+      commitment: InterpersonalCommitment;
+      commitments: InterpersonalCommitment[];
+      scoreDelta: { trust: number; affinity: number };
+      memoryKind: "commitment_fulfilled" | "commitment_breached";
+    }
+  | { ok: false; error: string } {
+  validateCommitments(input.commitments, input.ownerCharacterId, input.nppId);
+  const current = input.commitments.find((row) => row.id === input.id);
+  if (!current) return { ok: false, error: "Commitment not found" };
+  if (current.status !== "accepted") return { ok: false, error: "Commitment is not active" };
+  if (
+    !Number.isSafeInteger(input.turn) ||
+    input.turn < (current.respondedTurn ?? current.offeredTurn)
+  )
+    return { ok: false, error: "Invalid resolution turn" };
+  const memoryKind = input.fulfilled ? "commitment_fulfilled" : "commitment_breached";
+  const commitment: InterpersonalCommitment = {
+    ...current,
+    status: input.fulfilled ? "fulfilled" : "breached",
+    resolvedTurn: input.turn,
+  };
+  return {
+    ok: true,
+    commitment,
+    commitments: input.commitments.map((row) => (row.id === input.id ? commitment : row)),
+    scoreDelta: input.fulfilled ? { trust: 2, affinity: 1 } : { trust: -4, affinity: -3 },
+    memoryKind,
+  };
+}
+
+/** Accepted commitments that pass their due turn are breaches, never silent expiry. */
+export function advanceInterpersonalCommitments(input: {
+  commitments: readonly InterpersonalCommitment[];
+  ownerCharacterId: string;
+  nppId: string;
+  turn: number;
+}) {
+  validateCommitments(input.commitments, input.ownerCharacterId, input.nppId);
+  if (!Number.isSafeInteger(input.turn) || input.turn < 1) throw new Error("Invalid turn");
+  const breachedIds: string[] = [];
+  const commitments = input.commitments.map((row) => {
+    if (row.status !== "accepted" || row.dueTurn >= input.turn) return row;
+    breachedIds.push(row.id);
+    return { ...row, status: "breached" as const, resolvedTurn: row.dueTurn };
+  });
+  return {
+    commitments,
+    breachedIds,
+    scoreDelta: { trust: -4 * breachedIds.length, affinity: -3 * breachedIds.length },
+  };
 }
 
 /** The native attempt ledger owns replay; this bounded view is never its replacement. */

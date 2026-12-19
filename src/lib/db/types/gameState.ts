@@ -673,6 +673,8 @@ export interface GameState {
  * US uses the global GameState; additional countries use CountryGameState.
  */
 export interface CountryGameState {
+  /** Native Terena constitutional amendment proposals and ratified records. */
+  terenaConstitutional?: import("@/lib/countries/ter/rules/constitutionalAmendments").TerenaConstitutionalState;
   billPoliticalEffectTurns?: Partial<Record<"popular" | "confidence" | "escalation", number>>;
   /** Country ID - acts as document _id */
   _id: CountryId;

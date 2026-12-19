@@ -24,6 +24,14 @@ import {
 } from "@/lib/countries/ru/dumaElectoralProposals1995";
 import { countryHasFeature } from "@/lib/countries/rules/countryFeatures";
 import { electedOfficialsCollection } from "@/lib/db/repositories/electedOfficials";
+import {
+  castTerenaConstitutionalAssemblyVote,
+  castTerenaProvincialRatification,
+  getTerenaConstitutionalReadModel,
+  proposeTerenaConstitutionalAmendment,
+  resolveTerenaConstitutionalAssemblyBallot,
+} from "@/lib/countries/ter/constitutionalAmendments";
+import { terenaCivilDateAtTurn } from "@/lib/countries/ter/rules/presidentialElection";
 import type { Document } from "mongodb";
 const bodySchema = z
   .object({
@@ -36,10 +44,103 @@ const bodySchema = z
     ]),
   })
   .strict();
+const terenaBodySchema = z.discriminatedUnion("action", [
+  z.object({
+    action: z.literal("propose"),
+    subjectId: z.string().min(1).max(80),
+    alternativeId: z.string().min(1).max(80),
+  }),
+  z.object({
+    action: z.literal("assembly_vote"),
+    proposalId: z.string().min(6).max(64),
+    vote: z.enum(["for", "against", "abstain"]),
+  }),
+  z.object({
+    action: z.literal("resolve_assembly"),
+    proposalId: z.string().min(6).max(64),
+  }),
+  z.object({
+    action: z.literal("provincial_ratify"),
+    proposalId: z.string().min(6).max(64),
+    provinceId: z.string().min(1).max(8),
+    approve: z.boolean(),
+  }),
+]);
 type RouteContext = { params: Promise<{ code: string }> };
+
+async function handleTerenaConstitutionalPost(
+  request: Request,
+  auth: { user: { userId: string; isAdmin?: boolean } }
+) {
+  const parsed = await parseJsonBody(request, terenaBodySchema);
+  if (!parsed.success) return errorResponse(parsed.status, parsed.error);
+  const db = await getDb();
+  const game = await getGameState(db);
+  const turn = game?.currentTurn ?? 1;
+  const date = terenaCivilDateAtTurn(turn, 2028);
+  const character = await getCharacterByUserId(db, auth.user.userId);
+  const characterKey = character ? `character:${character._id}` : null;
+
+  if (parsed.data.action === "propose") {
+    if (!characterKey)
+      return errorResponse(403, "A sitting Assembly member must propose amendments");
+    const result = await proposeTerenaConstitutionalAmendment(db, {
+      sponsorKey: characterKey,
+      subjectId: parsed.data.subjectId,
+      alternativeId: parsed.data.alternativeId,
+      turn,
+    });
+    if (!result.ok) return errorResponse(400, result.error);
+    return NextResponse.json(result, {
+      status: 201,
+      headers: { "Cache-Control": "private, no-store" },
+    });
+  }
+  if (parsed.data.action === "assembly_vote") {
+    if (!characterKey) return errorResponse(403, "A sitting Assembly member must vote");
+    const result = await castTerenaConstitutionalAssemblyVote(db, {
+      proposalId: parsed.data.proposalId,
+      voterKey: characterKey,
+      vote: parsed.data.vote,
+      turn,
+    });
+    if (!result.ok) return errorResponse(400, result.error);
+    return NextResponse.json(result, { headers: { "Cache-Control": "private, no-store" } });
+  }
+  if (parsed.data.action === "resolve_assembly") {
+    const result = await resolveTerenaConstitutionalAssemblyBallot(db, {
+      proposalId: parsed.data.proposalId,
+      turn,
+      date,
+    });
+    if (!result.ok) return errorResponse(400, result.error);
+    return NextResponse.json(result, { headers: { "Cache-Control": "private, no-store" } });
+  }
+  if (auth.user.isAdmin !== true) {
+    return errorResponse(403, "Provincial ratification needs an approved administrative actor");
+  }
+  const result = await castTerenaProvincialRatification(db, {
+    proposalId: parsed.data.proposalId,
+    provinceId: parsed.data.provinceId,
+    approve: parsed.data.approve,
+    turn,
+    date,
+  });
+  if (!result.ok) return errorResponse(400, result.error);
+  return NextResponse.json(result, { headers: { "Cache-Control": "private, no-store" } });
+}
 export async function GET(_request: Request, { params }: RouteContext) {
   try {
-    if (!countryHasFeature("ruApi", (await params).code.toUpperCase()))
+    const code = (await params).code.toUpperCase();
+    if (countryHasFeature("terApi", code)) {
+      const auth = await requireBasicAuth();
+      if (!auth.ok) return auth.response;
+      const db = await getDb();
+      return NextResponse.json(await getTerenaConstitutionalReadModel(db), {
+        headers: { "Cache-Control": "private, no-store" },
+      });
+    }
+    if (!countryHasFeature("ruApi", code))
       return errorResponse(404, "No Russian constitutional decision here");
     const auth = await requireBasicAuth();
     if (!auth.ok) return auth.response;
@@ -62,10 +163,14 @@ export async function GET(_request: Request, { params }: RouteContext) {
 }
 export async function POST(request: Request, { params }: RouteContext) {
   try {
-    if (!countryHasFeature("ruApi", (await params).code.toUpperCase()))
+    const code = (await params).code.toUpperCase();
+    if (!countryHasFeature("ruApi", code) && !countryHasFeature("terApi", code))
       return errorResponse(404, "No Russian constitutional decision here");
     const auth = await requireBasicAuth();
     if (!auth.ok) return auth.response;
+    if (countryHasFeature("terApi", code)) {
+      return await handleTerenaConstitutionalPost(request, auth);
+    }
     const limit = checkRateLimit(`ru-constitution:${auth.user.userId}`, 5, 60_000);
     if (!limit.ok) return rateLimitResponse(limit.retryAfter);
     const parsed = await parseJsonBody(request, bodySchema);

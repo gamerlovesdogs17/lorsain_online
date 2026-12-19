@@ -100,6 +100,7 @@ export async function getNppDirectActionView(
       trust: relationship?.trustScore ?? null,
       affinity: relationship?.affinityScore ?? null,
     },
+    commitments: relationship?.commitments ?? [],
     observations: ["economic", "social"].map((axis) => ({
       player: characterDoc.policies?.[axis as "economic" | "social"] ?? null,
       npc: npp.policies?.[axis as "economic" | "social"] ?? null,

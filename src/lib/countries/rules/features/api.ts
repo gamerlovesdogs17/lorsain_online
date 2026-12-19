@@ -12,6 +12,7 @@ export const API_FEATURES = {
   ngApi: ["NG"],
   roApi: ["RO"],
   ruApi: ["RU"],
+  terApi: ["TER"],
   ukApi: ["UK"],
   usApi: ["US"],
   yuApi: ["YU"],

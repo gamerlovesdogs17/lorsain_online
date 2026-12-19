@@ -4,6 +4,7 @@ import { capitalActionLogsCollection } from "@/lib/db/repositories/capitalAction
 import {
   observedPoliticalAgreement,
   rememberInterpersonalEvent,
+  type InterpersonalCommitment,
   type PoliticalObservation,
 } from "@/lib/influence/rules/interpersonal";
 
@@ -16,6 +17,7 @@ export async function loadInterpersonalContext(
     turn: number;
     observations: readonly PoliticalObservation[];
     scores?: { trust: number | null; affinity: number | null };
+    commitments?: readonly InterpersonalCommitment[];
   }
 ) {
   const receipts = await capitalActionLogsCollection(db)
@@ -50,6 +52,33 @@ export async function loadInterpersonalContext(
       alreadyApplied: false,
     }).memories;
   }
+  for (const commitment of input.commitments ?? []) {
+    if (
+      (commitment.status !== "fulfilled" && commitment.status !== "breached") ||
+      !commitment.resolvedTurn
+    )
+      continue;
+    const event = {
+      ownerCharacterId: input.characterId.toHexString(),
+      nppId: input.nppId.toHexString(),
+      receiptId: `commitment:${commitment.id}`,
+      turn: commitment.resolvedTurn,
+      expiresAfterTurn: commitment.resolvedTurn + TURNS_PER_YEAR - 1,
+      kind:
+        commitment.status === "fulfilled"
+          ? ("commitment_fulfilled" as const)
+          : ("commitment_breached" as const),
+    };
+    memories = rememberInterpersonalEvent({
+      ownerCharacterId: input.characterId.toHexString(),
+      nppId: input.nppId.toHexString(),
+      turn: event.turn,
+      memoryLimit: 12,
+      memories,
+      event,
+      alreadyApplied: false,
+    }).memories;
+  }
   const retained = new Set(memories.map((memory) => memory.receiptId));
   const score = (value: number | null | undefined) =>
     typeof value === "number" && Number.isFinite(value) && value >= -100 && value <= 100
@@ -67,5 +96,6 @@ export async function loadInterpersonalContext(
         action: receipt.action,
         summary: receipt.effectSummary,
       })),
+    commitments: (input.commitments ?? []).slice(-12),
   };
 }

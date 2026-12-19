@@ -11,6 +11,10 @@ import {
   DirectActionBalanceConflictError,
 } from "@/lib/npps/commands/directAction";
 import { getNppDirectActionView } from "@/lib/npps/queries/directAction";
+import {
+  offerNppCommitment,
+  resolveNppCommitments,
+} from "@/lib/npps/commands/interpersonalCommitments";
 
 const bodySchema = z.object({
   action: z.enum([
@@ -20,11 +24,15 @@ const bodySchema = z.object({
     "boost_influence",
     "reduce_favorability",
     "reduce_influence",
+    "offer_commitment",
+    "resolve_commitments",
   ]),
   candidacyId: z
     .string()
     .regex(/^[a-f\d]{24}$/i)
     .optional(),
+  kind: z.enum(["meeting_followup", "policy_consultation"]).optional(),
+  terms: z.string().min(1).max(280).optional(),
 });
 
 interface RouteParams {
@@ -53,6 +61,27 @@ export async function POST(request: Request, { params }: RouteParams) {
     }
 
     const db = await getDb();
+    if (parsed.data.action === "offer_commitment") {
+      if (!parsed.data.kind || !parsed.data.terms) {
+        return errorResponse(400, "Commitment kind and terms are required");
+      }
+      const offered = await offerNppCommitment(db, {
+        nppId: new ObjectId(id),
+        characterId: auth.user.character._id,
+        kind: parsed.data.kind,
+        terms: parsed.data.terms,
+      });
+      if (!offered.ok) return errorResponse(offered.status, offered.error);
+      return NextResponse.json(offered);
+    }
+    if (parsed.data.action === "resolve_commitments") {
+      const resolved = await resolveNppCommitments(db, {
+        nppId: new ObjectId(id),
+        characterId: auth.user.character._id,
+      });
+      if (!resolved.ok) return errorResponse(resolved.status, resolved.error);
+      return NextResponse.json(resolved);
+    }
     const result = await applyNppDirectAction(db, {
       nppId: new ObjectId(id),
       characterId: auth.user.character._id,

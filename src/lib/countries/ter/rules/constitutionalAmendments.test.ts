@@ -1,0 +1,293 @@
+import { describe, expect, it } from "vitest";
+import { ObjectId } from "mongodb";
+import { createTransactionalMemoryDb } from "@/lib/test-utils/transactionalMemoryDb";
+import {
+  emptyTerenaConstitutionalState,
+  findTerenaAmendmentAlternative,
+  terenaAmendmentCatalogue,
+  terenaApplyAssemblyAmendmentBallot,
+  terenaApplyProvincialRatification,
+  terenaCastAssemblyAmendmentBallot,
+  terenaConstitutionalOrder,
+  terenaProposeConstitutionalAmendment,
+  TERENA_PROVINCE_IDS,
+} from "./constitutionalAmendments";
+import {
+  castTerenaConstitutionalAssemblyVote,
+  getTerenaConstitutionalReadModel,
+  proposeTerenaConstitutionalAmendment,
+  resolveTerenaConstitutionalAssemblyBallot,
+} from "../constitutionalAmendments";
+
+const proposalId = "proposal-000001";
+
+describe("Terena amendment catalogue", () => {
+  it("preserves all 21 subjects and 79 alternatives with honest enforcement gates", () => {
+    const subjects = terenaAmendmentCatalogue();
+    expect(subjects).toHaveLength(21);
+    expect(subjects.flatMap((row) => row.alternatives)).toHaveLength(79);
+    expect(new Set(subjects.map((row) => row.id)).size).toBe(21);
+    expect(
+      new Set(subjects.flatMap((row) => row.alternatives.map((a) => `${row.id}:${a.id}`))).size
+    ).toBe(79);
+    const selectable = subjects.flatMap((row) =>
+      row.alternatives.filter((a) => a.selectable).map((a) => `${row.id}:${a.id}`)
+    );
+    expect(selectable.sort()).toEqual(
+      [
+        "art12_amendment_process:three_fifths_plus_11_provinces",
+        "art12_amendment_process:three_quarters_only",
+        "art12_unamendable_core:hard_entrenchment",
+        "art12_unamendable_core:heightened_threshold_core",
+      ].sort()
+    );
+    for (const subject of subjects) {
+      for (const alt of subject.alternatives) {
+        if (alt.id === subject.foundingAlternativeId) {
+          expect(alt.isFounding).toBe(true);
+          expect(alt.selectable).toBe(false);
+        }
+        if (!alt.selectable) expect(alt.unavailableReason).toBeTruthy();
+      }
+    }
+    expect(TERENA_PROVINCE_IDS).toHaveLength(21);
+  });
+
+  it("refuses unsupported alternatives and founding text as amendments", () => {
+    const refused = findTerenaAmendmentAlternative(
+      "art12_amendment_process",
+      "simple_plus_referendum"
+    );
+    expect(refused?.selectable).toBe(false);
+    expect(
+      terenaProposeConstitutionalAmendment(emptyTerenaConstitutionalState(), {
+        proposalId,
+        sponsorKey: "character:one",
+        subjectId: "art12_amendment_process",
+        alternativeId: "simple_plus_referendum",
+        turn: 1,
+      }).ok
+    ).toBe(false);
+    expect(
+      terenaProposeConstitutionalAmendment(emptyTerenaConstitutionalState(), {
+        proposalId,
+        sponsorKey: "character:one",
+        subjectId: "art12_amendment_process",
+        alternativeId: "two_thirds_plus_13_provinces",
+        turn: 1,
+      }).ok
+    ).toBe(false);
+  });
+
+  it("ratifies only after an Assembly supermajority and provincial consent, without presidential assent", () => {
+    const proposed = terenaProposeConstitutionalAmendment(emptyTerenaConstitutionalState(), {
+      proposalId,
+      sponsorKey: "character:one",
+      subjectId: "art12_amendment_process",
+      alternativeId: "three_fifths_plus_11_provinces",
+      turn: 10,
+    });
+    expect(proposed.ok).toBe(true);
+    if (!proposed.ok) return;
+    expect(proposed.proposal.assemblySeatsRequired).toBe(280);
+    expect(proposed.proposal.provincesRequired).toBe(13);
+    expect(proposed.proposal.assemblyClosesTurn).toBe(11);
+
+    const oneBallot = terenaCastAssemblyAmendmentBallot(proposed.state, {
+      proposalId,
+      voterKey: "npp:one",
+      vote: "for",
+      seats: 279,
+      turn: 10,
+    });
+    expect(oneBallot.ok).toBe(true);
+    if (!oneBallot.ok) return;
+    const failed = terenaApplyAssemblyAmendmentBallot(oneBallot.state, {
+      proposalId,
+      forSeats: 279,
+      againstSeats: 0,
+      turn: 11,
+      date: "2028-03-01",
+    });
+    expect(failed.ok && failed.proposal.status).toBe("failed");
+
+    const enough = terenaCastAssemblyAmendmentBallot(proposed.state, {
+      proposalId,
+      voterKey: "npp:one",
+      vote: "for",
+      seats: 280,
+      turn: 10,
+    });
+    expect(enough.ok).toBe(true);
+    if (!enough.ok) return;
+    const pending = terenaApplyAssemblyAmendmentBallot(enough.state, {
+      proposalId,
+      forSeats: 280,
+      againstSeats: 0,
+      turn: 11,
+      date: "2028-03-01",
+    });
+    expect(pending.ok && pending.proposal.status).toBe("pending_provincial");
+    if (!pending.ok) return;
+    expect(terenaConstitutionalOrder(pending.state).amendmentProcess).toBe(
+      "assembly_two_thirds_plus_13_provinces"
+    );
+
+    let state = pending.state;
+    let last: ReturnType<typeof terenaApplyProvincialRatification> | null = null;
+    for (let i = 0; i < 12; i += 1) {
+      last = terenaApplyProvincialRatification(state, {
+        proposalId,
+        provinceId: TERENA_PROVINCE_IDS[i]!,
+        approve: true,
+        turn: 12,
+        date: "2028-03-02",
+      });
+      expect(last.ok).toBe(true);
+      if (!last.ok) return;
+      state = last.state;
+    }
+    expect(last?.ok && last.ratified).toBe(false);
+    const ratified = terenaApplyProvincialRatification(state, {
+      proposalId,
+      provinceId: TERENA_PROVINCE_IDS[12]!,
+      approve: true,
+      turn: 12,
+      date: "2028-03-02",
+    });
+    expect(ratified.ok && ratified.ratified).toBe(true);
+    if (!ratified.ok) return;
+    const order = terenaConstitutionalOrder(ratified.state);
+    expect(order.amendmentProcess).toBe("assembly_three_fifths_plus_11_provinces");
+    expect(order.lastAmendedDate).toBe("2028-03-02");
+    expect(order.clauseTexts.ART_XII_S1_C1).toContain("three-fifths");
+    expect(ratified.state.ratified[0]?.priorClauseText).toContain("two thirds");
+
+    const next = terenaProposeConstitutionalAmendment(ratified.state, {
+      proposalId: "proposal-000002",
+      sponsorKey: "character:one",
+      subjectId: "art12_amendment_process",
+      alternativeId: "three_quarters_only",
+      turn: 13,
+    });
+    expect(next.ok && next.proposal.assemblySeatsRequired).toBe(252);
+    expect(next.ok && next.proposal.provincesRequired).toBe(11);
+  });
+
+  it("fails when enough provinces reject ratification", () => {
+    const proposed = terenaProposeConstitutionalAmendment(emptyTerenaConstitutionalState(), {
+      proposalId,
+      sponsorKey: "character:one",
+      subjectId: "art12_amendment_process",
+      alternativeId: "three_fifths_plus_11_provinces",
+      turn: 10,
+    });
+    expect(proposed.ok).toBe(true);
+    if (!proposed.ok) return;
+    const pending = terenaApplyAssemblyAmendmentBallot(proposed.state, {
+      proposalId,
+      forSeats: 280,
+      againstSeats: 0,
+      turn: 11,
+      date: "2028-03-01",
+    });
+    expect(pending.ok).toBe(true);
+    if (!pending.ok) return;
+    let state = pending.state;
+    let last: ReturnType<typeof terenaApplyProvincialRatification> | null = null;
+    for (let i = 0; i < 11; i += 1) {
+      last = terenaApplyProvincialRatification(state, {
+        proposalId,
+        provinceId: TERENA_PROVINCE_IDS[i]!,
+        approve: false,
+        turn: 12,
+        date: "2028-03-02",
+      });
+      if (!last.ok) return;
+      state = last.state;
+    }
+    expect(last?.ok && last.proposal.status).toBe("failed");
+    expect(terenaConstitutionalOrder(state).amendmentProcess).toBe(
+      "assembly_two_thirds_plus_13_provinces"
+    );
+  });
+});
+
+describe("Terena native amendment host", () => {
+  function fixture() {
+    const { db, memory } = createTransactionalMemoryDb();
+    Object.assign(db, { databaseName: "lorsain-2-test-terena-continuity-alpha" });
+    (db.client as unknown as { options: { hosts: Array<{ host: string }> } }).options = {
+      hosts: [{ host: "127.0.0.1" }],
+    };
+    const characterId = new ObjectId();
+    const nppId = new ObjectId();
+    memory.seed("countryGameStates", [
+      {
+        _id: "TER",
+        currentTurn: 10,
+        currentYear: 2028,
+        cycleStartTurn: 1,
+      },
+    ]);
+    memory.seed("electedOfficials", [
+      {
+        _id: new ObjectId(),
+        countryId: "TER",
+        officeType: "terAssembly",
+        characterId,
+        seatsHeld: 1,
+      },
+      {
+        _id: new ObjectId(),
+        countryId: "TER",
+        officeType: "terAssembly",
+        nppId,
+        seatsHeld: 280,
+      },
+    ]);
+    return { db, characterId, nppId };
+  }
+
+  it("persists proposals and ballots, enforces the window, and stores the failed outcome", async () => {
+    const { db, characterId } = fixture();
+    const characterKey = `character:${characterId}`;
+    const proposed = await proposeTerenaConstitutionalAmendment(db as never, {
+      sponsorKey: characterKey,
+      subjectId: "art12_amendment_process",
+      alternativeId: "three_fifths_plus_11_provinces",
+      turn: 10,
+    });
+    expect(proposed.ok).toBe(true);
+    if (!proposed.ok) return;
+    expect(
+      (
+        await castTerenaConstitutionalAssemblyVote(db as never, {
+          proposalId: proposed.proposal.id,
+          voterKey: characterKey,
+          vote: "for",
+          turn: 10,
+        })
+      ).ok
+    ).toBe(true);
+    expect(
+      (
+        await resolveTerenaConstitutionalAssemblyBallot(db as never, {
+          proposalId: proposed.proposal.id,
+          turn: 10,
+          date: "2028-02-01",
+        })
+      ).ok
+    ).toBe(false);
+    const resolved = await resolveTerenaConstitutionalAssemblyBallot(db as never, {
+      proposalId: proposed.proposal.id,
+      turn: 11,
+      date: "2028-03-01",
+    });
+    expect(resolved.ok && resolved.proposal.status).toBe("failed");
+    const model = await getTerenaConstitutionalReadModel(db as never);
+    expect(model.state.proposals).toHaveLength(1);
+    expect(model.state.proposals[0]?.status).toBe("failed");
+    expect(model.subjects).toHaveLength(21);
+  });
+});

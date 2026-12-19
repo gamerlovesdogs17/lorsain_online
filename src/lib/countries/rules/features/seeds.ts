@@ -15,6 +15,7 @@ export const SEEDS_FEATURES = {
   plSeeds: ["PL"],
   roSeeds: ["RO"],
   ruSeeds: ["RU"],
+  terSeeds: ["TER"],
   scoSeeds: ["SCO"],
   ukSeeds: ["UK"],
   usSeeds: ["US"],
