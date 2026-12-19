@@ -21,6 +21,7 @@ export async function registerTerenaCivicSupporter(input: {
   actor: { kind: "npp" | "player"; id: ObjectId };
   receiptId: ObjectId;
   now: Date;
+  options?: { turn?: number; allowProcessing?: boolean };
 }) {
   const { db, actor, now } = input;
   assertTerenaConstitutionalTarget(db);
@@ -61,6 +62,7 @@ export async function registerTerenaCivicSupporter(input: {
       candidate,
       application,
       state,
+      options: input.options,
     });
     const identity = `${actor.kind}:${actor.id.toHexString()}`;
     const candidateIdentity = `${candidate.isNPP ? "npp" : "player"}:${candidate.isNPP ? candidate.nppId : candidate.characterId}`;
@@ -73,7 +75,7 @@ export async function registerTerenaCivicSupporter(input: {
       provinceId: person.homeState,
       residents: new Map([[identity, person.homeState]]),
       provinces: geography.provinces.map((row) => row.id),
-      turn: state.currentTurn,
+      turn: input.options?.turn ?? state.currentTurn,
       at: now.toISOString(),
     });
     const key = `supporter:${identity}`;

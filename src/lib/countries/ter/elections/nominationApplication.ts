@@ -32,7 +32,8 @@ export async function inspectTerenaNominationApplication(input: { db: Db; candid
 /** The caller must already hold the native transaction for this read-only inspection. */
 export async function inspectTerenaNominationApplicationInTransaction(
   tx: Db,
-  candidateId: ObjectId
+  candidateId: ObjectId,
+  currentTurnOverride?: number
 ) {
   const [candidate, state] = await Promise.all([
     electionCandidatesCollection(tx).findOne({
@@ -45,6 +46,7 @@ export async function inspectTerenaNominationApplicationInTransaction(
   const application = candidate?.terenaNomination;
   if (!candidate || !application || state?.preset !== "2028-default" || state.startingYear !== 2028)
     throw new Error("Nomination inspection requires an existing native application");
+  const currentTurn = currentTurnOverride ?? state.currentTurn;
   const [election, party, person] = await Promise.all([
     electionsCollection(tx).findOne({
       _id: candidate.electionId,
@@ -127,7 +129,7 @@ export async function inspectTerenaNominationApplicationInTransaction(
   const legalEligibility = terenaPresidentialEligibility({
     facts: person.terenaPresidentialFacts,
     pollDate: election.terenaPresidentialMandate.pollDate,
-    asOfDate: terenaCivilDateAtTurn(state.currentTurn, state.startingYear, {
+    asOfDate: terenaCivilDateAtTurn(currentTurn, state.startingYear, {
       preIterationActive: state.preIteration?.active,
       preIterationTurns: state.preIterationTurns,
     }),
@@ -172,7 +174,7 @@ export async function inspectTerenaNominationApplicationInTransaction(
     canonicalPartyId: application.canonicalPartyId,
     contestReceiptId: application.authorityReceiptId!,
     filedTurn: application.filedTurn,
-    currentTurn: state.currentTurn,
+    currentTurn,
     provinceIds,
     residents,
   };
@@ -191,7 +193,7 @@ export async function inspectTerenaNominationApplicationInTransaction(
     canonicalPartyId: application.canonicalPartyId,
     contestReceiptId: application.authorityReceiptId,
     filedTurn: application.filedTurn,
-    currentTurn: state.currentTurn,
+    currentTurn,
     legalEligibility,
     authorization,
     support: Object.values(application.support ?? {}),

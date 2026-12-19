@@ -2,8 +2,8 @@ import type { Bill } from "@/lib/db/types/legislation";
 import { terenaCashPlanProblem } from "./fiscalAuthority";
 import { TERENA_INSTITUTIONAL_OPENING_ALLOCATION } from "./institutionalLiquidity";
 
-/** This window ends before the unqualified autumn nomination and fiscal renewal hosts. */
-export const TERENA_FISCAL_CONTINUATION_THROUGH = 29;
+/** This reviewed window covers the first regular presidential contest and assumption. */
+export const TERENA_FISCAL_CONTINUATION_THROUGH = 49;
 
 function isTerenaApprovedFiscalProposal(
   bill: Pick<

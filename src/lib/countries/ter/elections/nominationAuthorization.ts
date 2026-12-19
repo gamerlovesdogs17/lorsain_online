@@ -47,10 +47,16 @@ export interface TerenaNominationCommand {
 }
 
 /** The caller supplies an authenticated actor or an explicitly exercised native NPC decision. */
+export interface TerenaNominationCommandOptions {
+  turn?: number;
+  allowProcessing?: boolean;
+}
+
 export async function authorizeTerenaNominationContest(
   db: Db,
   input: TerenaNominationCommand,
-  now: Date
+  now: Date,
+  options?: TerenaNominationCommandOptions
 ) {
   assertTerenaConstitutionalTarget(db);
   if (!Number.isFinite(now.getTime()))
@@ -59,7 +65,8 @@ export async function authorizeTerenaNominationContest(
     const { party, election, authorization } = await loadTerenaNominationChairContext(
       tx,
       input,
-      now
+      now,
+      options
     );
     const key = input.partyId.toHexString();
     const existing = election.terenaNominationAuthorizations?.[key];
@@ -100,7 +107,8 @@ export async function authorizeTerenaNominationContest(
 export async function appointTerenaNominationDelegates(
   db: Db,
   input: TerenaNominationCommand & { delegates: { kind: "npp" | "player"; id: ObjectId }[] },
-  now: Date
+  now: Date,
+  options?: TerenaNominationCommandOptions
 ) {
   assertTerenaConstitutionalTarget(db);
   if (!Number.isFinite(now.getTime())) throw new Error("Invalid delegate appointment timestamp");
@@ -109,7 +117,7 @@ export async function appointTerenaNominationDelegates(
       party,
       election,
       authorization: chairDecision,
-    } = await loadTerenaNominationChairContext(tx, input, now);
+    } = await loadTerenaNominationChairContext(tx, input, now, options);
     const key = party._id.toHexString();
     const contest = election.terenaNominationAuthorizations?.[key];
     if (!contest || !terenaNominationAuthorizationCovers(contest, chairDecision))
@@ -207,7 +215,12 @@ export async function appointTerenaNominationDelegates(
   });
 }
 
-async function loadTerenaNominationChairContext(tx: Db, input: TerenaNominationCommand, now: Date) {
+async function loadTerenaNominationChairContext(
+  tx: Db,
+  input: TerenaNominationCommand,
+  now: Date,
+  options?: TerenaNominationCommandOptions
+) {
   const [party, election, state, person] = await Promise.all([
     politicalPartiesCollection(tx).findOne({ _id: input.partyId, countryId: "TER" }),
     electionsCollection(tx).findOne({
@@ -245,6 +258,7 @@ async function loadTerenaNominationChairContext(tx: Db, input: TerenaNominationC
     viceChairId: party.viceChairId?.toHexString() ?? null,
   });
   const chairIdentity = chair ? `${chair.kind}:${chair.id}` : null;
+  const turn = options?.turn ?? state.currentTurn;
   const authorization = buildTerenaNominationAuthorization({
     receiptId: input.receiptId.toHexString(),
     electionId: input.electionId.toHexString(),
@@ -253,8 +267,8 @@ async function loadTerenaNominationChairContext(tx: Db, input: TerenaNominationC
     actorIdentity: `${input.actor.kind}:${input.actor.id}`,
     chairIdentity,
     activeMember: person?.party === String(party.sequentialId),
-    turn: state.currentTurn,
-    civilDate: terenaCivilDateAtTurn(state.currentTurn, state.startingYear, {
+    turn,
+    civilDate: terenaCivilDateAtTurn(turn, state.startingYear, {
       preIterationActive: state.preIteration?.active,
       preIterationTurns: state.preIterationTurns,
     }),

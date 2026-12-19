@@ -30,6 +30,8 @@ import {
   hasUniqueApprovedTerenaFiscalProposals,
 } from "./rules/fiscalContinuation";
 import { loadTerenaFiscalContinuation } from "./loadFiscalContinuation";
+import { isTerenaRankedPresidentialElection } from "./rules/presidentialElection";
+import { terenaPresidentialElectionTimeline } from "./rules/electionCalendar";
 
 export function loadTerenaProcessingBills(db: Db) {
   return billsCollection(db)
@@ -103,7 +105,26 @@ export async function terenaOpeningProcessingRefusal(
     stateResourceCapacityCollection(db).countDocuments({ countryId: "TER" }),
     getEnergyPlantsCollection(db).countDocuments({ countryId: "TER" }),
     getInfraProjectsCollection(db).countDocuments({ countryId: "TER", status: "operational" }),
-    electionsCollection(db).countDocuments({ status: { $in: ["active", "upcoming"] } }),
+    electionsCollection(db)
+      .find(
+        { countryId: "TER", status: { $in: ["active", "upcoming", "completed"] } },
+        {
+          projection: {
+            countryId: 1,
+            electionType: 1,
+            state: 1,
+            totalSeats: 1,
+            cycle: 1,
+            status: 1,
+            electionYear: 1,
+            startTurn: 1,
+            primaryEndTurn: 1,
+            endTurn: 1,
+            terenaPresidentialMandate: 1,
+          },
+        }
+      )
+      .toArray(),
     loadTerenaProcessingBills(db),
     gameConfigCollection(db).findOne({ _id: "default" }),
     systemSettingsCollection(db).findOne({ _id: "healthConfig" }),
@@ -158,6 +179,29 @@ export async function terenaOpeningProcessingRefusal(
           hasUniqueApprovedTerenaFiscalProposals(qualifiedBills)
         )
       : undefined;
+  const expectedPresidentialElection = state
+    ? elections.filter((row) => {
+        if (row.countryId !== "TER" || !isTerenaRankedPresidentialElection(row)) return false;
+        if (!["active", "upcoming", "completed"].includes(row.status)) return false;
+        if (!Number.isSafeInteger(row.cycle) || row.cycle < 1) return false;
+        try {
+          const timeline = terenaPresidentialElectionTimeline({
+            startingYear: state.startingYear ?? 0,
+            pollDate: row.terenaPresidentialMandate!.pollDate,
+          });
+          return (
+            row.cycle === timeline.cycle &&
+            row.electionYear === Number(timeline.pollDate.slice(0, 4)) &&
+            row.startTurn === timeline.startTurn &&
+            row.primaryEndTurn === timeline.primaryEndTurn &&
+            row.endTurn === timeline.endTurn
+          );
+        } catch {
+          return false;
+        }
+      }).length
+    : 0;
+  const pendingElections = elections.length - expectedPresidentialElection;
   const gaps = openingProcessingGaps({
     database: db.databaseName,
     expectedTurn: assertion.expectedTurn,
@@ -199,8 +243,9 @@ export async function terenaOpeningProcessingRefusal(
     energy,
     transport,
     pendingInstitutionalWork:
-      elections +
+      pendingElections +
       bills.filter((bill) => bill.status !== "signed" && !qualifiedBills.includes(bill)).length,
+    expectedPresidentialElection,
     integrityEveryTurn: healthConfig?.integrityCheckCadenceTurns === 1,
     previousTurnQualified:
       priorHealth?.health?.qualification === "passing" && priorHealth.health.warningCount === 0,

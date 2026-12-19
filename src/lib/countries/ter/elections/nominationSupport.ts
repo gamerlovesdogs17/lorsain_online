@@ -29,6 +29,7 @@ export async function recordTerenaNominationSupport(input: {
   kind: TerenaNominationSupport["kind"];
   provinceId?: string;
   now: Date;
+  options?: { turn?: number; allowProcessing?: boolean };
 }) {
   const { db, actor, now } = input;
   assertTerenaConstitutionalTarget(db);
@@ -69,6 +70,7 @@ export async function recordTerenaNominationSupport(input: {
       candidate,
       application,
       state,
+      options: input.options,
     });
     const [mandate, organization] = await Promise.all([
       input.kind === "caucus"
@@ -123,7 +125,7 @@ export async function recordTerenaNominationSupport(input: {
             },
           }
         : {}),
-      turn: state.currentTurn,
+      turn: input.options?.turn ?? state.currentTurn,
       at: now.toISOString(),
     });
     const key =

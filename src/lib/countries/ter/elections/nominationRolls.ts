@@ -27,7 +27,12 @@ import geography from "../data/terena_geography.json";
 
 async function loadNominationRollContext(
   tx: Db,
-  input: { electionId: ObjectId; partyId: ObjectId; now: Date }
+  input: {
+    electionId: ObjectId;
+    partyId: ObjectId;
+    now: Date;
+    options?: { turn?: number; allowProcessing?: boolean };
+  }
 ) {
   const [election, party, state] = await Promise.all([
     electionsCollection(tx).findOne({
@@ -56,17 +61,26 @@ async function loadNominationRollContext(
   assertTerenaPresidentialMandate(election.terenaPresidentialMandate);
   if (election.terenaPresidentialMandate.certification)
     throw new Error("A certified contest cannot change its nomination roll");
-  if (state.isProcessing === true)
+  if (state.isProcessing === true && !input.options?.allowProcessing)
     throw new Error("Nomination roll custody is unavailable while the turn is processing");
+  const currentTurn = input.options?.turn ?? state.currentTurn;
   const canonical = canonicalParties.parties.find((row) => row.name === party.name);
   if (!canonical) throw new Error("Nomination roll requires a canonical native party");
   const pollTurn = terenaCivilDateTurn(
     election.terenaPresidentialMandate.pollDate,
     state.startingYear
   );
-  if (state.currentTurn < primaryEndTurn! || state.currentTurn >= pollTurn)
+  if (currentTurn < primaryEndTurn! || currentTurn >= pollTurn)
     throw new Error("Nomination roll requires the closed filing window before polling day");
-  return { election, party, state, canonical, pollTurn, primaryEndTurn: primaryEndTurn! };
+  return {
+    election,
+    party,
+    state,
+    canonical,
+    pollTurn,
+    primaryEndTurn: primaryEndTurn!,
+    currentTurn,
+  };
 }
 
 /** Freezing reads current native entry evidence and writes one immutable contest roll. */
@@ -76,15 +90,14 @@ export async function freezeTerenaNominationRoll(input: {
   partyId: ObjectId;
   receiptId: ObjectId;
   now: Date;
+  options?: { turn?: number; allowProcessing?: boolean };
 }) {
   assertTerenaConstitutionalTarget(input.db);
   if (!Number.isFinite(input.now.getTime()))
     throw new Error("Invalid nomination roll freeze timestamp");
   return withSessionDb(input.db, async (tx) => {
-    const { election, party, state, canonical, primaryEndTurn } = await loadNominationRollContext(
-      tx,
-      input
-    );
+    const { election, party, canonical, primaryEndTurn, currentTurn } =
+      await loadNominationRollContext(tx, input);
     const authorization = await loadTerenaNominationAuthorization(tx, {
       electionId: election._id,
       nativePartyId: party._id,
@@ -116,7 +129,11 @@ export async function freezeTerenaNominationRoll(input: {
       inspection: Awaited<ReturnType<typeof inspectTerenaNominationApplicationInTransaction>>;
     }[] = [];
     for (const candidate of applications) {
-      const inspection = await inspectTerenaNominationApplicationInTransaction(tx, candidate._id);
+      const inspection = await inspectTerenaNominationApplicationInTransaction(
+        tx,
+        candidate._id,
+        currentTurn
+      );
       if (inspection.entryEligible) qualified.push({ candidate, inspection });
     }
     if (!qualified.length) throw new Error("Frozen roll requires at least one qualified nominee");
@@ -181,7 +198,7 @@ export async function freezeTerenaNominationRoll(input: {
       supporters,
       provinces,
       provinceIds: geography.provinces.map((province) => province.id),
-      turn: state.currentTurn,
+      turn: currentTurn,
       at: input.now.toISOString(),
     });
     const key = party._id.toHexString();
@@ -226,14 +243,13 @@ export async function castTerenaNominationBallot(input: {
   receiptId: ObjectId;
   preferences: readonly string[];
   now: Date;
+  options?: { turn?: number; allowProcessing?: boolean };
 }) {
   assertTerenaConstitutionalTarget(input.db);
   if (!Number.isFinite(input.now.getTime())) throw new Error("Invalid nomination ballot timestamp");
   return withSessionDb(input.db, async (tx) => {
-    const { election, party, state, canonical, primaryEndTurn } = await loadNominationRollContext(
-      tx,
-      input
-    );
+    const { election, party, canonical, primaryEndTurn, currentTurn } =
+      await loadNominationRollContext(tx, input);
     const authorization = await loadTerenaNominationAuthorization(tx, {
       electionId: election._id,
       nativePartyId: party._id,
@@ -261,7 +277,7 @@ export async function castTerenaNominationBallot(input: {
       roll,
       identity,
       preferences: input.preferences,
-      turn: state.currentTurn,
+      turn: currentTurn,
       at: input.now.toISOString(),
     });
     const key = party._id.toHexString();
@@ -321,15 +337,14 @@ export async function certifyTerenaNomination(input: {
   partyId: ObjectId;
   receiptId: ObjectId;
   now: Date;
+  options?: { turn?: number; allowProcessing?: boolean };
 }) {
   assertTerenaConstitutionalTarget(input.db);
   if (!Number.isFinite(input.now.getTime()))
     throw new Error("Invalid nomination certification timestamp");
   return withSessionDb(input.db, async (tx) => {
-    const { election, party, state, canonical, primaryEndTurn } = await loadNominationRollContext(
-      tx,
-      input
-    );
+    const { election, party, canonical, primaryEndTurn, currentTurn } =
+      await loadNominationRollContext(tx, input);
     const authorization = await loadTerenaNominationAuthorization(tx, {
       electionId: election._id,
       nativePartyId: party._id,
@@ -358,7 +373,11 @@ export async function certifyTerenaNomination(input: {
     for (const identity of roll.candidates) {
       const candidate = byIdentity.get(identity);
       if (!candidate) throw new Error("Frozen nominee no longer has an active native application");
-      const inspection = await inspectTerenaNominationApplicationInTransaction(tx, candidate._id);
+      const inspection = await inspectTerenaNominationApplicationInTransaction(
+        tx,
+        candidate._id,
+        currentTurn
+      );
       if (!inspection.entryEligible)
         throw new Error(`Frozen nominee no longer qualifies: ${inspection.gaps.join("; ")}`);
       evidence.push(inspection.evidence);
@@ -373,7 +392,7 @@ export async function certifyTerenaNomination(input: {
       evidence,
       ballots,
       nominees,
-      turn: state.currentTurn,
+      turn: currentTurn,
       at: input.now.toISOString(),
     });
     const key = party._id.toHexString();

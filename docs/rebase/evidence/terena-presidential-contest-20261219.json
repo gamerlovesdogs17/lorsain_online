@@ -1,0 +1,157 @@
+{
+  "scope": "Automatic native Terena presidential scheduling, NPC nomination contest and first regular presidential certification through T49; no assumption, Assembly transition, ordinary player acceptance or Internal Alpha 1 claim",
+  "source": {
+    "baseRevision": "249d59959050f27468662caf557b0a552651a332",
+    "workingDiffDigest": "dc04b382a29b203e42a6078b7e0b4ea07f300add4775ebb392915eda833056da"
+  },
+  "database": "lorsain-2-dev-terena-processing-alpha-20261219-g8",
+  "bootstrap": "Fresh isolated native initialization at T1 with 2028-default preset and canonical eligibility facts; no checkpoint mutation, manual clock change, resource replenishment or fabricated institutional outcome",
+  "verification": {
+    "acceptedTurns": 48,
+    "firstAcceptedTurn": 2,
+    "lastAcceptedTurn": 49,
+    "startingCivilDate": "2028-01-01",
+    "endingCivilDate": "2029-01-01",
+    "healthSnapshots": 48,
+    "passingHealthSnapshots": 48,
+    "zeroWarningSnapshots": 48,
+    "zeroErrorSnapshots": 48,
+    "phaseObservations": 8655,
+    "warnings": 0,
+    "deniedExternalRequests": 0,
+    "pausedWorld": {
+      "currentTurn": 49,
+      "isActive": false,
+      "isProcessing": false
+    },
+    "preservedWorld": {
+      "npps": 539,
+      "characters": 0,
+      "corporations": 9
+    }
+  },
+  "nativeElection": {
+    "status": "completed",
+    "cycle": 1,
+    "pollDate": "2028-10-14",
+    "assumptionDate": "2029-01-20",
+    "assumptionTurn": 52,
+    "startTurn": 10,
+    "primaryEndTurn": 34,
+    "endTurn": 39,
+    "campaignsRemainingAfterResolution": 0,
+    "presidentialCertification": {
+      "turn": 39,
+      "winnerIdentity": "npp:b88d602fbf1af00cc60f2801",
+      "winnerName": "Ana Mirev",
+      "countDigest": "0823599319890b1133a44aac5169a0e1f7eb3001220e3e51df320f875f3bdafb"
+    },
+    "assumedAtT49": false,
+    "incumbentAtT49": {
+      "name": "Mara Velic",
+      "termEnds": "2029-01-20T00:00:00.000Z"
+    },
+    "candidates": [
+      {
+        "name": "Ana Mirev",
+        "party": "1",
+        "isNPP": true
+      },
+      {
+        "name": "Tomas Kalen",
+        "party": "2",
+        "isNPP": true
+      },
+      {
+        "name": "Leon Veyr",
+        "party": "3",
+        "isNPP": true
+      },
+      {
+        "name": "Mila Orsen",
+        "party": "4",
+        "isNPP": true
+      }
+    ],
+    "nominationCertifications": [
+      {
+        "canonicalPartyId": "PARTY_LAB",
+        "delegates": 16,
+        "frozenVoters": 143,
+        "ballots": 16,
+        "nomineeIdentity": "npp:b88d602fbf1af00cc60f2801"
+      },
+      {
+        "canonicalPartyId": "PARTY_NU",
+        "delegates": 0,
+        "frozenVoters": 120,
+        "ballots": 16,
+        "nomineeIdentity": "npp:51ef34a019b3fc6e7d612649"
+      },
+      {
+        "canonicalPartyId": "PARTY_CR",
+        "delegates": 0,
+        "frozenVoters": 1,
+        "ballots": 1,
+        "nomineeIdentity": "npp:f6de45ac4fa0ce8e4c0400f8"
+      },
+      {
+        "canonicalPartyId": "PARTY_GRN",
+        "delegates": 54,
+        "frozenVoters": 54,
+        "ballots": 16,
+        "nomineeIdentity": "npp:69804f67431a04fff30e91c8"
+      }
+    ],
+    "tally": {
+      "countingMethod": "pr_stv",
+      "finalized": true,
+      "rankedBallots": 4,
+      "totalVotes": 39574093,
+      "electedCandidateId": "6b26fcf2d9c96f33aaa36262"
+    }
+  },
+  "fiscal": {
+    "openingLaw": {
+      "periodStart": 1,
+      "status": "signed",
+      "supplyOutcome": "enacted",
+      "votesFor": 128,
+      "votesAgainst": 0,
+      "voters": 420
+    },
+    "renewalLaw": {
+      "periodStart": 40,
+      "status": "signed",
+      "supplyOutcome": "enacted",
+      "votesFor": 35,
+      "votesAgainst": 0,
+      "voters": 420
+    },
+    "turn49": {
+      "governmentLiquid": 89111708090.40118,
+      "m2": 3385686114431.202,
+      "sovereignBondsOutstanding": 2236923362000,
+      "dealerCashIncluded": 40995214546.79981
+    }
+  },
+  "remaining": [
+    "January 20, 2029 assumption at T52 is not reached by this T49 receipt",
+    "Assembly regular election and June transition host",
+    "Regional League and People's Movement automatic nomination requires actual native provincial officers; vacant offices are not fabricated",
+    "Ordinary admission, browser journey, persistent NPC trust/affinity/commitments and full broad unit suite",
+    "Production build and Windows lifecycle qualification"
+  ],
+  "sourceChecks": {
+    "focusedOwnedMongoTests": 111,
+    "focusedFiles": 9,
+    "skipped": 0,
+    "typecheckPartitionsPassed": 5,
+    "changedSourceLintErrors": 0,
+    "changedSourceLintWarnings": 0,
+    "commentRatchet": "passed",
+    "architectureContractsPassed": 316,
+    "architectureFilesPassed": 32,
+    "note": "Focused election/calendar/host/opening suite and full architecture contract suite passed; broad unit suite, production build and browser journey were not run in this batch."
+  }
+}

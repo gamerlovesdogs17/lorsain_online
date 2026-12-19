@@ -27,13 +27,14 @@ const opening: OpeningProcessingFacts = {
   energy: 9,
   transport: 3,
   pendingInstitutionalWork: 0,
+  expectedPresidentialElection: 0,
   integrityEveryTurn: true,
   previousTurnQualified: true,
   conservedHouseholds: true,
 };
 
 describe("bounded native opening host", () => {
-  it("extends only the funded reviewed fiscal lifecycle and stops before autumn", () => {
+  it("extends only the funded reviewed fiscal lifecycle through the first presidential contest", () => {
     const continuationFacts = {
       openingAllocation: 369_900_000_000,
       allocationApplied: true,
@@ -53,8 +54,19 @@ describe("bounded native opening host", () => {
       expectedTurn: 25,
     };
     expect(openingProcessingGaps(current)).toEqual([]);
+    expect(openingProcessingGaps({ ...current, turn: 48, expectedTurn: 48 })).toEqual([]);
     expect(
-      openingProcessingGaps({ ...current, turn: 29, expectedTurn: 29 }).length
+      openingProcessingGaps({ ...current, turn: 49, expectedTurn: 49 }).length
+    ).toBeGreaterThan(0);
+    expect(
+      openingProcessingGaps({
+        ...current,
+        expectedPresidentialElection: 1,
+        pendingInstitutionalWork: 0,
+      })
+    ).toEqual([]);
+    expect(
+      openingProcessingGaps({ ...current, expectedPresidentialElection: 2 }).length
     ).toBeGreaterThan(0);
     expect(
       openingProcessingGaps({

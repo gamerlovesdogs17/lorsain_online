@@ -31,7 +31,7 @@ async function main() {
     ) ||
     !Number.isSafeInteger(throughTurn) ||
     throughTurn < 2 ||
-    throughTurn > (fiscalContinuation && institutionalLiquidity ? 29 : 13) ||
+    throughTurn > (fiscalContinuation && institutionalLiquidity ? 49 : 13) ||
     (fiscalContinuation && !institutionalLiquidity) ||
     (annualRenewal && !fiscalContinuation) ||
     (laterAnnualRenewal && !annualRenewal) ||

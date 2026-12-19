@@ -18,8 +18,11 @@ export async function loadTerenaNominationFilingContest(
     candidate: { electionId: ObjectId; party: string };
     application: { authorityReceiptId?: string; canonicalPartyId: string };
     state: { currentTurn: number; startingYear?: number; isProcessing?: boolean };
+    options?: { turn?: number; allowProcessing?: boolean };
   }
 ) {
+  const currentTurn = input.options?.turn ?? input.state.currentTurn;
+  const processing = input.options?.allowProcessing ? false : input.state.isProcessing === true;
   const [election, party] = await Promise.all([
     electionsCollection(tx).findOne({
       _id: input.candidate.electionId,
@@ -49,13 +52,13 @@ export async function loadTerenaNominationFilingContest(
     election.terenaPresidentialMandate.certification ||
     !terenaNominationFilingWindow({
       status: election.status,
-      currentTurn: input.state.currentTurn,
+      currentTurn,
       primaryEndTurn: election.primaryEndTurn,
       pollTurn: terenaCivilDateTurn(
         election.terenaPresidentialMandate.pollDate,
         input.state.startingYear!
       ),
-      processing: input.state.isProcessing === true,
+      processing,
     })
   )
     throw new Error("The nomination filing window is closed");

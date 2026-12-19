@@ -36,6 +36,7 @@ export interface OpeningProcessingFacts {
   energy: number;
   transport: number;
   pendingInstitutionalWork: number;
+  expectedPresidentialElection: number;
   integrityEveryTurn: boolean;
   previousTurnQualified: boolean;
   conservedHouseholds: boolean;
@@ -88,6 +89,12 @@ export function openingProcessingGaps(facts: OpeningProcessingFacts): string[] {
     facts.transport !== 3
   )
     gaps.push("Native population, resource, energy and transport providers are incomplete");
+  if (
+    !Number.isSafeInteger(facts.expectedPresidentialElection) ||
+    facts.expectedPresidentialElection < 0 ||
+    facts.expectedPresidentialElection > 1
+  )
+    gaps.push("Only one scheduled Terena presidential lifecycle is qualified");
   if (
     facts.ministries !== 12 ||
     facts.assembly !== 420 ||

@@ -50,6 +50,7 @@ export async function registerTerenaPresidentialFiling(input: {
   electionId: ObjectId;
   actor: { kind: "npp" | "player"; id: ObjectId };
   now: Date;
+  options?: { turn?: number; allowProcessing?: boolean };
 }) {
   const { db, electionId, actor, now } = input;
   assertTerenaConstitutionalTarget(db);
@@ -101,14 +102,16 @@ export async function registerTerenaPresidentialFiling(input: {
       return refuse("This presidential contest is unavailable.");
     assertTerenaPresidentialMandate(election.terenaPresidentialMandate);
     const mandate = election.terenaPresidentialMandate;
+    const currentTurn = input.options?.turn ?? state.currentTurn;
+    const processing = input.options?.allowProcessing ? false : state.isProcessing === true;
     if (
       mandate.certification ||
       !terenaNominationFilingWindow({
         status: election.status,
-        currentTurn: state.currentTurn,
+        currentTurn,
         primaryEndTurn: election.primaryEndTurn,
         pollTurn: terenaCivilDateTurn(mandate.pollDate, state.startingYear),
-        processing: state.isProcessing === true,
+        processing,
       })
     )
       return refuse("Candidate filing is closed or its nomination schedule is unavailable.");
@@ -116,7 +119,7 @@ export async function registerTerenaPresidentialFiling(input: {
     const eligibility = terenaPresidentialEligibility({
       facts: person.terenaPresidentialFacts,
       pollDate: mandate.pollDate,
-      asOfDate: terenaCivilDateAtTurn(state.currentTurn, state.startingYear, {
+      asOfDate: terenaCivilDateAtTurn(currentTurn, state.startingYear, {
         preIterationActive: state.preIteration?.active,
         preIterationTurns: state.preIterationTurns,
       }),
@@ -191,7 +194,7 @@ export async function registerTerenaPresidentialFiling(input: {
         policy: TERENA_DEVELOPMENT_NOMINATION_POLICY,
         canonicalPartyId,
         ...(authorityReceiptId ? { authorityReceiptId } : {}),
-        filedTurn: state.currentTurn,
+        filedTurn: currentTurn,
         factsSource: person.terenaPresidentialFacts!.source,
         pollDate: mandate.pollDate,
         ageOnPollDay: eligibility.ageOnPollDay!,
