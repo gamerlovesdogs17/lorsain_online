@@ -8,6 +8,7 @@ import { sovereignClaimCashShortfall } from "@/lib/budget/rules/treasuryCashBrid
 import { federalBudgetCollection } from "@/lib/db/repositories/federalBudget";
 import { bankMoneyMovesCollection } from "@/lib/db/repositories/bankMoneyMoves";
 import { activeSupplyGrant } from "@/lib/appropriations/rules";
+import { terenaOutstandingUnpaidObligations } from "@/lib/countries/ter/rules/fiscalDistress";
 
 export const TER_READINESS_CHECKS: NonNullable<CountryReadinessExpectations["extras"]> = [
   async (db) => {
@@ -139,11 +140,19 @@ export const TER_READINESS_CHECKS: NonNullable<CountryReadinessExpectations["ext
           .map((row) => row.billId),
       },
     });
+    const outstanding = terenaOutstandingUnpaidObligations(
+      budget?.legislativeSupply?.terenaUnpaidObligations
+    );
     return {
       name: "RecurringFiscalCash",
-      status: count === 4 && (budget?.treasuryCashLocal ?? -1) >= 0 ? "ok" : "missing",
+      status:
+        count === 4 && (budget?.treasuryCashLocal ?? -1) >= 0
+          ? outstanding > 0
+            ? "warning"
+            : "ok"
+          : "missing",
       count,
-      detail: `${count}/4 current-turn market funding, return, revenue and net primary receipts; accounting qualification does not forecast future solvency`,
+      detail: `${count}/4 current-turn market funding, return, revenue and net primary receipts; ${outstanding} TRN enacted primary obligations remain unpaid; accounting qualification does not forecast future solvency`,
     };
   },
 ];

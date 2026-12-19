@@ -1,5 +1,6 @@
 import { TURNS_PER_YEAR } from "@/lib/constants/calendar";
 import type { TerenaCashLaw } from "@/lib/countries/ter/rules/fiscalAuthority";
+import type { TerenaUnpaidObligation } from "@/lib/countries/ter/rules/fiscalDistress";
 import {
   MAX_OMNIBUS_YEARS,
   MAX_SUPPLY_PERCENT,
@@ -82,6 +83,7 @@ export interface SupplyGrant extends SupplyPlan {
 
 export interface SupplyState {
   terenaCashLaws?: TerenaCashLaw[];
+  terenaUnpaidObligations?: TerenaUnpaidObligation[];
   cashRevenueByTurn?: Record<string, number>;
   cashSpentByPeriod?: Record<string, Record<string, number>>;
   cashSpentByTurn?: Record<string, Record<string, number>>;
@@ -575,6 +577,9 @@ export function grantSupply(
     revision: (state?.revision ?? 0) + 1,
     grants: [...history, ...retained, ...grants],
     ...(state?.terenaCashLaws ? { terenaCashLaws: state.terenaCashLaws } : {}),
+    ...(state?.terenaUnpaidObligations
+      ? { terenaUnpaidObligations: state.terenaUnpaidObligations }
+      : {}),
     ...(state?.cashSpentByPeriod ? { cashSpentByPeriod: state.cashSpentByPeriod } : {}),
     ...(state?.cashSpentByTurn ? { cashSpentByTurn: state.cashSpentByTurn } : {}),
     ...(state?.cashRevenueByTurn ? { cashRevenueByTurn: state.cashRevenueByTurn } : {}),

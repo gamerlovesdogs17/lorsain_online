@@ -139,18 +139,46 @@ describe("Terena readiness diagnostics", () => {
     expect(receipts).not.toHaveBeenCalled();
     authority = supply;
     expect((await check(db)).status).toBe("missing");
-    receipts.mockResolvedValue(1);
+    receipts.mockResolvedValue(3);
     expect((await check(db)).status).toBe("missing");
-    receipts.mockResolvedValue(2);
+    receipts.mockResolvedValue(4);
     expect((await check(db)).status).toBe("ok");
+    supply.terenaUnpaidObligations = [
+      {
+        turn: 1,
+        billId,
+        periodStart: 1,
+        amount: 25,
+        treasuryCash: 5,
+        shortfall: 20,
+        reason: "treasury_shortfall",
+        status: "outstanding",
+      },
+    ];
+    expect(await check(db)).toMatchObject({
+      status: "warning",
+      detail: expect.stringContaining("25 TRN enacted primary obligations remain unpaid"),
+    });
+    supply.terenaUnpaidObligations = [];
     const amendmentId = "222222222222222222222222";
     supply.terenaCashLaws.push({ ...supply.terenaCashLaws[0], billId: amendmentId });
     expect((await check(db)).status).toBe("ok");
     cash = -1;
     expect((await check(db)).status).toBe("missing");
     expect(receipts).toHaveBeenLastCalledWith({
-      _id: { $in: ["terena-background-tax:fixture:1", "terena-recurring-primary:fixture:1"] },
+      _id: {
+        $in: [
+          "terena-background-tax:fixture:1",
+          "terena-recurring-primary:fixture:1",
+          "terena-market-advance:fixture:1",
+          "terena-market-return:fixture:1",
+        ],
+      },
       status: "applied",
+      $or: [
+        { kind: { $ne: "terena_recurring_primary" } },
+        { "event.meta.unusedPublicAdvanceLocal": { $gte: 0 } },
+      ],
       "event.meta.billId": { $in: [billId, amendmentId] },
     });
   });

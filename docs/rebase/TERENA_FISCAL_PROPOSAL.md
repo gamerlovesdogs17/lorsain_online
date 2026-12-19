@@ -21,6 +21,12 @@ This preserves the existing purpose allocations without inventing twelve separat
 
 The existing 84,240,000,000 TRN annual opening coupon obligation remains separate, bringing annual expenditure to 1,198,800,000,000. Revenue calibration remains 1,101,600,000,000 and deficit 97,200,000,000. Actual receipts must debit finite background resources; actual spending must debit treasury and credit its named counterparty. Existing public-market funding must be charged against the same ceiling and must not be funded twice. Unfunded amounts remain outstanding.
 
+## Accounting treatment of unpaid obligations
+
+The approved policy states that unfunded amounts remain outstanding. When actual treasury cash is below the recurring primary obligation, the native payment transition is refused: no cash moves, no partial purpose payment is invented, and no counterparty is credited. The settlement host records the full enacted obligation as `terenaUnpaidObligations` on the native federal budget with its turn, bill identity, period, treasury cash and shortfall. The turn can then continue with the actual lower spending and cash position. Arrears are not erased by later receipts or by a new supply grant, and no interest, priority or repayment schedule is created without a separate enacted law.
+
+The existing native legislative lifecycle can change policy through an annual or continuing appropriation, including lawful shared-purpose limits. Native sovereign issuance and refinancing remain subject to actual dealers, prices and guarded settlement. Any new emergency spending, restructuring, statutory repayment priority or automatic austerity policy requires a further stakeholder-approved proposal and native enactment; this accounting record alone grants none of those powers.
+
 ## Proposed essential continuation clause
 
 If annual authority expires, only existing essential services may continue for at most four native turns, at no more than one forty-eighth of the last enacted annual purpose ceiling per turn and no more than the remaining prior authorization. No new project, program, expansion, allocation transfer or retrospective payment is authorized by this clause. Each payment must identify its essential purpose, original enacted authority, bounded continuation instrument and actual recipient. Missing law, exhausted authority, expired continuation or insufficient cash must refuse payment. A new Assembly enactment is required for a longer period or changed limits.

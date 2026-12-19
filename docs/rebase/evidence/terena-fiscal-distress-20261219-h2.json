@@ -1,0 +1,81 @@
+{
+  "date": "2026-12-19",
+  "branch": "rebase/ahd-integration",
+  "baseRevision": "30074719b91d2d25e33ff937dfec3c5b0fa2e872",
+  "sourceImplementation": "Terena recurring primary separates adverse treasury shortfall from invalid authority; the native host records the full refused obligation as terenaUnpaidObligations on the federal budget without moving cash, crediting a counterparty or creating a partial payment.",
+  "preservedCheckpoints": [
+    {
+      "name": "lorsain-2-dev-terena-processing-alpha-20261219-g8",
+      "turn": 49,
+      "paused": true
+    },
+    {
+      "name": "lorsain-2-dev-terena-processing-alpha-20261219-g11",
+      "turn": 88,
+      "processingTargetTurn": 89,
+      "paused": true
+    },
+    {
+      "name": "lorsain-2-dev-terena-processing-alpha-20261219-g13",
+      "turn": 76,
+      "paused": true
+    }
+  ],
+  "h2FiscalDistressRun": {
+    "database": "lorsain-2-dev-terena-processing-alpha-20261219-h2",
+    "clonedFrom": "lorsain-2-dev-terena-processing-alpha-20261219-g13",
+    "note": "Fresh isolated clone of the paused G13 target; no historical checkpoint was resumed or modified.",
+    "acceptedTurns": 20,
+    "acceptedRange": [77, 96],
+    "allHealthPassing": true,
+    "zeroWarnings": true,
+    "zeroErrors": true,
+    "t89Shortfall": {
+      "billId": "c33326826f4efee4494ba62f",
+      "periodStart": 88,
+      "treasuryCashLocal": 23197324774.411022,
+      "scheduledPrimaryLocal": 23217727356.465515,
+      "shortfallLocal": 20402582.05449295,
+      "paymentMoved": 0,
+      "obligationStatus": "outstanding",
+      "journalId": "terena-recurring-primary:6b26fcbbd9c96f33aaa34641:89",
+      "legs": 0
+    },
+    "t90ToT96": "Current recurring primary obligations were funded from actual receipts and finite Treasury cash; the T89 obligation remains outstanding because no repayment, priority or interest policy is enacted.",
+    "t96Close": {
+      "treasuryCash": 2945008911.4363823,
+      "unpaidPrimaryObligations": 23217727356.465515,
+      "outstandingSovereign": 2241677771000,
+      "bondPoolCash": 21428320.86023331,
+      "externalBroadMoney": 3255593438295.0874,
+      "m2": 3258712449335.723
+    },
+    "t97Block": {
+      "reason": "Native opening-processing safeguard refuses because one due sovereign instrument remains unsettled; this is a genuine adverse funding outcome, not a software failure.",
+      "bondId": "ea1b7e8eadff9de67c3caa52",
+      "maturityTurn": 96,
+      "principalLocal": 10800000000,
+      "escrowLocal": 70758000,
+      "treasuryCashLocal": 2945008911.4363823,
+      "bypassed": false
+    },
+    "completeTurnAccepted": false,
+    "nextTurn": 97
+  },
+  "diagnosticResumeRun": {
+    "database": "lorsain-2-dev-terena-processing-alpha-20261219-h1",
+    "clonedFrom": "g11",
+    "turnCompleted": 89,
+    "note": "Confirms the failed G11 T89 resumes with the unpaid obligation recorded. Not accepted as a clean health turn because resuming a crashed turn emits a native resume warning."
+  },
+  "verification": {
+    "focusedTests": {
+      "files": 3,
+      "passed": 18,
+      "skipped": 0
+    },
+    "architectureContracts": "316/316 across 32 files",
+    "typecheck": "all five partitions",
+    "formatting": "changed files formatted"
+  }
+}

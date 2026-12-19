@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { terenaRecurringPrimary } from "./recurringPrimary";
+import { terenaRecurringPrimary, terenaRecurringPrimaryOutcome } from "./recurringPrimary";
+import {
+  terenaOutstandingUnpaidObligations,
+  terenaUnpaidObligation,
+  terenaUnpaidPrimaryTransition,
+} from "./fiscalDistress";
 import { terenaAuthorizedCategories } from "./authorizedCategories";
 import {
   TERENA_PRIMARY_APPROPRIATIONS,
@@ -91,6 +96,34 @@ describe("net recurring primary expenditure", () => {
     });
     expect(plan.event.amount).toBe((context.primaryAnnual - 226_800_000_000) / 48);
     expect(plan.legs[0].inc?.["legislativeSupply.cashSpentByTurn.1.healthcare"]).toBeUndefined();
+  });
+  it("records an adverse treasury shortfall without moving money or creating a partial payment", () => {
+    const outcome = terenaRecurringPrimaryOutcome({ ...context, treasuryCash: 1 });
+    if (outcome.status !== "unfunded") throw new Error("Expected a treasury shortfall");
+    expect(outcome.amount).toBe(context.primaryAnnual / 48);
+    expect(outcome.treasuryCash).toBe(1);
+    expect(outcome.shortfall).toBe(outcome.amount - 1);
+    const obligation = terenaUnpaidObligation({
+      turn: 1,
+      law,
+      amount: outcome.amount,
+      treasuryCash: outcome.treasuryCash,
+    });
+    expect(terenaOutstandingUnpaidObligations([obligation])).toBe(outcome.amount);
+    const transition = terenaUnpaidPrimaryTransition({
+      worldEpoch: "fixture",
+      turn: 1,
+      law,
+      obligation,
+      rows: outcome.rows,
+      totalPrimaryLocal: outcome.totalPrimaryLocal,
+      unusedPublicAdvanceLocal: outcome.unusedPublicAdvanceLocal,
+    });
+    expect(transition.legs).toEqual([]);
+    expect(transition.event.amount).toBe(0);
+    expect(transition.event.meta?.unpaidPrimaryLocal).toBe(outcome.amount);
+    expect(transition.event.meta?.primaryShortfallLocal).toBe(outcome.shortfall);
+    expect(transition.key).toBe("terena-recurring-primary:fixture:1");
   });
   it("refuses missing funding, expired authority and unmapped primary spending", () => {
     expect(() => terenaRecurringPrimary({ ...context, treasuryCash: 1 })).toThrow(

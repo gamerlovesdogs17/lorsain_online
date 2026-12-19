@@ -11,7 +11,8 @@ import { assertTerenaDevelopmentFiscalTarget } from "./developmentFiscalTarget";
 import { fenceTerenaFiscalMinistries } from "./fiscalMinistryAuthority";
 import { withTerenaFiscalLedger } from "./fiscalLedger";
 import { terenaAuthorizedCategories } from "./rules/authorizedCategories";
-import { terenaRecurringPrimary } from "./rules/recurringPrimary";
+import { terenaRecurringPrimary, terenaRecurringPrimaryOutcome } from "./rules/recurringPrimary";
+import { terenaUnpaidObligation, terenaUnpaidPrimaryTransition } from "./rules/fiscalDistress";
 import type { TerenaSpendingPurpose } from "./rules/fiscalAuthority";
 import { terenaReturnRowsSchema } from "./returnMarketFiscalAdvance";
 
@@ -83,7 +84,7 @@ export async function processTerenaRecurringPrimary(db: Db, turn: number, state:
     const returnedInTurn: Partial<Record<TerenaSpendingPurpose, number>> = {};
     for (const row of terenaReturnRowsSchema.parse(JSON.parse(returnedReceipt.event.meta.rowsJson)))
       returnedInTurn[row.purpose] = (returnedInTurn[row.purpose] ?? 0) + row.amount;
-    const plan = terenaRecurringPrimary({
+    const fundingInput = {
       worldEpoch: epoch,
       turn,
       law,
@@ -96,7 +97,60 @@ export async function processTerenaRecurringPrimary(db: Db, turn: number, state:
       returnedInTurn,
       primaryAnnual:
         budget.spending.total - budget.spending.debtInterest - authorized.reductionAnnual,
-    });
+    };
+    const outcome = terenaRecurringPrimaryOutcome(fundingInput);
+    if (outcome.status === "unfunded") {
+      const obligation = terenaUnpaidObligation({
+        turn,
+        law,
+        amount: outcome.amount,
+        treasuryCash: outcome.treasuryCash,
+      });
+      const unpaid = terenaUnpaidPrimaryTransition({
+        worldEpoch: epoch,
+        turn,
+        law,
+        obligation,
+        rows: outcome.rows,
+        totalPrimaryLocal: outcome.totalPrimaryLocal,
+        unusedPublicAdvanceLocal: outcome.unusedPublicAdvanceLocal,
+      });
+      const fenced = await gameStateCollection(tx).updateOne(
+        {
+          _id: "current",
+          preset: "2028-default",
+          worldEpochId: epoch,
+          currentTurn: clock.currentTurn,
+        },
+        { $inc: { annualBudgetRevision: 1 } }
+      );
+      if (fenced.matchedCount !== 1) throw new Error("Fiscal clock changed concurrently");
+      const result = await settleTransition(tx, unpaid);
+      if (result.status !== "applied" && result.status !== "replayed")
+        throw new Error(`Unpaid primary record rolled back: ${result.error ?? result.status}`);
+      if (result.status === "applied") {
+        const recorded = await federalBudgetCollection(tx).updateOne(
+          {
+            _id: "TER",
+            countryId: "TER",
+            "legislativeSupply.revision": supply!.revision,
+          },
+          {
+            $push: { "legislativeSupply.terenaUnpaidObligations": obligation },
+            $inc: { "legislativeSupply.revision": 1 },
+          }
+        );
+        if (recorded.matchedCount !== 1)
+          throw new Error("Fiscal arrears ledger changed concurrently");
+      }
+      return {
+        status: result.status,
+        amount: 0,
+        unpaidAmount: obligation.amount,
+        shortfall: obligation.shortfall,
+      };
+    }
+    const plan = terenaRecurringPrimary(fundingInput);
     const purposes = plan.legs.length
       ? Object.keys(plan.legs[0].inc ?? {})
           .filter((key) => key.startsWith(`legislativeSupply.cashSpentByTurn.${turn}.`))
