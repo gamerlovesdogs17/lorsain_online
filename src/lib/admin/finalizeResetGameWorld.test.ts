@@ -83,6 +83,12 @@ describe("finalizeResetGameWorld", () => {
     });
     expect(ensureDefaultParties).toHaveBeenCalled();
     expect(db.collectionMocks.politicalParties.deleteMany).not.toHaveBeenCalledWith({});
+    expect(db.collectionMocks.politicalParties.updateMany).toHaveBeenCalledWith(
+      { isDefault: true },
+      expect.objectContaining({
+        $unset: expect.objectContaining({ nominationAuthorizationRevision: "" }),
+      })
+    );
     expect(db.collectionMocks.governmentFormations.deleteMany).not.toHaveBeenCalledWith({});
     expect(db.collectionMocks.electionCandidates.deleteMany).not.toHaveBeenCalledWith({});
   });

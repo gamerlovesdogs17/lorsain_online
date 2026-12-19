@@ -44,6 +44,7 @@ export interface PoliticalParty {
   chairId: ObjectId | null;
   chairNppId?: ObjectId | null;
   chairNppOpeningApplied?: boolean;
+  nominationAuthorizationRevision?: number;
   /** Open only following a successful committee vote removing the chair. */
   interimChairVacancy?: { removalId: ObjectId; openedAtTurn: number } | null;
   /** Committee choice for the remainder of the current chair-election cycle. */

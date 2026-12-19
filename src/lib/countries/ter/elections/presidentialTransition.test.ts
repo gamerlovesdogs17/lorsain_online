@@ -14,6 +14,7 @@ import { restoreTerenaActingDuties, hasSuspendedTerenaDuties } from "../actingDu
 import { seatedTerenaSpeaker } from "../legislature/scheduling";
 import { buildScopedVoteInputs } from "@/lib/congress/billVoting";
 import { seatPresidentialExecutive } from "@/lib/elections/resolution/presidentExecutiveSeating";
+import { authorizeTerenaNominationContest } from "./nominationAuthorization";
 import type { ElectionCandidate } from "@/lib/db/types/election";
 
 vi.mock("@/lib/analytics/officeTransitionAnalytics", () => ({
@@ -579,6 +580,56 @@ describe("native Terena presidential certification and assumption", () => {
     await nppsCollection(f.db).updateOne({ _id: f.candidates[0].nppId }, { $set: { party: "1" } });
     await expect(processTerenaPresidentialTransition(f.db, f.now, 39)).rejects.toThrow(
       "native weighted_ranked_choice nomination authorization and certification"
+    );
+    expect(
+      (await electedOfficialsCollection(f.db).findOne({ officeType: "president" }))?.nppId
+    ).toEqual(f.incumbent);
+    expect(
+      (await f.db.collection("elections").findOne({ _id: f.election._id }))
+        ?.terenaPresidentialMandate
+    ).not.toHaveProperty("certification");
+  });
+
+  it("keeps certification closed after actual contest authorization until nomination ballots exist", async () => {
+    const f = fixture(),
+      partyId = new ObjectId();
+    await f.db.collection("politicalParties").insertOne({
+      _id: partyId,
+      countryId: "TER",
+      sequentialId: 1,
+      name: "Labour Party",
+      chairId: null,
+      chairNppId: f.candidates[0].nppId,
+    });
+    await nppsCollection(f.db).updateOne({ _id: f.candidates[0].nppId }, { $set: { party: "1" } });
+    await f.db
+      .collection("electionCandidates")
+      .updateOne({ _id: f.candidates[0]._id }, { $set: { party: "1" } });
+    await f.db
+      .collection("gameState")
+      .updateOne({ _id: "current" as never }, { $set: { currentTurn: 29 } });
+    await f.db
+      .collection("elections")
+      .updateOne({ _id: f.election._id }, { $set: { status: "upcoming" } });
+    expect(
+      (
+        await authorizeTerenaNominationContest(
+          f.db,
+          {
+            electionId: f.election._id,
+            partyId,
+            receiptId: new ObjectId(),
+            actor: { kind: "npp", id: f.candidates[0].nppId },
+          },
+          f.now
+        )
+      ).applied
+    ).toBe(true);
+    await f.db
+      .collection("elections")
+      .updateOne({ _id: f.election._id }, { $set: { status: "completed" } });
+    await expect(processTerenaPresidentialTransition(f.db, f.now, 39)).rejects.toThrow(
+      "actual delegate appointment, nomination ballots and certification"
     );
     expect(
       (await electedOfficialsCollection(f.db).findOne({ officeType: "president" }))?.nppId

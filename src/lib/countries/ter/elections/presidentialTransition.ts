@@ -19,6 +19,7 @@ import type { ElectionVoteTally } from "@/lib/db/types/voteTally";
 import { politicalPartiesCollection } from "@/lib/db/repositories/politicalParties";
 import canonicalParties from "../data/terena_parties.json";
 import { terenaNominationRule } from "../rules/nomination";
+import { loadTerenaNominationAuthorization } from "./nominationAuthorization";
 import {
   assertTerenaPresidentialMandate,
   terenaCivilDateReached,
@@ -123,6 +124,15 @@ async function eligibleField(db: Db, election: Election, tally: ElectionVoteTall
     const canonical = canonicalParties.parties.find((row) => row.name === party?.name);
     if (!canonical) throw new Error("Terena presidential candidate has no canonical native party");
     const rule = terenaNominationRule(canonical.id);
+    const authorization = await loadTerenaNominationAuthorization(db, {
+      electionId: election._id,
+      nativePartyId: party!._id,
+      canonicalPartyId: canonical.id,
+    });
+    if (authorization)
+      throw new Error(
+        "Terena authorized party contest still requires actual delegate appointment, nomination ballots and certification"
+      );
     throw new Error(
       `Terena party candidacy requires native ${rule.method} nomination authorization and certification`
     );

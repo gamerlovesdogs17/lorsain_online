@@ -205,6 +205,7 @@ export async function finalizeResetGameWorld(
         },
         $unset: {
           chairNppOpeningApplied: "",
+          nominationAuthorizationRevision: "",
           coalitionId: "",
           logoUrl: "",
           heroImageUrl: "",
