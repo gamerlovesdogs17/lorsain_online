@@ -48,6 +48,8 @@ The new facts are optional fields on existing native NPC and character profiles.
 
 ## Public nomination support
 
+[Source and fixture evidence](evidence/terena-nomination-support-20261219.json) records the executed scope and unchanged checkpoint inspection.
+
 The latest combined filing, support and authority run passed 182 tests across thirteen files with all owned MongoDB cases enabled and no skips. All five typecheck partitions and 316 architecture contracts passed after country-provider integration. Changed-source lint reports zero errors and four existing reset-module warnings. Eight named retained/opening checkpoints were inspected read-only and remain paused at their recorded turns. This is source and isolated-fixture evidence; no complete nomination or new integrated turn is accepted.
 
 The existing country filing provider exposes a headless support command. It loads the active application, its exact contest receipt, current membership and the native filing window. Additional member nominations cannot be self-issued; National Union caucus support requires a real Assembly mandate, including an explicit candidate endorsement when applicable. Provincial endorsements require the actual regional chair or a legitimate acting vice-chair, a known province and an independent supporter. A national party chair does not acquire regional authority merely by holding the national role. Empty regional offices still refuse support.

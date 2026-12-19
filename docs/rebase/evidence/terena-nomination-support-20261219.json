@@ -1,0 +1,79 @@
+{
+  "sourceRevision": "d2ccbcf5ddbe2ac2a739e1677407de20f7e082aa",
+  "scope": "Native country provider and owned isolated replica-set fixtures only; no integrated nomination, player admission or new world turn",
+  "verification": {
+    "focusedFiles": 13,
+    "focusedPassed": 182,
+    "skipped": 0,
+    "ownedMongoEnabled": true,
+    "typecheckPartitionsPassed": 5,
+    "architectureContractsPassed": 316,
+    "changedSourceLintErrors": 0,
+    "existingChangedSourceLintWarnings": 4
+  },
+  "exercised": [
+    "Actual member nomination, exact replay, conflicting receipt refusal and self-nomination refusal",
+    "Actual Assembly mandate required; explicit candidate caucus endorsement retains its seat",
+    "Independent regional authority, occupied-chair refusal and legitimate acting vice-chair support",
+    "Atomic party, member, application and election rollback",
+    "Concurrent identical submissions produce one support receipt",
+    "Processing-window refusal",
+    "Explicit regional reset cleanup"
+  ],
+  "retainedCheckpoints": [
+    {
+      "database": "lorsain-2-dev-terena-opening-20261216-b1",
+      "turn": 1,
+      "paused": true,
+      "processing": false
+    },
+    {
+      "database": "lorsain-2-dev-terena-processing-20261217-a9",
+      "turn": 13,
+      "paused": true,
+      "processing": false
+    },
+    {
+      "database": "lorsain-2-dev-terena-processing-20261217-funded-c2",
+      "turn": 13,
+      "paused": true,
+      "processing": false
+    },
+    {
+      "database": "lorsain-2-vacant-rc-20261214",
+      "turn": 15,
+      "paused": true,
+      "processing": false
+    },
+    {
+      "database": "lorsain-2-dev-terena-processing-recurring-20261218-e2",
+      "turn": 29,
+      "paused": true,
+      "processing": false
+    },
+    {
+      "database": "lorsain-2-dev-terena-processing-renewal-20261218-f2",
+      "turn": 29,
+      "paused": true,
+      "processing": false
+    },
+    {
+      "database": "lorsain-2-dev-terena-processing-alpha-20261218-g6",
+      "turn": 29,
+      "paused": true,
+      "processing": false
+    },
+    {
+      "database": "lorsain-2-dev-terena-opening-eligibility-20261219-h1",
+      "turn": 1,
+      "paused": true,
+      "processing": false
+    }
+  ],
+  "remaining": [
+    "Civic supporter registration",
+    "Current support evidence consumption and frozen nominee/voter rolls",
+    "Actual nomination ballots and native primary certification",
+    "Annual-boundary processing and ordinary player admission"
+  ]
+}
