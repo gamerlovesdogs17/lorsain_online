@@ -6,6 +6,7 @@ import { settleTransition } from "@/lib/banking/settlementJournal";
 import { bankMoneyMovesCollection } from "@/lib/db/repositories/bankMoneyMoves";
 import { federalBudgetCollection } from "@/lib/db/repositories/federalBudget";
 import { gameStateCollection } from "@/lib/db/repositories/gameState";
+import { producerEconomyAccountsCollection } from "@/lib/db/repositories/producerEconomyAccounts";
 import { assertTerenaDevelopmentFiscalTarget } from "./developmentFiscalTarget";
 import { TERENA_PRIMARY_APPROPRIATIONS, type TerenaSpendingPurpose } from "./rules/fiscalAuthority";
 import { terenaFiscalAdvanceReturn, type TerenaFiscalAdvanceRow } from "./rules/fiscalAdvances";
@@ -49,7 +50,8 @@ export async function returnTerenaMarketAdvance(
     const advanceTurn = input.advanceTurn ?? input.turn;
     const advanceKey = `terena-market-advance:${input.worldEpoch}:${advanceTurn}`;
     const returnKey = `terena-market-return:${input.worldEpoch}:${advanceTurn}`;
-    const [state, budget, advance, previous] = await Promise.all([
+    const walletIds = [...new Set(input.rows.map((row) => row.walletId))];
+    const [state, budget, advance, previous, wallets] = await Promise.all([
       gameStateCollection(tx).findOne(
         { _id: "current" },
         {
@@ -69,6 +71,11 @@ export async function returnTerenaMarketAdvance(
       ),
       journal.findOne({ _id: advanceKey }, { projection: { event: 1, status: 1, kind: 1 } }),
       journal.findOne({ _id: returnKey }, { projection: { event: 1, status: 1 } }),
+      walletIds.length
+        ? producerEconomyAccountsCollection(tx)
+            .find({ _id: { $in: walletIds } }, { projection: { _id: 1, cash: 1 } })
+            .toArray()
+        : [],
     ]);
     if (state?.preset !== "2028-default" || state.worldEpochId !== input.worldEpoch || !budget)
       throw new Error("Fiscal return requires its original native world");
@@ -112,6 +119,9 @@ export async function returnTerenaMarketAdvance(
       treasuryCash: budget.treasuryCashLocal ?? 0,
       spentInPeriod: supply?.cashSpentByPeriod?.[periodStart] ?? {},
       spentInTurn: supply?.cashSpentByTurn?.[advanceTurn] ?? {},
+      walletCash: Object.fromEntries(
+        wallets.map((wallet) => [String(wallet._id), wallet.cash ?? Number.NaN])
+      ),
     });
     const clock = await gameStateCollection(tx).updateOne(
       {

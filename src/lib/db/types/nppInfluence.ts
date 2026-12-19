@@ -60,6 +60,9 @@ export interface NPPRelationship {
   characterId: ObjectId;
   nppId: ObjectId;
   relationshipScore: number;
+  /** Private derived dimensions; absent on legacy relationship rows. */
+  trustScore?: number;
+  affinityScore?: number;
   totalAttempts: number;
   successfulAttempts: number;
   lastAttemptTurn: number;

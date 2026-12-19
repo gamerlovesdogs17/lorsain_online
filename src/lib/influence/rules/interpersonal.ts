@@ -31,6 +31,41 @@ export function observedPoliticalAgreement(observations: readonly PoliticalObser
   };
 }
 
+export interface InterpersonalScoreUpdate {
+  action: string;
+  relationshipDelta: number;
+  currentTrust: number | null;
+  currentAffinity: number | null;
+  turn: number;
+  lastTurn: number | null;
+}
+
+/** Derived private trust and affinity stay bounded, slow to decay and separate from public score. */
+export function updateInterpersonalScores(input: InterpersonalScoreUpdate) {
+  if (
+    !Number.isSafeInteger(input.turn) ||
+    input.turn < 1 ||
+    (input.lastTurn !== null && (!Number.isSafeInteger(input.lastTurn) || input.lastTurn > input.turn)) ||
+    !Number.isFinite(input.relationshipDelta)
+  )
+    throw new Error("Invalid interpersonal score context");
+  const clamp = (value: number) => Math.max(-100, Math.min(100, Math.round(value)));
+  const elapsed = input.lastTurn === null ? 0 : input.turn - input.lastTurn;
+  const decay = elapsed > 0 ? Math.floor(elapsed / 12) : 0;
+  const towardZero = (value: number) =>
+    value > 0 ? Math.max(0, value - decay) : Math.min(0, value + decay);
+  const trust = towardZero(input.currentTrust ?? 0);
+  const affinity = towardZero(input.currentAffinity ?? 0);
+  const delta = input.relationshipDelta;
+  const sign = Math.sign(delta);
+  const trustDelta = sign * Math.max(1, Math.round(Math.abs(delta) * 0.6));
+  const affinityDelta = sign * Math.max(1, Math.round(Math.abs(delta) * 0.5));
+  return {
+    trust: clamp(trust + trustDelta),
+    affinity: clamp(affinity + affinityDelta),
+  };
+}
+
 export interface InterpersonalMemory {
   receiptId: string;
   ownerCharacterId: string;

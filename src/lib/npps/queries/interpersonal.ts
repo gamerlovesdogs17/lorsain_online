@@ -15,6 +15,7 @@ export async function loadInterpersonalContext(
     nppId: ObjectId;
     turn: number;
     observations: readonly PoliticalObservation[];
+    scores?: { trust: number | null; affinity: number | null };
   }
 ) {
   const receipts = await capitalActionLogsCollection(db)
@@ -50,10 +51,14 @@ export async function loadInterpersonalContext(
     }).memories;
   }
   const retained = new Set(memories.map((memory) => memory.receiptId));
+  const score = (value: number | null | undefined) =>
+    typeof value === "number" && Number.isFinite(value) && value >= -100 && value <= 100
+      ? value
+      : null;
   return {
     politicalAgreement: observedPoliticalAgreement(input.observations),
-    trust: null,
-    affinity: null,
+    trust: score(input.scores?.trust),
+    affinity: score(input.scores?.affinity),
     recentInteractions: receipts
       .filter((receipt) => retained.has(receipt._id.toHexString()))
       .map((receipt) => ({

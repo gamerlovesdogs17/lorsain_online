@@ -55,11 +55,14 @@ export async function renewUnopposedSupply(
   };
   const activation = appropriationsStartTurn();
   if (activation === null || turn < activation) return 0;
+  const { processTerenaApprovedFiscalHost } =
+    await import("@/lib/countries/ter/legislature/fiscalRenewalHost");
+  const terenaFiled = await processTerenaApprovedFiscalHost(db, turn, preset);
   const yearBoundary = Object.values(COUNTRY_CONFIGS).some((country) => {
     const period = fiscalPeriod(turn, country.fiscalYearStartTurnInYear);
     return turn === period.periodStart || turn === period.nextPeriodStart - 1;
   });
-  if (!yearBoundary && turn % 4 !== 0) return 0;
+  if (!yearBoundary && turn % 4 !== 0) return terenaFiled;
   const options = { projection: { _id: 1, countryId: 1, legislativeSupply: 1 } };
   const federal = federalBudgetCollection<SupplyBudget>(db);
   const states = stateBudgetsCollection<SupplyBudget>(db);
@@ -295,5 +298,7 @@ export async function renewUnopposedSupply(
       );
   }
   const tabled = await tableBaselineBills(db, proposals, turn, preset);
-  return groups.reduce((total, group) => total + group.updates.length, tabled);
+  return (
+    groups.reduce((total, group) => total + group.updates.length, tabled) + terenaFiled
+  );
 }

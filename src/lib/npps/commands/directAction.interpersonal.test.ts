@@ -50,6 +50,8 @@ describe("native paid interaction history", () => {
     });
     const view = await getNppDirectActionView(db, { characterId, nppId });
     expect(view).toHaveProperty("interpersonal.politicalAgreement.agreement", 0.9);
+    expect(view).toHaveProperty("interpersonal.trust", 3);
+    expect(view).toHaveProperty("interpersonal.affinity", 3);
     expect(view).toHaveProperty("interpersonal.recentInteractions.0.action", "private_meeting");
     expect(view).toHaveProperty("interpersonal.recentInteractions.0.turn", 5);
     expect(await applyNppDirectAction(db, input)).toHaveProperty("error");

@@ -26,6 +26,7 @@ import { electionsCollection } from "@/lib/db/repositories/elections";
 import { electionCandidatesCollection } from "@/lib/db/repositories/electionCandidates";
 
 import { nppRelationshipsCollection } from "@/lib/db/repositories/nppRelationships";
+import { updateInterpersonalScores } from "@/lib/influence/rules/interpersonal";
 import { capitalActionLogsCollection } from "@/lib/db/repositories/capitalActionLogs";
 
 export class DirectActionBalanceConflictError extends Error {}
@@ -166,6 +167,14 @@ async function applyNppDirectActionInTransaction(
   const favorabilityDelta = rawFavDelta > 0 ? Math.round(rawFavDelta * charismaMult) : rawFavDelta;
 
   const newRelationship = Math.max(-100, Math.min(100, currentRelationship + relationshipDelta));
+  const scores = updateInterpersonalScores({
+    action,
+    relationshipDelta,
+    currentTrust: relationshipDoc?.trustScore ?? null,
+    currentAffinity: relationshipDoc?.affinityScore ?? null,
+    turn: currentTurn,
+    lastTurn: relationshipDoc?.lastAttemptTurn ?? null,
+  });
   const updatedFavorability = Math.min(100, Math.max(0, npp.favorability + favorabilityDelta));
   const updatedPoliticalInfluence = Math.min(
     100,
@@ -208,6 +217,8 @@ async function applyNppDirectActionInTransaction(
       {
         $set: {
           relationshipScore: newRelationship,
+          trustScore: scores.trust,
+          affinityScore: scores.affinity,
           lastAttemptTurn: currentTurn,
           updatedAt: now,
         },

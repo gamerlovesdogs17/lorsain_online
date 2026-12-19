@@ -1,0 +1,96 @@
+{
+  "date": "2026-12-19",
+  "branch": "rebase/ahd-integration",
+  "baseRevision": "4b458de84e0820cefd532b142f44671fd0dc96cc",
+  "preservedCheckpoints": {
+    "name": "lorsain-2-dev-terena-processing-alpha-20261219-g8",
+    "turn": 49,
+    "paused": true,
+    "completeNativeTurns": 48
+  },
+  "g11ExtendedRun": {
+    "database": "lorsain-2-dev-terena-processing-alpha-20261219-g11",
+    "note": "Historical run before ordinary host verification; period 88 was manually filed and signed by the verifier after native passage.",
+    "acceptedTurns": 39,
+    "acceptedRange": [50, 88],
+    "allHealthPassing": true,
+    "t52Assumption": "Certified President-elect Ana Mirev seated natively during accepted processing",
+    "t73Milestone": "Period-88 renewal passed native Assembly 128/0 with 420 voter records and was signed; grant persisted through T135",
+    "t88Close": {
+      "treasuryCash": 374358134.8896675,
+      "outstandingSovereign": 2241429109000,
+      "bondPoolCash": 6047706624.172735,
+      "m2": 3282408649788.0356
+    },
+    "completeTurnAccepted": false,
+    "nextTurn": 89,
+    "failure": "terenaRecurringPrimary must succeed before the turn can advance: Insufficient funding or invalid recurring primary context",
+    "diagnosis": "After the committed T89 tax receipt, Treasury cash is approximately 23.197bn TRN against a recurring primary obligation of approximately 23.218bn TRN, a genuine shortfall of about 20.4m TRN. No clock advance, replenishment, dealer allocation, central-bank financing or liability erasure was applied.",
+    "blockedMilestone": "T97 remains economically blocked under the approved unchanged ceilings and tax rates unless a legitimate funded recurring counterparty or approved policy change exists."
+  },
+  "g13HostVerifiedRun": {
+    "database": "lorsain-2-dev-terena-processing-alpha-20261219-g13",
+    "acceptedTurns": 27,
+    "acceptedRange": [50, 76],
+    "allHealthPassing": true,
+    "phaseObservations": 4864,
+    "manualAssentPerformed": false,
+    "hostFiling": "processTerenaApprovedFiscalHost filed period 88 at T50 without verifier filing (manual renewal periods were [40]).",
+    "hostSigning": "Period-88 bill was signed and enacted by the ordinary host at T75 with no manual verifier assent.",
+    "t52Milestone": "Seated President is certified President-elect Ana Mirev (npp:b88d602fbf1af00cc60f2801).",
+    "bills": [
+      {
+        "periodStart": 1,
+        "status": "signed",
+        "supplyOutcome": "enacted",
+        "votesFor": 128,
+        "votesAgainst": 0
+      },
+      {
+        "periodStart": 40,
+        "status": "signed",
+        "supplyOutcome": "enacted",
+        "votesFor": 35,
+        "votesAgainst": 0
+      },
+      {
+        "periodStart": 88,
+        "status": "signed",
+        "supplyOutcome": "enacted",
+        "votesFor": 128,
+        "votesAgainst": 0,
+        "votingEndsOnTurn": 74,
+        "enactedAt": "2026-12-19T22:43:41.310Z"
+      }
+    ],
+    "t76Close": {
+      "treasuryCash": 38121282013.83013,
+      "outstandingSovereign": 2252407325000,
+      "bondPoolCash": 7910534432.735232,
+      "m2": 3316834362277.6274,
+      "lastTurnWarnings": 0,
+      "lastTurnErrors": 0
+    },
+    "pausedWorld": {
+      "currentTurn": 76,
+      "isActive": false,
+      "isProcessing": false
+    },
+    "deniedExternalRequests": []
+  },
+  "verification": {
+    "focusedTests": {
+      "files": 4,
+      "passed": 11,
+      "skipped": 0,
+      "includes": [
+        "fiscalAdvances.test.ts",
+        "influence/rules/interpersonal.test.ts",
+        "npps/queries/interpersonal.test.ts",
+        "npps/commands/directAction.interpersonal.test.ts"
+      ]
+    },
+    "typecheck": "passed all partitions",
+    "sourceImplementation": "Wallet-clamped market return, ordinary Terena fiscal renewal filing/assent host, withdrawn-candidate inclusion in certified field, verified persistent private trust/affinity with bounded memories."
+  }
+}

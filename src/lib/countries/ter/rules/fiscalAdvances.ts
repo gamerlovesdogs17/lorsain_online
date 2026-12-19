@@ -41,6 +41,7 @@ export function terenaFiscalAdvanceReturn(
   input: Omit<TerenaFiscalAdvanceContext, "law"> & {
     advance: TerenaFiscalAdvanceReceipt;
     rows: readonly Pick<TerenaFiscalAdvanceRow, "purpose" | "walletId" | "amount">[];
+    walletCash?: Readonly<Record<string, number>>;
   }
 ): BankingTransition {
   const original = input.advance;
@@ -63,10 +64,36 @@ export function terenaFiscalAdvanceReturn(
     input.localPerAnchor <= 0
   )
     throw new Error("Invalid original fiscal advance identity");
+  const normalized = input.rows.map((row) => ({ ...row }));
+  if (input.walletCash) {
+    const totals = new Map<string, number>();
+    for (const row of normalized)
+      totals.set(row.walletId, (totals.get(row.walletId) ?? 0) + row.amount);
+    for (const [walletId, total] of totals) {
+      const available = input.walletCash[walletId];
+      if (available === undefined) continue;
+      if (!Number.isFinite(available) || available < 0)
+        throw new Error("Invalid available public wallet cash");
+      const tolerance = Number.EPSILON * 64 * Math.max(1, total);
+      if (total > available + tolerance)
+        throw new Error("Return exceeds available public wallet cash");
+      if (total <= available) continue;
+      let remaining =
+        total - available + Number.EPSILON * 16 * Math.max(1, total);
+      for (let index = normalized.length - 1; index >= 0 && remaining > 0; index--) {
+        const row = normalized[index];
+        if (row.walletId !== walletId) continue;
+        const cut = Math.min(row.amount, remaining);
+        row.amount -= cut;
+        remaining -= cut;
+      }
+    }
+  }
+  const rows = normalized.filter((row) => row.amount > 0);
   const byPurpose = new Map<TerenaSpendingPurpose, number>();
   const byWallet = new Map<string, number>();
   const bySource = new Map<string, number>();
-  for (const row of input.rows) {
+  for (const row of rows) {
     if (!Number.isFinite(row.amount) || row.amount <= 0)
       throw new Error("Invalid fiscal return amount");
     const sourceKey = JSON.stringify([row.purpose, row.walletId]);
@@ -142,10 +169,10 @@ export function terenaFiscalAdvanceReturn(
       subjectId: "TER",
       amount,
       meta: {
-        billId: original.billId,
-        advanceKey: original.key,
-        periodStart: original.periodStart,
-        rowsJson: JSON.stringify(input.rows),
+                  billId: original.billId,
+          advanceKey: original.key,
+          periodStart: original.periodStart,
+          rowsJson: JSON.stringify(rows),
       },
     },
     legs: [

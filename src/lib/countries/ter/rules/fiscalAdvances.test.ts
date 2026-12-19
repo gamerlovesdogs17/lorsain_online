@@ -103,6 +103,44 @@ describe("conserved combined fiscal advances", () => {
       terenaFiscalAdvanceReturn({ ...request, spentInTurn: { healthcare: 20 } })
     ).toThrow("recorded consumption");
   });
+  it("caps a floating-point return at actual public wallet cash within tolerance", () => {
+    const available = 1_520_847.9976970437;
+    const request = {
+      ...context,
+      advance: {
+        key: "terena-market-advance:fixture:1",
+        turn: 1,
+        periodStart: 1,
+        worldEpoch: "fixture",
+        billId: context.law!.billId,
+        rows: [
+          {
+            purpose: "healthcare" as const,
+            walletId: "public",
+            walletKind: "publicBuyer" as const,
+            amount: 1_524_790.086206897,
+          },
+        ],
+      },
+      spentInPeriod: { healthcare: 1_524_790.086206897 },
+      spentInTurn: { healthcare: 1_524_790.086206897 },
+      rows: [
+        {
+          purpose: "healthcare" as const,
+          walletId: "public",
+          amount: 1_520_847.9976970439,
+        },
+      ],
+      walletCash: { public: available },
+    };
+    const returned = terenaFiscalAdvanceReturn(request);
+    expect(returned.legs[0].amount).toBeLessThanOrEqual(available);
+    expect(returned.legs[0].amount).toBeGreaterThan(available - 0.000001);
+    expect(returned.legs[1].amount).toBe(returned.legs[0].amount);
+    expect(() =>
+      terenaFiscalAdvanceReturn({ ...request, walletCash: { public: available - 1 } })
+    ).toThrow("available public wallet cash");
+  });
   it("funds procurement and household transfers with one shared Treasury debit", () => {
     const plan = terenaFiscalAdvance({
       ...context,

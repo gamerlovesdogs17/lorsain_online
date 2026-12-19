@@ -36,6 +36,7 @@ export async function loadGeneralElectionCandidates({
   totalVotesCast,
   isPrStv,
   devolutionBonusContext,
+  includeWithdrawn = false,
 }: {
   bgOrdinaryCandidateSeats: Readonly<Record<string, number>> | undefined;
   effectiveVotes: Record<string, number>;
@@ -46,6 +47,7 @@ export async function loadGeneralElectionCandidates({
   totalVotesCast: number;
   isPrStv: boolean;
   devolutionBonusContext: FirstMinisterBonusContext | null | undefined;
+  includeWithdrawn?: boolean;
 }) {
   if (bgOrdinaryCandidateSeats)
     effectiveVotes = {
@@ -67,7 +69,7 @@ export async function loadGeneralElectionCandidates({
       ...(isJapanMixedShugiin
         ? {
             electionId: election._id,
-            status: "active",
+            status: includeWithdrawn ? { $in: ["active", "withdrawn"] } : "active",
             $or: [
               { _id: { $in: candidateIdsBeforeLoad.map((id) => new ObjectId(id)) } },
               { isNPP: true },
@@ -76,7 +78,7 @@ export async function loadGeneralElectionCandidates({
           }
         : {
             _id: { $in: candidateIdsBeforeLoad.map((id) => new ObjectId(id)) },
-            status: "active",
+            status: includeWithdrawn ? { $in: ["active", "withdrawn"] } : "active",
           }),
     })
     .toArray();

@@ -73,6 +73,7 @@ async function eligibleField(
     isJapanMixedShugiin: false,
     bgOrdinaryCandidateSeats: undefined,
     devolutionBonusContext: null,
+    includeWithdrawn: true,
   });
   const [players, npps] = await Promise.all([
     charactersCollection(db)

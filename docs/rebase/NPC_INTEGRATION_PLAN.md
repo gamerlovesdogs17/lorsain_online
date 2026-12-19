@@ -2,7 +2,7 @@
 
 ## Current implemented slice
 
-The native direct-action workflow now reads an owned, bounded view of actual paid-action receipts and observed political agreement with explicit uncertainty. It preserves the authoritative action ledger, native costs and existing outcomes. A transactional fixture verifies paid meeting persistence, rollback and exhausted-action refusal. This is source integration and fixture evidence, not an ordinary player interaction accepted in a browser. Trust, affinity, commitments, notifications and autonomous interpersonal decisions remain subsequent work. See [integrated alpha progress](TERENA_INTEGRATED_ALPHA_PROGRESS.md). The roadmap below remains the intended architecture.
+The native direct-action workflow now reads an owned, bounded view of actual paid-action receipts and observed political agreement with explicit uncertainty. It preserves the authoritative action ledger, native costs and existing outcomes. Paid interactions also persist private `trustScore` and `affinityScore` on the existing `nppRelationships` row, with bounded signed movement and slow decay under a portable pure rule. A transactional fixture verifies paid meeting persistence, rollback, exhausted-action refusal and persisted trust/affinity read-back. Trust and affinity remain unexposed raw values in the direct-action view; commitments, negotiation, role opportunities, notifications and autonomous interpersonal decisions remain subsequent work. This is source integration and fixture evidence, not an ordinary player interaction accepted in a browser. See [integrated alpha progress](TERENA_INTEGRATED_ALPHA_PROGRESS.md). The roadmap below remains the intended architecture.
 
 ## Scope and source review
 

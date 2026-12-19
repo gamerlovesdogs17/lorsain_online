@@ -55,8 +55,9 @@ describe("bounded native opening host", () => {
     };
     expect(openingProcessingGaps(current)).toEqual([]);
     expect(openingProcessingGaps({ ...current, turn: 48, expectedTurn: 48 })).toEqual([]);
+    expect(openingProcessingGaps({ ...current, turn: 96, expectedTurn: 96 })).toEqual([]);
     expect(
-      openingProcessingGaps({ ...current, turn: 49, expectedTurn: 49 }).length
+      openingProcessingGaps({ ...current, turn: 97, expectedTurn: 97 }).length
     ).toBeGreaterThan(0);
     expect(
       openingProcessingGaps({

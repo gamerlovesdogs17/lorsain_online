@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   observedPoliticalAgreement,
   rememberInterpersonalEvent,
+  updateInterpersonalScores,
   type InterpersonalMemory,
 } from "./interpersonal";
 
@@ -18,6 +19,38 @@ describe("native interpersonal observations", () => {
       ])
     ).toEqual({ agreement: 1, observedShare: 0.5 });
     expect(observedPoliticalAgreement([{ player: -5, npc: 5, weight: 1 }]).agreement).toBe(0);
+  });
+  it("derives bounded private trust and affinity with slow decay", () => {
+    expect(
+      updateInterpersonalScores({
+        action: "private_meeting",
+        relationshipDelta: 5,
+        currentTrust: null,
+        currentAffinity: null,
+        turn: 5,
+        lastTurn: null,
+      })
+    ).toEqual({ trust: 3, affinity: 3 });
+    expect(
+      updateInterpersonalScores({
+        action: "private_meeting",
+        relationshipDelta: -5,
+        currentTrust: 100,
+        currentAffinity: 100,
+        turn: 65,
+        lastTurn: 5,
+      })
+    ).toEqual({ trust: 92, affinity: 92 });
+    expect(
+      updateInterpersonalScores({
+        action: "reduce_influence",
+        relationshipDelta: -10,
+        currentTrust: -98,
+        currentAffinity: -98,
+        turn: 6,
+        lastTurn: 5,
+      })
+    ).toEqual({ trust: -100, affinity: -100 });
   });
   it("bounds and expires owned memories while retaining authoritative replay refusal", () => {
     const event: InterpersonalMemory = {

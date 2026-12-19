@@ -31,7 +31,7 @@ async function main() {
     ) ||
     !Number.isSafeInteger(throughTurn) ||
     throughTurn < 2 ||
-    throughTurn > (fiscalContinuation && institutionalLiquidity ? 49 : 13) ||
+    throughTurn > (fiscalContinuation && institutionalLiquidity ? 97 : 13) ||
     (fiscalContinuation && !institutionalLiquidity) ||
     (annualRenewal && !fiscalContinuation) ||
     (laterAnnualRenewal && !annualRenewal) ||
@@ -41,6 +41,7 @@ async function main() {
     database === "lorsain-2-dev-terena-processing-20261217-funded-c2" ||
     database === "lorsain-2-dev-terena-processing-recurring-20261218-e2" ||
     database === "lorsain-2-dev-terena-processing-renewal-20261218-f2" ||
+    database === "lorsain-2-dev-terena-processing-alpha-20261219-g8" ||
     !/^lorsain-2-dev-terena-processing-[a-z0-9-]+$/.test(database)
   )
     throw new Error("Supply a fresh --database=lorsain-2-dev-terena-processing-<id>");
@@ -412,11 +413,13 @@ async function main() {
           [
             1,
             ...(annualRenewal ? [40] : []),
-            ...(laterAnnualRenewal && filingTurn >= 40 ? [88] : []),
+            ...(annualRenewal && filingTurn >= 40 ? [88] : []),
           ]
         );
         for (const bill of fiscalBills) {
-          if (bill.status === "enrolled") {
+          const hostOwnedAssent =
+            annualRenewal && filingTurn >= 40 && bill.supplyPlan.periodStart === 88;
+          if (bill.status === "enrolled" && !hostOwnedAssent) {
             assert.ok(Object.keys(bill.votes ?? {}).length > 0, "Native NPC ballots are required");
             assert.ok(bill.votesFor > bill.votesAgainst, "The real native floor result must pass");
             const president = await db
@@ -443,6 +446,12 @@ async function main() {
             };
           }
           const persistedBill = await db.collection("bills").findOne({ _id: bill._id });
+          if (hostOwnedAssent && after.currentTurn >= (persistedBill?.votingEndsOnTurn ?? 0) + 1)
+            assert.equal(
+              persistedBill?.status,
+              "signed",
+              "The ordinary Terena fiscal host must file and sign the later renewal"
+            );
           if (persistedBill?.status === "signed") {
             assert.equal(
               persistedBill.supplyOutcome,
