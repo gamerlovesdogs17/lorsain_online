@@ -15,6 +15,14 @@ import { seatedTerenaSpeaker } from "../legislature/scheduling";
 import { buildScopedVoteInputs } from "@/lib/congress/billVoting";
 import { seatPresidentialExecutive } from "@/lib/elections/resolution/presidentExecutiveSeating";
 import { authorizeTerenaNominationContest } from "./nominationAuthorization";
+import { registerTerenaCivicSupporter } from "./nominationSupporter";
+import {
+  castTerenaNominationBallot,
+  certifyTerenaNomination,
+  freezeTerenaNominationRoll,
+} from "./nominationRolls";
+import { terenaOpeningPresidentialFacts } from "../rules/presidentialEligibility";
+import canonicalParties from "../data/terena_parties.json";
 import type { ElectionCandidate } from "@/lib/db/types/election";
 
 vi.mock("@/lib/analytics/officeTransitionAnalytics", () => ({
@@ -648,6 +656,110 @@ describe("native Terena presidential certification and assumption", () => {
       (await f.db.collection("elections").findOne({ _id: f.election._id }))
         ?.terenaPresidentialMandate
     ).not.toHaveProperty("certification");
+  });
+
+  it("consumes only the certified party nominee on the native general ballot", async () => {
+    const f = fixture(),
+      partyId = new ObjectId();
+    const party = canonicalParties.parties.find((row) => row.id === "PARTY_CR")!;
+    await f.db.collection("politicalParties").insertOne({
+      _id: partyId,
+      countryId: "TER",
+      sequentialId: 1,
+      name: party.name,
+      chairId: null,
+      chairNppId: f.candidates[0].nppId,
+    });
+    await nppsCollection(f.db).updateMany(
+      { _id: { $in: [f.candidates[0].nppId, f.candidates[1].nppId] } },
+      { $set: { party: "1", homeState: "FDV" } }
+    );
+    await nppsCollection(f.db).updateOne(
+      { _id: f.candidates[2].nppId },
+      { $set: { homeState: "P01" } }
+    );
+    await nppsCollection(f.db).updateOne(
+      { _id: f.candidates[0].nppId },
+      {
+        $set: {
+          terenaPresidentialFacts: terenaOpeningPresidentialFacts({
+            id: "NPC003",
+            birth_date: "1980-04-07",
+          }),
+        },
+      }
+    );
+    await f.db
+      .collection("electionCandidates")
+      .updateMany(
+        { _id: { $in: [f.candidates[0]._id, f.candidates[1]._id] } },
+        { $set: { party: "1" } }
+      );
+    await f.db
+      .collection("gameState")
+      .updateOne({ _id: "current" as never }, { $set: { currentTurn: 29 } });
+    await f.db
+      .collection("elections")
+      .updateOne({ _id: f.election._id }, { $set: { status: "upcoming", primaryEndTurn: 35 } });
+    const authorized = await authorizeTerenaNominationContest(
+      f.db,
+      {
+        electionId: f.election._id,
+        partyId,
+        actor: { kind: "npp", id: f.candidates[0].nppId },
+        receiptId: new ObjectId(),
+      },
+      f.now
+    );
+    await f.db.collection("electionCandidates").updateOne(
+      { _id: f.candidates[0]._id },
+      {
+        $set: {
+          countryId: "TER",
+          terenaNomination: {
+            stage: "application",
+            policy: "TER-DEV-NOMINATION-1",
+            canonicalPartyId: "PARTY_CR",
+            authorityReceiptId: authorized.authorization.receiptId,
+            filedTurn: 29,
+            factsSource: "explicit-constitutional-fixture",
+            pollDate: "2028-10-14",
+            ageOnPollDay: 48,
+          },
+        },
+      }
+    );
+    await registerTerenaCivicSupporter({
+      db: f.db,
+      candidateId: f.candidates[0]._id,
+      actor: { kind: "npp", id: f.candidates[2].nppId },
+      receiptId: new ObjectId(),
+      now: f.now,
+    });
+    await f.db
+      .collection("gameState")
+      .updateOne({ _id: "current" as never }, { $set: { currentTurn: 35 } });
+    const contest = { db: f.db, electionId: f.election._id, partyId, now: f.now };
+    await freezeTerenaNominationRoll({ ...contest, receiptId: new ObjectId() });
+    await castTerenaNominationBallot({
+      ...contest,
+      actor: { kind: "npp", id: f.candidates[2].nppId },
+      receiptId: new ObjectId(),
+      preferences: [`npp:${f.candidates[0].nppId}`],
+    });
+    const certified = await certifyTerenaNomination({ ...contest, receiptId: new ObjectId() });
+    expect(certified.certification.nomineeCandidateId).toBe(f.candidates[0]._id.toHexString());
+    await f.db
+      .collection("elections")
+      .updateOne({ _id: f.election._id }, { $set: { status: "completed" } });
+    expect(await processTerenaPresidentialTransition(f.db, f.now, 39)).toEqual({
+      certified: 1,
+      assumed: 0,
+    });
+    expect(
+      (await f.db.collection("elections").findOne({ _id: f.election._id }))
+        ?.terenaPresidentialMandate.certification.winnerCandidateId
+    ).toBe(f.candidates[0]._id.toHexString());
   });
 
   it("counts native rankings and keeps the incumbent until the canonical assumption", async () => {

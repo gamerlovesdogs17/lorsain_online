@@ -253,6 +253,29 @@ export interface CountryCandidateFilingProvider {
     receiptId: ObjectId;
     now: Date;
   }): Promise<{ applied: boolean }>;
+  freezeNominationRoll?(input: {
+    db: Db;
+    electionId: ObjectId;
+    partyId: ObjectId;
+    receiptId: ObjectId;
+    now: Date;
+  }): Promise<{ applied: boolean }>;
+  castNominationBallot?(input: {
+    db: Db;
+    electionId: ObjectId;
+    partyId: ObjectId;
+    actor: { kind: "npp" | "player"; id: ObjectId };
+    receiptId: ObjectId;
+    preferences: readonly string[];
+    now: Date;
+  }): Promise<{ applied: boolean }>;
+  certifyNomination?(input: {
+    db: Db;
+    electionId: ObjectId;
+    partyId: ObjectId;
+    receiptId: ObjectId;
+    now: Date;
+  }): Promise<{ applied: boolean }>;
   register(input: {
     db: Db;
     electionId: ObjectId;

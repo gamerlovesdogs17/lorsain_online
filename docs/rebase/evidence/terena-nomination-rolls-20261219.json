@@ -1,0 +1,32 @@
+{
+  "scope": "Native frozen nomination rolls, ranked ballots and nomination certification; no complete world turn or ordinary player acceptance",
+  "verification": {
+    "focusedFiles": 11,
+    "focusedPassed": 102,
+    "skipped": 0,
+    "ownedMongoEnabled": true,
+    "typecheckPartitionsPassed": 5,
+    "changedSourceLintErrors": 0,
+    "commentRatchet": "passed"
+  },
+  "supportedPartyRolls": [
+    "Labour member and affiliated-union weighted roll",
+    "National Union and People's Movement member rolls",
+    "Civic Reform registered-supporter roll",
+    "Green Alliance convention delegate roll",
+    "Regional League provincial delegate roll with canonical vote strength"
+  ],
+  "integration": [
+    "Closed filing window and processing refusal",
+    "Immutable frozen roll held on the native election contest authority",
+    "Current native voter ranked ballots with replay and concurrency fences",
+    "Exact native ranked count with unique nominee certification",
+    "General presidential transition consumes only the certified party nominee"
+  ],
+  "remaining": [
+    "Automatic party contest scheduling and Assembly June transitions",
+    "Remaining constitutional and economic hosts before T40 and T49",
+    "Ordinary admission, browser journey and persistent NPC relationships",
+    "Full broad unit suite and production qualification"
+  ]
+}

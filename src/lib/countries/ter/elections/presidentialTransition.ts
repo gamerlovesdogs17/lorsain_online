@@ -183,12 +183,16 @@ async function eligibleField(
     throw new Error(
       `Terena presidential public-law eligibility is incomplete: ${[...new Set(eligibilityGaps)].join("; ")}`
     );
-  const partyCandidate = candidates.find(
-    (candidate) => candidate.party && candidate.party !== "independent"
-  );
-  if (partyCandidate) {
+  const certifiedCandidates: typeof candidates = [];
+  const seenParties = new Set<string>();
+  const certifiedParties = new Set<string>();
+  for (const candidate of candidates) {
+    if (!candidate.party || candidate.party === "independent") {
+      certifiedCandidates.push(candidate);
+      continue;
+    }
     const party = await politicalPartiesCollection(db).findOne(
-      { countryId: "TER", sequentialId: Number(partyCandidate.party) },
+      { countryId: "TER", sequentialId: Number(candidate.party) },
       { projection: { name: 1 } }
     );
     const canonical = canonicalParties.parties.find((row) => row.name === party?.name);
@@ -199,22 +203,27 @@ async function eligibleField(
       nativePartyId: party!._id,
       canonicalPartyId: canonical.id,
     });
-    if (authorization)
+    if (!authorization?.certification)
       throw new Error(
-        authorization.delegateRoll
-          ? "Terena authorized party contest still requires actual nomination ballots and certification"
-          : "Terena authorized party contest still requires actual delegate appointment, nomination ballots and certification"
+        authorization
+          ? authorization.delegateRoll
+            ? "Terena authorized party contest still requires actual nomination ballots and certification"
+            : "Terena authorized party contest still requires actual delegate appointment, nomination ballots and certification"
+          : `Terena party candidacy requires native ${rule.method} nomination authorization and certification`
       );
-    throw new Error(
-      `Terena party candidacy requires native ${rule.method} nomination authorization and certification`
-    );
+    seenParties.add(canonical.id);
+    if (authorization.certification.nomineeCandidateId !== candidate._id.toHexString()) continue;
+    certifiedParties.add(canonical.id);
+    certifiedCandidates.push(candidate);
   }
-  const identities = candidates.map(
+  if ([...seenParties].some((partyId) => !certifiedParties.has(partyId)))
+    throw new Error("Certified Terena party nominee is not on the native ballot");
+  const identities = certifiedCandidates.map(
     (c) => `${c.isNPP ? "npp" : "player"}:${c.isNPP ? c.nppId : c.characterId}`
   );
   if (new Set(identities).size !== identities.length)
     throw new Error("Terena presidential candidates must have distinct native holder identities");
-  return candidates;
+  return certifiedCandidates;
 }
 
 /** Certification freezes the native ranked count; assumption alone changes executive authority. */

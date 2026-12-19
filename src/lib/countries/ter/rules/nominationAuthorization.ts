@@ -1,4 +1,9 @@
 import { TERENA_DEVELOPMENT_NOMINATION_POLICY, terenaNominationRule } from "./nomination";
+import type {
+  TerenaNominationBallot,
+  TerenaNominationCertification,
+  TerenaNominationFrozenRoll,
+} from "./nominationRolls";
 
 export interface TerenaNominationAuthorization {
   policy: typeof TERENA_DEVELOPMENT_NOMINATION_POLICY;
@@ -10,6 +15,9 @@ export interface TerenaNominationAuthorization {
   authorizedTurn: number;
   authorizedAt: string;
   delegateRoll?: TerenaNominationDelegateRoll;
+  frozenRoll?: TerenaNominationFrozenRoll;
+  ballots?: Record<string, TerenaNominationBallot>;
+  certification?: TerenaNominationCertification;
 }
 
 export interface TerenaNominationDelegateRoll {
