@@ -13,6 +13,7 @@ import { terenaOpeningPresidentialFacts } from "../rules/presidentialEligibility
 import { authorizeTerenaNominationContest } from "./nominationAuthorization";
 import { registerTerenaPresidentialFiling } from "./presidentialFiling";
 import { recordTerenaNominationSupport } from "./nominationSupport";
+import { inspectTerenaNominationApplication } from "./nominationApplication";
 import canonicalParties from "../data/terena_parties.json";
 
 const now = new Date("2026-12-19T06:00:00Z");
@@ -99,6 +100,12 @@ function runCases(makeDb: () => Promise<Db>) {
     };
     const result = await recordTerenaNominationSupport(input);
     expect(result.applied).toBe(true);
+    expect(
+      await inspectTerenaNominationApplication({ db, candidateId: f.candidateId })
+    ).toMatchObject({
+      entryEligible: true,
+      evidence: { memberNominations: [{ identity: `npp:${f.chair}`, activeMember: true }] },
+    });
     expect(await recordTerenaNominationSupport(input)).toEqual({
       applied: false,
       receipt: result.receipt,
@@ -117,6 +124,18 @@ function runCases(makeDb: () => Promise<Db>) {
       }
     );
     expect(await db.collection("campaigns").countDocuments()).toBe(1);
+    await db
+      .collection("npps")
+      .updateOne({ _id: f.candidate }, { $set: { executiveTermsServed: { TER: 2 } } });
+    expect(
+      await inspectTerenaNominationApplication({ db, candidateId: f.candidateId })
+    ).toMatchObject({
+      entryEligible: false,
+      gaps: expect.arrayContaining(["The elected presidential term limit is reached"]),
+    });
+    await db
+      .collection("npps")
+      .updateOne({ _id: f.candidate }, { $set: { executiveTermsServed: { TER: 0 } } });
     await expect(
       recordTerenaNominationSupport({ ...input, receiptId: new ObjectId() })
     ).rejects.toThrow("different native receipt");
@@ -128,7 +147,19 @@ function runCases(makeDb: () => Promise<Db>) {
       })
     ).rejects.toThrow("additional member");
     await db.collection("npps").updateOne({ _id: f.chair }, { $set: { party: "2" } });
+    expect(
+      await inspectTerenaNominationApplication({ db, candidateId: f.candidateId })
+    ).toMatchObject({
+      entryEligible: false,
+      evidence: { memberNominations: [] },
+    });
     await expect(recordTerenaNominationSupport(input)).rejects.toThrow("current membership");
+    await db
+      .collection("elections")
+      .updateOne({ _id: f.electionId }, { $set: { state: "foreign" } });
+    await expect(
+      inspectTerenaNominationApplication({ db, candidateId: f.candidateId })
+    ).rejects.toThrow("exact native presidential scope");
   });
 
   it("requires a real caucus mandate and permits an explicitly recorded candidate endorsement", async () => {
@@ -157,6 +188,12 @@ function runCases(makeDb: () => Promise<Db>) {
     expect(await recordTerenaNominationSupport(input)).toMatchObject({
       applied: true,
       receipt: { kind: "caucus", identity: `npp:${f.candidate}` },
+    });
+    expect(
+      await inspectTerenaNominationApplication({ db, candidateId: f.candidateId })
+    ).toMatchObject({
+      entryEligible: true,
+      evidence: { caucusSize: 1, caucusEndorsements: [{ identity: `npp:${f.candidate}` }] },
     });
     expect(await db.collection("electedOfficials").findOne({ _id: officeId })).toMatchObject({
       seatsHeld: 1,
@@ -203,6 +240,13 @@ function runCases(makeDb: () => Promise<Db>) {
     ).toMatchObject({ politicalStrength: 20, treasury: 4000, nominationSupportRevision: 1 });
     expect(await db.collection("characters").findOne({ _id: player })).toMatchObject({
       nominationSupportRevision: 1,
+    });
+    expect(
+      await inspectTerenaNominationApplication({ db, candidateId: f.candidateId })
+    ).toMatchObject({
+      entryEligible: false,
+      gaps: ["Four distinct native provincial organizations must endorse"],
+      evidence: { provincialEndorsements: [{ organizationId: "TER:FDV:1", provinceId: "FDV" }] },
     });
     await expect(
       recordTerenaNominationSupport({ ...input, provinceId: "UNKNOWN" })

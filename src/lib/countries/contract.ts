@@ -233,6 +233,10 @@ export interface CountryElectionPhaseEntry {
 }
 
 export interface CountryCandidateFilingProvider {
+  inspectNominationApplication?(input: { db: Db; candidateId: ObjectId }): Promise<{
+    entryEligible: boolean;
+    gaps: readonly string[];
+  }>;
   recordNominationSupport?(input: {
     db: Db;
     candidateId: ObjectId;
