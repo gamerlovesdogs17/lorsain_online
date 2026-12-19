@@ -78,6 +78,8 @@ The active native player-to-NPC direct-action workflow now exposes owned recent 
 
 ## Verification and infrastructure
 
+The subsequent current-entry inspector is recorded separately in [entry evidence](evidence/terena-nomination-entry-20261219.json): 31 focused tests across five files, 316 architecture contracts and five qualified typecheck partitions, three unchanged partitions served from the typecheck cache. These runs overlap the preceding support batch and are not summed.
+
 The earlier public-law filing and coalition-authority run passed 163 tests across eleven files, including the opt-in owned MongoDB cases with no skips. All five typecheck partitions and all 316 architecture contracts passed. Changed-source lint has zero errors and ten existing unused-import warnings; these results do not qualify the complete broad unit suite.
 
 The three previously named broad-test files now pass in the connected run: converted-country runtime, executive seals and granular demographic substrate. The converted-country verifier records explicit source-contract absences and retains its reverse checks; this does not declare missing gameplay ready. Immutable canonical source bytes and hash guards remain unchanged.

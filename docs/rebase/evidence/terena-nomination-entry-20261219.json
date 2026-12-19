@@ -1,0 +1,32 @@
+{
+  "sourceRevision": "6de07465f523e565b89e23d5bde2f01be671441e",
+  "scope": "Read-only native nomination entry inspection; no frozen roll, nomination certificate, ordinary player acceptance or additional complete turn",
+  "verification": {
+    "focusedFiles": 5,
+    "focusedPassed": 31,
+    "skipped": 0,
+    "ownedMongoEnabled": true,
+    "architectureContractsPassed": 316,
+    "typecheckPartitionsQualified": 5,
+    "typecheckFreshPartitions": ["lib", "tests-lib-a"],
+    "typecheckUnchangedCachedPartitions": ["app", "tests-app", "tests-lib-b"],
+    "changedSourceLintErrors": 0,
+    "changedSourceLintWarnings": 0
+  },
+  "nativeInputs": [
+    "Current candidate legal facts and elected-term accounting",
+    "Exact party authorization receipt",
+    "Current explicit member identities",
+    "Actual Assembly caucus mandates",
+    "Persisted public support receipts",
+    "Existing native regional organizations"
+  ],
+  "remaining": [
+    "Actual Civic geographic supporter registration",
+    "Frozen qualified nominee and voter rolls",
+    "Persisted ranked ballots and nomination certification",
+    "Remaining constitutional hosts and annual-boundary processing",
+    "Ordinary admission and Internal Alpha 1 acceptance",
+    "Full broad unit suite and production qualification"
+  ]
+}
