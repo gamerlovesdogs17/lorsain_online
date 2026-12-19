@@ -227,6 +227,10 @@ export interface ElectionCandidate {
       string,
       import("@/lib/countries/ter/rules/nominationSupport").TerenaNominationSupport
     >;
+    supporterRegistrations?: Record<
+      string,
+      import("@/lib/countries/ter/rules/nominationSupporter").TerenaCivicSupporterRegistration
+    >;
   };
   partyPositionRevision?: number;
   /** Candidate-owned regional ad flights; effects expire by game turn. */

@@ -64,7 +64,9 @@ The current nomination entry-inspection extension passed 31 tests across five fi
 
 The country-owned filing provider now offers a read-only application inspection. The shell batches current native member, Assembly mandate and organization reads, then calls portable rules to reconcile exact contest-scoped receipts. It rechecks presidential legal facts rather than trusting a prior filing. Missing or changed membership cannot remain a member nomination, and caucus thresholds use distinct current members with actual mandates. Institutional endorsements retain their original authorized custody while their organization exists; changing an officer does not silently fabricate a withdrawal. Duplicate evidence identities do not increase the count, and unknown provincial organizations are excluded.
 
-Entry eligibility is distinct from a frozen nominee roll, delegate authorization, a ballot or nomination certification. Civic individual supporter registration remains absent and cannot be inferred from formal membership or background geographic registration percentages. No complete nomination or additional world turn is accepted by this inspection.
+Entry eligibility is distinct from a frozen nominee roll, delegate authorization, a ballot or nomination certification. No complete nomination or additional world turn is accepted by this inspection.
+
+Civic Reform supporter registration now has a native receipt command. A current native resident, matched by provincial home and distinct from the candidate, records a contest-scoped registration on the application without party membership, resources or automatic qualification. The entry inspector rechecks each registration against current native residence and the filing window; formal membership and background geographic percentages are still not treated as registration. Focused rule and shell tests cover residence changes, replay, concurrency, rollback and window closure. Frozen nominee and voter rolls, nomination ballots and certification remain open.
 
 ## Native political and interpersonal views
 

@@ -246,6 +246,13 @@ export interface CountryCandidateFilingProvider {
     provinceId?: string;
     now: Date;
   }): Promise<{ applied: boolean }>;
+  registerCivicSupporter?(input: {
+    db: Db;
+    candidateId: ObjectId;
+    actor: { kind: "npp" | "player"; id: ObjectId };
+    receiptId: ObjectId;
+    now: Date;
+  }): Promise<{ applied: boolean }>;
   register(input: {
     db: Db;
     electionId: ObjectId;

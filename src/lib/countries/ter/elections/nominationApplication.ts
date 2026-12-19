@@ -1,4 +1,4 @@
-import type { Db, ObjectId } from "mongodb";
+import { ObjectId, type Db } from "mongodb";
 import { withSessionDb } from "@/lib/db/sessionDb";
 import { electionCandidatesCollection } from "@/lib/db/repositories/electionCandidates";
 import { electionsCollection } from "@/lib/db/repositories/elections";
@@ -16,6 +16,7 @@ import {
 } from "../rules/presidentialElection";
 import { terenaPresidentialEligibility } from "../rules/presidentialEligibility";
 import { inspectTerenaNominationEvidence } from "../rules/nominationApplication";
+import { terenaCivicSupporterRegistrationQualifies } from "../rules/nominationSupporter";
 import { loadTerenaNominationAuthorization } from "./nominationAuthorization";
 import canonicalParties from "../data/terena_parties.json";
 import geography from "../data/terena_geography.json";
@@ -131,8 +132,52 @@ export async function inspectTerenaNominationApplication(input: { db: Db; candid
       electedTerms: getExecutiveTermsServed(person, "TER"),
       activeDuties: person.currentOffice ? [person.currentOffice.type] : [],
     });
+    const candidateIdentity = `${candidate.isNPP ? "npp" : "player"}:${candidate.isNPP ? candidate.nppId : candidate.characterId}`;
+    const registrations = Object.values(application.supporterRegistrations ?? {});
+    const supporterNppIds: ObjectId[] = [];
+    const supporterPlayerIds: ObjectId[] = [];
+    for (const row of registrations) {
+      const [kind, id] = row.identity.split(":");
+      if (!/^[a-f\d]{24}$/.test(id ?? "")) continue;
+      if (kind === "npp") supporterNppIds.push(new ObjectId(id));
+      else if (kind === "player") supporterPlayerIds.push(new ObjectId(id));
+    }
+    const [supporterNpps, supporterPlayers] = await Promise.all([
+      supporterNppIds.length
+        ? nppsCollection(tx)
+            .find(
+              { _id: { $in: supporterNppIds }, countryId: "TER", retiredAt: null },
+              { projection: { _id: 1, homeState: 1 } }
+            )
+            .toArray()
+        : [],
+      supporterPlayerIds.length
+        ? charactersCollection(tx)
+            .find(
+              { _id: { $in: supporterPlayerIds }, countryId: "TER" },
+              { projection: { _id: 1, homeState: 1 } }
+            )
+            .toArray()
+        : [],
+    ]);
+    const residents = new Map<string, string>([
+      ...supporterNpps.map((p) => [`npp:${p._id}`, p.homeState] as const),
+      ...supporterPlayers.map((p) => [`player:${p._id}`, p.homeState] as const),
+    ]);
+    const provinceIds = geography.provinces.map((p) => p.id);
+    const registeredSupporter = registrations.some((row) =>
+      terenaCivicSupporterRegistrationQualifies(row, {
+        candidateIdentity,
+        canonicalPartyId: application.canonicalPartyId,
+        contestReceiptId: application.authorityReceiptId!,
+        filedTurn: application.filedTurn,
+        currentTurn: state.currentTurn,
+        provinceIds,
+        residents,
+      })
+    );
     return inspectTerenaNominationEvidence({
-      candidateIdentity: `${candidate.isNPP ? "npp" : "player"}:${candidate.isNPP ? candidate.nppId : candidate.characterId}`,
+      candidateIdentity,
       canonicalPartyId: application.canonicalPartyId,
       contestReceiptId: application.authorityReceiptId,
       filedTurn: application.filedTurn,
@@ -149,8 +194,8 @@ export async function inspectTerenaNominationApplication(input: { db: Db; candid
             : []
       ),
       organizations: organizations.map((o) => ({ id: o._id, provinceId: o.stateId })),
-      provinceIds: geography.provinces.map((p) => p.id),
-      registeredSupporter: false,
+      provinceIds,
+      registeredSupporter,
     });
   });
 }
