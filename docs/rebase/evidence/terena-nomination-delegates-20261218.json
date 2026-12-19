@@ -1,0 +1,44 @@
+{
+  "sourceRevision": "52d210610e9177047560f3407a9b3c8b2383899b",
+  "scope": "Native administrative command and owned isolated fixtures, not running-world nomination acceptance",
+  "host": "appointTerenaNominationDelegates",
+  "policy": "TER-DEV-NOMINATION-1",
+  "ownership": "Delegate appointment receipt on the already authorized native election and party scope",
+  "qualifiedAppointmentMethods": {
+    "PARTY_LAB": "Explicit appointment of active native Labour NPCs with approved canonical union backgrounds",
+    "PARTY_GRN": "Explicit convention appointment of existing active native party members",
+    "PARTY_RL": "Explicit provincial appointment of existing active native members in their native province with an existing party organization"
+  },
+  "verifiedCases": [
+    "Contest authorization required before appointment",
+    "Union background alone does not grant delegate authority",
+    "Duplicate, retired and noncanonical union delegates refuse",
+    "Provincial appointment refuses without the native organization",
+    "Green convention and Regional League provincial roles persist",
+    "Replay preserves the original appointment without another party revision",
+    "Rollback removes appointment and party revision together",
+    "One concurrent conflicting appointment wins on owned isolated replica set",
+    "Legitimate successor player chair can appoint against retained contest authority",
+    "Finite people, membership, resources and candidacy counts are preserved"
+  ],
+  "verification": {
+    "testFilesPassed": 3,
+    "testsPassed": 53,
+    "testsSkipped": 0,
+    "realMongoEnabled": true,
+    "ownedEphemeralMongoStopped": true,
+    "typecheckPartitionsPassed": 5,
+    "architectureContractsPassed": 316,
+    "changedSourceLintErrors": 0,
+    "changedSourceLintWarnings": 0,
+    "touchedFormattingPassed": true
+  },
+  "limitations": [
+    "No ordinary admission route or autonomous delegate selection is enabled",
+    "Registration percentages are not converted into formal party members",
+    "No new people, memberships, organization strength, money or candidate is created by appointment",
+    "No nomination ballot is invented or cast by the appointment command",
+    "Actual candidate qualification, supporter registration, frozen voting rolls, ranked submissions and certification remain incomplete",
+    "G6 and all retained development checkpoints remain paused and untouched by these fixtures"
+  ]
+}
