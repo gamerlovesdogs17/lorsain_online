@@ -44,6 +44,44 @@ const options = {
 };
 
 describe("canonical Terena population in native collections", () => {
+  it("adds approved legal facts only on explicit isolated insertion and preserves changed facts on replay", async () => {
+    const db = fixture();
+    Object.assign(db, {
+      databaseName: "lorsain-2-dev-terena-processing-legal-unit",
+      client: { options: { hosts: [{ host: "127.0.0.1" }] } },
+    });
+    const qualified = { ...options, isolatedPresidentialFacts: true };
+    await seedTERCanonicalPopulation(db as unknown as Db, qualified);
+    const people = await db.collection("npps").find({}).toArray();
+    expect(people.filter((person) => person.terenaPresidentialFacts)).toHaveLength(18);
+    const id = terenaOpeningId("npp", "NPC003");
+    const changed = { source: "later-native-registry-change", citizenship: "other" };
+    await db
+      .collection("npps")
+      .updateOne({ _id: id }, { $set: { terenaPresidentialFacts: changed } });
+    await seedTERCanonicalPopulation(db as unknown as Db, qualified);
+    expect((await db.collection("npps").findOne({ _id: id }))?.terenaPresidentialFacts).toEqual(
+      changed
+    );
+    expect(await db.collection("npps").countDocuments()).toBe(
+      TER_STARTING_POPULATION.people.length
+    );
+  });
+  it("does not provision facts through an ordinary seed or an unqualified target", async () => {
+    const db = fixture();
+    await seedTERCanonicalPopulation(db as unknown as Db, options);
+    expect(
+      (await db.collection("npps").find({}).toArray()).some(
+        (person) => person.terenaPresidentialFacts
+      )
+    ).toBe(false);
+    await expect(
+      seedTERCanonicalPopulation(db as unknown as Db, {
+        ...options,
+        isolatedPresidentialFacts: true,
+      })
+    ).rejects.toThrow("isolated loopback target");
+  });
   it("initializes the country foundation while the whole-world preset remains blocked", async () => {
     const { db, memory } = createTransactionalMemoryDb();
     memory.seed("gameState", [

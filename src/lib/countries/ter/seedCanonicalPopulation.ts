@@ -21,6 +21,7 @@ import portraitAtlas from "@/lib/countries/ter/data/portraitAtlas.json";
 import businessOpening from "./data/terena_corporate_opening_2028.json";
 import { terenaRegularElectionOnOrAfter, terenaAssumptionDate } from "./rules/constitution";
 import { terenaOpeningId } from "./openingIds";
+import { terenaOpeningPresidentialFacts } from "./rules/presidentialEligibility";
 export { terenaOpeningId } from "./openingIds";
 
 export async function seedTERCanonicalPopulation(
@@ -28,8 +29,20 @@ export async function seedTERCanonicalPopulation(
   options: {
     now: Date;
     makePersonality?: typeof generateDefaultPersonality;
+    isolatedPresidentialFacts?: boolean;
   }
 ) {
+  if (
+    options.isolatedPresidentialFacts &&
+    (!/^lorsain-2-dev-terena-[a-z0-9-]+$/.test(db.databaseName) ||
+      !db.client.options.hosts?.length ||
+      db.client.options.hosts.some(
+        (host) => !["127.0.0.1", "localhost", "::1"].includes(host.host ?? "")
+      ))
+  )
+    throw new Error(
+      "Provisional presidential facts require an explicitly qualified isolated loopback target"
+    );
   const state = await gameStateCollection(db).findOne(
     { _id: "current" },
     { projection: { preset: 1, currentTurn: 1, isActive: 1, isProcessing: 1 } }
@@ -137,6 +150,9 @@ export async function seedTERCanonicalPopulation(
     portraitAtlas.portraits.map((portrait) => [portrait.id, portrait.path])
   );
   const docs: NPP[] = missing.map((person, index) => {
+    const presidentialFacts = options.isolatedPresidentialFacts
+      ? terenaOpeningPresidentialFacts(person)
+      : undefined;
     const office = plan.offices.find((row) => row.personId === person.id);
     const minister = plan.ministries.find((row) => row.personId === person.id);
     const currentOffice =
@@ -160,6 +176,7 @@ export async function seedTERCanonicalPopulation(
       name: person.name,
       ...(portraits.has(person.id) ? { avatarUrl: portraits.get(person.id) } : {}),
       birthYear: person.birthYear,
+      ...(presidentialFacts ? { terenaPresidentialFacts: presidentialFacts } : {}),
       gender: person.sex === "F" ? "female" : "male",
       homeState: person.home_province_id,
       policies: person.nativePolicies,

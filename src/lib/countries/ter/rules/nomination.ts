@@ -3,6 +3,25 @@ import { countRationalIrv, rankedBallotWeight } from "@/lib/elections/rules/prSt
 
 export const TERENA_DEVELOPMENT_NOMINATION_POLICY = "TER-DEV-NOMINATION-1";
 
+export function terenaNominationFilingWindow(input: {
+  status: string;
+  currentTurn: number;
+  primaryEndTurn?: number;
+  pollTurn: number;
+  processing: boolean;
+}) {
+  return (
+    ["upcoming", "active"].includes(input.status) &&
+    !input.processing &&
+    Number.isFinite(input.pollTurn) &&
+    Number.isSafeInteger(input.currentTurn) &&
+    input.currentTurn >= 1 &&
+    Number.isSafeInteger(input.primaryEndTurn) &&
+    input.primaryEndTurn! > input.currentTurn &&
+    input.primaryEndTurn! <= input.pollTurn
+  );
+}
+
 function displayCollegeShare(weight: { numerator: string; denominator: string }) {
   const precision = BigInt(10) ** BigInt(18);
   return (

@@ -2,6 +2,7 @@ import type { ObjectId } from "mongodb";
 import type { PolicyPositions } from "./character";
 import type { OfficeType, LineOfCreditState } from "./character";
 import type { CountryId } from "@/lib/constants/countriesCoreTables";
+import type { TerenaPresidentialFacts } from "@/lib/countries/ter/rules/presidentialEligibility";
 import type { CurrencyCode } from "@/lib/constants/currencyCodes";
 import type { OperatingSectorType } from "../../constants/corporations";
 
@@ -95,6 +96,7 @@ export interface NPP {
    * players). Absent = no terms served.
    */
   executiveTermsServed?: Partial<Record<CountryId, number>>;
+  terenaPresidentialFacts?: TerenaPresidentialFacts;
   /** Election whose win last incremented `executiveTermsServed` (replay guard). */
   lastExecutiveTermElectionId?: string;
   personality: NPPPersonality;

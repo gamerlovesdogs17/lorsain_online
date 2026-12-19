@@ -7,6 +7,13 @@ const viceChair = new ObjectId();
 const other = new ObjectId();
 
 describe("getActingChairId", () => {
+  it("does not hand an NPC chair's authority to the player vice-chair", () => {
+    const party = { chairId: null, chairNppId: chair, viceChairId: viceChair };
+    expect(getActingChairId(party)).toBeNull();
+    expect(canActAsChair(party, viceChair)).toBe(false);
+    expect(isViceChairActing(party)).toBe(false);
+    expect(getActingChairId({ ...party, chairId: other })).toEqual(other);
+  });
   it("returns chairId when chair is filled (VC ignored)", () => {
     const id = getActingChairId({ chairId: chair, viceChairId: viceChair });
     expect(id?.equals(chair)).toBe(true);
@@ -50,6 +57,18 @@ describe("canActAsChair", () => {
 });
 
 describe("isViceChairActing", () => {
+  it("preserves the serialized profile's acting-chair display", () => {
+    expect(
+      isViceChairActing({ chairId: null, viceChairId: viceChair.toHexString() as never })
+    ).toBe(true);
+    expect(
+      isViceChairActing({
+        chairId: null,
+        chairNppId: chair.toHexString() as never,
+        viceChairId: viceChair.toHexString() as never,
+      })
+    ).toBe(false);
+  });
   it("returns true only when chair is null AND VC is filled", () => {
     expect(isViceChairActing({ chairId: null, viceChairId: viceChair })).toBe(true);
   });

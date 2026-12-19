@@ -214,6 +214,16 @@ export interface Election {
 export type CandidateStatus = "active" | "withdrawn";
 
 export interface ElectionCandidate {
+  terenaNomination?: {
+    stage: "application";
+    policy: "TER-DEV-NOMINATION-1";
+    canonicalPartyId: string;
+    authorityReceiptId?: string;
+    filedTurn: number;
+    factsSource: string;
+    pollDate: string;
+    ageOnPollDay: number;
+  };
   partyPositionRevision?: number;
   /** Candidate-owned regional ad flights; effects expire by game turn. */
   targetedAds?: import("@/lib/campaignTargeting/rules").TargetedAd[];

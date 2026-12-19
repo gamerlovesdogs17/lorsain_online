@@ -1,7 +1,7 @@
 /**
  * Acting-chair authority helpers.
  *
- * When `chairId` is null and `viceChairId` is set, the vice-chair inherits
+ * When both chair references are vacant and `viceChairId` is set, the vice-chair inherits
  * all chair AUTHORITY (Chair Office access, parliamentary PM proposal,
  * coalition actions, etc.) until a new chair is elected or appointed. The
  * vice-chair does not become the chair: `chairId` stays null and their role
@@ -12,6 +12,24 @@
 
 import type { ObjectId } from "mongodb";
 import type { PoliticalParty } from "@/lib/db/types/party";
+import { partyChairAuthority } from "./rules/chairAuthority";
+
+type ChairFields = Pick<PoliticalParty, "chairId" | "viceChairId"> &
+  Partial<Pick<PoliticalParty, "chairNppId">>;
+
+export const PARTY_CHAIR_AUTHORITY_PROJECTION = {
+  chairId: 1,
+  chairNppId: 1,
+  viceChairId: 1,
+} as const;
+
+function authority(party: ChairFields) {
+  return partyChairAuthority({
+    chairId: party.chairId ? String(party.chairId) : null,
+    chairNppId: party.chairNppId ? String(party.chairNppId) : null,
+    viceChairId: party.viceChairId ? String(party.viceChairId) : null,
+  });
+}
 
 /**
  * Returns the character ID that currently holds chair AUTHORITY for the
@@ -21,12 +39,9 @@ import type { PoliticalParty } from "@/lib/db/types/party";
  *
  * Use in authorization paths. Do NOT use for identity display.
  */
-export function getActingChairId(
-  party: Pick<PoliticalParty, "chairId" | "viceChairId">
-): ObjectId | null {
-  if (party.chairId) return party.chairId;
-  if (party.viceChairId) return party.viceChairId;
-  return null;
+export function getActingChairId(party: ChairFields): ObjectId | null {
+  const chair = authority(party);
+  return chair?.kind === "player" ? (chair.acting ? party.viceChairId : party.chairId) : null;
 }
 
 /**
@@ -35,10 +50,7 @@ export function getActingChairId(
  * absence. Returns false when the chair slot is filled by someone else,
  * when both slots are vacant, or when `characterId` is null.
  */
-export function canActAsChair(
-  party: Pick<PoliticalParty, "chairId" | "viceChairId">,
-  characterId: ObjectId
-): boolean {
+export function canActAsChair(party: ChairFields, characterId: ObjectId): boolean {
   const acting = getActingChairId(party);
   return acting != null && acting.equals(characterId);
 }
@@ -49,6 +61,6 @@ export function canActAsChair(
  * affordances that should warn the player they're operating in an
  * acting capacity (e.g. "Chair Office (acting)" tab label).
  */
-export function isViceChairActing(party: Pick<PoliticalParty, "chairId" | "viceChairId">): boolean {
-  return party.chairId == null && party.viceChairId != null;
+export function isViceChairActing(party: ChairFields): boolean {
+  return authority(party)?.acting === true;
 }

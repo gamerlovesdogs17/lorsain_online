@@ -5,7 +5,7 @@ import { handleRouteError, badRequest, forbidden, notFound, errorResponse } from
 import { createNotification } from "@/lib/notifications";
 import { COUNTRY_CONFIGS, type CountryId } from "@/lib/constants/countries";
 import { checkRateLimit, rateLimitResponse } from "@/lib/api/rateLimit";
-import { canActAsChair } from "@/lib/parties/actingChair";
+import { canActAsChair, PARTY_CHAIR_AUTHORITY_PROJECTION } from "@/lib/parties/actingChair";
 import { isBannedParty } from "@/lib/turn/onePartyConstraints";
 import { getCountryState } from "@/lib/countryState";
 import { admitPartyToCoalition } from "@/lib/coalitions/admitParty";
@@ -61,8 +61,7 @@ export async function POST(
         projection: {
           _id: 1,
           sequentialId: 1,
-          chairId: 1,
-          viceChairId: 1,
+          ...PARTY_CHAIR_AUTHORITY_PROJECTION,
           regimeStatus: 1,
           coalitionId: 1,
           name: 1,

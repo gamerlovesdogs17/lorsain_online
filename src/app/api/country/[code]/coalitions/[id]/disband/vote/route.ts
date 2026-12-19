@@ -9,7 +9,7 @@ import type { PoliticalParty } from "@/lib/db/types/party";
 import { COUNTRY_CONFIGS, type CountryId } from "@/lib/constants/countries";
 import { checkRateLimit, rateLimitResponse } from "@/lib/api/rateLimit";
 import { getGameTime } from "@/lib/time/gameTime";
-import { canActAsChair } from "@/lib/parties/actingChair";
+import { canActAsChair, PARTY_CHAIR_AUTHORITY_PROJECTION } from "@/lib/parties/actingChair";
 import { politicalPartiesCollection } from "@/lib/db/repositories/politicalParties";
 import { coalitionsCollection } from "@/lib/db/repositories/coalitions";
 import type { Document } from "mongodb";
@@ -78,7 +78,7 @@ export async function POST(
         chairId: character._id,
         countryId,
       },
-      { projection: { _id: 1, chairId: 1, viceChairId: 1 } }
+      { projection: { _id: 1, ...PARTY_CHAIR_AUTHORITY_PROJECTION } }
     );
     if (!party) {
       throw forbidden("You must be a national party chair to vote on a disband.");

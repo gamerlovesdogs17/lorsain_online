@@ -9,7 +9,7 @@ import { COUNTRY_CONFIGS, type CountryId } from "@/lib/constants/countries";
 import { canInviteToCoalition, isBannedParty } from "@/lib/turn/onePartyConstraints";
 import { getCountryState } from "@/lib/countryState";
 import { checkRateLimit, rateLimitResponse } from "@/lib/api/rateLimit";
-import { canActAsChair } from "@/lib/parties/actingChair";
+import { canActAsChair, PARTY_CHAIR_AUTHORITY_PROJECTION } from "@/lib/parties/actingChair";
 import { charactersCollection } from "@/lib/db/repositories/characters";
 import { politicalPartiesCollection } from "@/lib/db/repositories/politicalParties";
 import { coalitionsCollection } from "@/lib/db/repositories/coalitions";
@@ -52,8 +52,7 @@ export async function POST(
       {
         projection: {
           _id: 1,
-          chairId: 1,
-          viceChairId: 1,
+          ...PARTY_CHAIR_AUTHORITY_PROJECTION,
           regimeStatus: 1,
           coalitionId: 1,
           name: 1,

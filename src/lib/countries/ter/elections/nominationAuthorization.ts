@@ -19,6 +19,7 @@ import {
 import canonicalParties from "../data/terena_parties.json";
 import geography from "../data/terena_geography.json";
 import { terenaOpeningId } from "../openingIds";
+import { partyChairAuthority } from "@/lib/parties/rules/chairAuthority";
 
 export async function loadTerenaNominationAuthorization(
   db: Db,
@@ -74,7 +75,9 @@ export async function authorizeTerenaNominationContest(
     const chairFilter =
       input.actor.kind === "npp"
         ? { chairId: null, chairNppId: input.actor.id }
-        : { chairId: input.actor.id };
+        : party.chairId
+          ? { chairId: input.actor.id }
+          : { chairId: null, chairNppId: null, viceChairId: input.actor.id };
     const locked = await politicalPartiesCollection(tx).updateOne(
       { _id: party._id, countryId: "TER", ...chairFilter },
       { $inc: { nominationAuthorizationRevision: 1 }, $set: { updatedAt: now } }
@@ -182,7 +185,9 @@ export async function appointTerenaNominationDelegates(
     const chairFilter =
       input.actor.kind === "npp"
         ? { chairId: null, chairNppId: input.actor.id }
-        : { chairId: input.actor.id };
+        : party.chairId
+          ? { chairId: input.actor.id }
+          : { chairId: null, chairNppId: null, viceChairId: input.actor.id };
     const locked = await politicalPartiesCollection(tx).updateOne(
       { _id: party._id, countryId: "TER", ...chairFilter },
       { $inc: { nominationAuthorizationRevision: 1 }, $set: { updatedAt: now } }
@@ -234,11 +239,12 @@ async function loadTerenaNominationChairContext(tx: Db, input: TerenaNominationC
     throw new Error("A certified contest cannot acquire new nomination authority");
   const canonical = canonicalParties.parties.find((row) => row.name === party.name);
   if (!canonical) throw new Error("Nomination authority requires a canonical native party");
-  const chairIdentity = party.chairId
-    ? `player:${party.chairId}`
-    : party.chairNppId
-      ? `npp:${party.chairNppId}`
-      : null;
+  const chair = partyChairAuthority({
+    chairId: party.chairId?.toHexString() ?? null,
+    chairNppId: party.chairNppId?.toHexString(),
+    viceChairId: party.viceChairId?.toHexString() ?? null,
+  });
+  const chairIdentity = chair ? `${chair.kind}:${chair.id}` : null;
   const authorization = buildTerenaNominationAuthorization({
     receiptId: input.receiptId.toHexString(),
     electionId: input.electionId.toHexString(),

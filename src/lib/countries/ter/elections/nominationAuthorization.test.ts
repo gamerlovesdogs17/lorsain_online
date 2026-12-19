@@ -297,6 +297,25 @@ function runCases(makeDb: () => Promise<Db>) {
       "current party chair"
     );
   });
+  it("preserves acting vice-chair authority only when both chair references are vacant", async () => {
+    const db = await makeDb(),
+      input = await seed(db),
+      vice = new ObjectId();
+    await db.collection("characters").insertOne({ _id: vice, countryId: "TER", party: "1" });
+    await db
+      .collection("politicalParties")
+      .updateOne({ _id: input.partyId }, { $set: { viceChairId: vice } });
+    const request = { ...input, actor: { kind: "player" as const, id: vice } };
+    await expect(authorizeTerenaNominationContest(db, request, now)).rejects.toThrow(
+      "current party chair"
+    );
+    await db
+      .collection("politicalParties")
+      .updateOne({ _id: input.partyId }, { $set: { chairNppId: null } });
+    expect(
+      (await authorizeTerenaNominationContest(db, request, now)).authorization.authorizedBy
+    ).toBe(`player:${vice}`);
+  });
   it("rolls back the election receipt and party write together", async () => {
     const db = await makeDb(),
       input = await seed(db);

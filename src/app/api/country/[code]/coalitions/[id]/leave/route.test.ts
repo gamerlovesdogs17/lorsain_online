@@ -55,6 +55,26 @@ describe("POST /api/country/[code]/coalitions/[id]/leave — coalitionId reconci
     } as never);
   });
 
+  it("retains NPC chair custody in the projected read and refuses vice-chair action", async () => {
+    db.collectionMocks["politicalParties"]!.findOne.mockResolvedValue({
+      _id: partyId,
+      chairId: null,
+      chairNppId: new ObjectId(),
+      viceChairId: chairCharacterId,
+      coalitionId: leavingCoalitionId,
+    });
+    const { POST } = await import("./route");
+    const response = await POST(makeRequest(), {
+      params: Promise.resolve({ code: "uk", id: String(leavingCoalitionSeq) }),
+    });
+    expect(response.status).toBe(403);
+    expect(db.collectionMocks["politicalParties"]!.findOne).toHaveBeenCalledWith(
+      { sequentialId: partySeqId, countryId },
+      { projection: { _id: 1, chairId: 1, chairNppId: 1, viceChairId: 1, coalitionId: 1 } }
+    );
+    expect(db.collectionMocks["coalitions"]!.updateOne).not.toHaveBeenCalled();
+  });
+
   it("does NOT clear party.coalitionId when it points to a different coalition than the one being left", async () => {
     // Party listed in BOTH coalitions (data corruption case), coalitionId points to the OTHER one
     db.collectionMocks["politicalParties"]!.findOne.mockResolvedValue({

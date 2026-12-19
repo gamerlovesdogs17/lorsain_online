@@ -29,6 +29,7 @@ import { getCountryState } from "@/lib/countryState";
 import { getGameTime } from "@/lib/time/gameTime";
 import { COUNTRY_CONFIGS, type CountryId } from "@/lib/constants/countries";
 import { electionCandidatesCollection } from "@/lib/db/repositories/electionCandidates";
+import { loadCountryCandidateFiling } from "@/lib/countries/candidateFiling";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -78,6 +79,7 @@ export async function GET(_request: Request, { params }: RouteParams) {
 
     const ruRound = Boolean(election.russianDumaRound || election.russianCouncilRound);
     const countrySpecific =
+      Boolean(await loadCountryCandidateFiling(election)) ||
       ruRound ||
       isBgFoundingCampaign(election) ||
       isHu1991AssemblyCampaign(election) ||

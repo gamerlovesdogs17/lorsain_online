@@ -31,6 +31,7 @@ export async function seedTER(
     production?: boolean;
     treasury?: boolean;
     monetaryStocks?: boolean;
+    isolatedPresidentialFacts?: boolean;
   } = {}
 ): Promise<void> {
   if (!seedsTerena(preset)) return;
@@ -65,7 +66,12 @@ export async function seedTER(
     const { withTerenaOpeningAdmission } = await import("@/lib/countries/ter/openingAdmission");
     const { withSessionDb } = await import("@/lib/db/sessionDb");
     await withTerenaOpeningAdmission(db, () =>
-      withSessionDb(db, (tx) => seedTERCanonicalPopulation(tx, { now: new Date() }))
+      withSessionDb(db, (tx) =>
+        seedTERCanonicalPopulation(tx, {
+          now: new Date(),
+          isolatedPresidentialFacts: options.isolatedPresidentialFacts,
+        })
+      )
     );
   }
   const { seedTerenaRegionalOrganizations } =

@@ -23,6 +23,7 @@ import type { CostScaleAnchor } from "@/lib/budget/costs";
 import type { CabinetGroup } from "@/lib/constants/cabinetPositionGroups";
 import type { OperatingSectorType } from "@/lib/constants/corporations";
 import type { CurrencyCode, MonetaryBaseline } from "@/lib/constants/currencyCodes";
+import type { Db, ObjectId } from "mongodb";
 import type { LegalStructureId } from "@/lib/constants/legalStructures";
 import type { GdpDenomination } from "@/lib/seeds/reference/gdpDenomination";
 import type { LegislationType } from "@/lib/db/types/legislation";
@@ -231,6 +232,18 @@ export interface CountryElectionPhaseEntry {
   fn: (gameNow: Date, currentTurn?: number) => Promise<unknown>;
 }
 
+export interface CountryCandidateFilingProvider {
+  register(input: {
+    db: Db;
+    electionId: ObjectId;
+    actor: { kind: "npp" | "player"; id: ObjectId };
+    now: Date;
+  }): Promise<
+    { allowed: false; message: string } | { allowed: true; applied: boolean; insertedId: ObjectId }
+  >;
+  confirmation(personName: string): string;
+}
+
 /**
  * D3 -- elections.
  *
@@ -245,6 +258,7 @@ export interface CountryElectionPhaseEntry {
  * file is not Japan-named, which is why four earlier coverage rules missed them.
  */
 export interface CountryElections {
+  readonly candidateFiling?: Readonly<Partial<Record<string, CountryCandidateFilingProvider>>>;
   readonly spawn?: SpawnElectionsHandler;
   /**
    * Default parties that seed as Major; every other default party seeds Minor.

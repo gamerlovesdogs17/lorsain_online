@@ -7,7 +7,7 @@ import type { Coalition } from "@/lib/db/types/coalition";
 import type { PoliticalParty } from "@/lib/db/types/party";
 import { COUNTRY_CONFIGS, type CountryId } from "@/lib/constants/countries";
 import { checkRateLimit, rateLimitResponse } from "@/lib/api/rateLimit";
-import { canActAsChair } from "@/lib/parties/actingChair";
+import { canActAsChair, PARTY_CHAIR_AUTHORITY_PROJECTION } from "@/lib/parties/actingChair";
 import { charactersCollection } from "@/lib/db/repositories/characters";
 import { politicalPartiesCollection } from "@/lib/db/repositories/politicalParties";
 import { coalitionsCollection } from "@/lib/db/repositories/coalitions";
@@ -43,7 +43,7 @@ export async function POST(
         sequentialId: Number(character.party),
         countryId,
       },
-      { projection: { _id: 1, chairId: 1, viceChairId: 1, coalitionId: 1 } }
+      { projection: { _id: 1, ...PARTY_CHAIR_AUTHORITY_PROJECTION, coalitionId: 1 } }
     );
     if (!party) {
       throw notFound("Your party was not found.");

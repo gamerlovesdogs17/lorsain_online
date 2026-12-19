@@ -30,6 +30,7 @@ import { resolveElectionRouteParam } from "@/lib/elections/electionParamResoluti
 import { findBlockingActiveCandidacy } from "@/lib/elections/activeCandidacy";
 import { findVoluntaryWithdrawals } from "@/lib/elections/voluntaryWithdrawal";
 import { DEFAULT_CANDIDATE_SUPPORT } from "@/lib/elections/engine/electionFormulaFactors";
+import { loadCountryCandidateFiling } from "@/lib/countries/candidateFiling";
 import { removeWithdrawnCandidateFromTally } from "@/lib/elections/engine/tallyCleaner";
 import { createInitialCampaign } from "@/lib/campaigns/createInitialCampaign";
 import { isCampaignEligibleElection } from "@/lib/campaigns/isCampaignEligible";
@@ -137,6 +138,7 @@ export async function POST(request: Request, { params }: RouteParams) {
     }
 
     const election = resolved.election;
+    const countryFiling = await loadCountryCandidateFiling(election);
     const electionObjectId = election._id;
 
     const hu1991 = isHu1991AssemblyCampaign(election) || election.hungarianModernByElection != null;
@@ -576,6 +578,15 @@ export async function POST(request: Request, { params }: RouteParams) {
           return errorResponse(403, councilFilingErrors[filed.reason]);
         }
         result = { insertedId: filed.insertedId };
+      } else if (countryFiling) {
+        const filed = await countryFiling.register({
+          db,
+          electionId: electionObjectId,
+          actor: { kind: "player", id: character._id },
+          now,
+        });
+        if (!filed.allowed) return errorResponse(403, filed.message);
+        result = { insertedId: filed.insertedId };
       } else if (bgFounding) {
         const filed = await registerBgFoundingPlayerFiling({
           db,
@@ -730,7 +741,9 @@ export async function POST(request: Request, { params }: RouteParams) {
     logRequest("POST", path, 200, Date.now() - start);
     return NextResponse.json({
       success: true,
-      message: `${character.name} has entered the ${election.electionType} race in ${election.state}`,
+      message: countryFiling
+        ? countryFiling.confirmation(character.name)
+        : `${character.name} has entered the ${election.electionType} race in ${election.state}`,
       candidateId: result.insertedId.toString(),
       electionType: election.electionType,
       phase: "primary",

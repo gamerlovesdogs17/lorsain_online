@@ -85,6 +85,14 @@ function fixture() {
       retiredAt: null,
       currentOffice: null,
       executiveTermsServed: { TER: 0 },
+      terenaPresidentialFacts: {
+        source: "explicit-constitutional-fixture",
+        birthDate: "1980-01-01",
+        citizenship: "TER",
+        residenceYearsLowerBound: 10,
+        attestedAsOf: "2028-01-01",
+        nationalOfficeDisqualifications: [],
+      },
     })),
   ]);
   memory.seed("electedOfficials", [
@@ -315,6 +323,8 @@ describe("native Terena presidential certification and assumption", () => {
       _id: winner.nppId,
       countryId: "TER",
       name: winner.name,
+      terenaPresidentialFacts: (await nppsCollection(f.db).findOne({ _id: winner.nppId }))!
+        .terenaPresidentialFacts,
       party: "independent",
       currentOffice: null,
       careerHistory: [],
@@ -764,6 +774,80 @@ describe("native Terena presidential certification and assumption", () => {
         .TER
     ).toBe(1);
   });
+  it("refuses certification with missing or underage public-law facts without rewriting votes", async () => {
+    const f = fixture();
+    await f.db
+      .collection("npps")
+      .updateOne({ _id: f.candidates[0].nppId }, { $unset: { terenaPresidentialFacts: "" } });
+    await expect(processTerenaPresidentialTransition(f.db, f.now, 39)).rejects.toThrow(
+      "individual presidential eligibility facts are missing"
+    );
+    expect(
+      (await f.db.collection("electionVoteTallies").findOne({ electionId: f.election._id }))
+        ?.finalized
+    ).toBe(false);
+    await f.db.collection("npps").updateOne(
+      { _id: f.candidates[0].nppId },
+      {
+        $set: {
+          terenaPresidentialFacts: {
+            source: "explicit-fixture-correction",
+            birthDate: "1993-10-15",
+            citizenship: "TER",
+            residenceYearsLowerBound: 10,
+            attestedAsOf: "2028-01-01",
+            nationalOfficeDisqualifications: [],
+          },
+        },
+      }
+    );
+    await expect(processTerenaPresidentialTransition(f.db, f.now, 39)).rejects.toThrow(
+      "minimum age on election day"
+    );
+    const tally = await f.db
+      .collection("electionVoteTallies")
+      .findOne({ electionId: f.election._id });
+    expect(tally?.totalVotes[f.candidates[0]._id.toHexString()]).toBe(40);
+    expect(
+      (await electedOfficialsCollection(f.db).findOne({ officeType: "president" }))?.nppId
+    ).toEqual(f.incumbent);
+  });
+  it("replays a legitimate second elected term without treating its counted win as a third candidacy", async () => {
+    const f = fixture();
+    await f.db
+      .collection("npps")
+      .updateOne({ _id: f.candidates[1].nppId }, { $set: { "executiveTermsServed.TER": 1 } });
+    await processTerenaPresidentialTransition(f.db, f.now, 39);
+    expect(await processTerenaPresidentialTransition(f.db, f.now, f.assumption)).toMatchObject({
+      assumed: 1,
+    });
+    expect(
+      (await nppsCollection(f.db).findOne({ _id: f.candidates[1].nppId }))?.executiveTermsServed
+        ?.TER
+    ).toBe(2);
+    expect(await processTerenaPresidentialTransition(f.db, f.now, f.assumption)).toEqual({
+      certified: 0,
+      assumed: 0,
+    });
+    expect(
+      (await nppsCollection(f.db).findOne({ _id: f.candidates[1].nppId }))?.executiveTermsServed
+        ?.TER
+    ).toBe(2);
+  });
+  it("does not reopen certified losers' public-law evidence when seating the verified winner", async () => {
+    const f = fixture();
+    await processTerenaPresidentialTransition(f.db, f.now, 39);
+    await f.db
+      .collection("npps")
+      .updateOne({ _id: f.candidates[0].nppId }, { $unset: { terenaPresidentialFacts: "" } });
+    expect(await processTerenaPresidentialTransition(f.db, f.now, f.assumption)).toMatchObject({
+      assumed: 1,
+    });
+    expect(
+      (await electedOfficialsCollection(f.db).findOne({ officeType: "president" }))?.nppId
+    ).toEqual(f.candidates[1].nppId);
+  });
+
   it("preserves the native two-elected-term limit in the ranked candidate field", async () => {
     const f = fixture();
     await f.db

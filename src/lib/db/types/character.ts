@@ -2,6 +2,7 @@ import type { IncomeTaxBatchReceipt } from "./incomeTax";
 import type { IncomeTier } from "@/lib/budget/rules/incomeTaxTiers";
 import type { ObjectId } from "mongodb";
 import type { CountryId } from "@/lib/constants/countriesCoreTables";
+import type { TerenaPresidentialFacts } from "@/lib/countries/ter/rules/presidentialEligibility";
 import type { CurrencyCode } from "@/lib/constants/currencyCodes";
 import type { CharacterStats, StatXp } from "../../stats/statsConstants";
 import type {
@@ -399,6 +400,7 @@ export interface Character {
    * without re-deriving from career history on every eligibility check.
    */
   executiveTermsServed?: Partial<Record<CountryId, number>>;
+  terenaPresidentialFacts?: TerenaPresidentialFacts;
   demographics?: CharacterDemographics;
   bio?: string;
   lastNameChange?: Date;

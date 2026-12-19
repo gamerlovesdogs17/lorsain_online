@@ -12,7 +12,10 @@ import { suspendTerenaActingDuties, restoreTerenaActingDuties } from "../actingD
 import { countPrStv, validateRankedBallots } from "@/lib/elections/rules/prStv";
 import { loadGeneralElectionCandidates } from "@/lib/elections/resolution/generalResolutionCandidates";
 import { seatPresidentialExecutive } from "@/lib/elections/resolution/presidentExecutiveSeating";
-import { hasReachedExecutiveTermLimit } from "@/lib/elections/executiveTermLimits";
+import {
+  getExecutiveTermsServed,
+  hasReachedExecutiveTermLimit,
+} from "@/lib/elections/executiveTermLimits";
 import type { Election } from "@/lib/db/types/election";
 import type { Character } from "@/lib/db/types/character";
 import type { ElectionVoteTally } from "@/lib/db/types/voteTally";
@@ -20,6 +23,10 @@ import { politicalPartiesCollection } from "@/lib/db/repositories/politicalParti
 import canonicalParties from "../data/terena_parties.json";
 import { terenaNominationRule } from "../rules/nomination";
 import { loadTerenaNominationAuthorization } from "./nominationAuthorization";
+import {
+  terenaPresidentialEligibility,
+  type TerenaPresidentialFacts,
+} from "../rules/presidentialEligibility";
 import {
   assertTerenaPresidentialMandate,
   terenaCivilDateReached,
@@ -50,7 +57,12 @@ function countDigest(
     .digest("hex");
 }
 
-async function eligibleField(db: Db, election: Election, tally: ElectionVoteTally) {
+async function eligibleField(
+  db: Db,
+  election: Election,
+  tally: ElectionVoteTally,
+  asOfDate: string
+) {
   const loaded = await loadGeneralElectionCandidates({
     db,
     election,
@@ -64,7 +76,18 @@ async function eligibleField(db: Db, election: Election, tally: ElectionVoteTall
   });
   const [players, npps] = await Promise.all([
     charactersCollection(db)
-      .find({ _id: { $in: loaded.candidates.filter((c) => !c.isNPP).map((c) => c.characterId) } })
+      .find(
+        { _id: { $in: loaded.candidates.filter((c) => !c.isNPP).map((c) => c.characterId) } },
+        {
+          projection: {
+            countryId: 1,
+            careerHistory: 1,
+            executiveTermsServed: 1,
+            currentOffice: 1,
+            terenaPresidentialFacts: 1,
+          },
+        }
+      )
       .toArray(),
     nppsCollection(db)
       .find(
@@ -72,13 +95,26 @@ async function eligibleField(db: Db, election: Election, tally: ElectionVoteTall
           _id: { $in: loaded.candidates.filter((c) => c.isNPP && c.nppId).map((c) => c.nppId!) },
           retiredAt: null,
         },
-        { projection: { countryId: 1, executiveTermsServed: 1 } }
+        {
+          projection: {
+            countryId: 1,
+            executiveTermsServed: 1,
+            currentOffice: 1,
+            terenaPresidentialFacts: 1,
+            lastExecutiveTermElectionId: 1,
+          },
+        }
       )
       .toArray(),
   ]);
   const holders = new Map<
     string,
-    Pick<Character, "careerHistory" | "executiveTermsServed"> & { countryId?: string }
+    Pick<Character, "careerHistory" | "executiveTermsServed"> & {
+      countryId?: string;
+      facts?: TerenaPresidentialFacts;
+      activeDuties: string[];
+      currentElectionCounted: boolean;
+    }
   >([
     ...players.map(
       (p) =>
@@ -88,6 +124,15 @@ async function eligibleField(db: Db, election: Election, tally: ElectionVoteTall
             countryId: p.countryId,
             careerHistory: p.careerHistory,
             executiveTermsServed: p.executiveTermsServed,
+            facts: p.terenaPresidentialFacts,
+            activeDuties: p.currentOffice ? [p.currentOffice.type] : [],
+            currentElectionCounted: !!p.careerHistory?.some(
+              (event) =>
+                event.type === "elected" &&
+                event.isActing !== true &&
+                event.office?.type === "president" &&
+                event.electionId === election._id.toHexString()
+            ),
           },
         ] as const
     ),
@@ -99,20 +144,45 @@ async function eligibleField(db: Db, election: Election, tally: ElectionVoteTall
             countryId: p.countryId,
             careerHistory: undefined,
             executiveTermsServed: p.executiveTermsServed,
+            facts: p.terenaPresidentialFacts,
+            activeDuties: p.currentOffice ? [p.currentOffice.type] : [],
+            currentElectionCounted: p.lastExecutiveTermElectionId === election._id.toHexString(),
           },
         ] as const
     ),
   ]);
+  const eligibilityGaps: string[] = [];
   const candidates = loaded.candidates.filter((c) => {
-    const holder = holders.get(
-      `${c.isNPP ? "npp" : "player"}:${c.isNPP ? c.nppId : c.characterId}`
-    );
-    return (
-      !loaded.ineligibleCandidateIds.has(c._id.toHexString()) &&
-      holder?.countryId === "TER" &&
-      !hasReachedExecutiveTermLimit(holder, "TER")
-    );
+    const identity = `${c.isNPP ? "npp" : "player"}:${c.isNPP ? c.nppId : c.characterId}`;
+    const holder = holders.get(identity);
+    if (
+      !holder ||
+      holder.countryId !== "TER" ||
+      loaded.ineligibleCandidateIds.has(c._id.toHexString())
+    )
+      return false;
+    const mandate = election.terenaPresidentialMandate!;
+    if (mandate.certification && mandate.certification.winnerCandidateId !== c._id.toHexString())
+      return true;
+    const alreadyCounted =
+      !!mandate.assumedAt &&
+      mandate.certification?.winnerIdentity === identity &&
+      holder.currentElectionCounted;
+    if (!alreadyCounted && hasReachedExecutiveTermLimit(holder, "TER")) return false;
+    const eligibility = terenaPresidentialEligibility({
+      facts: holder.facts,
+      pollDate: mandate.pollDate,
+      asOfDate,
+      electedTerms: Math.max(0, getExecutiveTermsServed(holder, "TER") - (alreadyCounted ? 1 : 0)),
+      activeDuties: holder.activeDuties,
+    });
+    eligibilityGaps.push(...eligibility.gaps);
+    return eligibility.eligible;
   });
+  if (eligibilityGaps.length)
+    throw new Error(
+      `Terena presidential public-law eligibility is incomplete: ${[...new Set(eligibilityGaps)].join("; ")}`
+    );
   const partyCandidate = candidates.find(
     (candidate) => candidate.party && candidate.party !== "independent"
   );
@@ -195,7 +265,12 @@ export async function processTerenaPresidentialTransition(
     if (!tally || tally.countingMethod !== "pr_stv")
       throw new Error("Terena certification requires native cast ranked ballots");
     validateRankedBallots(tally.rankedBallots, tally.totalVotes);
-    const candidates = await eligibleField(tx, election, tally);
+    const candidates = await eligibleField(
+      tx,
+      election,
+      tally,
+      terenaCivilDateAtTurn(turn, state.startingYear, clock)
+    );
     let certifiedCount = 0;
     if (!mandate.certification) {
       if (tally.finalized)
