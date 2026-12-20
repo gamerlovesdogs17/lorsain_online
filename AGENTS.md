@@ -21,6 +21,18 @@ Treat every change as production-bound.
   repository layer.
 - No em dashes or en dashes in player-facing copy, in any language.
 
+## Player-facing writing, immersion and imagery
+
+These rules apply to every player-facing surface: interface copy, tooltips, notifications, news templates, error messages, onboarding, contest pages and NPC dialogue.
+
+- Write simple, natural, specific English. Vary sentence structure and put accuracy above decoration.
+- Do not use manufactured three-part rhetorical lists, "not only X, but also Y" constructions, forced contrasts, artificial symmetry, rhetorical questions, slogans, generic introductions or conclusions, corporate or campaign-consultant language, cliches, forced metaphors or melodrama.
+- Avoid generic AI-associated wording such as "navigate", "landscape", "complex", "crucial", "pivotal", "multifaceted", "underscore", "testament", "delicate balance", "turning point" and "defining moment". Give NPCs distinct, believable voices.
+- Present Terena as an established country. Do not show developer terminology such as "fictional", "canonical", "native simulation", "2028 scenario", "opening calibration" or internal identifiers such as CO-prefixed constituency ids in ordinary player interfaces. Resolve identifiers to names. Keep legal notices and developer documentation separate.
+- Show monetary amounts with `Ŧ` through `src/lib/currency/lorsainCurrency.ts`. Do not repeatedly advertise the currency name or symbol; keep currency detail on economic and financial screens.
+- The homepage LATEST ticker must read persisted news, bills, leadership records or elections and link to them. Never use static promotional headlines.
+- No AI-generated imagery anywhere in the repository. Use public-domain, appropriately licensed, existing approved portraits or original deterministic graphics such as hand-authored SVG maps and charts. Do not use recognisable real-world political imagery that conflicts with Terena's identity. Preserve attribution and licensing records for sourced assets.
+
 ## Producer market vs. legacy clearing
 
 Whenever `gameConfig.marketSystemMode === "plants"` and `turn >= gameConfig.producerMarketLiveFromTurn` (`fundedProducerTurn === true` in `src/lib/turn/corporation/index.ts`), all non-media production and goods allocation run exclusively on the **funded producer market**:

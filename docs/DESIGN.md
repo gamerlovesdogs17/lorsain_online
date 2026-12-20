@@ -23,11 +23,13 @@ and the extracted values in
 [Stage 2.3 record](rebase/STAGE_2_IDENTITY_OVERHAUL.md).
 
 - **Dark by default.** Stored theme `default` is the PPUSA-style dark navy
-  appearance: navbar `#121a33`, slate page canvas `#343a48`, navy header bands
-  `#12284b`-`#1d58a5`, card `#212529`, input `#232a36`, border `#4a4f5b`, text
-  `#dee2e6`, muted `#b0b5bd`, link `#6ea8fe`, blue accent `#143c6e`/`#1d58a5`,
-  active tab `#475569`, success `#18634B`, danger `#a91e2c`, warning `#F0B400`,
-  info `#6edff6` and money `#24bf7e`.
+  appearance: navbar `#121a33`, slate page canvas `#343a48`, card `#212529`,
+  input `#232a36`, border `#4a4f5b`, text `#dee2e6`, muted `#b0b5bd`, link
+  `#6ea8fe`, blue accent `#143c6e`/`#1d58a5`, active tab `#475569`, success
+  `#18634B`, danger `#a91e2c`, warning `#F0B400`, info `#6edff6` and money
+  `#24bf7e`. Page headings are compact functional titles with a bottom rule,
+  not full-width blue gradient banners; prominent banners belong to the
+  homepage and other pages that genuinely need one.
 - **Light is a complete alternative.** Stored theme `light` uses page
   `#bdc8de`, white cards `#ffffff`, input `#f8fafc`, navbar `#15234d`, text
   `#212529`, muted `#465266`, border `#dee2e6`, link `#0a4a9a` and accent
@@ -54,19 +56,28 @@ and the extracted values in
   screens. Footer is navy with four compact link columns.
 - **Components.** Cards use 8px radius and 1px slate borders; buttons, tabs,
   inputs and nav pills use rounded 16px-18px blue pills; active tabs use slate
-  `#475569`. Tables are dense with bold headers and subtle row rules.
-  Political pages use a blue institutional header band with a compact title,
-  summary and action pills; section pills sit above content as sub-navigation.
-- **Homepage and auth.** Homepage uses a dusk Terena hero image with a centred
-  brand mark, fictional world heading, two compact entry pills, a red `LATEST`
-  ticker, a large blue uppercase campaign band with white sub-heading and rule,
-  and three blue/white/blue placard columns over live world facts. Login and
-  registration use a centred card over the hero image: dark card in dark mode,
-  white card in light mode, with the shared navbar and navy footer.
+  `#475569`. Tables are dense with bold headers and subtle row rules. Page
+  headers use the compact `.lr-header` rule with a title, short lede and
+  controls; do not wrap every page in a matching banner. Section pills sit
+  above political content as sub-navigation.
+- **Homepage and auth.** Homepage uses the original deterministic hemicycle
+  vector graphic (`public/brand/lorsain-hemicycle.svg`) with a centred brand
+  mark, two compact entry pills, a red `LATEST` ticker fed by persisted news,
+  bills, leadership records and elections, a blue uppercase campaign band and
+  three blue/white/blue placard columns over live world facts. Login and
+  registration use a centred card over the same original graphic: dark card in
+  dark mode, white card in light mode, with the shared navbar and one shared
+  navy footer rendered only by `ShellOverlaysFull`.
 - **Maps and charts.** Atlas and homepage maps use the dark map canvas with
   blue choropleth scales, teal economy scales and white labels with dark halos.
-  Canonical party colours still encode political control; historical layers
-  (2026 election, 2028 economy) keep their dated provenance labels.
+  Party colours encode political control; historical layers keep dated
+  provenance labels. Hemicycles use tightly packed radial columns in
+  ideological order, clean party boundaries, linked highlight and dimming
+  between chamber and seat list, and no browser-native `<title>` tooltips.
+- **Imagery.** No AI-generated images. Use public-domain, appropriately
+  licensed or approved portraits and original deterministic graphics only.
+  Preserve attribution and licences, and avoid recognisable real-world
+  political imagery for Terena.
 
 ## Hard rules for player screens
 
@@ -86,7 +97,16 @@ and the extracted values in
    hierarchy; admin, Assembly tables and Settings stay dense and scannable.
 5. **Every interactive surface handles loading, empty, unavailable, disabled,
    and error states.** Unavailable data is never rendered as zero; `Ŧ` values
-   use `src/lib/currency/lorsainCurrency.ts`.
+   use `src/lib/currency/lorsainCurrency.ts` and currency names are not repeated
+   on unrelated screens.
+6. **Player-facing writing stays plain and in-world.** Use simple, natural,
+   specific English; no em dashes, rhetorical triads, forced contrasts,
+   slogans or generic AI wording. Present Terena as an established country,
+   resolve internal ids to names, and keep developer terms out of ordinary
+   interfaces. Give NPCs distinct voices.
+7. **Single owners.** The shared footer renders only from `ShellOverlaysFull`.
+   Page headings stay compact and functional, with no decorative subtitle
+   repeated by template.
 
 ## Inherited token reference
 

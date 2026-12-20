@@ -150,6 +150,17 @@ Files under `src/lib` that implement a game mechanic open with a short JSDoc blo
  */
 ```
 
+## Player-facing writing and presentation
+
+- Use simple, natural, specific English in all player-facing text. No em dashes or en dashes. Avoid manufactured three-part lists, "not only X, but also Y", forced contrasts, slogans, cliches, campaign language and generic AI wording ("navigate", "landscape", "crucial", "pivotal", "underscore", "testament", "turning point", "defining moment"). Give NPCs distinct voices.
+- Keep players inside the world. Present Terena as an established country and resolve stored ids to names. Do not expose "fictional", "canonical", "native simulation", "2028 scenario", "opening calibration" or similar development wording in ordinary interfaces. Legal notices stay separate.
+- Display money with `Ŧ` via `src/lib/currency/lorsainCurrency.ts`; do not repeat the currency name on unrelated screens.
+- Keep page headers compact and functional. Use prominent banners only where they help the page. Do not add decorative subtitles.
+- Keep one shared footer owner (`ShellOverlaysFull`). The footer carries required attribution unobtrusively and no duplicate Republic or currency line.
+- No AI-generated imagery anywhere. Use public-domain, appropriately licensed or original deterministic graphics (hand-authored SVG, CSS, charts and maps). Preserve attribution and licence records, and do not use recognisable real-world political imagery for Terena.
+- The homepage LATEST ticker reads real persisted news, bills, leadership records and elections with links. Do not substitute static promotional copy.
+- Hemicycle diagrams use tightly packed radial columns in ideological order with clean party boundaries, no SVG `<title>` tooltips, and linked highlight/dim hover between the chamber and seat list.
+
 ## UI strings and translations
 
 The UI chrome (navigation, settings, tutorial) is localized with next-intl. Game-generated content (news, mail, notifications, legislation) stays English. The locale comes from the `ahd-locale` cookie, not the URL; players pick a language under Settings > Appearance.
