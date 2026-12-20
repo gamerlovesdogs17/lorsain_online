@@ -1,41 +1,24 @@
-import { AdSlot } from "@/components/AdSlot";
-import { AskDrawer } from "@/components/askDrawer/AskDrawer";
-import { BugReportFab } from "@/components/BugReportFab";
 import {
   DeferredNominationChoicePrompt,
   DeferredSeasonRecapGate,
   DeferredSingleplayerGuide,
   DeferredStatAllocationGate,
   DeferredTurnProgressToast,
-  DeferredTutorialCoachMount,
   DeferredWealthTierRepickGate,
 } from "@/components/DeferredShellOverlays";
-import { CharacterSwitchBanner } from "@/components/CharacterSwitchBanner";
-import { LiveRefreshBanner } from "@/components/LiveRefreshBanner";
-import { SiteFooter } from "@/components/SiteFooter";
-import { StatusBar } from "@/components/StatusBar";
-import { VpnGateBanner } from "@/components/VpnGateBanner";
+import { LorsainFooter } from "@/components/lorsain/LorsainFooter";
 import type { ShellFlags } from "./ShellOverlays";
 
 /**
- * Everything the full shell adds over the light one. This module is imported
- * with `import()` only when the shell is not light, so its components and their
- * dependencies stay out of the anonymous landing and sign-in bundles.
+ * Full-shell overlays after the Lorsain redesign. Player-facing ads, the
+ * inherited status dock and floating support widgets are deliberately absent.
  */
 
-/** Sits where the navbar ends, before the banners. */
-export function TopLead({ isWikiSubdomain, singleplayer, displayMode }: ShellFlags) {
-  return (
-    <>
-      {!isWikiSubdomain && <BugReportFab displayMode={displayMode} />}
-      {/* Experimental opt-in (Settings). Singleplayer has no Ask service. */}
-      {!isWikiSubdomain && !singleplayer && <AskDrawer />}
-      {!isWikiSubdomain && <VpnGateBanner />}
-    </>
-  );
+export function TopLead(_flags: ShellFlags) {
+  return null;
 }
 
-/** Sits after the banners. */
+/** Sits after the banners. Character gates stay because they protect native flows. */
 export function TopGates() {
   return (
     <>
@@ -48,26 +31,12 @@ export function TopGates() {
 }
 
 /** Sits after `<main>`. */
-export function Bottom({
-  isWikiSubdomain,
-  singleplayer,
-  isNativeApp,
-  displayMode,
-  nativeStatusDock,
-  isClientShell,
-}: ShellFlags) {
+export function Bottom({ isWikiSubdomain, singleplayer }: ShellFlags) {
   return (
     <>
-      {!isWikiSubdomain && !isNativeApp && <AdSlot />}
-      {!isWikiSubdomain && <SiteFooter displayMode={displayMode} />}
-      {!isWikiSubdomain && !nativeStatusDock && (
-        <StatusBar showOnlineStatus={!isClientShell} turnStatusLink={!singleplayer} />
-      )}
+      {!isWikiSubdomain && <LorsainFooter />}
       {!isWikiSubdomain && singleplayer && <DeferredTurnProgressToast />}
       {!isWikiSubdomain && singleplayer && <DeferredSingleplayerGuide />}
-      {!isWikiSubdomain && <DeferredTutorialCoachMount />}
-      {!isWikiSubdomain && <LiveRefreshBanner />}
-      {!isWikiSubdomain && <CharacterSwitchBanner />}
     </>
   );
 }

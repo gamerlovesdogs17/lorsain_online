@@ -1,398 +1,78 @@
-import { sitePageTitle } from "@/lib/siteBrand";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { publicPageMetadata } from "@/lib/siteMetadata";
+import { sitePageTitle } from "@/lib/siteBrand";
 
-export const metadata: Metadata = publicPageMetadata({
-  title: sitePageTitle("Privacy policy"),
+export const metadata: Metadata = {
+  title: sitePageTitle("Privacy notice"),
   description:
-    "Privacy Policy for A House Divided: how we collect, use, store, and protect account and gameplay data.",
-  pathname: "/privacy",
-});
+    "Privacy notice for Lorsain, a private political simulation: what account and gameplay data is collected, why, and how to request access or deletion.",
+};
 
-const EFFECTIVE_DATE = "October 14, 2026";
-
-export default function PrivacyPolicyPage() {
+export default function PrivacyPage() {
   return (
-    <div className="min-h-screen bg-background pb-16">
-      <div className="mx-auto max-w-4xl px-4 sm:px-6 py-10">
-        <div className="mb-8">
-          <h1 className="text-display font-bold tracking-tight">Privacy policy</h1>
-          <p className="mt-2 text-body text-muted">Effective date: {EFFECTIVE_DATE}</p>
-        </div>
+    <div className="lr-page">
+      <div className="lr-container max-w-4xl py-8 md:py-12">
+        <header className="lr-banner lr-banner-pad">
+          <p className="lr-eyebrow">Private-project notice · Last updated December 2026</p>
+          <h1 className="mt-2 font-[family-name:var(--font-fraunces)] text-[2.3rem] font-semibold leading-tight text-[#f4f7fb] md:text-[3rem]">
+            Privacy notice
+          </h1>
+          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#c5d0e0]">
+            This notice explains what data Lorsain collects, why it is needed, who can see it and
+            how to ask for a copy or deletion. It replaces the inherited commercial policy that
+            described services this project no longer operates.
+          </p>
+        </header>
 
-        <div className="rounded-xl border border-card-border bg-card p-6 sm:p-8 space-y-8">
-          <section>
-            <h2 className="text-heading font-bold mb-3">1. Introduction</h2>
-            <p className="text-body text-muted leading-relaxed">
-              This Privacy Policy describes how A House Divided (&ldquo;we&rdquo;, &ldquo;us&rdquo;,
-              or &ldquo;our&rdquo;) collects, uses, and handles your information when you use our
-              website and game at{" "}
-              <a href="https://ahousedividedgame.com" className="text-primary hover:underline">
-                ahousedividedgame.com
-              </a>
-              . By using the service, you agree to the collection and use of information as
-              described in this policy.
-            </p>
-          </section>
-
-          <section>
-            <h2 className="text-heading font-bold mb-3">2. Information We Collect</h2>
-            <div className="space-y-4 text-body text-muted leading-relaxed">
-              <div>
-                <p className="font-semibold text-foreground mb-1">Account data</p>
-                <p>
-                  When you register, we collect your email address, username, and a hashed password.
-                  Plain-text passwords are never stored.
-                </p>
-              </div>
-              <div>
-                <p className="font-semibold text-foreground mb-1">OAuth sign-in data</p>
-                <p>
-                  If you sign in using Google or Discord, we receive your email address and display
-                  name from that provider. We do not receive your password for those services.
-                </p>
-              </div>
-              <div>
-                <p className="font-semibold text-foreground mb-1">Gameplay data</p>
-                <p>
-                  We store your in-game character name, party affiliation, policy positions, in-game
-                  actions, election history, and other gameplay activity as part of operating the
-                  simulation.
-                </p>
-              </div>
-              <div>
-                <p className="font-semibold text-foreground mb-1">Browser fingerprint</p>
-                <p>
-                  To enforce our one-account-per-person rule, we collect a hashed browser
-                  fingerprint on registration and login. This fingerprint is derived from
-                  characteristics including your browser&apos;s canvas rendering, WebGL renderer,
-                  user agent string, screen resolution, timezone, and hardware concurrency. The
-                  resulting hash is stored server-side and is used solely for multi-account
-                  detection. It is never sold or shared with third parties.
-                </p>
-              </div>
-              <div>
-                <p className="font-semibold text-foreground mb-1">IP address and VPN check</p>
-                <p>
-                  We store the IP addresses you sign in and play from, and use them to detect
-                  multi-account abuse. We also check whether a connection comes from a VPN by
-                  comparing your IP address against public lists kept on our own servers. Your IP
-                  address is not sent to any outside service for this check. Players on a VPN can
-                  view their account but cannot take game actions unless staff have allowed it.
-                </p>
-              </div>
-              <div>
-                <p className="font-semibold text-foreground mb-1">Usage and performance data</p>
-                <p>
-                  We record first-party page views on our own servers (path, timestamp, and an
-                  anonymous browser cookie id) for aggregate traffic dashboards visible to
-                  administrators only; these records expire automatically after a limited retention
-                  period.
-                </p>
-              </div>
-              <div>
-                <p className="font-semibold text-foreground mb-1">Product analytics</p>
-                <p>
-                  If you accept optional analytics, PostHog records visits to broad game areas and
-                  selected milestones such as account and character creation. We use an account ID
-                  without your name or email to understand onboarding and feature use. PostHog is
-                  disabled in singleplayer.
-                </p>
-                <p className="mt-2">
-                  If you have not accepted optional analytics, PostHog counts anonymous page views
-                  only: the page address, the site that referred you, any campaign tags in the link,
-                  and coarse browser details such as browser and screen size. This sets no cookies,
-                  uses no browser storage, does not identify you and records no sessions. After you
-                  accept, tracking starts on your next page load.
-                </p>
-                <p className="mt-2">
-                  Separately, and whether or not you accept optional analytics, our servers send
-                  PostHog aggregate counts of sign-up steps, such as reaching the sign-up page,
-                  creating an account or creating a character, broken down only by sign-in method,
-                  device type and similar broad categories. These counts carry no account ID, name,
-                  email, IP address or device identifier, and cannot be linked back to you.
-                </p>
-              </div>
-              <div>
-                <p className="font-semibold text-foreground mb-1">Optional session replay</p>
-                <p>
-                  If you accept optional analytics, we may record a sample of your interactions with
-                  the game to diagnose confusing flows and technical failures. Form values are
-                  hidden, network request and response bodies are not captured, and sensitive
-                  screens such as account, messages, banking, and corporations are excluded from
-                  recording. Accounts are identified only by an internal opaque identifier.
-                </p>
-              </div>
-              <div>
-                <p className="font-semibold text-foreground mb-1">Error data</p>
-                <p>
-                  Sentry collects error reports when something goes wrong, including browser
-                  information and stack traces. This helps us identify and fix bugs.
-                </p>
-              </div>
-            </div>
-          </section>
-
-          <section id="cookies">
-            <h2 className="text-heading font-bold mb-3">3. Cookies</h2>
-            <div className="space-y-3 text-body text-muted leading-relaxed">
-              <div>
-                <p className="font-semibold text-foreground mb-1">Authentication cookie</p>
-                <p>
-                  We set an HTTP-only JWT cookie when you log in. This cookie is required for
-                  authentication and cannot be read by client-side scripts. It expires after a
-                  period of inactivity.
-                </p>
-              </div>
-              <div>
-                <p className="font-semibold text-foreground mb-1">Anonymous traffic cookie</p>
-                <p>
-                  We may set an HTTP-only cookie named{" "}
-                  <code className="rounded bg-card-elevated px-1 py-0.5 font-mono text-body-sm">
-                    __ahd_track
-                  </code>{" "}
-                  with a random identifier. It is used for duplicate-account signals and aggregate
-                  first-party traffic statistics. It is not readable by client-side scripts.
-                </p>
-              </div>
-              <div>
-                <p className="font-semibold text-foreground mb-1">Sign-up source cookie</p>
-                <p>
-                  If you arrive from another website or a tagged link, we may set an HTTP-only
-                  cookie named{" "}
-                  <code className="rounded bg-card-elevated px-1 py-0.5 font-mono text-body-sm">
-                    __ahd_src
-                  </code>{" "}
-                  for up to 30 days. It holds only the referring site&apos;s domain (for example
-                  reddit.com), any campaign tags in the link, and the date. If you create an
-                  account, that summary is saved with it so we can see which channels bring new
-                  players. A short-lived{" "}
-                  <code className="rounded bg-card-elevated px-1 py-0.5 font-mono text-body-sm">
-                    ahd-new-account
-                  </code>{" "}
-                  cookie naming your sign-in provider is also set for 15 minutes after a new Google,
-                  Discord or Apple sign-up.
-                </p>
-              </div>
-              <div>
-                <p className="font-semibold text-foreground mb-1">Optional product analytics</p>
-                <p>
-                  After you accept optional analytics, PostHog may use browser storage to recognize
-                  visits and connect your game actions across sessions. You can withdraw that choice
-                  through Privacy &amp; cookie settings. PostHog stops collecting new events when
-                  you withdraw consent.
-                </p>
-              </div>
-              <div>
-                <p className="font-semibold text-foreground mb-1">Consent preferences</p>
-                <p>
-                  You can review or change your analytics choice at any time from the footer&apos;s{" "}
-                  <span className="font-semibold text-foreground">
-                    Privacy &amp; cookie settings
-                  </span>{" "}
-                  link.
-                </p>
-              </div>
-              <div>
-                <p className="font-semibold text-foreground mb-1">Display preference cookie</p>
-                <p>
-                  We store your UI layout preference in a cookie named{" "}
-                  <code className="rounded bg-card-elevated px-1 py-0.5 font-mono text-body-sm">
-                    ahd-display-mode
-                  </code>
-                  . This contains no personal data.
-                </p>
-              </div>
-            </div>
-          </section>
-
-          <section>
-            <h2 className="text-heading font-bold mb-3">4. How We Use Your Data</h2>
-            <ul className="list-disc pl-5 space-y-1 text-body text-muted leading-relaxed">
-              <li>To create and operate your account and in-game character</li>
-              <li>To run and simulate the game world</li>
-              <li>
-                To detect and prevent multi-account abuse using browser fingerprinting, IP addresses
-                and VPN checks
-              </li>
-              <li>To display player-run banner advertisements</li>
-              <li>To monitor site performance and diagnose errors</li>
+        <div className="mt-5 space-y-5">
+          <section className="lr-card lr-card-pad">
+            <h2 className="lr-section-title !text-[1.25rem]">What we collect</h2>
+            <ul className="mt-3 list-inside list-disc space-y-2 text-sm leading-relaxed text-[var(--muted)]">
+              <li><strong className="text-[var(--foreground)]">Account data:</strong> email address, username, a securely hashed password, account creation date and session security records such as IP address and user agent used to protect sessions and prevent abuse.</li>
+              <li><strong className="text-[var(--foreground)]">Gameplay data:</strong> your character, party membership, offices, actions, finances, policies, commitments and in-game messages or news posts you create.</li>
+              <li><strong className="text-[var(--foreground)]">Operational logs:</strong> limited technical logs used to keep the service secure, diagnose errors and prevent abuse. This project uses no advertising networks or third-party analytics trackers.</li>
             </ul>
           </section>
 
-          <section>
-            <h2 className="text-heading font-bold mb-3">5. Third-Party Services</h2>
-            <p className="text-body text-muted leading-relaxed mb-4">
-              We use the following third-party services. Each has its own privacy policy.
+          <section className="lr-card lr-card-pad">
+            <h2 className="lr-section-title !text-[1.25rem]">How it is used</h2>
+            <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">
+              Account data is used only to authenticate you, secure your account, enforce the rules
+              and operate the simulation. Public profile fields such as your character name, party
+              and offices are visible to other players as part of gameplay. Your email address is
+              not shown publicly.
             </p>
-            <div className="overflow-x-auto">
-              <table className="w-full text-body border-collapse">
-                <thead>
-                  <tr className="border-b border-card-border">
-                    <th className="py-2 pr-4 text-left font-semibold text-foreground">Service</th>
-                    <th className="py-2 pr-4 text-left font-semibold text-foreground">Purpose</th>
-                    <th className="py-2 text-left font-semibold text-foreground">Privacy policy</th>
-                  </tr>
-                </thead>
-                <tbody className="text-muted divide-y divide-card-border/40">
-                  {[
-                    {
-                      name: "Sentry",
-                      purpose: "Error tracking",
-                      url: "https://sentry.io/privacy/",
-                      label: "sentry.io/privacy",
-                    },
-                    {
-                      name: "Discord OAuth",
-                      purpose: "Optional sign-in",
-                      url: "https://discord.com/privacy",
-                      label: "discord.com/privacy",
-                    },
-                    {
-                      name: "PostHog",
-                      purpose: "Optional product analytics",
-                      url: "https://posthog.com/privacy",
-                      label: "posthog.com/privacy",
-                    },
-                    {
-                      name: "Google reCAPTCHA",
-                      purpose: "Bot/abuse protection on forms",
-                      url: "https://policies.google.com/privacy",
-                      label: "policies.google.com/privacy",
-                    },
-                    {
-                      name: "Google OAuth",
-                      purpose: "Optional sign-in",
-                      url: "https://policies.google.com/privacy",
-                      label: "policies.google.com/privacy",
-                    },
-                  ].map(({ name, purpose, url, label }) => (
-                    <tr key={name}>
-                      <td className="py-2 pr-4">{name}</td>
-                      <td className="py-2 pr-4">{purpose}</td>
-                      <td className="py-2">
-                        <a
-                          href={url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-primary hover:underline"
-                        >
-                          {label}
-                        </a>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </section>
-
-          <section>
-            <h2 className="text-heading font-bold mb-3">6. Data Retention</h2>
-            <p className="text-body text-muted leading-relaxed">
-              Account and gameplay data is retained for as long as your account is active. You may
-              delete your account at any time from the{" "}
-              <Link href="/settings" className="text-primary hover:underline">
-                Settings page
-              </Link>
-              , which removes your account and associated character data from our systems.
+            <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">
+              We do not sell personal data. We do not share it with advertisers, social networks or
+              external sign-in providers. Data is processed on servers used to run this private
+              project.
             </p>
           </section>
 
-          <section>
-            <h2 className="text-heading font-bold mb-3">7. Children&apos;s Privacy</h2>
-            <p className="text-body text-muted leading-relaxed">
-              A House Divided is not directed at children under the age of 13. We do not knowingly
-              collect personal information from anyone under 13. If you believe a person under 13
-              has provided us with personal information, please contact us via Discord and we will
-              delete the data.
+          <section className="lr-card lr-card-pad">
+            <h2 className="lr-section-title !text-[1.25rem]">Retention and security</h2>
+            <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">
+              Account and gameplay records are kept while your account exists and as needed to
+              maintain the simulation and investigate abuse. Passwords are stored only as salted
+              hashes. Sessions use signed, protected cookies. Registration includes age and terms
+              confirmation and may include abuse-protection challenges.
             </p>
           </section>
 
-          <section>
-            <h2 className="text-heading font-bold mb-3">8. Your Rights</h2>
-            <div className="space-y-3 text-body text-muted leading-relaxed">
-              <p>
-                You may delete your account and associated data at any time via the{" "}
-                <Link href="/settings" className="text-primary hover:underline">
-                  Settings page
-                </Link>
-                . To change your analytics consent, use the{" "}
-                <span className="font-semibold text-foreground">Privacy &amp; cookie settings</span>{" "}
-                link in the site footer. For other data access or deletion requests, contact us on
-                our{" "}
-                <a
-                  href="https://discord.gg/DmF8zJJuqN"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-primary hover:underline"
-                >
-                  Discord server
-                </a>
-                .
-              </p>
-              <p>
-                <span className="font-semibold text-foreground">
-                  European Economic Area, United Kingdom, and Switzerland (GDPR / UK GDPR).
-                </span>{" "}
-                If you are located in these regions, you have the right to access, correct, export,
-                restrict the processing of, and delete your personal data, and to withdraw consent
-                at any time (via the Privacy &amp; cookie settings link). Where we rely on consent —
-                for example, for optional analytics — we ask for it before the relevant cookies are
-                set. You also have the right to lodge a complaint with your local supervisory
-                authority.
-              </p>
-              <p>
-                <span className="font-semibold text-foreground">
-                  California residents (CCPA / CPRA).
-                </span>{" "}
-                You have the right to know what personal information we collect (described in
-                section 2), to request its deletion, and to opt out of the &ldquo;sale&rdquo; or
-                &ldquo;sharing&rdquo; of personal information as those terms are defined by
-                California law. We do not sell personal information for money, and you can withdraw
-                analytics consent at any time via the Privacy &amp; cookie settings link. We do not
-                discriminate against users who exercise these rights.
-              </p>
-            </div>
-          </section>
-
-          <section>
-            <h2 className="text-heading font-bold mb-3">9. Contact</h2>
-            <p className="text-body text-muted leading-relaxed">
-              For privacy-related questions, email us at{" "}
-              <a href="mailto:admin@ahousedividedgame.com" className="text-primary hover:underline">
-                admin@ahousedividedgame.com
-              </a>{" "}
-              or reach us on our{" "}
-              <a
-                href="https://discord.gg/DmF8zJJuqN"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-primary hover:underline"
-              >
-                Discord server
-              </a>
-              .
+          <section className="lr-card lr-card-pad">
+            <h2 className="lr-section-title !text-[1.25rem]">Your choices</h2>
+            <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">
+              You may ask for a copy of your account data or deletion of your account and personal
+              data. You may also ask for correction of inaccurate account information. Use the{" "}
+              <Link href="/contact" className="lr-link">contact page</Link> and include your
+              username. Privacy and account-security requests are prioritised.
             </p>
-          </section>
-
-          <section>
-            <h2 className="text-heading font-bold mb-3">10. Changes to This Policy</h2>
-            <p className="text-body text-muted leading-relaxed">
-              We may update this Privacy Policy from time to time. The effective date at the top of
-              this page will be updated to reflect any changes. Continued use of the service after
-              changes are posted constitutes your acceptance of the updated policy.
+            <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">
+              If you are below the age required to use online services in your jurisdiction, do not
+              register. See the <Link href="/terms" className="lr-link">terms of use</Link>.
             </p>
           </section>
         </div>
-
-        <p className="mt-6 text-center text-body-sm text-muted">
-          See also:{" "}
-          <Link href="/terms" className="text-primary hover:underline">
-            Terms of service
-          </Link>
-        </p>
       </div>
     </div>
   );

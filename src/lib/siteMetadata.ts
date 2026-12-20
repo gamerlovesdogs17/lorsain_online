@@ -92,14 +92,8 @@ export { SITE_BRAND, SITE_SUBTITLE } from "./siteBrand";
  * Default unfurl / search snippet (no em dash), with the playable countries
  * filled in from the live registry. Never hardcode the list here: see `lib/marketing/marketedWorld`.
  */
-export function buildSiteDescription(world: MarketedWorld): string {
-  const simulated = [...world.playable, ...world.simulatedNpp];
-  const backgroundCount = world.presentCountryCount - simulated.length;
-  const worldDescription =
-    backgroundCount > 0
-      ? `${formatNationList(simulated)}, plus ${backgroundCount} other countries`
-      : formatNationList(simulated);
-  return `Real-time multiplayer political and economic simulation set in ${worldDescription}. Run for office, pass laws, manage corporations, and trade on an hourly game clock.`;
+export function buildSiteDescription(_world?: MarketedWorld): string {
+  return "Lorsain is a persistent political simulation set in the Republic of Terena. Contest Assembly seats, lead parties, and govern a living republic.";
 }
 
 /**

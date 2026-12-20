@@ -36,7 +36,7 @@ function BannedContent() {
           <div className="space-y-2">
             <h1 className="text-display font-bold text-error">Account banned</h1>
             <p className="text-body text-muted">
-              Your account has been banned from A House Divided.
+              Your account has been banned from Lorsain.
             </p>
           </div>
 
@@ -49,8 +49,7 @@ function BannedContent() {
           {/* Contact info */}
           <div className="pt-2">
             <p className="text-body-sm text-muted/70">
-              If you believe this was a mistake, please contact an administrator through Discord or
-              GitHub.
+              If you believe this was a mistake, contact admin@lorsain.online.
             </p>
           </div>
         </div>

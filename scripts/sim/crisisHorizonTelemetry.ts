@@ -1,7 +1,7 @@
 import type { Db } from "mongodb";
 import type { LivingConflictState } from "@/lib/livingConflict/types";
 import type { CampaignConsequences } from "@/lib/db/types/livingConflictCampaign";
-import { buildDecisionHistory } from "@/lib/crises/decisionHistory";
+import { buildDecisionHistory } from "./decisionHistory";
 import type { CrisisDecisionNode } from "@/lib/db/types/crisis";
 
 /** The seven families in the 1991 to 2027 program (#2158). */

@@ -1,9 +1,14 @@
-import { redirect } from "next/navigation";
+import type { Metadata } from "next";
+import { sitePageTitle } from "@/lib/siteBrand";
+import { DashboardClient } from "./DashboardClient";
 
-/**
- * Dashboard redirect — sends users to /profile until a real dashboard is built.
- * Many links and error boundaries reference /dashboard; this prevents 404s.
- */
+export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: sitePageTitle("National dashboard"),
+  description: "National developments, institutions, leadership, economy and player opportunities in the Republic of Terena.",
+};
+
 export default function DashboardPage() {
-  redirect("/profile");
+  return <DashboardClient />;
 }

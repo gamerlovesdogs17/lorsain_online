@@ -1,251 +1,93 @@
-import { sitePageTitle } from "@/lib/siteBrand";
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
-import { publicPageMetadata } from "@/lib/siteMetadata";
-import { formatNationList } from "@/lib/marketing/marketedWorld";
-import { getMarketedWorldSafe } from "@/lib/marketing/marketedWorldServer";
+import { sitePageTitle } from "@/lib/siteBrand";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const world = await getMarketedWorldSafe();
-  return publicPageMetadata({
-    title: sitePageTitle("About"),
-    description: `Learn about A House Divided, a real-time multiplayer political and economic simulation set in ${formatNationList(world.playable)}: elections, legislation, parties, corporations, and markets on an hourly clock with no seasonal resets.`,
-    pathname: "/about",
-  });
-}
+export const metadata: Metadata = {
+  title: sitePageTitle("About"),
+  description:
+    "Lorsain is a private, browser-based political simulation set in the fictional Republic of Terena. Create a politician, join an Assembly party, contest elections and shape the Republic.",
+};
 
-export default async function AboutPage() {
-  const world = await getMarketedWorldSafe();
+export default function AboutPage() {
   return (
-    <div className="min-h-screen bg-background pb-16">
-      <div className="mx-auto max-w-4xl px-4 sm:px-6 py-10">
-        <div className="mb-8">
-          <h1 className="text-display font-bold tracking-tight">About A House Divided</h1>
-          <p className="mt-2 text-body text-muted">
-            A real-time multiplayer political and economic simulation
+    <div className="lr-page">
+      <div className="lr-container max-w-4xl py-8 md:py-12">
+        <header className="lr-banner lr-banner-pad">
+          <p className="lr-eyebrow">About the project</p>
+          <h1 className="mt-2 font-[family-name:var(--font-fraunces)] text-[2.3rem] font-semibold leading-tight text-[#f4f7fb] md:text-[3rem]">
+            The Republic of Terena awaits
+          </h1>
+          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#c5d0e0]">
+            Lorsain is an independent, private-project political simulation. Its world, geography,
+            institutions and currency are fictional. It is not affiliated with any real government,
+            political party or organisation.
           </p>
-        </div>
+        </header>
 
-        <div className="rounded-xl border border-card-border bg-card p-6 sm:p-8 space-y-8">
-          <section>
-            <h2 className="text-heading font-bold mb-3">What is A House Divided?</h2>
-            <p className="text-body text-muted leading-relaxed">
-              A House Divided is a browser-based political and economic simulation game where
-              players create politicians, run for elected office, propose and vote on legislation,
-              manage campaign strategies, and shape the political landscape of simulated countries.
-              The game runs continuously in real time: one real hour equals one game week, so the
-              world keeps moving whether you&apos;re logged in or not.
+        <div className="mt-5 grid gap-5 md:grid-cols-2">
+          <section className="lr-card lr-card-pad">
+            <p className="lr-eyebrow">The simulation</p>
+            <h2 className="lr-section-title mt-1 !text-[1.35rem]">A living republic</h2>
+            <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">
+              Terena is the only active country in Lorsain. It has 21 provinces and 48 Assembly
+              constituencies. One real hour advances the game clock by one week. Players create a
+              citizen, join one of the political parties, campaign, propose and vote on bills and
+              negotiate with non-player politicians.
+            </p>
+            <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">
+              The National Assembly has 420 seats elected by single transferable vote. The
+              President is head of state and head of government under a dual-mandate constitution.
+              The economy, public finances and public administration run continuously, online or
+              offline.
             </p>
           </section>
 
-          <section>
-            <h2 className="text-heading font-bold mb-3">How it works</h2>
-            <div className="space-y-3 text-body text-muted leading-relaxed">
-              <p>
-                Players register an account and create a politician character with a party
-                affiliation, home state, and policy positions. From there, they can run in elections
-                for seats in Congress, state legislatures, governorships, and executive offices like
-                the Presidency.
-              </p>
-              <p>
-                The game simulates a full political ecosystem: parties organize, coalitions form,
-                bills move through legislatures, and demographic groups respond to policy decisions
-                over time. Non-player politicians (NPPs) fill empty seats and vote autonomously
-                based on their ideology, ensuring the simulation stays active even when human
-                players are offline.
-              </p>
-              {/*
-                Playable countries come from the live registry, never from a
-                literal. This paragraph still named Japan long after Japan
-                closed to players. See lib/marketing/marketedWorld.
-              */}
-              <p>
-                Countries open to players:{" "}
-                {world.playable.map((nation, i) => (
-                  <span key={nation.id}>
-                    {i > 0 && (i === world.playable.length - 1 ? ", and " : ", ")}
-                    <Link
-                      href={`/country/${nation.id.toLowerCase()}`}
-                      className="text-primary hover:underline"
-                    >
-                      {nation.name}
-                    </Link>
-                  </span>
-                ))}
-                . The world tracks {world.presentCountryCount} countries in total, including
-                background nations.
-              </p>
+          <section className="lr-card lr-card-pad">
+            <p className="lr-eyebrow">What to do first</p>
+            <h2 className="lr-section-title mt-1 !text-[1.35rem]">Your first steps</h2>
+            <ol className="mt-3 list-inside list-decimal space-y-2 text-sm leading-relaxed text-[var(--muted)]">
+              <li>Create a local account with an email address and password.</li>
+              <li>Create your character and choose a home province and policy positions.</li>
+              <li>Open your citizen dashboard to see actions, influence and commitments.</li>
+              <li>Join a party and meet its leadership at party headquarters.</li>
+              <li>Explore the Assembly, the Constitution and the national atlas.</li>
+            </ol>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <Link href="/register" className="lr-btn lr-btn-primary lr-btn-sm">Create an account</Link>
+              <Link href="/login" className="lr-btn lr-btn-sm">Sign in</Link>
+              <Link href="/constitution" className="lr-btn lr-btn-sm">Read the Constitution</Link>
             </div>
           </section>
 
-          <section>
-            <h2 className="text-heading font-bold mb-3">Who runs it?</h2>
-            <p className="text-body text-muted leading-relaxed">
-              A House Divided is an independent project maintained by a small admin team. The game
-              has no affiliation with any real political party, government, or organization. It is
-              provided purely for entertainment purposes.
+          <section className="lr-card lr-card-pad">
+            <p className="lr-eyebrow">How it is run</p>
+            <h2 className="lr-section-title mt-1 !text-[1.35rem]">A private project</h2>
+            <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">
+              Lorsain is maintained by a small volunteer team as a private, non-commercial project.
+              There are no subscriptions, donations, advertising networks or external sign-in
+              providers. See the <Link href="/privacy" className="lr-link">privacy notice</Link>{" "}
+              for what data is kept and how it is used.
             </p>
-            <a
-              href="https://lakesidegames.net"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-3 inline-flex items-center gap-2 text-body text-muted transition-colors hover:text-foreground"
-            >
-              <Image
-                src="/lakeside-mark.svg"
-                alt="Lakeside Games"
-                width={20}
-                height={20}
-                className="opacity-80"
-              />
-              <span>a Lakeside Games game</span>
-            </a>
+            <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">
+              The simulation engine builds on the open A House Divided codebase. Upstream
+              attribution and licence notices are preserved in the repository.
+            </p>
           </section>
 
-          <section>
-            <h2 className="text-heading font-bold mb-3">Get involved</h2>
-            <div className="space-y-2 text-body text-muted leading-relaxed">
-              <p>
-                The best way to get involved is to{" "}
-                <Link href="/register" className="text-primary hover:underline">
-                  create an account
-                </Link>{" "}
-                and jump in. Our{" "}
-                <Link href="/wiki/getting-started" className="text-primary hover:underline">
-                  new player guide
-                </Link>{" "}
-                walks you through the basics.
-              </p>
-              <p>
-                For community discussion, announcements, and support, join our{" "}
-                <a
-                  href="https://discord.gg/DmF8zJJuqN"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-primary hover:underline"
-                >
-                  Discord server
-                </a>
-                . You can also reach us by email at{" "}
-                <a
-                  href="mailto:admin@ahousedividedgame.com"
-                  className="text-primary hover:underline"
-                >
-                  admin@ahousedividedgame.com
-                </a>
-                .
-              </p>
-            </div>
-          </section>
-
-          <section>
-            <h2 className="text-heading font-bold mb-3">Credits &amp; attributions</h2>
-            <div className="space-y-3 text-body text-muted leading-relaxed">
-              <p>
-                A House Divided is built on open-source software and uses a number of third-party
-                assets. We gratefully acknowledge the following:
-              </p>
-              <ul className="list-disc pl-5 space-y-1">
-                <li>
-                  Country flags are served via{" "}
-                  <a
-                    href="https://flagcdn.com"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-primary hover:underline"
-                  >
-                    flagcdn.com
-                  </a>{" "}
-                  (free for any use).
-                </li>
-                <li>
-                  Select photography is provided by{" "}
-                  <a
-                    href="https://unsplash.com"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-primary hover:underline"
-                  >
-                    Unsplash
-                  </a>{" "}
-                  contributors under the Unsplash License.
-                </li>
-                <li>
-                  Some imagery is sourced from{" "}
-                  <a
-                    href="https://commons.wikimedia.org"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-primary hover:underline"
-                  >
-                    Wikimedia Commons
-                  </a>{" "}
-                  under its respective Creative Commons or public-domain licenses.
-                </li>
-                <li>
-                  Typefaces: Geist and Geist Mono by{" "}
-                  <a
-                    href="https://vercel.com/font"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-primary hover:underline"
-                  >
-                    Vercel
-                  </a>
-                  , distributed under the SIL Open Font License.
-                </li>
-                <li>
-                  Built with Next.js, React, Tailwind CSS, and MongoDB. Self-hosted by Lakeside
-                  Games.
-                </li>
-              </ul>
-              <p>
-                If you believe an asset on this site is used incorrectly, please{" "}
-                <Link href="/contact" className="text-primary hover:underline">
-                  contact us
-                </Link>{" "}
-                and we will correct or remove it promptly.
-              </p>
-            </div>
-          </section>
-
-          <section>
-            <h2 className="text-heading font-bold mb-3">Explore the simulation</h2>
-            <div className="flex flex-wrap gap-3">
-              {[
-                { href: "/country/us/elections", label: "Elections" },
-                { href: "/country/us/politicians", label: "Politicians" },
-                { href: "/country/us/legislature", label: "Congress" },
-                { href: "/country/us/parties", label: "Parties" },
-                { href: "/news", label: "News" },
-                { href: "/wiki", label: "Wiki" },
-              ].map(({ href, label }) => (
-                <Link
-                  key={href}
-                  href={href}
-                  className="rounded-lg border border-card-border bg-card px-4 py-2 text-body font-medium transition-colors hover:border-primary/40 hover:text-primary"
-                >
-                  {label}
-                </Link>
-              ))}
-            </div>
+          <section className="lr-card lr-card-pad">
+            <p className="lr-eyebrow">Support</p>
+            <h2 className="lr-section-title mt-1 !text-[1.35rem]">Help and contact</h2>
+            <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">
+              For account, privacy or bug enquiries, use the{" "}
+              <Link href="/contact" className="lr-link">contact page</Link>. Account and privacy
+              requests are prioritised. There is no public Discord or chat service attached to this
+              project.
+            </p>
+            <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">
+              The terms of use are set out in the <Link href="/terms" className="lr-link">terms of use</Link>.
+            </p>
           </section>
         </div>
-
-        <p className="mt-6 text-center text-body-sm text-muted">
-          <Link href="/privacy" className="text-primary hover:underline">
-            Privacy policy
-          </Link>{" "}
-          &middot;{" "}
-          <Link href="/terms" className="text-primary hover:underline">
-            Terms of service
-          </Link>{" "}
-          &middot;{" "}
-          <Link href="/contact" className="text-primary hover:underline">
-            Contact
-          </Link>
-        </p>
       </div>
     </div>
   );

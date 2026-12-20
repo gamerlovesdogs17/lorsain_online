@@ -259,8 +259,8 @@
       "rewardAdded": "{reward} added to your campaign funds.",
       "claim": "Claim {reward}",
       "finishSteps": "Finish the {total} numbered steps to claim {reward} in campaign funds.",
-      "newTitle": "New to A House Divided?",
-      "newSubtitle": "See personalized suggestions for what to do next →",
+      "newTitle": "New to Lorsain?",
+      "newSubtitle": "See suggestions for what to do next →",
       "newDismissAria": "Dismiss new player banner"
     },
     "statAllocation": {

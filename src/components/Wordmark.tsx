@@ -12,7 +12,7 @@
 import { useEffect, useState } from "react";
 import { flushSync } from "react-dom";
 
-export const WORDMARK = "A House Divided";
+export const WORDMARK = "Lorsain";
 
 /** The empty field shows a blinking cursor this long before the first key. */
 const CURSOR_IDLE_MS = 900;

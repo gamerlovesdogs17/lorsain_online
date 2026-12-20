@@ -4,11 +4,9 @@ export function GET(): Response {
   const expires = new Date(Date.now() + 270 * 24 * 60 * 60 * 1000).toISOString();
 
   const body = [
-    "Contact: mailto:admin@ahousedividedgame.com",
-    "Contact: https://github.com/lakesidegamedev/AHDGame/security/advisories/new",
+    "Contact: mailto:admin@lorsain.online",
     `Expires: ${expires}`,
-    "Canonical: https://ahousedividedgame.com/.well-known/security.txt",
-    "Policy: https://github.com/lakesidegamedev/AHDGame/blob/main/SECURITY.md",
+    "Canonical: https://lorsain.online/.well-known/security.txt",
     "Preferred-Languages: en",
     "",
   ].join("\n");

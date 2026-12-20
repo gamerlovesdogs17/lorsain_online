@@ -13,20 +13,8 @@ import { isLoopbackOrigin, isSingleplayer, singleplayerSessionClaims } from "@/l
 import { getAuthUserFromToken, verifyAuthToken, type AuthUser } from "@/lib/auth";
 import { legacyStockMarketRedirectUrl } from "@/lib/market/legacyStockMarketRedirect";
 import { errorResponse } from "@/lib/api/errors";
-import {
-  ACQUISITION_COOKIE,
-  ACQUISITION_COOKIE_MAX_AGE_SECONDS,
-  acquisitionFromRequest,
-  serializeAcquisition,
-} from "@/lib/analytics/acquisition";
 import { authConfig } from "@/lib/config/auth";
 import { clientIpFromRequest } from "@/lib/utils/network";
-import { shouldServeStaticLanding } from "@/lib/landing/rules/staticLandingEligibility";
-import {
-  isClientShellUserAgent,
-  isInAppWebViewUserAgent,
-  isStoreAppUserAgent,
-} from "@/lib/displayMode";
 import { classifyIp } from "@/lib/vpn/detection";
 import {
   VPN_BLOCKED_CODE,
@@ -162,41 +150,6 @@ function passthrough(request: NextRequest): NextResponse {
   requestHeaders.set("x-pathname", request.nextUrl.pathname);
   requestHeaders.set("x-search", request.nextUrl.search);
   return NextResponse.next({ request: { headers: requestHeaders } });
-}
-
-/**
- * Remember where a logged-out visitor first arrived from (see
- * @/lib/analytics/acquisition). Set once; never overwritten, never for a
- * signed-in request, and only when the visit is external or tagged.
- */
-function withAcquisitionCookie(
-  request: NextRequest,
-  response: NextResponse,
-  host: string
-): NextResponse {
-  const hasAuth = request.cookies.has(AUTH_COOKIE_NAME);
-  if (hasAuth || request.method !== "GET" || request.cookies.has(ACQUISITION_COOKIE)) {
-    return response;
-  }
-  const onWikiHost = host.startsWith("wiki.");
-  const acquisition = acquisitionFromRequest({
-    pathname: onWikiHost ? "/wiki" : request.nextUrl.pathname,
-    searchParams: request.nextUrl.searchParams,
-    referer: request.headers.get("referer"),
-  });
-  if (!acquisition) return response;
-  response.cookies.set(ACQUISITION_COOKIE, serializeAcquisition(acquisition), {
-    httpOnly: true,
-    secure: request.nextUrl.protocol === "https:",
-    sameSite: "lax",
-    path: "/",
-    maxAge: ACQUISITION_COOKIE_MAX_AGE_SECONDS,
-    // Shared with the wiki subdomain, where search traffic often lands first.
-    ...(/(^|\.)ahousedividedgame\.com$/.test(host.split(":")[0])
-      ? { domain: "ahousedividedgame.com" }
-      : {}),
-  });
-  return response;
 }
 
 /** `/api/auth/<provider>/callback`: safe to move between hosts as a GET. */
@@ -363,11 +316,11 @@ export async function proxy(request: NextRequest) {
     if (pathname.startsWith("/wiki") || WIKI_PASSTHROUGH_PATHS.has(pathname)) {
       // Dynamic /wiki/* hrefs intentionally retain the prefix so they resolve
       // on both ahousedividedgame.com/wiki/* and this subdomain.
-      return withAcquisitionCookie(request, withRailwayNoindex(passthrough(request), host), host);
+      return withRailwayNoindex(passthrough(request), host);
     }
     const url = request.nextUrl.clone();
     url.pathname = `/wiki${pathname === "/" ? "" : pathname}`;
-    return withAcquisitionCookie(request, NextResponse.rewrite(url), host);
+    return withRailwayNoindex(NextResponse.rewrite(url), host);
   }
 
   // Character-creation gate: a logged-in player with no active character is
@@ -425,38 +378,10 @@ export async function proxy(request: NextRequest) {
     }
   }
 
-  // Internal rewrite hops must retain the original path checked by the handler.
-  if (pathname === "/landing-static" && request.headers.get("x-pathname") === "/") {
-    return NextResponse.next();
-  }
-
-  // The signed-out home page is served as static HTML by an internal route
-  // handler. The rewrite is the exact anonymous browser visit the light shell
-  // already selects, evaluated after the maintenance gate above.
-  const userAgent = request.headers.get("user-agent") ?? "";
-  if (
-    shouldServeStaticLanding({
-      pathname,
-      method: request.method,
-      hasSessionCookie: hasAuth,
-      singleplayer,
-      isWikiSubdomain: host === "wiki.ahousedividedgame.com" || host.startsWith("wiki."),
-      isNativeApp: isInAppWebViewUserAgent(userAgent),
-      isClientShell: isClientShellUserAgent(userAgent),
-      isStoreApp: isStoreAppUserAgent(userAgent),
-    })
-  ) {
-    const url = request.nextUrl.clone();
-    url.pathname = "/landing-static";
-    const requestHeaders = new Headers(request.headers);
-    requestHeaders.set("x-pathname", pathname);
-    requestHeaders.set("x-search", request.nextUrl.search);
-    const rewritten = NextResponse.rewrite(url, { request: { headers: requestHeaders } });
-    return withAcquisitionCookie(request, withRailwayNoindex(rewritten, host), host);
-  }
-
-  const response = withRailwayNoindex(passthrough(request), host);
-  return singleplayer ? response : withAcquisitionCookie(request, response, host);
+  // Lorsain serves its own landing page directly for every visitor. The
+  // inherited paid-acquisition landing rewrite and first-touch tracking cookie
+  // are not part of this private project.
+  return withRailwayNoindex(passthrough(request), host);
 }
 
 /**

@@ -242,7 +242,7 @@ export const CURRENCY_SYMBOLS: Record<CurrencyCode, string> = {
   ATS: "öS",
   FIM: "mk",
   DDM: "M",
-  TRN: "₮",
+  TRN: "Ŧ",
 };
 
 /** Presets where the Eurozone currency union had not yet been formed.

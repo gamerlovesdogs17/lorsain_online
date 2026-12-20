@@ -235,11 +235,7 @@ export default function RegisterPageClient({
       // navigation so the AuthDataProvider remounts with the freshly set
       // session cookie — soft navigation leaves it stuck in the logged-out
       // state captured on the register page mount.
-      window.location.assign(
-        discordLinkRequired || linkDiscordAfterSignup
-          ? "/api/auth/discord?returnUrl=%2Fcreate-character"
-          : "/create-character"
-      );
+      window.location.assign("/create-character");
       return;
     } catch (err) {
       setError(err instanceof Error ? err.message : t("errors.generic"));
@@ -248,85 +244,35 @@ export default function RegisterPageClient({
   };
 
   return (
-    <div className="min-h-screen bg-background">
-      {/* Header */}
-      <header className="sticky top-0 z-50 border-b border-card-border bg-background/90 backdrop-blur-xl">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
+    <div className="lr-page">
+      <header className="border-b border-[#24364c] bg-[#0b111c]/95">
+        <div className="mx-auto flex h-16 max-w-[1100px] items-center justify-between gap-4 px-5 sm:px-8">
           <Link href="/" className="flex items-center gap-2.5">
-            <Image
-              src={CDN_LOGO_URL}
-              unoptimized
-              alt={t("logoAlt")}
-              width={36}
-              height={36}
-              className="object-contain shrink-0"
-            />
-            <span className="hidden sm:inline text-body-lg font-semibold tracking-tight">
-              A House Divided
+            <Image src="/brand/lorsain-mark.svg" alt="Lorsain" width={36} height={36} className="rounded-lg" priority />
+            <span className="font-[family-name:var(--font-fraunces)] text-xl font-semibold tracking-wide text-[#f1e4bd]">
+              Lorsain
             </span>
           </Link>
-          <Link
-            href="/login"
-            className="text-right text-body-sm text-muted transition-colors hover:text-foreground sm:text-body"
-          >
-            {t("alreadyHaveAccount")}{" "}
-            <span className="font-medium text-primary">{t("headerSignIn")}</span>
+          <Link href="/login" className="text-sm text-[#aab7c9] hover:text-white">
+            Already have an account? <span className="font-semibold text-[#f1e4bd]">Sign in</span>
           </Link>
         </div>
       </header>
 
-      {/* Hero banner */}
-      <section className="relative overflow-hidden border-b border-card-border bg-card-muted">
-        <div className="absolute inset-0">
-          <Image
-            src={heroImageUrl ?? CDN_HERO_LINCOLN_URL}
-            unoptimized
-            alt=""
-            fill
-            sizes="100vw"
-            className="object-cover object-center opacity-35"
-            priority
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-background/95 via-background/80 to-background/60" />
-          <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent" />
-        </div>
-        <div className="relative z-10 mx-auto max-w-3xl px-4 py-8 text-left sm:px-6 sm:py-12">
-          <h1 className="max-w-xl text-display font-semibold tracking-tight text-foreground">
-            {t("heading")}
+      <section className="border-b border-[#24364c] bg-[#0f1c2e]">
+        <div className="mx-auto max-w-[1100px] px-5 py-10 sm:px-8 sm:py-14">
+          <p className="lr-eyebrow">Registration</p>
+          <h1 className="mt-2 max-w-3xl font-[family-name:var(--font-fraunces)] text-[2.35rem] font-semibold leading-[1.08] text-[#f4f7fb] sm:text-[3rem]">
+            Take your place in the Republic of Terena.
           </h1>
-          <p className="mt-3 max-w-xl text-body text-muted sm:text-body-lg">{t("subheading")}</p>
-          <div className="mt-5 flex flex-col gap-2 text-body-sm text-muted sm:flex-row sm:items-center sm:gap-5">
-            <p>
-              {t.rich("newHere", {
-                link: (chunks) => (
-                  <Link
-                    href="/wiki/getting-started"
-                    target="_blank"
-                    className="font-medium text-primary hover:underline"
-                  >
-                    {chunks}
-                  </Link>
-                ),
-              })}
-            </p>
-            <span className="hidden text-card-border sm:inline" aria-hidden="true">
-              /
-            </span>
-            <p>
-              {t.rich("exploreFirst", {
-                link: (chunks) => (
-                  <Link href="/world" className="font-medium text-primary hover:underline">
-                    {chunks}
-                  </Link>
-                ),
-              })}
-            </p>
-          </div>
+          <p className="mt-4 max-w-2xl text-[0.98rem] leading-relaxed text-[#c5d0e0]">
+            Create a local account, then a short conversation will set up your politician,
+            home region and party. You can explore the Atlas and Chronicle before you register.
+          </p>
         </div>
       </section>
 
-      {/* Main Content */}
-      <main className="relative mx-auto max-w-3xl px-4 py-6 sm:px-6 sm:py-10">
+      <main className="relative mx-auto max-w-[860px] px-5 py-8 sm:px-8 sm:py-12">
         {testMode && (
           <div
             role="status"
@@ -460,30 +406,13 @@ export default function RegisterPageClient({
       </main>
 
       {/* Footer */}
-      <footer className="mt-8 border-t border-card-border bg-card-muted/50">
-        <div className="mx-auto max-w-7xl space-y-3 px-4 py-5 sm:px-6">
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-body-sm text-muted">{t("footerTagline")}</p>
-            <Link
-              href="/login"
-              className="text-body-sm text-muted transition-colors hover:text-foreground"
-            >
-              {t("alreadyHaveAccount")}
-            </Link>
-          </div>
-          <div className="flex flex-wrap gap-x-4 gap-y-1">
-            <Link
-              href="/privacy"
-              className="text-body-sm text-muted/60 transition-colors hover:text-muted"
-            >
-              {t("privacyPolicy")}
-            </Link>
-            <Link
-              href="/terms"
-              className="text-body-sm text-muted/60 transition-colors hover:text-muted"
-            >
-              {t("termsOfService")}
-            </Link>
+      <footer className="border-t border-[#24364c] bg-[#0d1726]">
+        <div className="mx-auto flex max-w-[1100px] flex-col gap-3 px-5 py-5 text-xs text-[#8d9cb0] sm:flex-row sm:items-center sm:justify-between sm:px-8">
+          <p>Lorsain is a private, non-commercial political simulation.</p>
+          <div className="flex gap-4">
+            <Link href="/about" className="hover:text-white">About</Link>
+            <Link href="/privacy" className="hover:text-white">Privacy</Link>
+            <Link href="/terms" className="hover:text-white">Terms</Link>
           </div>
         </div>
       </footer>

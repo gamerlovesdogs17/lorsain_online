@@ -17,9 +17,6 @@ export function countryScopedUrl(path: string, searchParams?: RedirectSearchPara
 
 /** Legacy root paths that moved under `/country/<code>/`. */
 export const LEGACY_COUNTRY_ROOTS = [
-  "parties",
-  "parties/:id",
-  "parties/coalition/:id",
   "politicians",
   "approval",
   "budget",
@@ -52,23 +49,12 @@ export function legacyCountryRootRedirects() {
  */
 export function guessableUrlRedirects() {
   return [
-    { source: "/help", destination: "https://wiki.ahousedividedgame.com", permanent: true },
-    { source: "/leaderboard", destination: "/contests?view=rankings", permanent: true },
+    { source: "/help", destination: "/about", permanent: false },
+    { source: "/leaderboard", destination: "/dashboard", permanent: false },
     { source: "/achievements", destination: "/profile", permanent: false },
-    { source: "/war", destination: "/world/conflicts", permanent: false },
-    { source: "/wars", destination: "/world/conflicts", permanent: false },
-    { source: "/country/:code/senate", destination: "/country/:code/legislature", permanent: true },
-    { source: "/country/:code/house", destination: "/country/:code/legislature", permanent: true },
-    ...["courts", "court", "supreme-court", "scotus"].map((slug) => ({
-      source: `/country/:code/${slug}`,
-      destination: "/country/:code/executive/supreme-court",
-      permanent: true,
-    })),
-    { source: "/courts", destination: "/country/us/executive/supreme-court", permanent: true },
-    {
-      source: "/supreme-court",
-      destination: "/country/us/executive/supreme-court",
-      permanent: true,
-    },
+    { source: "/war", destination: "/dashboard", permanent: false },
+    { source: "/wars", destination: "/dashboard", permanent: false },
+    { source: "/parties/:id", destination: "/parties", permanent: false },
+    { source: "/parties/coalition/:id", destination: "/parties", permanent: false },
   ];
 }

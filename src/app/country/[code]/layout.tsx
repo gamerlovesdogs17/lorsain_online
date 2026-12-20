@@ -21,6 +21,7 @@ import { STARTING_YEAR } from "@/lib/constants/calendar";
 import { BackgroundCountryOverview } from "./BackgroundCountryOverview";
 import { hasReferenceAtlas, isReferenceAtlasRoute } from "@/lib/maps/referenceAtlases";
 import { getTranslations } from "next-intl/server";
+import { isActiveLorsainCountry } from "@/lib/countries/ter/activeCountry";
 
 interface Props {
   params: Promise<{ code: string }>;
@@ -42,6 +43,9 @@ export default async function CountryLayout({ params, children }: Props) {
   const config = COUNTRY_CONFIGS[countryId];
 
   if (!config) notFound();
+
+  // Lorsain is a single-country world: Terena is the only active simulated country.
+  if (!isActiveLorsainCountry(countryId)) redirect("/dashboard");
 
   // Canonical reference maps describe a scenario independently of the active world.
   if (isReferenceAtlasRoute(countryId, (await headers()).get("x-pathname"))) return children;

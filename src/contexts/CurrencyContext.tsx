@@ -252,10 +252,10 @@ interface CurrencyContextValue {
 
 const CurrencyContext = createContext<CurrencyContextValue | null>(null);
 
-const USD_FALLBACK: CurrencyContextValue = {
-  countryId: null,
-  currencyCode: "USD",
-  currencySymbol: "$",
+const TERENA_FALLBACK: CurrencyContextValue = {
+  countryId: "TER",
+  currencyCode: "TRN",
+  currencySymbol: "Ŧ",
   convert: (x) => x,
   convertFrom: (x) => x,
   toInternal: (x) => x,
@@ -313,15 +313,15 @@ export function CurrencyProvider({
     navData?.characterCountryId ??
     null;
   const currencyCode: CurrencyCode = countryId
-    ? (getSeedCurrencyCode(countryId as CountryId, worldFlags.preset) ?? "USD")
-    : "USD";
+    ? (getSeedCurrencyCode(countryId as CountryId, worldFlags.preset) ?? "TRN")
+    : "TRN";
   const currencySymbol =
     getEraAwareCurrencySymbol(
       currencyCode,
       worldFlags.preset,
       worldFlags.eurozoneEnabled,
       countryId ?? undefined
-    ) ?? "$";
+    ) ?? "Ŧ";
 
   // Derive preference: local override wins; otherwise use server-persisted value.
   const rawServerPref =
@@ -722,5 +722,5 @@ export function CurrencyProvider({
  */
 export function useCurrency(): CurrencyContextValue {
   const ctx = useContext(CurrencyContext);
-  return ctx ?? USD_FALLBACK;
+  return ctx ?? TERENA_FALLBACK;
 }

@@ -79,7 +79,7 @@ export async function seedTerenaCorporations(db: Db, now: Date) {
         currentOffice: null,
         politicalInfluence: 10,
         favorability: 50,
-        policies: { economic: 50, social: 50 },
+        policies: { economic: 0, social: 0 },
         personality: { loyalty: 50, ambition: 50, stubbornness: 50 },
         ...NPP_ECONOMY_DEFAULTS,
         generatedAt: now,

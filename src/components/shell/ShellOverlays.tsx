@@ -2,7 +2,7 @@ import type { ComponentType } from "react";
 import { AuthConnectivityGate } from "@/components/AuthConnectivityGate";
 import { MaintenancePartialBanner } from "@/components/MaintenancePartialBanner";
 import { MassCrashAlertBanner } from "@/components/MassCrashAlertBanner";
-import { NavbarWrapper } from "@/components/NavbarWrapper";
+import { LorsainNavbar } from "@/components/lorsain/LorsainNavbar";
 import { PollBannerNotice } from "@/components/PollBannerNotice";
 import { isChromeHiddenPath } from "@/lib/constants/layoutPaths";
 import type { CountryId } from "@/lib/constants/countries";
@@ -42,16 +42,7 @@ export function ShellOverlaysTop({
   const showNavbar = !isWikiSubdomain && !(light && isChromeHiddenPath(flags.pathname));
   return (
     <>
-      {showNavbar && (
-        <NavbarWrapper
-          singleplayer={flags.singleplayer}
-          clientShell={flags.isClientShell}
-          phoneApp={flags.isStoreApp}
-          displayMode={flags.displayMode}
-          initialPageCountry={flags.initialPageCountry}
-          typedWordmark={flags.typedWordmark}
-        />
-      )}
+      {showNavbar && <LorsainNavbar />}
       {full && <full.TopLead {...flags} />}
       {!isWikiSubdomain && <MassCrashAlertBanner />}
       {!isWikiSubdomain && <MaintenancePartialBanner />}

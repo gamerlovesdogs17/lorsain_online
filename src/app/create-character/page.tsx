@@ -5,6 +5,7 @@ import { getDb } from "@/lib/mongodb";
 import { loadIntakeStatus, type IntakeStatus } from "@/lib/auth/intakeStatus";
 import { IntakeClosedPanel } from "@/components/intake/IntakeClosedPanel";
 import CreateCharacterClient from "./CreateCharacterClient";
+import { statesCollection } from "@/lib/db/repositories/states";
 
 export const dynamic = "force-dynamic";
 
@@ -58,5 +59,10 @@ export default async function CreateCharacterPage() {
     );
   }
 
-  return <CreateCharacterClient />;
+  const provinces = await statesCollection(await getDb())
+    .find({ countryId: "TER" })
+    .project<{ _id: string; name: string; countryId: string }>({ _id: 1, name: 1, countryId: 1 })
+    .sort({ name: 1 })
+    .toArray();
+  return <CreateCharacterClient provinces={provinces} />;
 }

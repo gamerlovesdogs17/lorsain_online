@@ -34,13 +34,13 @@ describe("legacyCountryRootRedirects", () => {
   });
 
   it("checks the country query before falling back to the US", () => {
-    const rules = legacyCountryRootRedirects().filter((rule) => rule.source === "/parties/:id");
+    const rules = legacyCountryRootRedirects().filter((rule) => rule.source === "/politicians");
     expect(rules).toEqual([
       expect.objectContaining({
         has: [expect.objectContaining({ type: "query", key: "country" })],
-        destination: "/country/:country/parties/:id",
+        destination: "/country/:country/politicians",
       }),
-      expect.objectContaining({ destination: "/country/us/parties/:id" }),
+      expect.objectContaining({ destination: "/country/us/politicians" }),
     ]);
     expect(rules[1]).not.toHaveProperty("has");
     expect(rules.every((rule) => rule.permanent)).toBe(true);
@@ -48,22 +48,15 @@ describe("legacyCountryRootRedirects", () => {
 });
 
 describe("guessableUrlRedirects", () => {
-  it("sends help, leaderboard, achievements and chamber addresses to real screens", async () => {
+  it("sends inherited addresses to active Lorsain screens", async () => {
     const { guessableUrlRedirects } = await import("./countryRedirect");
     const bySource = Object.fromEntries(guessableUrlRedirects().map((r) => [r.source, r]));
-    expect(bySource["/help"].destination).toContain("wiki.ahousedividedgame.com");
-    expect(bySource["/leaderboard"].destination).toBe("/contests?view=rankings");
+    expect(bySource["/help"].destination).toBe("/about");
+    expect(bySource["/leaderboard"].destination).toBe("/dashboard");
     expect(bySource["/achievements"].destination).toBe("/profile");
-    expect(bySource["/war"].destination).toBe("/world/conflicts");
-    expect(bySource["/country/:code/senate"].destination).toBe("/country/:code/legislature");
-    expect(bySource["/country/:code/courts"].destination).toBe(
-      "/country/:code/executive/supreme-court"
-    );
-    expect(bySource["/courts"].destination).toBe("/country/us/executive/supreme-court");
-    expect(
-      existsSync(join(process.cwd(), "src/app/country/[code]/executive/supreme-court/page.tsx"))
-    ).toBe(true);
-    expect(existsSync(join(process.cwd(), "src/app/contests/page.tsx"))).toBe(true);
+    expect(bySource["/war"].destination).toBe("/dashboard");
+    expect(bySource["/parties/:id"].destination).toBe("/parties");
+    expect(existsSync(join(process.cwd(), "src/app/parties/page.tsx"))).toBe(true);
     expect(existsSync(join(process.cwd(), "src/app/profile/page.tsx"))).toBe(true);
   });
 });

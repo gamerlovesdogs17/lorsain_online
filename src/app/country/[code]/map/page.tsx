@@ -1,6 +1,6 @@
 import { COUNTRY_CONFIGS, type CountryId } from "@/lib/constants/countries";
 import { getCountryClientConfig } from "@/lib/constants/countryClientConfig";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { getGameStateCore } from "@/lib/gameState";
 import { getDb } from "@/lib/mongodb";
 import { resolveCountryIdentity } from "@/lib/country/countryIdentity";
@@ -10,6 +10,7 @@ import CountryMapClient from "./CountryMapClient";
 import { loadReferenceAtlas } from "@/lib/maps/referenceAtlases";
 import { ReferenceCountryAtlas } from "@/components/maps/ReferenceCountryAtlas";
 import { SITE_BRAND } from "@/lib/siteMetadata";
+import { isActiveLorsainCountry } from "@/lib/countries/ter/activeCountry";
 
 interface Props {
   params: Promise<{ code: string }>;
@@ -35,10 +36,13 @@ export default async function CountryMapPage({ params, searchParams }: Props) {
   const { code } = await params;
   const countryId = code.toUpperCase() as CountryId;
   if (!Object.hasOwn(COUNTRY_CONFIGS, countryId)) notFound();
+  const requestedLayer = (await searchParams)?.layer === "constituencies" ? "constituencies" : "provinces";
+  if (isActiveLorsainCountry(countryId)) {
+    redirect(`/atlas?layer=${requestedLayer}`);
+  }
   const atlas = await loadReferenceAtlas(countryId);
   if (atlas) {
-    const layer = (await searchParams)?.layer === "constituencies" ? "constituencies" : "provinces";
-    return <ReferenceCountryAtlas key={layer} atlas={atlas} initialLayer={layer} />;
+    return <ReferenceCountryAtlas key={requestedLayer} atlas={atlas} initialLayer={requestedLayer} />;
   }
   const config = getCountryClientConfig(countryId);
   return (

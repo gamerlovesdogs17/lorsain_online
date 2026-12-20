@@ -35,12 +35,9 @@ import { getEnabledCountryIds } from "@/lib/countryAccess";
 import { getDb } from "@/lib/mongodb";
 import { COUNTRY_ORDER, type CountryId } from "@/lib/constants/countries";
 import { isSingleplayer } from "@/lib/singleplayer";
-import { CookieConsentBanner } from "@/components/CookieConsent";
-import { COOKIE_CONSENT_KEY } from "@/lib/analytics/storageKeys";
-import { DeferredAnalytics } from "@/components/DeferredAnalytics";
+
 import { CDN_LOGO_URL } from "@/lib/images/cdnStaticUrls";
 import { SITE_BRAND, SITE_SUBTITLE, buildSiteDescription, getSiteUrl } from "@/lib/siteMetadata";
-import { nationKeywords } from "@/lib/marketing/marketedWorld";
 import { getMarketedWorldSafe } from "@/lib/marketing/marketedWorldServer";
 import { getEraConfig } from "@/components/landing/eraThemes";
 import { verifyAuth } from "@/lib/auth";
@@ -49,6 +46,7 @@ import { getCachedMaintenanceStatus, isMaintenanceBypassPath } from "@/lib/maint
 import { pickClientNamespaces, SHELL_CLIENT_NAMESPACES } from "@/i18n/clientCatalog";
 import { resolveNavbarPageCountry } from "@/lib/navigation/resolveNavbarPageCountry";
 import "./globals.css";
+import "./lorsain.css";
 import { DEFAULT_SEED_PRESET } from "@/lib/constants/seedPreset";
 
 // Geist Sans is the only preloaded family: it renders above the fold on a
@@ -111,10 +109,6 @@ const jetbrainsMono = localFont({
 
 const siteUrl = getSiteUrl();
 const defaultDocumentTitle = `${SITE_BRAND} | ${SITE_SUBTITLE}`;
-// Optional self-hosted umami tag. Both vars must be set; see the script block
-// at the end of the layout for why the host is not hardcoded.
-const umamiSrc = process.env.NEXT_PUBLIC_UMAMI_SRC?.trim();
-const umamiWebsiteId = process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID?.trim();
 
 /**
  * Edge to edge on notched phones. Without `cover`, iOS insets the page below
@@ -134,18 +128,16 @@ export const viewport: Viewport = {
  * served from a 5-minute in-process cache (no Mongo round-trip per request).
  */
 export async function generateMetadata(): Promise<Metadata> {
-  const world = await getMarketedWorldSafe();
-  const description = buildSiteDescription(world);
+  const description = `${SITE_BRAND} is a persistent political simulation set in the Republic of Terena. Contest Assembly seats, lead parties, and govern a living republic.`;
   const keywords = [
-    "political simulation game",
-    "economic simulation",
-    "multiplayer elections",
-    "congress",
-    "parliament",
-    "campaigns",
-    "corporations",
-    "forex",
-    ...nationKeywords(world.playable),
+    "Lorsain",
+    "Republic of Terena",
+    "political simulation",
+    "fictional politics",
+    "National Assembly",
+    "Terena",
+    "elections",
+    "legislation",
   ].join(", ");
 
   return {
@@ -361,16 +353,6 @@ export default async function RootLayout({
             __html: `window.__AHD_DISPLAY_MODE=${JSON.stringify(displayMode ?? null)};`,
           }}
         />
-        {/* Applied before first paint so a returning player never sees the
-            consent banner flash, and a first-time visitor gets it as part of
-            FCP instead of a post-hydration mount. See CookieConsentBanner. */}
-        <Script
-          id="cookie-consent-mode"
-          strategy="beforeInteractive"
-          dangerouslySetInnerHTML={{
-            __html: `try{var c=localStorage.getItem(${JSON.stringify(COOKIE_CONSENT_KEY)});if(c==="accepted"||c==="rejected"){document.documentElement.dataset.cookieConsent=c;}}catch(e){}`,
-          }}
-        />
         <a
           href="#main-content"
           className="absolute -top-24 left-4 z-[200] rounded-lg bg-primary px-4 py-2 text-body font-medium text-primary-foreground outline-none transition-[top] duration-150 focus:top-4 focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background"
@@ -415,15 +397,11 @@ export default async function RootLayout({
                             }
                             tabIndex={-1}
                           >
-                            {!singleplayer && !isNativeApp && !isWikiSubdomain && (
-                              <DeferredAnalytics />
-                            )}
                             {children}
                           </main>
                           <ShellOverlaysBottom {...shellFlags} full={shellFull} />
                           {/* Singleplayer loads no analytics (see below), so there is
                               nothing to consent to. */}
-                          {!isNativeApp && !singleplayer && <CookieConsentBanner />}
                           {/* A singleplayer build runs on the player's machine with no
                               account and nothing to measure, so none of the telemetry
                               or ad tags below have a job there.
@@ -448,14 +426,6 @@ export default async function RootLayout({
                                   Practices failure) on every page. Set both
                                   NEXT_PUBLIC_UMAMI_SRC and
                                   NEXT_PUBLIC_UMAMI_WEBSITE_ID to enable it. */}
-                              {umamiSrc && umamiWebsiteId ? (
-                                <Script
-                                  id="umami-analytics"
-                                  src={umamiSrc}
-                                  data-website-id={umamiWebsiteId}
-                                  strategy="afterInteractive"
-                                />
-                              ) : null}
                             </>
                           )}
                         </CharacterStatsProvider>

@@ -338,8 +338,8 @@ const nextConfig: NextConfig = {
       },
       {
         source: "/congress",
-        destination: "/country/us/legislature",
-        permanent: true,
+        destination: "/assembly",
+        permanent: false,
       },
       {
         source: "/legislature/:code",
@@ -378,13 +378,13 @@ const nextConfig: NextConfig = {
       },
       {
         source: "/whitehouse",
-        destination: "/country/us/executive",
-        permanent: true,
+        destination: "/government",
+        permanent: false,
       },
       {
         source: "/whitehouse/cabinet",
-        destination: "/country/us/executive/cabinet",
-        permanent: true,
+        destination: "/government",
+        permanent: false,
       },
       {
         source: "/central-bank/:code",
@@ -393,8 +393,8 @@ const nextConfig: NextConfig = {
       },
       {
         source: "/national",
-        destination: "/country/us/metrics",
-        permanent: true,
+        destination: "/economy",
+        permanent: false,
       },
       {
         source: "/cookies",
