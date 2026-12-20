@@ -18,7 +18,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: sitePageTitle("National atlas"),
   description:
-    "The canonical Lorsain map of the Republic of Terena: 21 regions, 48 constituencies, current Assembly composition, opening election reference layers, population and regional conditions.",
+    "Map of the Republic of Terena: 21 regions, 48 constituencies, current Assembly composition, historical reference layers, population and regional conditions.",
 };
 
 type PartySeed = {

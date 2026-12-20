@@ -71,7 +71,7 @@ Independents are an electoral category, not a membership party.
 
 ## Cabinet
 
-The President appoints the ministers. The canonical ministries are:
+The President appoints the ministers. The ministries are:
 
 ${TER_CABINET_POSITIONS.map((seat) => `- ${seat.name}`).join("\n")}
 
@@ -79,7 +79,7 @@ ${TER_CABINET_POSITIONS.map((seat) => `- ${seat.name}`).join("\n")}
 
 ${history.timeline.map((event) => `- **${event.year}:** ${event.title}`).join("\n")}
 
-See the [January 2028 economic reference](/wiki/terena-economy-reference) for the opening conditions, or [getting started in Terena](/wiki/terena-getting-started) for native career and business paths.
+See the [January 2028 economic reference](/wiki/terena-economy-reference) for reference conditions, or [getting started in Terena](/wiki/terena-getting-started) for career and business paths.
 `),
   },
   {
@@ -88,7 +88,7 @@ See the [January 2028 economic reference](/wiki/terena-economy-reference) for th
     countryId: "TER",
     category: "countries",
     lastUpdated: "2026-12-14",
-    description: "The canonical constitution of the Dual-Mandate Republic, effective July 1, 1971.",
+    description: "The constitution of the Dual-Mandate Republic, effective July 1, 1971.",
     contentType: "reference",
     difficulty: "intermediate",
     extraTags: ["terena", "constitution"],
@@ -102,7 +102,7 @@ See the [January 2028 economic reference](/wiki/terena-economy-reference) for th
     countryId: "TER",
     category: "countries",
     lastUpdated: "2026-12-14",
-    description: "Canonical national and provincial indices, with their units and reference basis.",
+    description: "National and provincial indices, with their units and reference basis.",
     contentType: "reference",
     difficulty: "intermediate",
     extraTags: ["terena", "economy"],
@@ -126,7 +126,7 @@ Fiscal pressure is a separate measure on a zero-to-one scale: ${economy.national
 | --- | ---: | ---: | ---: |
 ${provincialIndexes}
 
-The opening reference does not specify nominal GDP, a currency exchange rate or a government revenue figure. These indices cannot establish those amounts.
+This reference does not specify nominal GDP, a currency exchange rate or a government revenue figure. These indices cannot establish those amounts.
 
 [Republic of Terena](/wiki/terena-overview)
 `),
@@ -138,41 +138,41 @@ The opening reference does not specify nominal GDP, a currency exchange rate or 
     category: "countries",
     lastUpdated: "2026-12-14",
     description:
-      "Native political, business and labor careers in Terena, with current availability explained.",
+      "Political, business and labor careers in Terena, with current availability explained.",
     contentType: "guide",
     difficulty: "beginner",
     extraTags: ["terena", "onboarding", "economy"],
     content: display(`# Getting started in Terena
 
-Terena is not yet open for character creation. Its 2028 world, economic initialization and constitutional rules are incomplete. This guide describes the native game paths being integrated; it is not a claim that these actions currently run in Terena.
+Terena is not yet open for character creation in every world. Its 2028 world, economic initialization and constitutional rules are incomplete. This guide describes the game paths being integrated; it is not a claim that these actions currently run in Terena.
 
 ## Your character and home
 
-Use the native character creator when the country opens. Choose a home province or the Federal District of Valen using its name, population and political fit. The [reference atlas](/country/ter/map) describes the geography; its constituency layer covers all 420 Assembly seats. A constituency can cross provincial borders.
+Use the character creator when the country opens. Choose a home province or the Federal District of Valen using its name, population and political fit. The [reference atlas](/country/ter/map) describes the geography; its constituency layer covers all 420 Assembly seats. A constituency can cross provincial borders.
 
-Keep your character's existing abilities, personal resources, career record and relationships. These use the native game systems, not a separate monthly action allowance.
+Keep your character's existing abilities, personal resources, career record and relationships. These use the same game systems as other countries, not a separate monthly action allowance.
 
 ## A political career
 
-The [canonical parties](/wiki/terena-overview) include six membership organizations. Independents are a political identity, not a seventh membership party. Use party membership and Campaign activities through native interfaces, then inspect available races when elections are enabled. Holding a legislative seat unlocks responsibilities that a new character does not immediately have.
+The [parties of Terena](/wiki/terena-overview) include six membership organizations. Independents are a political identity, not a seventh membership party. Use party membership and Campaign activities through the game interfaces, then inspect available races when elections are enabled. Holding a legislative seat unlocks responsibilities that a new character does not immediately have.
 
 ## Running a business
 
-The native [market](${stockmarketUrl("TER")}) is the entry to investment and company opportunities when Terena's economy opens. Found a corporation or take an available CEO role through the existing interface. Your company has its own accounts, ownership and headquarters; founding commitments and personal cash must use the same frozen local-currency basis.
+The [market](${stockmarketUrl("TER")}) is the entry to investment and company opportunities when Terena's economy opens. Found a corporation or take an available CEO role through the existing interface. Your company has its own accounts, ownership and headquarters; founding commitments and personal cash must use the same frozen local-currency basis.
 
-Native sectors, employment, production, reports and expansion remain part of the game. Physical goods use the funded producer market when that mode is active. An enabled country, calibrated nominal economy, policies, financial institutions and market initialization must exist before this is a functioning business path. The [economic reference](/wiki/terena-economy-reference) contains indices, not spendable money, GDP amounts or a budget.
+Sectors, employment, production, reports and expansion remain part of the game. Physical goods use the funded producer market when that mode is active. An enabled country, initialized economy, policies, financial institutions and market infrastructure must exist before this is a functioning business path. The [economic reference](/wiki/terena-economy-reference) contains indices, not spendable money, GDP amounts or a budget.
 
 ## Labor and civic life
 
-Union organizing and leadership use native labor gameplay once initialized. The following organizations are part of Terena's canonical setting. This reference does not claim that each organization has a seeded native union, membership count or player action.
+Union organizing and leadership use the labor system once initialized. The following organizations are part of Terena's civic setting. This reference does not claim that each organization has a union with members or player actions.
 
-| Organization | Canonical role |
+| Organization | Role |
 | --- | --- |
 ${organizations.organizations.map((row) => `| ${row.name} | ${row.type} |`).join("\n")}
 
 ## News and the next turn
 
-Read the native [news page](/news) for player reporting and generated events. Terena Chronicle identity belongs within that existing news experience; there is no second news or event engine. Follow native onboarding for company, investment, union, office or national-government interests. Check results after reload and after the native turn advances; a button alone does not prove an action succeeded.
+Read the [news page](/news) for player reporting and recorded events. The Terena Chronicle belongs within that existing news page. Follow the site onboarding for company, investment, union, office or national-government interests. Check results after reload and after the turn advances; a button alone does not prove an action succeeded.
 
 [Republic of Terena](/wiki/terena-overview) | [Constitution](/wiki/terena-constitution)
 `),

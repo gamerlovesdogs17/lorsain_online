@@ -134,8 +134,8 @@ export default async function ArasPage({ params }: PageProps) {
           )}
           {!uachtaran && (
             <p className="mt-2 text-center text-body-sm text-muted">
-              The Office of the Uachtarán is vacant. The next nationwide election will be spawned at
-              the start of the canonical cycle.
+              The Office of the Uachtarán is vacant. The next nationwide election will open at the
+              start of the next cycle.
             </p>
           )}
         </section>

@@ -20,15 +20,22 @@ export function SeatHemicycle({
   totalSeats = 420,
   height = 340,
   label = "National Assembly hemicycle",
+  highlightedPartyId,
+  onHighlightParty,
+  onSelectParty,
 }: {
   parties: HemicycleParty[];
   totalSeats?: number;
   height?: number;
   label?: string;
+  /** Controlled highlight from an accompanying seat list. */
+  highlightedPartyId?: string | null;
+  onHighlightParty?: (partyId: string | null) => void;
+  onSelectParty?: (partyId: string) => void;
 }) {
   const [hovered, setHovered] = useState<string | null>(null);
   const [pinned, setPinned] = useState<string | null>(null);
-  const active = hovered ?? pinned;
+  const active = highlightedPartyId !== undefined ? highlightedPartyId : (hovered ?? pinned);
   const safeTotal = Math.max(0, Math.floor(totalSeats));
   const ordered = useMemo(
     () =>
@@ -62,6 +69,12 @@ export function SeatHemicycle({
     .filter((party) => (received[party.id] ?? 0) > 0)
     .map((party) => `${party.label}: ${received[party.id]}`)
     .join(", ");
+
+  function setHover(partyId: string | null) {
+    setHovered(partyId);
+    onHighlightParty?.(partyId);
+  }
+
   return (
     <svg
       viewBox={geometry.vb.join(" ")}
@@ -70,12 +83,6 @@ export function SeatHemicycle({
       aria-label={`${label}. ${occupied} occupied${vacant ? `, ${vacant} vacant` : ""} of ${safeTotal} seats. ${partySummary}`}
       className="lr-hemicycle"
     >
-      <path
-        d="M -1.06 0 A 1.06 1.06 0 0 1 1.06 0"
-        fill="none"
-        stroke="var(--lr-divider, #d7d6d0)"
-        strokeWidth={0.006}
-      />
       {geometry.pts.map((point, index) => {
         const partyId = assignments[index] ?? VACANT_ID;
         const isVacant = partyId === VACANT_ID;
@@ -88,16 +95,21 @@ export function SeatHemicycle({
             cy={Math.round(point.y * 1000) / 1000}
             r={geometry.seatR}
             fill={isVacant ? VACANT_COLOR : party?.color || "var(--lr-muted, #62645e)"}
-            opacity={dim ? 0.2 : 1}
-            style={{ cursor: isVacant ? "default" : "pointer", transition: "opacity 120ms ease" }}
-            onMouseEnter={() => !isVacant && setHovered(partyId)}
-            onMouseLeave={() => setHovered(null)}
-            onClick={() => !isVacant && setPinned((prev) => (prev === partyId ? null : partyId))}
-          >
-            {!isVacant && party ? (
-              <title>{`${party.label}: ${received[party.id] ?? 0}`}</title>
-            ) : null}
-          </circle>
+            opacity={dim ? 0.18 : 1}
+            style={{
+              cursor: isVacant ? "default" : "pointer",
+              transition: "opacity 120ms ease",
+            }}
+            onMouseEnter={() => !isVacant && setHover(partyId)}
+            onMouseLeave={() => setHover(null)}
+            onFocus={() => !isVacant && setHover(partyId)}
+            onBlur={() => setHover(null)}
+            onClick={() => {
+              if (isVacant) return;
+              setPinned((previous) => (previous === partyId ? null : partyId));
+              onSelectParty?.(partyId);
+            }}
+          />
         );
       })}
     </svg>

@@ -86,8 +86,7 @@ export default async function ChroniclePage() {
           {world ? <span>Turn {world.currentTurn}</span> : null}
           <span aria-hidden="true">·</span>
           <span>
-            Edition dates follow the fictional Terena calendar. Publication times are real account
-            timestamps.
+            Edition dates follow the Terena calendar. Publication times are account timestamps.
           </span>
         </div>
 
@@ -250,7 +249,7 @@ export default async function ChroniclePage() {
                 {wire.length === 0 ? (
                   <p className="mt-2 text-sm leading-relaxed text-[var(--lr-muted)]">
                     No official notices have been issued in this world yet. Wire notices appear as
-                    the native simulation processes elections, legislation and national events.
+                    elections, legislation and national events are processed.
                   </p>
                 ) : (
                   <ol className="mt-2 divide-y divide-[var(--lr-divider)]">

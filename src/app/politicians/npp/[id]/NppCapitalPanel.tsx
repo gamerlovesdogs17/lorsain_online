@@ -37,23 +37,43 @@ interface CandidacyOption {
 }
 
 type CommitmentKind =
-  "meeting_followup" | "policy_consultation" | "campaign_support" | "constituency_service";
+  | "meeting_followup"
+  | "policy_consultation"
+  | "campaign_support"
+  | "constituency_service"
+  | "leadership_support"
+  | "legislative_support"
+  | "party_organizing"
+  | "constituency_activity";
 
 interface CommitmentEntry {
   id: string;
   kind: CommitmentKind;
   terms: string;
   initiatedBy?: "player" | "npp";
-  status: "offered" | "accepted" | "refused" | "fulfilled" | "breached";
+  status: "offered" | "accepted" | "refused" | "fulfilled" | "breached" | "withdrawn";
   offeredTurn: number;
   dueTurn: number;
 }
+
+const COMMITMENT_STATUS_LABELS: Record<CommitmentEntry["status"], string> = {
+  offered: "Awaiting reply",
+  accepted: "In force",
+  refused: "Declined",
+  fulfilled: "Fulfilled",
+  breached: "Breached",
+  withdrawn: "Withdrawn",
+};
 
 const COMMITMENT_LABELS: Record<CommitmentKind, string> = {
   meeting_followup: "Meeting follow-up",
   policy_consultation: "Policy consultation",
   campaign_support: "Campaign support",
   constituency_service: "Constituency service",
+  leadership_support: "Leadership support",
+  legislative_support: "Legislative support",
+  party_organizing: "Party organizing",
+  constituency_activity: "Constituency activity",
 };
 
 interface PanelState {
@@ -274,6 +294,14 @@ export function NppCapitalPanel({ nppId, nppName }: { nppId: string; nppName: st
     );
   }
 
+  function withdrawCommitment(commitmentId: string) {
+    void commitmentAction(
+      `withdraw:${commitmentId}`,
+      { action: "withdraw_commitment", commitmentId },
+      () => "Commitment withdrawn."
+    );
+  }
+
   function reviewCommitments() {
     void commitmentAction("review", { action: "resolve_commitments" }, (data) => {
       const outcomes = Array.isArray(data.outcomes) ? data.outcomes.length : 0;
@@ -342,7 +370,6 @@ export function NppCapitalPanel({ nppId, nppName }: { nppId: string; nppName: st
             </div>
           </div>
         </div>
-        <span className="lr-pill">No RNG - deterministic</span>
       </div>
 
       {state.interpersonal && (
@@ -407,12 +434,13 @@ export function NppCapitalPanel({ nppId, nppName }: { nppId: string; nppName: st
                         {COMMITMENT_LABELS[commitment.kind]}
                       </span>
                       <span className="lr-pill uppercase tracking-wider">
-                        {commitment.status} · due turn {commitment.dueTurn}
+                        {COMMITMENT_STATUS_LABELS[commitment.status]} · due turn{" "}
+                        {commitment.dueTurn}
                       </span>
                     </div>
                     <p className="mt-1.5 text-sm text-[var(--lr-muted)]">{commitment.terms}</p>
                     {commitment.initiatedBy === "npp" && commitment.status === "offered" && (
-                      <div className="mt-3 flex gap-2">
+                      <div className="mt-3 flex flex-wrap gap-2">
                         <button
                           type="button"
                           disabled={commitmentBusy !== null || state.isRetired}
@@ -428,6 +456,18 @@ export function NppCapitalPanel({ nppId, nppName }: { nppId: string; nppName: st
                           className="lr-btn lr-btn-sm !border-[var(--lr-negative)]/50 !text-[var(--lr-negative)]"
                         >
                           Decline
+                        </button>
+                      </div>
+                    )}
+                    {(commitment.status === "offered" || commitment.status === "accepted") && (
+                      <div className="mt-3">
+                        <button
+                          type="button"
+                          disabled={commitmentBusy !== null || state.isRetired}
+                          onClick={() => withdrawCommitment(commitment.id)}
+                          className="lr-btn lr-btn-sm"
+                        >
+                          Withdraw
                         </button>
                       </div>
                     )}

@@ -5,7 +5,7 @@ import { sitePageTitle } from "@/lib/siteBrand";
 export const metadata: Metadata = {
   title: sitePageTitle("About"),
   description:
-    "Lorsain is a private, browser-based political simulation set in the fictional Republic of Terena. Create a politician, join an Assembly party, contest elections and shape the Republic.",
+    "Lorsain is a private, browser-based political simulation set in the Republic of Terena. Create a politician, join a party and contest elections.",
 };
 
 export default function AboutPage() {
@@ -14,18 +14,17 @@ export default function AboutPage() {
       <div className="lr-container max-w-4xl py-8 md:py-12">
         <header className="lr-header">
           <p className="lr-kicker">About the project</p>
-          <h1 className="lr-title mt-1">The Republic of Terena awaits</h1>
-          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#c5d0e0]">
-            Lorsain is an independent, private-project political simulation. Its world, geography,
-            institutions and currency are fictional. It is not affiliated with any real government,
-            political party or organisation.
+          <h1 className="lr-title mt-1">About Lorsain</h1>
+          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[var(--lr-muted)]">
+            Lorsain is an independent, private political simulation set in the Republic of Terena.
+            It is not affiliated with any real government, political party or organisation.
           </p>
         </header>
 
         <div className="mt-5 grid gap-5 md:grid-cols-2">
           <section className="lr-card lr-card-pad">
             <p className="lr-kicker">The simulation</p>
-            <h2 className="lr-section-title mt-1 !text-[1.35rem]">A living republic</h2>
+            <h2 className="lr-section-title mt-1 !text-[1.35rem]">The Republic</h2>
             <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">
               Terena is the only active country in Lorsain. It has 21 provinces and 48 Assembly
               constituencies. One real hour advances the game clock by one week. Players create a

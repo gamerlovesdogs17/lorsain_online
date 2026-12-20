@@ -14,8 +14,9 @@ export default function NewsLayout({ children }: { children: React.ReactNode }) 
       >
         <span className="font-semibold uppercase tracking-wide">In-character</span>
         <span className="mx-2 opacity-50">·</span>
-        Posts and headlines are written by players inside a fictional political simulation. They are
-        not real news and do not represent the views of any real person, party, or government.
+        Posts and headlines are written by players in a political simulation set in the Republic of
+        Terena. They are not real news and do not represent the views of any real person, party, or
+        government.
       </div>
       {children}
     </>

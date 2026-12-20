@@ -123,8 +123,8 @@ export function NationalizationProvisionDetailCard({
 function ApproximateNote() {
   return (
     <div className="mb-1.5 rounded border border-amber-500/30 bg-amber-500/10 px-1.5 py-1 text-body-sm text-amber-400">
-      Approximate — reconstructed from a backup near passage (a gap in backup coverage means the
-      exact passage-time figures weren&apos;t recoverable).
+      Approximate figures reconstructed from a backup near passage. A gap in backup coverage means
+      the exact passage-time figures could not be recovered.
     </div>
   );
 }

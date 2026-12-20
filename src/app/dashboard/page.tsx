@@ -17,7 +17,8 @@ import {
   formatLorsainNumber,
   formatLorsainPercent,
 } from "@/lib/currency/lorsainCurrency";
-import { SeatHemicycle, type HemicycleParty } from "@/components/lorsain/SeatHemicycle";
+import { HemicycleWithLegend } from "@/components/lorsain/HemicycleWithLegend";
+import type { HemicycleParty } from "@/components/lorsain/SeatHemicycle";
 
 export const dynamic = "force-dynamic";
 
@@ -148,7 +149,7 @@ export default async function DashboardPage() {
                   ? `${characterPartyName ?? "Independent"} · ${character.actions ?? 0} actions available.`
                   : auth
                     ? "Create your politician to enter the Assembly, join a party and begin campaigning."
-                    : "A living fictional republic with a 420-seat National Assembly, 48 constituencies and 21 regions."}
+                    : "The Republic of Terena has a 420-seat National Assembly, 48 constituencies and 21 regions."}
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -254,17 +255,14 @@ export default async function DashboardPage() {
                 </Link>
               </div>
               {assembly && hemicycleParties.length > 0 ? (
-                <div className="mt-4">
-                  <SeatHemicycle
-                    parties={hemicycleParties}
-                    totalSeats={assembly.totalSeats}
-                    height={320}
-                  />
-                </div>
+                <HemicycleWithLegend
+                  parties={hemicycleParties}
+                  totalSeats={assembly.totalSeats}
+                  height={320}
+                />
               ) : (
                 <div className="lr-empty mt-4">
-                  The current composition could not be read. No opening allocation is shown as
-                  current membership.
+                  The current Assembly composition could not be read.
                 </div>
               )}
             </section>

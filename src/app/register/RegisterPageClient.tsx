@@ -14,7 +14,6 @@ import { AccountSection } from "./components/AccountSection";
 import { TurnstileWidget } from "@/components/auth/TurnstileWidget";
 import { normalizeReferralCode } from "@/lib/auth/normalizeReferralCode";
 import { sendIntakeBeaconOnce } from "@/lib/analytics/intakeBeacon";
-import { LorsainFooter } from "@/components/lorsain/LorsainFooter";
 
 const TURNSTILE_ENABLED = Boolean(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY);
 
@@ -299,7 +298,6 @@ export default function RegisterPageClient({
           </p>
         </div>
       </div>
-      <LorsainFooter />
     </div>
   );
 }

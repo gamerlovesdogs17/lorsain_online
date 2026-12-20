@@ -298,8 +298,8 @@ export default async function NppProfilePage({ params }: PageProps) {
 
   const polity = isTerena ? "the Republic of Terena" : "the game world";
   const bio = npp.retiredAt
-    ? `${npp.name} is a retired non-player politician (NPP) who previously ${officeLabel === "Private Citizen" ? "served in various capacities" : `held the office of ${officeLabel}`}. NPPs are AI-controlled figures that populate the political landscape of ${polity}.`
-    : `${npp.name} is a non-player politician (NPP), an AI-controlled figure in ${polity}. ${officeLabel === "Private Citizen" ? "Currently not holding office" : `Currently serving as ${officeLabel}`}. NPPs contest elections, hold office and vote on legislation autonomously.`;
+    ? `${npp.name} is a retired non-player politician (NPP) who previously ${officeLabel === "Private Citizen" ? "served in various capacities" : `held the office of ${officeLabel}`}.`
+    : `${npp.name} is a non-player politician (NPP) in ${polity}. ${officeLabel === "Private Citizen" ? "Currently not holding office" : `Currently serving as ${officeLabel}`}. NPPs contest elections, hold office and vote on legislation.`;
 
   return (
     <div className="lr-page">
@@ -721,9 +721,7 @@ export default async function NppProfilePage({ params }: PageProps) {
         {/* Footer note */}
         <div className="lr-card px-5 py-3 text-center">
           <p className="text-xs text-[var(--muted)]">
-            {isTerena
-              ? "Non-player politician · autonomous figure in the Republic of Terena"
-              : "AI-controlled non-player politician"}
+            {isTerena ? "Non-player politician · Republic of Terena" : "Non-player politician"}
           </p>
         </div>
 

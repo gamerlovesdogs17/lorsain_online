@@ -24,48 +24,56 @@ export interface HorseshoeLayout {
   chairY: number;
 }
 
-/** Hemicycle layout in a unit system (matches the prototype's proportions). */
+/**
+ * Conventional parliamentary hemicycle in a unit system.
+ *
+ * Seats sit in radial columns that run inward from the outer arc to an open
+ * floor. Every column uses the same angular step on a constant radius grid, so
+ * party blocks form clean radial sectors from left to right and the columns
+ * stay tightly packed. Points are emitted column-major in left-to-right order,
+ * so contiguous party assignments in `assignHemicycleSeats` follow the chamber
+ * arc and vacancies fall on the right edge.
+ */
 export function hemicycleLayout(
   total: number,
-  innerFactor = 0.5
+  innerFactor = 0.58
 ): { pts: SeatPoint[]; seatR: number } {
-  if (total <= 0) return { pts: [], seatR: 0.02 };
-  // Cap rows by total so a tiny chamber can't force more min-1 rows than seats,
-  // which would otherwise wedge the down-adjust loop below in an infinite spin.
-  const rows = Math.min(Math.max(3, Math.round(0.42 * Math.sqrt(total))), total);
-  const radii: number[] = [];
-  for (let i = 0; i < rows; i++) {
-    radii.push(innerFactor + (1 - innerFactor) * (rows === 1 ? 1 : i / (rows - 1)));
-  }
-  const sum = radii.reduce((a, b) => a + b, 0);
-  const counts = radii.map((r) => Math.max(1, Math.floor((total * r) / sum)));
-  let assigned = counts.reduce((a, b) => a + b, 0);
-  let i = rows - 1;
-  while (assigned < total) {
-    counts[i]++;
-    assigned++;
-    i = (i - 1 + rows) % rows;
-  }
-  while (assigned > total) {
-    if (counts[i] > 1) {
-      counts[i]--;
-      assigned--;
-    }
-    i = (i - 1 + rows) % rows;
-  }
-  const pts: SeatPoint[] = [];
-  for (let r = 0; r < rows; r++) {
-    const cnt = counts[r];
-    const rad = radii[r];
-    for (let s = 0; s < cnt; s++) {
-      const pad = 0.5 / cnt;
-      const t = cnt === 1 ? 0.5 : s / (cnt - 1);
-      const ang = Math.PI * (1 - (pad + t * (1 - 2 * pad)));
-      pts.push({ x: Math.cos(ang) * rad, y: -Math.sin(ang) * rad });
+  if (total <= 0) return { pts: [], seatR: 0.016 };
+  const inner = Math.max(0.3, Math.min(0.68, innerFactor));
+  const rows = Math.max(3, Math.round(Math.sqrt(total * 0.238)), 1);
+  const columns = Math.max(2, Math.ceil(total / rows));
+  const capacity = rows * columns;
+  const excess = capacity - total;
+  const radialGap = (1 - inner) / Math.max(1, rows - 1);
+  const innerArcGap = (inner * Math.PI) / columns;
+  const seatR = Math.max(0.005, Math.min(radialGap, innerArcGap) * 0.46);
+
+  const all: SeatPoint[] = [];
+  for (let column = 0; column < columns; column++) {
+    const angle = Math.PI - ((column + 0.5) * Math.PI) / columns;
+    for (let row = 0; row < rows; row++) {
+      const radius = inner + radialGap * row;
+      all.push({ x: Math.cos(angle) * radius, y: -Math.sin(angle) * radius });
     }
   }
-  pts.sort((a, b) => (a.x === b.x ? a.y - b.y : a.x - b.x));
-  return { pts, seatR: Math.max(0.018, (1 - innerFactor) / (rows * 2.15)) };
+
+  // Remove surplus seats from the innermost row near the centre first, so the
+  // outer arc and both side columns stay complete. Party boundaries remain
+  // radial sectors from left to right.
+  const removed = new Set<number>();
+  const columnOrder = Array.from({ length: columns }, (_, column) => column).sort(
+    (a, b) => Math.abs(a + 0.5 - columns / 2) - Math.abs(b + 0.5 - columns / 2) || a - b
+  );
+  let remaining = excess;
+  for (let row = 0; row < rows && remaining > 0; row++) {
+    for (const column of columnOrder) {
+      if (remaining <= 0) break;
+      removed.add(column * rows + row);
+      remaining--;
+    }
+  }
+  const pts = all.filter((_, index) => !removed.has(index));
+  return { pts, seatR };
 }
 
 /** Shared hemicycle geometry and viewBox used by both vote and Assembly charts. */

@@ -10,7 +10,6 @@ import {
 } from "@/lib/utils/fingerprintCapture";
 import { getOrCreateDeviceKey } from "@/lib/utils/deviceKey";
 import { loginDestination } from "@/lib/auth/loginDestination";
-import { LorsainFooter } from "@/components/lorsain/LorsainFooter";
 
 interface LoginPageClientProps {
   marginOfVictory?: boolean;
@@ -180,7 +179,6 @@ export default function LoginPageClient({
           </p>
         </div>
       </div>
-      <LorsainFooter />
     </div>
   );
 }

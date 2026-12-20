@@ -646,7 +646,7 @@ function ScenarioToggle({
       </div>
       <p className="mt-3 text-body leading-relaxed text-muted">
         {scenario === "2019"
-          ? "Canonical opening. Default party rosters, treasuries, macro numbers, and regional seeds drive this start."
+          ? "Default opening. Party rosters, treasuries, macro numbers, and regional seeds drive this start."
           : "Early-90s opening. Displays seeded historical seat composition for US, UK, JP, DE, CN, BR, and IE. Macro data and 1991-era party rosters are still being reworked."}
       </p>
     </div>

@@ -30,6 +30,7 @@ import {
   PartyStatsRow,
 } from "@/components/party/partyPageStyles";
 
+import { isTerenaCountry } from "@/lib/countries/ter/countryId";
 import type { PartyAnalyticsPayload } from "@/lib/partyAnalytics/types";
 
 import type {
@@ -397,7 +398,7 @@ function NationalPartyHub({ scope }: { scope: Extract<PartyHubScope, { kind: "na
 
   const routeTabKey = searchParams.toString();
   const tabParam = searchParams.get("tab");
-  const canShowPlatform = party?.countryId === "TER";
+  const canShowPlatform = isTerenaCountry(party?.countryId);
   const allowed = canViewExtendedTabsEarly
     ? new Set<NationalMainTab>([
         "overview",

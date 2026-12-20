@@ -23,7 +23,7 @@ function ContestCard({ contest, linkHref }: { contest: ContestSnapshot; linkHref
       </div>
       {contest.candidates.length === 0 ? (
         <p className="mt-2 text-sm text-[var(--lr-muted)]">
-          No declared candidates yet. The NPC support snapshot appears when a player enters.
+          No candidates have entered this contest.
         </p>
       ) : (
         <div className="lr-table-wrap mt-2">
@@ -31,12 +31,25 @@ function ContestCard({ contest, linkHref }: { contest: ContestSnapshot; linkHref
             <thead>
               <tr>
                 <th scope="col">Candidate</th>
-                <th scope="col" className="text-right">
-                  NPC support
-                </th>
-                <th scope="col" className="text-right">
-                  Top-choice NPPs
-                </th>
+                {contest.supportBasis === "votes" ? (
+                  <>
+                    <th scope="col" className="text-right">
+                      Vote share
+                    </th>
+                    <th scope="col" className="text-right">
+                      Weighted votes
+                    </th>
+                  </>
+                ) : (
+                  <>
+                    <th scope="col" className="text-right">
+                      Position estimate
+                    </th>
+                    <th scope="col" className="text-right">
+                      Closest NPPs
+                    </th>
+                  </>
+                )}
               </tr>
             </thead>
             <tbody>
@@ -46,11 +59,20 @@ function ContestCard({ contest, linkHref }: { contest: ContestSnapshot; linkHref
                   <td className="text-right tabular-nums">
                     {formatPercent(candidate.supportShare, 1)}
                   </td>
-                  <td className="text-right tabular-nums">{candidate.topChoiceNpcs}</td>
+                  <td className="text-right tabular-nums">
+                    {contest.supportBasis === "votes"
+                      ? Math.round(candidate.voteWeight * 10) / 10
+                      : candidate.topChoiceNpcs}
+                  </td>
                 </tr>
               ))}
             </tbody>
           </table>
+          <p className="mt-2 text-xs text-[var(--lr-muted)]">
+            {contest.supportBasis === "votes"
+              ? `${contest.votesCast} ${contest.votesCast === 1 ? "ballot" : "ballots"} recorded so far.`
+              : "No votes are recorded yet. The estimate uses known policy positions and leaves out politicians whose positions are unknown."}
+          </p>
         </div>
       )}
       {linkHref ? (
@@ -127,8 +149,8 @@ export function PartyPoliticsPanel({
             <div>
               <dt className="lr-label">Presidential and Assembly nomination rule</dt>
               <dd className="mt-1 text-sm">
-                {snapshot.rule.nominationRule} Native party elections decide chair contests
-                separately from these nomination rules.
+                {snapshot.rule.nominationRule} Chair contests follow the party&apos;s internal rules
+                and stay separate from presidential and Assembly nominations.
               </dd>
             </div>
             <div>
@@ -169,7 +191,7 @@ export function PartyPoliticsPanel({
           }}
           subheading={
             snapshot.viewerCanEdit ? (
-              "You are the party chair. Revisions update the party profile and its recommendation signal."
+              "You are the party chair. Revisions update the party profile and how NPC politicians judge its positions."
             ) : snapshot.platformUpdatedAt ? (
               <>
                 Last revised{" "}
@@ -179,7 +201,7 @@ export function PartyPoliticsPanel({
                 {snapshot.platformRevision}
               </>
             ) : (
-              "Opening template. Only the party chair may revise it."
+              "No chair revision is recorded. Only the party chair may revise the platform."
             )
           }
         />
@@ -245,10 +267,33 @@ export function PartyPoliticsPanel({
       </section>
 
       <section className="lr-card lr-card-pad">
-        <h2 className="lr-section-title">Internal contests and NPC support</h2>
+        <h2 className="lr-section-title">Recent party activity</h2>
         <p className="lr-meta mt-1">
-          Support is a live snapshot of how eligible NPPs rank the declared candidates by
-          ideological compatibility. It does not replace votes cast under the party rule.
+          Organizing, candidacies, votes and commitments recorded by party politicians.
+        </p>
+        {snapshot.recentActivity.length === 0 ? (
+          <div className="lr-empty mt-4">
+            No recent political activity is recorded for this party.
+          </div>
+        ) : (
+          <ul className="mt-3 divide-y divide-[var(--lr-divider)]">
+            {snapshot.recentActivity.map((item) => (
+              <li key={item.id} className="py-2.5 text-sm first:pt-0 last:pb-0">
+                <span className="text-xs tabular-nums text-[var(--lr-muted)]">
+                  Turn {item.turn}
+                </span>{" "}
+                <span className="font-medium">{item.actorName}</span>: {item.summary}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section className="lr-card lr-card-pad">
+        <h2 className="lr-section-title">Internal leadership contests</h2>
+        <p className="lr-meta mt-1">
+          Recorded votes decide each contest. Before voting starts, the estimate ranks declared
+          candidates by known policy positions. Politicians with unknown positions are left out.
         </p>
         <div className="mt-4 space-y-3">
           {snapshot.nationalContest ? (

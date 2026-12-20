@@ -10,7 +10,8 @@ import { getTerenaConstitutionalReadModel } from "@/lib/countries/ter/constituti
 import { readTerenaAssembly } from "@/lib/countries/ter/assemblyRead";
 import { fictionalMonthYear } from "@/lib/time/lorsainCalendar";
 import { formatLorsain, formatLorsainNumber } from "@/lib/currency/lorsainCurrency";
-import { SeatHemicycle, type HemicycleParty } from "@/components/lorsain/SeatHemicycle";
+import { HemicycleWithLegend } from "@/components/lorsain/HemicycleWithLegend";
+import type { HemicycleParty } from "@/components/lorsain/SeatHemicycle";
 import { POLITICS_NAV, SectionNav } from "@/components/lorsain/SectionNav";
 
 export const dynamic = "force-dynamic";
@@ -117,7 +118,7 @@ export default async function PoliticsPage() {
               <h1 className="lr-title mt-1">Politics</h1>
               <p className="lr-lede mt-2">
                 The National Assembly, the Presidency, the parties and the Constitution. All figures
-                here read the current state of the world.
+                are read from the current world record.
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -159,27 +160,7 @@ export default async function PoliticsPage() {
               </div>
               {assembly ? (
                 <>
-                  <div className="mt-4">
-                    <SeatHemicycle parties={hemicycle} totalSeats={totalSeats} height={320} />
-                  </div>
-                  <ul className="mt-4 grid gap-x-6 gap-y-2 border-t border-[var(--lr-divider)] pt-4 sm:grid-cols-2">
-                    {assembly.composition.map((row) => (
-                      <li
-                        key={row.partyId}
-                        className="flex items-center justify-between gap-3 text-sm"
-                      >
-                        <span className="flex min-w-0 items-center gap-2">
-                          <span
-                            aria-hidden="true"
-                            className="h-2.5 w-2.5 shrink-0 rounded-full"
-                            style={{ background: row.partyColor }}
-                          />
-                          <span className="truncate">{row.partyName}</span>
-                        </span>
-                        <span className="tabular-nums text-[var(--lr-muted)]">{row.seats}</span>
-                      </li>
-                    ))}
-                  </ul>
+                  <HemicycleWithLegend parties={hemicycle} totalSeats={totalSeats} height={320} />
                   {assembly.vacantSeats > 0 ? (
                     <p className="lr-meta mt-3">{assembly.vacantSeats} seats are vacant.</p>
                   ) : null}
@@ -311,7 +292,8 @@ export default async function PoliticsPage() {
             <section className="lr-card lr-card-pad">
               <h2 className="lr-section-title">Elections and contests</h2>
               <p className="mt-2 text-sm leading-relaxed text-[var(--lr-muted)]">
-                Assembly, presidential and party contests are scheduled by the native simulation.
+                Assembly, presidential and party elections follow the schedule in the Constitution
+                and party rules.
               </p>
               <Link href="/elections" className="lr-btn lr-btn-sm mt-4 w-full">
                 View elections

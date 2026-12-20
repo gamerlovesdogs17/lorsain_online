@@ -55,12 +55,7 @@ export function LorsainFooter() {
               </span>
             </Link>
             <p className="mt-3 text-sm leading-relaxed">
-              A persistent political simulation set in the Republic of Terena. Contest the 420-seat
-              National Assembly, build parties and govern through its institutions.
-            </p>
-            <p className="mt-3 text-xs opacity-75">
-              Built on the A House Divided simulation engine. Upstream attribution and licensing
-              notices are preserved in the repository.
+              Politics, parties, elections and government in the Republic of Terena.
             </p>
           </div>
 
@@ -83,8 +78,11 @@ export function LorsainFooter() {
         </div>
 
         <div className="mt-8 flex flex-col gap-2 border-t border-[var(--lr-nav-border)] pt-4 text-xs sm:flex-row sm:items-center sm:justify-between">
-          <p>Lorsain is a private, non-commercial political simulation.</p>
-          <p className="opacity-75">Republic of Terena · Terenan mark (Ŧ)</p>
+          <p>Private, non-commercial political simulation.</p>
+          <p className="opacity-70">
+            Built on the A House Divided simulation engine. Upstream attribution and licensing
+            notices are preserved in the repository.
+          </p>
         </div>
       </div>
     </footer>

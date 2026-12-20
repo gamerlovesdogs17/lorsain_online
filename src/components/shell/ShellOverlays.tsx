@@ -3,6 +3,7 @@ import { AuthConnectivityGate } from "@/components/AuthConnectivityGate";
 import { MaintenancePartialBanner } from "@/components/MaintenancePartialBanner";
 import { MassCrashAlertBanner } from "@/components/MassCrashAlertBanner";
 import { LorsainNavbar } from "@/components/lorsain/LorsainNavbar";
+import { LorsainFooter } from "@/components/lorsain/LorsainFooter";
 import { PollBannerNotice } from "@/components/PollBannerNotice";
 import type { CountryId } from "@/lib/constants/countries";
 
@@ -62,5 +63,12 @@ export function ShellOverlaysBottom({
   full,
   ...flags
 }: ShellFlags & { full?: ShellFullParts | null }) {
-  return full ? <full.Bottom {...flags} /> : null;
+  const showFooter =
+    !flags.isWikiSubdomain && flags.pathname !== "/maintenance" && flags.pathname !== "/banned";
+  return (
+    <>
+      {showFooter && <LorsainFooter />}
+      {full ? <full.Bottom {...flags} /> : null}
+    </>
+  );
 }

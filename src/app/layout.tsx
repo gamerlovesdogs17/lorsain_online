@@ -128,12 +128,12 @@ export const viewport: Viewport = {
  * served from a 5-minute in-process cache (no Mongo round-trip per request).
  */
 export async function generateMetadata(): Promise<Metadata> {
-  const description = `${SITE_BRAND} is a persistent political simulation set in the Republic of Terena. Contest Assembly seats, lead parties, and govern a living republic.`;
+  const description = `${SITE_BRAND} is a persistent political simulation set in the Republic of Terena. Contest Assembly seats, lead parties and take part in government.`;
   const keywords = [
     "Lorsain",
     "Republic of Terena",
     "political simulation",
-    "fictional politics",
+    "Terena politics",
     "National Assembly",
     "Terena",
     "elections",

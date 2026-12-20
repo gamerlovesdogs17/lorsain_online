@@ -15,6 +15,7 @@ import {
   offerNppCommitment,
   resolveNppCommitments,
   respondNppCommitment,
+  withdrawNppCommitment,
 } from "@/lib/npps/commands/interpersonalCommitments";
 
 const bodySchema = z.object({
@@ -27,6 +28,7 @@ const bodySchema = z.object({
     "reduce_influence",
     "offer_commitment",
     "respond_commitment",
+    "withdraw_commitment",
     "resolve_commitments",
   ]),
   candidacyId: z
@@ -34,7 +36,16 @@ const bodySchema = z.object({
     .regex(/^[a-f\d]{24}$/i)
     .optional(),
   kind: z
-    .enum(["meeting_followup", "policy_consultation", "campaign_support", "constituency_service"])
+    .enum([
+      "meeting_followup",
+      "policy_consultation",
+      "campaign_support",
+      "constituency_service",
+      "leadership_support",
+      "legislative_support",
+      "party_organizing",
+      "constituency_activity",
+    ])
     .optional(),
   commitmentId: z.string().min(1).max(80).optional(),
   accept: z.boolean().optional(),
@@ -92,6 +103,18 @@ export async function POST(request: Request, { params }: RouteParams) {
       });
       if (!responded.ok) return errorResponse(responded.status, responded.error);
       return NextResponse.json(responded);
+    }
+    if (parsed.data.action === "withdraw_commitment") {
+      if (!parsed.data.commitmentId) {
+        return errorResponse(400, "Commitment id is required");
+      }
+      const withdrawn = await withdrawNppCommitment(db, {
+        nppId: new ObjectId(id),
+        characterId: auth.user.character._id,
+        commitmentId: parsed.data.commitmentId,
+      });
+      if (!withdrawn.ok) return errorResponse(withdrawn.status, withdrawn.error);
+      return NextResponse.json(withdrawn);
     }
     if (parsed.data.action === "resolve_commitments") {
       const resolved = await resolveNppCommitments(db, {

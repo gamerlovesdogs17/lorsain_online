@@ -140,8 +140,8 @@ export function PartiesClient() {
           </div>
           {chamberState === "error" ? (
             <div className="lr-alert lr-alert-error mt-4">
-              The current Assembly composition could not be loaded. Seat bars are hidden rather than
-              showing the opening allocation as current.
+              The current Assembly composition could not be loaded. Seat bars are hidden until the
+              chamber read succeeds.
             </div>
           ) : (
             <div className="mt-4 space-y-3">

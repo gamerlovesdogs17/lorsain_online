@@ -53,14 +53,14 @@ const OVERLAYS: Array<{ id: Overlay; label: string; help: string; source: string
   {
     id: "population",
     label: "Population",
-    help: "Canonical resident population",
-    source: "Canonical Lorsain geography (reference population)",
+    help: "Resident population",
+    source: "Terena geography reference population",
   },
   {
     id: "economy",
     label: "Economy",
     help: "Regional conditions index",
-    source: "Opening 2028 scenario conditions (historical reference layer, not live)",
+    source: "Historical reference conditions, not live",
   },
 ];
 
@@ -199,7 +199,7 @@ export function AtlasExplorer({
         <header className="lr-header">
           <div className="lr-header-row">
             <div>
-              <p className="lr-kicker">National atlas · Canonical Lorsain geography</p>
+              <p className="lr-kicker">National atlas · Terena geography</p>
               <h1 className="lr-title mt-1">The Republic of Terena</h1>
               <p className="lr-lede mt-2">
                 The original Lorsain map: {atlas.provinces.length} regions and{" "}
@@ -564,22 +564,21 @@ export function AtlasExplorer({
                 <div className="border-b border-[var(--lr-divider)] py-2">
                   <dt className="font-semibold">District party overlays</dt>
                   <dd className="text-[var(--lr-muted)]">
-                    Opening Assembly election of {overlay.provenance.electionDate}. Historical
-                    reference, not live.
+                    Assembly election of {overlay.provenance.electionDate}. Historical reference,
+                    not live.
                   </dd>
                 </div>
                 <div className="border-b border-[var(--lr-divider)] py-2">
                   <dt className="font-semibold">Regional conditions</dt>
                   <dd className="text-[var(--lr-muted)]">
-                    Opening 2028 scenario as of {overlay.provenance.economyAsOf}. Historical
-                    reference, not live.
+                    Reference conditions as of {overlay.provenance.economyAsOf}. Historical, not
+                    live.
                   </dd>
                 </div>
                 <div className="py-2">
                   <dt className="font-semibold">Boundaries and population</dt>
                   <dd className="text-[var(--lr-muted)]">
-                    Canonical Lorsain geography, reference date{" "}
-                    {overlay.provenance.geographyReferenceDate}.
+                    Terena geography, reference date {overlay.provenance.geographyReferenceDate}.
                   </dd>
                 </div>
               </dl>

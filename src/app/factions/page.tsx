@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: sitePageTitle("Factions"),
   description:
-    "The 15 canonical factions of Terena's six membership parties: leadership, membership, organizational influence and platform agreement.",
+    "Factions inside Terena's membership parties: leadership, membership, organizational influence and platform agreement.",
 };
 
 export default async function FactionsPage() {
@@ -35,9 +35,8 @@ export default async function FactionsPage() {
               <p className="lr-kicker">Republic of Terena</p>
               <h1 className="lr-title mt-1">Factions</h1>
               <p className="lr-lede mt-2">
-                Fifteen canonical factions organize inside Terena&apos;s six membership parties.
-                Opening shares are calibration targets, not permanent quotas. Membership, leadership
-                and platforms change through play.
+                Factions organize inside Terena&apos;s membership parties. Membership, leadership
+                and platforms change through political activity.
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -57,10 +56,7 @@ export default async function FactionsPage() {
 
         <div className="space-y-5">
           {partiesWithFactions.length === 0 ? (
-            <div className="lr-empty">
-              Faction records are unavailable. The canonical factions are seeded with the Terena
-              world and can be backfilled on an existing world.
-            </div>
+            <div className="lr-empty">Faction records are unavailable in this world.</div>
           ) : (
             partiesWithFactions.map(({ party, factions }) => (
               <section key={party.sequentialId} className="lr-card lr-card-pad">
@@ -96,10 +92,7 @@ export default async function FactionsPage() {
                           Members
                         </th>
                         <th scope="col" className="text-right">
-                          Opening share
-                        </th>
-                        <th scope="col" className="text-right">
-                          Current NPP share
+                          NPP share
                         </th>
                         <th scope="col" className="text-right">
                           Influence
@@ -139,11 +132,6 @@ export default async function FactionsPage() {
                             ) : null}
                           </td>
                           <td className="text-right tabular-nums">{faction.members.npps}</td>
-                          <td className="text-right tabular-nums">
-                            {faction.canonicalShare !== null
-                              ? `${Math.round(faction.canonicalShare * 100)}%`
-                              : "-"}
-                          </td>
                           <td className="text-right tabular-nums">
                             {Math.round(faction.actualShare * 1000) / 10}%
                           </td>

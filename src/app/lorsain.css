@@ -308,41 +308,13 @@ body {
   }
 }
 
+/* Compact functional page heading. Prominent banners are reserved for the homepage. */
 .lr-header {
-  position: relative;
-  overflow: hidden;
-  padding: 24px 26px;
+  padding: 2px 0 18px;
   margin-bottom: 20px;
-  border: 1px solid #2f5f9e;
-  border-radius: 8px;
-  background-color: #143c6e;
-  background-image:
-    radial-gradient(circle at 82% 18%, rgba(110, 168, 254, 0.32), transparent 38%),
-    radial-gradient(circle at 8% 120%, rgba(8, 20, 48, 0.65), transparent 52%),
-    repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.035) 0 2px, transparent 2px 18px),
-    linear-gradient(100deg, #122a57 0%, #1d58a5 58%, #143c6e 100%);
-  color: #ffffff;
-}
-
-.lr-header::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 0 0;
-  height: 3px;
-  background: linear-gradient(90deg, #3b82f6, #6ea8fe 42%, transparent 84%);
-  opacity: 0.9;
-  pointer-events: none;
-}
-
-.lr-header > * {
-  position: relative;
-  z-index: 1;
-}
-
-@media (max-width: 640px) {
-  .lr-header {
-    padding: 18px 16px;
-  }
+  border-bottom: 1px solid var(--lr-divider);
+  background: transparent;
+  color: var(--lr-ink);
 }
 
 .lr-header-row {
@@ -350,69 +322,41 @@ body {
   flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 18px;
+  gap: 16px;
 }
 
 .lr-header .lr-title,
 .lr-header .lr-display {
-  color: #ffffff;
+  color: var(--lr-ink);
 }
 
 .lr-header .lr-kicker,
 .lr-header .lr-eyebrow {
-  color: #c4dcff;
+  color: var(--lr-accent-ink);
 }
 
 .lr-header .lr-lede,
 .lr-header .lr-meta,
 .lr-header .lr-label {
-  color: #dbe7f8;
+  color: var(--lr-muted);
 }
 
 .lr-header .lr-kv dt {
-  color: #c4d5ee;
+  color: var(--lr-muted);
 }
 
 .lr-header .lr-kv dd {
-  color: #ffffff;
+  color: var(--lr-ink);
 }
 
 .lr-header .lr-kv {
-  border-color: rgba(255, 255, 255, 0.18);
-}
-
-.lr-header .lr-stat,
-.lr-header .lr-card {
-  background: rgba(8, 18, 40, 0.34);
-  border-color: rgba(255, 255, 255, 0.2);
-  color: #ffffff;
-}
-
-.lr-header .lr-stat-value {
-  color: #ffffff;
-}
-
-.lr-header .lr-btn:not(.lr-btn-primary):not(.lr-btn-ghost) {
-  background: rgba(255, 255, 255, 0.12);
-  border-color: rgba(255, 255, 255, 0.4);
-  color: #ffffff;
-}
-
-.lr-header .lr-btn:not(.lr-btn-primary):not(.lr-btn-ghost):hover {
-  background: rgba(255, 255, 255, 0.22);
+  border-color: var(--lr-divider);
 }
 
 .lr-header .lr-divider,
-.lr-header .lr-kv,
 .lr-header .lr-table td,
 .lr-header .lr-table th {
-  border-color: rgba(255, 255, 255, 0.18);
-}
-
-.lr-header .lr-empty {
-  background: rgba(8, 18, 40, 0.34);
-  border-color: rgba(255, 255, 255, 0.28);
-  color: #dbe7f8;
+  border-color: var(--lr-divider);
 }
 
 .lr-kicker,
@@ -1123,10 +1067,15 @@ html[data-theme="light"] .lr-card {
 
 /* Footer */
 .lr-foot {
-  margin-top: 44px;
+  margin-top: 0;
   border-top: 1px solid var(--lr-nav-border);
   background: var(--lr-nav-bg);
   color: var(--lr-nav-muted);
+}
+
+.lr-foot .lr-container {
+  padding-top: 34px;
+  padding-bottom: 34px;
 }
 
 .lr-foot a {
@@ -1607,8 +1556,8 @@ html[data-theme="light"] .lr-card {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 500px;
-  padding: 80px 20px 74px;
+  min-height: 460px;
+  padding: 68px 20px 62px;
   overflow: hidden;
   background-color: #0d1730;
   background-image:
@@ -1618,7 +1567,7 @@ html[data-theme="light"] .lr-card {
       rgba(8, 15, 34, 0.7) 55%,
       rgba(13, 23, 48, 0.94) 100%
     ),
-    url("/images/lorsain-hero.jpg");
+    url("/brand/lorsain-hemicycle.svg") no-repeat center 42% / cover;
   background-size: cover;
   background-position: center 45%;
   text-align: center;
@@ -1758,7 +1707,7 @@ html[data-theme="light"] .lr-card {
 }
 
 .lr-home-campaign {
-  padding: 54px 20px 50px;
+  padding: 48px 20px 46px;
   background-color: #143c6e;
   background-image:
     radial-gradient(circle at 50% 0%, rgba(59, 130, 246, 0.28), transparent 46%),
@@ -2015,7 +1964,7 @@ html[data-theme="light"] .lr-card {
   background-color: #0d1730;
   background-image:
     linear-gradient(180deg, rgba(8, 15, 34, 0.78) 0%, rgba(10, 20, 44, 0.88) 100%),
-    url("/images/lorsain-hero.jpg");
+    url("/brand/lorsain-hemicycle.svg") no-repeat center 42% / cover;
   background-size: cover;
   background-position: center 42%;
   background-attachment: fixed;

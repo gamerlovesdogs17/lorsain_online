@@ -7,17 +7,13 @@ import { publicPageMetadata } from "@/lib/siteMetadata";
 import { isSingleplayer } from "@/lib/singleplayer";
 import { getDb } from "@/lib/mongodb";
 import { singleplayerStatus } from "@/lib/singleplayerServer";
-import {
-  formatLorsainCompact,
-  formatLorsainMillions,
-  formatLorsainNumber,
-} from "@/lib/currency/lorsainCurrency";
+import { formatLorsainMillions, formatLorsainNumber } from "@/lib/currency/lorsainCurrency";
 import { gameStateCollection } from "@/lib/db/repositories/gameState";
 import { buildCountryEconomyOutlook } from "@/lib/economy/queries/countryEconomyOutlook";
 import { TER_ATLAS } from "@/lib/countries/ter/atlas";
 import { fictionalMonthYear } from "@/lib/time/lorsainCalendar";
 import { HomeAtlas } from "@/components/lorsain/HomeAtlas";
-import { LorsainFooter } from "@/components/lorsain/LorsainFooter";
+import { loadLatestTickerItems } from "@/lib/homepage/latestTicker";
 import geography from "@/lib/countries/ter/data/terena_geography.json";
 import partySeed from "@/lib/countries/ter/data/terena_parties.json";
 
@@ -25,15 +21,12 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
   return publicPageMetadata({
-    title: "Lorsain | Political simulation in the Republic of Terena",
+    title: "Lorsain | Politics in the Republic of Terena",
     description:
-      "A persistent fictional political simulation. Contest the 420-seat National Assembly, organise in parties, and govern the Republic of Terena.",
+      "Follow the National Assembly, parties and government of the Republic of Terena. Join as a citizen to organise, campaign and take part in its institutions.",
     pathname: "/",
   });
 }
-
-/** Canonical opening GDP, 2028 scenario. */
-const OPENING_GDP = 3_240_000_000_000;
 
 type PartySeed = { id?: string; organization_type?: string };
 
@@ -57,7 +50,7 @@ export default async function LandingPage() {
   if (user) redirect("/dashboard");
 
   const db = await getDb();
-  const [world, outlook] = await Promise.all([
+  const [world, outlook, tickerItems] = await Promise.all([
     gameStateCollection(db)
       .findOne(
         { _id: "current" },
@@ -74,25 +67,17 @@ export default async function LandingPage() {
       )
       .catch(() => null),
     buildCountryEconomyOutlook(db, "TER").catch(() => null),
+    loadLatestTickerItems(db, 8).catch(() => []),
   ]);
 
   const calendar = world ? fictionalMonthYear(world) : null;
   const liveGdpMillions = outlook?.pulse?.gdpMillions;
   const governmentCount = membershipPartyCount();
   const independentCount = 1;
-  const openingGdpLabel = formatLorsainCompact(OPENING_GDP);
   const populationLabel = formatLorsainNumber(geography.country.population);
   const liveGdpLabel =
     liveGdpMillions != null ? formatLorsainMillions(liveGdpMillions) : "Unavailable";
   const yearLabel = world?.currentYear ?? 2028;
-
-  const tickerItems = [
-    `Republic of Terena · ${calendar?.label ?? "January 2028"} · Turn ${world?.currentTurn ?? 1}`,
-    `National Assembly: ${geography.country.assembly_seats} seats across ${geography.constituencies.length} constituencies`,
-    `Opening GDP ${openingGdpLabel} · Terenan mark (Ŧ)`,
-    `${governmentCount} membership parties and ${independentCount} independent aggregate`,
-    `Current world: ${world?.isActive ? "in session" : "paused"} · National GDP ${liveGdpLabel}`,
-  ];
 
   return (
     <div className="lr-page lr-home">
@@ -110,7 +95,8 @@ export default async function LandingPage() {
           <h1 className="lr-home-hero-title">Lorsain</h1>
           <p className="lr-home-hero-year">{yearLabel}</p>
           <p className="lr-home-hero-sub">
-            A persistent political simulation in a fictional republic of {populationLabel} people.
+            Follow the National Assembly, parties and government of Terena. Join as a citizen to
+            organise, campaign and take part in its institutions.
           </p>
           <div className="lr-home-hero-actions">
             <Link href="/register" className="lr-btn lr-btn-primary">
@@ -123,70 +109,80 @@ export default async function LandingPage() {
         </div>
       </section>
 
-      <div className="lr-ticker" aria-label="Republic briefing">
+      <div className="lr-ticker" aria-label="Latest developments">
         <span className="lr-ticker-badge">Latest</span>
         <div className="lr-ticker-track">
-          {tickerItems.map((item) => (
-            <span key={item} className="lr-ticker-item">
-              {item}
-            </span>
-          ))}
+          {tickerItems.length === 0 ? (
+            <span className="lr-ticker-item">No recent developments recorded.</span>
+          ) : (
+            tickerItems.map((item) => (
+              <span key={item.id} className="lr-ticker-item">
+                {item.href ? (
+                  <Link href={item.href} className="hover:underline">
+                    {item.text}
+                  </Link>
+                ) : (
+                  item.text
+                )}
+              </span>
+            ))
+          )}
         </div>
       </div>
 
       <section className="lr-home-campaign">
-        <h2 className="lr-home-campaign-title">Your seat in the Republic starts here</h2>
-        <div className="lr-home-campaign-rule" aria-hidden="true" />
-        <p className="lr-home-campaign-sub">From the constituencies to the National Assembly</p>
+        <h2 className="lr-home-campaign-title">Take part in Terena politics</h2>
         <p className="lr-home-campaign-copy">
-          Win a seat in the 420-member National Assembly, build a party from the constituencies up,
-          and govern through the institutions of Terena. Every representative and minister is a
-          player or a living part of the simulation.
+          Win a seat in the {geography.country.assembly_seats}-member National Assembly, organise
+          inside a party and work through the institutions of the Republic. Assembly members,
+          ministers and party officers are players and NPC politicians.
         </p>
         <div className="lr-home-campaign-links">
           <Link href="/register" className="lr-btn lr-btn-primary">
             Create your citizen
           </Link>
           <Link href="/politics" className="lr-btn">
-            Explore the institutions
+            Open politics
           </Link>
         </div>
       </section>
 
-      <section className="lr-home-placards-section" aria-label="How Lorsain plays">
+      <section className="lr-home-placards-section" aria-label="How to play">
         <div className="lr-home-placards">
           <article className="lr-placard lr-placard-blue">
-            <span className="lr-placard-step">Step 01 · Compete</span>
+            <span className="lr-placard-step">Assembly</span>
             <h3>Win a seat</h3>
             <p>
-              Stand in one of {geography.constituencies.length} constituencies, campaign on the
-              issues that matter and earn a place in the {geography.country.assembly_seats}-seat
-              National Assembly.
+              Stand in one of {geography.constituencies.length} constituencies, campaign and take a
+              seat in the {geography.country.assembly_seats}-seat National Assembly.
             </p>
             <Link href="/register">Create your citizen</Link>
           </article>
           <article className="lr-placard lr-placard-white">
-            <span className="lr-placard-step">Step 02 · Organise</span>
-            <h3>Build a party</h3>
+            <span className="lr-placard-step">Parties</span>
+            <h3>Organise</h3>
             <p>
-              Join one of {governmentCount} membership parties or the independent aggregate. Shape
-              policy, contest leadership and organise across the regions of Terena.
+              Join one of {governmentCount} membership parties, take part in internal elections and
+              work with factions across the regions of Terena.
             </p>
-            <Link href="/parties">Browse the parties</Link>
+            <Link href="/parties">Browse parties</Link>
           </article>
           <article className="lr-placard lr-placard-blue">
-            <span className="lr-placard-step">Step 03 · Govern</span>
-            <h3>Lead Terena</h3>
+            <span className="lr-placard-step">Government</span>
+            <h3>Legislate</h3>
             <p>
-              Debate legislation, negotiate commitments with fellow politicians, and manage the
-              economy, finances and government of the Republic.
+              Debate bills, negotiate commitments with other politicians and follow the budget,
+              economy and executive appointments.
             </p>
-            <Link href="/politics">See how government works</Link>
+            <Link href="/politics">Open politics</Link>
           </article>
         </div>
       </section>
 
-      <section className="lr-container lr-home-facts" aria-label="Republic facts and live world">
+      <section
+        className="lr-container lr-home-facts"
+        aria-label="Republic facts and current session"
+      >
         <div className="lr-home-fact-grid">
           <div>
             <figure className="min-w-0">
@@ -195,7 +191,7 @@ export default async function LandingPage() {
               </div>
               <figcaption className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--lr-muted)]">
                 <span>
-                  Canonical Lorsain map: {TER_ATLAS.provinces.length} regions and{" "}
+                  Map of Terena: {TER_ATLAS.provinces.length} regions and{" "}
                   {TER_ATLAS.constituencies.length} constituencies. Shading shows resident
                   population.
                 </span>
@@ -227,28 +223,20 @@ export default async function LandingPage() {
             </div>
 
             <section className="lr-card lr-card-pad">
-              <div className="lr-row">
-                <h2 className="lr-section-title">Opening state</h2>
-                <span className="lr-pill">Canonical 2028 scenario</span>
-              </div>
+              <h2 className="lr-section-title">Republic</h2>
               <dl className="mt-2 text-sm">
                 <div className="lr-kv">
                   <dt>Capital</dt>
                   <dd>Valen</dd>
                 </div>
                 <div className="lr-kv">
-                  <dt>Currency</dt>
-                  <dd>Terenan mark (Ŧ)</dd>
+                  <dt>National Assembly</dt>
+                  <dd>{geography.country.assembly_seats} seats</dd>
                 </div>
                 <div className="lr-kv">
-                  <dt>Opening GDP</dt>
-                  <dd>{openingGdpLabel}</dd>
-                </div>
-                <div className="lr-kv">
-                  <dt>Founding parties</dt>
+                  <dt>Parties</dt>
                   <dd>
-                    {governmentCount} membership parties and {independentCount} independent
-                    aggregate
+                    {governmentCount} membership parties and {independentCount} independent grouping
                   </dd>
                 </div>
               </dl>
@@ -256,7 +244,7 @@ export default async function LandingPage() {
 
             <section className="lr-card lr-card-pad">
               <div className="lr-row">
-                <h2 className="lr-section-title">Current world</h2>
+                <h2 className="lr-section-title">Session</h2>
                 <span
                   className={`lr-status ${world?.isActive ? "lr-status-positive" : "lr-status-warning"}`}
                 >
@@ -266,7 +254,7 @@ export default async function LandingPage() {
               {world ? (
                 <dl className="mt-2 text-sm">
                   <div className="lr-kv">
-                    <dt>Fictional date</dt>
+                    <dt>Date</dt>
                     <dd>{calendar?.label ?? "No date"}</dd>
                   </div>
                   <div className="lr-kv">
@@ -310,8 +298,6 @@ export default async function LandingPage() {
           </div>
         </div>
       </section>
-
-      <LorsainFooter />
     </div>
   );
 }

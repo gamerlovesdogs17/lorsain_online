@@ -6,7 +6,6 @@ import {
   DeferredTurnProgressToast,
   DeferredWealthTierRepickGate,
 } from "@/components/DeferredShellOverlays";
-import { LorsainFooter } from "@/components/lorsain/LorsainFooter";
 import type { ShellFlags } from "./ShellOverlays";
 
 /**
@@ -34,7 +33,6 @@ export function TopGates() {
 export function Bottom({ isWikiSubdomain, singleplayer }: ShellFlags) {
   return (
     <>
-      {!isWikiSubdomain && <LorsainFooter />}
       {!isWikiSubdomain && singleplayer && <DeferredTurnProgressToast />}
       {!isWikiSubdomain && singleplayer && <DeferredSingleplayerGuide />}
     </>

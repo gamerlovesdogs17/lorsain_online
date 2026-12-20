@@ -196,16 +196,14 @@ export function FactionDetailClient({ initial }: { initial: FactionDetail }) {
             <p className="lr-label">Faction share</p>
             <p className="lr-stat-value mt-1.5">{Math.round(detail.actualShare * 1000) / 10}%</p>
             <p className="mt-1.5 text-xs text-[var(--lr-muted)]">
-              Opening calibration{" "}
-              {detail.canonicalShare !== null ? `${Math.round(detail.canonicalShare * 100)}%` : "-"}
-              . Shares are not quotas.
+              Share of the party&apos;s NPP members.
             </p>
           </div>
           <div className="lr-stat">
             <p className="lr-label">Organizational influence</p>
             <p className="lr-stat-value mt-1.5">{detail.organizationInfluence}</p>
             <p className="mt-1.5 text-xs text-[var(--lr-muted)]">
-              Derived from actual membership, opening calibration and leadership.
+              Calculated from current membership, member activity and chair leadership.
             </p>
           </div>
           <div className="lr-stat">
@@ -336,21 +334,24 @@ export function FactionDetailClient({ initial }: { initial: FactionDetail }) {
                         >
                           <span className="font-medium">{candidate.name}</span>
                           <span className="tabular-nums text-[var(--lr-muted)]">
-                            {formatPercent(candidate.supportShare, 1)} NPC support
+                            {contest.supportBasis === "votes"
+                              ? `${formatPercent(candidate.supportShare, 1)} of votes`
+                              : `${formatPercent(candidate.supportShare, 1)} position estimate`}
                           </span>
                         </div>
                       ))}
                     </div>
                   )}
                   <p className="mt-3 text-xs text-[var(--lr-muted)]">
-                    NPC support ranks candidates by ideological compatibility. Actual votes follow
-                    the native caucus election.
+                    {contest.supportBasis === "votes"
+                      ? "Shares come from recorded weighted votes."
+                      : "No votes are recorded yet. The estimate uses known policy positions and leaves out politicians whose positions are unknown."}
                   </p>
                 </>
               ) : (
                 <p className="mt-2 text-sm text-[var(--lr-muted)]">
-                  No faction chair election is open. The next contest rides the parent party
-                  leadership cycle.
+                  No faction chair election is open. Faction chair contests follow the parent
+                  party&apos;s leadership cycle.
                 </p>
               )}
               <Link href={caucusUrl} className="lr-link mt-3 inline-block text-sm font-semibold">
@@ -375,7 +376,9 @@ export function FactionDetailClient({ initial }: { initial: FactionDetail }) {
                       >
                         <span className="font-medium">{candidate.name}</span>
                         <span className="tabular-nums text-[var(--lr-muted)]">
-                          {formatPercent(candidate.supportShare, 1)}
+                          {detail.nationalContest?.supportBasis === "votes"
+                            ? `${formatPercent(candidate.supportShare, 1)} of votes`
+                            : `${formatPercent(candidate.supportShare, 1)} position estimate`}
                         </span>
                       </div>
                     ))}

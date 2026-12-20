@@ -54,27 +54,37 @@ const PAGE_SIZE = 25;
 function PartyLegend({
   parties,
   active,
+  hovered,
   onSelect,
+  onHover,
 }: {
   parties: HemicycleParty[];
   active: string | null;
+  hovered: string | null;
   onSelect: (id: string) => void;
+  onHover: (id: string | null) => void;
 }) {
   if (parties.length === 0) return null;
+  const highlighted = hovered ?? active;
   return (
     <ul className="grid gap-x-6 gap-y-1 sm:grid-cols-2">
       {parties.map((party) => {
         const selected = active === party.id;
+        const dimmed = highlighted !== null && highlighted !== party.id;
         return (
           <li key={party.id}>
             <button
               type="button"
               onClick={() => onSelect(party.id)}
-              className={`flex w-full items-center justify-between gap-3 rounded px-2 py-1.5 text-left text-sm transition-colors ${
+              onMouseEnter={() => onHover(party.id)}
+              onMouseLeave={() => onHover(null)}
+              onFocus={() => onHover(party.id)}
+              onBlur={() => onHover(null)}
+              className={`flex w-full items-center justify-between gap-3 rounded px-2 py-1.5 text-left text-sm transition-all ${
                 selected
                   ? "bg-[var(--lr-accent-soft)] text-[var(--lr-accent-ink)]"
                   : "text-[var(--lr-ink)] hover:bg-[var(--lr-surface-subtle)]"
-              }`}
+              } ${dimmed ? "opacity-35" : "opacity-100"}`}
               aria-pressed={selected}
             >
               <span className="flex min-w-0 items-center gap-2">
@@ -145,6 +155,7 @@ export function AssemblyClient({
   const [president, setPresident] = useState<Loadable<President | null>>({ status: "loading" });
   const [bills, setBills] = useState<Loadable<Bill[]>>({ status: "loading" });
   const [activeParty, setActiveParty] = useState<string | null>(null);
+  const [hoveredParty, setHoveredParty] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
 
@@ -255,12 +266,20 @@ export function AssemblyClient({
                       parties={hemicycleParties}
                       totalSeats={totalSeats}
                       height={360}
+                      highlightedPartyId={hoveredParty ?? activeParty}
+                      onHighlightParty={setHoveredParty}
+                      onSelectParty={(id) => {
+                        setActiveParty((current) => (current === id ? null : id));
+                        setPage(1);
+                      }}
                     />
                   </div>
                   <div className="mt-4 border-t border-[var(--lr-divider)] pt-3">
                     <PartyLegend
                       parties={hemicycleParties}
                       active={activeParty}
+                      hovered={hoveredParty}
+                      onHover={setHoveredParty}
                       onSelect={(id) => {
                         setActiveParty((current) => (current === id ? null : id));
                         setPage(1);
@@ -420,11 +439,15 @@ export function AssemblyClient({
                       <tbody>
                         {pageMembers.map((member: Member) => {
                           const href = memberProfileHref(member);
+                          const dimRow = hoveredParty !== null && member.party !== hoveredParty;
                           return (
                             <tr
                               key={
                                 member.characterId ||
                                 `${member.characterName}-${member.constituency}`
+                              }
+                              className={
+                                dimRow ? "opacity-35 transition-opacity" : "transition-opacity"
                               }
                             >
                               <th scope="row">

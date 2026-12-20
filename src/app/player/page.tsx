@@ -37,8 +37,20 @@ function statusLabel(status: string): string {
   if (status === "fulfilled") return "Fulfilled";
   if (status === "breached") return "Breached";
   if (status === "declined") return "Declined";
+  if (status === "withdrawn") return "Withdrawn";
   return status.replaceAll("_", " ");
 }
+
+const COMMITMENT_KIND_LABELS: Record<string, string> = {
+  meeting_followup: "Meeting follow-up",
+  policy_consultation: "Policy consultation",
+  campaign_support: "Campaign support",
+  constituency_service: "Constituency service",
+  leadership_support: "Leadership support",
+  legislative_support: "Legislative support",
+  party_organizing: "Party organizing",
+  constituency_activity: "Constituency activity",
+};
 
 function contestLabel(type: string): string {
   const clean = type.replaceAll("_", " ");
@@ -200,9 +212,7 @@ export default async function PlayerDashboardPage() {
           <div className="lr-stat">
             <p className="lr-label">Campaign funds</p>
             <p className="lr-stat-value mt-1.5">{formatLorsain(campaignFunds)}</p>
-            <p className="mt-1.5 text-xs text-[var(--lr-muted)]">
-              Political campaign account in Terenan marks.
-            </p>
+            <p className="mt-1.5 text-xs text-[var(--lr-muted)]">Political campaign account.</p>
           </div>
           <div className="lr-stat">
             <p className="lr-label">Personal cash</p>
@@ -229,9 +239,7 @@ export default async function PlayerDashboardPage() {
               <div className="lr-row">
                 <div>
                   <h2 className="lr-section-title">What you can do now</h2>
-                  <p className="lr-meta mt-1">
-                    Direct access to the native actions available to your character.
-                  </p>
+                  <p className="lr-meta mt-1">Actions and institutions open to your character.</p>
                 </div>
               </div>
               <ul className="mt-3 divide-y divide-[var(--lr-divider)]">
@@ -254,7 +262,7 @@ export default async function PlayerDashboardPage() {
                     label: party ? `${party.name} headquarters` : "Join a political party",
                     detail: party
                       ? "Party leadership, membership, regions and finances"
-                      : "Browse parties and find a political home",
+                      : "Browse parties and choose one to join",
                   },
                   {
                     href: "/assembly",
@@ -363,7 +371,10 @@ export default async function PlayerDashboardPage() {
                           ) : (
                             "Politician"
                           )}{" "}
-                          · {commitment.kind.replaceAll("_", " ")} · due turn {commitment.dueTurn}
+                          ·{" "}
+                          {COMMITMENT_KIND_LABELS[commitment.kind] ??
+                            commitment.kind.replaceAll("_", " ")}{" "}
+                          · due turn {commitment.dueTurn}
                           {currentTurn != null ? (
                             <>
                               {" "}

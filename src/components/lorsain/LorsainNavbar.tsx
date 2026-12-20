@@ -363,11 +363,7 @@ export function LorsainNavbar() {
         </nav>
 
         <div className="lr-nav-actions">
-          {clockLabel ? (
-            <span className="lr-nav-clock" title="Fictional world clock">
-              {clockLabel}
-            </span>
-          ) : null}
+          {clockLabel ? <span className="lr-nav-clock">{clockLabel}</span> : null}
 
           {loading && hasSession && !user ? (
             <span

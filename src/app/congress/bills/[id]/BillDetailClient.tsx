@@ -15,6 +15,7 @@ import { BillDetailSkeleton } from "./components/BillDetailSkeleton";
 import { type CountryId } from "@/lib/constants/countriesCore";
 import { getCountryClientConfig } from "@/lib/constants/countryClientConfig";
 import { countryHasFeature } from "@/lib/countries/rules/countryFeatures";
+import { isTerenaCountry } from "@/lib/countries/ter/countryId";
 import { useActivePreset } from "@/contexts/RegisteredCountriesContext";
 import { BillProvisionsSection } from "@/components/legislature/BillProvisionsSection";
 import type { BillDetail } from "../../../../lib/legislature/dto/billDetail";
@@ -589,7 +590,7 @@ function BillDetailContent({ initialBill }: { initialBill: BillDetail | null }) 
               </div>
             )}
 
-            {resolvedCountryId === "TER" && id ? (
+            {isTerenaCountry(resolvedCountryId) && id ? (
               <TerenaRecommendationsPanel billId={bill.id || id} />
             ) : null}
 
