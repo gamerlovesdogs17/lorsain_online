@@ -31,6 +31,10 @@ import { nationalPartyElectionsCollection } from "@/lib/db/repositories/national
 import { nationalPartyCandidatesCollection } from "@/lib/db/repositories/nationalPartyCandidates";
 import { nationalCommitteeCandidatesCollection } from "@/lib/db/repositories/nationalCommitteeCandidates";
 import { nationalCommitteeElectionsCollection } from "@/lib/db/repositories/nationalCommitteeElections";
+import {
+  evaluateTerenaPlayerChairParticipation,
+  terenaPlayerChairApplies,
+} from "@/lib/countries/ter/politics/playerLeadership";
 
 interface RouteParams {
   params: Promise<{ code: string; id: string }>;
@@ -181,6 +185,21 @@ export async function POST(request: Request, { params }: RouteParams) {
         success: true,
         message: `You have withdrawn from the ${getPartyRoleLabel(partyCountryId, position)} race`,
       });
+    }
+
+    if (terenaPlayerChairApplies({ countryId: partyCountryId, position })) {
+      const participation = await evaluateTerenaPlayerChairParticipation(
+        db,
+        party,
+        authUser.character
+      );
+      if (!participation.canRun) {
+        logRequest("POST", path, 403, Date.now() - start);
+        return errorResponse(
+          403,
+          `You cannot enter this leadership election. ${participation.runReason ?? "You do not meet the party rule for candidates."}`
+        );
+      }
     }
 
     // Block running for multiple national positions at once (batched queries)

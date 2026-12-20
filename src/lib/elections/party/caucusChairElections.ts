@@ -18,6 +18,7 @@ import { caucusChairVotesCollection } from "@/lib/db/repositories/caucusChairVot
 import { caucusMembershipsCollection } from "@/lib/db/repositories/caucusMemberships";
 import { caucusChairElectionsCollection } from "@/lib/db/repositories/caucusChairElections";
 import { caucusChairCandidatesCollection } from "@/lib/db/repositories/caucusChairCandidates";
+import { terenaChairEndorsementMultiplier } from "@/lib/countries/ter/politics/leadership";
 
 const CAUCUS_ELECTION_LABEL = "Caucus Chair";
 
@@ -228,23 +229,27 @@ async function resolveCaucusChairElections(
       .find({ electionId: { $in: electionIds }, status: "active" })
       .toArray(),
     caucusChairVotesCollection(db)
-      .aggregate<{ electionId: ObjectId; candidateId: ObjectId; count: number }>([
-        { $match: voteMatch },
-        {
-          $group: {
-            _id: { electionId: "$electionId", candidateId: "$candidateId" },
-            count: { $sum: 1 },
+      .aggregate<{ electionId: ObjectId; candidateId: ObjectId; count: number; weightSum: number }>(
+        [
+          { $match: voteMatch },
+          {
+            $group: {
+              _id: { electionId: "$electionId", candidateId: "$candidateId" },
+              count: { $sum: 1 },
+              weightSum: { $sum: { $ifNull: ["$voterWeight", 1] } },
+            },
           },
-        },
-        {
-          $project: {
-            _id: 0,
-            electionId: "$_id.electionId",
-            candidateId: "$_id.candidateId",
-            count: 1,
+          {
+            $project: {
+              _id: 0,
+              electionId: "$_id.electionId",
+              candidateId: "$_id.candidateId",
+              count: 1,
+              weightSum: 1,
+            },
           },
-        },
-      ])
+        ]
+      )
       .toArray(),
   ]);
 
@@ -272,12 +277,28 @@ async function resolveCaucusChairElections(
     set.add(candidate.characterId.toString());
   }
 
+  const candidateByKey = new Map(
+    allCandidates.map((candidate) => [
+      `${candidate.electionId.toString()}:${candidate.characterId.toString()}`,
+      candidate,
+    ])
+  );
+  const electionCountryById = new Map(
+    endedElections.map((election) => [election._id.toString(), election.countryId])
+  );
   const voteCountsByElection = new Map<string, { candidateId: ObjectId; count: number }[]>();
   for (const vote of allVoteCounts) {
     const key = vote.electionId.toString();
     if (!activeCharIdsByElection.get(key)?.has(vote.candidateId.toString())) continue;
+    let score = vote.weightSum;
+    const candidate = candidateByKey.get(`${key}:${vote.candidateId.toString()}`);
+    const multiplier = terenaChairEndorsementMultiplier(
+      electionCountryById.get(key),
+      candidate?.endorsements
+    );
+    if (multiplier !== 1) score = Math.round(score * multiplier * 1000) / 1000;
     const current = voteCountsByElection.get(key) ?? [];
-    current.push({ candidateId: vote.candidateId, count: vote.count });
+    current.push({ candidateId: vote.candidateId, count: score });
     voteCountsByElection.set(key, current);
   }
   for (const values of voteCountsByElection.values()) {
@@ -298,6 +319,7 @@ async function resolveCaucusChairElections(
 
     let winnerId: ObjectId | null = null;
     let winnerName: string | null = null;
+    let winnerIsNpp = false;
 
     if (candidates.length > 0 && voteCounts.length > 0) {
       const topCount = voteCounts[0].count;
@@ -317,6 +339,7 @@ async function resolveCaucusChairElections(
         candidate.characterId.equals(winnerId!)
       );
       winnerName = winnerCandidate?.characterName ?? "Unknown";
+      winnerIsNpp = Boolean(winnerCandidate?.isNpp || winnerCandidate?.nppId?.equals(winnerId!));
     }
 
     electionBulkOps.push({
@@ -334,8 +357,8 @@ async function resolveCaucusChairElections(
         filter: { _id: caucus._id },
         update: {
           $set: {
-            chairId: winnerId,
-            chairNppId: null,
+            chairId: winnerIsNpp ? null : winnerId,
+            chairNppId: winnerIsNpp ? winnerId : null,
             lastElectedTurn: currentTurn,
             nextElectionTurn: currentTurn + NATIONAL_ELECTION_DURATION_TURNS,
             updatedAt: now,
@@ -347,7 +370,7 @@ async function resolveCaucusChairElections(
 
     membershipOps.push({
       updateMany: {
-        filter: { caucusId: caucus._id, memberType: "character", role: "chair", status: "active" },
+        filter: { caucusId: caucus._id, role: "chair", status: "active" },
         update: { $set: { role: "member", updatedAt: now } },
       },
     });
@@ -355,23 +378,32 @@ async function resolveCaucusChairElections(
       updateOne: {
         filter: {
           caucusId: caucus._id,
-          memberType: "character",
+          memberType: winnerIsNpp ? "npp" : "character",
           memberId: winnerId,
           status: "active",
         },
-        update: { $set: { role: "chair", updatedAt: now } },
+        update: {
+          $set: {
+            role: "chair",
+            countryId: caucus.countryId,
+            partyId: caucus.partyId,
+            updatedAt: now,
+          },
+        },
       },
     });
 
-    await afterCommit(db, () => notifyElectionWinner(caucus, winnerId!, winnerName!));
-    await afterCommit(db, () =>
-      notifyElectionLosses(
-        caucus,
-        candidates.filter((candidate) => !candidate.characterId.equals(winnerId)),
-        winnerName!
-      )
-    );
-    if (previousChairId && !previousChairId.equals(winnerId)) {
+    if (!winnerIsNpp) {
+      await afterCommit(db, () => notifyElectionWinner(caucus, winnerId!, winnerName!));
+      await afterCommit(db, () =>
+        notifyElectionLosses(
+          caucus,
+          candidates.filter((candidate) => !candidate.characterId.equals(winnerId)),
+          winnerName!
+        )
+      );
+    }
+    if (previousChairId && !winnerIsNpp && !previousChairId.equals(winnerId)) {
       await afterCommit(db, () => notifyChairRemoved(caucus, previousChairId));
     }
   }
@@ -381,6 +413,10 @@ async function resolveCaucusChairElections(
   if (electionBulkOps.length > 0) {
     await caucusChairElectionsCollection(db).bulkWrite(electionBulkOps);
   }
+  await caucusChairCandidatesCollection(db).updateMany(
+    { electionId: { $in: electionIds }, status: "active" },
+    { $set: { status: "completed", resolvedAt: now } }
+  );
 
   return endedElections.length;
 }

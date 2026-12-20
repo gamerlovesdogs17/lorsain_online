@@ -25,6 +25,8 @@ import type { ElectedOfficial } from "@/lib/db/types/officials";
 import type { PoliticalParty } from "@/lib/db/types/party";
 import type { State } from "@/lib/db/types/state";
 import { countryHasFeature } from "@/lib/countries/rules/countryFeatures";
+import { isTerenaCountry } from "@/lib/countries/ter/countryId";
+import { resolveTerenaConstituencyName } from "@/lib/countries/ter/constituencyNames";
 import { charactersCollection } from "@/lib/db/repositories/characters";
 import { statesCollection } from "@/lib/db/repositories/states";
 import { electedOfficialsCollection } from "@/lib/db/repositories/electedOfficials";
@@ -137,7 +139,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ code
           partyColor: party?.color || "#888888",
           economicPosition: party?.economicPosition ?? 0,
           seats,
-          ...(countryId === "TER"
+          ...(isTerenaCountry(countryId)
             ? {
                 spectrumOrder: terenaPartySpectrumOrder(party?.canonicalPartyId, party?.name),
               }
@@ -205,7 +207,13 @@ export async function GET(request: Request, { params }: { params: Promise<{ code
           characterId: o.characterId?.toString() ?? o.nppId?.toString() ?? "",
           sequentialId: data?.sequentialId ?? null,
           characterName: o.characterName || "Unknown",
-          constituency: o.constituency ?? stateNameMap.get(o.state ?? "") ?? o.state ?? "Unknown",
+          constituency: resolveTerenaConstituencyName(
+            o.constituencyId ??
+              o.constituency ??
+              stateNameMap.get(o.state ?? "") ??
+              o.state ??
+              "Unknown"
+          ),
           constituencyId: o.constituencyId ?? null,
           region: stateNameMap.get(o.state ?? "") ?? o.state ?? "Unknown",
           party: o.party || "independent",

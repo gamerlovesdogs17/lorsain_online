@@ -6,6 +6,7 @@ import { statesCollection } from "@/lib/db/repositories/states";
 import { politicalPartiesCollection } from "@/lib/db/repositories/politicalParties";
 import { electedOfficialsCollection } from "@/lib/db/repositories/electedOfficials";
 import { terenaPartySpectrumOrder } from "./politics/rules";
+import { resolveTerenaConstituencyName } from "./constituencyNames";
 
 export type TerenaAssemblyMember = {
   characterId: string;
@@ -144,11 +145,13 @@ export async function readTerenaAssembly(db: Db): Promise<TerenaAssemblyReadMode
         characterId: official.characterId?.toString() ?? official.nppId?.toString() ?? "",
         sequentialId: data?.sequentialId ?? null,
         characterName: official.characterName || "Unknown",
-        constituency:
-          official.constituency ??
-          stateName.get(official.state ?? "") ??
-          official.state ??
-          "Unknown",
+        constituency: resolveTerenaConstituencyName(
+          official.constituencyId ??
+            official.constituency ??
+            stateName.get(official.state ?? "") ??
+            official.state ??
+            "Unknown"
+        ),
         party: official.party || "independent",
         partyName: party?.name || "Independent",
         partyColor: party?.color || "#777777",

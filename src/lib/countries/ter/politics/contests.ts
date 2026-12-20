@@ -1,13 +1,16 @@
 /**
- * Internal contest read models. NPC support is a live snapshot computed from
- * actual eligible NPPs and declared player candidates; it never writes votes or
- * replaces the native election resolver.
+ * Internal contest read models. Declared candidates include real NPC
+ * candidacies. When ballots exist the support share comes from the recorded
+ * weighted votes. Before any vote, the share is only an estimate from known
+ * policy positions and stays blank for politicians whose positions are unknown.
  */
 import type { Db, ObjectId } from "mongodb";
 import { nationalPartyElectionsCollection } from "@/lib/db/repositories/nationalPartyElections";
 import { nationalPartyCandidatesCollection } from "@/lib/db/repositories/nationalPartyCandidates";
+import { nationalPartyVotesCollection } from "@/lib/db/repositories/nationalPartyVotes";
 import { caucusChairElectionsCollection } from "@/lib/db/repositories/caucusChairElections";
 import { caucusChairCandidatesCollection } from "@/lib/db/repositories/caucusChairCandidates";
+import { caucusChairVotesCollection } from "@/lib/db/repositories/caucusChairVotes";
 import { caucusesCollection } from "@/lib/db/repositories/caucuses";
 import { caucusMembershipsCollection } from "@/lib/db/repositories/caucusMemberships";
 import { nppsCollection } from "@/lib/db/repositories/npps";
@@ -20,6 +23,9 @@ export interface ContestCandidateSupport {
   supportShare: number;
   topChoiceNpcs: number;
   enteredAt: string;
+  isNpp: boolean;
+  nppId: string | null;
+  voteWeight: number;
 }
 
 export interface ContestSnapshot {
@@ -32,70 +38,139 @@ export interface ContestSnapshot {
   endTurn: number;
   endTime: string;
   totalNppElectorate: number;
+  votesCast: number;
+  supportBasis: "votes" | "positions";
   candidates: ContestCandidateSupport[];
+}
+
+interface PolicyPosition {
+  economic: number;
+  social: number;
+}
+
+interface CandidateRow {
+  characterId: ObjectId;
+  characterName: string;
+  enteredAt: Date;
+  isNpp?: boolean;
+  nppId?: ObjectId | null;
+}
+
+function knownPolicy(
+  policies: { economic?: unknown; social?: unknown } | undefined
+): PolicyPosition | null {
+  if (!policies) return null;
+  const economic = policies.economic;
+  const social = policies.social;
+  if (typeof economic !== "number" || !Number.isFinite(economic)) return null;
+  if (typeof social !== "number" || !Number.isFinite(social)) return null;
+  return { economic, social };
 }
 
 async function resolveCandidates(
   db: Db,
   args: {
-    candidateRows: Array<{ characterId: ObjectId; characterName: string; enteredAt: Date }>;
-    nppPolicies: Array<{ economic: number; social: number }>;
+    candidateRows: CandidateRow[];
+    nppPolicies: Array<PolicyPosition | null>;
+    voteRows: Array<{ voterId: ObjectId; candidateId: ObjectId; weight: number }>;
   }
-): Promise<ContestCandidateSupport[]> {
-  if (args.candidateRows.length === 0) return [];
-  const characterIds = args.candidateRows.map((row) => row.characterId);
-  const characters = await charactersCollection(db)
-    .find({ _id: { $in: characterIds } }, { projection: { policies: 1, name: 1 } })
-    .toArray();
-  const policyById = new Map(
-    characters.map((character) => [
-      character._id.toString(),
-      {
-        economic: character.policies?.economic ?? 0,
-        social: character.policies?.social ?? 0,
-      },
-    ])
-  );
+): Promise<{ candidates: ContestCandidateSupport[]; votesCast: number }> {
+  if (args.candidateRows.length === 0) return { candidates: [], votesCast: 0 };
+  const characterIds = args.candidateRows
+    .filter((row) => !row.isNpp && !row.nppId)
+    .map((row) => row.characterId);
+  const nppIds = args.candidateRows
+    .map((row) => row.nppId ?? (row.isNpp ? row.characterId : null))
+    .filter((id): id is ObjectId => !!id);
+  const [characters, npps] = await Promise.all([
+    characterIds.length
+      ? charactersCollection(db)
+          .find({ _id: { $in: characterIds } }, { projection: { policies: 1, name: 1 } })
+          .toArray()
+      : [],
+    nppIds.length
+      ? nppsCollection(db)
+          .find({ _id: { $in: nppIds } }, { projection: { policies: 1, name: 1 } })
+          .toArray()
+      : [],
+  ]);
+  const policyById = new Map<string, PolicyPosition | null>();
+  for (const character of characters) {
+    policyById.set(character._id.toString(), knownPolicy(character.policies));
+  }
+  for (const npp of npps) {
+    policyById.set(npp._id.toString(), knownPolicy(npp.policies));
+  }
+  const latestByVoter = new Map<string, { candidateId: string; weight: number }>();
+  for (const vote of args.voteRows) {
+    latestByVoter.set(vote.voterId.toString(), {
+      candidateId: vote.candidateId.toString(),
+      weight: vote.weight > 0 ? vote.weight : 1,
+    });
+  }
+  const voteByCandidate = new Map<string, number>();
+  for (const vote of latestByVoter.values()) {
+    voteByCandidate.set(
+      vote.candidateId,
+      (voteByCandidate.get(vote.candidateId) ?? 0) + vote.weight
+    );
+  }
+  const totalVotes = [...voteByCandidate.values()].reduce((sum, value) => sum + value, 0);
+
   const topChoiceCounts = new Map<string, number>();
-  for (const npp of args.nppPolicies) {
+  let knownVoters = 0;
+  for (const nppPolicy of args.nppPolicies) {
+    if (!nppPolicy) continue;
+    knownVoters++;
     let bestId: string | null = null;
     let bestScore = -Infinity;
     for (const row of args.candidateRows) {
-      const policy = policyById.get(row.characterId.toString()) ?? { economic: 0, social: 0 };
-      const score = politicianCompatibility(npp, policy);
+      const candidateId = row.nppId?.toString() ?? row.characterId.toString();
+      const candidatePolicy = policyById.get(candidateId) ?? null;
+      if (!candidatePolicy) continue;
+      const score = politicianCompatibility(nppPolicy, candidatePolicy);
       if (score > bestScore) {
         bestScore = score;
-        bestId = row.characterId.toString();
+        bestId = candidateId;
       }
     }
     if (bestId) topChoiceCounts.set(bestId, (topChoiceCounts.get(bestId) ?? 0) + 1);
   }
-  const total = args.nppPolicies.length;
-  return args.candidateRows
+
+  const candidates = args.candidateRows
     .map((row) => {
-      const topChoiceNpcs = topChoiceCounts.get(row.characterId.toString()) ?? 0;
+      const candidateId = row.nppId?.toString() ?? row.characterId.toString();
+      const actualWeight = voteByCandidate.get(candidateId) ?? 0;
+      const topChoiceNpcs = topChoiceCounts.get(candidateId) ?? 0;
+      const supportShare =
+        totalVotes > 0
+          ? Math.round((actualWeight / totalVotes) * 1000) / 10
+          : knownVoters > 0
+            ? Math.round((topChoiceNpcs / knownVoters) * 1000) / 10
+            : 0;
       return {
-        characterId: row.characterId.toString(),
+        characterId: candidateId,
         name: row.characterName,
-        supportShare: total > 0 ? Math.round((topChoiceNpcs / total) * 1000) / 10 : 0,
+        supportShare,
         topChoiceNpcs,
         enteredAt: row.enteredAt.toISOString(),
+        isNpp: Boolean(row.isNpp || row.nppId),
+        nppId: row.nppId?.toString() ?? (row.isNpp ? candidateId : null),
+        voteWeight: Math.round(actualWeight * 1000) / 1000,
       };
     })
     .sort((a, b) => b.supportShare - a.supportShare || a.name.localeCompare(b.name));
+  return { candidates, votesCast: latestByVoter.size };
 }
 
 async function loadNppPolicies(
   db: Db,
   filter: Record<string, unknown>
-): Promise<Array<{ economic: number; social: number }>> {
+): Promise<Array<PolicyPosition | null>> {
   const npps = await nppsCollection(db)
     .find(filter, { projection: { "policies.economic": 1, "policies.social": 1 } })
     .toArray();
-  return npps.map((npp) => ({
-    economic: npp.policies?.economic ?? 0,
-    social: npp.policies?.social ?? 0,
-  }));
+  return npps.map((npp) => knownPolicy(npp.policies));
 }
 
 export async function loadNationalContest(
@@ -109,16 +184,38 @@ export async function loadNationalContest(
     status: "voting",
   });
   if (!election) return null;
-  const [candidates, nppPolicies] = await Promise.all([
+  const [candidates, nppPolicies, votes] = await Promise.all([
     nationalPartyCandidatesCollection(db)
       .find(
         { electionId: election._id, status: "active" },
-        { projection: { characterId: 1, characterName: 1, enteredAt: 1 } }
+        {
+          projection: {
+            characterId: 1,
+            characterName: 1,
+            enteredAt: 1,
+            isNpp: 1,
+            nppId: 1,
+          },
+        }
       )
       .toArray(),
     loadNppPolicies(db, { countryId: "TER", party: partyId, retiredAt: null }),
+    nationalPartyVotesCollection(db)
+      .find(
+        { electionId: election._id },
+        { projection: { voterId: 1, candidateId: 1, voterWeight: 1 } }
+      )
+      .toArray(),
   ]);
-  const support = await resolveCandidates(db, { candidateRows: candidates, nppPolicies });
+  const support = await resolveCandidates(db, {
+    candidateRows: candidates,
+    nppPolicies,
+    voteRows: votes.map((vote) => ({
+      voterId: vote.voterId,
+      candidateId: vote.candidateId,
+      weight: vote.voterWeight ?? 1,
+    })),
+  });
   return {
     electionId: election._id.toString(),
     kind: "national_chair",
@@ -126,7 +223,9 @@ export async function loadNationalContest(
     endTurn: election.endTurn,
     endTime: election.endTime.toISOString(),
     totalNppElectorate: nppPolicies.length,
-    candidates: support,
+    votesCast: support.votesCast,
+    supportBasis: support.votesCast > 0 ? "votes" : "positions",
+    candidates: support.candidates,
   };
 }
 
@@ -149,22 +248,39 @@ export async function loadCaucusContests(
     })
     .toArray();
   if (elections.length === 0) return [];
-  const candidates = await caucusChairCandidatesCollection(db)
-    .find(
-      { electionId: { $in: elections.map((election) => election._id) }, status: "active" },
-      { projection: { electionId: 1, characterId: 1, characterName: 1, enteredAt: 1 } }
-    )
-    .toArray();
-  const memberships = await caucusMembershipsCollection(db)
-    .find(
-      {
-        caucusId: { $in: caucuses.map((c) => c._id) },
-        memberType: "npp",
-        status: "active",
-      },
-      { projection: { caucusId: 1, memberId: 1 } }
-    )
-    .toArray();
+  const [candidates, memberships, votes] = await Promise.all([
+    caucusChairCandidatesCollection(db)
+      .find(
+        { electionId: { $in: elections.map((election) => election._id) }, status: "active" },
+        {
+          projection: {
+            electionId: 1,
+            characterId: 1,
+            characterName: 1,
+            enteredAt: 1,
+            isNpp: 1,
+            nppId: 1,
+          },
+        }
+      )
+      .toArray(),
+    caucusMembershipsCollection(db)
+      .find(
+        {
+          caucusId: { $in: caucuses.map((c) => c._id) },
+          memberType: "npp",
+          status: "active",
+        },
+        { projection: { caucusId: 1, memberId: 1 } }
+      )
+      .toArray(),
+    caucusChairVotesCollection(db)
+      .find(
+        { electionId: { $in: elections.map((election) => election._id) } },
+        { projection: { electionId: 1, voterId: 1, candidateId: 1, voterWeight: 1 } }
+      )
+      .toArray(),
+  ]);
   const nppIds = memberships.map((entry) => entry.memberId);
   const npps =
     nppIds.length > 0
@@ -175,12 +291,7 @@ export async function loadCaucusContests(
           )
           .toArray()
       : [];
-  const nppPolicyById = new Map(
-    npps.map((npp) => [
-      npp._id.toString(),
-      { economic: npp.policies?.economic ?? 0, social: npp.policies?.social ?? 0 },
-    ])
-  );
+  const nppPolicyById = new Map(npps.map((npp) => [npp._id.toString(), knownPolicy(npp.policies)]));
   const memberIdsByCaucus = new Map<string, string[]>();
   for (const membership of memberships) {
     const key = membership.caucusId.toString();
@@ -198,13 +309,21 @@ export async function loadCaucusContests(
         characterId: candidate.characterId,
         characterName: candidate.characterName,
         enteredAt: candidate.enteredAt,
+        isNpp: candidate.isNpp,
+        nppId: candidate.nppId,
       }));
-    const nppPolicies = (memberIdsByCaucus.get(caucus._id.toString()) ?? [])
-      .map((id) => nppPolicyById.get(id))
-      .filter((policy): policy is { economic: number; social: number } => !!policy);
+    const nppPolicies = (memberIdsByCaucus.get(caucus._id.toString()) ?? []).map(
+      (id) => nppPolicyById.get(id) ?? null
+    );
+    const electionVotes = votes.filter((vote) => vote.electionId.equals(election._id));
     const support = await resolveCandidates(db, {
       candidateRows: electionCandidates,
       nppPolicies,
+      voteRows: electionVotes.map((vote) => ({
+        voterId: vote.voterId,
+        candidateId: vote.candidateId,
+        weight: vote.voterWeight ?? 1,
+      })),
     });
     snapshots.push({
       electionId: election._id.toString(),
@@ -216,7 +335,9 @@ export async function loadCaucusContests(
       endTurn: election.endTurn,
       endTime: election.endTime.toISOString(),
       totalNppElectorate: nppPolicies.length,
-      candidates: support,
+      votesCast: support.votesCast,
+      supportBasis: support.votesCast > 0 ? "votes" : "positions",
+      candidates: support.candidates,
     });
   }
   return snapshots.sort((a, b) => (a.caucusName ?? "").localeCompare(b.caucusName ?? ""));

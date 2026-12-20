@@ -34,6 +34,14 @@ export interface PartyFactionComparison {
   platformRevision: number;
 }
 
+export interface PartyActivityItem {
+  id: string;
+  turn: number;
+  actorName: string;
+  kind: string;
+  summary: string;
+}
+
 export interface PartyPoliticsSnapshot {
   partyId: string;
   canonicalId: string | null;
@@ -50,6 +58,7 @@ export interface PartyPoliticsSnapshot {
   factions: PartyFactionComparison[];
   nationalContest: ContestSnapshot | null;
   caucusContests: ContestSnapshot[];
+  recentActivity: PartyActivityItem[];
   issues: typeof CANON_ISSUES;
 }
 
@@ -67,30 +76,61 @@ export async function loadPartyPolitics(
     party.issuePositions ?? (canonicalId ? canonicalPartyPlatform(canonicalId) : {});
   const partyId = String(party.sequentialId);
 
-  const [caucuses, memberships, activeNpps, activePlayers, updaterChar, contests, nationalContest] =
-    await Promise.all([
-      caucusesCollection(db)
-        .find({ countryId: "TER", partyId, disbandedAt: null })
-        .sort({ name: 1 })
-        .toArray(),
-      caucusMembershipsCollection(db)
-        .find({ countryId: "TER", partyId, status: "active" })
-        .toArray(),
-      nppsCollection(db)
-        .find({ countryId: "TER", party: partyId, retiredAt: null }, { projection: { _id: 1 } })
-        .toArray(),
-      charactersCollection(db)
-        .find({ countryId: "TER", party: partyId }, { projection: { _id: 1 } })
-        .toArray(),
-      party.platformUpdatedByCharacterId
-        ? charactersCollection(db).findOne(
-            { _id: party.platformUpdatedByCharacterId },
-            { projection: { name: 1 } }
-          )
-        : Promise.resolve(null),
-      loadCaucusContests(db, partyId),
-      loadNationalContest(db, partyId),
-    ]);
+  const [
+    caucuses,
+    memberships,
+    activeNpps,
+    activePlayers,
+    updaterChar,
+    contests,
+    nationalContest,
+    activeProfiles,
+  ] = await Promise.all([
+    caucusesCollection(db)
+      .find({ countryId: "TER", partyId, disbandedAt: null })
+      .sort({ name: 1 })
+      .toArray(),
+    caucusMembershipsCollection(db).find({ countryId: "TER", partyId, status: "active" }).toArray(),
+    nppsCollection(db)
+      .find({ countryId: "TER", party: partyId, retiredAt: null }, { projection: { _id: 1 } })
+      .toArray(),
+    charactersCollection(db)
+      .find({ countryId: "TER", party: partyId }, { projection: { _id: 1 } })
+      .toArray(),
+    party.platformUpdatedByCharacterId
+      ? charactersCollection(db).findOne(
+          { _id: party.platformUpdatedByCharacterId },
+          { projection: { name: 1 } }
+        )
+      : Promise.resolve(null),
+    loadCaucusContests(db, partyId),
+    loadNationalContest(db, partyId),
+    nppsCollection(db)
+      .find(
+        {
+          countryId: "TER",
+          party: partyId,
+          retiredAt: null,
+          "politicalProfile.recentActivities.0": { $exists: true },
+        },
+        { projection: { name: 1, politicalProfile: 1 } }
+      )
+      .sort({ "politicalProfile.lastPoliticalActionTurn": -1 })
+      .limit(40)
+      .toArray(),
+  ]);
+  const recentActivity: PartyActivityItem[] = activeProfiles
+    .flatMap((npp) =>
+      (npp.politicalProfile?.recentActivities ?? []).map((entry, index) => ({
+        id: `${npp._id.toString()}-${entry.turn}-${entry.kind}-${index}`,
+        turn: entry.turn,
+        actorName: npp.name,
+        kind: entry.kind,
+        summary: entry.summary,
+      }))
+    )
+    .sort((a, b) => b.turn - a.turn || a.actorName.localeCompare(b.actorName))
+    .slice(0, 10);
   const nppIds = activeNpps.map((npp) => npp._id);
   const activeNppMemberships = nppIds.length
     ? await caucusMembershipsCollection(db)
@@ -210,6 +250,7 @@ export async function loadPartyPolitics(
     factions,
     nationalContest,
     caucusContests: contests,
+    recentActivity,
     issues: CANON_ISSUES,
   };
 }

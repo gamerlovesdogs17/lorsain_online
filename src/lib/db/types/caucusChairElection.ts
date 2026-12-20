@@ -37,9 +37,20 @@ export interface CaucusChairCandidate {
   caucusId: ObjectId;
   characterId: ObjectId;
   characterName: string;
-  status: "active" | "withdrawn";
+  status: "active" | "withdrawn" | "completed";
   enteredAt: Date;
   withdrawnAt?: Date | null;
+  resolvedAt?: Date;
+  /** Terena NPC candidacies store the NPP id in characterId. */
+  isNpp?: boolean;
+  nppId?: ObjectId;
+  endorsements?: Array<{
+    id: string;
+    source: "assembly_caucus" | "faction" | "npc" | "player";
+    name: string;
+    endorserId?: string;
+    weight?: number;
+  }>;
 }
 
 export interface CaucusChairVote {
@@ -48,6 +59,8 @@ export interface CaucusChairVote {
   caucusId: ObjectId;
   voterId: ObjectId;
   candidateId: ObjectId;
+  voterWeight?: number;
+  voterIsNpp?: boolean;
   createdAt: Date;
   updatedAt: Date;
 }

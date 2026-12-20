@@ -11,15 +11,21 @@ import {
   offerInterpersonalCommitment,
   resolveInterpersonalCommitment,
   respondInterpersonalCommitment,
+  withdrawInterpersonalCommitment,
   type InterpersonalCommitment,
   type InterpersonalCommitmentKind,
 } from "@/lib/influence/rules/interpersonal";
+import { createNotifications, type NotificationInput } from "@/lib/notifications";
 
 const REQUIREMENTS: Record<InterpersonalCommitmentKind, { trust: number; affinity: number }> = {
   meeting_followup: { trust: 1, affinity: 0 },
   policy_consultation: { trust: 5, affinity: 2 },
   campaign_support: { trust: 4, affinity: 1 },
   constituency_service: { trust: 2, affinity: 1 },
+  leadership_support: { trust: 6, affinity: 2 },
+  legislative_support: { trust: 5, affinity: 2 },
+  party_organizing: { trust: 3, affinity: 1 },
+  constituency_activity: { trust: 2, affinity: 1 },
 };
 
 /** Each promise has its own native fulfillment receipt requirement. */
@@ -31,6 +37,10 @@ const FULFILLMENT_ACTIONS: Record<
   policy_consultation: ["private_meeting"],
   campaign_support: ["request_endorsement"],
   constituency_service: ["private_meeting"],
+  leadership_support: ["request_endorsement", "private_meeting"],
+  legislative_support: ["request_endorsement", "private_meeting"],
+  party_organizing: ["request_endorsement", "private_meeting"],
+  constituency_activity: ["private_meeting"],
 };
 
 function clamp(value: number) {
@@ -160,11 +170,18 @@ export async function respondNppCommitment(
       turn: game?.currentTurn ?? 1,
     });
     if (!responded.ok) return { ok: false as const, status: 400, error: responded.error };
+    const refusalPenalty = !input.accept && responded.commitment.initiatedBy === "npp" ? -1 : 0;
     await nppRelationshipsCollection(tx).updateOne(
       { _id: key },
       {
         $set: {
           commitments: responded.commitments,
+          ...(refusalPenalty
+            ? {
+                trustScore: clamp((relationship.trustScore ?? 0) + refusalPenalty),
+                affinityScore: clamp((relationship.affinityScore ?? 0) + refusalPenalty),
+              }
+            : {}),
           updatedAt: input.now ?? new Date(),
         },
       }
@@ -173,6 +190,44 @@ export async function respondNppCommitment(
       ok: true as const,
       commitment: responded.commitment,
       commitments: responded.commitments,
+    };
+  });
+}
+
+/** Withdrawing an open or accepted commitment ends the obligation without a fulfillment claim. */
+export async function withdrawNppCommitment(
+  db: Db,
+  input: {
+    characterId: ObjectId;
+    nppId: ObjectId;
+    commitmentId: string;
+    now?: Date;
+  }
+) {
+  return withSessionDb(db, async (tx) => {
+    const key = relationshipKey(input.characterId, input.nppId);
+    const [relationship, game] = await Promise.all([
+      nppRelationshipsCollection(tx).findOne({ _id: key }),
+      gameStateCollection(tx).findOne({ _id: "current" }, { projection: { currentTurn: 1 } }),
+    ]);
+    if (!relationship)
+      return { ok: false as const, status: 400, error: "No relationship exists yet" };
+    const withdrawn = withdrawInterpersonalCommitment({
+      commitments: relationship.commitments ?? [],
+      id: input.commitmentId,
+      ownerCharacterId: input.characterId.toHexString(),
+      nppId: input.nppId.toHexString(),
+      turn: game?.currentTurn ?? 1,
+    });
+    if (!withdrawn.ok) return { ok: false as const, status: 400, error: withdrawn.error };
+    await nppRelationshipsCollection(tx).updateOne(
+      { _id: key },
+      { $set: { commitments: withdrawn.commitments, updatedAt: input.now ?? new Date() } }
+    );
+    return {
+      ok: true as const,
+      commitment: withdrawn.commitment,
+      commitments: withdrawn.commitments,
     };
   });
 }
@@ -189,7 +244,7 @@ export async function resolveNppCommitments(
       nppsCollection(tx).findOne({ _id: input.nppId }),
       charactersCollection(tx).findOne(
         { _id: input.characterId },
-        { projection: { _id: 1, countryId: 1 } }
+        { projection: { _id: 1, countryId: 1, userId: 1 } }
       ),
       nppRelationshipsCollection(tx).findOne({ _id: key }),
       gameStateCollection(tx).findOne({ _id: "current" }, { projection: { currentTurn: 1 } }),
@@ -299,6 +354,43 @@ export async function resolveNppCommitments(
         },
       }
     );
+    const inputs: NotificationInput[] = [];
+    if (character.userId) {
+      for (const outcome of outcomes) {
+        inputs.push({
+          userId: character.userId,
+          type: "system",
+          title:
+            outcome.status === "fulfilled"
+              ? `Agreement with ${npp.name} fulfilled`
+              : `Agreement with ${npp.name} missed`,
+          message:
+            outcome.status === "fulfilled"
+              ? `${npp.name} confirmed that the commitment was met.`
+              : `${npp.name} recorded the commitment as breached after the due turn.`,
+          metadata: {
+            nppId: input.nppId.toString(),
+            commitmentId: outcome.id,
+            recipientCharacterId: input.characterId.toString(),
+          },
+        });
+      }
+      if (proactiveOffer) {
+        inputs.push({
+          userId: character.userId,
+          type: "system",
+          title: `${npp.name} proposed a political agreement`,
+          message: `${npp.name} offered terms: ${proactiveOffer.terms}`,
+          metadata: {
+            nppId: input.nppId.toString(),
+            commitmentId: proactiveOffer.id,
+            kind: proactiveOffer.kind,
+            recipientCharacterId: input.characterId.toString(),
+          },
+        });
+      }
+    }
+    if (inputs.length > 0) await createNotifications(inputs, tx);
     return {
       ok: true as const,
       commitments,

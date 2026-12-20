@@ -2,6 +2,7 @@ import { billsCollection } from "@/lib/db/repositories/bills";
 import { publishNppBillVotes, type NppBillVotePublication } from "./publishBillVotes";
 import { getCurrentTurn } from "@/lib/turn/currentTurn";
 import { constitutionalConsentForce } from "@/lib/referendum/rules/consent";
+import { TERENA_COUNTRY_ID, isTerenaCountry } from "@/lib/countries/ter/countryId";
 
 // src/lib/turn/npp/billVoting.ts
 /**
@@ -107,11 +108,14 @@ export async function processBillVoting(ctx: NPPContext, publicationAttempt = 0)
     countryId: resolveNppBillCountryId(bill, ctx.statesById),
   }));
   // Terena party and faction platforms feed a bounded recommendation force.
-  const terenaCaucusPlatforms = activeBills.some((bill) => bill.countryId === "TER")
+  const terenaCaucusPlatforms = activeBills.some((bill) => isTerenaCountry(bill.countryId))
     ? new Map(
         (
           await caucusesCollection(db)
-            .find({ countryId: "TER", disbandedAt: null }, { projection: { issuePositions: 1 } })
+            .find(
+              { countryId: TERENA_COUNTRY_ID, disbandedAt: null },
+              { projection: { issuePositions: 1 } }
+            )
             .toArray()
         ).map((caucus) => [caucus._id.toString(), caucus.issuePositions ?? null])
       )
@@ -443,7 +447,7 @@ export async function processBillVoting(ctx: NPPContext, publicationAttempt = 0)
       ? (legislationTypeMap.get(bill.legislationTypeId) ?? null)
       : null;
     const provisionOptionsByTypeId: Record<string, PolicyOptionLike[] | undefined> = {};
-    if (billCountry === "TER") {
+    if (isTerenaCountry(billCountry)) {
       for (const provision of (bill.provisions ?? []) as Array<{ legislationTypeId?: string }>) {
         const typeId = provision.legislationTypeId;
         if (typeId) {
@@ -452,23 +456,22 @@ export async function processBillVoting(ctx: NPPContext, publicationAttempt = 0)
         }
       }
     }
-    const terenaSignal =
-      billCountry === "TER"
-        ? billSignalFromProvision(
-            bill.provisions as
-              | Array<{
-                  type?: string;
-                  legislationTypeId?: string;
-                  policyOptionId?: string;
-                  effectDirection?: number;
-                  economic?: number;
-                  social?: number;
-                }>
-              | undefined,
-            legislationType?.policyOptions,
-            provisionOptionsByTypeId
-          )
-        : null;
+    const terenaSignal = isTerenaCountry(billCountry)
+      ? billSignalFromProvision(
+          bill.provisions as
+            | Array<{
+                type?: string;
+                legislationTypeId?: string;
+                policyOptionId?: string;
+                effectDirection?: number;
+                economic?: number;
+                social?: number;
+              }>
+            | undefined,
+          legislationType?.policyOptions,
+          provisionOptionsByTypeId
+        )
+      : null;
 
     const mandateWeights = aggregateNppMandateWeights(
       billCountry,
@@ -649,7 +652,7 @@ export async function processBillVoting(ctx: NPPContext, publicationAttempt = 0)
         }
       }
 
-      if (billCountry === "TER" && terenaSignal) {
+      if (isTerenaCountry(billCountry) && terenaSignal) {
         const partyPlatform = ctx.partyByCompositeKey.get(
           `${billCountry}:${npp.party}`
         )?.issuePositions;

@@ -6,6 +6,64 @@ import type { TerenaPresidentialFacts } from "@/lib/countries/ter/rules/presiden
 import type { CurrencyCode } from "@/lib/constants/currencyCodes";
 import type { OperatingSectorType } from "../../constants/corporations";
 
+export type NppPoliticalPriority =
+  | "ISS_LABOR"
+  | "ISS_WELFARE"
+  | "ISS_OWNERSHIP"
+  | "ISS_TRADE"
+  | "ISS_HOUSING"
+  | "ISS_CLIMATE"
+  | "ISS_LIBERTY"
+  | "ISS_IMMIGRATION"
+  | "ISS_POLICING"
+  | "ISS_DECENT"
+  | "ISS_EXEC"
+  | "ISS_REFORM"
+  | "ISS_CONCORD"
+  | "ISS_VASKARA"
+  | "ISS_DEFENSE"
+  | "ISS_COURTS";
+
+export type NppPoliticalAmbition =
+  | "party_leadership"
+  | "faction_leadership"
+  | "assembly_seat"
+  | "policy_influence"
+  | "constituency_representation";
+
+export interface NppPoliticalMemory {
+  turn: number;
+  kind:
+    | "leadership_candidacy"
+    | "leadership_vote"
+    | "leadership_endorsement"
+    | "faction_join"
+    | "faction_switch"
+    | "faction_organizing"
+    | "policy_advocacy"
+    | "commitment_offer"
+    | "leadership_outcome";
+  summary: string;
+  actorId?: string;
+  candidateId?: string;
+  electionId?: string;
+}
+
+export interface NppPoliticalProfile {
+  version: 1;
+  ambitions: NppPoliticalAmbition[];
+  policyPriorities: NppPoliticalPriority[];
+  careerObjective: NppPoliticalAmbition;
+  institutionalLoyalty: number;
+  factionLoyalty: number;
+  strategicPreference: "coalition_builder" | "principled_campaigner" | "institutional_operator";
+  memories: NppPoliticalMemory[];
+  recentActivities: NppPoliticalMemory[];
+  lastPoliticalActionTurn?: number;
+  lastFactionChangeTurn?: number;
+  lastCommitmentOfferTurn?: number;
+}
+
 export interface NPPPersonality {
   loyalty: number;
   ambition: number;
@@ -98,6 +156,8 @@ export interface NPP {
    */
   executiveTermsServed?: Partial<Record<CountryId, number>>;
   terenaPresidentialFacts?: TerenaPresidentialFacts;
+  /** Persistent, bounded political preferences for autonomous Terena NPP activity. */
+  politicalProfile?: NppPoliticalProfile;
   /** Election whose win last incremented `executiveTermsServed` (replay guard). */
   lastExecutiveTermElectionId?: string;
   personality: NPPPersonality;

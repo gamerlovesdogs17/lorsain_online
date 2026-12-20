@@ -12,6 +12,28 @@ export interface ElectedOfficial {
   terenaDutySuspension?: TerenaDutySuspension;
   terenaActingService?: TerenaActingService;
   terenaPresidentialVacancy?: TerenaPresidentialVacancy;
+  /** Terena Assembly term metadata and continuity state. */
+  terenaAssemblyTerm?: {
+    pollDate: string;
+    assumptionDate: string;
+    termEnd: string;
+    cycle: number;
+    status: "sitting" | "continued";
+    continuedAt?: string;
+  };
+  /** Terena Assembly vacancy custody for a special remainder-term election. */
+  terenaAssemblyVacancy?: {
+    receiptId: string;
+    vacancyDate: string;
+    turn: number;
+    termEnd: string;
+    regularPoll: string;
+    regularAssumption: string;
+    specialRequired: boolean;
+    specialPollDeadline: string;
+    status: "pending" | "scheduled" | "no_special_election" | "filled";
+    electionId?: string;
+  };
   directiveRevision?: number;
   _id: ObjectId;
   impeachmentFilingRevision?: number;

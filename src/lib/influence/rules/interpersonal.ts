@@ -81,10 +81,14 @@ export const INTERPERSONAL_COMMITMENT_KINDS = [
   "policy_consultation",
   "campaign_support",
   "constituency_service",
+  "leadership_support",
+  "legislative_support",
+  "party_organizing",
+  "constituency_activity",
 ] as const;
 export type InterpersonalCommitmentKind = (typeof INTERPERSONAL_COMMITMENT_KINDS)[number];
 export type InterpersonalCommitmentStatus =
-  "offered" | "accepted" | "refused" | "fulfilled" | "breached";
+  "offered" | "accepted" | "refused" | "fulfilled" | "breached" | "withdrawn";
 
 export interface InterpersonalCommitment {
   id: string;
@@ -235,6 +239,35 @@ export function resolveInterpersonalCommitment(input: {
     commitments: input.commitments.map((row) => (row.id === input.id ? commitment : row)),
     scoreDelta: input.fulfilled ? { trust: 2, affinity: 1 } : { trust: -4, affinity: -3 },
     memoryKind,
+  };
+}
+
+/** A player or NPC can withdraw an open or accepted commitment before it resolves. */
+export function withdrawInterpersonalCommitment(input: {
+  commitments: readonly InterpersonalCommitment[];
+  id: string;
+  ownerCharacterId: string;
+  nppId: string;
+  turn: number;
+}):
+  | { ok: true; commitment: InterpersonalCommitment; commitments: InterpersonalCommitment[] }
+  | { ok: false; error: string } {
+  validateCommitments(input.commitments, input.ownerCharacterId, input.nppId);
+  const current = input.commitments.find((row) => row.id === input.id);
+  if (!current) return { ok: false, error: "Commitment not found" };
+  if (current.status !== "offered" && current.status !== "accepted")
+    return { ok: false, error: "Only an open or accepted commitment can be withdrawn" };
+  if (!Number.isSafeInteger(input.turn) || input.turn < current.offeredTurn)
+    return { ok: false, error: "Invalid withdrawal turn" };
+  const commitment: InterpersonalCommitment = {
+    ...current,
+    status: "withdrawn",
+    resolvedTurn: input.turn,
+  };
+  return {
+    ok: true,
+    commitment,
+    commitments: input.commitments.map((row) => (row.id === input.id ? commitment : row)),
   };
 }
 

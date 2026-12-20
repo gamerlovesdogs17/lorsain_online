@@ -283,7 +283,7 @@ describe("caucusChairElections", () => {
     expect(membershipCollection.bulkWrite).toHaveBeenCalledWith([
       {
         updateMany: {
-          filter: { caucusId, memberType: "character", role: "chair", status: "active" },
+          filter: { caucusId, role: "chair", status: "active" },
           update: expect.objectContaining({ $set: expect.objectContaining({ role: "member" }) }),
         },
       },

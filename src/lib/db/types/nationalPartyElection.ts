@@ -53,6 +53,10 @@ export interface NationalPartyVote {
   votedAt: Date;
   /** Voter's partyInfluence at vote time — stored when leadershipElectionMethod is "influence" */
   voterPartyInfluence?: number;
+  /** Terena internal leadership ballot weight resolved from the party rule. */
+  voterWeight?: number;
+  /** Set when a Terena NPC cast this ballot through the native political activity phase. */
+  voterIsNpp?: boolean;
 }
 
 export interface NationalPartyCandidate {
@@ -69,4 +73,15 @@ export interface NationalPartyCandidate {
   resolvedAt?: Date;
   // "withdrawn" = the player chose to leave; "completed" = the election concluded.
   status: "active" | "withdrawn" | "completed";
+  /** Terena NPC candidacies store the NPP id in characterId to use the native unique index. */
+  isNpp?: boolean;
+  nppId?: ObjectId;
+  /** Persisted endorsements from actual Assembly members, factions or party officers. */
+  endorsements?: Array<{
+    id: string;
+    source: "assembly_caucus" | "faction" | "npc" | "player";
+    name: string;
+    endorserId?: string;
+    weight?: number;
+  }>;
 }

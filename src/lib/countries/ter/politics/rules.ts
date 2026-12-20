@@ -416,19 +416,20 @@ export function npcRecommendationForce(input: NpcRecommendationInput): NpcRecomm
 export function computeOrganizationInfluence(input: {
   memberCount: number;
   partyMemberCount: number;
-  canonicalShare: number | null | undefined;
+  /** Retained for caller compatibility. Influence no longer uses founding shares. */
+  canonicalShare?: number | null;
   chairHoldsPartyOffice?: boolean;
   chairHoldsAssemblySeat?: boolean;
 }): number {
   const actualShare =
     input.partyMemberCount > 0 ? clamp(input.memberCount / input.partyMemberCount, 0, 1) : 0;
-  const baseline = clamp(input.canonicalShare ?? actualShare, 0, 1);
   const leadership = clamp(
     (input.chairHoldsPartyOffice ? 0.6 : 0) + (input.chairHoldsAssemblySeat ? 0.4 : 0),
     0,
     1
   );
-  const value = 55 * actualShare + 25 * baseline + 20 * leadership;
+  // Current membership and the chair's institutional standing decide influence.
+  const value = 70 * actualShare + 30 * leadership;
   return Math.round(clamp(value, 0, 100));
 }
 

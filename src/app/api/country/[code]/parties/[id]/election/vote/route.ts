@@ -28,6 +28,10 @@ import type { Document } from "mongodb";
 import { nationalPartyElectionsCollection } from "@/lib/db/repositories/nationalPartyElections";
 import { nationalPartyCandidatesCollection } from "@/lib/db/repositories/nationalPartyCandidates";
 import { nationalPartyVotesCollection } from "@/lib/db/repositories/nationalPartyVotes";
+import {
+  evaluateTerenaPlayerChairParticipation,
+  terenaPlayerChairApplies,
+} from "@/lib/countries/ter/politics/playerLeadership";
 
 interface RouteParams {
   params: Promise<{ code: string; id: string }>;
@@ -101,6 +105,23 @@ export async function POST(request: Request, { params }: RouteParams) {
           "Leadership elections for this party are restricted to committee members and national leadership"
         );
       }
+    }
+
+    let voterWeight: number | undefined;
+    if (terenaPlayerChairApplies({ countryId: partyCountryId, position })) {
+      const participation = await evaluateTerenaPlayerChairParticipation(
+        db,
+        party,
+        authUser.character
+      );
+      if (!participation.canVote) {
+        logRequest("POST", path, 403, Date.now() - start);
+        return errorResponse(
+          403,
+          `You cannot vote in this leadership election. ${participation.voteReason ?? "You do not meet the party rule for this ballot."}`
+        );
+      }
+      voterWeight = participation.voteWeight;
     }
 
     // Filter by countryId to avoid cross-country sequential ID collisions
@@ -190,6 +211,7 @@ export async function POST(request: Request, { params }: RouteParams) {
 
     const voteSet: Record<string, unknown> = { candidateId: candidateObjectId, votedAt: now };
     if (voterPartyInfluence !== undefined) voteSet.voterPartyInfluence = voterPartyInfluence;
+    if (voterWeight !== undefined) voteSet.voterWeight = voterWeight;
 
     try {
       await nationalPartyVotesCollection(db).updateOne(

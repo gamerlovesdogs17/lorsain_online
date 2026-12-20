@@ -1,5 +1,7 @@
 import { logger } from "@/lib/observability/logger";
 import { committeeBallotClause, leadershipEligibilityFilters } from "./leadershipVoterFilter";
+import { terenaChairEndorsementMultiplier } from "@/lib/countries/ter/politics/leadership";
+import { isTerenaCountry } from "@/lib/countries/ter/countryId";
 import { withSessionDb, afterCommit } from "@/lib/db/sessionDb";
 import { ObjectId, type Db } from "mongodb";
 import { getDb } from "@/lib/mongodb";
@@ -490,6 +492,7 @@ async function processCompletedNationalElectionsInTransaction(
         electionId: ObjectId;
         candidateId: ObjectId;
         count: number;
+        weightSum: number;
         partyInfluenceSum: number;
       }>([
         { $match: tallyMatch },
@@ -499,12 +502,14 @@ async function processCompletedNationalElectionsInTransaction(
             _id: { electionId: "$electionId", voterId: "$voterId" },
             candidateId: { $first: "$candidateId" },
             voterPartyInfluence: { $first: "$voterPartyInfluence" },
+            voterWeight: { $first: "$voterWeight" },
           },
         },
         {
           $group: {
             _id: { electionId: "$_id.electionId", candidateId: "$candidateId" },
             count: { $sum: 1 },
+            weightSum: { $sum: { $ifNull: ["$voterWeight", 1] } },
             partyInfluenceSum: { $sum: { $ifNull: ["$voterPartyInfluence", 0] } },
           },
         },
@@ -513,6 +518,7 @@ async function processCompletedNationalElectionsInTransaction(
             electionId: "$_id.electionId",
             candidateId: "$_id.candidateId",
             count: 1,
+            weightSum: 1,
             partyInfluenceSum: 1,
             _id: 0,
           },
@@ -557,11 +563,30 @@ async function processCompletedNationalElectionsInTransaction(
     );
   }
 
+  const electionById = new Map(
+    endedElections.map((election) => [election._id.toString(), election])
+  );
+  const candidateByKey = new Map(
+    allCandidates.map((candidate) => [
+      `${candidate.electionId.toString()}:${candidate.characterId.toString()}`,
+      candidate,
+    ])
+  );
   const voteCountsByElectionMap = new Map<string, { candidateId: ObjectId; count: number }[]>();
   for (const v of voteCountsByElection) {
     const key = v.electionId.toString();
     if (!activeCharIdsByElection.get(key)?.has(v.candidateId.toString())) continue;
-    const score = useInfluenceByElection.get(key) ? v.partyInfluenceSum : v.count;
+    const election = electionById.get(key);
+    let score =
+      useInfluenceByElection.get(key) && !isTerenaCountry(election?.countryId)
+        ? v.partyInfluenceSum
+        : v.weightSum;
+    const candidate = candidateByKey.get(`${key}:${v.candidateId.toString()}`);
+    const multiplier = terenaChairEndorsementMultiplier(
+      election?.countryId,
+      candidate?.endorsements
+    );
+    if (multiplier !== 1) score = Math.round(score * multiplier * 1000) / 1000;
     const list = voteCountsByElectionMap.get(key) ?? [];
     list.push({ candidateId: v.candidateId, count: score });
     voteCountsByElectionMap.set(key, list);
@@ -588,6 +613,7 @@ async function processCompletedNationalElectionsInTransaction(
     election: NationalPartyElection;
     winnerId: ObjectId;
     winnerName: string;
+    winnerIsNpp: boolean;
     candidates: NationalPartyCandidate[];
     topVoteCount: number;
   };
@@ -599,7 +625,8 @@ async function processCompletedNationalElectionsInTransaction(
   const unopposedVacancies: {
     party: PoliticalParty;
     position: NationalPartyElectionPosition;
-    holderId: ObjectId;
+    holderId: ObjectId | null;
+    holderNppId: ObjectId | null;
     partyId: string;
   }[] = [];
 
@@ -611,6 +638,7 @@ async function processCompletedNationalElectionsInTransaction(
 
     let winnerId: ObjectId | null = null;
     let winnerName: string | null = null;
+    let winnerIsNpp = false;
 
     if (candidates.length > 0 && voteCounts.length > 0) {
       const topCount = voteCounts[0].count;
@@ -628,6 +656,7 @@ async function processCompletedNationalElectionsInTransaction(
       const resolvedWinnerId = winnerId; // capture for closure narrowing
       const winnerCand = candidates.find((c) => c.characterId.equals(resolvedWinnerId!));
       winnerName = winnerCand?.characterName ?? "Unknown";
+      winnerIsNpp = Boolean(winnerCand?.isNpp || winnerCand?.nppId?.equals(resolvedWinnerId!));
     }
 
     electionOps.push({
@@ -642,6 +671,7 @@ async function processCompletedNationalElectionsInTransaction(
         election,
         winnerId,
         winnerName,
+        winnerIsNpp,
         candidates,
         topVoteCount: voteCounts[0]?.count ?? 0,
       });
@@ -653,11 +683,13 @@ async function processCompletedNationalElectionsInTransaction(
       // an uncontested or unvoted race is not a repudiation.
       const party = partyMap.get(`${election.countryId ?? "US"}:${partyId}`);
       const holderId = party ? (party[POSITION_FIELD[position]] ?? null) : null;
+      const holderNppId = party && position === "chair" ? (party.chairNppId ?? null) : null;
       const incumbentStood =
-        holderId != null && candidates.some((c) => c.characterId.equals(holderId));
+        (holderId != null && candidates.some((c) => c.characterId.equals(holderId))) ||
+        (holderNppId != null && candidates.some((c) => c.characterId.equals(holderNppId)));
 
-      if (party && holderId && !incumbentStood) {
-        unopposedVacancies.push({ party, position, holderId, partyId });
+      if (party && (holderId || holderNppId) && !incumbentStood) {
+        unopposedVacancies.push({ party, position, holderId, holderNppId, partyId });
         logger.info(
           "NationalPartyElections",
           `${partyId} ${position}: no winner and the incumbent did not stand, seat vacated`
@@ -699,11 +731,16 @@ async function processCompletedNationalElectionsInTransaction(
     const assignedFields = new Set<"chairId" | "viceChairId" | "treasurerId">();
     for (const r of results) {
       const field = POSITION_FIELD[r.election.position];
-      setUpdates[field] = r.winnerId;
+      setUpdates[field] = r.winnerIsNpp ? null : r.winnerId;
       assignedFields.add(field);
       if (r.election.position === "chair") {
-        if (party.chairNppId) setUpdates.chairNppId = null;
-        chairChanges.push({ partyOid: party._id as ObjectId, newChairId: r.winnerId });
+        if (r.winnerIsNpp) {
+          setUpdates.chairNppId = r.winnerId;
+          chairChanges.push({ partyOid: party._id as ObjectId, newChairId: null });
+        } else {
+          if (party.chairNppId) setUpdates.chairNppId = null;
+          chairChanges.push({ partyOid: party._id as ObjectId, newChairId: r.winnerId });
+        }
       }
     }
 
@@ -712,6 +749,7 @@ async function processCompletedNationalElectionsInTransaction(
     // Skip fields being assigned by another election in the same batch — that
     // election's winner takes precedence over the vacate.
     for (const r of results) {
+      if (r.winnerIsNpp) continue;
       for (const otherPos of NATIONAL_ALL_POSITIONS) {
         if (otherPos === r.election.position) continue;
         const otherField = POSITION_FIELD[otherPos];
@@ -742,33 +780,35 @@ async function processCompletedNationalElectionsInTransaction(
     });
 
     for (const r of results) {
-      const { election, winnerId, winnerName, candidates, topVoteCount } = r;
+      const { election, winnerId, winnerName, winnerIsNpp, candidates, topVoteCount } = r;
       const { partyId, position } = election;
       const field = POSITION_FIELD[position];
       const previousHolderId = party[field] ?? null;
 
-      notifications.push(
-        afterCommit(db, () =>
-          notifyNationalLeadershipElected(
-            winnerId,
-            partyId,
-            position,
-            winnerName,
-            election.countryId
+      if (!winnerIsNpp) {
+        notifications.push(
+          afterCommit(db, () =>
+            notifyNationalLeadershipElected(
+              winnerId,
+              partyId,
+              position,
+              winnerName,
+              election.countryId
+            )
           )
-        )
-      );
-      notifications.push(
-        afterCommit(db, () =>
-          import("@/lib/achievements")
-            .then(async ({ awardAchievement, resolveUserIdFromCharacter }) => {
-              const winnerUserId = await resolveUserIdFromCharacter(winnerId);
-              if (winnerUserId) await awardAchievement(winnerUserId, "party_leader", winnerId);
-            })
-            .catch((e) => logger.error("NationalPartyElections", "Achievement check failed:", e))
-        )
-      );
-      if (previousHolderId && !(previousHolderId as ObjectId).equals(winnerId)) {
+        );
+        notifications.push(
+          afterCommit(db, () =>
+            import("@/lib/achievements")
+              .then(async ({ awardAchievement, resolveUserIdFromCharacter }) => {
+                const winnerUserId = await resolveUserIdFromCharacter(winnerId);
+                if (winnerUserId) await awardAchievement(winnerUserId, "party_leader", winnerId);
+              })
+              .catch((e) => logger.error("NationalPartyElections", "Achievement check failed:", e))
+          )
+        );
+      }
+      if (previousHolderId && !previousHolderId.equals(winnerId)) {
         notifications.push(
           afterCommit(db, () =>
             notifyNationalLeadershipRemoved(
@@ -781,7 +821,7 @@ async function processCompletedNationalElectionsInTransaction(
         );
       }
       for (const cand of candidates) {
-        if (!cand.characterId.equals(winnerId)) {
+        if (!cand.characterId.equals(winnerId) && !cand.isNpp) {
           notifications.push(
             afterCommit(db, () =>
               notifyNationalLeadershipLost(
@@ -812,6 +852,8 @@ async function processCompletedNationalElectionsInTransaction(
       (r) =>
         r.election.partyId === v.partyId &&
         (r.election.countryId ?? "US") === (v.party.countryId ?? "US") &&
+        !r.winnerIsNpp &&
+        v.holderId != null &&
         r.winnerId.equals(v.holderId)
     );
     if (winnerOfAnotherSeat) continue;
@@ -822,16 +864,25 @@ async function processCompletedNationalElectionsInTransaction(
   }
   for (const list of vacanciesByParty.values()) {
     const setUpdates: Record<string, unknown> = { updatedAt: now };
-    for (const { party, position, holderId, partyId } of list) {
+    for (const { party, position, holderId, holderNppId, partyId } of list) {
       setUpdates[POSITION_FIELD[position]] = null;
       if (position === "chair") {
+        setUpdates.chairNppId = null;
         chairChanges.push({ partyOid: party._id as ObjectId, newChairId: null });
       }
-      notifications.push(
-        afterCommit(db, () =>
-          notifyNationalLeadershipNotReStood(holderId, partyId, position, party.countryId)
-        )
-      );
+      if (holderId) {
+        notifications.push(
+          afterCommit(db, () =>
+            notifyNationalLeadershipNotReStood(holderId, partyId, position, party.countryId)
+          )
+        );
+      }
+      if (holderNppId) {
+        logger.info(
+          "NationalPartyElections",
+          `${partyId} ${position}: NPC incumbent did not stand, seat vacated`
+        );
+      }
     }
     partyOps.push({
       updateOne: { filter: { _id: list[0].party._id }, update: { $set: setUpdates } },

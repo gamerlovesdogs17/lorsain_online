@@ -13,6 +13,7 @@ import {
   mergePlatformUpdate,
   platformAxisVector,
 } from "@/lib/countries/ter/politics/rules";
+import { isTerenaCountry } from "@/lib/countries/ter/countryId";
 
 const platformSchema = z.object({
   positions: z.record(z.string(), z.number().finite().min(-1).max(1)),
@@ -25,7 +26,7 @@ export async function PATCH(
   try {
     const { code, id, slug } = await params;
     const countryId = code.toUpperCase() as CountryId;
-    if (countryId !== "TER")
+    if (!isTerenaCountry(countryId))
       return errorResponse(404, "Faction platforms are only available for Terena");
     if (!COUNTRY_CONFIGS[countryId]) return errorResponse(400, "Invalid country code");
     const auth = await requireAuthWithCharacter();

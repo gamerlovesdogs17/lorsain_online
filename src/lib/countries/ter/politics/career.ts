@@ -131,7 +131,7 @@ export async function loadTerenaCareerOpportunities(
           cost: "Time and native organizing actions",
           deadline: "Next party leadership cycle",
           consequence:
-            "The open contest snapshot ranks declared candidates by NPP platform compatibility.",
+            "Declared candidates compete in the next chair election. NPP members vote under the faction rules.",
           status: "waiting",
         });
       }
@@ -141,7 +141,7 @@ export async function loadTerenaCareerOpportunities(
         id: "party_chair_contest",
         title: `Compete for ${party.name} leadership`,
         detail:
-          "The national chair election is open. Declare through the native party election and vote under the party ballot rules.",
+          "The national chair election is open. Declare through the party election and vote under the party ballot rules.",
         actionLabel: "Open party headquarters",
         href: `/country/TER/parties/${party.sequentialId}?tab=elections`,
         cost: "One declared candidacy",

@@ -43,6 +43,9 @@ import { nationalCommitteeCandidatesCollection } from "@/lib/db/repositories/nat
 import { nationalPartyVotesCollection } from "@/lib/db/repositories/nationalPartyVotes";
 import { nationalCommitteeVotesCollection } from "@/lib/db/repositories/nationalCommitteeVotes";
 import { nationalCommitteeElectionsCollection } from "@/lib/db/repositories/nationalCommitteeElections";
+import { evaluateTerenaPlayerChairParticipation } from "@/lib/countries/ter/politics/playerLeadership";
+import { terenaChairEndorsementMultiplier } from "@/lib/countries/ter/politics/leadership";
+import { isTerenaCountry } from "@/lib/countries/ter/countryId";
 
 async function getOptionalViewer(): Promise<AuthUserWithCharacter | null> {
   try {
@@ -93,6 +96,17 @@ export async function getNationalPartyElectionState(
   let canRun = !!isMember;
   let canVote = !!isMember;
   let runCooldownUntil: string | null = null;
+  if (isMember && authUser?.character) {
+    const participation = await evaluateTerenaPlayerChairParticipation(
+      db,
+      party,
+      authUser.character
+    );
+    if (participation.applicable) {
+      if (!participation.canVote) canVote = false;
+      if (!participation.canRun) canRun = false;
+    }
+  }
   if (isMember && authUser?.character && !hasFoundingElection) {
     if (party.leadershipElectionMethod === "committee") {
       const eligible = getEligibleVoterSet(party);
@@ -222,6 +236,7 @@ export async function getNationalPartyElectionState(
         candidateId: ObjectId;
         count: number;
         partyInfluenceSum: number;
+        weightSum: number;
       }>([
         { $match: voteMatch },
         {
@@ -229,6 +244,7 @@ export async function getNationalPartyElectionState(
             _id: { electionId: "$electionId", candidateId: "$candidateId" },
             count: { $sum: 1 },
             partyInfluenceSum: { $sum: { $ifNull: ["$voterPartyInfluence", 0] } },
+            weightSum: { $sum: { $ifNull: ["$voterWeight", 1] } },
           },
         },
         {
@@ -238,6 +254,7 @@ export async function getNationalPartyElectionState(
             candidateId: "$_id.candidateId",
             count: 1,
             partyInfluenceSum: 1,
+            weightSum: 1,
           },
         },
       ])
@@ -285,13 +302,23 @@ export async function getNationalPartyElectionState(
   }
 
   const useInfluence = party.leadershipElectionMethod === "influence";
+  const terenaWeightedBallot = isTerenaCountry(partyCountryId);
   const voteCountMap = new Map<string, Map<string, number>>();
   const totalVotesByElection = new Map<string, number>();
   for (const vote of allVoteCounts) {
     const electionId = vote.electionId.toString();
     const candidateId = vote.candidateId.toString();
     if (!activeCharIdsByElection.get(electionId)?.has(candidateId)) continue;
-    const score = useInfluence ? vote.partyInfluenceSum : vote.count;
+    const candidate = candidatesByElection
+      .get(electionId)
+      ?.find((row) => row.characterId.toString() === candidateId);
+    const multiplier = terenaChairEndorsementMultiplier(partyCountryId, candidate?.endorsements);
+    const base = terenaWeightedBallot
+      ? vote.weightSum
+      : useInfluence
+        ? vote.partyInfluenceSum
+        : vote.count;
+    const score = Math.round(base * multiplier * 1000) / 1000;
     const electionVotes = voteCountMap.get(electionId) ?? new Map<string, number>();
     electionVotes.set(candidateId, score);
     voteCountMap.set(electionId, electionVotes);

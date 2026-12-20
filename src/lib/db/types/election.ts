@@ -33,6 +33,26 @@ export type ElectionStatus = "upcoming" | "active" | "completed" | "resolved" | 
 
 export interface Election {
   terenaPresidentialMandate?: TerenaPresidentialMandate;
+  /** Terena Assembly regular or special remainder-term schedule metadata. */
+  terenaAssemblyMandate?: {
+    pollDate: string;
+    assumptionDate: string;
+    termEnd: string;
+    cycle: number;
+  };
+  /** Present on a special Assembly vacancy election; the winner serves the remainder. */
+  terenaAssemblyVacancy?: {
+    receiptId: string;
+    officeId: string;
+    constituencyId: string;
+    vacancyDate: string;
+    termEnd: string;
+    regularPoll: string;
+    regularAssumption: string;
+    specialPollDeadline: string;
+    winnerServes: "remainder_of_term";
+    calendarResets: false;
+  };
   terenaNominationAuthorizations?: Record<string, TerenaNominationAuthorization>;
   /** Player forecast-league entries keyed by character id. Absent until the first entry. */
   forecastLeague?: Record<

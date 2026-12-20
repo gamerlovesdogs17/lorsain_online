@@ -1,5 +1,8 @@
 import type { CountryElections } from "../contract";
 import { processTerenaPresidentialPhase } from "./elections/presidentialTransition";
+import { processTerenaPoliticalActivity } from "./politics/activity";
+import { processTerenaAssemblyLifecyclePhase } from "./elections/assemblyLifecycleHost";
+import { getDb } from "@/lib/mongodb";
 import {
   ensureTerenaPresidentialElection,
   processTerenaNpcNominationPhase,
@@ -18,6 +21,21 @@ export const TER_ELECTIONS: CountryElections = {
         await ensureTerenaPresidentialElection(now, currentTurn);
         await processTerenaNpcNominationPhase(now, currentTurn);
         return processTerenaPresidentialPhase(now, currentTurn);
+      },
+    },
+    {
+      name: "terenaPoliticalActivity",
+      fn: async (now, currentTurn) => {
+        if (currentTurn == null) throw new Error("Terena political activity needs a turn");
+        const db = await getDb();
+        return processTerenaPoliticalActivity(db, now, currentTurn);
+      },
+    },
+    {
+      name: "terenaAssemblyLifecycle",
+      fn: async (now, currentTurn) => {
+        if (currentTurn == null) throw new Error("Terena Assembly lifecycle needs a turn");
+        return processTerenaAssemblyLifecyclePhase(now, currentTurn);
       },
     },
   ],
