@@ -14,7 +14,7 @@ export function NationalPartyIdentityStatus({
     <>
       {party.isDefault && <DefaultPartyBadge />}
       {party.majorDemotionWarning ? (
-        <p className="mt-3 max-w-xl text-body-sm text-muted">
+        <p className="mt-3 max-w-xl text-body-sm text-[#c5d0e0]">
           <span className="font-semibold text-warning">Major party status at risk.</span> Org has
           fallen below 10% in two-thirds of regions. Regain 20% Org in at least a third of regions
           within{" "}

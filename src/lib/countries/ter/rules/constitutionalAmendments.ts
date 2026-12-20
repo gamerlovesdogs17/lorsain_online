@@ -307,7 +307,7 @@ export function terenaAssemblyBallotTally(proposal: TerenaConstitutionalProposal
 /** Finalize the separate Assembly supermajority ballot. No presidential signature or veto exists. */
 export function terenaApplyAssemblyAmendmentBallot(
   state: TerenaConstitutionalState,
-  input: { proposalId: string; forSeats: number; againstSeats: number; turn: number; date?: string }
+  input: { proposalId: string; forSeats: number; againstSeats: number; turn: number; date: string }
 ):
   | { ok: true; proposal: TerenaConstitutionalProposal; state: TerenaConstitutionalState }
   | { ok: false; error: string } {
@@ -356,7 +356,7 @@ export function terenaApplyAssemblyAmendmentBallot(
   return terenaRatifyConstitutionalAmendment(state, {
     proposalId: current.id,
     turn: input.turn,
-    date: input.date ?? null,
+    date: input.date,
   });
 }
 
@@ -476,7 +476,7 @@ export function terenaApplyProvincialRatification(
 
 function terenaRatifyConstitutionalAmendment(
   state: TerenaConstitutionalState,
-  input: { proposalId: string; turn: number; date: string | null }
+  input: { proposalId: string; turn: number; date: string }
 ):
   | {
       ok: true;
@@ -488,7 +488,7 @@ function terenaRatifyConstitutionalAmendment(
   const index = state.proposals.findIndex((row) => row.id === input.proposalId);
   if (index < 0) return { ok: false, error: "Proposal not found" };
   const current = state.proposals[index]!;
-  const ratifiedDate = input.date ?? new Date().toISOString().slice(0, 10);
+  const ratifiedDate = input.date;
   const ratifiedProposal: TerenaConstitutionalProposal = {
     ...current,
     status: "ratified",

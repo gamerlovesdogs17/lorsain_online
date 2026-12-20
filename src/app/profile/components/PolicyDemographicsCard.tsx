@@ -55,7 +55,7 @@ export function PolicyDemographicsCard({
   const currentNationality = rows[5]?.value ?? null;
 
   return (
-    <section>
+    <section className="lr-card lr-card-pad">
       <SectionHeader
         level="aside"
         action={

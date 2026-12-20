@@ -12,7 +12,6 @@ import { createHash } from "crypto";
 import { usersCollection } from "@/lib/db/repositories/users";
 import type { Document } from "mongodb";
 import { activityLogCollection } from "@/lib/db/repositories/activityLog";
-import { unifiedSessionsCollection } from "@/lib/db/repositories/unifiedSessions";
 
 /** Partially redact an IP for display in forensic surfaces — never store the
  * raw address in `actionAuditLog.net` (plan §3.1 "net" doc-comment). */
@@ -59,18 +58,6 @@ export async function POST(request: Request) {
           { $max: { authRevokedAt: now }, $set: { lastLogout: now } }
         );
         if (result.acknowledged !== true) throw new Error("Revocation was not acknowledged");
-        if (payload.authSource === "unified" && payload.sid) {
-          const sessionResult = await unifiedSessionsCollection<{
-            _id: string;
-            userId: string;
-            revokedAt: Date | null;
-          }>(db).updateOne(
-            { _id: payload.sid, userId: payload.userId, revokedAt: null },
-            { $set: { revokedAt: now } }
-          );
-          if (sessionResult.acknowledged !== true)
-            throw new Error("Session revocation was not acknowledged");
-        }
       } catch {
         return errorResponse(503, "Logout is temporarily unavailable. Please try again.", {
           headers: { "Cache-Control": "private, no-store" },

@@ -5,7 +5,10 @@ import { getAuthStaff } from "@/lib/auth";
 import { ControlShell } from "@/components/control/ControlShell";
 import { resolveViewAs, VIEW_AS_COOKIE } from "@/lib/staff/viewAs";
 
-export const metadata = { title: "Control panel", robots: { index: false, follow: false } };
+export const metadata = {
+  title: "Lorsain administration",
+  robots: { index: false, follow: false },
+};
 
 export default async function ControlLayout({ children }: { children: ReactNode }) {
   const staff = await getAuthStaff();

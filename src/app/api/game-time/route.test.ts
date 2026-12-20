@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Db } from "mongodb";
 import { createInMemoryDb } from "@/lib/test-utils/inMemoryDb";
-import { GET, PATCH, clearGameTimeCache } from "./route";
+import { GET, PATCH } from "./route";
+import { clearGameTimeCache } from "@/lib/time/gameTimeCache";
 import { getDb } from "@/lib/mongodb";
 import { requireAdmin } from "@/lib/api/requireAdmin";
 

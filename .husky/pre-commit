@@ -5,4 +5,6 @@
 # invocation and fails with "The command line is too long." The same file list
 # is 5,435 characters relative. Nothing is skipped -- every staged file still
 # goes through eslint --fix and prettier --write.
-npx lint-staged --relative
+# Call the local CLI through node. Some Windows Git clients do not resolve
+# the npx bash shim, even when Node.js is on PATH.
+node node_modules/lint-staged/bin/lint-staged.js --relative

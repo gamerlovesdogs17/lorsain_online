@@ -1,8 +1,17 @@
+import fs from "node:fs";
+import path from "node:path";
+
 export const DEFAULT_PROFILES = {
   qa: { database: "lorsain-2-vacant-rc-20261214", appPort: 3010 },
   fallback: { database: "lorsain-2-vacant-dev", appPort: 3010 },
-  terena: { database: "lorsain-2-dev-terena", appPort: 3010 },
+  terena: {
+    database: "lorsain-2-dev-terena-processing-internal-alpha-20261220-s21",
+    appPort: 3010,
+  },
 };
+
+export const PLAYABLE_TERENA_DATABASE =
+  /^lorsain-2-dev-terena-processing-internal-alpha-[a-z0-9-]+$/;
 
 export function validateProfile(value, id) {
   if (!/^[a-z][a-z0-9-]{0,31}$/.test(id)) throw new Error("Invalid local profile name");
@@ -23,6 +32,10 @@ export function validateProfile(value, id) {
     value.maxRestarts > 2
   )
     throw new Error("Profile must select isolated loopback rs0 storage and a dev/vacant database");
+  if (id === "terena" && !PLAYABLE_TERENA_DATABASE.test(value.database))
+    throw new Error(
+      "The terena profile must select a qualified internal-alpha Terena processing database"
+    );
   const allowed = new Set([
     "version",
     "database",
@@ -106,6 +119,65 @@ export function assertApplicationIdentity(status, profile) {
     throw new Error(
       "Port belongs to an unqualified app or a different database; nothing was stopped"
     );
+}
+
+export function assertPlayableTerenaWorld(profile, mongo) {
+  if (!PLAYABLE_TERENA_DATABASE.test(profile.database))
+    throw new Error("The selected database is not a qualified internal-alpha Terena target");
+  if (!mongo?.initialized || !mongo.world)
+    throw new Error("The intended playable Terena development world is not initialized");
+  if (mongo.world.preset !== "2028-default")
+    throw new Error("The selected Terena development world does not use the 2028-default preset");
+  if (mongo.world.developmentInitialization?.version !== 1)
+    throw new Error("The selected world has not completed isolated development initialization");
+  if (mongo.terena?.status !== "active" || mongo.terena?.enabledForPlayers !== true)
+    throw new Error(
+      "Terena player admission is closed on the selected world; open it through the qualified Internal Alpha path before startup"
+    );
+}
+
+export function latestSourceChange(root) {
+  let latest = 0;
+  const visit = (target) => {
+    let stat;
+    try {
+      stat = fs.statSync(target);
+    } catch {
+      return;
+    }
+    if (stat.isDirectory()) {
+      let entries;
+      try {
+        entries = fs.readdirSync(target);
+      } catch {
+        return;
+      }
+      for (const entry of entries) visit(path.join(target, entry));
+    } else if (stat.isFile()) latest = Math.max(latest, stat.mtimeMs);
+  };
+  for (const item of [
+    "src",
+    "public",
+    "messages",
+    ".env.local",
+    "next.config.ts",
+    "next.config.mjs",
+    "next.config.js",
+    "package.json",
+    "tsconfig.json",
+  ])
+    visit(path.join(root, item));
+  return latest;
+}
+
+export function needsWebRestart(status, profile, sourceChange) {
+  if (!status?.owned) return null;
+  if (status.profile !== profile.id)
+    return "profile changed from " + String(status.profile) + " to " + profile.id;
+  if (typeof status.sourceChangedAt !== "number" || status.sourceChangedAt !== sourceChange)
+    return "local source code changed since the running app started";
+  if (!status.childPid) return "owned application process is not running";
+  return null;
 }
 
 export function nodeVersionSupported(version) {

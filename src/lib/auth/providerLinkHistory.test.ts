@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ObjectId } from "mongodb";
 import {
-  appleExemptsDiscordGate,
   banProviderSubjects,
   isProviderSubjectBanned,
   providerSubjectHash,
@@ -125,37 +124,5 @@ describe("provider link history", () => {
     });
     await unbanProviderSubjects(db, account);
     expect(await isProviderSubjectBanned(db, "google", "g1")).toBe(false);
-  });
-
-  it("exempts an Apple ID once: a second account is refused", async () => {
-    const { db } = fakeDb();
-    const first = new ObjectId();
-    const second = new ObjectId();
-    const t = (n: number) => new Date(2026, 0, n);
-    expect(await appleExemptsDiscordGate(db, first, "apple-x")).toBe(true);
-    await recordProviderLinkEvent(db, {
-      userId: first,
-      provider: "apple",
-      providerId: "apple-x",
-      action: "link",
-      at: t(1),
-    });
-    await recordProviderLinkEvent(db, {
-      userId: first,
-      provider: "apple",
-      providerId: "apple-x",
-      action: "unlink",
-      at: t(2),
-    });
-    await recordProviderLinkEvent(db, {
-      userId: second,
-      provider: "apple",
-      providerId: "apple-x",
-      action: "link",
-      at: t(3),
-    });
-    expect(await appleExemptsDiscordGate(db, second, "apple-x")).toBe(false);
-    expect(await appleExemptsDiscordGate(db, first, "apple-x")).toBe(true);
-    expect(await appleExemptsDiscordGate(db, second, null)).toBe(false);
   });
 });

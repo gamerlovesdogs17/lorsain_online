@@ -10,9 +10,7 @@ interface ControlPaletteProps {
   onClose: () => void;
 }
 
-/** Jump-to-tool search (Ctrl/Cmd+K). Lists only tools the viewer can open. */
 export function ControlPalette({ groups, open, onClose }: ControlPaletteProps) {
-  // Mounted only while open so each opening starts with a clean query.
   return open ? <PaletteDialog groups={groups} onClose={onClose} /> : null;
 }
 
@@ -52,15 +50,18 @@ function PaletteDialog({ groups, onClose }: Omit<ControlPaletteProps, "open">) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-black/50 px-4 pt-[15vh]"
+      className="fixed inset-0 z-50 flex items-start justify-center bg-black/60 px-4 pt-[15vh]"
       onMouseDown={onClose}
     >
       <div
         role="dialog"
         aria-label="Jump to tool"
-        className="w-full max-w-lg overflow-hidden rounded-lg border border-card-border bg-card shadow-card"
+        className="lr-card w-full max-w-lg overflow-hidden shadow-2xl"
         onMouseDown={(e) => e.stopPropagation()}
       >
+        <div className="border-b border-[var(--card-border)] px-4 py-2">
+          <p className="lr-eyebrow text-[0.62rem]">Command palette</p>
+        </div>
         <input
           ref={inputRef}
           value={query}
@@ -81,22 +82,26 @@ function PaletteDialog({ groups, onClose }: Omit<ControlPaletteProps, "open">) {
             }
           }}
           placeholder="Jump to a tool"
-          className="w-full border-b border-card-border bg-transparent px-4 py-3 text-body outline-none placeholder:text-muted"
+          className="w-full border-b border-[var(--card-border)] bg-transparent px-4 py-3 text-sm text-[var(--foreground)] outline-none placeholder:text-[var(--muted)]"
         />
         <ul role="listbox" className="max-h-80 overflow-y-auto py-1">
-          {results.length === 0 && <li className="px-4 py-3 text-body-sm text-muted">No match</li>}
+          {results.length === 0 && (
+            <li className="px-4 py-3 text-sm text-[var(--muted)]">No match</li>
+          )}
           {results.map((r, i) => (
             <li key={r.tool.id} role="option" aria-selected={i === cursor}>
               <button
                 type="button"
                 onMouseEnter={() => setCursor(i)}
                 onClick={() => go(i)}
-                className={`flex w-full items-center justify-between px-4 py-2 text-left text-body-sm ${
-                  i === cursor ? "bg-primary/10 text-primary" : "text-foreground"
+                className={`flex w-full items-center justify-between px-4 py-2 text-left text-sm ${
+                  i === cursor
+                    ? "bg-[#c9a227]/10 text-[#f0d992]"
+                    : "text-[var(--foreground)] hover:bg-[var(--card-elevated)]"
                 }`}
               >
                 <span>{r.tool.label}</span>
-                <span className="text-body-sm text-muted">{r.area}</span>
+                <span className="text-xs text-[var(--muted)]">{r.area}</span>
               </button>
             </li>
           ))}

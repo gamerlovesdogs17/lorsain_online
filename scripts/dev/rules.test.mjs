@@ -1,11 +1,18 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import {
+  DEFAULT_PROFILES,
   validateProfile,
   buildLocalEnvironment,
   assertSupervisorIdentity,
   canRestart,
   assertApplicationIdentity,
+  assertPlayableTerenaWorld,
+  latestSourceChange,
+  needsWebRestart,
   nodeVersionSupported,
 } from "./rules.mjs";
 
@@ -19,6 +26,21 @@ const fixture = () => ({
   dataDirectory: ".cache/rebase-mongo",
   freshStorage: false,
   maxRestarts: 2,
+});
+
+const terenaFixture = () => ({
+  ...fixture(),
+  database: DEFAULT_PROFILES.terena.database,
+});
+
+const playableMongo = () => ({
+  initialized: true,
+  world: {
+    preset: "2028-default",
+    currentTurn: 1,
+    developmentInitialization: { version: 1 },
+  },
+  terena: { status: "active", enabledForPlayers: true },
 });
 
 test("local profiles exclude production, fixture worlds, remote hosts and path traversal", () => {
@@ -38,6 +60,23 @@ test("local profiles exclude production, fixture worlds, remote hosts and path t
   ])
     assert.throws(() => validateProfile({ ...fixture(), ...change }, "qa"));
   assert.throws(() => validateProfile(fixture(), "../qa"));
+});
+
+test("the default terena profile selects a qualified internal-alpha processing target", () => {
+  assert.equal(validateProfile(terenaFixture(), "terena").id, "terena");
+  assert.throws(() =>
+    validateProfile({ ...fixture(), database: "lorsain-2-dev-terena" }, "terena")
+  );
+  assert.throws(() => validateProfile(fixture(), "terena"));
+});
+
+test("other profiles may still select their retained QA and fallback databases", () => {
+  assert.equal(validateProfile(fixture(), "qa").database, "lorsain-2-vacant-rc-20261214");
+  assert.equal(
+    validateProfile({ ...fixture(), database: DEFAULT_PROFILES.fallback.database }, "fallback")
+      .database,
+    "lorsain-2-vacant-dev"
+  );
 });
 
 test("local child environments retain QA auth and remove conflicting remote integrations", () => {
@@ -107,6 +146,50 @@ test("an HTTP response is insufficient without the intended database and safety 
     { writablePrimary: false },
   ])
     assert.throws(() => assertApplicationIdentity({ ...healthy, ...change }, p));
+});
+
+test("the intended playable world must be initialized, admitted and qualified", () => {
+  const p = validateProfile(terenaFixture(), "terena");
+  assert.doesNotThrow(() => assertPlayableTerenaWorld(p, playableMongo()));
+  for (const change of [
+    { initialized: false },
+    { world: { ...playableMongo().world, preset: "2019-default" } },
+    { world: { ...playableMongo().world, developmentInitialization: null } },
+    { terena: { status: "active", enabledForPlayers: false } },
+    { terena: { status: "disabled", enabledForPlayers: true } },
+    { terena: null },
+  ])
+    assert.throws(() => assertPlayableTerenaWorld(p, { ...playableMongo(), ...change }));
+});
+
+test("owned web processes restart when the profile or local source changes", () => {
+  const p = validateProfile(terenaFixture(), "terena");
+  const running = { owned: true, profile: "terena", childPid: 42, sourceChangedAt: 100 };
+  assert.equal(needsWebRestart(running, p, 100), null);
+  assert.match(needsWebRestart({ ...running, profile: "qa" }, p, 100), /profile changed/);
+  assert.match(needsWebRestart(running, p, 101), /source code changed/);
+  assert.match(needsWebRestart({ ...running, sourceChangedAt: undefined }, p, 100), /source/);
+  assert.match(needsWebRestart({ ...running, childPid: null }, p, 100), /not running/);
+  assert.equal(needsWebRestart({ owned: false }, p, 100), null);
+});
+
+test("source change detection includes unpublished files and ignores runtime caches", () => {
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), "lorsain-source-"));
+  try {
+    fs.mkdirSync(path.join(folder, "src"));
+    const source = path.join(folder, "src", "page.ts");
+    fs.writeFileSync(source, "export default 1;\n");
+    const first = latestSourceChange(folder);
+    assert.ok(first > 0);
+    fs.mkdirSync(path.join(folder, ".cache"));
+    fs.writeFileSync(path.join(folder, ".cache", "ignored.txt"), "cache");
+    assert.equal(latestSourceChange(folder), first);
+    const later = new Date(Date.now() + 5000);
+    fs.utimesSync(source, later, later);
+    assert.ok(latestSourceChange(folder) > first);
+  } finally {
+    fs.rmSync(folder, { recursive: true, force: true });
+  }
 });
 
 test("Node engine boundaries agree with the repository requirement", () => {

@@ -108,13 +108,13 @@ export function MembersPanel({
   const nppCount = party.members.length - playerCount;
 
   return (
-    <section aria-labelledby="party-members-title">
+    <section aria-labelledby="party-members-title" className="lr-card lr-card-pad">
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
           <h2 id="party-members-title" className={PARTY_SECTION_HEADING_CLASS}>
             Party members
           </h2>
-          <span className="text-body-sm text-muted">
+          <span className="text-body-sm text-[#aab7c9]">
             {filteredMembers.length} of {party.members.length}
           </span>
         </div>
@@ -124,14 +124,14 @@ export function MembersPanel({
             placeholder="Search by name…"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="rounded-md border border-card-border bg-background px-3 py-1.5 text-body"
+            className="rounded-md border border-[#2d4158] bg-[#0f1a2a] px-3 py-1.5 text-body text-foreground"
           />
-          <label className="flex items-center gap-2 text-body-sm text-muted">
+          <label className="flex items-center gap-2 text-body-sm text-[#aab7c9]">
             {translate("sortLabel")}
             <select
               value={effectiveSort}
               onChange={(event) => setSort(event.target.value as RosterSort)}
-              className="rounded-md border border-card-border bg-background px-3 py-1.5 text-body"
+              className="rounded-md border border-[#2d4158] bg-[#0f1a2a] px-3 py-1.5 text-body text-foreground"
             >
               <option value="default">{translate("sortDefault")}</option>
               <option value="economic">{translate("sortEconomic")}</option>
@@ -163,7 +163,7 @@ export function MembersPanel({
       </div>
 
       {filteredMembers.length === 0 ? (
-        <div className="border-y border-card-border py-6">
+        <div className="lr-empty">
           <EmptyState
             title={party.members.length === 0 ? "No members yet" : "No matching members"}
             description={
@@ -174,20 +174,20 @@ export function MembersPanel({
           />
         </div>
       ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full text-body">
+        <div className="lr-table-wrap lr-scroll">
+          <table className="lr-table">
             <thead>
-              <tr className="border-y border-card-border text-left text-body-sm text-muted">
-                <th className="py-2.5 pr-6 font-medium">Name</th>
-                <th className="px-6 py-2.5 font-medium">Home state</th>
-                <th className="px-6 py-2.5 font-medium">Office</th>
-                <th className="px-6 py-2.5 font-medium">Role</th>
-                <th className="px-6 py-2.5 font-medium">{translate("economic")}</th>
-                <th className="px-6 py-2.5 font-medium">{translate("social")}</th>
-                <th className="py-2.5 pl-6 text-right font-medium">Party influence</th>
+              <tr>
+                <th className="py-2.5 pr-6">Name</th>
+                <th className="px-6 py-2.5">Home region</th>
+                <th className="px-6 py-2.5">Office</th>
+                <th className="px-6 py-2.5">Role</th>
+                <th className="px-6 py-2.5">{translate("economic")}</th>
+                <th className="px-6 py-2.5">{translate("social")}</th>
+                <th className="py-2.5 pl-6 text-right">Party influence</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-card-border border-b border-card-border">
+            <tbody>
               {filteredMembers.map((m) => {
                 const isCampaigner = !m.isNPP && party.campaigners.some((c) => c.id === m.id);
                 const role = memberRoleLabel(party, m, isCampaigner);
@@ -195,10 +195,7 @@ export function MembersPanel({
                   ? affiliations[`${m.isNPP ? "npp" : "character"}:${m.id}`]
                   : undefined;
                 return (
-                  <tr
-                    key={m.isNPP ? `npp-${m.id}` : m.id}
-                    className="transition-colors hover:bg-card-elevated/50"
-                  >
+                  <tr key={m.isNPP ? `npp-${m.id}` : m.id}>
                     <td className="py-3 pr-6">
                       <div className="flex items-baseline gap-2">
                         <Link

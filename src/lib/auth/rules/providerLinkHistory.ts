@@ -5,24 +5,6 @@ export interface LinkHistoryRow {
   at: number;
 }
 
-/**
- * An Apple ID exempts only the first account that held it from the Discord
- * character gate. Any account that holds it later is not exempt. An unlink
- * row counts as holding, since it proves the account held the subject.
- */
-export function appleExemptionHolds(
-  userId: string,
-  subjectHash: string | null,
-  history: readonly LinkHistoryRow[]
-): boolean {
-  // No hash (no auth secret configured): keep the exemption as it was before link history, never take it away silently.
-  if (!subjectHash) return true;
-  const rows = history.filter((row) => row.subjectHash === subjectHash);
-  if (rows.length === 0) return true;
-  const first = rows.reduce((a, b) => (b.at < a.at ? b : a));
-  return first.userId === userId;
-}
-
 /** Subject hashes an account holds now or held before, per provider. */
 export function groupSubjectHashes<T extends { provider: string; subjectHash: string }>(
   rows: readonly T[]

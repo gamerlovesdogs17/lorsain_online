@@ -9,7 +9,6 @@ import { getCountryConfig } from "@/lib/constants/countries";
 import type { CountryId } from "@/lib/constants/countries";
 import { ProfilePictureUpload } from "@/components/ProfilePictureUpload";
 import { ProfilePictureLightbox } from "./ProfilePictureLightbox";
-import { PatreonBadge } from "@/components/patreon/PatreonBadge";
 import { CampaignSongPlayer } from "@/components/CampaignSongPlayer";
 import { getPartyHex } from "@/lib/utils/politics";
 import { regionUrl, partyUrl } from "@/lib/urls";
@@ -64,9 +63,7 @@ export function ProfileHeader({
   patreonHighlightColor,
   patreonTier,
   patreonExpiresAt,
-  patreonSince,
   patreonProfileBorder,
-  supporterProvider,
   ownProfileHref,
   wikiProfileHref,
   messageAction,
@@ -101,7 +98,7 @@ export function ProfileHeader({
   return (
     <header className="space-y-5">
       {character.profileHeaderImageUrl && (
-        <div className="relative h-28 overflow-hidden rounded-lg bg-card-elevated sm:h-40 md:h-48">
+        <div className="relative h-28 overflow-hidden rounded-xl border border-[var(--card-border)] bg-card-elevated sm:h-40 md:h-48">
           <Image
             src={character.profileHeaderImageUrl}
             alt=""
@@ -116,7 +113,7 @@ export function ProfileHeader({
 
       {/* Portrait beside the name at every width; the facts sit under the name
           on wider screens and run full width on phones. */}
-      <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-4 sm:gap-x-6 sm:gap-y-3">
+      <div className="lr-card lr-card-pad grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-4 sm:gap-x-6 sm:gap-y-3">
         <div className="sm:row-span-2">
           {ownProfileHref ? (
             <ProfilePictureUpload
@@ -141,7 +138,7 @@ export function ProfileHeader({
 
         <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
           <div className="min-w-0">
-            <h1 className="break-words font-sans text-display font-bold leading-tight tracking-tight text-foreground sm:text-display">
+            <h1 className="break-words text-display font-bold leading-tight tracking-tight text-foreground sm:text-display lr-serif">
               {character.name}
             </h1>
             <p className="mt-1 text-heading font-medium text-foreground">
@@ -203,13 +200,6 @@ export function ProfileHeader({
                 />
               )}
             </span>
-            <PatreonBadge
-              tier={patreonTier ?? null}
-              expiresAt={patreonExpiresAt}
-              since={patreonSince}
-              provider={supporterProvider ?? undefined}
-              appearance="tag"
-            />
             {user.isAdmin && <span className="font-medium text-foreground">{t("admin")}</span>}
             {user.isModerator && !user.isAdmin && (
               <span className="font-medium text-foreground">{t("moderator")}</span>

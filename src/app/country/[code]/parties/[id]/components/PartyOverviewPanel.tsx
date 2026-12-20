@@ -27,34 +27,39 @@ export function PartyOverviewPanel({ party, committeeResult }: PartyOverviewPane
       : 0;
 
   return (
-    <div className="space-y-8">
-      <NationalPartyOfficerRow party={party} />
-      <NationalPartyCommitteeRoster
-        countryId={party.countryId}
-        committeeResult={committeeResult}
-        committeeTitles={party.committeeTitles}
-      />
+    <div className="space-y-6">
+      <div className="lr-card lr-card-rule lr-card-pad">
+        <NationalPartyOfficerRow party={party} />
+      </div>
+      <div className="lr-card lr-card-pad">
+        <NationalPartyCommitteeRoster
+          countryId={party.countryId}
+          committeeResult={committeeResult}
+          committeeTitles={party.committeeTitles}
+        />
+      </div>
 
-      <section aria-labelledby="platform-title" className="min-w-0">
-        <h2 id="platform-title" className={`mb-4 ${PARTY_SECTION_HEADING_CLASS}`}>
+      <section aria-labelledby="platform-title" className="lr-card lr-card-pad min-w-0">
+        <p className="lr-eyebrow">Programme for government</p>
+        <h2 id="platform-title" className={`mt-1 mb-5 ${PARTY_SECTION_HEADING_CLASS}`}>
           Party platform
         </h2>
 
         <div className="grid gap-8 md:grid-cols-3">
           <div>
             <p className={PARTY_LABEL_CLASS}>Strength capacity</p>
-            <div className="mt-0.5 flex items-baseline justify-between gap-3">
+            <div className="mt-1 flex items-baseline justify-between gap-3">
               <p className={PARTY_VALUE_CLASS}>{strengthPercent.toFixed(0)}%</p>
-              <p className="text-right text-body-sm text-muted">
+              <p className="text-right text-body-sm text-[#aab7c9]">
                 <span className="font-semibold tabular-nums text-foreground">
                   {(party.politicalStrength ?? 0).toFixed(1)}
                 </span>{" "}
                 of {party.effectivePsCap}
               </p>
             </div>
-            <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-card-border" aria-hidden>
+            <div className="lr-bar-track mt-3" aria-hidden>
               <div
-                className="h-full rounded-full bg-foreground/70 transition-[width] duration-500"
+                className="lr-bar-fill bg-[#c9a227] transition-[width] duration-500"
                 style={{ width: `${strengthPercent}%` }}
               />
             </div>
@@ -104,21 +109,21 @@ function IdeologyAxis({
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <div>
           <h3 className={PARTY_SUBHEADING_CLASS}>{label}</h3>
-          <p className="text-body-sm text-muted">{descriptor}</p>
+          <p className="text-body-sm text-[#aab7c9]">{descriptor}</p>
         </div>
         <PlainPositionLabel
           value={value}
           axis={axis}
-          className="text-body-lg font-semibold text-foreground"
+          className="font-[family-name:var(--font-fraunces)] text-body-lg font-semibold text-foreground"
         />
       </div>
-      <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-card-border" aria-hidden>
+      <div className="lr-bar-track mt-3" aria-hidden>
         <div
-          className="h-full rounded-full bg-foreground/70 transition-[width] duration-500"
+          className="lr-bar-fill bg-[#6f9bc9] transition-[width] duration-500"
           style={{ width: `${percent}%` }}
         />
       </div>
-      <div className="mt-2 flex justify-between gap-3 text-body-sm text-muted">
+      <div className="mt-2 flex justify-between gap-3 text-body-sm text-[#aab7c9]">
         <span>{start}</span>
         <span className="text-right">{end}</span>
       </div>

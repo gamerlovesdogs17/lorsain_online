@@ -387,7 +387,11 @@
       "unlinking": "Unlinking...",
       "unlinkFailed": "Failed to unlink.",
       "unlinked": "{provider} unlinked successfully.",
-      "avatarAlt": "{provider} avatar"
+      "avatarAlt": "{provider} avatar",
+      "localEyebrow": "Lorsain account",
+      "localTitle": "Local sign-in",
+      "localBody": "Your Lorsain account uses a local username and password. External social sign-in providers are not configured or offered.",
+      "localSecurity": "Manage your password and active session under Security. Account recovery uses your confirmed email address."
     },
     "experimental": {
       "intro": "Try features that are still being built. They may change, break or go away. Turning this off removes them straight away. Right now this turns on the ASCII page decode: each page scrambles into place through a character grid.",

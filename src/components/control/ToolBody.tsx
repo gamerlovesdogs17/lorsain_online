@@ -59,15 +59,6 @@ const ModeratorPriorityTab = lazy(() =>
 const ModeratorSiteTab = lazy(() =>
   import("@/components/moderator/tabs/ModeratorSiteTab").then((m) => m.ModeratorSiteTab)
 );
-const ModNewsTab = lazy(() =>
-  import("@/components/moderator/ModNewsTab").then((m) => m.ModNewsTab)
-);
-const SupporterRequestsTab = lazy(() =>
-  import("@/components/moderator/SupporterRequestsTab").then((m) => m.SupporterRequestsTab)
-);
-const PlayerAdsModTab = lazy(() =>
-  import("@/components/moderator/PlayerAdsModTab").then((m) => m.PlayerAdsModTab)
-);
 const ModAuditLogTab = lazy(() =>
   import("@/components/moderator/ModAuditLogTab").then((m) => m.ModAuditLogTab)
 );
@@ -77,9 +68,6 @@ const AchievementsTab = lazy(() =>
 );
 const CharacterStateManager = lazy(() =>
   import("@/components/admin/players/CharacterStateManager").then((m) => m.CharacterStateManager)
-);
-const PatreonManagementTab = lazy(() =>
-  import("@/components/admin/players/PatreonManagementTab").then((m) => m.PatreonManagementTab)
 );
 const ActivityLogTab = lazy(() =>
   import("@/components/admin/players/ActivityLogTab").then((m) => m.ActivityLogTab)
@@ -114,16 +102,12 @@ function ModeratorTool({ id }: { id: string }) {
       return <AchievementsTab context="moderator" />;
     case "characters":
       return <CharacterStateManager context="moderator" />;
-    case "patreon":
-      return <PatreonManagementTab context="moderator" />;
     case "activity-log":
       return <ActivityLogTab context="moderator" />;
     case "suspicious":
       return <SuspiciousActivityTab context="moderator" />;
     case "mod-audit-log":
       return <ModAuditLogTab apiBase="/api/moderator" />;
-    case "banner-ads":
-      return <PlayerAdsModTab />;
     case "wiki":
       return <WikiManagementTab isAdmin={false} />;
     case "financial-ledger":
@@ -149,8 +133,6 @@ function ModeratorPriorityBody() {
 /** Tools every role with access sees the same way, regardless of context. */
 const SHARED_IDS = new Set([
   "priority",
-  "news",
-  "supporter-requests",
   "wiki-review",
   "mail-reports",
   "player-reports",
@@ -164,10 +146,6 @@ function SharedTool({ id, role }: { id: string; role: StaffRole }) {
   switch (id) {
     case "priority":
       return <ModeratorPriorityBody />;
-    case "news":
-      return <ModNewsTab />;
-    case "supporter-requests":
-      return <SupporterRequestsTab />;
     case "wiki-review":
       return <WikiReviewTab />;
     case "mail-reports":

@@ -46,12 +46,21 @@ export async function inspectMongo(profile, { allowUninitialized = false } = {})
     } finally {
       await session.endSession();
     }
-    const world = await db
-      .collection("gameState")
-      .findOne(
-        { _id: "current" },
-        { projection: { preset: 1, currentTurn: 1, isActive: 1, isProcessing: 1 } }
-      );
+    const world = await db.collection("gameState").findOne(
+      { _id: "current" },
+      {
+        projection: {
+          preset: 1,
+          currentTurn: 1,
+          isActive: 1,
+          isProcessing: 1,
+          developmentInitialization: 1,
+        },
+      }
+    );
+    const terena = await db
+      .collection("countryGameStates")
+      .findOne({ _id: "TER" }, { projection: { status: 1, enabledForPlayers: 1 } });
     return {
       initialized: true,
       storageMatches: true,
@@ -60,6 +69,9 @@ export async function inspectMongo(profile, { allowUninitialized = false } = {})
       transactions: true,
       database: profile.database,
       world,
+      terena: terena
+        ? { status: terena.status, enabledForPlayers: terena.enabledForPlayers }
+        : null,
     };
   } finally {
     await client.close();

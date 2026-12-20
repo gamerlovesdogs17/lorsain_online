@@ -183,7 +183,7 @@ export function ProfileAchievements({
   const pct = totalAchievements > 0 ? (earnedShown / totalAchievements) * 100 : 0;
 
   return (
-    <section>
+    <section className="lr-card lr-card-pad">
       <SectionHeader
         action={
           isOwnProfile && totalEarned > 0 ? (

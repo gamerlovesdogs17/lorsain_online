@@ -5,31 +5,18 @@ import { isMissingRequiredEnvError } from "@/lib/config/validatedEnv";
 import { getDb } from "@/lib/mongodb";
 import type { GameConfig } from "@/lib/db/types/gameConfig";
 import { normalizeMaintenanceMode } from "@/lib/maintenanceStatus";
-import { isMarginOfVictoryLogin } from "@/lib/auth/lakesideLoginReturn";
 import { computeIntakeStatus } from "@/lib/auth/intakeStatus";
 import { getEraConfig } from "@/components/landing/eraThemes";
 import { getCachedLandingData } from "@/lib/landing/cachedLandingData";
 import { getLoginImage } from "@/lib/images/staticCdnAssets";
 import { gameConfigCollection } from "@/lib/db/repositories/gameConfig";
 
-type LoginPageProps = {
-  searchParams: Promise<{ returnTo?: string | string[] }>;
-};
-
-function usesMarginOfVictoryBrand(returnTo?: string | string[]): boolean {
-  return isMarginOfVictoryLogin(typeof returnTo === "string" ? returnTo : null);
-}
-
-export async function generateMetadata({ searchParams }: LoginPageProps): Promise<Metadata> {
+export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("auth.login");
-  const marginOfVictory = usesMarginOfVictoryBrand((await searchParams).returnTo);
-  return marginOfVictory
-    ? { title: { absolute: t("movTitle") }, description: t("movDescription") }
-    : { title: t("metaTitle"), description: t("metaDescription") };
+  return { title: t("metaTitle"), description: t("metaDescription") };
 }
 
-export default async function LoginPage({ searchParams }: LoginPageProps) {
-  const marginOfVictory = usesMarginOfVictoryBrand((await searchParams).returnTo);
+export default async function LoginPage() {
   let maintenanceMode = false;
   let registrationOpen = true;
   let wireframeColor: string | undefined;
@@ -71,7 +58,6 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
 
   return (
     <LoginPageClient
-      marginOfVictory={marginOfVictory}
       initialMaintenanceMode={maintenanceMode}
       registrationOpen={registrationOpen}
       wireframeColor={wireframeColor}

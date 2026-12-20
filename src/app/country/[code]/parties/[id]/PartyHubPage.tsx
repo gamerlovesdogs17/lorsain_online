@@ -550,8 +550,8 @@ function NationalPartyHub({ scope }: { scope: Extract<PartyHubScope, { kind: "na
   if (loading) return <PartyPageSkeleton />;
   if (!party) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="text-muted">Party not found.</div>
+      <div className="lr-page flex min-h-[60vh] items-center justify-center px-4">
+        <div className="lr-card lr-card-pad text-center text-[#aab7c9]">Party not found.</div>
       </div>
     );
   }
@@ -642,7 +642,7 @@ function NationalPartyHub({ scope }: { scope: Extract<PartyHubScope, { kind: "na
       backLink={
         <Link
           href={partiesListHref}
-          className="mb-4 inline-flex items-center gap-2 text-body font-medium text-muted transition-colors hover:text-foreground"
+          className="mb-4 inline-flex items-center gap-2 text-body font-medium text-[#aab7c9] transition-colors hover:text-white"
         >
           <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path
@@ -676,7 +676,7 @@ function NationalPartyHub({ scope }: { scope: Extract<PartyHubScope, { kind: "na
               type="button"
               onClick={handleLeave}
               disabled={leaving}
-              className="h-9 rounded-lg border border-error/40 px-3.5 text-body font-medium text-error transition-colors hover:bg-error/10 disabled:opacity-50"
+              className="lr-btn lr-btn-sm min-h-9 border-error/50 text-error hover:border-error hover:bg-error/10 disabled:opacity-50"
             >
               {leaving ? tParties("leave.pending") : tParties("leave.button")}
             </button>
@@ -710,10 +710,10 @@ function NationalPartyHub({ scope }: { scope: Extract<PartyHubScope, { kind: "na
       }
       modViewBanner={
         !user?.isAdmin && user?.isModerator && !isInParty ? (
-          <div className="flex flex-col gap-3 border-t border-card-border px-4 py-4 text-body sm:flex-row sm:items-center sm:justify-between sm:px-7">
+          <div className="flex flex-col gap-3 border-t border-[#24364c] bg-[#0b1524]/55 px-4 py-4 text-body sm:flex-row sm:items-center sm:justify-between sm:px-8">
             <div>
-              <p className="font-semibold text-foreground">Moderator view</p>
-              <p className="text-muted">
+              <p className="font-semibold text-[#f1e4bd]">Moderator view</p>
+              <p className="text-[#c5d0e0]">
                 Unlock member-only party tabs in read-only mode. Each unlock is written to the
                 moderator audit log.
               </p>
@@ -740,7 +740,7 @@ function NationalPartyHub({ scope }: { scope: Extract<PartyHubScope, { kind: "na
             detail="Spent on party actions such as building organization; capped"
           >
             <span className={PARTY_VALUE_CLASS}>{(party.politicalStrength ?? 0).toFixed(1)}</span>
-            <span className="ml-1 text-body-sm text-muted">of {party.effectivePsCap}</span>
+            <span className="ml-1 text-body-sm text-[#aab7c9]">of {party.effectivePsCap}</span>
           </PartyStat>
           <PartyStat label="Members">
             <span className={PARTY_VALUE_CLASS}>{party.memberCount}</span>
@@ -769,14 +769,14 @@ function NationalPartyHub({ scope }: { scope: Extract<PartyHubScope, { kind: "na
             detail="Extra actions for members, from their influence and how close they are to the party"
           >
             <span className={PARTY_VALUE_CLASS}>+{party.totalBonusActions}</span>
-            <span className="ml-1 text-body-sm text-muted">per turn</span>
+            <span className="ml-1 text-body-sm text-[#aab7c9]">per turn</span>
           </PartyStat>
         </PartyStatsRow>
       }
       msg={msg}
       defunctBanner={
         party.isDefunct ? (
-          <div className="mb-4 rounded-lg border border-error/40 bg-error/10 p-3 text-body-sm text-error">
+          <div className="mb-4 rounded-lg border border-error/50 bg-error/10 p-3 text-body-sm text-error">
             This party has been dissolved
             {party.defunctAtTurn ? ` (turn ${party.defunctAtTurn})` : ""} and is no longer active.
           </div>
@@ -796,11 +796,11 @@ function NationalPartyHub({ scope }: { scope: Extract<PartyHubScope, { kind: "na
       onTabChange={(tabId) => setActiveTab(tabId as NationalMainTab)}
     >
       {activeTab === "overview" && (
-        <div className="space-y-12">
+        <div className="space-y-6">
           {hasOpenNationalBallot && (
             <Link
               href={`${partyUrl(backCountry, party.id)}?tab=elections`}
-              className="inline-block text-body-sm font-semibold text-primary underline"
+              className="lr-link inline-block text-body-sm font-semibold"
             >
               View open national ballots
             </Link>
@@ -808,9 +808,13 @@ function NationalPartyHub({ scope }: { scope: Extract<PartyHubScope, { kind: "na
           <PartyOverviewPanel party={party} committeeResult={committeeResult} />
           <RegimeOffersInbox countryCode={backCountry} partySequentialId={String(party.id)} />
           {canViewExtendedTabs && (
-            <div className="grid gap-x-12 gap-y-12 md:grid-cols-2">
-              <DisciplineWatchCard countryCode={backCountry} partyId={String(party.id)} />
-              <RecentActivityCard countryCode={backCountry} partyId={String(party.id)} />
+            <div className="grid gap-6 md:grid-cols-2">
+              <div className="lr-card lr-card-pad min-w-0">
+                <DisciplineWatchCard countryCode={backCountry} partyId={String(party.id)} />
+              </div>
+              <div className="lr-card lr-card-pad min-w-0">
+                <RecentActivityCard countryCode={backCountry} partyId={String(party.id)} />
+              </div>
             </div>
           )}
         </div>
@@ -889,38 +893,42 @@ function NationalPartyHub({ scope }: { scope: Extract<PartyHubScope, { kind: "na
       )}
 
       {activeTab === "actions" && (
-        <div className="space-y-8">
-          <section aria-labelledby="party-resources-title">
-            <h2 id="party-resources-title" className={PARTY_SECTION_HEADING_CLASS}>
+        <div className="space-y-6">
+          <section
+            aria-labelledby="party-resources-title"
+            className="lr-card lr-card-rule lr-card-pad"
+          >
+            <p className="lr-eyebrow">Party operations</p>
+            <h2 id="party-resources-title" className={`mt-1 ${PARTY_SECTION_HEADING_CLASS}`}>
               Party resources
             </h2>
-            <dl className="mt-4 grid max-w-2xl gap-6 sm:grid-cols-2">
+            <dl className="mt-5 grid max-w-2xl gap-6 sm:grid-cols-2">
               <div>
-                <dt className="text-body-sm text-muted">Treasury</dt>
-                <dd className={PARTY_VALUE_CLASS}>
+                <dt className="lr-label">Treasury</dt>
+                <dd className={`mt-1 ${PARTY_VALUE_CLASS}`}>
                   {nationalFmt(party.treasury, party.countryId)}
                 </dd>
               </div>
               <div>
-                <dt className="text-body-sm text-muted">Action points</dt>
-                <dd className={PARTY_VALUE_CLASS}>
+                <dt className="lr-label">Action points</dt>
+                <dd className={`mt-1 ${PARTY_VALUE_CLASS}`}>
                   {party.nppActionPoints} / {party.nppActionPointCap}
                 </dd>
-                <dd className="mt-2 h-1.5 overflow-hidden rounded-full bg-card-border" aria-hidden>
+                <dd className="lr-bar-track mt-3" aria-hidden>
                   <div
-                    className="h-full rounded-full bg-foreground/70 transition-all duration-300"
+                    className="lr-bar-fill bg-[#c9a227] transition-all duration-300"
                     style={{
                       width: `${party.nppActionPointCap > 0 ? Math.min(100, (party.nppActionPoints / party.nppActionPointCap) * 100) : 0}%`,
                     }}
                   />
                 </dd>
-                <dd className="mt-1.5 text-body-sm text-muted">
+                <dd className="mt-2 text-body-sm text-[#aab7c9]">
                   +{party.nppActionPointRegen} per turn, spent on NPP recruitment and management
                 </dd>
               </div>
             </dl>
           </section>
-          <div className="flex w-fit max-w-full gap-1 overflow-x-auto rounded-lg border border-card-border p-1">
+          <div className="flex w-fit max-w-full gap-1 overflow-x-auto rounded-lg border border-[#2d4158] bg-[#0f1a2a] p-1">
             {(
               (canUsePartyInfluence ? ["recruitment", "management"] : ["management"]) as NppSubTab[]
             ).map((sub) => (
@@ -928,10 +936,10 @@ function NationalPartyHub({ scope }: { scope: Extract<PartyHubScope, { kind: "na
                 key={sub}
                 type="button"
                 onClick={() => setNppSubTab(sub)}
-                className={`whitespace-nowrap rounded-md px-4 py-1.5 text-body font-medium transition-colors ${
+                className={`whitespace-nowrap rounded-md px-4 py-1.5 text-body font-semibold transition-colors ${
                   effectiveNppSubTab === sub
-                    ? "bg-card-elevated text-foreground"
-                    : "text-muted hover:text-foreground"
+                    ? "bg-[#1b2c43] text-[#f1e4bd]"
+                    : "text-[#aab7c9] hover:text-white"
                 }`}
               >
                 {sub === "recruitment" ? "Recruitment" : "Management"}
@@ -953,16 +961,16 @@ function NationalPartyHub({ scope }: { scope: Extract<PartyHubScope, { kind: "na
 
       {activeTab === "elections" && (
         <div className="space-y-6">
-          <div className="flex w-fit max-w-full gap-1 overflow-x-auto rounded-lg border border-card-border p-1">
+          <div className="flex w-fit max-w-full gap-1 overflow-x-auto rounded-lg border border-[#2d4158] bg-[#0f1a2a] p-1">
             {(["national", "committee", "state"] as ElectionSubTab[]).map((sub) => (
               <button
                 key={sub}
                 type="button"
                 onClick={() => setElectionSubTab(sub)}
-                className={`whitespace-nowrap rounded-md px-4 py-1.5 text-body font-medium transition-colors ${
+                className={`whitespace-nowrap rounded-md px-4 py-1.5 text-body font-semibold transition-colors ${
                   electionSubTab === sub
-                    ? "bg-card-elevated text-foreground"
-                    : "text-muted hover:text-foreground"
+                    ? "bg-[#1b2c43] text-[#f1e4bd]"
+                    : "text-[#aab7c9] hover:text-white"
                 }`}
               >
                 {sub === "national"
@@ -975,12 +983,12 @@ function NationalPartyHub({ scope }: { scope: Extract<PartyHubScope, { kind: "na
           </div>
           {electionSubTab === "national" && (
             <>
-              <p className="text-body-sm text-muted">
+              <p className="text-body-sm text-[#aab7c9]">
                 Each election runs 96 turns. Members may vote and change their vote anytime before
                 it closes. Ties broken by earliest declaration.
               </p>
               {!electionData ? (
-                <div className="text-body text-muted">Loading elections…</div>
+                <div className="text-body text-[#aab7c9]">Loading elections…</div>
               ) : (
                 <div className="grid gap-4 md:grid-cols-3">
                   {POSITIONS.map((pos) => (

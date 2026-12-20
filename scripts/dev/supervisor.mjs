@@ -6,7 +6,7 @@ import { promisify } from "node:util";
 import { MongoClient } from "mongodb";
 import { localMongoTarget } from "../rebase/check-local-runtime.mjs";
 import { loadProfile, root, localDirectory, localEnvironment, writeJson } from "./profile.mjs";
-import { canRestart } from "./rules.mjs";
+import { canRestart, latestSourceChange } from "./rules.mjs";
 import { repoId, serviceKey, pipeName, stateFile } from "./services.mjs";
 
 const [service, profileId, executable, storageState] = process.argv.slice(2);
@@ -132,6 +132,7 @@ function startChild() {
   });
   state.childPid = child.pid;
   state.childStartedAt = new Date().toISOString();
+  state.sourceChangedAt = latestSourceChange(root);
   writeJson(stateFile(key), state);
   let spawnFailed = false;
   child.once("error", () => {

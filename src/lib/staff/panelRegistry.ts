@@ -108,13 +108,6 @@ export const TOOLS: readonly ToolDef[] = [
     legacy: { admin: a("players", "characters"), moderator: a("players", "characters") },
   },
   {
-    id: "patreon",
-    area: "players",
-    label: "Patreon",
-    tier: "moderator",
-    legacy: { admin: a("players", "patreon"), moderator: a("players", "patreon") },
-  },
-  {
     id: "dossier",
     area: "players",
     label: "Dossier",
@@ -197,20 +190,6 @@ export const TOOLS: readonly ToolDef[] = [
 
   // Content and community
   {
-    id: "news",
-    area: "community",
-    label: "News posts",
-    tier: "moderator",
-    legacy: { moderator: a("content", "news") },
-  },
-  {
-    id: "banner-ads",
-    area: "community",
-    label: "Banner ads",
-    tier: "moderator",
-    legacy: { admin: a("players", "banner-ads"), moderator: a("content", "banner-ads") },
-  },
-  {
     id: "wiki",
     area: "community",
     label: "Wiki pages",
@@ -223,27 +202,6 @@ export const TOOLS: readonly ToolDef[] = [
     label: "Wiki review",
     tier: "moderator",
     legacy: { admin: a("content", "wiki-review"), moderator: a("content", "wiki-review") },
-  },
-  {
-    id: "supporter-requests",
-    area: "community",
-    label: "Supporter requests",
-    tier: "moderator",
-    legacy: { moderator: a("content", "supporter-requests") },
-  },
-  {
-    id: "roadmap",
-    area: "community",
-    label: "Roadmap",
-    tier: "admin",
-    legacy: { admin: a("content", "roadmap") },
-  },
-  {
-    id: "poll-banner",
-    area: "community",
-    label: "Poll banner",
-    tier: "admin",
-    legacy: { admin: a("support", "poll-banner") },
   },
 
   // Support and reports
@@ -507,11 +465,9 @@ const LEGACY_ADMIN_TAB_ALIASES: Record<string, LegacyRef> = {
   users: { tab: "players", sub: "users" },
   achievements: { tab: "players", sub: "achievements" },
   resources: { tab: "players", sub: "resources" },
-  patreon: { tab: "players", sub: "patreon" },
   alts: { tab: "players", sub: "alts" },
   forensics: { tab: "players", sub: "forensics" },
   wiki: { tab: "content", sub: "wiki" },
-  roadmap: { tab: "content", sub: "roadmap" },
   suggestions: { tab: "support", sub: "suggestions" },
   logs: { tab: "support", sub: "logs" },
   reset: { tab: "system", sub: "reset" },

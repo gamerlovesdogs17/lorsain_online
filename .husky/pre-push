@@ -15,14 +15,14 @@ node scripts/architecture-audit.mjs > /dev/null || {
 
 for ratchet in comment doubleCast dataAccess; do
   echo "pre-push: $ratchet ratchet"
-  npx --no -- tsx "scripts/architecture/${ratchet}Ratchet.cli.ts" check || {
+  node node_modules/tsx/dist/cli.mjs "scripts/architecture/${ratchet}Ratchet.cli.ts" check || {
     echo "pre-push: $ratchet ratchet failed (see above)."
     exit 1
   }
 done
 
 echo "pre-push: changelog entries"
-npx --no -- tsx scripts/changelog/check-entries.ts || {
+node node_modules/tsx/dist/cli.mjs scripts/changelog/check-entries.ts || {
   echo "pre-push: changelog entries failed. Run: npm run changelog:check"
   exit 1
 }
@@ -30,8 +30,8 @@ npx --no -- tsx scripts/changelog/check-entries.ts || {
 if [ -n "$base" ]; then
   echo "pre-push: format check on changed files"
   git diff -z --name-only --diff-filter=ACMR "$base" HEAD |
-    xargs -0 -r npx --no -- prettier --check --ignore-unknown --log-level warn -- || {
-    echo "pre-push: formatting failed. Run: npx prettier --write <files>"
+    xargs -0 -r node node_modules/prettier/bin/prettier.cjs --check --ignore-unknown --log-level warn -- || {
+    echo "pre-push: formatting failed. Run: node node_modules/prettier/bin/prettier.cjs --write <files>"
     exit 1
   }
 fi

@@ -9,6 +9,7 @@ import Link from "next/link";
 import { getDb } from "@/lib/mongodb";
 import { parseNppId } from "@/lib/utils/profileUrls";
 import { formatMoney } from "@/lib/ui/numbers";
+import { formatLorsainCompact } from "@/lib/currency/lorsainCurrency";
 import { getCurrencyPrefix } from "@/lib/utils/budgetCalculations";
 import type { NPP } from "@/lib/db/types/npp";
 import type { PoliticalParty } from "@/lib/db/types/party";
@@ -103,7 +104,7 @@ function StatMeter({
 }) {
   const pct = Math.min(100, Math.max(0, (value / max) * 100));
   return (
-    <div className="h-1.5 w-full rounded-full bg-zinc-800 overflow-hidden">
+    <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--track)]">
       <div
         className={`h-full rounded-full ${fillClass} transition-all duration-500`}
         style={{ width: `${pct}%` }}
@@ -249,12 +250,17 @@ export default async function NppProfilePage({ params }: PageProps) {
   const partyName = party?.name ?? (npp.party === "independent" ? "Independent" : npp.party);
   const stateName = homeState?.name ?? npp.homeState;
   const officeLabel = getOfficeLabel(npp.currentOffice);
+  const isTerena = (npp.countryId ?? "").toUpperCase() === "TER";
+  const directoryHref = isTerena ? "/country/ter/politicians" : "/politicians";
   const favorability = npp.favorability ?? 50;
   const influence = npp.politicalInfluence ?? 0;
 
   // Campaign funds are denominated in the NPP's home currency.
   const funds = npp.funds ?? 0;
   const nppCurrencySymbol = getCurrencyPrefix(npp.countryId ?? "US");
+  const campaignFundsDisplay = isTerena
+    ? formatLorsainCompact(funds)
+    : formatMoney(funds, { compact: true, symbol: nppCurrencySymbol });
   const donorBaseLevel = npp.donorBaseLevel ?? 0;
   const actionPoints = npp.actionPoints ?? 0;
 
@@ -289,19 +295,27 @@ export default async function NppProfilePage({ params }: PageProps) {
   const profitShareCapPct = Math.round(ceoProfitShareCap(primaryCeoLevel) * 100);
   const showExecutiveCard = ledCorporation != null || trackRows.length > 0;
 
+  const polity = isTerena ? "the Republic of Terena" : "the game world";
   const bio = npp.retiredAt
-    ? `${npp.name} is a retired Non-Player Politician (NPP) who previously ${officeLabel === "Private Citizen" ? "served in various capacities" : `held the office of ${officeLabel}`}. NPPs are AI-controlled figures that populate the political landscape.`
-    : `${npp.name} is a Non-Player Politician (NPP), an AI-controlled figure that populates the game world. ${officeLabel === "Private Citizen" ? "Currently not holding office" : `Currently serving as ${officeLabel}`}. NPPs run in elections, hold office, and vote on legislation autonomously.`;
+    ? `${npp.name} is a retired non-player politician (NPP) who previously ${officeLabel === "Private Citizen" ? "served in various capacities" : `held the office of ${officeLabel}`}. NPPs are AI-controlled figures that populate the political landscape of ${polity}.`
+    : `${npp.name} is a non-player politician (NPP), an AI-controlled figure in ${polity}. ${officeLabel === "Private Citizen" ? "Currently not holding office" : `Currently serving as ${officeLabel}`}. NPPs contest elections, hold office and vote on legislation autonomously.`;
 
   return (
-    <div className="min-h-screen bg-background">
-      <main className="mx-auto max-w-5xl px-4 sm:px-6 py-10 space-y-8 overflow-x-hidden">
+    <div className="lr-page">
+      <main className="lr-container space-y-6 overflow-x-hidden py-8 pb-16">
+        <Link
+          href={directoryHref}
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--muted)] transition-colors hover:text-[var(--gold)]"
+        >
+          ← Back to politicians
+        </Link>
+
         {/* Profile header */}
-        <div className="rounded-2xl border border-zinc-800 bg-zinc-900 overflow-hidden">
+        <header className="lr-card overflow-hidden">
           <div className="h-1.5 w-full" style={{ backgroundColor: partyHex }} />
 
-          <div className="px-6 py-6 flex flex-col sm:flex-row gap-6 sm:items-start">
-            <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-2xl bg-gradient-to-br from-zinc-700 to-zinc-900 text-display font-bold flex items-center justify-center">
+          <div className="flex flex-col gap-6 px-5 py-6 sm:flex-row sm:items-start sm:px-7 sm:py-7">
+            <div className="relative flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[var(--card-border)] bg-[var(--card-elevated)] font-serif text-4xl font-bold text-[var(--gold)]">
               {npp.avatarUrl ? (
                 <Image
                   src={npp.avatarUrl}
@@ -315,32 +329,33 @@ export default async function NppProfilePage({ params }: PageProps) {
               )}
             </div>
 
-            <div className="flex-1 min-w-0">
-              <div className="flex flex-wrap items-center gap-2 mb-1">
-                <h1 className="text-heading font-bold tracking-tight truncate">{npp.name}</h1>
-                <span className="rounded-full border border-slate-500/40 bg-slate-500/20 px-2 py-0.5 text-body-sm font-semibold uppercase tracking-wider text-slate-400">
-                  Non-player politician
-                </span>
+            <div className="min-w-0 flex-1">
+              <p className="lr-eyebrow">
+                Non-player politician · {isTerena ? "Republic of Terena" : "Public profile"}
+              </p>
+              <div className="mt-1 flex flex-wrap items-center gap-2">
+                <h1 className="lr-title break-words">{npp.name}</h1>
+                <span className="lr-pill">NPP</span>
                 {npp.retiredAt && (
-                  <span className="rounded-full border border-zinc-600 bg-zinc-800 px-2 py-0.5 text-body-sm font-semibold uppercase tracking-wider text-zinc-400">
+                  <span className="lr-pill !border-[var(--warning)]/50 !text-[var(--warning)]">
                     Retired
                   </span>
                 )}
               </div>
 
-              <p className="text-body text-zinc-400 mb-3">{officeLabel}</p>
+              <p className="mt-2 text-base font-medium text-[var(--accent)]">{officeLabel}</p>
 
-              <div className="flex flex-wrap gap-2 mb-4">
+              <div className="mb-4 mt-4 flex flex-wrap gap-2">
                 {npp.party === "independent" ? (
                   <span
-                    className={`rounded-full border px-3 py-1 text-body-sm font-medium ${getPartyColor(npp.party)}`}
+                    className={`rounded-full border px-3 py-1 text-xs font-semibold ${getPartyColor(npp.party)}`}
                   >
                     Independent
                   </span>
                 ) : party ? (
                   <Link
                     href={partyUrl(party.countryId, party.sequentialId)}
-                    className={`rounded-full border px-3 py-1 text-body-sm font-medium transition-opacity hover:opacity-75 ${getPartyColor(npp.party, partyColor ?? undefined)}`}
+                    className={`rounded-full border px-3 py-1 text-xs font-semibold transition-opacity hover:opacity-80 ${getPartyColor(npp.party, partyColor ?? undefined)}`}
                     style={
                       partyColor
                         ? {
@@ -355,7 +370,7 @@ export default async function NppProfilePage({ params }: PageProps) {
                   </Link>
                 ) : (
                   <span
-                    className={`rounded-full border px-3 py-1 text-body-sm font-medium ${getPartyColor(npp.party)}`}
+                    className={`rounded-full border px-3 py-1 text-xs font-semibold ${getPartyColor(npp.party)}`}
                   >
                     {npp.party.charAt(0).toUpperCase() + npp.party.slice(1)}
                   </span>
@@ -372,18 +387,18 @@ export default async function NppProfilePage({ params }: PageProps) {
 
                 <Link
                   href={regionUrl(npp.countryId ?? "US", npp.homeState)}
-                  className="rounded-full border border-zinc-700 bg-zinc-800 px-3 py-1 text-body-sm text-zinc-300 hover:border-zinc-500 transition-colors"
+                  className="lr-pill transition-colors hover:border-[var(--primary-border)] hover:text-[var(--foreground)]"
                 >
                   {displayCanadianRegionCode(homeState?.name || npp.homeState)}
                 </Link>
               </div>
 
-              <p className="text-body text-zinc-400 leading-relaxed italic border-l-2 border-zinc-700 pl-3 max-w-prose">
+              <p className="max-w-prose border-l-2 border-[var(--gold)] pl-3 text-sm italic leading-relaxed text-[var(--muted)]">
                 {bio}
               </p>
             </div>
           </div>
-        </div>
+        </header>
 
         {/* Cross-pressure forecast (Phase 4 prediction snapshot) */}
         <NppForecastCard nppId={npp._id} />
@@ -394,115 +409,120 @@ export default async function NppProfilePage({ params }: PageProps) {
         )}
 
         {/* Political Standing + Details */}
-        <div className="grid gap-6 lg:grid-cols-3">
-          <div className="lg:col-span-2 rounded-2xl border border-zinc-800 bg-zinc-900 p-6">
-            <h2 className="text-body font-semibold text-zinc-500 mb-4">Political standing</h2>
+        <div className="grid gap-5 lg:grid-cols-3">
+          <section className="lr-card lr-card-pad lg:col-span-2">
+            <p className="lr-eyebrow">Standing</p>
+            <h2 className="lr-section-title mt-1">Political standing</h2>
 
-            <div className="space-y-5">
+            <div className="mt-5 space-y-5">
               <div>
-                <div className="mb-2 flex items-center justify-between">
-                  <span className="text-body text-zinc-400">Favorability</span>
-                  <span className="font-bold tabular-nums">{favorability.toFixed(1)} / 100</span>
+                <div className="mb-2 flex items-center justify-between text-sm">
+                  <span className="text-[var(--muted)]">Favorability</span>
+                  <span className="font-mono font-bold tabular-nums text-[var(--foreground)]">
+                    {favorability.toFixed(1)} / 100
+                  </span>
                 </div>
                 <StatMeter
                   value={favorability}
                   max={100}
                   fillClass={
                     favorability >= 60
-                      ? "bg-zinc-300"
+                      ? "bg-[var(--success)]"
                       : favorability >= 40
-                        ? "bg-zinc-400"
-                        : "bg-zinc-600"
+                        ? "bg-[var(--warning)]"
+                        : "bg-[var(--error)]"
                   }
                 />
               </div>
 
               <div>
-                <div className="mb-2 flex items-center justify-between">
-                  <span className="text-body text-zinc-400">Political influence</span>
-                  <span className="font-bold tabular-nums">{influence.toFixed(1)} / 100</span>
+                <div className="mb-2 flex items-center justify-between text-sm">
+                  <span className="text-[var(--muted)]">Political influence</span>
+                  <span className="font-mono font-bold tabular-nums text-[var(--foreground)]">
+                    {influence.toFixed(1)} / 100
+                  </span>
                 </div>
-                <StatMeter value={influence} max={100} fillClass="bg-cyan-400" />
+                <StatMeter value={influence} max={100} fillClass="bg-[var(--primary)]" />
               </div>
             </div>
-          </div>
+          </section>
 
-          <div className="rounded-2xl border border-zinc-800 bg-zinc-900 p-6">
-            <h2 className="text-body font-semibold text-zinc-500 mb-4">Details</h2>
-            <table className="w-full text-body">
-              <tbody>
-                <tr>
-                  <td className="py-1.5 pr-2 align-top text-zinc-500 font-medium">Office</td>
-                  <td className="py-1.5 text-foreground">{officeLabel}</td>
-                </tr>
-                <tr>
-                  <td className="py-1.5 pr-2 align-top text-zinc-500 font-medium">Party</td>
-                  <td className="py-1.5 text-foreground">{partyName}</td>
-                </tr>
-                <tr>
-                  <td className="py-1.5 pr-2 align-top text-zinc-500 font-medium">State</td>
-                  <td className="py-1.5 text-foreground">{stateName}</td>
-                </tr>
-                <tr>
-                  <td className="py-1.5 pr-2 align-top text-zinc-500 font-medium">Type</td>
-                  <td className="py-1.5 text-foreground">Non-player politician</td>
-                </tr>
-                {ledCorporation && (
-                  <tr>
-                    <td className="py-1.5 pr-2 align-top text-zinc-500 font-medium">CEO of</td>
-                    <td className="py-1.5 text-foreground">
-                      <Link
-                        href={`/corporation/${ledCorporation.sequentialId ?? ""}`}
-                        className="text-cyan-400 hover:text-cyan-300 transition-colors"
-                      >
-                        {ledCorporation.name}
-                      </Link>
-                      {ledCorporation.tenureStartTurn != null && (
-                        <span className="text-zinc-500">
-                          {" "}
-                          · since turn {ledCorporation.tenureStartTurn}
-                        </span>
-                      )}
-                    </td>
-                  </tr>
-                )}
-                {ledCorporation && ceoStyleLabel && (
-                  <tr>
-                    <td className="py-1.5 pr-2 align-top text-zinc-500 font-medium">CEO style</td>
-                    <td className="py-1.5 text-foreground">{ceoStyleLabel}</td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
+          <section className="lr-card lr-card-pad">
+            <p className="lr-eyebrow">At a glance</p>
+            <h2 className="lr-section-title mt-1">Details</h2>
+            <dl className="mt-4 divide-y divide-[var(--card-border)]/70 text-sm">
+              <div className="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-2 py-2.5">
+                <dt className="lr-label !tracking-wider">Office</dt>
+                <dd className="text-[var(--foreground)]">{officeLabel}</dd>
+              </div>
+              <div className="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-2 py-2.5">
+                <dt className="lr-label !tracking-wider">Party</dt>
+                <dd className="text-[var(--foreground)]">{partyName}</dd>
+              </div>
+              <div className="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-2 py-2.5">
+                <dt className="lr-label !tracking-wider">{isTerena ? "Region" : "State"}</dt>
+                <dd className="text-[var(--foreground)]">{stateName}</dd>
+              </div>
+              <div className="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-2 py-2.5">
+                <dt className="lr-label !tracking-wider">Type</dt>
+                <dd className="text-[var(--foreground)]">Non-player politician</dd>
+              </div>
+              {ledCorporation && (
+                <div className="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-2 py-2.5">
+                  <dt className="lr-label !tracking-wider">CEO of</dt>
+                  <dd className="text-[var(--foreground)]">
+                    <Link
+                      href={`/corporation/${ledCorporation.sequentialId ?? ""}`}
+                      className="lr-link font-medium"
+                    >
+                      {ledCorporation.name}
+                    </Link>
+                    {ledCorporation.tenureStartTurn != null && (
+                      <span className="text-[var(--muted)]">
+                        {" "}
+                        · since turn {ledCorporation.tenureStartTurn}
+                      </span>
+                    )}
+                  </dd>
+                </div>
+              )}
+              {ledCorporation && ceoStyleLabel && (
+                <div className="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-2 py-2.5">
+                  <dt className="lr-label !tracking-wider">CEO style</dt>
+                  <dd className="text-[var(--foreground)]">{ceoStyleLabel}</dd>
+                </div>
+              )}
+            </dl>
+          </section>
         </div>
 
         {/* Executive Track Record & CEO Stats */}
         {showExecutiveCard && (
-          <div className="rounded-2xl border border-zinc-800 bg-zinc-900 p-6 space-y-5">
+          <div className="lr-card lr-card-pad space-y-5">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h2 className="text-body font-semibold text-zinc-500">
-                Executive track record &amp; CEO stats
-              </h2>
+              <div>
+                <p className="lr-eyebrow">Executive record</p>
+                <h2 className="lr-section-title mt-1">Executive track record &amp; CEO stats</h2>
+              </div>
               {ceoStyleLabel && (
-                <span className="text-body-sm text-zinc-400">
-                  Style: <strong className="text-foreground">{ceoStyleLabel}</strong>
+                <span className="text-xs text-[var(--muted)]">
+                  Style: <strong className="text-[var(--foreground)]">{ceoStyleLabel}</strong>
                 </span>
               )}
             </div>
 
             <div className="grid gap-4 sm:grid-cols-3">
-              <div className="rounded-lg bg-zinc-950/40 border border-zinc-800 p-4 space-y-1">
-                <p className="text-body-sm font-semibold text-zinc-500 uppercase tracking-wider">
+              <div className="rounded-md border border-[var(--card-border)] bg-[var(--card-muted)] p-4 space-y-1">
+                <p className="text-xs font-semibold text-[var(--muted)] uppercase tracking-wider">
                   Executive tier
                 </p>
-                <p className="text-heading font-bold tabular-nums text-amber-400">
+                <p className="text-lg font-bold tabular-nums text-[var(--gold)]">
                   L{primaryCeoLevel}
-                  <span className="ml-2 text-body-sm font-normal text-zinc-400">
+                  <span className="ml-2 text-xs font-normal text-[var(--muted)]">
                     cap {profitShareCapPct}% profit share
                   </span>
                 </p>
-                <p className="text-body-sm text-zinc-500">
+                <p className="text-xs text-[var(--muted)]">
                   {nextGate == null
                     ? "Maximum executive tier reached."
                     : nextGate.minTurns != null && nextGate.minRelMarginPp != null
@@ -511,26 +531,26 @@ export default async function NppProfilePage({ params }: PageProps) {
                 </p>
               </div>
 
-              <div className="rounded-lg bg-zinc-950/40 border border-zinc-800 p-4 space-y-1.5">
-                <p className="text-body-sm font-semibold text-zinc-500 uppercase tracking-wider">
+              <div className="rounded-md border border-[var(--card-border)] bg-[var(--card-muted)] p-4 space-y-1.5">
+                <p className="text-xs font-semibold text-[var(--muted)] uppercase tracking-wider">
                   Operating effects
                 </p>
-                <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-body-sm">
-                  <dt className="text-zinc-500">Overhead</dt>
+                <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
+                  <dt className="text-[var(--muted)]">Overhead</dt>
                   <dd className="text-right font-mono tabular-nums text-foreground">
                     {activeOverheadDiscountPp > 0
                       ? `-${activeOverheadDiscountPp}pp`
                       : `Up to -${Math.min(100, (primaryCeoLevel - 1) * 10)}%`}
                   </dd>
-                  <dt className="text-zinc-500">Pricing speed</dt>
+                  <dt className="text-[var(--muted)]">Pricing speed</dt>
                   <dd className="text-right font-mono tabular-nums text-foreground">
                     {Math.round(activeComp.pricingStepScale * 100)}%
                   </dd>
-                  <dt className="text-zinc-500">Logistics</dt>
+                  <dt className="text-[var(--muted)]">Logistics</dt>
                   <dd className="text-right font-mono tabular-nums text-foreground">
                     {activeComp.logisticsHeadroomTarget > 0 ? "+1 slot ahead" : "Standard"}
                   </dd>
-                  <dt className="text-zinc-500">Cadence</dt>
+                  <dt className="text-[var(--muted)]">Cadence</dt>
                   <dd className="text-right font-mono tabular-nums text-foreground">
                     {activeComp.strategyCadenceDelta < 0
                       ? `${Math.abs(activeComp.strategyCadenceDelta)}t faster`
@@ -541,31 +561,31 @@ export default async function NppProfilePage({ params }: PageProps) {
                 </dl>
               </div>
 
-              <div className="rounded-lg bg-zinc-950/40 border border-zinc-800 p-4 space-y-1.5">
-                <p className="text-body-sm font-semibold text-zinc-500 uppercase tracking-wider">
+              <div className="rounded-md border border-[var(--card-border)] bg-[var(--card-muted)] p-4 space-y-1.5">
+                <p className="text-xs font-semibold text-[var(--muted)] uppercase tracking-wider">
                   Current mandate
                 </p>
                 {ledCorporation ? (
-                  <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-body-sm">
-                    <dt className="text-zinc-500">Alignment</dt>
+                  <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
+                    <dt className="text-[var(--muted)]">Alignment</dt>
                     <dd className="whitespace-nowrap text-right font-mono tabular-nums text-foreground">
                       {activeAlignment}/100 · {activeAlignEffects.band}
                     </dd>
-                    <dt className="text-zinc-500">Pay tier</dt>
+                    <dt className="text-[var(--muted)]">Pay tier</dt>
                     <dd className="text-right capitalize text-foreground">{activeTier}</dd>
-                    <dt className="text-zinc-500">Daily pay</dt>
+                    <dt className="text-[var(--muted)]">Daily pay</dt>
                     <dd className="text-right font-mono tabular-nums text-foreground">
                       {ledCorporation.ceoSalary != null
                         ? `${ledCorporation.ceoSalary.toLocaleString("en-US")}/d`
                         : "Unset"}
                     </dd>
-                    <dt className="text-zinc-500">Governance</dt>
+                    <dt className="text-[var(--muted)]">Governance</dt>
                     <dd className="text-right font-mono text-foreground">
                       Grade {ledCorporation.governanceGrade ?? "C"}
                     </dd>
                   </dl>
                 ) : (
-                  <p className="text-body-sm text-zinc-400">
+                  <p className="text-xs text-[var(--muted)]">
                     Currently available for appointment as an NPP subsidiary CEO.
                   </p>
                 )}
@@ -574,9 +594,9 @@ export default async function NppProfilePage({ params }: PageProps) {
 
             {trackRows.length > 0 && (
               <div className="overflow-x-auto">
-                <table className="w-full border-collapse text-body-sm">
+                <table className="w-full border-collapse text-xs">
                   <thead>
-                    <tr className="border-b border-zinc-800 text-left text-zinc-500">
+                    <tr className="border-b border-[var(--card-border)] text-left text-[var(--muted)]">
                       <th className="py-2 pr-3 font-medium">Industry lane</th>
                       <th className="py-2 px-3 text-right font-medium">Level</th>
                       <th className="py-2 px-3 text-right font-medium">Turns</th>
@@ -584,29 +604,29 @@ export default async function NppProfilePage({ params }: PageProps) {
                       <th className="py-2 pl-3 text-right font-medium">Mandate KPIs</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-zinc-800/70">
+                  <tbody className="divide-y divide-[var(--card-border)]/70">
                     {trackRows.map((row) => (
                       <tr key={row.lane}>
                         <td className="py-2 pr-3 capitalize text-foreground">
                           {row.lane.replace(/_/g, " ")}
                           {ledCorporation?.lane === row.lane && (
-                            <span className="ml-2 text-zinc-500">(active)</span>
+                            <span className="ml-2 text-[var(--muted)]">(active)</span>
                           )}
                         </td>
-                        <td className="py-2 px-3 text-right font-mono tabular-nums text-amber-400">
+                        <td className="py-2 px-3 text-right font-mono tabular-nums text-[var(--gold)]">
                           L{row.level}
                         </td>
-                        <td className="py-2 px-3 text-right font-mono tabular-nums text-zinc-300">
+                        <td className="py-2 px-3 text-right font-mono tabular-nums text-[var(--foreground)]">
                           {row.turns.toLocaleString("en-US")}
                         </td>
                         <td
                           className={`py-2 px-3 text-right font-mono tabular-nums ${
-                            row.relMarginPp >= 0 ? "text-emerald-400" : "text-rose-400"
+                            row.relMarginPp >= 0 ? "text-[var(--success)]" : "text-[var(--error)]"
                           }`}
                         >
                           {row.relMarginPp >= 0 ? `+${row.relMarginPp}` : row.relMarginPp}pp
                         </td>
-                        <td className="py-2 pl-3 text-right font-mono tabular-nums text-zinc-300">
+                        <td className="py-2 pl-3 text-right font-mono tabular-nums text-[var(--foreground)]">
                           {row.kpisMet} met · {row.kpisMissed} missed
                         </td>
                       </tr>
@@ -619,93 +639,95 @@ export default async function NppProfilePage({ params }: PageProps) {
         )}
 
         {/* Economic Data */}
-        <div className="rounded-2xl border border-zinc-800 bg-zinc-900 p-6">
-          <h2 className="text-body font-semibold text-zinc-500 mb-4">Economic data</h2>
-          <div className="grid gap-4 sm:grid-cols-3">
-            <div className="rounded-lg bg-zinc-950/40 border border-zinc-800 p-4">
-              <p className="text-body-sm font-semibold text-zinc-500 uppercase tracking-wider mb-1">
+        <section className="lr-card lr-card-pad">
+          <p className="lr-eyebrow">Finances and capacity</p>
+          <h2 className="lr-section-title mt-1">Economic data</h2>
+          <div className="mt-5 grid gap-4 sm:grid-cols-3">
+            <div className="rounded-md border border-[var(--card-border)] bg-[var(--card-muted)] p-4">
+              <p className="text-xs font-semibold text-[var(--muted)] uppercase tracking-wider mb-1">
                 Campaign funds
               </p>
-              <p className="text-heading font-bold tabular-nums text-emerald-400">
-                {formatMoney(funds, { compact: true, symbol: nppCurrencySymbol })}
-              </p>
+              <p className="lr-stat-value mt-1 text-[var(--success)]">{campaignFundsDisplay}</p>
             </div>
 
-            <div className="rounded-lg bg-zinc-950/40 border border-zinc-800 p-4">
-              <p className="text-body-sm font-semibold text-zinc-500 uppercase tracking-wider mb-1">
+            <div className="rounded-md border border-[var(--card-border)] bg-[var(--card-muted)] p-4">
+              <p className="text-xs font-semibold text-[var(--muted)] uppercase tracking-wider mb-1">
                 Donor base level
               </p>
-              <p className="text-heading font-bold tabular-nums">
+              <p className="text-lg font-bold tabular-nums">
                 {donorBaseLevel} / {NPP_MAX_DONOR_BASE_LEVEL}
               </p>
             </div>
 
-            <div className="rounded-lg bg-zinc-950/40 border border-zinc-800 p-4">
-              <p className="text-body-sm font-semibold text-zinc-500 uppercase tracking-wider mb-2">
+            <div className="rounded-md border border-[var(--card-border)] bg-[var(--card-muted)] p-4">
+              <p className="text-xs font-semibold text-[var(--muted)] uppercase tracking-wider mb-2">
                 Action points
               </p>
               <div className="flex items-center justify-between mb-1.5">
-                <span className="text-heading font-bold tabular-nums">{actionPoints}</span>
-                <span className="text-body-sm text-zinc-500">/ 100</span>
+                <span className="text-lg font-bold tabular-nums">{actionPoints}</span>
+                <span className="text-xs text-[var(--muted)]">/ 100</span>
               </div>
-              <StatMeter value={actionPoints} max={100} fillClass="bg-amber-400" />
+              <StatMeter value={actionPoints} max={100} fillClass="bg-[var(--gold)]" />
             </div>
           </div>
-        </div>
+        </section>
 
         {/* Personality Traits */}
-        <div className="rounded-2xl border border-zinc-800 bg-zinc-900 p-6">
-          <h2 className="text-body font-semibold text-zinc-500 mb-4">Personality traits</h2>
-          <div className="space-y-5">
+        <section className="lr-card lr-card-pad">
+          <p className="lr-eyebrow">Character</p>
+          <h2 className="lr-section-title mt-1">Personality traits</h2>
+          <div className="mt-5 space-y-5">
             <div>
               <div className="mb-2 flex items-center justify-between">
-                <span className="text-body text-zinc-400">Loyalty</span>
+                <span className="text-sm text-[var(--muted)]">Loyalty</span>
                 <span className="font-bold tabular-nums">{loyalty} / 100</span>
               </div>
-              <StatMeter value={loyalty} max={100} fillClass="bg-blue-400" />
+              <StatMeter value={loyalty} max={100} fillClass="bg-[var(--primary)]" />
             </div>
 
             <div>
               <div className="mb-2 flex items-center justify-between">
-                <span className="text-body text-zinc-400">Ambition</span>
+                <span className="text-sm text-[var(--muted)]">Ambition</span>
                 <span className="font-bold tabular-nums">{ambition} / 100</span>
               </div>
-              <StatMeter value={ambition} max={100} fillClass="bg-violet-400" />
+              <StatMeter value={ambition} max={100} fillClass="bg-[var(--secondary)]" />
             </div>
 
             <div>
               <div className="mb-2 flex items-center justify-between">
-                <span className="text-body text-zinc-400">Stubbornness</span>
+                <span className="text-sm text-[var(--muted)]">Stubbornness</span>
                 <span className="font-bold tabular-nums">{stubbornness} / 100</span>
               </div>
-              <StatMeter value={stubbornness} max={100} fillClass="bg-orange-400" />
+              <StatMeter value={stubbornness} max={100} fillClass="bg-[var(--warning)]" />
             </div>
           </div>
-        </div>
+        </section>
 
         {/* Policy Positions */}
-        <div className="rounded-2xl border border-zinc-800 bg-zinc-900 p-6">
-          <h2 className="text-body font-semibold text-zinc-500 mb-4">Policy positions</h2>
-          <div className="grid gap-6 sm:grid-cols-2">
-            <div className="rounded-lg bg-zinc-950/40 p-4">
+        <section className="lr-card lr-card-pad">
+          <p className="lr-eyebrow">Platform</p>
+          <h2 className="lr-section-title mt-1">Policy positions</h2>
+          <div className="mt-5 grid gap-4 sm:grid-cols-2">
+            <div className="rounded-md border border-[var(--card-border)] bg-[var(--card-muted)] p-4">
               <PolicyDisplay label="Economic" axis="economic" value={npp.policies?.economic ?? 0} />
             </div>
-            <div className="rounded-lg bg-zinc-950/40 p-4">
+            <div className="rounded-md border border-[var(--card-border)] bg-[var(--card-muted)] p-4">
               <PolicyDisplay label="Social" axis="social" value={npp.policies?.social ?? 0} />
             </div>
           </div>
-        </div>
+        </section>
 
         {/* Footer note */}
-        <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 px-5 py-3 text-center">
-          <p className="text-body-sm text-zinc-500">AI-controlled politician</p>
+        <div className="lr-card px-5 py-3 text-center">
+          <p className="text-xs text-[var(--muted)]">
+            {isTerena
+              ? "Non-player politician · autonomous figure in the Republic of Terena"
+              : "AI-controlled non-player politician"}
+          </p>
         </div>
 
         <div>
-          <Link
-            href="/politicians"
-            className="text-body text-zinc-500 hover:text-zinc-300 transition-colors"
-          >
+          <Link href={directoryHref} className="lr-link text-sm font-medium">
             ← Back to politicians
           </Link>
         </div>

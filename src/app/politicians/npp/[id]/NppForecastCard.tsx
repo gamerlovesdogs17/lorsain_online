@@ -48,48 +48,47 @@ export async function NppForecastCard({ nppId }: { nppId: ObjectId }) {
   const data = await loadLatestPrediction(nppId);
   if (!data) {
     return (
-      <div className="rounded-2xl border border-zinc-800 bg-zinc-900 p-6">
-        <h2 className="text-body font-semibold text-zinc-500 mb-3">Cross-pressure forecast</h2>
-        <p className="text-body text-zinc-400">
-          No active vote prediction on file. The next bill this NPP votes on will populate the
-          forecast with their ideology, whip, district, and donor pulls.
+      <section className="lr-card lr-card-pad">
+        <p className="lr-eyebrow">Voting outlook</p>
+        <h2 className="lr-section-title mt-1">Cross-pressure forecast</h2>
+        <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">
+          No active vote prediction on file. The next bill this representative votes on will
+          populate the forecast with their ideology, whip, constituency and donor pulls.
         </p>
-      </div>
+      </section>
     );
   }
   const { prediction, bill } = data;
   const verdict = prediction.verdict;
   const verdictPill =
     verdict === "for"
-      ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-300"
+      ? "!border-[var(--success)]/50 !text-[var(--success)] !bg-[var(--success)]/10"
       : verdict === "against"
-        ? "bg-red-500/15 border-red-500/40 text-red-300"
-        : "bg-zinc-700/30 border-zinc-600 text-zinc-300";
+        ? "!border-[var(--error)]/50 !text-[var(--error)] !bg-[var(--error)]/10"
+        : "";
 
   return (
-    <div className="rounded-2xl border border-zinc-800 bg-zinc-900 p-6 space-y-4">
-      <div className="flex items-start justify-between gap-3 flex-wrap">
+    <section className="lr-card lr-card-pad space-y-4">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-body font-semibold text-zinc-500">
-            Cross-pressure forecast · most recent vote
-          </h2>
-          <p className="mt-1 text-body font-semibold">{bill.title}</p>
-          <p className="text-body-sm text-zinc-500">
+          <p className="lr-eyebrow">Voting outlook</p>
+          <h2 className="lr-section-title mt-1">Cross-pressure forecast · most recent vote</h2>
+          <p className="mt-2 text-sm font-semibold text-[var(--foreground)]">{bill.title}</p>
+          <p className="text-xs text-[var(--muted)]">
             Snapshot from turn {prediction.computedAtTurn}
           </p>
         </div>
-        <span
-          className={`rounded-full border px-3 py-1 text-body-sm font-semibold uppercase tracking-wider ${verdictPill}`}
-        >
+        <span className={`lr-pill uppercase tracking-wider ${verdictPill}`}>
           Verdict: {verdict}
         </span>
       </div>
 
       <CrossPressureForceBar forces={prediction.forces} />
 
-      <div className="rounded-md border border-zinc-800 bg-zinc-950/60 px-3 py-2 text-body-sm text-zinc-400">
-        <span className="font-semibold text-zinc-300">Donors:</span> {prediction.donorsLabel}
+      <div className="rounded-md border border-[var(--card-border)] bg-[var(--card-muted)] px-3 py-2 text-xs text-[var(--muted)]">
+        <span className="font-semibold text-[var(--foreground)]">Donors:</span>{" "}
+        {prediction.donorsLabel}
       </div>
-    </div>
+    </section>
   );
 }

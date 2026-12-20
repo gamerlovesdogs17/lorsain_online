@@ -12,11 +12,12 @@ export function NationalPartyOfficerRow({ party }: { party: PartyData }) {
 
   return (
     <section aria-labelledby="leadership-title" className="min-w-0">
-      <h2 id="leadership-title" className={`mb-4 ${PARTY_SECTION_HEADING_CLASS}`}>
+      <p className="lr-eyebrow">Officers of the party</p>
+      <h2 id="leadership-title" className={`mt-1 mb-4 ${PARTY_SECTION_HEADING_CLASS}`}>
         National leadership
       </h2>
       {party.interimChair && (
-        <p className="mb-3 text-body-sm text-muted">
+        <p className="mb-3 text-body-sm text-[#aab7c9]">
           {party.interimChair.name} serves as interim chair until the scheduled chair election.
         </p>
       )}
@@ -24,7 +25,10 @@ export function NationalPartyOfficerRow({ party }: { party: PartyData }) {
         {officerOrder.map((office) => {
           const officer = party[office];
           return (
-            <li key={office} className="min-w-0 rounded-xl border border-card-border bg-card p-3">
+            <li
+              key={office}
+              className="min-w-0 rounded-lg border border-[#24364c] bg-[#0f1a2a] p-4"
+            >
               <OfficeholderPortrait
                 role={
                   office === "chair" && officer && party.interimChair?.id === officer.id
@@ -38,7 +42,7 @@ export function NationalPartyOfficerRow({ party }: { party: PartyData }) {
                   }
                 }
               />
-              <p className="mt-2 text-center text-body-sm leading-relaxed text-muted">
+              <p className="mt-3 text-center text-body-sm leading-relaxed text-[#aab7c9]">
                 {POSITION_DESC[office]}
               </p>
             </li>

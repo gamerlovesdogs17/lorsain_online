@@ -7,18 +7,12 @@ import { useState, useEffect, useRef } from "react";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import {
-  OAUTH_DEVICE_KEY_COOKIE,
-  OAUTH_FINGERPRINT_COOKIE,
-  OAUTH_FINGERPRINT_MAX_AGE_SECONDS,
-  OAUTH_REFERRAL_CODE_COOKIE,
-} from "@/lib/auth/oauthFingerprint";
-import {
   getFingerprintForSubmission,
   scheduleFingerprintCapture,
 } from "@/lib/utils/fingerprintCapture";
 import { getOrCreateDeviceKey } from "@/lib/utils/deviceKey";
 import { Button } from "@/components/ui";
-import { AccountSection, type SocialAvailability } from "./components/AccountSection";
+import { AccountSection } from "./components/AccountSection";
 import { TurnstileWidget } from "@/components/auth/TurnstileWidget";
 import { normalizeReferralCode } from "@/lib/auth/normalizeReferralCode";
 import { sendIntakeBeaconOnce } from "@/lib/analytics/intakeBeacon";
@@ -33,7 +27,6 @@ const TURNSTILE_ENABLED = Boolean(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY);
  */
 export default function RegisterPageClient({
   heroImageUrl,
-  initialDiscordLinkRequired = null,
 }: {
   heroImageUrl?: string;
   initialDiscordLinkRequired?: boolean | null;
@@ -49,18 +42,13 @@ export default function RegisterPageClient({
   const [testMode, setTestMode] = useState(false);
   // Which signup routes this deployment can actually complete. Null until the
   // server answers, so the buttons are never disabled on a slow network.
-  const [discordLinkRequired, setDiscordLinkRequired] = useState(initialDiscordLinkRequired);
-  const [linkDiscordAfterSignup, setLinkDiscordAfterSignup] = useState(false);
-  const [discordSignup, setDiscordSignup] = useState<SocialAvailability | null>(null);
-  const [googleSignup, setGoogleSignup] = useState<SocialAvailability | null>(null);
-  const [appleSignup, setAppleSignup] = useState<SocialAvailability | null>(null);
   const showAdminKey = searchParams.get("admin") === "1";
 
   // Anonymous intake counts: how many reach the page, and how many begin.
   useEffect(() => {
     sendIntakeBeaconOnce("signup_viewed", "signup_viewed", { surface: "register" });
   }, []);
-  const markSignupStarted = (method: "email" | "google" | "discord" | "apple") =>
+  const markSignupStarted = (method: "email") =>
     sendIntakeBeaconOnce("signup_started", "signup_started", { surface: "register", method });
 
   // Scroll to error when it appears
@@ -104,11 +92,6 @@ export default function RegisterPageClient({
         if (res.ok) {
           const data = await res.json();
           setTestMode(data.testMode ?? false);
-          setDiscordSignup(data.discord ?? null);
-          if (typeof data.discordLinkRequired === "boolean")
-            setDiscordLinkRequired(data.discordLinkRequired);
-          setGoogleSignup(data.google ?? null);
-          setAppleSignup(data.apple ?? null);
         }
       } catch {
         // silent
@@ -116,29 +99,6 @@ export default function RegisterPageClient({
     };
     fetchSignupMethods();
   }, []);
-
-  const beginSocialRegistration = async (
-    provider: "discord" | "google" | "apple",
-    referralCode: string | null
-  ) => {
-    markSignupStarted(provider);
-    const captured = await getFingerprintForSubmission();
-    const cookieSuffix = `; max-age=${OAUTH_FINGERPRINT_MAX_AGE_SECONDS}; path=/; samesite=lax${
-      window.location.protocol === "https:" ? "; secure" : ""
-    }`;
-    if (captured.hash) {
-      document.cookie = `${OAUTH_FINGERPRINT_COOKIE}=${encodeURIComponent(captured.hash)}${cookieSuffix}`;
-    }
-    if (deviceKey) {
-      document.cookie = `${OAUTH_DEVICE_KEY_COOKIE}=${encodeURIComponent(deviceKey)}${cookieSuffix}`;
-    }
-    const code = normalizeReferralCode(referralCode);
-    if (code) {
-      document.cookie = `${OAUTH_REFERRAL_CODE_COOKIE}=${encodeURIComponent(code)}${cookieSuffix}`;
-      setFormData((prev) => ({ ...prev, referralCode: code }));
-    }
-    window.location.href = `/api/auth/${provider}/login`;
-  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -248,7 +208,14 @@ export default function RegisterPageClient({
       <header className="border-b border-[#24364c] bg-[#0b111c]/95">
         <div className="mx-auto flex h-16 max-w-[1100px] items-center justify-between gap-4 px-5 sm:px-8">
           <Link href="/" className="flex items-center gap-2.5">
-            <Image src="/brand/lorsain-mark.svg" alt="Lorsain" width={36} height={36} className="rounded-lg" priority />
+            <Image
+              src="/brand/lorsain-mark.svg"
+              alt="Lorsain"
+              width={36}
+              height={36}
+              className="rounded-lg"
+              priority
+            />
             <span className="font-[family-name:var(--font-fraunces)] text-xl font-semibold tracking-wide text-[#f1e4bd]">
               Lorsain
             </span>
@@ -266,8 +233,8 @@ export default function RegisterPageClient({
             Take your place in the Republic of Terena.
           </h1>
           <p className="mt-4 max-w-2xl text-[0.98rem] leading-relaxed text-[#c5d0e0]">
-            Create a local account, then a short conversation will set up your politician,
-            home region and party. You can explore the Atlas and Chronicle before you register.
+            Create a local account, then a short conversation will set up your politician, home
+            region and party. You can explore the Atlas and Chronicle before you register.
           </p>
         </div>
       </section>
@@ -327,14 +294,7 @@ export default function RegisterPageClient({
               testSecret: formData.testSecret,
             }}
             testMode={testMode}
-            discord={discordSignup}
-            discordLinkRequired={discordLinkRequired}
-            linkDiscordAfterSignup={linkDiscordAfterSignup}
-            onLinkDiscordChange={setLinkDiscordAfterSignup}
-            google={googleSignup}
-            apple={appleSignup}
             showAdminKey={showAdminKey}
-            onSocialRegister={beginSocialRegistration}
             onChange={(updates) => setFormData((prev) => ({ ...prev, ...updates }))}
           />
 
@@ -410,9 +370,15 @@ export default function RegisterPageClient({
         <div className="mx-auto flex max-w-[1100px] flex-col gap-3 px-5 py-5 text-xs text-[#8d9cb0] sm:flex-row sm:items-center sm:justify-between sm:px-8">
           <p>Lorsain is a private, non-commercial political simulation.</p>
           <div className="flex gap-4">
-            <Link href="/about" className="hover:text-white">About</Link>
-            <Link href="/privacy" className="hover:text-white">Privacy</Link>
-            <Link href="/terms" className="hover:text-white">Terms</Link>
+            <Link href="/about" className="hover:text-white">
+              About
+            </Link>
+            <Link href="/privacy" className="hover:text-white">
+              Privacy
+            </Link>
+            <Link href="/terms" className="hover:text-white">
+              Terms
+            </Link>
           </div>
         </div>
       </footer>

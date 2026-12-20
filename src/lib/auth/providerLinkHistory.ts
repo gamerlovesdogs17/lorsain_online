@@ -8,7 +8,6 @@ import type {
   ProviderLinkHistoryAction,
   ProviderLinkHistoryProvider,
 } from "@/lib/db/types/providerLinkHistory";
-import { appleExemptionHolds } from "@/lib/auth/rules/providerLinkHistory";
 
 const KEY_DOMAIN = "ahd-provider-subject-hash-v1";
 
@@ -126,36 +125,4 @@ export async function unbanProviderSubjects(
   await bannedDevicesCollection<Document>(db).deleteMany({
     $or: rows.map(({ kind, value }) => ({ kind, value })),
   });
-}
-
-/**
- * Whether an account's Apple link still exempts it from the Discord gate.
- * False when it has no Apple link or the Apple ID was linked to another
- * account before.
- */
-export async function appleExemptsDiscordGate(
-  db: CollectionSource,
-  userId: ObjectId,
-  appleId: string | null | undefined
-): Promise<boolean> {
-  if (!appleId?.trim()) return false;
-  const subjectHash = providerSubjectHash("apple", appleId);
-  // No server secret: keep the exemption as it was before link history rather than take it from every Apple player.
-  if (!subjectHash) return true;
-  const earliest = await providerLinkHistoryCollection<Document>(db)
-    .find(
-      { provider: "apple", subjectHash },
-      { projection: { userId: 1, subjectHash: 1, action: 1, at: 1 }, sort: { at: 1 }, limit: 1 }
-    )
-    .toArray();
-  return appleExemptionHolds(
-    userId.toHexString(),
-    subjectHash,
-    earliest.map((row) => ({
-      userId: String(row.userId),
-      subjectHash: String(row.subjectHash),
-      action: row.action === "unlink" ? "unlink" : "link",
-      at: row.at instanceof Date ? row.at.getTime() : 0,
-    }))
-  );
 }

@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { toolPath, type NavGroup } from "@/lib/staff/panelRegistry";
-import { pillClass } from "@/components/ui/selectedState";
 
 interface ControlNavProps {
   groups: NavGroup[];
@@ -14,12 +13,10 @@ interface ControlNavProps {
 export function ControlNav({ groups, onNavigate }: ControlNavProps) {
   const pathname = usePathname();
   return (
-    <nav aria-label="Control panel" className="flex flex-col gap-4 px-2 py-3">
+    <nav aria-label="Control panel" className="flex flex-col gap-5 px-3 py-4">
       {groups.map(({ area, tools }) => (
         <div key={area.id} className="flex flex-col gap-0.5">
-          <div className="px-2.5 pb-1 text-body-sm font-medium uppercase tracking-wide text-muted">
-            {area.label}
-          </div>
+          <div className="lr-eyebrow px-2.5 pb-1.5 text-[0.64rem]">{area.label}</div>
           {tools.map((tool) => {
             const href = toolPath(tool);
             const active = pathname === href || pathname.startsWith(`${href}/`);
@@ -30,7 +27,11 @@ export function ControlNav({ groups, onNavigate }: ControlNavProps) {
                 prefetch={false}
                 onClick={onNavigate}
                 aria-current={active ? "page" : undefined}
-                className={`px-2.5 py-1.5 text-body-sm ${pillClass(active)}`}
+                className={`rounded-md border px-2.5 py-1.5 text-[0.84rem] font-medium transition-colors ${
+                  active
+                    ? "border-[#c9a227]/50 bg-[#c9a227]/10 text-[#f0d992]"
+                    : "border-transparent text-[var(--muted)] hover:border-[var(--card-border)] hover:bg-[var(--card-elevated)] hover:text-[var(--foreground)]"
+                }`}
               >
                 {tool.label}
               </Link>

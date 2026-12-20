@@ -33,6 +33,11 @@ export function loadProfile(id = "qa") {
         freshStorage: false,
         maxRestarts: 2,
       });
+    else if (name === "terena") {
+      const existing = readJson(file);
+      if (existing.database === "lorsain-2-dev-terena")
+        writeJson(file, { ...existing, database: defaults.database });
+    }
   }
   return validateProfile(readJson(path.join(localDirectory, "profiles", id + ".json")), id);
 }

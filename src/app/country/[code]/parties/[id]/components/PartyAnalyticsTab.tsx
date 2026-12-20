@@ -42,14 +42,11 @@ function SectionHeader({
   return (
     <div className="flex items-start justify-between gap-4">
       <div>
-        <h2 className="text-heading font-semibold text-foreground">{title}</h2>
-        <p className="mt-1 max-w-3xl text-body leading-relaxed text-muted">{description}</p>
+        <h2 className="lr-section-title">{title}</h2>
+        <p className="mt-1 max-w-3xl text-body leading-relaxed text-[#aab7c9]">{description}</p>
       </div>
       {link ? (
-        <Link
-          href={link.href}
-          className="inline-flex h-9 items-center justify-center rounded-lg border border-card-border bg-card px-3.5 text-body-sm font-medium text-foreground transition-colors hover:bg-card-elevated hover:border-muted/40"
-        >
+        <Link href={link.href} className="lr-btn lr-btn-sm">
           {link.label}
         </Link>
       ) : null}
@@ -77,9 +74,9 @@ function SummaryMetric({
             ? "text-secondary"
             : "text-foreground";
   return (
-    <div className="rounded-xl border border-card-border bg-card p-4">
-      <p className="text-body-sm text-muted">{label}</p>
-      <p className={`mt-2 text-heading font-bold tabular-nums ${toneClass}`}>{value}</p>
+    <div className="lr-card lr-card-pad">
+      <p className="lr-label">{label}</p>
+      <p className={`lr-stat-value mt-2 ${toneClass}`}>{value}</p>
     </div>
   );
 }
@@ -96,11 +93,11 @@ function MetricList({
   empty: string;
 }) {
   return (
-    <div className="rounded-xl border border-card-border bg-card p-4">
-      <h3 className="text-body-lg font-semibold text-foreground">{title}</h3>
+    <div className="lr-card lr-card-pad">
+      <h3 className="lr-serif text-body-lg font-semibold text-foreground">{title}</h3>
       <div className="mt-4 space-y-3">
         {items.length === 0 ? (
-          <p className="text-body text-muted">{empty}</p>
+          <p className="text-body text-[#aab7c9]">{empty}</p>
         ) : (
           items.map((item, index) => <div key={index}>{render(item)}</div>)
         )}
@@ -330,8 +327,8 @@ export function PartyAnalyticsTab({
 
   if (loading) {
     return (
-      <div className="rounded-xl border border-card-border bg-card p-6">
-        <p className="text-body text-muted animate-pulse">Loading analytics...</p>
+      <div className="lr-card lr-card-pad">
+        <p className="animate-pulse text-body text-[#aab7c9]">Loading analytics...</p>
       </div>
     );
   }
@@ -347,9 +344,9 @@ export function PartyAnalyticsTab({
 
   return (
     <div className="space-y-8">
-      <div className="rounded-xl border border-card-border bg-card p-6">
+      <div className="lr-card lr-card-rule lr-card-pad">
         <SectionHeader
-          title="Party command center"
+          title="Party command centre"
           description="Track where the party is growing, which NPPs look unstable, and where Slate coverage is breaking down. Every card links directly to the place leadership can go act on it."
         />
       </div>
@@ -357,18 +354,18 @@ export function PartyAnalyticsTab({
       <section className="space-y-4">
         <SectionHeader
           title="Expansion watch"
-          description="These cards surface where the party is strongest, where it still has the most room to build, and how quickly state organization is growing or shrinking each turn. Click any state row to jump straight into that state party page."
+          description="These cards surface where the party is strongest, where it still has the most room to build, and how quickly regional organization is growing or shrinking each turn. Click any region row to jump straight into that regional party page."
           link={data.links.stateParties}
         />
         <div className="grid gap-4 md:grid-cols-3">
-          <SummaryMetric label="Tracked state parties" value={data.org.totalStateOrgs} />
+          <SummaryMetric label="Tracked regional parties" value={data.org.totalStateOrgs} />
           <SummaryMetric
-            label="Growing states"
+            label="Growing regions"
             value={data.org.positiveGrowthCount}
             tone="success"
           />
           <SummaryMetric
-            label="Shrinking states"
+            label="Shrinking regions"
             value={data.org.negativeGrowthCount}
             tone="warning"
           />
@@ -378,16 +375,16 @@ export function PartyAnalyticsTab({
             title="Growth leaders"
             items={data.org.growthLeaders}
             render={(item) => <StateMetricRow item={item as PartyAnalyticsStateMetric} />}
-            empty="No state organization data on file."
+            empty="No regional organization data on file."
           />
-          <div className="rounded-xl border border-card-border bg-card p-4">
-            <h3 className="text-body-lg font-semibold text-foreground">Growth watch</h3>
+          <div className="lr-card lr-card-pad">
+            <h3 className="lr-serif text-body-lg font-semibold text-foreground">Growth watch</h3>
             <div className="mt-4 grid gap-4 lg:grid-cols-2">
               <div>
                 <p className="text-body-sm font-medium text-success">Growing</p>
                 <div className="mt-3 space-y-3">
                   {data.org.positiveGrowth.length === 0 ? (
-                    <p className="text-body text-muted">No states are growing right now.</p>
+                    <p className="text-body text-[#aab7c9]">No regions are growing right now.</p>
                   ) : (
                     data.org.positiveGrowth.map((item) => (
                       <StateMetricRow key={`rise-${item.stateId}`} item={item} />
@@ -399,7 +396,7 @@ export function PartyAnalyticsTab({
                 <p className="text-body-sm font-medium text-warning">Shrinking</p>
                 <div className="mt-3 space-y-3">
                   {data.org.negativeGrowth.length === 0 ? (
-                    <p className="text-body text-muted">No states are shrinking right now.</p>
+                    <p className="text-body text-[#aab7c9]">No regions are shrinking right now.</p>
                   ) : (
                     data.org.negativeGrowth.map((item) => (
                       <StateMetricRow key={`slide-${item.stateId}`} item={item} />

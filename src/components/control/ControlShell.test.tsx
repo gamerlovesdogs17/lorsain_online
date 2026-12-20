@@ -49,6 +49,14 @@ describe("ControlShell navigation", () => {
     expect(screen.getByText(/Read-only access/)).toBeTruthy();
   });
 
+  it("omits retired inherited commercial tools from navigation", () => {
+    shell("admin");
+    expect(screen.queryByRole("link", { name: "Patreon" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Banner ads" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Supporter requests" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Roadmap" })).toBeNull();
+  });
+
   it("marks the current tool", () => {
     shell("admin");
     const current = screen.getAllByRole("link", { name: "Users" })[0]!;

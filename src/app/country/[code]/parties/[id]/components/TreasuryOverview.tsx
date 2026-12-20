@@ -48,9 +48,9 @@ export function TreasuryOverview({
       : null;
 
   return (
-    <div className="rounded-xl border border-card-border bg-card overflow-hidden shadow-sm">
+    <div className="lr-card overflow-hidden">
       {/* Cash on Hand — hero section */}
-      <div className="px-6 py-6 border-b border-card-border/60 bg-card-muted/30">
+      <div className="lr-card-rule border-b border-[#24364c] bg-[#0f1a2a]/60 px-6 py-6">
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-6">
           <div className="space-y-2">
             <div className="flex items-center gap-2">
@@ -69,18 +69,18 @@ export function TreasuryOverview({
                   />
                 </svg>
               </div>
-              <div className="text-body font-bold text-muted">National war chest</div>
+              <div className="lr-label">National party treasury</div>
             </div>
 
             <div>
-              <div className="text-display sm:text-display font-bold text-foreground tabular-nums tracking-tight">
+              <div className="lr-stat-value text-[2rem] tracking-tight sm:text-[2.4rem]">
                 {fmt(party.treasury, party.countryId)}
               </div>
-              <p className="text-body-sm text-muted mt-2 max-w-md leading-relaxed">
+              <p className="mt-2 max-w-md text-body-sm leading-relaxed text-[#aab7c9]">
                 {party.treasury > 100000
-                  ? "A formidable war chest. The party can fund operations across all 50 states."
+                  ? "A formidable treasury. The party can fund operations across every region."
                   : party.treasury > 30000
-                    ? "Solid reserves for national operations and targeted state investments."
+                    ? "Solid reserves for national operations and targeted regional investments."
                     : "The national treasury needs attention. State parties may need to fend for themselves."}
               </p>
             </div>

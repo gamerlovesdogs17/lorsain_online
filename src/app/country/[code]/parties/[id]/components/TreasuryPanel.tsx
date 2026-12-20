@@ -521,11 +521,10 @@ export function TreasuryPanel({
       dispatch({ type: "SET_MSG", payload: "✗ Enter a valid amount" });
       return;
     }
-    const partySymbol = CURRENCY_SYMBOLS[partyCurrencyCode];
     if (amount < 1000) {
       dispatch({
         type: "SET_MSG",
-        payload: `✗ Minimum donation is ${partySymbol}1,000`,
+        payload: `✗ Minimum donation is ${fmt(1000, party.countryId)}`,
       });
       return;
     }
@@ -538,7 +537,7 @@ export function TreasuryPanel({
           dispatch({ type: "RESET_DONATE" });
           onUserRefresh?.();
         },
-        successMessage: `Donated ${partySymbol}${amount.toLocaleString("en-US")} to ${party.name}`,
+        successMessage: `Donated ${fmt(amount, party.countryId)} to ${party.name}`,
       }
     );
     dispatch({ type: "SET_DONATING", payload: false });
@@ -574,10 +573,10 @@ export function TreasuryPanel({
     <div className="space-y-8">
       {/* Donate to National Party — members only */}
       {isInParty && (
-        <div className="rounded-xl border border-card-border bg-card overflow-hidden">
+        <div className="lr-card lr-card-rule overflow-hidden">
           {msg && (
             <div
-              className={`px-6 py-3 border-b border-card-border/40 text-body ${getMessageStyle(msg)}`}
+              className={`border-b border-[#24364c] px-6 py-3 text-body ${getMessageStyle(msg)}`}
             >
               {msg}
             </div>
@@ -597,11 +596,11 @@ export function TreasuryPanel({
                   d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
                 />
               </svg>
-              <div className="text-body-sm font-semibold text-muted">Donate to national party</div>
+              <div className="lr-label">Donate to national party</div>
             </div>
-            <p className="text-body-sm text-muted mb-3">
-              Contribute your campaign funds to the national party treasury. Funds support GOTV,
-              state transfers, and other party operations.
+            <p className="mb-3 text-body-sm text-[#aab7c9]">
+              Contribute your campaign funds to the national party treasury. Funds support voter
+              turnout, regional transfers, and other party operations.
             </p>
             <div className="flex flex-wrap items-center gap-2">
               <Input
@@ -614,14 +613,14 @@ export function TreasuryPanel({
               <button
                 onClick={handleDonate}
                 disabled={donateForm.donating}
-                className="rounded-lg bg-primary px-4 py-2 text-body font-medium text-primary-foreground transition-colors hover:bg-primary-dark disabled:bg-card-border disabled:text-muted disabled:hover:bg-card-border"
+                className="lr-btn lr-btn-primary lr-btn-sm disabled:opacity-50"
               >
                 {donateForm.donating ? "Donating…" : "Donate"}
               </button>
             </div>
-            <div className="mt-1 text-body-sm text-muted">
+            <div className="mt-1 text-body-sm text-[#aab7c9]">
               Your campaign funds: {fmt(user?.character?.funds ?? 0, party.countryId)} · Min.{" "}
-              {CURRENCY_SYMBOLS[partyCurrencyCode]}1,000
+              {fmt(1000, party.countryId)}
             </div>
           </div>
         </div>
@@ -696,7 +695,7 @@ export function TreasuryPanel({
       )}
 
       {canViewTreasuryInsights && !insights && insightsFailed && (
-        <div className="flex items-center justify-between gap-3 rounded-xl border border-card-border bg-card p-5 text-body text-muted">
+        <div className="lr-card lr-card-pad flex items-center justify-between gap-3 text-body text-[#aab7c9]">
           <span>Treasury insights could not be loaded.</span>
           <button
             type="button"
@@ -712,13 +711,13 @@ export function TreasuryPanel({
       )}
 
       {canViewTreasuryInsights && !insights && !insightsFailed && (
-        <div className="rounded-xl border border-card-border bg-card p-5 text-body text-muted">
+        <div className="lr-card lr-card-pad text-body text-[#aab7c9]">
           Loading treasury insights...
         </div>
       )}
 
       {canManageTreasury && (
-        <div className="rounded-xl border border-card-border bg-card overflow-hidden">
+        <div className="lr-card overflow-hidden">
           {msg && (
             <div
               className={`px-6 py-3 border-b border-card-border/40 text-body ${getMessageStyle(msg)}`}

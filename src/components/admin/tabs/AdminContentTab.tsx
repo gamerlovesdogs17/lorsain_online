@@ -13,15 +13,8 @@ const WikiReviewTab = dynamic(
   () => import("@/components/admin/wiki/WikiReviewTab").then((m) => ({ default: m.WikiReviewTab })),
   { ssr: false }
 );
-const RoadmapManager = dynamic(
-  () =>
-    import("@/components/admin/content/RoadmapManager").then((m) => ({
-      default: m.RoadmapManager,
-    })),
-  { ssr: false }
-);
 
-export type ContentSubTab = "wiki" | "wiki-review" | "roadmap";
+export type ContentSubTab = "wiki" | "wiki-review";
 
 interface AdminContentTabProps {
   activeSub: ContentSubTab;
@@ -33,7 +26,6 @@ export function AdminContentTab({ activeSub }: AdminContentTabProps) {
       <div className="space-y-6">
         {activeSub === "wiki" && <WikiManagementTab isAdmin />}
         {activeSub === "wiki-review" && <WikiReviewTab />}
-        {activeSub === "roadmap" && <RoadmapManager />}
       </div>
     </>
   );

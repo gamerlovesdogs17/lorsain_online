@@ -46,8 +46,6 @@ const OLD_ADMIN = [
   "players:resources",
   "players:achievements",
   "players:characters",
-  "players:patreon",
-  "players:banner-ads",
   "players:activity-log",
   "players:suspicious",
   "players:alts",
@@ -61,14 +59,12 @@ const OLD_ADMIN = [
   "players:api-abuse",
   "content:wiki",
   "content:wiki-review",
-  "content:roadmap",
   "support:suggestions",
   "support:logs",
   "support:debug",
   "support:migrations",
   "support:mail-reports",
   "support:player-reports",
-  "support:poll-banner",
   "system:seed",
   "system:universal-seeder",
   "system:reset",
@@ -85,16 +81,12 @@ const OLD_MOD = [
   "players:users",
   "players:achievements",
   "players:characters",
-  "players:patreon",
   "players:activity-log",
   "players:suspicious",
   "players:audit-log",
   "transactions:",
-  "content:news",
-  "content:banner-ads",
   "content:wiki",
   "content:wiki-review",
-  "content:supporter-requests",
   "content:mail-reports",
   "content:player-reports",
   "site:",
@@ -106,6 +98,24 @@ function split(entry: string): [string, string] {
 }
 
 describe("panel registry parity", () => {
+  it("retires inherited commercial, ads and roadmap tools from the active registry", () => {
+    for (const id of [
+      "patreon",
+      "banner-ads",
+      "supporter-requests",
+      "news",
+      "roadmap",
+      "poll-banner",
+    ])
+      expect(findTool(id), `${id} must not be addressable`).toBeUndefined();
+    expect(toolForLegacy("admin", "players", "patreon")?.id).not.toBe("patreon");
+    expect(toolForLegacy("admin", "players", "banner-ads")?.id).not.toBe("banner-ads");
+    expect(toolForLegacy("moderator", "content", "supporter-requests")?.id).not.toBe(
+      "supporter-requests"
+    );
+    expect(toolForLegacy("moderator", "content", "news")?.id).not.toBe("news");
+  });
+
   it("has unique tool ids that all sit in a known area", () => {
     const ids = TOOLS.map((t) => t.id);
     expect(new Set(ids).size).toBe(ids.length);
@@ -194,7 +204,7 @@ describe("legacyRedirect", () => {
 
   it("opens a tab's default tool when the sub is missing", () => {
     expect(go("admin", "/admin", "tab=economy")).toBe("/control/economy/central-banks");
-    expect(go("moderator", "/moderator", "tab=content")).toBe("/control/community/news");
+    expect(go("moderator", "/moderator", "tab=content")).toBe("/control/community/wiki");
   });
 
   it("resolves the names the old admin panel already aliased", () => {

@@ -843,7 +843,7 @@ export default async function ProfilePage({
     : null;
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-background pb-16" data-replay-block>
+    <div className="lr-page overflow-x-hidden pb-16" data-replay-block>
       <ProfileTabs
         adopted={doctrineAdopted}
         general={general}
@@ -951,7 +951,7 @@ export default async function ProfilePage({
               />
             )}
 
-            <section>
+            <section className="lr-card lr-card-pad">
               <SectionHeader>{t("finances.title")}</SectionHeader>
               <p className="-mt-2 mb-4 text-body-sm text-muted">{t("finances.subtitle")}</p>
               <FinancialStrip

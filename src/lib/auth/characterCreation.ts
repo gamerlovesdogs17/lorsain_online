@@ -3,8 +3,6 @@ import { withSessionDb, afterCommit, unboundDb } from "@/lib/db/sessionDb";
 import { getCharacterByUserId } from "@/lib/db/characterLookup";
 import { emitTx } from "@/lib/financialTxLog/emit";
 import { loadFxRatesByCurrency, requireCurrencyRate } from "@/lib/currency/corporationCapital";
-import { requiresDiscordForNewCharacter } from "@/lib/auth/rules/discordCharacterGate";
-import { appleExemptsDiscordGate } from "@/lib/auth/providerLinkHistory";
 import { NEW_CHARACTER_STARTING_INFLUENCE } from "@shared/constants/formulas";
 import {
   campaignAnchorToLocal,
@@ -217,26 +215,6 @@ export async function createCharacterForAccount(userId: string, data: CreateChar
     return errorResponse(
       503,
       "Character creation is disabled during maintenance. Please try again later."
-    );
-  }
-
-  const appleExempt =
-    gameConfig.discordLinkRequiredForCharacter === true && userDoc?.appleId && userDoc._id
-      ? await appleExemptsDiscordGate(db, userDoc._id, userDoc.appleId)
-      : true;
-  if (
-    requiresDiscordForNewCharacter(
-      gameConfig.discordLinkRequiredForCharacter,
-      userDoc?.discordId,
-      appleExempt ? userDoc?.appleId : null
-    )
-  ) {
-    return errorResponse(
-      403,
-      userDoc?.appleId
-        ? "This Apple account was used on another account before, so Discord linking is required. Link your Discord account before creating a new character. Your existing characters remain playable."
-        : "Link your Discord account before creating a new character. Your existing characters remain playable.",
-      { code: "DISCORD_LINK_REQUIRED" }
     );
   }
 

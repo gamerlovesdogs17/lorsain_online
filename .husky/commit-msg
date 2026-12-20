@@ -1,2 +1,3 @@
 #!/bin/sh
-npx --no -- commitlint --edit "$1"
+# Run the local CLI through node; GUI Git clients may not provide bash for npx.
+node node_modules/@commitlint/cli/cli.js --edit "$1"

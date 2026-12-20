@@ -4,8 +4,6 @@ import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
 import { ResourceGrantManager } from "@/components/ResourceGrantManager";
 import { CharacterStateManager } from "@/components/admin/players/CharacterStateManager";
-import { PatreonManagementTab } from "@/components/admin/players/PatreonManagementTab";
-import { PlayerBannerAdsTab } from "@/components/admin/players/PlayerBannerAdsTab";
 
 const UsersTab = dynamic(
   () => import("@/components/admin/players/UsersTab").then((m) => ({ default: m.UsersTab })),
@@ -79,8 +77,6 @@ export type PlayersSubTab =
   | "resources"
   | "achievements"
   | "characters"
-  | "patreon"
-  | "banner-ads"
   | "activity-log"
   | "suspicious"
   | "alts"
@@ -109,8 +105,6 @@ export function AdminPlayersTab({ activeSub }: AdminPlayersTabProps) {
         {activeSub === "resources" && <ResourceGrantManager />}
         {activeSub === "achievements" && <AchievementsTab />}
         {activeSub === "characters" && <CharacterStateManager />}
-        {activeSub === "patreon" && <PatreonManagementTab />}
-        {activeSub === "banner-ads" && <PlayerBannerAdsTab />}
         {activeSub === "activity-log" && <ActivityLogTab />}
         {activeSub === "suspicious" && <SuspiciousActivityTab />}
         {activeSub === "alts" && <AltDetectionView context="admin" />}

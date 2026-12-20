@@ -11,7 +11,7 @@ import { setCharacterGateCookie } from "@/lib/auth/characterGateCookie";
 import { resolveReauthIssuedAt } from "@/lib/auth/sessionIssue";
 import { authMigrationFenceAbsentFilter, isAuthMigrationFenced } from "@/lib/auth/sourceFence";
 import { AUTH_COOKIE_NAME } from "@/lib/authCookieName";
-import { getClientIp, getBaseUrl } from "@/lib/utils/network";
+import { getClientIp } from "@/lib/utils/network";
 import { AUTH_LIMITS, rateLimitResponse } from "@/lib/api/rateLimit";
 import { durableRateLimit } from "@/lib/api/rateLimit.mongo";
 import { parseJsonBody } from "@/lib/api/validate";
@@ -23,26 +23,7 @@ import { getCfFingerprint, isEmptyCfFingerprint } from "@/lib/utils/cfFingerprin
 
 import { recordAudit } from "@/lib/audit/recordAudit";
 import type { ActionAuditNet } from "@/lib/db/types/actionAuditLog";
-import {
-  isUnifiedMigrationCohort,
-  migratePasswordLoginToUnified,
-} from "@/lib/auth/unifiedMigration";
-import { issueUnifiedGameSession } from "@/lib/auth/unifiedGameSession";
 import { recordIdentitySignals } from "@/lib/identityHistory/recordObservation";
-import { authConfig } from "@/lib/config/auth";
-import {
-  centralCheckPassword,
-  centralHealUnknownAccount,
-  decideCentralLogin,
-  getCentralLoginModeFor,
-  isLongPasswordForCentral,
-  recordLoginFallback,
-  recordLongPasswordLogin,
-  shadowCheckPassword,
-} from "@/lib/auth/centralLogin";
-import { decideSupersededLogin, SIGN_IN_UNAVAILABLE_MESSAGE } from "@/lib/auth/accountFields/rules";
-import { startLakesideHop } from "@/lib/auth/centralLogin/hop";
-import { loginDestination } from "@/lib/auth/lakesideLoginReturn";
 import { usersCollection } from "@/lib/db/repositories/users";
 import type { Document } from "mongodb";
 import { gameConfigCollection } from "@/lib/db/repositories/gameConfig";
@@ -84,8 +65,7 @@ export async function POST(request: Request) {
     if (!parsed.success) {
       return errorResponse(parsed.status, parsed.error);
     }
-    const { email, password, fingerprint, deviceKey, fingerprintComponents, returnTo } =
-      parsed.data;
+    const { email, password, fingerprint, deviceKey, fingerprintComponents } = parsed.data;
 
     // Built once and reused for every outcome below — masked/hashed IP,
     // pass-through fingerprint/deviceKey (already opaque client-side
@@ -139,28 +119,7 @@ export async function POST(request: Request) {
 
     // Fenced accounts never authenticate via legacy password login. Same
     // 401 body as a bad password so fenced vs unknown is indistinguishable.
-    // The exact migration cohort may use the retained digest only to redrive
-    // its already fenced operation. This path never grants a legacy session.
     if (isAuthMigrationFenced(user)) {
-      const isRecoveryCohort =
-        authConfig.unifiedCohortEnabled() && isUnifiedMigrationCohort(user._id.toString());
-      const isRecoveryPassword =
-        isRecoveryCohort && user.password && (await bcrypt.compare(password, user.password));
-      if (isRecoveryPassword) {
-        const target = await migratePasswordLoginToUnified(user._id.toString(), password);
-        const cookieStore = await cookies();
-        const sessionUser = await issueUnifiedGameSession({
-          db,
-          cookieStore,
-          sourceId: user._id.toString(),
-          issuerSubject: target.userId,
-          user,
-        });
-        return NextResponse.json({
-          message: "Login successful",
-          user: sessionUser,
-        });
-      }
       recordAudit({
         source: "api",
         category: "auth",
@@ -173,51 +132,10 @@ export async function POST(request: Request) {
       return errorResponse(401, "Invalid credentials");
     }
 
-    // Verify password — reject OAuth-only accounts that have no password set
-    const userKey = user._id.toString();
-    const centralMode = getCentralLoginModeFor(userKey);
-    let isValidPassword: boolean;
-    if (!user.password && user.passwordSupersededAt && centralMode === "central") {
-      // The password lives centrally and no local copy exists, so an outage cannot fall back.
-      const superseded = isLongPasswordForCentral(password)
-        ? "reject"
-        : decideSupersededLogin(await centralCheckPassword(userKey, password));
-      if (superseded === "unavailable") {
-        recordAudit({
-          source: "api",
-          category: "auth",
-          action: "auth.login",
-          subject: { type: "user", id: user._id, name: user.username },
-          net: netBase,
-          outcome: "rejected",
-          reason: "central_unavailable",
-        });
-        return errorResponse(503, SIGN_IN_UNAVAILABLE_MESSAGE, {
-          headers: { "Cache-Control": "private, no-store" },
-        });
-      }
-      isValidPassword = superseded === "accept";
-    } else if (centralMode === "central" && user.password && !isLongPasswordForCentral(password)) {
-      const central = await centralCheckPassword(userKey, password);
-      const decision = decideCentralLogin(central);
-      if (decision.action === "fallback-local") {
-        isValidPassword = await bcrypt.compare(password, user.password);
-        recordLoginFallback(userKey, isValidPassword ? "ok" : "wrong", central);
-      } else if (decision.action === "heal-local") {
-        isValidPassword = await bcrypt.compare(password, user.password);
-        void centralHealUnknownAccount(user, isValidPassword ? "ok" : "wrong");
-      } else {
-        isValidPassword = decision.action === "accept";
-      }
-    } else {
-      isValidPassword = Boolean(user.password && (await bcrypt.compare(password, user.password)));
-      if (centralMode !== "off" && user.password) {
-        const local = isValidPassword ? "ok" : "wrong";
-        // Too long to hold centrally: the local copy decides and no bridge call is made.
-        if (isLongPasswordForCentral(password)) recordLongPasswordLogin(userKey, local);
-        else shadowCheckPassword(userKey, password, local);
-      }
-    }
+    // Local password verification only; external sign-in providers are removed.
+    const isValidPassword = Boolean(
+      user.password && (await bcrypt.compare(password, user.password))
+    );
 
     if (!isValidPassword) {
       recordAudit({
@@ -230,22 +148,6 @@ export async function POST(request: Request) {
         reason: "invalid_credentials",
       });
       return errorResponse(401, "Invalid credentials");
-    }
-
-    if (authConfig.unifiedCohortEnabled() && isUnifiedMigrationCohort(user._id.toString())) {
-      const target = await migratePasswordLoginToUnified(user._id.toString(), password);
-      const cookieStore = await cookies();
-      const sessionUser = await issueUnifiedGameSession({
-        db,
-        cookieStore,
-        sourceId: user._id.toString(),
-        issuerSubject: target.userId,
-        user,
-      });
-      return NextResponse.json({
-        message: "Login successful",
-        user: sessionUser,
-      });
     }
 
     // Persistent tracking cookie for anti-fraud duplicate detection.
@@ -430,24 +332,8 @@ export async function POST(request: Request) {
         .catch(() => {});
     }
 
-    // Central mode only: a successful sign-in also opens a Lakeside session.
-    const lakesideHop =
-      centralMode === "central"
-        ? await startLakesideHop({
-            userId: userKey,
-            destination: loginDestination(returnTo, {
-              role: user.role,
-              isAdmin: user.isAdmin === true,
-              hasCompletedSetup: user.hasCompletedSetup ?? true,
-            }),
-            cookieStore,
-            fallbackOrigin: getBaseUrl(request),
-          })
-        : null;
-
     return NextResponse.json({
       message: "Login successful",
-      ...(lakesideHop ? { lakesideHop } : {}),
       user: {
         id: user._id.toString(),
         email: user.email,

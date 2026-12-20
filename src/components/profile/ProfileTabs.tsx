@@ -13,7 +13,6 @@ import {
   PROFILE_CONTAINER_CLASS,
   PROFILE_MAIN_WIDTH_CLASS,
 } from "@/app/profile/components/profileStyles";
-import { PILL_SHAPE, pillClass } from "@/components/ui/selectedState";
 
 // The political view is the default and stays eager; the military and business
 // views only render when their tab is selected, so they must not ride in every
@@ -96,7 +95,7 @@ export function ProfileTabs({
   ];
   return (
     <div>
-      <div className="border-b border-card-border bg-card">
+      <div className="lr-profile-band border-b border-[var(--card-border)] bg-card">
         <div className={`${PROFILE_CONTAINER_CLASS} pt-6 sm:pt-8`}>
           {header}
           <div className="mt-6 flex items-end justify-between gap-x-6">
@@ -137,7 +136,7 @@ export function ProfileTabs({
                       document.getElementById(`${id}-${next.id}`)?.focus();
                     }
                   }}
-                  className={`shrink-0 whitespace-nowrap px-3 py-1.5 text-body ${item.locked ? `${PILL_SHAPE} cursor-not-allowed text-muted opacity-60` : pillClass(tab === item.id)}`}
+                  className={`shrink-0 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-semibold transition-colors ${item.locked ? "cursor-not-allowed border-transparent text-[var(--muted)] opacity-55" : tab === item.id ? "border-[#c9a227] text-[#f0d992]" : "border-transparent text-[var(--muted)] hover:text-[var(--foreground)]"}`}
                   title={item.locked ?? undefined}
                 >
                   {t(item.id)}
@@ -168,7 +167,7 @@ export function ProfileTabs({
           role="tabpanel"
           id={`${id}-panel`}
           aria-labelledby={`${id}-${tab}`}
-          className="space-y-12"
+          className="space-y-8"
         >
           {tab === "political" && children}
           {tab === "business" && business && <BusinessProfile data={business} />}

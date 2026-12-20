@@ -5,7 +5,6 @@ import {
   isAuthMigrationFenced,
 } from "./sourceFence";
 import { credentialSessionIsCurrent } from "./credentialSession";
-import { providerWriteSnapshotFilter } from "./providerCredentialWrite";
 
 describe("source migration fence", () => {
   it("uses the authMigrationFence field with an absent-field filter", () => {
@@ -35,25 +34,5 @@ describe("source migration fence", () => {
     );
     expect(credentialSessionIsCurrent("u1", { authMigrationFence: null }, payload)).toBe(false);
     expect(credentialSessionIsCurrent("u1", {}, payload)).toBe(true);
-  });
-
-  it("pins fence absence on provider write filters so a concurrent fence matches zero", () => {
-    const filter = providerWriteSnapshotFilter({
-      password: "digest",
-      googleId: undefined,
-      discordId: "d1",
-      authRevokedAt: new Date("2026-01-01T00:00:00Z"),
-    });
-    expect(filter).toMatchObject({ authMigrationFence: { $exists: false } });
-    // A fenced snapshot still compiles to the absent filter: the write, not
-    // the filter shape, is what denies.
-    const fencedFilter = providerWriteSnapshotFilter({
-      password: "digest",
-      googleId: undefined,
-      discordId: undefined,
-      authRevokedAt: undefined,
-      authMigrationFence: { op: 1 },
-    });
-    expect(fencedFilter).toMatchObject({ authMigrationFence: { $exists: false } });
   });
 });

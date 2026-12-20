@@ -5,7 +5,13 @@ import { getPartyRoleLabel } from "@/lib/parties/partyRoleLabels";
 import type { PartyLeadershipTitles } from "@/lib/db/types/party";
 import type { NationalPosition } from "../../../../../../lib/parties/dto/partyView";
 
-export { formatPartyCountryMoney as fmt } from "@/lib/utils/formatters";
+import { formatPartyCountryMoney } from "@/lib/utils/formatters";
+import { formatLorsain } from "@/lib/currency/lorsainCurrency";
+
+/** Use the native Lorsain mark for Terena; keep other country currencies unchanged. */
+export function fmt(amount: number, countryId: string): string {
+  return countryId === "TER" ? formatLorsain(amount) : formatPartyCountryMoney(amount, countryId);
+}
 
 export const US_STATES: [string, string][] = US_STATE_ID_NAME_PAIRS;
 
@@ -30,10 +36,10 @@ export function getPositionLabels(
   };
 }
 export const POSITION_DESC: Record<NationalPosition, string> = {
-  chair: "Leads the national party. Sets national tax rates and manages state party relations.",
+  chair: "Leads the national party. Sets national tax rates and manages regional party relations.",
   viceChair: "Assists the chair. Can use national NPP influence alongside the chair.",
   treasurer:
-    "Manages the national party treasury. Can distribute funds to state parties and members.",
+    "Manages the national party treasury. Can distribute funds to regional parties and members.",
 };
 
 // ─── Tooltip Component ────────────────────────────────────────────────────────

@@ -16,7 +16,6 @@ import { getValidatedEnv } from "@/lib/config/validatedEnv";
 import { AUTH_COOKIE_NAME } from "@/lib/authCookieName";
 import { getSessionCookieOptions } from "@/lib/auth/sessionCookie";
 import { CHARACTER_GATE_COOKIE } from "@/lib/auth/characterGate";
-import { unifiedSessionIsCurrent } from "@/lib/auth/unifiedSession";
 import { authConfig } from "@/lib/config/auth";
 import { runtimeConfig } from "@/lib/config/runtime";
 
@@ -53,8 +52,6 @@ export const userPayloadSchema = z.object({
   username: z.string(),
   role: z.string(),
   isAdmin: z.boolean().optional(),
-  authSource: z.literal("unified").optional(),
-  sid: z.string().uuid().optional(),
   iat: z.number().optional(),
 });
 
@@ -183,8 +180,8 @@ export async function verifyAuthToken(token: string): Promise<UserPayload | null
   let payload: unknown;
   try {
     // Pin the algorithm and require both time claims. Every signing path
-    // (password, Discord/Google OAuth, offline singleplayer proxy, silent
-    // refresh) issues HS256 with iat+exp, so anything else is foreign.
+    // (password login, offline singleplayer proxy, silent refresh) issues
+    // HS256 with iat+exp, so anything else is foreign.
     // `requiredClaims` rejects missing iat/exp as a JOSE failure (null).
     // jose does not check iat range or exp-vs-iat ordering without
     // maxTokenAge (deliberately unused: sliding expiry has no total cap),
@@ -326,8 +323,7 @@ export async function getAuthUserFromToken(token: string): Promise<AuthUser | nu
   if (!payload) return null;
   const user = await resolveUserDoc(await getDb(), payload.userId, payload);
   if (!user || user.isBanned === true) return null;
-  if (isAuthMigrationFenced(user) && !(await unifiedSessionIsCurrent(await getDb(), payload)))
-    return null;
+  if (isAuthMigrationFenced(user)) return null;
   if (isAuthTokenRevoked(user, payload)) return null;
   return mapUserToAuthUser(user, payload);
 }
@@ -348,8 +344,7 @@ export const getAuthUser = cache(async (): Promise<AuthUser | null> => {
 
   if (!user) return null;
   if (user.isBanned === true) return null;
-  if (isAuthMigrationFenced(user) && !(await unifiedSessionIsCurrent(await getDb(), payload)))
-    return null;
+  if (isAuthMigrationFenced(user)) return null;
   if (isAuthTokenRevoked(user, payload)) return null;
 
   return mapUserToAuthUser(user, payload);
@@ -369,7 +364,7 @@ export const getAuthUserWithCharacter = cache(async (): Promise<AuthUserWithChar
 
   if (!user) return null;
   if (user.isBanned === true) return null;
-  if (isAuthMigrationFenced(user) && !(await unifiedSessionIsCurrent(db, payload))) return null;
+  if (isAuthMigrationFenced(user)) return null;
   if (isAuthTokenRevoked(user, payload)) return null;
 
   const authUser = mapUserToAuthUser(user, payload);

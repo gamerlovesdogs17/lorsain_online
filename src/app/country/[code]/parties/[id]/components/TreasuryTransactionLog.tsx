@@ -44,7 +44,7 @@ interface TransactionsResponse {
 
 const HOLDER_LABEL: Record<string, string> = {
   party: "National party",
-  state_party: "State party",
+  state_party: "Regional party",
   caucus: "Caucus",
 };
 
@@ -121,16 +121,16 @@ export function TreasuryTransactionLog({ countryCode, partyId }: Props) {
   }, [fetchFirstPage]);
 
   return (
-    <div className="rounded-xl border border-card-border bg-card p-5 space-y-4">
+    <div className="lr-card lr-card-pad space-y-4">
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
-          <h3 className="text-body-lg font-semibold">Treasury transaction log</h3>
+          <h3 className="lr-serif text-body-lg font-semibold">Treasury transaction log</h3>
           <p
-            className="mt-0.5 text-body-sm text-muted"
-            title="National treasury transactions only. State party and caucus treasury activity appears on their own pages."
+            className="mt-0.5 text-body-sm text-[#aab7c9]"
+            title="National treasury transactions only. Regional party and caucus treasury activity appears on their own pages."
           >
-            Per-event audit trail of national party treasury inflows and outflows only. State party
-            and caucus treasury activity appears on their own pages.
+            Per-event audit trail of national party treasury inflows and outflows only. Regional
+            party and caucus treasury activity appears on their own pages.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">

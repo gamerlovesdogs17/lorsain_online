@@ -24,8 +24,8 @@ export function SectionHeader({
       <h2
         className={
           level === "main"
-            ? "text-heading font-semibold tracking-tight text-foreground"
-            : "text-body-lg font-semibold text-foreground"
+            ? "lr-serif text-heading font-semibold tracking-tight text-foreground"
+            : "lr-serif text-body-lg font-semibold text-foreground"
         }
       >
         {children}

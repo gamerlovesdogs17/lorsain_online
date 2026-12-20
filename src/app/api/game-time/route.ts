@@ -1,28 +1,18 @@
 import { NextResponse } from "next/server";
-import type { Db } from "mongodb";
 import { getDb } from "@/lib/mongodb";
 import { requireAdmin } from "@/lib/api/requireAdmin";
 import { handleRouteError, errorResponse } from "@/lib/api/errors";
 import { parseJsonBody } from "@/lib/api/validate";
 import { z } from "zod";
-import type { GameState } from "@/lib/db/types/gameState";
 import { gameStateCollection } from "@/lib/db/repositories/gameState";
+import {
+  clearGameTimeCache,
+  readGameTimeCache,
+  writeGameTimeCache,
+  type GameTimePayload,
+} from "@/lib/time/gameTimeCache";
 
-const GAME_TIME_CACHE_TTL_MS = 5_000;
 const GAME_TIME_CACHE_CONTROL = "public, s-maxage=5, stale-while-revalidate=10, no-transform";
-
-type GameTimePayload = {
-  currentTurn: number;
-  currentYear: number;
-  isActive: boolean;
-  iteration: GameState["iteration"] | null;
-};
-
-const gameTimeCache = new WeakMap<Db, { value: GameTimePayload; expiresAt: number }>();
-
-export function clearGameTimeCache(db?: Db): void {
-  if (db) gameTimeCache.delete(db);
-}
 
 // GET /api/game-time — Return current game state (turn, year, iteration)
 // Auth: public
@@ -30,9 +20,9 @@ export function clearGameTimeCache(db?: Db): void {
 export async function GET() {
   const db = await getDb();
   const now = Date.now();
-  const cached = gameTimeCache.get(db);
-  if (cached && cached.expiresAt > now) {
-    return NextResponse.json(cached.value, {
+  const cached = readGameTimeCache(db, now);
+  if (cached) {
+    return NextResponse.json(cached, {
       headers: { "Cache-Control": GAME_TIME_CACHE_CONTROL },
     });
   }
@@ -48,7 +38,7 @@ export async function GET() {
     isActive: gameState?.isActive ?? false,
     iteration: gameState?.iteration ?? null,
   };
-  gameTimeCache.set(db, { value: payload, expiresAt: now + GAME_TIME_CACHE_TTL_MS });
+  writeGameTimeCache(db, payload, now);
 
   return NextResponse.json(payload, {
     headers: { "Cache-Control": GAME_TIME_CACHE_CONTROL },

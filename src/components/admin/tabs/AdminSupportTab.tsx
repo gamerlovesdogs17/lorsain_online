@@ -37,22 +37,8 @@ const SuggestionsTab = dynamic(
   { ssr: false }
 );
 
-const PollBannerTab = dynamic(
-  () =>
-    import("@/components/admin/support/PollBannerTab").then((m) => ({
-      default: m.PollBannerTab,
-    })),
-  { ssr: false }
-);
-
 export type SupportSubTab =
-  | "suggestions"
-  | "logs"
-  | "debug"
-  | "migrations"
-  | "mail-reports"
-  | "player-reports"
-  | "poll-banner";
+  "suggestions" | "logs" | "debug" | "migrations" | "mail-reports" | "player-reports";
 
 interface AdminSupportTabProps {
   activeSub: SupportSubTab;
@@ -69,7 +55,6 @@ export function AdminSupportTab({ activeSub, initialSuggestionIssue }: AdminSupp
         {activeSub === "logs" && <LogsTab />}
         {activeSub === "debug" && <DebugTab />}
         {activeSub === "migrations" && <MigrationsTab />}
-        {activeSub === "poll-banner" && <PollBannerTab />}
         {activeSub === "mail-reports" && (
           <MailReportsTab backHref="/control/support/mail-reports" />
         )}

@@ -81,7 +81,7 @@ export function CharacterStatsPanel({
   const t = useTranslations("profile.stats");
   const statClass = deriveStatClass(stats);
   return (
-    <section>
+    <section className="lr-card lr-card-pad">
       <SectionHeader action={canReallocate ? <StatReallocateControl /> : undefined}>
         {t("title")}
       </SectionHeader>

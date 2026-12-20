@@ -18,11 +18,12 @@ export function NationalPartyCommitteeRoster({
 
   return (
     <section aria-labelledby="committee-title">
-      <h2 id="committee-title" className={PARTY_SECTION_HEADING_CLASS}>
+      <p className="lr-eyebrow">Party governance</p>
+      <h2 id="committee-title" className={`mt-1 mb-3 ${PARTY_SECTION_HEADING_CLASS}`}>
         {title}
       </h2>
       {showSeatNumbers && (
-        <p className="mt-1 max-w-2xl text-body text-muted">
+        <p className="mt-1 max-w-2xl text-body text-[#aab7c9]">
           {`The ${title} consists of up to 6 elected members who help guide party policy and strategy.`}
         </p>
       )}
@@ -30,7 +31,7 @@ export function NationalPartyCommitteeRoster({
       committeeResult !== "unavailable" &&
       committeeResult.committeeMembers.length === 0 ? (
         // Six identical "Vacant" boxes told a reader nothing; say it once.
-        <p className="mt-4 text-body-sm text-muted">
+        <p className="mt-4 text-body-sm text-[#aab7c9]">
           {`All ${committeeResult.committeeSize} seats are vacant. Committee elections fill them.`}
         </p>
       ) : committeeResult && committeeResult !== "unavailable" ? (
@@ -45,7 +46,7 @@ export function NationalPartyCommitteeRoster({
             return (
               <li
                 key={member?.id ?? `empty-${idx}`}
-                className="min-w-0 rounded-xl border border-card-border bg-card p-3"
+                className="min-w-0 rounded-lg border border-[#24364c] bg-[#0f1a2a] p-3"
               >
                 <OfficeholderPortrait
                   role={member ? getCommitteeMemberTitle(member.id, committeeTitles) : undefined}

@@ -14,14 +14,6 @@ import { requireBasicAuth } from "@/lib/api/requireAuth";
 import { parseJsonBody } from "@/lib/api/validate";
 import { setPasswordSchema } from "@/lib/api/schemas/settings";
 import { checkRateLimit, rateLimitResponse } from "@/lib/api/rateLimit";
-import {
-  CENTRAL_PASSWORD_TOO_LONG_MESSAGE,
-  CENTRAL_WRITE_UNAVAILABLE_MESSAGE,
-  centralRestoreAccount,
-  centralWriteFirst,
-  newPasswordTooLongForCentral,
-  shadowMirrorWrite,
-} from "@/lib/auth/centralLogin";
 import { usersCollection } from "@/lib/db/repositories/users";
 
 // POST /api/auth/set-password — Sets a password for a social-only account that has no existing password.
@@ -44,8 +36,8 @@ export async function POST(request: Request) {
       return errorResponse(parsed.status, parsed.error);
     }
     const { newPassword } = parsed.data;
-    if (newPasswordTooLongForCentral(newPassword)) {
-      return errorResponse(400, CENTRAL_PASSWORD_TOO_LONG_MESSAGE);
+    if (Buffer.byteLength(newPassword, "utf8") >= 72) {
+      return errorResponse(400, "Use a password under 72 bytes");
     }
 
     const db = await getDb();
@@ -68,40 +60,26 @@ export async function POST(request: Request) {
       return errorResponse(400, "Password already set. Use change password instead.");
     }
 
-    const passwordWrite = { op: "password-set", ahdUserId: userId, password: newPassword } as const;
-    if (!(await centralWriteFirst(passwordWrite))) {
-      return errorResponse(503, CENTRAL_WRITE_UNAVAILABLE_MESSAGE, {
-        headers: { "Cache-Control": "private, no-store" },
-      });
-    }
-
     const hashedPassword = await bcrypt.hash(newPassword, 12);
     const changedAt = new Date();
 
-    let updated;
-    try {
-      updated = await usersCollectionHandle.updateOne(
-        {
-          _id: new ObjectId(userId),
-          password: user.password ?? null,
-          isBanned: { $ne: true },
-          ...authRevocationSnapshotFilter(user.authRevokedAt),
-          ...authMigrationFenceAbsentFilter(),
+    const updated = await usersCollectionHandle.updateOne(
+      {
+        _id: new ObjectId(userId),
+        password: user.password ?? null,
+        isBanned: { $ne: true },
+        ...authRevocationSnapshotFilter(user.authRevokedAt),
+        ...authMigrationFenceAbsentFilter(),
+      },
+      {
+        $set: {
+          password: hashedPassword,
         },
-        {
-          $set: {
-            password: hashedPassword,
-          },
-          $max: { passwordChangedAt: changedAt, authRevokedAt: changedAt },
-        }
-      );
-    } catch (error) {
-      await centralRestoreAccount(user, { password: true });
-      throw error;
-    }
+        $max: { passwordChangedAt: changedAt, authRevokedAt: changedAt },
+      }
+    );
 
     if (updated.matchedCount !== 1) {
-      await centralRestoreAccount(user, { password: true });
       return errorResponse(
         409,
         "Your account changed during this request. Please sign in and try again.",
@@ -110,7 +88,6 @@ export async function POST(request: Request) {
     }
 
     invalidateCachedUser(userId);
-    shadowMirrorWrite(passwordWrite);
     return NextResponse.json({ message: "Password set successfully" });
   } catch (error) {
     return handleRouteError(error);

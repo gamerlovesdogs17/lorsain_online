@@ -10,7 +10,12 @@ import {
   readJson,
   writeJson,
 } from "./profile.mjs";
-import { nodeVersionSupported } from "./rules.mjs";
+import {
+  nodeVersionSupported,
+  latestSourceChange,
+  needsWebRestart,
+  assertPlayableTerenaWorld,
+} from "./rules.mjs";
 import {
   inspectMongo,
   inspectApp,
@@ -34,7 +39,7 @@ const require = createRequire(import.meta.url);
 const args = process.argv.slice(2);
 const action = args.shift() || "start";
 const profileIndex = args.indexOf("--profile");
-const profile = loadProfile(profileIndex >= 0 ? args[profileIndex + 1] : "qa");
+const profile = loadProfile(profileIndex >= 0 ? args[profileIndex + 1] : "terena");
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 async function waitFor(check, label, budget = 120000) {
@@ -52,20 +57,70 @@ async function waitFor(check, label, budget = 120000) {
   throw new Error(label + " did not become ready: " + describeRuntimeFailure(failure));
 }
 
-function dependencyStatus() {
+function dependencyFindings() {
   if (!nodeVersionSupported(process.versions.node))
     throw new Error("Unsupported Node.js; use the package.json engine range");
-  const findings = checkInstalledPackages(root);
-  if (findings.length)
-    throw new Error(
-      findings.length + " locked dependency findings; run Setup Lorsain.bat --install-dependencies"
-    );
+  return checkInstalledPackages(root);
+}
+
+function verifyDependencyPatches() {
   patchMongoTransactionCursors(path.dirname(require.resolve("mongodb/package.json")), {
     checkOnly: true,
   });
   patchLightweightChartGestures(path.dirname(require.resolve("lightweight-charts/package.json")), {
     checkOnly: true,
   });
+}
+
+function dependencyStatus() {
+  const findings = dependencyFindings();
+  if (findings.length)
+    throw new Error(
+      findings.length +
+        " locked dependency findings; repair with `npm ci` in this folder before startup"
+    );
+  verifyDependencyPatches();
+}
+
+async function ensureDependencies() {
+  let findings = dependencyFindings();
+  const repaired = [];
+  if (findings.length) {
+    console.log(
+      "Repairing local dependencies (" + findings.length + " findings) with locked npm ci..."
+    );
+    const command = process.platform === "win32" ? "npm.cmd" : "npm";
+    const result = spawnSync(command, ["ci", "--no-audit", "--no-fund"], {
+      cwd: root,
+      stdio: "inherit",
+      shell: process.platform === "win32",
+    });
+    if (result.status !== 0)
+      throw new Error("Locked dependency repair failed; inspect the installer output");
+    findings = dependencyFindings();
+    if (findings.length)
+      throw new Error(findings.length + " locked dependency findings remain after repair");
+    repaired.push("locked dependencies");
+  }
+  const mongoRoot = path.dirname(require.resolve("mongodb/package.json"));
+  try {
+    patchMongoTransactionCursors(mongoRoot, { checkOnly: true });
+  } catch (error) {
+    if (!/patch missing/.test(error.message)) throw error;
+    patchMongoTransactionCursors(mongoRoot);
+    patchMongoTransactionCursors(mongoRoot, { checkOnly: true });
+    repaired.push("MongoDB compatibility patch");
+  }
+  const chartRoot = path.dirname(require.resolve("lightweight-charts/package.json"));
+  try {
+    patchLightweightChartGestures(chartRoot, { checkOnly: true });
+  } catch (error) {
+    if (!/patch missing/.test(error.message)) throw error;
+    patchLightweightChartGestures(chartRoot);
+    patchLightweightChartGestures(chartRoot, { checkOnly: true });
+    repaired.push("chart compatibility patch");
+  }
+  if (repaired.length) console.log("Repaired: " + repaired.join(", "));
 }
 
 async function serviceStatus(service) {
@@ -78,12 +133,54 @@ async function serviceStatus(service) {
   }
 }
 
+async function stopOwnedService(service, port, label) {
+  const key = serviceKey(service, profile);
+  await requestService(key, "stop");
+  await waitFor(
+    async () => {
+      if (await portOpen(port)) throw new Error(label + " is still listening");
+      let owned = false;
+      try {
+        await requestService(key);
+        owned = true;
+      } catch {
+        /* A closed private channel confirms this supervisor exited. */
+      }
+      if (owned) throw new Error(label + " supervisor is still stopping");
+    },
+    label + " shutdown",
+    25000
+  );
+}
+
+function openBrowser(url) {
+  if (process.platform !== "win32") {
+    console.log("Open " + url + " in your browser");
+    return;
+  }
+  spawn("explorer.exe", [url], { windowsHide: true, stdio: "ignore" }).unref();
+  console.log("Opened " + url + " in your browser");
+}
+
 async function start() {
-  dependencyStatus();
+  await ensureDependencies();
   localEnvironment(profile);
+  locateMongo();
   const storage = path.resolve(root, profile.dataDirectory);
   const mongoWasOpen = await portOpen(27018);
   if (!mongoWasOpen) {
+    const existingMongo = await serviceStatus("mongo");
+    if (existingMongo.owned) {
+      await requestService(serviceKey("mongo", profile), "stop").catch(() => {});
+      await waitFor(
+        async () => {
+          if ((await serviceStatus("mongo")).owned)
+            throw new Error("MongoDB supervisor is still stopping");
+        },
+        "Stale MongoDB supervisor shutdown",
+        15000
+      );
+    }
     const existing = fs.existsSync(storage) ? fs.readdirSync(storage) : [];
     const fresh = existing.length === 0;
     if (fresh && !profile.freshStorage)
@@ -105,15 +202,45 @@ async function start() {
     }, "Writable rs0");
   }
   const database = await inspectMongo(profile);
+  if (profile.id === "terena") assertPlayableTerenaWorld(profile, database);
   console.log(
     "MongoDB: writable rs0, correct storage, transaction verified; " +
-      (mongoWasOpen ? "reused" : "managed")
+      (mongoWasOpen ? "reused" : "managed") +
+      (database.world
+        ? " (" + database.world.preset + " turn " + database.world.currentTurn + ")"
+        : "")
   );
+
+  const sourceChange = latestSourceChange(root);
+  let web = await serviceStatus("web");
+  if (web.owned) {
+    const reason = needsWebRestart(web, profile, sourceChange);
+    if (reason) {
+      console.log("Refreshing owned application: " + reason);
+      await stopOwnedService("web", profile.appPort, "Next.js");
+    }
+  }
   if (!(await portOpen(profile.appPort))) {
+    web = await serviceStatus("web");
+    if (web.owned) await stopOwnedService("web", profile.appPort, "Next.js");
     launchSupervisor("web", profile, process.execPath);
     await waitFor(() => requestService(serviceKey("web", profile)), "Next.js supervisor", 20000);
   }
-  const app = await waitFor(() => inspectApp(profile), "Verified HTTP application", 180000);
+  let app = await waitFor(() => inspectApp(profile), "Verified HTTP application", 180000);
+  const finalWeb = await serviceStatus("web");
+  if (finalWeb.owned && needsWebRestart(finalWeb, profile, latestSourceChange(root))) {
+    console.log("Local source changed during startup; refreshing owned application");
+    await stopOwnedService("web", profile.appPort, "Next.js");
+    launchSupervisor("web", profile, process.execPath);
+    await waitFor(() => requestService(serviceKey("web", profile)), "Next.js supervisor", 20000);
+    app = await waitFor(() => inspectApp(profile), "Verified HTTP application", 180000);
+  }
+  if (profile.id === "terena") {
+    const readyMongo = app.world
+      ? { ...database, world: { ...database.world, ...app.world } }
+      : database;
+    assertPlayableTerenaWorld(profile, readyMongo);
+  }
   await saveQaCheckpoint(profile);
   writeJson(path.join(localDirectory, profile.id + "-checks.json"), { database, app });
   console.log(
@@ -124,12 +251,8 @@ async function start() {
       "; database " +
       app.database
   );
-  console.log("Ready: http://127.0.0.1:" + profile.appPort + " (no bootstrap or reset)");
-  if (args.includes("--open-browser") && process.platform === "win32")
-    spawn("explorer.exe", ["http://127.0.0.1:" + profile.appPort], {
-      windowsHide: true,
-      stdio: "ignore",
-    }).unref();
+  console.log("Ready: http://localhost:" + profile.appPort + " (no bootstrap or reset)");
+  if (!args.includes("--no-open-browser")) openBrowser("http://localhost:" + profile.appPort);
 }
 
 async function check() {
@@ -146,6 +269,10 @@ async function check() {
   }
   try {
     report.mongo = await inspectMongo(profile);
+    if (profile.id === "terena") {
+      assertPlayableTerenaWorld(profile, report.mongo);
+      report.playableTerena = true;
+    }
   } catch (error) {
     report.mongo = { error: describeRuntimeFailure(error) };
   }
@@ -178,14 +305,7 @@ async function check() {
 async function stop() {
   const web = await serviceStatus("web");
   if (web.owned) {
-    await requestService(serviceKey("web", profile), "stop");
-    await waitFor(
-      async () => {
-        if (await portOpen(profile.appPort)) throw new Error("Next.js is still listening");
-      },
-      "Next.js shutdown",
-      20000
-    );
+    await stopOwnedService("web", profile.appPort, "Next.js");
     console.log("Stopped the tool-owned Next.js process tree");
   } else if (await portOpen(profile.appPort)) {
     console.log(
@@ -212,14 +332,7 @@ async function stop() {
   if (await portOpen(profile.appPort)) return;
   const mongo = await serviceStatus("mongo");
   if (mongo.owned) {
-    await requestService(serviceKey("mongo", profile), "stop");
-    await waitFor(
-      async () => {
-        if (await portOpen(27018)) throw new Error("MongoDB is still listening");
-      },
-      "MongoDB shutdown",
-      20000
-    );
+    await stopOwnedService("mongo", 27018, "MongoDB");
     console.log("Stopped the tool-owned MongoDB process; storage retained");
   } else console.log("MongoDB is externally owned or stopped; no database process was terminated.");
 }
@@ -254,7 +367,10 @@ function setup() {
     );
     if (result.status !== 0)
       throw new Error("Chromium setup failed; no version changes were requested");
-  } else console.log("Chromium absent. Optional setup: Setup Lorsain.bat --install-browser");
+  } else
+    console.log(
+      "Chromium absent. Optional setup: node scripts/dev/lorsain-local.mjs setup --install-browser"
+    );
   console.log(
     "Offline startup does not install packages or browsers. Existing local secrets are retained."
   );

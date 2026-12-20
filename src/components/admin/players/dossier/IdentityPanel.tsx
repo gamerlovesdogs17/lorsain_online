@@ -59,7 +59,6 @@ export function IdentityPanel({ identity, devicesAndIps, context }: IdentityPane
           value={oauth.googleEmail ?? oauth.googleName ?? (oauth.googleId ? "linked" : null)}
           mono
         />
-        <Field label="Patreon" value={oauth.patreonUserId} mono />
         <Field
           label="Referrals"
           value={

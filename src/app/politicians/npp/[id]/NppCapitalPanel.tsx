@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { apiErrorText } from "@/lib/errors/catalog";
 import { useRouter } from "next/navigation";
+import { formatLorsain, formatLorsainCompact } from "@/lib/currency/lorsainCurrency";
 
 type ActionType =
   | "request_endorsement"
@@ -76,30 +77,39 @@ interface PanelState {
 
 function relationshipBadge(score: number) {
   if (score > 60)
-    return { label: "Ally", className: "border-emerald-500/40 bg-emerald-500/15 text-emerald-300" };
+    return {
+      label: "Ally",
+      className: "!border-[var(--success)]/50 !bg-[var(--success)]/10 !text-[var(--success)]",
+    };
   if (score > 20) {
     return {
       label: "Friendly",
-      className: "border-emerald-500/30 bg-emerald-500/10 text-emerald-200",
+      className:
+        "!border-[var(--primary-border)]/60 !bg-[var(--primary)]/15 !text-[var(--foreground)]",
     };
   }
-  if (score > -20)
-    return { label: "Cordial", className: "border-zinc-700 bg-zinc-800 text-zinc-300" };
+  if (score > -20) return { label: "Cordial", className: "" };
   if (score > -50)
-    return { label: "Cool", className: "border-amber-500/30 bg-amber-500/10 text-amber-200" };
-  return { label: "Hostile", className: "border-red-500/40 bg-red-500/15 text-red-300" };
+    return {
+      label: "Cool",
+      className: "!border-[var(--warning)]/50 !bg-[var(--warning)]/10 !text-[var(--warning)]",
+    };
+  return {
+    label: "Hostile",
+    className: "!border-[var(--error)]/50 !bg-[var(--error)]/10 !text-[var(--error)]",
+  };
 }
 
 function endorsementLikelihoodChip(likelihood: CandidacyOption["endorsementLikelihood"]) {
   if (likelihood === "likely_accept") {
     return {
       label: "Likely to accept",
-      className: "border-emerald-500/40 bg-emerald-500/10 text-emerald-200",
+      className: "!border-[var(--success)]/50 !bg-[var(--success)]/10 !text-[var(--success)]",
     };
   }
   return {
     label: "Likely to decline",
-    className: "border-amber-500/40 bg-amber-500/10 text-amber-200",
+    className: "!border-[var(--warning)]/50 !bg-[var(--warning)]/10 !text-[var(--warning)]",
   };
 }
 
@@ -182,9 +192,13 @@ export function NppCapitalPanel({ nppId, nppName }: { nppId: string; nppName: st
           text: apiErrorText(data, "Action rejected."),
         });
       } else {
+        const spentFunds =
+          data.homeCurrency === "TRN"
+            ? formatLorsain(data.funds.spent)
+            : `${data.currencySymbol}${data.funds.spent.toLocaleString("en-US")}`;
         setMessage({
           tone: "ok",
-          text: `${data.effect} (${data.actions.spent} actions, ${data.currencySymbol}${data.funds.spent.toLocaleString("en-US")} spent | relationship ${
+          text: `${data.effect} (${data.actions.spent} actions, ${spentFunds} spent | relationship ${
             data.relationship.delta >= 0 ? "+" : ""
           }${data.relationship.delta})`,
         });
@@ -265,11 +279,19 @@ export function NppCapitalPanel({ nppId, nppName }: { nppId: string; nppName: st
 
   if (loading || !state) {
     return (
-      <div className="rounded-2xl border border-zinc-800 bg-zinc-900 p-6 text-body text-zinc-400">
+      <div className="lr-card lr-card-pad text-sm text-[var(--muted)]">
         Loading direct interaction...
       </div>
     );
   }
+
+  const isLorsain = state.homeCurrency === "TRN";
+  const displayFunds = (amount: number) =>
+    isLorsain ? formatLorsain(amount) : `${state.currencySymbol}${amount.toLocaleString("en-US")}`;
+  const displayCompactFunds = (amount: number) =>
+    isLorsain
+      ? formatLorsainCompact(amount)
+      : `${state.currencySymbol}${amount.toLocaleString("en-US")}`;
 
   const badge = relationshipBadge(state.relationship.score);
   const selectedCandidacy =
@@ -281,39 +303,39 @@ export function NppCapitalPanel({ nppId, nppName }: { nppId: string; nppName: st
     : null;
 
   return (
-    <div className="space-y-4 rounded-2xl border border-zinc-800 bg-zinc-900 p-6">
+    <section className="lr-card lr-card-pad space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-body font-semibold text-zinc-500">Direct interaction | {nppName}</h2>
-          <div className="mt-2 flex items-center gap-3">
+          <p className="lr-eyebrow">Player action</p>
+          <h2 className="lr-section-title mt-1">Direct interaction | {nppName}</h2>
+          <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3">
             <div>
-              <span className="text-body-sm text-zinc-500">Relationship</span>
-              <div className="flex items-center gap-2">
-                <span className="text-heading font-bold tabular-nums">
+              <span className="lr-label">Relationship</span>
+              <div className="mt-1 flex items-center gap-2">
+                <span className="text-2xl font-semibold tabular-nums text-[var(--foreground)]">
                   {state.relationship.score > 0 ? "+" : ""}
                   {state.relationship.score}
                 </span>
-                <span
-                  className={`rounded-full border px-2 py-0.5 text-body-sm font-semibold uppercase tracking-wider ${badge.className}`}
-                >
+                <span className={`lr-pill uppercase tracking-wider ${badge.className}`}>
                   {badge.label}
                 </span>
               </div>
             </div>
-            <div className="ml-4 border-l border-zinc-800 pl-4">
-              <span className="text-body-sm text-zinc-500">Actions</span>
-              <div className="text-heading font-bold tabular-nums">{state.balance.current}</div>
+            <div className="border-l border-[var(--card-border)] pl-5">
+              <span className="lr-label">Actions</span>
+              <div className="mt-1 text-2xl font-semibold tabular-nums text-[var(--foreground)]">
+                {state.balance.current}
+              </div>
             </div>
-            <div className="ml-4 border-l border-zinc-800 pl-4">
-              <span className="text-body-sm text-zinc-500">Campaign funds</span>
-              <div className="text-heading font-bold tabular-nums">
-                {state.currencySymbol}
-                {state.balance.funds.toLocaleString("en-US")}
+            <div className="border-l border-[var(--card-border)] pl-5">
+              <span className="lr-label">Campaign funds</span>
+              <div className="mt-1 text-2xl font-semibold tabular-nums text-[var(--foreground)]">
+                {displayFunds(state.balance.funds)}
               </div>
             </div>
           </div>
         </div>
-        <span className="rounded-full border border-cyan-500/30 bg-cyan-500/10 px-3 py-1 text-body-sm font-semibold uppercase tracking-widest text-cyan-200">
+        <span className="lr-pill lr-pill-gold uppercase tracking-wider">
           No RNG - deterministic
         </span>
       </div>
@@ -321,9 +343,9 @@ export function NppCapitalPanel({ nppId, nppName }: { nppId: string; nppName: st
       {state.interpersonal && (
         <section
           aria-label="Interpersonal context"
-          className="rounded-lg border border-zinc-800 p-3 text-body-sm"
+          className="space-y-3 rounded-lg border border-[var(--card-border)] bg-[var(--card-muted)] p-4 text-sm"
         >
-          <p>
+          <p className="text-[var(--foreground)]">
             Observed political agreement:{" "}
             {state.interpersonal.politicalAgreement.agreement === null
               ? "Unknown"
@@ -332,60 +354,65 @@ export function NppCapitalPanel({ nppId, nppName }: { nppId: string; nppName: st
           </p>
           {typeof state.interpersonal.trust === "number" ||
           typeof state.interpersonal.affinity === "number" ? (
-            <p className="text-zinc-500">
+            <p className="text-[var(--muted)]">
               Personal trust {state.interpersonal.trust ?? 0} · affinity{" "}
               {state.interpersonal.affinity ?? 0}
             </p>
           ) : (
-            <p className="text-zinc-500">Personal trust and affinity are not yet established.</p>
+            <p className="text-[var(--muted)]">
+              Personal trust and affinity are not yet established.
+            </p>
           )}
-          <h3 className="mt-3 font-semibold">Recent interactions</h3>
+          <h3 className="pt-1 font-semibold text-[var(--foreground)]">Recent interactions</h3>
           {state.interpersonal.recentInteractions.length ? (
-            <ul className="mt-1 space-y-1">
+            <ul className="space-y-1.5">
               {state.interpersonal.recentInteractions.map((interaction) => (
-                <li key={interaction.receiptId}>
-                  Turn {interaction.turn}: {interaction.summary}
+                <li key={interaction.receiptId} className="text-[var(--muted)]">
+                  <span className="font-mono text-xs text-[var(--gold)]">
+                    Turn {interaction.turn}:
+                  </span>{" "}
+                  {interaction.summary}
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="text-zinc-500">No recent interactions recorded.</p>
+            <p className="text-[var(--muted)]">No recent interactions recorded.</p>
           )}
-          <div className="mt-4 border-t border-zinc-800 pt-3">
+          <div className="border-t border-[var(--card-border)] pt-4">
             <div className="flex items-center justify-between gap-2">
-              <h3 className="font-semibold">Political commitments</h3>
+              <h3 className="font-semibold text-[var(--foreground)]">Political commitments</h3>
               <button
                 type="button"
                 disabled={commitmentBusy !== null || state.isRetired}
                 onClick={reviewCommitments}
-                className="rounded border border-zinc-700 px-2.5 py-1 text-body-sm text-zinc-300 hover:border-cyan-500/50 disabled:cursor-not-allowed disabled:opacity-50"
+                className="lr-btn lr-btn-sm"
               >
                 {commitmentBusy === "review" ? "Reviewing..." : "Review commitments"}
               </button>
             </div>
             {state.interpersonal.commitments?.length ? (
-              <ul className="mt-2 space-y-2">
+              <ul className="mt-3 space-y-2">
                 {state.interpersonal.commitments.map((commitment) => (
                   <li
                     key={commitment.id}
-                    className="rounded-lg border border-zinc-800 bg-zinc-950/50 p-2.5"
+                    className="rounded-md border border-[var(--card-border)] bg-[var(--card)] p-3"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-body-sm font-semibold">
+                      <span className="text-sm font-semibold text-[var(--foreground)]">
                         {COMMITMENT_LABELS[commitment.kind]}
                       </span>
-                      <span className="text-body-sm uppercase tracking-wider text-zinc-400">
+                      <span className="lr-pill uppercase tracking-wider">
                         {commitment.status} · due turn {commitment.dueTurn}
                       </span>
                     </div>
-                    <p className="mt-1 text-body-sm text-zinc-300">{commitment.terms}</p>
+                    <p className="mt-1.5 text-sm text-[var(--muted)]">{commitment.terms}</p>
                     {commitment.initiatedBy === "npp" && commitment.status === "offered" && (
-                      <div className="mt-2 flex gap-2">
+                      <div className="mt-3 flex gap-2">
                         <button
                           type="button"
                           disabled={commitmentBusy !== null || state.isRetired}
                           onClick={() => respondCommitment(commitment.id, true)}
-                          className="rounded border border-emerald-500/50 bg-emerald-500/10 px-2.5 py-1 text-body-sm text-emerald-200 disabled:opacity-50"
+                          className="lr-btn lr-btn-primary lr-btn-sm"
                         >
                           Accept
                         </button>
@@ -393,7 +420,7 @@ export function NppCapitalPanel({ nppId, nppName }: { nppId: string; nppName: st
                           type="button"
                           disabled={commitmentBusy !== null || state.isRetired}
                           onClick={() => respondCommitment(commitment.id, false)}
-                          className="rounded border border-red-500/40 bg-red-500/10 px-2.5 py-1 text-body-sm text-red-200 disabled:opacity-50"
+                          className="lr-btn lr-btn-sm !border-[var(--error)]/50 !text-[var(--error)]"
                         >
                           Decline
                         </button>
@@ -403,17 +430,17 @@ export function NppCapitalPanel({ nppId, nppName }: { nppId: string; nppName: st
                 ))}
               </ul>
             ) : (
-              <p className="mt-1 text-zinc-500">
+              <p className="mt-1.5 text-[var(--muted)]">
                 No commitments yet. Complete a paid interaction, then offer terms.
               </p>
             )}
-            <div className="mt-3 grid gap-2 sm:grid-cols-[minmax(0,11rem)_minmax(0,1fr)_auto] sm:items-end">
-              <label className="text-body-sm text-zinc-400">
+            <div className="mt-4 grid gap-3 sm:grid-cols-[minmax(0,11rem)_minmax(0,1fr)_auto] sm:items-end">
+              <label className="text-xs font-semibold text-[var(--muted)]">
                 Commitment type
                 <select
                   value={commitmentKind}
                   onChange={(event) => setCommitmentKind(event.target.value as CommitmentKind)}
-                  className="mt-1 w-full rounded border border-zinc-700 bg-zinc-950 px-2 py-1.5 text-body text-zinc-200"
+                  className="mt-1.5 h-9 w-full rounded-md border border-[var(--card-border)] bg-[var(--card)] px-2.5 text-sm text-[var(--foreground)] outline-none focus:border-[var(--primary-border)]"
                 >
                   {(Object.keys(COMMITMENT_LABELS) as CommitmentKind[]).map((kind) => (
                     <option key={kind} value={kind}>
@@ -422,14 +449,14 @@ export function NppCapitalPanel({ nppId, nppName }: { nppId: string; nppName: st
                   ))}
                 </select>
               </label>
-              <label className="text-body-sm text-zinc-400">
+              <label className="text-xs font-semibold text-[var(--muted)]">
                 Terms
                 <input
                   value={commitmentTerms}
                   maxLength={280}
                   onChange={(event) => setCommitmentTerms(event.target.value)}
                   placeholder="State what the politician should do"
-                  className="mt-1 w-full rounded border border-zinc-700 bg-zinc-950 px-2 py-1.5 text-body text-zinc-200"
+                  className="mt-1.5 h-9 w-full rounded-md border border-[var(--card-border)] bg-[var(--card)] px-2.5 text-sm text-[var(--foreground)] placeholder:text-[var(--muted)] outline-none focus:border-[var(--primary-border)]"
                 />
               </label>
               <button
@@ -438,7 +465,7 @@ export function NppCapitalPanel({ nppId, nppName }: { nppId: string; nppName: st
                   commitmentBusy !== null || state.isRetired || commitmentTerms.trim().length === 0
                 }
                 onClick={offerCommitment}
-                className="rounded border border-cyan-500/60 bg-cyan-500/15 px-3 py-1.5 text-body font-semibold text-cyan-100 hover:bg-cyan-500/25 disabled:cursor-not-allowed disabled:opacity-50"
+                className="lr-btn lr-btn-primary lr-btn-sm"
               >
                 {commitmentBusy === "offer" ? "Offering..." : "Offer commitment"}
               </button>
@@ -447,7 +474,7 @@ export function NppCapitalPanel({ nppId, nppName }: { nppId: string; nppName: st
         </section>
       )}
 
-      <div className="grid gap-2 sm:grid-cols-2">
+      <div className="grid gap-3 sm:grid-cols-2">
         {state.actions.map((action) => {
           const disabled = !action.enabled || submitting === action.type || state.isRetired;
           const reasons: string[] = [];
@@ -456,7 +483,7 @@ export function NppCapitalPanel({ nppId, nppName }: { nppId: string; nppName: st
           }
           if (!action.meetsFunds) {
             reasons.push(
-              `Need ${state.currencySymbol}${action.fundCost.toLocaleString("en-US")} funds (have ${state.currencySymbol}${state.balance.funds.toLocaleString("en-US")})`
+              `Need ${displayCompactFunds(action.fundCost)} funds (have ${displayCompactFunds(state.balance.funds)})`
             );
           }
           if (!action.meetsRelationship) {
@@ -471,29 +498,32 @@ export function NppCapitalPanel({ nppId, nppName }: { nppId: string; nppName: st
               type="button"
               disabled={disabled}
               onClick={() => openPicker(action)}
-              className={`rounded-lg border bg-zinc-950/60 p-3 text-left transition-colors hover:border-cyan-500/50 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-zinc-800 ${
-                pickerOpen === action.type ? "border-cyan-500/60" : "border-zinc-800"
+              className={`rounded-lg border bg-[var(--card-muted)] p-4 text-left transition-colors hover:border-[var(--primary-border)] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-[var(--card-border)] ${
+                pickerOpen === action.type
+                  ? "border-[var(--primary-border)]"
+                  : "border-[var(--card-border)]"
               }`}
             >
-              <div className="mb-1 flex items-center justify-between gap-2">
-                <span className="text-body font-semibold">{action.label}</span>
-                <span className="rounded border border-cyan-500/30 bg-cyan-500/10 px-2 py-0.5 text-body-sm font-semibold uppercase tracking-wider text-cyan-200">
+              <div className="mb-1.5 flex items-center justify-between gap-2">
+                <span className="text-sm font-semibold text-[var(--foreground)]">
+                  {action.label}
+                </span>
+                <span className="lr-pill uppercase tracking-wider">
                   {action.actionCost} Actions
                 </span>
               </div>
-              <p className="mb-2 text-body-sm leading-snug text-zinc-400">{action.description}</p>
+              <p className="mb-2 text-sm leading-snug text-[var(--muted)]">{action.description}</p>
               {action.fundCost > 0 && (
-                <p className="mb-2 text-body-sm text-emerald-300/90">
-                  {state.currencySymbol}
-                  {action.fundCost.toLocaleString("en-US")} campaign funds
+                <p className="mb-2 text-xs font-medium text-[var(--success)]">
+                  {displayCompactFunds(action.fundCost)} campaign funds
                 </p>
               )}
-              <p className="text-body-sm text-emerald-300/90">{action.effectBlurb}</p>
+              <p className="text-xs font-medium text-[var(--success)]">{action.effectBlurb}</p>
               {action.availabilityNote && (
-                <p className="mt-1 text-body-sm text-cyan-200/80">{action.availabilityNote}</p>
+                <p className="mt-1 text-xs text-[var(--info)]">{action.availabilityNote}</p>
               )}
               {reasons.length > 0 && (
-                <p className="mt-1 text-body-sm text-amber-300/90">{reasons.join(" | ")}</p>
+                <p className="mt-1 text-xs text-[var(--warning)]">{reasons.join(" | ")}</p>
               )}
             </button>
           );
@@ -501,23 +531,19 @@ export function NppCapitalPanel({ nppId, nppName }: { nppId: string; nppName: st
       </div>
 
       {pickerOpen === "request_endorsement" && (
-        <div className="space-y-3 rounded-lg border border-cyan-500/40 bg-cyan-500/5 p-4">
-          <div className="flex items-center justify-between">
-            <h3 className="text-body-lg font-semibold text-cyan-200">
+        <div className="space-y-3 rounded-lg border border-[var(--primary-border)]/60 bg-[var(--card-muted)] p-4">
+          <div className="flex items-center justify-between gap-3">
+            <h3 className="lr-section-title !text-lg">
               Choose a candidacy for {nppName} to endorse
             </h3>
-            <button
-              type="button"
-              onClick={closePicker}
-              className="text-body text-zinc-400 hover:text-zinc-200"
-            >
+            <button type="button" onClick={closePicker} className="lr-btn lr-btn-ghost lr-btn-sm">
               Cancel
             </button>
           </div>
           <select
             value={selectedCandidacyId}
             onChange={(e) => setSelectedCandidacyId(e.target.value)}
-            className="w-full rounded-md border border-zinc-700 bg-zinc-950 px-3 py-2 text-body"
+            className="h-9 w-full rounded-md border border-[var(--card-border)] bg-[var(--card)] px-3 text-sm text-[var(--foreground)] outline-none focus:border-[var(--primary-border)]"
           >
             {state.pickerOptions.candidacies.map((c) => (
               <option key={c.id} value={c.id}>
@@ -526,9 +552,9 @@ export function NppCapitalPanel({ nppId, nppName }: { nppId: string; nppName: st
             ))}
           </select>
           {selectedCandidacy && selectedCandidacyChip && (
-            <div className="flex items-center gap-2 text-body-sm text-zinc-300">
+            <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--muted)]">
               <span
-                className={`rounded-full border px-2 py-0.5 font-semibold uppercase tracking-wider ${selectedCandidacyChip.className}`}
+                className={`lr-pill uppercase tracking-wider ${selectedCandidacyChip.className}`}
               >
                 {selectedCandidacyChip.label}
               </span>
@@ -546,7 +572,7 @@ export function NppCapitalPanel({ nppId, nppName }: { nppId: string; nppName: st
               !selectedCandidacy?.canRequest
             }
             onClick={confirmEndorsement}
-            className="rounded-md border border-cyan-500/60 bg-cyan-500/15 px-4 py-2 text-body font-semibold text-cyan-100 transition-colors hover:bg-cyan-500/25 disabled:cursor-not-allowed disabled:opacity-50"
+            className="lr-btn lr-btn-primary"
           >
             {submitting === "request_endorsement"
               ? "Requesting..."
@@ -557,20 +583,21 @@ export function NppCapitalPanel({ nppId, nppName }: { nppId: string; nppName: st
 
       {message && (
         <div
-          className={`rounded-md border px-3 py-2 text-body ${
+          role="status"
+          className={`rounded-md border px-3 py-2 text-sm ${
             message.tone === "ok"
-              ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-200"
-              : "border-red-500/40 bg-red-500/10 text-red-200"
+              ? "border-[var(--success)]/50 bg-[var(--success)]/10 text-[var(--success)]"
+              : "border-[var(--error)]/50 bg-[var(--error)]/10 text-[var(--error)]"
           }`}
         >
           {message.text}
         </div>
       )}
 
-      <p className="text-body-sm text-zinc-500">
+      <p className="text-xs leading-relaxed text-[var(--muted)]">
         These interactions spend your normal action pool and, for boost/reduce stat work, your
         campaign funds.
       </p>
-    </div>
+    </section>
   );
 }

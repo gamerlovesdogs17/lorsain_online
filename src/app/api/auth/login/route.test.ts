@@ -3,13 +3,9 @@ import { decodeJwt } from "jose";
 import { AUTH_COOKIE_NAME } from "@/lib/authCookieName";
 import { reauthClock } from "@/lib/auth/sessionIssue";
 
-const { cookieDelete, cookieSet, migratePasswordLoginToUnified } = vi.hoisted(() => ({
+const { cookieDelete, cookieSet } = vi.hoisted(() => ({
   cookieDelete: vi.fn(),
   cookieSet: vi.fn(),
-  migratePasswordLoginToUnified: vi.fn().mockResolvedValue({
-    accountId: "12e2ef3f-ba11-4c7a-b7d7-9655b11bf415",
-    userId: "a0f5e7e3-0ea6-4567-b581-2e170ed5fec2",
-  }),
 }));
 
 vi.mock("@/lib/mongodb", () => ({ getDb: vi.fn() }));
@@ -20,10 +16,6 @@ vi.mock("@/lib/api/rateLimit", () => ({
 }));
 vi.mock("@/lib/api/rateLimit.mongo", () => ({
   durableRateLimit: vi.fn().mockResolvedValue({ ok: true, remaining: 9 }),
-}));
-vi.mock("@/lib/auth/unifiedMigration", () => ({
-  isUnifiedMigrationCohort: vi.fn().mockReturnValue(true),
-  migratePasswordLoginToUnified,
 }));
 vi.mock("next/headers", () => ({
   cookies: vi
@@ -295,33 +287,6 @@ describe("POST /api/auth/login — authRevokedAt", () => {
 describe("POST /api/auth/login — source migration fence", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    delete process.env.AHD_UNIFIED_COHORT_ENABLED;
-  });
-
-  it("uses a valid password only to redrive an exact fenced cohort operation", async () => {
-    process.env.AHD_UNIFIED_COHORT_ENABLED = "true";
-    const { ObjectId } = await import("mongodb");
-    const userId = new ObjectId();
-    const hash = await hashedPassword();
-    const updateOne = await mockUsersDb({
-      _id: userId,
-      email: "a@b.com",
-      username: "alpha",
-      password: hash,
-      role: "admin",
-      isAdmin: true,
-      authMigrationFence: { v: 1 },
-    });
-    const { POST } = await import("./route");
-    const res = await POST(loginRequest());
-    expect(res.status).toBe(200);
-    expect(await res.json()).toMatchObject({
-      message: "Login successful",
-      user: { id: userId.toString(), username: "alpha", isAdmin: true },
-    });
-    expect(migratePasswordLoginToUnified).toHaveBeenCalledWith(userId.toString(), "password123");
-    expect(cookieSet.mock.calls.some((call) => call[0] === AUTH_COOKIE_NAME)).toBe(true);
-    expect(updateOne).not.toHaveBeenCalled();
   });
 
   it.each([{}, null, "malformed"])(

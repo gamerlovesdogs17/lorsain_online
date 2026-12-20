@@ -24,11 +24,16 @@ export default async function ControlToolPage({ params }: Props) {
   if (!canSeeTool(role, tool)) notFound();
 
   return (
-    <section aria-labelledby="tool-title" className="space-y-4">
-      <h1 id="tool-title" className="text-heading font-semibold text-foreground">
-        {tool.label}
-      </h1>
-      <ToolBody tool={tool} role={role} />
+    <section aria-labelledby="tool-title" className="space-y-5">
+      <header className="lr-card lr-card-pad lr-card-rule">
+        <p className="lr-eyebrow">Lorsain administration · {tool.area}</p>
+        <h1 id="tool-title" className="lr-title mt-1 text-[1.9rem]">
+          {tool.label}
+        </h1>
+      </header>
+      <div className="min-w-0">
+        <ToolBody tool={tool} role={role} />
+      </div>
     </section>
   );
 }

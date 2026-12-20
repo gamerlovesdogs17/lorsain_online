@@ -400,7 +400,7 @@ export function CareerHistory({
   ) : null;
 
   return (
-    <section>
+    <section className="lr-card lr-card-pad">
       <SectionHeader level="aside">{t("title")}</SectionHeader>
 
       {showTabs && (

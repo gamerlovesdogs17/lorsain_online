@@ -3,10 +3,13 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
-import { getFingerprintForSubmission, scheduleFingerprintCapture } from "@/lib/utils/fingerprintCapture";
+import { useRouter } from "next/navigation";
+import {
+  getFingerprintForSubmission,
+  scheduleFingerprintCapture,
+} from "@/lib/utils/fingerprintCapture";
 import { getOrCreateDeviceKey } from "@/lib/utils/deviceKey";
-import { loginDestination } from "@/lib/auth/lakesideLoginReturn";
+import { loginDestination } from "@/lib/auth/loginDestination";
 
 interface LoginPageClientProps {
   marginOfVictory?: boolean;
@@ -27,23 +30,11 @@ export default function LoginPageClient({
   registrationOpen = true,
 }: LoginPageClientProps) {
   const router = useRouter();
-  const searchParams = useSearchParams();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [deviceKey, setDeviceKey] = useState("");
   const [formData, setFormData] = useState({ email: "", password: "" });
-
-  const readReturnTo = () => {
-    const fromHook = searchParams.get("returnTo");
-    if (fromHook) return fromHook;
-    if (typeof window === "undefined") return null;
-    try {
-      return new URLSearchParams(window.location.search).get("returnTo");
-    } catch {
-      return null;
-    }
-  };
 
   useEffect(() => {
     scheduleFingerprintCapture();
@@ -64,7 +55,6 @@ export default function LoginPageClient({
           fingerprint: captured.hash,
           fingerprintComponents: captured.hash ? captured.components : undefined,
           deviceKey: deviceKey || undefined,
-          returnTo: readReturnTo() || undefined,
         }),
       });
       const data = await res.json();
@@ -76,7 +66,7 @@ export default function LoginPageClient({
         }
         throw new Error(typeof data.error === "string" ? data.error : "Sign in failed");
       }
-      window.location.assign(loginDestination(readReturnTo(), data.user));
+      window.location.assign(loginDestination(null, data.user));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Sign in failed");
     } finally {
@@ -96,7 +86,14 @@ export default function LoginPageClient({
           }}
         />
         <Link href="/" className="relative z-10 flex items-center gap-3">
-          <Image src="/brand/lorsain-mark.svg" alt="" width={42} height={42} className="rounded-lg" priority />
+          <Image
+            src="/brand/lorsain-mark.svg"
+            alt=""
+            width={42}
+            height={42}
+            className="rounded-lg"
+            priority
+          />
           <span>
             <span className="block font-[family-name:var(--font-fraunces)] text-2xl font-semibold tracking-wide text-[#f1e4bd]">
               Lorsain
@@ -112,8 +109,8 @@ export default function LoginPageClient({
             Return to the chamber.
           </h2>
           <p className="mt-4 text-[0.98rem] leading-relaxed text-[#c5d0e0]">
-            Your seat, your party and the national record are waiting. Sign in with the username
-            or email address you registered with Lorsain.
+            Your seat, your party and the national record are waiting. Sign in with the username or
+            email address you registered with Lorsain.
           </p>
           <div className="mt-8 flex flex-wrap gap-2">
             <span className="lr-pill">420 Assembly seats</span>
@@ -130,8 +127,17 @@ export default function LoginPageClient({
         <div className="flex flex-1 items-center justify-center px-5 py-10 sm:px-10">
           <div className="w-full max-w-[400px]">
             <Link href="/" className="mb-8 flex items-center gap-2.5 lg:hidden">
-              <Image src="/brand/lorsain-mark.svg" alt="" width={36} height={36} className="rounded-lg" priority />
-              <span className="font-[family-name:var(--font-fraunces)] text-xl font-semibold text-[#f1e4bd]">Lorsain</span>
+              <Image
+                src="/brand/lorsain-mark.svg"
+                alt=""
+                width={36}
+                height={36}
+                className="rounded-lg"
+                priority
+              />
+              <span className="font-[family-name:var(--font-fraunces)] text-xl font-semibold text-[#f1e4bd]">
+                Lorsain
+              </span>
             </Link>
 
             <p className="lr-eyebrow">Local account</p>
@@ -153,7 +159,10 @@ export default function LoginPageClient({
             ) : null}
 
             {error ? (
-              <div role="alert" className="mt-6 rounded-lg border border-[#7b3a3a] bg-[#2c1818] px-4 py-3 text-sm text-[#f0b4b4]">
+              <div
+                role="alert"
+                className="mt-6 rounded-lg border border-[#7b3a3a] bg-[#2c1818] px-4 py-3 text-sm text-[#f0b4b4]"
+              >
                 {error}
               </div>
             ) : null}
@@ -179,7 +188,10 @@ export default function LoginPageClient({
                   <label htmlFor="login-password" className="lr-label block">
                     Password
                   </label>
-                  <Link href="/forgot-password" className="text-xs font-semibold text-[#96b9e3] hover:underline">
+                  <Link
+                    href="/forgot-password"
+                    className="text-xs font-semibold text-[#96b9e3] hover:underline"
+                  >
                     Forgot password?
                   </Link>
                 </div>
@@ -203,16 +215,25 @@ export default function LoginPageClient({
                   </button>
                 </div>
               </div>
-              <button type="submit" disabled={isLoading} className="lr-btn lr-btn-primary h-11 w-full">
+              <button
+                type="submit"
+                disabled={isLoading}
+                className="lr-btn lr-btn-primary h-11 w-full"
+              >
                 {isLoading ? "Signing in..." : "Sign in"}
               </button>
             </form>
 
             <p className="mt-5 text-xs leading-relaxed text-[#8d9cb0]">
               By signing in you agree to the{" "}
-              <Link href="/terms" className="underline hover:text-white">Terms</Link> and{" "}
-              <Link href="/privacy" className="underline hover:text-white">Privacy Notice</Link>.
-              Forgot your password? Use the recovery link above.
+              <Link href="/terms" className="underline hover:text-white">
+                Terms
+              </Link>{" "}
+              and{" "}
+              <Link href="/privacy" className="underline hover:text-white">
+                Privacy Notice
+              </Link>
+              . Forgot your password? Use the recovery link above.
             </p>
 
             {!registrationOpen ? (
@@ -224,9 +245,17 @@ export default function LoginPageClient({
         </div>
         <footer className="border-t border-[#24364c] px-5 py-4 text-center text-xs text-[#7f91a8] sm:px-10">
           Lorsain · Republic of Terena ·{" "}
-          <Link href="/about" className="hover:text-white">About</Link> ·{" "}
-          <Link href="/privacy" className="hover:text-white">Privacy</Link> ·{" "}
-          <Link href="/terms" className="hover:text-white">Terms</Link>
+          <Link href="/about" className="hover:text-white">
+            About
+          </Link>{" "}
+          ·{" "}
+          <Link href="/privacy" className="hover:text-white">
+            Privacy
+          </Link>{" "}
+          ·{" "}
+          <Link href="/terms" className="hover:text-white">
+            Terms
+          </Link>
         </footer>
       </main>
     </div>

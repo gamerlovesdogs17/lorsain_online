@@ -65,35 +65,39 @@ export function ControlShell({
   }, []);
 
   return (
-    <>
-      <div className="min-h-screen bg-background">
-        <header className="sticky top-14 z-20 flex h-11 items-center gap-3 border-b border-card-border bg-card px-3 sm:px-4">
+    <div className="lr-page min-h-screen">
+      <header className="sticky top-[60px] z-30 border-t-2 border-[#c9a227] border-b border-[var(--card-border)] bg-[#0b111c]/95 text-[#eef2f8] backdrop-blur-xl">
+        <div className="mx-auto flex min-h-[58px] max-w-[1440px] items-center gap-3 px-4 sm:px-6">
           <button
             type="button"
-            className="rounded-md px-2 py-1 text-body-sm text-muted hover:bg-white/5 hover:text-foreground lg:hidden"
+            className="lr-btn lr-btn-ghost lr-btn-sm lg:hidden"
             aria-expanded={drawerOpen}
             aria-controls="control-drawer"
             onClick={() => setDrawerOpen((v) => !v)}
           >
             Menu
           </button>
-          <Link href="/control" className="text-body font-semibold text-foreground">
-            Control panel
-          </Link>
-          <span className="rounded border border-card-border px-1.5 py-0.5 text-body-sm text-muted">
-            {ROLE_LABEL[role]}
-          </span>
-          <span className="hidden text-body-sm text-muted sm:inline">{username}</span>
+          <div className="min-w-0">
+            <p className="lr-eyebrow hidden sm:block">Lorsain administration</p>
+            <Link
+              href="/control"
+              className="lr-serif block truncate text-[1.08rem] font-semibold leading-tight text-[#f1e4bd] hover:text-white"
+            >
+              Control room
+            </Link>
+          </div>
+          <span className="lr-pill lr-pill-gold shrink-0">{ROLE_LABEL[role]}</span>
+          <span className="hidden truncate text-xs text-[#aab7c9] md:inline">{username}</span>
           <div className="ml-auto flex items-center gap-2">
             {realRole === "admin" && (
-              <label className="flex items-center gap-1.5 text-body-sm text-muted">
+              <label className="hidden items-center gap-1.5 text-xs font-semibold text-[#aab7c9] sm:flex">
                 View as
                 <select
                   value={role}
                   onChange={(e) =>
                     switchView(e.target.value === "admin" ? null : (e.target.value as StaffRole))
                   }
-                  className="rounded-md border border-card-border bg-card px-2 py-1 text-body-sm text-foreground"
+                  className="rounded-md border border-[#2d4158] bg-[#121f31] px-2 py-1.5 text-xs font-medium text-[#eef2f8] outline-none focus:border-[#6f9bc9]"
                 >
                   {STAFF_ROLES.map((r) => (
                     <option key={r} value={r}>
@@ -103,65 +107,56 @@ export function ControlShell({
                 </select>
               </label>
             )}
-            <button
-              type="button"
-              onClick={() => setPaletteOpen(true)}
-              className="rounded-md border border-card-border px-2.5 py-1 text-body-sm text-muted hover:text-foreground"
-            >
-              Jump to tool <kbd className="ml-1 font-mono text-body-sm">Ctrl K</kbd>
+            <button type="button" onClick={() => setPaletteOpen(true)} className="lr-btn lr-btn-sm">
+              Jump to tool{" "}
+              <kbd className="ml-1 font-mono text-[0.68rem] text-[var(--muted)]">Ctrl K</kbd>
             </button>
           </div>
-        </header>
-        {previewing && (
-          <div
-            role="status"
-            className="flex items-center gap-3 border-b border-warning/40 bg-warning/10 px-3 py-2 text-body-sm text-foreground sm:px-4"
-          >
-            <span>
-              Viewing as {VIEW_AS_LABEL[role]}. Your own {VIEW_AS_LABEL[realRole].toLowerCase()}{" "}
-              access is unchanged.
-            </span>
-            <button
-              type="button"
-              onClick={() => switchView(null)}
-              className="rounded-md border border-card-border px-2.5 py-1 text-body-sm hover:bg-white/5"
-            >
-              Back to {VIEW_AS_LABEL[realRole].toLowerCase()}
-            </button>
-          </div>
-        )}
-        {role === "moderator" ? (
-          <ClockDriftBanner />
-        ) : (
-          <AdminAlertsStrip
-            onNavigate={(tab, sub) => {
-              const target = toolForLegacy("admin", tab, sub ?? null);
-              router.push(target ? toolPath(target) : "/control");
-            }}
-          />
-        )}
-        <ReadOnlyGuard active={!canWrite} />
-        <div className="lg:flex lg:items-start">
-          <aside
-            className="sticky top-[100px] hidden h-[calc(100vh-100px)] w-56 shrink-0 overflow-y-auto border-r border-card-border bg-card lg:block"
-            aria-label="Tools"
-          >
-            <ControlNav groups={groups} />
-          </aside>
-          {drawerOpen && (
-            <div
-              id="control-drawer"
-              className="fixed inset-x-0 top-[100px] bottom-0 z-30 overflow-y-auto border-b border-card-border bg-card lg:hidden"
-            >
-              <ControlNav groups={groups} onNavigate={() => setDrawerOpen(false)} />
-            </div>
-          )}
-          <main className="min-w-0 max-w-[110rem] flex-1 px-3 py-4 sm:px-6 sm:py-6">
-            {children}
-          </main>
         </div>
-        <ControlPalette groups={groups} open={paletteOpen} onClose={() => setPaletteOpen(false)} />
+      </header>
+      {previewing && (
+        <div
+          role="status"
+          className="flex flex-wrap items-center gap-3 border-b border-[#c9a227]/40 bg-[#c9a227]/10 px-4 py-2 text-sm text-[#eef2f8] sm:px-6"
+        >
+          <span>
+            Viewing as {VIEW_AS_LABEL[role]}. Your own {VIEW_AS_LABEL[realRole].toLowerCase()}{" "}
+            access is unchanged.
+          </span>
+          <button type="button" onClick={() => switchView(null)} className="lr-btn lr-btn-sm">
+            Back to {VIEW_AS_LABEL[realRole].toLowerCase()}
+          </button>
+        </div>
+      )}
+      {role === "moderator" ? (
+        <ClockDriftBanner />
+      ) : (
+        <AdminAlertsStrip
+          onNavigate={(tab, sub) => {
+            const target = toolForLegacy("admin", tab, sub ?? null);
+            router.push(target ? toolPath(target) : "/control");
+          }}
+        />
+      )}
+      <ReadOnlyGuard active={!canWrite} />
+      <div className="mx-auto flex max-w-[1440px] items-start">
+        <aside
+          className="sticky top-[118px] hidden h-[calc(100vh-118px)] w-60 shrink-0 overflow-y-auto border-r border-[var(--card-border)] bg-[var(--card-muted)]/80 lg:block"
+          aria-label="Tools"
+        >
+          <ControlNav groups={groups} />
+        </aside>
+        {drawerOpen && (
+          <div
+            id="control-drawer"
+            className="fixed inset-x-0 top-[118px] bottom-0 z-30 overflow-y-auto border-b border-[var(--card-border)] bg-[var(--card)] shadow-2xl lg:hidden"
+          >
+            <ControlNav groups={groups} onNavigate={() => setDrawerOpen(false)} />
+          </div>
+        )}
+        <main className="min-w-0 max-w-[110rem] flex-1 px-4 py-6 sm:px-8 sm:py-8">{children}</main>
       </div>
-    </>
+      <ControlPalette groups={groups} open={paletteOpen} onClose={() => setPaletteOpen(false)} />
+    </div>
   );
 }

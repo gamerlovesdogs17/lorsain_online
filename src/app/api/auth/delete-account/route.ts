@@ -13,20 +13,10 @@ import { isAuthMigrationFenced } from "@/lib/auth/sourceFence";
 import { stampSubjectDeleted } from "@/lib/financialTxLog/stampDeleted";
 import { cleanupCaucusParticipationForCharacters } from "@/lib/caucus/cleanupCaucusParticipationForCharacters";
 import { logCharacterDeleted } from "@/lib/db/collections/activityLog";
-import {
-  getAppleSignInConfig,
-  openAppleRefreshToken,
-  revokeAppleRefreshToken,
-} from "@/lib/auth/apple";
 import { heldBlocRowIds, releaseVacatedBlocSeats } from "@/lib/elections/vacatedBlocSeats";
 import { charactersCollection } from "@/lib/db/repositories/characters";
 import { electedOfficialsCollection } from "@/lib/db/repositories/electedOfficials";
 import type { Document } from "mongodb";
-import {
-  CENTRAL_WRITE_UNAVAILABLE_MESSAGE,
-  centralWriteFirst,
-  shadowMirrorWrite,
-} from "@/lib/auth/centralLogin";
 import { usersCollection } from "@/lib/db/repositories/users";
 import { stampActionHistoryDeleted } from "@/lib/db/repositories/actionHistory";
 import { characterAchievementsCollection } from "@/lib/db/repositories/characterAchievements";
@@ -75,11 +65,6 @@ export const DELETE = withNoStore(async () => {
         400,
         "Admin accounts cannot be self-deleted. Please contact another admin."
       );
-    }
-
-    // Central mode removes the central account before any local destructive work.
-    if (!(await centralWriteFirst({ op: "account-delete", ahdUserId: userId }))) {
-      return errorResponse(503, CENTRAL_WRITE_UNAVAILABLE_MESSAGE);
     }
 
     // Find the user's character
@@ -203,14 +188,8 @@ export const DELETE = withNoStore(async () => {
     // Login-account link history goes with the account it describes.
     await providerLinkHistoryCollection<Document>(db).deleteMany({ userId: objectId });
 
-    // App Store rule 5.1.1(v): deleting an account created or linked with
-    // Sign in with Apple must revoke the Apple grant. Best effort, so an
-    // Apple outage never blocks the deletion itself.
-    await revokeAppleGrantForDeletion(user.appleRefreshToken);
-
     // Delete the user
     await usersCollectionHandle.deleteOne({ _id: objectId });
-    shadowMirrorWrite({ op: "account-delete", ahdUserId: userId });
 
     await clearAuthCookie("user_delete_account");
 
@@ -222,16 +201,3 @@ export const DELETE = withNoStore(async () => {
     return handleRouteError(error);
   }
 });
-
-async function revokeAppleGrantForDeletion(sealed: string | undefined): Promise<void> {
-  const refreshToken = openAppleRefreshToken(sealed);
-  const config = getAppleSignInConfig();
-  if (!refreshToken || !config) return;
-  try {
-    if (!(await revokeAppleRefreshToken(config, refreshToken))) {
-      console.error("[delete-account] Apple token revocation was rejected");
-    }
-  } catch {
-    console.error("[delete-account] Apple token revocation is unavailable");
-  }
-}

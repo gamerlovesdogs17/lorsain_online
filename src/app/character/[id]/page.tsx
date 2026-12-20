@@ -601,7 +601,7 @@ export default async function CharacterPage({ params }: PageProps) {
   }
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-background pb-16">
+    <div className="lr-page overflow-x-hidden pb-16">
       <ProfileTabs
         adopted={doctrineAdopted}
         general={general}
@@ -707,7 +707,7 @@ export default async function CharacterPage({ params }: PageProps) {
               isOwnProfile={isOwnProfile}
             />
 
-            <section>
+            <section className="lr-card lr-card-pad">
               <SectionHeader>{t("finances.title")}</SectionHeader>
               <p className="-mt-2 mb-4 text-body-sm text-muted">{t("finances.subtitle")}</p>
               <FinancialStrip
@@ -765,7 +765,7 @@ export default async function CharacterPage({ params }: PageProps) {
               isOwnProfile={isOwnProfile}
             />
 
-            <section>
+            <section className="lr-card lr-card-pad">
               <SectionHeader>Public overview</SectionHeader>
               <p className="max-w-[65ch] text-body-lg leading-relaxed text-foreground/90">
                 {publicOverview}
@@ -842,7 +842,7 @@ export default async function CharacterPage({ params }: PageProps) {
             />
 
             {candidateElections.length > 0 && (
-              <section>
+              <section className="lr-card lr-card-pad">
                 <SectionHeader level="aside">Current elections</SectionHeader>
                 <ul className="divide-y divide-card-border/60">
                   {candidateElections.map(({ election, candidacy }) => (
@@ -906,7 +906,7 @@ export default async function CharacterPage({ params }: PageProps) {
               </div>
             )}
 
-            <section>
+            <section className="lr-card lr-card-pad">
               <SectionHeader level="aside">Related pages</SectionHeader>
               <ul className="divide-y divide-card-border/60">
                 {relatedLinks.map((link) => (

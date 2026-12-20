@@ -297,7 +297,7 @@ export const SIGNAL_META: Record<AltSignal, SignalMeta> = {
   payment_correlation: {
     label: "Shared payment account",
     tier: "definitive",
-    blurb: "Same Patreon (or Stripe) customer backs both accounts.",
+    blurb: "Same external payment account backs both accounts.",
   },
   email_alias_match: {
     label: "Same email (aliased)",
