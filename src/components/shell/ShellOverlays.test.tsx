@@ -1,26 +1,22 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
-vi.mock("@/components/AdSlot", () => ({ AdSlot: () => <i data-c="AdSlot" /> }));
-vi.mock("@/components/askDrawer/AskDrawer", () => ({ AskDrawer: () => <i data-c="AskDrawer" /> }));
+vi.mock("@/components/lorsain/LorsainNavbar", () => ({
+  LorsainNavbar: () => <i data-c="LorsainNavbar" />,
+}));
+vi.mock("@/components/lorsain/LorsainFooter", () => ({
+  LorsainFooter: () => <i data-c="LorsainFooter" />,
+}));
 vi.mock("@/components/AuthConnectivityGate", () => ({
   AuthConnectivityGate: () => <i data-c="AuthConnectivityGate" />,
 }));
-vi.mock("@/components/BugReportFab", () => ({ BugReportFab: () => <i data-c="BugReportFab" /> }));
 vi.mock("@/components/DeferredShellOverlays", () => ({
   DeferredNominationChoicePrompt: () => <i data-c="NominationChoicePrompt" />,
   DeferredSeasonRecapGate: () => <i data-c="SeasonRecapGate" />,
   DeferredSingleplayerGuide: () => <i data-c="SingleplayerGuide" />,
   DeferredStatAllocationGate: () => <i data-c="StatAllocationGate" />,
   DeferredTurnProgressToast: () => <i data-c="TurnProgressToast" />,
-  DeferredTutorialCoachMount: () => <i data-c="TutorialCoachMount" />,
   DeferredWealthTierRepickGate: () => <i data-c="WealthTierRepickGate" />,
-}));
-vi.mock("@/components/CharacterSwitchBanner", () => ({
-  CharacterSwitchBanner: () => <i data-c="CharacterSwitchBanner" />,
-}));
-vi.mock("@/components/LiveRefreshBanner", () => ({
-  LiveRefreshBanner: () => <i data-c="LiveRefreshBanner" />,
 }));
 vi.mock("@/components/MaintenancePartialBanner", () => ({
   MaintenancePartialBanner: () => <i data-c="MaintenancePartialBanner" />,
@@ -28,16 +24,8 @@ vi.mock("@/components/MaintenancePartialBanner", () => ({
 vi.mock("@/components/MassCrashAlertBanner", () => ({
   MassCrashAlertBanner: () => <i data-c="MassCrashAlertBanner" />,
 }));
-vi.mock("@/components/NavbarWrapper", () => ({
-  NavbarWrapper: () => <i data-c="NavbarWrapper" />,
-}));
 vi.mock("@/components/PollBannerNotice", () => ({
   PollBannerNotice: () => <i data-c="PollBannerNotice" />,
-}));
-vi.mock("@/components/SiteFooter", () => ({ SiteFooter: () => <i data-c="SiteFooter" /> }));
-vi.mock("@/components/StatusBar", () => ({ StatusBar: () => <i data-c="StatusBar" /> }));
-vi.mock("@/components/VpnGateBanner", () => ({
-  VpnGateBanner: () => <i data-c="VpnGateBanner" />,
 }));
 
 import { ShellOverlaysBottom, ShellOverlaysTop, type ShellFlags } from "./ShellOverlays";
@@ -66,36 +54,33 @@ function rendered(flags: ShellFlags): string[] {
   return [...html.matchAll(/data-c="([^"]+)"/g)].map((match) => match[1]);
 }
 
-const SIGNED_IN_ONLY = [
-  "BugReportFab",
-  "AskDrawer",
-  "VpnGateBanner",
+const CHARACTER_GATES = [
   "StatAllocationGate",
   "WealthTierRepickGate",
   "SeasonRecapGate",
   "NominationChoicePrompt",
-  "AdSlot",
-  "SiteFooter",
-  "StatusBar",
-  "TutorialCoachMount",
-  "LiveRefreshBanner",
 ];
 
 describe("shell overlays", () => {
-  it("the full shell renders every signed-in overlay", () => {
+  it("the full shell renders the shared navbar, footer and character gates", () => {
     const names = rendered(base);
-    for (const name of [...SIGNED_IN_ONLY, "NavbarWrapper"]) expect(names).toContain(name);
+    for (const name of [
+      "LorsainNavbar",
+      "LorsainFooter",
+      "PollBannerNotice",
+      "MaintenancePartialBanner",
+      "MassCrashAlertBanner",
+      "AuthConnectivityGate",
+      ...CHARACTER_GATES,
+    ]) {
+      expect(names).toContain(name);
+    }
   });
 
-  it("the light shell renders none of the signed-in overlays", () => {
-    const names = rendered({ ...base, light: true });
-    for (const name of SIGNED_IN_ONLY) expect(names).not.toContain(name);
-  });
-
-  it("the light shell keeps what an anonymous visitor can see", () => {
+  it("the light shell keeps the public navbar and notices without signed-in chrome", () => {
     const names = rendered({ ...base, light: true });
     for (const name of [
-      "NavbarWrapper",
+      "LorsainNavbar",
       "PollBannerNotice",
       "MaintenancePartialBanner",
       "MassCrashAlertBanner",
@@ -103,28 +88,26 @@ describe("shell overlays", () => {
     ]) {
       expect(names).toContain(name);
     }
+    for (const name of ["LorsainFooter", ...CHARACTER_GATES]) {
+      expect(names).not.toContain(name);
+    }
   });
 
-  it("the light shell drops the navbar on the sign-in page, which hides it", () => {
-    expect(rendered({ ...base, light: true, pathname: "/login" })).not.toContain("NavbarWrapper");
-    expect(rendered({ ...base, pathname: "/login" })).toContain("NavbarWrapper");
+  it("keeps the shared navbar on the light shell sign-in and registration pages", () => {
+    expect(rendered({ ...base, light: true, pathname: "/login" })).toContain("LorsainNavbar");
+    expect(rendered({ ...base, light: true, pathname: "/register" })).toContain("LorsainNavbar");
+    expect(rendered({ ...base, pathname: "/login" })).toContain("LorsainNavbar");
   });
 
-  it("singleplayer keeps its own overlays and skips the ask drawer", () => {
+  it("singleplayer keeps its own overlays and footer", () => {
     const names = rendered({ ...base, singleplayer: true });
     expect(names).toContain("TurnProgressToast");
     expect(names).toContain("SingleplayerGuide");
-    expect(names).not.toContain("AskDrawer");
+    expect(names).toContain("LorsainFooter");
   });
 
-  it("the wiki subdomain renders no chrome", () => {
+  it("the wiki subdomain renders no shared chrome", () => {
     const names = rendered({ ...base, isWikiSubdomain: true });
-    expect(names).toEqual([
-      "AuthConnectivityGate",
-      "StatAllocationGate",
-      "WealthTierRepickGate",
-      "SeasonRecapGate",
-      "NominationChoicePrompt",
-    ]);
+    expect(names).toEqual(["AuthConnectivityGate", ...CHARACTER_GATES]);
   });
 });

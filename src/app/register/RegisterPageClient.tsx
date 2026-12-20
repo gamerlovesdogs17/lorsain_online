@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { CDN_LOGO_URL, CDN_HERO_LINCOLN_URL } from "@/lib/images/staticCdnAssets";
 import { useState, useEffect, useRef } from "react";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -11,22 +10,16 @@ import {
   scheduleFingerprintCapture,
 } from "@/lib/utils/fingerprintCapture";
 import { getOrCreateDeviceKey } from "@/lib/utils/deviceKey";
-import { Button } from "@/components/ui";
 import { AccountSection } from "./components/AccountSection";
 import { TurnstileWidget } from "@/components/auth/TurnstileWidget";
 import { normalizeReferralCode } from "@/lib/auth/normalizeReferralCode";
 import { sendIntakeBeaconOnce } from "@/lib/analytics/intakeBeacon";
+import { LorsainFooter } from "@/components/lorsain/LorsainFooter";
 
 const TURNSTILE_ENABLED = Boolean(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY);
 
-/**
- * `heroImageUrl` is resolved server-side from the world's seed year (see
- * `page.tsx`) so a 1953 world does not greet new players with a US Civil War
- * monument. Undefined only when the DB read failed, in which case the
- * era-neutral Lincoln hero is the deliberate fallback.
- */
 export default function RegisterPageClient({
-  heroImageUrl,
+  heroImageUrl: _heroImageUrl,
 }: {
   heroImageUrl?: string;
   initialDiscordLinkRequired?: boolean | null;
@@ -38,27 +31,21 @@ export default function RegisterPageClient({
   const errorRef = useRef<HTMLDivElement>(null);
   const [deviceKey, setDeviceKey] = useState("");
   const [turnstileToken, setTurnstileToken] = useState("");
-
   const [testMode, setTestMode] = useState(false);
-  // Which signup routes this deployment can actually complete. Null until the
-  // server answers, so the buttons are never disabled on a slow network.
   const showAdminKey = searchParams.get("admin") === "1";
 
-  // Anonymous intake counts: how many reach the page, and how many begin.
   useEffect(() => {
     sendIntakeBeaconOnce("signup_viewed", "signup_viewed", { surface: "register" });
   }, []);
   const markSignupStarted = (method: "email") =>
     sendIntakeBeaconOnce("signup_started", "signup_started", { surface: "register", method });
 
-  // Scroll to error when it appears
   useEffect(() => {
     if (error && errorRef.current) {
       errorRef.current.scrollIntoView({ behavior: "smooth", block: "center" });
     }
   }, [error]);
 
-  // Form data (account fields only)
   const [formData, setFormData] = useState({
     email: "",
     username: "",
@@ -71,7 +58,6 @@ export default function RegisterPageClient({
     ageConfirmed: false,
   });
 
-  // Prefill referral from share links (?ref= / ?referral=)
   useEffect(() => {
     const fromQuery =
       normalizeReferralCode(searchParams.get("ref")) ??
@@ -80,8 +66,6 @@ export default function RegisterPageClient({
     setFormData((prev) => (prev.referralCode ? prev : { ...prev, referralCode: fromQuery }));
   }, [searchParams]);
 
-  // Check test mode on mount; fingerprint capture is deferred to idle because
-  // its canvas/WebGL/audio probes otherwise run during hydration of the form.
   useEffect(() => {
     scheduleFingerprintCapture();
     setDeviceKey(getOrCreateDeviceKey());
@@ -105,7 +89,6 @@ export default function RegisterPageClient({
     setIsLoading(true);
     setError("");
 
-    // Account validation
     if (!formData.email || !formData.username || !formData.password) {
       setError(t("errors.fillRequired"));
       setIsLoading(false);
@@ -143,7 +126,6 @@ export default function RegisterPageClient({
     }
 
     try {
-      // Step 1: Create account
       const captured = await getFingerprintForSubmission();
       const registerRes = await fetch("/api/auth/register", {
         method: "POST",
@@ -174,7 +156,6 @@ export default function RegisterPageClient({
         .then(({ rememberAccountCreated }) => rememberAccountCreated(registerData.userId))
         .catch(() => {});
 
-      // Step 2: Auto-login
       const loginRes = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -191,10 +172,6 @@ export default function RegisterPageClient({
         throw new Error(t("errors.accountCreatedLoginFailed"));
       }
 
-      // Launch character creation immediately after account setup. Use a full
-      // navigation so the AuthDataProvider remounts with the freshly set
-      // session cookie — soft navigation leaves it stuck in the logged-out
-      // state captured on the register page mount.
       window.location.assign("/create-character");
       return;
     } catch (err) {
@@ -204,189 +181,125 @@ export default function RegisterPageClient({
   };
 
   return (
-    <div className="lr-page">
-      <header className="border-b border-[var(--lr-divider)] bg-surface">
-        <div className="mx-auto flex h-16 max-w-[1100px] items-center justify-between gap-4 px-5 sm:px-8">
-          <Link href="/" className="flex items-center gap-2.5">
-            <Image
-              src="/brand/lorsain-mark.svg"
-              alt="Lorsain"
-              width={36}
-              height={36}
-              className="rounded-lg"
-              priority
-            />
-            <span className="text-xl font-semibold tracking-tight text-[var(--lr-ink)]">
-              Lorsain
-            </span>
-          </Link>
-          <Link href="/login" className="text-sm text-[var(--lr-muted)] hover:text-[var(--lr-ink)]">
-            Already have an account?{" "}
-            <span className="font-semibold text-[var(--lr-accent-ink)]">Sign in</span>
-          </Link>
-        </div>
-      </header>
-
-      <section className="border-b border-[var(--lr-divider)] bg-[var(--lr-surface-subtle)]">
-        <div className="mx-auto max-w-[1100px] px-5 py-10 sm:px-8 sm:py-14">
-          <p className="lr-kicker">Registration</p>
-          <h1 className="lr-title mt-1 max-w-3xl">Take your place in the Republic of Terena.</h1>
-          <p className="mt-4 max-w-2xl text-[0.98rem] leading-relaxed text-[var(--lr-muted)]">
-            Create a local account, then a short conversation will set up your politician, home
-            region and party. You can explore the Atlas and Chronicle before you register.
-          </p>
-        </div>
-      </section>
-
-      <main className="relative mx-auto max-w-[860px] px-5 py-8 sm:px-8 sm:py-12">
-        {testMode && (
-          <div
-            role="status"
-            className="relative mb-5 flex items-center gap-3 rounded-lg border border-secondary/30 bg-secondary/10 px-4 py-3 text-body text-secondary shadow-card"
-          >
-            <svg className="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M9.75 3.104v5.714a2.25 2.25 0 01-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 014.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15.3M14.25 3.104c.251.023.501.05.75.082M19.8 15.3l-1.57.393A9.065 9.065 0 0112 15a9.065 9.065 0 00-6.23.693L5 14.5"
-              />
-            </svg>
-            {t("testModeNotice")}
+    <div className="lr-page lr-auth-page">
+      <div className="lr-auth-wrap">
+        <div className="w-full max-w-[620px]">
+          <div className="mb-4 text-center">
+            <Link href="/" className="lr-auth-brand">
+              <Image src="/brand/lorsain-mark.svg" alt="" width={40} height={40} priority />
+              <span>Lorsain</span>
+            </Link>
+            <h1 className="lr-auth-title">Join Lorsain</h1>
+            <p className="lr-auth-sub">
+              Create your local account. Next you will choose your citizen, home province and party
+              in the Republic of Terena.
+            </p>
           </div>
-        )}
 
-        {error && (
-          <div
-            ref={errorRef}
-            role="alert"
-            className="relative mb-5 flex items-center gap-3 rounded-lg border border-error/30 bg-error/10 px-4 py-3 text-body text-error shadow-card"
-          >
-            <svg className="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z"
-              />
-            </svg>
-            {error}
-          </div>
-        )}
-
-        <form
-          onSubmit={handleSubmit}
-          onFocusCapture={(e) => {
-            if (e.target instanceof HTMLInputElement) markSignupStarted("email");
-          }}
-          className="relative space-y-5"
-        >
-          {/* Account Information */}
-          <AccountSection
-            formData={{
-              email: formData.email,
-              username: formData.username,
-              password: formData.password,
-              confirmPassword: formData.confirmPassword,
-              adminKey: formData.adminKey,
-              referralCode: formData.referralCode,
-              testSecret: formData.testSecret,
-            }}
-            testMode={testMode}
-            showAdminKey={showAdminKey}
-            onChange={(updates) => setFormData((prev) => ({ ...prev, ...updates }))}
-          />
-
-          {/* Submit area */}
-          <div className="relative overflow-hidden rounded-[var(--lr-radius)] border border-[var(--lr-divider)] bg-[var(--lr-surface)] p-5 sm:p-7">
-            <div className="mb-6 space-y-3 rounded-lg border border-[var(--lr-divider)] bg-[var(--lr-surface-subtle)] p-4">
-              <label className="flex cursor-pointer items-start gap-3">
-                <input
-                  type="checkbox"
-                  checked={formData.termsAccepted}
-                  onChange={(e) =>
-                    setFormData((prev) => ({ ...prev, termsAccepted: e.target.checked }))
-                  }
-                  className="mt-0.5 h-4 w-4 shrink-0 rounded border-[var(--lr-divider)] accent-[var(--lr-accent)]"
-                />
-                <span className="text-body-sm leading-relaxed text-[var(--lr-muted)]">
-                  {t.rich("termsCheckbox", {
-                    terms: (chunks) => (
-                      <Link
-                        href="/terms"
-                        target="_blank"
-                        className="text-[var(--lr-accent-ink)] hover:underline"
-                      >
-                        {chunks}
-                      </Link>
-                    ),
-                    privacy: (chunks) => (
-                      <Link
-                        href="/privacy"
-                        target="_blank"
-                        className="text-[var(--lr-accent-ink)] hover:underline"
-                      >
-                        {chunks}
-                      </Link>
-                    ),
-                  })}
-                </span>
-              </label>
-              <label className="flex cursor-pointer items-start gap-3">
-                <input
-                  type="checkbox"
-                  checked={formData.ageConfirmed}
-                  onChange={(e) =>
-                    setFormData((prev) => ({ ...prev, ageConfirmed: e.target.checked }))
-                  }
-                  className="mt-0.5 h-4 w-4 shrink-0 rounded border-[var(--lr-divider)] accent-[var(--lr-accent)]"
-                />
-                <span className="text-body-sm leading-relaxed text-[var(--lr-muted)]">
-                  {t("ageCheckbox")}
-                </span>
-              </label>
+          {testMode && (
+            <div role="status" className="lr-alert mb-4">
+              {t("testModeNotice")}
             </div>
-            {TURNSTILE_ENABLED && (
-              <div className="flex justify-center sm:justify-start">
-                <TurnstileWidget
-                  onVerify={setTurnstileToken}
-                  onExpire={() => setTurnstileToken("")}
-                />
+          )}
+
+          {error && (
+            <div ref={errorRef} role="alert" className="lr-alert lr-alert-error mb-4">
+              {error}
+            </div>
+          )}
+
+          <form
+            onSubmit={handleSubmit}
+            onFocusCapture={(e) => {
+              if (e.target instanceof HTMLInputElement) markSignupStarted("email");
+            }}
+            className="lr-auth-form space-y-4"
+          >
+            <AccountSection
+              formData={{
+                email: formData.email,
+                username: formData.username,
+                password: formData.password,
+                confirmPassword: formData.confirmPassword,
+                adminKey: formData.adminKey,
+                referralCode: formData.referralCode,
+                testSecret: formData.testSecret,
+              }}
+              testMode={testMode}
+              showAdminKey={showAdminKey}
+              onChange={(updates) => setFormData((prev) => ({ ...prev, ...updates }))}
+            />
+
+            <div className="lr-card lr-card-pad lr-auth-section">
+              <div className="lr-auth-check space-y-3">
+                <label className="flex cursor-pointer items-start gap-3">
+                  <input
+                    type="checkbox"
+                    checked={formData.termsAccepted}
+                    onChange={(e) =>
+                      setFormData((prev) => ({ ...prev, termsAccepted: e.target.checked }))
+                    }
+                    className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--lr-accent-ink)]"
+                  />
+                  <span className="text-sm leading-relaxed text-[#c3c9d1]">
+                    {t.rich("termsCheckbox", {
+                      terms: (chunks) => (
+                        <Link
+                          href="/terms"
+                          target="_blank"
+                          className="font-bold text-[#6ea8fe] hover:underline"
+                        >
+                          {chunks}
+                        </Link>
+                      ),
+                      privacy: (chunks) => (
+                        <Link
+                          href="/privacy"
+                          target="_blank"
+                          className="font-bold text-[#6ea8fe] hover:underline"
+                        >
+                          {chunks}
+                        </Link>
+                      ),
+                    })}
+                  </span>
+                </label>
+                <label className="flex cursor-pointer items-start gap-3">
+                  <input
+                    type="checkbox"
+                    checked={formData.ageConfirmed}
+                    onChange={(e) =>
+                      setFormData((prev) => ({ ...prev, ageConfirmed: e.target.checked }))
+                    }
+                    className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--lr-accent-ink)]"
+                  />
+                  <span className="text-sm leading-relaxed text-[#c3c9d1]">{t("ageCheckbox")}</span>
+                </label>
               </div>
-            )}
-            <div className="flex justify-end">
-              <Button
+              {TURNSTILE_ENABLED && (
+                <div className="mt-4 flex justify-center">
+                  <TurnstileWidget
+                    onVerify={setTurnstileToken}
+                    onExpire={() => setTurnstileToken("")}
+                  />
+                </div>
+              )}
+              <button
                 type="submit"
-                variant="primary"
-                isLoading={isLoading}
-                disabled={TURNSTILE_ENABLED && !turnstileToken}
-                size="lg"
-                className="w-full sm:w-auto sm:min-w-60"
+                disabled={isLoading || (TURNSTILE_ENABLED && !turnstileToken)}
+                className="lr-btn lr-btn-primary mt-4 h-11 w-full"
               >
                 {isLoading ? t("creatingAccount") : t("createAccount")}
-              </Button>
+              </button>
             </div>
-          </div>
-        </form>
-      </main>
+          </form>
 
-      {/* Footer */}
-      <footer className="border-t border-[var(--lr-divider)] bg-surface">
-        <div className="mx-auto flex max-w-[1100px] flex-col gap-3 px-5 py-5 text-xs text-[var(--lr-muted)] sm:flex-row sm:items-center sm:justify-between sm:px-8">
-          <p>Lorsain is a private, non-commercial political simulation.</p>
-          <div className="flex gap-4">
-            <Link href="/about" className="hover:text-[var(--lr-ink)]">
-              About
-            </Link>
-            <Link href="/privacy" className="hover:text-[var(--lr-ink)]">
-              Privacy
-            </Link>
-            <Link href="/terms" className="hover:text-[var(--lr-ink)]">
-              Terms
-            </Link>
-          </div>
+          <p className="lr-auth-foot">
+            Already have an account? <Link href="/login">Sign in</Link>
+          </p>
         </div>
-      </footer>
+      </div>
+      <LorsainFooter />
     </div>
   );
 }

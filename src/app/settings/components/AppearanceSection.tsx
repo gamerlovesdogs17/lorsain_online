@@ -1,20 +1,32 @@
 "use client";
 
-import { useState, useEffect, useRef, useCallback } from "react";
 import { useTranslations } from "next-intl";
 import { fetchJson } from "@/lib/observability/fetchJson";
-import { useTheme } from "@/contexts/ThemeContext";
+import { useTheme, type Theme } from "@/contexts/ThemeContext";
 import type { InterfaceMode } from "@/contexts/InterfaceContext";
 import {
   STATUS_BAR_LAYOUT_KEY,
   useDeviceStatusBarLayout,
   type StatusBarLayout,
 } from "@/components/statusbar/useStatusBarLayout";
-import { THEME_OPTIONS } from "@/lib/themes/themeOptions";
 import { LanguageSection } from "./LanguageSection";
 
-const VISIBLE = 4;
-const PAGES = Math.ceil(THEME_OPTIONS.length / VISIBLE);
+const THEME_CHOICES: Array<{
+  value: Theme;
+  swatches: [string, string, string];
+  roleKey: string;
+}> = [
+  {
+    value: "default",
+    swatches: ["#121a33", "#212529", "#1d58a5"],
+    roleKey: "appearance.themeDarkNote",
+  },
+  {
+    value: "light",
+    swatches: ["#15234d", "#ffffff", "#bdc8de"],
+    roleKey: "appearance.themeLightNote",
+  },
+];
 
 interface Props {
   interfaceMode: InterfaceMode;
@@ -29,28 +41,7 @@ export function AppearanceSection({
 }: Props) {
   const t = useTranslations("settings");
   const { theme, setTheme } = useTheme();
-  const [selectedPage, setPage] = useState<number | null>(null);
-  const themeIndex = THEME_OPTIONS.findIndex((option) => option.value === theme);
-  const page = selectedPage ?? Math.floor(Math.max(0, themeIndex) / VISIBLE);
   const statusBarLayout = useDeviceStatusBarLayout() ?? "standard";
-  const trackRef = useRef<HTMLDivElement>(null);
-  const viewportRef = useRef<HTMLDivElement>(null);
-
-  const updateTrack = useCallback(() => {
-    const viewport = viewportRef.current;
-    const track = trackRef.current;
-    if (!viewport || !track) return;
-    const gap = 10;
-    const slideW = (viewport.clientWidth - gap * (VISIBLE - 1)) / VISIBLE;
-    const offset = page * VISIBLE * (slideW + gap);
-    track.style.transform = `translateX(-${offset}px)`;
-  }, [page]);
-
-  useEffect(() => {
-    updateTrack();
-    window.addEventListener("resize", updateTrack);
-    return () => window.removeEventListener("resize", updateTrack);
-  }, [updateTrack]);
 
   const handleLayoutChange = (layout: StatusBarLayout) => {
     localStorage.setItem(STATUS_BAR_LAYOUT_KEY, layout);
@@ -65,179 +56,63 @@ export function AppearanceSection({
     }).catch(() => {});
   };
 
-  const selectedTheme = THEME_OPTIONS.find((t) => t.value === theme);
-
   return (
     <>
       <p className="text-body text-muted mb-5">{t("appearance.intro")}</p>
 
-      {/* ── Carousel ───────────────────────────────────────────────────── */}
-      <div className="rounded-xl border border-card-border bg-card-muted p-4 mb-2">
-        <div className="flex items-baseline justify-between mb-3">
+      <div className="rounded-xl border border-card-border bg-card-muted p-4 mb-5">
+        <div className="mb-3 flex items-baseline justify-between">
           <span className="text-body font-medium text-foreground">
             {t("appearance.themeLabel")}
           </span>
           <span className="text-body-sm text-muted">{t("appearance.themeMeta")}</span>
         </div>
-
-        <div className="relative">
-          {/* Prev */}
-          <button
-            type="button"
-            aria-label={t("appearance.prevThemes")}
-            disabled={page === 0}
-            onClick={() => setPage(Math.max(0, page - 1))}
-            className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-3 z-10 h-8 w-8 rounded-full border border-card-border bg-card flex items-center justify-center text-muted hover:border-primary/50 hover:text-foreground transition-all disabled:opacity-30 disabled:pointer-events-none"
-          >
-            <svg
-              viewBox="0 0 24 24"
-              className="h-4 w-4"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M15 18l-6-6 6-6" />
-            </svg>
-          </button>
-
-          {/* Track */}
-          <div ref={viewportRef} className="overflow-hidden">
-            <div
-              ref={trackRef}
-              className="flex gap-2.5 transition-transform duration-300 ease-[cubic-bezier(.4,0,.2,1)]"
-            >
-              {THEME_OPTIONS.map((opt) => {
-                const isActive = theme === opt.value;
-                const isLight = opt.value === "light" || opt.value === "pastel";
-                return (
-                  <button
-                    key={opt.value}
-                    type="button"
-                    aria-pressed={isActive}
-                    onClick={() => setTheme(opt.value)}
-                    style={{
-                      flex: `0 0 calc((100% - ${(VISIBLE - 1) * 10}px) / ${VISIBLE})`,
-                      background: opt.bg,
-                      borderColor: isActive ? opt.primary : opt.border,
-                    }}
-                    className={`relative rounded-lg border p-2.5 text-left transition-all hover:-translate-y-0.5 ${
-                      isActive
-                        ? "shadow-[0_0_0_2px_color-mix(in_srgb,var(--primary)_30%,transparent)] ring-0"
-                        : "hover:border-muted/50"
-                    }`}
-                  >
-                    {/* Header */}
-                    <div className="flex items-center justify-between mb-2">
-                      <span
-                        className="text-body-sm font-semibold leading-none tracking-tight"
-                        style={{
-                          color: opt.fg,
-                        }}
-                      >
-                        {t(`appearance.themes.${opt.value}`)}
-                      </span>
-                      {isActive && (
-                        <span
-                          className="flex h-3.5 w-3.5 items-center justify-center rounded-full text-body-sm font-bold text-white"
-                          style={{ background: opt.primary }}
-                        >
-                          ✓
-                        </span>
-                      )}
-                    </div>
-
-                    {/* Mini preview card */}
-                    <div
-                      className="flex items-center gap-1.5 rounded px-1.5 py-1 mb-1.5 border"
-                      style={{ background: opt.card, borderColor: opt.border }}
-                    >
-                      <span
-                        className="h-1.5 w-1.5 rounded-full shrink-0"
-                        style={{ background: opt.primary }}
-                      />
-                      <span
-                        className="h-0.5 flex-1 rounded-full opacity-40"
-                        style={{ background: opt.fg2 }}
-                      />
-                      <span
-                        className="text-body-sm font-bold font-mono tabular-nums"
-                        style={{ color: isLight ? opt.fg : opt.fg }}
-                      >
-                        58%
-                      </span>
-                    </div>
-
-                    {/* Swatches */}
-                    <div className="flex gap-0.5">
-                      {[opt.primary, opt.secondary, opt.success, opt.warning, opt.error].map(
-                        (color, i) => (
-                          <span
-                            key={i}
-                            className="flex-1 h-1 rounded-[1px]"
-                            style={{ background: color }}
-                          />
-                        )
-                      )}
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Next */}
-          <button
-            type="button"
-            aria-label={t("appearance.nextThemes")}
-            disabled={page === PAGES - 1}
-            onClick={() => setPage(Math.min(PAGES - 1, page + 1))}
-            className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-3 z-10 h-8 w-8 rounded-full border border-card-border bg-card flex items-center justify-center text-muted hover:border-primary/50 hover:text-foreground transition-all disabled:opacity-30 disabled:pointer-events-none"
-          >
-            <svg
-              viewBox="0 0 24 24"
-              className="h-4 w-4"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M9 18l6-6-6-6" />
-            </svg>
-          </button>
-        </div>
-
-        {/* Dots + status */}
-        <div className="flex items-center justify-between mt-3">
-          <span className="text-body-sm text-muted font-mono">
-            {t("appearance.selectedLabel")}{" "}
-            <span className="text-foreground">
-              {t(`appearance.themes.${selectedTheme?.value ?? "default"}`)}
-            </span>
-          </span>
-          <div className="flex gap-1.5">
-            {Array.from({ length: PAGES }, (_, i) => (
+        <div className="theme-choice-grid" role="group" aria-label={t("appearance.themeLabel")}>
+          {THEME_CHOICES.map((option) => {
+            const selected = (theme === "light") === (option.value === "light");
+            return (
               <button
-                key={i}
+                key={option.value}
                 type="button"
-                aria-label={t("appearance.pageAria", { number: i + 1 })}
-                onClick={() => setPage(i)}
-                className={`h-1.5 rounded-full transition-all ${
-                  i === page ? "w-4 bg-primary" : "w-1.5 bg-card-border hover:bg-muted"
-                }`}
-              />
-            ))}
-          </div>
+                className="theme-choice"
+                aria-pressed={selected}
+                onClick={() => setTheme(option.value)}
+              >
+                <span className="theme-choice-swatch" aria-hidden="true">
+                  {option.swatches.map((color) => (
+                    <span key={color} style={{ background: color, flex: 1 }} />
+                  ))}
+                </span>
+                <span>
+                  <span className="theme-choice-name">
+                    {t(`appearance.themes.${option.value}`)}
+                  </span>
+                  <span className="theme-choice-role">{t(option.roleKey)}</span>
+                </span>
+                {selected ? (
+                  <span
+                    aria-hidden="true"
+                    className="ml-auto flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground"
+                  >
+                    ✓
+                  </span>
+                ) : null}
+              </button>
+            );
+          })}
         </div>
+        <p className="mt-3 text-xs text-muted">
+          {t("appearance.selectedLabel")}{" "}
+          <span className="font-semibold text-foreground">
+            {t(`appearance.themes.${theme === "light" ? "light" : "default"}`)}
+          </span>
+        </p>
       </div>
 
       <LanguageSection />
 
-      {/* ── Interface ───────────────────────────────────────────────────── */}
       <div className="border-t border-card-border pt-6">
-        <div className="flex items-center gap-2 mb-3">
+        <div className="mb-3 flex items-center gap-2">
           <h3 className="text-body-lg font-medium">{t("appearance.interfaceTitle")}</h3>
         </div>
         <fieldset
@@ -272,7 +147,7 @@ export function AppearanceSection({
                 <span className="flex items-center justify-between gap-3 text-body font-semibold text-foreground">
                   {t(`appearance.${mode}Ui`)}
                   <span
-                    aria-hidden
+                    aria-hidden="true"
                     className={`flex h-4 w-4 items-center justify-center rounded-full border text-body-sm ${
                       selected
                         ? "border-primary bg-primary text-primary-foreground"
@@ -291,7 +166,6 @@ export function AppearanceSection({
         </fieldset>
       </div>
 
-      {/* ── Status Bar ──────────────────────────────────────────────────── */}
       <div className="border-t border-card-border pt-6">
         <h3 className="text-body-lg font-medium mb-1">{t("appearance.statusBar")}</h3>
         <p className="text-body-sm text-muted mb-4">{t("appearance.statusBarHint")}</p>

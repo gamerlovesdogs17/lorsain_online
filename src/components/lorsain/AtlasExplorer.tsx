@@ -91,17 +91,16 @@ function leadingParty(
 
 function populationColor(population: number, max: number): string {
   const ratio = Math.max(0, Math.min(1, population / max));
-  const shade = Math.round(88 - ratio * 42);
-  const light = Math.round(90 - ratio * 30);
-  return `hsl(${shade} 24% ${light}%)`;
+  const light = Math.round(66 - ratio * 34);
+  return `hsl(208 72% ${light}%)`;
 }
 
 function economyColor(index: number | undefined): string {
-  if (index == null) return "var(--lr-surface-muted, #eeece6)";
+  if (index == null) return "var(--lr-surface-muted, #2b3035)";
   const clamped = Math.max(88, Math.min(112, index));
   const ratio = (clamped - 88) / 24;
-  const light = Math.round(86 - ratio * 48);
-  return `hsl(148 26% ${light}%)`;
+  const light = Math.round(62 - ratio * 34);
+  return `hsl(165 46% ${light}%)`;
 }
 
 export function AtlasExplorer({
@@ -155,19 +154,19 @@ export function AtlasExplorer({
             ? overlay.constituencyPartySeats[row.id]
             : overlay.provincePartySeats[row.id];
         const leader = leadingParty(seats);
-        let color = "var(--lr-surface-muted, #eeece6)";
+        let color = "var(--lr-surface-muted, #2b3035)";
         if (activeOverlay === "political" && leader) {
           color = partyColor(overlay, leader.id);
         } else if (activeOverlay === "strength" && leader) {
           const strength = leader.total > 0 ? leader.seats / leader.total : 0;
-          color = `color-mix(in srgb, ${partyColor(overlay, leader.id)} ${Math.round(45 + strength * 55)}%, #f6f5f1)`;
+          color = `color-mix(in srgb, ${partyColor(overlay, leader.id)} ${Math.round(45 + strength * 55)}%, #13233d)`;
         } else if (activeOverlay === "population") {
           color = populationColor(row.population, maxPopulation);
         } else if (activeOverlay === "economy") {
           color =
             layer === "provinces"
               ? economyColor(overlay.provinceEconomy[row.id]?.conditions)
-              : "var(--lr-surface-subtle, #f2f0eb)";
+              : "var(--lr-surface-subtle, #232a36)";
         }
         const tooltip = [
           row.name,

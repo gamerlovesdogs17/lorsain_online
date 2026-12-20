@@ -1,75 +1,185 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import {
+  Bell,
+  ChevronDown,
+  Lock,
+  LogOut,
+  Menu,
+  Pencil,
+  Settings,
+  Shield,
+  User,
+  Vote,
+  X,
+} from "lucide-react";
 import { useOptionalAuthMe } from "@/contexts/AuthDataContext";
 
-type NavItem = { href: string; label: string; match: string[]; className?: string };
+type NavLeaf = { href: string; label: string; description?: string; match: string[] };
 
-const PUBLIC_LINKS: NavItem[] = [
-  { href: "/", label: "Home", match: ["/"] },
-  {
-    href: "/politics",
-    label: "Politics",
-    match: [
-      "/politics",
-      "/assembly",
-      "/government",
-      "/parties",
-      "/elections",
-      "/constitution",
-      "/congress",
-      "/approval",
-      "/country/ter/legislature",
-      "/country/ter/executive",
-      "/country/ter/parties",
-      "/country/ter/politicians",
-      "/country/ter/policy",
-      "/country/ter/referendums",
-    ],
-  },
-  {
-    href: "/economy",
-    label: "Economy",
-    match: [
-      "/economy",
-      "/banking",
-      "/budget",
-      "/corporations",
-      "/corporation",
-      "/centralbank",
-      "/commodity",
-      "/forex",
-      "/country/ter/economy",
-      "/country/ter/budget",
-      "/country/ter/central-bank",
-      "/country/ter/stockmarket",
-      "/country/ter/state-ownership",
-      "/country/ter/forex",
-      "/country/ter/metrics",
-    ],
-  },
-  { href: "/atlas", label: "Atlas", match: ["/atlas", "/country/ter/map", "/country/ter/region"] },
-  {
-    href: "/chronicle",
-    label: "The Chronicle",
-    match: ["/chronicle", "/news"],
-    className: "lr-serif !text-[0.98rem]",
-  },
-];
+type NavEntry =
+  | { kind: "link"; href: string; label: string; match: string[] }
+  | { kind: "group"; label: string; href: string; match: string[]; children: NavLeaf[] };
 
-const CHARACTER_MATCH = [
-  "/player",
-  "/profile",
-  "/character",
-  "/create-character",
-  "/portfolio",
-  "/actions",
-  "/campaign",
-  "/campaign-manager",
-  "/contests",
-];
+const HOME: NavEntry = { kind: "link", href: "/", label: "Home", match: ["/"] };
+
+const CHARACTER: NavEntry = {
+  kind: "link",
+  href: "/player",
+  label: "My character",
+  match: [
+    "/player",
+    "/profile",
+    "/character",
+    "/create-character",
+    "/portfolio",
+    "/actions",
+    "/campaign",
+    "/campaign-manager",
+    "/contests",
+  ],
+};
+
+const POLITICS: NavEntry = {
+  kind: "group",
+  label: "Politics",
+  href: "/politics",
+  match: [
+    "/politics",
+    "/assembly",
+    "/government",
+    "/parties",
+    "/elections",
+    "/constitution",
+    "/congress",
+    "/approval",
+    "/country/ter/legislature",
+    "/country/ter/executive",
+    "/country/ter/parties",
+    "/country/ter/politicians",
+    "/country/ter/policy",
+    "/country/ter/referendums",
+  ],
+  children: [
+    {
+      href: "/politics",
+      label: "Politics overview",
+      description: "Institutions, parties and public records",
+      match: ["/politics"],
+    },
+    {
+      href: "/assembly",
+      label: "National Assembly",
+      description: "420 seats, legislation and voting record",
+      match: ["/assembly"],
+    },
+    {
+      href: "/government",
+      label: "Government",
+      description: "President, cabinet and ministries",
+      match: ["/government"],
+    },
+    {
+      href: "/parties",
+      label: "Parties",
+      description: "Six membership parties and headquarters",
+      match: ["/parties"],
+    },
+    {
+      href: "/elections",
+      label: "Elections",
+      description: "Contests, candidates and results",
+      match: ["/elections", "/contests"],
+    },
+    {
+      href: "/constitution",
+      label: "Constitution",
+      description: "Operative text and amendment procedure",
+      match: ["/constitution"],
+    },
+  ],
+};
+
+const ECONOMY: NavEntry = {
+  kind: "group",
+  label: "Economy",
+  href: "/economy",
+  match: [
+    "/economy",
+    "/banking",
+    "/budget",
+    "/corporations",
+    "/corporation",
+    "/centralbank",
+    "/commodity",
+    "/forex",
+    "/country/ter/economy",
+    "/country/ter/budget",
+    "/country/ter/central-bank",
+    "/country/ter/stockmarket",
+    "/country/ter/state-ownership",
+    "/country/ter/forex",
+    "/country/ter/metrics",
+  ],
+  children: [
+    {
+      href: "/economy",
+      label: "Economy overview",
+      description: "Output, households and national market",
+      match: ["/economy"],
+    },
+    {
+      href: "/country/ter/economy",
+      label: "National accounts",
+      description: "GDP, labour and regional conditions",
+      match: ["/country/ter/economy", "/country/ter/metrics"],
+    },
+    {
+      href: "/country/ter/budget",
+      label: "Government finances",
+      description: "Revenue, spending and treasury position",
+      match: ["/country/ter/budget", "/budget"],
+    },
+    {
+      href: "/corporations",
+      label: "Businesses",
+      description: "Companies and state ownership",
+      match: ["/corporations", "/corporation"],
+    },
+    {
+      href: "/country/ter/stockmarket",
+      label: "Markets",
+      description: "Listings, exchange and commodities",
+      match: ["/country/ter/stockmarket", "/country/ter/forex"],
+    },
+    {
+      href: "/country/ter/central-bank",
+      label: "Banking",
+      description: "Central bank, rates and credit",
+      match: ["/country/ter/central-bank", "/banking", "/centralbank"],
+    },
+  ],
+};
+
+const ATLAS: NavEntry = {
+  kind: "link",
+  href: "/atlas",
+  label: "Atlas",
+  match: ["/atlas", "/country/ter/map", "/country/ter/region"],
+};
+
+const CHRONICLE: NavEntry = {
+  kind: "link",
+  href: "/chronicle",
+  label: "The Chronicle",
+  match: ["/chronicle", "/news"],
+};
+
+const NAV_ENTRIES: NavEntry[] = [HOME, POLITICS, ECONOMY, ATLAS, CHRONICLE];
 
 type GameClock = { currentTurn?: number; currentYear?: number; isActive?: boolean };
 
@@ -78,12 +188,18 @@ function matches(pathname: string, prefixes: string[]): boolean {
   return prefixes.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
 }
 
+function isActiveEntry(pathname: string, entry: NavEntry): boolean {
+  return matches(pathname, entry.match);
+}
+
 export function LorsainNavbar() {
   const pathname = usePathname() ?? "/";
   const auth = useOptionalAuthMe();
   const [open, setOpen] = useState(false);
+  const [openGroup, setOpenGroup] = useState<string | null>(null);
   const [signedOut, setSignedOut] = useState(false);
   const [clock, setClock] = useState<GameClock | null>(null);
+  const headerRef = useRef<HTMLElement>(null);
 
   const user = auth?.user ?? null;
   const navData = auth?.navData ?? null;
@@ -110,29 +226,34 @@ export function LorsainNavbar() {
 
   useEffect(() => {
     setOpen(false);
+    setOpenGroup(null);
   }, [pathname]);
-
-  const refetchAuth = auth?.refetch;
-  const previousPath = useRef(pathname);
-  useEffect(() => {
-    if (previousPath.current === pathname) return;
-    previousPath.current = pathname;
-    if (user && refetchAuth) refetchAuth();
-  }, [pathname, user, refetchAuth]);
-
-  useEffect(() => {
-    const onRefresh = () => {
-      if (user && refetchAuth) refetchAuth();
-    };
-    window.addEventListener("lorsain:nav-refresh", onRefresh);
-    return () => window.removeEventListener("lorsain:nav-refresh", onRefresh);
-  }, [user, refetchAuth]);
 
   // Client-side navigation after sign-in updates the shared auth context, so a
   // stale signedOut flag must not hide the account once a user is present.
   useEffect(() => {
     if (user) setSignedOut(false);
   }, [user]);
+
+  useEffect(() => {
+    if (!openGroup) return;
+    const onPointerDown = (event: MouseEvent | TouchEvent) => {
+      if (headerRef.current && !headerRef.current.contains(event.target as Node)) {
+        setOpenGroup(null);
+      }
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpenGroup(null);
+    };
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("touchstart", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("touchstart", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [openGroup]);
 
   async function signOut() {
     try {
@@ -147,72 +268,110 @@ export function LorsainNavbar() {
   const displayName = character?.name ?? user?.username ?? null;
   const actions = typeof navData?.actions === "number" ? navData.actions : null;
   const unread = navData?.unreadCount ?? 0;
-  const links: NavItem[] = user
-    ? [
-        PUBLIC_LINKS[0],
-        { href: "/player", label: "My character", match: CHARACTER_MATCH },
-        ...PUBLIC_LINKS.slice(1),
-      ]
-    : PUBLIC_LINKS;
-
-  const isActive = (item: NavItem) => matches(pathname, item.match);
+  const clockLabel = clock?.currentTurn ? (
+    <>
+      <span aria-hidden="true" className="lr-nav-clock-dot" data-paused={!clock.isActive} />
+      <span className="tabular-nums">
+        Turn {clock.currentTurn}
+        {clock.currentYear ? ` · ${clock.currentYear}` : ""}
+      </span>
+      <span>· {clock.isActive ? "In session" : "Paused"}</span>
+    </>
+  ) : null;
 
   return (
-    <header className="sticky top-0 z-50 border-b border-[var(--lr-divider)] bg-[var(--lr-surface)]/95 text-[var(--lr-ink)] backdrop-blur">
-      <div className="mx-auto flex h-[56px] max-w-[1400px] items-center gap-2 px-4 sm:px-6 lg:px-8">
-        <Link
-          href={user ? "/player" : "/"}
-          className="flex shrink-0 items-baseline gap-2"
-          aria-label="Lorsain home"
-        >
-          <span className="lr-serif text-[1.35rem] font-bold leading-none tracking-tight">
-            Lorsain
-          </span>
-          <span className="hidden text-[0.7rem] font-medium text-[var(--lr-muted)] 2xl:inline">
-            Republic of Terena
+    <header className="lr-navbar" ref={headerRef}>
+      <div className="lr-nav-shell">
+        <Link href={user ? "/player" : "/"} className="lr-nav-brand" aria-label="Lorsain home">
+          <Image src="/brand/lorsain-mark.svg" alt="" width={32} height={32} priority />
+          <span className="lr-nav-brand-copy">
+            <span className="lr-nav-brand-word">Lorsain</span>
+            <span className="lr-nav-brand-sub">Republic of Terena</span>
           </span>
         </Link>
 
-        <nav
-          className="ml-2 hidden min-w-0 flex-1 items-center overflow-x-auto whitespace-nowrap lg:flex"
-          aria-label="Primary"
-        >
-          {links.map((item) => (
+        <nav className="lr-nav-links" aria-label="Primary">
+          {user ? (
             <Link
-              key={item.href}
-              href={item.href}
-              className={`lr-nav-link ${item.className ?? ""}`}
-              data-active={isActive(item)}
-              aria-current={isActive(item) ? "page" : undefined}
+              href="/player"
+              className="lr-nav-link"
+              data-active={isActiveEntry(pathname, CHARACTER)}
+              aria-current={isActiveEntry(pathname, CHARACTER) ? "page" : undefined}
             >
-              {item.label}
+              My character
             </Link>
-          ))}
+          ) : null}
+          {NAV_ENTRIES.map((entry) => {
+            if (entry.kind === "link") {
+              const active = isActiveEntry(pathname, entry);
+              return (
+                <Link
+                  key={entry.href}
+                  href={entry.href}
+                  className="lr-nav-link"
+                  data-active={active}
+                  aria-current={active ? "page" : undefined}
+                >
+                  {entry.label}
+                </Link>
+              );
+            }
+            const active = isActiveEntry(pathname, entry);
+            const expanded = openGroup === entry.label;
+            return (
+              <div key={entry.label} className="lr-nav-dropdown">
+                <button
+                  type="button"
+                  className="lr-nav-link"
+                  data-active={active}
+                  aria-expanded={expanded}
+                  aria-haspopup="true"
+                  aria-controls={`lr-nav-menu-${entry.label.toLowerCase()}`}
+                  onClick={() => setOpenGroup(expanded ? null : entry.label)}
+                >
+                  {entry.label}
+                  <ChevronDown
+                    size={14}
+                    strokeWidth={2.4}
+                    className="lr-nav-caret"
+                    aria-hidden="true"
+                  />
+                </button>
+                {expanded ? (
+                  <div
+                    id={`lr-nav-menu-${entry.label.toLowerCase()}`}
+                    className="lr-nav-menu"
+                    role="menu"
+                  >
+                    {entry.children.map((child) => (
+                      <Link
+                        key={child.href}
+                        href={child.href}
+                        role="menuitem"
+                        aria-current={pathname === child.href ? "page" : undefined}
+                        onClick={() => setOpenGroup(null)}
+                      >
+                        {child.label}
+                        {child.description ? <small>{child.description}</small> : null}
+                      </Link>
+                    ))}
+                  </div>
+                ) : null}
+              </div>
+            );
+          })}
         </nav>
 
-        <div className="ml-auto flex items-center gap-1.5 sm:gap-2.5">
-          {clock?.currentTurn ? (
-            <span
-              className="hidden shrink-0 items-center gap-1.5 whitespace-nowrap text-[0.74rem] font-medium text-[var(--lr-muted)] xl:inline-flex"
-              title="Fictional world clock"
-            >
-              <span
-                aria-hidden="true"
-                className={`h-1.5 w-1.5 rounded-full ${
-                  clock.isActive ? "bg-[var(--lr-positive)]" : "bg-[var(--lr-warning)]"
-                }`}
-              />
-              <span className="tabular-nums">
-                Turn {clock.currentTurn}
-                {clock.currentYear ? ` · ${clock.currentYear}` : ""}
-              </span>
-              <span>· {clock.isActive ? "In session" : "Paused"}</span>
+        <div className="lr-nav-actions">
+          {clockLabel ? (
+            <span className="lr-nav-clock" title="Fictional world clock">
+              {clockLabel}
             </span>
           ) : null}
 
           {loading && hasSession && !user ? (
             <span
-              className="hidden h-6 w-24 rounded bg-[var(--lr-surface-muted)] sm:block"
+              className="hidden h-6 w-20 rounded-full bg-[var(--lr-surface-muted)] sm:block"
               aria-hidden="true"
             />
           ) : user ? (
@@ -220,141 +379,164 @@ export function LorsainNavbar() {
               {actions !== null ? (
                 <Link
                   href="/actions"
-                  className="hidden shrink-0 items-baseline gap-1 whitespace-nowrap text-[0.76rem] text-[var(--lr-muted)] hover:text-[var(--lr-ink)] md:inline-flex"
+                  className="lr-nav-pill lr-nav-pill-ghost hidden md:inline-flex"
                   title="Actions available"
                 >
-                  <span className="font-semibold tabular-nums text-[var(--lr-ink)]">{actions}</span>
-                  actions
+                  <Vote size={14} aria-hidden="true" />
+                  <span className="tabular-nums font-extrabold">{actions}</span>
+                  <span>actions</span>
                 </Link>
               ) : null}
               <Link
                 href="/notifications"
-                className="relative hidden shrink-0 whitespace-nowrap rounded px-1.5 py-1 text-[0.78rem] font-medium text-[var(--lr-muted)] hover:text-[var(--lr-ink)] md:inline-flex"
+                className="lr-nav-icon"
                 aria-label={unread > 0 ? `Notifications, ${unread} unread` : "Notifications"}
+                title="Notifications"
               >
-                Notifications
+                <Bell size={15} aria-hidden="true" />
                 {unread > 0 ? (
-                  <span className="ml-1 rounded-full bg-[var(--lr-accent)] px-1.5 text-[0.68rem] font-semibold tabular-nums text-white">
-                    {unread > 99 ? "99+" : unread}
-                  </span>
+                  <span className="lr-nav-badge">{unread > 99 ? "99+" : unread}</span>
                 ) : null}
               </Link>
               <Link
                 href="/settings"
-                className="hidden shrink-0 whitespace-nowrap rounded px-1.5 py-1 text-[0.78rem] font-medium text-[var(--lr-muted)] hover:text-[var(--lr-ink)] md:inline-flex"
+                className="lr-nav-icon lr-nav-icon-ghost hidden md:inline-flex"
+                aria-label="Settings"
+                title="Settings"
               >
-                Settings
+                <Settings size={15} aria-hidden="true" />
               </Link>
               {user.isAdmin ? (
                 <Link
                   href="/control"
-                  className="hidden shrink-0 whitespace-nowrap rounded px-1.5 py-1 text-[0.78rem] font-medium text-[var(--lr-muted)] hover:text-[var(--lr-ink)] md:inline-flex"
+                  className="lr-nav-icon lr-nav-icon-ghost hidden md:inline-flex"
+                  aria-label="Admin control panel"
+                  title="Admin"
                 >
-                  Admin
+                  <Shield size={15} aria-hidden="true" />
                 </Link>
               ) : null}
               <Link
                 href="/player"
-                className="hidden max-w-[120px] shrink-0 truncate text-[0.82rem] font-semibold text-[var(--lr-ink)] hover:text-[var(--lr-accent-ink)] sm:inline"
+                className="lr-nav-pill hidden sm:inline-flex"
+                title={displayName ?? "My character"}
               >
-                {displayName}
+                <User size={14} aria-hidden="true" />
+                <span className="max-w-[110px] truncate">{displayName}</span>
               </Link>
               <button
                 type="button"
                 onClick={signOut}
-                className="lr-btn lr-btn-sm lr-btn-ghost hidden shrink-0 whitespace-nowrap sm:inline-flex"
+                className="lr-nav-icon lr-nav-icon-ghost hidden sm:inline-flex"
+                aria-label="Sign out"
+                title="Sign out"
               >
-                Sign out
+                <LogOut size={15} aria-hidden="true" />
               </button>
             </>
           ) : signedOut ? null : (
             <>
-              <Link
-                href="/login"
-                className="px-2 py-1 text-[0.84rem] font-medium text-[var(--lr-ink)] hover:text-[var(--lr-accent-ink)]"
-              >
-                Sign in
+              <Link href="/login" className="lr-nav-pill" aria-label="Sign in">
+                <Lock size={13} aria-hidden="true" />
+                <span className="lr-nav-pill-label">Sign in</span>
               </Link>
-              <Link href="/register" className="lr-btn lr-btn-primary lr-btn-sm">
-                Register
+              <Link
+                href="/register"
+                className="lr-nav-pill lr-nav-pill-primary"
+                aria-label="Register"
+              >
+                <Pencil size={13} aria-hidden="true" />
+                <span className="lr-nav-pill-label">Register</span>
               </Link>
             </>
           )}
 
           <button
             type="button"
-            className="inline-flex h-9 w-9 items-center justify-center rounded border border-[var(--lr-divider)] text-[var(--lr-ink)] lg:hidden"
+            className="lr-nav-toggle"
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
+            aria-controls="lr-mobile-menu"
             onClick={() => setOpen((value) => !value)}
           >
-            <svg
-              viewBox="0 0 24 24"
-              className="h-5 w-5"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={1.8}
-            >
-              {open ? <path d="M6 18 18 6M6 6l12 12" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
-            </svg>
+            {open ? <X size={19} aria-hidden="true" /> : <Menu size={19} aria-hidden="true" />}
           </button>
         </div>
       </div>
 
       {open ? (
-        <div className="border-t border-[var(--lr-divider)] bg-[var(--lr-surface)] px-4 py-3 lg:hidden">
-          <nav className="grid grid-cols-2 gap-1" aria-label="Mobile">
-            {links.map((item) => (
+        <div id="lr-mobile-menu" className="lr-mobile-menu" data-open="true">
+          <div className="lr-mobile-menu-group">
+            <span className="lr-mobile-menu-heading">The Republic</span>
+            <Link href="/" aria-current={pathname === "/" ? "page" : undefined}>
+              Home
+            </Link>
+            {user ? (
               <Link
-                key={item.href}
-                href={item.href}
-                className={`rounded px-3 py-2.5 text-sm ${
-                  isActive(item)
-                    ? "bg-[var(--lr-accent-soft)] font-semibold text-[var(--lr-accent-ink)]"
-                    : "text-[var(--lr-ink)]"
-                } ${item.className ?? ""}`}
+                href="/player"
+                aria-current={isActiveEntry(pathname, CHARACTER) ? "page" : undefined}
               >
-                {item.label}
+                My character
               </Link>
-            ))}
-          </nav>
-          {user ? (
-            <div className="mt-3 space-y-2 border-t border-[var(--lr-divider)] pt-3 text-sm">
-              {clock?.currentTurn ? (
-                <p className="text-xs text-[var(--lr-muted)]">
-                  Turn {clock.currentTurn}
-                  {clock.currentYear ? ` · ${clock.currentYear}` : ""} ·{" "}
-                  {clock.isActive ? "In session" : "Paused"}
-                  {actions !== null ? ` · ${actions} actions` : ""}
-                </p>
-              ) : null}
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                <Link href="/player" className="font-semibold text-[var(--lr-accent-ink)]">
-                  {displayName ?? "My character"}
-                </Link>
-                <Link href="/notifications" className="text-[var(--lr-muted)]">
-                  Notifications{unread > 0 ? ` (${unread})` : ""}
-                </Link>
-                <Link href="/settings" className="text-[var(--lr-muted)]">
-                  Settings
-                </Link>
-                {user.isAdmin ? (
-                  <Link href="/control" className="text-[var(--lr-muted)]">
-                    Admin
+            ) : null}
+          </div>
+
+          {[POLITICS, ECONOMY].map((entry) =>
+            entry.kind === "group" ? (
+              <div key={entry.label} className="lr-mobile-menu-group">
+                <span className="lr-mobile-menu-heading">{entry.label}</span>
+                {entry.children.map((child) => (
+                  <Link
+                    key={child.href}
+                    href={child.href}
+                    aria-current={pathname === child.href ? "page" : undefined}
+                  >
+                    {child.label}
                   </Link>
-                ) : null}
-                <button type="button" onClick={signOut} className="text-[var(--lr-muted)]">
-                  Sign out
-                </button>
+                ))}
               </div>
+            ) : null
+          )}
+
+          <div className="lr-mobile-menu-group">
+            <Link href="/atlas" aria-current={isActiveEntry(pathname, ATLAS) ? "page" : undefined}>
+              Atlas
+            </Link>
+            <Link
+              href="/chronicle"
+              aria-current={isActiveEntry(pathname, CHRONICLE) ? "page" : undefined}
+            >
+              The Chronicle
+            </Link>
+          </div>
+
+          {user ? (
+            <div className="lr-mobile-menu-meta">
+              {clockLabel ? <span>{clockLabel}</span> : null}
+              {actions !== null ? <Link href="/actions">{actions} actions</Link> : null}
+              <Link href="/notifications">Notifications{unread > 0 ? ` (${unread})` : ""}</Link>
+              <Link href="/settings">
+                <Settings size={13} aria-hidden="true" /> Settings
+              </Link>
+              {user.isAdmin ? (
+                <Link href="/control">
+                  <Shield size={13} aria-hidden="true" /> Admin
+                </Link>
+              ) : null}
+              <Link href="/player">
+                <User size={13} aria-hidden="true" /> {displayName ?? "Account"}
+              </Link>
+              <button type="button" onClick={signOut}>
+                <LogOut size={13} aria-hidden="true" /> Sign out
+              </button>
             </div>
           ) : (
-            <div className="mt-3 flex items-center gap-4 border-t border-[var(--lr-divider)] pt-3 text-sm">
-              <Link href="/login" className="font-semibold text-[var(--lr-ink)]">
-                Sign in
+            <div className="lr-mobile-menu-meta">
+              <Link href="/login">
+                <Lock size={13} aria-hidden="true" /> Sign in
               </Link>
-              <Link href="/register" className="text-[var(--lr-accent-ink)]">
-                Register
+              <Link href="/register">
+                <Pencil size={13} aria-hidden="true" /> Register
               </Link>
             </div>
           )}

@@ -193,7 +193,7 @@ export function RegionMapPaths({
               d={pathD}
               fill={fill}
               fillOpacity={isHov ? 1.0 : hasData ? 1 : 0.6}
-              stroke={isHov ? "var(--lr-accent, #843d45)" : "var(--lr-surface, #ffffff)"}
+              stroke={isHov ? "var(--lr-accent-ink, #6ea8fe)" : "var(--lr-map-stroke, #121a33)"}
               strokeWidth={isHov ? 1.5 : 0.5}
               style={{
                 cursor: hasData ? "pointer" : "default",
@@ -238,8 +238,8 @@ export function RegionMapPaths({
               dominantBaseline="middle"
               fontSize={isSmall ? 7 : 10}
               fontWeight={700}
-              fill={isHov ? "var(--lr-accent-ink, #6b2e35)" : "var(--lr-ink, #252624)"}
-              stroke="var(--lr-surface, #ffffff)"
+              fill="var(--lr-map-label, #ffffff)"
+              stroke="var(--lr-map-label-halo, #0b1930)"
               strokeWidth={2.5}
               paintOrder="stroke"
               style={{ pointerEvents: "none", userSelect: "none" }}

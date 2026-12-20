@@ -272,7 +272,7 @@
       }
     },
     "appearance": {
-      "intro": "Wähle, wie die App aussieht. Die Startseite verwendet immer das Standarddesign.",
+      "intro": "Wähle, wie Lorsain aussieht. Dunkel ist die Standardansicht; Hell nutzt dasselbe Layout mit einer hellen Palette.",
       "themeLabel": "Design",
       "themeMeta": "Gilt sofort · synchronisiert über Geräte",
       "prevThemes": "Vorherige Designs",
@@ -280,7 +280,7 @@
       "pageAria": "Seite {number}",
       "selectedLabel": "Ausgewählt:",
       "themes": {
-        "default": "Standard",
+        "default": "Dunkel",
         "oled": "OLED",
         "cloakroom": "Cloakroom",
         "broadsheet": "Broadsheet",

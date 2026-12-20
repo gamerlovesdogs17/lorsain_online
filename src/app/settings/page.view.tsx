@@ -80,7 +80,7 @@ export function renderSettingsPageContentView(context: SettingsPageContentViewCo
             <header className="mb-6 md:mb-8">
               <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
                 <div>
-                  <p className="mb-2 text-body-sm font-medium text-primary">A House Divided</p>
+                  <p className="mb-2 text-body-sm font-medium text-primary">Lorsain</p>
                   <h1 className="text-display font-bold tracking-tight text-foreground md:text-display">
                     {t("page.title")}
                   </h1>

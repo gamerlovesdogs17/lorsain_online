@@ -316,7 +316,7 @@ export default async function NppProfilePage({ params }: PageProps) {
           <div className="h-1.5 w-full" style={{ backgroundColor: partyHex }} />
 
           <div className="flex flex-col gap-6 px-5 py-6 sm:flex-row sm:items-start sm:px-7 sm:py-7">
-            <div className="relative flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[var(--card-border)] bg-[var(--card-elevated)] font-serif text-4xl font-bold text-[var(--gold)]">
+            <div className="relative flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[var(--card-border)] bg-[var(--card-elevated)] font-sans text-4xl font-extrabold text-[var(--lr-ink-soft)]">
               {npp.avatarUrl ? (
                 <Image
                   src={npp.avatarUrl}

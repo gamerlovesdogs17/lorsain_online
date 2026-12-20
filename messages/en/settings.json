@@ -260,15 +260,17 @@
       }
     },
     "appearance": {
-      "intro": "Choose how the app looks. The landing page always uses the default theme.",
+      "intro": "Choose how Lorsain looks. Dark is the default; Light keeps the same layout with a bright palette.",
       "themeLabel": "Theme",
       "themeMeta": "Applies instantly · syncs across devices",
+      "themeDarkNote": "Dark navy and slate · default",
+      "themeLightNote": "Bright background · same layout",
       "prevThemes": "Previous themes",
       "nextThemes": "Next themes",
       "pageAria": "Page {number}",
       "selectedLabel": "Selected:",
       "themes": {
-        "default": "Default",
+        "default": "Dark",
         "oled": "OLED",
         "cloakroom": "Cloakroom",
         "broadsheet": "Broadsheet",

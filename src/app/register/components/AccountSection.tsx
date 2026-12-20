@@ -46,7 +46,7 @@ export function AccountSection({
     formData.confirmPassword.length > 0 && formData.password !== formData.confirmPassword;
 
   return (
-    <section className="lr-card lr-card-pad">
+    <section className="lr-card lr-card-pad lr-auth-section">
       <div className="border-b border-[var(--lr-divider)] pb-4">
         <p className="lr-eyebrow">Private account</p>
         <h2 className="mt-1.5 text-[1.35rem] font-semibold text-[var(--lr-ink)]">

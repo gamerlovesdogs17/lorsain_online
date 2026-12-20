@@ -4,7 +4,6 @@ import { MaintenancePartialBanner } from "@/components/MaintenancePartialBanner"
 import { MassCrashAlertBanner } from "@/components/MassCrashAlertBanner";
 import { LorsainNavbar } from "@/components/lorsain/LorsainNavbar";
 import { PollBannerNotice } from "@/components/PollBannerNotice";
-import { isChromeHiddenPath } from "@/lib/constants/layoutPaths";
 import type { CountryId } from "@/lib/constants/countries";
 
 export interface ShellFlags {
@@ -39,7 +38,10 @@ export function ShellOverlaysTop({
   ...flags
 }: ShellFlags & { full?: ShellFullParts | null }) {
   const { light, isWikiSubdomain } = flags;
-  const showNavbar = !isWikiSubdomain && !(light && isChromeHiddenPath(flags.pathname));
+  // The shared navy navigation is part of the public identity on every page,
+  // including the light shell (landing, sign-in and registration).
+  const showNavbar =
+    !isWikiSubdomain && flags.pathname !== "/maintenance" && flags.pathname !== "/banned";
   return (
     <>
       {showNavbar && <LorsainNavbar />}

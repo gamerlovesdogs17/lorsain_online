@@ -5,7 +5,7 @@ import { RegionMapPaths } from "@/components/RegionMapPaths";
 import type { ReferenceAtlas } from "@/lib/maps/rules/referenceAtlas";
 import { formatLorsainNumber } from "@/lib/currency/lorsainCurrency";
 
-const SCALE = ["#ebe7de", "#ddcfca", "#caa9aa", "#ab747a", "#843d45"];
+const SCALE = ["#12335c", "#1a4b82", "#2367aa", "#3f86cc", "#6fb3ee"];
 
 function populationTint(population: number, max: number): string {
   const ratio = max > 0 ? Math.max(0, Math.min(1, population / max)) : 0;

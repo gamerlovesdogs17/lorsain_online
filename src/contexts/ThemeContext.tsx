@@ -9,9 +9,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { usePathname } from "next/navigation";
 import { useLocalStorageValue } from "@/hooks/useLocalStorageValue";
-import { isLightweightLayoutPath } from "@/lib/constants/layoutPaths";
 import { logError } from "@/lib/utils/errorLog";
 import { useAuthMe } from "@/contexts/AuthDataContext";
 
@@ -46,15 +44,25 @@ const VALID_THEMES: Theme[] = [
   "command-1953",
 ];
 
-const EXCLUDED_PATHS = ["/", "/login", "/register", "/banned"];
-
 function isTheme(value: unknown): value is Theme {
   return typeof value === "string" && VALID_THEMES.some((theme) => theme === value);
 }
 
+/**
+ * Stage 2.3 offers two coherent interface themes: Dark (the PPUSA-inspired
+ * default, stored as "default") and Light. Legacy stored values from earlier
+ * releases fall back to Dark so an old profile cannot surface a half-styled
+ * palette. Kept exported so preference import/export remains compatible.
+ */
+function normalizeTheme(value: unknown): Theme | null {
+  if (value === "light") return "light";
+  if (isTheme(value)) return "default";
+  return null;
+}
+
 function applyTheme(theme: Theme) {
   if (typeof document === "undefined") return;
-  document.documentElement.setAttribute("data-theme", theme);
+  document.documentElement.setAttribute("data-theme", theme === "light" ? "light" : "default");
 }
 
 interface ThemeContextValue {
@@ -65,24 +73,20 @@ interface ThemeContextValue {
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const pathname = usePathname();
   const { user: authUser, loading: authLoading } = useAuthMe();
   const stored = useLocalStorageValue(STORAGE_KEY);
   const [accountTheme, setAccountTheme] = useState<Theme | null | undefined>(undefined);
   const [chosenTheme, setChosenTheme] = useState<Theme | null>(null);
-  const excludedPath = EXCLUDED_PATHS.includes(pathname ?? "");
-  const useStoredThemeOnly = excludedPath || isLightweightLayoutPath(pathname);
 
   // The account preference takes over once the shared auth bootstrap resolves.
-  if (stored !== undefined && !useStoredThemeOnly && !authLoading && accountTheme === undefined) {
-    const saved = authUser?.theme;
-    setAccountTheme(isTheme(saved) ? saved : null);
+  if (stored !== undefined && !authLoading && accountTheme === undefined) {
+    setAccountTheme(normalizeTheme(authUser?.theme));
     setChosenTheme(null);
   }
 
-  const storedTheme = isTheme(stored) ? stored : "light";
-  const theme = chosenTheme ?? (useStoredThemeOnly ? storedTheme : (accountTheme ?? storedTheme));
-  const initialized = stored !== undefined && (useStoredThemeOnly || accountTheme !== undefined);
+  const storedTheme = normalizeTheme(stored) ?? "default";
+  const theme = chosenTheme ?? accountTheme ?? storedTheme;
+  const initialized = stored !== undefined && accountTheme !== undefined;
 
   useEffect(() => {
     if (accountTheme) {
@@ -94,20 +98,21 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   }, [accountTheme]);
 
   useEffect(() => {
-    if (initialized) applyTheme(excludedPath ? "light" : theme);
-  }, [excludedPath, theme, initialized]);
+    if (initialized) applyTheme(theme);
+  }, [theme, initialized]);
 
   const setTheme = useCallback((next: Theme) => {
-    setChosenTheme(next);
+    const normalized = normalizeTheme(next) ?? "default";
+    setChosenTheme(normalized);
     if (typeof window !== "undefined") {
-      localStorage.setItem(STORAGE_KEY, next);
-      window.dispatchEvent(new StorageEvent("storage", { key: STORAGE_KEY, newValue: next }));
-      applyTheme(next);
+      localStorage.setItem(STORAGE_KEY, normalized);
+      window.dispatchEvent(new StorageEvent("storage", { key: STORAGE_KEY, newValue: normalized }));
+      applyTheme(normalized);
       // Persist to user model when logged in
       fetch("/api/settings/theme", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ theme: next }),
+        body: JSON.stringify({ theme: normalized }),
       }).catch((error) => {
         logError(error, {
           component: "ThemeContext",
@@ -126,7 +131,7 @@ export function useTheme() {
   const ctx = useContext(ThemeContext);
   if (!ctx) {
     return {
-      theme: "light" as Theme,
+      theme: "default" as Theme,
       setTheme: () => {},
     };
   }
