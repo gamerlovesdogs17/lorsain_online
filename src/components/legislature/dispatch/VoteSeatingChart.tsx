@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { hemicycleLayout, benchLayout, horseshoeLayout } from "@/lib/charts/seatingLayouts";
+import { hemicycleChartGeometry, benchLayout, horseshoeLayout } from "@/lib/charts/seatingLayouts";
 import type { SeatingStyle } from "@/lib/legislature/process";
 import { seatVoteColors, seatingThreshold, SEAT_VOTE_COLORS, type VoteCounts } from "./voteSeating";
 import { meetsBillPassRule, type BillPassRule } from "@/lib/congress/billPassRule";
@@ -52,11 +52,11 @@ export function VoteSeatingChart({
         chairY: undefined as number | undefined,
       };
     }
-    const l = hemicycleLayout(eligible);
+    const l = hemicycleChartGeometry(eligible);
     return {
       pts: l.pts,
       seatR: l.seatR,
-      vb: [-1.1, -1.12, 2.2, 1.24] as [number, number, number, number],
+      vb: l.vb,
       chairY: undefined as number | undefined,
     };
   }, [style, eligible]);

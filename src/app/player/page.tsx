@@ -14,6 +14,7 @@ import { nppsCollection } from "@/lib/db/repositories/npps";
 import { gameStateCollection } from "@/lib/db/repositories/gameState";
 import { electionsCollection } from "@/lib/db/repositories/elections";
 import { getNewsFeed } from "@/lib/news/queries/newsQueries";
+import { loadTerenaCareerOpportunities } from "@/lib/countries/ter/politics/career";
 import { fictionalMonthYear } from "@/lib/time/lorsainCalendar";
 import { getOfficeLabel } from "@/lib/utils/officeTitle";
 import {
@@ -96,6 +97,8 @@ export default async function PlayerDashboardPage() {
       .toArray()
       .catch(() => null),
   ]);
+
+  const careerOpportunities = await loadTerenaCareerOpportunities(db, character).catch(() => []);
 
   const nppIds = relationshipRows.map((row) => row.nppId);
   const npps = nppIds.length
@@ -276,6 +279,56 @@ export default async function PlayerDashboardPage() {
                 ))}
               </ul>
             </section>
+
+            {careerOpportunities.length > 0 ? (
+              <section className="lr-card lr-card-pad">
+                <div className="lr-row">
+                  <div>
+                    <h2 className="lr-section-title">Political career opportunities</h2>
+                    <p className="lr-meta mt-1">
+                      Paths open from your current party, faction, office and eligibility. Each step
+                      shows its cost, deadline and consequence.
+                    </p>
+                  </div>
+                  <Link href="/factions" className="lr-link text-xs font-semibold">
+                    Faction directory
+                  </Link>
+                </div>
+                <div className="mt-3 divide-y divide-[var(--lr-divider)]">
+                  {careerOpportunities.map((opportunity) => (
+                    <div
+                      key={opportunity.id}
+                      className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0 sm:flex-row sm:items-start sm:justify-between"
+                    >
+                      <div className="min-w-0">
+                        <p className="font-medium">
+                          {opportunity.title}
+                          {opportunity.status === "waiting" ? (
+                            <span className="ml-2 rounded-full border border-[var(--lr-card-border)] px-2 py-0.5 text-[11px] text-[var(--lr-muted)]">
+                              Waiting
+                            </span>
+                          ) : null}
+                        </p>
+                        <p className="mt-1 text-sm text-[var(--lr-muted)]">{opportunity.detail}</p>
+                        <p className="mt-1 text-xs text-[var(--lr-muted)]">
+                          Cost: {opportunity.cost}
+                          {opportunity.deadline ? ` · Deadline: ${opportunity.deadline}` : ""}
+                        </p>
+                        <p className="mt-1 text-xs text-[var(--lr-muted)]">
+                          Consequence: {opportunity.consequence}
+                        </p>
+                      </div>
+                      <Link
+                        href={opportunity.href}
+                        className="lr-btn lr-btn-sm shrink-0 self-start"
+                      >
+                        {opportunity.actionLabel}
+                      </Link>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            ) : null}
 
             <section className="lr-card lr-card-pad">
               <div className="lr-row">

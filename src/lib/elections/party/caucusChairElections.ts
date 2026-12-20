@@ -335,6 +335,7 @@ async function resolveCaucusChairElections(
         update: {
           $set: {
             chairId: winnerId,
+            chairNppId: null,
             lastElectedTurn: currentTurn,
             nextElectionTurn: currentTurn + NATIONAL_ELECTION_DURATION_TURNS,
             updatedAt: now,

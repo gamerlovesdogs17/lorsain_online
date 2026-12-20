@@ -41,6 +41,7 @@ import { getLegislativeProcess } from "@/lib/legislature/process";
 import { VetoMessageModal } from "@/app/country/[code]/region/[id]/office/tabs/legislation/VetoMessageModal";
 import { apiErrorText } from "@/lib/errors/catalog";
 import { ConfidenceBillControl } from "./components/ConfidenceBillControl";
+import { TerenaRecommendationsPanel } from "@/components/politics/TerenaRecommendationsPanel";
 
 // ── Main page ─────────────────────────────────────────────────────────────────
 
@@ -587,6 +588,10 @@ function BillDetailContent({ initialBill }: { initialBill: BillDetail | null }) 
                 />
               </div>
             )}
+
+            {resolvedCountryId === "TER" && id ? (
+              <TerenaRecommendationsPanel billId={bill.id || id} />
+            ) : null}
 
             {/* Discussions */}
             {id && (

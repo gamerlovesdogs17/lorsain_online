@@ -1,0 +1,270 @@
+{
+  "content_version": "0.3.1-predev",
+  "source": "Terena canonical 16-issue positions from the archived Lorsain content pack",
+  "parties": {
+    "PARTY_LAB": {
+      "ISS_LABOR": 0.72,
+      "ISS_WELFARE": 0.68,
+      "ISS_OWNERSHIP": 0.45,
+      "ISS_TRADE": 0.1,
+      "ISS_HOUSING": 0.55,
+      "ISS_CLIMATE": 0.48,
+      "ISS_LIBERTY": 0.25,
+      "ISS_IMMIGRATION": 0.2,
+      "ISS_POLICING": -0.15,
+      "ISS_DECENT": 0.1,
+      "ISS_EXEC": -0.2,
+      "ISS_REFORM": 0.35,
+      "ISS_CONCORD": 0.4,
+      "ISS_VASKARA": -0.1,
+      "ISS_DEFENSE": -0.05,
+      "ISS_COURTS": 0.15
+    },
+    "PARTY_NU": {
+      "ISS_LABOR": -0.45,
+      "ISS_WELFARE": -0.35,
+      "ISS_OWNERSHIP": -0.55,
+      "ISS_TRADE": 0.35,
+      "ISS_HOUSING": -0.1,
+      "ISS_CLIMATE": -0.25,
+      "ISS_LIBERTY": -0.15,
+      "ISS_IMMIGRATION": -0.45,
+      "ISS_POLICING": 0.55,
+      "ISS_DECENT": -0.15,
+      "ISS_EXEC": 0.25,
+      "ISS_REFORM": -0.1,
+      "ISS_CONCORD": 0.15,
+      "ISS_VASKARA": 0.35,
+      "ISS_DEFENSE": 0.5,
+      "ISS_COURTS": -0.05
+    },
+    "PARTY_CR": {
+      "ISS_LABOR": 0.05,
+      "ISS_WELFARE": 0.1,
+      "ISS_OWNERSHIP": -0.2,
+      "ISS_TRADE": 0.45,
+      "ISS_HOUSING": 0.65,
+      "ISS_CLIMATE": 0.35,
+      "ISS_LIBERTY": 0.55,
+      "ISS_IMMIGRATION": 0.25,
+      "ISS_POLICING": -0.05,
+      "ISS_DECENT": 0.2,
+      "ISS_EXEC": -0.35,
+      "ISS_REFORM": 0.75,
+      "ISS_CONCORD": 0.55,
+      "ISS_VASKARA": -0.05,
+      "ISS_DEFENSE": 0.05,
+      "ISS_COURTS": 0.4
+    },
+    "PARTY_GRN": {
+      "ISS_LABOR": 0.4,
+      "ISS_WELFARE": 0.5,
+      "ISS_OWNERSHIP": 0.35,
+      "ISS_TRADE": -0.1,
+      "ISS_HOUSING": 0.45,
+      "ISS_CLIMATE": 0.9,
+      "ISS_LIBERTY": 0.45,
+      "ISS_IMMIGRATION": 0.4,
+      "ISS_POLICING": -0.25,
+      "ISS_DECENT": 0.35,
+      "ISS_EXEC": -0.3,
+      "ISS_REFORM": 0.5,
+      "ISS_CONCORD": 0.6,
+      "ISS_VASKARA": -0.2,
+      "ISS_DEFENSE": -0.35,
+      "ISS_COURTS": 0.25
+    },
+    "PARTY_RL": {
+      "ISS_LABOR": 0.15,
+      "ISS_WELFARE": 0.2,
+      "ISS_OWNERSHIP": 0.05,
+      "ISS_TRADE": -0.25,
+      "ISS_HOUSING": 0.3,
+      "ISS_CLIMATE": 0.15,
+      "ISS_LIBERTY": 0.1,
+      "ISS_IMMIGRATION": -0.15,
+      "ISS_POLICING": 0.1,
+      "ISS_DECENT": 0.85,
+      "ISS_EXEC": -0.4,
+      "ISS_REFORM": 0.3,
+      "ISS_CONCORD": 0.05,
+      "ISS_VASKARA": 0.1,
+      "ISS_DEFENSE": 0.1,
+      "ISS_COURTS": 0.1
+    },
+    "PARTY_PM": {
+      "ISS_LABOR": -0.2,
+      "ISS_WELFARE": -0.25,
+      "ISS_OWNERSHIP": -0.3,
+      "ISS_TRADE": -0.35,
+      "ISS_HOUSING": 0.05,
+      "ISS_CLIMATE": -0.4,
+      "ISS_LIBERTY": -0.35,
+      "ISS_IMMIGRATION": -0.75,
+      "ISS_POLICING": 0.7,
+      "ISS_DECENT": -0.05,
+      "ISS_EXEC": 0.55,
+      "ISS_REFORM": -0.2,
+      "ISS_CONCORD": -0.55,
+      "ISS_VASKARA": 0.65,
+      "ISS_DEFENSE": 0.7,
+      "ISS_COURTS": -0.25
+    }
+  },
+  "factions": {
+    "FAC_LAB_SD": {
+      "base": "PARTY_LAB",
+      "overrides": {}
+    },
+    "FAC_LAB_LEFT": {
+      "base": "PARTY_LAB",
+      "overrides": {
+        "ISS_LABOR": 0.2,
+        "ISS_WELFARE": 0.2,
+        "ISS_OWNERSHIP": 0.45,
+        "ISS_HOUSING": 0.05,
+        "ISS_CONCORD": -0.15,
+        "ISS_DEFENSE": -0.2
+      }
+    },
+    "FAC_LAB_WORK": {
+      "base": "PARTY_LAB",
+      "overrides": {
+        "ISS_LABOR": 0.16,
+        "ISS_WELFARE": 0.04,
+        "ISS_OWNERSHIP": -0.1,
+        "ISS_CLIMATE": -0.1,
+        "ISS_LIBERTY": -0.15,
+        "ISS_IMMIGRATION": -0.3,
+        "ISS_POLICING": 0.35
+      }
+    },
+    "FAC_LAB_REFORM": {
+      "base": "PARTY_LAB",
+      "overrides": {
+        "ISS_LABOR": -0.25,
+        "ISS_WELFARE": -0.1,
+        "ISS_OWNERSHIP": -0.3,
+        "ISS_TRADE": -0.3,
+        "ISS_HOUSING": 0.3,
+        "ISS_CLIMATE": 0.1,
+        "ISS_REFORM": 0.3,
+        "ISS_CONCORD": 0.35
+      }
+    },
+    "FAC_NU_ONE": {
+      "base": "PARTY_NU",
+      "overrides": {}
+    },
+    "FAC_NU_MARKET": {
+      "base": "PARTY_NU",
+      "overrides": {
+        "ISS_WELFARE": -0.25,
+        "ISS_OWNERSHIP": -0.2,
+        "ISS_TRADE": -0.35,
+        "ISS_CLIMATE": -0.1,
+        "ISS_IMMIGRATION": 0.15,
+        "ISS_POLICING": -0.1
+      }
+    },
+    "FAC_NU_NAT": {
+      "base": "PARTY_NU",
+      "overrides": {
+        "ISS_LIBERTY": -0.15,
+        "ISS_IMMIGRATION": -0.2,
+        "ISS_POLICING": 0.2,
+        "ISS_CONCORD": -0.25,
+        "ISS_VASKARA": 0.15,
+        "ISS_DEFENSE": 0.15
+      }
+    },
+    "FAC_CR_LIB": {
+      "base": "PARTY_CR",
+      "overrides": {
+        "ISS_LIBERTY": 0.1,
+        "ISS_EXEC": -0.05,
+        "ISS_REFORM": 0.1,
+        "ISS_CONCORD": 0.15,
+        "ISS_COURTS": 0.1
+      }
+    },
+    "FAC_CR_MOD": {
+      "base": "PARTY_CR",
+      "overrides": {
+        "ISS_WELFARE": -0.15,
+        "ISS_OWNERSHIP": -0.15,
+        "ISS_TRADE": 0.15,
+        "ISS_HOUSING": -0.1,
+        "ISS_LIBERTY": -0.2,
+        "ISS_IMMIGRATION": -0.15,
+        "ISS_EXEC": 0.2,
+        "ISS_REFORM": -0.25,
+        "ISS_CONCORD": -0.1,
+        "ISS_COURTS": -0.1
+      }
+    },
+    "FAC_GRN_MAIN": {
+      "base": "PARTY_GRN",
+      "overrides": {}
+    },
+    "FAC_GRN_ECO": {
+      "base": "PARTY_GRN",
+      "overrides": {
+        "ISS_LABOR": 0.05,
+        "ISS_WELFARE": 0.25,
+        "ISS_OWNERSHIP": 0.4,
+        "ISS_TRADE": 0.25,
+        "ISS_HOUSING": 0.1,
+        "ISS_CLIMATE": 0.05,
+        "ISS_LIBERTY": -0.05,
+        "ISS_CONCORD": -0.2
+      }
+    },
+    "FAC_RL_AUTO": {
+      "base": "PARTY_RL",
+      "overrides": {
+        "ISS_HOUSING": 0.05,
+        "ISS_DECENT": 0.1,
+        "ISS_EXEC": -0.1,
+        "ISS_REFORM": 0.1,
+        "ISS_CONCORD": -0.05
+      }
+    },
+    "FAC_RL_COOP": {
+      "base": "PARTY_RL",
+      "overrides": {
+        "ISS_LABOR": 0.1,
+        "ISS_WELFARE": 0.15,
+        "ISS_OWNERSHIP": 0.15,
+        "ISS_TRADE": 0.5,
+        "ISS_HOUSING": 0.05,
+        "ISS_CLIMATE": 0.15,
+        "ISS_DECENT": -0.05
+      }
+    },
+    "FAC_PM_NAT": {
+      "base": "PARTY_PM",
+      "overrides": {
+        "ISS_LIBERTY": -0.1,
+        "ISS_IMMIGRATION": -0.1,
+        "ISS_POLICING": 0.1,
+        "ISS_EXEC": 0.1,
+        "ISS_REFORM": -0.05,
+        "ISS_CONCORD": -0.1
+      }
+    },
+    "FAC_PM_ECON": {
+      "base": "PARTY_PM",
+      "overrides": {
+        "ISS_LABOR": 0.25,
+        "ISS_WELFARE": 0.15,
+        "ISS_OWNERSHIP": 0.4,
+        "ISS_TRADE": 0.8,
+        "ISS_CLIMATE": -0.05,
+        "ISS_IMMIGRATION": 0.35,
+        "ISS_CONCORD": 0.1,
+        "ISS_DEFENSE": 0.1
+      }
+    }
+  }
+}

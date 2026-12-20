@@ -17,6 +17,7 @@ import { buildPartyCaucusHealthSnapshot } from "@/lib/caucus/caucusHealth";
 import { cleanupCaucusParticipationForCharacters } from "@/lib/caucus/cleanupCaucusParticipationForCharacters";
 import type { Caucus } from "@/lib/db/types/caucus";
 import { charactersCollection } from "@/lib/db/repositories/characters";
+import { nppsCollection } from "@/lib/db/repositories/npps";
 import { caucusesCollection } from "@/lib/db/repositories/caucuses";
 import { caucusMembershipsCollection } from "@/lib/db/repositories/caucusMemberships";
 
@@ -70,6 +71,16 @@ export async function GET(
     const chairNameById = new Map(
       chairs.map((character) => [character._id.toString(), character.name])
     );
+    const nppChairIds = caucuses
+      .map((caucus) => caucus.chairNppId)
+      .filter((value): value is NonNullable<typeof value> => !!value);
+    const nppChairs =
+      nppChairIds.length > 0
+        ? await nppsCollection(db)
+            .find({ _id: { $in: nppChairIds } }, { projection: { _id: 1, name: 1 } })
+            .toArray()
+        : [];
+    const nppChairNameById = new Map(nppChairs.map((npp) => [npp._id.toString(), npp.name]));
 
     const countsByCaucusId = await countCaucusMembersByIds(
       db,
@@ -89,7 +100,18 @@ export async function GET(
         ideology: c.ideology ?? null,
         discordInviteUrl: c.discordInviteUrl ?? null,
         chairId: c.chairId?.toString() ?? null,
-        chairName: c.chairId ? (chairNameById.get(c.chairId.toString()) ?? "Unknown") : null,
+        chairNppId: c.chairNppId?.toString() ?? null,
+        chairName: c.chairId
+          ? (chairNameById.get(c.chairId.toString()) ?? "Unknown")
+          : c.chairNppId
+            ? (nppChairNameById.get(c.chairNppId.toString()) ?? null)
+            : null,
+        canonicalId: c.canonicalId ?? null,
+        canonicalShare: c.canonicalShare ?? null,
+        organizationInfluence: c.organizationInfluence ?? 0,
+        issuePositions: c.issuePositions ?? {},
+        platformUpdatedAt: c.platformUpdatedAt?.toISOString() ?? null,
+        platformRevision: c.platformRevision ?? 0,
         viceChairId: c.viceChairId?.toString() ?? null,
         viceChairName: c.viceChairId
           ? (chairNameById.get(c.viceChairId.toString()) ?? "Unknown")

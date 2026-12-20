@@ -7,6 +7,8 @@ import type { PublicCaucusOverview } from "@/lib/caucus/publicOverview";
 import { partyUrl } from "@/lib/urls";
 import { formatPercent } from "@/lib/ui/numbers";
 import { NppAbbr } from "@/components/elections/NppAbbr";
+import { PlatformEditor } from "@/components/politics/PlatformEditor";
+import { CANON_ISSUES } from "@/lib/countries/ter/politics/rules";
 
 export function PublicCaucusesTab({
   countryCode,
@@ -149,6 +151,18 @@ export function PublicCaucusesTab({
               </ul>
             )}
           </div>
+          {Object.keys(selected.issuePositions ?? {}).length > 0 ? (
+            <div className="mt-5">
+              <PlatformEditor
+                issues={CANON_ISSUES}
+                positions={selected.issuePositions}
+                canEdit={false}
+                endpoint=""
+                heading="16-issue platform"
+                subheading="Published faction positions."
+              />
+            </div>
+          ) : null}
           <h3 className="mb-2 mt-5 font-semibold">Policy positions</h3>
           {selected.positions.length ? (
             <dl className="divide-y divide-card-border">

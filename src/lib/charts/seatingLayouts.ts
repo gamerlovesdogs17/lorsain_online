@@ -68,6 +68,74 @@ export function hemicycleLayout(
   return { pts, seatR: Math.max(0.018, (1 - innerFactor) / (rows * 2.15)) };
 }
 
+/** Shared hemicycle geometry and viewBox used by both vote and Assembly charts. */
+export function hemicycleChartGeometry(total: number): {
+  pts: SeatPoint[];
+  seatR: number;
+  vb: [number, number, number, number];
+} {
+  const layout = hemicycleLayout(total);
+  return { pts: layout.pts, seatR: layout.seatR, vb: [-1.1, -1.12, 2.2, 1.24] };
+}
+
+export interface HemicycleSeatGroup {
+  id: string;
+  seats: number;
+}
+
+export interface HemicycleSeatAssignment {
+  /** Left-to-right party id per seat; vacancies sit at the right edge. */
+  assignments: string[];
+  received: Record<string, number>;
+  vacant: number;
+}
+
+/**
+ * Assign contiguous groups to left-to-right hemicycle seats. Groups keep the
+ * caller's order (ideological spectrum), each gets its own seat block, and
+ * vacancies fill the remaining right-most seats. If the supplied seats exceed
+ * the chamber size, the blocks are reduced proportionally with largest
+ * remainders so the total never overflows.
+ */
+export function assignHemicycleSeats(
+  totalSeats: number,
+  groups: HemicycleSeatGroup[]
+): HemicycleSeatAssignment {
+  const total = Math.max(0, Math.floor(totalSeats));
+  const requested = groups.map((group) => ({
+    id: group.id,
+    seats: Math.max(0, Math.floor(group.seats)),
+  }));
+  const sum = requested.reduce((acc, group) => acc + group.seats, 0);
+  let counts = requested.map((group) => group.seats);
+  if (sum > total && total > 0 && sum > 0) {
+    const exact = requested.map((group) => (group.seats / sum) * total);
+    counts = exact.map((value) => Math.floor(value));
+    let assigned = counts.reduce((acc, value) => acc + value, 0);
+    const remainders = exact
+      .map((value, index) => ({ index, remainder: value - Math.floor(value) }))
+      .sort((a, b) => b.remainder - a.remainder || a.index - b.index);
+    let cursor = 0;
+    while (assigned < total && cursor < remainders.length) {
+      counts[remainders[cursor].index] += 1;
+      assigned += 1;
+      cursor += 1;
+    }
+  } else if (sum > total && total === 0) {
+    counts = counts.map(() => 0);
+  }
+  const assignments: string[] = [];
+  const received: Record<string, number> = {};
+  requested.forEach((group, index) => {
+    const count = Math.min(counts[index], total - assignments.length);
+    if (count <= 0) return;
+    received[group.id] = (received[group.id] ?? 0) + count;
+    for (let i = 0; i < count; i += 1) assignments.push(group.id);
+  });
+  const vacant = Math.max(0, total - assignments.length);
+  return { assignments, received, vacant };
+}
+
 /** Two stacked benches + detached crossbench block (Westminster). */
 export function benchLayout(total: number): {
   pts: SeatPoint[];

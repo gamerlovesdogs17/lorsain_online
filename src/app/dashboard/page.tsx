@@ -93,6 +93,7 @@ export default async function DashboardPage() {
       label: row.partyName,
       color: row.partyColor,
       seats: row.seats,
+      order: row.spectrumOrder,
     })) ?? [];
   const seatsByPartySeq = new Map(
     (assembly?.composition ?? []).map((row) => [row.partyId, row.seats])

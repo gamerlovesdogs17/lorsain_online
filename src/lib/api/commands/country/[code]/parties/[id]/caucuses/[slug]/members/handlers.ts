@@ -24,6 +24,7 @@ import { charactersCollection } from "@/lib/db/repositories/characters";
 import { nppsCollection } from "@/lib/db/repositories/npps";
 import { caucusMembershipsCollection } from "@/lib/db/repositories/caucusMemberships";
 import { nppRelationshipsCollection } from "@/lib/db/repositories/nppRelationships";
+import { refreshTerenaCaucusInfluence } from "@/lib/countries/ter/politics/influence";
 
 const joinSchema = z.discriminatedUnion("memberType", [
   z.object({
@@ -502,6 +503,9 @@ export async function POST(
       await writeDb
         .collection(collectionName)
         .updateOne({ _id: memberOid }, { $set: { factionId: caucus._id, updatedAt: now } });
+      if (countryId === "TER") {
+        await refreshTerenaCaucusInfluence(writeDb, caucus._id, now);
+      }
 
       return NextResponse.json({ success: true });
     };

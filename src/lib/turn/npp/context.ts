@@ -411,6 +411,7 @@ export async function loadNPPContext(now: Date, options?: NPPContextOptions): Pr
             // officials who vote, restricted to the bills on the floor.
             "policies.economic": 1,
             "policies.social": 1,
+            factionId: 1,
             retiredAt: 1,
           },
         }

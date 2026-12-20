@@ -73,6 +73,13 @@ export async function seedTER(
         })
       )
     );
+    const { seedCanonicalFactions } = await import("@/lib/countries/ter/seedCanonicalFactions");
+    const factions = await withSessionDb(db, (tx) =>
+      seedCanonicalFactions(tx, { now: new Date() })
+    );
+    log(
+      `TER canonical factions inserted: ${factions.caucusesInserted}; memberships inserted: ${factions.membershipsInserted}; preserved: ${factions.caucusesPreserved}`
+    );
   }
   const { seedTerenaRegionalOrganizations } =
     await import("@/lib/countries/ter/seedRegionalOrganizations");

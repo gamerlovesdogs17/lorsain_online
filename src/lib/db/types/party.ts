@@ -44,6 +44,14 @@ export interface PoliticalParty {
   chairId: ObjectId | null;
   chairNppId?: ObjectId | null;
   chairNppOpeningApplied?: boolean;
+  /** Canonical Terena party id (for example PARTY_LAB) when seeded from canon. */
+  canonicalPartyId?: string | null;
+  /** Current 16-issue platform positions (-1..1), keyed by canonical issue id. */
+  issuePositions?: Record<string, number>;
+  platformUpdatedAt?: Date | null;
+  platformUpdatedByCharacterId?: ObjectId | null;
+  platformUpdatedByNppId?: ObjectId | null;
+  platformRevision?: number;
   nominationAuthorizationRevision?: number;
   /** Open only following a successful committee vote removing the chair. */
   interimChairVacancy?: { removalId: ObjectId; openedAtTurn: number } | null;

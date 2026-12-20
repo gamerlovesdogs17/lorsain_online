@@ -66,7 +66,7 @@ export async function GET(
       (value): value is NonNullable<typeof value> => !!value
     );
 
-    const [positions, counts, healthSnapshot, chairCharacters] = await Promise.all([
+    const [positions, counts, healthSnapshot, chairCharacters, chairNpp] = await Promise.all([
       listCaucusPositions(db, caucus._id),
       countCaucusMembers(db, caucus._id),
       buildPartyCaucusHealthSnapshot(db, countryId, partyId),
@@ -75,6 +75,12 @@ export async function GET(
             .find({ _id: { $in: chairIds } }, { projection: { _id: 1, name: 1 } })
             .toArray()
         : Promise.resolve([] as Character[]),
+      caucus.chairNppId
+        ? nppsCollection(db).findOne(
+            { _id: caucus.chairNppId },
+            { projection: { _id: 1, name: 1 } }
+          )
+        : Promise.resolve(null),
     ]);
     const health = healthSnapshot.caucuses.find((item) => item.caucusId === caucus._id.toString());
     const chairNameById = new Map(
@@ -97,9 +103,16 @@ export async function GET(
         ideology: caucus.ideology ?? null,
         discordInviteUrl: caucus.discordInviteUrl ?? null,
         chairId: caucus.chairId?.toString() ?? null,
+        chairNppId: caucus.chairNppId?.toString() ?? null,
         chairName: caucus.chairId
           ? (chairNameById.get(caucus.chairId.toString()) ?? "Unknown")
-          : null,
+          : (chairNpp?.name ?? null),
+        canonicalId: caucus.canonicalId ?? null,
+        canonicalShare: caucus.canonicalShare ?? null,
+        organizationInfluence: caucus.organizationInfluence ?? 0,
+        issuePositions: caucus.issuePositions ?? {},
+        platformUpdatedAt: caucus.platformUpdatedAt?.toISOString() ?? null,
+        platformRevision: caucus.platformRevision ?? 0,
         viceChairId: caucus.viceChairId?.toString() ?? null,
         viceChairName: caucus.viceChairId
           ? (chairNameById.get(caucus.viceChairId.toString()) ?? "Unknown")

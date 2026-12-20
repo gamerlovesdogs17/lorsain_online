@@ -1,5 +1,11 @@
 import { describe, it, expect } from "vitest";
-import { hemicycleLayout, benchLayout, horseshoeLayout } from "./seatingLayouts";
+import {
+  hemicycleLayout,
+  hemicycleChartGeometry,
+  assignHemicycleSeats,
+  benchLayout,
+  horseshoeLayout,
+} from "./seatingLayouts";
 
 describe("hemicycleLayout", () => {
   it("returns exactly `total` seats for realistic chambers", () => {
@@ -19,6 +25,61 @@ describe("hemicycleLayout", () => {
 
   it("seatR is positive", () => {
     expect(hemicycleLayout(435).seatR).toBeGreaterThan(0);
+  });
+});
+
+describe("hemicycleChartGeometry", () => {
+  it("returns total seats and the shared viewBox", () => {
+    const geometry = hemicycleChartGeometry(420);
+    expect(geometry.pts).toHaveLength(420);
+    expect(geometry.vb).toEqual([-1.1, -1.12, 2.2, 1.24]);
+    expect(geometry.seatR).toBeGreaterThan(0);
+  });
+});
+
+describe("assignHemicycleSeats", () => {
+  it("assigns contiguous left-to-right blocks and puts vacancies on the right", () => {
+    const result = assignHemicycleSeats(20, [
+      { id: "left", seats: 7 },
+      { id: "centre", seats: 5 },
+      { id: "right", seats: 3 },
+    ]);
+    expect(result.assignments).toEqual([
+      ...Array(7).fill("left"),
+      ...Array(5).fill("centre"),
+      ...Array(3).fill("right"),
+    ]);
+    expect(result.vacant).toBe(5);
+    expect(result.received).toEqual({ left: 7, centre: 5, right: 3 });
+  });
+
+  it("keeps another party's block between non-adjacent groups without horizontal arcs", () => {
+    const result = assignHemicycleSeats(12, [
+      { id: "a", seats: 4 },
+      { id: "b", seats: 4 },
+      { id: "c", seats: 4 },
+    ]);
+    expect(result.assignments.slice(0, 4).every((id) => id === "a")).toBe(true);
+    expect(result.assignments.slice(4, 8).every((id) => id === "b")).toBe(true);
+    expect(result.assignments.slice(8).every((id) => id === "c")).toBe(true);
+    expect(result.vacant).toBe(0);
+  });
+
+  it("reduces overflowing groups proportionally without losing seats", () => {
+    const result = assignHemicycleSeats(10, [
+      { id: "a", seats: 8 },
+      { id: "b", seats: 4 },
+    ]);
+    expect(result.assignments).toHaveLength(10);
+    expect(result.received.a + result.received.b).toBe(10);
+    expect(result.vacant).toBe(0);
+    expect(result.received.a).toBeGreaterThan(result.received.b);
+  });
+
+  it("handles an empty chamber", () => {
+    const result = assignHemicycleSeats(0, [{ id: "a", seats: 4 }]);
+    expect(result.assignments).toEqual([]);
+    expect(result.vacant).toBe(0);
   });
 });
 

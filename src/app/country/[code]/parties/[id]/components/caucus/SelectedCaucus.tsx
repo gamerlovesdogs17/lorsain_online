@@ -11,6 +11,8 @@ import { RosterSubtab } from "./RosterSubtab";
 import { CaucusWhipSubtab } from "./CaucusWhipSubtab";
 import { ChairSubtab } from "./ChairSubtab";
 import { apiErrorText } from "@/lib/errors/catalog";
+import { PlatformEditor } from "@/components/politics/PlatformEditor";
+import { CANON_ISSUES } from "@/lib/countries/ter/politics/rules";
 
 export function SelectedCaucus({
   countryCode,
@@ -49,9 +51,9 @@ export function SelectedCaucus({
   clearSelection: () => void;
   eligibleStates: Array<{ id: string; name: string }>;
 }) {
-  const [subtab, setSubtab] = useState<"overview" | "roster" | "whip" | "elections" | "chair">(
-    "overview"
-  );
+  const [subtab, setSubtab] = useState<
+    "overview" | "platform" | "roster" | "whip" | "elections" | "chair"
+  >("overview");
   const viewerIsMember =
     !!viewerCharacterId &&
     !!roster?.some(
@@ -60,9 +62,9 @@ export function SelectedCaucus({
   const availableSubtabs = useMemo(
     () =>
       (isChair
-        ? ["overview", "roster", "whip", "elections", "chair"]
-        : ["overview", "roster", "whip", "elections"]) as Array<
-        "overview" | "roster" | "whip" | "elections" | "chair"
+        ? ["overview", "platform", "roster", "whip", "elections", "chair"]
+        : ["overview", "platform", "roster", "whip", "elections"]) as Array<
+        "overview" | "platform" | "roster" | "whip" | "elections" | "chair"
       >,
     [isChair]
   );
@@ -221,7 +223,9 @@ export function SelectedCaucus({
                     ? "Elections"
                     : tab === "whip"
                       ? "Whip"
-                      : tab.charAt(0).toUpperCase() + tab.slice(1)}
+                      : tab === "platform"
+                        ? "Platform"
+                        : tab.charAt(0).toUpperCase() + tab.slice(1)}
               </button>
             ))}
           </div>
@@ -258,6 +262,23 @@ export function SelectedCaucus({
       </div>
 
       {activeSubtab === "overview" && <OverviewSubtab detail={detail} />}
+      {activeSubtab === "platform" && (
+        <div className="rounded-lg border border-card-border bg-card p-4">
+          <PlatformEditor
+            issues={CANON_ISSUES}
+            positions={detail.caucus.issuePositions ?? {}}
+            canEdit={isChair}
+            endpoint={`${apiBase(countryCode, partyId)}/${caucus.slug}/platform`}
+            heading={`${caucus.name} platform`}
+            subheading={
+              isChair
+                ? "As faction chair you may revise these 16 positions."
+                : "The faction chair may revise these 16 positions."
+            }
+            onSaved={() => void refreshDetail()}
+          />
+        </div>
+      )}
       {activeSubtab === "roster" && (
         <RosterSubtab
           roster={roster}

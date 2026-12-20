@@ -20,7 +20,14 @@ export interface PublicCaucusOverview {
   selected:
     | (PublicCaucusSummary & {
         chairName: string | null;
+        chairNppId: string | null;
         viceChairName: string | null;
+        canonicalId: string | null;
+        canonicalShare: number | null;
+        organizationInfluence: number;
+        issuePositions: Record<string, number>;
+        platformUpdatedAt: string | null;
+        platformRevision: number;
         positions: Array<{ id: string; topic: string; stance: string }>;
         description: string;
         counts: { players: number; npps: number; total: number; alignedTotal: number };
@@ -53,7 +60,14 @@ export async function loadPublicCaucusOverview(
         | "description"
         | "logoUrl"
         | "chairId"
+        | "chairNppId"
         | "viceChairId"
+        | "canonicalId"
+        | "canonicalShare"
+        | "organizationInfluence"
+        | "issuePositions"
+        | "platformUpdatedAt"
+        | "platformRevision"
       >
     >({
       slug: 1,
@@ -62,7 +76,14 @@ export async function loadPublicCaucusOverview(
       description: 1,
       logoUrl: 1,
       chairId: 1,
+      chairNppId: 1,
       viceChairId: 1,
+      canonicalId: 1,
+      canonicalShare: 1,
+      organizationInfluence: 1,
+      issuePositions: 1,
+      platformUpdatedAt: 1,
+      platformRevision: 1,
     })
     .sort({ name: 1, slug: 1 })
     .toArray();
@@ -80,10 +101,15 @@ export async function loadPublicCaucusOverview(
   const leaderIds = [selected.chairId, selected.viceChairId].filter(
     (id): id is ObjectId => id != null
   );
-  const [leaders, positions] = await Promise.all([
+  const [leaders, nppChairs, positions] = await Promise.all([
     leaderIds.length
       ? charactersCollection(db)
           .find({ _id: { $in: leaderIds } }, { projection: { name: 1 } })
+          .toArray()
+      : [],
+    selected.chairNppId
+      ? nppsCollection(db)
+          .find({ _id: selected.chairNppId }, { projection: { name: 1 } })
           .toArray()
       : [],
     caucusPolicyPositionsCollection(db)
@@ -157,6 +183,7 @@ export async function loadPublicCaucusOverview(
     .map((row) => row.person);
   const players = selectedPeople.filter((person) => !person.isNPP).length;
   const names = new Map(leaders.map((leader) => [String(leader._id), leader.name]));
+  const nppChairName = nppChairs[0]?.name ?? null;
   return {
     caucuses,
     selected: {
@@ -178,8 +205,17 @@ export async function loadPublicCaucusOverview(
             }))
             .sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id))
         : null,
-      chairName: names.get(String(selected.chairId)) ?? null,
+      chairName: names.get(String(selected.chairId)) ?? nppChairName,
+      chairNppId: selected.chairNppId ? String(selected.chairNppId) : null,
       viceChairName: names.get(String(selected.viceChairId)) ?? null,
+      canonicalId: selected.canonicalId ?? null,
+      canonicalShare: selected.canonicalShare ?? null,
+      organizationInfluence: selected.organizationInfluence ?? 0,
+      issuePositions: selected.issuePositions ?? {},
+      platformUpdatedAt: selected.platformUpdatedAt
+        ? selected.platformUpdatedAt.toISOString()
+        : null,
+      platformRevision: selected.platformRevision ?? 0,
       positions: positions.map(({ _id, topic, stance }) => ({ id: String(_id), topic, stance })),
     },
   };

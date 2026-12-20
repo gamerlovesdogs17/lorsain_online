@@ -153,6 +153,13 @@ const PublicCaucusesTab = dynamic(
   () => import("./components/PublicCaucusesTab").then((m) => ({ default: m.PublicCaucusesTab })),
   { loading: PanelFallback }
 );
+const PartyPoliticsPanel = dynamic(
+  () =>
+    import("@/components/politics/PartyPoliticsPanel").then((m) => ({
+      default: m.PartyPoliticsPanel,
+    })),
+  { loading: PanelFallback }
+);
 const WhipRoomTab = dynamic(
   () => import("./components/WhipRoomTab").then((m) => ({ default: m.WhipRoomTab })),
   { loading: PanelFallback }
@@ -210,6 +217,7 @@ const DiscussionTab = dynamic(
 
 type NationalMainTab =
   | "overview"
+  | "platform"
   | "analytics"
   | "committee"
   | "caucuses"
@@ -389,6 +397,7 @@ function NationalPartyHub({ scope }: { scope: Extract<PartyHubScope, { kind: "na
 
   const routeTabKey = searchParams.toString();
   const tabParam = searchParams.get("tab");
+  const canShowPlatform = party?.countryId === "TER";
   const allowed = canViewExtendedTabsEarly
     ? new Set<NationalMainTab>([
         "overview",
@@ -403,6 +412,7 @@ function NationalPartyHub({ scope }: { scope: Extract<PartyHubScope, { kind: "na
         "discussion",
       ])
     : new Set<NationalMainTab>(["overview", "caucuses", "members"]);
+  if (canShowPlatform) allowed.add("platform");
   if (canViewExtendedTabsEarly && canManageNppsEarly) allowed.add("actions");
   if (canViewExtendedTabsEarly && canActAsChairEarly) allowed.add("chair-office");
   // UK party leadership removal and conferences: national hub, UK parties only.
@@ -602,6 +612,7 @@ function NationalPartyHub({ scope }: { scope: Extract<PartyHubScope, { kind: "na
   const MAIN_TABS: { id: NationalMainTab; label: string }[] = canViewExtendedTabs
     ? [
         { id: "overview", label: "Overview" },
+        ...(canShowPlatform ? [{ id: "platform" as NationalMainTab, label: "Platform" }] : []),
         { id: "analytics", label: "Analytics" },
         { id: "committee", label: party.committeeTitles?.name?.trim() || "Committee" },
         { id: "caucuses", label: "Caucuses" },
@@ -630,6 +641,7 @@ function NationalPartyHub({ scope }: { scope: Extract<PartyHubScope, { kind: "na
       ]
     : [
         { id: "overview", label: "Overview" },
+        ...(canShowPlatform ? [{ id: "platform" as NationalMainTab, label: "Platform" }] : []),
         { id: "caucuses", label: "Caucuses" },
         { id: "members", label: `Members (${party.memberCount})` },
       ];
@@ -822,6 +834,10 @@ function NationalPartyHub({ scope }: { scope: Extract<PartyHubScope, { kind: "na
             </div>
           )}
         </div>
+      )}
+
+      {activeTab === "platform" && canShowPlatform && (
+        <PartyPoliticsPanel countryCode={party.countryId} partyId={String(party.id)} />
       )}
 
       {activeTab === "analytics" && (

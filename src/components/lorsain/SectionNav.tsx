@@ -14,6 +14,7 @@ export const POLITICS_NAV: SectionNavItem[] = [
   },
   { href: "/government", label: "Government", match: ["/government", "/country/ter/executive"] },
   { href: "/parties", label: "Parties", match: ["/parties", "/country/ter/parties"] },
+  { href: "/factions", label: "Factions", match: ["/factions"] },
   { href: "/elections", label: "Elections", match: ["/elections", "/contests"] },
   { href: "/constitution", label: "Constitution" },
 ];

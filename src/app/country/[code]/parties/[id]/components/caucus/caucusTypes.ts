@@ -10,7 +10,14 @@ export interface CaucusListEntry {
   ideology?: { economic: number; social: number } | null;
   discordInviteUrl: string | null;
   chairId: string | null;
+  chairNppId?: string | null;
   chairName: string | null;
+  canonicalId?: string | null;
+  canonicalShare?: number | null;
+  organizationInfluence?: number;
+  issuePositions?: Record<string, number>;
+  platformUpdatedAt?: string | null;
+  platformRevision?: number;
   viceChairId: string | null;
   viceChairName: string | null;
   whipMode: "free" | "soft" | "hard";

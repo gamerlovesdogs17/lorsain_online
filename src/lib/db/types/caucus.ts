@@ -38,8 +38,22 @@ export interface Caucus {
 
   /** Caucus chair: a player Character's _id. Null while the seat is vacant. */
   chairId: ObjectId | null;
+  /** Caucus chair held by an NPP until a player wins the seat. */
+  chairNppId?: ObjectId | null;
   /** Caucus vice-chair: a player Character's _id. Null while vacant. */
   viceChairId: ObjectId | null;
+  /** Canonical Terena faction id (for example FAC_LAB_SD) when seeded from canon. */
+  canonicalId?: string | null;
+  /** Opening calibration share from canon; never a permanent membership quota. */
+  canonicalShare?: number | null;
+  /** Derived organizational influence 0-100 from membership, calibration and leadership. */
+  organizationInfluence?: number;
+  /** Current 16-issue platform positions (-1..1), keyed by canonical issue id. */
+  issuePositions?: Record<string, number>;
+  platformUpdatedAt?: Date | null;
+  platformUpdatedByCharacterId?: ObjectId | null;
+  platformUpdatedByNppId?: ObjectId | null;
+  platformRevision?: number;
 
   /** Default whip posture applied to caucus whips unless a per-bill override is set. */
   whipMode: CaucusWhipMode;

@@ -5,6 +5,7 @@ import { nppsCollection } from "@/lib/db/repositories/npps";
 import { statesCollection } from "@/lib/db/repositories/states";
 import { politicalPartiesCollection } from "@/lib/db/repositories/politicalParties";
 import { electedOfficialsCollection } from "@/lib/db/repositories/electedOfficials";
+import { terenaPartySpectrumOrder } from "./politics/rules";
 
 export type TerenaAssemblyMember = {
   characterId: string;
@@ -28,6 +29,7 @@ export type TerenaAssemblyReadModel = {
     partyName: string;
     partyColor: string;
     seats: number;
+    spectrumOrder: number;
   }>;
   members: TerenaAssemblyMember[];
 };
@@ -61,10 +63,16 @@ export async function readTerenaAssembly(db: Db): Promise<TerenaAssemblyReadMode
     .filter((value) => Number.isFinite(value) && value > 0);
   const parties = await politicalPartiesCollection(db)
     .find({ sequentialId: { $in: partySeqIds }, countryId: "TER" })
-    .project<{ sequentialId: number; name: string; color?: string }>({
+    .project<{
+      sequentialId: number;
+      name: string;
+      color?: string;
+      canonicalPartyId?: string | null;
+    }>({
       sequentialId: 1,
       name: 1,
       color: 1,
+      canonicalPartyId: 1,
     })
     .toArray();
   const partyMap = new Map(parties.map((party) => [String(party.sequentialId), party]));
@@ -77,6 +85,7 @@ export async function readTerenaAssembly(db: Db): Promise<TerenaAssemblyReadMode
         partyName: party?.name || (partyId === "independent" ? "Independent" : partyId),
         partyColor: party?.color || "#777777",
         seats,
+        spectrumOrder: terenaPartySpectrumOrder(party?.canonicalPartyId, party?.name),
       };
     })
     .sort((a, b) => b.seats - a.seats);

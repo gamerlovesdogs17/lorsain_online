@@ -79,6 +79,7 @@ export default async function PoliticsPage() {
       label: row.partyName,
       color: row.partyColor,
       seats: row.seats,
+      order: row.spectrumOrder,
     })) ?? [];
   const totalSeats = assembly?.totalSeats ?? 420;
   const filledSeats = assembly?.filledSeats ?? 0;
@@ -198,9 +199,14 @@ export default async function PoliticsPage() {
                     {membershipParties.length} parties organising in Terena
                   </p>
                 </div>
-                <Link href="/parties" className="lr-btn lr-btn-sm">
-                  All parties
-                </Link>
+                <div className="flex flex-wrap gap-2">
+                  <Link href="/factions" className="lr-btn lr-btn-sm">
+                    Factions
+                  </Link>
+                  <Link href="/parties" className="lr-btn lr-btn-sm">
+                    All parties
+                  </Link>
+                </div>
               </div>
               {membershipParties.length === 0 ? (
                 <div className="lr-empty mt-4">Party records are unavailable right now.</div>

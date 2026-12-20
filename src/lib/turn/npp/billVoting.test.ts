@@ -71,6 +71,12 @@ import { describe, it, expect, vi } from "vitest";
 import { ObjectId } from "mongodb";
 import type { Db } from "mongodb";
 import type { NPP, Bill, ElectedOfficial, BillWhip, SpeakerNomination } from "@/lib/db/types";
+import type { PoliticalParty } from "@/lib/db/types/party";
+import {
+  canonicalFactionPlatform,
+  canonicalPartyPlatform,
+  npcRecommendationForce,
+} from "@/lib/countries/ter/politics/rules";
 import { getCountryConfigForRuntime } from "@/lib/constants/countries";
 import { resolveCountryOfficeLayout } from "@/lib/countries/rules/officeLayout";
 import type { NPPContext } from "./context";
@@ -759,6 +765,111 @@ describe("processBillVoting", () => {
     // Without the bonus, neutral NPP + neutral bill yields ideology ~0.
     // With the +8 bias the persisted force lands at ~8.
     expect(ops[0]!.updateOne.update.$set.forces.ideology).toBeGreaterThanOrEqual(8);
+  });
+
+  it("applies bounded Terena party and faction recommendation force to NPP voting", async () => {
+    const party = {
+      _id: new ObjectId(),
+      sequentialId: 1,
+      countryId: "TER",
+      name: "Labour Party",
+      abbreviation: "LAB",
+      issuePositions: canonicalPartyPlatform("PARTY_LAB"),
+    } as unknown as PoliticalParty;
+    const caucusId = new ObjectId();
+    const factionPositions = canonicalFactionPlatform("FAC_LAB_LEFT");
+    const shared = {
+      countryId: "TER" as const,
+      party: "1",
+      homeState: "TER_SOL",
+      policies: { economic: -3, social: -1 },
+      personality: { loyalty: 90, ambition: 50, stubbornness: 10 },
+      currentOffice: { type: "terAssembly" } as NPP["currentOffice"],
+      donorBaseLevel: 0,
+    };
+    const baselineNpp = makeNPP(shared);
+    const factionNpp = makeNPP({ ...shared, factionId: caucusId });
+    const bill = makeBill({
+      countryId: "TER",
+      originChamber: "terAssembly" as Bill["originChamber"],
+      currentChamber: "terAssembly",
+      status: "active",
+      sponsorParty: undefined,
+      provisions: [{ type: "policy", economic: -4, social: -2 }],
+    } as Partial<Bill>);
+    const officials = [
+      makeOfficial(baselineNpp._id, "house", { countryId: "TER", officeType: "terAssembly" }),
+      makeOfficial(factionNpp._id, "house", { countryId: "TER", officeType: "terAssembly" }),
+    ];
+    const predictions: Array<{
+      updateOne: {
+        filter: { nppId: ObjectId };
+        update: { $set: { forces: { whip: number }; resolvedVote: string } };
+      };
+    }> = [];
+    const db = {
+      collection: vi.fn((name: string) => ({
+        findOne: vi.fn(() => Promise.resolve({ _id: "current", currentTurn: 0 })),
+        updateOne: vi.fn(() => Promise.resolve({ modifiedCount: 1, matchedCount: 1 })),
+        bulkWrite: vi.fn((ops: unknown[]) => {
+          if (name === "nppVotePredictions") {
+            predictions.push(...(ops as typeof predictions));
+          }
+          return Promise.resolve({ modifiedCount: 0, upsertedCount: 0 });
+        }),
+        find: vi.fn(() => ({
+          toArray: vi
+            .fn()
+            .mockResolvedValue(
+              name === "caucuses" ? [{ _id: caucusId, issuePositions: factionPositions }] : []
+            ),
+        })),
+      })),
+    } as unknown as Db;
+    const signal = { axis: { economic: -4, social: -2 } };
+    const partyOnly = npcRecommendationForce({
+      policies: shared.policies,
+      partyPlatform: party.issuePositions,
+      signal,
+      loyalty: 90,
+      stubbornness: 10,
+    });
+    const withFaction = npcRecommendationForce({
+      policies: shared.policies,
+      partyPlatform: party.issuePositions,
+      factionPlatform: factionPositions,
+      signal,
+      loyalty: 90,
+      stubbornness: 10,
+    });
+    expect(partyOnly.force).not.toBe(0);
+    expect(withFaction.force).not.toBe(0);
+    expect(Math.abs(withFaction.force)).toBeLessThanOrEqual(18);
+
+    const ctx = makeCtx(db, {
+      activeBills: [bill],
+      nppOfficials: officials,
+      nppMap: new Map([
+        [baselineNpp._id.toString(), baselineNpp],
+        [factionNpp._id.toString(), factionNpp],
+      ]),
+      partyByCompositeKey: new Map([["TER:1", party]]),
+    });
+    const { processBillVoting } = await import("./billVoting");
+    await processBillVoting(ctx);
+
+    const byNpp = new Map(
+      predictions.map((op) => [op.updateOne.filter.nppId.toString(), op.updateOne.update.$set])
+    );
+    const baselinePrediction = byNpp.get(baselineNpp._id.toString());
+    const factionPrediction = byNpp.get(factionNpp._id.toString());
+    expect(baselinePrediction).toBeDefined();
+    expect(factionPrediction).toBeDefined();
+    expect(factionPrediction!.forces.whip - baselinePrediction!.forces.whip).toBeCloseTo(
+      withFaction.force - partyOnly.force,
+      5
+    );
+    expect(factionPrediction!.forces.whip).not.toBe(baselinePrediction!.forces.whip);
   });
 
   it("does not let an NPP vote on a bill from a different country (cross-country leak)", async () => {

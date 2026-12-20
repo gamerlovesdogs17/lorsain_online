@@ -31,6 +31,7 @@ import { electedOfficialsCollection } from "@/lib/db/repositories/electedOfficia
 import { politicalPartiesCollection } from "@/lib/db/repositories/politicalParties";
 import { nppsCollection } from "@/lib/db/repositories/npps";
 import { countryGameStatesCollection } from "@/lib/db/repositories/countryGameStates";
+import { terenaPartySpectrumOrder } from "@/lib/countries/ter/politics/rules";
 
 export async function GET(request: Request, { params }: { params: Promise<{ code: string }> }) {
   try {
@@ -112,11 +113,16 @@ export async function GET(request: Request, { params }: { params: Promise<{ code
     const partySeqIds = Array.from(partySeats.keys()).map(Number).filter(Boolean);
     const parties = await politicalPartiesCollection(db)
       .find({ sequentialId: { $in: partySeqIds }, countryId })
-      .project<Pick<PoliticalParty, "sequentialId" | "name" | "color" | "economicPosition">>({
+      .project<
+        Pick<PoliticalParty, "sequentialId" | "name" | "color" | "economicPosition"> & {
+          canonicalPartyId?: string | null;
+        }
+      >({
         sequentialId: 1,
         name: 1,
         color: 1,
         economicPosition: 1,
+        canonicalPartyId: 1,
       })
       .toArray();
 
@@ -131,6 +137,11 @@ export async function GET(request: Request, { params }: { params: Promise<{ code
           partyColor: party?.color || "#888888",
           economicPosition: party?.economicPosition ?? 0,
           seats,
+          ...(countryId === "TER"
+            ? {
+                spectrumOrder: terenaPartySpectrumOrder(party?.canonicalPartyId, party?.name),
+              }
+            : {}),
         };
       })
       .sort((a, b) => b.seats - a.seats);

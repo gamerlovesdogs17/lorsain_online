@@ -9,6 +9,7 @@ import { COUNTRY_CONFIGS, type CountryId } from "@/lib/constants/countries";
 import { cleanupCaucusParticipationForCharacters } from "@/lib/caucus/cleanupCaucusParticipationForCharacters";
 import type { CaucusMembership } from "@/lib/db/types/caucus";
 import { caucusMembershipsCollection } from "@/lib/db/repositories/caucusMemberships";
+import { refreshTerenaCaucusInfluence } from "@/lib/countries/ter/politics/influence";
 
 // DELETE /api/country/[code]/parties/[id]/caucuses/[slug]/members/[memberId] — Remove a member
 // Auth: requireAuthWithCharacter (member can leave themselves; chair can kick anyone but themselves)
@@ -101,6 +102,9 @@ export async function DELETE(
         removeMembership: false,
         now,
       });
+    }
+    if (countryId === "TER") {
+      await refreshTerenaCaucusInfluence(db, caucus._id, now);
     }
 
     return NextResponse.json({ success: true, removed: !isSelf, left: isSelf });

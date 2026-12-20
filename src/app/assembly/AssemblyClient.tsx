@@ -171,6 +171,7 @@ export function AssemblyClient({
         label: row.partyName,
         color: row.partyColor,
         seats: row.seats,
+        order: row.spectrumOrder,
       })),
     [assembly]
   );
