@@ -1,6 +1,12 @@
 # Prepared issue #3 progress update
 
-## Current checkpoint: fiscal distress accounting through T96
+## Stage 2 identity, world and visual overhaul (local, not yet posted)
+
+Status: partial, issue #3 open. Implemented on `rebase/ahd-integration` from base `915884122`: Terena-only active world, canonical archive atlas with 21 regions and 48 constituencies, `Ŧ` display formatting with internal `TRN` preserved, local username/password registration and login, concise private notices, navy/steel/gold design system and redesigned landing, onboarding, dashboard, Assembly, government, parties, constitution, chronicle, economy and player screens. Active telemetry, acquisition cookies, cookie consent, static landing rewrite and social sign-in UI are removed. Obsolete routes redirect to active screens, and fresh-world business-leader NPP seeds now use native policy positions.
+
+Fresh target `lorsain-2-dev-terena-stage2-20261220` verified UI login, character creation, desktop screen captures, mobile dashboard/menu, NPP paid meeting and accepted commitment, reload persistence and administrator `/control`. Five typecheck partitions, focused tests 16/16, the `npm run verify:build` production build and architecture contracts 316/316 pass. Remaining: native turn progression is blocked by `developmentProcessingRefusal`; profile, political directory and party detail layouts remain inherited under the Lorsain shell; staff Patreon tab remains; the broad unit suite was not run; remote issue update blocked by unauthenticated `gh`. Full classification and audit details are in [STAGE_2_IDENTITY_OVERHAUL](STAGE_2_IDENTITY_OVERHAUL.md).
+
+## Historical checkpoint: fiscal distress accounting through T96
 
 Fresh isolated `lorsain-2-dev-terena-processing-alpha-20261219-g13` started from preserved G8 at T49 and accepted **27 native turns T50-T76** with passing health, zero warnings and errors, 4,864 phase observations, no denied external requests, and the world paused at T76. Native T52 assumption seated certified President-elect Ana Mirev (`npp:b88d602fbf1af00cc60f2801`). The new ordinary fiscal host filed the approved period-88 renewal at T50 through the native lifecycle, it passed the Assembly 128/0 at T74 across 420 voter records, and the host signed it natively at T75 through the seated NPP President without manual verifier action. Supply authority persists through T135. At T76 Treasury holds 38.12bn TRN, M2 3.317tn TRN, sovereign principal 2.252tn TRN and dealer cash 7.91bn TRN. [Recorded evidence](evidence/terena-fiscal-continuation-20261219-g13.json).
 

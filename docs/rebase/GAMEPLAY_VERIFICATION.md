@@ -1,6 +1,10 @@
 # Gameplay verification
 
-## Current batch: Internal Alpha 1 player admission and playable journey
+## Stage 2 browser acceptance on fresh isolated target
+
+Target: `lorsain-2-dev-terena-stage2-20261220`, base `915884122`. Registration, local login, Terena character creation (Alina Voss, Arven, Civic Reform Party), redesigned desktop dashboard/atlas/Assembly/government/parties/constitution/Chronicle/economy/player/profile screens, 390x844 mobile dashboard and menu, paid NPP private meeting, accepted NPC commitment, reload persistence and administrator `/control` were exercised with Playwright and Edge. Screenshots were captured and inspected for layout, contrast and navigation. The NPP meeting spent 3 actions and raised relationship by +5; the accepted meeting-follow-up appeared on `/player` after reload. Native turn processing was attempted once and refused by `developmentProcessingRefusal`; the world stayed at turn 1 and no gate was bypassed. Profile and political directory layouts remain inherited under the Lorsain shell; party detail pages retain inherited components. Framework hydration mismatch warnings occurred on some inherited routes and remain to inspect. See [Stage 2 record](STAGE_2_IDENTITY_OVERHAUL.md).
+
+## Historical batch: Internal Alpha 1 player admission and playable journey
 
 Explicit non-shipping Internal Alpha player qualification is separate from production readiness. The 2028 Terena manifest is `internal-alpha`. Internal Alpha admission and isolated turn processing require an exact loopback writable `rs0` target matching `lorsain-2-dev-terena-processing-internal-alpha-[a-z0-9-]+`, the exact current turn, complete native providers, closed autonomy, turnover and private banking, active appropriations, conserved household funding and per-turn integrity. Shipping and production player gates remain closed.
 

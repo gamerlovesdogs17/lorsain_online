@@ -1,6 +1,14 @@
 # Lorsain 2.0 implementation handoff
 
-## Current checkpoint: fiscal distress accounting through T96
+## Current checkpoint: Stage 2 identity, world and visual overhaul
+
+Stage 2 is implemented on `rebase/ahd-integration` from base `915884122`. The active application now uses Terena as the only country, the canonical archive atlas with 21 regions and 48 constituencies, `Ŧ` formatting through `src/lib/currency/lorsainCurrency.ts`, local username/password authentication, concise private notices, the navy/steel/gold Lorsain design system and redesigned landing, onboarding, dashboard, Assembly, government, parties, constitution, Chronicle, economy and player screens. Obsolete routes redirect to active Lorsain screens. Cookie consent, acquisition tracking, static-landing rewrite and external sign-in UI are not mounted. See [Stage 2 record](STAGE_2_IDENTITY_OVERHAUL.md) for the audit classification and retained technical references.
+
+Verified on fresh isolated target `lorsain-2-dev-terena-stage2-20261220`: browser UI login, local character creation, desktop screenshots of all redesigned screens, mobile dashboard/menu captures, paid NPC private meeting, accepted NPC commitment, player-dashboard persistence and reload, and administrator `/control` access. Five typecheck partitions pass, focused tests pass 16/16 across four files, the `npm run verify:build` production build passes, and architecture contracts pass 316/316. Knip baseline changed from 357 to 366 files because ten now-unused landing, analytics and old-registration modules still have unit tests; the dependency baseline is unchanged.
+
+Limits: native turn processing for `2028-default` is refused by `developmentProcessingRefusal` (the world stayed at turn 1; no gate was bypassed). Profile and political directory layouts remain inherited under the Lorsain shell, and party detail pages still use inherited components. The Patreon staff tab remains in `/control`. `gh` is unauthenticated; issue #3 stays open and partial. All historical checkpoints, including K1, remain unchanged and paused.
+
+## Historical checkpoint: fiscal distress accounting through T96
 
 Fresh isolated `lorsain-2-dev-terena-processing-alpha-20261219-g13` started from preserved G8 at T49 and accepted **27 native turns T50-T76** with passing health, zero warnings and errors, 4,864 phase observations, no denied external requests, and the world paused at T76. Native T52 assumption seated certified President-elect Ana Mirev (`npp:b88d602fbf1af00cc60f2801`). The new ordinary host `processTerenaApprovedFiscalHost` filed the approved period-88 renewal at T50 through `tableBaselineBills`, it passed the native Assembly at T74 with 128/0 across 420 voter records, and the host submitted it to the seated NPP President through `executePresidentialBillAction` at T75 with no manual verifier assent. Enacted supply authority persists through T135. At T76 Treasury holds 38.12bn TRN, M2 3.317tn TRN, outstanding sovereign principal 2.252tn TRN and dealer cash 7.91bn TRN. [Recorded evidence](evidence/terena-fiscal-continuation-20261219-g13.json).
 

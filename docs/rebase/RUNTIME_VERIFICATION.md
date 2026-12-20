@@ -1,6 +1,10 @@
 # Isolated runtime verification
 
-## Current batch: Internal Alpha 1 player admission and playable journey
+## Stage 2 runtime check
+
+Fresh target `lorsain-2-dev-terena-stage2-20261220` ran with `LORSAIN_ISOLATED_BUILD=1` on `127.0.0.1:3211`. TER was opened for player admission on this isolated target through the country-state document; new accounts then registered and created characters without direct character insertion. Public landing, `/parties`, `/assembly`, `/atlas`, `/constitution`, `/government`, `/chronicle`, `/economy`, `/player`, `/profile` and `/politicians/npp/1` responded. Local UI login worked. Native `processTurn` refused once under `developmentProcessingRefusal` and the world remained at turn 1 paused. `/control` opened for an administrator. Historical K1 and other checkpoints were not modified. The `npm run verify:build` production build passed.
+
+## Historical batch: Internal Alpha 1 player admission and playable journey
 
 Explicit non-shipping Internal Alpha qualification and isolated processing are implemented and exercised on `lorsain-2-dev-terena-processing-internal-alpha-20261219-k1`, a clone of paused G8 T49. A normal non-admin account registered, created Alina Voss in Terena (Labour, Federal District of Valen), campaigned at home and met NPP Daria Soren. One native turn T49 to T50 ran with the player present and returned "Turn 50 processed successfully. 1 characters received action points." Reload at T50 preserved actions, logs, relationship trust/affinity and the new commitments panel. The player accepted a proactive campaign-support offer due T56 and offered a meeting follow-up accepted by the NPP. G8 and preserved checkpoints remain unchanged.
 
