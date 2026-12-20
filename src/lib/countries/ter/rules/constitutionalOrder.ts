@@ -92,12 +92,38 @@ export const EXECUTIVE_AUTHORITY_MODES = [
 ] as const;
 export type ExecutiveAuthorityMode = (typeof EXECUTIVE_AUTHORITY_MODES)[number];
 
+export const ASSEMBLY_TERM_YEARS = [3, 4, 5, 6] as const;
+export type AssemblyTermYears = (typeof ASSEMBLY_TERM_YEARS)[number];
+
+export const PRESIDENTIAL_TERM_LIMITS = [1, 2, 3, 0] as const;
+/** 0 means no constitutional limit on elected presidential terms. */
+export type PresidentialTermLimit = (typeof PRESIDENTIAL_TERM_LIMITS)[number];
+
+export const COURT_TERM_YEARS = [6, 9, 12, 15] as const;
+export type CourtTermYears = (typeof COURT_TERM_YEARS)[number];
+
+export const LOCAL_GOVERNMENT_MODES = [
+  "provincial_primary",
+  "shared",
+  "nationally_directed",
+  "metro_charter_cities",
+] as const;
+export type LocalGovernmentMode = (typeof LOCAL_GOVERNMENT_MODES)[number];
+
 export type ConstitutionalOrderState = {
   partySystem: PartySystemMode;
   /** When partySystem is single_legal_party, the sole legal party id (or null until designated). */
   soleLegalPartyId: string | null;
   presidentialElection: PresidentialElectionMode;
   assemblyElection: AssemblyElectionMode;
+  /** Operating rules for regular Assembly terms and the next regular poll cycle. */
+  assemblyTermYears: AssemblyTermYears;
+  /** Maximum elected presidential terms; 0 leaves re-election unrestricted. */
+  presidentialTermLimit: PresidentialTermLimit;
+  /** Share of Assembly seats needed to override a presidential veto. */
+  vetoOverrideFraction: number;
+  /** Non-renewable term for a new Constitutional Court appointment. */
+  courtTermYears: CourtTermYears;
   judicialReview: JudicialReviewMode;
   provincialCompetence: ProvincialCompetenceMode;
   emergencyPowers: EmergencyPowerMode;
@@ -116,7 +142,7 @@ export type ConstitutionalOrderState = {
   /** Set when a unilateral appointment was blocked pending Assembly confidence. */
   cabinetNeedsConfidence?: boolean;
   pressFreedom: "free_press" | "licensed_press" | "state_media_priority";
-  localGovernment: "provincial_primary" | "shared" | "nationally_directed";
+  localGovernment: LocalGovernmentMode;
   defenseControl: "civil_supremacy" | "joint_command" | "executive_command";
   entrenchment: EntrenchmentMode;
   /**
@@ -139,6 +165,10 @@ export function emptyConstitutionalOrder(): ConstitutionalOrderState {
     soleLegalPartyId: null,
     presidentialElection: "national_rcv",
     assemblyElection: "stv",
+    assemblyTermYears: 4,
+    presidentialTermLimit: 2,
+    vetoOverrideFraction: 2 / 3,
+    courtTermYears: 12,
     judicialReview: "standard_review",
     provincialCompetence: "concurrent_powers",
     emergencyPowers: "standard_emergency",

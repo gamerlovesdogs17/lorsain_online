@@ -31,6 +31,7 @@ import { findBlockingActiveCandidacy } from "@/lib/elections/activeCandidacy";
 import { findVoluntaryWithdrawals } from "@/lib/elections/voluntaryWithdrawal";
 import { DEFAULT_CANDIDATE_SUPPORT } from "@/lib/elections/engine/electionFormulaFactors";
 import { loadCountryCandidateFiling } from "@/lib/countries/candidateFiling";
+import { mustUseTerenaAssemblyLifecycle } from "@/lib/countries/ter/rules/assemblyElection";
 import { removeWithdrawnCandidateFromTally } from "@/lib/elections/engine/tallyCleaner";
 import { createInitialCampaign } from "@/lib/campaigns/createInitialCampaign";
 import { isCampaignEligibleElection } from "@/lib/campaigns/isCampaignEligible";
@@ -413,6 +414,7 @@ export async function POST(request: Request, { params }: RouteParams) {
     // Nationwide executive races (president, uachtaran) use the country code
     // as state and are exempt from this check.
     if (
+      !mustUseTerenaAssemblyLifecycle(election) &&
       homeStateBlocks({
         isNationwideExecutive,
         nationalList: Boolean(dumaFiling?.allowed && dumaFiling.nationalList),

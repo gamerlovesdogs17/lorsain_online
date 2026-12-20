@@ -1,59 +1,109 @@
 # Terena constitutional amendment catalogue audit
 
-This audit classifies all 21 subjects and 79 alternatives in `src/lib/countries/ter/data/constitutionalAmendments.ts` as of the Internal Alpha 1 preparation batch.
+This audit classifies all 21 subjects and 79 alternatives in `src/lib/countries/ter/data/constitutionalAmendments.ts` after the Stage 4 constitutional expansion.
 
 ## Classification totals
 
-| Class                   | Count | Meaning                                                                                               |
-| ----------------------- | ----: | ----------------------------------------------------------------------------------------------------- |
-| Founding arrangements   |    21 | The current constitutional baseline. Listed for clarity and never selectable as amendments.           |
-| Selectable alternatives |     4 | Mechanically wired and enforceable through native rules now.                                          |
-| Unsupported mechanics   |    54 | Listed with a reason and refused by native proposal validation until the relevant institution exists. |
-| Total                   |    79 | 21 subjects across Articles I to XII.                                                                 |
+| Class                   | Count | Meaning                                                                                                        |
+| ----------------------- | ----: | -------------------------------------------------------------------------------------------------------------- |
+| Founding arrangements   |    21 | The current constitutional baseline. Listed for clarity and never selectable as amendments.                    |
+| Selectable alternatives |    40 | Mapped to operative values and rules in the native constitutional order.                                       |
+| Unsupported mechanics   |    18 | Listed with a specific reason and refused by native proposal validation until the relevant institution exists. |
+| Total                   |    79 | 21 subjects across Articles I to XII.                                                                          |
+
+## Operative rule layer
+
+Ratified amendments update `ConstitutionalOrderState` and the central rules in `src/lib/countries/ter/rules/constitutionalLaw.ts`. Every selectable alternative changes at least one operative rule value. No alternative grants presidential amendment authority.
+
+Lifecycle hooks exposed for native authorities:
+
+- `terenaAssemblyTermYears`, `terenaAssemblyRegularElectionOnOrAfter`, and `terenaAssemblyCalendarFor` for regular Assembly polling and terms.
+- `terenaPresidentialTermLimit` and `terenaPresidentialEligibilityWithOrder` for future presidential candidacies.
+- `terenaVetoOverrideFraction` and `terenaVetoOverrideSeats` for presidential veto override tallies.
+- `terenaCourtTermYears` for new Constitutional Court appointments.
+- `terenaJudicialReviewRule` for constitutional review powers.
+- `terenaExecutiveAuthorityRule`, `terenaCabinetFormationRule`, `terenaProvincialCompetenceRule`, `terenaLocalGovernmentRule`, `terenaEmergencyRule`, `terenaDefenseControlRule`, and `terenaTreatyApprovalRule` for the corresponding institutional rules.
+- `terenaConstitutionalRules` for the read model used by the Constitution page and API.
+- `readTerenaConstitutionalOrder` for hosts that need the current operative order.
 
 ## Enforced alternatives
 
-- `ARTICLE_XII / art12_amendment_process / three_fifths_plus_11_provinces`: three-fifths Assembly approval and ratification by 11 provinces.
-- `ARTICLE_XII / art12_amendment_process / three_quarters_only`: three-quarters Assembly approval without provincial ratification.
-- `ARTICLE_XII / art12_entrenchment_core / heightened_threshold_core`: higher Assembly threshold for core provisions.
-- `ARTICLE_XII / art12_entrenchment_core / hard_entrenchment`: absolute prohibition on amending foundational provisions.
+### Presidential term limits
 
-All four are enforced by native thresholds in `terenaAmendmentThresholds`. No alternative grants presidential amendment authority. A ratified amendment persists its clause text and prior clause text.
+- `single_term_limit`: one elected term maximum.
+- `three_term_limit`: three elected terms maximum.
+- `no_term_limit`: no limit on re-election.
+- The founding two-term limit remains the default.
 
-## Subject table
+### Assembly term lengths
 
-| Article      | Subject                                         | Founding arrangement                                             | Selectable alternatives                                                                                                        | Unsupported alternatives                                                                                                                                                        |
-| ------------ | ----------------------------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| ARTICLE_I    | Form of the Republic                            | Constitutional democratic republic                               | -                                                                                                                              | People's republic with vanguard mandate; Unitary party-guided republic                                                                                                          |
-| ARTICLE_II   | Scope of civil and political liberties          | Standard rights charter with legislative qualification           | -                                                                                                                              | Broad enumerated rights charter; Security-qualified rights framework; Restricted political expression regime                                                                    |
-| ARTICLE_II   | Citizenship equality and civic duty             | Equal citizenship without conditioned duty                       | -                                                                                                                              | Civic-duty-conditioned political rights                                                                                                                                         |
-| ARTICLE_II   | Press and media freedom                         | Free press without licensing                                     | -                                                                                                                              | Licensed media with government approval; State-owned media with priority access                                                                                                 |
-| ARTICLE_III  | Executive authority structure                   | Constrained dual-mandate presidency                              | -                                                                                                                              | Standard unified presidential executive; Strengthened executive presidency; Assembly-dominant executive                                                                         |
-| ARTICLE_III  | Presidential term limit                         | Two-term presidential limit                                      | -                                                                                                                              | Single presidential term; Three-term presidential limit; No constitutional limit on presidential terms                                                                          |
-| ARTICLE_III  | Method of presidential election                 | National ranked-choice vote                                      | -                                                                                                                              | National plurality vote; Two-round majority runoff; Assembly election of President                                                                                              |
-| ARTICLE_IV   | Assembly term length                            | Four-year legislative cycle                                      | -                                                                                                                              | Three-year legislative cycle; Five-year legislative cycle; Six-year legislative cycle                                                                                           |
-| ARTICLE_IV   | Assembly electoral system                       | Single transferable vote in multi-member constituencies          | -                                                                                                                              | Closed-list proportional representation; Mixed-member proportional system; First-past-the-post single-member constituencies                                                     |
-| ARTICLE_V    | Presidential veto override threshold            | Two-thirds override threshold                                    | -                                                                                                                              | Fifty-five percent override threshold; Three-fifths override threshold; Three-quarters override threshold                                                                       |
-| ARTICLE_VI   | Cabinet formation and accountability            | Presidential appointment of ministers                            | -                                                                                                                              | Council of Ministers subject to Assembly confidence; Ministerial slate determined by governing party                                                                            |
-| ARTICLE_VII  | Political party system                          | Open competitive multiparty system                               | -                                                                                                                              | Regulated party registration with prior approval; Single designated legal party; Non-partisan candidate elections                                                               |
-| ARTICLE_VIII | Constitutional Court judicial term              | Twelve-year judicial term                                        | -                                                                                                                              | Six-year judicial term; Nine-year judicial term; Fifteen-year judicial term                                                                                                     |
-| ARTICLE_VIII | Scope of judicial review                        | Standard judicial review                                         | -                                                                                                                              | Strong-form judicial review with supremacy clause; Deferential review with legislative discretion; Legislative finality with advisory court                                     |
-| ARTICLE_IX   | Division of powers between nation and provinces | Concurrent powers with national supremacy on conflict            | -                                                                                                                              | Enumerated provincial powers with residual national authority; National supremacy with subordinate provincial administration; Strong devolution with enumerated national powers |
-| ARTICLE_IX   | Local government authority                      | Provinces as primary local-government authority                  | -                                                                                                                              | Shared national-provincial local government framework; Nationally directed municipalities; Charter cities with provincial consent                                               |
-| ARTICLE_X    | Scope and oversight of emergency powers         | Standard emergency with time-limited executive decree            | -                                                                                                                              | Narrowly defined emergency with ongoing Assembly supervision; Broad executive emergency without Assembly confirmation; Assembly-declared emergency only                         |
-| ARTICLE_X    | Civil control of the armed forces               | Full civil supremacy over armed forces                           | -                                                                                                                              | Shortened unilateral deployment window; Extended executive unilateral window                                                                                                    |
-| ARTICLE_XI   | Treaty ratification process                     | Assembly ratification by absolute majority                       | -                                                                                                                              | Assembly ratification with provincial-impact report; Executive treaty-making without ratification; Supermajority Assembly ratification                                          |
-| ARTICLE_XII  | Constitutional amendment procedure              | Two-thirds Assembly vote plus ratification by thirteen provinces | Three-fifths Assembly vote plus ratification by eleven provinces; Three-quarters Assembly vote without provincial ratification | Simple Assembly majority plus national referendum                                                                                                                               |
-| ARTICLE_XII  | Entrenchment of unamendable constitutional core | No procedural distinction between constitutional provisions      | Higher Assembly threshold for core provisions; Absolute prohibition on amending foundational provisions                        | Election between votes for core provisions; Popular referendum required for core provisions                                                                                     |
+- `three_year_assembly`: three-year regular poll interval.
+- `five_year_assembly`: five-year regular poll interval.
+- `six_year_assembly`: six-year regular poll interval.
+- The founding four-year cycle remains the default.
 
-## Unsupported mechanics
+### Veto override thresholds
 
-Fifty-one unsupported alternatives have no operative institution wired in the native order. Their patch keys cover republic form, executive authority, civil liberties, citizenship, presidential term limits, presidential election method, Assembly term length, Assembly electoral system, veto override, cabinet formation, party system, media freedom, judicial terms, judicial review, division of powers, local government, emergency powers, civil control of the armed forces and treaty ratification.
+- `fifty_five_override`: 55 percent of seated seats.
+- `three_fifths_override`: 60 percent of seated seats.
+- `three_quarters_override`: 75 percent of seated seats.
+- The founding two-thirds threshold remains the default.
 
-Two Article XII alternatives remain unsupported for a specific reason:
+### Constitutional Court terms
 
-- `simple_plus_referendum`: a national referendum is not implemented.
-- `soft_entrenchment` and `referendum_core_entrenchment`: the election interlock and core referendum are not implemented.
+- `six_year_court`: six-year non-renewable term.
+- `nine_year_court`: nine-year non-renewable term.
+- `fifteen_year_court`: fifteen-year non-renewable term.
+- The founding twelve-year term remains the default.
+
+### Executive, cabinet and judicial institutions
+
+- Executive authority: `standard_presidential`, `strengthened_executive`, `assembly_dominant`.
+- Cabinet formation: `assembly_confidence`, `party_slate`.
+- Judicial review: `strong_review`, `deferential_review`, `legislative_finality`.
+- Republic form: `peoples_republic` (linked to strengthened executive and deferential review).
+
+### Provincial and local institutions
+
+- Provincial competence: `enumerated_provincial`, `national_supremacy`, `strong_devolution`.
+- Local government: `shared_local_gov`, `nationally_directed_local`, `metro_charter_cities`.
+
+### Emergency, defense, treaty and citizenship rules
+
+- Emergency powers: `narrow_assembly_supervised`, `broad_executive_emergency`, `assembly_declared_only`.
+- Defense control: `joint_command`, `executive_command`.
+- Treaty approval: `assembly_and_provinces`, `executive_alone`, `supermajority_assembly`.
+- Citizenship: `duty_conditioned_citizenship` (prior public service requirement for presidential candidacy).
+
+### Amendment procedure and entrenchment
+
+- `three_fifths_plus_11_provinces`: three-fifths Assembly approval and ratification by 11 provinces.
+- `three_quarters_only`: three-quarters Assembly approval without provincial ratification.
+- `heightened_threshold_core`: higher Assembly threshold for core provisions.
+- `hard_entrenchment`: absolute prohibition on amending foundational provisions.
+
+## Unsupported alternatives
+
+Eighteen alternatives stay unavailable with explicit reasons:
+
+- `art12_amendment_process/simple_plus_referendum`: national referendum is not implemented.
+- `art12_unamendable_core/soft_entrenchment`: election interlock is not implemented.
+- `art12_unamendable_core/referendum_core_entrenchment`: core referendum is not implemented.
+- `art3_presidential_election_mode/plurality`, `majority_runoff`, `assembly_selection`: native presidential counts use ranked-choice voting.
+- `art4_assembly_election_mode/closed_list_pr`, `mixed_member`, `fptp`: native Assembly elections use STV.
+- `art7_party_system/restricted_registration`, `single_legal_party`, `nonpartisan_candidates`: party registration and ballot-status restrictions are not wired into native party and election administration.
+- `art2_civil_liberties/broad_democratic_liberties`, `security_qualified_liberties`, `restricted_political_expression`: rights limitation and proportionality rules are not wired into native rights enforcement.
+- `art2_press_freedom/licensed_press`, `state_media_priority`: media licensing and state broadcast priority are not wired into native press coverage.
+- `art1_republic_form/unitary_party_republic`: requires the unimplemented single-party ballot regime.
+
+## Transition behaviour
+
+- Sitting Assembly members keep their mandate until the regular transition or a lawful vacancy process. A term-length amendment governs the next qualifying regular poll cycle.
+- Sitting justices keep their appointed term. A judicial term amendment applies to new appointments only.
+- A presidential term-limit amendment applies to future candidacies and never removes a sitting president.
+- The veto override rule applies to pending and future override tallies, not completed enactments.
+- Existing amendment proposals retain the Assembly and provincial thresholds recorded when they were opened.
+- Legacy ratified records with separate numeric `rulePatch` values are normalized on read without rewriting stored history.
 
 ## Ratification behaviour
 

@@ -27,6 +27,18 @@ import type { State } from "@/lib/db/types/state";
 import { countryHasFeature } from "@/lib/countries/rules/countryFeatures";
 import { isTerenaCountry } from "@/lib/countries/ter/countryId";
 import { resolveTerenaConstituencyName } from "@/lib/countries/ter/constituencyNames";
+import { resolveTerenaConstituencyId } from "@/lib/countries/ter/assemblyRead";
+import terenaGeography from "@/lib/countries/ter/data/terena_geography.json";
+
+const TERENA_CONSTITUENCY_PROVINCES = new Map(
+  terenaGeography.constituencies.map(
+    (district) =>
+      [
+        district.id.toUpperCase(),
+        district.province_population_shares.map((share) => share.province_id),
+      ] as const
+  )
+);
 import { charactersCollection } from "@/lib/db/repositories/characters";
 import { statesCollection } from "@/lib/db/repositories/states";
 import { electedOfficialsCollection } from "@/lib/db/repositories/electedOfficials";
@@ -203,18 +215,24 @@ export async function GET(request: Request, { params }: { params: Promise<{ code
         const data = isNPP
           ? nppDataMap.get(o.nppId?.toString() ?? "")
           : playerDataMap.get(o.characterId?.toString() ?? "");
+        const rawConstituency =
+          o.constituencyId ??
+          o.constituency ??
+          stateNameMap.get(o.state ?? "") ??
+          o.state ??
+          "Unknown";
+        const canonicalConstituencyId = isTerenaCountry(countryId)
+          ? resolveTerenaConstituencyId(rawConstituency)
+          : null;
         return {
           characterId: o.characterId?.toString() ?? o.nppId?.toString() ?? "",
           sequentialId: data?.sequentialId ?? null,
           characterName: o.characterName || "Unknown",
-          constituency: resolveTerenaConstituencyName(
-            o.constituencyId ??
-              o.constituency ??
-              stateNameMap.get(o.state ?? "") ??
-              o.state ??
-              "Unknown"
-          ),
-          constituencyId: o.constituencyId ?? null,
+          constituency: resolveTerenaConstituencyName(canonicalConstituencyId ?? rawConstituency),
+          constituencyId: canonicalConstituencyId ?? o.constituencyId ?? null,
+          provinceIds: canonicalConstituencyId
+            ? (TERENA_CONSTITUENCY_PROVINCES.get(canonicalConstituencyId) ?? [])
+            : [],
           region: stateNameMap.get(o.state ?? "") ?? o.state ?? "Unknown",
           party: o.party || "independent",
           partyName: party?.name || "Independent",

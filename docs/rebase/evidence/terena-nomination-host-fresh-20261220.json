@@ -1,0 +1,174 @@
+{
+  "database": "lorsain-2-dev-terena-processing-stage4host-20261220-a3",
+  "sourceRevision": "82de17b39d6c339e101c4b1cc0653a99dccdbdd9",
+  "freshWorld": true,
+  "partySummary": [
+    {
+      "name": "Labour Party",
+      "sequentialId": 1,
+      "chair": true,
+      "provincialChairs": 20
+    },
+    {
+      "name": "National Union",
+      "sequentialId": 2,
+      "chair": true,
+      "provincialChairs": 19
+    },
+    {
+      "name": "Civic Reform Party",
+      "sequentialId": 3,
+      "chair": true,
+      "provincialChairs": 19
+    },
+    {
+      "name": "Green Alliance",
+      "sequentialId": 4,
+      "chair": true,
+      "provincialChairs": 16
+    },
+    {
+      "name": "Regional League",
+      "sequentialId": 5,
+      "chair": true,
+      "provincialChairs": 15
+    },
+    {
+      "name": "People’s Movement",
+      "sequentialId": 6,
+      "chair": true,
+      "provincialChairs": 16
+    }
+  ],
+  "scheduled": {
+    "scheduled": 1,
+    "cycle": 1
+  },
+  "filing": {
+    "filingActions": 65,
+    "supportActions": 0,
+    "certificationActions": 0
+  },
+  "certificate": {
+    "filingActions": 0,
+    "supportActions": 0,
+    "certificationActions": 18
+  },
+  "candidates": [
+    {
+      "party": "1",
+      "name": "Ana Mirev",
+      "canonicalPartyId": "PARTY_LAB"
+    },
+    {
+      "party": "2",
+      "name": "Tomas Kalen",
+      "canonicalPartyId": "PARTY_NU"
+    },
+    {
+      "party": "3",
+      "name": "Leon Veyr",
+      "canonicalPartyId": "PARTY_CR"
+    },
+    {
+      "party": "4",
+      "name": "Mila Orsen",
+      "canonicalPartyId": "PARTY_GRN"
+    },
+    {
+      "party": "5",
+      "name": "Sera Talin",
+      "canonicalPartyId": "PARTY_RL"
+    },
+    {
+      "party": "6",
+      "name": "Viktor Drazen",
+      "canonicalPartyId": "PARTY_PM"
+    }
+  ],
+  "regionalLeague": {
+    "delegates": 15,
+    "nominee": "npp:ed600739023a573235350719",
+    "count": {
+      "version": 1,
+      "transferMethod": "weighted_inclusive_gregory",
+      "arithmetic": "exact_rational",
+      "tieBreak": "countback_then_candidate_id",
+      "totalBallots": 0.84831370506,
+      "quota": 0.42415685253,
+      "seats": {
+        "npp:ed600739023a573235350719": 1
+      },
+      "elected": [
+        "npp:ed600739023a573235350719"
+      ],
+      "rounds": [
+        {
+          "count": 1,
+          "totals": {
+            "npp:ed600739023a573235350719": 0.84831370506
+          },
+          "action": "elect_remaining",
+          "candidates": [
+            "npp:ed600739023a573235350719"
+          ],
+          "transferValue": 0,
+          "exhausted": 0,
+          "retained": 0.84831370506,
+          "continuing": 0,
+          "conservationResidual": 0
+        }
+      ],
+      "ballotWeightUnit": "college_share",
+      "ballotsCast": 15,
+      "eligibleVoters": 15,
+      "abstentions": 0
+    }
+  },
+  "peoplesMovement": {
+    "nominee": "npp:2edc505c84d9f96a6fd6658f",
+    "count": {
+      "version": 1,
+      "transferMethod": "weighted_inclusive_gregory",
+      "arithmetic": "exact_rational",
+      "tieBreak": "countback_then_candidate_id",
+      "totalBallots": 16,
+      "quota": 9,
+      "seats": {
+        "npp:2edc505c84d9f96a6fd6658f": 1
+      },
+      "elected": [
+        "npp:2edc505c84d9f96a6fd6658f"
+      ],
+      "rounds": [
+        {
+          "count": 1,
+          "totals": {
+            "npp:2edc505c84d9f96a6fd6658f": 16
+          },
+          "action": "elect_remaining",
+          "candidates": [
+            "npp:2edc505c84d9f96a6fd6658f"
+          ],
+          "transferValue": 0,
+          "exhausted": 0,
+          "retained": 16,
+          "continuing": 0,
+          "conservationResidual": 0
+        }
+      ],
+      "ballotWeightUnit": "college_share",
+      "ballotsCast": 16,
+      "eligibleVoters": 51,
+      "abstentions": 35
+    }
+  },
+  "certifiedParties": [
+    "PARTY_LAB",
+    "PARTY_NU",
+    "PARTY_CR",
+    "PARTY_GRN",
+    "PARTY_RL",
+    "PARTY_PM"
+  ]
+}

@@ -11,11 +11,58 @@ export interface TerenaProvincialDelegate {
   weight: number;
 }
 
+export interface TerenaProvincialPresidingOfficer {
+  organizationId: string;
+  partyId: string;
+  identity: string;
+  nppId: string;
+  weight: number;
+  basis: "elected" | "senior_delegate";
+  electedTurn?: number;
+  electedDate?: string;
+}
+
 export interface TerenaProvincialAssembly {
   provinceId: string;
   delegates: TerenaProvincialDelegate[];
   seats: number;
   quorum: number;
+  presidingOfficer?: TerenaProvincialPresidingOfficer;
+}
+
+export type TerenaProvincialMotionKind =
+  "priority" | "petition" | "intergovernmental_request" | "constitutional_memorial" | "leadership";
+
+export interface TerenaProvincialMotion {
+  id: string;
+  provinceId: string;
+  title: string;
+  subject: string;
+  kind: TerenaProvincialMotionKind;
+  candidateIdentity?: string;
+  sponsorIdentity: string | null;
+  status: "open" | "adopted" | "rejected";
+  openedTurn: number;
+  openedDate: string;
+  closesTurn: number;
+  ballots: Record<string, TerenaProvincialDelegateBallot>;
+  outcome?: {
+    quorumMet: boolean;
+    yesWeight: number;
+    noWeight: number;
+    abstainWeight: number;
+    approved: boolean;
+  };
+  resolvedTurn?: number;
+  resolvedDate?: string;
+}
+
+export interface TerenaProvincialPriorityRecord {
+  provinceId: string;
+  motionId: string;
+  subject: string;
+  adoptedTurn: number;
+  adoptedDate: string;
 }
 
 export interface TerenaProvincialDelegateBallot {
@@ -124,6 +171,100 @@ export function terenaProvincialAssemblyOutcome(
  * Fill vacant provincial party offices from actual resident party members.
  * No officer is invented when a province has no member of that party.
  */
+/** Provincial presiding officer is an actual seated delegate, never a national Assembly office. */
+export function terenaProvincialPresidingOfficer(
+  assembly: TerenaProvincialAssembly
+): TerenaProvincialPresidingOfficer | null {
+  const seated = assembly.delegates.filter(
+    (delegate): delegate is TerenaProvincialDelegate & { identity: string; nppId: string } =>
+      delegate.identity !== null && delegate.nppId !== null
+  );
+  if (seated.length === 0) return null;
+  const persisted = assembly.presidingOfficer;
+  if (persisted) {
+    const delegate = seated.find(
+      (row) =>
+        row.organizationId === persisted.organizationId && row.identity === persisted.identity
+    );
+    if (delegate)
+      return {
+        ...persisted,
+        partyId: delegate.partyId,
+        nppId: delegate.nppId,
+        weight: delegate.weight,
+        basis: "elected",
+      };
+  }
+  const senior = [...seated].sort(
+    (a, b) =>
+      b.weight - a.weight ||
+      a.partyId.localeCompare(b.partyId) ||
+      a.organizationId.localeCompare(b.organizationId)
+  )[0]!;
+  return {
+    organizationId: senior.organizationId,
+    partyId: senior.partyId,
+    identity: senior.identity,
+    nppId: senior.nppId,
+    weight: senior.weight,
+    basis: "senior_delegate",
+  };
+}
+
+/** A provincial motion uses the same weighted quorum and open-ballot rules as ratification. */
+export function terenaProvincialMotionOutcome(
+  assembly: TerenaProvincialAssembly,
+  ballots: readonly TerenaProvincialDelegateBallot[],
+  provinceId: string
+) {
+  return terenaProvincialAssemblyOutcome(assembly, ballots, provinceId);
+}
+
+/**
+ * Provincial representatives are a separate institution from National Assembly
+ * members. A motion must be sponsored by one of the province's seated delegates
+ * and can only exercise provincial or consultative authority.
+ */
+export function terenaProvincialMotionAdmissible(input: {
+  assembly: TerenaProvincialAssembly;
+  kind: TerenaProvincialMotionKind;
+  sponsorIdentity: string | null;
+  candidateIdentity?: string;
+  /** Operative division of powers; national supremacy narrows provincial requests. */
+  provincialCompetence?:
+    | "enumerated_provincial"
+    | "concurrent_powers"
+    | "national_supremacy"
+    | "strong_devolution";
+}): { admissible: boolean; reason?: string } {
+  if (
+    input.provincialCompetence === "national_supremacy" &&
+    input.kind === "intergovernmental_request"
+  )
+    return {
+      admissible: false,
+      reason: "National supremacy leaves intergovernmental requests to ordinary petition.",
+    };
+  if (input.assembly.seats < 1)
+    return { admissible: false, reason: "No seated provincial delegates are available." };
+  const sponsor = input.sponsorIdentity
+    ? input.assembly.delegates.find((row) => row.identity === input.sponsorIdentity)
+    : null;
+  if (!sponsor || input.sponsorIdentity === null)
+    return { admissible: false, reason: "A seated provincial delegate must sponsor the motion." };
+  if (input.kind === "leadership") {
+    const candidate = input.assembly.delegates.find(
+      (row) => row.identity === input.candidateIdentity && row.identity !== null
+    );
+    if (!candidate)
+      return {
+        admissible: false,
+        reason: "A provincial leadership motion requires a seated delegate candidate.",
+      };
+  }
+  return { admissible: true };
+}
+
 export function terenaProvincialOfficerAssignments(input: {
   organizations: readonly {
     _id: string;

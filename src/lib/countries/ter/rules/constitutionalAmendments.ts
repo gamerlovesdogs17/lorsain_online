@@ -17,13 +17,104 @@ import {
 export const TERENA_ASSEMBLY_AUTHORIZED_SEATS = 420;
 export const TERENA_PROVINCE_IDS = geography.provinces.map((row) => row.id) as readonly string[];
 
-const ENFORCED_ORDER_KEYS = new Set(["amendmentProcess", "entrenchment"]);
-const SUPPORTED_AMENDMENT_PROCESSES = new Set([
-  "assembly_two_thirds_plus_13_provinces",
-  "assembly_three_fifths_plus_11_provinces",
-  "assembly_three_quarters_only",
+const KNOWN_ORDER_KEYS = new Set([
+  "partySystem",
+  "presidentialElection",
+  "assemblyElection",
+  "assemblyTermYears",
+  "presidentialTermLimit",
+  "vetoOverrideFraction",
+  "courtTermYears",
+  "judicialReview",
+  "provincialCompetence",
+  "emergencyPowers",
+  "treatyApproval",
+  "amendmentProcess",
+  "civilLiberties",
+  "executiveAuthority",
+  "republicForm",
+  "citizenshipGuard",
+  "cabinetFormation",
+  "pressFreedom",
+  "localGovernment",
+  "defenseControl",
+  "entrenchment",
 ]);
-const SUPPORTED_ENTRENCHMENT = new Set(["heightened_threshold", "hard_core"]);
+
+const SUPPORTED_RULE_PATCH_KEYS = new Set([
+  "presidential_term_limit",
+  "assembly_term_years",
+  "veto_override_fraction",
+  "court_term_years",
+]);
+
+const SUPPORTED_RULE_VALUES: Record<string, readonly number[]> = {
+  presidential_term_limit: [0, 1, 2, 3],
+  assembly_term_years: [3, 4, 5, 6],
+  veto_override_fraction: [0.55, 0.6, 2 / 3, 0.75],
+  court_term_years: [6, 9, 12, 15],
+};
+
+/** Values whose separate native institution is not implemented yet stay unavailable. */
+const UNSUPPORTED_ORDER_VALUES: Partial<
+  Record<keyof ConstitutionalOrderState, { values: readonly string[]; reason: string }>
+> = {
+  amendmentProcess: {
+    values: ["assembly_simple_plus_referendum"],
+    reason: "National referendum is not implemented yet.",
+  },
+  entrenchment: {
+    values: ["election_interlock", "referendum_core"],
+    reason: "Election interlock and core referendum are not implemented yet.",
+  },
+  presidentialElection: {
+    values: ["plurality", "majority_runoff", "assembly_selection"],
+    reason:
+      "Native presidential counts use ranked-choice voting; this counting method is not implemented.",
+  },
+  assemblyElection: {
+    values: ["closed_list_pr", "mixed_member", "fptp"],
+    reason: "Native Assembly elections use STV; this electoral system is not implemented.",
+  },
+  partySystem: {
+    values: ["restricted_registration", "single_legal_party", "nonpartisan_candidates"],
+    reason:
+      "Party registration and ballot-status restrictions are not wired into native party and election administration.",
+  },
+  civilLiberties: {
+    values: [
+      "broad_democratic_liberties",
+      "security_qualified_liberties",
+      "restricted_political_expression",
+    ],
+    reason:
+      "Rights limitation and court proportionality rules are not yet wired into native rights enforcement.",
+  },
+  pressFreedom: {
+    values: ["licensed_press", "state_media_priority"],
+    reason:
+      "Media licensing and state broadcast priority are not yet wired into native press coverage.",
+  },
+};
+
+/** Translate legacy numeric rule patches into operative constitutional order fields. */
+export function terenaNormalizedOrderPatch(
+  alternative: ConstitutionChangeAlternative
+): Partial<ConstitutionalOrderState> {
+  const patch: Partial<ConstitutionalOrderState> = { ...(alternative.orderPatch ?? {}) };
+  const rules = alternative.rulePatch ?? {};
+  if (rules.presidential_term_limit !== undefined)
+    patch.presidentialTermLimit =
+      rules.presidential_term_limit as ConstitutionalOrderState["presidentialTermLimit"];
+  if (rules.assembly_term_years !== undefined)
+    patch.assemblyTermYears =
+      rules.assembly_term_years as ConstitutionalOrderState["assemblyTermYears"];
+  if (rules.veto_override_fraction !== undefined)
+    patch.vetoOverrideFraction = rules.veto_override_fraction;
+  if (rules.court_term_years !== undefined)
+    patch.courtTermYears = rules.court_term_years as ConstitutionalOrderState["courtTermYears"];
+  return patch;
+}
 
 export type TerenaAmendmentAlternativeView = ConstitutionChangeAlternative & {
   isFounding: boolean;
@@ -42,27 +133,32 @@ function alternativeAvailability(
   if (alternative.id === subject.foundingAlternativeId) {
     return { selectable: false, unavailableReason: "Founding text is the current baseline." };
   }
-  const patch = alternative.orderPatch ?? {};
+  const rules = alternative.rulePatch ?? {};
+  for (const [key, value] of Object.entries(rules)) {
+    if (!SUPPORTED_RULE_PATCH_KEYS.has(key)) {
+      return { selectable: false, unavailableReason: "No operative institution is wired yet." };
+    }
+    if (!SUPPORTED_RULE_VALUES[key]?.includes(value)) {
+      return {
+        selectable: false,
+        unavailableReason: "This value has no operative constitutional rule yet.",
+      };
+    }
+  }
+  const patch = terenaNormalizedOrderPatch(alternative);
   const keys = Object.keys(patch);
   if (keys.length === 0) {
     return { selectable: false, unavailableReason: "No operative institution is wired yet." };
   }
   for (const key of keys) {
-    if (!ENFORCED_ORDER_KEYS.has(key)) {
+    if (!KNOWN_ORDER_KEYS.has(key)) {
       return { selectable: false, unavailableReason: "No operative institution is wired yet." };
     }
-  }
-  if (
-    patch.amendmentProcess !== undefined &&
-    !SUPPORTED_AMENDMENT_PROCESSES.has(patch.amendmentProcess)
-  ) {
-    return { selectable: false, unavailableReason: "National referendum is not implemented yet." };
-  }
-  if (patch.entrenchment !== undefined && !SUPPORTED_ENTRENCHMENT.has(patch.entrenchment)) {
-    return {
-      selectable: false,
-      unavailableReason: "Election interlock and core referendum are not implemented yet.",
-    };
+    const blocked = UNSUPPORTED_ORDER_VALUES[key as keyof ConstitutionalOrderState];
+    const value = patch[key as keyof ConstitutionalOrderState];
+    if (blocked && typeof value === "string" && blocked.values.includes(value)) {
+      return { selectable: false, unavailableReason: blocked.reason };
+    }
   }
   return { selectable: true };
 }
@@ -75,6 +171,7 @@ export function terenaAmendmentCatalogue(): readonly TerenaAmendmentSubjectView[
       const availability = alternativeAvailability(subject, alternative);
       return {
         ...alternative,
+        orderPatch: terenaNormalizedOrderPatch(alternative),
         isFounding: alternative.id === subject.foundingAlternativeId,
         ...availability,
       };
@@ -157,7 +254,14 @@ export function terenaConstitutionalOrder(
 ): ConstitutionalOrderState {
   const order = emptyConstitutionalOrder();
   for (const record of state.ratified) {
-    Object.assign(order, record.orderPatch);
+    const alternative = constitutionAlternative(record.subjectId, record.alternativeId);
+    // Legacy records stored rule patches separately. Normalize them on read so
+    // existing worlds gain the operative values without rewriting history.
+    Object.assign(
+      order,
+      alternative ? terenaNormalizedOrderPatch(alternative) : {},
+      record.orderPatch
+    );
     order.clauseTexts[record.targetClauseId] = record.clauseText;
     order.lastAmendedDate = record.ratifiedDate;
   }
@@ -250,7 +354,7 @@ export function terenaProposeConstitutionalAmendment(
     provincialYes: [],
     provincialNo: [],
     provincialBallots: {},
-    orderPatch: { ...(found.alternative.orderPatch ?? {}) },
+    orderPatch: terenaNormalizedOrderPatch(found.alternative),
     createdTurn: input.turn,
   };
   return { ok: true, proposal, state: { ...state, proposals: [...state.proposals, proposal] } };

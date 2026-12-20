@@ -20,15 +20,37 @@ const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI"
 const ORDER_LABELS: Array<{ key: keyof ConstitutionalOrderState; label: string }> = [
   { key: "amendmentProcess", label: "Amendment process" },
   { key: "entrenchment", label: "Entrenchment" },
-  { key: "partySystem", label: "Party system" },
+  { key: "republicForm", label: "Form of the Republic" },
   { key: "presidentialElection", label: "Presidential election" },
   { key: "assemblyElection", label: "Assembly election" },
-  { key: "judicialReview", label: "Judicial review" },
+  { key: "presidentialTermLimit", label: "Presidential term limit" },
+  { key: "assemblyTermYears", label: "Assembly term" },
+  { key: "vetoOverrideFraction", label: "Veto override threshold" },
+  { key: "executiveAuthority", label: "Executive authority" },
   { key: "cabinetFormation", label: "Cabinet formation" },
+  { key: "judicialReview", label: "Judicial review" },
+  { key: "courtTermYears", label: "Constitutional Court term" },
   { key: "provincialCompetence", label: "Provincial competence" },
+  { key: "localGovernment", label: "Local government" },
+  { key: "emergencyPowers", label: "Emergency powers" },
+  { key: "defenseControl", label: "Defense control" },
+  { key: "treatyApproval", label: "Treaty approval" },
+  { key: "citizenshipGuard", label: "Citizenship" },
+  { key: "partySystem", label: "Party system" },
+  { key: "pressFreedom", label: "Press freedom" },
+  { key: "civilLiberties", label: "Civil liberties" },
 ];
 
-function pretty(value: unknown): string {
+function pretty(value: unknown, key: keyof ConstitutionalOrderState): string {
+  if (key === "presidentialTermLimit" && typeof value === "number") {
+    return value === 0 ? "No limit" : `${value} elected ${value === 1 ? "term" : "terms"}`;
+  }
+  if (key === "assemblyTermYears" || key === "courtTermYears") {
+    return typeof value === "number" ? `${value} years` : "Not recorded";
+  }
+  if (key === "vetoOverrideFraction" && typeof value === "number") {
+    return `${Math.round(value * 100)} percent of seated seats`;
+  }
   if (typeof value !== "string") return "Not recorded";
   return value.replaceAll("_", " ");
 }
@@ -434,14 +456,15 @@ export function ConstitutionClient({
               <p className="mt-2 max-w-4xl text-sm leading-relaxed text-[var(--lr-muted)]">
                 An amendment is proposed and voted in the National Assembly, then ratified by the
                 provincial assemblies where the current order requires it. The President has no
-                amendment veto. Alternatives marked unavailable are not playable and cannot be
-                proposed.
+                amendment veto. A ratified amendment governs future elections, appointments and
+                proceedings; it does not remove sitting officeholders. Alternatives marked
+                unavailable are not playable and cannot be proposed.
               </p>
               <dl className="mt-4 grid gap-x-8 sm:grid-cols-2">
                 {ORDER_LABELS.map((entry) => (
                   <div key={entry.key} className="lr-kv">
                     <dt>{entry.label}</dt>
-                    <dd>{pretty(liveOrder[entry.key])}</dd>
+                    <dd>{pretty(liveOrder[entry.key], entry.key)}</dd>
                   </div>
                 ))}
               </dl>
@@ -549,7 +572,15 @@ export function ConstitutionClient({
                                             Changes:{" "}
                                             {Object.entries(alt.orderPatch)
                                               .filter(([, value]) => value !== undefined)
-                                              .map(([key, value]) => `${key} → ${pretty(value)}`)
+                                              .map(([key, value]) => {
+                                                const orderKey =
+                                                  key as keyof ConstitutionalOrderState;
+                                                const label =
+                                                  ORDER_LABELS.find(
+                                                    (entry) => entry.key === orderKey
+                                                  )?.label ?? key.replaceAll("_", " ");
+                                                return `${label}: ${pretty(value, orderKey)}`;
+                                              })
                                               .join("; ")}
                                           </span>
                                         ) : null}

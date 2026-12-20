@@ -1,5 +1,6 @@
-import type { Db } from "mongodb";
-import { withSessionDb } from "@/lib/db/sessionDb";
+import { ObjectId, type AnyBulkWriteOperation, type Db } from "mongodb";
+import type { StatePartyOrg } from "@/lib/db/types/statePartyOrg";
+import { afterCommit, unboundDb, withSessionDb } from "@/lib/db/sessionDb";
 import { countryGameStatesCollection } from "@/lib/db/repositories/countryGameStates";
 import { nppsCollection } from "@/lib/db/repositories/npps";
 import { statePartyOrgCollection } from "@/lib/db/repositories/statePartyOrg";
@@ -9,13 +10,20 @@ import { assertTerenaConstitutionalTarget } from "./constitutionalTarget";
 import {
   buildTerenaProvincialAssemblies,
   terenaProvincialAssemblyOutcome,
+  terenaProvincialMotionAdmissible,
+  terenaProvincialMotionOutcome,
   terenaProvincialOfficerAssignments,
+  terenaProvincialPresidingOfficer,
   type TerenaProvincialAssembly,
   type TerenaProvincialDelegateBallot,
+  type TerenaProvincialMotion,
+  type TerenaProvincialMotionKind,
+  type TerenaProvincialPriorityRecord,
 } from "./rules/provincialAssemblies";
 import {
   emptyTerenaConstitutionalState,
   terenaApplyProvincialAssemblyOutcome,
+  terenaConstitutionalOrder,
 } from "./rules/constitutionalAmendments";
 
 async function buildAssembliesFromDb(db: Db): Promise<TerenaProvincialAssembly[]> {
@@ -43,6 +51,15 @@ async function buildAssembliesFromDb(db: Db): Promise<TerenaProvincialAssembly[]
   });
 }
 
+function withProvincialLeadership(
+  assemblies: TerenaProvincialAssembly[]
+): TerenaProvincialAssembly[] {
+  return assemblies.map((assembly) => ({
+    ...assembly,
+    presidingOfficer: terenaProvincialPresidingOfficer(assembly) ?? undefined,
+  }));
+}
+
 export async function readTerenaProvincialAssemblies(db: Db): Promise<TerenaProvincialAssembly[]> {
   const row = await countryGameStatesCollection(db).findOne(
     { _id: "TER" },
@@ -50,6 +67,31 @@ export async function readTerenaProvincialAssemblies(db: Db): Promise<TerenaProv
   );
   if (row?.terenaProvincialAssemblies?.length) return row.terenaProvincialAssemblies;
   return buildAssembliesFromDb(db);
+}
+
+export async function readTerenaProvincialInstitutions(db: Db): Promise<{
+  assemblies: TerenaProvincialAssembly[];
+  motions: TerenaProvincialMotion[];
+  priorities: Record<string, TerenaProvincialPriorityRecord>;
+}> {
+  const row = await countryGameStatesCollection(db).findOne(
+    { _id: "TER" },
+    {
+      projection: {
+        terenaProvincialAssemblies: 1,
+        terenaProvincialMotions: 1,
+        terenaProvincialPriorities: 1,
+      },
+    }
+  );
+  const assemblies = row?.terenaProvincialAssemblies?.length
+    ? row.terenaProvincialAssemblies
+    : await buildAssembliesFromDb(db);
+  return {
+    assemblies: withProvincialLeadership(assemblies),
+    motions: row?.terenaProvincialMotions ?? [],
+    priorities: row?.terenaProvincialPriorities ?? {},
+  };
 }
 
 async function ensureAssemblies(tx: Db, now: Date) {
@@ -101,22 +143,26 @@ export async function ensureTerenaProvincialPartyOfficers(db: Db, now = new Date
       homeState: row.homeState,
     })),
   });
-  // Resolve the original ObjectIds from the loaded rows when assigning.
+  // Resolve the original ObjectIds and write every vacant office in one batch.
   const ids = new Map(npps.map((row) => [row._id.toHexString(), row._id] as const));
+  const ops: AnyBulkWriteOperation<StatePartyOrg>[] = [];
   for (const assignment of assignments) {
     const set: Record<string, unknown> = { updatedAt: now };
     if (assignment.chairId) set.chairId = ids.get(assignment.chairId);
     if (assignment.viceChairId) set.viceChairId = ids.get(assignment.viceChairId);
-    await statePartyOrgCollection(db).updateOne(
-      {
-        _id: assignment.organizationId,
-        countryId: "TER",
-        ...(assignment.chairId ? { chairId: null } : {}),
-        ...(assignment.viceChairId && !assignment.chairId ? { viceChairId: null } : {}),
+    ops.push({
+      updateOne: {
+        filter: {
+          _id: assignment.organizationId,
+          countryId: "TER",
+          ...(assignment.chairId ? { chairId: null } : {}),
+          ...(assignment.viceChairId && !assignment.chairId ? { viceChairId: null } : {}),
+        } as never,
+        update: { $set: set } as never,
       },
-      { $set: set }
-    );
+    });
   }
+  if (ops.length > 0) await statePartyOrgCollection(db).bulkWrite(ops as never[]);
   return { assigned: assignments.length };
 }
 
@@ -238,5 +284,339 @@ export async function resolveTerenaProvincialRatification(
       outcomes,
       state,
     };
+  });
+}
+
+/**
+ * Open a provincial motion. Only a seated provincial delegate may sponsor it;
+ * a motion can voice priorities, petitions, intergovernmental requests,
+ * constitutional memorials or choose the assembly's presiding delegate.
+ */
+export async function openTerenaProvincialMotion(
+  db: Db,
+  input: {
+    motionId?: string;
+    provinceId: string;
+    title: string;
+    subject: string;
+    kind: TerenaProvincialMotionKind;
+    sponsorIdentity: string;
+    candidateIdentity?: string;
+    closesTurn?: number;
+    turn: number;
+    date: string;
+    now?: Date;
+  }
+) {
+  assertTerenaConstitutionalTarget(db);
+  if (!/^[a-z0-9-]{6,64}$/i.test(input.motionId ?? "motion") && input.motionId)
+    return { ok: false as const, error: "Invalid motion id" };
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(input.date))
+    return { ok: false as const, error: "Invalid civil date" };
+  if (!Number.isSafeInteger(input.turn) || input.turn < 1)
+    return { ok: false as const, error: "Invalid turn" };
+  const motionKinds: readonly TerenaProvincialMotionKind[] = [
+    "priority",
+    "petition",
+    "intergovernmental_request",
+    "constitutional_memorial",
+    "leadership",
+  ];
+  if (!motionKinds.includes(input.kind))
+    return { ok: false as const, error: "Unsupported provincial motion type" };
+  const motionId = input.motionId ?? new ObjectId().toHexString();
+  if (!/^[a-z0-9-]{6,64}$/i.test(motionId))
+    return { ok: false as const, error: "Invalid motion id" };
+  return withSessionDb(db, async (tx) => {
+    const row = await countryGameStatesCollection(tx).findOne(
+      { _id: "TER" },
+      {
+        projection: {
+          terenaConstitutional: 1,
+          terenaProvincialAssemblies: 1,
+          terenaProvincialMotions: 1,
+          terenaProvincialPriorities: 1,
+        },
+      }
+    );
+    const order = terenaConstitutionalOrder(
+      row?.terenaConstitutional ?? emptyTerenaConstitutionalState()
+    );
+    const assemblies = row?.terenaProvincialAssemblies?.length
+      ? row.terenaProvincialAssemblies
+      : await ensureAssemblies(tx, input.now ?? new Date());
+    const assembly = assemblies.find((item) => item.provinceId === input.provinceId);
+    if (!assembly) return { ok: false as const, error: "Unknown province" };
+    const admissible = terenaProvincialMotionAdmissible({
+      assembly,
+      kind: input.kind,
+      sponsorIdentity: input.sponsorIdentity,
+      candidateIdentity: input.candidateIdentity,
+      provincialCompetence: order.provincialCompetence,
+    });
+    if (!admissible.admissible)
+      return { ok: false as const, error: admissible.reason ?? "Motion is not admissible" };
+    const motions = row?.terenaProvincialMotions ?? [];
+    if (motions.some((item) => item.id === motionId))
+      return { ok: false as const, error: "Use a fresh motion id" };
+    if (
+      motions.some(
+        (item) =>
+          item.provinceId === input.provinceId &&
+          item.kind === "leadership" &&
+          input.kind === "leadership" &&
+          item.status === "open"
+      )
+    )
+      return { ok: false as const, error: "A provincial leadership motion is already open" };
+    const closesTurn = input.closesTurn ?? input.turn + 1;
+    if (!Number.isSafeInteger(closesTurn) || closesTurn < input.turn)
+      return { ok: false as const, error: "Invalid closing turn" };
+    const motion: TerenaProvincialMotion = {
+      id: motionId,
+      provinceId: input.provinceId,
+      title: input.title.trim(),
+      subject: input.subject.trim(),
+      kind: input.kind,
+      ...(input.candidateIdentity ? { candidateIdentity: input.candidateIdentity } : {}),
+      sponsorIdentity: input.sponsorIdentity,
+      status: "open",
+      openedTurn: input.turn,
+      openedDate: input.date,
+      closesTurn,
+      ballots: {},
+    };
+    if (!motion.title || !motion.subject)
+      return { ok: false as const, error: "A provincial motion needs a title and subject" };
+    await countryGameStatesCollection(tx).updateOne(
+      { _id: "TER" },
+      {
+        $set: {
+          terenaProvincialAssemblies: assemblies,
+          terenaProvincialMotions: [...motions, motion],
+          ...(row?.terenaProvincialPriorities
+            ? { terenaProvincialPriorities: row.terenaProvincialPriorities }
+            : {}),
+          updatedAt: input.now ?? new Date(),
+        },
+        $setOnInsert: { countryId: "TER", createdAt: input.now ?? new Date() },
+      },
+      { upsert: true }
+    );
+    return { ok: true as const, motion, state: { assemblies, motions: [...motions, motion] } };
+  });
+}
+
+/** Cast one weighted open ballot for a seated provincial delegate. */
+export async function castTerenaProvincialMotionBallot(
+  db: Db,
+  input: {
+    motionId: string;
+    organizationId: string;
+    identity: string;
+    vote: "for" | "against" | "abstain";
+    turn: number;
+    now?: Date;
+  }
+) {
+  assertTerenaConstitutionalTarget(db);
+  if (!Number.isSafeInteger(input.turn) || input.turn < 1)
+    return { ok: false as const, error: "Invalid turn" };
+  return withSessionDb(db, async (tx) => {
+    const row = await countryGameStatesCollection(tx).findOne(
+      { _id: "TER" },
+      {
+        projection: {
+          terenaProvincialAssemblies: 1,
+          terenaProvincialMotions: 1,
+          terenaProvincialPriorities: 1,
+        },
+      }
+    );
+    const assemblies = row?.terenaProvincialAssemblies?.length
+      ? row.terenaProvincialAssemblies
+      : await ensureAssemblies(tx, input.now ?? new Date());
+    const motions = row?.terenaProvincialMotions ?? [];
+    const index = motions.findIndex((item) => item.id === input.motionId);
+    if (index < 0) return { ok: false as const, error: "Provincial motion not found" };
+    const current = motions[index]!;
+    if (current.status !== "open")
+      return { ok: false as const, error: "Provincial motion is not open" };
+    if (input.turn > current.closesTurn)
+      return { ok: false as const, error: "Provincial motion ballot window has closed" };
+    const assembly = assemblies.find((item) => item.provinceId === current.provinceId);
+    const delegate = assembly?.delegates.find(
+      (item) =>
+        item.organizationId === input.organizationId &&
+        item.identity === input.identity &&
+        item.identity !== null
+    );
+    if (!delegate)
+      return { ok: false as const, error: "Ballot does not match a seated provincial delegate" };
+    const key = `${delegate.organizationId}:${delegate.identity}`;
+    const ballot: TerenaProvincialDelegateBallot = {
+      provinceId: current.provinceId,
+      organizationId: delegate.organizationId,
+      identity: delegate.identity!,
+      partyId: delegate.partyId,
+      weight: delegate.weight,
+      vote: input.vote,
+      castTurn: input.turn,
+    };
+    if (current.ballots[key] && JSON.stringify(current.ballots[key]) !== JSON.stringify(ballot))
+      return { ok: false as const, error: "Provincial delegate already cast a different ballot" };
+    const next: TerenaProvincialMotion = {
+      ...current,
+      ballots: { ...current.ballots, [key]: ballot },
+    };
+    const nextMotions = motions.map((item, i) => (i === index ? next : item));
+    await countryGameStatesCollection(tx).updateOne(
+      { _id: "TER" },
+      {
+        $set: {
+          terenaProvincialAssemblies: assemblies,
+          terenaProvincialMotions: nextMotions,
+          updatedAt: input.now ?? new Date(),
+        },
+      }
+    );
+    return { ok: true as const, motion: next, state: { assemblies, motions: nextMotions } };
+  });
+}
+
+/** Resolve a provincial motion from its actual weighted delegate ballots. */
+export async function resolveTerenaProvincialMotion(
+  db: Db,
+  input: { motionId: string; turn: number; date: string; now?: Date }
+) {
+  assertTerenaConstitutionalTarget(db);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(input.date))
+    return { ok: false as const, error: "Invalid civil date" };
+  return withSessionDb(db, async (tx) => {
+    const row = await countryGameStatesCollection(tx).findOne(
+      { _id: "TER" },
+      {
+        projection: {
+          terenaProvincialAssemblies: 1,
+          terenaProvincialMotions: 1,
+          terenaProvincialPriorities: 1,
+        },
+      }
+    );
+    const assemblies = row?.terenaProvincialAssemblies?.length
+      ? row.terenaProvincialAssemblies.map((item) => ({ ...item }))
+      : await ensureAssemblies(tx, input.now ?? new Date());
+    const motions = row?.terenaProvincialMotions ?? [];
+    const index = motions.findIndex((item) => item.id === input.motionId);
+    if (index < 0) return { ok: false as const, error: "Provincial motion not found" };
+    const current = motions[index]!;
+    if (current.status !== "open")
+      return { ok: false as const, error: "Provincial motion is not open" };
+    if (input.turn < current.closesTurn)
+      return { ok: false as const, error: "Provincial ballot window is still open" };
+    const assembly = assemblies.find((item) => item.provinceId === current.provinceId);
+    if (!assembly) return { ok: false as const, error: "Unknown province" };
+    const outcome = terenaProvincialMotionOutcome(
+      assembly,
+      Object.values(current.ballots),
+      current.provinceId
+    );
+    const adopted = outcome.approved;
+    const resolved: TerenaProvincialMotion = {
+      ...current,
+      status: adopted ? "adopted" : "rejected",
+      outcome,
+      resolvedTurn: input.turn,
+      resolvedDate: input.date,
+    };
+    const priorities = { ...(row?.terenaProvincialPriorities ?? {}) };
+    if (adopted) {
+      if (current.kind === "leadership" && current.candidateIdentity) {
+        const candidate = assembly.delegates.find(
+          (item) => item.identity === current.candidateIdentity && item.identity !== null
+        );
+        if (candidate && candidate.nppId) {
+          assembly.presidingOfficer = {
+            organizationId: candidate.organizationId,
+            partyId: candidate.partyId,
+            identity: candidate.identity!,
+            nppId: candidate.nppId,
+            weight: candidate.weight,
+            basis: "elected",
+            electedTurn: input.turn,
+            electedDate: input.date,
+          };
+        }
+      } else if (current.kind === "priority") {
+        priorities[current.provinceId] = {
+          provinceId: current.provinceId,
+          motionId: current.id,
+          subject: current.subject,
+          adoptedTurn: input.turn,
+          adoptedDate: input.date,
+        };
+      }
+    }
+    const nextMotions = motions.map((item, i) => (i === index ? resolved : item));
+    await countryGameStatesCollection(tx).updateOne(
+      { _id: "TER" },
+      {
+        $set: {
+          terenaProvincialAssemblies: assemblies,
+          terenaProvincialMotions: nextMotions,
+          terenaProvincialPriorities: priorities,
+          updatedAt: input.now ?? new Date(),
+        },
+      }
+    );
+    if (adopted) {
+      await afterCommit(tx, async () => {
+        try {
+          const { createSystemNewsPost } = await import("@/lib/news");
+          const provinceName =
+            geography.provinces.find((province) => province.id === current.provinceId)?.name ??
+            "the province";
+          await createSystemNewsPost(
+            `${current.title} was adopted by the Provincial Assembly of ${provinceName}.`,
+            "general",
+            { db: unboundDb(tx), title: "Provincial assembly decision" }
+          );
+        } catch {
+          /* A Chronicle outage must not undo a completed provincial decision. */
+        }
+      });
+    }
+    return {
+      ok: true as const,
+      motion: resolved,
+      outcome,
+      state: { assemblies, motions: nextMotions, priorities },
+    };
+  });
+}
+
+/** Reconcile the stored assemblies once so provincial institutions exist before first use. */
+export async function ensureTerenaProvincialInstitutions(db: Db, now: Date) {
+  assertTerenaConstitutionalTarget(db);
+  return withSessionDb(db, async (tx) => {
+    const assemblies = await ensureAssemblies(tx, now);
+    return assemblies.length;
+  });
+}
+
+/** Ordinary country phase: add missing provincial assemblies without overwriting live records. */
+export async function processTerenaProvincialAssemblyPhase(now: Date) {
+  const { getDb } = await import("@/lib/mongodb");
+  const db = await getDb();
+  if (!db.client) return 0;
+  return withSessionDb(db, async (tx) => {
+    const existing = await countryGameStatesCollection(tx).findOne(
+      { _id: "TER" },
+      { projection: { terenaProvincialAssemblies: 1 } }
+    );
+    if (!existing) return 0;
+    if (existing.terenaProvincialAssemblies?.length)
+      return existing.terenaProvincialAssemblies.length;
+    return (await ensureAssemblies(tx, now)).length;
   });
 }

@@ -52,6 +52,39 @@ export interface NppFundGenerationResult {
 }
 
 /**
+ * Terena political activity shares the native NPP action-point lane. Isolated
+ * Internal Alpha worlds disable campaign economics but still need that lane to
+ * refill, without generating funds or touching any monetary collection.
+ */
+async function replenishTerenaActionPoints(db: Db): Promise<number> {
+  const difficulty = await loadSingleplayerDifficulty(db);
+  const tuning = singleplayerNppTuning(difficulty);
+  const collection = await getNppsCollection(db);
+  const npps = await collection
+    .find(
+      { countryId: "TER", retiredAt: null, isTechnocrat: { $ne: true } },
+      { projection: { actionPoints: 1 } }
+    )
+    .toArray();
+  if (npps.length === 0) return 0;
+  const ops = npps.map((npp) => {
+    const current = Number.isFinite(npp.actionPoints) ? npp.actionPoints : 0;
+    return {
+      updateOne: {
+        filter: { _id: npp._id },
+        update: {
+          $set: {
+            actionPoints: Math.min(tuning.actionPointCap, current + tuning.actionPointsPerTurn),
+          },
+        },
+      },
+    };
+  });
+  await collection.bulkWrite(ops);
+  return npps.length;
+}
+
+/**
  * @param db - Database connection
  * @param currentTurn - Current turn number
  * @param preloadedStateMap - Optional pre-loaded state map to avoid duplicate DB query
@@ -67,7 +100,8 @@ async function processNppFundGenerationInTransaction(
   );
   // NPP economy is on by default; only an explicit `false` disables it.
   if (config?.nppEconomyEnabled === false) {
-    return { nppsProcessed: 0, totalGenerated: 0, totalStateTax: 0, totalNationalTax: 0 };
+    const nppsProcessed = await replenishTerenaActionPoints(db);
+    return { nppsProcessed, totalGenerated: 0, totalStateTax: 0, totalNationalTax: 0 };
   }
   // Local-world difficulty tuning. Read from the PERSISTED singleplayerConfig,
   // not the SINGLEPLAYER env flag: hosted worlds never persist that field, so

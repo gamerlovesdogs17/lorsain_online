@@ -677,6 +677,14 @@ export interface CountryGameState {
   terenaConstitutional?: import("@/lib/countries/ter/rules/constitutionalAmendments").TerenaConstitutionalState;
   /** Native Terena provincial assemblies built from existing provincial party organizations. */
   terenaProvincialAssemblies?: import("@/lib/countries/ter/rules/provincialAssemblies").TerenaProvincialAssembly[];
+  /** Durable provincial motions and adopted provincial priorities. */
+  terenaProvincialMotions?: import("@/lib/countries/ter/rules/provincialAssemblies").TerenaProvincialMotion[];
+  terenaProvincialPriorities?: Record<
+    string,
+    import("@/lib/countries/ter/rules/provincialAssemblies").TerenaProvincialPriorityRecord
+  >;
+  /** Native Terena Constitutional Court nominations, cases and judicial history. */
+  terenaJudicial?: import("@/lib/countries/ter/judicial").TerenaJudicialState;
   billPoliticalEffectTurns?: Partial<Record<"popular" | "confidence" | "escalation", number>>;
   /** Country ID - acts as document _id */
   _id: CountryId;

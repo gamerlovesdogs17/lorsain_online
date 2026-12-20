@@ -16,7 +16,6 @@ import { gameStateCollection } from "@/lib/db/repositories/gameState";
 import { normaliseCaucusSlug } from "@/lib/db/caucusLookup";
 import { terenaOpeningId } from "./openingIds";
 import canonParties from "./data/terena_parties.json";
-import startingFigures from "./data/terena_starting_figures.json";
 import {
   canonicalFactionPlatform,
   canonicalPartyPlatform,
@@ -31,15 +30,13 @@ interface OpeningFigure {
   roles: Array<{ type: string; faction_id?: string | null }>;
 }
 
-const FIGURES = startingFigures.figures as OpeningFigure[];
-
 function slugForFaction(name: string, partyShort: string): string {
   const base = normaliseCaucusSlug(name);
   return base || `faction-${partyShort.toLowerCase()}`;
 }
 
-function figureChairId(factionId: string): string | null {
-  const chair = FIGURES.find((figure) =>
+function figureChairId(figures: readonly OpeningFigure[], factionId: string): string | null {
+  const chair = figures.find((figure) =>
     figure.roles.some((role) => role.type === "faction_chair" && role.faction_id === factionId)
   );
   return chair?.id ?? null;
@@ -69,6 +66,8 @@ export async function seedCanonicalFactions(
   }
   const currentTurn =
     Number.isSafeInteger(state.currentTurn) && state.currentTurn >= 0 ? state.currentTurn : 0;
+  const startingFigures = (await import("./data/terena_starting_figures.json")).default;
+  const FIGURES = startingFigures.figures as OpeningFigure[];
 
   const parties = await politicalPartiesCollection(db).find({ countryId: "TER" }).toArray();
   const nativePartyByCanonical = new Map<
@@ -182,7 +181,7 @@ export async function seedCanonicalFactions(
         (caucus) =>
           caucus.partyId === partyId && caucus.name === faction.name && !caucus.disbandedAt
       );
-    const chairFigureId = figureChairId(faction.id);
+    const chairFigureId = figureChairId(FIGURES, faction.id);
     const chairNppId = chairFigureId ? terenaOpeningId("npp", chairFigureId) : null;
 
     let caucusId: ObjectId;

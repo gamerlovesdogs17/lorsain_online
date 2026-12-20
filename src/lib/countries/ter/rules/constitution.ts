@@ -1,6 +1,12 @@
 import constitution from "../data/terena_constitution.json";
 
 export type TerenaNationalOffice = "president" | "terAssembly";
+/** Offices incompatible with a sitting National Assembly mandate. Speaker and Cabinet service are compatible. */
+export const TERENA_ASSEMBLY_INCOMPATIBLE_OFFICES = [
+  "president",
+  "governor",
+  "constitutional_court_justice",
+] as const;
 
 function civilDate(value: string) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) throw new Error("Expected a fictional ISO civil date");
@@ -10,24 +16,39 @@ function civilDate(value: string) {
   return date;
 }
 
-/** Canonical civil dates are independent of wall-clock processing intervals. */
-export function terenaRegularElectionOnOrAfter(office: TerenaNationalOffice, from: string): string {
+/**
+ * Canonical civil dates are independent of wall-clock processing intervals.
+ * An operative term-length amendment can override the regular Assembly interval
+ * without changing the anchored month, weekday or assumption rule.
+ */
+export function terenaRegularElectionOnOrAfter(
+  office: TerenaNationalOffice,
+  from: string,
+  options?: { termYears?: number }
+): string {
   const start = civilDate(from);
   const rule =
     office === "president"
       ? constitution.calendars.CALENDAR_PRESIDENTIAL_REGULAR
       : constitution.calendars.CALENDAR_ASSEMBLY_REGULAR;
+  const intervalYears =
+    office === "terAssembly" &&
+    Number.isSafeInteger(options?.termYears) &&
+    options!.termYears! > 0 &&
+    options!.termYears! <= 12
+      ? options!.termYears!
+      : rule.interval_years;
   let year =
     rule.anchor_year +
-    Math.max(0, Math.ceil((start.getUTCFullYear() - rule.anchor_year) / rule.interval_years)) *
-      rule.interval_years;
+    Math.max(0, Math.ceil((start.getUTCFullYear() - rule.anchor_year) / intervalYears)) *
+      intervalYears;
   const weekday = rule.weekday === "saturday" ? 6 : 0;
   for (;;) {
     const first = new Date(Date.UTC(year, rule.month - 1, 1));
     const day = 1 + ((weekday - first.getUTCDay() + 7) % 7) + 7 * (rule.nth_weekday - 1);
     const result = new Date(Date.UTC(year, rule.month - 1, day));
     if (result >= start) return result.toISOString().slice(0, 10);
-    year += rule.interval_years;
+    year += intervalYears;
   }
 }
 

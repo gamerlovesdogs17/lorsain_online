@@ -1,0 +1,624 @@
+{
+  "database": "lorsain-2-dev-terena-processing-internal-alpha-stage4d-20261220",
+  "scope": "Stage 3.1 native-turn runtime acceptance on isolated Internal Alpha clone",
+  "sourceRevision": "82de17b39d6c339e101c4b1cc0653a99dccdbdd9",
+  "startedTurn": 3,
+  "before": {
+    "turn": 3,
+    "nppActionPoints": {
+      "total": 0,
+      "withPoints": 0
+    },
+    "profiled": 0,
+    "withMemories": 0,
+    "withActivities": 0,
+    "totalMemories": 0,
+    "activityKinds": {},
+    "recentActivityEntries": 0,
+    "factionMembers": 511,
+    "caucusMemberships": 512,
+    "caucuses": [
+      {
+        "name": "Reform Labour",
+        "chair": "1c4e668ad86eae6dca7480db"
+      },
+      {
+        "name": "Social Democratic Caucus",
+        "chair": "c9792c629cc14bb79d160c1a"
+      },
+      {
+        "name": "Workers’ Bloc",
+        "chair": "91d249a52b22d4ad7394843c"
+      },
+      {
+        "name": "Workers’ Left",
+        "chair": "08c52c4496df75d6f8728162"
+      },
+      {
+        "name": "Market Conservatives",
+        "chair": "8729f3e7c04b3d6e0443cadc"
+      },
+      {
+        "name": "National Conservatives",
+        "chair": "3337a56590ee630be4ee0987"
+      },
+      {
+        "name": "One Nation Caucus",
+        "chair": "889846605768672356ae1262"
+      },
+      {
+        "name": "Civic Moderates",
+        "chair": "72337650fa0d4ab8d9314ff1"
+      },
+      {
+        "name": "Liberal Reform Caucus",
+        "chair": "75b70a36fd8bc455146ea258"
+      },
+      {
+        "name": "Eco-Social Wing",
+        "chair": "c2794d23eb342e61fc7eb198"
+      },
+      {
+        "name": "Green Mainstream",
+        "chair": "69804f67431a04fff30e91c8"
+      },
+      {
+        "name": "Agrarian Cooperative Wing",
+        "chair": "8ad68b30bc149488f73ce9da"
+      },
+      {
+        "name": "Provincial Autonomists",
+        "chair": "ed600739023a573235350719"
+      },
+      {
+        "name": "Economic Nationalists",
+        "chair": "d3ecf1fb3cb7cf9b1030c57f"
+      },
+      {
+        "name": "National Populists",
+        "chair": "2edc505c84d9f96a6fd6658f"
+      }
+    ],
+    "partyChairs": [
+      {
+        "party": "Labour Party",
+        "chair": "6b27566ed9cca93362653825",
+        "chairNpp": "08c52c4496df75d6f8728162"
+      },
+      {
+        "party": "National Union",
+        "chair": null,
+        "chairNpp": "51ef34a019b3fc6e7d612649"
+      },
+      {
+        "party": "Civic Reform Party",
+        "chair": null,
+        "chairNpp": "75b70a36fd8bc455146ea258"
+      },
+      {
+        "party": "Green Alliance",
+        "chair": null,
+        "chairNpp": "69804f67431a04fff30e91c8"
+      },
+      {
+        "party": "Regional League",
+        "chair": null,
+        "chairNpp": "ed600739023a573235350719"
+      },
+      {
+        "party": "People’s Movement",
+        "chair": null,
+        "chairNpp": "2edc505c84d9f96a6fd6658f"
+      }
+    ],
+    "nationalElections": {
+      "total": 18,
+      "voting": 18,
+      "completed": 0,
+      "withWinner": 0,
+      "winners": []
+    },
+    "caucusChairElections": {
+      "total": 0,
+      "completed": 0,
+      "withWinner": 0
+    },
+    "commitments": {
+      "total": 2,
+      "nppInitiated": 0,
+      "accepted": 2,
+      "pending": 0,
+      "fulfilled": 0
+    },
+    "characters": [
+      {
+        "id": "6b27566ed9cca93362653825",
+        "name": "Alina Voss",
+        "party": "1",
+        "actionPoints": 0
+      },
+      {
+        "id": "6b2803e1d6c175f43665a39b",
+        "name": "Mira Halden",
+        "party": "1",
+        "actionPoints": 0
+      }
+    ],
+    "news": 1
+  },
+  "acceptedTurns": [
+    {
+      "turn": 4,
+      "durationMs": 4796,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "nppActionPoints": {
+        "total": 955,
+        "withPoints": 539
+      },
+      "profiled": 123,
+      "withMemories": 123,
+      "activityKinds": {
+        "leadership_candidacy": 17,
+        "leadership_vote": 83,
+        "faction_switch": 7,
+        "policy_advocacy": 3,
+        "faction_organizing": 13
+      },
+      "factionMembers": 511,
+      "commitments": {
+        "total": 2,
+        "nppInitiated": 0,
+        "accepted": 2,
+        "pending": 0,
+        "fulfilled": 0
+      },
+      "nationalElections": {
+        "total": 18,
+        "voting": 18,
+        "completed": 0,
+        "withWinner": 0,
+        "winners": []
+      },
+      "caucusChairElections": {
+        "total": 15,
+        "completed": 0,
+        "withWinner": 0
+      },
+      "logs": [
+        {
+          "_id": "6b2865bafeb7768b23e3e243",
+          "turn": 4
+        }
+      ]
+    },
+    {
+      "turn": 5,
+      "durationMs": 3259,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "nppActionPoints": {
+        "total": 1900,
+        "withPoints": 539
+      },
+      "profiled": 256,
+      "withMemories": 256,
+      "activityKinds": {
+        "leadership_vote": 206,
+        "leadership_candidacy": 25,
+        "faction_switch": 7,
+        "policy_advocacy": 3,
+        "faction_organizing": 15
+      },
+      "factionMembers": 511,
+      "commitments": {
+        "total": 2,
+        "nppInitiated": 0,
+        "accepted": 2,
+        "pending": 0,
+        "fulfilled": 0
+      },
+      "nationalElections": {
+        "total": 18,
+        "voting": 18,
+        "completed": 0,
+        "withWinner": 0,
+        "winners": []
+      },
+      "caucusChairElections": {
+        "total": 15,
+        "completed": 0,
+        "withWinner": 0
+      },
+      "logs": [
+        {
+          "_id": "6b2865befeb7768b23e3e5a7",
+          "turn": 5
+        }
+      ]
+    },
+    {
+      "turn": 6,
+      "durationMs": 3096,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "nppActionPoints": {
+        "total": 2847,
+        "withPoints": 539
+      },
+      "profiled": 387,
+      "withMemories": 387,
+      "activityKinds": {
+        "leadership_vote": 333,
+        "leadership_candidacy": 26,
+        "faction_switch": 10,
+        "policy_advocacy": 3,
+        "faction_organizing": 15
+      },
+      "factionMembers": 511,
+      "commitments": {
+        "total": 2,
+        "nppInitiated": 0,
+        "accepted": 2,
+        "pending": 0,
+        "fulfilled": 0
+      },
+      "nationalElections": {
+        "total": 18,
+        "voting": 18,
+        "completed": 0,
+        "withWinner": 0,
+        "winners": []
+      },
+      "caucusChairElections": {
+        "total": 15,
+        "completed": 0,
+        "withWinner": 0
+      },
+      "logs": [
+        {
+          "_id": "6b2865c1feb7768b23e3e8a8",
+          "turn": 6
+        }
+      ]
+    },
+    {
+      "turn": 7,
+      "durationMs": 3266,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "nppActionPoints": {
+        "total": 3801,
+        "withPoints": 539
+      },
+      "profiled": 511,
+      "withMemories": 511,
+      "activityKinds": {
+        "leadership_vote": 455,
+        "leadership_candidacy": 27,
+        "faction_switch": 10,
+        "policy_advocacy": 3,
+        "faction_organizing": 16
+      },
+      "factionMembers": 511,
+      "commitments": {
+        "total": 2,
+        "nppInitiated": 0,
+        "accepted": 2,
+        "pending": 0,
+        "fulfilled": 0
+      },
+      "nationalElections": {
+        "total": 18,
+        "voting": 18,
+        "completed": 0,
+        "withWinner": 0,
+        "winners": []
+      },
+      "caucusChairElections": {
+        "total": 15,
+        "completed": 0,
+        "withWinner": 0
+      },
+      "logs": [
+        {
+          "_id": "6b2865c4feb7768b23e3ebea",
+          "turn": 7
+        }
+      ]
+    },
+    {
+      "turn": 8,
+      "durationMs": 3124,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "nppActionPoints": {
+        "total": 4756,
+        "withPoints": 539
+      },
+      "profiled": 511,
+      "withMemories": 511,
+      "activityKinds": {
+        "leadership_vote": 555,
+        "leadership_candidacy": 29,
+        "faction_organizing": 29,
+        "faction_switch": 17,
+        "policy_advocacy": 4
+      },
+      "factionMembers": 511,
+      "commitments": {
+        "total": 2,
+        "nppInitiated": 0,
+        "accepted": 2,
+        "pending": 0,
+        "fulfilled": 0
+      },
+      "nationalElections": {
+        "total": 18,
+        "voting": 18,
+        "completed": 0,
+        "withWinner": 0,
+        "winners": []
+      },
+      "caucusChairElections": {
+        "total": 15,
+        "completed": 0,
+        "withWinner": 0
+      },
+      "logs": [
+        {
+          "_id": "6b2865c8feb7768b23e3eed7",
+          "turn": 8
+        }
+      ]
+    },
+    {
+      "turn": 9,
+      "durationMs": 2777,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "nppActionPoints": {
+        "total": 5701,
+        "withPoints": 539
+      },
+      "profiled": 511,
+      "withMemories": 511,
+      "activityKinds": {
+        "leadership_vote": 678,
+        "leadership_candidacy": 30,
+        "faction_switch": 21,
+        "faction_organizing": 34,
+        "policy_advocacy": 4
+      },
+      "factionMembers": 511,
+      "commitments": {
+        "total": 2,
+        "nppInitiated": 0,
+        "accepted": 2,
+        "pending": 0,
+        "fulfilled": 0
+      },
+      "nationalElections": {
+        "total": 18,
+        "voting": 18,
+        "completed": 0,
+        "withWinner": 0,
+        "winners": []
+      },
+      "caucusChairElections": {
+        "total": 15,
+        "completed": 0,
+        "withWinner": 0
+      },
+      "logs": [
+        {
+          "_id": "6b2865cbfeb7768b23e3f1fa",
+          "turn": 9
+        }
+      ]
+    }
+  ],
+  "latest": {
+    "turn": 9,
+    "nppActionPoints": {
+      "total": 5701,
+      "withPoints": 539
+    },
+    "profiled": 511,
+    "withMemories": 511,
+    "withActivities": 511,
+    "totalMemories": 767,
+    "activityKinds": {
+      "leadership_vote": 678,
+      "leadership_candidacy": 30,
+      "faction_switch": 21,
+      "faction_organizing": 34,
+      "policy_advocacy": 4
+    },
+    "recentActivityEntries": 767,
+    "factionMembers": 511,
+    "caucusMemberships": 533,
+    "caucuses": [
+      {
+        "name": "Reform Labour",
+        "chair": "1c4e668ad86eae6dca7480db"
+      },
+      {
+        "name": "Social Democratic Caucus",
+        "chair": "c9792c629cc14bb79d160c1a"
+      },
+      {
+        "name": "Workers’ Bloc",
+        "chair": "91d249a52b22d4ad7394843c"
+      },
+      {
+        "name": "Workers’ Left",
+        "chair": "08c52c4496df75d6f8728162"
+      },
+      {
+        "name": "Market Conservatives",
+        "chair": "8729f3e7c04b3d6e0443cadc"
+      },
+      {
+        "name": "National Conservatives",
+        "chair": "3337a56590ee630be4ee0987"
+      },
+      {
+        "name": "One Nation Caucus",
+        "chair": "889846605768672356ae1262"
+      },
+      {
+        "name": "Civic Moderates",
+        "chair": "72337650fa0d4ab8d9314ff1"
+      },
+      {
+        "name": "Liberal Reform Caucus",
+        "chair": "75b70a36fd8bc455146ea258"
+      },
+      {
+        "name": "Eco-Social Wing",
+        "chair": "c2794d23eb342e61fc7eb198"
+      },
+      {
+        "name": "Green Mainstream",
+        "chair": "69804f67431a04fff30e91c8"
+      },
+      {
+        "name": "Agrarian Cooperative Wing",
+        "chair": "8ad68b30bc149488f73ce9da"
+      },
+      {
+        "name": "Provincial Autonomists",
+        "chair": "ed600739023a573235350719"
+      },
+      {
+        "name": "Economic Nationalists",
+        "chair": "d3ecf1fb3cb7cf9b1030c57f"
+      },
+      {
+        "name": "National Populists",
+        "chair": "2edc505c84d9f96a6fd6658f"
+      }
+    ],
+    "partyChairs": [
+      {
+        "party": "Labour Party",
+        "chair": "6b27566ed9cca93362653825",
+        "chairNpp": "08c52c4496df75d6f8728162"
+      },
+      {
+        "party": "National Union",
+        "chair": null,
+        "chairNpp": "51ef34a019b3fc6e7d612649"
+      },
+      {
+        "party": "Civic Reform Party",
+        "chair": null,
+        "chairNpp": "75b70a36fd8bc455146ea258"
+      },
+      {
+        "party": "Green Alliance",
+        "chair": null,
+        "chairNpp": "69804f67431a04fff30e91c8"
+      },
+      {
+        "party": "Regional League",
+        "chair": null,
+        "chairNpp": "ed600739023a573235350719"
+      },
+      {
+        "party": "People’s Movement",
+        "chair": null,
+        "chairNpp": "2edc505c84d9f96a6fd6658f"
+      }
+    ],
+    "nationalElections": {
+      "total": 18,
+      "voting": 18,
+      "completed": 0,
+      "withWinner": 0,
+      "winners": []
+    },
+    "caucusChairElections": {
+      "total": 15,
+      "completed": 0,
+      "withWinner": 0
+    },
+    "commitments": {
+      "total": 2,
+      "nppInitiated": 0,
+      "accepted": 2,
+      "pending": 0,
+      "fulfilled": 0
+    },
+    "characters": [
+      {
+        "id": "6b27566ed9cca93362653825",
+        "name": "Alina Voss",
+        "party": "1",
+        "actionPoints": 0
+      },
+      {
+        "id": "6b2803e1d6c175f43665a39b",
+        "name": "Mira Halden",
+        "party": "1",
+        "actionPoints": 0
+      }
+    ],
+    "news": 1
+  }
+}

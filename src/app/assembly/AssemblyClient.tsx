@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { SeatHemicycle, type HemicycleParty } from "@/components/lorsain/SeatHemicycle";
+import { AssemblyDirectory } from "./AssemblyDirectory";
 
 function memberProfileHref(member: TerenaAssemblyReadModel["members"][number]): string {
   if (!member.isNPP && member.sequentialId != null) {
@@ -238,6 +239,24 @@ export function AssemblyClient({
           </div>
         </header>
 
+        <section className="lr-card lr-card-pad mb-5" aria-label="Geographic Assembly roster">
+          <div className="lr-row-wrap !items-end !justify-between">
+            <div>
+              <h2 className="lr-section-title">Representation directory</h2>
+              <p className="lr-meta mt-1">
+                Start with the national map, select a region, then open a constituency to see its
+                sitting representatives by party.
+              </p>
+            </div>
+            <Link href="/atlas?layer=constituencies" className="lr-link text-sm font-semibold">
+              Open the national atlas
+            </Link>
+          </div>
+          <div className="mt-4">
+            <AssemblyDirectory assembly={assembly} />
+          </div>
+        </section>
+
         <div className="lr-split">
           <div className="space-y-5">
             <section className="lr-card lr-card-pad" aria-label="Chamber composition">
@@ -388,10 +407,10 @@ export function AssemblyClient({
               )}
             </section>
 
-            <section className="lr-card lr-card-pad" aria-label="Assembly roster">
+            <section className="lr-card lr-card-pad" aria-label="Assembly member index">
               <div className="lr-row-wrap !items-end !justify-between">
                 <div>
-                  <h2 className="lr-section-title">Assembly roster</h2>
+                  <h2 className="lr-section-title">Member index</h2>
                   <p className="lr-meta mt-1">
                     {assembly
                       ? `${filteredMembers.length} of ${assembly.members.length} seated members`

@@ -7,18 +7,69 @@ import { politicalPartiesCollection } from "@/lib/db/repositories/politicalParti
 import { electedOfficialsCollection } from "@/lib/db/repositories/electedOfficials";
 import { terenaPartySpectrumOrder } from "./politics/rules";
 import { resolveTerenaConstituencyName } from "./constituencyNames";
+import geography from "./data/terena_geography.json";
+
+const CANONICAL_CONSTITUENCIES = new Map(
+  geography.constituencies.map((district) => [district.id.toUpperCase(), district] as const)
+);
+function normalizeConstituencyName(value: string): string {
+  return value
+    .trim()
+    .toLowerCase()
+    .replace(/[\u2013\u2014]/g, "-");
+}
+
+const CANONICAL_CONSTITUENCIES_BY_NAME = new Map(
+  geography.constituencies.map(
+    (district) =>
+      [normalizeConstituencyName(resolveTerenaConstituencyName(district.id)), district] as const
+  )
+);
+
+/** Resolve current and legacy mandate constituency references to a canonical seat id. */
+export function resolveTerenaConstituencyId(raw: string | null | undefined): string | null {
+  if (!raw) return null;
+  const value = raw.trim();
+  if (!value) return null;
+  const direct = CANONICAL_CONSTITUENCIES.has(value.toUpperCase());
+  if (direct) return value.toUpperCase();
+  const coMatch = /^CO-?0*(\d{1,2})$/i.exec(value);
+  if (coMatch) {
+    const id = `C${coMatch[1].padStart(3, "0")}`;
+    if (CANONICAL_CONSTITUENCIES.has(id)) return id;
+  }
+  return CANONICAL_CONSTITUENCIES_BY_NAME.get(normalizeConstituencyName(value))?.id ?? null;
+}
 
 export type TerenaAssemblyMember = {
   characterId: string;
   sequentialId: number | null;
   characterName: string;
+  constituencyId: string | null;
   constituency: string;
+  /** Regions this member's constituency is geographically associated with. */
+  provinceIds: string[];
   party: string;
   partyName: string;
   partyColor: string;
   isNPP: boolean;
   seatsHeld: number;
   avatarUrl: string | null;
+};
+
+export type TerenaAssemblyConstituency = {
+  id: string;
+  name: string;
+  population: number;
+  seats: number;
+  provinceIds: string[];
+  crossesProvinceBoundaries: boolean;
+};
+
+export type TerenaAssemblyProvince = {
+  id: string;
+  name: string;
+  population: number;
 };
 
 export type TerenaAssemblyReadModel = {
@@ -33,6 +84,8 @@ export type TerenaAssemblyReadModel = {
     spectrumOrder: number;
   }>;
   members: TerenaAssemblyMember[];
+  constituencies: TerenaAssemblyConstituency[];
+  provinces: TerenaAssemblyProvince[];
 };
 
 /**
@@ -141,17 +194,21 @@ export async function readTerenaAssembly(db: Db): Promise<TerenaAssemblyReadMode
       const data = isNPP
         ? nppData.get(official.nppId?.toString() ?? "")
         : playerData.get(official.characterId?.toString() ?? "");
+      const rawConstituency =
+        official.constituencyId ??
+        official.constituency ??
+        stateName.get(official.state ?? "") ??
+        official.state ??
+        "Unknown";
+      const constituencyId = resolveTerenaConstituencyId(rawConstituency);
+      const district = constituencyId ? CANONICAL_CONSTITUENCIES.get(constituencyId) : undefined;
       return {
         characterId: official.characterId?.toString() ?? official.nppId?.toString() ?? "",
         sequentialId: data?.sequentialId ?? null,
         characterName: official.characterName || "Unknown",
-        constituency: resolveTerenaConstituencyName(
-          official.constituencyId ??
-            official.constituency ??
-            stateName.get(official.state ?? "") ??
-            official.state ??
-            "Unknown"
-        ),
+        constituencyId,
+        constituency: resolveTerenaConstituencyName(constituencyId ?? rawConstituency),
+        provinceIds: district?.province_population_shares.map((share) => share.province_id) ?? [],
         party: official.party || "independent",
         partyName: party?.name || "Independent",
         partyColor: party?.color || "#777777",
@@ -171,5 +228,18 @@ export async function readTerenaAssembly(db: Db): Promise<TerenaAssemblyReadMode
     vacantSeats: Math.max(0, totalSeats - filledSeats),
     composition,
     members,
+    constituencies: geography.constituencies.map((district) => ({
+      id: district.id,
+      name: resolveTerenaConstituencyName(district.id),
+      population: district.population,
+      seats: district.seats,
+      provinceIds: district.province_population_shares.map((share) => share.province_id),
+      crossesProvinceBoundaries: district.crosses_province_boundaries,
+    })),
+    provinces: geography.provinces.map((province) => ({
+      id: province.id,
+      name: province.name,
+      population: province.population,
+    })),
   };
 }

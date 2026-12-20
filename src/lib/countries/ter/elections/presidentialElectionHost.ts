@@ -410,11 +410,12 @@ async function prepareTerenaNpcNominationSupport(db: Db, now: Date, turn: number
         )
         .sort((a, b) => a.stateId.localeCompare(b.stateId));
       for (const organization of partyOrganizations) {
-        const authority = partyChairAuthority({
-          chairId: organization.chairId?.toHexString() ?? null,
-          viceChairId: organization.viceChairId?.toHexString() ?? null,
-        });
-        if (!authority || authority.kind !== "npp") continue;
+        const authority = organization.chairId
+          ? { kind: "npp" as const, id: organization.chairId.toHexString() }
+          : organization.viceChairId
+            ? { kind: "npp" as const, id: organization.viceChairId.toHexString() }
+            : null;
+        if (!authority) continue;
         const authorityIdentity = `npp:${authority.id}`;
         if (authorityIdentity === candidateIdentity) continue;
         if (

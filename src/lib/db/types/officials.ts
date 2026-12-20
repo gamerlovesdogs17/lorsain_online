@@ -12,6 +12,24 @@ export interface ElectedOfficial {
   terenaDutySuspension?: TerenaDutySuspension;
   terenaActingService?: TerenaActingService;
   terenaPresidentialVacancy?: TerenaPresidentialVacancy;
+  /** Terena Constitutional Court seat metadata. */
+  courtSeatIndex?: number;
+  courtChief?: boolean;
+  courtLegalPhilosophy?: string;
+  terenaCourtAppointment?: {
+    seatIndex: number;
+    chief: boolean;
+    appointedDate: string;
+    termYears?: number;
+    termEnds: string;
+    legalPhilosophy?: string | null;
+    nominatedByPresidentIdentity?: string;
+    confirmedTurn?: number;
+    confirmationForSeats?: number;
+    source: "canonical_opening" | "native_appointment";
+  };
+  vacatedAt?: Date;
+  vacancyReason?: string;
   /** Terena Assembly term metadata and continuity state. */
   terenaAssemblyTerm?: {
     pollDate: string;

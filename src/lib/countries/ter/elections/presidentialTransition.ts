@@ -12,10 +12,7 @@ import { suspendTerenaActingDuties, restoreTerenaActingDuties } from "../actingD
 import { countPrStv, validateRankedBallots } from "@/lib/elections/rules/prStv";
 import { loadGeneralElectionCandidates } from "@/lib/elections/resolution/generalResolutionCandidates";
 import { seatPresidentialExecutive } from "@/lib/elections/resolution/presidentExecutiveSeating";
-import {
-  getExecutiveTermsServed,
-  hasReachedExecutiveTermLimit,
-} from "@/lib/elections/executiveTermLimits";
+import { getExecutiveTermsServed } from "@/lib/elections/executiveTermLimits";
 import type { Election } from "@/lib/db/types/election";
 import type { Character } from "@/lib/db/types/character";
 import type { ElectionVoteTally } from "@/lib/db/types/voteTally";
@@ -23,10 +20,13 @@ import { politicalPartiesCollection } from "@/lib/db/repositories/politicalParti
 import canonicalParties from "../data/terena_parties.json";
 import { terenaNominationRule } from "../rules/nomination";
 import { terenaNominationAuthorizationCovers } from "../rules/nominationAuthorization";
+import type { TerenaPresidentialFacts } from "../rules/presidentialEligibility";
 import {
-  terenaPresidentialEligibility,
-  type TerenaPresidentialFacts,
-} from "../rules/presidentialEligibility";
+  terenaHasPriorPublicService,
+  terenaPresidentialEligibilityWithOrder,
+  terenaPresidentialTermLimit,
+} from "../rules/constitutionalLaw";
+import { readTerenaConstitutionalOrder } from "../constitutionalAmendments";
 import {
   assertTerenaPresidentialMandate,
   terenaCivilDateReached,
@@ -63,6 +63,7 @@ async function eligibleField(
   tally: ElectionVoteTally,
   asOfDate: string
 ) {
+  const order = await readTerenaConstitutionalOrder(db);
   const loaded = await loadGeneralElectionCandidates({
     db,
     election,
@@ -114,6 +115,7 @@ async function eligibleField(
       countryId?: string;
       facts?: TerenaPresidentialFacts;
       activeDuties: string[];
+      priorPublicService: boolean;
       currentElectionCounted: boolean;
     }
   >([
@@ -127,6 +129,7 @@ async function eligibleField(
             executiveTermsServed: p.executiveTermsServed,
             facts: p.terenaPresidentialFacts,
             activeDuties: p.currentOffice ? [p.currentOffice.type] : [],
+            priorPublicService: terenaHasPriorPublicService(p),
             currentElectionCounted: !!p.careerHistory?.some(
               (event) =>
                 event.type === "elected" &&
@@ -147,6 +150,9 @@ async function eligibleField(
             executiveTermsServed: p.executiveTermsServed,
             facts: p.terenaPresidentialFacts,
             activeDuties: p.currentOffice ? [p.currentOffice.type] : [],
+            priorPublicService: terenaHasPriorPublicService(
+              p as { careerHistory?: readonly { type?: string; office?: unknown }[]; currentOffice?: unknown }
+            ),
             currentElectionCounted: p.lastExecutiveTermElectionId === election._id.toHexString(),
           },
         ] as const
@@ -169,14 +175,24 @@ async function eligibleField(
       !!mandate.assumedAt &&
       mandate.certification?.winnerIdentity === identity &&
       holder.currentElectionCounted;
-    if (!alreadyCounted && hasReachedExecutiveTermLimit(holder, "TER")) return false;
-    const eligibility = terenaPresidentialEligibility({
-      facts: holder.facts,
-      pollDate: mandate.pollDate,
-      asOfDate,
-      electedTerms: Math.max(0, getExecutiveTermsServed(holder, "TER") - (alreadyCounted ? 1 : 0)),
-      activeDuties: holder.activeDuties,
-    });
+    const countedTerms = Math.max(
+      0,
+      getExecutiveTermsServed(holder, "TER") - (alreadyCounted ? 1 : 0)
+    );
+    const termLimit = terenaPresidentialTermLimit(order);
+    if (!alreadyCounted && termLimit > 0 && countedTerms >= termLimit) return false;
+    const eligibility = terenaPresidentialEligibilityWithOrder(
+      {
+        facts: holder.facts,
+        pollDate: mandate.pollDate,
+        asOfDate,
+        electedTerms: countedTerms,
+        activeDuties: holder.activeDuties,
+        priorPublicService: holder.priorPublicService,
+        enforceTermLimit: false,
+      },
+      order
+    );
     eligibilityGaps.push(...eligibility.gaps);
     return eligibility.eligible;
   });

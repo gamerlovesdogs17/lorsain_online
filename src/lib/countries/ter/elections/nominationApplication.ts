@@ -14,7 +14,11 @@ import {
   assertTerenaPresidentialMandate,
   terenaCivilDateAtTurn,
 } from "../rules/presidentialElection";
-import { terenaPresidentialEligibility } from "../rules/presidentialEligibility";
+import {
+  terenaHasPriorPublicService,
+  terenaPresidentialEligibilityWithOrder,
+} from "../rules/constitutionalLaw";
+import { readTerenaConstitutionalOrder } from "../constitutionalAmendments";
 import { inspectTerenaNominationEvidence } from "../rules/nominationApplication";
 import { terenaCivicSupporterRegistrationQualifies } from "../rules/nominationSupporter";
 import { loadTerenaNominationAuthorization } from "./nominationAuthorization";
@@ -47,7 +51,7 @@ export async function inspectTerenaNominationApplicationInTransaction(
   if (!candidate || !application || state?.preset !== "2028-default" || state.startingYear !== 2028)
     throw new Error("Nomination inspection requires an existing native application");
   const currentTurn = currentTurnOverride ?? state.currentTurn;
-  const [election, party, person] = await Promise.all([
+  const [election, party, person, order] = await Promise.all([
     electionsCollection(tx).findOne({
       _id: candidate.electionId,
       countryId: "TER",
@@ -68,6 +72,7 @@ export async function inspectTerenaNominationApplicationInTransaction(
             projection: {
               party: 1,
               currentOffice: 1,
+              careerHistory: 1,
               executiveTermsServed: 1,
               terenaPresidentialFacts: 1,
             },
@@ -85,6 +90,7 @@ export async function inspectTerenaNominationApplicationInTransaction(
             },
           }
         ),
+    readTerenaConstitutionalOrder(tx),
   ]);
   if (
     !election ||
@@ -126,16 +132,22 @@ export async function inspectTerenaNominationApplicationInTransaction(
       .find({ countryId: "TER", partyId: candidate.party }, { projection: { stateId: 1 } })
       .toArray(),
   ]);
-  const legalEligibility = terenaPresidentialEligibility({
-    facts: person.terenaPresidentialFacts,
-    pollDate: election.terenaPresidentialMandate.pollDate,
-    asOfDate: terenaCivilDateAtTurn(currentTurn, state.startingYear, {
-      preIterationActive: state.preIteration?.active,
-      preIterationTurns: state.preIterationTurns,
-    }),
-    electedTerms: getExecutiveTermsServed(person, "TER"),
-    activeDuties: person.currentOffice ? [person.currentOffice.type] : [],
-  });
+  const legalEligibility = terenaPresidentialEligibilityWithOrder(
+    {
+      facts: person.terenaPresidentialFacts,
+      pollDate: election.terenaPresidentialMandate.pollDate,
+      asOfDate: terenaCivilDateAtTurn(currentTurn, state.startingYear, {
+        preIterationActive: state.preIteration?.active,
+        preIterationTurns: state.preIterationTurns,
+      }),
+      electedTerms: getExecutiveTermsServed(person, "TER"),
+      activeDuties: person.currentOffice ? [person.currentOffice.type] : [],
+      priorPublicService: terenaHasPriorPublicService(
+        person as { careerHistory?: readonly { type?: string; office?: unknown }[]; currentOffice?: unknown }
+      ),
+    },
+    order
+  );
   const candidateIdentity = `${candidate.isNPP ? "npp" : "player"}:${candidate.isNPP ? candidate.nppId : candidate.characterId}`;
   const registrations = Object.values(application.supporterRegistrations ?? {});
   const supporterNppIds: ObjectId[] = [];

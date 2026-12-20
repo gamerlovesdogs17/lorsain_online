@@ -593,13 +593,12 @@ async function closeOverrideStage(
       // this concluded override against a new chamber composition (#0982).
       const overrideDisplaySnapshot = buildOverrideDisplay(bill.vetoOverrideVotes, seatData);
 
-      const overridePassed = didVetoOverridePass(
-        tally,
-        seatData,
-        stage.seatLayout
-          ? ["house", ...(stage.seatLayout.upperOfficeType ? ["senate"] : [])]
-          : stage.chambers
-      );
+      const requiredChambers = stage.seatLayout
+        ? (["house", ...(stage.seatLayout.upperOfficeType ? ["senate"] : [])] as const)
+        : stage.chambers;
+      const overridePassed = stage.passOverride
+        ? await stage.passOverride({ db, bill, tally, seatData, requiredChambers })
+        : didVetoOverridePass(tally, seatData, requiredChambers);
 
       if (overridePassed) {
         const enacted = await claimStatusTransition(

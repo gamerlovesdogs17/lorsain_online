@@ -2,7 +2,6 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { THEME_OPTIONS } from "@/lib/themes/themeOptions";
 
 /**
  * Every theme redefines the whole palette, so a colour that reads on the
@@ -75,7 +74,20 @@ function contrast(a: string, b: string): number {
   return (hi + 0.05) / (lo + 0.05);
 }
 
-const themes = THEME_OPTIONS.map((option) => option.value);
+const themes = [
+  "default",
+  "oled",
+  "cloakroom",
+  "broadsheet",
+  "coldwar",
+  "command-1953",
+  "usa",
+  "light",
+  "pastel",
+  "dark-pastel",
+  "retro",
+  "solarized",
+];
 
 describe("theme text contrast", () => {
   it("covers all twelve user themes", () => {

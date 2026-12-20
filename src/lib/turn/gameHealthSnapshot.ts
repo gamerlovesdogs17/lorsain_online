@@ -48,7 +48,30 @@ import { gameHealthSnapshotsCollection } from "@/lib/db/repositories/gameHealthS
 import { partyMembersCollection } from "@/lib/db/repositories/partyMembers";
 import { systemSettingsCollection } from "@/lib/db/repositories/systemSettings";
 
-type SeatScopedOfficial = ElectedOfficial & { seatId?: string };
+type SeatScopedOfficial = ElectedOfficial & {
+  seatId?: string;
+  terenaCourtAppointment?: {
+    seatIndex?: number;
+    appointedDate?: string;
+    termEnds?: string;
+  };
+};
+
+function hasValidTerenaCourtAppointment(official: SeatScopedOfficial): boolean {
+  if (official.countryId !== "TER" || official.officeType !== "constitutional_court_justice")
+    return false;
+  const appointment = official.terenaCourtAppointment;
+  return (
+    !!appointment &&
+    Number.isSafeInteger(appointment.seatIndex) &&
+    (appointment.seatIndex ?? -1) >= 0 &&
+    (appointment.seatIndex ?? 99) <= 8 &&
+    typeof appointment.appointedDate === "string" &&
+    appointment.appointedDate.length > 0 &&
+    typeof appointment.termEnds === "string" &&
+    appointment.termEnds.length > 0
+  );
+}
 
 /**
  * Collect game health metrics and write a snapshot document.
@@ -424,6 +447,7 @@ export async function collectSeatIntegrity(
             chamberClass: 1,
             seatId: 1,
             seatsHeld: 1,
+            terenaCourtAppointment: 1,
           },
         }
       )
@@ -448,8 +472,10 @@ export async function collectSeatIntegrity(
     }
 
     const officeConfig = getOfficeTypeConfig(official.countryId, official.officeType);
+    const terenaCourtJustice = hasValidTerenaCourtAppointment(official);
     if (
       !officeConfig &&
+      !terenaCourtJustice &&
       !seatBackedOfficeKeys.has(`${official.countryId}:${official.officeType}`)
     ) {
       orphanedOfficialCount += 1;

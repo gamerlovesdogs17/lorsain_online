@@ -27,53 +27,133 @@ export interface HorseshoeLayout {
 /**
  * Conventional parliamentary hemicycle in a unit system.
  *
- * Seats sit in radial columns that run inward from the outer arc to an open
- * floor. Every column uses the same angular step on a constant radius grid, so
- * party blocks form clean radial sectors from left to right and the columns
- * stay tightly packed. Points are emitted column-major in left-to-right order,
- * so contiguous party assignments in `assignHemicycleSeats` follow the chamber
- * arc and vacancies fall on the right edge.
+ * Seats sit on concentric rings. Each ring receives seats in proportion to its
+ * circumference so the arc distance between neighbours stays close to the
+ * radial distance between rings. Alternate rings use a half-step angular
+ * stagger while keeping complete, symmetric rows and clean left/right ends.
+ * Points are emitted in angular left-to-right order (not row-major order), so
+ * contiguous party blocks in `assignHemicycleSeats` follow the chamber arc.
  */
 export function hemicycleLayout(
   total: number,
-  innerFactor = 0.58
+  innerFactor = 0.54
 ): { pts: SeatPoint[]; seatR: number } {
-  if (total <= 0) return { pts: [], seatR: 0.016 };
+  const wanted = Math.max(0, Math.floor(total));
+  if (wanted <= 0) return { pts: [], seatR: 0.016 };
   const inner = Math.max(0.3, Math.min(0.68, innerFactor));
-  const rows = Math.max(3, Math.round(Math.sqrt(total * 0.238)), 1);
-  const columns = Math.max(2, Math.ceil(total / rows));
-  const capacity = rows * columns;
-  const excess = capacity - total;
-  const radialGap = (1 - inner) / Math.max(1, rows - 1);
-  const innerArcGap = (inner * Math.PI) / columns;
-  const seatR = Math.max(0.005, Math.min(radialGap, innerArcGap) * 0.46);
+
+  if (wanted === 1) {
+    return { pts: [{ x: 0, y: -(inner + 1) / 2 }], seatR: 0.05 };
+  }
+
+  // Choose the ring count whose radial gap best matches the arc gap for a
+  // circumference-proportional allocation. More rings would create a gap
+  // between rows; fewer rings would crowd neighbours along the arcs.
+  const targetRings = (1 + Math.sqrt(1 + (8 * wanted * (1 - inner)) / (Math.PI * (1 + inner)))) / 2;
+  const candidates = new Set<number>([
+    Math.max(2, Math.floor(targetRings)),
+    Math.max(2, Math.ceil(targetRings)),
+    Math.min(wanted, 2),
+  ]);
+  let rows = 2;
+  let bestScore = Number.POSITIVE_INFINITY;
+  for (const candidate of candidates) {
+    const count = Math.max(2, Math.min(wanted, candidate));
+    const radii = Array.from({ length: count }, (_, index) =>
+      count === 1 ? (inner + 1) / 2 : inner + ((1 - inner) * index) / (count - 1)
+    );
+    const radialGap = count > 1 ? (1 - inner) / (count - 1) : 1 - inner;
+    const radiusSum = radii.reduce((sum, radius) => sum + radius, 0);
+    // A circumference-proportional layout has a constant arc pitch of
+    // pi * sum(radii) / total. Score how far it drifts from the row gap.
+    const arcGap = (Math.PI * radiusSum) / wanted;
+    const ratio = arcGap / radialGap;
+    const score = Math.abs(Math.log(ratio));
+    if (score < bestScore) {
+      bestScore = score;
+      rows = count;
+    }
+  }
+
+  const radii = Array.from({ length: rows }, (_, index) =>
+    rows === 1 ? (inner + 1) / 2 : inner + ((1 - inner) * index) / (rows - 1)
+  );
+  const radiusSum = radii.reduce((sum, radius) => sum + radius, 0);
+
+  // Largest-remainder allocation keeps every ring count proportional to its
+  // circumference and guarantees the exact total.
+  const exact = radii.map((radius) => (wanted * radius) / radiusSum);
+  const counts = exact.map((value) => Math.max(1, Math.floor(value)));
+  let assigned = counts.reduce((sum, value) => sum + value, 0);
+  const fractional = exact
+    .map((value, index) => ({ index, fraction: value - Math.floor(value) }))
+    .sort((a, b) => b.fraction - a.fraction || b.index - a.index);
+  while (assigned < wanted) {
+    let added = false;
+    for (const item of fractional) {
+      if (assigned >= wanted) break;
+      counts[item.index] += 1;
+      assigned += 1;
+      added = true;
+    }
+    if (!added) break;
+  }
+  while (assigned > wanted) {
+    // Remove from the largest rings that still have more than one seat. This
+    // can only occur for tiny chambers where the minimum-one floor matters.
+    let removed = false;
+    for (let index = counts.length - 1; index >= 0 && assigned > wanted; index--) {
+      if (counts[index] > 1) {
+        counts[index] -= 1;
+        assigned -= 1;
+        removed = true;
+      }
+    }
+    if (!removed) break;
+  }
+
+  const maxCount = Math.max(...counts);
+  const radialGap = rows > 1 ? (1 - inner) / (rows - 1) : 1 - inner;
+  // Use a common angular span so every row has the same clean end line. A
+  // small inset keeps the seat circles inside the semicircle at both ends.
+  const endInset = Math.min(0.035, (0.12 * Math.PI) / Math.max(1, maxCount));
+  const span = Math.PI - 2 * endInset;
+  const typicalArcGap = (Math.PI * radiusSum) / Math.max(1, wanted);
+  const seatR = Math.max(0.005, Math.min(0.04, Math.min(radialGap, typicalArcGap) * 0.4));
 
   const all: SeatPoint[] = [];
-  for (let column = 0; column < columns; column++) {
-    const angle = Math.PI - ((column + 0.5) * Math.PI) / columns;
-    for (let row = 0; row < rows; row++) {
-      const radius = inner + radialGap * row;
-      all.push({ x: Math.cos(angle) * radius, y: -Math.sin(angle) * radius });
+  counts.forEach((count, ring) => {
+    const radius = radii[ring]!;
+    if (count === 1) {
+      all.push({ x: 0, y: -radius });
+      return;
     }
-  }
+    const centered = ring % 2 === 0;
+    for (let index = 0; index < count; index += 1) {
+      // Even rings sit on the half-step grid (inset by half a pitch); odd
+      // rings sit on the whole-step grid from end to end. Alternating both
+      // symmetric grids staggers neighbours without ragged edges.
+      const t = centered ? (index + 0.5) / count : index / (count - 1);
+      const angle = Math.PI - endInset - t * span;
+      all.push({
+        x: Math.cos(angle) * radius,
+        y: -Math.sin(angle) * radius,
+      });
+    }
+  });
 
-  // Remove surplus seats from the innermost row near the centre first, so the
-  // outer arc and both side columns stay complete. Party boundaries remain
-  // radial sectors from left to right.
-  const removed = new Set<number>();
-  const columnOrder = Array.from({ length: columns }, (_, column) => column).sort(
-    (a, b) => Math.abs(a + 0.5 - columns / 2) - Math.abs(b + 0.5 - columns / 2) || a - b
-  );
-  let remaining = excess;
-  for (let row = 0; row < rows && remaining > 0; row++) {
-    for (const column of columnOrder) {
-      if (remaining <= 0) break;
-      removed.add(column * rows + row);
-      remaining--;
-    }
-  }
-  const pts = all.filter((_, index) => !removed.has(index));
-  return { pts, seatR };
+  // Angular left-to-right order is independent of row generation, so party
+  // blocks occupy contiguous arcs from the left end to the right end.
+  all.sort((a, b) => {
+    const angleA = Math.atan2(-a.y, a.x);
+    const angleB = Math.atan2(-b.y, b.x);
+    // Angles that tie to within floating-point noise share one radial line;
+    // order them by radius so server and browser renderings stay identical.
+    if (Math.abs(angleB - angleA) > 1e-9) return angleB - angleA;
+    return Math.hypot(a.x, a.y) - Math.hypot(b.x, b.y) || a.x - b.x || a.y - b.y;
+  });
+
+  return { pts: all, seatR };
 }
 
 /** Shared hemicycle geometry and viewBox used by both vote and Assembly charts. */

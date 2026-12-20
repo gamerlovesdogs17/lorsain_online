@@ -15,7 +15,11 @@ import {
   terenaCivilDateAtTurn,
   terenaCivilDateTurn,
 } from "../rules/presidentialElection";
-import { terenaPresidentialEligibility } from "../rules/presidentialEligibility";
+import {
+  terenaHasPriorPublicService,
+  terenaPresidentialEligibilityWithOrder,
+} from "../rules/constitutionalLaw";
+import { readTerenaConstitutionalOrder } from "../constitutionalAmendments";
 import {
   terenaNominationFilingWindow,
   TERENA_DEVELOPMENT_NOMINATION_POLICY,
@@ -31,8 +35,10 @@ import {
   freezeTerenaNominationRoll,
 } from "./nominationRolls";
 import { inspectTerenaNominationApplication } from "./nominationApplication";
+import { TER_ASSEMBLY_CANDIDATE_FILING } from "./assemblyFiling";
 
 export const TER_CANDIDATE_FILING: Record<string, CountryCandidateFilingProvider> = {
+  ...TER_ASSEMBLY_CANDIDATE_FILING,
   president: {
     inspectNominationApplication: inspectTerenaNominationApplication,
     recordNominationSupport: recordTerenaNominationSupport,
@@ -57,7 +63,7 @@ export async function registerTerenaPresidentialFiling(input: {
   if (!Number.isFinite(now.getTime())) throw new Error("Invalid candidacy filing timestamp");
   const refuse = (message: string) => ({ allowed: false as const, message });
   return withSessionDb(db, async (tx) => {
-    const [election, state, person] = await Promise.all([
+    const [election, state, person, order] = await Promise.all([
       electionsCollection(tx).findOne({
         _id: electionId,
         countryId: "TER",
@@ -72,6 +78,7 @@ export async function registerTerenaPresidentialFiling(input: {
                 name: 1,
                 party: 1,
                 currentOffice: 1,
+                careerHistory: 1,
                 executiveTermsServed: 1,
                 terenaPresidentialFacts: 1,
               },
@@ -90,6 +97,7 @@ export async function registerTerenaPresidentialFiling(input: {
               },
             }
           ),
+      readTerenaConstitutionalOrder(tx),
     ]);
     if (
       !election ||
@@ -116,16 +124,22 @@ export async function registerTerenaPresidentialFiling(input: {
     )
       return refuse("Candidate filing is closed or its nomination schedule is unavailable.");
     if (!person) return refuse("An active Terenan political identity is required.");
-    const eligibility = terenaPresidentialEligibility({
-      facts: person.terenaPresidentialFacts,
-      pollDate: mandate.pollDate,
-      asOfDate: terenaCivilDateAtTurn(currentTurn, state.startingYear, {
-        preIterationActive: state.preIteration?.active,
-        preIterationTurns: state.preIterationTurns,
-      }),
-      electedTerms: getExecutiveTermsServed(person, "TER"),
-      activeDuties: person.currentOffice ? [person.currentOffice.type] : [],
-    });
+    const eligibility = terenaPresidentialEligibilityWithOrder(
+      {
+        facts: person.terenaPresidentialFacts,
+        pollDate: mandate.pollDate,
+        asOfDate: terenaCivilDateAtTurn(currentTurn, state.startingYear, {
+          preIterationActive: state.preIteration?.active,
+          preIterationTurns: state.preIterationTurns,
+        }),
+        electedTerms: getExecutiveTermsServed(person, "TER"),
+        activeDuties: person.currentOffice ? [person.currentOffice.type] : [],
+        priorPublicService: terenaHasPriorPublicService(
+          person as { careerHistory?: readonly { type?: string; office?: unknown }[]; currentOffice?: unknown }
+        ),
+      },
+      order
+    );
     if (!eligibility.eligible)
       return refuse(`Presidential eligibility is incomplete: ${eligibility.gaps.join("; ")}`);
     let canonicalPartyId = "PARTY_IND",

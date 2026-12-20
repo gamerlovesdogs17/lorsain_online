@@ -2,6 +2,8 @@ import type { CountryElections } from "../contract";
 import { processTerenaPresidentialPhase } from "./elections/presidentialTransition";
 import { processTerenaPoliticalActivity } from "./politics/activity";
 import { processTerenaAssemblyLifecyclePhase } from "./elections/assemblyLifecycleHost";
+import { processTerenaJudiciaryPhase } from "./judicial";
+import { processTerenaProvincialAssemblyPhase } from "./provincialAssemblies";
 import { getDb } from "@/lib/mongodb";
 import {
   ensureTerenaPresidentialElection,
@@ -36,6 +38,17 @@ export const TER_ELECTIONS: CountryElections = {
       fn: async (now, currentTurn) => {
         if (currentTurn == null) throw new Error("Terena Assembly lifecycle needs a turn");
         return processTerenaAssemblyLifecyclePhase(now, currentTurn);
+      },
+    },
+    {
+      name: "terenaProvincialInstitutions",
+      fn: async (now) => processTerenaProvincialAssemblyPhase(now),
+    },
+    {
+      name: "terenaJudiciary",
+      fn: async (now, currentTurn) => {
+        if (currentTurn == null) throw new Error("Terena judiciary needs a turn");
+        return processTerenaJudiciaryPhase(now, currentTurn);
       },
     },
   ],

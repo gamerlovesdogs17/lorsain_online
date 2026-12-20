@@ -34,12 +34,21 @@ export function terenaPresidentialEligibility(input: {
   asOfDate: string;
   electedTerms: number;
   activeDuties: readonly string[];
+  /** Operative elected-term limit; 0 means unlimited. Defaults to canonical law. */
+  electedTermLimit?: number;
+  /** Operative citizenship clause; defaults to equal citizenship. */
+  citizenshipGuard?: "equal_citizenship" | "duty_conditioned_citizenship";
+  /** Whether the person has completed prior public office service. */
+  priorPublicService?: boolean;
 }) {
+  const electedTermLimit = input.electedTermLimit ?? law.rules.term_limit_elected;
   if (
     !validDate(input.pollDate) ||
     !validDate(input.asOfDate) ||
     !Number.isSafeInteger(input.electedTerms) ||
-    input.electedTerms < 0
+    input.electedTerms < 0 ||
+    !Number.isSafeInteger(electedTermLimit) ||
+    electedTermLimit < 0
   )
     throw new Error(
       "Presidential eligibility requires valid native dates and elected-term accounting"
@@ -51,8 +60,13 @@ export function terenaPresidentialEligibility(input: {
     law.rules.citizenship !== "terenan_citizen"
   )
     throw new Error("The canonical presidential citizenship or residence rule is unsupported");
-  if (input.electedTerms >= law.rules.term_limit_elected)
+  if (electedTermLimit > 0 && input.electedTerms >= electedTermLimit)
     gaps.push("The elected presidential term limit is reached");
+  if (
+    input.citizenshipGuard === "duty_conditioned_citizenship" &&
+    input.priorPublicService !== true
+  )
+    gaps.push("Prior public office service is required for presidential candidacy");
   if (
     law.rules.must_resign_before_candidacy_filing.some((office) =>
       input.activeDuties.includes(office)

@@ -85,6 +85,14 @@ export interface OverrideStage {
   threshold: "twoThirdsSeats" | "twoThirdsCast";
   chambers: string[]; // officeTypes that must each clear the threshold
   votingDurationHours: number;
+  /** Country-specific override rule, e.g. an operative constitutional threshold. */
+  passOverride?: (input: {
+    db: Db;
+    bill: Bill;
+    tally: import("@/lib/congress/vetoOverrideTally").OverrideChamberTally;
+    seatData: import("@/lib/congress/vetoOverrideTally").ChamberSeatMap;
+    requiredChambers: readonly string[];
+  }) => boolean | Promise<boolean>;
 }
 
 /**

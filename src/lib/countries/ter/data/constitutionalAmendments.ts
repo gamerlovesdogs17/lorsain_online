@@ -1240,7 +1240,7 @@ const CONSTITUTION_CHANGE_SUBJECTS_DATA: ConstitutionChangeSubject[] = [
           institutionalStability: 1,
           executiveCapacity: -1,
         },
-        orderPatch: { localGovernment: "shared" },
+        orderPatch: { localGovernment: "metro_charter_cities" },
       },
     ],
   },

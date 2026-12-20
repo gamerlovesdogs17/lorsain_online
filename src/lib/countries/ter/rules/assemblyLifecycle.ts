@@ -1,11 +1,13 @@
 /**
  * Pure Terena Assembly term and vacancy rules.
  *
- * Regular terms follow the constitutional four-year calendar: second Sunday in
- * May, with members taking their seats on June 1. A mid-term vacancy triggers a
- * special election only when more than 180 days remain before the next regular
- * poll. A special winner serves the remainder of the sitting term without
- * resetting the regular calendar.
+ * Regular terms follow the constitutional calendar: second Sunday in May, with
+ * members taking their seats on June 1. A ratified term-length amendment can
+ * set the interval for the next regular poll without changing a sitting
+ * member's mandate. A mid-term vacancy triggers a special election only when
+ * more than 180 days remain before the next regular poll. A special winner
+ * serves the remainder of the sitting term without resetting the regular
+ * calendar.
  */
 import { terenaAssumptionDate, terenaRegularElectionOnOrAfter } from "./constitution";
 import { terenaCivilDateTurn } from "./presidentialElection";
@@ -38,15 +40,22 @@ export function addCivilYears(value: string, years: number): string {
   return date.toISOString().slice(0, 10);
 }
 
-export function terenaAssemblyTermFor(pollDate: string): TerenaAssemblyTerm {
-  const poll = terenaRegularElectionOnOrAfter("terAssembly", pollDate);
+export function terenaAssemblyTermFor(
+  pollDate: string,
+  options?: { termYears?: number }
+): TerenaAssemblyTerm {
+  const termYears =
+    Number.isSafeInteger(options?.termYears) && options!.termYears! > 0 && options!.termYears! <= 12
+      ? options!.termYears!
+      : 4;
+  const poll = terenaRegularElectionOnOrAfter("terAssembly", pollDate, { termYears });
   if (poll !== pollDate) throw new Error("Assembly poll does not follow the regular calendar");
   const assumptionDate = terenaAssumptionDate("terAssembly", pollDate);
   const assumption = parseDate(assumptionDate);
   return {
     pollDate,
     assumptionDate,
-    termEnd: `${assumption.getUTCFullYear() + 4}-${assumptionDate.slice(5)}`,
+    termEnd: `${assumption.getUTCFullYear() + termYears}-${assumptionDate.slice(5)}`,
     cycle: assumption.getUTCFullYear(),
   };
 }
@@ -54,8 +63,9 @@ export function terenaAssemblyTermFor(pollDate: string): TerenaAssemblyTerm {
 export function terenaAssemblyRegularTimeline(input: {
   startingYear: number;
   pollDate: string;
+  termYears?: number;
 }): TerenaAssemblyTimeline {
-  const term = terenaAssemblyTermFor(input.pollDate);
+  const term = terenaAssemblyTermFor(input.pollDate, { termYears: input.termYears });
   const pollTurn = terenaCivilDateTurn(term.pollDate, input.startingYear);
   if (!Number.isFinite(pollTurn) || pollTurn < 6)
     throw new Error("Terena Assembly poll has no valid turn position");
@@ -69,11 +79,12 @@ export function terenaAssemblyRegularTimeline(input: {
 export function terenaNextRegularAssemblyPoll(input: {
   startingYear: number;
   afterPollDate?: string;
+  termYears?: number;
 }): string {
   const from = input.afterPollDate
     ? `${Number(input.afterPollDate.slice(0, 4)) + 1}-01-01`
     : `${input.startingYear}-01-01`;
-  return terenaRegularElectionOnOrAfter("terAssembly", from);
+  return terenaRegularElectionOnOrAfter("terAssembly", from, { termYears: input.termYears });
 }
 
 export interface TerenaAssemblyVacancyCalendar {
@@ -91,6 +102,7 @@ export interface TerenaAssemblyVacancyCalendar {
 export function terenaAssemblyVacancyCalendar(input: {
   vacancyDate: string;
   termEnd: string;
+  termYears?: number;
   daysBeforeRegularPollThreshold?: number;
   specialElectionDeadlineDays?: number;
 }): TerenaAssemblyVacancyCalendar {
@@ -99,7 +111,8 @@ export function terenaAssemblyVacancyCalendar(input: {
   if (vacancy >= termEnd) throw new Error("Assembly vacancy falls outside the sitting term");
   const regularPoll = terenaRegularElectionOnOrAfter(
     "terAssembly",
-    vacancy.toISOString().slice(0, 10)
+    vacancy.toISOString().slice(0, 10),
+    { termYears: input.termYears }
   );
   const regularPollDate = parseDate(regularPoll);
   const daysToRegularPoll = Math.round(

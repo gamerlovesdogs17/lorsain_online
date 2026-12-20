@@ -16,6 +16,7 @@ import {
   terenaProposeConstitutionalAmendment,
   type TerenaConstitutionalState,
 } from "./rules/constitutionalAmendments";
+import { terenaConstitutionalRules } from "./rules/constitutionalLaw";
 
 async function readState(db: Db) {
   const row = await countryGameStatesCollection(db).findOne(
@@ -66,12 +67,23 @@ async function seatedAssemblySeats(db: Db) {
 
 export async function getTerenaConstitutionalReadModel(db: Db) {
   const state = await readState(db);
+  const order = terenaConstitutionalOrder(state);
   return {
     state,
-    order: terenaConstitutionalOrder(state),
+    order,
+    rules: terenaConstitutionalRules(order),
     subjects: terenaAmendmentCatalogue(),
     provincialAssemblies: await readTerenaProvincialAssemblies(db),
   };
+}
+
+/** Lightweight operative-order read for election, legislative and judicial hosts. */
+export async function readTerenaConstitutionalOrder(db: Db) {
+  const row = await countryGameStatesCollection(db).findOne(
+    { _id: "TER" },
+    { projection: { terenaConstitutional: 1 } }
+  );
+  return terenaConstitutionalOrder(row?.terenaConstitutional ?? emptyTerenaConstitutionalState());
 }
 
 export async function proposeTerenaConstitutionalAmendment(

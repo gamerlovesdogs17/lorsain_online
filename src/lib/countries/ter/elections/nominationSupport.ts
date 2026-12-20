@@ -98,10 +98,15 @@ export async function recordTerenaNominationSupport(input: {
         : null,
     ]);
     const provincialAuthority = organization
-      ? partyChairAuthority({
-          chairId: organization.chairId?.toHexString() ?? null,
-          viceChairId: organization.viceChairId?.toHexString() ?? null,
-        })
+      ? input.actor.kind === "npp"
+        ? organization.chairId?.equals(actor.id) ||
+          (!organization.chairId && organization.viceChairId?.equals(actor.id))
+          ? { kind: "npp" as const, id: actor.id.toHexString(), acting: false }
+          : null
+        : partyChairAuthority({
+            chairId: organization.chairId?.toHexString() ?? null,
+            viceChairId: organization.viceChairId?.toHexString() ?? null,
+          })
       : null;
     const identity = `${actor.kind}:${actor.id.toHexString()}`;
     const receipt = buildTerenaNominationSupport({
