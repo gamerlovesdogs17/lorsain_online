@@ -1,8 +1,10 @@
 # Lorsain design system
 
-The active Lorsain player application uses a contemporary editorial and
-institutional identity. The design SSOT for player screens is
-`src/app/lorsain.css` with reusable primitives used by
+The active Lorsain player application uses a PPUSA-inspired political
+interface: dark navy navigation, slate canvas, compact cards and dense
+tables, blue pill controls and uppercase display headings. This direction
+replaced the Stage 2.2 burgundy editorial system in Stage 2.3. The design SSOT
+for player screens is `src/app/lorsain.css` with reusable primitives used by
 `src/components/lorsain/`. The older AHD token and component reference at the
 bottom is generated from `src/app/globals.css` and `src/components/ui/` and is
 retained for shared native infrastructure and staff tools; it is not the
@@ -10,44 +12,88 @@ design direction for new or reconstructed player screens. Run
 `npm run design:build` after changing `src/app/globals.css` or
 `src/components/ui/`.
 
-## Active design direction
+## Active design direction (Stage 2.3)
 
-- Warm off-white canvas `#F6F5F1`, white functional surfaces `#FFFFFF`,
-  charcoal primary text `#252624`, muted gray secondary text, neutral dividers
-  `#D7D6D0`, and a restrained burgundy accent `#843D45`.
-- Canonical party colors carry political information. Semantic colors carry
-  genuine statuses, not decoration.
-- Light interface by default. Dark mode reuses the same semantic `--lr-*`
-  tokens under `[data-theme="default"]` and `[data-theme="oled"]`.
-- Geist Sans for ordinary application typography. Serif type is reserved for
-  the Chronicle and editorial contexts; do not apply a display serif to all
-  headings.
-- No decorative gradients, gold effects, background glows, gratuitous
-  shadows, excessive rounding, generic card grids, unnecessary badges,
-  oversized headings, or decorative uppercase labels.
-- Use plain, direct writing. Cover loading, empty, unavailable and error
-  states distinctly; unavailable data is never rendered as zero.
-- Reuse `lr-page`, `lr-container`, `lr-card`, `lr-btn`, `lr-pill`, `lr-table`,
-  `lr-field`, `lr-section-title`, `lr-eyebrow`, `lr-split` and the other
-  `lr-*` primitives before creating page-specific styles.
+The visual reference audit was made from public pages of
+`https://www.powerplayusa.net/` (home, chamber, executive, parties, elections,
+politician and state profiles, economy, court, media, history, calendar,
+committees, login and register at desktop and mobile widths). No proprietary
+code, branding or assets were reused. Find the recurring conventions below
+and the extracted values in
+[Stage 2.3 record](rebase/STAGE_2_IDENTITY_OVERHAUL.md).
+
+- **Dark by default.** Stored theme `default` is the PPUSA-style dark navy
+  appearance: navbar `#121a33`, slate page canvas `#343a48`, navy header bands
+  `#12284b`-`#1d58a5`, card `#212529`, input `#232a36`, border `#4a4f5b`, text
+  `#dee2e6`, muted `#b0b5bd`, link `#6ea8fe`, blue accent `#143c6e`/`#1d58a5`,
+  active tab `#475569`, success `#18634B`, danger `#a91e2c`, warning `#F0B400`,
+  info `#6edff6` and money `#24bf7e`.
+- **Light is a complete alternative.** Stored theme `light` uses page
+  `#bdc8de`, white cards `#ffffff`, input `#f8fafc`, navbar `#15234d`, text
+  `#212529`, muted `#465266`, border `#dee2e6`, link `#0a4a9a` and accent
+  `#1d58a5`. Navigation, footer, auth pages, Settings, atlas and player
+  surfaces switch with it. Public pages no longer force light.
+- **Theme choice lives in Settings.** Appearance offers Dark and Light only.
+  Legacy stored or account themes (`oled`, `usa`, `broadsheet`, etc.)
+  normalise to dark. `ThemeContext` persists the choice in
+  `localStorage["ahd-theme"]` and syncs it to the account through
+  `PATCH /api/settings/theme`; the root layout sets `data-theme` before paint
+  to avoid a flash. Theme selection is applied app-wide and does not change
+  gameplay data.
+- **Typography.** Self-hosted open fonts in `public/fonts/`: Nunito Sans
+  (variable) for body copy at 16px and Libre Franklin (variable, 800/900
+  uppercase) for display headings and the homepage campaign band. Geist
+  remains only as a fallback. Display headings use tight leading and negative
+  tracking; page titles are compact (~32px), not oversized editorial banners.
+- **Layout and navigation.** Max content width 1140px. The shared sticky
+  navbar is 64px on desktop and 56px on mobile, navy with a compact brand mark
+  and wordmark, primary links (Home, My character when signed in, Politics and
+  Economy dropdowns, Atlas, The Chronicle), compact icon buttons and pill
+  account actions. Desktop navigation collapses to round icon actions and a
+  compact menu panel below 1200px. The fictional clock appears only on wide
+  screens. Footer is navy with four compact link columns.
+- **Components.** Cards use 8px radius and 1px slate borders; buttons, tabs,
+  inputs and nav pills use rounded 16px-18px blue pills; active tabs use slate
+  `#475569`. Tables are dense with bold headers and subtle row rules.
+  Political pages use a blue institutional header band with a compact title,
+  summary and action pills; section pills sit above content as sub-navigation.
+- **Homepage and auth.** Homepage uses a dusk Terena hero image with a centred
+  brand mark, fictional world heading, two compact entry pills, a red `LATEST`
+  ticker, a large blue uppercase campaign band with white sub-heading and rule,
+  and three blue/white/blue placard columns over live world facts. Login and
+  registration use a centred card over the hero image: dark card in dark mode,
+  white card in light mode, with the shared navbar and navy footer.
+- **Maps and charts.** Atlas and homepage maps use the dark map canvas with
+  blue choropleth scales, teal economy scales and white labels with dark halos.
+  Canonical party colours still encode political control; historical layers
+  (2026 election, 2028 economy) keep their dated provenance labels.
 
 ## Hard rules for player screens
 
-1. **Editorial tokens only.** Use `--lr-*` tokens and their Tailwind arbitrary
-   values. Do not reintroduce the rejected navy/steel/gold palette or raw
-   colours on player surfaces. Raw values are acceptable only in chart and map
-   rendering where data encoding requires it.
-2. **Geist Sans by default.** Serif (`--lr-font-serif`) is limited to
-   Chronicle and editorial contexts; Geist Mono is for figures only.
-3. **Reuse honest primitives.** Prefer semantic page structure, tables,
-   forms and lists over generic card grids. Do not hide simple layouts behind
-   unnecessary abstractions.
-4. **Density by surface.** Game overview pages can be visual; admin and
-   operational pages stay dense and scannable.
+1. **PPUSA-inspired tokens only.** Use `--lr-*` tokens and their Tailwind
+   arbitrary values. Do not reintroduce the rejected burgundy/warm-paper
+   palette, raw purple/gold decoration or blanket serif headings on player
+   surfaces. Raw values are acceptable only in map/chart encoding and the
+   fixed navy/blue chrome.
+2. **Nunito Sans body and Libre Franklin display.** Serif is retired from the
+   player shell, including the Chronicle masthead; `lr-serif` now inherits the
+   sans/display stack and is kept only for template compatibility.
+3. **Reuse honest primitives.** Prefer dense tables, semantic lists, compact
+   forms and institutional header bands over generic card grids. Do not hide
+   simple layouts behind unnecessary abstractions, and do not add cards,
+   banners, explanations or decoration beyond what the screen needs.
+4. **Density by surface.** Overview and profile pages use compact data
+   hierarchy; admin, Assembly tables and Settings stay dense and scannable.
 5. **Every interactive surface handles loading, empty, unavailable, disabled,
-   and error states.**
+   and error states.** Unavailable data is never rendered as zero; `Ŧ` values
+   use `src/lib/currency/lorsainCurrency.ts`.
 
 ## Inherited token reference
+
+The generated reference below still lists the twelve legacy global themes
+used by shared infrastructure and contrast tests. Only `default` (dark) and
+`light` are exposed in Lorsain Settings; every other value normalises to dark
+in the active player shell.
 
 Hierarchy: **brand tier** (the 12 themes, each a full palette) → **semantic
 tier** (`--color-*` etc., what components consume) → **component tier**

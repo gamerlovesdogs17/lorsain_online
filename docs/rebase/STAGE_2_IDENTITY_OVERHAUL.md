@@ -2,7 +2,17 @@
 
 Scope: continuation from verified remote revision `209188eb6e1c2be27a99a8b125118c739f3d0821` on branch `rebase/ahd-integration`. Isolated qualification target: `lorsain-2-dev-terena-processing-internal-alpha-20261220-s21`. No promotion, production deployment, force push or historical checkpoint change.
 
-## Design correction
+## Stage 2.3 update: PPUSA-inspired interface
+
+Stage 2.3 (from revision `0629603ecc06a6d1d807ab6e66ae6e33611f93a2`) replaces the Stage 2.2 visual direction below while preserving every Stage 2.2 functional correction and gameplay milestone. The stakeholder selected Power Play USA as the primary visual reference; representative public pages were audited with Playwright and browser developer tools for structure, computed styles, colors, typography, spacing, navigation, tables, forms, tabs, maps, profiles, institutional layouts and responsive behaviour. Only public resources were inspected, and no proprietary code, branding or assets were reused.
+
+Extracted conventions: navy navbar (`#121a33`) and slate canvas (`#343a48`) in dark mode; cards `#212529`, inputs `#232a36`, borders `#4a4f5b`, text `#dee2e6`, muted `#b0b5bd`, links `#6ea8fe`, blue accent `#143c6e`/`#1d58a5`, active tab `#475569`; light mode page `#bdc8de`, white cards, navbar `#15234d`, text `#212529`, muted `#465266`, border `#dee2e6`, link `#0a4a9a`; Nunito Sans body and Libre Franklin 800/900 uppercase display headings; 1140px container; 64px/56px navbar; 8px cards; 16px-18px pill controls; dense tables; blue institutional header bands; centred auth cards over a dusk hero photograph; red `LATEST` ticker and blue uppercase campaign band on the homepage; navy multi-column footer.
+
+Implementation: `src/app/lorsain.css` rewritten with the new dark/light tokens and primitives; `LorsainNavbar`, `LorsainFooter`, `src/app/page.tsx`, login and registration pages reconstructed; `ThemeContext`, `layout.tsx`, `AppearanceSection` and Settings i18n narrowed to Dark (default) and Light with localStorage plus `PATCH /api/settings/theme` persistence; legacy stored themes normalise to dark; the shared navbar now renders on the light auth shell; map palettes and labels updated for the dark canvas; self-hosted fonts added in `public/fonts/` and an original generated hero saved at `public/images/lorsain-hero.jpg`. Stage 2.2 behaviour, databases and worlds were not changed.
+
+Accelerated verification and deferred checks are recorded in `HANDOFF.md` and `MASTER_PLAN.md`. Authoritative design rules now live in `docs/DESIGN.md`.
+
+## Design correction (Stage 2.2; visual direction superseded in Stage 2.3)
 
 The navy, steel and gold direction is rejected and removed from the roadmap and authoritative design requirements. The active player application uses a contemporary editorial and institutional system defined in `src/app/lorsain.css` and shared primitives in `src/components/lorsain/`:
 
@@ -30,4 +40,4 @@ Party headquarters is organized so canonical factions, party-specific leadership
 
 ## Verification
 
-Pending final verification record. See `HANDOFF.md` for the current state.
+Stage 2.2 verification is recorded in `HANDOFF.md`; Stage 2.3 accelerated verification and deferred checks are recorded in the current checkpoint there.
