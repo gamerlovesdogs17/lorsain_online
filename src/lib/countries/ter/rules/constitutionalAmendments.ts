@@ -112,6 +112,18 @@ export interface TerenaConstitutionalProposal {
   provincesRequired: number;
   provincialYes: string[];
   provincialNo: string[];
+  provincialBallots?: Record<
+    string,
+    {
+      provinceId: string;
+      organizationId: string;
+      identity: string;
+      partyId: string;
+      weight: number;
+      vote: "for" | "against" | "abstain";
+      castTurn: number;
+    }
+  >;
   orderPatch: Partial<ConstitutionalOrderState>;
   createdTurn: number;
   ratifiedTurn?: number;
@@ -237,6 +249,7 @@ export function terenaProposeConstitutionalAmendment(
     provincesRequired: thresholds.provincesRequired,
     provincialYes: [],
     provincialNo: [],
+    provincialBallots: {},
     orderPatch: { ...(found.alternative.orderPatch ?? {}) },
     createdTurn: input.turn,
   };
@@ -344,6 +357,59 @@ export function terenaApplyAssemblyAmendmentBallot(
     proposalId: current.id,
     turn: input.turn,
     date: input.date ?? null,
+  });
+}
+
+export function terenaApplyProvincialAssemblyOutcome(
+  state: TerenaConstitutionalState,
+  input: {
+    proposalId: string;
+    provinceId: string;
+    approve: boolean;
+    ballots: readonly {
+      provinceId: string;
+      organizationId: string;
+      identity: string;
+      partyId: string;
+      weight: number;
+      vote: "for" | "against" | "abstain";
+      castTurn: number;
+    }[];
+    turn: number;
+    date: string;
+  }
+) {
+  const index = state.proposals.findIndex((row) => row.id === input.proposalId);
+  if (index < 0) return { ok: false as const, error: "Proposal not found" };
+  const current = state.proposals[index]!;
+  if (current.status !== "pending_provincial")
+    return { ok: false as const, error: "Proposal is not awaiting provincial ratification" };
+  if (input.ballots.some((row) => row.provinceId !== input.provinceId))
+    return { ok: false as const, error: "Provincial ballot belongs to another assembly" };
+  const provincialBallots = { ...(current.provincialBallots ?? {}) };
+  for (const ballot of input.ballots) {
+    const key = `${ballot.provinceId}:${ballot.organizationId}:${ballot.identity}`;
+    if (provincialBallots[key]) {
+      if (JSON.stringify(provincialBallots[key]) !== JSON.stringify(ballot))
+        return { ok: false as const, error: "Provincial ballot already has a different record" };
+      continue;
+    }
+    provincialBallots[key] = { ...ballot };
+  }
+  const updated: TerenaConstitutionalProposal = {
+    ...current,
+    provincialBallots,
+  };
+  const nextState: TerenaConstitutionalState = {
+    ...state,
+    proposals: state.proposals.map((row, i) => (i === index ? updated : row)),
+  };
+  return terenaApplyProvincialRatification(nextState, {
+    proposalId: input.proposalId,
+    provinceId: input.provinceId,
+    approve: input.approve,
+    turn: input.turn,
+    date: input.date,
   });
 }
 

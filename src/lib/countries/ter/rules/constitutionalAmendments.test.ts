@@ -236,6 +236,7 @@ describe("Terena native amendment host", () => {
         countryId: "TER",
         officeType: "terAssembly",
         characterId,
+        party: "2",
         seatsHeld: 1,
       },
       {
@@ -243,10 +244,11 @@ describe("Terena native amendment host", () => {
         countryId: "TER",
         officeType: "terAssembly",
         nppId,
+        party: "1",
         seatsHeld: 280,
       },
     ]);
-    return { db, characterId, nppId };
+    return { db, memory, characterId, nppId };
   }
 
   it("persists proposals and ballots, enforces the window, and stores the failed outcome", async () => {
@@ -289,5 +291,64 @@ describe("Terena native amendment host", () => {
     expect(model.state.proposals).toHaveLength(1);
     expect(model.state.proposals[0]?.status).toBe("failed");
     expect(model.subjects).toHaveLength(21);
+  });
+
+  it("ratifies through native provincial assemblies instead of an administrative actor", async () => {
+    const { db, memory, nppId } = fixture();
+    const { TERENA_PROVINCE_IDS } = await import("./constitutionalAmendments");
+    const delegates = TERENA_PROVINCE_IDS.map(() => new ObjectId());
+    memory.seed(
+      "npps",
+      TERENA_PROVINCE_IDS.map((provinceId, i) => ({
+        _id: delegates[i]!,
+        countryId: "TER",
+        party: "1",
+        homeState: provinceId,
+        retiredAt: null,
+      }))
+    );
+    memory.seed(
+      "statePartyOrg",
+      TERENA_PROVINCE_IDS.map((provinceId, i) => ({
+        _id: `TER:${provinceId}:1`,
+        countryId: "TER",
+        stateId: provinceId,
+        partyId: "1",
+        organizationUnits: 10,
+        chairId: delegates[i],
+      }))
+    );
+    const sponsor = `npp:${nppId}`;
+    const proposed = await proposeTerenaConstitutionalAmendment(db as never, {
+      sponsorKey: sponsor,
+      subjectId: "art12_amendment_process",
+      alternativeId: "three_fifths_plus_11_provinces",
+      turn: 10,
+    });
+    expect(proposed.ok).toBe(true);
+    if (!proposed.ok) return;
+    await castTerenaConstitutionalAssemblyVote(db as never, {
+      proposalId: proposed.proposal.id,
+      voterKey: sponsor,
+      vote: "for",
+      turn: 10,
+    });
+    const resolved = await resolveTerenaConstitutionalAssemblyBallot(db as never, {
+      proposalId: proposed.proposal.id,
+      turn: 11,
+      date: "2028-03-01",
+    });
+    expect(resolved.ok && resolved.proposal.status).toBe("pending_provincial");
+    const { resolveTerenaProvincialRatification } = await import("../provincialAssemblies");
+    const ratified = await resolveTerenaProvincialRatification(db as never, {
+      proposalId: proposed.proposal.id,
+      turn: 12,
+      date: "2028-03-02",
+    });
+    expect(ratified.ok && ratified.ratified).toBe(true);
+    if (!ratified.ok) return;
+    expect(ratified.outcomes.filter((row) => row.approved).length).toBeGreaterThanOrEqual(13);
+    expect(ratified.proposal.status).toBe("ratified");
+    expect(ratified.proposal.provincialBallots).toBeDefined();
   });
 });

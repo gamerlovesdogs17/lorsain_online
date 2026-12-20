@@ -2,7 +2,12 @@ import { describe, expect, it } from "vitest";
 import { ObjectId } from "mongodb";
 import { createTransactionalMemoryDb } from "@/lib/test-utils/transactionalMemoryDb";
 import { withSessionDb } from "@/lib/db/sessionDb";
-import { offerNppCommitment, resolveNppCommitments } from "./interpersonalCommitments";
+import {
+  offerNppCommitment,
+  resolveNppCommitments,
+  respondNppCommitment,
+} from "./interpersonalCommitments";
+import type { InterpersonalCommitment } from "@/lib/influence/rules/interpersonal";
 import { loadInterpersonalContext } from "../queries/interpersonal";
 
 function fixture() {
@@ -154,5 +159,82 @@ describe("native NPC commitments", () => {
     });
     expect(missing).toMatchObject({ ok: false, status: 400 });
     expect(key).toContain(characterId.toString());
+  });
+
+  it("makes a proactive role-specific offer and requires the matching fulfillment action", async () => {
+    const { db, memory, characterId, nppId, key } = fixture();
+    memory.collection("npps").docs[0]!.currentOffice = { type: "terAssembly" };
+    const offered = await resolveNppCommitments(db, { characterId, nppId });
+    expect(offered).toMatchObject({
+      ok: true,
+      proactiveOffer: {
+        kind: "campaign_support",
+        initiatedBy: "npp",
+        status: "offered",
+      },
+      outcomes: [],
+    });
+    if (!offered.ok || !("proactiveOffer" in offered) || !offered.proactiveOffer) return;
+    const proactive = offered.proactiveOffer;
+    const accepted = await respondNppCommitment(db, {
+      characterId,
+      nppId,
+      commitmentId: proactive.id,
+      accept: true,
+    });
+    expect(accepted).toMatchObject({
+      ok: true,
+      commitment: { id: proactive.id, status: "accepted" },
+    });
+    memory.collection("gameState").docs[0]!.currentTurn = 6;
+    memory.seed("capitalActionLogs", [
+      {
+        _id: new ObjectId(),
+        characterId,
+        nppId,
+        action: "private_meeting",
+        turn: 6,
+        effectSummary: "Wrong follow-up action",
+        createdAt: new Date("2028-01-02T00:00:00Z"),
+      },
+    ]);
+    const wrongAction = await resolveNppCommitments(db, { characterId, nppId });
+    expect(wrongAction).toMatchObject({ ok: true, outcomes: [] });
+    memory.seed("capitalActionLogs", [
+      {
+        _id: new ObjectId(),
+        characterId,
+        nppId,
+        action: "request_endorsement",
+        turn: 6,
+        effectSummary: "Public endorsement follow-up",
+        createdAt: new Date("2028-01-02T00:00:00Z"),
+      },
+    ]);
+    const fulfilled = await resolveNppCommitments(db, { characterId, nppId });
+    expect(fulfilled).toMatchObject({
+      ok: true,
+      outcomes: [{ id: proactive.id, status: "fulfilled" }],
+      trust: 8,
+      affinity: 4,
+    });
+    const stored = memory.collection("nppRelationships").docs.find((doc) => doc._id === key)!;
+    const commitments = stored.commitments as InterpersonalCommitment[];
+    expect(commitments.find((row) => row.id === proactive.id)?.status).toBe("fulfilled");
+  });
+
+  it("selects policy consultation for an executive office and constituency service otherwise", async () => {
+    for (const [office, expectedKind] of [
+      [{ type: "minister" }, "policy_consultation"],
+      [null, "constituency_service"],
+    ] as const) {
+      const { db, memory, characterId, nppId } = fixture();
+      memory.collection("npps").docs[0]!.currentOffice = office;
+      const offered = await resolveNppCommitments(db, { characterId, nppId });
+      expect(offered).toMatchObject({
+        ok: true,
+        proactiveOffer: { kind: expectedKind, initiatedBy: "npp", status: "offered" },
+      });
+    }
   });
 });

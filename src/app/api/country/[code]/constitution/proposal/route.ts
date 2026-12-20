@@ -26,11 +26,11 @@ import { countryHasFeature } from "@/lib/countries/rules/countryFeatures";
 import { electedOfficialsCollection } from "@/lib/db/repositories/electedOfficials";
 import {
   castTerenaConstitutionalAssemblyVote,
-  castTerenaProvincialRatification,
   getTerenaConstitutionalReadModel,
   proposeTerenaConstitutionalAmendment,
   resolveTerenaConstitutionalAssemblyBallot,
 } from "@/lib/countries/ter/constitutionalAmendments";
+import { resolveTerenaProvincialRatification } from "@/lib/countries/ter/provincialAssemblies";
 import { terenaCivilDateAtTurn } from "@/lib/countries/ter/rules/presidentialElection";
 import type { Document } from "mongodb";
 const bodySchema = z
@@ -60,10 +60,8 @@ const terenaBodySchema = z.discriminatedUnion("action", [
     proposalId: z.string().min(6).max(64),
   }),
   z.object({
-    action: z.literal("provincial_ratify"),
+    action: z.literal("resolve_provincial"),
     proposalId: z.string().min(6).max(64),
-    provinceId: z.string().min(1).max(8),
-    approve: z.boolean(),
   }),
 ]);
 type RouteContext = { params: Promise<{ code: string }> };
@@ -116,13 +114,8 @@ async function handleTerenaConstitutionalPost(
     if (!result.ok) return errorResponse(400, result.error);
     return NextResponse.json(result, { headers: { "Cache-Control": "private, no-store" } });
   }
-  if (auth.user.isAdmin !== true) {
-    return errorResponse(403, "Provincial ratification needs an approved administrative actor");
-  }
-  const result = await castTerenaProvincialRatification(db, {
+  const result = await resolveTerenaProvincialRatification(db, {
     proposalId: parsed.data.proposalId,
-    provinceId: parsed.data.provinceId,
-    approve: parsed.data.approve,
     turn,
     date,
   });

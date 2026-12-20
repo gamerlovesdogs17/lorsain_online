@@ -7,7 +7,7 @@ export const TER_DRAFT_WORLD_BLOCKERS = [
   "Finite funded refinancing and recurring cash have bounded evidence, not indefinite fiscal sustainability.",
   "Native standing infrastructure effects do not qualify a physical national dispatch market.",
   "Only bounded isolated opening turns are qualified; autonomous institutional processing remains closed.",
-  "Ordinary character admission and persistent player gameplay are not demonstrated.",
+  "Full autonomous institutions, shipping and production promotion remain blocked; only qualified Internal Alpha 1 player worlds may open.",
 ] as const;
 
 /** Presence and intended simulation depth do not confer initialization or admission readiness. */

@@ -228,12 +228,21 @@ async function processTurnImpl(
     // steady game-clock offset after an outage does not false-positive.
     {
       const preLockState = await (await getGameStateCollection(db)).findOne({ _id: "current" });
+      const internalAlphaTarget =
+        /^lorsain-2-dev-terena-processing-internal-alpha-[a-z0-9-]+$/.test(db.databaseName);
       const developmentRefusal =
         preLockState?.preset === "2028-default" && options.developmentTarget
           ? await (
               await import("@/lib/countries/ter/processingQualification")
             ).terenaOpeningProcessingRefusal(db, preLockState, options.developmentTarget)
-          : developmentProcessingRefusal(preLockState?.preset);
+          : preLockState?.preset === "2028-default" && internalAlphaTarget
+            ? await (
+                await import("@/lib/countries/ter/processingQualification")
+              ).terenaInternalAlphaProcessingRefusal(db, preLockState, {
+                databaseName: db.databaseName,
+                expectedTurn: preLockState.currentTurn ?? 0,
+              })
+            : developmentProcessingRefusal(preLockState?.preset);
       if (developmentRefusal)
         return {
           success: false,

@@ -593,10 +593,10 @@ function inventoryKey(presetId: string, countryId: CountryId, capabilityId: Capa
 function probeFullAutonomousTier(countryId: CountryId, presetId: string): CapabilityEvidence {
   const entity = getWorldEntityOrThrow(presetId, countryId);
   const qualification = getWorldEntityPresetManifest(presetId).developmentQualification;
-  if (qualification?.status === "draft") {
+  if (qualification?.status === "draft" || qualification?.status === "internal-alpha") {
     return {
       present: false,
-      evidence: `Unqualified development world: ${qualification.blockers.join(" ")}`,
+      evidence: `Unqualified autonomous development world: ${qualification.blockers.join(" ")}`,
     };
   }
   const present = entity.simulationTier === "full-autonomous";
@@ -917,6 +917,76 @@ export function readinessBlockersForScope(
           requiredScope === scope || (scope === "player" && requiredScope === "autonomous")
       )
   );
+}
+
+/** Internal Alpha 1 player admission is a separate, non-shipping qualification scope. */
+export interface InternalAlphaPlayerQualification {
+  eligible: boolean;
+  missing: FailedCapability[];
+  report: CountryReadinessReport;
+}
+
+export class InternalAlphaOpenBlockedError extends PlayerOpenBlockedError {
+  readonly qualification: InternalAlphaPlayerQualification;
+
+  constructor(qualification: InternalAlphaPlayerQualification) {
+    const names = qualification.missing.map((b) => b.capabilityId).join(", ");
+    super(qualification.report);
+    this.name = "InternalAlphaOpenBlockedError";
+    this.message = `Cannot open ${qualification.report.countryId} to Internal Alpha players for ${qualification.report.presetId}: ${names || "qualification incomplete"}`;
+    this.qualification = qualification;
+  }
+}
+
+export function assessInternalAlphaPlayerQualification(
+  countryId: CountryId,
+  presetId: string
+): InternalAlphaPlayerQualification {
+  const report = assessCountryReadiness(countryId, presetId);
+  const manifest = getWorldEntityPresetManifest(presetId);
+  const entity = getWorldEntityOrThrow(presetId, countryId);
+  const qualification = manifest.developmentQualification;
+  const missing: FailedCapability[] = [];
+  if (isShippingPreset(presetId) || qualification?.status !== "internal-alpha") {
+    missing.push({
+      capabilityId: "fullAutonomousTier",
+      label: CAPABILITY_LABELS.fullAutonomousTier,
+      evidence:
+        "Internal Alpha player admission requires a non-shipping internal-alpha development world.",
+    });
+  }
+  if (entity.simulationTier !== "full-autonomous") {
+    missing.push({
+      capabilityId: "fullAutonomousTier",
+      label: CAPABILITY_LABELS.fullAutonomousTier,
+      evidence: "Internal Alpha player admission requires a full-autonomous entity.",
+    });
+  }
+  for (const capability of report.capabilities) {
+    if (
+      capability.kind !== "mechanical" ||
+      capability.capabilityId === "fullAutonomousTier" ||
+      !capability.requiredFor.includes("player")
+    )
+      continue;
+    if (!capability.present) {
+      missing.push({
+        capabilityId: capability.capabilityId,
+        label: capability.label,
+        evidence: capability.evidence,
+      });
+    }
+  }
+  return { eligible: missing.length === 0, missing, report };
+}
+
+export function assertCanOpenCountryToInternalAlphaPlayers(
+  countryId: CountryId,
+  presetId: string
+): CountryReadinessReport {
+  const qualification = assessInternalAlphaPlayerQualification(countryId, presetId);
+  if (!qualification.eligible) throw new InternalAlphaOpenBlockedError(qualification);
+  return qualification.report;
 }
 
 /**

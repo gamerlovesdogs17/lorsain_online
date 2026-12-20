@@ -14,6 +14,7 @@ import { getNppDirectActionView } from "@/lib/npps/queries/directAction";
 import {
   offerNppCommitment,
   resolveNppCommitments,
+  respondNppCommitment,
 } from "@/lib/npps/commands/interpersonalCommitments";
 
 const bodySchema = z.object({
@@ -25,13 +26,18 @@ const bodySchema = z.object({
     "reduce_favorability",
     "reduce_influence",
     "offer_commitment",
+    "respond_commitment",
     "resolve_commitments",
   ]),
   candidacyId: z
     .string()
     .regex(/^[a-f\d]{24}$/i)
     .optional(),
-  kind: z.enum(["meeting_followup", "policy_consultation"]).optional(),
+  kind: z
+    .enum(["meeting_followup", "policy_consultation", "campaign_support", "constituency_service"])
+    .optional(),
+  commitmentId: z.string().min(1).max(80).optional(),
+  accept: z.boolean().optional(),
   terms: z.string().min(1).max(280).optional(),
 });
 
@@ -73,6 +79,19 @@ export async function POST(request: Request, { params }: RouteParams) {
       });
       if (!offered.ok) return errorResponse(offered.status, offered.error);
       return NextResponse.json(offered);
+    }
+    if (parsed.data.action === "respond_commitment") {
+      if (!parsed.data.commitmentId || parsed.data.accept === undefined) {
+        return errorResponse(400, "Commitment id and response are required");
+      }
+      const responded = await respondNppCommitment(db, {
+        nppId: new ObjectId(id),
+        characterId: auth.user.character._id,
+        commitmentId: parsed.data.commitmentId,
+        accept: parsed.data.accept,
+      });
+      if (!responded.ok) return errorResponse(responded.status, responded.error);
+      return NextResponse.json(responded);
     }
     if (parsed.data.action === "resolve_commitments") {
       const resolved = await resolveNppCommitments(db, {

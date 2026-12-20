@@ -35,6 +35,26 @@ interface CandidacyOption {
   canRequest: boolean;
 }
 
+type CommitmentKind =
+  "meeting_followup" | "policy_consultation" | "campaign_support" | "constituency_service";
+
+interface CommitmentEntry {
+  id: string;
+  kind: CommitmentKind;
+  terms: string;
+  initiatedBy?: "player" | "npp";
+  status: "offered" | "accepted" | "refused" | "fulfilled" | "breached";
+  offeredTurn: number;
+  dueTurn: number;
+}
+
+const COMMITMENT_LABELS: Record<CommitmentKind, string> = {
+  meeting_followup: "Meeting follow-up",
+  policy_consultation: "Policy consultation",
+  campaign_support: "Campaign support",
+  constituency_service: "Constituency service",
+};
+
 interface PanelState {
   balance: { current: number; funds: number };
   homeCurrency: string;
@@ -42,7 +62,10 @@ interface PanelState {
   relationship: { score: number };
   interpersonal?: {
     politicalAgreement: { agreement: number | null; observedShare: number };
+    trust?: number | null;
+    affinity?: number | null;
     recentInteractions: { receiptId: string; turn: number; action: string; summary: string }[];
+    commitments?: CommitmentEntry[];
   };
   isRetired: boolean;
   actions: ActionEntry[];
@@ -88,6 +111,9 @@ export function NppCapitalPanel({ nppId, nppName }: { nppId: string; nppName: st
   const [message, setMessage] = useState<{ tone: "ok" | "err"; text: string } | null>(null);
   const [pickerOpen, setPickerOpen] = useState<ActionType | null>(null);
   const [selectedCandidacyId, setSelectedCandidacyId] = useState<string>("");
+  const [commitmentKind, setCommitmentKind] = useState<CommitmentKind>("meeting_followup");
+  const [commitmentTerms, setCommitmentTerms] = useState("");
+  const [commitmentBusy, setCommitmentBusy] = useState<string | null>(null);
 
   async function refresh() {
     setLoading(true);
@@ -176,6 +202,67 @@ export function NppCapitalPanel({ nppId, nppName }: { nppId: string; nppName: st
     void commit("request_endorsement", { candidacyId: selectedCandidacyId });
   }
 
+  async function commitmentAction(
+    busyKey: string,
+    payload: Record<string, unknown>,
+    successText: (data: Record<string, unknown>) => string
+  ) {
+    setCommitmentBusy(busyKey);
+    setMessage(null);
+    try {
+      const res = await fetch(`/api/npps/${nppId}/direct-action`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+      if (!res.ok || "error" in data) {
+        setMessage({ tone: "err", text: apiErrorText(data, "Commitment action rejected.") });
+      } else {
+        setMessage({ tone: "ok", text: successText(data) });
+        if (payload.action === "offer_commitment") setCommitmentTerms("");
+        router.refresh();
+        await refresh();
+      }
+    } finally {
+      setCommitmentBusy(null);
+    }
+  }
+
+  function offerCommitment() {
+    const terms = commitmentTerms.trim();
+    if (!terms) {
+      setMessage({ tone: "err", text: "Enter the terms of the commitment." });
+      return;
+    }
+    void commitmentAction(
+      "offer",
+      { action: "offer_commitment", kind: commitmentKind, terms },
+      (data) =>
+        data.decision === "accepted"
+          ? "The politician accepted the commitment."
+          : "The politician refused the commitment."
+    );
+  }
+
+  function respondCommitment(commitmentId: string, accept: boolean) {
+    void commitmentAction(
+      `${accept ? "accept" : "decline"}:${commitmentId}`,
+      { action: "respond_commitment", commitmentId, accept },
+      () => (accept ? "Commitment accepted." : "Commitment declined.")
+    );
+  }
+
+  function reviewCommitments() {
+    void commitmentAction("review", { action: "resolve_commitments" }, (data) => {
+      const outcomes = Array.isArray(data.outcomes) ? data.outcomes.length : 0;
+      if (data.proactiveOffer) return "The politician proposed a new commitment.";
+      return outcomes > 0
+        ? `${outcomes} commitment${outcomes === 1 ? "" : "s"} resolved.`
+        : "No commitments are due for resolution.";
+    });
+  }
+
   if (loading || !state) {
     return (
       <div className="rounded-2xl border border-zinc-800 bg-zinc-900 p-6 text-body text-zinc-400">
@@ -243,7 +330,15 @@ export function NppCapitalPanel({ nppId, nppName }: { nppId: string; nppName: st
               : `${Math.round(state.interpersonal.politicalAgreement.agreement * 100)}%`}
             {` (${Math.round(state.interpersonal.politicalAgreement.observedShare * 100)}% of positions known)`}
           </p>
-          <p className="text-zinc-500">Personal trust and affinity are not yet established.</p>
+          {typeof state.interpersonal.trust === "number" ||
+          typeof state.interpersonal.affinity === "number" ? (
+            <p className="text-zinc-500">
+              Personal trust {state.interpersonal.trust ?? 0} · affinity{" "}
+              {state.interpersonal.affinity ?? 0}
+            </p>
+          ) : (
+            <p className="text-zinc-500">Personal trust and affinity are not yet established.</p>
+          )}
           <h3 className="mt-3 font-semibold">Recent interactions</h3>
           {state.interpersonal.recentInteractions.length ? (
             <ul className="mt-1 space-y-1">
@@ -256,6 +351,99 @@ export function NppCapitalPanel({ nppId, nppName }: { nppId: string; nppName: st
           ) : (
             <p className="text-zinc-500">No recent interactions recorded.</p>
           )}
+          <div className="mt-4 border-t border-zinc-800 pt-3">
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="font-semibold">Political commitments</h3>
+              <button
+                type="button"
+                disabled={commitmentBusy !== null || state.isRetired}
+                onClick={reviewCommitments}
+                className="rounded border border-zinc-700 px-2.5 py-1 text-body-sm text-zinc-300 hover:border-cyan-500/50 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {commitmentBusy === "review" ? "Reviewing..." : "Review commitments"}
+              </button>
+            </div>
+            {state.interpersonal.commitments?.length ? (
+              <ul className="mt-2 space-y-2">
+                {state.interpersonal.commitments.map((commitment) => (
+                  <li
+                    key={commitment.id}
+                    className="rounded-lg border border-zinc-800 bg-zinc-950/50 p-2.5"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-body-sm font-semibold">
+                        {COMMITMENT_LABELS[commitment.kind]}
+                      </span>
+                      <span className="text-body-sm uppercase tracking-wider text-zinc-400">
+                        {commitment.status} · due turn {commitment.dueTurn}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-body-sm text-zinc-300">{commitment.terms}</p>
+                    {commitment.initiatedBy === "npp" && commitment.status === "offered" && (
+                      <div className="mt-2 flex gap-2">
+                        <button
+                          type="button"
+                          disabled={commitmentBusy !== null || state.isRetired}
+                          onClick={() => respondCommitment(commitment.id, true)}
+                          className="rounded border border-emerald-500/50 bg-emerald-500/10 px-2.5 py-1 text-body-sm text-emerald-200 disabled:opacity-50"
+                        >
+                          Accept
+                        </button>
+                        <button
+                          type="button"
+                          disabled={commitmentBusy !== null || state.isRetired}
+                          onClick={() => respondCommitment(commitment.id, false)}
+                          className="rounded border border-red-500/40 bg-red-500/10 px-2.5 py-1 text-body-sm text-red-200 disabled:opacity-50"
+                        >
+                          Decline
+                        </button>
+                      </div>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-1 text-zinc-500">
+                No commitments yet. Complete a paid interaction, then offer terms.
+              </p>
+            )}
+            <div className="mt-3 grid gap-2 sm:grid-cols-[minmax(0,11rem)_minmax(0,1fr)_auto] sm:items-end">
+              <label className="text-body-sm text-zinc-400">
+                Commitment type
+                <select
+                  value={commitmentKind}
+                  onChange={(event) => setCommitmentKind(event.target.value as CommitmentKind)}
+                  className="mt-1 w-full rounded border border-zinc-700 bg-zinc-950 px-2 py-1.5 text-body text-zinc-200"
+                >
+                  {(Object.keys(COMMITMENT_LABELS) as CommitmentKind[]).map((kind) => (
+                    <option key={kind} value={kind}>
+                      {COMMITMENT_LABELS[kind]}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="text-body-sm text-zinc-400">
+                Terms
+                <input
+                  value={commitmentTerms}
+                  maxLength={280}
+                  onChange={(event) => setCommitmentTerms(event.target.value)}
+                  placeholder="State what the politician should do"
+                  className="mt-1 w-full rounded border border-zinc-700 bg-zinc-950 px-2 py-1.5 text-body text-zinc-200"
+                />
+              </label>
+              <button
+                type="button"
+                disabled={
+                  commitmentBusy !== null || state.isRetired || commitmentTerms.trim().length === 0
+                }
+                onClick={offerCommitment}
+                className="rounded border border-cyan-500/60 bg-cyan-500/15 px-3 py-1.5 text-body font-semibold text-cyan-100 hover:bg-cyan-500/25 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {commitmentBusy === "offer" ? "Offering..." : "Offer commitment"}
+              </button>
+            </div>
+          </div>
         </section>
       )}
 

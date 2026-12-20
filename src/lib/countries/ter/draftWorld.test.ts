@@ -7,6 +7,7 @@ import { isShippingPreset } from "@/lib/world/eraRoster";
 import { checkSeedContract } from "@/lib/seeds/contract/checkSeedContract";
 import {
   assessCountryReadiness,
+  assessInternalAlphaPlayerQualification,
   assertCanEnableCountryEconomyPreview,
   assertCanOpenCountryToPlayers,
 } from "@/lib/world/countryReadinessContract";
@@ -22,7 +23,7 @@ describe("native draft Terena world manifest", () => {
       legacyStatus: "coming-soon",
       readiness: { autonomous: "blocked", player: "blocked" },
     });
-    expect(manifest.developmentQualification?.status).toBe("draft");
+    expect(manifest.developmentQualification?.status).toBe("internal-alpha");
     expect(manifest.developmentQualification?.blockers.length).toBeGreaterThan(0);
     expect(isShippingPreset("2028-default")).toBe(false);
     expect(WORLD_ENTITY_MANIFESTS["2028-default"]).toBeUndefined();
@@ -38,6 +39,10 @@ describe("native draft Terena world manifest", () => {
     expect(report.hardBlockers.some((row) => row.capabilityId === "fullAutonomousTier")).toBe(true);
     expect(() => assertCanEnableCountryEconomyPreview("TER", "2028-default")).toThrow();
     expect(() => assertCanOpenCountryToPlayers("TER", "2028-default")).toThrow();
+    const internalAlpha = assessInternalAlphaPlayerQualification("TER", "2028-default");
+    expect(internalAlpha.eligible).toBe(true);
+    expect(internalAlpha.report.autonomous).toBe("blocked");
+    expect(internalAlpha.report.player).toBe("blocked");
   });
 
   it("preserves the shipping fallback manifest and unknown-preset rejection", () => {

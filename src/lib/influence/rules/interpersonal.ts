@@ -76,7 +76,12 @@ export interface InterpersonalMemory {
   kind: "interaction" | "commitment_fulfilled" | "commitment_breached";
 }
 
-export const INTERPERSONAL_COMMITMENT_KINDS = ["meeting_followup", "policy_consultation"] as const;
+export const INTERPERSONAL_COMMITMENT_KINDS = [
+  "meeting_followup",
+  "policy_consultation",
+  "campaign_support",
+  "constituency_service",
+] as const;
 export type InterpersonalCommitmentKind = (typeof INTERPERSONAL_COMMITMENT_KINDS)[number];
 export type InterpersonalCommitmentStatus =
   "offered" | "accepted" | "refused" | "fulfilled" | "breached";
@@ -87,6 +92,7 @@ export interface InterpersonalCommitment {
   nppId: string;
   kind: InterpersonalCommitmentKind;
   terms: string;
+  initiatedBy?: "player" | "npp";
   status: InterpersonalCommitmentStatus;
   offeredTurn: number;
   dueTurn: number;
@@ -119,6 +125,7 @@ export function offerInterpersonalCommitment(input: {
   terms: string;
   turn: number;
   dueTurn: number;
+  initiatedBy?: "player" | "npp";
 }):
   | { ok: true; commitment: InterpersonalCommitment; commitments: InterpersonalCommitment[] }
   | { ok: false; error: string } {
@@ -150,6 +157,7 @@ export function offerInterpersonalCommitment(input: {
     nppId: input.nppId,
     kind: input.kind,
     terms,
+    ...(input.initiatedBy ? { initiatedBy: input.initiatedBy } : {}),
     status: "offered",
     offeredTurn: input.turn,
     dueTurn: input.dueTurn,

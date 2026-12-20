@@ -25,6 +25,10 @@ import { terenaCashLawProblem } from "./rules/fiscalAuthority";
 import { COUNTRY_CONFIGS } from "@/lib/constants/countries";
 import { openingProcessingGaps } from "./rules/openingProcessing";
 import {
+  internalAlphaProcessingGaps,
+  TERENA_INTERNAL_ALPHA_DATABASE,
+} from "./rules/internalAlphaProcessing";
+import {
   isTerenaOpeningFiscalProposal,
   isTerenaAnnualRenewalProposal,
   hasUniqueApprovedTerenaFiscalProposals,
@@ -254,4 +258,94 @@ export async function terenaOpeningProcessingRefusal(
       config.producerDemandScaleRampConserveM2 === true,
   });
   return gaps.length ? `Terena opening processing is not qualified: ${gaps.join("; ")}` : null;
+}
+
+export async function terenaInternalAlphaProcessingRefusal(
+  db: Db,
+  state: GameState | null,
+  assertion: { databaseName: string; expectedTurn: number }
+): Promise<string | null> {
+  if (
+    assertion.databaseName !== db.databaseName ||
+    !TERENA_INTERNAL_ALPHA_DATABASE.test(db.databaseName) ||
+    !db.client.options.hosts?.length ||
+    db.client.options.hosts.some(
+      (host) => !["127.0.0.1", "localhost", "::1"].includes(host.host ?? "")
+    )
+  )
+    return "Internal Alpha processing requires an exact isolated loopback target assertion";
+  const hello = await db.admin().command({ hello: 1 });
+  if (hello.setName !== "rs0" || hello.isWritablePrimary !== true)
+    return "Internal Alpha processing requires the writable local rs0";
+  const [
+    tiers,
+    regions,
+    ministers,
+    offices,
+    companies,
+    budget,
+    bank,
+    resources,
+    energy,
+    transport,
+    config,
+    healthConfig,
+  ] = await Promise.all([
+    loadCountryTiers(db),
+    statesCollection(db)
+      .find({}, { projection: { population: 1, countryId: 1 } })
+      .toArray(),
+    cabinetMembersCollection(db).countDocuments({ countryId: "TER" }),
+    electedOfficialsCollection(db)
+      .find({ countryId: "TER" }, { projection: { officeType: 1, characterId: 1, nppId: 1 } })
+      .toArray(),
+    corporationsCollection(db).countDocuments({ countryId: "TER" }),
+    federalBudgetCollection(db).findOne({ _id: "TER" }, { projection: { currencyCode: 1 } }),
+    centralBanksCollection(db).findOne({ _id: "TER" }, { projection: { externalBroadMoney: 1 } }),
+    stateResourceCapacityCollection(db).countDocuments({ countryId: "TER" }),
+    getEnergyPlantsCollection(db).countDocuments({ countryId: "TER" }),
+    getInfraProjectsCollection(db).countDocuments({ countryId: "TER", status: "operational" }),
+    gameConfigCollection(db).findOne({ _id: "default" }),
+    systemSettingsCollection(db).findOne({ _id: "healthConfig" }),
+  ]);
+  const held = (office: string) =>
+    offices.some(
+      (row) => row.officeType === office && (row.nppId != null || row.characterId != null)
+    );
+  const gaps = internalAlphaProcessingGaps({
+    database: db.databaseName,
+    expectedTurn: assertion.expectedTurn,
+    turn: state?.currentTurn ?? 0,
+    initialized: state?.developmentInitialization?.version === 1,
+    preset: state?.preset,
+    countries: tiers.registeredIds,
+    autonomyOff:
+      state?.nppAutonomyLevel === "off" &&
+      state.nppAutonomyEnabled === false &&
+      state.nppCorpStrategyEnabled === false &&
+      config?.nppEconomyEnabled === false,
+    turnoverOff: state?.nppTurnoverEnabled === false,
+    privateBankingOff: config?.privateBankingEnabled === false,
+    appropriationsOn: state?.appropriationsEnabled === true && state.appropriationsStartTurn === 1,
+    conservedHouseholds:
+      config?.producerDemandScaleRampStage === 2 &&
+      config.producerDemandScaleRampConserveM2 === true,
+    regions: regions.every((row) => row.countryId === "TER") ? regions.length : 0,
+    population: regions.reduce((sum, row) => sum + row.population, 0),
+    ministries: ministers,
+    assembly: offices.filter(
+      (row) => row.officeType === "terAssembly" && (row.nppId != null || row.characterId != null)
+    ).length,
+    president: held("president"),
+    speaker: held("speaker"),
+    companies,
+    monetary: typeof bank?.externalBroadMoney === "number" && budget?.currencyCode === "TRN",
+    resources,
+    energy,
+    transport,
+    integrityEveryTurn: healthConfig?.integrityCheckCadenceTurns === 1,
+  });
+  return gaps.length
+    ? `Terena Internal Alpha processing is not qualified: ${gaps.join("; ")}`
+    : null;
 }

@@ -7,6 +7,8 @@ export const TERENA_AUTOMATIC_CONTEST_PARTIES = [
   "PARTY_NU",
   "PARTY_CR",
   "PARTY_GRN",
+  "PARTY_RL",
+  "PARTY_PM",
 ] as const;
 
 export type TerenaAutomaticContestParty = (typeof TERENA_AUTOMATIC_CONTEST_PARTIES)[number];

@@ -2,11 +2,13 @@ import type { Db } from "mongodb";
 import { statePartyOrgCollection } from "@/lib/db/repositories/statePartyOrg";
 import { stateRegistrationPoolCollection } from "@/lib/db/repositories/stateRegistrationPool";
 import { politicalPartiesCollection } from "@/lib/db/repositories/politicalParties";
+import { nppsCollection } from "@/lib/db/repositories/npps";
 import { gameStateCollection } from "@/lib/db/repositories/gameState";
 import { withSessionDb } from "@/lib/db/sessionDb";
 import { withTerenaOpeningAdmission } from "./openingAdmission";
 import { assertTerenaOpeningWorld } from "./seedEconomy";
 import { terenaRegionalOrganizations } from "./rules/regionalOrganizations";
+import { terenaProvincialOfficerAssignments } from "./rules/provincialAssemblies";
 
 /** Existing regional rows are immutable seed inputs once ordinary play begins. */
 export async function seedTerenaRegionalOrganizations(db: Db, now: Date) {
@@ -45,7 +47,10 @@ export async function seedTerenaRegionalOrganizations(db: Db, now: Date) {
     elections: election.constituencies,
     partyIds,
   });
-  const docs = plan.flatMap((region) =>
+  const npps = await nppsCollection(db)
+    .find({ countryId: "TER", retiredAt: null }, { projection: { party: 1, homeState: 1 } })
+    .toArray();
+  const draftDocs = plan.flatMap((region) =>
     region.parties.map((party) => ({
       _id: party.id,
       countryId: "TER" as const,
@@ -67,6 +72,29 @@ export async function seedTerenaRegionalOrganizations(db: Db, now: Date) {
       updatedAt: now,
     }))
   );
+  const officerAssignments = terenaProvincialOfficerAssignments({
+    organizations: draftDocs.map((row) => ({
+      _id: row._id,
+      stateId: row.stateId,
+      partyId: row.partyId,
+    })),
+    npps: npps.map((row) => ({
+      id: row._id.toHexString(),
+      party: row.party,
+      homeState: row.homeState,
+    })),
+  });
+  const nppIdByHex = new Map(npps.map((row) => [row._id.toHexString(), row._id] as const));
+  const docs = draftDocs.map((row) => {
+    const assignment = officerAssignments.find((item) => item.organizationId === row._id);
+    return {
+      ...row,
+      ...(assignment?.chairId ? { chairId: nppIdByHex.get(assignment.chairId) ?? null } : {}),
+      ...(assignment?.viceChairId
+        ? { viceChairId: nppIdByHex.get(assignment.viceChairId) ?? null }
+        : {}),
+    };
+  });
   const pools = plan.map((region) => ({
     _id: `TER_${region.stateId}`,
     countryId: "TER" as const,

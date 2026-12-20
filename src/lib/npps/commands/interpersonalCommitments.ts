@@ -18,9 +18,20 @@ import {
 const REQUIREMENTS: Record<InterpersonalCommitmentKind, { trust: number; affinity: number }> = {
   meeting_followup: { trust: 1, affinity: 0 },
   policy_consultation: { trust: 5, affinity: 2 },
+  campaign_support: { trust: 4, affinity: 1 },
+  constituency_service: { trust: 2, affinity: 1 },
 };
 
-const FOLLOW_UP_ACTIONS = ["private_meeting", "request_endorsement"] as const;
+/** Each promise has its own native fulfillment receipt requirement. */
+const FULFILLMENT_ACTIONS: Record<
+  InterpersonalCommitmentKind,
+  readonly ("private_meeting" | "request_endorsement")[]
+> = {
+  meeting_followup: ["private_meeting", "request_endorsement"],
+  policy_consultation: ["private_meeting"],
+  campaign_support: ["request_endorsement"],
+  constituency_service: ["private_meeting"],
+};
 
 function clamp(value: number) {
   return Math.max(-100, Math.min(100, value));
@@ -87,6 +98,7 @@ export async function offerNppCommitment(
       terms: input.terms,
       turn,
       dueTurn: turn + 6,
+      initiatedBy: "player",
     });
     if (!offered.ok) return { ok: false as const, status: 400, error: offered.error };
     const requirement = REQUIREMENTS[input.kind];
@@ -120,7 +132,52 @@ export async function offerNppCommitment(
   });
 }
 
-/** Fulfillment requires a native paid follow-up; accepted overdue commitments breach. */
+/** The player accepts or refuses a proactive NPC offer through the same relationship custody. */
+export async function respondNppCommitment(
+  db: Db,
+  input: {
+    characterId: ObjectId;
+    nppId: ObjectId;
+    commitmentId: string;
+    accept: boolean;
+    now?: Date;
+  }
+) {
+  return withSessionDb(db, async (tx) => {
+    const key = relationshipKey(input.characterId, input.nppId);
+    const [relationship, game] = await Promise.all([
+      nppRelationshipsCollection(tx).findOne({ _id: key }),
+      gameStateCollection(tx).findOne({ _id: "current" }, { projection: { currentTurn: 1 } }),
+    ]);
+    if (!relationship)
+      return { ok: false as const, status: 400, error: "No relationship exists yet" };
+    const responded = respondInterpersonalCommitment({
+      commitments: relationship.commitments ?? [],
+      id: input.commitmentId,
+      ownerCharacterId: input.characterId.toHexString(),
+      nppId: input.nppId.toHexString(),
+      accept: input.accept,
+      turn: game?.currentTurn ?? 1,
+    });
+    if (!responded.ok) return { ok: false as const, status: 400, error: responded.error };
+    await nppRelationshipsCollection(tx).updateOne(
+      { _id: key },
+      {
+        $set: {
+          commitments: responded.commitments,
+          updatedAt: input.now ?? new Date(),
+        },
+      }
+    );
+    return {
+      ok: true as const,
+      commitment: responded.commitment,
+      commitments: responded.commitments,
+    };
+  });
+}
+
+/** Fulfillment requires a kind-specific native receipt; accepted overdue commitments breach. */
 export async function resolveNppCommitments(
   db: Db,
   input: { characterId: ObjectId; nppId: ObjectId; now?: Date }
@@ -157,7 +214,7 @@ export async function resolveNppCommitments(
         {
           characterId: input.characterId,
           nppId: input.nppId,
-          action: { $in: [...FOLLOW_UP_ACTIONS] },
+          action: { $in: [...FULFILLMENT_ACTIONS[row.kind]] },
           turn: { $gt: row.offeredTurn, $lte: Math.min(row.dueTurn, turn) },
         },
         { sort: { turn: 1 } }
@@ -180,7 +237,47 @@ export async function resolveNppCommitments(
         status: receipt ? "fulfilled" : "breached",
       });
     }
-    if (outcomes.length === 0) {
+    let proactiveOffer: InterpersonalCommitment | null = null;
+    const hasActive = commitments.some(
+      (item) => item.status === "offered" || item.status === "accepted"
+    );
+    const trustBefore = clamp((relationship.trustScore ?? 0) + trustDelta);
+    const affinityBefore = clamp((relationship.affinityScore ?? 0) + affinityDelta);
+    if (
+      !hasActive &&
+      relationship.totalAttempts >= 1 &&
+      commitments.length < 24 &&
+      trustBefore >= REQUIREMENTS.constituency_service.trust &&
+      affinityBefore >= REQUIREMENTS.constituency_service.affinity
+    ) {
+      const office = npp.currentOffice?.type ?? "";
+      const kind: InterpersonalCommitmentKind = office.includes("Assembly")
+        ? "campaign_support"
+        : office.includes("president") || office.includes("minister")
+          ? "policy_consultation"
+          : "constituency_service";
+      const offered = offerInterpersonalCommitment({
+        commitments,
+        id: new ObjectId().toHexString(),
+        ownerCharacterId: input.characterId.toHexString(),
+        nppId: input.nppId.toHexString(),
+        kind,
+        terms:
+          kind === "campaign_support"
+            ? "Offer a concrete endorsement decision after the next campaign step."
+            : kind === "policy_consultation"
+              ? "Review a policy proposal together before the next sitting."
+              : "Follow through on a resident request in the home province.",
+        turn,
+        dueTurn: turn + 6,
+        initiatedBy: "npp",
+      });
+      if (offered.ok) {
+        commitments = offered.commitments;
+        proactiveOffer = offered.commitment;
+      }
+    }
+    if (outcomes.length === 0 && !proactiveOffer) {
       return {
         ok: true as const,
         commitments,
@@ -189,8 +286,8 @@ export async function resolveNppCommitments(
         affinity: relationship.affinityScore ?? null,
       };
     }
-    const trust = clamp((relationship.trustScore ?? 0) + trustDelta);
-    const affinity = clamp((relationship.affinityScore ?? 0) + affinityDelta);
+    const trust = trustBefore;
+    const affinity = affinityBefore;
     await nppRelationshipsCollection(tx).updateOne(
       { _id: key },
       {
@@ -202,6 +299,13 @@ export async function resolveNppCommitments(
         },
       }
     );
-    return { ok: true as const, commitments, outcomes, trust, affinity };
+    return {
+      ok: true as const,
+      commitments,
+      outcomes,
+      trust,
+      affinity,
+      ...(proactiveOffer ? { proactiveOffer } : {}),
+    };
   });
 }

@@ -34,10 +34,12 @@ import { getGovernmentFormationsCollection } from "@/lib/db/collections/governme
 import { PM_VACANCY_DEADLINE_TURNS } from "@/lib/constants/turnTime";
 import { captureOfficeTransition } from "@/lib/analytics/officeTransitionAnalytics";
 import {
+  assertCanOpenCountryToInternalAlphaPlayers,
   assertCanOpenCountryToPlayers,
   resolvePresetIdFromGameState,
   type CountryReadinessReport,
 } from "@/lib/world/countryReadinessContract";
+import { getWorldEntityPresetManifest } from "@/lib/world/worldEntityManifest";
 import { charactersCollection } from "@/lib/db/repositories/characters";
 import { gameStateCollection } from "@/lib/db/repositories/gameState";
 import { electedOfficialsCollection } from "@/lib/db/repositories/electedOfficials";
@@ -272,7 +274,11 @@ export async function enterCountryForPlayers(
   }
 
   const presetId = await resolvePresetId(db, opts?.presetId);
-  const readiness = assertCanOpenCountryToPlayers(countryId, presetId);
+  const isInternalAlpha =
+    getWorldEntityPresetManifest(presetId).developmentQualification?.status === "internal-alpha";
+  const readiness = isInternalAlpha
+    ? assertCanOpenCountryToInternalAlphaPlayers(countryId, presetId)
+    : assertCanOpenCountryToPlayers(countryId, presetId);
   const now = opts?.now ?? new Date();
 
   const updateFields: Record<string, unknown> = {

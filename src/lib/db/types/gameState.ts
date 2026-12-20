@@ -675,6 +675,8 @@ export interface GameState {
 export interface CountryGameState {
   /** Native Terena constitutional amendment proposals and ratified records. */
   terenaConstitutional?: import("@/lib/countries/ter/rules/constitutionalAmendments").TerenaConstitutionalState;
+  /** Native Terena provincial assemblies built from existing provincial party organizations. */
+  terenaProvincialAssemblies?: import("@/lib/countries/ter/rules/provincialAssemblies").TerenaProvincialAssembly[];
   billPoliticalEffectTurns?: Partial<Record<"popular" | "confidence" | "escalation", number>>;
   /** Country ID - acts as document _id */
   _id: CountryId;

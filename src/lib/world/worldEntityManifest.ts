@@ -57,7 +57,7 @@ export interface WorldEntityPresetManifest {
   presetId: string;
   entries: readonly WorldEntityManifestEntry[];
   developmentQualification?: {
-    status: "draft";
+    status: "draft" | "internal-alpha";
     blockers: readonly string[];
   };
 }
@@ -1030,7 +1030,7 @@ export const DEVELOPMENT_WORLD_ENTITY_MANIFESTS: Readonly<
 > = Object.freeze({
   [TER_DRAFT_WORLD_ENTRY.presetId]: {
     ...defineWorldEntityPresetManifest(TER_DRAFT_WORLD_ENTRY.presetId, [TER_DRAFT_WORLD_ENTRY]),
-    developmentQualification: { status: "draft", blockers: TER_DRAFT_WORLD_BLOCKERS },
+    developmentQualification: { status: "internal-alpha", blockers: TER_DRAFT_WORLD_BLOCKERS },
   },
 });
 

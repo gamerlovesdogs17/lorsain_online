@@ -4,6 +4,7 @@ import { electedOfficialsCollection } from "@/lib/db/repositories/electedOfficia
 import { withSessionDb } from "@/lib/db/sessionDb";
 import { assertTerenaConstitutionalTarget } from "./constitutionalTarget";
 import { hasSuspendedTerenaDuties } from "./actingDuties";
+import { readTerenaProvincialAssemblies } from "./provincialAssemblies";
 import {
   emptyTerenaConstitutionalState,
   terenaAmendmentCatalogue,
@@ -69,6 +70,7 @@ export async function getTerenaConstitutionalReadModel(db: Db) {
     state,
     order: terenaConstitutionalOrder(state),
     subjects: terenaAmendmentCatalogue(),
+    provincialAssemblies: await readTerenaProvincialAssemblies(db),
   };
 }
 
