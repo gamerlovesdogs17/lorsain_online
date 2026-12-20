@@ -142,7 +142,9 @@ const ActionCardCompact = memo(function ActionCardCompact(
     effectiveFundLabel = `+${formatCurrencyFaceAmount(fundraiseYield, campaignCurrency)}`;
   else if (isConvertCash) {
     effectiveFundLabel =
-      displayPersonalWealth > 0 ? `${formatAmount(personalAnchor)} to convert` : "No cash";
+      displayPersonalWealth > 0
+        ? `${campaignCurrency === "TRN" ? formatCurrencyFaceAmount(displayPersonalWealth, campaignCurrency) : formatAmount(personalAnchor)} to convert`
+        : "No cash";
   } else if (quotedFundCost !== undefined) {
     effectiveFundLabel =
       quotedFundCost === null

@@ -95,12 +95,14 @@ export function ScopeSwitcher({
   const isNational = scope.kind === "national";
 
   return (
-    <div className="mt-4 inline-flex gap-1 rounded-full border border-[#2d4158] bg-[#0b1524]/70 p-1">
+    <div className="mt-4 inline-flex gap-1 rounded-full border border-[var(--lr-divider)] bg-[var(--lr-surface-subtle)] p-1">
       <Link
         href={nationalHref}
         aria-current={isNational ? "page" : undefined}
         className={`rounded-full px-3 py-1.5 text-body-sm font-semibold transition-colors ${
-          isNational ? "bg-[#c9a227] text-[#10161f]" : "text-[#c5d0e0] hover:text-white"
+          isNational
+            ? "bg-[var(--lr-accent)] text-[var(--lr-surface-subtle)]"
+            : "text-[var(--lr-muted)] hover:text-white"
         }`}
       >
         National
@@ -110,13 +112,15 @@ export function ScopeSwitcher({
           href={regionHref}
           aria-current={!isNational ? "page" : undefined}
           className={`rounded-full px-3 py-1.5 text-body-sm font-semibold transition-colors ${
-            !isNational ? "bg-[#c9a227] text-[#10161f]" : "text-[#c5d0e0] hover:text-white"
+            !isNational
+              ? "bg-[var(--lr-accent)] text-[var(--lr-surface-subtle)]"
+              : "text-[var(--lr-muted)] hover:text-white"
           }`}
         >
           {regionLabel}
         </Link>
       ) : (
-        <span className="cursor-not-allowed rounded-full px-3 py-1.5 text-body-sm font-medium text-[#75869c]">
+        <span className="cursor-not-allowed rounded-full px-3 py-1.5 text-body-sm font-medium text-[var(--lr-muted)]">
           {regionLabel}
         </span>
       )}
@@ -197,7 +201,7 @@ export function PartyHubChrome({
           <div className="lr-banner-pad">
             <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
               <div className="flex min-w-0 items-start gap-4">
-                <div className="shrink-0 rounded-xl border border-[#c9a227]/30 bg-[#0b1524]/60 p-2">
+                <div className="shrink-0 rounded-xl border border-[var(--lr-accent)]/30 bg-[var(--lr-surface-subtle)] p-2">
                   <PartyLogo
                     partyId={logoPartyId}
                     partyColor={partyColor}
@@ -210,9 +214,11 @@ export function PartyHubChrome({
                 <div className="min-w-0">
                   <p className="lr-eyebrow mb-2">Lorsain party headquarters</p>
                   <h1 className={PARTY_PAGE_TITLE_CLASS}>{title}</h1>
-                  <p className="mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-body text-[#c5d0e0]">
+                  <p className="mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-body text-[var(--lr-muted)]">
                     <PartySwatch color={partyColor} />
-                    <span className="font-semibold text-[#f1e4bd]">{partyAbbreviation}</span>
+                    <span className="font-semibold text-[var(--lr-accent-ink)]">
+                      {partyAbbreviation}
+                    </span>
                     <span aria-hidden>·</span>
                     <span>{headerContext}</span>
                     {regimeLabel ? (
@@ -252,7 +258,7 @@ export function PartyHubChrome({
               plus the faded right edge make off-screen tabs discoverable. */}
           <nav
             aria-label="Party sections"
-            className="flex gap-7 overflow-x-auto border-t border-[#24364c] bg-[#0b1524]/45 px-4 [mask-image:linear-gradient(to_right,black_calc(100%_-_2.5rem),transparent)] after:block after:w-6 after:shrink-0 after:content-[''] sm:px-8"
+            className="flex gap-7 overflow-x-auto border-t border-[var(--lr-divider)] bg-[var(--lr-surface-subtle)] px-4 [mask-image:linear-gradient(to_right,black_calc(100%_-_2.5rem),transparent)] after:block after:w-6 after:shrink-0 after:content-[''] sm:px-8"
           >
             {tabs.map((t) => (
               <button
@@ -270,7 +276,7 @@ export function PartyHubChrome({
 
         {msg ? (
           <div
-            className={`mb-4 rounded-lg border border-[#2d4158] p-3 text-body ${getMessageStyle(msg)}`}
+            className={`mb-4 rounded-lg border border-[var(--lr-divider)] p-3 text-body ${getMessageStyle(msg)}`}
           >
             {msg}
           </div>
@@ -456,7 +462,7 @@ export function StatePartyHub({ scope }: { scope: Extract<PartyHubScope, { kind:
   if (!stateParty) {
     return (
       <div className="lr-page flex min-h-[60vh] items-center justify-center px-4">
-        <div className="lr-card lr-card-pad text-center text-[#aab7c9]">
+        <div className="lr-card lr-card-pad text-center text-[var(--lr-muted)]">
           {loadError
             ? "Could not load this regional party. Check your connection and refresh."
             : "Regional party not found."}
@@ -542,7 +548,7 @@ export function StatePartyHub({ scope }: { scope: Extract<PartyHubScope, { kind:
       switcherRegionId={switcherRegionId}
       switcherRegionLabel={regionLabel}
       breadcrumb={
-        <div className="mb-6 flex flex-wrap items-center gap-2 text-body text-[#aab7c9]">
+        <div className="mb-6 flex flex-wrap items-center gap-2 text-body text-[var(--lr-muted)]">
           <Link href={regionUrl(countryCode, regionId)} className="hover:text-white">
             {stateParty.stateName}
           </Link>
@@ -591,7 +597,7 @@ export function StatePartyHub({ scope }: { scope: Extract<PartyHubScope, { kind:
             }
           >
             <span className={PARTY_VALUE_CLASS}>{stateParty.politicalStrength.toFixed(1)}</span>
-            <span className="ml-1 text-body-sm text-[#aab7c9]">
+            <span className="ml-1 text-body-sm text-[var(--lr-muted)]">
               of {stateParty.effectivePsCap ?? STATE_PS_CAP_DEFAULT}
             </span>
           </PartyStat>

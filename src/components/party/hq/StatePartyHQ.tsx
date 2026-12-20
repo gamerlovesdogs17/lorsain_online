@@ -245,7 +245,7 @@ export function StatePartyHQ({
     setBusy(true);
     try {
       for (const region of sel) await onFund(region, 25000);
-      showToast(`Funded ${sel.size} states $25K each`, "success");
+      showToast(`Funded ${sel.size} regions Ŧ25,000 each`, "success");
       setSel(new Set());
     } finally {
       setBusy(false);
@@ -556,7 +556,7 @@ export function StatePartyHQ({
                     disabled={busy}
                     className="rounded-md border border-card-border bg-card px-3 py-1.5 font-semibold shadow-sm transition-colors hover:border-primary/60 hover:bg-primary/10 hover:text-primary disabled:opacity-50"
                   >
-                    Fund $25K each
+                    Fund Ŧ25,000 each
                   </button>
                   <button
                     onClick={bulkPriority}

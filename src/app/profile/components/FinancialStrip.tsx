@@ -470,9 +470,17 @@ export function FinancialStrip({
       {`${campaignSymbol}${formatCompactNumber(campaignFunds)}`}
     </span>
   );
+  const markCurrency = campaignSymbol === "Ŧ";
+  const personalNativeBalance =
+    personalIncome?.forexBalances?.personal?.[currencyCode] ?? cashOnHand;
   const personalValue = (
-    <span className="text-heading font-semibold tabular-nums text-foreground">
-      {formatAmountChip(personalCashAnchor, currencyCode)}
+    <span
+      className="text-heading font-semibold tabular-nums text-foreground"
+      title={formatCurrencyFaceAmount(personalNativeBalance, currencyCode)}
+    >
+      {markCurrency
+        ? `${campaignSymbol}${formatCompactNumber(personalNativeBalance)}`
+        : formatAmountChip(personalCashAnchor, currencyCode)}
     </span>
   );
 

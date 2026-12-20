@@ -17,7 +17,7 @@ export function NationalPartyOfficerRow({ party }: { party: PartyData }) {
         National leadership
       </h2>
       {party.interimChair && (
-        <p className="mb-3 text-body-sm text-[#aab7c9]">
+        <p className="mb-3 text-body-sm text-[var(--lr-muted)]">
           {party.interimChair.name} serves as interim chair until the scheduled chair election.
         </p>
       )}
@@ -27,7 +27,7 @@ export function NationalPartyOfficerRow({ party }: { party: PartyData }) {
           return (
             <li
               key={office}
-              className="min-w-0 rounded-lg border border-[#24364c] bg-[#0f1a2a] p-4"
+              className="min-w-0 rounded-lg border border-[var(--lr-divider)] bg-[var(--lr-surface-subtle)] p-4"
             >
               <OfficeholderPortrait
                 role={
@@ -42,7 +42,7 @@ export function NationalPartyOfficerRow({ party }: { party: PartyData }) {
                   }
                 }
               />
-              <p className="mt-3 text-center text-body-sm leading-relaxed text-[#aab7c9]">
+              <p className="mt-3 text-center text-body-sm leading-relaxed text-[var(--lr-muted)]">
                 {POSITION_DESC[office]}
               </p>
             </li>

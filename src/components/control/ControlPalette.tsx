@@ -96,7 +96,7 @@ function PaletteDialog({ groups, onClose }: Omit<ControlPaletteProps, "open">) {
                 onClick={() => go(i)}
                 className={`flex w-full items-center justify-between px-4 py-2 text-left text-sm ${
                   i === cursor
-                    ? "bg-[#c9a227]/10 text-[#f0d992]"
+                    ? "bg-[var(--lr-accent-soft)] text-[var(--lr-accent-ink)]"
                     : "text-[var(--foreground)] hover:bg-[var(--card-elevated)]"
                 }`}
               >

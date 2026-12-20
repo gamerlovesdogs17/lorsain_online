@@ -12,11 +12,9 @@ export default function PrivacyPage() {
   return (
     <div className="lr-page">
       <div className="lr-container max-w-4xl py-8 md:py-12">
-        <header className="lr-banner lr-banner-pad">
-          <p className="lr-eyebrow">Private-project notice · Last updated December 2026</p>
-          <h1 className="mt-2 font-[family-name:var(--font-fraunces)] text-[2.3rem] font-semibold leading-tight text-[#f4f7fb] md:text-[3rem]">
-            Privacy notice
-          </h1>
+        <header className="lr-header">
+          <p className="lr-kicker">Private-project notice · Last updated December 2026</p>
+          <h1 className="lr-title mt-1">Privacy notice</h1>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#c5d0e0]">
             This notice explains what data Lorsain collects, why it is needed, who can see it and
             how to ask for a copy or deletion. It replaces the inherited commercial policy that
@@ -28,9 +26,22 @@ export default function PrivacyPage() {
           <section className="lr-card lr-card-pad">
             <h2 className="lr-section-title !text-[1.25rem]">What we collect</h2>
             <ul className="mt-3 list-inside list-disc space-y-2 text-sm leading-relaxed text-[var(--muted)]">
-              <li><strong className="text-[var(--foreground)]">Account data:</strong> email address, username, a securely hashed password, account creation date and session security records such as IP address and user agent used to protect sessions and prevent abuse.</li>
-              <li><strong className="text-[var(--foreground)]">Gameplay data:</strong> your character, party membership, offices, actions, finances, policies, commitments and in-game messages or news posts you create.</li>
-              <li><strong className="text-[var(--foreground)]">Operational logs:</strong> limited technical logs used to keep the service secure, diagnose errors and prevent abuse. This project uses no advertising networks or third-party analytics trackers.</li>
+              <li>
+                <strong className="text-[var(--foreground)]">Account data:</strong> email address,
+                username, a securely hashed password, account creation date and session security
+                records such as IP address and user agent used to protect sessions and prevent
+                abuse.
+              </li>
+              <li>
+                <strong className="text-[var(--foreground)]">Gameplay data:</strong> your character,
+                party membership, offices, actions, finances, policies, commitments and in-game
+                messages or news posts you create.
+              </li>
+              <li>
+                <strong className="text-[var(--foreground)]">Operational logs:</strong> limited
+                technical logs used to keep the service secure, diagnose errors and prevent abuse.
+                This project uses no advertising networks or third-party analytics trackers.
+              </li>
             </ul>
           </section>
 
@@ -64,12 +75,18 @@ export default function PrivacyPage() {
             <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">
               You may ask for a copy of your account data or deletion of your account and personal
               data. You may also ask for correction of inaccurate account information. Use the{" "}
-              <Link href="/contact" className="lr-link">contact page</Link> and include your
-              username. Privacy and account-security requests are prioritised.
+              <Link href="/contact" className="lr-link">
+                contact page
+              </Link>{" "}
+              and include your username. Privacy and account-security requests are prioritised.
             </p>
             <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">
               If you are below the age required to use online services in your jurisdiction, do not
-              register. See the <Link href="/terms" className="lr-link">terms of use</Link>.
+              register. See the{" "}
+              <Link href="/terms" className="lr-link">
+                terms of use
+              </Link>
+              .
             </p>
           </section>
         </div>

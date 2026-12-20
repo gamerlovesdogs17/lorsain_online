@@ -272,10 +272,10 @@ export default function PoliticiansClient({ initialPoliticians, initialStats }: 
   return (
     <div className="lr-page">
       <main className="lr-container overflow-x-hidden py-8 pb-16">
-        <header className="lr-banner lr-banner-pad mb-5 overflow-hidden">
+        <header className="lr-header mb-5">
           <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
             <div className="min-w-0">
-              <p className="lr-eyebrow">
+              <p className="lr-kicker">
                 {hasCountryConfig ? `${countryName} · ` : ""}Political directory
               </p>
               <h1 className="lr-title mt-2">Politicians</h1>
@@ -304,7 +304,7 @@ export default function PoliticiansClient({ initialPoliticians, initialStats }: 
                 aria-label="Search politicians"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full rounded-md border border-[#2d4158] bg-[#0b1625]/80 py-2.5 pl-9 pr-9 text-sm text-[#eef2f8] placeholder:text-[#8494a8] outline-none transition-colors focus:border-[#c9a227]"
+                className="lr-input w-full py-2.5 pl-9 pr-9"
               />
               {searchQuery && (
                 <button
@@ -325,8 +325,8 @@ export default function PoliticiansClient({ initialPoliticians, initialStats }: 
               )}
             </div>
           </div>
-          <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-white/10 pt-4">
-            <span className="lr-pill lr-pill-gold">
+          <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-[var(--lr-divider)] pt-4">
+            <span className="lr-pill">
               {sortedPoliticians.length} of {politicians.length} shown
             </span>
             <span className="lr-pill">{stats.playerCount} players</span>
@@ -334,7 +334,7 @@ export default function PoliticiansClient({ initialPoliticians, initialStats }: 
           </div>
         </header>
 
-        {/* One compact toolbar row of dropdowns and the gold Players-only switch. */}
+        {/* One compact toolbar row of dropdowns and the Players-only switch. */}
         <div className="lr-card sticky top-[72px] z-30 mb-5 flex flex-wrap items-center gap-2.5 px-3.5 py-3 backdrop-blur supports-[backdrop-filter]:bg-[var(--card)]/90">
           <label className="sr-only" htmlFor="politicians-party-filter">
             Party
@@ -522,11 +522,7 @@ export default function PoliticiansClient({ initialPoliticians, initialStats }: 
                             <span className="truncate text-sm font-bold text-[var(--foreground)]">
                               {politician.name}
                             </span>
-                            {!politician.isNPP && (
-                              <span className="lr-pill lr-pill-gold shrink-0 !px-1.5 !py-px text-[0.6rem] font-bold uppercase tracking-wider">
-                                PLAYER
-                              </span>
-                            )}
+                            {!politician.isNPP && <span className="lr-pill shrink-0">Player</span>}
                             {politician.isAdmin && (
                               <span className="lr-pill shrink-0 !border-[var(--warning)]/50 !text-[var(--warning)] !px-1.5 !py-px text-[0.6rem] font-bold uppercase tracking-wider">
                                 Admin

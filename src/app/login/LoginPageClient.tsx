@@ -75,16 +75,8 @@ export default function LoginPageClient({
   };
 
   return (
-    <div className="flex min-h-screen bg-[#0b111c] text-[#eef2f8]">
-      <aside className="relative hidden w-[46%] flex-col justify-between overflow-hidden border-r border-[#24364c] p-12 lg:flex xl:w-[50%] xl:px-16">
-        <div
-          aria-hidden="true"
-          className="absolute inset-0"
-          style={{
-            background:
-              "radial-gradient(700px 460px at 78% 10%, rgba(201,162,39,0.22), transparent 68%), radial-gradient(700px 520px at 8% 20%, rgba(61,111,168,0.28), transparent 68%), linear-gradient(155deg, #0a1422, #12253c 58%, #0c1727)",
-          }}
-        />
+    <div className="lr-page flex min-h-screen text-foreground">
+      <aside className="relative hidden w-[46%] flex-col justify-between overflow-hidden border-r border-[var(--lr-divider)] bg-[var(--lr-surface-subtle)] p-12 lg:flex xl:w-[50%] xl:px-16">
         <Link href="/" className="relative z-10 flex items-center gap-3">
           <Image
             src="/brand/lorsain-mark.svg"
@@ -95,20 +87,16 @@ export default function LoginPageClient({
             priority
           />
           <span>
-            <span className="block font-[family-name:var(--font-fraunces)] text-2xl font-semibold tracking-wide text-[#f1e4bd]">
+            <span className="block text-2xl font-semibold tracking-tight text-foreground">
               Lorsain
             </span>
-            <span className="mt-0.5 block text-[0.6rem] font-semibold uppercase tracking-[0.24em] text-[#9fb0c5]">
-              Republic of Terena
-            </span>
+            <span className="mt-0.5 block text-xs text-[var(--lr-muted)]">Republic of Terena</span>
           </span>
         </Link>
         <div className="relative z-10 max-w-lg">
-          <p className="lr-eyebrow">The floor is open</p>
-          <h2 className="mt-4 font-[family-name:var(--font-fraunces)] text-[2.7rem] font-semibold leading-[1.08] text-[#f4f7fb]">
-            Return to the chamber.
-          </h2>
-          <p className="mt-4 text-[0.98rem] leading-relaxed text-[#c5d0e0]">
+          <p className="lr-kicker">The floor is open</p>
+          <h2 className="mt-3 lr-title">Return to the chamber.</h2>
+          <p className="mt-4 max-w-md text-[0.98rem] leading-relaxed text-[var(--lr-muted)]">
             Your seat, your party and the national record are waiting. Sign in with the username or
             email address you registered with Lorsain.
           </p>
@@ -118,7 +106,7 @@ export default function LoginPageClient({
             <span className="lr-pill">Terena Ŧ</span>
           </div>
         </div>
-        <p className="relative z-10 text-xs text-[#7f91a8]">
+        <p className="relative z-10 text-xs text-[var(--lr-muted)]">
           A private, non-commercial political simulation. Upstream attribution is preserved.
         </p>
       </aside>
@@ -135,34 +123,27 @@ export default function LoginPageClient({
                 className="rounded-lg"
                 priority
               />
-              <span className="font-[family-name:var(--font-fraunces)] text-xl font-semibold text-[#f1e4bd]">
-                Lorsain
-              </span>
+              <span className="text-xl font-semibold text-foreground">Lorsain</span>
             </Link>
 
-            <p className="lr-eyebrow">Local account</p>
-            <h1 className="mt-2 font-[family-name:var(--font-fraunces)] text-[2.15rem] font-semibold leading-tight text-[#f4f7fb]">
-              Sign in
-            </h1>
-            <p className="mt-2 text-sm text-[#aab7c9]">
+            <p className="lr-kicker">Local account</p>
+            <h1 className="mt-2 lr-title">Sign in</h1>
+            <p className="mt-2 text-sm text-[var(--lr-muted)]">
               Enter your Lorsain credentials. New here?{" "}
-              <Link href="/register" className="font-semibold text-[#f1e4bd] hover:underline">
+              <Link href="/register" className="lr-link font-semibold">
                 Create an account
               </Link>
               .
             </p>
 
             {initialMaintenanceMode ? (
-              <div className="mt-6 rounded-lg border border-[#6b5523] bg-[#2a2314] px-4 py-3 text-sm text-[#e8d5a3]">
+              <div className="lr-alert lr-alert-warning mt-6">
                 Maintenance is in progress. Sign in may be limited to administrators.
               </div>
             ) : null}
 
             {error ? (
-              <div
-                role="alert"
-                className="mt-6 rounded-lg border border-[#7b3a3a] bg-[#2c1818] px-4 py-3 text-sm text-[#f0b4b4]"
-              >
+              <div role="alert" className="lr-alert lr-alert-error mt-6">
                 {error}
               </div>
             ) : null}
@@ -180,7 +161,7 @@ export default function LoginPageClient({
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                   placeholder="you@example.com or username"
-                  className="mt-2 h-11 w-full rounded-md border border-[#2d4158] bg-[#101c2d] px-3.5 text-[0.94rem] text-[#eef2f8] outline-none placeholder:text-[#6c7e94] focus:border-[#6f9bc9] focus:ring-2 focus:ring-[#3d6fa8]/35"
+                  className="lr-input mt-2 h-11 w-full"
                 />
               </div>
               <div>
@@ -188,10 +169,7 @@ export default function LoginPageClient({
                   <label htmlFor="login-password" className="lr-label block">
                     Password
                   </label>
-                  <Link
-                    href="/forgot-password"
-                    className="text-xs font-semibold text-[#96b9e3] hover:underline"
-                  >
+                  <Link href="/forgot-password" className="lr-link text-xs font-semibold">
                     Forgot password?
                   </Link>
                 </div>
@@ -204,12 +182,12 @@ export default function LoginPageClient({
                     value={formData.password}
                     onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                     placeholder="Your password"
-                    className="h-11 w-full rounded-md border border-[#2d4158] bg-[#101c2d] px-3.5 pr-20 text-[0.94rem] text-[#eef2f8] outline-none placeholder:text-[#6c7e94] focus:border-[#6f9bc9] focus:ring-2 focus:ring-[#3d6fa8]/35"
+                    className="lr-input h-11 w-full pr-20"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword((value) => !value)}
-                    className="absolute inset-y-0 right-0 px-3 text-xs font-semibold text-[#aab7c9] hover:text-white"
+                    className="absolute inset-y-0 right-0 px-3 text-xs font-semibold text-[var(--lr-muted)] hover:text-foreground"
                   >
                     {showPassword ? "Hide" : "Show"}
                   </button>
@@ -224,36 +202,36 @@ export default function LoginPageClient({
               </button>
             </form>
 
-            <p className="mt-5 text-xs leading-relaxed text-[#8d9cb0]">
+            <p className="mt-5 text-xs leading-relaxed text-[var(--lr-muted)]">
               By signing in you agree to the{" "}
-              <Link href="/terms" className="underline hover:text-white">
+              <Link href="/terms" className="underline hover:text-foreground">
                 Terms
               </Link>{" "}
               and{" "}
-              <Link href="/privacy" className="underline hover:text-white">
+              <Link href="/privacy" className="underline hover:text-foreground">
                 Privacy Notice
               </Link>
               . Forgot your password? Use the recovery link above.
             </p>
 
             {!registrationOpen ? (
-              <p className="mt-4 rounded-md border border-[#2d4158] bg-[#101c2d] px-3 py-2 text-xs text-[#aab7c9]">
+              <p className="mt-4 rounded-md border border-[var(--lr-divider)] bg-[var(--lr-surface-subtle)] px-3 py-2 text-xs text-[var(--lr-muted)]">
                 New registrations are paused right now. Existing accounts can still sign in.
               </p>
             ) : null}
           </div>
         </div>
-        <footer className="border-t border-[#24364c] px-5 py-4 text-center text-xs text-[#7f91a8] sm:px-10">
+        <footer className="border-t border-[var(--lr-divider)] px-5 py-4 text-center text-xs text-[var(--lr-muted)] sm:px-10">
           Lorsain · Republic of Terena ·{" "}
-          <Link href="/about" className="hover:text-white">
+          <Link href="/about" className="hover:text-foreground">
             About
           </Link>{" "}
           ·{" "}
-          <Link href="/privacy" className="hover:text-white">
+          <Link href="/privacy" className="hover:text-foreground">
             Privacy
           </Link>{" "}
           ·{" "}
-          <Link href="/terms" className="hover:text-white">
+          <Link href="/terms" className="hover:text-foreground">
             Terms
           </Link>
         </footer>

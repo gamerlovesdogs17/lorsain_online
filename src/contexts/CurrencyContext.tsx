@@ -430,6 +430,18 @@ export function CurrencyProvider({
 
   const quoteDisplay = useCallback(
     (nativeCurrency?: CurrencyCode, snapshotRates?: RateMap) => {
+      if (!forexEnabled) {
+        const code = nativeCurrency ?? currencyCode;
+        return {
+          rate: 1,
+          symbol: getEraAwareCurrencySymbol(
+            code,
+            worldFlags.preset,
+            worldFlags.eurozoneEnabled,
+            countryId ?? undefined
+          ),
+        };
+      }
       const rates = effectiveRates ? { ...effectiveRates } : null;
       if (rates && snapshotRates) {
         for (const code of Object.keys(snapshotRates) as CurrencyCode[]) {
@@ -445,7 +457,15 @@ export function CurrencyProvider({
         context: worldFlags,
       });
     },
-    [effectiveRates, effectiveBaseRates, displayCurrencyPreference, currencyCode, worldFlags]
+    [
+      effectiveRates,
+      effectiveBaseRates,
+      displayCurrencyPreference,
+      currencyCode,
+      worldFlags,
+      forexEnabled,
+      countryId,
+    ]
   );
 
   const toDisplay = useCallback(

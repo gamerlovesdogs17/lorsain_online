@@ -50,7 +50,7 @@ export function PartyOverviewPanel({ party, committeeResult }: PartyOverviewPane
             <p className={PARTY_LABEL_CLASS}>Strength capacity</p>
             <div className="mt-1 flex items-baseline justify-between gap-3">
               <p className={PARTY_VALUE_CLASS}>{strengthPercent.toFixed(0)}%</p>
-              <p className="text-right text-body-sm text-[#aab7c9]">
+              <p className="text-right text-body-sm text-[var(--lr-muted)]">
                 <span className="font-semibold tabular-nums text-foreground">
                   {(party.politicalStrength ?? 0).toFixed(1)}
                 </span>{" "}
@@ -59,7 +59,7 @@ export function PartyOverviewPanel({ party, committeeResult }: PartyOverviewPane
             </div>
             <div className="lr-bar-track mt-3" aria-hidden>
               <div
-                className="lr-bar-fill bg-[#c9a227] transition-[width] duration-500"
+                className="lr-bar-fill bg-[var(--lr-accent)] transition-[width] duration-500"
                 style={{ width: `${strengthPercent}%` }}
               />
             </div>
@@ -109,21 +109,21 @@ function IdeologyAxis({
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <div>
           <h3 className={PARTY_SUBHEADING_CLASS}>{label}</h3>
-          <p className="text-body-sm text-[#aab7c9]">{descriptor}</p>
+          <p className="text-body-sm text-[var(--lr-muted)]">{descriptor}</p>
         </div>
         <PlainPositionLabel
           value={value}
           axis={axis}
-          className="font-[family-name:var(--font-fraunces)] text-body-lg font-semibold text-foreground"
+          className="text-body-lg font-semibold text-foreground"
         />
       </div>
       <div className="lr-bar-track mt-3" aria-hidden>
         <div
-          className="lr-bar-fill bg-[#6f9bc9] transition-[width] duration-500"
+          className="lr-bar-fill bg-[var(--lr-info)] transition-[width] duration-500"
           style={{ width: `${percent}%` }}
         />
       </div>
-      <div className="mt-2 flex justify-between gap-3 text-body-sm text-[#aab7c9]">
+      <div className="mt-2 flex justify-between gap-3 text-body-sm text-[var(--lr-muted)]">
         <span>{start}</span>
         <span className="text-right">{end}</span>
       </div>

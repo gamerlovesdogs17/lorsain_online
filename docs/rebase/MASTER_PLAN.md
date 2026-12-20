@@ -32,8 +32,8 @@ Immediately after Internal Alpha 1, run a complete Lorsain identity and visual o
 - Replace inherited commercial legal pages and declarations with concise, accurate private-project notices. Keep applicable legal requirements.
 - Keep essential authentication, authorization, data protection and required upstream licensing.
 - Audit inherited features across the repository before and after the overhaul.
-- Establish one navy, steel and gold Lorsain design system.
-- Redesign national dashboards, political profiles, party headquarters, the Assembly, the Chronicle, economic interfaces, navigation and maps.
+- Use a contemporary editorial and institutional Lorsain design system: warm off-white canvas, white surfaces, charcoal text, neutral dividers, restrained burgundy accent, canonical party colours and semantic status colours. Do not use navy, steel and gold, gradients, glows, gold effects or blanket serif headings.
+- Redesign national dashboards, political profiles, party headquarters, the Assembly, the Chronicle, economic interfaces, navigation and maps around native data and ordinary gameplay.
 
 After the overhaul, restore and expand the original party system.
 

@@ -28,7 +28,7 @@ export function PartyPageSkeleton() {
               <Skeleton className="h-9 w-24 rounded-lg" />
             </div>
           </div>
-          <div className="flex flex-wrap gap-x-10 gap-y-4 border-t border-[#24364c] bg-[#0b1524]/55 px-4 py-4 sm:px-8">
+          <div className="flex flex-wrap gap-x-10 gap-y-4 border-t border-[var(--lr-divider)] bg-[var(--lr-surface-subtle)] px-4 py-4 sm:px-8">
             {Array.from({ length: 6 }).map((_, i) => (
               <div key={i} className="space-y-2">
                 <Skeleton className="h-3 w-20" />
@@ -36,7 +36,7 @@ export function PartyPageSkeleton() {
               </div>
             ))}
           </div>
-          <div className="flex gap-7 overflow-hidden border-t border-[#24364c] bg-[#0b1524]/45 px-4 py-3.5 sm:px-8">
+          <div className="flex gap-7 overflow-hidden border-t border-[var(--lr-divider)] bg-[var(--lr-surface-muted)] px-4 py-3.5 sm:px-8">
             {Array.from({ length: 7 }).map((_, i) => (
               <Skeleton key={i} className="h-5 w-20 shrink-0" />
             ))}
@@ -46,11 +46,11 @@ export function PartyPageSkeleton() {
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(18rem,1fr)]">
           <section className="lr-card lr-card-pad min-w-0">
             <Skeleton className="mb-4 h-7 w-56" />
-            <div className="border-t border-[#24364c]">
+            <div className="border-t border-[var(--lr-divider)]">
               {Array.from({ length: 3 }).map((_, i) => (
                 <div
                   key={i}
-                  className="grid gap-3 border-b border-[#24364c] py-4 sm:grid-cols-[11rem_minmax(0,1fr)] sm:items-center sm:gap-6"
+                  className="grid gap-3 border-b border-[var(--lr-divider)] py-4 sm:grid-cols-[11rem_minmax(0,1fr)] sm:items-center sm:gap-6"
                 >
                   <div className="space-y-2">
                     <Skeleton className="h-4 w-28" />

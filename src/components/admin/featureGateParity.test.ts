@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   FEATURE_GATE_BOOLEAN_KEYS,
   FEATURE_GATE_VERSION_SYSTEMS,
-} from "@/app/api/admin/feature-gates/route";
+} from "@/lib/api/commands/admin/feature-gates/handlers";
 import { BOOLEAN_GATES, VERSION_GATES } from "./FeatureGatesPanel";
 
 /**

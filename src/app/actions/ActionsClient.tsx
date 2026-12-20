@@ -15,7 +15,6 @@ import ActionsHero, { ActionsHeroLoading } from "./components/ActionsHero";
 import { useActionsController } from "./useActionsController";
 import { useGameTurnStatus } from "@/hooks/useGameEvents";
 import { actionCardProps } from "./actionCardProps";
-import { getActionImage } from "@/lib/images/actionImages";
 
 import CategoryFilter from "./components/CategoryFilter";
 import ViewToggle from "./components/ViewToggle";
@@ -35,7 +34,7 @@ const ActionCardCompact = dynamic(() => import("./components/ActionCardCompact")
 });
 
 const CATEGORIES = ["all", "influence", "money", "research"];
-const PAGE_CONTENT = "mx-auto max-w-7xl px-4 sm:px-6 py-8 space-y-8 overflow-x-hidden";
+const PAGE_CONTENT = "lr-container space-y-6 overflow-x-hidden pb-10 pt-6 md:pt-8";
 const VIEW_MODE_KEY = "actionsViewMode";
 
 function subscribeToViewMode(onChange: () => void) {
@@ -48,13 +47,7 @@ function readViewMode(): ActionsViewMode | null {
   return saved === "cards" || saved === "compact" ? saved : null;
 }
 
-export interface InitialActionsHero {
-  imageUrl: string;
-  eraLabel: string;
-  era: string;
-}
-
-export default function ActionsClient({ initialHero }: { initialHero: InitialActionsHero | null }) {
+export default function ActionsClient() {
   const [activeCategory, setActiveCategory] = useState<string>("all");
   const [selectedViewMode, setViewMode] = useState<ActionsViewMode | null>(null);
   const browserViewMode = useSyncExternalStore(subscribeToViewMode, readViewMode, () => null);
@@ -67,7 +60,7 @@ export default function ActionsClient({ initialHero }: { initialHero: InitialAct
   }, []);
   const controller = useActionsController({ viewMode, onStoredViewMode: adoptStoredViewMode });
   const { baseRates } = useCurrency();
-  const { character, actionCosts, era, countryId, eraLabel } = controller;
+  const { character, actionCosts, eraLabel } = controller;
   const turnProcessing = useGameTurnStatus()?.isProcessing === true;
 
   const handleViewModeChange = useCallback((mode: ActionsViewMode) => {
@@ -94,12 +87,6 @@ export default function ActionsClient({ initialHero }: { initialHero: InitialAct
     for (const c of CARDS) counts[c.category] = (counts[c.category] ?? 0) + 1;
     return counts;
   }, []);
-
-  const heroImage = useMemo(() => getActionImage("hero", { era, countryId }), [era, countryId]);
-  const debateImage = useMemo(
-    () => getActionImage("debatePrep", { era, countryId }),
-    [era, countryId]
-  );
 
   const influence = character?.politicalInfluence ?? 0;
   const infamy = character?.infamy ?? 0;
@@ -153,18 +140,15 @@ export default function ActionsClient({ initialHero }: { initialHero: InitialAct
         <CardComponent key={card.type} {...actionCardProps(controller, card, index, viewMode)} />
       );
     }
-    const imageUrl =
-      viewMode === "cards" && initialHero ? getActionImage(card.imageSlug, initialHero) : null;
-    return <CardComponent key={card.type} card={card} imageUrl={imageUrl} loading />;
+    return <CardComponent key={card.type} card={card} imageUrl={null} loading />;
   };
 
   return (
-    <div className="min-h-screen bg-background pb-12">
+    <div className="lr-page">
       <main className={PAGE_CONTENT}>
         {ready ? (
           <ActionsHero
             character={character}
-            imageUrl={heroImage}
             eraLabel={eraLabel}
             campaignFundsDisplay={controller.displayCampaignFundsStored}
             campaignFundsCurrency={getHomeCurrency(character)}
@@ -173,12 +157,12 @@ export default function ActionsClient({ initialHero }: { initialHero: InitialAct
             influenceDecay={influenceDecay}
           />
         ) : (
-          <ActionsHeroLoading hero={initialHero} />
+          <ActionsHeroLoading hero={eraLabel ? { eraLabel } : null} />
         )}
 
         {ready && (
           <>
-            <ActionEvents debateImage={debateImage} />
+            <ActionEvents />
             <EndorsePresidentCard />
           </>
         )}

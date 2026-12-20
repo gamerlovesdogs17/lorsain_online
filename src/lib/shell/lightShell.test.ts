@@ -12,10 +12,12 @@ const anonymous = {
 };
 
 describe("shouldUseLightShell", () => {
-  it("is on for an anonymous browser on / and /login", () => {
+  it("is on for an anonymous browser on /, /login and /register", () => {
     expect(shouldUseLightShell(anonymous)).toBe(true);
     expect(shouldUseLightShell({ ...anonymous, pathname: "/login" })).toBe(true);
     expect(shouldUseLightShell({ ...anonymous, pathname: "/login/" })).toBe(true);
+    expect(shouldUseLightShell({ ...anonymous, pathname: "/register" })).toBe(true);
+    expect(shouldUseLightShell({ ...anonymous, pathname: "/register/" })).toBe(true);
   });
 
   it("is off for anyone with a session cookie", () => {
@@ -23,7 +25,7 @@ describe("shouldUseLightShell", () => {
   });
 
   it("is off for every other path, and for a missing path", () => {
-    for (const pathname of ["/about", "/register", "/world", "/profile", "/login/x", ""]) {
+    for (const pathname of ["/about", "/world", "/profile", "/login/x", "/register/x", ""]) {
       expect(shouldUseLightShell({ ...anonymous, pathname })).toBe(false);
     }
   });
@@ -45,6 +47,7 @@ describe("isLightShellPath", () => {
   it("matches exactly the light paths", () => {
     expect(isLightShellPath("/")).toBe(true);
     expect(isLightShellPath("/login")).toBe(true);
+    expect(isLightShellPath("/register")).toBe(true);
     expect(isLightShellPath("/loginx")).toBe(false);
     expect(isLightShellPath(null)).toBe(false);
   });
@@ -54,12 +57,13 @@ describe("hardNavigationTarget", () => {
   const current = { origin: "https://example.test", href: "https://example.test/" };
 
   it("sends links that leave the light set to a full page load", () => {
-    expect(hardNavigationTarget("/register", current)).toBe("https://example.test/register");
     expect(hardNavigationTarget("/world?x=1", current)).toBe("https://example.test/world?x=1");
+    expect(hardNavigationTarget("/profile", current)).toBe("https://example.test/profile");
   });
 
   it("leaves light-to-light, external and same-page links to the router", () => {
     expect(hardNavigationTarget("/login", current)).toBeNull();
+    expect(hardNavigationTarget("/register", current)).toBeNull();
     expect(hardNavigationTarget("/", current)).toBeNull();
     expect(hardNavigationTarget("https://discord.gg/x", current)).toBeNull();
     expect(hardNavigationTarget("https://example.test/", current)).toBeNull();

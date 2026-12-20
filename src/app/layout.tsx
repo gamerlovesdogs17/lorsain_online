@@ -333,9 +333,16 @@ export default async function RootLayout({
       data-store-app={isStoreApp ? "true" : undefined}
       data-store-os={isStoreApp ? (isIosStoreApp ? "ios" : "android") : undefined}
       data-interface={interfaceMode}
+      data-theme="light"
       className={`${geistSans.variable} ${geistMono.variable} ${lora.variable} ${fraunces.variable} ${jetbrainsMono.variable}`}
     >
       <body className="antialiased">
+        <script
+          id="theme-init"
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var t=localStorage.getItem("ahd-theme");var ok=["light","default","oled","usa","pastel","dark-pastel","retro","solarized","cloakroom","broadsheet","coldwar","command-1953"];if(t&&ok.indexOf(t)!==-1){document.documentElement.setAttribute("data-theme",t);}}catch(e){}})();`,
+          }}
+        />
         <script
           id="ld-json"
           type="application/ld+json"

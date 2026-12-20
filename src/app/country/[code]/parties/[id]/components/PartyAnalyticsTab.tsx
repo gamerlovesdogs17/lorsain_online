@@ -43,7 +43,9 @@ function SectionHeader({
     <div className="flex items-start justify-between gap-4">
       <div>
         <h2 className="lr-section-title">{title}</h2>
-        <p className="mt-1 max-w-3xl text-body leading-relaxed text-[#aab7c9]">{description}</p>
+        <p className="mt-1 max-w-3xl text-body leading-relaxed text-[var(--lr-muted)]">
+          {description}
+        </p>
       </div>
       {link ? (
         <Link href={link.href} className="lr-btn lr-btn-sm">
@@ -94,10 +96,10 @@ function MetricList({
 }) {
   return (
     <div className="lr-card lr-card-pad">
-      <h3 className="lr-serif text-body-lg font-semibold text-foreground">{title}</h3>
+      <h3 className="text-body-lg font-semibold text-foreground">{title}</h3>
       <div className="mt-4 space-y-3">
         {items.length === 0 ? (
-          <p className="text-body text-[#aab7c9]">{empty}</p>
+          <p className="text-body text-[var(--lr-muted)]">{empty}</p>
         ) : (
           items.map((item, index) => <div key={index}>{render(item)}</div>)
         )}
@@ -328,7 +330,7 @@ export function PartyAnalyticsTab({
   if (loading) {
     return (
       <div className="lr-card lr-card-pad">
-        <p className="animate-pulse text-body text-[#aab7c9]">Loading analytics...</p>
+        <p className="animate-pulse text-body text-[var(--lr-muted)]">Loading analytics...</p>
       </div>
     );
   }
@@ -378,13 +380,15 @@ export function PartyAnalyticsTab({
             empty="No regional organization data on file."
           />
           <div className="lr-card lr-card-pad">
-            <h3 className="lr-serif text-body-lg font-semibold text-foreground">Growth watch</h3>
+            <h3 className="text-body-lg font-semibold text-foreground">Growth watch</h3>
             <div className="mt-4 grid gap-4 lg:grid-cols-2">
               <div>
                 <p className="text-body-sm font-medium text-success">Growing</p>
                 <div className="mt-3 space-y-3">
                   {data.org.positiveGrowth.length === 0 ? (
-                    <p className="text-body text-[#aab7c9]">No regions are growing right now.</p>
+                    <p className="text-body text-[var(--lr-muted)]">
+                      No regions are growing right now.
+                    </p>
                   ) : (
                     data.org.positiveGrowth.map((item) => (
                       <StateMetricRow key={`rise-${item.stateId}`} item={item} />
@@ -396,7 +400,9 @@ export function PartyAnalyticsTab({
                 <p className="text-body-sm font-medium text-warning">Shrinking</p>
                 <div className="mt-3 space-y-3">
                   {data.org.negativeGrowth.length === 0 ? (
-                    <p className="text-body text-[#aab7c9]">No regions are shrinking right now.</p>
+                    <p className="text-body text-[var(--lr-muted)]">
+                      No regions are shrinking right now.
+                    </p>
                   ) : (
                     data.org.negativeGrowth.map((item) => (
                       <StateMetricRow key={`slide-${item.stateId}`} item={item} />

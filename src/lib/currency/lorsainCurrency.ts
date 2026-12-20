@@ -14,8 +14,8 @@ function signOf(value: number): string {
 }
 
 /** Full whole-unit presentation, e.g. `Ŧ25,000`. */
-export function formatLorsain(amount: number, fractionDigits = 0): string {
-  if (!Number.isFinite(amount)) return `${LORSAIN_CURRENCY_SYMBOL}0`;
+export function formatLorsain(amount: number | null | undefined, fractionDigits = 0): string {
+  if (amount == null || !Number.isFinite(amount)) return "No data";
   const abs = Math.abs(amount);
   const body = abs.toLocaleString("en-US", {
     minimumFractionDigits: fractionDigits,
@@ -33,24 +33,33 @@ export function formatLorsainPrecise(amount: number): string {
  * Compact presentation with one or two decimals where useful:
  * 25000 → Ŧ25,000, 50_000_000_000 → Ŧ50B, 3_240_000_000_000 → Ŧ3.24T.
  */
-export function formatLorsainCompact(amount: number, fixedDecimals = false): string {
-  if (!Number.isFinite(amount)) return `${LORSAIN_CURRENCY_SYMBOL}0`;
+export function formatLorsainCompact(
+  amount: number | null | undefined,
+  fixedDecimals = false
+): string {
+  if (amount == null || !Number.isFinite(amount)) return "No data";
   const sign = signOf(amount);
   const abs = Math.abs(amount);
   const trim = (value: number, digits: number) =>
     fixedDecimals
       ? value.toFixed(digits)
-      : value.toFixed(digits).replace(/\.0+$/, "").replace(/(\.\d*?[1-9])0+$/, "$1");
-  if (abs >= 1_000_000_000_000) return `${sign}${LORSAIN_CURRENCY_SYMBOL}${trim(abs / 1_000_000_000_000, 2)}T`;
-  if (abs >= 1_000_000_000) return `${sign}${LORSAIN_CURRENCY_SYMBOL}${trim(abs / 1_000_000_000, 2)}B`;
+      : value
+          .toFixed(digits)
+          .replace(/\.0+$/, "")
+          .replace(/(\.\d*?[1-9])0+$/, "$1");
+  if (abs >= 1_000_000_000_000)
+    return `${sign}${LORSAIN_CURRENCY_SYMBOL}${trim(abs / 1_000_000_000_000, 2)}T`;
+  if (abs >= 1_000_000_000)
+    return `${sign}${LORSAIN_CURRENCY_SYMBOL}${trim(abs / 1_000_000_000, 2)}B`;
   if (abs >= 1_000_000) return `${sign}${LORSAIN_CURRENCY_SYMBOL}${trim(abs / 1_000_000, 1)}M`;
-  if (abs >= 10_000) return `${sign}${LORSAIN_CURRENCY_SYMBOL}${Math.round(abs).toLocaleString("en-US")}`;
+  if (abs >= 10_000)
+    return `${sign}${LORSAIN_CURRENCY_SYMBOL}${Math.round(abs).toLocaleString("en-US")}`;
   return formatLorsain(amount, abs < 100 && !Number.isInteger(abs) ? 2 : 0);
 }
 
 /** Millions input (national accounts) to compact/whole display. */
-export function formatLorsainMillions(millions: number): string {
-  if (!Number.isFinite(millions)) return `${LORSAIN_CURRENCY_SYMBOL}0`;
+export function formatLorsainMillions(millions: number | null | undefined): string {
+  if (millions == null || !Number.isFinite(millions)) return "No data";
   return formatLorsainCompact(millions * 1_000_000);
 }
 

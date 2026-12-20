@@ -672,7 +672,7 @@ export function ChairSubtab({
             />
           </label>
           <div className="text-body-sm text-muted">
-            Available: ${caucus.treasury.toLocaleString("en-US")} · Minimum: $1,000
+            Available: Ŧ{caucus.treasury.toLocaleString("en-US")} · Minimum: Ŧ1,000
           </div>
           <div className="flex justify-end">
             <button
@@ -711,7 +711,7 @@ export function ChairSubtab({
             />
           </label>
           <div className="text-body-sm text-muted">
-            Available: ${caucus.treasury.toLocaleString("en-US")} · Minimum: $1,000
+            Available: Ŧ{caucus.treasury.toLocaleString("en-US")} · Minimum: Ŧ1,000
           </div>
           <div className="flex justify-end">
             <button

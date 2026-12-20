@@ -2,7 +2,13 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import type { TerenaAmendmentSubjectView } from "@/lib/countries/ter/rules/constitutionalAmendments";
+import { useRouter } from "next/navigation";
+import type {
+  TerenaAmendmentSubjectView,
+  TerenaConstitutionalProposal,
+  TerenaConstitutionalState,
+} from "@/lib/countries/ter/rules/constitutionalAmendments";
+import type { ConstitutionalOrderState } from "@/lib/countries/ter/rules/constitutionalOrder";
 
 type Clause = { id: string; number: string; text: string; amendment_difficulty?: string };
 type Section = { id: string; number: string; title: string; clauses: Clause[] };
@@ -11,103 +17,245 @@ type ConstitutionDocument = { title: string; preamble: string; articles: Article
 
 const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
 
+const ORDER_LABELS: Array<{ key: keyof ConstitutionalOrderState; label: string }> = [
+  { key: "amendmentProcess", label: "Amendment process" },
+  { key: "entrenchment", label: "Entrenchment" },
+  { key: "partySystem", label: "Party system" },
+  { key: "presidentialElection", label: "Presidential election" },
+  { key: "assemblyElection", label: "Assembly election" },
+  { key: "judicialReview", label: "Judicial review" },
+  { key: "cabinetFormation", label: "Cabinet formation" },
+  { key: "provincialCompetence", label: "Provincial competence" },
+];
+
+function pretty(value: unknown): string {
+  if (typeof value !== "string") return "Not recorded";
+  return value.replaceAll("_", " ");
+}
+
+function statusLabel(status: TerenaConstitutionalProposal["status"]): string {
+  if (status === "assembly_voting") return "Assembly ballot open";
+  if (status === "pending_provincial") return "Awaiting provincial ratification";
+  if (status === "ratified") return "Ratified";
+  return "Failed";
+}
+
+function operativeAlternative(
+  subject: TerenaAmendmentSubjectView,
+  order: ConstitutionalOrderState
+) {
+  const operativeText = order.clauseTexts[subject.targetClauseId];
+  if (operativeText) {
+    const match = subject.alternatives.find((alt) => alt.proposedClauseText === operativeText);
+    if (match) return match;
+  }
+  return subject.alternatives.find((alt) => alt.isFounding) ?? null;
+}
+
 export function ConstitutionClient({
   document,
-  catalogue,
+  subjects,
+  order,
+  initialState,
   systemName,
   effectiveDate,
+  gameTurn,
+  worldLabel,
+  canVote,
+  canResolve,
+  isSignedIn,
 }: {
   document: ConstitutionDocument;
-  catalogue: readonly TerenaAmendmentSubjectView[];
+  subjects: readonly TerenaAmendmentSubjectView[];
+  order: ConstitutionalOrderState;
+  initialState: TerenaConstitutionalState;
   systemName: string;
   effectiveDate: string;
+  gameTurn: number | null;
+  worldLabel: string | null;
+  canVote: boolean;
+  canResolve: boolean;
+  isSignedIn: boolean;
 }) {
-  const [tab, setTab] = useState<"text" | "amendments">("text");
+  const router = useRouter();
+  const [tab, setTab] = useState<"text" | "amendments" | "proposals">("text");
   const [articleId, setArticleId] = useState(document.articles[0]?.id ?? "ARTICLE_I");
   const [query, setQuery] = useState("");
   const [openSubject, setOpenSubject] = useState<string | null>(null);
+  const [state, setState] = useState<TerenaConstitutionalState>(initialState);
+  const [liveOrder, setLiveOrder] = useState<ConstitutionalOrderState>(order);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [notice, setNotice] = useState<{ tone: "error" | "success"; text: string } | null>(null);
 
   const article = document.articles.find((row) => row.id === articleId) ?? document.articles[0];
-  const articleNumber = ROMAN[document.articles.findIndex((row) => row.id === article?.id)] ?? article?.number;
-  const subjects = catalogue.filter((subject) => subject.articleId === articleId);
+  const articleIndex = document.articles.findIndex((row) => row.id === article?.id);
+  const articleNumber = ROMAN[articleIndex] ?? article?.number;
+  const articleSubjects = subjects.filter((subject) => subject.articleId === articleId);
 
-  const foundingCount = catalogue.reduce((sum, subject) => sum + subject.alternatives.filter((alt) => alt.isFounding).length, 0);
-  const selectableCount = catalogue.reduce((sum, subject) => sum + subject.alternatives.filter((alt) => alt.selectable).length, 0);
-  const unsupportedCount = catalogue.reduce(
-    (sum, subject) => sum + subject.alternatives.filter((alt) => !alt.isFounding && !alt.selectable).length,
+  const foundingCount = subjects.reduce(
+    (sum, subject) => sum + subject.alternatives.filter((alt) => alt.isFounding).length,
     0
   );
+  const selectableCount = subjects.reduce(
+    (sum, subject) => sum + subject.alternatives.filter((alt) => alt.selectable).length,
+    0
+  );
+  const unsupportedCount = subjects.reduce(
+    (sum, subject) =>
+      sum + subject.alternatives.filter((alt) => !alt.isFounding && !alt.selectable).length,
+    0
+  );
+  const ratified = state.ratified;
+  const proposals = state.proposals;
 
-  const searchResults = useMemo(() => {
+  const searchIds = useMemo(() => {
     const needle = query.trim().toLowerCase();
     if (!needle) return null;
-    return document.articles
-      .filter(
-        (row) =>
-          row.title.toLowerCase().includes(needle) ||
-          row.number.toLowerCase().includes(needle) ||
-          row.sections.some(
-            (section) =>
-              section.title.toLowerCase().includes(needle) ||
-              section.clauses.some((clause) => clause.text.toLowerCase().includes(needle))
-          )
-      )
-      .map((row) => row.id);
+    return new Set(
+      document.articles
+        .filter(
+          (row) =>
+            row.title.toLowerCase().includes(needle) ||
+            row.number.toLowerCase().includes(needle) ||
+            row.sections.some(
+              (section) =>
+                section.title.toLowerCase().includes(needle) ||
+                section.clauses.some((clause) => clause.text.toLowerCase().includes(needle))
+            )
+        )
+        .map((row) => row.id)
+    );
   }, [document, query]);
 
-  const visibleArticles = document.articles.filter((row) => !searchResults || searchResults.includes(row.id));
+  const visibleArticles = document.articles.filter((row) => !searchIds || searchIds.has(row.id));
+
+  async function submit(
+    key: string,
+    body: Record<string, unknown>,
+    successText: string
+  ): Promise<void> {
+    if (busy) return;
+    setBusy(key);
+    setNotice(null);
+    try {
+      const res = await fetch("/api/country/ter/constitution/proposal", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      const payload = (await res.json().catch(() => ({}))) as { error?: string };
+      if (!res.ok) {
+        setNotice({ tone: "error", text: payload.error ?? "The action could not be completed." });
+        return;
+      }
+      setNotice({ tone: "success", text: successText });
+      const refreshed = await fetch("/api/country/ter/constitution/proposal", {
+        cache: "no-store",
+      });
+      if (refreshed.ok) {
+        const model = (await refreshed.json()) as {
+          state?: TerenaConstitutionalState;
+          order?: ConstitutionalOrderState;
+        };
+        if (model.state) setState(model.state);
+        if (model.order) setLiveOrder(model.order);
+      }
+      router.refresh();
+    } catch {
+      setNotice({
+        tone: "error",
+        text: "The request failed. Check your connection and try again.",
+      });
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  const proposeSubject = (
+    subject: TerenaAmendmentSubjectView,
+    alternativeId: string,
+    label: string
+  ) =>
+    submit(
+      `propose:${subject.id}:${alternativeId}`,
+      { action: "propose", subjectId: subject.id, alternativeId },
+      `Proposal opened for ${subject.subject}: ${label}. The Assembly ballot is now open.`
+    );
+
+  const castVote = (proposalId: string, vote: "for" | "against" | "abstain") =>
+    submit(
+      `vote:${proposalId}:${vote}`,
+      { action: "assembly_vote", proposalId, vote },
+      `Vote recorded: ${vote}.`
+    );
+
+  const resolveAssembly = (proposalId: string) =>
+    submit(
+      `resolve:${proposalId}`,
+      { action: "resolve_assembly", proposalId },
+      "Assembly ballot resolved under the current constitutional order."
+    );
+
+  const tabButton = (id: typeof tab, label: string) => (
+    <button
+      type="button"
+      role="tab"
+      aria-selected={tab === id}
+      onClick={() => setTab(id)}
+      className="lr-tab"
+    >
+      {label}
+    </button>
+  );
 
   return (
     <div className="lr-page">
-      <div className="lr-container py-8 md:py-10">
-        <header className="lr-banner lr-banner-pad">
-          <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+      <div className="lr-container pb-10 pt-6 md:pt-8">
+        <header className="lr-header">
+          <div className="lr-header-row">
             <div>
-              <p className="lr-eyebrow">Supreme law · {systemName} · Effective {effectiveDate}</p>
-              <h1 className="mt-2 max-w-4xl font-[family-name:var(--font-fraunces)] text-[2.2rem] font-semibold leading-[1.08] text-[#f4f7fb] md:text-[3rem]">
-                {document.title}
-              </h1>
-              <p className="mt-4 max-w-3xl text-sm leading-relaxed text-[#c5d0e0] italic">
-                {document.preamble}
+              <p className="lr-kicker">
+                Supreme law · {systemName} · Effective {effectiveDate}
               </p>
+              <h1 className="lr-title mt-1">{document.title}</h1>
+              <p className="lr-lede mt-2 italic">{document.preamble}</p>
             </div>
-            <div className="grid shrink-0 grid-cols-3 gap-4 border-t border-[#334a63] pt-4 text-center md:border-l md:border-t-0 md:pl-6 md:pt-0">
+            <dl className="grid shrink-0 grid-cols-3 gap-5 border-t border-[var(--lr-divider)] pt-4 text-center md:border-l md:border-t-0 md:pl-6 md:pt-0">
               <div>
-                <p className="lr-stat-value !text-[1.5rem] !text-white">{document.articles.length}</p>
-                <p className="text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-[#9fb0c5]">Articles</p>
+                <dt className="lr-label">Founding arrangements</dt>
+                <dd className="mt-1 text-[1.5rem] font-semibold tabular-nums">{foundingCount}</dd>
               </div>
               <div>
-                <p className="lr-stat-value !text-[1.5rem] !text-white">{catalogue.length}</p>
-                <p className="text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-[#9fb0c5]">Subjects</p>
+                <dt className="lr-label">Selectable alternatives</dt>
+                <dd className="mt-1 text-[1.5rem] font-semibold tabular-nums">{selectableCount}</dd>
               </div>
               <div>
-                <p className="lr-stat-value !text-[1.5rem] !text-white">{selectableCount}</p>
-                <p className="text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-[#9fb0c5]">Operative</p>
+                <dt className="lr-label">Unsupported alternatives</dt>
+                <dd className="mt-1 text-[1.5rem] font-semibold tabular-nums">
+                  {unsupportedCount}
+                </dd>
               </div>
-            </div>
+            </dl>
           </div>
+          {worldLabel ? (
+            <p className="lr-meta mt-4">
+              Operative text as of {worldLabel}
+              {gameTurn != null ? ` · Turn ${gameTurn}` : ""}
+              {liveOrder.lastAmendedDate
+                ? ` · Last amended ${liveOrder.lastAmendedDate}`
+                : " · No ratified amendments"}
+            </p>
+          ) : null}
         </header>
 
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex rounded-md border border-[var(--card-border)] bg-[var(--card)] p-1" role="tablist" aria-label="Constitutional browser sections">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={tab === "text"}
-              onClick={() => setTab("text")}
-              className={`rounded px-4 py-1.5 text-xs font-semibold ${tab === "text" ? "bg-[#315f92] text-white" : "text-[var(--muted)] hover:text-[var(--foreground)]"}`}
-            >
-              Constitutional text
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={tab === "amendments"}
-              onClick={() => setTab("amendments")}
-              className={`rounded px-4 py-1.5 text-xs font-semibold ${tab === "amendments" ? "bg-[#315f92] text-white" : "text-[var(--muted)] hover:text-[var(--foreground)]"}`}
-            >
-              Amendment catalogue
-            </button>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="lr-tabs" role="tablist" aria-label="Constitutional browser sections">
+            {tabButton("text", "Constitutional text")}
+            {tabButton("amendments", `Amendment catalogue (${subjects.length})`)}
+            {tabButton(
+              "proposals",
+              `Proposals and history (${proposals.length + ratified.length})`
+            )}
           </div>
           {tab === "text" ? (
             <input
@@ -115,30 +263,42 @@ export function ConstitutionClient({
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Search the Constitution"
               aria-label="Search the Constitution"
-              className="h-9 w-full rounded-md border border-[var(--card-border)] bg-[var(--card-muted)] px-3 text-sm outline-none focus:border-[#6f9bc9] sm:w-72"
+              className="lr-input !h-9 !min-h-0 sm:w-72"
             />
-          ) : (
-            <Link href="/country/ter/legislature" className="lr-btn lr-btn-sm">Amendment proposals in the Assembly</Link>
-          )}
+          ) : null}
         </div>
 
+        {notice ? (
+          <div
+            role={notice.tone === "error" ? "alert" : "status"}
+            className={`lr-alert mt-4 ${notice.tone === "error" ? "lr-alert-error" : "lr-alert-success"}`}
+          >
+            {notice.text}
+          </div>
+        ) : null}
+
         {tab === "text" ? (
-          <div className="lr-split mt-4">
+          <div className="lr-split mt-5">
             <aside className="lr-card lr-card-pad order-2 lg:order-1">
               <p className="lr-label">Articles</p>
-              <nav className="mt-2 space-y-1" aria-label="Constitution articles">
+              <nav className="mt-2 space-y-0.5" aria-label="Constitution articles">
                 {visibleArticles.map((row) => {
                   const index = document.articles.findIndex((item) => item.id === row.id);
+                  const selected = row.id === articleId;
                   return (
                     <button
                       key={row.id}
                       type="button"
                       onClick={() => setArticleId(row.id)}
-                      className={`flex w-full items-start gap-3 rounded-md px-2.5 py-2 text-left text-sm transition-colors ${
-                        row.id === articleId ? "bg-[#1b2c43] text-[#f1e4bd]" : "text-[var(--muted)] hover:bg-[var(--card-muted)] hover:text-[var(--foreground)]"
+                      className={`flex w-full items-start gap-3 rounded px-2 py-2 text-left text-sm transition-colors ${
+                        selected
+                          ? "bg-[var(--lr-accent-soft)] font-semibold text-[var(--lr-accent-ink)]"
+                          : "text-[var(--lr-muted)] hover:bg-[var(--lr-surface-subtle)] hover:text-[var(--lr-ink)]"
                       }`}
                     >
-                      <span className="w-7 shrink-0 font-mono text-[0.7rem] font-semibold text-[#c9a227]">{ROMAN[index] ?? row.number}</span>
+                      <span className="w-6 shrink-0 font-mono text-[0.72rem] font-semibold">
+                        {ROMAN[index] ?? row.number}
+                      </span>
                       <span className="leading-snug">{row.title}</span>
                     </button>
                   );
@@ -152,115 +312,183 @@ export function ConstitutionClient({
             <article className="lr-card lr-card-pad order-1 lg:order-2">
               {article ? (
                 <>
-                  <p className="lr-eyebrow">Article {articleNumber}</p>
-                  <h2 className="mt-1.5 font-[family-name:var(--font-fraunces)] text-[1.9rem] font-semibold leading-tight text-[var(--foreground)]">
-                    {article.title}
-                  </h2>
+                  <p className="lr-kicker">Article {articleNumber}</p>
+                  <h2 className="lr-title mt-1 !text-[1.75rem]">{article.title}</h2>
                   <div className="mt-5 space-y-7">
                     {article.sections.map((section) => (
                       <section key={section.id}>
-                        <h3 className="font-[family-name:var(--font-fraunces)] text-[1.15rem] font-semibold text-[#c9a227]">
+                        <h3 className="text-[1.05rem] font-semibold">
                           Section {section.number}. {section.title}
                         </h3>
                         <ol className="mt-2.5 space-y-3">
-                          {section.clauses.map((clause) => (
-                            <li key={clause.id} className="flex gap-3 text-[0.94rem] leading-relaxed text-[var(--foreground)]">
-                              <span className="w-6 shrink-0 pt-0.5 font-mono text-xs text-[var(--muted)]">{clause.number}.</span>
-                              <span>{clause.text}</span>
-                            </li>
-                          ))}
+                          {section.clauses.map((clause) => {
+                            const amendedText = liveOrder.clauseTexts[clause.id];
+                            const isAmended = Boolean(amendedText && amendedText !== clause.text);
+                            const clauseHistory = ratified.filter(
+                              (record) => record.targetClauseId === clause.id
+                            );
+                            return (
+                              <li
+                                key={clause.id}
+                                className="grid grid-cols-[2rem_minmax(0,1fr)] gap-2 text-[0.94rem] leading-relaxed"
+                              >
+                                <span className="pt-0.5 font-mono text-xs text-[var(--lr-muted)]">
+                                  {clause.number}.
+                                </span>
+                                <div>
+                                  <p>{amendedText ?? clause.text}</p>
+                                  {isAmended ? (
+                                    <div className="mt-2 rounded border border-[var(--lr-divider)] bg-[var(--lr-surface-subtle)] px-3 py-2 text-xs">
+                                      <p className="font-semibold text-[var(--lr-accent-ink)]">
+                                        Operative amendment
+                                        {clauseHistory.length > 0
+                                          ? ` · ratified ${clauseHistory[clauseHistory.length - 1].ratifiedDate} (Turn ${clauseHistory[clauseHistory.length - 1].ratifiedTurn})`
+                                          : ""}
+                                      </p>
+                                      <p className="mt-1 text-[var(--lr-muted)]">
+                                        Founding text: {clause.text}
+                                      </p>
+                                    </div>
+                                  ) : null}
+                                  {clauseHistory.length > 0 ? (
+                                    <ul className="mt-1.5 space-y-0.5 text-xs text-[var(--lr-muted)]">
+                                      {clauseHistory.map((record) => (
+                                        <li key={record.proposalId}>
+                                          {record.title} · ratified {record.ratifiedDate}
+                                        </li>
+                                      ))}
+                                    </ul>
+                                  ) : null}
+                                </div>
+                              </li>
+                            );
+                          })}
                         </ol>
                       </section>
                     ))}
                   </div>
 
-                  <div className="mt-8 border-t border-[var(--card-border)] pt-5">
-                    <div className="flex flex-wrap items-end justify-between gap-3">
-                      <div>
-                        <p className="lr-eyebrow">Amendment catalogue</p>
-                        <h3 className="lr-section-title mt-1 !text-[1.15rem]">
-                          {subjects.length} amendable subject{subjects.length === 1 ? "" : "s"} in Article {articleNumber}
-                        </h3>
-                      </div>
-                      <button type="button" onClick={() => setTab("amendments")} className="lr-link text-xs font-semibold">
-                        Open full catalogue →
-                      </button>
-                    </div>
-                    <div className="mt-3 space-y-2">
-                      {subjects.map((subject) => {
+                  <div className="mt-8 border-t border-[var(--lr-divider)] pt-5">
+                    <h3 className="lr-section-title">
+                      {articleSubjects.length} amendable{" "}
+                      {articleSubjects.length === 1 ? "subject" : "subjects"} in Article{" "}
+                      {articleNumber}
+                    </h3>
+                    <div className="mt-3 divide-y divide-[var(--lr-divider)]">
+                      {articleSubjects.map((subject) => {
+                        const operative = operativeAlternative(subject, liveOrder);
                         const founding = subject.alternatives.find((alt) => alt.isFounding);
                         const selectable = subject.alternatives.filter((alt) => alt.selectable);
-                        const unsupported = subject.alternatives.filter((alt) => !alt.isFounding && !alt.selectable);
+                        const unsupported = subject.alternatives.filter(
+                          (alt) => !alt.isFounding && !alt.selectable
+                        );
                         return (
-                          <div key={subject.id} className="rounded-lg border border-[var(--card-border)] bg-[var(--card-muted)] px-3.5 py-3">
+                          <div key={subject.id} className="py-3 first:pt-0 last:pb-0">
                             <p className="text-sm font-semibold">{subject.subject}</p>
-                            <p className="mt-1 text-xs text-[var(--muted)]">
-                              <span className="text-[#e8d5a3]">Founding:</span> {founding?.label ?? "Founding text"}
+                            <dl className="mt-1.5 text-xs">
+                              <div className="flex gap-2">
+                                <dt className="w-24 shrink-0 text-[var(--lr-muted)]">In force</dt>
+                                <dd>{operative?.label ?? "Founding text"}</dd>
+                              </div>
+                              <div className="mt-1 flex gap-2">
+                                <dt className="w-24 shrink-0 text-[var(--lr-muted)]">Founding</dt>
+                                <dd className="text-[var(--lr-muted)]">
+                                  {founding?.label ?? "Founding text"}
+                                </dd>
+                              </div>
+                            </dl>
+                            <p className="mt-1.5 text-xs text-[var(--lr-muted)]">
+                              {selectable.length} selectable{" "}
+                              {selectable.length === 1 ? "alternative" : "alternatives"}
+                              {unsupported.length > 0
+                                ? ` · ${unsupported.length} not available in native gameplay`
+                                : ""}
                             </p>
-                            <div className="mt-2 flex flex-wrap gap-1.5">
-                              {selectable.length > 0 ? (
-                                <span className="lr-pill lr-pill-gold">{selectable.length} operative alternative{selectable.length === 1 ? "" : "s"}</span>
-                              ) : (
-                                <span className="lr-pill">No operative alternatives yet</span>
-                              )}
-                              {unsupported.length > 0 ? <span className="lr-pill">{unsupported.length} not implemented</span> : null}
-                            </div>
                           </div>
                         );
                       })}
-                      {subjects.length === 0 ? (
-                        <p className="lr-meta">No amendment subjects are attached to this article.</p>
+                      {articleSubjects.length === 0 ? (
+                        <p className="lr-meta">
+                          No amendment subjects are attached to this article.
+                        </p>
                       ) : null}
                     </div>
+                    <button
+                      type="button"
+                      className="lr-link mt-3 text-xs font-semibold"
+                      onClick={() => setTab("amendments")}
+                    >
+                      Open the amendment catalogue
+                    </button>
                   </div>
                 </>
               ) : null}
             </article>
           </div>
-        ) : (
-          <div className="mt-4 space-y-4">
-            <div className="lr-grid lr-grid-3">
-              <div className="lr-card lr-card-pad lr-card-rule">
-                <p className="lr-label">Founding arrangements</p>
-                <p className="lr-stat-value mt-2">{foundingCount}</p>
-                <p className="lr-meta mt-2">The baseline text. Never selectable as an amendment.</p>
-              </div>
-              <div className="lr-card lr-card-pad lr-card-rule">
-                <p className="lr-label">Operative alternatives</p>
-                <p className="lr-stat-value mt-2">{selectableCount}</p>
-                <p className="lr-meta mt-2">Mechanically wired and enforceable through native institutions today.</p>
-              </div>
-              <div className="lr-card lr-card-pad lr-card-rule">
-                <p className="lr-label">Not yet implemented</p>
-                <p className="lr-stat-value mt-2">{unsupportedCount}</p>
-                <p className="lr-meta mt-2">Listed for transparency. Native validation refuses these until their institution exists.</p>
-              </div>
-            </div>
-            <p className="text-sm leading-relaxed text-[var(--muted)]">
-              An amendment is proposed and voted in the National Assembly, then ratified by the
-              provincial assemblies where the current order requires it. The President has no
-              amendment veto. Alternatives marked unavailable are not playable and cannot be proposed.
-            </p>
-            <div className="space-y-3">
+        ) : null}
+
+        {tab === "amendments" ? (
+          <div className="mt-5 space-y-5">
+            <section className="lr-card lr-card-pad">
+              <h2 className="lr-section-title">Amendment procedure in force</h2>
+              <p className="mt-2 max-w-4xl text-sm leading-relaxed text-[var(--lr-muted)]">
+                An amendment is proposed and voted in the National Assembly, then ratified by the
+                provincial assemblies where the current order requires it. The President has no
+                amendment veto. Alternatives marked unavailable are not playable and cannot be
+                proposed.
+              </p>
+              <dl className="mt-4 grid gap-x-8 sm:grid-cols-2">
+                {ORDER_LABELS.map((entry) => (
+                  <div key={entry.key} className="lr-kv">
+                    <dt>{entry.label}</dt>
+                    <dd>{pretty(liveOrder[entry.key])}</dd>
+                  </div>
+                ))}
+              </dl>
+              {!canVote ? (
+                <div className="lr-alert mt-4">
+                  {isSignedIn
+                    ? "Only sitting members of the National Assembly may propose or vote on constitutional amendments. You can read the full catalogue and every proposal here."
+                    : "Sign in with a sitting Assembly member to propose or vote on amendments. Public browsing shows the full catalogue and record."}
+                </div>
+              ) : (
+                <div className="lr-alert lr-alert-success mt-4">
+                  You hold a seat in the National Assembly. Select a proposal button on any
+                  selectable alternative below to open an Assembly ballot.
+                </div>
+              )}
+            </section>
+
+            <div className="space-y-4">
               {document.articles.map((row) => {
-                const articleSubjects = catalogue.filter((subject) => subject.articleId === row.id);
-                if (articleSubjects.length === 0) return null;
+                const subjectsInArticle = subjects.filter(
+                  (subject) => subject.articleId === row.id
+                );
+                if (subjectsInArticle.length === 0) return null;
                 const index = document.articles.findIndex((item) => item.id === row.id);
                 return (
                   <section key={row.id} className="lr-card lr-card-pad">
-                    <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="lr-row">
                       <div>
-                        <p className="lr-eyebrow">Article {ROMAN[index] ?? row.number}</p>
-                        <h2 className="lr-section-title mt-1 !text-[1.2rem]">{row.title}</h2>
+                        <p className="lr-kicker">Article {ROMAN[index] ?? row.number}</p>
+                        <h2 className="lr-section-title mt-0.5">{row.title}</h2>
                       </div>
-                      <button type="button" className="lr-link text-xs font-semibold" onClick={() => { setArticleId(row.id); setTab("text"); }}>
-                        Read article →
+                      <button
+                        type="button"
+                        className="lr-link text-xs font-semibold"
+                        onClick={() => {
+                          setArticleId(row.id);
+                          setTab("text");
+                        }}
+                      >
+                        Read article
                       </button>
                     </div>
-                    <div className="mt-4 divide-y divide-[var(--card-border)]">
-                      {articleSubjects.map((subject) => {
+                    <div className="mt-3 divide-y divide-[var(--lr-divider)]">
+                      {subjectsInArticle.map((subject) => {
                         const open = openSubject === subject.id;
                         const founding = subject.alternatives.find((alt) => alt.isFounding);
+                        const operative = operativeAlternative(subject, liveOrder);
                         const options = subject.alternatives.filter((alt) => !alt.isFounding);
                         return (
                           <div key={subject.id} className="py-3 first:pt-0 last:pb-0">
@@ -271,44 +499,94 @@ export function ConstitutionClient({
                               onClick={() => setOpenSubject(open ? null : subject.id)}
                             >
                               <span>
-                                <span className="block text-sm font-semibold text-[var(--foreground)]">{subject.subject}</span>
-                                <span className="mt-1 block text-xs text-[var(--muted)]">Founding: {founding?.label ?? "Founding text"}</span>
+                                <span className="block text-sm font-semibold">
+                                  {subject.subject}
+                                </span>
+                                <span className="mt-0.5 block text-xs text-[var(--lr-muted)]">
+                                  In force: {operative?.label ?? "Founding text"} · {options.length}{" "}
+                                  alternatives
+                                </span>
                               </span>
-                              <span className="mt-0.5 shrink-0 text-xs font-semibold text-[#c9a227]">{open ? "Close" : "View options"}</span>
+                              <span className="mt-0.5 shrink-0 text-xs font-semibold text-[var(--lr-accent-ink)]">
+                                {open ? "Close" : "View options"}
+                              </span>
                             </button>
                             {open ? (
                               <div className="mt-3 space-y-2.5">
                                 {founding ? (
-                                  <div className="rounded-md border border-[var(--card-border)] bg-[var(--card-muted)] p-3">
-                                    <span className="lr-pill lr-pill-gold">Founding arrangement</span>
+                                  <div className="rounded border border-[var(--lr-divider)] bg-[var(--lr-surface-subtle)] p-3">
+                                    <span className="lr-status">Founding arrangement</span>
                                     <p className="mt-2 text-sm font-semibold">{founding.label}</p>
-                                    <p className="mt-1 text-xs leading-relaxed text-[var(--muted)]">{founding.proposedClauseText}</p>
+                                    <p className="mt-1 text-xs leading-relaxed text-[var(--lr-muted)]">
+                                      {founding.proposedClauseText}
+                                    </p>
                                   </div>
                                 ) : null}
-                                {options.map((alt) => (
-                                  <div
-                                    key={alt.id}
-                                    className={`rounded-md border p-3 ${
-                                      alt.selectable
-                                        ? "border-[#3d6b4e] bg-[#12241c]"
-                                        : "border-[var(--card-border)] bg-[var(--card-muted)] opacity-80"
-                                    }`}
-                                  >
-                                    <span className={`lr-pill ${alt.selectable ? "lr-pill-gold" : ""}`}>
-                                      {alt.selectable ? "Operative alternative" : "Not available yet"}
-                                    </span>
-                                    <p className="mt-2 text-sm font-semibold">{alt.label}</p>
-                                    <p className="mt-1 text-xs leading-relaxed text-[var(--muted)]">{alt.proposedClauseText}</p>
-                                    {alt.mechanicalEffects.length > 0 ? (
-                                      <ul className="mt-2 list-inside list-disc space-y-0.5 text-xs text-[var(--muted)]">
-                                        {alt.mechanicalEffects.map((effect, i) => <li key={i}>{effect}</li>)}
-                                      </ul>
-                                    ) : null}
-                                    {!alt.selectable ? (
-                                      <p className="mt-2 text-xs text-[#d9b471]">{alt.unavailableReason ?? "Not available in native gameplay."}</p>
-                                    ) : null}
-                                  </div>
-                                ))}
+                                {options.map((alt) => {
+                                  const isOperative = operative?.id === alt.id;
+                                  return (
+                                    <div
+                                      key={alt.id}
+                                      className="rounded border border-[var(--lr-divider)] p-3"
+                                    >
+                                      <div className="flex flex-wrap items-center gap-2">
+                                        <span
+                                          className={`lr-status ${
+                                            alt.selectable
+                                              ? "lr-status-accent"
+                                              : "lr-status-warning"
+                                          }`}
+                                        >
+                                          {isOperative
+                                            ? "In force"
+                                            : alt.selectable
+                                              ? "Selectable alternative"
+                                              : "Not available in native gameplay"}
+                                        </span>
+                                        {alt.orderPatch &&
+                                        Object.keys(alt.orderPatch).length > 0 ? (
+                                          <span className="text-xs text-[var(--lr-muted)]">
+                                            Changes:{" "}
+                                            {Object.entries(alt.orderPatch)
+                                              .filter(([, value]) => value !== undefined)
+                                              .map(([key, value]) => `${key} → ${pretty(value)}`)
+                                              .join("; ")}
+                                          </span>
+                                        ) : null}
+                                      </div>
+                                      <p className="mt-2 text-sm font-semibold">{alt.label}</p>
+                                      <p className="mt-1 text-xs leading-relaxed text-[var(--lr-muted)]">
+                                        {alt.proposedClauseText}
+                                      </p>
+                                      {alt.mechanicalEffects.length > 0 ? (
+                                        <ul className="mt-2 list-inside list-disc space-y-0.5 text-xs text-[var(--lr-muted)]">
+                                          {alt.mechanicalEffects.map((effect, i) => (
+                                            <li key={i}>{effect}</li>
+                                          ))}
+                                        </ul>
+                                      ) : null}
+                                      {!alt.selectable ? (
+                                        <p className="mt-2 text-xs text-[var(--lr-warning)]">
+                                          {alt.unavailableReason ??
+                                            "Not available in native gameplay."}
+                                        </p>
+                                      ) : canVote ? (
+                                        <button
+                                          type="button"
+                                          className="lr-btn lr-btn-primary lr-btn-sm mt-3"
+                                          disabled={busy !== null || isOperative}
+                                          onClick={() => proposeSubject(subject, alt.id, alt.label)}
+                                        >
+                                          {busy === `propose:${subject.id}:${alt.id}`
+                                            ? "Opening proposal..."
+                                            : isOperative
+                                              ? "Already in force"
+                                              : "Propose this alternative"}
+                                        </button>
+                                      ) : null}
+                                    </div>
+                                  );
+                                })}
                               </div>
                             ) : null}
                           </div>
@@ -320,7 +598,150 @@ export function ConstitutionClient({
               })}
             </div>
           </div>
-        )}
+        ) : null}
+
+        {tab === "proposals" ? (
+          <div className="mt-5 space-y-5">
+            <section className="lr-card lr-card-pad">
+              <h2 className="lr-section-title">Amendment proposals</h2>
+              {proposals.length === 0 ? (
+                <div className="lr-empty mt-3">
+                  No constitutional amendment has been proposed in this world. Sitting Assembly
+                  members can open a proposal from the amendment catalogue.
+                </div>
+              ) : (
+                <div className="mt-3 space-y-3">
+                  {[...proposals].reverse().map((proposal) => (
+                    <article
+                      key={proposal.id}
+                      className="rounded border border-[var(--lr-divider)] p-4"
+                    >
+                      <div className="flex flex-wrap items-start justify-between gap-3">
+                        <div>
+                          <p className="lr-label">{proposal.articleId.replaceAll("_", " ")}</p>
+                          <h3 className="mt-0.5 text-[1.02rem] font-semibold">{proposal.title}</h3>
+                        </div>
+                        <span className="lr-status lr-status-accent">
+                          {statusLabel(proposal.status)}
+                        </span>
+                      </div>
+                      <p className="mt-2 text-sm leading-relaxed">{proposal.clauseText}</p>
+                      <div className="mt-2 rounded bg-[var(--lr-surface-subtle)] px-3 py-2 text-xs text-[var(--lr-muted)]">
+                        Prior clause: {proposal.priorClauseText}
+                      </div>
+                      <dl className="mt-3 grid gap-x-8 text-sm sm:grid-cols-2">
+                        <div className="lr-kv">
+                          <dt>Assembly support</dt>
+                          <dd>
+                            {proposal.assemblyForSeats} for · {proposal.assemblyAgainstSeats}{" "}
+                            against
+                          </dd>
+                        </div>
+                        <div className="lr-kv">
+                          <dt>Seats required</dt>
+                          <dd>{proposal.assemblySeatsRequired}</dd>
+                        </div>
+                        <div className="lr-kv">
+                          <dt>Assembly ballot</dt>
+                          <dd>
+                            Opened turn {proposal.createdTurn}, closes turn{" "}
+                            {proposal.assemblyClosesTurn}
+                          </dd>
+                        </div>
+                        <div className="lr-kv">
+                          <dt>Provincial ratification</dt>
+                          <dd>
+                            {proposal.provincialYes.length} yes · {proposal.provincialNo.length} no{" "}
+                            ({proposal.provincesRequired} required)
+                          </dd>
+                        </div>
+                      </dl>
+                      {proposal.status === "assembly_voting" && canVote ? (
+                        <div className="mt-3 flex flex-wrap gap-2">
+                          {(["for", "against", "abstain"] as const).map((vote) => (
+                            <button
+                              key={vote}
+                              type="button"
+                              className={`lr-btn lr-btn-sm ${vote === "for" ? "lr-btn-primary" : ""}`}
+                              disabled={busy !== null}
+                              onClick={() => castVote(proposal.id, vote)}
+                            >
+                              {busy === `vote:${proposal.id}:${vote}`
+                                ? "Recording..."
+                                : `Vote ${vote}`}
+                            </button>
+                          ))}
+                        </div>
+                      ) : null}
+                      {proposal.status === "assembly_voting" && canResolve ? (
+                        <button
+                          type="button"
+                          className="lr-btn lr-btn-sm mt-3"
+                          disabled={busy !== null}
+                          onClick={() => resolveAssembly(proposal.id)}
+                        >
+                          {busy === `resolve:${proposal.id}`
+                            ? "Resolving..."
+                            : "Resolve Assembly ballot"}
+                        </button>
+                      ) : null}
+                    </article>
+                  ))}
+                </div>
+              )}
+            </section>
+
+            <section className="lr-card lr-card-pad">
+              <h2 className="lr-section-title">Ratified amendments</h2>
+              {ratified.length === 0 ? (
+                <div className="lr-empty mt-3">
+                  No amendment has been ratified in this world. The founding arrangements remain the
+                  operative text.
+                </div>
+              ) : (
+                <div className="lr-table-wrap mt-3">
+                  <table className="lr-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">Amendment</th>
+                        <th scope="col">Article</th>
+                        <th scope="col">Ratified</th>
+                        <th scope="col">Turn</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {[...ratified].reverse().map((record) => (
+                        <tr key={record.proposalId}>
+                          <th scope="row">{record.title}</th>
+                          <td>{record.articleId.replaceAll("_", " ")}</td>
+                          <td>{record.ratifiedDate}</td>
+                          <td className="tabular-nums">{record.ratifiedTurn}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </section>
+
+            <section className="lr-card lr-card-pad">
+              <h2 className="lr-section-title">Institutional record</h2>
+              <p className="mt-2 text-sm leading-relaxed text-[var(--lr-muted)]">
+                Amendment proposals are decided by the Assembly and the provincial assemblies under
+                the rules in force. The ordinary presidential assent process does not apply to
+                constitutional amendments.
+              </p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <Link href="/country/ter/legislature" className="lr-btn lr-btn-sm">
+                  Legislative record
+                </Link>
+                <Link href="/assembly" className="lr-btn lr-btn-sm">
+                  National Assembly
+                </Link>
+              </div>
+            </section>
+          </div>
+        ) : null}
       </div>
     </div>
   );

@@ -138,7 +138,7 @@ export function ProfileHeader({
 
         <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
           <div className="min-w-0">
-            <h1 className="break-words text-display font-bold leading-tight tracking-tight text-foreground sm:text-display lr-serif">
+            <h1 className="break-words text-display font-semibold leading-tight tracking-tight text-foreground sm:text-display">
               {character.name}
             </h1>
             <p className="mt-1 text-heading font-medium text-foreground">

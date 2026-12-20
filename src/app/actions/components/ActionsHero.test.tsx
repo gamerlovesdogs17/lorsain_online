@@ -4,7 +4,6 @@ import { afterEach, expect, it, vi } from "vitest";
 import { makeCharacter } from "@/lib/test-utils/factories";
 import ActionsHero from "./ActionsHero";
 
-vi.mock("@/components/HeroImage", () => ({ HeroImage: () => null }));
 vi.mock("@/contexts/CurrencyContext", () => ({
   useCurrency: () => ({ formatAmount: String }),
 }));
@@ -23,7 +22,6 @@ it("loads the private portfolio summary when the funds breakdown opens", async (
   render(
     <ActionsHero
       character={makeCharacter()}
-      imageUrl="/heroes/example.webp"
       campaignFundsDisplay={100}
       campaignFundsCurrency="USD"
       influence={20}

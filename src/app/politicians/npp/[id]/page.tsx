@@ -10,6 +10,7 @@ import { getDb } from "@/lib/mongodb";
 import { parseNppId } from "@/lib/utils/profileUrls";
 import { formatMoney } from "@/lib/ui/numbers";
 import { formatLorsainCompact } from "@/lib/currency/lorsainCurrency";
+import { isActiveLorsainCountry } from "@/lib/countries/ter/activeCountry";
 import { getCurrencyPrefix } from "@/lib/utils/budgetCalculations";
 import type { NPP } from "@/lib/db/types/npp";
 import type { PoliticalParty } from "@/lib/db/types/party";
@@ -250,14 +251,14 @@ export default async function NppProfilePage({ params }: PageProps) {
   const partyName = party?.name ?? (npp.party === "independent" ? "Independent" : npp.party);
   const stateName = homeState?.name ?? npp.homeState;
   const officeLabel = getOfficeLabel(npp.currentOffice);
-  const isTerena = (npp.countryId ?? "").toUpperCase() === "TER";
+  const isTerena = isActiveLorsainCountry(npp.countryId ?? "");
   const directoryHref = isTerena ? "/country/ter/politicians" : "/politicians";
   const favorability = npp.favorability ?? 50;
   const influence = npp.politicalInfluence ?? 0;
 
   // Campaign funds are denominated in the NPP's home currency.
   const funds = npp.funds ?? 0;
-  const nppCurrencySymbol = getCurrencyPrefix(npp.countryId ?? "US");
+  const nppCurrencySymbol = getCurrencyPrefix(npp.countryId ?? "TER");
   const campaignFundsDisplay = isTerena
     ? formatLorsainCompact(funds)
     : formatMoney(funds, { compact: true, symbol: nppCurrencySymbol });
@@ -386,7 +387,7 @@ export default async function NppProfilePage({ params }: PageProps) {
                 )}
 
                 <Link
-                  href={regionUrl(npp.countryId ?? "US", npp.homeState)}
+                  href={regionUrl(npp.countryId ?? "TER", npp.homeState)}
                   className="lr-pill transition-colors hover:border-[var(--primary-border)] hover:text-[var(--foreground)]"
                 >
                   {displayCanadianRegionCode(homeState?.name || npp.homeState)}

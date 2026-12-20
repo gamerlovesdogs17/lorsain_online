@@ -9,7 +9,7 @@
  * never outlive the page that chose it: leaving the light paths is a full page
  * load (see `LightShellGuard`).
  */
-export const LIGHT_SHELL_PATHS = ["/", "/login"] as const;
+export const LIGHT_SHELL_PATHS = ["/", "/login", "/register"] as const;
 
 export function isLightShellPath(pathname: string | null | undefined): boolean {
   if (!pathname) return false;

@@ -12,14 +12,22 @@ import { politicalPartiesCollection } from "@/lib/db/repositories/politicalParti
 import { nppRelationshipsCollection } from "@/lib/db/repositories/nppRelationships";
 import { nppsCollection } from "@/lib/db/repositories/npps";
 import { gameStateCollection } from "@/lib/db/repositories/gameState";
+import { electionsCollection } from "@/lib/db/repositories/elections";
+import { getNewsFeed } from "@/lib/news/queries/newsQueries";
+import { fictionalMonthYear } from "@/lib/time/lorsainCalendar";
 import { getOfficeLabel } from "@/lib/utils/officeTitle";
-import { formatLorsain, formatLorsainNumber, formatLorsainPercent } from "@/lib/currency/lorsainCurrency";
+import {
+  formatLorsain,
+  formatLorsainNumber,
+  formatLorsainPercent,
+} from "@/lib/currency/lorsainCurrency";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: sitePageTitle("My dashboard"),
-  description: "Your character, actions, political opportunities and commitments in the Republic of Terena.",
+  title: sitePageTitle("My character"),
+  description:
+    "Your character, available actions, resources, current office, commitments, recent activity and upcoming contests in the Republic of Terena.",
 };
 
 function statusLabel(status: string): string {
@@ -29,6 +37,11 @@ function statusLabel(status: string): string {
   if (status === "breached") return "Breached";
   if (status === "declined") return "Declined";
   return status.replaceAll("_", " ");
+}
+
+function contestLabel(type: string): string {
+  const clean = type.replaceAll("_", " ");
+  return clean.charAt(0).toUpperCase() + clean.slice(1);
 }
 
 export default async function PlayerDashboardPage() {
@@ -44,21 +57,51 @@ export default async function PlayerDashboardPage() {
   if (!character) redirect("/create-character");
 
   const partySeq = character.party ? Number.parseInt(character.party, 10) : NaN;
-  const [homeState, party, gameState, relationshipRows] = await Promise.all([
+  const [homeState, party, gameState, relationshipRows, articleFeed, contests] = await Promise.all([
     statesCollection(db).findOne({ _id: character.homeState }),
     Number.isFinite(partySeq)
-      ? politicalPartiesCollection(db).findOne({ sequentialId: partySeq, countryId: character.countryId })
+      ? politicalPartiesCollection(db).findOne({
+          sequentialId: partySeq,
+          countryId: character.countryId,
+        })
       : Promise.resolve(null),
-    gameStateCollection(db).findOne({ _id: "current" }),
+    gameStateCollection(db).findOne(
+      { _id: "current" },
+      {
+        projection: {
+          currentTurn: 1,
+          currentYear: 1,
+          isActive: 1,
+          startingYear: 1,
+          preIterationTurns: 1,
+          preIteration: 1,
+        },
+      }
+    ),
     nppRelationshipsCollection(db)
       .find({ characterId: character._id, "commitments.0": { $exists: true } })
       .limit(40)
       .toArray(),
+    getNewsFeed(db, {
+      limit: 5,
+      offset: 0,
+      authorId: character._id.toString(),
+      feed: "article",
+      userId: auth.userId,
+    }).catch(() => null),
+    electionsCollection(db)
+      .find({ countryId: "TER" })
+      .sort({ endTurn: 1 })
+      .limit(12)
+      .toArray()
+      .catch(() => null),
   ]);
 
   const nppIds = relationshipRows.map((row) => row.nppId);
   const npps = nppIds.length
-    ? await nppsCollection(db).find({ _id: { $in: nppIds } }, { projection: { name: 1, sequentialId: 1, party: 1 } }).toArray()
+    ? await nppsCollection(db)
+        .find({ _id: { $in: nppIds } }, { projection: { name: 1, sequentialId: 1, party: 1 } })
+        .toArray()
     : [];
   const nppById = new Map(npps.map((npp) => [npp._id.toString(), npp]));
 
@@ -73,25 +116,49 @@ export default async function PlayerDashboardPage() {
     .sort((a, b) => a.dueTurn - b.dueTurn)
     .slice(0, 8);
 
-  const currentTurn = gameState?.currentTurn ?? 0;
+  const currentTurn = gameState?.currentTurn ?? null;
+  const calendar = gameState ? fictionalMonthYear(gameState) : null;
   const officeLabel = getOfficeLabel(character.currentOffice, character.countryId) ?? null;
-  const partyLabel = party?.name ?? (character.party && character.party !== "independent" ? `Party ${character.party}` : "Independent");
+  const partyLabel =
+    party?.name ??
+    (character.party && character.party !== "independent"
+      ? `Party ${character.party}`
+      : "Independent");
   const homeLabel = homeState?.name ?? character.homeState;
-  const cashOnHand = character.cashOnHand ?? character.funds ?? 0;
+  const campaignFunds = character.currencyBalances?.campaign ?? character.funds ?? null;
+  const personalCash = character.currencyBalances?.personal?.TRN ?? character.cashOnHand ?? null;
+  const actionsAvailable = character.actions ?? 0;
+
+  const upcoming = (contests ?? [])
+    .filter(
+      (contest) =>
+        !["resolved", "completed", "cancelled"].includes(String(contest.status).toLowerCase())
+    )
+    .slice(0, 5);
+  const recentArticles = articleFeed?.posts ?? [];
 
   return (
     <div className="lr-page">
-      <div className="lr-container py-8 md:py-10">
-        <header className="lr-banner lr-banner-pad">
-          <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+      <div className="lr-container pb-10 pt-6 md:pt-8">
+        <header className="lr-header">
+          <div className="lr-header-row">
             <div>
-              <p className="lr-eyebrow">Citizen dashboard · Turn {currentTurn}{gameState?.currentYear ? ` · ${gameState.currentYear}` : ""}</p>
-              <h1 className="mt-2 font-[family-name:var(--font-fraunces)] text-[2.3rem] font-semibold leading-tight text-[#f4f7fb] md:text-[3rem]">
-                {character.name}
-              </h1>
-              <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-[#c5d0e0]">
+              <p className="lr-kicker">
+                My character
+                {calendar ? ` · ${calendar.label}` : ""}
+                {currentTurn != null ? ` · Turn ${currentTurn}` : ""}
+                {gameState ? ` · ${gameState.isActive ? "In session" : "Paused"}` : ""}
+              </p>
+              <h1 className="lr-title mt-1">{character.name}</h1>
+              <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-[var(--lr-muted)]">
                 <span className="inline-flex items-center gap-2">
-                  {party?.color ? <span className="h-2 w-2 rounded-full" style={{ background: party.color }} /> : null}
+                  {party?.color ? (
+                    <span
+                      aria-hidden="true"
+                      className="h-2 w-2 rounded-full"
+                      style={{ background: party.color }}
+                    />
+                  ) : null}
                   {partyLabel}
                 </span>
                 <span aria-hidden="true">·</span>
@@ -101,111 +168,167 @@ export default async function PlayerDashboardPage() {
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
-              <Link href={`/character/${character.sequentialId ?? character._id.toString()}`} className="lr-btn lr-btn-sm">Public profile</Link>
-              <Link href="/profile" className="lr-btn lr-btn-sm">Full profile &amp; finances</Link>
+              <Link href="/actions" className="lr-btn lr-btn-primary">
+                Take action
+              </Link>
+              <Link
+                href={`/character/${character.sequentialId ?? character._id.toString()}`}
+                className="lr-btn"
+              >
+                Public profile
+              </Link>
+              <Link href="/profile" className="lr-btn">
+                Profile and finances
+              </Link>
             </div>
           </div>
         </header>
 
-        <div className="lr-grid lr-grid-4 mt-5">
+        <div className="lr-grid lr-grid-4">
           <div className="lr-stat">
             <p className="lr-label">Actions available</p>
-            <p className="lr-stat-value mt-1.5 !text-[#c9a227]">{character.actions ?? 0}</p>
-            <p className="mt-1.5 text-xs text-[var(--muted)]">Spend actions on campaigning, organising and legislation.</p>
+            <p className="lr-stat-value mt-1.5">{actionsAvailable}</p>
+            <p className="mt-1.5 text-xs text-[var(--lr-muted)]">
+              {actionsAvailable > 0
+                ? "Spend actions on campaign operations, organising and legislation."
+                : "No actions remain until the next turn."}
+            </p>
+          </div>
+          <div className="lr-stat">
+            <p className="lr-label">Campaign funds</p>
+            <p className="lr-stat-value mt-1.5">{formatLorsain(campaignFunds)}</p>
+            <p className="mt-1.5 text-xs text-[var(--lr-muted)]">
+              Political campaign account in Terenan marks.
+            </p>
+          </div>
+          <div className="lr-stat">
+            <p className="lr-label">Personal cash</p>
+            <p className="lr-stat-value mt-1.5">{formatLorsain(personalCash)}</p>
+            <p className="mt-1.5 text-xs text-[var(--lr-muted)]">
+              Personal liquid funds available to donate.
+            </p>
           </div>
           <div className="lr-stat">
             <p className="lr-label">Political influence</p>
-            <p className="lr-stat-value mt-1.5">{formatLorsainPercent(character.politicalInfluence ?? 0, 0)}</p>
-            <p className="mt-1.5 text-xs text-[var(--muted)]">State-level standing in {homeLabel}.</p>
-          </div>
-          <div className="lr-stat">
-            <p className="lr-label">National influence</p>
-            <p className="lr-stat-value mt-1.5">{formatLorsainPercent(character.nationalInfluence ?? 0, 0)}</p>
-            <p className="mt-1.5 text-xs text-[var(--muted)]">Favorability {formatLorsainPercent(character.favorability ?? 50, 0)}</p>
-          </div>
-          <div className="lr-stat">
-            <p className="lr-label">Cash on hand</p>
-            <p className="lr-stat-value mt-1.5">{formatLorsain(cashOnHand)}</p>
-            <p className="mt-1.5 text-xs text-[var(--muted)]">Personal liquid wealth in Terenan marks.</p>
+            <p className="lr-stat-value mt-1.5">
+              {formatLorsainPercent(character.politicalInfluence ?? 0, 0)}
+            </p>
+            <p className="mt-1.5 text-xs text-[var(--lr-muted)]">
+              National {formatLorsainPercent(character.nationalInfluence ?? 0, 0)} · favorability{" "}
+              {formatLorsainPercent(character.favorability ?? 50, 0)}
+            </p>
           </div>
         </div>
 
         <div className="lr-split mt-5">
           <div className="space-y-5">
             <section className="lr-card lr-card-pad">
-              <div className="flex flex-wrap items-end justify-between gap-3">
+              <div className="lr-row">
                 <div>
-                  <p className="lr-eyebrow">Available actions</p>
-                  <h2 className="lr-section-title mt-1">Your political opportunities</h2>
+                  <h2 className="lr-section-title">What you can do now</h2>
+                  <p className="lr-meta mt-1">
+                    Direct access to the native actions available to your character.
+                  </p>
                 </div>
               </div>
-              <div className="lr-grid lr-grid-2 mt-4">
-                <Link href="/campaign-manager" className="rounded-lg border border-[var(--card-border)] bg-[var(--card-muted)] p-4 transition-colors hover:border-[#6f9bc9]">
-                  <p className="font-[family-name:var(--font-fraunces)] text-lg font-semibold">Campaign and elections</p>
-                  <p className="mt-1 text-sm leading-relaxed text-[var(--muted)]">
-                    Declare candidacies, run for the Assembly or Presidency and manage your campaign.
-                  </p>
-                  <span className="lr-link mt-3 inline-block text-xs font-semibold">Open campaign manager →</span>
-                </Link>
-                <Link href={party ? `/country/ter/parties/${party.sequentialId}` : "/parties"} className="rounded-lg border border-[var(--card-border)] bg-[var(--card-muted)] p-4 transition-colors hover:border-[#6f9bc9]">
-                  <p className="font-[family-name:var(--font-fraunces)] text-lg font-semibold">
-                    {party ? `${party.name} headquarters` : "Join a political party"}
-                  </p>
-                  <p className="mt-1 text-sm leading-relaxed text-[var(--muted)]">
-                    Organise your party, build regional support and compete for party leadership.
-                  </p>
-                  <span className="lr-link mt-3 inline-block text-xs font-semibold">
-                    {party ? "Open party headquarters →" : "Browse parties →"}
-                  </span>
-                </Link>
-                <Link href="/assembly" className="rounded-lg border border-[var(--card-border)] bg-[var(--card-muted)] p-4 transition-colors hover:border-[#6f9bc9]">
-                  <p className="font-[family-name:var(--font-fraunces)] text-lg font-semibold">The National Assembly</p>
-                  <p className="mt-1 text-sm leading-relaxed text-[var(--muted)]">
-                    Follow legislation, review the voting record and take part in parliamentary business.
-                  </p>
-                  <span className="lr-link mt-3 inline-block text-xs font-semibold">Open the chamber →</span>
-                </Link>
-                <Link href="/chronicle" className="rounded-lg border border-[var(--card-border)] bg-[var(--card-muted)] p-4 transition-colors hover:border-[#6f9bc9]">
-                  <p className="font-[family-name:var(--font-fraunces)] text-lg font-semibold">The Terena Chronicle</p>
-                  <p className="mt-1 text-sm leading-relaxed text-[var(--muted)]">
-                    Read national news, file a dispatch and respond to the politics of the day.
-                  </p>
-                  <span className="lr-link mt-3 inline-block text-xs font-semibold">Read the Chronicle →</span>
-                </Link>
-              </div>
+              <ul className="mt-3 divide-y divide-[var(--lr-divider)]">
+                {[
+                  {
+                    href: "/actions",
+                    label: "Actions",
+                    detail:
+                      actionsAvailable > 0
+                        ? `${actionsAvailable} available · campaign, organise, fundraise, polls`
+                        : "View eligibility, costs and requirements",
+                  },
+                  {
+                    href: "/campaign-manager",
+                    label: "Campaign and elections",
+                    detail: "Declare candidacies, run for office and manage your campaign",
+                  },
+                  {
+                    href: party ? `/country/ter/parties/${party.sequentialId}` : "/parties",
+                    label: party ? `${party.name} headquarters` : "Join a political party",
+                    detail: party
+                      ? "Party leadership, membership, regions and finances"
+                      : "Browse parties and find a political home",
+                  },
+                  {
+                    href: "/assembly",
+                    label: "The National Assembly",
+                    detail: "Current membership, legislation, leadership and voting record",
+                  },
+                  {
+                    href: "/country/ter/politicians",
+                    label: "Political directory",
+                    detail: "Meet Assembly members and NPC politicians",
+                  },
+                ].map((item) => (
+                  <li key={item.href} className="py-3 first:pt-0 last:pb-0">
+                    <Link
+                      href={item.href}
+                      className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 hover:text-[var(--lr-accent-ink)]"
+                    >
+                      <span className="font-medium">{item.label}</span>
+                      <span className="text-xs text-[var(--lr-muted)]">{item.detail}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
             </section>
 
             <section className="lr-card lr-card-pad">
-              <div className="flex flex-wrap items-end justify-between gap-3">
-                <div>
-                  <p className="lr-eyebrow">Your commitments</p>
-                  <h2 className="lr-section-title mt-1">Political obligations in force</h2>
-                </div>
-                <Link href="/country/ter/politicians" className="lr-link text-xs font-semibold">Find politicians →</Link>
+              <div className="lr-row">
+                <h2 className="lr-section-title">Active commitments</h2>
+                <Link href="/country/ter/politicians" className="lr-link text-xs font-semibold">
+                  Find politicians
+                </Link>
               </div>
               {commitments.length === 0 ? (
-                <div className="lr-empty mt-4">
-                  You have no active political commitments. Meet politicians through their profiles and the
-                  National Assembly to negotiate support, offices and legislative agreements.
+                <div className="lr-empty mt-3">
+                  You have no active political commitments. Meet politicians through their profiles
+                  and the National Assembly to negotiate support, offices and legislative
+                  agreements.
                 </div>
               ) : (
-                <div className="mt-4 divide-y divide-[var(--card-border)]">
+                <div className="mt-2 divide-y divide-[var(--lr-divider)]">
                   {commitments.map((commitment) => (
-                    <div key={commitment.id} className="flex flex-col gap-1.5 py-3 first:pt-0 last:pb-0 sm:flex-row sm:items-start sm:justify-between">
+                    <div
+                      key={commitment.id}
+                      className="flex flex-col gap-1.5 py-3 first:pt-0 last:pb-0 sm:flex-row sm:items-start sm:justify-between"
+                    >
                       <div className="min-w-0">
-                        <p className="text-sm font-semibold">{commitment.terms}</p>
-                        <p className="mt-0.5 text-xs text-[var(--muted)]">
+                        <p className="text-sm font-medium">{commitment.terms}</p>
+                        <p className="mt-0.5 text-xs text-[var(--lr-muted)]">
                           {commitment.npp ? (
-                            <Link href={`/politician/${commitment.npp.sequentialId ?? commitment.nppId}`} className="lr-link font-semibold">
+                            <Link
+                              href={`/politicians/npp/${commitment.npp.sequentialId ?? commitment.nppId}`}
+                              className="lr-link font-semibold"
+                            >
                               {commitment.npp.name}
                             </Link>
                           ) : (
                             "Politician"
-                          )}
-                          {" "}· {commitment.kind.replaceAll("_", " ")} · due turn {commitment.dueTurn}
+                          )}{" "}
+                          · {commitment.kind.replaceAll("_", " ")} · due turn {commitment.dueTurn}
+                          {currentTurn != null ? (
+                            <>
+                              {" "}
+                              ·{" "}
+                              {commitment.dueTurn > currentTurn
+                                ? `in ${commitment.dueTurn - currentTurn} turns`
+                                : "due now"}
+                            </>
+                          ) : null}
                         </p>
                       </div>
-                      <span className={`lr-pill shrink-0 ${commitment.status === "accepted" ? "lr-pill-gold" : ""}`}>
+                      <span
+                        className={`lr-status shrink-0 ${
+                          commitment.status === "accepted"
+                            ? "lr-status-positive"
+                            : "lr-status-warning"
+                        }`}
+                      >
                         {statusLabel(commitment.status)}
                       </span>
                     </div>
@@ -213,40 +336,132 @@ export default async function PlayerDashboardPage() {
                 </div>
               )}
             </section>
+
+            <section className="lr-card lr-card-pad">
+              <div className="lr-row">
+                <div>
+                  <h2 className="lr-section-title">Recent political activity</h2>
+                  <p className="lr-meta mt-1">Published dispatches and recent commitments</p>
+                </div>
+                <Link href="/chronicle" className="lr-link text-xs font-semibold">
+                  The Chronicle
+                </Link>
+              </div>
+              {recentArticles.length > 0 ? (
+                <ul className="mt-2 divide-y divide-[var(--lr-divider)]">
+                  {recentArticles.map((post) => (
+                    <li key={post._id} className="py-2.5 first:pt-0 last:pb-0">
+                      <Link
+                        href={`/news/${post._id}`}
+                        className="lr-article-title block text-[0.98rem] font-semibold leading-snug hover:text-[var(--lr-accent-ink)]"
+                      >
+                        {post.title ?? "Dispatch from Terena"}
+                      </Link>
+                      <p className="lr-meta mt-0.5">
+                        {post.replyCount} replies ·{" "}
+                        {(post.reactions.agree ?? 0) + (post.reactions.disagree ?? 0)} reactions
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <div className="lr-empty mt-3">
+                  You have not published a dispatch in the Chronicle yet.{" "}
+                  <Link href="/news?tab=article" className="lr-link font-semibold">
+                    File a dispatch
+                  </Link>
+                  .
+                </div>
+              )}
+            </section>
           </div>
 
           <aside className="space-y-5">
             <section className="lr-card lr-card-pad">
-              <p className="lr-eyebrow">Your character</p>
-              <h2 className="lr-section-title mt-1 !text-[1.2rem]">At a glance</h2>
-              <dl className="mt-4 space-y-3 text-sm">
-                <div className="flex justify-between gap-3"><dt className="text-[var(--muted)]">Party</dt><dd className="text-right font-semibold">{partyLabel}</dd></div>
-                <div className="flex justify-between gap-3"><dt className="text-[var(--muted)]">Home province</dt><dd className="text-right font-semibold">{homeLabel}</dd></div>
-                <div className="flex justify-between gap-3"><dt className="text-[var(--muted)]">Current office</dt><dd className="text-right font-semibold">{officeLabel ?? "None"}</dd></div>
-                <div className="flex justify-between gap-3"><dt className="text-[var(--muted)]">Favorability</dt><dd className="text-right font-semibold">{formatLorsainPercent(character.favorability ?? 50, 0)}</dd></div>
+              <h2 className="lr-section-title">At a glance</h2>
+              <dl className="mt-2 text-sm">
+                <div className="lr-kv">
+                  <dt>Party</dt>
+                  <dd>{partyLabel}</dd>
+                </div>
+                <div className="lr-kv">
+                  <dt>Home province</dt>
+                  <dd>{homeLabel}</dd>
+                </div>
+                <div className="lr-kv">
+                  <dt>Current office</dt>
+                  <dd>{officeLabel ?? "None"}</dd>
+                </div>
+                <div className="lr-kv">
+                  <dt>Favorability</dt>
+                  <dd>{formatLorsainPercent(character.favorability ?? 50, 0)}</dd>
+                </div>
               </dl>
               {character.policies ? (
-                <div className="mt-4 border-t border-[var(--card-border)] pt-4">
-                  <p className="lr-label">Ideology</p>
-                  <p className="mt-1 text-sm text-[var(--muted)]">
-                    Economic {formatLorsainNumber(character.policies.economic ?? 0, 2)} · Social {formatLorsainNumber(character.policies.social ?? 0, 2)}
-                  </p>
-                </div>
+                <p className="mt-3 border-t border-[var(--lr-divider)] pt-3 text-xs text-[var(--lr-muted)]">
+                  Ideology: economic {formatLorsainNumber(character.policies.economic ?? 0, 2)} ·
+                  social {formatLorsainNumber(character.policies.social ?? 0, 2)}
+                </p>
               ) : null}
-              <div className="mt-4 flex flex-wrap gap-2">
-                <Link href="/profile" className="lr-btn lr-btn-steel lr-btn-sm">Profile</Link>
-                <Link href="/portfolio" className="lr-btn lr-btn-sm">Portfolio</Link>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <Link href="/portfolio" className="lr-btn lr-btn-sm">
+                  Portfolio
+                </Link>
+                <Link href="/settings" className="lr-btn lr-btn-sm">
+                  Settings
+                </Link>
               </div>
             </section>
 
             <section className="lr-card lr-card-pad">
-              <p className="lr-eyebrow">The Republic</p>
-              <h2 className="lr-section-title mt-1 !text-[1.2rem]">Around Terena</h2>
+              <div className="lr-row">
+                <h2 className="lr-section-title">Upcoming contests</h2>
+                <Link href="/elections" className="lr-link text-xs font-semibold">
+                  All elections
+                </Link>
+              </div>
+              {contests === null ? (
+                <p className="lr-meta mt-2">Election records could not be read right now.</p>
+              ) : upcoming.length === 0 ? (
+                <p className="lr-meta mt-2">No upcoming contests are recorded in this world.</p>
+              ) : (
+                <ul className="mt-2 divide-y divide-[var(--lr-divider)]">
+                  {upcoming.map((contest) => (
+                    <li key={contest._id.toString()} className="py-2.5 first:pt-0 last:pb-0">
+                      <Link
+                        href={`/elections/${contest._id.toString()}`}
+                        className="block text-sm font-medium hover:text-[var(--lr-accent-ink)]"
+                      >
+                        {contestLabel(contest.electionType)}
+                        {contest.electionYear ? ` · ${contest.electionYear}` : ""}
+                      </Link>
+                      <p className="mt-0.5 text-xs text-[var(--lr-muted)]">
+                        {String(contest.status).replaceAll("_", " ")}
+                        {typeof contest.endTurn === "number"
+                          ? ` · closes turn ${contest.endTurn}`
+                          : ""}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+
+            <section className="lr-card lr-card-pad">
+              <h2 className="lr-section-title">The Republic</h2>
               <div className="mt-3 flex flex-wrap gap-2">
-                <Link href="/atlas" className="lr-btn lr-btn-sm">National atlas</Link>
-                <Link href="/government" className="lr-btn lr-btn-sm">Government</Link>
-                <Link href="/constitution" className="lr-btn lr-btn-sm">Constitution</Link>
-                <Link href="/economy" className="lr-btn lr-btn-sm">Economy</Link>
+                <Link href="/politics" className="lr-btn lr-btn-sm">
+                  Politics
+                </Link>
+                <Link href="/economy" className="lr-btn lr-btn-sm">
+                  Economy
+                </Link>
+                <Link href="/atlas" className="lr-btn lr-btn-sm">
+                  Atlas
+                </Link>
+                <Link href="/constitution" className="lr-btn lr-btn-sm">
+                  Constitution
+                </Link>
               </div>
             </section>
           </aside>

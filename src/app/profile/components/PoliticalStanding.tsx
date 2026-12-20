@@ -397,7 +397,7 @@ export function PoliticalStanding({
   }
 
   return (
-    <section className="lr-card lr-card-pad lr-card-rule">
+    <section className="lr-card lr-card-pad">
       <SectionHeader
         action={
           isOwnProfile ? (

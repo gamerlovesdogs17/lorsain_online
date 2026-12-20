@@ -11,17 +11,12 @@ export type RedirectSearchParams = Record<string, string | string[] | undefined>
 
 export function countryScopedUrl(path: string, searchParams?: RedirectSearchParams): string {
   const rawCountry = searchParams?.country;
-  const country = (Array.isArray(rawCountry) ? rawCountry[0] : rawCountry)?.toLowerCase() || "us";
+  const country = (Array.isArray(rawCountry) ? rawCountry[0] : rawCountry)?.toLowerCase() || "ter";
   return `/country/${country}/${path}`;
 }
 
 /** Legacy root paths that moved under `/country/<code>/`. */
-export const LEGACY_COUNTRY_ROOTS = [
-  "politicians",
-  "approval",
-  "budget",
-  "policy",
-] as const;
+export const LEGACY_COUNTRY_ROOTS = ["politicians", "approval", "budget", "policy"] as const;
 
 /**
  * HTTP redirects for the legacy roots, for `next.config.ts`. The route pages
@@ -29,7 +24,7 @@ export const LEGACY_COUNTRY_ROOTS = [
  * server still answered 200 with an empty shell and the browser redirected a
  * second later. A config redirect answers before any render. A
  * `?country=` query picks the country, as `countryScopedUrl` does; otherwise
- * it is the US.
+ * it is Terena.
  */
 export function legacyCountryRootRedirects() {
   return LEGACY_COUNTRY_ROOTS.flatMap((path) => [
@@ -39,7 +34,7 @@ export function legacyCountryRootRedirects() {
       destination: `/country/:country/${path}`,
       permanent: true,
     },
-    { source: `/${path}`, destination: `/country/us/${path}`, permanent: true },
+    { source: `/${path}`, destination: `/country/ter/${path}`, permanent: true },
   ]);
 }
 

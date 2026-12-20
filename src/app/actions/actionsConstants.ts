@@ -16,7 +16,7 @@ export const CARDS: ActionCard[] = [
     label: "Campaign",
     tagline: "Raises Political Influence",
     flavor:
-      "Each use adds less once you are above 50% influence. It costs 1 action below 20% influence and 5 at 80% or more, and its money cost rises with your influence and your home state's GDP per head.",
+      "Each use adds less once you are above 50% influence. It costs 1 action below 20% influence and 5 at 80% or more, and its money cost rises with your influence and your home province's GDP per head.",
     actionCost: 1,
     fundCost: () => null,
     fundLabel: () => "Loading…",
@@ -30,7 +30,7 @@ export const CARDS: ActionCard[] = [
     label: "Run Advertisements",
     tagline: "Raises Favorability",
     flavor:
-      "It costs 5 actions below 30% favorability and 9 at 85% or more, and its money cost rises with your favorability and your home state's GDP per head.",
+      "It costs 5 actions below 30% favorability and 9 at 85% or more, and its money cost rises with your favorability and your home province's GDP per head.",
     actionCost: 5,
     fundCost: () => null,
     fundLabel: () => "Loading…",
@@ -135,10 +135,10 @@ export const CARDS: ActionCard[] = [
     label: "Targeted Ads",
     tagline: "Vote bonus with groups you choose",
     flavor:
-      "Targets voter groups in your home state, and presidential candidates can target other states. The bonus is larger with groups that share your positions and halves every 24 turns.",
+      "Targets voter groups in your home province, and presidential candidates can target other provinces. The bonus is larger with groups that share your positions and halves every 24 turns.",
     actionCost: 1,
     fundCost: () => 100,
-    fundLabel: () => "$100 per action",
+    fundLabel: () => "Ŧ100 per action",
     effect: "Aligned, cohesive groups respond more strongly",
     imageSlug: "advertise",
     imageAlt: "Street advertising and campaign hoardings",
@@ -150,10 +150,10 @@ export const CARDS: ActionCard[] = [
     label: "Canvass Voters",
     tagline: "Raises turnout in groups you choose",
     flavor:
-      "You canvass in your home state, or where you are campaigning if you run for president. Groups that share your positions respond more, and the gain halves every 6 turns.",
+      "You canvass in your home province, or where you are campaigning if you run for president. Groups that share your positions respond more, and the gain halves every 6 turns.",
     actionCost: 1,
     fundCost: () => 100,
-    fundLabel: () => "$100",
+    fundLabel: () => "Ŧ100",
     effect: "Boost demographic turnout · 2x effective during campaign season",
     imageSlug: "canvass",
     imageAlt: "Voters being canvassed on the doorstep",

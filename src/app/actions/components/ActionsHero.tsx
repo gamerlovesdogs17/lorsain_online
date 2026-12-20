@@ -4,7 +4,6 @@ import type { Character } from "@/lib/db/types/character";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import type { CurrencyCode } from "@/lib/constants/currencies";
 import { formatCurrencyFaceAmount } from "@/lib/currency/formatCurrencyFaceAmount";
-import { HeroImage } from "@/components/HeroImage";
 import { calculateFavorabilityAboveThresholdPenalty } from "@shared/constants/formulas";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -14,8 +13,6 @@ import { toneText } from "@/lib/ui/tone";
 
 interface ActionsHeroProps {
   character: Character;
-  /** Hero art already resolved for the live era + the player's country. */
-  imageUrl: string;
   /** The live in-game year, e.g. "1953", set after the title. Omit to hide it. */
   eraLabel?: string | null;
   /** Stored campaign war chest in the character's home/local currency. */
@@ -53,53 +50,29 @@ function Meter({ value, fillClass }: { value: number; fillClass: string }) {
   );
 }
 
-export function ActionsHeroBanner({
-  imageUrl,
-  eraLabel,
-}: Pick<ActionsHeroProps, "imageUrl" | "eraLabel">) {
+export function ActionsHeroBanner({ eraLabel }: Pick<ActionsHeroProps, "eraLabel">) {
   return (
-    <div className="relative h-[175px] w-full sm:h-[220px]">
-      <HeroImage
-        key={imageUrl}
-        src={imageUrl}
-        alt="Political campaign"
-        fill
-        className="object-cover object-[center_55%]"
-        sizes="(width < 640px) calc(100vw - 2rem), (width < 1280px) calc(100vw - 3rem), 1232px"
-        priority
-        fetchPriority="high"
-        optimize
-      />
-      <div
-        className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/45 to-black/10"
-        aria-hidden
-      />
-      <div className="absolute inset-0 flex flex-col justify-end px-5 pb-5 sm:px-8 sm:pb-7">
-        <h1 className="text-display font-bold leading-tight tracking-tight text-white sm:text-display">
-          Campaign operations
-          {eraLabel && (
-            <span className="ml-3 font-normal tabular-nums text-white/70">{eraLabel}</span>
-          )}
-        </h1>
-        <p className="mt-1.5 max-w-2xl text-body text-white/85 sm:text-body-lg">
-          Spend actions and campaign money on influence, favorability, fundraising and polls.
-        </p>
-      </div>
+    <div className="border-b border-card-border px-5 py-5 sm:px-8 sm:py-6">
+      <h1 className="text-display font-semibold leading-tight tracking-tight text-foreground">
+        Campaign operations
+        {eraLabel && (
+          <span className="ml-2 text-body font-normal tabular-nums text-muted">{eraLabel}</span>
+        )}
+      </h1>
+      <p className="mt-1.5 max-w-2xl text-body text-muted sm:text-body-lg">
+        Spend actions and campaign money on influence, favorability, fundraising and polls.
+      </p>
     </div>
   );
 }
 
-export function ActionsHeroLoading({
-  hero,
-}: {
-  hero: Pick<ActionsHeroProps, "imageUrl" | "eraLabel"> | null;
-}) {
+export function ActionsHeroLoading({ hero }: { hero: Pick<ActionsHeroProps, "eraLabel"> | null }) {
   return (
     <header className={HERO_CARD} aria-busy="true">
       {hero ? (
-        <ActionsHeroBanner {...hero} />
+        <ActionsHeroBanner eraLabel={hero.eraLabel} />
       ) : (
-        <Skeleton className="h-[175px] sm:h-[220px] w-full rounded-none" />
+        <Skeleton className="h-24 w-full rounded-none" />
       )}
       <div className={HERO_STATS} aria-hidden>
         <div className={FIGURES}>
@@ -128,7 +101,6 @@ export function ActionsHeroLoading({
 
 export default function ActionsHero({
   character,
-  imageUrl,
   eraLabel,
   campaignFundsDisplay,
   campaignFundsCurrency,
@@ -174,7 +146,7 @@ export default function ActionsHero({
 
   return (
     <header className={HERO_CARD}>
-      <ActionsHeroBanner imageUrl={imageUrl} eraLabel={eraLabel} />
+      <ActionsHeroBanner eraLabel={eraLabel} />
 
       <div className={HERO_STATS}>
         <dl className={FIGURES}>

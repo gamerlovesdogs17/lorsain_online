@@ -29,7 +29,7 @@ export function ControlNav({ groups, onNavigate }: ControlNavProps) {
                 aria-current={active ? "page" : undefined}
                 className={`rounded-md border px-2.5 py-1.5 text-[0.84rem] font-medium transition-colors ${
                   active
-                    ? "border-[#c9a227]/50 bg-[#c9a227]/10 text-[#f0d992]"
+                    ? "border-[var(--lr-accent-border)] bg-[var(--lr-accent-soft)] text-[var(--lr-accent-ink)]"
                     : "border-transparent text-[var(--muted)] hover:border-[var(--card-border)] hover:bg-[var(--card-elevated)] hover:text-[var(--foreground)]"
                 }`}
               >

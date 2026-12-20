@@ -1,53 +1,33 @@
-# Stage 2: Lorsain identity, world and visual overhaul
+# Stage 2.2: Application reconstruction
 
-Scope: isolated development target `lorsain-2-dev-terena-stage2-20261220`, branch `rebase/ahd-integration`, base `91588412226517eaee7456ec9db75b38704c88ba`. No promotion, production deployment, force push or historical checkpoint change.
+Scope: continuation from verified remote revision `209188eb6e1c2be27a99a8b125118c739f3d0821` on branch `rebase/ahd-integration`. Isolated qualification target: `lorsain-2-dev-terena-processing-internal-alpha-20261220-s21`. No promotion, production deployment, force push or historical checkpoint change.
 
-## Delivered
+## Design correction
 
-- Active country is Terena only. The new shell, navigation and landing page serve domestic routes directly. Inactive country layouts redirect to `/dashboard`. Historical scenario and world UI code is removed from active routes.
-- Canonical archive geography is the national atlas. The atlas supports all 21 regions and 48 constituencies with regional selection, representation, party strength, population, economy and election overlays.
-- `Ŧ` is the central display symbol through `src/lib/currency/lorsainCurrency.ts`: `Ŧ25,000`, `Ŧ50B`, `Ŧ3.24T`. Internal `TRN` accounting codes, values and calibration are unchanged.
-- Local username/password registration and login replace the inherited social sign-in screen. Google, Discord and Apple buttons, commercial branding and consent telemetry are absent from the player UI. Password, session, authorization, age and administrator controls remain.
-- Legal and help routes are concise private-project notices at `/about`, `/privacy`, `/terms` and `/contact` (`admin@lorsain.online`).
-- Navy, steel and gold Lorsain design system in `src/app/lorsain.css` and `src/components/lorsain/`.
-- Redesigned screens: landing, login, register, character creation, national dashboard, national atlas, Assembly hemicycle, government, parties, constitution browser and amendment catalogue, Chronicle, economy, player dashboard, plus the Lorsain shell.
-- Obsolete routes redirect to active screens. Legacy `/help`, `/leaderboard`, `/war`, `/congress`, `/whitehouse`, `/national` and party links no longer send players to Earth country pages.
-- Inherited tutorial welcome prompt and first-touch acquisition cookie are removed from the active shell. The inherited tutorial mount remains available only through retained code, not the player journey.
-- Business-leader NPP seeds now use native `-5..5` policy positions (`0,0`) so fresh-world NPC direct interaction and commitments work without a database override.
-- Party detail pages, political directory, profile and NPP interaction screens keep native data and commands under the Lorsain shell; the NPP panel verifies paid interaction, relationship, offers and commitments.
+The navy, steel and gold direction is rejected and removed from the roadmap and authoritative design requirements. The active player application uses a contemporary editorial and institutional system defined in `src/app/lorsain.css` and shared primitives in `src/components/lorsain/`:
 
-## Audit classification
+- Warm off-white canvas `#F6F5F1`, white surfaces, charcoal text `#252624`, muted gray secondary text, neutral dividers `#D7D6D0` and restrained burgundy accent `#843D45`.
+- Canonical party colors for political information and semantic colors for genuine statuses.
+- Light interface by default; dark mode reuses the same semantic `--lr-*` tokens.
+- Geist Sans for application typography; serif only in Chronicle and editorial contexts. Blanket Fraunces headings, gradients, gold effects, glows, gratuitous shadows and oversized headings are removed from player screens.
 
-| Area | Class | Result |
-| --- | --- | --- |
-| Lorsain shell, design tokens, landing, auth, dashboard, atlas, Assembly, government, parties, constitution, Chronicle, economy, player | Retain / adapt | New Lorsain implementation connected to native data |
-| Canonical Terena provinces, constituencies and constitution assets | Retain | Used unchanged from archive/content |
-| Native turn, fiscal, party, Assembly, NPC interaction and commitment services | Retain | Native APIs and commands preserved |
-| Earth countries, world conflicts UI, historical landing, old navbar/sidebar | Remove | Deleted from active routes |
-| Google, Discord, Apple sign-in UI, cookie consent, PostHog/Umami mounts, static landing rewrite, acquisition cookie | Remove | Not mounted in the active player shell |
-| Patreon, Discord, commercial legal copy, external support links | Remove / adapt | Removed from player navigation and notices; upstream attribution retained |
-| AHD upstream engine attribution and licences | Retain | Preserved in repository and concise footer notice |
-| Old analytics, landing-eligibility and registration helper modules | Archive-only code | No active callers; listed in Knip baseline with justification because their unit tests remain |
-| Admin `/control` | Preserve | Functional for administrators; inherited staff tool names remain, including the Patreon tool tab |
+`docs/DESIGN.md` records this direction at the top while retaining the generated inherited token reference for shared infrastructure and staff tools.
 
-## Retained technical references
+## Reconstructed application
 
-Internal `TRN`, country code `TER`, upstream `A House Divided` attribution, upstream licence notices, historical docs/checkpoints and retained native modules still contain inherited names. They are not player-facing branding. Inactive analytics and legacy country modules may still name Earth countries for historical tests; active routes do not expose them.
+- **Shell and homepage.** `LorsainNavbar` offers Home, My character, Politics, Economy, Atlas and a distinct Chronicle destination, with persistent notifications, settings, account and sign out controls and a live fictional clock and paused/active state. The public homepage centers on the canonical Terena map and concise register/sign-in entry, shows the canonical opening GDP `Ŧ3.24T`, six membership parties plus one independent aggregate, and separates opening facts from live world statistics.
+- **Politics.** Politics groups Assembly, government, parties, elections and constitution. Assembly reads the authoritative `readTerenaAssembly` model, shows the reconciled 420-seat hemicycle with vacancies, pagination, search, filters, profiles, voting record, legislative business and leadership, and never falls back to opening seat allocations. Constitution uses `getTerenaConstitutionalReadModel` with operative and founding text, amendment history, native proposal and voting workflows and the 21 founding, 4 selectable and 54 unsupported classification. Atlas keeps the 2026 election and 2028 economy data as dated historical layers and adds live representation, elections and regional statistics with provenance. Economy, government and parties summary screens use native read models and link into retained native screens.
+- **Chronicle.** Newspaper layout with the fictional Terena edition date separate from real publication timestamps; player articles and wire events remain available.
+- **Currency.** `Ŧ` formatting through `src/lib/currency/lorsainCurrency.ts`: unavailable values show "No data", never `Ŧ0`. Campaign funds use the canonical campaign ledger (`currencyBalances.campaign`). The currency provider now resolves pre-forex worlds to their home currency symbol instead of the hidden anchor symbol on active screens such as Actions and profile finances.
+- **Player workspace and actions.** `/player` is a server-rendered character workspace with actions, personal and campaign resources, office and party, active commitments and deadlines, recent activity, upcoming contests and direct routes into native play. Actions removed inherited Earth photographs and home-state wording, show actual costs and effects, and keep native execution.
+- **Profiles, parties and NPC interaction.** Political profiles, directory, party headquarters, party tabs and NPP direct interaction use editorial tokens. Party headquarters covers leadership, membership, regions, finances, platform, caucuses and internal activity without inventing Stage 3 faction mechanics. NPP interaction keeps native paid meetings, commitments, review, accept, decline and offer controls.
+- **Navigation and authentication.** Auth loading states no longer flash signed-out controls for signed-in users or delay sign-in for anonymous users. `countryScopedUrl` and legacy country redirects default to `ter`; non-Terena country layouts redirect to `/dashboard`.
+- **Local startup.** Only `Start Lorsain.bat` and `Stop Lorsain.bat` remain. Start runs the current local source with dependency checks, local configuration validation, owned MongoDB selection, stale-process detection and browser opening, with no GitHub fetch/pull/commit/push and no automatic world reset. Stop shuts down owned processes and preserves data.
 
-## Verification on fresh target
+## Stage 3 and Stage 4 foundations
 
-- Registration and local login: browser form login succeeded and redirected to `/profile`.
-- Character creation: local form created Alina Voss in Arven, Civic Reform Party, with `25` actions and `Ŧ2,500,000` cash.
-- Desktop screens verified with screenshots: dashboard, atlas, Assembly, government, parties, constitution, Chronicle, economy, player dashboard and profile.
-- Mobile captures: 390x844 dashboard and navigation menu. The mobile dashboard layout was readable and the menu exposed domestic navigation.
-- NPC interaction: opened `/politicians/npp/1`, ran a paid private meeting (`+5` relationship, 3 actions), offered a meeting-follow-up commitment and saw it accepted. `/player` displayed the accepted commitment, and it remained after reload.
-- Reload persistence: player dashboard retained character and commitment state.
-- Administrator `/control`: opened 200 for an administrator on the isolated target.
+Party headquarters is organized so canonical factions, party-specific leadership, platforms and internal competition can be added without replacing the page. Assembly, government, Constitution, Atlas, Chronicle and the player workspace expose native read models and authorities that later legislative, executive, fiscal and civil-society systems can extend. No Stage 3 faction mechanics are simulated before their native rules exist.
 
-## Limits and remaining dependencies
+## Verification
 
-- Native time progression is refused for `2028-default` by `developmentProcessingRefusal`: the existing qualification gate blocks a full turn. One start/process attempt returned the refusal and the world stayed at turn 1. No gate was bypassed and no fake turn was written. This is an explicit outstanding dependency.
-- Full political profile redesign is partial: profile and political directory retain native inherited layouts under the Lorsain shell. The dedicated player dashboard and NPP interaction panel are redesigned.
-- Party detail and full directory routes still use inherited components under the active shell.
-- `gh` is unauthenticated, so issue #3 was not updated remotely. It remains open and partial.
-- The full broad unit suite was not run; targeted tests, five typecheck partitions, the `npm run verify:build` production build and 316/316 architecture contracts pass.
+Pending final verification record. See `HANDOFF.md` for the current state.

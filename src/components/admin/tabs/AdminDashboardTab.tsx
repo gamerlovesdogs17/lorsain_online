@@ -117,7 +117,7 @@ export function AdminDashboardTab({ counts, onNavigate }: AdminDashboardTabProps
               <Link
                 key={`${tab}-${sub}`}
                 href={quickLinkHref(tab, sub)}
-                className="lr-card lr-card-pad block !p-4 transition-colors hover:border-[#6f9bc9]"
+                className="lr-card lr-card-pad block !p-4 transition-colors hover:border-[var(--lr-accent-border)]"
               >
                 <div className="mb-1 flex items-center justify-between">
                   <span className="text-body font-semibold">{label}</span>

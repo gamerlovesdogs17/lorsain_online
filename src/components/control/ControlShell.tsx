@@ -66,7 +66,7 @@ export function ControlShell({
 
   return (
     <div className="lr-page min-h-screen">
-      <header className="sticky top-[60px] z-30 border-t-2 border-[#c9a227] border-b border-[var(--card-border)] bg-[#0b111c]/95 text-[#eef2f8] backdrop-blur-xl">
+      <header className="sticky top-[60px] z-30 border-b border-[var(--lr-divider)] bg-surface text-foreground">
         <div className="mx-auto flex min-h-[58px] max-w-[1440px] items-center gap-3 px-4 sm:px-6">
           <button
             type="button"
@@ -81,23 +81,25 @@ export function ControlShell({
             <p className="lr-eyebrow hidden sm:block">Lorsain administration</p>
             <Link
               href="/control"
-              className="lr-serif block truncate text-[1.08rem] font-semibold leading-tight text-[#f1e4bd] hover:text-white"
+              className="block truncate text-[1.08rem] font-semibold leading-tight text-foreground hover:text-[var(--lr-accent-ink)]"
             >
               Control room
             </Link>
           </div>
-          <span className="lr-pill lr-pill-gold shrink-0">{ROLE_LABEL[role]}</span>
-          <span className="hidden truncate text-xs text-[#aab7c9] md:inline">{username}</span>
+          <span className="lr-pill shrink-0">{ROLE_LABEL[role]}</span>
+          <span className="hidden truncate text-xs text-[var(--lr-muted)] md:inline">
+            {username}
+          </span>
           <div className="ml-auto flex items-center gap-2">
             {realRole === "admin" && (
-              <label className="hidden items-center gap-1.5 text-xs font-semibold text-[#aab7c9] sm:flex">
+              <label className="hidden items-center gap-1.5 text-xs font-semibold text-[var(--lr-muted)] sm:flex">
                 View as
                 <select
                   value={role}
                   onChange={(e) =>
                     switchView(e.target.value === "admin" ? null : (e.target.value as StaffRole))
                   }
-                  className="rounded-md border border-[#2d4158] bg-[#121f31] px-2 py-1.5 text-xs font-medium text-[#eef2f8] outline-none focus:border-[#6f9bc9]"
+                  className="rounded-md border border-[var(--lr-divider)] bg-surface px-2 py-1.5 text-xs font-medium text-foreground outline-none focus:border-[var(--lr-accent)]"
                 >
                   {STAFF_ROLES.map((r) => (
                     <option key={r} value={r}>
@@ -117,7 +119,7 @@ export function ControlShell({
       {previewing && (
         <div
           role="status"
-          className="flex flex-wrap items-center gap-3 border-b border-[#c9a227]/40 bg-[#c9a227]/10 px-4 py-2 text-sm text-[#eef2f8] sm:px-6"
+          className="flex flex-wrap items-center gap-3 border-b border-[var(--lr-accent-border)] bg-[var(--lr-accent-soft)] px-4 py-2 text-sm text-[var(--lr-accent-ink)] sm:px-6"
         >
           <span>
             Viewing as {VIEW_AS_LABEL[role]}. Your own {VIEW_AS_LABEL[realRole].toLowerCase()}{" "}

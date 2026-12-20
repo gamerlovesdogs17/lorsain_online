@@ -5,11 +5,11 @@ import PlayerEventCard from "./PlayerEventCard";
 import DebateCard from "./DebateCard";
 import CrisisActionCard from "./CrisisActionCard";
 
-export default function ActionEvents({ debateImage }: { debateImage: string }) {
+export default function ActionEvents() {
   return (
     <EventsPanel>
       <PlayerEventCard />
-      <DebateCard imageUrl={debateImage} />
+      <DebateCard />
       <CrisisActionCard />
     </EventsPanel>
   );

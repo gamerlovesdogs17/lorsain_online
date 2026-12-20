@@ -23,7 +23,7 @@ export function NationalPartyCommitteeRoster({
         {title}
       </h2>
       {showSeatNumbers && (
-        <p className="mt-1 max-w-2xl text-body text-[#aab7c9]">
+        <p className="mt-1 max-w-2xl text-body text-[var(--lr-muted)]">
           {`The ${title} consists of up to 6 elected members who help guide party policy and strategy.`}
         </p>
       )}
@@ -31,7 +31,7 @@ export function NationalPartyCommitteeRoster({
       committeeResult !== "unavailable" &&
       committeeResult.committeeMembers.length === 0 ? (
         // Six identical "Vacant" boxes told a reader nothing; say it once.
-        <p className="mt-4 text-body-sm text-[#aab7c9]">
+        <p className="mt-4 text-body-sm text-[var(--lr-muted)]">
           {`All ${committeeResult.committeeSize} seats are vacant. Committee elections fill them.`}
         </p>
       ) : committeeResult && committeeResult !== "unavailable" ? (
@@ -46,7 +46,7 @@ export function NationalPartyCommitteeRoster({
             return (
               <li
                 key={member?.id ?? `empty-${idx}`}
-                className="min-w-0 rounded-lg border border-[#24364c] bg-[#0f1a2a] p-3"
+                className="min-w-0 rounded-lg border border-[var(--lr-divider)] bg-[var(--lr-surface-subtle)] p-3"
               >
                 <OfficeholderPortrait
                   role={member ? getCommitteeMemberTitle(member.id, committeeTitles) : undefined}

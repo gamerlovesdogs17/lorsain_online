@@ -80,7 +80,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     setChosenTheme(null);
   }
 
-  const storedTheme = isTheme(stored) ? stored : "default";
+  const storedTheme = isTheme(stored) ? stored : "light";
   const theme = chosenTheme ?? (useStoredThemeOnly ? storedTheme : (accountTheme ?? storedTheme));
   const initialized = stored !== undefined && (useStoredThemeOnly || accountTheme !== undefined);
 
@@ -94,7 +94,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   }, [accountTheme]);
 
   useEffect(() => {
-    if (initialized) applyTheme(excludedPath ? "default" : theme);
+    if (initialized) applyTheme(excludedPath ? "light" : theme);
   }, [excludedPath, theme, initialized]);
 
   const setTheme = useCallback((next: Theme) => {
@@ -126,7 +126,7 @@ export function useTheme() {
   const ctx = useContext(ThemeContext);
   if (!ctx) {
     return {
-      theme: "default" as Theme,
+      theme: "light" as Theme,
       setTheme: () => {},
     };
   }

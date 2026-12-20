@@ -9,9 +9,9 @@ import {
 
 describe("countryScopedUrl", () => {
   it("defaults to the United States when no country is given", () => {
-    expect(countryScopedUrl("politicians")).toBe("/country/us/politicians");
-    expect(countryScopedUrl("politicians", {})).toBe("/country/us/politicians");
-    expect(countryScopedUrl("politicians", { country: "" })).toBe("/country/us/politicians");
+    expect(countryScopedUrl("politicians")).toBe("/country/ter/politicians");
+    expect(countryScopedUrl("politicians", {})).toBe("/country/ter/politicians");
+    expect(countryScopedUrl("politicians", { country: "" })).toBe("/country/ter/politicians");
   });
 
   it("lower-cases the requested country and keeps the destination path", () => {
@@ -33,14 +33,14 @@ describe("legacyCountryRootRedirects", () => {
     for (const path of LEGACY_COUNTRY_ROOTS) expect(existsSync(pageFor(path))).toBe(true);
   });
 
-  it("checks the country query before falling back to the US", () => {
+  it("checks the country query before falling back to Terena", () => {
     const rules = legacyCountryRootRedirects().filter((rule) => rule.source === "/politicians");
     expect(rules).toEqual([
       expect.objectContaining({
         has: [expect.objectContaining({ type: "query", key: "country" })],
         destination: "/country/:country/politicians",
       }),
-      expect.objectContaining({ destination: "/country/us/politicians" }),
+      expect.objectContaining({ destination: "/country/ter/politicians" }),
     ]);
     expect(rules[1]).not.toHaveProperty("has");
     expect(rules.every((rule) => rule.permanent)).toBe(true);

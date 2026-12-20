@@ -12,11 +12,9 @@ export default function AboutPage() {
   return (
     <div className="lr-page">
       <div className="lr-container max-w-4xl py-8 md:py-12">
-        <header className="lr-banner lr-banner-pad">
-          <p className="lr-eyebrow">About the project</p>
-          <h1 className="mt-2 font-[family-name:var(--font-fraunces)] text-[2.3rem] font-semibold leading-tight text-[#f4f7fb] md:text-[3rem]">
-            The Republic of Terena awaits
-          </h1>
+        <header className="lr-header">
+          <p className="lr-kicker">About the project</p>
+          <h1 className="lr-title mt-1">The Republic of Terena awaits</h1>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#c5d0e0]">
             Lorsain is an independent, private-project political simulation. Its world, geography,
             institutions and currency are fictional. It is not affiliated with any real government,
@@ -26,7 +24,7 @@ export default function AboutPage() {
 
         <div className="mt-5 grid gap-5 md:grid-cols-2">
           <section className="lr-card lr-card-pad">
-            <p className="lr-eyebrow">The simulation</p>
+            <p className="lr-kicker">The simulation</p>
             <h2 className="lr-section-title mt-1 !text-[1.35rem]">A living republic</h2>
             <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">
               Terena is the only active country in Lorsain. It has 21 provinces and 48 Assembly
@@ -35,15 +33,15 @@ export default function AboutPage() {
               negotiate with non-player politicians.
             </p>
             <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">
-              The National Assembly has 420 seats elected by single transferable vote. The
-              President is head of state and head of government under a dual-mandate constitution.
-              The economy, public finances and public administration run continuously, online or
+              The National Assembly has 420 seats elected by single transferable vote. The President
+              is head of state and head of government under a dual-mandate constitution. The
+              economy, public finances and public administration run continuously, online or
               offline.
             </p>
           </section>
 
           <section className="lr-card lr-card-pad">
-            <p className="lr-eyebrow">What to do first</p>
+            <p className="lr-kicker">What to do first</p>
             <h2 className="lr-section-title mt-1 !text-[1.35rem]">Your first steps</h2>
             <ol className="mt-3 list-inside list-decimal space-y-2 text-sm leading-relaxed text-[var(--muted)]">
               <li>Create a local account with an email address and password.</li>
@@ -53,19 +51,28 @@ export default function AboutPage() {
               <li>Explore the Assembly, the Constitution and the national atlas.</li>
             </ol>
             <div className="mt-4 flex flex-wrap gap-2">
-              <Link href="/register" className="lr-btn lr-btn-primary lr-btn-sm">Create an account</Link>
-              <Link href="/login" className="lr-btn lr-btn-sm">Sign in</Link>
-              <Link href="/constitution" className="lr-btn lr-btn-sm">Read the Constitution</Link>
+              <Link href="/register" className="lr-btn lr-btn-primary lr-btn-sm">
+                Create an account
+              </Link>
+              <Link href="/login" className="lr-btn lr-btn-sm">
+                Sign in
+              </Link>
+              <Link href="/constitution" className="lr-btn lr-btn-sm">
+                Read the Constitution
+              </Link>
             </div>
           </section>
 
           <section className="lr-card lr-card-pad">
-            <p className="lr-eyebrow">How it is run</p>
+            <p className="lr-kicker">How it is run</p>
             <h2 className="lr-section-title mt-1 !text-[1.35rem]">A private project</h2>
             <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">
               Lorsain is maintained by a small volunteer team as a private, non-commercial project.
               There are no subscriptions, donations, advertising networks or external sign-in
-              providers. See the <Link href="/privacy" className="lr-link">privacy notice</Link>{" "}
+              providers. See the{" "}
+              <Link href="/privacy" className="lr-link">
+                privacy notice
+              </Link>{" "}
               for what data is kept and how it is used.
             </p>
             <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">
@@ -75,16 +82,22 @@ export default function AboutPage() {
           </section>
 
           <section className="lr-card lr-card-pad">
-            <p className="lr-eyebrow">Support</p>
+            <p className="lr-kicker">Support</p>
             <h2 className="lr-section-title mt-1 !text-[1.35rem]">Help and contact</h2>
             <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">
               For account, privacy or bug enquiries, use the{" "}
-              <Link href="/contact" className="lr-link">contact page</Link>. Account and privacy
-              requests are prioritised. There is no public Discord or chat service attached to this
-              project.
+              <Link href="/contact" className="lr-link">
+                contact page
+              </Link>
+              . Account and privacy requests are prioritised. There is no public Discord or chat
+              service attached to this project.
             </p>
             <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">
-              The terms of use are set out in the <Link href="/terms" className="lr-link">terms of use</Link>.
+              The terms of use are set out in the{" "}
+              <Link href="/terms" className="lr-link">
+                terms of use
+              </Link>
+              .
             </p>
           </section>
         </div>

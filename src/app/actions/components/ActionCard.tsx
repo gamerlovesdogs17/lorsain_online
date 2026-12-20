@@ -2,23 +2,16 @@
 
 import { memo, useState } from "react";
 import dynamic from "next/dynamic";
-import Image from "next/image";
 import Link from "next/link";
 import { campaignAnchorToLocal } from "@/lib/campaigns/rules/currency";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { formatCurrencyFaceAmount } from "@/lib/currency/formatCurrencyFaceAmount";
-import { bypassNextImageOptimization } from "@/lib/images/bypassImageOptimization";
 import {
   calculateConvertCashInfamy,
   convertCashConversion,
   isFundraiseEligible,
 } from "@/lib/actions";
-import {
-  CARD_PHOTO_SCRIM,
-  CATEGORY_LABELS,
-  FUND_LINE_TERMS,
-  fundLineKind,
-} from "../actionsConstants";
+import { CATEGORY_LABELS, FUND_LINE_TERMS, fundLineKind } from "../actionsConstants";
 import { pillClass } from "@/components/ui/selectedState";
 
 const FLIPFLOP_AXIS_LABELS = { economic: "Economic", social: "Social" } as const;
@@ -36,34 +29,23 @@ const CARD_BODY = "flex flex-col flex-1 p-4 gap-4";
 
 function ActionCardHeading({
   card,
-  imageUrl,
   blocked,
 }: {
   card: ActionCardProps["card"];
-  imageUrl: string | null;
   blocked?: boolean;
 }) {
   return (
-    <div className="relative h-36 overflow-hidden bg-card-elevated">
-      {imageUrl && (
-        <Image
-          src={imageUrl}
-          alt={card.imageAlt}
-          fill
-          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-          loading="lazy"
-          fetchPriority="low"
-          unoptimized={bypassNextImageOptimization(imageUrl)}
-          className={`object-cover transition-[filter] ${blocked ? "grayscale" : ""}`}
-        />
-      )}
-      <div className={`absolute inset-0 bg-gradient-to-t ${CARD_PHOTO_SCRIM}`} />
-      <div className="absolute inset-0 flex flex-col justify-end p-4">
-        <h3 className="text-body-lg font-semibold leading-tight text-white">{card.label}</h3>
-        <p className="mt-0.5 text-body-sm text-white/85">
-          {CATEGORY_LABELS[card.category]} · {card.tagline}
-        </p>
-      </div>
+    <div className="border-b border-card-border px-4 py-3">
+      <h3
+        className={`text-body-lg font-semibold leading-tight ${
+          blocked ? "text-muted" : "text-foreground"
+        }`}
+      >
+        {card.label}
+      </h3>
+      <p className="mt-0.5 text-body-sm text-muted">
+        {CATEGORY_LABELS[card.category]} · {card.tagline}
+      </p>
     </div>
   );
 }
@@ -116,7 +98,7 @@ const ActionCard = memo(function ActionCard(props: ActionCardProps | LoadingActi
   if ("loading" in props) {
     return (
       <div data-coach={`action-${props.card.type}`} className={CARD_FRAME}>
-        <ActionCardHeading card={props.card} imageUrl={props.imageUrl} />
+        <ActionCardHeading card={props.card} />
         <div className={CARD_BODY}>
           <p className="flex-1 text-body leading-relaxed text-muted">{props.card.flavor}</p>
           <LoadingDetails card={props.card} />
@@ -126,7 +108,6 @@ const ActionCard = memo(function ActionCard(props: ActionCardProps | LoadingActi
   }
   const {
     card,
-    imageUrl,
     character,
     homeState,
     executing,
@@ -208,7 +189,9 @@ const ActionCard = memo(function ActionCard(props: ActionCardProps | LoadingActi
     effectiveFundLabel = `+${formatCurrencyFaceAmount(fundraiseYield, campaignCurrency)}`;
   else if (isConvertCash) {
     effectiveFundLabel =
-      displayPersonalWealth > 0 ? `${formatAmount(personalAnchor)} to convert` : "No cash";
+      displayPersonalWealth > 0
+        ? `${campaignCurrency === "TRN" ? formatCurrencyFaceAmount(displayPersonalWealth, campaignCurrency) : formatAmount(personalAnchor)} to convert`
+        : "No cash";
   } else if (quotedFundCost !== undefined) {
     effectiveFundLabel =
       quotedFundCost === null
@@ -238,7 +221,7 @@ const ActionCard = memo(function ActionCard(props: ActionCardProps | LoadingActi
 
   return (
     <div data-coach={`action-${card.type}`} className={CARD_FRAME}>
-      <ActionCardHeading card={card} imageUrl={imageUrl} blocked={blocked} />
+      <ActionCardHeading card={card} blocked={blocked} />
       <div className={CARD_BODY}>
         <p className="flex-1 text-body leading-relaxed text-muted">{card.flavor}</p>
 
@@ -308,7 +291,7 @@ const ActionCard = memo(function ActionCard(props: ActionCardProps | LoadingActi
             </svg>
             <span>
               {gdpCostsBlocked &&
-                "Could not load your home state for cost estimates. Refresh the page or try again shortly."}
+                "Could not load your home province for cost estimates. Refresh the page or try again shortly."}
               {!gdpCostsBlocked && isMaxed && "Influence maxed at 100%."}
               {!gdpCostsBlocked && !isMaxed && noDonor && "Requires donor network."}
               {!gdpCostsBlocked && !isMaxed && !noDonor && noCash && "No personal cash on hand."}

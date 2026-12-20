@@ -576,7 +576,7 @@ export function TreasuryPanel({
         <div className="lr-card lr-card-rule overflow-hidden">
           {msg && (
             <div
-              className={`border-b border-[#24364c] px-6 py-3 text-body ${getMessageStyle(msg)}`}
+              className={`border-b border-[var(--lr-divider)] px-6 py-3 text-body ${getMessageStyle(msg)}`}
             >
               {msg}
             </div>
@@ -598,7 +598,7 @@ export function TreasuryPanel({
               </svg>
               <div className="lr-label">Donate to national party</div>
             </div>
-            <p className="mb-3 text-body-sm text-[#aab7c9]">
+            <p className="mb-3 text-body-sm text-[var(--lr-muted)]">
               Contribute your campaign funds to the national party treasury. Funds support voter
               turnout, regional transfers, and other party operations.
             </p>
@@ -618,7 +618,7 @@ export function TreasuryPanel({
                 {donateForm.donating ? "Donating…" : "Donate"}
               </button>
             </div>
-            <div className="mt-1 text-body-sm text-[#aab7c9]">
+            <div className="mt-1 text-body-sm text-[var(--lr-muted)]">
               Your campaign funds: {fmt(user?.character?.funds ?? 0, party.countryId)} · Min.{" "}
               {fmt(1000, party.countryId)}
             </div>
@@ -695,7 +695,7 @@ export function TreasuryPanel({
       )}
 
       {canViewTreasuryInsights && !insights && insightsFailed && (
-        <div className="lr-card lr-card-pad flex items-center justify-between gap-3 text-body text-[#aab7c9]">
+        <div className="lr-card lr-card-pad flex items-center justify-between gap-3 text-body text-[var(--lr-muted)]">
           <span>Treasury insights could not be loaded.</span>
           <button
             type="button"
@@ -711,7 +711,7 @@ export function TreasuryPanel({
       )}
 
       {canViewTreasuryInsights && !insights && !insightsFailed && (
-        <div className="lr-card lr-card-pad text-body text-[#aab7c9]">
+        <div className="lr-card lr-card-pad text-body text-[var(--lr-muted)]">
           Loading treasury insights...
         </div>
       )}

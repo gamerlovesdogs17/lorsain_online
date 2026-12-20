@@ -7,10 +7,13 @@ import type { NationalPosition } from "../../../../../../lib/parties/dto/partyVi
 
 import { formatPartyCountryMoney } from "@/lib/utils/formatters";
 import { formatLorsain } from "@/lib/currency/lorsainCurrency";
+import { isActiveLorsainCountry } from "@/lib/countries/ter/activeCountry";
 
 /** Use the native Lorsain mark for Terena; keep other country currencies unchanged. */
 export function fmt(amount: number, countryId: string): string {
-  return countryId === "TER" ? formatLorsain(amount) : formatPartyCountryMoney(amount, countryId);
+  return isActiveLorsainCountry(countryId)
+    ? formatLorsain(amount)
+    : formatPartyCountryMoney(amount, countryId);
 }
 
 export const US_STATES: [string, string][] = US_STATE_ID_NAME_PAIRS;

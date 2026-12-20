@@ -6,8 +6,6 @@
 export const PUBLIC_MUTATION_ROUTES: Record<string, string> = {
   "src/app/api/analytics/intake/route.ts POST":
     "Anonymous signup funnel event; rate limited per IP, bot user agents dropped.",
-  "src/app/api/auth/apple/callback/route.ts POST":
-    "Apple form-post callback; only redirects to the GET callback, no state read or written.",
   "src/app/api/auth/confirm-email/route.ts POST":
     "Possession of the single-use email change token is the credential.",
   "src/app/api/auth/forgot-password/route.ts POST":
@@ -15,10 +13,6 @@ export const PUBLIC_MUTATION_ROUTES: Record<string, string> = {
   "src/app/api/auth/login/route.ts POST": "Pre-login credential check; durable rate limit.",
   "src/app/api/auth/logout/route.ts POST":
     "Revokes only the presented session; an anonymous call just clears cookies.",
-  "src/app/api/auth/migration/source-proof/load/route.ts POST":
-    "Machine call authorised by a constant-time shared secret check in the route.",
-  "src/app/api/auth/migration/start/route.ts POST":
-    "Pre-login account migration proven by password; disabled by default, rate limited.",
   "src/app/api/auth/register/route.ts POST": "Pre-login account creation; durable rate limit.",
   "src/app/api/auth/reset-password/route.ts POST":
     "Possession of the single-use password reset token is the credential.",

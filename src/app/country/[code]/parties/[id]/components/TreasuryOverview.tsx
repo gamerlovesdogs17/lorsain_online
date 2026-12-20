@@ -50,7 +50,7 @@ export function TreasuryOverview({
   return (
     <div className="lr-card overflow-hidden">
       {/* Cash on Hand — hero section */}
-      <div className="lr-card-rule border-b border-[#24364c] bg-[#0f1a2a]/60 px-6 py-6">
+      <div className="lr-card-rule border-b border-[var(--lr-divider)] bg-[var(--lr-surface-subtle)] px-6 py-6">
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-6">
           <div className="space-y-2">
             <div className="flex items-center gap-2">
@@ -76,7 +76,7 @@ export function TreasuryOverview({
               <div className="lr-stat-value text-[2rem] tracking-tight sm:text-[2.4rem]">
                 {fmt(party.treasury, party.countryId)}
               </div>
-              <p className="mt-2 max-w-md text-body-sm leading-relaxed text-[#aab7c9]">
+              <p className="mt-2 max-w-md text-body-sm leading-relaxed text-[var(--lr-muted)]">
                 {party.treasury > 100000
                   ? "A formidable treasury. The party can fund operations across every region."
                   : party.treasury > 30000

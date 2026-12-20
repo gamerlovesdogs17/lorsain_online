@@ -205,7 +205,7 @@ export default function RegisterPageClient({
 
   return (
     <div className="lr-page">
-      <header className="border-b border-[#24364c] bg-[#0b111c]/95">
+      <header className="border-b border-[var(--lr-divider)] bg-surface">
         <div className="mx-auto flex h-16 max-w-[1100px] items-center justify-between gap-4 px-5 sm:px-8">
           <Link href="/" className="flex items-center gap-2.5">
             <Image
@@ -216,23 +216,22 @@ export default function RegisterPageClient({
               className="rounded-lg"
               priority
             />
-            <span className="font-[family-name:var(--font-fraunces)] text-xl font-semibold tracking-wide text-[#f1e4bd]">
+            <span className="text-xl font-semibold tracking-tight text-[var(--lr-ink)]">
               Lorsain
             </span>
           </Link>
-          <Link href="/login" className="text-sm text-[#aab7c9] hover:text-white">
-            Already have an account? <span className="font-semibold text-[#f1e4bd]">Sign in</span>
+          <Link href="/login" className="text-sm text-[var(--lr-muted)] hover:text-[var(--lr-ink)]">
+            Already have an account?{" "}
+            <span className="font-semibold text-[var(--lr-accent-ink)]">Sign in</span>
           </Link>
         </div>
       </header>
 
-      <section className="border-b border-[#24364c] bg-[#0f1c2e]">
+      <section className="border-b border-[var(--lr-divider)] bg-[var(--lr-surface-subtle)]">
         <div className="mx-auto max-w-[1100px] px-5 py-10 sm:px-8 sm:py-14">
-          <p className="lr-eyebrow">Registration</p>
-          <h1 className="mt-2 max-w-3xl font-[family-name:var(--font-fraunces)] text-[2.35rem] font-semibold leading-[1.08] text-[#f4f7fb] sm:text-[3rem]">
-            Take your place in the Republic of Terena.
-          </h1>
-          <p className="mt-4 max-w-2xl text-[0.98rem] leading-relaxed text-[#c5d0e0]">
+          <p className="lr-kicker">Registration</p>
+          <h1 className="lr-title mt-1 max-w-3xl">Take your place in the Republic of Terena.</h1>
+          <p className="mt-4 max-w-2xl text-[0.98rem] leading-relaxed text-[var(--lr-muted)]">
             Create a local account, then a short conversation will set up your politician, home
             region and party. You can explore the Atlas and Chronicle before you register.
           </p>
@@ -299,8 +298,8 @@ export default function RegisterPageClient({
           />
 
           {/* Submit area */}
-          <div className="relative overflow-hidden rounded-xl border border-card-border bg-card p-5 shadow-panel sm:p-7">
-            <div className="mb-6 space-y-3 rounded-lg border border-card-border bg-card-muted p-4">
+          <div className="relative overflow-hidden rounded-[var(--lr-radius)] border border-[var(--lr-divider)] bg-[var(--lr-surface)] p-5 sm:p-7">
+            <div className="mb-6 space-y-3 rounded-lg border border-[var(--lr-divider)] bg-[var(--lr-surface-subtle)] p-4">
               <label className="flex cursor-pointer items-start gap-3">
                 <input
                   type="checkbox"
@@ -308,12 +307,16 @@ export default function RegisterPageClient({
                   onChange={(e) =>
                     setFormData((prev) => ({ ...prev, termsAccepted: e.target.checked }))
                   }
-                  className="mt-0.5 h-4 w-4 shrink-0 rounded border-card-border accent-primary"
+                  className="mt-0.5 h-4 w-4 shrink-0 rounded border-[var(--lr-divider)] accent-[var(--lr-accent)]"
                 />
-                <span className="text-body-sm leading-relaxed text-muted">
+                <span className="text-body-sm leading-relaxed text-[var(--lr-muted)]">
                   {t.rich("termsCheckbox", {
                     terms: (chunks) => (
-                      <Link href="/terms" target="_blank" className="text-primary hover:underline">
+                      <Link
+                        href="/terms"
+                        target="_blank"
+                        className="text-[var(--lr-accent-ink)] hover:underline"
+                      >
                         {chunks}
                       </Link>
                     ),
@@ -321,7 +324,7 @@ export default function RegisterPageClient({
                       <Link
                         href="/privacy"
                         target="_blank"
-                        className="text-primary hover:underline"
+                        className="text-[var(--lr-accent-ink)] hover:underline"
                       >
                         {chunks}
                       </Link>
@@ -336,9 +339,11 @@ export default function RegisterPageClient({
                   onChange={(e) =>
                     setFormData((prev) => ({ ...prev, ageConfirmed: e.target.checked }))
                   }
-                  className="mt-0.5 h-4 w-4 shrink-0 rounded border-card-border accent-primary"
+                  className="mt-0.5 h-4 w-4 shrink-0 rounded border-[var(--lr-divider)] accent-[var(--lr-accent)]"
                 />
-                <span className="text-body-sm leading-relaxed text-muted">{t("ageCheckbox")}</span>
+                <span className="text-body-sm leading-relaxed text-[var(--lr-muted)]">
+                  {t("ageCheckbox")}
+                </span>
               </label>
             </div>
             {TURNSTILE_ENABLED && (
@@ -366,17 +371,17 @@ export default function RegisterPageClient({
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-[#24364c] bg-[#0d1726]">
-        <div className="mx-auto flex max-w-[1100px] flex-col gap-3 px-5 py-5 text-xs text-[#8d9cb0] sm:flex-row sm:items-center sm:justify-between sm:px-8">
+      <footer className="border-t border-[var(--lr-divider)] bg-surface">
+        <div className="mx-auto flex max-w-[1100px] flex-col gap-3 px-5 py-5 text-xs text-[var(--lr-muted)] sm:flex-row sm:items-center sm:justify-between sm:px-8">
           <p>Lorsain is a private, non-commercial political simulation.</p>
           <div className="flex gap-4">
-            <Link href="/about" className="hover:text-white">
+            <Link href="/about" className="hover:text-[var(--lr-ink)]">
               About
             </Link>
-            <Link href="/privacy" className="hover:text-white">
+            <Link href="/privacy" className="hover:text-[var(--lr-ink)]">
               Privacy
             </Link>
-            <Link href="/terms" className="hover:text-white">
+            <Link href="/terms" className="hover:text-[var(--lr-ink)]">
               Terms
             </Link>
           </div>

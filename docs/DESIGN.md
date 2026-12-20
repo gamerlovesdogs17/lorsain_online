@@ -1,31 +1,53 @@
-# A House Divided — Design System
+# Lorsain design system
 
-The agent-portable design-system reference. Read this before any UI work
-instead of re-deriving conventions from `src/app/globals.css` or the
-component tree. Token and component sections are generated — run
+The active Lorsain player application uses a contemporary editorial and
+institutional identity. The design SSOT for player screens is
+`src/app/lorsain.css` with reusable primitives used by
+`src/components/lorsain/`. The older AHD token and component reference at the
+bottom is generated from `src/app/globals.css` and `src/components/ui/` and is
+retained for shared native infrastructure and staff tools; it is not the
+design direction for new or reconstructed player screens. Run
 `npm run design:build` after changing `src/app/globals.css` or
-`src/components/ui/` (lint-staged also does this on commit).
+`src/components/ui/`.
 
-Token SSOT: `src/app/globals.css`. Component SSOT: `src/components/ui/`.
+## Active design direction
 
-## Hard rules
+- Warm off-white canvas `#F6F5F1`, white functional surfaces `#FFFFFF`,
+  charcoal primary text `#252624`, muted gray secondary text, neutral dividers
+  `#D7D6D0`, and a restrained burgundy accent `#843D45`.
+- Canonical party colors carry political information. Semantic colors carry
+  genuine statuses, not decoration.
+- Light interface by default. Dark mode reuses the same semantic `--lr-*`
+  tokens under `[data-theme="default"]` and `[data-theme="oled"]`.
+- Geist Sans for ordinary application typography. Serif type is reserved for
+  the Chronicle and editorial contexts; do not apply a display serif to all
+  headings.
+- No decorative gradients, gold effects, background glows, gratuitous
+  shadows, excessive rounding, generic card grids, unnecessary badges,
+  oversized headings, or decorative uppercase labels.
+- Use plain, direct writing. Cover loading, empty, unavailable and error
+  states distinctly; unavailable data is never rendered as zero.
+- Reuse `lr-page`, `lr-container`, `lr-card`, `lr-btn`, `lr-pill`, `lr-table`,
+  `lr-field`, `lr-section-title`, `lr-eyebrow`, `lr-split` and the other
+  `lr-*` primitives before creating page-specific styles.
 
-1. **Semantic tokens only.** Never hardcode colors, shadows, or font sizes —
-   every visual value must come from a token below so all 12 themes keep
-   working. If a raw value is genuinely required (charts, maps, canvas,
-   third-party), isolate it and comment why.
-2. **No new font families.** Geist (`font-sans`, the page default) sets every
-   heading and all body text. Geist Mono (`font-mono`) is for figures only.
-   `font-serif` and `font-display` are aliases of the sans kept so existing
-   markup renders in Geist; do not add new uses.
-3. **Reuse before creating.** Check the component inventory below and nearby
-   pages before writing a new component.
+## Hard rules for player screens
+
+1. **Editorial tokens only.** Use `--lr-*` tokens and their Tailwind arbitrary
+   values. Do not reintroduce the rejected navy/steel/gold palette or raw
+   colours on player surfaces. Raw values are acceptable only in chart and map
+   rendering where data encoding requires it.
+2. **Geist Sans by default.** Serif (`--lr-font-serif`) is limited to
+   Chronicle and editorial contexts; Geist Mono is for figures only.
+3. **Reuse honest primitives.** Prefer semantic page structure, tables,
+   forms and lists over generic card grids. Do not hide simple layouts behind
+   unnecessary abstractions.
 4. **Density by surface.** Game overview pages can be visual; admin and
    operational pages stay dense and scannable.
-5. **Every interactive surface handles loading, empty, disabled, and error
-   states.**
+5. **Every interactive surface handles loading, empty, unavailable, disabled,
+   and error states.**
 
-## Token reference
+## Inherited token reference
 
 Hierarchy: **brand tier** (the 12 themes, each a full palette) → **semantic
 tier** (`--color-*` etc., what components consume) → **component tier**

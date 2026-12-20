@@ -241,6 +241,7 @@ export function useActionsController({
       const data = await res.json();
       if (res.ok) {
         applyCharacter(data.character);
+        window.dispatchEvent(new Event("lorsain:nav-refresh"));
         // The server already formats result messages in the player's local home
         // currency (see makeFundsFormatter), so surface them as-is.
         report(type, data.message, true);
@@ -309,6 +310,7 @@ export function useActionsController({
       const data = await res.json();
       if (res.ok) {
         applyCharacter(data.character);
+        window.dispatchEvent(new Event("lorsain:nav-refresh"));
         report("convertCash", data.message, true);
       } else {
         report("convertCash", apiErrorText(data, "Conversion failed."), false);

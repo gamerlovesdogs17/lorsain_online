@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getAuthUser } from "@/lib/auth";
@@ -7,8 +6,19 @@ import { publicPageMetadata } from "@/lib/siteMetadata";
 import { isSingleplayer } from "@/lib/singleplayer";
 import { getDb } from "@/lib/mongodb";
 import { singleplayerStatus } from "@/lib/singleplayerServer";
-import { formatLorsainCompact } from "@/lib/currency/lorsainCurrency";
+import {
+  formatLorsainCompact,
+  formatLorsainMillions,
+  formatLorsainNumber,
+} from "@/lib/currency/lorsainCurrency";
+import { gameStateCollection } from "@/lib/db/repositories/gameState";
+import { buildCountryEconomyOutlook } from "@/lib/economy/queries/countryEconomyOutlook";
+import { TER_ATLAS } from "@/lib/countries/ter/atlas";
+import { fictionalMonthYear } from "@/lib/time/lorsainCalendar";
+import { HomeAtlas } from "@/components/lorsain/HomeAtlas";
+import { LorsainFooter } from "@/components/lorsain/LorsainFooter";
 import geography from "@/lib/countries/ter/data/terena_geography.json";
+import partySeed from "@/lib/countries/ter/data/terena_parties.json";
 
 export const dynamic = "force-dynamic";
 
@@ -16,33 +26,22 @@ export async function generateMetadata(): Promise<Metadata> {
   return publicPageMetadata({
     title: "Lorsain | Political simulation in the Republic of Terena",
     description:
-      "A persistent fictional political simulation. Contest the 420-seat National Assembly, lead a party, and govern the Republic of Terena.",
+      "A persistent fictional political simulation. Contest the 420-seat National Assembly, organise in parties, and govern the Republic of Terena.",
     pathname: "/",
   });
 }
 
-const OFFICES = [
-  {
-    office: "The Presidency",
-    detail: "Head of state and chief executive, elected nationally for a five-year term.",
-    href: "/government",
-  },
-  {
-    office: "National Assembly",
-    detail: "420 members elected by single transferable vote across 48 constituencies.",
-    href: "/assembly",
-  },
-  {
-    office: "The Parties",
-    detail: "Seven founding parties, regional organizations, and room for new movements.",
-    href: "/parties",
-  },
-  {
-    office: "The Constitution",
-    detail: "A navigable supreme law with founding arrangements and operative alternatives.",
-    href: "/constitution",
-  },
-];
+/** Canonical opening GDP, 2028 scenario. */
+const OPENING_GDP = 3_240_000_000_000;
+
+type PartySeed = { id?: string; organization_type?: string };
+
+function membershipPartyCount(): number {
+  const list: PartySeed[] = Array.isArray(partySeed)
+    ? (partySeed as PartySeed[])
+    : ((partySeed as { parties?: PartySeed[] }).parties ?? []);
+  return list.filter((party) => party.organization_type === "membership_party").length;
+}
 
 export default async function LandingPage() {
   if (isSingleplayer()) {
@@ -56,178 +55,173 @@ export default async function LandingPage() {
   const user = await getAuthUser();
   if (user) redirect("/dashboard");
 
+  const db = await getDb();
+  const [world, outlook] = await Promise.all([
+    gameStateCollection(db)
+      .findOne(
+        { _id: "current" },
+        {
+          projection: {
+            currentTurn: 1,
+            currentYear: 1,
+            isActive: 1,
+            startingYear: 1,
+            preIterationTurns: 1,
+            preIteration: 1,
+          },
+        }
+      )
+      .catch(() => null),
+    buildCountryEconomyOutlook(db, "TER").catch(() => null),
+  ]);
+
+  const calendar = world ? fictionalMonthYear(world) : null;
+  const liveGdpMillions = outlook?.pulse?.gdpMillions;
+  const governmentCount = membershipPartyCount();
+  const independentCount = 1;
+  const openingGdpLabel = formatLorsainCompact(OPENING_GDP);
+
   return (
     <div className="lr-page">
-      <section className="relative overflow-hidden border-b border-[#24364c]">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-70"
-          style={{
-            background:
-              "radial-gradient(760px 420px at 82% 12%, rgba(201,162,39,0.16), transparent 65%), radial-gradient(700px 460px at 12% 8%, rgba(61,111,168,0.22), transparent 65%)",
-          }}
-        />
-        <div className="lr-container relative grid gap-12 py-16 md:py-24 lg:grid-cols-[minmax(0,1.15fr)_minmax(340px,0.85fr)] lg:items-center">
-          <div>
-            <p className="lr-eyebrow">
-              <Image src="/brand/lorsain-mark.svg" alt="" width={22} height={22} className="rounded" />
-              Republic of Terena · Persistent political simulation
-            </p>
-            <h1 className="lr-display mt-5 max-w-[14ch]">
-              The Republic is in session.
+      <div className="lr-container pb-12 pt-8 md:pt-12">
+        <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,0.9fr)_minmax(440px,1.1fr)]">
+          <section>
+            <p className="lr-kicker">Republic of Terena</p>
+            <h1 className="lr-serif mt-2 text-[3.3rem] font-bold leading-none tracking-[-0.02em] md:text-[4.4rem]">
+              Lorsain
             </h1>
-            <p className="lr-lede mt-6 text-[1.06rem]">
-              Take a seat in the National Assembly, build a party from the constituency up, and
-              govern a living republic of 72 million people. Every mandate, ministry and headline
-              belongs to the players.
+            <p className="lr-lede mt-4 text-[1.05rem]">
+              A persistent political simulation set in a fictional republic of 72 million people.
+              Win a seat in the National Assembly, build a party from the constituencies up, and
+              govern through the institutions of Terena.
             </p>
-            <div className="mt-8 flex flex-wrap items-center gap-3">
-              <Link href="/register" className="lr-btn lr-btn-primary min-h-12 px-6 text-[0.95rem]">
-                Join the republic
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              <Link href="/register" className="lr-btn lr-btn-primary min-h-11 px-5">
+                Register
               </Link>
-              <Link href="/login" className="lr-btn lr-btn-steel min-h-12 px-6 text-[0.95rem]">
+              <Link href="/login" className="lr-btn min-h-11 px-5">
                 Sign in
               </Link>
-              <Link href="/atlas" className="lr-btn lr-btn-ghost min-h-12 px-5">
-                Explore the national atlas
+              <Link
+                href="/chronicle"
+                className="lr-serif ml-1 text-[0.98rem] text-[var(--lr-accent-ink)] underline-offset-4 hover:underline"
+              >
+                Read the Chronicle
               </Link>
             </div>
-            <dl className="mt-11 grid max-w-2xl grid-cols-2 gap-5 border-t border-[#2d4158] pt-6 sm:grid-cols-4">
+            <dl className="mt-9 grid grid-cols-2 gap-x-5 gap-y-4 border-t border-[var(--lr-divider)] pt-5 sm:grid-cols-3 sm:gap-6">
               {[
-                ["72,000,000", "Citizens"],
-                ["420", "Assembly seats"],
-                ["48", "Constituencies"],
-                ["21", "Regions"],
+                [formatLorsainNumber(geography.country.population), "Residents"],
+                [String(geography.country.assembly_seats), "Assembly seats"],
+                [String(geography.constituencies.length), "Constituencies"],
               ].map(([value, label]) => (
                 <div key={label}>
-                  <dt className="sr-only">{label}</dt>
-                  <dd className="lr-stat-value !text-[1.5rem]">{value}</dd>
-                  <p className="lr-meta mt-1">{label}</p>
+                  <dt className="lr-label">{label}</dt>
+                  <dd className="mt-1 text-[1.25rem] font-semibold leading-none tabular-nums sm:text-[1.45rem]">
+                    {value}
+                  </dd>
                 </div>
               ))}
             </dl>
-          </div>
+          </section>
 
-          <div className="lr-banner lr-banner-pad">
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <p className="lr-eyebrow">National brief</p>
-                <h2 className="mt-2 font-[family-name:var(--font-fraunces)] text-3xl font-semibold text-[#f4f7fb]">
-                  A dual-mandate republic
-                </h2>
-              </div>
-              <Image src="/brand/lorsain-mark-512.png" alt="" width={58} height={58} className="rounded-xl" />
+          <figure className="min-w-0">
+            <div className="overflow-hidden rounded-[6px] border border-[var(--lr-divider)] bg-[var(--lr-surface)]">
+              <HomeAtlas atlas={TER_ATLAS} className="w-full" />
             </div>
-            <p className="mt-4 text-sm leading-relaxed text-[#c5d0e0]">
-              Terena is an independent fictional republic. Its President leads the executive, its
-              unicameral Assembly writes the law, and its national currency is the{" "}
-              <span className="font-semibold text-[#f1e4bd]">Ŧ</span>.
-            </p>
-            <dl className="mt-6 grid grid-cols-2 gap-4 border-t border-[#334a63] pt-5 text-sm">
-              <div>
-                <dt className="text-[0.68rem] font-semibold uppercase tracking-[0.12em] text-[#9fb0c5]">Capital</dt>
-                <dd className="mt-1 font-semibold text-white">Valen</dd>
+            <figcaption className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--lr-muted)]">
+              <span>
+                Canonical Lorsain map: {TER_ATLAS.provinces.length} regions and{" "}
+                {TER_ATLAS.constituencies.length} constituencies. Shading shows resident population.
+              </span>
+              <Link href="/atlas" className="lr-link font-semibold">
+                Open the atlas
+              </Link>
+            </figcaption>
+          </figure>
+        </div>
+
+        <div className="mt-12 grid gap-8 border-t border-[var(--lr-divider)] pt-8 md:grid-cols-3">
+          <section>
+            <h2 className="lr-section-title">Opening state</h2>
+            <p className="lr-meta mt-1">Canonical 2028 scenario</p>
+            <dl className="mt-3 text-sm">
+              <div className="lr-kv">
+                <dt>Capital</dt>
+                <dd>Valen</dd>
               </div>
-              <div>
-                <dt className="text-[0.68rem] font-semibold uppercase tracking-[0.12em] text-[#9fb0c5]">Currency</dt>
-                <dd className="mt-1 font-semibold text-white">Terena Ŧ</dd>
+              <div className="lr-kv">
+                <dt>Currency</dt>
+                <dd>Terenan mark (Ŧ)</dd>
               </div>
-              <div>
-                <dt className="text-[0.68rem] font-semibold uppercase tracking-[0.12em] text-[#9fb0c5]">Assembly</dt>
-                <dd className="mt-1 font-semibold text-white">National Assembly</dd>
+              <div className="lr-kv">
+                <dt>Opening GDP</dt>
+                <dd>{openingGdpLabel}</dd>
               </div>
-              <div>
-                <dt className="text-[0.68rem] font-semibold uppercase tracking-[0.12em] text-[#9fb0c5]">Opening economy</dt>
-                <dd className="mt-1 font-semibold text-white">Ŧ{formatLorsainCompact(1_560_000_000_000).replace("Ŧ", "")}</dd>
+              <div className="lr-kv">
+                <dt>Founding parties</dt>
+                <dd>
+                  {governmentCount} membership parties and {independentCount} independent aggregate
+                </dd>
               </div>
             </dl>
-          </div>
-        </div>
-      </section>
+          </section>
 
-      <section className="lr-container py-16 md:py-20">
-        <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
-          <div>
-            <p className="lr-eyebrow">Institutions</p>
-            <h2 className="lr-title mt-2">A republic you can enter today</h2>
-          </div>
-          <p className="lr-lede !text-[0.92rem] md:max-w-md">
-            Every screen in Lorsain is connected to the native simulation: real seats, real
-            legislation, real money, and real consequences.
-          </p>
-        </div>
-        <div className="lr-grid lr-grid-4 mt-8">
-          {OFFICES.map((item) => (
-            <Link key={item.office} href={item.href} className="lr-card lr-card-pad lr-card-rule group block transition-colors hover:border-[#6f9bc9]">
-              <h3 className="lr-section-title !text-[1.12rem]">{item.office}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">{item.detail}</p>
-              <span className="mt-4 inline-flex text-xs font-semibold uppercase tracking-[0.12em] text-[#c9a227]">
-                Enter →
-              </span>
-            </Link>
-          ))}
-        </div>
-      </section>
+          <section>
+            <h2 className="lr-section-title">Current world</h2>
+            <p className="lr-meta mt-1">Live simulation state</p>
+            {world ? (
+              <dl className="mt-3 text-sm">
+                <div className="lr-kv">
+                  <dt>Fictional date</dt>
+                  <dd>{calendar?.label ?? "No date"}</dd>
+                </div>
+                <div className="lr-kv">
+                  <dt>Turn</dt>
+                  <dd className="tabular-nums">{world.currentTurn}</dd>
+                </div>
+                <div className="lr-kv">
+                  <dt>Status</dt>
+                  <dd>{world.isActive ? "In session" : "Paused"}</dd>
+                </div>
+                <div className="lr-kv">
+                  <dt>National GDP</dt>
+                  <dd>
+                    {liveGdpMillions != null
+                      ? formatLorsainMillions(liveGdpMillions)
+                      : "Unavailable"}
+                  </dd>
+                </div>
+              </dl>
+            ) : (
+              <p className="lr-empty mt-3">World data is unavailable.</p>
+            )}
+          </section>
 
-      <section className="border-y border-[#24364c] bg-[#0d1726]">
-        <div className="lr-container grid gap-10 py-16 md:grid-cols-3">
-          <div>
-            <p className="lr-eyebrow">The Chronicle</p>
-            <h2 className="lr-title mt-2 !text-[1.8rem]">The national newspaper</h2>
-            <p className="mt-3 text-sm leading-relaxed text-[#aab7c9]">
-              Elections, floor votes, party leadership and fiscal trouble are reported in the
-              distinctive fictional broadsheet of Terena.
-            </p>
-            <Link href="/chronicle" className="lr-btn lr-btn-sm mt-5">
-              Read the Chronicle
-            </Link>
-          </div>
-          <div>
-            <p className="lr-eyebrow">The Atlas</p>
-            <h2 className="lr-title mt-2 !text-[1.8rem]">From Valen to Shuma</h2>
-            <p className="mt-3 text-sm leading-relaxed text-[#aab7c9]">
-              Explore the canonical Lorsain map: 21 regions and 48 constituencies with population,
-              representation and economic overlays.
-            </p>
-            <Link href="/atlas" className="lr-btn lr-btn-sm mt-5">
-              Open the atlas
-            </Link>
-          </div>
-          <div>
-            <p className="lr-eyebrow">The Constitution</p>
-            <h2 className="lr-title mt-2 !text-[1.8rem]">Supreme law, made legible</h2>
-            <p className="mt-3 text-sm leading-relaxed text-[#aab7c9]">
-              Browse the founding settlement, operative articles and the amendment catalogue with
-              clear status labels.
-            </p>
-            <Link href="/constitution" className="lr-btn lr-btn-sm mt-5">
-              Read the Constitution
-            </Link>
-          </div>
+          <section>
+            <h2 className="lr-section-title">The Republic</h2>
+            <p className="lr-meta mt-1">Public records</p>
+            <nav className="mt-3 flex flex-col text-[0.92rem]" aria-label="Public records">
+              {[
+                ["/politics", "Politics: Assembly, government, parties and constitution"],
+                ["/economy", "Economy: national accounts, finances and markets"],
+                ["/atlas", "Atlas: regions, constituencies and representation"],
+                ["/constitution", "Constitution: operative text and amendment catalogue"],
+                ["/chronicle", "The Terena Chronicle: national newspaper"],
+              ].map(([href, label]) => (
+                <Link
+                  key={href}
+                  href={href}
+                  className="border-b border-[var(--lr-divider)] py-2.5 text-[var(--lr-ink)] hover:text-[var(--lr-accent-ink)]"
+                >
+                  {label}
+                </Link>
+              ))}
+            </nav>
+          </section>
         </div>
-      </section>
-
-      <section className="lr-container py-16">
-        <div className="lr-banner lr-banner-pad flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
-          <div>
-            <p className="lr-eyebrow">The floor is open</p>
-            <h2 className="mt-2 font-[family-name:var(--font-fraunces)] text-3xl font-semibold text-[#f4f7fb]">
-              Write your first chapter in Terena.
-            </h2>
-            <p className="mt-2 max-w-2xl text-sm text-[#c5d0e0]">
-              Registration takes a username, an email and a password. Character creation is a
-              short conversation about who you are and where you stand.
-            </p>
-          </div>
-          <Link href="/register" className="lr-btn lr-btn-primary min-h-12 shrink-0 px-6">
-            Create your account
-          </Link>
-        </div>
-        <p className="mt-5 text-center text-xs text-[#8d9cb0]">
-          Regions are drawn from the canonical Lorsain geography ({geography.provinces.length} regions and{" "}
-          {geography.constituencies.length} constituencies). No replacement boundaries are generated.
-        </p>
-      </section>
+      </div>
+      <LorsainFooter />
     </div>
   );
 }

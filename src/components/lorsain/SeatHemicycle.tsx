@@ -9,65 +9,84 @@ export type HemicycleParty = {
   seats: number;
 };
 
-const FALLBACK_COLORS = ["#c9a227", "#568be1", "#5fbf86", "#d9b471", "#e07070", "#9b8be1", "#5a7d8c"];
+const ROWS = 9;
+const INNER_RADIUS = 112;
+const OUTER_RADIUS = 246;
+const CENTER_X = 320;
+const CENTER_Y = 304;
+const VACANT_COLOR = "var(--lr-vacant, #c9c7bf)";
+
+function seatsPerRow(totalSeats: number): number[] {
+  const radii = Array.from(
+    { length: ROWS },
+    (_, row) => INNER_RADIUS + ((OUTER_RADIUS - INNER_RADIUS) * row) / (ROWS - 1)
+  );
+  const weight = radii.reduce((sum, radius) => sum + radius, 0);
+  const counts = radii.map((radius) => Math.floor((totalSeats * radius) / weight));
+  let remainder = totalSeats - counts.reduce((sum, count) => sum + count, 0);
+  // Give leftover seats to the outer rows, where a dot has more arc room.
+  let index = ROWS - 1;
+  while (remainder > 0 && index >= 0) {
+    counts[index] += 1;
+    remainder -= 1;
+    index = index === 0 ? ROWS - 1 : index - 1;
+  }
+  return counts;
+}
 
 function buildSeats(parties: HemicycleParty[], totalSeats: number) {
-  const occupied = parties.reduce((sum, party) => sum + Math.max(0, party.seats), 0);
-  const vacant = Math.max(0, totalSeats - occupied);
-  const order: Array<{ partyId: string; color: string }> = [];
-  const sorted = [...parties].sort((a, b) => b.seats - a.seats);
-  for (const party of sorted) {
-    for (let i = 0; i < Math.max(0, party.seats); i += 1) {
-      order.push({ partyId: party.id, color: party.color || "#568be1" });
+  const safeTotal = Math.max(0, Math.floor(totalSeats));
+  const sorted = [...parties].filter((party) => party.seats > 0).sort((a, b) => b.seats - a.seats);
+  const occupied = sorted.reduce((sum, party) => sum + Math.floor(party.seats), 0);
+  const scaled =
+    occupied > safeTotal && safeTotal > 0
+      ? sorted.map((party) => ({
+          ...party,
+          seats: Math.floor((party.seats / occupied) * safeTotal),
+        }))
+      : sorted.map((party) => ({ ...party, seats: Math.floor(party.seats) }));
+
+  const order: Array<{ partyId: string; label: string; color: string }> = [];
+  for (const party of scaled) {
+    for (let i = 0; i < party.seats && order.length < safeTotal; i += 1) {
+      order.push({
+        partyId: party.id,
+        label: party.label,
+        color: party.color || "var(--lr-muted)",
+      });
     }
   }
-  for (let i = 0; i < vacant; i += 1) order.push({ partyId: "vacant", color: "#2a3a4e" });
-
-  const rows = 9;
-  const inner = 108;
-  const outer = 244;
-  const rowSeats = Array.from({ length: rows }, (_, row) =>
-    Math.max(1, Math.round(((row + 1) / rows) * totalSeats / rows * 1.75))
-  );
-  // Normalise row counts so they sum exactly to totalSeats.
-  let sum = rowSeats.reduce((acc, value) => acc + value, 0);
-  let cursor = rows - 1;
-  while (sum !== totalSeats && cursor >= 0) {
-    const diff = totalSeats - sum;
-    rowSeats[cursor] += diff > 0 ? 1 : -1;
-    sum += diff > 0 ? 1 : -1;
-    for (let k = 0; k < Math.abs(totalSeats - sum) && sum !== totalSeats; k += 1) {
-      rowSeats[cursor] += totalSeats - sum > 0 ? 1 : -1;
-      sum += totalSeats - sum > 0 ? 1 : -1;
-    }
-    cursor -= 1;
+  const vacantCount = Math.max(0, safeTotal - order.length);
+  for (let i = 0; i < vacantCount; i += 1) {
+    order.push({ partyId: "vacant", label: "Vacant", color: VACANT_COLOR });
   }
 
-  const dots: Array<{ x: number; y: number; r: number; color: string; partyId: string }> = [];
+  const counts = seatsPerRow(safeTotal);
+  const dots: Array<{ x: number; y: number; color: string; partyId: string; label: string }> = [];
   let seatIndex = 0;
-  for (let row = 0; row < rows; row += 1) {
-    const radius = inner + ((outer - inner) * row) / (rows - 1);
-    const count = rowSeats[row];
+  for (let row = 0; row < ROWS; row += 1) {
+    const radius = INNER_RADIUS + ((OUTER_RADIUS - INNER_RADIUS) * row) / (ROWS - 1);
+    const count = counts[row];
     for (let i = 0; i < count && seatIndex < order.length; i += 1) {
       const angle = Math.PI - (Math.PI * (i + 0.5)) / count;
       const seat = order[seatIndex];
       dots.push({
-        x: 320 + Math.cos(angle) * radius,
-        y: 305 - Math.sin(angle) * radius,
-        r: 4.4,
+        x: CENTER_X + Math.cos(angle) * radius,
+        y: CENTER_Y - Math.sin(angle) * radius,
         color: seat.color,
         partyId: seat.partyId,
+        label: seat.label,
       });
       seatIndex += 1;
     }
   }
-  return dots;
+  return { dots, vacantCount };
 }
 
 export function SeatHemicycle({
   parties,
   totalSeats = 420,
-  height = 360,
+  height = 340,
   label = "National Assembly hemicycle",
 }: {
   parties: HemicycleParty[];
@@ -76,44 +95,51 @@ export function SeatHemicycle({
   label?: string;
 }) {
   const [active, setActive] = useState<string | null>(null);
-  const dots = useMemo(
-    () =>
-      buildSeats(
-        parties.length > 0
-          ? parties
-          : [{ id: "empty", label: "Seats", color: FALLBACK_COLORS[0], seats: 0 }],
-        totalSeats
-      ),
+  const { dots, vacantCount } = useMemo(
+    () => buildSeats(parties, totalSeats),
     [parties, totalSeats]
   );
-  const occupied = parties.reduce((sum, party) => sum + party.seats, 0);
+  const occupied = Math.max(0, Math.min(totalSeats, dots.length - vacantCount));
+  const partySummary = parties
+    .filter((party) => party.seats > 0)
+    .map((party) => `${party.label}: ${party.seats}`)
+    .join(", ");
 
   return (
     <svg
       viewBox="0 0 640 320"
       style={{ width: "100%", height: "auto", maxHeight: height }}
       role="img"
-      aria-label={`${label}: ${occupied} of ${totalSeats} seats shown`}
+      aria-label={`${label}. ${occupied} of ${totalSeats} seats filled${vacantCount ? `, ${vacantCount} vacant` : ""}. ${partySummary}`}
       className="lr-hemicycle"
     >
-      <path d="M54 305 A266 266 0 0 1 586 305" fill="none" stroke="rgba(150,185,227,0.18)" strokeWidth="1.5" />
+      <path
+        d="M58 304 A262 262 0 0 1 582 304"
+        fill="none"
+        stroke="var(--lr-divider, #d7d6d0)"
+        strokeWidth="1"
+      />
       {dots.map((dot, index) => {
         const dim = active !== null && active !== dot.partyId;
+        const isVacant = dot.partyId === "vacant";
         return (
           <circle
             key={index}
-            cx={dot.x}
-            cy={dot.y}
-            r={dot.r}
+            cx={Math.round(dot.x * 100) / 100}
+            cy={Math.round(dot.y * 100) / 100}
+            r={4.3}
             fill={dot.color}
-            opacity={dim ? 0.22 : 1}
-            style={{ cursor: dot.partyId === "vacant" ? "default" : "pointer" }}
-            onMouseEnter={() => dot.partyId !== "vacant" && setActive(dot.partyId)}
+            opacity={dim ? 0.2 : 1}
+            style={{ cursor: isVacant ? "default" : "pointer" }}
+            onMouseEnter={() => !isVacant && setActive(dot.partyId)}
             onMouseLeave={() => setActive(null)}
-            onClick={() => dot.partyId !== "vacant" && setActive(active === dot.partyId ? null : dot.partyId)}
+            onClick={() => !isVacant && setActive(active === dot.partyId ? null : dot.partyId)}
           />
         );
       })}
+      <text x={CENTER_X} y={286} textAnchor="middle" fontSize="12" fill="var(--lr-muted, #62645e)">
+        {occupied} of {totalSeats} seats
+      </text>
     </svg>
   );
 }

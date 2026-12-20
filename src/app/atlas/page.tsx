@@ -2,22 +2,32 @@ import type { Metadata } from "next";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { sitePageTitle } from "@/lib/siteBrand";
+import { getDb } from "@/lib/mongodb";
 import { TER_ATLAS } from "@/lib/countries/ter/atlas";
+import { readTerenaAssembly } from "@/lib/countries/ter/assemblyRead";
+import { gameStateCollection } from "@/lib/db/repositories/gameState";
+import { fictionalMonthYear } from "@/lib/time/lorsainCalendar";
 import { AtlasExplorer, type AtlasOverlayData } from "@/components/lorsain/AtlasExplorer";
 
 function loadTerenaJson(name: string): unknown {
-  return JSON.parse(
-    readFileSync(join(process.cwd(), "src/lib/countries/ter/data", name), "utf8")
-  );
+  return JSON.parse(readFileSync(join(process.cwd(), "src/lib/countries/ter/data", name), "utf8"));
 }
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: sitePageTitle("National atlas"),
   description:
-    "The canonical Lorsain map of the Republic of Terena: 21 regions, 48 constituencies, party strength, elections, population and regional economic conditions.",
+    "The canonical Lorsain map of the Republic of Terena: 21 regions, 48 constituencies, current Assembly composition, opening election reference layers, population and regional conditions.",
 };
 
-type PartySeed = { id: string; name: string; short_name?: string; color?: string; color_hex?: string };
+type PartySeed = {
+  id: string;
+  name: string;
+  short_name?: string;
+  color?: string;
+  color_hex?: string;
+};
 
 function loadPartySeeds(): PartySeed[] {
   const raw = loadTerenaJson("terena_parties.json");
@@ -26,7 +36,14 @@ function loadPartySeeds(): PartySeed[] {
   return object.parties ?? [];
 }
 
-export default function AtlasPage() {
+export default async function AtlasPage({
+  searchParams,
+}: {
+  searchParams?: Promise<{ layer?: string }>;
+}) {
+  const params = searchParams ? await searchParams : {};
+  const initialLayer = params.layer === "constituencies" ? "constituencies" : "provinces";
+
   const geography = loadTerenaJson("terena_geography.json") as {
     constituencies: Array<{
       id: string;
@@ -42,6 +59,7 @@ export default function AtlasPage() {
     national_party_seats: Record<string, number>;
   };
   const economy = loadTerenaJson("terena_economy_2028.json") as {
+    as_of?: string;
     provinces: Array<{
       province_id: string;
       conditions_index?: number;
@@ -51,24 +69,28 @@ export default function AtlasPage() {
     }>;
   };
   const parties = loadPartySeeds();
-  const partyColors: Record<string, string> = {};
-  const fallbackColors = ["#c84b4b", "#3d6fa8", "#c9a227", "#4f9d6a", "#8a7445", "#8a5a9e", "#6e8299"];
+  const seedColors: Record<string, string> = {};
+  const partyNames: Record<string, string> = {};
   parties.forEach((party, index) => {
-    partyColors[party.id] = party.color_hex ?? party.color ?? fallbackColors[index % fallbackColors.length];
+    seedColors[party.id] = party.color_hex ?? party.color ?? "#777777";
+    seedColors[party.id.replace("PARTY_", "")] = seedColors[party.id];
+    partyNames[party.id] = party.name;
+    partyNames[party.id.replace("PARTY_", "")] = party.name;
+    void index;
   });
 
   const constituencyPartySeats: Record<string, Record<string, number>> = {};
   for (const district of election.constituencies) {
-    constituencyPartySeats[district.constituency_id] = district.party_seats as Record<string, number>;
+    constituencyPartySeats[district.constituency_id] = district.party_seats;
   }
 
-  // Attribute each constituency's seats to its provinces using the canonical
-  // province population shares, then allocate seats by largest remainder.
+  // Attribute each 2026 district result to its provinces using canonical
+  // population shares, then allocate seats by largest remainder.
   const provinceRaw: Record<string, Record<string, number>> = {};
   for (const district of election.constituencies) {
     const geo = geography.constituencies.find((row) => row.id === district.constituency_id);
     if (!geo) continue;
-    for (const [partyId, seats] of Object.entries(district.party_seats as Record<string, number>)) {
+    for (const [partyId, seats] of Object.entries(district.party_seats)) {
       if (seats <= 0) continue;
       for (const share of geo.province_population_shares) {
         const bucket = (provinceRaw[share.province_id] ??= {});
@@ -86,7 +108,6 @@ export default function AtlasPage() {
       assigned += floors[partyId];
       remainders.push([partyId, value - floors[partyId]]);
     }
-    // Target the sum of constituency seats that overlap this province.
     const overlapping = geography.constituencies.filter((row) =>
       row.province_population_shares.some((share) => share.province_id === provinceId)
     );
@@ -112,29 +133,54 @@ export default function AtlasPage() {
     };
   }
 
-  const partyMeta = (partyId: string) => {
-    const party = parties.find((item) => item.id === partyId || item.id === partyId.replace("PARTY_", ""));
-    return {
-      partyId,
-      partyName: party?.name ?? partyId.replace("PARTY_", ""),
-      partyColor: partyColors[partyId] ?? fallbackColors[0],
-      seats: 0,
-    };
-  };
-  const nationalPartyTotals = Object.entries(election.national_party_seats).map(([partyId, seats]) => ({
-    ...partyMeta(partyId),
-    seats: seats as number,
-  }));
+  const db = await getDb();
+  const [assembly, game] = await Promise.all([
+    readTerenaAssembly(db).catch(() => null),
+    gameStateCollection(db)
+      .findOne(
+        { _id: "current" },
+        { projection: { currentTurn: 1, startingYear: 1, preIterationTurns: 1, preIteration: 1 } }
+      )
+      .catch(() => null),
+  ]);
+  const calendar = game ? fictionalMonthYear(game) : null;
+
+  const partyColors: Record<string, string> = { ...seedColors };
+  if (assembly) {
+    for (const row of assembly.composition) {
+      partyColors[row.partyId] = row.partyColor;
+      partyNames[row.partyId] = row.partyName;
+    }
+  }
+  const nationalPartyTotals = assembly
+    ? assembly.composition.map((row) => ({
+        partyId: row.partyId,
+        partyName: row.partyName,
+        partyColor: row.partyColor,
+        seats: row.seats,
+      }))
+    : [];
 
   return (
     <AtlasExplorer
       atlas={TER_ATLAS}
+      initialLayer={initialLayer}
       overlay={{
         partyColors,
+        partyNames,
         constituencyPartySeats,
         provincePartySeats,
         provinceEconomy,
         nationalPartyTotals,
+        provenance: {
+          worldLabel: calendar?.label ?? null,
+          turn: game?.currentTurn ?? null,
+          assemblyLive: Boolean(assembly),
+          assemblySeats: assembly?.totalSeats ?? 420,
+          electionDate: "10 May 2026",
+          economyAsOf: economy.as_of ?? "2028-01-01",
+          geographyReferenceDate: TER_ATLAS.referenceDate,
+        },
       }}
     />
   );

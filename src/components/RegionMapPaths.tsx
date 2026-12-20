@@ -186,14 +186,14 @@ export function RegionMapPaths({
           const data = regionData[id];
           const isHov = hovered === id;
           const hasData = !!data;
-          const fill = data?.color ?? "#1e293b";
+          const fill = data?.color ?? "var(--lr-surface-muted, #eeece6)";
           return (
             <path
               key={id}
               d={pathD}
               fill={fill}
-              fillOpacity={isHov ? 1.0 : hasData ? 0.85 : 0.4}
-              stroke={isHov ? "#ffffff" : "#334155"}
+              fillOpacity={isHov ? 1.0 : hasData ? 1 : 0.6}
+              stroke={isHov ? "var(--lr-accent, #843d45)" : "var(--lr-surface, #ffffff)"}
               strokeWidth={isHov ? 1.5 : 0.5}
               style={{
                 cursor: hasData ? "pointer" : "default",
@@ -238,7 +238,10 @@ export function RegionMapPaths({
               dominantBaseline="middle"
               fontSize={isSmall ? 7 : 10}
               fontWeight={700}
-              fill={isHov ? "#ffffff" : "rgba(255,255,255,0.9)"}
+              fill={isHov ? "var(--lr-accent-ink, #6b2e35)" : "var(--lr-ink, #252624)"}
+              stroke="var(--lr-surface, #ffffff)"
+              strokeWidth={2.5}
+              paintOrder="stroke"
               style={{ pointerEvents: "none", userSelect: "none" }}
             >
               {labels?.[id] ?? data?.label ?? id}
