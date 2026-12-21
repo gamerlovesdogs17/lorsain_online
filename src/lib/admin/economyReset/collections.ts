@@ -77,6 +77,8 @@ export const ECONOMY_RESET_WIPE_COLLECTIONS = Object.freeze([
   "indexFundCommands",
   "fundFloatSettlements",
   "fundWritedownCompensationLedger",
+  "backgroundEconomyBooks",
+  "backgroundBusinessSectors",
   "producerEconomyAccounts",
   "producerEconomyTurns",
   "producerEconomyTurnChunks",

@@ -12,4 +12,18 @@ export const RUNTIME: CollectionEntry[] = [
   ...RUNTIME_ACTINGAPPOINTMENTCHARGES,
   ...RUNTIME_ACTIVITYLOG,
   ...RUNTIME_IMPEACHMENTS,
+  {
+    name: "backgroundEconomyBooks",
+    category: "runtime",
+    seededBy: "seedTerenaBackgroundEconomy",
+    notes:
+      "Terena isolated-development aggregate commercial bank, household and cycle opening books. Wiped on reset; re-seeded only by the qualified opening path.",
+  },
+  {
+    name: "backgroundBusinessSectors",
+    category: "runtime",
+    seededBy: "seedTerenaBackgroundEconomy",
+    notes:
+      "Terena isolated-development aggregated background-business sector books, one per native sector type. Wiped on reset; re-seeded only by the qualified opening path.",
+  },
 ];

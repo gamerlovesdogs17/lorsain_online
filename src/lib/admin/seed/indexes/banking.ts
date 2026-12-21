@@ -207,5 +207,20 @@ export async function seedBankingIndexes(db: Db, log: (msg: string) => void) {
     log
   );
 
+  await ensureIndex(
+    db,
+    "backgroundBusinessSectors",
+    { countryId: 1, sectorType: 1 },
+    { name: "backgroundBusinessSectors_country_sector_unique", unique: true, background: true },
+    log
+  );
+  await ensureIndex(
+    db,
+    "backgroundEconomyBooks",
+    { countryId: 1, lastProcessedTurn: -1 },
+    { name: "backgroundEconomyBooks_country_turn", background: true },
+    log
+  );
+
   log("Banking money-move indexes ensured");
 }

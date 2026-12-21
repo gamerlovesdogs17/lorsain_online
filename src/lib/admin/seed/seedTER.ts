@@ -31,6 +31,7 @@ export async function seedTER(
     production?: boolean;
     treasury?: boolean;
     monetaryStocks?: boolean;
+    backgroundEconomy?: boolean;
     isolatedPresidentialFacts?: boolean;
   } = {}
 ): Promise<void> {
@@ -102,6 +103,14 @@ export async function seedTER(
     const result = await seedTerenaMonetaryStocks(db);
     log(
       `TER native broad-money opening inserted: ${result.inserted}; preserved: ${result.preserved}`
+    );
+  }
+  if (options.backgroundEconomy) {
+    const { seedTerenaBackgroundEconomy } =
+      await import("@/lib/countries/ter/seedBackgroundEconomy");
+    const result = await seedTerenaBackgroundEconomy(db, new Date());
+    log(
+      `TER background economy opening inserted: ${result.inserted}; preserved: ${result.preserved}; sectors: ${result.sectors}; background employed: ${result.backgroundEmployed}; explicit workers excluded: ${result.explicitCorporateWorkers}`
     );
   }
   const { computeNationalMetrics } = await import("@/lib/nationalMetrics");

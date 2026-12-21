@@ -154,6 +154,7 @@ export async function seedAllCountryData(
       production: true,
       treasury: true,
       monetaryStocks: true,
+      backgroundEconomy: true,
       isolatedPresidentialFacts: true,
     });
     return;

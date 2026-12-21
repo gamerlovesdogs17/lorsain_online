@@ -35,6 +35,7 @@ import {
 import { processTreasuryTurn } from "@/lib/turn/treasuryTurn";
 import { processTerenaFiscalReceipts } from "@/lib/countries/ter/collectBackgroundTax";
 import { processTerenaRecurringPrimary } from "@/lib/countries/ter/settleRecurringPrimary";
+import { processTerenaBackgroundEconomy } from "@/lib/countries/ter/processBackgroundEconomy";
 import { processDepartmentProgramSettlement } from "@/lib/turn/departmentProgramSettlement";
 import { processCommodityPriceTurn } from "@/lib/turn/commodityPriceTurn";
 import { processMacroCountryTurn } from "@/lib/world/macro";
@@ -307,6 +308,11 @@ export function getResourceAndFinanceStartPhases(
                 await processTerenaRecurringPrimary(context.db, newTurn, context.gameState);
               } catch (error) {
                 throw new TurnMustStopError("terenaRecurringPrimary", error);
+              }
+              try {
+                await processTerenaBackgroundEconomy(context.db, newTurn, context.gameState);
+              } catch (error) {
+                throw new TurnMustStopError("terenaBackgroundEconomy", error);
               }
               return processTreasuryTurn(newTurn);
             }),
