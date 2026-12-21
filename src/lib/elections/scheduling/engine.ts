@@ -941,10 +941,33 @@ export async function cleanupStaleElectionCandidates(now: Date): Promise<void> {
     ])
   );
 
-  const completedElectionIds = await electionsCollection(db)
-    .find({ status: "completed" }, { projection: { _id: 1 } })
-    .toArray()
-    .then((docs) => docs.map((d) => d._id).filter((id) => !heldBgIds.has(id.toHexString())));
+  type CompletedSweepRow = {
+    _id: ObjectId;
+    countryId?: string;
+    electionType?: string;
+    terenaAssemblyMandate?: { certification?: unknown; assumedAt?: unknown };
+  };
+  const completedElections = (await electionsCollection(db)
+    .find(
+      { status: "completed" },
+      { projection: { _id: 1, countryId: 1, electionType: 1, terenaAssemblyMandate: 1 } }
+    )
+    .toArray()) as CompletedSweepRow[];
+  const completedElectionIds = completedElections
+    .filter((row) => !heldBgIds.has(row._id.toHexString()))
+    .filter((row) => {
+      if (row.countryId !== "TER") return true;
+      if (row.electionType !== "terAssembly" && row.electionType !== "special_terAssembly")
+        return true;
+      // The native Terena Assembly host certifies the count from a frozen
+      // ranked tally and then seats the winner. Keeping the field active until
+      // both steps finish prevents a completed race from losing every candidate.
+      return (
+        Boolean(row.terenaAssemblyMandate?.certification) &&
+        Boolean(row.terenaAssemblyMandate?.assumedAt)
+      );
+    })
+    .map((row) => row._id);
 
   if (completedElectionIds.length === 0) return;
 

@@ -326,6 +326,59 @@ describe("native Terena Assembly lifecycle", () => {
       expect(filled.some((row) => row._id.equals(old._id))).toBe(true);
   });
 
+  it("replaces a primary placeholder tally with the native ranked count for a special election", async () => {
+    const f = fixture();
+    const district = DISTRICTS.find((row) => row.id === "C002")!;
+    const residents = Array.from({ length: 5 }, (_, index) => ({
+      _id: new ObjectId(),
+      countryId: "TER",
+      name: `C002 placeholder-test resident ${index + 1}`,
+      party: String((index % 3) + 1),
+      homeState: district.plurality_province_id,
+      retiredAt: null,
+    }));
+    f.memory.seed("npps", residents);
+    const victim = await f.db
+      .collection("electedOfficials")
+      .findOne({ officeType: "terAssembly", constituencyId: "C002" });
+    await f.db.collection("electedOfficials").deleteOne({ _id: victim!._id });
+
+    const scheduled = await processTerenaAssemblyLifecycle(f.db, f.now, 1);
+    expect(scheduled.specialElectionsScheduled).toBe(1);
+    const special = await f.db
+      .collection("elections")
+      .findOne({ electionType: "special_terAssembly", state: "C002" });
+    expect(special).toBeTruthy();
+    f.memory.seed("electionVoteTallies", [
+      {
+        _id: new ObjectId(),
+        electionId: special!._id,
+        state: "C002",
+        totalVotes: {},
+        candidateNames: {},
+        candidateParties: {},
+        turnSnapshots: [],
+        primaryResults: { seats: {} },
+        finalized: false,
+        createdAt: f.now,
+        updatedAt: f.now,
+      },
+    ]);
+
+    const result = await processTerenaAssemblyLifecycle(f.db, f.now, special!.endTurn);
+    expect(result.certifications).toBe(1);
+    expect(result.assumptions).toBe(1);
+    const tallies = await f.db
+      .collection("electionVoteTallies")
+      .find({ electionId: special!._id })
+      .toArray();
+    expect(tallies).toHaveLength(1);
+    expect(tallies[0]?.countingMethod).toBe("pr_stv");
+    expect(tallies[0]?.finalized).toBe(true);
+    expect(tallies[0]?.rankedBallots?.length).toBeGreaterThan(0);
+    expect(tallies[0]?.primaryResults).toEqual({ seats: {} });
+  });
+
   it("refuses to seat a winner who holds an incompatible office and leaves the seat vacant", async () => {
     const f = fixture();
     const victim = await f.db

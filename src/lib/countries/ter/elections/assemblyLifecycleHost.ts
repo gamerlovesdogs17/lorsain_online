@@ -176,7 +176,10 @@ async function castTerenaAssemblyBallots(
   const ids = pending.map((row) => row._id);
   const [existingTallies, candidates, characters, npps] = await Promise.all([
     electionVoteTalliesCollection(tx)
-      .find({ electionId: { $in: ids } }, { projection: { electionId: 1 } })
+      .find(
+        { electionId: { $in: ids } },
+        { projection: { electionId: 1, countingMethod: 1, finalized: 1 } }
+      )
       .toArray(),
     electionCandidatesCollection(tx)
       .find({ electionId: { $in: ids }, status: "active" })
@@ -188,14 +191,20 @@ async function castTerenaAssemblyBallots(
       .find({ countryId: "TER", retiredAt: null }, { projection: { party: 1, homeState: 1 } })
       .toArray(),
   ]);
-  const hasTally = new Set(existingTallies.map((row) => row.electionId.toHexString()));
+  const tallyByElection = new Map(
+    existingTallies.map((row) => [row.electionId.toHexString(), row])
+  );
   const voters = [
     ...characters.map((row) => ({ party: row.party ?? "independent", homeState: row.homeState })),
     ...npps.map((row) => ({ party: row.party ?? "independent", homeState: row.homeState })),
   ].filter((row): row is { party: string; homeState: string } => typeof row.homeState === "string");
   let cast = 0;
   for (const election of pending) {
-    if (hasTally.has(election._id.toHexString())) continue;
+    const existing = tallyByElection.get(election._id.toHexString());
+    // A primary snapshot can create a placeholder tally before the poll.
+    // Replace that placeholder with the native ranked count; never overwrite a
+    // finalized or already ranked tally.
+    if (existing && (existing.finalized || existing.countingMethod === "pr_stv")) continue;
     const district = DISTRICTS.find((row) => row.id === election.state);
     if (!district) continue;
     const field = candidates.filter((row) => row.electionId.equals(election._id));
@@ -244,12 +253,33 @@ async function castTerenaAssemblyBallots(
       createdAt: input.now,
       updatedAt: input.now,
     };
-    const written = await electionVoteTalliesCollection(tx).updateOne(
-      { electionId: election._id },
-      { $setOnInsert: tally },
-      { upsert: true }
-    );
-    if (written.upsertedCount === 1) cast += 1;
+    const written = existing
+      ? await electionVoteTalliesCollection(tx).updateOne(
+          { _id: existing._id, finalized: false },
+          {
+            $set: {
+              state: district.id,
+              countingMethod: "pr_stv",
+              rankedBallots: merged,
+              totalVotes,
+              candidateNames: Object.fromEntries(
+                field.map((row) => [row._id.toHexString(), row.characterName])
+              ),
+              candidateParties: Object.fromEntries(
+                field.map((row) => [row._id.toHexString(), row.party])
+              ),
+              turnSnapshots: [],
+              finalized: false,
+              updatedAt: input.now,
+            },
+          }
+        )
+      : await electionVoteTalliesCollection(tx).updateOne(
+          { electionId: election._id },
+          { $setOnInsert: tally },
+          { upsert: true }
+        );
+    if (written.upsertedCount === 1 || written.modifiedCount === 1) cast += 1;
   }
   return cast;
 }

@@ -78,6 +78,44 @@ describe("stale / cancelled election sweeps — campaign archival", () => {
     expect(db.collectionMocks.campaigns!.updateMany).not.toHaveBeenCalled();
   });
 
+  it("cleanupStaleElectionCandidates leaves uncertified Terena Assembly completions alone", async () => {
+    stubFind("elections", [
+      {
+        _id: electionId,
+        countryId: "TER",
+        electionType: "special_terAssembly",
+        terenaAssemblyMandate: { pollDate: "2029-05-01" },
+      },
+    ]);
+    stubElectionCandidates(db, [{ _id: candidacyId, electionId, characterId, status: "active" }]);
+
+    const { cleanupStaleElectionCandidates } = await import("@/lib/elections/scheduling/engine");
+    await cleanupStaleElectionCandidates(NOW);
+
+    expect(db.collectionMocks.electionCandidates!.updateMany).not.toHaveBeenCalled();
+    expect(db.collectionMocks.campaigns!.updateMany).not.toHaveBeenCalled();
+  });
+
+  it("cleanupStaleElectionCandidates sweeps seated Terena Assembly completions", async () => {
+    stubFind("elections", [
+      {
+        _id: electionId,
+        countryId: "TER",
+        electionType: "special_terAssembly",
+        terenaAssemblyMandate: {
+          certification: { seatsFilled: 1 },
+          assumedAt: NOW,
+        },
+      },
+    ]);
+    stubElectionCandidates(db, [{ _id: candidacyId, electionId, characterId, status: "active" }]);
+
+    const { cleanupStaleElectionCandidates } = await import("@/lib/elections/scheduling/engine");
+    await cleanupStaleElectionCandidates(NOW);
+
+    expect(db.collectionMocks.campaigns!.updateMany).toHaveBeenCalled();
+  });
+
   // snapElection's cancellation sweep deliberately has no campaign archival:
   // `triggerSnapElection` is gated to parliamentary countries and cancels the
   // country's lowerChamber races, while `isCampaignEligibleElection` limits

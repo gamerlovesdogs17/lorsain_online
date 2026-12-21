@@ -163,7 +163,92 @@ async function main() {
         .collection("newsPosts")
         .countDocuments()
         .catch(() => 0);
+      const assemblyRows = await db
+        .collection("electedOfficials")
+        .find(
+          { countryId: "TER", officeType: "terAssembly" },
+          {
+            projection: {
+              constituencyId: 1,
+              characterId: 1,
+              nppId: 1,
+              seatsHeld: 1,
+              terenaAssemblyVacancy: 1,
+            },
+          }
+        )
+        .toArray();
+      const assemblyVacantRows = assemblyRows.filter(
+        (row) => (row.seatsHeld ?? 1) <= 0 || (!row.characterId && !row.nppId)
+      ).length;
+      const specialElection = await db
+        .collection("elections")
+        .findOne({ countryId: "TER", electionType: "special_terAssembly", state: "C047" })
+        .catch(() => null);
+      const specialTally = specialElection
+        ? await db
+            .collection("electionVoteTallies")
+            .findOne({ electionId: specialElection._id })
+            .catch(() => null)
+        : null;
+      const specialCandidates = specialElection
+        ? await db
+            .collection("electionCandidates")
+            .countDocuments({ electionId: specialElection._id })
+            .catch(() => 0)
+        : 0;
+      const specialRow = assemblyRows.find(
+        (row) =>
+          row.constituencyId === "C047" &&
+          row.terenaAssemblyVacancy &&
+          (row.terenaAssemblyVacancy as Record<string, unknown>).receiptId ===
+            (specialElection?.terenaAssemblyVacancy as Record<string, unknown> | undefined)
+              ?.receiptId
+      );
+      const specialWinnerNppId = specialRow?.nppId ?? null;
+      const specialWinnerHasOffice = specialWinnerNppId
+        ? Boolean(
+            await db
+              .collection("npps")
+              .findOne(
+                { _id: specialWinnerNppId },
+                { projection: { "currentOffice.type": 1, "currentOffice.constituencyId": 1 } }
+              )
+              .then((row) => row?.currentOffice?.type === "terAssembly")
+              .catch(() => false)
+          )
+        : false;
+      const chronicleCertified = await db
+        .collection("newsPosts")
+        .countDocuments({ title: "National Assembly results certified" })
+        .catch(() => 0);
       return {
+        assembly: {
+          totalRows: assemblyRows.length,
+          vacantRows: assemblyVacantRows,
+          chronicleCertifiedPosts: chronicleCertified,
+          specialElection: specialElection
+            ? {
+                id: String(specialElection._id),
+                status: specialElection.status ?? null,
+                candidates: specialCandidates,
+                tallyFinalized: Boolean(specialTally?.finalized),
+                certifiedSeats:
+                  specialElection.terenaAssemblyMandate?.certification?.seatsFilled ?? 0,
+                assumedTurn: specialElection.terenaAssemblyMandate?.assumedTurn ?? null,
+                vacancyStatus:
+                  (specialRow?.terenaAssemblyVacancy as Record<string, unknown> | undefined)
+                    ?.status ?? null,
+              }
+            : null,
+          specialOfficialFilled: Boolean(
+            specialRow && (specialRow.characterId || specialRow.nppId)
+          ),
+          specialVacancyFilled:
+            (specialRow?.terenaAssemblyVacancy as Record<string, unknown> | undefined)?.status ===
+            "filled",
+          specialWinnerHasOffice,
+        },
         turn: (await gameStateCollection(db).findOne({ _id: "current" }))?.currentTurn,
         nppActionPoints: {
           total: npps.reduce((sum, row) => sum + (row.actionPoints ?? 0), 0),
@@ -423,12 +508,34 @@ async function main() {
     assert(
       after.relationships.some((row) =>
         row.commitments.some(
-          (commitment) =>
+          (commitment: { id?: unknown; status?: unknown }) =>
             commitment.id === playerResponse!.commitmentId && commitment.status === "accepted"
         )
       ),
       "Player acceptance of the NPC agreement was not recorded"
     );
+    if (after.assembly.totalRows > 0) {
+      assert.equal(after.assembly.totalRows, 420, "Assembly roster must retain 420 seat rows");
+      assert.equal(after.assembly.vacantRows, 0, "Assembly roster must have no vacant seat rows");
+    }
+    if (after.assembly.specialElection && after.assembly.specialElection.status === "completed") {
+      assert(
+        after.assembly.specialElection.certifiedSeats === 1,
+        "The special remainder-term election must certify one winner"
+      );
+      assert(
+        after.assembly.specialOfficialFilled,
+        "The special winner must occupy the district mandate"
+      );
+      assert(
+        after.assembly.specialVacancyFilled,
+        "The special election must mark the vacancy filled"
+      );
+      assert(
+        after.assembly.specialWinnerHasOffice,
+        "The special winner profile must carry the Assembly office"
+      );
+    }
     if ((after.turn ?? 0) >= 74) {
       assert(
         after.nationalElections.completed >= 6 && after.nationalElections.withWinner >= 6,
