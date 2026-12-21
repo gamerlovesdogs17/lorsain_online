@@ -47,6 +47,8 @@ describe("Internal Alpha processing qualification", () => {
     expect(internalAlphaProcessingGaps({ ...alpha, turn: 51 })).not.toEqual([]);
     expect(internalAlphaProcessingGaps({ ...alpha, autonomyOff: false })).not.toEqual([]);
     expect(internalAlphaProcessingGaps({ ...alpha, assembly: 419 })).not.toEqual([]);
+    expect(internalAlphaProcessingGaps({ ...alpha, companies: 10 })).toEqual([]);
+    expect(internalAlphaProcessingGaps({ ...alpha, companies: 8 })).not.toEqual([]);
   });
 });
 

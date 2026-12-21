@@ -25,7 +25,7 @@ export const TERENA_BACKGROUND_RULES = {
   investmentRateSensitivity: 0.25,
   businessTermTurns: 96,
   householdTermTurns: 120,
-  businessOriginationCapRate: 0.012,
+  businessOriginationCapRate: 0.03,
   householdOriginationCapRate: 0.01,
   originationRateSensitivity: 0.08,
   minimumReserveRatio: 0.05,
@@ -993,11 +993,14 @@ export function applyTerenaBackgroundCycle(
       const principalDue = sector.loansLocal / rules.businessTermTurns;
       const shortfall = Math.max(
         0,
-        sector.unpaidPayrollLocal + sector.unpaidTaxLocal + sector.arrearsPrincipalLocal
+        Math.max(sector.unpaidPayrollLocal, sector.wageArrearsLocal ?? 0) +
+          sector.unpaidTaxLocal +
+          sector.arrearsPrincipalLocal
       );
+      const monthlyInvestment = sector.annualInvestmentLocal / rules.turnsPerYear;
       return Math.min(
         sector.loansLocal * rules.businessOriginationCapRate * businessMultiplier,
-        (principalDue + shortfall) * businessMultiplier
+        (principalDue + shortfall + monthlyInvestment) * businessMultiplier
       );
     });
     const businessWanted = businessTargets.reduce((sum, value) => sum + value, 0);

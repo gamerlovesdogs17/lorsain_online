@@ -62,7 +62,7 @@ export function internalAlphaProcessingGaps(facts: InternalAlphaProcessingFacts)
     facts.assembly !== 420 ||
     !facts.president ||
     !facts.speaker ||
-    facts.companies !== 9 ||
+    facts.companies < 9 ||
     !facts.monetary
   )
     gaps.push("Native institutional, corporate or monetary records are incomplete");
