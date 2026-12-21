@@ -33,6 +33,7 @@ import {
   assessSovereignPaymentDistress,
   paymentDistressCreditRating,
 } from "./rules/paymentDistress";
+import { logger } from "@/lib/observability/logger";
 import { insertSovereignCrisisDecision } from "./crisisDetection";
 import { npcExecutiveAutoPropose } from "./npc/npcExecutiveAutoPropose";
 import { emitPaymentDefaultCuredNews, emitPaymentDefaultNews } from "./crisisNews";
@@ -453,7 +454,9 @@ async function processSovereignPaymentDistressInTransaction(
         availableChoices,
       });
     } catch (err) {
-      console.error("npcExecutiveAutoPropose threw at payment default", err);
+      logger.error("sovereignPaymentDistress", "NPC auto-proposal threw", err, {
+        countryCode: country,
+      });
     }
   }
   for (const proposal of proposalsToRetry) {
@@ -466,7 +469,9 @@ async function processSovereignPaymentDistressInTransaction(
         availableChoices,
       });
     } catch (err) {
-      console.error("npcExecutiveAutoPropose threw at payment default", err);
+      logger.error("sovereignPaymentDistress", "NPC auto-proposal retry threw", err, {
+        countryCode: proposal.country,
+      });
     }
   }
 

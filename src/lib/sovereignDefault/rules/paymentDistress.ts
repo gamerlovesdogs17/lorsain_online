@@ -1,18 +1,8 @@
 /**
- * Pure rules for lawful sovereign payment distress.
- *
- * A payment default is an accounting and legal state, not a broken turn:
- * - Liabilities stay on the bond and its holders. Nothing is forgiven here.
- * - Cash already reserved in a native maturity escrow is a partial repayment.
- * - Unpaid principal and unpaid interest are recorded separately.
- * - Existing contract escrow is applied first. After that, this provisional
- *   policy treats unsecured principal and interest claims pro rata, with no
- *   arbitrary preference between creditors. Changing that priority, or using
- *   emergency monetary financing or repudiation as the default response,
- *   requires stakeholder approval because the existing constitution and
- *   documentation do not establish it.
- * - A recorded default fires the native sovereign crisis decision and
- *   legislative ratification path. It never suppresses unrelated turns.
+ * Pure rules for lawful sovereign payment distress: apply contract escrow first,
+ * keep unpaid principal and interest as liabilities, and hand default to the
+ * native crisis decision. Pro-rata unsecured treatment is provisional policy;
+ * creditor priority and emergency financing need stakeholder approval.
  */
 
 import type { CreditRating, SovereignPaymentDistressItem } from "@/lib/db/types/budget";
