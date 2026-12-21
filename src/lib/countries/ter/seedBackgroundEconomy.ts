@@ -8,12 +8,14 @@ import { federalBudgetCollection } from "@/lib/db/repositories/federalBudget";
 import { bondsCollection } from "@/lib/db/repositories/bonds";
 import { corporationsCollection } from "@/lib/db/repositories/corporations";
 import { corporateSectorsCollection } from "@/lib/db/repositories/corporateSectors";
-import {
-  BACKGROUND_BUSINESS_SECTORS,
-  BACKGROUND_ECONOMY_BOOKS,
-  type TerenaBackgroundBookDoc,
-  type TerenaBackgroundSectorDoc,
+import type {
+  TerenaBackgroundBookDoc,
+  TerenaBackgroundSectorDoc,
 } from "@/lib/db/types/backgroundEconomy";
+import {
+  backgroundBusinessSectorsCollection,
+  backgroundEconomyBooksCollection,
+} from "@/lib/db/repositories/backgroundEconomy";
 import {
   buildTerenaBackgroundBook,
   buildTerenaBackgroundOpening,
@@ -41,8 +43,8 @@ export async function seedTerenaBackgroundEconomy(
   return withTerenaOpeningAdmission(db, () =>
     withSessionDb(db, async (tx) => {
       await assertTerenaOpeningWorld(tx);
-      const books = tx.collection<TerenaBackgroundBookDoc>(BACKGROUND_ECONOMY_BOOKS);
-      const sectorBooks = tx.collection<TerenaBackgroundSectorDoc>(BACKGROUND_BUSINESS_SECTORS);
+      const books = backgroundEconomyBooksCollection(tx);
+      const sectorBooks = backgroundBusinessSectorsCollection(tx);
       const existingBook = await books.findOne({ _id: "TER" });
       const existingSectors = await sectorBooks.countDocuments({ countryId: "TER" });
       if (existingBook) {

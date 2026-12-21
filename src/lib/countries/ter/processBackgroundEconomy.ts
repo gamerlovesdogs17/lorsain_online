@@ -8,11 +8,9 @@ import { centralBanksCollection } from "@/lib/db/repositories/centralBanks";
 import { bondsCollection } from "@/lib/db/repositories/bonds";
 import { gameStateCollection } from "@/lib/db/repositories/gameState";
 import {
-  BACKGROUND_BUSINESS_SECTORS,
-  BACKGROUND_ECONOMY_BOOKS,
-  type TerenaBackgroundBookDoc,
-  type TerenaBackgroundSectorDoc,
-} from "@/lib/db/types/backgroundEconomy";
+  backgroundBusinessSectorsCollection,
+  backgroundEconomyBooksCollection,
+} from "@/lib/db/repositories/backgroundEconomy";
 import { applyTerenaBackgroundCycle } from "./rules/backgroundEconomy";
 
 export interface TerenaBackgroundCycleOutcome {
@@ -37,9 +35,10 @@ export async function processTerenaBackgroundEconomy(
       throw new Error("Native Terena clock is required for the background economy");
     if (turn !== clock.currentTurn && turn !== clock.processingTargetTurn)
       throw new Error("Background economy cannot advance the native clock");
-    const book = await tx
-      .collection<TerenaBackgroundBookDoc>(BACKGROUND_ECONOMY_BOOKS)
-      .findOne({ _id: "TER", countryId: "TER" });
+    const book = await backgroundEconomyBooksCollection(tx).findOne({
+      _id: "TER",
+      countryId: "TER",
+    });
     if (!book) return null;
     if (book.lastProcessedTurn >= turn)
       throw new Error("Background economy turn was already processed");
@@ -81,10 +80,7 @@ export async function processTerenaBackgroundEconomy(
         { _id: "TER", countryId: "TER" },
         { projection: { externalBroadMoney: 1, primeRate: 1 } }
       ),
-      tx
-        .collection<TerenaBackgroundSectorDoc>(BACKGROUND_BUSINESS_SECTORS)
-        .find({ countryId: "TER" })
-        .toArray(),
+      backgroundBusinessSectorsCollection(tx).find({ countryId: "TER" }).toArray(),
     ]);
     const observedExternalBroadMoneyLocal = bankDoc?.externalBroadMoney;
     if (
@@ -133,7 +129,7 @@ export async function processTerenaBackgroundEconomy(
       },
     ];
     projections.push({
-      collection: BACKGROUND_ECONOMY_BOOKS,
+      collection: "backgroundEconomyBooks",
       filter: { _id: "TER", cycleSequence: book.cycleSequence },
       update: {
         $set: {
@@ -154,7 +150,7 @@ export async function processTerenaBackgroundEconomy(
       const priorSector = priorSectors.get(sector._id);
       if (!priorSector) throw new Error("Background sector disappeared during settlement");
       projections.push({
-        collection: BACKGROUND_BUSINESS_SECTORS,
+        collection: "backgroundBusinessSectors",
         filter: { _id: sector._id, lastProcessedTurn: priorSector.lastProcessedTurn },
         update: {
           $set: {
