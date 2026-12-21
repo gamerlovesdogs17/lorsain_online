@@ -19,11 +19,7 @@ import {
   getLiveLowerChamberSeats,
   getLiveUpperChamberSeats,
 } from "@/lib/legislature/lowerChamberSeats";
-import type { Character } from "@/lib/db/types/character";
-import type { NPP } from "@/lib/db/types/npp";
-import type { ElectedOfficial } from "@/lib/db/types/officials";
 import type { PoliticalParty } from "@/lib/db/types/party";
-import type { State } from "@/lib/db/types/state";
 import { countryHasFeature } from "@/lib/countries/rules/countryFeatures";
 import { isTerenaCountry } from "@/lib/countries/ter/countryId";
 import { resolveTerenaConstituencyName } from "@/lib/countries/ter/constituencyNames";

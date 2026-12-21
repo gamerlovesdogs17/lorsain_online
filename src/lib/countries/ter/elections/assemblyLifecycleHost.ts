@@ -24,13 +24,8 @@ import { charactersCollection } from "@/lib/db/repositories/characters";
 import { getSeatIdFromElection } from "@/lib/seats/seatId";
 import geography from "../data/terena_geography.json";
 import { terenaCivilDateAtTurn, terenaCivilDateReached } from "../rules/presidentialElection";
+import { terenaAssemblyTermFor, terenaAssemblyVacancyCalendar } from "../rules/assemblyLifecycle";
 import {
-  addCivilYears,
-  terenaAssemblyTermFor,
-  terenaAssemblyVacancyCalendar,
-} from "../rules/assemblyLifecycle";
-import {
-  mustUseTerenaAssemblyLifecycle,
   terenaAssemblyCandidateEligibility,
   terenaAssemblyDistrictCount,
   terenaAssemblyElectionKind,
@@ -61,6 +56,25 @@ const DISTRICTS = geography.constituencies as readonly {
   province_population_shares: { province_id: string; share: number }[];
   plurality_province_id: string;
 }[];
+
+type AssemblyMandateFields = Pick<
+  ElectedOfficial,
+  | "countryId"
+  | "officeType"
+  | "state"
+  | "constituencyId"
+  | "characterId"
+  | "characterName"
+  | "party"
+  | "isNPP"
+  | "nppId"
+  | "seatsHeld"
+  | "electedAt"
+  | "termEnds"
+  | "electionId"
+  | "terenaAssemblyTerm"
+  | "updatedAt"
+>;
 
 type AssemblyMandate = {
   pollDate: string;
@@ -186,7 +200,7 @@ export async function processTerenaAssemblyLifecycle(
     );
     const termYears = terenaAssemblyTermYears(order);
 
-    let elections = (await electionsCollection(tx)
+    const elections = (await electionsCollection(tx)
       .find({
         countryId: "TER",
         electionType: { $in: ["terAssembly", "special_terAssembly"] },
@@ -262,7 +276,7 @@ export async function processTerenaAssemblyLifecycle(
     result.candidatesFiled += await fileTerenaAssemblyNpcCandidates(tx, {
       now,
       currentTurn,
-      elections: elections as unknown as Record<string, unknown>[],
+      elections,
     });
 
     // Load native tallies and candidates for completed uncertified races once.
@@ -601,7 +615,7 @@ export async function processTerenaAssemblyLifecycle(
             cycle: previous?.terenaAssemblyTerm?.cycle ?? mandate.cycle,
             status: "sitting" as const,
           };
-          const setFields: Record<string, unknown> = {
+          const setFields: AssemblyMandateFields = {
             countryId: "TER",
             officeType: "terAssembly",
             state: district.plurality_province_id,
@@ -650,15 +664,12 @@ export async function processTerenaAssemblyLifecycle(
               });
             }
           } else {
-            officialOps.push({
-              insertOne: {
-                document: {
-                  ...setFields,
-                  _id: new ObjectId(),
-                  createdAt: now,
-                } as unknown as ElectedOfficial,
-              },
-            });
+            const document: ElectedOfficial = {
+              ...setFields,
+              _id: new ObjectId(),
+              createdAt: now,
+            };
+            officialOps.push({ insertOne: { document } });
           }
           (winner.winner.isNPP ? nppOps : characterOps).push({
             updateOne: {
@@ -752,28 +763,25 @@ export async function processTerenaAssemblyLifecycle(
                 characterId: candidate.characterId,
                 nppId: null,
               };
-          officialOps.push({
-            insertOne: {
-              document: {
-                _id: new ObjectId(),
-                countryId: "TER",
-                officeType: "terAssembly",
-                state: district.plurality_province_id,
-                constituencyId: district.id,
-                ...holder,
-                characterName: candidate.characterName,
-                party: winner.party,
-                isNPP: winner.isNPP,
-                seatsHeld: 1,
-                electedAt: now,
-                termEnds: dateFromIso(mandate.termEnd),
-                electionId: election._id,
-                terenaAssemblyTerm: newTerm,
-                createdAt: now,
-                updatedAt: now,
-              } as unknown as ElectedOfficial,
-            },
-          });
+          const document: ElectedOfficial = {
+            _id: new ObjectId(),
+            countryId: "TER",
+            officeType: "terAssembly",
+            state: district.plurality_province_id,
+            constituencyId: district.id,
+            ...holder,
+            characterName: candidate.characterName,
+            party: winner.party,
+            isNPP: winner.isNPP,
+            seatsHeld: 1,
+            electedAt: now,
+            termEnds: dateFromIso(mandate.termEnd),
+            electionId: election._id,
+            terenaAssemblyTerm: newTerm,
+            createdAt: now,
+            updatedAt: now,
+          };
+          officialOps.push({ insertOne: { document } });
           (winner.isNPP ? nppOps : characterOps).push({
             updateOne: {
               filter: {
@@ -799,24 +807,21 @@ export async function processTerenaAssemblyLifecycle(
         }
         const unfilled = Math.max(0, district.seats - accepted.length);
         for (let i = 0; i < unfilled; i += 1) {
-          officialOps.push({
-            insertOne: {
-              document: {
-                _id: new ObjectId(),
-                countryId: "TER",
-                officeType: "terAssembly",
-                state: district.plurality_province_id,
-                constituencyId: district.id,
-                characterId: null,
-                nppId: null,
-                characterName: "Vacant",
-                seatsHeld: 1,
-                createdAt: now,
-                updatedAt: now,
-                terenaAssemblyTerm: newTerm,
-              } as unknown as ElectedOfficial,
-            },
-          });
+          const vacant: ElectedOfficial = {
+            _id: new ObjectId(),
+            countryId: "TER",
+            officeType: "terAssembly",
+            state: district.plurality_province_id,
+            constituencyId: district.id,
+            characterId: null,
+            nppId: null,
+            characterName: "Vacant",
+            seatsHeld: 1,
+            createdAt: now,
+            updatedAt: now,
+            terenaAssemblyTerm: newTerm,
+          };
+          officialOps.push({ insertOne: { document: vacant } });
         }
         electionOps.push({
           updateOne: {
@@ -859,7 +864,7 @@ export async function processTerenaAssemblyLifecycle(
     }
 
     // Fresh native mandate snapshot for term/vacancy maintenance.
-    let officials = await electedOfficialsCollection(tx)
+    const officials = await electedOfficialsCollection(tx)
       .find({ countryId: "TER", officeType: "terAssembly" })
       .toArray();
     if (officials.length === 0) return result;
@@ -909,7 +914,7 @@ export async function processTerenaAssemblyLifecycle(
               status: "sitting" as const,
             });
       for (let i = 0; i < missing; i += 1) {
-        const doc = {
+        const doc: ElectedOfficial = {
           _id: new ObjectId(),
           countryId: "TER",
           officeType: "terAssembly",
@@ -922,7 +927,7 @@ export async function processTerenaAssemblyLifecycle(
           terenaAssemblyTerm: template,
           createdAt: now,
           updatedAt: now,
-        } as unknown as ElectedOfficial;
+        };
         placeholderOps.push({ insertOne: { document: doc } });
         officials.push(doc);
       }
@@ -1092,7 +1097,7 @@ export async function processTerenaAssemblyLifecycle(
             },
             createdAt: now,
             updatedAt: now,
-          } as unknown as Election);
+          } satisfies Election);
           electionId = newElectionId.toHexString();
           specialElectionCache.set(constituencyId, electionId);
           result.specialElectionsScheduled++;
@@ -1126,7 +1131,7 @@ export async function processTerenaAssemblyLifecycle(
       result.candidatesFiled += await fileTerenaAssemblyNpcCandidates(tx, {
         now,
         currentTurn,
-        elections: specialElectionInserts as unknown as Record<string, unknown>[],
+        elections: specialElectionInserts,
       });
     }
     if (officialOps.length > 0) {

@@ -243,24 +243,32 @@ function districtPriorityForNpp(
  * entry path has no Assembly priority slot. Sitting members defend their own
  * constituency first. Existing candidacies are never overwritten.
  */
+export type AssemblyFilingElectionInput = {
+  _id: ObjectId;
+  countryId?: string;
+  electionType: string;
+  state: string;
+  status: string;
+  primaryEndTurn?: number;
+  totalSeats?: number;
+};
+
 export async function fileTerenaAssemblyNpcCandidates(
   db: Db,
-  input: { now: Date; currentTurn: number; elections: readonly Record<string, unknown>[] }
+  input: { now: Date; currentTurn: number; elections: readonly AssemblyFilingElectionInput[] }
 ): Promise<number> {
   const open = input.elections.filter((row) => {
-    if (!mustUseTerenaAssemblyLifecycle(row as { countryId?: string; electionType: string }))
-      return false;
-    const status = row.status as string;
-    const primaryEndTurn = row.primaryEndTurn as number | undefined;
+    if (!mustUseTerenaAssemblyLifecycle(row)) return false;
+    const primaryEndTurn = row.primaryEndTurn;
     return (
-      (status === "upcoming" || status === "active") &&
+      (row.status === "upcoming" || row.status === "active") &&
       typeof primaryEndTurn === "number" &&
       input.currentTurn >= 1 &&
       input.currentTurn < primaryEndTurn
     );
   });
   if (open.length === 0) return 0;
-  const electionIds = open.map((row) => row._id as ObjectId);
+  const electionIds = open.map((row) => row._id);
   const [candidates, npps, officials] = await Promise.all([
     electionCandidatesCollection(db)
       .find(
@@ -309,7 +317,7 @@ export async function fileTerenaAssemblyNpcCandidates(
     if (!district) continue;
     const electionId = election._id as ObjectId;
     const needed = Math.max(2, Math.min(district.seats * 2, district.seats + 4));
-    let present = candidates.filter((row) => row.electionId.equals(electionId)).length;
+    const present = candidates.filter((row) => row.electionId.equals(electionId)).length;
     const incumbentIds = new Set(
       [...incumbentDistrict.entries()]
         .filter(([, districtId]) => districtId === district.id)
@@ -342,25 +350,24 @@ export async function fileTerenaAssemblyNpcCandidates(
       const key = `${electionId.toHexString()}:${npp._id.toHexString()}`;
       existing.add(key);
       assignedNpp.add(npp._id.toHexString());
+      const candidate: ElectionCandidate = {
+        _id: new ObjectId(),
+        electionId,
+        countryId: "TER",
+        isNPP: true,
+        nppId: npp._id,
+        characterId: npp._id,
+        characterName: npp.name,
+        party: npp.party,
+        constituencyId: district.id,
+        status: "active",
+        support: DEFAULT_CANDIDATE_SUPPORT,
+        enteredAt: input.now,
+      };
       ops.push({
         updateOne: {
           filter: { electionId, nppId: npp._id, status: "active" },
-          update: {
-            $setOnInsert: {
-              _id: new ObjectId(),
-              electionId,
-              countryId: "TER",
-              isNPP: true,
-              nppId: npp._id,
-              characterId: npp._id,
-              characterName: npp.name,
-              party: npp.party,
-              constituencyId: district.id,
-              status: "active",
-              support: DEFAULT_CANDIDATE_SUPPORT,
-              enteredAt: input.now,
-            } as unknown as ElectionCandidate,
-          },
+          update: { $setOnInsert: candidate },
           upsert: true,
         },
       });

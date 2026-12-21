@@ -1,5 +1,5 @@
 import { ObjectId, type Db } from "mongodb";
-import type { ElectionStatus } from "@/lib/db/types/election";
+import type { Election, ElectionStatus } from "@/lib/db/types/election";
 import { electionsCollection } from "@/lib/db/repositories/elections";
 import { MS_PER_TURN } from "@/lib/constants/turnTime";
 import { buildSeatId } from "@/lib/seats/seatId";
@@ -91,7 +91,7 @@ export async function ensureRegularAssemblyElection(input: {
   }
   if (turn > timeline.endTurn) return;
   const status: ElectionStatus = turn >= timeline.startTurn ? "active" : "upcoming";
-  const docs = DISTRICTS.map((district) => ({
+  const docs: Election[] = DISTRICTS.map((district) => ({
     _id: new ObjectId(),
     countryId: "TER",
     electionType: "terAssembly",
@@ -117,8 +117,8 @@ export async function ensureRegularAssemblyElection(input: {
     },
     createdAt: now,
     updatedAt: now,
-  })) as unknown as AssemblyScheduleElection[];
-  await electionsCollection(tx).insertMany(docs as never[], { ordered: false });
+  }));
+  await electionsCollection(tx).insertMany(docs, { ordered: false });
   elections.push(...docs);
   result.regularElectionsScheduled += docs.length;
 }

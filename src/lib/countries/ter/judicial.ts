@@ -163,8 +163,8 @@ type OpeningCourtFigure = {
 };
 
 async function loadOpeningCourtFigures(): Promise<OpeningCourtFigure[]> {
-  const module = await import("./data/terena_starting_figures.json");
-  const pack = module as {
+  const loaded = await import("./data/terena_starting_figures.json");
+  const pack = loaded as {
     default?: { figures?: OpeningCourtFigure[] };
     figures?: OpeningCourtFigure[];
   };

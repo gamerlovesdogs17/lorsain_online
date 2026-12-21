@@ -68,7 +68,10 @@ async function replenishTerenaActionPoints(db: Db): Promise<number> {
     .toArray();
   if (npps.length === 0) return 0;
   const ops = npps.map((npp) => {
-    const current = Number.isFinite(npp.actionPoints) ? npp.actionPoints : 0;
+    const current =
+      typeof npp.actionPoints === "number" && Number.isFinite(npp.actionPoints)
+        ? npp.actionPoints
+        : 0;
     return {
       updateOne: {
         filter: { _id: npp._id },
