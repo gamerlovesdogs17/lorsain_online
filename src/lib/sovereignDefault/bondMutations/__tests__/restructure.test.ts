@@ -43,6 +43,7 @@ describe("applyCountryBondRestructure", () => {
     expect(op.updateOne.filter).toEqual({ _id: id });
     expect(op.updateOne.update.$set.restructureHaircutPercent).toBe(0.4);
     expect(op.updateOne.update.$set.restructureExtendedMaturityTurn).toBe(860);
+    expect(op.updateOne.update.$set.maturityTurn).toBe(860);
     expect(op.updateOne.update.$set.marketPrice).toBe(RESTRUCTURE_BOND_MARKET_PRICE);
     expect(op.updateOne.update.$set.originalMaturityTurn).toBe(800);
     expect(op.updateOne.update.$set.originalTotalIssued).toBe(1_000_000);
@@ -103,5 +104,52 @@ describe("applyCountryBondRestructure", () => {
     expect(bonds[0]?.originalMaturityTurn).toBe(800);
     expect(bonds[0]?.restructureHaircutPercent).toBe(RESTRUCTURE_HAIRCUT);
     expect(sumOutstandingSovereignPrincipal(bonds)).toBe(6_000_000_000);
+  });
+
+  it("rebases a frozen maturity claim to the extended due turn and post-haircut amounts", async () => {
+    const memory = createInMemoryDb();
+    const db = memory as unknown as Db;
+    memory.seed("bonds", [
+      {
+        _id: "b1",
+        issuerType: "sovereign",
+        countryId: "TER",
+        totalIssued: 10_800_000_000,
+        maturityTurn: 96,
+        matured: false,
+        defaulted: false,
+        restructureHaircutPercent: null,
+        sovereignMaturityClaim: {
+          id: "sovereign-maturity:b1:96",
+          dueTurn: 96,
+          currencyCode: "TRN",
+          treasuryLocalPerAnchor: 2,
+          amountLocal: 10_800_000_000,
+          escrowLocal: 70_758_000,
+          sourceHolders: [],
+          sourcePublicFloat: 0,
+          sourceCentralBankHoldings: 10_800_000,
+          holderLegs: [
+            {
+              collection: "centralBanks",
+              filter: { _id: "TER" },
+              path: "reserveBalance",
+              amount: 10_800_000_000,
+              currencyCode: "TRN",
+              localPerAnchor: 2,
+              note: "Redeem central-bank sovereign holdings to reserves",
+            },
+          ],
+        },
+      },
+    ]);
+    await applyCountryBondRestructure(db, "TER", RESTRUCTURE_HAIRCUT, 60);
+    const bond = await db.collection<Bond>("bonds").findOne({ _id: "b1" as never });
+    expect(bond?.maturityTurn).toBe(156);
+    expect(bond?.sovereignMaturityClaim?.id).toBe("sovereign-maturity:b1:156");
+    expect(bond?.sovereignMaturityClaim?.dueTurn).toBe(156);
+    expect(bond?.sovereignMaturityClaim?.amountLocal).toBeCloseTo(6_480_000_000, 6);
+    expect(bond?.sovereignMaturityClaim?.escrowLocal).toBe(70_758_000);
+    expect(bond?.sovereignMaturityClaim?.holderLegs[0]?.amount).toBeCloseTo(6_480_000_000, 6);
   });
 });

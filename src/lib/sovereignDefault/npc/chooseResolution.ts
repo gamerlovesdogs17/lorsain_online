@@ -22,9 +22,11 @@ const ALL_OPTIONS: SovereignResolutionChoice[] = [
 
 export function chooseResolution(
   state: NpcCountryState,
-  leader: NpcExecutiveProfile
+  leader: NpcExecutiveProfile,
+  options?: readonly SovereignResolutionChoice[]
 ): SovereignResolutionChoice {
-  const available = ALL_OPTIONS.filter((opt) => {
+  const candidates = options ? ALL_OPTIONS.filter((opt) => options.includes(opt)) : ALL_OPTIONS;
+  const available = candidates.filter((opt) => {
     if (opt === "monetize" && state.inflationGateExceeded) return false;
     return true;
   });

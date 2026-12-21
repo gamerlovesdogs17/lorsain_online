@@ -156,6 +156,17 @@ async function applyRestructureResolutionInTransaction(
     creditRating: RESTRUCTURE_CREDIT_RATING,
     crisisAutoActionAt: null,
     crisisLegislativeDeadlineAt: null,
+    ...(budget.sovereignPaymentDistress
+      ? {
+          sovereignPaymentDistress: {
+            ...budget.sovereignPaymentDistress,
+            status: "restructuring" as const,
+            updatedTurn: currentTurn,
+            resolvedTurn: currentTurn,
+            resolution: "restructure" as const,
+          },
+        }
+      : {}),
     debt: {
       ...budget.debt,
       principal: writtenDownPrincipal,

@@ -143,6 +143,7 @@ export async function reconcileFederalBudgetInvariants(
               sovereignCrisisState: 1,
               crisisChoice: 1,
               lastDefaultTurn: 1,
+              sovereignPaymentDistress: 1,
               updatedAt: 1,
             },
           }
@@ -290,6 +291,7 @@ export async function reconcileFederalBudgetInvariants(
             sovereignCrisisState: budget.sovereignCrisisState,
             crisisChoice: budget.crisisChoice,
             lastDefaultTurn: budget.lastDefaultTurn,
+            sovereignPaymentDistress: budget.sovereignPaymentDistress,
           },
           turn
         );

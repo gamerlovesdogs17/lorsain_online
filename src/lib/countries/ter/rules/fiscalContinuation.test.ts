@@ -61,6 +61,79 @@ describe("bounded native fiscal continuation", () => {
       })
     ).toEqual([]);
   });
+  it("qualifies a genuinely unfunded frozen overdue claim and rejects a corrupt claim", () => {
+    const overdue = {
+      ...continuationFacts,
+      treasuryCash: 2_945_008_911,
+      dealerCash: 21_428_320,
+      overdueInstruments: 1,
+      overdueInstrumentIds: ["bond-1"],
+      overdueInstrumentClaims: [
+        {
+          bondId: "bond-1",
+          dueTurn: 96,
+          claimAmountLocal: 10_800_000_000,
+          escrowLocal: 70_758_000,
+          holderLegsTotalLocal: 10_800_000_000,
+          claimMatchesBond: true,
+          faceDueLocal: 10_800_000_000,
+        },
+      ],
+    };
+    expect(terenaFiscalContinuationGaps(overdue)).toEqual([]);
+    expect(
+      terenaFiscalContinuationGaps({
+        ...overdue,
+        overdueInstrumentClaims: [
+          { ...overdue.overdueInstrumentClaims[0]!, claimMatchesBond: false },
+        ],
+      }).length
+    ).toBeGreaterThan(0);
+    expect(
+      terenaFiscalContinuationGaps({ ...overdue, treasuryCash: 20_000_000_000 }).length
+    ).toBeGreaterThan(0);
+    expect(
+      terenaFiscalContinuationGaps({
+        ...overdue,
+        recordedPaymentDistress: {
+          status: "default",
+          declaredTurn: 97,
+          updatedTurn: 97,
+          currencyCode: "TRN",
+          items: [
+            {
+              sourceId: "bond-1",
+              kind: "principal",
+              dueTurn: 96,
+              amountDueLocal: 10_800_000_000,
+              escrowLocal: 70_758_000,
+              unpaidLocal: 10_729_242_000,
+            },
+          ],
+          unpaidPrincipalLocal: 10_729_242_000,
+          unpaidInterestLocal: 0,
+          totalUnpaidLocal: 10_729_242_000,
+          partialRepaymentLocal: 70_758_000,
+        },
+      })
+    ).toEqual([]);
+    expect(
+      terenaFiscalContinuationGaps({
+        ...overdue,
+        recordedPaymentDistress: {
+          status: "default",
+          declaredTurn: 97,
+          updatedTurn: 97,
+          currencyCode: "TRN",
+          items: [],
+          unpaidPrincipalLocal: 0,
+          unpaidInterestLocal: 0,
+          totalUnpaidLocal: 0,
+          partialRepaymentLocal: 0,
+        },
+      }).length
+    ).toBeGreaterThan(0);
+  });
   it("qualifies only the approved opening proposal and never unrelated institutional business", () => {
     const bill: Pick<
       Bill,

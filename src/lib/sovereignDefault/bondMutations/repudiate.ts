@@ -23,13 +23,14 @@ export async function markCountryBondsRepudiated(
       countryId: countryCode,
       matured: false,
       defaulted: false,
-      sovereignMaturityClaim: { $exists: false },
     },
     {
       $set: {
         defaulted: true,
         defaultedAtTurn: currentTurn,
         marketPrice: REPUDIATE_BOND_MARKET_PRICE,
+        "sovereignPaymentDefault.status": "repudiated",
+        "sovereignPaymentDefault.resolvedTurn": currentTurn,
         updatedAt: new Date(),
       },
     }

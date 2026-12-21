@@ -4,8 +4,14 @@ import {
   calculateInterestRate,
   getSovereignConfidencePremium,
   capSovereignRecoveryRating,
+  MAX_SOVEREIGN_RATE,
   type SovereignRecoveryRatingContext,
 } from "@/lib/budget/rules/sovereignRate";
+import {
+  PAYMENT_ARREARS_RATE_PREMIUM,
+  PAYMENT_DEFAULT_RATE_PREMIUM,
+  PAYMENT_DISTRESS_RATE_CAP,
+} from "@/lib/sovereignDefault/constants";
 
 export {
   isOutstandingSovereignBond,
@@ -35,10 +41,21 @@ export function sovereignDebtTerms(
   const stock = Math.max(0, principal);
   const ratioGdp = input.gdpSmoothed && input.gdpSmoothed > 0 ? input.gdpSmoothed : input.gdp;
   const debtToGdpRatio = ratioGdp > 0 ? stock / ratioGdp : 0;
+  const distressPremium =
+    input.sovereignPaymentDistress?.status === "default"
+      ? PAYMENT_DEFAULT_RATE_PREMIUM
+      : input.sovereignPaymentDistress?.status === "arrears"
+        ? PAYMENT_ARREARS_RATE_PREMIUM
+        : 0;
+  const baseRate =
+    calculateInterestRate(debtToGdpRatio, input.imfBailoutActive, input.sovereignRiskAnchor) +
+    getSovereignConfidencePremium(input.investorConfidence) +
+    distressPremium;
   return {
     interestRate:
-      calculateInterestRate(debtToGdpRatio, input.imfBailoutActive, input.sovereignRiskAnchor) +
-      getSovereignConfidencePremium(input.investorConfidence),
+      distressPremium > 0
+        ? Math.min(PAYMENT_DISTRESS_RATE_CAP, baseRate)
+        : Math.min(MAX_SOVEREIGN_RATE, baseRate),
     debtToGdpRatio,
     creditRating: capSovereignRecoveryRating(
       calculateCreditRating(debtToGdpRatio, input.sovereignRiskAnchor),

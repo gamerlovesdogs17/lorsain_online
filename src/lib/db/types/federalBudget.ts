@@ -898,6 +898,13 @@ export interface FederalBudget {
 
   // State machine
   sovereignCrisisState?: SovereignCrisisState;
+  /**
+   * Recorded payment distress on due sovereign principal or coupons. A lawful
+   * adverse state: liabilities stay on the bonds and holders until a ratified
+   * resolution changes them. Terena qualification accepts overdue instruments
+   * only when this ledger shows the actual unpaid claim and counterparty.
+   */
+  sovereignPaymentDistress?: SovereignPaymentDistressRecord | null;
 
   // Trigger tracking
   failedAuctionConsecutiveCount?: number;
@@ -973,6 +980,31 @@ export interface FederalBudget {
   imfBoardOverrideRateDelta?: number | null;
   imfBoardOverrideCaptureDelta?: number | null;
   imfBoardPublicStatement?: string | null;
+}
+
+export interface SovereignPaymentDistressItem {
+  /** Bond id for principal; coupon claim id for interest. */
+  sourceId: string;
+  kind: "principal" | "interest";
+  dueTurn: number;
+  amountDueLocal: number;
+  /** Cash already reserved in native escrow for this claim (partial repayment). */
+  escrowLocal: number;
+  unpaidLocal: number;
+}
+
+export interface SovereignPaymentDistressRecord {
+  status: "arrears" | "default" | "restructuring" | "repaid" | "repudiated";
+  declaredTurn: number;
+  updatedTurn: number;
+  currencyCode: string | null;
+  items: SovereignPaymentDistressItem[];
+  unpaidPrincipalLocal: number;
+  unpaidInterestLocal: number;
+  totalUnpaidLocal: number;
+  partialRepaymentLocal: number;
+  resolvedTurn?: number | null;
+  resolution?: SovereignResolutionChoice | null;
 }
 
 export interface FundedSovereignCouponClaim {

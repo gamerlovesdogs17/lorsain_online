@@ -145,6 +145,15 @@ vi.mock("@/lib/sovereignDefault/legislative/legislativeTurn", () => ({
     .fn()
     .mockResolvedValue({ decisionsEvaluated: 0, ratified: [], rejected: [], advanced: [] }),
 }));
+vi.mock("@/lib/sovereignDefault/paymentDistress", () => ({
+  processSovereignPaymentDistress: vi.fn().mockResolvedValue({
+    countriesChecked: 0,
+    defaultsRecorded: [],
+    arrearsRecorded: [],
+    cured: [],
+    crisisDecisionsOpened: [],
+  }),
+}));
 vi.mock("@/lib/corporations/sentimentEvents", () => ({
   fireBondDefaultPulse: vi.fn().mockResolvedValue(undefined),
 }));

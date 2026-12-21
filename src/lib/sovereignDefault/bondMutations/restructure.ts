@@ -1,9 +1,10 @@
 /**
  * Apply restructure terms to all active sovereign bonds for a country.
  *
- * Per-bond logic: stamp haircut + extended maturity + restructured market
- * price. Preserve the pre-restructure `originalMaturityTurn` and
- * `originalTotalIssued` only on the first restructure (idempotent on
+ * Per-bond logic: stamp haircut, extend the active maturity turn, rebase any
+ * frozen maturity claim onto the new due turn and post-haircut amounts, and
+ * update the market price. Preserve the pre-restructure `originalMaturityTurn`
+ * and `originalTotalIssued` only on the first restructure (idempotent on
  * compounding restructures).
  *
  * Cascade write-downs to bondholders are Phase 7. Phase 6 only stamps the
@@ -15,6 +16,11 @@ import type { CountryId } from "@/lib/constants/countries";
 import type { Bond } from "@/lib/db/types/bond";
 import { RESTRUCTURE_BOND_MARKET_PRICE } from "../constants";
 import { bondsCollection } from "@/lib/db/repositories/bonds";
+import {
+  rebaseClaimForRestructure,
+  restructureClaimScale,
+  restructuredMaturityTurn,
+} from "../rules/restructureTerms";
 
 export async function applyCountryBondRestructure(
   db: Db,
@@ -35,12 +41,25 @@ export async function applyCountryBondRestructure(
 
   const now = new Date();
   const ops: AnyBulkWriteOperation<Bond>[] = bonds.map((bond) => {
+    const extendedMaturity = restructuredMaturityTurn(bond.maturityTurn, maturityExtensionTurns);
     const set: Record<string, unknown> = {
       restructureHaircutPercent: haircutPercent,
-      restructureExtendedMaturityTurn: bond.maturityTurn + maturityExtensionTurns,
+      maturityTurn: extendedMaturity,
+      restructureExtendedMaturityTurn: extendedMaturity,
       marketPrice: RESTRUCTURE_BOND_MARKET_PRICE,
       updatedAt: now,
     };
+    if (bond.sovereignMaturityClaim) {
+      const scale = restructureClaimScale(bond.restructureHaircutPercent, haircutPercent);
+      set.sovereignMaturityClaim = rebaseClaimForRestructure(
+        bond.sovereignMaturityClaim,
+        extendedMaturity,
+        scale
+      );
+    }
+    if (bond.sovereignPaymentDefault?.status === "active") {
+      set["sovereignPaymentDefault.status"] = "restructured";
+    }
     if (bond.originalMaturityTurn === null || bond.originalMaturityTurn === undefined) {
       set.originalMaturityTurn = bond.maturityTurn;
     }

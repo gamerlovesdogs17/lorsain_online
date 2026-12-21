@@ -225,6 +225,7 @@ export async function reconcileSovereignDebt(
         sovereignCrisisState: budget.sovereignCrisisState,
         crisisChoice: budget.crisisChoice,
         lastDefaultTurn: budget.lastDefaultTurn,
+        sovereignPaymentDistress: budget.sovereignPaymentDistress,
       },
       turn
     );

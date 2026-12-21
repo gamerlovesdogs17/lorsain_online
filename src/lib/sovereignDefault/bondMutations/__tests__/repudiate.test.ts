@@ -15,7 +15,7 @@ function makeDb() {
 }
 
 describe("markCountryBondsRepudiated", () => {
-  it("filters active sovereign bonds without a frozen maturity claim", async () => {
+  it("includes active sovereign bonds with a frozen maturity claim", async () => {
     const { db, updateMany } = makeDb();
     await markCountryBondsRepudiated(db, "US", 600);
     const filter = updateMany.mock.calls[0][0];
@@ -24,7 +24,6 @@ describe("markCountryBondsRepudiated", () => {
       countryId: "US",
       matured: false,
       defaulted: false,
-      sovereignMaturityClaim: { $exists: false },
     });
   });
 
@@ -78,7 +77,7 @@ describe("markCountryBondsRepudiated", () => {
     expect(sumOutstandingSovereignPrincipal(bonds)).toBe(0);
   });
 
-  it("leaves a bond with a frozen sovereign maturity claim untouched", async () => {
+  it("repudiates a bond with a frozen maturity claim while preserving the claim record", async () => {
     const memory = createInMemoryDb();
     const db = memory as unknown as Db;
     memory.seed("bonds", [
@@ -106,7 +105,11 @@ describe("markCountryBondsRepudiated", () => {
     const result = await markCountryBondsRepudiated(db, "US", 600);
     const bonds = await db.collection<Bond>("bonds").find({ countryId: "US" }).toArray();
 
-    expect(result).toEqual({ bondsAffected: 0 });
-    expect(bonds[0]).toMatchObject({ defaulted: false, totalIssued: 6_000_000_000 });
+    expect(result).toEqual({ bondsAffected: 1 });
+    expect(bonds[0]).toMatchObject({
+      defaulted: true,
+      totalIssued: 6_000_000_000,
+      sovereignMaturityClaim: { escrowLocal: 6_000_000_000 },
+    });
   });
 });

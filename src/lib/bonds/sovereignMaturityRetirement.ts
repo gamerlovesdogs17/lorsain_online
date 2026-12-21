@@ -8,6 +8,7 @@ import type { Bond } from "@/lib/db/types/bond";
 import type { TransitionProjection } from "@/lib/banking/rules/boundary";
 import { BOND_UNIT_FACE_VALUE } from "@/lib/db/types/bond";
 import { sovereignBondOutstanding } from "@/lib/bonds/sovereignPrincipal";
+import { keptFaceFraction } from "@/lib/sovereignDefault/rules/restructureTerms";
 
 type MaturityClaim = NonNullable<Bond["sovereignMaturityClaim"]>;
 
@@ -59,7 +60,8 @@ export function sovereignMaturityRetirementFigures(
       totalIssued: remainingIssued,
       restructureHaircutPercent: originalHaircut,
     }),
-    annualCouponCost: (originalCouponRate / 100) * remainingIssued,
+    annualCouponCost:
+      (originalCouponRate / 100) * remainingIssued * keptFaceFraction(originalHaircut),
   };
 }
 

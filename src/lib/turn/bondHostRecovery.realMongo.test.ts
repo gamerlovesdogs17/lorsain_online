@@ -37,6 +37,15 @@ vi.mock("@/lib/sovereignDefault/legislative/legislativeTurn", () => ({
 vi.mock("@/lib/sovereignDefault/crisisAutoAction", () => ({
   processCrisisAutoActions: vi.fn().mockResolvedValue(undefined),
 }));
+vi.mock("@/lib/sovereignDefault/paymentDistress", () => ({
+  processSovereignPaymentDistress: vi.fn().mockResolvedValue({
+    countriesChecked: 0,
+    defaultsRecorded: [],
+    arrearsRecorded: [],
+    cured: [],
+    crisisDecisionsOpened: [],
+  }),
+}));
 function crashAfterRetirement(db: Db, kind: "maturity" | "coupon"): Db {
   let armed = true;
   return new Proxy(db, {

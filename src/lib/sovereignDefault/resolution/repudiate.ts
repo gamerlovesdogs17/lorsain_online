@@ -151,6 +151,17 @@ async function applyRepudiateResolutionInTransaction(
     creditRating: REPUDIATE_CREDIT_RATING,
     crisisAutoActionAt: null,
     crisisLegislativeDeadlineAt: null,
+    ...(budget.sovereignPaymentDistress
+      ? {
+          sovereignPaymentDistress: {
+            ...budget.sovereignPaymentDistress,
+            status: "repudiated" as const,
+            updatedTurn: currentTurn,
+            resolvedTurn: currentTurn,
+            resolution: "repudiate" as const,
+          },
+        }
+      : {}),
     debt: {
       ...budget.debt,
       principal: writtenDownPrincipal,

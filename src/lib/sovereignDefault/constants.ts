@@ -152,6 +152,15 @@ export const DEFAULT_MARGIN_SECTOR_MULTIPLIERS: Record<OperatingSectorType, numb
 // Resolution-path specifics
 // ============================================================================
 
+// Payment distress (unpaid due principal or coupons, before a resolution)
+export const PAYMENT_DISTRESS_TOLERANCE_LOCAL = 0.01;
+export const PAYMENT_DEFAULT_CREDIT_RATING = "CCC";
+export const PAYMENT_ARREARS_CREDIT_RATING = "BB";
+export const PAYMENT_DEFAULT_INVESTOR_CONFIDENCE_HIT = 20;
+export const PAYMENT_DEFAULT_RATE_PREMIUM = 0.08;
+export const PAYMENT_ARREARS_RATE_PREMIUM = 0.03;
+export const PAYMENT_DISTRESS_RATE_CAP = 0.25;
+
 // Repudiate
 export const REPUDIATE_GDP_PENALTY = 0.12; // -12%
 export const REPUDIATE_GDP_PENALTY_TURNS = 3;

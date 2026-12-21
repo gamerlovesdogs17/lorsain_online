@@ -6,6 +6,7 @@ import { bankMoneyMovesCollection } from "@/lib/db/repositories/bankMoneyMoves";
 import { bondsCollection } from "@/lib/db/repositories/bonds";
 import { bondMarketPoolsCollection } from "@/lib/db/repositories/bondMarketPools";
 import { statePartyOrgCollection } from "@/lib/db/repositories/statePartyOrg";
+import { sovereignBondOutstanding } from "@/lib/bonds/sovereignPrincipal";
 import type { TerenaFiscalContinuationFacts } from "./rules/fiscalContinuation";
 
 export async function loadTerenaFiscalContinuation(
@@ -32,12 +33,26 @@ export async function loadTerenaFiscalContinuation(
       { _id: "TRN" },
       { projection: { cashLocal: 1, lifetime: 1 } }
     ),
-    bondsCollection(db).countDocuments({
-      countryId: "TER",
-      issuerType: "sovereign",
-      matured: { $ne: true },
-      maturityTurn: { $lte: state.currentTurn },
-    }),
+    bondsCollection(db)
+      .find(
+        {
+          countryId: "TER",
+          issuerType: "sovereign",
+          matured: { $ne: true },
+          defaulted: { $ne: true },
+          maturityTurn: { $lte: state.currentTurn },
+        },
+        {
+          projection: {
+            _id: 1,
+            maturityTurn: 1,
+            totalIssued: 1,
+            restructureHaircutPercent: 1,
+            sovereignMaturityClaim: 1,
+          },
+        }
+      )
+      .toArray(),
     statePartyOrgCollection(db).countDocuments({ countryId: "TER" }),
     law
       ? bankMoneyMovesCollection<Document & { _id: string }>(db).countDocuments({
@@ -64,7 +79,35 @@ export async function loadTerenaFiscalContinuation(
     treasuryCash: budget.treasuryCashLocal ?? -1,
     backgroundCash,
     dealerCash: dealer?.cashLocal ?? -1,
-    overdueInstruments: overdue,
+    overdueInstruments: overdue.length,
+    overdueInstrumentIds: overdue.map((bond) => String(bond._id)),
+    overdueInstrumentClaims: overdue.map((bond) => {
+      const claim = bond.sovereignMaturityClaim;
+      const bondId = String(bond._id);
+      return {
+        bondId,
+        dueTurn: bond.maturityTurn,
+        claimAmountLocal: claim?.amountLocal ?? 0,
+        escrowLocal: claim?.escrowLocal ?? 0,
+        holderLegsTotalLocal: (claim?.holderLegs ?? []).reduce(
+          (sum, leg) => sum + (Number.isFinite(leg.amount) ? leg.amount : 0),
+          0
+        ),
+        claimMatchesBond:
+          !!claim &&
+          claim.paid !== true &&
+          claim.id === `sovereign-maturity:${bondId}:${bond.maturityTurn}` &&
+          claim.dueTurn === bond.maturityTurn,
+        faceDueLocal: sovereignBondOutstanding({
+          issuerType: "sovereign",
+          matured: false,
+          defaulted: false,
+          totalIssued: bond.totalIssued,
+          restructureHaircutPercent: bond.restructureHaircutPercent ?? null,
+        }),
+      };
+    }),
+    recordedPaymentDistress: budget.sovereignPaymentDistress ?? null,
     regionalOrganizations: organizations,
     approvedNativeBill,
     priorCashRequired: !!law,

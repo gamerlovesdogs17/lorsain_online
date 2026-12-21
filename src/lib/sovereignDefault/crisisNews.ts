@@ -133,6 +133,47 @@ export async function emitImfBoardStatementNews(
   await createSystemNewsPost(content, "sovereign");
 }
 
+function formatLocalAbbrev(value: number): string {
+  const abs = Math.abs(value);
+  if (abs >= 1e12) return `${(value / 1e12).toFixed(2)} trillion`;
+  if (abs >= 1e9) return `${(value / 1e9).toFixed(2)} billion`;
+  if (abs >= 1e6) return `${(value / 1e6).toFixed(2)} million`;
+  return value.toFixed(2);
+}
+
+export async function emitPaymentDefaultNews(
+  countryCode: string,
+  currentTurn: number,
+  unpaidPrincipalLocal: number,
+  unpaidInterestLocal: number,
+  partialRepaymentLocal: number
+): Promise<void> {
+  const parts = [
+    `unpaid principal ${formatLocalAbbrev(unpaidPrincipalLocal)}`,
+    ...(unpaidInterestLocal > 0
+      ? [`unpaid interest ${formatLocalAbbrev(unpaidInterestLocal)}`]
+      : []),
+    ...(partialRepaymentLocal > 0
+      ? [`partial repayment already held in escrow ${formatLocalAbbrev(partialRepaymentLocal)}`]
+      : []),
+  ];
+  const content =
+    `Sovereign Payment Default in ${countryCode}: due obligations remain unpaid ` +
+    `(${parts.join(", ")}). The liabilities stay on the sovereign ledger; ` +
+    `the executive and Assembly must choose a lawful resolution. (turn ${currentTurn})`;
+  await createSystemNewsPost(content, "sovereign");
+}
+
+export async function emitPaymentDefaultCuredNews(
+  countryCode: string,
+  currentTurn: number
+): Promise<void> {
+  const content =
+    `Sovereign Payment Default Cured in ${countryCode}: the overdue obligations were paid in full. ` +
+    `(turn ${currentTurn})`;
+  await createSystemNewsPost(content, "sovereign");
+}
+
 export async function emitInterestSpiralCrisisNews(
   countryCode: string,
   currentTurn: number,

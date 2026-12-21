@@ -16,6 +16,8 @@ import {
 } from "@/lib/nationalization/constants";
 import {
   IMF_SOVEREIGN_DEFAULT_RATE,
+  PAYMENT_ARREARS_CREDIT_RATING,
+  PAYMENT_DEFAULT_CREDIT_RATING,
   REPUDIATE_CREDIT_RATING,
   RESTRUCTURE_CREDIT_RATING,
 } from "@/lib/sovereignDefault/constants";
@@ -125,7 +127,12 @@ export function calculateCreditRating(
 }
 
 export type SovereignRecoveryRatingContext = Pick<FederalBudget, "sovereignCrisisState"> &
+  Pick<Partial<FederalBudget>, "sovereignPaymentDistress"> &
   SovereignDefaultHistory;
+
+function ratingRank(rating: CreditRating): number {
+  return DEBT_THRESHOLDS.findIndex((level) => level.rating === rating);
+}
 
 /** Lower principal from a write-down cannot upgrade an issuer during recovery. */
 export function capSovereignRecoveryRating(
@@ -134,16 +141,22 @@ export function capSovereignRecoveryRating(
   turn?: number
 ): CreditRating {
   const aftermath = turn === undefined ? null : projectSovereignDefaultAftermath(budget, turn);
-  const ceiling =
+  const ceilings: CreditRating[] = [];
+  const recoveryCeiling =
     budget.sovereignCrisisState === "recovering" && budget.crisisChoice === "repudiate"
       ? REPUDIATE_CREDIT_RATING
       : budget.sovereignCrisisState === "recovering" && budget.crisisChoice === "restructure"
         ? RESTRUCTURE_CREDIT_RATING
         : aftermath?.creditCeiling;
-  if (!ceiling) return rating;
-  const grade = DEBT_THRESHOLDS.findIndex((level) => level.rating === rating);
-  const cap = DEBT_THRESHOLDS.findIndex((level) => level.rating === ceiling);
-  return grade >= cap ? rating : ceiling;
+  if (recoveryCeiling) ceilings.push(recoveryCeiling);
+  const distressStatus = budget.sovereignPaymentDistress?.status;
+  if (distressStatus === "default") ceilings.push(PAYMENT_DEFAULT_CREDIT_RATING);
+  else if (distressStatus === "arrears") ceilings.push(PAYMENT_ARREARS_CREDIT_RATING);
+  if (ceilings.length === 0) return rating;
+  const ceiling = ceilings.reduce((worst, next) =>
+    ratingRank(next) > ratingRank(worst) ? next : worst
+  );
+  return ratingRank(rating) >= ratingRank(ceiling) ? rating : ceiling;
 }
 
 /** Reprice dated defaults even on the first turn before the rating cache is refreshed. */

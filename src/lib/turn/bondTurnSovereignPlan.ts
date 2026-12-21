@@ -21,6 +21,7 @@ import { bondPoolCurrency } from "@/lib/bonds/marketPool";
 import { sovereignMaturityCentralBankId } from "@/lib/bonds/sovereign";
 import type { GameState } from "@/lib/db/types";
 import type { SovereignMaturityWave } from "@/lib/bonds/sovereignMaturityWave";
+import { keptFaceFraction } from "@/lib/sovereignDefault/rules/restructureTerms";
 
 /** Returns the planner that prices one sovereign maturity against this turn's rates and pool cash. */
 export function createSovereignMaturityPlanner({
@@ -69,14 +70,22 @@ export function createSovereignMaturityPlanner({
           : 0),
       0
     );
-    const bankAmountLocal = roundSavingsAmount(bankUnits * BOND_UNIT_FACE_VALUE, bondCcy);
+    // Restructured bonds pay their post-haircut face. The budget stock uses the
+    // same fraction (sovereignBondOutstanding), so payout, claim, and debt
+    // retirement stay in step.
+    const keptFace = keptFaceFraction(bond.restructureHaircutPercent);
+    const bankAmountLocal = roundSavingsAmount(
+      bankUnits * BOND_UNIT_FACE_VALUE * keptFace,
+      bondCcy
+    );
     const totalUnits =
       (bond.holders ?? []).reduce((sum, holder) => sum + Math.max(0, holder.units), 0) +
       Math.max(0, bond.publicFloat) +
       Math.max(0, bond.centralBankHoldings ?? 0);
     const poolFloatFaceLocal = Math.max(0, bond.publicFloat) * BOND_UNIT_FACE_VALUE;
+    const keptPoolFloatFaceLocal = poolFloatFaceLocal * keptFace;
     const totalRepaymentLocal =
-      totalUnits * BOND_UNIT_FACE_VALUE - poolFloatFaceLocal * (1 - poolCashPerFace);
+      totalUnits * BOND_UNIT_FACE_VALUE * keptFace - keptPoolFloatFaceLocal * (1 - poolCashPerFace);
     const nonBankRepaymentLocal = Math.max(0, totalRepaymentLocal - bankAmountLocal);
 
     const holderLegs: Array<{
@@ -113,14 +122,15 @@ export function createSovereignMaturityPlanner({
     for (const holder of bond.holders ?? []) {
       if (!(holder.units > 0) || holder.bankId) continue;
       const faceAnchor =
-        holder.units * corpCapitalToAnchor(BOND_UNIT_FACE_VALUE, bondCcy, bondFxRate);
+        holder.units * keptFace * corpCapitalToAnchor(BOND_UNIT_FACE_VALUE, bondCcy, bondFxRate);
+      const localFace = holder.units * BOND_UNIT_FACE_VALUE * keptFace;
       if (holder.characterId) {
         const personalPath = Object.keys(buildPersonalBalanceInc(1, bondCcy, forexEnabled))[0]!;
         addHolderLeg(
           "characters",
           holder.characterId,
           personalPath,
-          holder.units * BOND_UNIT_FACE_VALUE,
+          localFace,
           bondCcy,
           bondFxRate,
           "Pay matured sovereign bond to character"
@@ -132,7 +142,7 @@ export function createSovereignMaturityPlanner({
           subjectType: "character",
           subjectId: holder.characterId,
           charId: holder.characterId.toHexString(),
-          amount: holder.units * BOND_UNIT_FACE_VALUE,
+          amount: localFace,
           currencyCode: bondCcy,
           meta: {
             bondId: bond._id.toHexString(),
@@ -146,7 +156,7 @@ export function createSovereignMaturityPlanner({
           "imperialCharacters",
           holder.imperialCharacterId,
           personalPath,
-          holder.units * BOND_UNIT_FACE_VALUE,
+          localFace,
           bondCcy,
           bondFxRate,
           "Pay matured sovereign bond to imperial character"
@@ -159,7 +169,7 @@ export function createSovereignMaturityPlanner({
           subjectId: holder.imperialCharacterId,
           charId: holder.imperialCharacterId.toHexString(),
           isImperial: true,
-          amount: holder.units * BOND_UNIT_FACE_VALUE,
+          amount: localFace,
           currencyCode: bondCcy,
           meta: {
             bondId: bond._id.toHexString(),
@@ -250,7 +260,7 @@ export function createSovereignMaturityPlanner({
         "bondMarketPools",
         bondPoolCurrency(bond),
         "cashLocal",
-        poolFloatFaceLocal * poolCashPerFace,
+        keptPoolFloatFaceLocal * poolCashPerFace,
         bondCcy,
         bondFxRate,
         "Redeem public sovereign bond float to its funded pool"
@@ -261,7 +271,7 @@ export function createSovereignMaturityPlanner({
         "centralBanks",
         sovereignMaturityCentralBankId(countryId),
         "reserveBalance",
-        (bond.centralBankHoldings ?? 0) * BOND_UNIT_FACE_VALUE,
+        (bond.centralBankHoldings ?? 0) * BOND_UNIT_FACE_VALUE * keptFace,
         bondCcy,
         bondFxRate,
         "Redeem central-bank sovereign holdings to reserves"

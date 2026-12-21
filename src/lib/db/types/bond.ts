@@ -117,6 +117,14 @@ export interface Bond {
     cureMethod: "cash" | "refinance" | "parent_payoff" | "restructure";
     curedAtTurn: number;
   };
+  /** Recorded payment default on this sovereign bond. Principal and holders stay intact until resolution. */
+  sovereignPaymentDefault?: {
+    declaredTurn: number;
+    updatedTurn: number;
+    unpaidLocal: number;
+    status: "active" | "restructured" | "repaid" | "repudiated";
+    resolvedTurn?: number | null;
+  } | null;
   /** Whether the bond has fully matured and been settled */
   matured: boolean;
   /**

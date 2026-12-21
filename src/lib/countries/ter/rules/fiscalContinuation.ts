@@ -1,4 +1,6 @@
 import type { Bill } from "@/lib/db/types/legislation";
+import type { SovereignPaymentDistressRecord } from "@/lib/db/types/budget";
+import { paymentDistressCoversOverdueBonds } from "@/lib/sovereignDefault/rules/paymentDistress";
 import { terenaCashPlanProblem } from "./fiscalAuthority";
 import { TERENA_INSTITUTIONAL_OPENING_ALLOCATION } from "./institutionalLiquidity";
 
@@ -83,6 +85,25 @@ export interface TerenaFiscalContinuationFacts {
   backgroundCash: number;
   dealerCash: number;
   overdueInstruments: number;
+  /** Ids of the overdue bonds, so only a recorded claim can qualify them. */
+  overdueInstrumentIds?: readonly string[];
+  /**
+   * Objective facts on each overdue bond at a checkpoint. A frozen native
+   * claim whose uncovered cash exceeds available Treasury and dealer cash can
+   * be qualified before the next bond phase records the default; a missing or
+   * inconsistent claim stays a gap.
+   */
+  overdueInstrumentClaims?: readonly {
+    bondId: string;
+    dueTurn: number;
+    claimAmountLocal: number;
+    escrowLocal: number;
+    holderLegsTotalLocal: number;
+    claimMatchesBond: boolean;
+    faceDueLocal: number;
+  }[];
+  /** Lawful adverse payment state recorded by the native bond phase. */
+  recordedPaymentDistress?: SovereignPaymentDistressRecord | null;
   regionalOrganizations: number;
   approvedNativeBill: boolean;
   priorCashRequired: boolean;
@@ -102,8 +123,44 @@ export function terenaFiscalContinuationGaps(facts: TerenaFiscalContinuationFact
     )
   )
     gaps.push("Native fiscal counterparties require finite nonnegative resources");
-  if (facts.overdueInstruments !== 0)
-    gaps.push("Unsettled due sovereign instruments require investigation");
+  if (facts.overdueInstruments !== 0) {
+    const record = facts.recordedPaymentDistress;
+    const activeDistress =
+      record?.status === "default" ||
+      record?.status === "arrears" ||
+      record?.status === "restructuring";
+    const ids = facts.overdueInstrumentIds ?? [];
+    const covered =
+      activeDistress === true &&
+      ids.length === facts.overdueInstruments &&
+      paymentDistressCoversOverdueBonds(record?.items ?? [], ids);
+    const claims = facts.overdueInstrumentClaims ?? [];
+    const availableCash = Math.max(0, facts.treasuryCash) + Math.max(0, facts.dealerCash);
+    const frozenUnfunded =
+      claims.length === facts.overdueInstruments &&
+      claims.length > 0 &&
+      ids.length === claims.length &&
+      claims.every(
+        (claim) =>
+          ids.includes(claim.bondId) &&
+          claim.claimMatchesBond &&
+          Number.isFinite(claim.claimAmountLocal) &&
+          claim.claimAmountLocal > 0 &&
+          Number.isFinite(claim.escrowLocal) &&
+          claim.escrowLocal >= 0 &&
+          claim.escrowLocal < claim.claimAmountLocal &&
+          claim.holderLegsTotalLocal > 0 &&
+          claim.claimAmountLocal - claim.escrowLocal > 0 &&
+          claim.faceDueLocal > 0
+      ) &&
+      claims.reduce(
+        (sum, claim) => sum + Math.max(0, claim.claimAmountLocal - claim.escrowLocal),
+        0
+      ) > availableCash;
+    const recordExplains = record ? covered : frozenUnfunded;
+    if (!recordExplains)
+      gaps.push("Unsettled due sovereign instruments require a recorded payment-distress claim");
+  }
   if (facts.regionalOrganizations !== 126)
     gaps.push("Native regional political organizations are incomplete");
   if (!facts.approvedNativeBill)

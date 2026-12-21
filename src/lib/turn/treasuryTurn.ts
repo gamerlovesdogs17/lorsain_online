@@ -140,6 +140,10 @@ function treasuryBudgetProjection(
     treasuryAccrual: 1,
     bankSovereignClaims: 1,
     sovereignCouponClaims: 1,
+    sovereignCrisisState: 1,
+    crisisChoice: 1,
+    lastDefaultTurn: 1,
+    sovereignPaymentDistress: 1,
     financialCrisisAusterityUntilTurn: 1,
     financialCrisisAusterityBaseSpending: 1,
     ...(treasuryCashLedgerEnabled ? { sovereignCouponFrozenThrough: 1 } : {}),
@@ -744,6 +748,10 @@ export async function processTreasuryTurn(_turn: number): Promise<{ countriesPro
       investorConfidence: b.investorConfidence,
       imfBailoutActive: b.imfSovereignBailoutActive,
       sovereignRiskAnchor: b.sovereignRiskAnchor,
+      sovereignCrisisState: b.sovereignCrisisState,
+      crisisChoice: b.crisisChoice,
+      lastDefaultTurn: b.lastDefaultTurn,
+      sovereignPaymentDistress: b.sovereignPaymentDistress,
     });
     // Outstanding bonds pay locked coupons. Unissued stock pays the marginal ladder rate.
     const debtServiceTurn =

@@ -52,6 +52,7 @@ import { centralBanksCollection } from "@/lib/db/repositories/centralBanks";
 import { bankMoneyMovesCollection } from "@/lib/db/repositories/bankMoneyMoves";
 import { treasuryPaymentWitness } from "@/lib/budget/treasuryPaymentWitness";
 import { sovereignPoolMaturityWitness } from "./sovereignPoolMaturityLedger";
+import { keptFaceFraction } from "@/lib/sovereignDefault/rules/restructureTerms";
 import type { SovereignMaturityWave } from "./sovereignMaturityWave";
 
 export async function settleSovereignBondMaturity(
@@ -97,7 +98,8 @@ export async function settleSovereignBondMaturity(
     totalIssued: bond.totalIssued,
     restructureHaircutPercent: bond.restructureHaircutPercent ?? null,
   });
-  const annualCouponCost = (bond.couponRate / 100) * bond.totalIssued;
+  const annualCouponCost =
+    (bond.couponRate / 100) * bond.totalIssued * keptFaceFraction(bond.restructureHaircutPercent);
   const budgetUpdate = applySovereignDebtAdjustment(budget, -maturedFace, -annualCouponCost, turn);
 
   const landed = await federalBudgetCollection(db).updateOne(
@@ -911,6 +913,7 @@ export async function resyncSovereignPrincipalFromBonds(
       sovereignCrisisState: budget.sovereignCrisisState,
       crisisChoice: budget.crisisChoice,
       lastDefaultTurn: budget.lastDefaultTurn,
+      sovereignPaymentDistress: budget.sovereignPaymentDistress,
     },
     turn
   );

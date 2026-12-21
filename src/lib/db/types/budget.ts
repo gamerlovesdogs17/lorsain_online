@@ -35,6 +35,8 @@ export type {
   BankSovereignClaim,
   FederalBudget,
   FundedSovereignCouponClaim,
+  SovereignPaymentDistressItem,
+  SovereignPaymentDistressRecord,
 } from "@/lib/db/types/federalBudget";
 import type { IncomeTaxBatchReceipt } from "./incomeTax";
 

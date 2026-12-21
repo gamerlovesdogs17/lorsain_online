@@ -78,6 +78,7 @@ import { processSovereignImfFacilityPayments } from "@/lib/sovereignDefault/imfS
 import { processSovereignRecoveryTurn } from "@/lib/sovereignDefault/recovery/recoveryTurn";
 import { processSovereignLegislativeTurn } from "@/lib/sovereignDefault/legislative/legislativeTurn";
 import { processCrisisAutoActions } from "@/lib/sovereignDefault/crisisAutoAction";
+import { processSovereignPaymentDistress } from "@/lib/sovereignDefault/paymentDistress";
 import {
   coverBondShortfallsFromEscrow,
   filterInsolventCorps,
@@ -1095,6 +1096,15 @@ async function processBondTurnInScope(
   }));
 
   steps.mark("maturitySettlement");
+
+  // Unpaid due principal or open coupons after the funded settlement attempts
+  // are a lawful payment-distress state. The host records the claims and opens
+  // the existing decision and Assembly-ratification path; unrelated turns keep
+  // processing.
+  if (config?.treasuryCashLedgerEnabled === true) {
+    await processSovereignPaymentDistress(db, turn, now.getTime());
+  }
+  steps.mark("paymentDistress");
 
   const fundPaymentOps = [...fundPaymentsAnchor]
     .filter(([, amountAnchor]) => amountAnchor > 0)

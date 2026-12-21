@@ -18,6 +18,8 @@ import { loadCountrySovereignSnapshot } from "../snapshotLoader";
 import { buildInitialLegislativePhases } from "../legislative/buildPhases";
 import { MONETIZE_GATE_INFLATION } from "../constants";
 import { chooseResolution } from "./chooseResolution";
+import type { SovereignResolutionChoice } from "@/lib/db/types/budget";
+import { getImfCorporation } from "@/lib/imf/resolveImfCorporation";
 import { getExecutiveLeaderProfile } from "./getExecutiveLeaderProfile";
 import type { NpcCountryState } from "./types";
 import { federalBudgetCollection } from "@/lib/db/repositories/federalBudget";
@@ -30,6 +32,13 @@ export interface NpcExecutiveAutoProposeInput {
   decisionId: ObjectId;
   currentTurn: number;
   realtimeMs: number;
+  /**
+   * Options the native institutional host can actually execute. The payment
+   * distress host omits bailout when no IMF corporation exists, so the NPC
+   * does not propose a facility that would fail ratification and fall back
+   * to repudiation.
+   */
+  availableChoices?: readonly SovereignResolutionChoice[];
 }
 
 export interface NpcExecutiveAutoProposeResult {
@@ -70,7 +79,12 @@ export async function npcExecutiveAutoPropose(
     inflationGateExceeded,
   };
 
-  const choice = chooseResolution(state, profile);
+  let availableChoices = input.availableChoices;
+  if (availableChoices && availableChoices.includes("bailout")) {
+    const imfCorp = await getImfCorporation(db);
+    if (!imfCorp) availableChoices = availableChoices.filter((choice) => choice !== "bailout");
+  }
+  const choice = chooseResolution(state, profile, availableChoices);
 
   // Open lower-chamber legislative ratification on the decision row, and
   // transition the budget into "crisisResolving". Constrain on state="open"
