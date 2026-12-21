@@ -1,5 +1,6 @@
 import type { BankingTransition } from "@/lib/banking/rules/boundary";
-import type { TerenaCashLaw } from "./fiscalAuthority";
+import type { TerenaCashLaw, TerenaSpendingPurpose } from "./fiscalAuthority";
+import type { TerenaFiscalAdvanceRow } from "./fiscalAdvances";
 
 /** Accounting record for an enacted obligation the Treasury could not pay. */
 export interface TerenaUnpaidObligation {
@@ -11,6 +12,8 @@ export interface TerenaUnpaidObligation {
   shortfall: number;
   reason: "treasury_shortfall";
   status: "outstanding";
+  source?: "market_advance" | "recurring_primary";
+  purposes?: Partial<Record<TerenaSpendingPurpose, number>>;
 }
 
 export interface TerenaUnpaidPrimaryScheduleRow {
@@ -27,6 +30,8 @@ export function terenaUnpaidObligation(input: {
   law: TerenaCashLaw;
   amount: number;
   treasuryCash: number;
+  source?: TerenaUnpaidObligation["source"];
+  purposes?: Partial<Record<TerenaSpendingPurpose, number>>;
 }): TerenaUnpaidObligation {
   if (
     !Number.isSafeInteger(input.turn) ||
@@ -47,6 +52,8 @@ export function terenaUnpaidObligation(input: {
     shortfall: input.amount - input.treasuryCash,
     reason: "treasury_shortfall",
     status: "outstanding",
+    ...(input.source ? { source: input.source } : {}),
+    ...(input.purposes ? { purposes: input.purposes } : {}),
   };
 }
 
@@ -57,6 +64,48 @@ export function terenaOutstandingUnpaidObligations(
     (sum, row) => (row.status === "outstanding" ? sum + row.amount : sum),
     0
   );
+}
+
+/** Zero-leg receipt: a refused market advance moves no cash and funds no buyer or household. */
+export function terenaUnpaidMarketAdvanceTransition(input: {
+  worldEpoch: string;
+  turn: number;
+  law: TerenaCashLaw;
+  rows: readonly TerenaFiscalAdvanceRow[];
+  obligation: TerenaUnpaidObligation;
+}): BankingTransition {
+  if (
+    !input.worldEpoch ||
+    input.obligation.turn !== input.turn ||
+    input.obligation.billId !== input.law.billId ||
+    !(input.obligation.amount > 0) ||
+    !input.rows.length
+  )
+    throw new Error("Invalid unpaid market advance transition");
+  return {
+    key: `terena-market-advance:${input.worldEpoch}:${input.turn}`,
+    kind: "terena_market_advance",
+    turn: input.turn,
+    currency: "TRN",
+    legs: [],
+    event: {
+      kind: "monetary.executed",
+      command: "terena.marketAdvance.unfunded",
+      subjectType: "country",
+      subjectId: "TER",
+      amount: 0,
+      meta: {
+        billId: input.law.billId,
+        periodStart: input.law.periodStart,
+        rowsJson: JSON.stringify(input.rows),
+        unfunded: true,
+        requestedLocal: input.obligation.amount,
+        treasuryCashLocal: input.obligation.treasuryCash,
+        shortfallLocal: input.obligation.shortfall,
+      },
+    },
+    projections: [],
+  };
 }
 
 /** Zero-leg receipt: it moves no money and adds the obligation to the native budget ledger. */

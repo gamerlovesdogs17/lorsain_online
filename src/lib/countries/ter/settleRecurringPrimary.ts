@@ -14,7 +14,7 @@ import { terenaAuthorizedCategories } from "./rules/authorizedCategories";
 import { terenaRecurringPrimary, terenaRecurringPrimaryOutcome } from "./rules/recurringPrimary";
 import { terenaUnpaidObligation, terenaUnpaidPrimaryTransition } from "./rules/fiscalDistress";
 import type { TerenaSpendingPurpose } from "./rules/fiscalAuthority";
-import { terenaReturnRowsSchema } from "./returnMarketFiscalAdvance";
+import { terenaAdvanceRowsSchema, terenaReturnRowsSchema } from "./returnMarketFiscalAdvance";
 
 /** The remainder settles only after native procurement has returned unused cash and authority. */
 export async function processTerenaRecurringPrimary(db: Db, turn: number, state: GameState) {
@@ -84,6 +84,18 @@ export async function processTerenaRecurringPrimary(db: Db, turn: number, state:
     const returnedInTurn: Partial<Record<TerenaSpendingPurpose, number>> = {};
     for (const row of terenaReturnRowsSchema.parse(JSON.parse(returnedReceipt.event.meta.rowsJson)))
       returnedInTurn[row.purpose] = (returnedInTurn[row.purpose] ?? 0) + row.amount;
+    const advanceReceipt = receipts.find(
+      (row) => row._id === `terena-market-advance:${epoch}:${turn}`
+    )!;
+    const refusedInTurn: Partial<Record<TerenaSpendingPurpose, number>> = {};
+    if (advanceReceipt.event?.meta?.unfunded === true) {
+      if (typeof advanceReceipt.event?.meta?.rowsJson !== "string")
+        throw new Error("Refused native market advance rows are required");
+      for (const row of terenaAdvanceRowsSchema.parse(
+        JSON.parse(advanceReceipt.event.meta.rowsJson)
+      ))
+        refusedInTurn[row.purpose] = (refusedInTurn[row.purpose] ?? 0) + row.amount;
+    }
     const fundingInput = {
       worldEpoch: epoch,
       turn,
@@ -95,6 +107,7 @@ export async function processTerenaRecurringPrimary(db: Db, turn: number, state:
       localPerAnchor: quote.rate,
       annualByPurpose: authorized.categories,
       returnedInTurn,
+      refusedInTurn,
       primaryAnnual:
         budget.spending.total - budget.spending.debtInterest - authorized.reductionAnnual,
     };

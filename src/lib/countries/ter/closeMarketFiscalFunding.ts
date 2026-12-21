@@ -29,11 +29,14 @@ export async function closeTerenaMarketFiscalFunding(
   if (typeof receipt?.event?.meta?.rowsJson !== "string")
     throw new Error("Complete original fiscal advance required before market close");
   const original = terenaAdvanceRowsSchema.parse(JSON.parse(receipt.event.meta.rowsJson));
-  const rows = terenaMarketReturnRows({
-    advanceRows: original,
-    outcomes: input.outcomes,
-    localPerAnchor: input.localPerAnchor,
-  });
+  const rows =
+    receipt.event.meta.unfunded === true
+      ? []
+      : terenaMarketReturnRows({
+          advanceRows: original,
+          outcomes: input.outcomes,
+          localPerAnchor: input.localPerAnchor,
+        });
   const result = await returnTerenaMarketAdvance(db, { ...input, rows });
   if (!result.funded) throw new Error("Fiscal market funding disappeared before return");
   const account = await producerEconomyAccountsCollection(db).findOne(

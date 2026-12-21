@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
   terenaFiscalAdvance,
+  terenaFiscalAdvanceOutcome,
   terenaFiscalAdvanceReturn,
   type TerenaFiscalAdvanceContext,
 } from "./fiscalAdvances";
+import { TERENA_PRIMARY_APPROPRIATIONS } from "./fiscalAuthority";
 
 const context: TerenaFiscalAdvanceContext = {
   worldEpoch: "fixture",
@@ -182,6 +184,37 @@ describe("conserved combined fiscal advances", () => {
         ],
       })
     ).toThrow("combined advances");
+  });
+
+  it("separates an adverse cash shortfall from invalid appropriation authority", () => {
+    const rows = [
+      {
+        purpose: "healthcare" as const,
+        walletId: "public",
+        walletKind: "publicBuyer" as const,
+        amount: 600,
+      },
+      {
+        purpose: "socialSecurity" as const,
+        walletId: "households",
+        walletKind: "households" as const,
+        amount: 600,
+      },
+    ];
+    const outcome = terenaFiscalAdvanceOutcome({ ...context, rows });
+    if (outcome.status !== "unfunded") throw new Error("Expected a treasury shortfall");
+    expect(outcome.amount).toBe(1200);
+    expect(outcome.treasuryCash).toBe(1000);
+    expect(outcome.shortfall).toBe(200);
+    expect(outcome.byPurpose).toEqual({ healthcare: 600, socialSecurity: 600 });
+    expect(() =>
+      terenaFiscalAdvanceOutcome({
+        ...context,
+        treasuryCash: 1,
+        spentInPeriod: { healthcare: TERENA_PRIMARY_APPROPRIATIONS.healthcare.annual - 100 },
+        rows: [rows[0]],
+      })
+    ).toThrow("exhausted");
   });
 
   it("aggregates one purpose across recipients before checking its remaining authority", () => {

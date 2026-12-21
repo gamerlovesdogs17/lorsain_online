@@ -125,6 +125,30 @@ describe("net recurring primary expenditure", () => {
     expect(transition.event.meta?.primaryShortfallLocal).toBe(outcome.shortfall);
     expect(transition.key).toBe("terena-recurring-primary:fixture:1");
   });
+  it("nets a refused market advance out of the recurring obligation without double-counting", () => {
+    const refused = { healthcare: 1_000_000, socialSecurity: 2_000_000 };
+    const scheduled = context.primaryAnnual / 48;
+    const funded = terenaRecurringPrimaryOutcome({ ...context, refusedInTurn: refused });
+    if (funded.status !== "funded") throw new Error("Expected funded primary");
+    expect(funded.transition.event.amount).toBe(scheduled - 3_000_000);
+    expect(funded.transition.event.meta?.totalPrimaryLocal).toBe(scheduled);
+    const unfunded = terenaRecurringPrimaryOutcome({
+      ...context,
+      treasuryCash: 1,
+      refusedInTurn: refused,
+    });
+    if (unfunded.status !== "unfunded") throw new Error("Expected a treasury shortfall");
+    expect(unfunded.amount).toBe(scheduled - 3_000_000);
+    expect(unfunded.totalPrimaryLocal).toBe(scheduled);
+    const healthcare = unfunded.rows.find((row) => row.purpose === "healthcare");
+    expect(healthcare?.refused).toBe(1_000_000);
+    expect(() =>
+      terenaRecurringPrimaryOutcome({
+        ...context,
+        refusedInTurn: { healthcare: TERENA_PRIMARY_APPROPRIATIONS.healthcare.annual },
+      })
+    ).toThrow("Refused market advance");
+  });
   it("refuses missing funding, expired authority and unmapped primary spending", () => {
     expect(() => terenaRecurringPrimary({ ...context, treasuryCash: 1 })).toThrow(
       "Insufficient funding"

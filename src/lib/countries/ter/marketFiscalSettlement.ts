@@ -7,7 +7,11 @@ import { federalBudgetCollection } from "@/lib/db/repositories/federalBudget";
 import { gameStateCollection } from "@/lib/db/repositories/gameState";
 import { activeSupplyGrant } from "@/lib/appropriations/rules";
 import { assertTerenaDevelopmentFiscalTarget } from "./developmentFiscalTarget";
-import { terenaFiscalAdvance, type TerenaFiscalAdvanceRow } from "./rules/fiscalAdvances";
+import { terenaFiscalAdvanceOutcome, type TerenaFiscalAdvanceRow } from "./rules/fiscalAdvances";
+import {
+  terenaUnpaidMarketAdvanceTransition,
+  terenaUnpaidObligation,
+} from "./rules/fiscalDistress";
 import { withTerenaFiscalLedger } from "./fiscalLedger";
 import { fenceTerenaFiscalMinistries } from "./fiscalMinistryAuthority";
 
@@ -84,7 +88,7 @@ export async function fundTerenaMarket(
     if (!law) throw new Error("Effective cash authority is unavailable");
     if (input.turn !== state.currentTurn && input.turn !== state.processingTargetTurn)
       throw new Error("Fiscal advances cannot change the native clock");
-    const plan = terenaFiscalAdvance({
+    const outcome = terenaFiscalAdvanceOutcome({
       ...input,
       rows,
       law,
@@ -105,6 +109,27 @@ export async function fundTerenaMarket(
       { $inc: { annualBudgetRevision: 1 } }
     );
     if (clock.matchedCount !== 1) throw new Error("Fiscal clock changed concurrently");
+    const obligation =
+      outcome.status === "unfunded"
+        ? terenaUnpaidObligation({
+            turn: input.turn,
+            law,
+            amount: outcome.amount,
+            treasuryCash: outcome.treasuryCash,
+            source: "market_advance",
+            purposes: outcome.byPurpose,
+          })
+        : undefined;
+    const plan =
+      outcome.status === "funded"
+        ? outcome.transition
+        : terenaUnpaidMarketAdvanceTransition({
+            worldEpoch: input.worldEpoch,
+            turn: input.turn,
+            law,
+            rows,
+            obligation: obligation!,
+          });
     plan.event.meta = {
       ...plan.event.meta,
       intent,
@@ -116,6 +141,17 @@ export async function fundTerenaMarket(
     );
     if (result.status !== "applied" && result.status !== "replayed")
       throw new Error(`Combined fiscal advance rolled back: ${result.error ?? result.status}`);
+    if (obligation && result.status === "applied") {
+      const recorded = await federalBudgetCollection(tx).updateOne(
+        { _id: "TER", countryId: "TER", "legislativeSupply.revision": supply!.revision },
+        {
+          $push: { "legislativeSupply.terenaUnpaidObligations": obligation },
+          $inc: { "legislativeSupply.revision": 1 },
+        }
+      );
+      if (recorded.matchedCount !== 1)
+        throw new Error("Fiscal arrears ledger changed concurrently");
+    }
     return { funded: true as const, status: result.status };
   });
 }

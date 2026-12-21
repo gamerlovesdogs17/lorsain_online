@@ -78,8 +78,7 @@ export function terenaFiscalAdvanceReturn(
       if (total > available + tolerance)
         throw new Error("Return exceeds available public wallet cash");
       if (total <= available) continue;
-      let remaining =
-        total - available + Number.EPSILON * 16 * Math.max(1, total);
+      let remaining = total - available + Number.EPSILON * 16 * Math.max(1, total);
       for (let index = normalized.length - 1; index >= 0 && remaining > 0; index--) {
         const row = normalized[index];
         if (row.walletId !== walletId) continue;
@@ -169,10 +168,10 @@ export function terenaFiscalAdvanceReturn(
       subjectId: "TER",
       amount,
       meta: {
-                  billId: original.billId,
-          advanceKey: original.key,
-          periodStart: original.periodStart,
-          rowsJson: JSON.stringify(rows),
+        billId: original.billId,
+        advanceKey: original.key,
+        periodStart: original.periodStart,
+        rowsJson: JSON.stringify(rows),
       },
     },
     legs: [
@@ -206,10 +205,20 @@ export function terenaFiscalAdvanceReturn(
   };
 }
 
-/** One Treasury debit fences all shared purposes before any buyer receives cash. */
-export function terenaFiscalAdvance(
+export type TerenaFiscalAdvanceOutcome =
+  | { status: "funded"; transition: BankingTransition }
+  | {
+      status: "unfunded";
+      amount: number;
+      treasuryCash: number;
+      shortfall: number;
+      byPurpose: Partial<Record<TerenaSpendingPurpose, number>>;
+    };
+
+/** Separates a lawful appropriation from an adverse cash shortfall before any buyer is paid. */
+export function terenaFiscalAdvanceOutcome(
   input: TerenaFiscalAdvanceContext & { rows: readonly TerenaFiscalAdvanceRow[] }
-): BankingTransition {
+): TerenaFiscalAdvanceOutcome {
   const problem = terenaCashLawProblem(input.law, input.turn);
   if (problem) throw new Error(problem);
   if (
@@ -224,20 +233,23 @@ export function terenaFiscalAdvance(
     throw new Error("Invalid fiscal advance context");
   if (!input.rows.length)
     return {
-      key: `terena-market-advance:${input.worldEpoch}:${input.turn}`,
-      kind: "terena_market_advance",
-      turn: input.turn,
-      currency: "TRN",
-      event: {
-        kind: "monetary.executed",
-        command: "terena.marketAdvance",
-        subjectType: "country",
-        subjectId: "TER",
-        amount: 0,
-        meta: { billId: input.law!.billId, periodStart: input.law!.periodStart, rowsJson: "[]" },
+      status: "funded",
+      transition: {
+        key: `terena-market-advance:${input.worldEpoch}:${input.turn}`,
+        kind: "terena_market_advance",
+        turn: input.turn,
+        currency: "TRN",
+        event: {
+          kind: "monetary.executed",
+          command: "terena.marketAdvance",
+          subjectType: "country",
+          subjectId: "TER",
+          amount: 0,
+          meta: { billId: input.law!.billId, periodStart: input.law!.periodStart, rowsJson: "[]" },
+        },
+        legs: [],
+        projections: [],
       },
-      legs: [],
-      projections: [],
     };
   const byPurpose = new Map<TerenaSpendingPurpose, number>();
   const wallets = new Map<string, { kind: TerenaFiscalAdvanceRow["walletKind"]; amount: number }>();
@@ -261,13 +273,13 @@ export function terenaFiscalAdvance(
   }
   if (!byPurpose.size) throw new Error("A fiscal advance requires actual recipients");
   const total = [...byPurpose.values()].reduce((sum, value) => sum + value, 0);
-  if (!Number.isFinite(total) || total > input.treasuryCash)
-    throw new Error("Insufficient funded treasury cash for combined advances");
-  const plans = [...byPurpose].map(([purpose, amount]) => {
-    const result = terenaFiscalPayment({
+  if (!Number.isFinite(total)) throw new Error("Invalid aggregate fiscal advance");
+  const pay = (purpose: TerenaSpendingPurpose, amount: number, treasuryCash: number) =>
+    terenaFiscalPayment({
       ...input,
       purpose,
       amount,
+      treasuryCash,
       operationId: `market-advance:${input.turn}`,
       positionId: TERENA_PRIMARY_APPROPRIATIONS[purpose].ministries[0],
       spentInPeriod: input.spentInPeriod[purpose] ?? 0,
@@ -276,6 +288,21 @@ export function terenaFiscalAdvance(
       newProject: false,
       recipient: { kind: "publicBuyer", accountId: input.rows[0].walletId },
     });
+  // Enacted authority must hold before a cash gap can count as distress.
+  for (const [purpose, amount] of byPurpose) {
+    const check = pay(purpose, amount, amount);
+    if (!check.ok) throw new Error(check.reason);
+  }
+  if (total > input.treasuryCash)
+    return {
+      status: "unfunded",
+      amount: total,
+      treasuryCash: input.treasuryCash,
+      shortfall: total - input.treasuryCash,
+      byPurpose: Object.fromEntries(byPurpose) as Partial<Record<TerenaSpendingPurpose, number>>,
+    };
+  const plans = [...byPurpose].map(([purpose, amount]) => {
+    const result = pay(purpose, amount, input.treasuryCash);
     if (!result.ok) throw new Error(result.reason);
     return result.transition;
   });
@@ -284,36 +311,49 @@ export function terenaFiscalAdvance(
   const filter = Object.assign({}, ...plans.map((plan) => plan.legs[0].filter));
   const inc = Object.assign({}, ...plans.map((plan) => plan.legs[0].inc));
   return {
-    ...template,
-    key: `terena-market-advance:${input.worldEpoch}:${input.turn}`,
-    kind: "terena_market_advance",
-    event: {
-      ...template.event,
-      command: "terena.marketAdvance",
-      amount: total,
-      meta: {
-        billId: input.law!.billId,
-        periodStart: input.law!.periodStart,
-        rowsJson: JSON.stringify(input.rows),
-      },
-    },
-    legs: [
-      { ...debit, filter, inc, amount: total },
-      ...[...wallets].map(([walletId, wallet]) => ({
-        kind: "credit" as const,
-        collection: "producerEconomyAccounts",
-        filter: {
-          _id: walletId,
-          worldEpoch: input.worldEpoch,
-          countryId: "TER",
-          currency: "TRN",
-          kind: wallet.kind,
+    status: "funded",
+    transition: {
+      ...template,
+      key: `terena-market-advance:${input.worldEpoch}:${input.turn}`,
+      kind: "terena_market_advance",
+      event: {
+        ...template.event,
+        command: "terena.marketAdvance",
+        amount: total,
+        meta: {
+          billId: input.law!.billId,
+          periodStart: input.law!.periodStart,
+          rowsJson: JSON.stringify(input.rows),
         },
-        path: "cash",
-        amount: wallet.amount,
-        valuation: { currencyCode: "TRN", localPerAnchor: input.localPerAnchor },
-        note: "Treasury-funded native procurement or household transfer",
-      })),
-    ],
+      },
+      legs: [
+        { ...debit, filter, inc, amount: total },
+        ...[...wallets].map(([walletId, wallet]) => ({
+          kind: "credit" as const,
+          collection: "producerEconomyAccounts",
+          filter: {
+            _id: walletId,
+            worldEpoch: input.worldEpoch,
+            countryId: "TER",
+            currency: "TRN",
+            kind: wallet.kind,
+          },
+          path: "cash",
+          amount: wallet.amount,
+          valuation: { currencyCode: "TRN", localPerAnchor: input.localPerAnchor },
+          note: "Treasury-funded native procurement or household transfer",
+        })),
+      ],
+    },
   };
+}
+
+/** One Treasury debit fences all shared purposes before any buyer receives cash. */
+export function terenaFiscalAdvance(
+  input: TerenaFiscalAdvanceContext & { rows: readonly TerenaFiscalAdvanceRow[] }
+): BankingTransition {
+  const outcome = terenaFiscalAdvanceOutcome(input);
+  if (outcome.status === "unfunded")
+    throw new Error("Insufficient funded treasury cash for combined advances");
+  return outcome.transition;
 }

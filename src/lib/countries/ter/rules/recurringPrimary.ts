@@ -12,6 +12,8 @@ export type TerenaRecurringPrimaryInput = TerenaFiscalAdvanceContext & {
   annualByPurpose: Readonly<Record<string, number>>;
   primaryAnnual: number;
   returnedInTurn: Readonly<Partial<Record<TerenaSpendingPurpose, number>>>;
+  /** Market advance rows refused for cash this turn; already recorded as unpaid. */
+  refusedInTurn?: Readonly<Partial<Record<TerenaSpendingPurpose, number>>>;
 };
 
 export interface TerenaRecurringPrimaryRow {
@@ -19,6 +21,7 @@ export interface TerenaRecurringPrimaryRow {
   scheduled: number;
   alreadySettled: number;
   returned: number;
+  refused: number;
   background: number;
 }
 
@@ -56,13 +59,16 @@ function scheduleRecurringPrimary(input: TerenaRecurringPrimaryInput) {
     const annual = input.annualByPurpose[purpose] ?? 0;
     const alreadySettled = input.spentInTurn[purpose] ?? 0;
     const returned = input.returnedInTurn[purpose] ?? 0;
+    const refused = input.refusedInTurn?.[purpose] ?? 0;
     if (
       !Number.isFinite(annual) ||
       annual < 0 ||
       !Number.isFinite(alreadySettled) ||
       alreadySettled < 0 ||
       !Number.isFinite(returned) ||
-      returned < 0
+      returned < 0 ||
+      !Number.isFinite(refused) ||
+      refused < 0
     )
       throw new Error("Invalid native primary spending schedule or consumption");
     const limit = terenaAnnualPurposeLimit(input.law!, purpose);
@@ -71,18 +77,27 @@ function scheduleRecurringPrimary(input: TerenaRecurringPrimaryInput) {
       (input.law!.kind === "continuation" && alreadySettled > limit / 48)
     )
       throw new Error("Previously settled expenditure exceeds enacted authority");
+    const scheduled = annual / 48;
+    const remaining = Math.max(0, scheduled - alreadySettled - returned);
+    const tolerance = Number.EPSILON * 64 * Math.max(1, scheduled);
+    if (refused > remaining + tolerance)
+      throw new Error("Refused market advance exceeds its scheduled primary purpose");
     return {
       purpose,
-      scheduled: annual / 48,
+      scheduled,
       alreadySettled,
       returned,
-      background: Math.max(0, annual / 48 - alreadySettled - returned),
+      refused,
+      background: Math.max(0, remaining - refused),
     };
   });
   return {
     rows,
     amount: rows.reduce((sum, row) => sum + row.background, 0),
-    totalPrimaryLocal: rows.reduce((sum, row) => sum + row.alreadySettled + row.background, 0),
+    totalPrimaryLocal: rows.reduce(
+      (sum, row) => sum + row.alreadySettled + row.refused + row.background,
+      0
+    ),
     unusedPublicAdvanceLocal: rows.reduce((sum, row) => sum + row.returned, 0),
   };
 }

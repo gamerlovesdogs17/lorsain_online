@@ -153,9 +153,47 @@ async function main() {
       await db.collection("bankMoneyMoves").countDocuments({ kind: "terena_market_advance" }),
       0
     );
+    let shortfallRecorded = false;
     await assert.rejects(
-      fundTerenaMarket(db, { ...request, rows: [{ ...request.rows[0], amount: 100_000_000_000 }] }),
-      /Insufficient|funded/
+      withSessionDb(db, async (tx) => {
+        const shortfall = await fundTerenaMarket(tx, {
+          ...request,
+          rows: [{ ...request.rows[0], amount: 100_000_000_000 }],
+        });
+        assert.equal(shortfall.funded, true);
+        const shortfallBudget = await tx
+          .collection("federalBudget")
+          .findOne({ _id: "TER" } as never);
+        assert.equal(shortfallBudget!.treasuryCashLocal, openingBudget!.treasuryCashLocal);
+        const obligation = shortfallBudget!.legislativeSupply.terenaUnpaidObligations.find(
+          (row: { turn: number; source?: string }) =>
+            row.turn === 1 && row.source === "market_advance"
+        );
+        assert.ok(obligation);
+        assert.equal(obligation.amount, 100_000_000_000);
+        assert.equal(obligation.treasuryCash, openingBudget!.treasuryCashLocal);
+        assert.equal(obligation.purposes.healthcare, 100_000_000_000);
+        const advance = await tx
+          .collection("bankMoneyMoves")
+          .findOne({ _id: `terena-market-advance:${epoch}:1` } as never);
+        assert.equal(advance!.status, "applied");
+        assert.equal(advance!.event.meta.unfunded, true);
+        assert.equal((advance!.legs ?? []).length, 0);
+        const buyer = await tx
+          .collection("producerEconomyAccounts")
+          .findOne({ _id: publicId } as never);
+        assert.equal(buyer!.cash, 0);
+        shortfallRecorded = true;
+        throw new Error("Injected shortfall rollback");
+      }),
+      /Injected shortfall rollback/
+    );
+    assert.equal(shortfallRecorded, true);
+    assert.equal(
+      await db
+        .collection("bankMoneyMoves")
+        .countDocuments({ _id: `terena-market-advance:${epoch}:1` } as never),
+      0
     );
     const funded = await Promise.all([
       fundTerenaMarket(db, request),
