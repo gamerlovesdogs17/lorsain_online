@@ -183,7 +183,7 @@ type SovereignProjectionBudget = {
   sovereignPaymentDistress?: Pick<
     NonNullable<FederalBudget["sovereignPaymentDistress"]>,
     "status" | "declaredTurn" | "unpaidPrincipalLocal" | "unpaidInterestLocal" | "resolvedTurn"
-  >;
+  > | null;
 };
 
 function projectPaymentDistress(
