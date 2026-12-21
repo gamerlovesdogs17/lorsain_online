@@ -2,6 +2,8 @@
 
 Status: proposals only. No rule in this document is enacted law or active game policy. Existing provisional behavior is unchanged until stakeholders approve a proposal and an implementation change is made.
 
+Stage 5.3 dependency note: the s53b demonstration (T1 to T68) booked the actual 40 percent restructuring haircut on the aggregate bank and produced a legitimate insolvency (equity -942.27bn at T65, credit halted, 14 of 15 sectors defaulted, wage arrears 1.10tn). The current unresolved proposals block specific remedies: Decision 1 (repayment waterfall) blocks secured or preferred creditor treatment and orderly loss allocation; Decision 2 (central-bank creditor seniority) blocks a recapitalization or bearer-role framework for the central bank; Decision 3 (restructuring parameters) blocks changing the haircut and tenor that created the loss; Decision 4 (automatic continuing appropriations) blocks closing the T32 and T41 spending gaps without action; Decision 5 (emergency financing and repudiation) blocks any extraordinary funding or debt-repudiation response. None of these gaps is a reason to halt unrelated work, and no proposal was enacted to make the scenario recover.
+
 Reference policy record: `TER-DEV-PAYMENT-DISTRESS-1` in `src/lib/sovereignDefault/rules/paymentDistress.ts`.
 
 ## Decision 1: Secured and unsecured creditor repayment priority
