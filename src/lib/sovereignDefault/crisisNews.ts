@@ -10,6 +10,9 @@
  */
 
 import { createSystemNewsPost } from "@/lib/news";
+import { COUNTRY_CONFIGS, type CountryId } from "@/lib/constants/countries";
+import { CURRENCY_SYMBOLS, type CurrencyCode } from "@/lib/constants/currencyCodes";
+import { formatFundsCompact } from "@/lib/utils/formattersCore";
 import { FAILED_AUCTION_COUNT_FOR_CRISIS } from "./constants";
 
 function formatDemand(demandRatio: number): string {
@@ -133,12 +136,13 @@ export async function emitImfBoardStatementNews(
   await createSystemNewsPost(content, "sovereign");
 }
 
-function formatLocalAbbrev(value: number): string {
-  const abs = Math.abs(value);
-  if (abs >= 1e12) return `${(value / 1e12).toFixed(2)} trillion`;
-  if (abs >= 1e9) return `${(value / 1e9).toFixed(2)} billion`;
-  if (abs >= 1e6) return `${(value / 1e6).toFixed(2)} million`;
-  return value.toFixed(2);
+function countryDisplayName(countryCode: string): string {
+  return COUNTRY_CONFIGS[countryCode as CountryId]?.name ?? countryCode;
+}
+
+function formatLocalAbbrev(value: number, currencyCode?: string | null): string {
+  const symbol = currencyCode ? (CURRENCY_SYMBOLS[currencyCode as CurrencyCode] ?? "Ŧ") : "Ŧ";
+  return formatFundsCompact(value, symbol);
 }
 
 export async function emitPaymentDefaultNews(
@@ -146,19 +150,22 @@ export async function emitPaymentDefaultNews(
   currentTurn: number,
   unpaidPrincipalLocal: number,
   unpaidInterestLocal: number,
-  partialRepaymentLocal: number
+  partialRepaymentLocal: number,
+  currencyCode?: string | null
 ): Promise<void> {
   const parts = [
-    `unpaid principal ${formatLocalAbbrev(unpaidPrincipalLocal)}`,
+    `unpaid principal ${formatLocalAbbrev(unpaidPrincipalLocal, currencyCode)}`,
     ...(unpaidInterestLocal > 0
-      ? [`unpaid interest ${formatLocalAbbrev(unpaidInterestLocal)}`]
+      ? [`unpaid interest ${formatLocalAbbrev(unpaidInterestLocal, currencyCode)}`]
       : []),
     ...(partialRepaymentLocal > 0
-      ? [`partial repayment already held in escrow ${formatLocalAbbrev(partialRepaymentLocal)}`]
+      ? [
+          `partial repayment already held in escrow ${formatLocalAbbrev(partialRepaymentLocal, currencyCode)}`,
+        ]
       : []),
   ];
   const content =
-    `Sovereign Payment Default in ${countryCode}: due obligations remain unpaid ` +
+    `Sovereign Payment Default in ${countryDisplayName(countryCode)}: due obligations remain unpaid ` +
     `(${parts.join(", ")}). The liabilities stay on the sovereign ledger; ` +
     `the executive and Assembly must choose a lawful resolution. (turn ${currentTurn})`;
   await createSystemNewsPost(content, "sovereign");
@@ -169,7 +176,7 @@ export async function emitPaymentDefaultCuredNews(
   currentTurn: number
 ): Promise<void> {
   const content =
-    `Sovereign Payment Default Cured in ${countryCode}: the overdue obligations were paid in full. ` +
+    `Sovereign Payment Default Cured in ${countryDisplayName(countryCode)}: the overdue obligations were paid in full. ` +
     `(turn ${currentTurn})`;
   await createSystemNewsPost(content, "sovereign");
 }

@@ -208,6 +208,7 @@ async function processSovereignPaymentDistressInTransaction(
     principal: number;
     interest: number;
     partial: number;
+    currencyCode: string | null;
   }> = [];
   const now = new Date(realtimeMs);
 
@@ -406,6 +407,7 @@ async function processSovereignPaymentDistressInTransaction(
       principal: assessment.unpaidPrincipalLocal,
       interest: assessment.unpaidInterestLocal,
       partial: assessment.partialRepaymentLocal,
+      currencyCode,
     });
   }
 
@@ -476,7 +478,14 @@ async function processSovereignPaymentDistressInTransaction(
     }
     for (const row of newsToEmit) {
       deferAfterTurn("sovereignDefault.paymentDefault", () =>
-        emitPaymentDefaultNews(row.country, currentTurn, row.principal, row.interest, row.partial)
+        emitPaymentDefaultNews(
+          row.country,
+          currentTurn,
+          row.principal,
+          row.interest,
+          row.partial,
+          row.currencyCode
+        )
       );
     }
   });
