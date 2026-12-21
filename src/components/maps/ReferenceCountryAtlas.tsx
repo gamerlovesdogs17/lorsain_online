@@ -16,6 +16,7 @@ export function ReferenceCountryAtlas({
   const format = useFormatter();
   const [layer, setLayer] = useState(initialLayer);
   const [selectedId, setSelectedId] = useState(atlas[initialLayer][0]?.id ?? "");
+  const [focusRegionId, setFocusRegionId] = useState<string | null>(null);
   const rows: { id: string; name: string; population: number; seats?: number }[] =
     layer === "provinces" ? atlas.provinces : atlas.constituencies;
   const selected = rows.find((row) => row.id === selectedId);
@@ -72,6 +73,7 @@ export function ReferenceCountryAtlas({
             className={`rounded-lg border border-card-border px-4 py-2 text-body ${layer === option ? "bg-primary text-white" : "bg-card text-foreground"}`}
             onClick={() => {
               setLayer(option);
+              setFocusRegionId(null);
               setSelectedId(
                 (option === "provinces" ? atlas.provinces : atlas.constituencies)[0]?.id ?? ""
               );
@@ -93,8 +95,12 @@ export function ReferenceCountryAtlas({
             width={720}
             height={520}
             regionData={regionData}
-            labels={Object.fromEntries(rows.map((row) => [row.id, row.id]))}
+            labels={Object.fromEntries(rows.map((row) => [row.id, row.name]))}
+            selectedId={selectedId}
+            focusRegionId={focusRegionId}
             onRegionClick={setSelectedId}
+            zoomable
+            maxZoom={layer === "constituencies" ? 8 : 5}
             ariaLabel={t(layer)}
           />
         </div>
@@ -111,7 +117,10 @@ export function ReferenceCountryAtlas({
           <select
             id="atlas-location"
             value={selectedId}
-            onChange={(event) => setSelectedId(event.target.value)}
+            onChange={(event) => {
+              setSelectedId(event.target.value);
+              setFocusRegionId(event.target.value);
+            }}
             className="mt-2 w-full rounded-lg border border-card-border bg-background p-2 text-body text-foreground"
           >
             {rows.map((row) => (
@@ -179,7 +188,10 @@ export function ReferenceCountryAtlas({
                   <button
                     type="button"
                     className="text-primary hover:underline"
-                    onClick={() => setSelectedId(row.id)}
+                    onClick={() => {
+                      setSelectedId(row.id);
+                      setFocusRegionId(row.id);
+                    }}
                   >
                     {row.name}
                   </button>

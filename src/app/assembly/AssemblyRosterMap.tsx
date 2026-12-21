@@ -2,6 +2,9 @@
 
 import { TER_MAP_ASSET_VERSION } from "@/lib/countries/ter/geographyFacts";
 import { useEffect, useMemo, useState } from "react";
+import { MapZoomControls } from "@/components/maps/MapZoomControls";
+import { useMapViewport } from "@/components/maps/useMapViewport";
+import { layoutMapLabels, type MapLabelCandidate } from "@/lib/maps/mapLabels";
 import { geoMercator, geoPath } from "d3-geo";
 import type { Feature, FeatureCollection, GeoJsonProperties, Geometry } from "geojson";
 import { fetchMapJson } from "@/lib/maps/mapLoad";
@@ -34,6 +37,7 @@ type Shape = {
   d: string;
   bounds: [[number, number], [number, number]];
   centroid: [number, number];
+  area: number;
 };
 
 type MapProps = {
@@ -93,7 +97,13 @@ function buildShapes(
     ) {
       continue;
     }
-    shapes.push({ id, d, bounds, centroid });
+    shapes.push({
+      id,
+      d,
+      bounds,
+      centroid,
+      area: Math.max(0, bounds[1][0] - bounds[0][0]) * Math.max(0, bounds[1][1] - bounds[0][1]),
+    });
   }
   return shapes;
 }
@@ -124,6 +134,14 @@ export function AssemblyRosterMap({
   const [hovered, setHovered] = useState<{ kind: "province" | "constituency"; id: string } | null>(
     null
   );
+  const map = useMapViewport({
+    width: MAP_WIDTH,
+    height: MAP_HEIGHT,
+    enabled: true,
+    minZoom: 1,
+    maxZoom: 7,
+  });
+  const { viewport, resetView, focusBounds, handlers, svgRef } = map;
 
   useEffect(() => {
     let cancelled = false;
@@ -202,32 +220,26 @@ export function AssemblyRosterMap({
     ? constituencyShapes.find((shape) => shape.id === selectedConstituencyId.toUpperCase())
     : undefined;
 
-  const viewport = useMemo(() => {
-    if (!selectedProvinceId) return { transform: "translate(0 0) scale(1)", scale: 1 };
+  useEffect(() => {
+    if (!provinceGeo || !constituencyGeo) return;
     const target = selectedConstituencyShape?.bounds ?? selectedProvinceShape?.bounds;
-    if (!target) return { transform: "translate(0 0) scale(1)", scale: 1 };
-    const width = Math.max(8, target[1][0] - target[0][0]);
-    const height = Math.max(8, target[1][1] - target[0][1]);
-    const padding = selectedConstituencyId ? 50 : 28;
-    const maxScale = selectedConstituencyId ? 7 : 4.5;
-    const scale = Math.min(
-      maxScale,
-      Math.max(1, Math.min(MAP_WIDTH / (width + padding * 2), MAP_HEIGHT / (height + padding * 2)))
-    );
-    const cx = (target[0][0] + target[1][0]) / 2;
-    const cy = (target[0][1] + target[1][1]) / 2;
-    return {
-      transform: `translate(${(MAP_WIDTH / 2 - cx * scale).toFixed(2)} ${(
-        MAP_HEIGHT / 2 -
-        cy * scale
-      ).toFixed(2)}) scale(${scale.toFixed(3)})`,
-      scale,
-    };
+    if (!target) {
+      resetView();
+      return;
+    }
+    focusBounds(target, {
+      padding: selectedConstituencyId ? 50 : 28,
+      maxZoom: selectedConstituencyId ? 7 : 4.5,
+    });
   }, [
+    provinceGeo,
+    constituencyGeo,
     selectedConstituencyId,
-    selectedConstituencyShape,
     selectedProvinceId,
+    selectedConstituencyShape,
     selectedProvinceShape,
+    focusBounds,
+    resetView,
   ]);
 
   const hoveredText = useMemo(() => {
@@ -252,9 +264,83 @@ export function AssemblyRosterMap({
     provincePolitical,
   ]);
 
-  const isZoomed = Boolean(selectedProvinceId);
+  const isZoomed = Boolean(selectedProvinceId) || map.scale > 1.01;
   const interactiveConstituencies = Boolean(selectedProvinceId);
-  const labelScale = 1 / viewport.scale;
+
+  const provinceLabels = useMemo(
+    () =>
+      selectedProvinceId
+        ? []
+        : layoutMapLabels(
+            provinceShapes.map((shape) => ({
+              id: shape.id,
+              x: shape.centroid[0],
+              y: shape.centroid[1],
+              area: shape.area,
+              text: mapLabel(shape.id, provinceName.get(shape.id) ?? shape.id),
+              small: shape.id === "FDV" || shape.id === "P19" || shape.id === "P20",
+              priority: hovered?.kind === "province" && hovered.id === shape.id,
+            })),
+            { viewport, baseFontSize: 11, smallFontSize: 9, padding: 2 }
+          ),
+    [hovered, provinceName, provinceShapes, selectedProvinceId, viewport]
+  );
+
+  const districtLabelShapes = useMemo(
+    () =>
+      !selectedProvinceId
+        ? []
+        : constituencyShapes.filter(
+            (shape) =>
+              associatedIds.has(shape.id) || shape.id === selectedConstituencyId?.toUpperCase()
+          ),
+    [associatedIds, constituencyShapes, selectedConstituencyId, selectedProvinceId]
+  );
+
+  const districtLabels = useMemo(() => {
+    if (!selectedProvinceId) return [];
+    const candidates = districtLabelShapes
+      .map((shape): MapLabelCandidate | null => {
+        const row = constituencyMeta.get(shape.id);
+        if (!row) return null;
+        return {
+          id: shape.id,
+          x: shape.centroid[0],
+          y: shape.centroid[1],
+          area: shape.area,
+          text: row.name,
+          priority:
+            shape.id === selectedConstituencyId?.toUpperCase() ||
+            (hovered?.kind === "constituency" && hovered.id === shape.id),
+        };
+      })
+      .filter((row): row is MapLabelCandidate => row != null);
+    return layoutMapLabels(candidates, {
+      viewport,
+      baseFontSize: 10,
+      smallFontSize: 8.5,
+      padding: 2,
+    });
+  }, [
+    constituencyMeta,
+    districtLabelShapes,
+    hovered,
+    selectedConstituencyId,
+    selectedProvinceId,
+    viewport,
+  ]);
+
+  function handleResetView() {
+    const target = selectedConstituencyShape?.bounds ?? selectedProvinceShape?.bounds;
+    if (selectedProvinceId && target) {
+      focusBounds(target, {
+        padding: selectedConstituencyId ? 50 : 28,
+        maxZoom: selectedConstituencyId ? 7 : 4.5,
+      });
+      return;
+    }
+    resetView();
+  }
 
   function handleProvinceKey(event: React.KeyboardEvent<SVGPathElement>, id: string) {
     if (event.key === "Enter" || event.key === " ") {
@@ -304,9 +390,11 @@ export function AssemblyRosterMap({
   return (
     <div className="relative h-[420px] w-full overflow-hidden rounded-[var(--lr-radius)] border border-[var(--lr-card-border)] bg-[var(--lr-map-bg)] sm:h-[500px] lg:h-[590px]">
       <svg
+        ref={svgRef}
         viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`}
         className="h-full w-full"
         preserveAspectRatio="xMidYMid meet"
+        style={{ touchAction: "none", cursor: map.dragging ? "grabbing" : "grab" }}
         aria-label={
           selectedConstituencyId
             ? "Map focused on the selected Assembly district"
@@ -314,8 +402,9 @@ export function AssemblyRosterMap({
               ? "Map focused on the selected region and its districts"
               : "Map of the 21 regions of Terena coloured by leading Assembly party"
         }
+        {...handlers}
       >
-        <g transform={viewport.transform}>
+        <g transform={`translate(${viewport.x} ${viewport.y}) scale(${viewport.scale})`}>
           {provinceShapes.map((shape) => {
             const isSelected = shape.id === selectedProvinceId?.toUpperCase();
             const isHovered =
@@ -350,6 +439,7 @@ export function AssemblyRosterMap({
                 onFocus={() => setHovered({ kind: "province", id: shape.id })}
                 onBlur={() => setHovered(null)}
                 onClick={() => {
+                  if (map.wasDrag()) return;
                   setHovered(null);
                   onSelectProvince(shape.id);
                 }}
@@ -409,6 +499,7 @@ export function AssemblyRosterMap({
                       onFocus={() => setHovered({ kind: "constituency", id: shape.id })}
                       onBlur={() => setHovered(null)}
                       onClick={() => {
+                        if (map.wasDrag()) return;
                         setHovered(null);
                         onSelectConstituency(row.id);
                       }}
@@ -418,63 +509,47 @@ export function AssemblyRosterMap({
                 })
             : null}
 
-          {!selectedProvinceId
-            ? provinceShapes.map((shape) => {
-                const label = mapLabel(shape.id, provinceName.get(shape.id) ?? shape.id);
-                return (
-                  <text
-                    key={`label-${shape.id}`}
-                    x={shape.centroid[0]}
-                    y={shape.centroid[1]}
-                    textAnchor="middle"
-                    dominantBaseline="middle"
-                    fontSize={
-                      (shape.id === "FDV" || shape.id === "P19" || shape.id === "P20" ? 9 : 11) *
-                      labelScale
-                    }
-                    fontWeight={650}
-                    fill="var(--lr-map-label, #ffffff)"
-                    stroke="var(--lr-map-label-halo, #0b1930)"
-                    strokeWidth={2.4 * labelScale}
-                    paintOrder="stroke"
-                    style={{ pointerEvents: "none", userSelect: "none" }}
-                  >
-                    {label}
-                  </text>
-                );
-              })
-            : null}
+          {provinceLabels
+            .filter((placement) => placement.show)
+            .map((placement) => (
+              <text
+                key={`label-${placement.id}`}
+                x={placement.x}
+                y={placement.y}
+                textAnchor="middle"
+                dominantBaseline="middle"
+                fontSize={placement.fontSize / viewport.scale}
+                fontWeight={650}
+                fill="var(--lr-map-label, #ffffff)"
+                stroke="var(--lr-map-label-halo, #0b1930)"
+                strokeWidth={2.4 / viewport.scale}
+                paintOrder="stroke"
+                style={{ pointerEvents: "none", userSelect: "none", outline: "none" }}
+              >
+                {placement.text}
+              </text>
+            ))}
 
-          {selectedProvinceId
-            ? constituencyShapes
-                .filter(
-                  (shape) =>
-                    associatedIds.has(shape.id) ||
-                    shape.id === selectedConstituencyId?.toUpperCase()
-                )
-                .map((shape) => {
-                  const row = constituencyMeta.get(shape.id);
-                  if (!row) return null;
-                  return (
-                    <text
-                      key={`district-label-${shape.id}`}
-                      x={shape.centroid[0]}
-                      y={shape.centroid[1]}
-                      textAnchor="middle"
-                      dominantBaseline="middle"
-                      fontSize={9.5 * labelScale}
-                      fontWeight={650}
-                      fill="var(--lr-map-label, #ffffff)"
-                      stroke="var(--lr-map-label-halo, #0b1930)"
-                      strokeWidth={2.2 * labelScale}
-                      paintOrder="stroke"
-                      style={{ pointerEvents: "none", userSelect: "none" }}
-                    >
-                      {row.name}
-                    </text>
-                  );
-                })
-            : null}
+          {districtLabels
+            .filter((placement) => placement.show)
+            .map((placement) => (
+              <text
+                key={`district-label-${placement.id}`}
+                x={placement.x}
+                y={placement.y}
+                textAnchor="middle"
+                dominantBaseline="middle"
+                fontSize={placement.fontSize / viewport.scale}
+                fontWeight={650}
+                fill="var(--lr-map-label, #ffffff)"
+                stroke="var(--lr-map-label-halo, #0b1930)"
+                strokeWidth={2.2 / viewport.scale}
+                paintOrder="stroke"
+                style={{ pointerEvents: "none", userSelect: "none", outline: "none" }}
+              >
+                {placement.text}
+              </text>
+            ))}
         </g>
       </svg>
 
@@ -488,6 +563,17 @@ export function AssemblyRosterMap({
             {selectedConstituencyId ? "Back to region" : "National view"}
           </button>
         ) : null}
+      </div>
+
+      <div className="pointer-events-none absolute right-3 top-3 z-10">
+        <MapZoomControls
+          scale={map.scale}
+          minZoom={1}
+          maxZoom={7}
+          onZoomIn={map.zoomIn}
+          onZoomOut={map.zoomOut}
+          onReset={handleResetView}
+        />
       </div>
 
       <div className="pointer-events-none absolute bottom-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -504,7 +590,11 @@ export function AssemblyRosterMap({
         </span>
         {isZoomed ? (
           <span className="rounded-full border border-[var(--lr-card-border)] bg-[var(--lr-card)]/90 px-2.5 py-1 font-medium text-[var(--lr-muted)] shadow-sm backdrop-blur-sm">
-            {selectedConstituencyId ? "District focus" : "Region focus"}
+            {selectedConstituencyId
+              ? "District focus"
+              : selectedProvinceId
+                ? "Region focus"
+                : "Zoomed view"}
           </span>
         ) : null}
       </div>

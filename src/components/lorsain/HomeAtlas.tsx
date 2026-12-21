@@ -46,6 +46,9 @@ export function HomeAtlas({ atlas, className }: { atlas: ReferenceAtlas; classNa
         regionData={regionData}
         labels={labels}
         smallLabelIds={new Set(["FDV", "P06", "P08", "P07"])}
+        minLabelArea={140}
+        zoomable
+        maxZoom={5}
         ariaLabel="Map of the 21 regions of the Republic of Terena"
       />
     </div>

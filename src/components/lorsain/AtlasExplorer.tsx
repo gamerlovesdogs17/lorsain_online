@@ -4,7 +4,11 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { RegionMapPaths, type RegionMapData } from "@/components/RegionMapPaths";
 import type { ReferenceAtlas } from "@/lib/maps/rules/referenceAtlas";
-import { formatLorsainNumber } from "@/lib/currency/lorsainCurrency";
+import {
+  formatLorsainCompact,
+  formatLorsainNumber,
+  formatLorsainPercent,
+} from "@/lib/currency/lorsainCurrency";
 
 export type AtlasPartySeat = {
   partyId: string;
@@ -20,8 +24,29 @@ export type AtlasOverlayData = {
   provincePartySeats: Record<string, Record<string, number>>;
   provinceEconomy: Record<
     string,
-    { conditions?: number; employment?: number; housing?: number; character?: string }
+    {
+      conditions?: number;
+      employment?: number;
+      housing?: number;
+      character?: string;
+      outputTrn?: number;
+    }
   >;
+  districtEconomy: Record<
+    string,
+    {
+      status: "estimate" | "direct" | "unavailable";
+      outputTrn: number | null;
+      conditionsIndex: number | null;
+      employmentIndex: number | null;
+      housingIndex: number | null;
+      unavailableReason?: string;
+    }
+  >;
+  economyReference: {
+    nationalOutputTrn: number;
+    outputReferenceDate: string;
+  };
   nationalPartyTotals: AtlasPartySeat[];
   provenance: {
     worldLabel: string | null;
@@ -59,7 +84,7 @@ const OVERLAYS: Array<{ id: Overlay; label: string; help: string; source: string
   {
     id: "economy",
     label: "Economy",
-    help: "Regional conditions index",
+    help: "2028 reference conditions; district values are estimates from regional data",
     source: "Historical reference conditions, not live",
   },
 ];
@@ -117,7 +142,7 @@ export function AtlasExplorer({
   const [selectedId, setSelectedId] = useState(
     (initialLayer === "provinces" ? atlas.provinces : atlas.constituencies)[0]?.id ?? ""
   );
-  const [zoom, setZoom] = useState(1);
+  const [focusRegionId, setFocusRegionId] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
 
@@ -164,7 +189,7 @@ export function AtlasExplorer({
           color =
             layer === "provinces"
               ? economyColor(overlay.provinceEconomy[row.id]?.conditions)
-              : "var(--lr-surface-subtle, #232a36)";
+              : economyColor(overlay.districtEconomy[row.id]?.conditionsIndex ?? undefined);
         }
         const tooltip = [
           row.name,
@@ -176,6 +201,33 @@ export function AtlasExplorer({
               ]
             : []),
         ];
+        if (activeOverlay === "economy") {
+          if (layer === "provinces") {
+            const economy = overlay.provinceEconomy[row.id];
+            tooltip.push(
+              economy?.conditions != null
+                ? `2028 reference conditions index: ${formatLorsainNumber(economy.conditions, 1)}`
+                : "Regional economy reference unavailable",
+              ...(economy?.outputTrn != null
+                ? [`Regional reference output: ${formatLorsainCompact(economy.outputTrn)}`]
+                : [])
+            );
+          } else {
+            const estimate = overlay.districtEconomy[row.id];
+            if (estimate?.status === "unavailable" || estimate?.conditionsIndex == null) {
+              tooltip.push("Estimated district economy unavailable");
+            } else {
+              tooltip.push(
+                `Estimated conditions index: ${formatLorsainNumber(estimate.conditionsIndex, 1)} (estimated from regional data)`,
+                ...(estimate.outputTrn != null
+                  ? [
+                      `Estimated annual output: ${formatLorsainCompact(estimate.outputTrn)} (estimate)`,
+                    ]
+                  : [])
+              );
+            }
+          }
+        }
         return [row.id, { label: row.name, color, tooltip }];
       })
     );
@@ -189,6 +241,8 @@ export function AtlasExplorer({
   const selectedLeader = leadingParty(selectedSeats);
   const selectedEconomy =
     selected && layer === "provinces" ? overlay.provinceEconomy[selected.id] : undefined;
+  const selectedDistrictEconomy =
+    selected && layer === "constituencies" ? overlay.districtEconomy[selected.id] : undefined;
   const liveChamberTotal = overlay.nationalPartyTotals.reduce((sum, party) => sum + party.seats, 0);
 
   return (
@@ -244,7 +298,7 @@ export function AtlasExplorer({
                 aria-pressed={layer === option}
                 onClick={() => {
                   setLayer(option);
-                  setZoom(1);
+                  setFocusRegionId(null);
                   setPage(1);
                   setSelectedId(
                     (option === "provinces" ? atlas.provinces : atlas.constituencies)[0]?.id ?? ""
@@ -271,30 +325,6 @@ export function AtlasExplorer({
               </button>
             ))}
           </div>
-          <div className="ml-auto flex items-center gap-1.5">
-            <button
-              type="button"
-              className="lr-btn lr-btn-sm"
-              onClick={() => setZoom((value) => Math.max(1, value - 0.25))}
-              aria-label="Zoom out"
-            >
-              −
-            </button>
-            <span className="w-12 text-center text-xs tabular-nums text-[var(--lr-muted)]">
-              {Math.round(zoom * 100)}%
-            </span>
-            <button
-              type="button"
-              className="lr-btn lr-btn-sm"
-              onClick={() => setZoom((value) => Math.min(2.5, value + 0.25))}
-              aria-label="Zoom in"
-            >
-              +
-            </button>
-            <button type="button" className="lr-btn lr-btn-sm" onClick={() => setZoom(1)}>
-              Reset
-            </button>
-          </div>
         </div>
 
         <div className="lr-split mt-4">
@@ -303,37 +333,67 @@ export function AtlasExplorer({
               className="relative overflow-hidden rounded bg-[var(--lr-surface-subtle)]"
               style={{ aspectRatio: "720 / 520" }}
             >
-              <div
-                className="h-full w-full transition-transform duration-200"
-                style={{ transform: `scale(${zoom})`, transformOrigin: "center center" }}
-              >
-                <RegionMapPaths
-                  key={layer}
-                  geoUrl={layer === "provinces" ? atlas.provinceGeoUrl : atlas.constituencyGeoUrl}
-                  width={720}
-                  height={520}
-                  regionData={regionData}
-                  labels={Object.fromEntries(rows.map((row) => [row.id, row.name]))}
-                  smallLabelIds={
-                    new Set(
-                      layer === "provinces"
-                        ? ["FDV", "P06", "P08", "P07"]
-                        : atlas.constituencies.map((row) => row.id)
-                    )
-                  }
-                  minLabelArea={layer === "constituencies" ? 520 : undefined}
-                  onRegionClick={(id) => setSelectedId(id)}
-                  ariaLabel={
+              <RegionMapPaths
+                key={layer}
+                geoUrl={layer === "provinces" ? atlas.provinceGeoUrl : atlas.constituencyGeoUrl}
+                width={720}
+                height={520}
+                regionData={regionData}
+                labels={Object.fromEntries(rows.map((row) => [row.id, row.name]))}
+                smallLabelIds={
+                  new Set(
                     layer === "provinces"
-                      ? "Map of the 21 regions of Terena"
-                      : "Map of the 48 Assembly districts of Terena"
-                  }
-                />
-              </div>
+                      ? ["FDV", "P06", "P08", "P07"]
+                      : atlas.constituencies.map((row) => row.id)
+                  )
+                }
+                minLabelArea={layer === "constituencies" ? 520 : undefined}
+                selectedId={selected?.id ?? null}
+                focusRegionId={focusRegionId}
+                focusPadding={36}
+                zoomable
+                minZoom={1}
+                maxZoom={layer === "constituencies" ? 8 : 5}
+                onRegionClick={(id) => setSelectedId(id)}
+                ariaLabel={
+                  layer === "provinces"
+                    ? "Map of the 21 regions of Terena"
+                    : "Map of the 48 Assembly districts of Terena"
+                }
+              />
             </div>
+            {activeOverlay === "economy" ? (
+              <div
+                className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 px-1 text-[0.74rem] text-[var(--lr-muted)]"
+                aria-label="Economy colour legend"
+              >
+                <span className="inline-flex items-center gap-2">
+                  <span
+                    aria-hidden="true"
+                    className="h-2.5 w-28 rounded-full"
+                    style={{
+                      background: "linear-gradient(90deg, hsl(165 46% 62%), hsl(165 46% 28%))",
+                    }}
+                  />
+                  <span>Index 88 or lower to 112 or higher</span>
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span
+                    aria-hidden="true"
+                    className="h-2.5 w-2.5 rounded-full"
+                    style={{ background: "var(--lr-surface-muted, #2b3035)" }}
+                  />
+                  Estimate unavailable
+                </span>
+                <span>
+                  Reference index 100 = January 2028 baseline. District output estimates add up to{" "}
+                  {formatLorsainCompact(overlay.economyReference.nationalOutputTrn)}.
+                </span>
+              </div>
+            ) : null}
             <div className="mt-2 flex flex-wrap items-start justify-between gap-2 px-1 text-[0.74rem] text-[var(--lr-muted)]">
               <span>
-                {overlayInfo.help}.{" "}
+                Scroll or pinch to zoom, drag to pan. {overlayInfo.help}.{" "}
                 <span className={historicalOverlay ? "font-semibold" : ""}>
                   {overlayInfo.source}.
                 </span>
@@ -365,7 +425,10 @@ export function AtlasExplorer({
               <select
                 id="atlas-select"
                 value={selected?.id ?? ""}
-                onChange={(event) => setSelectedId(event.target.value)}
+                onChange={(event) => {
+                  setSelectedId(event.target.value);
+                  setFocusRegionId(event.target.value);
+                }}
                 className="lr-select mt-2 !h-9 !min-h-0"
               >
                 {filteredRows.map((row) => (
@@ -455,6 +518,12 @@ export function AtlasExplorer({
                             </dd>
                           </div>
                         ))}
+                        {selectedEconomy.outputTrn != null ? (
+                          <div className="lr-kv">
+                            <dt>Regional reference output</dt>
+                            <dd>{formatLorsainCompact(selectedEconomy.outputTrn)}</dd>
+                          </div>
+                        ) : null}
                       </dl>
                       {selectedEconomy.character ? (
                         <p className="mt-2 text-xs leading-relaxed text-[var(--lr-muted)]">
@@ -464,6 +533,84 @@ export function AtlasExplorer({
                       <p className="mt-1.5 text-[0.72rem] text-[var(--lr-muted)]">
                         2028 opening scenario ({overlay.provenance.economyAsOf}); not a live
                         statistic.
+                      </p>
+                    </div>
+                  ) : null}
+
+                  {layer === "constituencies" && activeOverlay === "economy" ? (
+                    <div className="mt-4 border-t border-[var(--lr-divider)] pt-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <p className="lr-label">Estimated district economy (2028 reference)</p>
+                        <span className="lr-status lr-status-accent">
+                          {selectedDistrictEconomy?.status === "direct"
+                            ? "Direct district data"
+                            : selectedDistrictEconomy?.status === "unavailable"
+                              ? "Unavailable"
+                              : "Estimate from regional data"}
+                        </span>
+                      </div>
+                      {selectedDistrictEconomy?.status === "unavailable" ||
+                      selectedDistrictEconomy?.conditionsIndex == null ? (
+                        <p className="mt-2 text-xs leading-relaxed text-[var(--lr-muted)]">
+                          {selectedDistrictEconomy?.unavailableReason ??
+                            "No regional economy reference covers this district, so no district estimate is shown."}
+                        </p>
+                      ) : (
+                        <>
+                          <dl className="mt-2 text-sm">
+                            <div className="lr-kv">
+                              <dt>Estimated annual output</dt>
+                              <dd>
+                                {selectedDistrictEconomy.outputTrn != null
+                                  ? formatLorsainCompact(selectedDistrictEconomy.outputTrn)
+                                  : "No data"}
+                              </dd>
+                            </div>
+                            {selectedDistrictEconomy.outputTrn != null &&
+                            overlay.economyReference.nationalOutputTrn > 0 ? (
+                              <div className="lr-kv">
+                                <dt>Share of national reference output</dt>
+                                <dd>
+                                  {formatLorsainPercent(
+                                    (selectedDistrictEconomy.outputTrn /
+                                      overlay.economyReference.nationalOutputTrn) *
+                                      100,
+                                    2
+                                  )}
+                                </dd>
+                              </div>
+                            ) : null}
+                            {[
+                              [
+                                "Estimated conditions index",
+                                selectedDistrictEconomy.conditionsIndex,
+                              ],
+                              [
+                                "Estimated employment index",
+                                selectedDistrictEconomy.employmentIndex,
+                              ],
+                              ["Estimated housing index", selectedDistrictEconomy.housingIndex],
+                            ].map(([label, value]) => (
+                              <div key={String(label)} className="lr-kv">
+                                <dt>{label}</dt>
+                                <dd>
+                                  {value != null
+                                    ? formatLorsainNumber(Number(value), 1)
+                                    : "No data"}
+                                </dd>
+                              </div>
+                            ))}
+                          </dl>
+                        </>
+                      )}
+                      <p className="mt-2 text-[0.72rem] leading-relaxed text-[var(--lr-muted)]">
+                        Estimated by applying regional reference figures to this district&apos;s
+                        population shares.
+                        {district && district.provinceIds.length > 1
+                          ? " This district crosses regional boundaries, so its estimate blends the regions it covers."
+                          : ""}{" "}
+                        These are estimates, not measured district statistics. District output
+                        allocations add up to the national reference total.
                       </p>
                     </div>
                   ) : null}
@@ -576,6 +723,15 @@ export function AtlasExplorer({
                     live.
                   </dd>
                 </div>
+                <div className="border-b border-[var(--lr-divider)] py-2">
+                  <dt className="font-semibold">District economy estimates</dt>
+                  <dd className="text-[var(--lr-muted)]">
+                    Estimated from regional reference conditions and output for{" "}
+                    {overlay.economyReference.outputReferenceDate} using district population shares.
+                    Estimates only, not measured district statistics; district output allocations
+                    reconcile with regional and national reference totals.
+                  </dd>
+                </div>
                 <div className="py-2">
                   <dt className="font-semibold">Boundaries and population</dt>
                   <dd className="text-[var(--lr-muted)]">
@@ -624,7 +780,10 @@ export function AtlasExplorer({
                         <button
                           type="button"
                           className="lr-link text-left"
-                          onClick={() => setSelectedId(row.id)}
+                          onClick={() => {
+                            setSelectedId(row.id);
+                            setFocusRegionId(row.id);
+                          }}
                         >
                           {row.name}
                         </button>

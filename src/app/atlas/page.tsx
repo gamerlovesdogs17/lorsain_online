@@ -8,6 +8,7 @@ import { readTerenaAssembly } from "@/lib/countries/ter/assemblyRead";
 import { gameStateCollection } from "@/lib/db/repositories/gameState";
 import { fictionalMonthYear } from "@/lib/time/lorsainCalendar";
 import { AtlasExplorer, type AtlasOverlayData } from "@/components/lorsain/AtlasExplorer";
+import { TER_DISTRICT_ECONOMY } from "@/lib/countries/ter/districtEconomy";
 
 function loadTerenaJson(name: string): unknown {
   return JSON.parse(readFileSync(join(process.cwd(), "src/lib/countries/ter/data", name), "utf8"));
@@ -130,6 +131,7 @@ export default async function AtlasPage({
       employment: row.employment_index,
       housing: row.housing_index,
       character: row.character,
+      outputTrn: TER_DISTRICT_ECONOMY.provinceOutputTrn[row.province_id],
     };
   }
 
@@ -171,6 +173,23 @@ export default async function AtlasPage({
         constituencyPartySeats,
         provincePartySeats,
         provinceEconomy,
+        districtEconomy: Object.fromEntries(
+          Object.entries(TER_DISTRICT_ECONOMY.districts).map(([id, row]) => [
+            id,
+            {
+              status: row.status,
+              outputTrn: row.outputTrn,
+              conditionsIndex: row.conditionsIndex,
+              employmentIndex: row.employmentIndex,
+              housingIndex: row.housingIndex,
+              ...(row.unavailableReason ? { unavailableReason: row.unavailableReason } : {}),
+            },
+          ])
+        ),
+        economyReference: {
+          nationalOutputTrn: TER_DISTRICT_ECONOMY.nationalOutputTrn,
+          outputReferenceDate: TER_DISTRICT_ECONOMY.outputReferenceDate,
+        },
         nationalPartyTotals,
         provenance: {
           worldLabel: calendar?.label ?? null,
