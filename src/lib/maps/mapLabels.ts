@@ -11,6 +11,8 @@ export interface MapLabelCandidate {
   small?: boolean;
   /** Hovered, selected or keyboard-focused: shown regardless of density rules. */
   priority?: boolean;
+  /** Lower ranks are placed first when priority labels collide (for example selection before hover). */
+  priorityRank?: number;
 }
 
 export interface MapLabelLayoutOptions {
@@ -49,8 +51,9 @@ function overlaps(
 
 /**
  * Decide which labels render without overlapping. Priority labels are placed
- * first and always shown; other labels are placed largest-first when they pass
- * the zoom-dependent area threshold and do not collide with a placed label.
+ * first by rank (selection, focus, then hover) and other labels follow
+ * largest-first when they pass the zoom-dependent area threshold. A label is
+ * shown only when it does not collide with an already placed label.
  */
 export function layoutMapLabels(
   candidates: readonly MapLabelCandidate[],
@@ -58,6 +61,10 @@ export function layoutMapLabels(
 ): MapLabelPlacement[] {
   const { viewport, minArea = 0, baseFontSize = 10.5, smallFontSize = 7.5, padding = 2 } = options;
   const zoom = viewport.scale;
+  const rank = (candidate: MapLabelCandidate): number => {
+    if (typeof candidate.priorityRank === "number") return candidate.priorityRank;
+    return candidate.priority ? 10 : Number.POSITIVE_INFINITY;
+  };
   const ordered = candidates
     .map((candidate, index) => ({
       candidate,
@@ -67,6 +74,7 @@ export function layoutMapLabels(
     }))
     .sort(
       (a, b) =>
+        rank(a.candidate) - rank(b.candidate) ||
         Number(Boolean(b.candidate.priority)) - Number(Boolean(a.candidate.priority)) ||
         b.candidate.area - a.candidate.area ||
         a.index - b.index
@@ -88,7 +96,7 @@ export function layoutMapLabels(
     const priority = Boolean(candidate.priority);
     const passesArea = priority || candidate.area * zoom * zoom >= minArea;
     const collides = placedRects.some((other) => overlaps(rect, other));
-    const show = passesArea && (priority || !collides);
+    const show = passesArea && !collides;
     if (show) placedRects.push(rect);
     placements.set(candidate.id, {
       id: candidate.id,

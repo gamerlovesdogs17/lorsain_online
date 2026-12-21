@@ -22,6 +22,7 @@ describe("caucus chair election enter route — tenure gate", () => {
     db = createMockDb();
     characterId = new ObjectId();
     db.collection("caucusMemberships");
+    db.collection("caucuses");
     db.collection("users");
     db.collection("caucusChairElections");
     db.collection("caucusChairCandidates");
@@ -51,6 +52,7 @@ describe("caucus chair election enter route — tenure gate", () => {
       memberId: characterId,
       status: "active",
     });
+    db.collectionMocks["caucuses"]!.findOne.mockResolvedValue(null);
     db.collectionMocks["users"]!.findOne.mockResolvedValue({
       _id: new ObjectId(),
       createdAt: new Date("2025-01-01T00:00:00Z"),
@@ -141,6 +143,33 @@ describe("caucus chair election enter route — tenure gate", () => {
     expect(response.status).toBe(403);
     const payload = await response.json();
     expect(payload.turnsRemaining).toBe(14);
+  });
+
+  it("blocks a non-member from running for caucus chair", async () => {
+    await setup(6, 30);
+    db.collectionMocks["caucusMemberships"]!.findOne.mockResolvedValue(null);
+    const { POST } = await import("./route");
+    const response = await POST(new Request("http://localhost/api"), {
+      params: Promise.resolve({ code: "us", id: "7", slug: "left" }),
+    });
+
+    expect(response.status).toBe(403);
+    expect((await response.json()).error).toMatch(/Only active caucus members may run/);
+  });
+
+  it("blocks a caucus chair from running for a second caucus chair", async () => {
+    await setup(6, 30);
+    db.collectionMocks["caucuses"]!.findOne.mockResolvedValue({
+      _id: new ObjectId(),
+      chairId: characterId,
+    });
+    const { POST } = await import("./route");
+    const response = await POST(new Request("http://localhost/api"), {
+      params: Promise.resolve({ code: "us", id: "7", slug: "left" }),
+    });
+
+    expect(response.status).toBe(403);
+    expect((await response.json()).error).toMatch(/may not chair a second caucus/);
   });
 
   it("waives the tenure gate in a founding race, as the vote route does", async () => {

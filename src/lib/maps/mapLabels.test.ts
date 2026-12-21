@@ -41,6 +41,52 @@ describe("layoutMapLabels", () => {
     ).toBe(true);
   });
 
+  it("keeps colliding priority labels non-overlapping and prefers selection over hover", () => {
+    const placements = layoutMapLabels(
+      [
+        {
+          id: "hover",
+          x: 103,
+          y: 100,
+          area: 100,
+          text: "Hovered District",
+          priority: true,
+          priorityRank: 2,
+        },
+        {
+          id: "selected",
+          x: 100,
+          y: 100,
+          area: 100,
+          text: "Selected District",
+          priority: true,
+          priorityRank: 0,
+        },
+        {
+          id: "other-hover",
+          x: 300,
+          y: 100,
+          area: 100,
+          text: "Other District",
+          priority: true,
+          priorityRank: 2,
+        },
+      ],
+      { viewport: IDENTITY, padding: 2, minArea: 10_000 }
+    );
+    expect(placements.find((row) => row.id === "selected")?.show).toBe(true);
+    expect(placements.find((row) => row.id === "hover")?.show).toBe(false);
+    expect(placements.find((row) => row.id === "other-hover")?.show).toBe(true);
+    const colliding = layoutMapLabels(
+      [
+        { id: "first", x: 100, y: 100, area: 100, text: "First", priority: true },
+        { id: "second", x: 102, y: 100, area: 100, text: "Second", priority: true },
+      ],
+      { viewport: IDENTITY, padding: 2 }
+    );
+    expect(colliding.filter((row) => row.show)).toHaveLength(1);
+  });
+
   it("uses a smaller font for small-label ids", () => {
     const placements = layoutMapLabels(
       [

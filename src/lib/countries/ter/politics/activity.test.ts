@@ -2,6 +2,10 @@ import { describe, expect, it } from "vitest";
 import { ObjectId } from "mongodb";
 import { defaultTerenaPoliticalProfile } from "./activity";
 import { terenaFactionChairCandidacyEligibility } from "./chairEligibility";
+import {
+  terenaExistingLeadershipVoteStillActive,
+  terenaPoliticalFallbackKind,
+} from "../rules/politicalActivity";
 
 const baseNpp = {
   _id: new ObjectId(),
@@ -46,6 +50,41 @@ describe("Terena NPC political profile", () => {
     expect(profile.ambitions.length).toBeLessThanOrEqual(5);
     expect(profile.memories).toEqual([]);
     expect(profile.recentActivities).toEqual([]);
+  });
+
+  it("skips an existing leadership vote only while its candidate remains active", () => {
+    expect(terenaExistingLeadershipVoteStillActive("c1", ["c1", "c2"])).toBe(true);
+    expect(terenaExistingLeadershipVoteStillActive("c3", ["c1", "c2"])).toBe(false);
+    expect(terenaExistingLeadershipVoteStillActive(null, ["c1"])).toBe(false);
+    expect(terenaExistingLeadershipVoteStillActive(undefined, [])).toBe(false);
+  });
+
+  it("rotates fallback political work toward bills, policy and faction organizing", () => {
+    const base = {
+      isAssembly: true,
+      hasPriority: true,
+      hasOpenBills: true,
+      hasBestFaction: true,
+      roll: 10,
+    };
+    expect(terenaPoliticalFallbackKind(base)).toBe("legislative_activity");
+    expect(terenaPoliticalFallbackKind({ ...base, roll: 50 })).toBe("policy_advocacy");
+    expect(terenaPoliticalFallbackKind({ ...base, isAssembly: false, roll: 10 })).toBe(
+      "policy_advocacy"
+    );
+    expect(terenaPoliticalFallbackKind({ ...base, hasOpenBills: false, roll: 10 })).toBe(
+      "policy_advocacy"
+    );
+    expect(terenaPoliticalFallbackKind({ ...base, roll: 80 })).toBe("faction_organizing");
+    expect(terenaPoliticalFallbackKind({ ...base, hasPriority: false, roll: 10 })).toBe(
+      "faction_organizing"
+    );
+    expect(
+      terenaPoliticalFallbackKind({ ...base, hasPriority: false, hasBestFaction: false })
+    ).toBe("none");
+    expect(
+      terenaPoliticalFallbackKind({ ...base, hasOpenBills: false, hasBestFaction: false })
+    ).toBe("policy_advocacy");
   });
 
   it("does not treat partial policy positions as known", () => {

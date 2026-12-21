@@ -9,6 +9,7 @@ import {
   formatLorsainNumber,
   formatLorsainPercent,
 } from "@/lib/currency/lorsainCurrency";
+import { ECONOMY_LEGEND_GRADIENT, economyColor } from "@/lib/maps/economyColor";
 
 export type AtlasPartySeat = {
   partyId: string;
@@ -118,17 +119,6 @@ function populationColor(population: number, max: number): string {
   const ratio = Math.max(0, Math.min(1, population / max));
   const light = Math.round(66 - ratio * 34);
   return `hsl(208 72% ${light}%)`;
-}
-
-function economyColor(index: number | undefined): string {
-  if (index == null) return "var(--lr-surface-muted, #2b3035)";
-  const clamped = Math.max(92, Math.min(106, index));
-  if (clamped <= 100) {
-    const ratio = (clamped - 92) / 8;
-    return `hsl(${Math.round(18 + ratio * 27)} 68% ${Math.round(58 - ratio * 8)}%)`;
-  }
-  const ratio = (clamped - 100) / 6;
-  return `hsl(${Math.round(160 + ratio * 4)} ${Math.round(46 + ratio * 12)}% ${Math.round(54 - ratio * 16)}%)`;
 }
 
 export function AtlasExplorer({
@@ -374,10 +364,7 @@ export function AtlasExplorer({
                   <span
                     aria-hidden="true"
                     className="h-2.5 w-28 rounded-full"
-                    style={{
-                      background:
-                        "linear-gradient(90deg, hsl(18 68% 58%) 0%, hsl(45 68% 50%) 57%, hsl(160 46% 54%) 58%, hsl(164 58% 38%) 100%)",
-                    }}
+                    style={{ background: ECONOMY_LEGEND_GRADIENT }}
                   />
                   <span>Index 92 or lower (weaker) to 106 or higher (stronger); 100 baseline</span>
                 </span>

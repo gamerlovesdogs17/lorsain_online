@@ -49,11 +49,14 @@ import {
   terenaLeadershipCandidateEligibility,
   terenaLeadershipRule,
   terenaLeadershipVoteWeight,
-  type LeadershipEndorsement,
   type LeadershipVoterFacts,
 } from "./leadership";
 import { refreshTerenaCaucusInfluence } from "./influence";
 import { terenaFactionChairCandidacyEligibility } from "./chairEligibility";
+import {
+  terenaExistingLeadershipVoteStillActive,
+  terenaPoliticalFallbackKind,
+} from "../rules/politicalActivity";
 import { billsCollection } from "@/lib/db/repositories/bills";
 import { insertManyIgnoringDuplicateKey } from "@/lib/elections/duplicateKey";
 import {
@@ -220,20 +223,6 @@ function remember(
     memories,
     recentActivities: activities,
     ...(options?.touchAction === false ? {} : { lastPoliticalActionTurn: currentTurn }),
-  };
-}
-
-function endorsementFromRow(row: {
-  id: string;
-  source: string;
-  name: string;
-  weight?: number;
-}): LeadershipEndorsement {
-  return {
-    id: row.id,
-    source: row.source,
-    name: row.name,
-    weight: row.weight ?? 0.05,
   };
 }
 
@@ -641,10 +630,10 @@ export async function processTerenaPoliticalActivity(
     if (nationalElection && voteEligible > 0) {
       const electionKey = nationalElection._id.toString();
       const candidates = context.nationalCandidatesByElection.get(electionKey) ?? [];
-      const existingVote = context.nationalVoteByVoter.get(`${electionKey}:${npp._id.toString()}`);
-      const existingVoteStillActive =
-        !!existingVote &&
-        candidates.some((candidate) => candidate.characterId.toString() === existingVote);
+      const existingVoteStillActive = terenaExistingLeadershipVoteStillActive(
+        context.nationalVoteByVoter.get(`${electionKey}:${npp._id.toString()}`),
+        candidates.map((candidate) => candidate.characterId.toString())
+      );
       const isIncumbentChair = nppHoldsPartyChair(party, npp._id);
       const ownCandidacy = candidates.some((candidate) => candidate.characterId.equals(npp._id));
       const eligibility = terenaLeadershipCandidateEligibility(canonicalId, {
@@ -844,12 +833,10 @@ export async function processTerenaPoliticalActivity(
         if (inCaucus) {
           const electionKey = election._id.toString();
           const candidates = context.caucusCandidatesByElection.get(electionKey) ?? [];
-          const existingVote = context.caucusVoteByVoter.get(
-            `${electionKey}:${npp._id.toString()}`
+          const existingVoteStillActive = terenaExistingLeadershipVoteStillActive(
+            context.caucusVoteByVoter.get(`${electionKey}:${npp._id.toString()}`),
+            candidates.map((candidate) => candidate.characterId.toString())
           );
-          const existingVoteStillActive =
-            !!existingVote &&
-            candidates.some((candidate) => candidate.characterId.toString() === existingVote);
           const isChair = caucus.chairNppId?.equals(npp._id);
           const own = candidates.some((candidate) => candidate.characterId.equals(npp._id));
           const chairsOtherCaucus = context.caucuses.some(
@@ -1038,7 +1025,14 @@ export async function processTerenaPoliticalActivity(
       const priorityLabel = priority?.replace("ISS_", "").toLowerCase();
       const roll = hash(`${npp._id.toString()}:${currentTurn}:${priority ?? "none"}`) % 100;
       const bestFaction = pickFaction(npp, context);
-      if (isAssembly && priority && context.openBills.length > 0 && roll < 34) {
+      const fallbackKind = terenaPoliticalFallbackKind({
+        isAssembly,
+        hasPriority: priority != null,
+        hasOpenBills: context.openBills.length > 0,
+        hasBestFaction: bestFaction != null,
+        roll,
+      });
+      if (fallbackKind === "legislative_activity" && priority) {
         const bill =
           context.openBills[
             hash(`${npp._id.toString()}:${currentTurn}:bill`) % context.openBills.length
@@ -1055,7 +1049,7 @@ export async function processTerenaPoliticalActivity(
         result.legislativeActivity++;
         result.activityRecords++;
         acted = true;
-      } else if (priority && (roll < 67 || !bestFaction)) {
+      } else if (fallbackKind === "policy_advocacy" && priority) {
         profileNext = remember(
           profile,
           {
@@ -1069,7 +1063,7 @@ export async function processTerenaPoliticalActivity(
         );
         result.activityRecords++;
         acted = true;
-      } else if (bestFaction) {
+      } else if (fallbackKind === "faction_organizing" && bestFaction) {
         const isLeader = bestFaction.chairNppId?.equals(npp._id);
         profileNext = remember(
           profile,
@@ -1084,18 +1078,6 @@ export async function processTerenaPoliticalActivity(
           currentTurn
         );
         refreshCaucusIds.add(bestFaction._id.toString());
-        result.activityRecords++;
-        acted = true;
-      } else if (priority) {
-        profileNext = remember(
-          profile,
-          {
-            turn: currentTurn,
-            kind: "policy_advocacy",
-            summary: `Pressed the party leadership on ${priorityLabel}.`,
-          },
-          currentTurn
-        );
         result.activityRecords++;
         acted = true;
       }

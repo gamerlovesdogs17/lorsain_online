@@ -301,4 +301,156 @@ describe("caucusChairElections", () => {
       },
     ]);
   });
+
+  it("excludes non-members and candidates who already chair another caucus", async () => {
+    const electionA = new ObjectId();
+    const electionB = new ObjectId();
+    const caucusA = new ObjectId();
+    const caucusB = new ObjectId();
+    const otherCaucus = new ObjectId();
+    const nonMemberId = new ObjectId();
+    const memberA = new ObjectId();
+    const dualChairId = new ObjectId();
+    const memberB = new ObjectId();
+
+    const caucusCollection = setMockCollection("caucuses", {
+      find: vi.fn().mockReturnValue({
+        toArray: vi.fn().mockResolvedValue([
+          { _id: caucusA, partyId: "1", countryId: "US", name: "Caucus A", chairId: null },
+          { _id: caucusB, partyId: "1", countryId: "US", name: "Caucus B", chairId: null },
+          {
+            _id: otherCaucus,
+            partyId: "2",
+            countryId: "US",
+            name: "Other Caucus",
+            chairId: dualChairId,
+          },
+        ]),
+      }),
+      bulkWrite: vi.fn().mockResolvedValue({ modifiedCount: 2 }),
+    });
+    const electionCollection = setMockCollection("caucusChairElections", {
+      find: vi.fn().mockReturnValue({
+        toArray: vi.fn().mockResolvedValue([
+          {
+            _id: electionA,
+            caucusId: caucusA,
+            partyId: "1",
+            countryId: "US",
+            status: "voting",
+            startTurn: 1,
+            endTurn: 96,
+          },
+          {
+            _id: electionB,
+            caucusId: caucusB,
+            partyId: "1",
+            countryId: "US",
+            status: "voting",
+            startTurn: 1,
+            endTurn: 96,
+          },
+        ]),
+      }),
+      bulkWrite: vi.fn().mockResolvedValue({ modifiedCount: 2 }),
+    });
+    setMockCollection("caucusChairCandidates", {
+      find: vi.fn().mockReturnValue({
+        toArray: vi.fn().mockResolvedValue([
+          {
+            _id: new ObjectId(),
+            electionId: electionA,
+            caucusId: caucusA,
+            characterId: nonMemberId,
+            characterName: "Non Member",
+            status: "active",
+            enteredAt: new Date("2026-04-01T00:00:00.000Z"),
+          },
+          {
+            _id: new ObjectId(),
+            electionId: electionA,
+            caucusId: caucusA,
+            characterId: memberA,
+            characterName: "Member A",
+            status: "active",
+            enteredAt: new Date("2026-04-02T00:00:00.000Z"),
+          },
+          {
+            _id: new ObjectId(),
+            electionId: electionB,
+            caucusId: caucusB,
+            characterId: dualChairId,
+            characterName: "Dual Chair",
+            status: "active",
+            enteredAt: new Date("2026-04-01T00:00:00.000Z"),
+          },
+          {
+            _id: new ObjectId(),
+            electionId: electionB,
+            caucusId: caucusB,
+            characterId: memberB,
+            characterName: "Member B",
+            status: "active",
+            enteredAt: new Date("2026-04-02T00:00:00.000Z"),
+          },
+        ]),
+      }),
+    });
+    setMockCollection("caucusChairVotes", {
+      aggregate: vi.fn().mockReturnValue({
+        toArray: vi.fn().mockResolvedValue([
+          { electionId: electionA, candidateId: nonMemberId, count: 5, weightSum: 5 },
+          { electionId: electionA, candidateId: memberA, count: 1, weightSum: 1 },
+          { electionId: electionB, candidateId: dualChairId, count: 5, weightSum: 5 },
+          { electionId: electionB, candidateId: memberB, count: 1, weightSum: 1 },
+        ]),
+      }),
+    });
+    setMockCollection("caucusMemberships", {
+      find: vi.fn().mockReturnValue({
+        toArray: vi.fn().mockResolvedValue([
+          { caucusId: caucusA, memberType: "character", memberId: memberA, status: "active" },
+          { caucusId: caucusB, memberType: "character", memberId: dualChairId, status: "active" },
+          { caucusId: caucusB, memberType: "character", memberId: memberB, status: "active" },
+        ]),
+      }),
+      bulkWrite: vi.fn().mockResolvedValue({ modifiedCount: 2 }),
+    });
+    setMockCollection("characters", {
+      findOne: vi.fn().mockImplementation(async ({ _id }) => ({
+        _id,
+        userId: new ObjectId(),
+        name: _id.equals(memberA) ? "Member A" : "Member B",
+      })),
+    });
+    setMockCollection("users", {
+      find: vi.fn().mockReturnValue({
+        project: vi.fn().mockReturnValue({ toArray: vi.fn().mockResolvedValue([]) }),
+      }),
+    });
+
+    const { processCompletedCaucusChairElections } = await import("./caucusChairElections");
+    const completed = await processCompletedCaucusChairElections(96);
+
+    expect(completed).toBe(2);
+    const electionOps = electionCollection.bulkWrite.mock.calls[0][0] as Array<{
+      updateOne: { filter: { _id: ObjectId }; update: { $set: { winnerId: ObjectId } } };
+    }>;
+    const winners = new Map(
+      electionOps.map((op) => [
+        op.updateOne.filter._id.toString(),
+        op.updateOne.update.$set.winnerId,
+      ])
+    );
+    expect(winners.get(electionA.toString())?.equals(memberA)).toBe(true);
+    expect(winners.get(electionB.toString())?.equals(memberB)).toBe(true);
+    const caucusOps = caucusCollection.bulkWrite.mock.calls[0][0] as Array<{
+      updateOne: { filter: { _id: ObjectId }; update: { $set: { chairId: ObjectId } } };
+    }>;
+    const chairs = new Map(
+      caucusOps.map((op) => [op.updateOne.filter._id.toString(), op.updateOne.update.$set.chairId])
+    );
+    expect(chairs.get(caucusA.toString())?.equals(memberA)).toBe(true);
+    expect(chairs.get(caucusB.toString())?.equals(memberB)).toBe(true);
+  });
 });

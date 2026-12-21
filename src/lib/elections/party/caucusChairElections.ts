@@ -19,7 +19,7 @@ import { caucusMembershipsCollection } from "@/lib/db/repositories/caucusMembers
 import { caucusChairElectionsCollection } from "@/lib/db/repositories/caucusChairElections";
 import { caucusChairCandidatesCollection } from "@/lib/db/repositories/caucusChairCandidates";
 import { terenaChairEndorsementMultiplier } from "@/lib/countries/ter/politics/leadership";
-import { terenaFactionChairCandidacyEligibility } from "@/lib/countries/ter/politics/chairEligibility";
+import { caucusChairCandidacyEligibility } from "@/lib/elections/party/chairCandidacyEligibility";
 
 const CAUCUS_ELECTION_LABEL = "Caucus Chair";
 
@@ -344,7 +344,7 @@ async function resolveCaucusChairElections(
           ([otherCaucusId, chairId]) =>
             otherCaucusId !== caucusIdKey && chairId === candidate.characterId.toString()
         );
-        return terenaFactionChairCandidacyEligibility({ activeMember, chairsOtherCaucus }).eligible;
+        return caucusChairCandidacyEligibility({ activeMember, chairsOtherCaucus }).eligible;
       }
     );
     const eligibleIds = new Set(candidates.map((candidate) => candidate.characterId.toString()));

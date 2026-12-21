@@ -207,6 +207,14 @@ export function RegionMapPaths({
           text,
           small: smallLabelIds?.has(shape.id),
           priority: shape.id === hovered || shape.id === focusedId || shape.id === selectedUpper,
+          priorityRank:
+            shape.id === selectedUpper
+              ? 0
+              : shape.id === focusedId
+                ? 1
+                : shape.id === hovered
+                  ? 2
+                  : undefined,
         };
       })
       .filter((row) => row.text.length > 0);

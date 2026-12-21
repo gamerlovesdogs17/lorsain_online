@@ -280,6 +280,7 @@ export function AssemblyRosterMap({
               text: mapLabel(shape.id, provinceName.get(shape.id) ?? shape.id),
               small: shape.id === "FDV" || shape.id === "P19" || shape.id === "P20",
               priority: hovered?.kind === "province" && hovered.id === shape.id,
+              priorityRank: hovered?.kind === "province" && hovered.id === shape.id ? 2 : undefined,
             })),
             { viewport, baseFontSize: 11, smallFontSize: 9, padding: 2 }
           ),
@@ -312,6 +313,12 @@ export function AssemblyRosterMap({
           priority:
             shape.id === selectedConstituencyId?.toUpperCase() ||
             (hovered?.kind === "constituency" && hovered.id === shape.id),
+          priorityRank:
+            shape.id === selectedConstituencyId?.toUpperCase()
+              ? 0
+              : hovered?.kind === "constituency" && hovered.id === shape.id
+                ? 2
+                : undefined,
         };
       })
       .filter((row): row is MapLabelCandidate => row != null);
