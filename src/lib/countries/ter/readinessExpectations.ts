@@ -6,7 +6,7 @@ export const TER_READINESS_EXPECTATIONS: CountryReadinessExpectations = {
   partyRoster: "LAB, NU, CR, GRN, RL, PM",
   statePartyOrgMin: 126,
   seatMin: 421,
-  seatNote: "420 Assembly mandates across 48 constituencies plus the presidency",
+  seatNote: "420 Assembly mandates across 48 districts plus the presidency",
   nppMin: 530,
   nppNote: "530 canonical political people; business leaders are counted separately",
   officialMin: 421,

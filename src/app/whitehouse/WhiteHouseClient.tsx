@@ -730,77 +730,81 @@ export default function WhiteHouseClient({
                       : { label: "Vacant", tone: "default" },
                     statusNote: sinceChip ?? undefined,
                   },
-                  {
-                    key: "vice-president",
-                    office: "Vice President",
-                    note: `Presides over the ${upperChamberShort}`,
-                    holder: data.vicePresident
-                      ? {
-                          name: data.vicePresident.characterName,
-                          href: holderHref(data.vicePresident),
-                          avatarUrl: data.vicePresident.avatarUrl,
-                          partyId: data.vicePresident.party,
-                          partyName: data.vicePresident.partyName ?? data.vicePresident.party,
-                          partyColor: data.vicePresident.partyColor,
-                        }
-                      : null,
-                    status: data.vicePresident
-                      ? { label: "Elected", tone: "success" }
-                      : data.vpNomination
-                        ? { label: "Congress vote", tone: "info" }
-                        : { label: "Vacant", tone: "default" },
-                    statusNote:
-                      !data.vicePresident && data.vpNomination
-                        ? `Nominee ${data.vpNomination.nomineeCharacterName}`
-                        : undefined,
-                    actions: (
-                      <>
-                        {data.isVicePresident && (
-                          <Link
-                            href={`/country/${countryId.toLowerCase()}/executive/vice-president`}
-                            className="whitespace-nowrap rounded-md border border-primary/40 px-2.5 py-1 text-body-sm font-medium text-primary transition-colors hover:bg-primary/10"
-                          >
-                            VP office
-                          </Link>
-                        )}
-                        {data.isVicePresident && (
-                          <button
-                            onClick={handleResignVp}
-                            disabled={resignLoading}
-                            className="whitespace-nowrap rounded-md border border-error/30 px-2.5 py-1 text-body-sm font-medium text-error transition-colors hover:bg-error/10 disabled:opacity-50"
-                          >
-                            {resignLoading ? "Resigning..." : "Resign"}
-                          </button>
-                        )}
-                        {/* The 25th-Amendment VP nomination is a US mechanic; other
+                  ...(chrome.isUs
+                    ? [
+                        {
+                          key: "vice-president",
+                          office: "Vice President",
+                          note: `Presides over the ${upperChamberShort}`,
+                          holder: data.vicePresident
+                            ? {
+                                name: data.vicePresident.characterName,
+                                href: holderHref(data.vicePresident),
+                                avatarUrl: data.vicePresident.avatarUrl,
+                                partyId: data.vicePresident.party,
+                                partyName: data.vicePresident.partyName ?? data.vicePresident.party,
+                                partyColor: data.vicePresident.partyColor,
+                              }
+                            : null,
+                          status: data.vicePresident
+                            ? { label: "Elected", tone: "success" as const }
+                            : data.vpNomination
+                              ? { label: "Congress vote", tone: "info" as const }
+                              : { label: "Vacant", tone: "default" as const },
+                          statusNote:
+                            !data.vicePresident && data.vpNomination
+                              ? `Nominee ${data.vpNomination.nomineeCharacterName}`
+                              : undefined,
+                          actions: (
+                            <>
+                              {data.isVicePresident && (
+                                <Link
+                                  href={`/country/${countryId.toLowerCase()}/executive/vice-president`}
+                                  className="whitespace-nowrap rounded-md border border-primary/40 px-2.5 py-1 text-body-sm font-medium text-primary transition-colors hover:bg-primary/10"
+                                >
+                                  VP office
+                                </Link>
+                              )}
+                              {data.isVicePresident && (
+                                <button
+                                  onClick={handleResignVp}
+                                  disabled={resignLoading}
+                                  className="whitespace-nowrap rounded-md border border-error/30 px-2.5 py-1 text-body-sm font-medium text-error transition-colors hover:bg-error/10 disabled:opacity-50"
+                                >
+                                  {resignLoading ? "Resigning..." : "Resign"}
+                                </button>
+                              )}
+                              {/* The 25th-Amendment VP nomination is a US mechanic; other
                             presidential countries fill the VP on the elected ticket. */}
-                        {chrome.isUs &&
-                          data.isPresident &&
-                          !data.vicePresident &&
-                          !data.vpNomination && (
-                            <button
-                              onClick={() => {
-                                setVpNominateModal(true);
-                                setVpNomineeCharId("");
-                                setVpNominateError("");
-                              }}
-                              className="whitespace-nowrap rounded-md border border-card-border px-2.5 py-1 text-body-sm font-medium text-foreground transition-colors hover:bg-card-elevated"
-                            >
-                              Nominate
-                            </button>
-                          )}
-                        {data.isPresident && data.vpNomination && (
-                          <button
-                            onClick={() => handleWithdrawVpNomination(data.vpNomination!.id)}
-                            disabled={submitting}
-                            className="whitespace-nowrap rounded-md border border-error/30 px-2.5 py-1 text-body-sm font-medium text-error transition-colors hover:bg-error/10 disabled:opacity-50"
-                          >
-                            Withdraw
-                          </button>
-                        )}
-                      </>
-                    ),
-                  },
+                              {chrome.isUs &&
+                                data.isPresident &&
+                                !data.vicePresident &&
+                                !data.vpNomination && (
+                                  <button
+                                    onClick={() => {
+                                      setVpNominateModal(true);
+                                      setVpNomineeCharId("");
+                                      setVpNominateError("");
+                                    }}
+                                    className="whitespace-nowrap rounded-md border border-card-border px-2.5 py-1 text-body-sm font-medium text-foreground transition-colors hover:bg-card-elevated"
+                                  >
+                                    Nominate
+                                  </button>
+                                )}
+                              {data.isPresident && data.vpNomination && (
+                                <button
+                                  onClick={() => handleWithdrawVpNomination(data.vpNomination!.id)}
+                                  disabled={submitting}
+                                  className="whitespace-nowrap rounded-md border border-error/30 px-2.5 py-1 text-body-sm font-medium text-error transition-colors hover:bg-error/10 disabled:opacity-50"
+                                >
+                                  Withdraw
+                                </button>
+                              )}
+                            </>
+                          ),
+                        },
+                      ]
+                    : []),
                 ]}
                 headerAction={
                   <>

@@ -327,7 +327,7 @@ export async function processTerenaAssemblyLifecycle(
       const tallyOps: AnyBulkWriteOperation<ElectionVoteTally>[] = [];
       for (const election of uncertified) {
         const district = DISTRICTS.find((row) => row.id === election.state);
-        if (!district) throw new Error("Assembly election has no canonical constituency");
+        if (!district) throw new Error("Assembly election has no canonical district");
         const kind = terenaAssemblyElectionKind(election.electionType);
         const mandate = election.terenaAssemblyMandate!;
         if (
@@ -1141,7 +1141,7 @@ export async function processTerenaAssemblyLifecycle(
     if (result.certifications > 0 || result.assumptions > 0) {
       const message = [
         result.certifications > 0
-          ? `${result.certifications} Assembly constituency counts certified.`
+          ? `${result.certifications} Assembly district counts certified.`
           : null,
         result.assumptions > 0
           ? `${result.assumptions} Assembly mandates taken up under the constitutional transition.`

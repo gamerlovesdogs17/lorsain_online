@@ -492,7 +492,7 @@ function commitmentTerms(kind: string, profile: NppPoliticalProfile, issue: stri
   if (kind === "party_organizing") {
     return "Take part in one local party or faction organizing step before the next cycle.";
   }
-  return "Follow up on one constituency request in the home province.";
+  return "Follow up on one district request in the home province.";
 }
 
 export async function processTerenaPoliticalActivity(

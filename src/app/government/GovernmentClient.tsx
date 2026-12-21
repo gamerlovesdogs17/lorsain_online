@@ -16,7 +16,6 @@ type Holder = {
 
 type Executive = {
   president?: Holder | null;
-  vicePresident?: Holder | null;
   isPresident?: boolean;
 };
 
@@ -149,9 +148,6 @@ export function GovernmentClient() {
               <Link href="/country/ter/executive" className="lr-btn lr-btn-sm">
                 Executive office
               </Link>
-              <Link href="/country/ter/executive/cabinet" className="lr-btn lr-btn-sm">
-                Cabinet management
-              </Link>
               <Link href="/country/ter/budget" className="lr-btn lr-btn-sm">
                 Federal budget
               </Link>
@@ -182,19 +178,18 @@ export function GovernmentClient() {
             </p>
           </div>
           <div className="lr-card lr-card-pad lr-card-rule">
-            <PersonCard
-              role="Vice President"
-              holder={exec?.vicePresident}
-              href={
-                exec?.vicePresident?.characterId
-                  ? `/character/${exec.vicePresident.characterId}`
-                  : "/country/ter/executive"
-              }
-            />
-            <p className="mt-4 border-t border-[var(--lr-divider)] pt-3 text-xs leading-relaxed text-[var(--lr-muted)]">
-              First in the line of succession and a constitutional officer of the Republic. The
-              office is vacant when no Vice President is seated.
+            <p className="lr-label">Constitutional succession</p>
+            <p className="mt-2 text-[1.05rem] font-semibold leading-snug">
+              Speaker, then the senior ministers
             </p>
+            <p className="mt-3 text-xs leading-relaxed text-[var(--lr-muted)]">
+              If the presidency becomes vacant, the Speaker of the National Assembly is next in
+              line, followed by the Ministers of Justice, Finance and Foreign Affairs. The
+              Constitution sets the order of succession.
+            </p>
+            <Link href="/constitution" className="lr-link mt-3 inline-block text-xs font-semibold">
+              Read the Constitution
+            </Link>
           </div>
         </section>
 
@@ -210,9 +205,6 @@ export function GovernmentClient() {
                     : `${filled} of ${positions.length} portfolios filled`}
               </p>
             </div>
-            <Link href="/country/ter/executive/cabinet" className="lr-link text-sm font-semibold">
-              Cabinet management
-            </Link>
           </div>
           {cabinet.status === "error" ? (
             <div className="lr-alert lr-alert-error mt-4">
@@ -296,7 +288,7 @@ export function GovernmentClient() {
             <div className="border-t border-[var(--lr-divider)] pt-3">
               <h3 className="text-[1.02rem] font-semibold">The National Assembly</h3>
               <p className="mt-1.5 text-sm leading-relaxed text-[var(--lr-muted)]">
-                420 members elected by single transferable vote across 48 constituencies. Writes the
+                420 members elected by single transferable vote across 48 districts. Writes the
                 statute book and authorizes supply.
               </p>
               <Link href="/assembly" className="lr-link mt-2 inline-block text-xs font-semibold">

@@ -136,9 +136,7 @@ export function AtlasExplorer({
   const filteredRows = useMemo(() => {
     const needle = query.trim().toLowerCase();
     if (!needle) return rows;
-    return rows.filter(
-      (row) => row.name.toLowerCase().includes(needle) || row.id.toLowerCase().includes(needle)
-    );
+    return rows.filter((row) => row.name.toLowerCase().includes(needle));
   }, [rows, query]);
 
   const PAGE_SIZE = 24;
@@ -203,8 +201,8 @@ export function AtlasExplorer({
               <h1 className="lr-title mt-1">The Republic of Terena</h1>
               <p className="lr-lede mt-2">
                 The original Lorsain map: {atlas.provinces.length} regions and{" "}
-                {atlas.constituencies.length} Assembly constituencies. Select any area for
-                population, representation, party strength and regional conditions.
+                {atlas.constituencies.length} Assembly districts. Select any area for population,
+                representation, party strength and regional conditions.
               </p>
             </div>
             <dl className="grid shrink-0 grid-cols-3 gap-5 border-t border-[var(--lr-divider)] pt-4 text-center md:border-l md:border-t-0 md:pl-6 md:pt-0">
@@ -221,7 +219,7 @@ export function AtlasExplorer({
                 </dd>
               </div>
               <div>
-                <dt className="lr-label">Constituencies</dt>
+                <dt className="lr-label">Districts</dt>
                 <dd className="mt-1 text-[1.25rem] font-semibold tabular-nums">
                   {atlas.constituencies.length}
                 </dd>
@@ -255,7 +253,7 @@ export function AtlasExplorer({
               >
                 {option === "provinces"
                   ? `${atlas.provinces.length} regions`
-                  : `${atlas.constituencies.length} constituencies`}
+                  : `${atlas.constituencies.length} districts`}
               </button>
             ))}
           </div>
@@ -315,15 +313,20 @@ export function AtlasExplorer({
                   width={720}
                   height={520}
                   regionData={regionData}
-                  labels={Object.fromEntries(
-                    rows.map((row) => [row.id, layer === "provinces" ? row.name : row.id])
-                  )}
-                  smallLabelIds={new Set(layer === "provinces" ? ["FDV", "P06", "P08", "P07"] : [])}
+                  labels={Object.fromEntries(rows.map((row) => [row.id, row.name]))}
+                  smallLabelIds={
+                    new Set(
+                      layer === "provinces"
+                        ? ["FDV", "P06", "P08", "P07"]
+                        : atlas.constituencies.map((row) => row.id)
+                    )
+                  }
+                  minLabelArea={layer === "constituencies" ? 520 : undefined}
                   onRegionClick={(id) => setSelectedId(id)}
                   ariaLabel={
                     layer === "provinces"
                       ? "Map of the 21 regions of Terena"
-                      : "Map of the 48 constituencies of Terena"
+                      : "Map of the 48 Assembly districts of Terena"
                   }
                 />
               </div>
@@ -343,7 +346,7 @@ export function AtlasExplorer({
             <section className="lr-card lr-card-pad" aria-live="polite">
               <div className="lr-field">
                 <label htmlFor="atlas-search" className="lr-field-label">
-                  Find a region or constituency
+                  Find a region or district
                 </label>
                 <input
                   id="atlas-search"
@@ -352,7 +355,7 @@ export function AtlasExplorer({
                     setQuery(event.target.value);
                     setPage(1);
                   }}
-                  placeholder="Search by name or code"
+                  placeholder="Search by name"
                   className="lr-input !h-9 !min-h-0"
                 />
               </div>
@@ -374,9 +377,7 @@ export function AtlasExplorer({
 
               {selected ? (
                 <div className="mt-4 border-t border-[var(--lr-divider)] pt-4">
-                  <p className="lr-kicker">
-                    {layer === "provinces" ? "Region" : "Constituency"} · {selected.id}
-                  </p>
+                  <p className="lr-kicker">{layer === "provinces" ? "Region" : "District"}</p>
                   <h2 className="mt-0.5 text-[1.35rem] font-semibold leading-tight">
                     {selected.name}
                   </h2>
@@ -592,11 +593,10 @@ export function AtlasExplorer({
               <caption className="px-4 pt-4 text-left text-[1.02rem] font-semibold">
                 {layer === "provinces"
                   ? `All ${atlas.provinces.length} regions`
-                  : `All ${atlas.constituencies.length} constituencies`}
+                  : `All ${atlas.constituencies.length} districts`}
               </caption>
               <thead>
                 <tr>
-                  <th scope="col">Code</th>
                   <th scope="col">Name</th>
                   <th scope="col" className="text-right">
                     Population
@@ -620,7 +620,6 @@ export function AtlasExplorer({
                       className="cursor-pointer"
                       onClick={() => setSelectedId(row.id)}
                     >
-                      <td className="font-mono text-xs text-[var(--lr-muted)]">{row.id}</td>
                       <th scope="row">
                         <button
                           type="button"

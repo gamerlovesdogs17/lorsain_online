@@ -69,11 +69,11 @@ const COMMITMENT_LABELS: Record<CommitmentKind, string> = {
   meeting_followup: "Meeting follow-up",
   policy_consultation: "Policy consultation",
   campaign_support: "Campaign support",
-  constituency_service: "Constituency service",
+  constituency_service: "District service",
   leadership_support: "Leadership support",
   legislative_support: "Legislative support",
   party_organizing: "Party organizing",
-  constituency_activity: "Constituency activity",
+  constituency_activity: "District activity",
 };
 
 interface PanelState {

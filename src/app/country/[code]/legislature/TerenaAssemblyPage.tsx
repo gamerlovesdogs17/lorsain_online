@@ -45,7 +45,7 @@ export function TerenaAssemblyPage({ countryId }: { countryId: CountryId }) {
         countryId="TER"
         chamberLabel="Assembly mandates"
         showSeatsColumn
-        regionLabel="Constituency"
+        regionLabel="District"
         compositionOptions={{ includeAvatars: true }}
       />
       <section className="mt-8" aria-labelledby="assembly-business">

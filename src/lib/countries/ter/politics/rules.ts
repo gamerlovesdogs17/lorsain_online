@@ -472,7 +472,7 @@ const RULE_META: Record<
     leadershipElectorate: "members",
     nominationAuthority: "membership_ballot",
     organizationStructure:
-      "Affiliated unions and constituency branches share organizing work and hold a reserved delegate share in nominations.",
+      "Affiliated unions and district branches share organizing work and hold a reserved delegate share in nominations.",
     leadershipRule:
       "Party members form the leadership electorate in native chair elections. Affiliated unions hold a reserved share in nomination contests. Members may disagree with the leadership.",
     nominationRule:
@@ -489,7 +489,7 @@ const RULE_META: Record<
     leadershipElectorate: "members",
     nominationAuthority: "leader",
     organizationStructure:
-      "Constituency associations, an Assembly caucus and the national leadership each hold distinct roles.",
+      "District associations, an Assembly caucus and the national leadership each hold distinct roles.",
     leadershipRule:
       "Party members vote in the native chair election. The Assembly caucus and senior officers shape endorsements and succession.",
     nominationRule:

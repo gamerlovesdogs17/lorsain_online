@@ -116,7 +116,7 @@ export async function registerTerenaAssemblyFiling(input: {
     )
       return {
         allowed: false,
-        message: "This Assembly contest has an invalid constituency.",
+        message: "This Assembly contest has an invalid district.",
       } as const;
     const currentTurn = state?.currentTurn ?? 0;
     if (
@@ -193,8 +193,7 @@ export async function registerTerenaAssemblyFiling(input: {
       if (otherElection && mustUseTerenaAssemblyLifecycle(otherElection))
         return {
           allowed: false,
-          message:
-            "Withdraw from the other Assembly contest before filing in a second constituency.",
+          message: "Withdraw from the other Assembly contest before filing in a second district.",
         } as const;
     }
     const insertedId = new ObjectId();

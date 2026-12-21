@@ -3,17 +3,9 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { SeatHemicycle, type HemicycleParty } from "@/components/lorsain/SeatHemicycle";
+import type { TerenaAssemblyReadModel } from "@/lib/countries/ter/assemblyRead";
 import { AssemblyDirectory } from "./AssemblyDirectory";
 
-function memberProfileHref(member: TerenaAssemblyReadModel["members"][number]): string {
-  if (!member.isNPP && member.sequentialId != null) {
-    return `/character/${member.sequentialId}`;
-  }
-  return `/politicians/npp/${member.sequentialId ?? member.characterId}`;
-}
-import type { TerenaAssemblyReadModel } from "@/lib/countries/ter/assemblyRead";
-
-type Member = TerenaAssemblyReadModel["members"][number];
 type Leader = {
   characterName?: string;
   party?: string | null;
@@ -24,8 +16,6 @@ type Leader = {
 };
 type LeadersResponse = {
   speaker?: Leader | null;
-  primeMinister?: Leader | null;
-  oppositionLeader?: Leader | null;
 };
 type President = {
   characterId?: string;
@@ -49,8 +39,6 @@ async function getJson<T>(url: string): Promise<T> {
   if (!res.ok) throw new Error(`Request failed: ${res.status}`);
   return (await res.json()) as T;
 }
-
-const PAGE_SIZE = 25;
 
 function PartyLegend({
   parties,
@@ -157,8 +145,6 @@ export function AssemblyClient({
   const [bills, setBills] = useState<Loadable<Bill[]>>({ status: "loading" });
   const [activeParty, setActiveParty] = useState<string | null>(null);
   const [hoveredParty, setHoveredParty] = useState<string | null>(null);
-  const [query, setQuery] = useState("");
-  const [page, setPage] = useState(1);
 
   useEffect(() => {
     let cancelled = false;
@@ -193,24 +179,6 @@ export function AssemblyClient({
   const vacantSeats = assembly?.vacantSeats ?? Math.max(0, totalSeats - filledSeats);
   const majority = Math.floor(totalSeats / 2) + 1;
 
-  const filteredMembers = useMemo(() => {
-    const rows = assembly?.members ?? [];
-    const needle = query.trim().toLowerCase();
-    return rows
-      .filter((member) => !activeParty || member.party === activeParty)
-      .filter(
-        (member) =>
-          !needle ||
-          member.characterName.toLowerCase().includes(needle) ||
-          member.constituency.toLowerCase().includes(needle) ||
-          member.partyName.toLowerCase().includes(needle)
-      );
-  }, [assembly, activeParty, query]);
-
-  const pageCount = Math.max(1, Math.ceil(filteredMembers.length / PAGE_SIZE));
-  const currentPage = Math.min(page, pageCount);
-  const pageMembers = filteredMembers.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
-
   const billsState = bills.status === "ready" ? bills.data : [];
   const leadersData = leaders.status === "ready" ? leaders.data : null;
   const presidentData = president.status === "ready" ? president.data : null;
@@ -225,7 +193,8 @@ export function AssemblyClient({
               <h1 className="lr-title mt-1">The Chamber</h1>
               <p className="lr-lede mt-2">
                 {filledSeats} of {totalSeats} seats filled · majority {majority} · {vacantSeats}{" "}
-                vacant · elected by single transferable vote across 48 constituencies.
+                vacant · elected by single transferable vote across{" "}
+                {assembly?.constituencies.length ?? 48} districts.
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -233,29 +202,11 @@ export function AssemblyClient({
                 Legislative record
               </Link>
               <Link href="/atlas?layer=constituencies" className="lr-btn lr-btn-sm">
-                Constituency map
+                District map
               </Link>
             </div>
           </div>
         </header>
-
-        <section className="lr-card lr-card-pad mb-5" aria-label="Geographic Assembly roster">
-          <div className="lr-row-wrap !items-end !justify-between">
-            <div>
-              <h2 className="lr-section-title">Representation directory</h2>
-              <p className="lr-meta mt-1">
-                Start with the national map, select a region, then open a constituency to see its
-                sitting representatives by party.
-              </p>
-            </div>
-            <Link href="/atlas?layer=constituencies" className="lr-link text-sm font-semibold">
-              Open the national atlas
-            </Link>
-          </div>
-          <div className="mt-4">
-            <AssemblyDirectory assembly={assembly} />
-          </div>
-        </section>
 
         <div className="lr-split">
           <div className="space-y-5">
@@ -263,16 +214,15 @@ export function AssemblyClient({
               <div className="lr-row">
                 <div>
                   <h2 className="lr-section-title">Party seats</h2>
-                  <p className="lr-meta mt-1">Select a party to filter the roster below.</p>
+                  <p className="lr-meta mt-1">
+                    Select a party to filter the district roster below.
+                  </p>
                 </div>
                 {activeParty ? (
                   <button
                     type="button"
                     className="lr-btn lr-btn-sm lr-btn-ghost"
-                    onClick={() => {
-                      setActiveParty(null);
-                      setPage(1);
-                    }}
+                    onClick={() => setActiveParty(null)}
                   >
                     Clear party filter
                   </button>
@@ -289,7 +239,6 @@ export function AssemblyClient({
                       onHighlightParty={setHoveredParty}
                       onSelectParty={(id) => {
                         setActiveParty((current) => (current === id ? null : id));
-                        setPage(1);
                       }}
                     />
                   </div>
@@ -301,7 +250,6 @@ export function AssemblyClient({
                       onHover={setHoveredParty}
                       onSelect={(id) => {
                         setActiveParty((current) => (current === id ? null : id));
-                        setPage(1);
                       }}
                     />
                     {vacantSeats > 0 ? (
@@ -407,127 +355,26 @@ export function AssemblyClient({
               )}
             </section>
 
-            <section className="lr-card lr-card-pad" aria-label="Assembly member index">
+            <section className="lr-card lr-card-pad" aria-label="Geographic Assembly roster">
               <div className="lr-row-wrap !items-end !justify-between">
                 <div>
-                  <h2 className="lr-section-title">Member index</h2>
+                  <h2 className="lr-section-title">Representation directory</h2>
                   <p className="lr-meta mt-1">
-                    {assembly
-                      ? `${filteredMembers.length} of ${assembly.members.length} seated members`
-                      : "Members unavailable"}
+                    Start with the national map, select a region, then open a district to see its
+                    sitting representatives by party.
                   </p>
                 </div>
-                <label className="flex items-center gap-2 text-sm">
-                  <span className="sr-only">Search Assembly members</span>
-                  <input
-                    value={query}
-                    onChange={(event) => {
-                      setQuery(event.target.value);
-                      setPage(1);
-                    }}
-                    placeholder="Search name, party or region"
-                    className="lr-input !h-9 !min-h-0 w-64 max-w-full"
-                  />
-                </label>
+                <Link href="/atlas?layer=constituencies" className="lr-link text-sm font-semibold">
+                  Open the national atlas
+                </Link>
               </div>
-              {!assembly ? (
-                <div className="lr-empty mt-4">
-                  <p className="lr-empty-strong">Roster unavailable</p>
-                  <p className="mt-1">Member data could not be read for the current turn.</p>
-                </div>
-              ) : pageMembers.length === 0 ? (
-                <div className="lr-empty mt-4">
-                  {assembly.members.length === 0
-                    ? "No members are seated in the current record."
-                    : "No seated members match this search or party filter."}
-                </div>
-              ) : (
-                <>
-                  <div className="lr-table-wrap mt-4 !border-0">
-                    <table className="lr-table">
-                      <thead>
-                        <tr>
-                          <th scope="col">Member</th>
-                          <th scope="col">Party</th>
-                          <th scope="col">Constituency</th>
-                          <th scope="col" className="text-right">
-                            Seats
-                          </th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {pageMembers.map((member: Member) => {
-                          const href = memberProfileHref(member);
-                          const dimRow = hoveredParty !== null && member.party !== hoveredParty;
-                          return (
-                            <tr
-                              key={
-                                member.characterId ||
-                                `${member.characterName}-${member.constituency}`
-                              }
-                              className={
-                                dimRow ? "opacity-35 transition-opacity" : "transition-opacity"
-                              }
-                            >
-                              <th scope="row">
-                                <span className="block font-medium">
-                                  {href ? (
-                                    <Link href={href} className="lr-link">
-                                      {member.characterName}
-                                    </Link>
-                                  ) : (
-                                    member.characterName
-                                  )}
-                                </span>
-                                <span className="mt-0.5 block text-xs font-normal text-[var(--lr-muted)]">
-                                  {member.isNPP ? "Assembly member" : "Player member"}
-                                </span>
-                              </th>
-                              <td>
-                                <span className="inline-flex items-center gap-2">
-                                  <span
-                                    aria-hidden="true"
-                                    className="h-2 w-2 shrink-0 rounded-full"
-                                    style={{ background: member.partyColor }}
-                                  />
-                                  {member.partyName}
-                                </span>
-                              </td>
-                              <td>{member.constituency}</td>
-                              <td className="text-right tabular-nums">{member.seatsHeld}</td>
-                            </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
-                  </div>
-                  {pageCount > 1 ? (
-                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-                      <p className="lr-meta">
-                        Page {currentPage} of {pageCount}
-                      </p>
-                      <div className="flex gap-2">
-                        <button
-                          type="button"
-                          className="lr-btn lr-btn-sm"
-                          disabled={currentPage <= 1}
-                          onClick={() => setPage((value) => Math.max(1, value - 1))}
-                        >
-                          Previous
-                        </button>
-                        <button
-                          type="button"
-                          className="lr-btn lr-btn-sm"
-                          disabled={currentPage >= pageCount}
-                          onClick={() => setPage((value) => Math.min(pageCount, value + 1))}
-                        >
-                          Next
-                        </button>
-                      </div>
-                    </div>
-                  ) : null}
-                </>
-              )}
+              <div className="mt-4">
+                <AssemblyDirectory
+                  assembly={assembly}
+                  partyFilter={activeParty ?? "all"}
+                  onPartyFilterChange={(value) => setActiveParty(value === "all" ? null : value)}
+                />
+              </div>
             </section>
           </div>
 
@@ -565,34 +412,22 @@ export function AssemblyClient({
                 </div>
                 {leaders.status === "loading" ? (
                   <div className="lr-kv">
-                    <dt>Chamber leadership</dt>
+                    <dt>Speaker</dt>
                     <dd>
                       <span className="lr-skeleton inline-block h-4 w-28 align-middle" />
                     </dd>
                   </div>
                 ) : leaders.status === "error" ? (
                   <div className="lr-kv">
-                    <dt>Chamber leadership</dt>
+                    <dt>Speaker</dt>
                     <dd className="font-normal text-[var(--lr-muted)]">Unavailable</dd>
                   </div>
                 ) : (
-                  <>
-                    <LeaderRow
-                      office="Speaker"
-                      holder={leadersData?.speaker}
-                      fallback="No Speaker is recorded for this session"
-                    />
-                    <LeaderRow
-                      office="Prime Minister"
-                      holder={leadersData?.primeMinister}
-                      fallback="No Prime Minister appointed"
-                    />
-                    <LeaderRow
-                      office="Opposition Leader"
-                      holder={leadersData?.oppositionLeader}
-                      fallback="No recognized Opposition Leader"
-                    />
-                  </>
+                  <LeaderRow
+                    office="Speaker"
+                    holder={leadersData?.speaker}
+                    fallback="No Speaker is recorded for this session"
+                  />
                 )}
               </dl>
               <Link href="/government" className="lr-btn lr-btn-sm mt-4 w-full">

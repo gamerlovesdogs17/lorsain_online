@@ -30,7 +30,7 @@ export const TER_CONFIG: CountryConfig = {
       name: "National Assembly",
       shortName: "Assembly",
       seats: 420,
-      description: "420 members elected by STV across 48 constituencies (Terena Constitution).",
+      description: "420 members elected by STV across 48 districts (Terena Constitution).",
       elected: true,
     },
   },

@@ -26,6 +26,8 @@ export interface RegionMapPathsProps {
   labels?: Record<string, string>;
   /** Region ids that should render a smaller label (tiny polygons). */
   smallLabelIds?: ReadonlySet<string>;
+  /** Hide labels on shapes smaller than this projected area (square px) until hovered. */
+  minLabelArea?: number;
   ariaLabel?: string;
 }
 
@@ -33,6 +35,7 @@ interface Shape {
   id: string;
   pathD: string;
   centroid: [number, number];
+  area: number;
 }
 
 function getFeatureId(feature: Feature): string | null {
@@ -85,6 +88,7 @@ export function RegionMapPaths({
   onRegionClick,
   labels,
   smallLabelIds,
+  minLabelArea,
   ariaLabel,
 }: RegionMapPathsProps) {
   const [hovered, setHovered] = useState<string | null>(null);
@@ -129,7 +133,13 @@ export function RegionMapPaths({
       if (!id) continue;
       const d = path(feature);
       if (!d) continue;
-      out.push({ id, pathD: d, centroid: labelCenter(feature, projection, fallback) });
+      const bounds = path.bounds(feature);
+      out.push({
+        id,
+        pathD: d,
+        centroid: labelCenter(feature, projection, fallback),
+        area: Math.max(0, bounds[1][0] - bounds[0][0]) * Math.max(0, bounds[1][1] - bounds[0][1]),
+      });
     }
     return out;
   }, [geo, width, height]);
@@ -224,10 +234,11 @@ export function RegionMapPaths({
             </path>
           );
         })}
-        {shapes.map(({ id, centroid }) => {
+        {shapes.map(({ id, centroid, area }) => {
           const data = regionData[id];
           if (!data) return null;
           const isHov = hovered === id;
+          if (!isHov && minLabelArea != null && area < minLabelArea) return null;
           const isSmall = smallLabelIds?.has(id);
           return (
             <text

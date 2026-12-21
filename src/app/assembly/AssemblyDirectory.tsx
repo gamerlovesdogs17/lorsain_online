@@ -8,7 +8,7 @@ import type {
   TerenaAssemblyMember,
   TerenaAssemblyReadModel,
 } from "@/lib/countries/ter/assemblyRead";
-import { AssemblyRosterMap } from "./AssemblyRosterMap";
+import { AssemblyRosterMap, POLITICAL_FILL_COLORS, type PoliticalFill } from "./AssemblyRosterMap";
 
 type PartyGroup = {
   partyId: string;
@@ -240,11 +240,71 @@ function PartyTotals({
   );
 }
 
-export function AssemblyDirectory({ assembly }: { assembly: TerenaAssemblyReadModel | null }) {
+function leadingPartyFill(rows: TerenaAssemblyMember[] | undefined): PoliticalFill {
+  if (!rows) {
+    return {
+      state: "unavailable",
+      color: POLITICAL_FILL_COLORS.unavailable,
+      label: "No data",
+      detail: "",
+    };
+  }
+  const total = rows.reduce((sum, row) => sum + row.seatsHeld, 0);
+  if (total === 0) {
+    return {
+      state: "vacant",
+      color: POLITICAL_FILL_COLORS.vacant,
+      label: "Vacant",
+      detail: "0 seats filled",
+    };
+  }
+  const groups = groupByParty(rows).filter((group) => group.seats > 0);
+  const topSeats = groups[0]?.seats ?? 0;
+  const tied = groups.filter((group) => group.seats === topSeats);
+  if (tied.length > 1) {
+    return {
+      state: "tie",
+      color: POLITICAL_FILL_COLORS.tie,
+      label: "Tied",
+      detail: tied.map((group) => `${group.partyName} ${group.seats}`).join(", "),
+    };
+  }
+  const top = groups[0];
+  if (!top) {
+    return {
+      state: "vacant",
+      color: POLITICAL_FILL_COLORS.vacant,
+      label: "Vacant",
+      detail: "0 seats filled",
+    };
+  }
+  return {
+    state: "party",
+    color: top.partyColor,
+    label: top.partyName,
+    detail: `${top.seats} of ${total} seats`,
+  };
+}
+
+export function AssemblyDirectory({
+  assembly,
+  partyFilter: controlledPartyFilter,
+  onPartyFilterChange,
+}: {
+  assembly: TerenaAssemblyReadModel | null;
+  partyFilter?: string;
+  onPartyFilterChange?: (partyId: string) => void;
+}) {
   const [selectedProvinceId, setSelectedProvinceId] = useState<string | null>(null);
   const [selectedConstituencyId, setSelectedConstituencyId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
-  const [partyFilter, setPartyFilter] = useState("all");
+  const [internalPartyFilter, setInternalPartyFilter] = useState("all");
+  const partyFilter = controlledPartyFilter ?? internalPartyFilter;
+  const setPartyFilter = (next: string | ((current: string) => string)) => {
+    const value = typeof next === "function" ? next(partyFilter) : next;
+    if (onPartyFilterChange) onPartyFilterChange(value);
+    else setInternalPartyFilter(value);
+  };
 
   const provinces = useMemo(() => assembly?.provinces ?? [], [assembly]);
   const constituencies = useMemo(() => assembly?.constituencies ?? [], [assembly]);
@@ -284,6 +344,29 @@ export function AssemblyDirectory({ assembly }: { assembly: TerenaAssemblyReadMo
     }
     return map;
   }, [membersByConstituency]);
+
+  const provincePolitical = useMemo(() => {
+    const map = new Map<string, PoliticalFill>();
+    for (const province of provinces) {
+      const key = province.id.toUpperCase();
+      map.set(
+        key,
+        leadingPartyFill(
+          members.filter((member) => member.provinceIds.some((id) => id.toUpperCase() === key))
+        )
+      );
+    }
+    return map;
+  }, [members, provinces]);
+
+  const districtPolitical = useMemo(() => {
+    const map = new Map<string, PoliticalFill>();
+    for (const district of constituencies) {
+      const key = district.id.toUpperCase();
+      map.set(key, leadingPartyFill(membersByConstituency.get(key)));
+    }
+    return map;
+  }, [constituencies, membersByConstituency]);
 
   const regionConstituencies = useMemo(() => {
     if (!selectedProvinceId) return [];
@@ -380,11 +463,11 @@ export function AssemblyDirectory({ assembly }: { assembly: TerenaAssemblyReadMo
   const controls = (
     <div className="flex flex-col gap-2 border-b border-[var(--lr-divider)] pb-3 sm:flex-row sm:items-center">
       <label className="min-w-0 flex-1">
-        <span className="sr-only">Search Assembly members or constituencies</span>
+        <span className="sr-only">Search Assembly members or districts</span>
         <input
           value={searchQuery}
           onChange={(event) => setSearchQuery(event.target.value)}
-          placeholder="Search members, constituencies or regions"
+          placeholder="Search members, districts or regions"
           className="lr-input !h-9 !min-h-0 w-full"
         />
       </label>
@@ -440,11 +523,56 @@ export function AssemblyDirectory({ assembly }: { assembly: TerenaAssemblyReadMo
           selectedProvinceId={selectedProvinceId}
           selectedConstituencyId={selectedConstituencyId}
           memberSeatsByConstituency={memberSeatsByConstituency}
+          provincePolitical={provincePolitical}
+          districtPolitical={districtPolitical}
           onSelectProvince={selectProvince}
           onSelectConstituency={selectConstituency}
           onBackToRegion={() => setSelectedConstituencyId(null)}
           onBackToNation={clearSelectionToNation}
         />
+        <div
+          className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 px-1 text-xs text-[var(--lr-muted)]"
+          aria-label="Map colour legend"
+        >
+          {composition.map((row) => (
+            <span key={row.partyId} className="inline-flex items-center gap-1.5">
+              <span
+                aria-hidden="true"
+                className="h-2.5 w-2.5 shrink-0 rounded-full"
+                style={{ background: row.partyColor }}
+              />
+              {row.partyName}
+            </span>
+          ))}
+          <span className="inline-flex items-center gap-1.5">
+            <span
+              aria-hidden="true"
+              className="h-2.5 w-2.5 shrink-0 rounded-full"
+              style={{ background: POLITICAL_FILL_COLORS.tie }}
+            />
+            Tied
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span
+              aria-hidden="true"
+              className="h-2.5 w-2.5 shrink-0 rounded-full"
+              style={{ background: POLITICAL_FILL_COLORS.vacant }}
+            />
+            Vacant
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span
+              aria-hidden="true"
+              className="h-2.5 w-2.5 shrink-0 rounded-full"
+              style={{ background: POLITICAL_FILL_COLORS.unavailable }}
+            />
+            No data
+          </span>
+        </div>
+        <p className="mt-1 px-1 text-[0.7rem] leading-relaxed text-[var(--lr-muted)]">
+          Colours show the leading party by sitting seats in each region or district. A district
+          that crosses regional boundaries counts once in national totals.
+        </p>
       </div>
 
       <div className="min-w-0 rounded-[var(--lr-radius)] border border-[var(--lr-card-border)] bg-[var(--lr-surface-subtle)] p-3.5 lg:max-h-[590px] lg:overflow-y-auto">
@@ -488,8 +616,8 @@ export function AssemblyDirectory({ assembly }: { assembly: TerenaAssemblyReadMo
               <h3 className="lr-section-title mt-2">{selectedConstituency.name}</h3>
               <p className="lr-meta mt-1">
                 {selectedConstituency.provinceIds.length > 1
-                  ? "Constituency crossing regional boundaries"
-                  : `Constituency in ${selectedProvince.name}`}
+                  ? "District crossing regional boundaries"
+                  : `District in ${selectedProvince.name}`}
               </p>
 
               <div className="mt-3 grid grid-cols-3 gap-2 text-center">
@@ -519,8 +647,8 @@ export function AssemblyDirectory({ assembly }: { assembly: TerenaAssemblyReadMo
 
               <p className="mt-3 rounded-md border border-[var(--lr-card-border)] bg-[var(--lr-surface)] px-3 py-2 text-xs leading-relaxed text-[var(--lr-muted)]">
                 {selectedConstituency.provinceIds.length > 1
-                  ? `Geographic association: ${partyNamesFor(selectedConstituency.provinceIds)}. This is one Assembly constituency. Its seats are counted once in national totals and are not divided between regions.`
-                  : `Geographic association: ${partyNamesFor(selectedConstituency.provinceIds) || selectedProvince.name}. Members listed here hold this constituency mandate.`}
+                  ? `Geographic association: ${partyNamesFor(selectedConstituency.provinceIds)}. This is one Assembly district. Its seats are counted once in national totals and are not divided between regions.`
+                  : `Geographic association: ${partyNamesFor(selectedConstituency.provinceIds) || selectedProvince.name}. Members listed here hold this district mandate.`}
               </p>
 
               <div className="lr-row mt-4">
@@ -531,8 +659,8 @@ export function AssemblyDirectory({ assembly }: { assembly: TerenaAssemblyReadMo
                 members={partyFiltered(constituencyMembers)}
                 emptyText={
                   constituencyMembers.length === 0
-                    ? "No sitting member is recorded for this constituency. All seats are vacant."
-                    : "No sitting member in this constituency matches the party filter."
+                    ? "No sitting member is recorded for this district. All seats are vacant."
+                    : "No sitting member in this district matches the party filter."
                 }
               />
               <div className="mt-4 flex flex-wrap gap-2">
@@ -567,22 +695,22 @@ export function AssemblyDirectory({ assembly }: { assembly: TerenaAssemblyReadMo
               <h3 className="lr-section-title mt-2">{selectedProvince.name}</h3>
               <p className="lr-meta mt-1">
                 {regionConstituencies.length}{" "}
-                {regionConstituencies.length === 1 ? "constituency" : "constituencies"} associated
+                {regionConstituencies.length === 1 ? "district" : "districts"} associated
                 {" · "}
                 {regionMembers.length} sitting{" "}
                 {regionMembers.length === 1 ? "representative" : "representatives"}
               </p>
               {regionConstituencies.some((row) => row.crossesProvinceBoundaries) ? (
                 <p className="mt-2 rounded-md border border-[var(--lr-card-border)] bg-[var(--lr-surface)] px-3 py-2 text-xs leading-relaxed text-[var(--lr-muted)]">
-                  Some constituencies cross regional boundaries. They appear under each region they
-                  touch, but their seats belong to one constituency mandate and are counted once in
+                  Some districts cross regional boundaries. They appear under each region they
+                  touch, but their seats belong to one district mandate and are counted once in
                   national totals.
                 </p>
               ) : null}
 
               <div className="mt-4">
                 <h4 className="lr-section-title">Party seat totals</h4>
-                <p className="lr-meta mt-1">Among representatives from associated constituencies</p>
+                <p className="lr-meta mt-1">Among representatives from associated districts</p>
                 <PartyTotals
                   groups={partyTotalsFor(regionMembers)}
                   activeParty={partyFilter}
@@ -593,7 +721,7 @@ export function AssemblyDirectory({ assembly }: { assembly: TerenaAssemblyReadMo
               </div>
 
               <div className="mt-5">
-                <h4 className="lr-section-title">Constituencies</h4>
+                <h4 className="lr-section-title">Districts</h4>
                 <div className="mt-2 grid gap-2 sm:grid-cols-2">
                   {regionConstituencies.map((district) => {
                     const filled = memberSeatsByConstituency.get(district.id.toUpperCase()) ?? 0;
@@ -638,7 +766,7 @@ export function AssemblyDirectory({ assembly }: { assembly: TerenaAssemblyReadMo
                   members={partyFiltered(regionMembers)}
                   emptyText={
                     regionMembers.length === 0
-                      ? "No sitting representatives are recorded for these constituencies."
+                      ? "No sitting representatives are recorded for these districts."
                       : "No sitting representative matches the party filter."
                   }
                   onSelectConstituency={selectConstituency}
@@ -651,11 +779,11 @@ export function AssemblyDirectory({ assembly }: { assembly: TerenaAssemblyReadMo
             <p className="lr-kicker">Assembly directory</p>
             <h3 className="lr-section-title mt-1">The 21 regions</h3>
             <p className="lr-meta mt-1">
-              {constituencies.length} constituencies · {assembly.totalSeats} Assembly seats ·{" "}
+              {constituencies.length} districts · {assembly.totalSeats} Assembly seats ·{" "}
               {assembly.filledSeats} filled · {assembly.vacantSeats} vacant
             </p>
             <p className="mt-2 text-xs leading-relaxed text-[var(--lr-muted)]">
-              Select a region on the map or in the list to see its constituencies and sitting
+              Select a region on the map or in the list to see its districts and sitting
               representatives. National totals come from current Assembly mandates.
             </p>
 
@@ -705,7 +833,7 @@ export function AssemblyDirectory({ assembly }: { assembly: TerenaAssemblyReadMo
                           {province.name}
                         </span>
                         <span className="mt-0.5 block text-xs text-[var(--lr-muted)]">
-                          {count} {count === 1 ? "constituency" : "constituencies"}
+                          {count} {count === 1 ? "district" : "districts"}
                         </span>
                       </button>
                     );

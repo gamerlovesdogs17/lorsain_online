@@ -149,7 +149,7 @@ export default async function DashboardPage() {
                   ? `${characterPartyName ?? "Independent"} · ${character.actions ?? 0} actions available.`
                   : auth
                     ? "Create your politician to enter the Assembly, join a party and begin campaigning."
-                    : "The Republic of Terena has a 420-seat National Assembly, 48 constituencies and 21 regions."}
+                    : "The Republic of Terena has a 420-seat National Assembly, 48 districts and 21 regions."}
               </p>
             </div>
             <div className="flex flex-wrap gap-2">

@@ -153,8 +153,8 @@ export default async function LandingPage() {
             <span className="lr-placard-step">Assembly</span>
             <h3>Win a seat</h3>
             <p>
-              Stand in one of {geography.constituencies.length} constituencies, campaign and take a
-              seat in the {geography.country.assembly_seats}-seat National Assembly.
+              Stand in one of {geography.constituencies.length} districts, campaign and take a seat
+              in the {geography.country.assembly_seats}-seat National Assembly.
             </p>
             <Link href="/register">Create your citizen</Link>
           </article>
@@ -192,8 +192,7 @@ export default async function LandingPage() {
               <figcaption className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--lr-muted)]">
                 <span>
                   Map of Terena: {TER_ATLAS.provinces.length} regions and{" "}
-                  {TER_ATLAS.constituencies.length} constituencies. Shading shows resident
-                  population.
+                  {TER_ATLAS.constituencies.length} districts. Shading shows resident population.
                 </span>
                 <Link href="/atlas" className="lr-link font-bold">
                   Open the atlas
@@ -213,7 +212,7 @@ export default async function LandingPage() {
                 <strong>{geography.country.assembly_seats}</strong>
               </div>
               <div className="lr-home-mini-stat">
-                <span className="lr-label">Constituencies</span>
+                <span className="lr-label">Districts</span>
                 <strong>{geography.constituencies.length}</strong>
               </div>
               <div className="lr-home-mini-stat">
@@ -279,7 +278,7 @@ export default async function LandingPage() {
                 {[
                   ["/politics", "Politics", "Assembly, government, parties and elections"],
                   ["/economy", "Economy", "National accounts, finances and markets"],
-                  ["/atlas", "Atlas", "Regions, constituencies and representation"],
+                  ["/atlas", "Atlas", "Regions, districts and representation"],
                   ["/constitution", "Constitution", "Operative text and amendment procedure"],
                   ["/chronicle", "The Terena Chronicle", "National newspaper and dispatches"],
                   [

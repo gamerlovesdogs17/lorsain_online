@@ -80,9 +80,7 @@ export function terenaAssemblyCandidateEligibility(input: {
       "An incompatible national or judicial office must end before an Assembly mandate begins"
     );
   if (input.heldConstituencyId && input.heldConstituencyId !== input.targetConstituencyId)
-    gaps.push(
-      "A sitting member must vacate their current constituency before representing another"
-    );
+    gaps.push("A sitting member must vacate their current district before representing another");
   return { eligible: gaps.length === 0, gaps };
 }
 
@@ -98,7 +96,7 @@ export function terenaAssemblyDistrictCount(input: {
   vacancies: number;
 } {
   if (!Number.isSafeInteger(input.seatCount) || input.seatCount < 1)
-    throw new Error("Assembly constituency requires a positive seat allocation");
+    throw new Error("Assembly district requires a positive seat allocation");
   if (new Set(input.candidateIds).size !== input.candidateIds.length)
     throw new Error("Assembly ballot candidate identities must be distinct");
   if (input.candidateIds.length === 0)
