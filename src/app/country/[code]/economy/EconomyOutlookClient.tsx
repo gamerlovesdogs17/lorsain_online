@@ -44,6 +44,11 @@ const NationalHistoryPanel = dynamic(
   { ssr: false }
 );
 
+const LivingEconomyPanel = dynamic(
+  () => import("@/components/economy/LivingEconomyPanel").then((m) => m.LivingEconomyPanel),
+  { loading: () => <Skeleton className="h-72 w-full rounded-xl" /> }
+);
+
 const ECONOMY_FETCH_TIMEOUT_MS = 20_000;
 
 export function EconomyOutlookClient({
@@ -210,6 +215,8 @@ export function EconomyOutlookClient({
                 </div>
               </div>
             </div>
+
+            {countryId === "TER" && <LivingEconomyPanel countryId={countryId} />}
 
             <NationalHistoryPanel countryId={countryId} />
           </>
