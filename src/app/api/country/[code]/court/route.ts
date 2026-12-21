@@ -19,6 +19,7 @@ import {
   resolveTerenaJusticeConfirmation,
 } from "@/lib/countries/ter/judicial";
 import { terenaCivilDateAtTurn } from "@/lib/countries/ter/rules/presidentialElection";
+import { isTerenaCountry } from "@/lib/countries/ter/countryId";
 
 const bodySchema = z.discriminatedUnion("action", [
   z.object({
@@ -142,7 +143,7 @@ export async function POST(request: Request, { params }: RouteContext) {
     }
 
     if (parsed.data.action === "file_case") {
-      if (character.countryId !== "TER")
+      if (!isTerenaCountry(character.countryId))
         return errorResponse(403, "Only Terenan public officials and citizens may file a case.");
       const result = await fileTerenaConstitutionalCase(db, {
         title: parsed.data.title,

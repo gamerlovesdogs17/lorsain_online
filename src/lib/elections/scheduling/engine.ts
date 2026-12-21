@@ -9,6 +9,7 @@ import type { State } from "@/lib/db/types/state";
 import { archiveCampaignsForCandidates } from "@/lib/campaigns/archiveWithdrawnCampaigns";
 import { CURRENT_PRESIDENTIAL_RULESET_VERSION } from "@/lib/elections/presidentialRuleset";
 import { US_STATE_FILTER } from "@/lib/utils/electionLabels";
+import { isTerenaCountry } from "@/lib/countries/ter/countryId";
 import { MS_PER_TURN, STARTING_YEAR } from "@/lib/constants/turnTime";
 import { SENATE_CLASSES } from "@/lib/constants";
 import { getHouseSeats, isUsElectoralState } from "@/lib/constants/states";
@@ -956,7 +957,7 @@ export async function cleanupStaleElectionCandidates(now: Date): Promise<void> {
   const completedElectionIds = completedElections
     .filter((row) => !heldBgIds.has(row._id.toHexString()))
     .filter((row) => {
-      if (row.countryId !== "TER") return true;
+      if (!isTerenaCountry(row.countryId)) return true;
       if (row.electionType !== "terAssembly" && row.electionType !== "special_terAssembly")
         return true;
       // The native Terena Assembly host certifies the count from a frozen

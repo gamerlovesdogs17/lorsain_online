@@ -7,6 +7,7 @@ import { electedOfficialsCollection } from "@/lib/db/repositories/electedOfficia
 import { gameStateCollection } from "@/lib/db/repositories/gameState";
 import { getTerenaCourtReadModel } from "@/lib/countries/ter/judicial";
 import { terenaCivilDateAtTurn } from "@/lib/countries/ter/rules/presidentialElection";
+import { isTerenaCountry } from "@/lib/countries/ter/countryId";
 import { CourtClient } from "./CourtClient";
 
 export const dynamic = "force-dynamic";
@@ -50,7 +51,7 @@ export default async function CourtPage() {
         president: types.has("president"),
         assembly: types.has("terAssembly"),
         justice: types.has("constitutional_court_justice"),
-        citizen: character.countryId === "TER",
+        citizen: isTerenaCountry(character.countryId),
       };
     }
   }

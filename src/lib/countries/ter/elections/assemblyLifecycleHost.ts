@@ -198,7 +198,7 @@ async function castTerenaAssemblyBallots(
     ...characters.map((row) => ({ party: row.party ?? "independent", homeState: row.homeState })),
     ...npps.map((row) => ({ party: row.party ?? "independent", homeState: row.homeState })),
   ].filter((row): row is { party: string; homeState: string } => typeof row.homeState === "string");
-  let cast = 0;
+  const tallyOps: AnyBulkWriteOperation<ElectionVoteTally>[] = [];
   for (const election of pending) {
     const existing = tallyByElection.get(election._id.toHexString());
     // A primary snapshot can create a placeholder tally before the poll.
@@ -253,35 +253,42 @@ async function castTerenaAssemblyBallots(
       createdAt: input.now,
       updatedAt: input.now,
     };
-    const written = existing
-      ? await electionVoteTalliesCollection(tx).updateOne(
-          { _id: existing._id, finalized: false },
-          {
-            $set: {
-              state: district.id,
-              countingMethod: "pr_stv",
-              rankedBallots: merged,
-              totalVotes,
-              candidateNames: Object.fromEntries(
-                field.map((row) => [row._id.toHexString(), row.characterName])
-              ),
-              candidateParties: Object.fromEntries(
-                field.map((row) => [row._id.toHexString(), row.party])
-              ),
-              turnSnapshots: [],
-              finalized: false,
-              updatedAt: input.now,
+    tallyOps.push(
+      existing
+        ? {
+            updateOne: {
+              filter: { _id: existing._id, finalized: false },
+              update: {
+                $set: {
+                  state: district.id,
+                  countingMethod: "pr_stv",
+                  rankedBallots: merged,
+                  totalVotes,
+                  candidateNames: Object.fromEntries(
+                    field.map((row) => [row._id.toHexString(), row.characterName])
+                  ),
+                  candidateParties: Object.fromEntries(
+                    field.map((row) => [row._id.toHexString(), row.party])
+                  ),
+                  turnSnapshots: [],
+                  finalized: false,
+                  updatedAt: input.now,
+                },
+              },
             },
           }
-        )
-      : await electionVoteTalliesCollection(tx).updateOne(
-          { electionId: election._id },
-          { $setOnInsert: tally },
-          { upsert: true }
-        );
-    if (written.upsertedCount === 1 || written.modifiedCount === 1) cast += 1;
+        : {
+            updateOne: {
+              filter: { electionId: election._id },
+              update: { $setOnInsert: tally },
+              upsert: true,
+            },
+          }
+    );
   }
-  return cast;
+  if (tallyOps.length === 0) return 0;
+  const written = await electionVoteTalliesCollection(tx).bulkWrite(tallyOps);
+  return written.upsertedCount + written.modifiedCount;
 }
 
 export async function processTerenaAssemblyLifecycle(

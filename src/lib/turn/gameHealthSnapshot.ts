@@ -47,6 +47,7 @@ import { seatsCollection } from "@/lib/db/repositories/seats";
 import { gameHealthSnapshotsCollection } from "@/lib/db/repositories/gameHealthSnapshots";
 import { partyMembersCollection } from "@/lib/db/repositories/partyMembers";
 import { systemSettingsCollection } from "@/lib/db/repositories/systemSettings";
+import { isTerenaCountry } from "@/lib/countries/ter/countryId";
 
 type SeatScopedOfficial = ElectedOfficial & {
   seatId?: string;
@@ -58,7 +59,10 @@ type SeatScopedOfficial = ElectedOfficial & {
 };
 
 function hasValidTerenaCourtAppointment(official: SeatScopedOfficial): boolean {
-  if (official.countryId !== "TER" || official.officeType !== "constitutional_court_justice")
+  if (
+    !isTerenaCountry(official.countryId) ||
+    official.officeType !== "constitutional_court_justice"
+  )
     return false;
   const appointment = official.terenaCourtAppointment;
   return (

@@ -1155,6 +1155,69 @@ export async function processTerenaPoliticalActivity(
 
   // Settle accepted commitments from native receipts, breach overdue ones, and
   // let NPCs proactively offer new agreements from the updated relationship.
+  const acceptedCommitmentReceipts = context.relationships.flatMap((relationship) =>
+    (relationship.commitments ?? [])
+      .filter((item) => item.status === "accepted")
+      .map((item) => ({ relationship, commitment: item }))
+  );
+  const receiptCharacterIds = new Map<string, ObjectId>();
+  const receiptNppIds = new Map<string, ObjectId>();
+  const receiptActions = new Set<
+    (typeof COMMITMENT_FULFILLMENT_ACTIONS)[keyof typeof COMMITMENT_FULFILLMENT_ACTIONS][number]
+  >();
+  let earliestOfferTurn = Infinity;
+  let latestDeadlineTurn = -Infinity;
+  for (const { relationship, commitment } of acceptedCommitmentReceipts) {
+    receiptCharacterIds.set(relationship.characterId.toString(), relationship.characterId);
+    receiptNppIds.set(relationship.nppId.toString(), relationship.nppId);
+    for (const action of COMMITMENT_FULFILLMENT_ACTIONS[commitment.kind]) {
+      receiptActions.add(action);
+    }
+    earliestOfferTurn = Math.min(earliestOfferTurn, commitment.offeredTurn);
+    latestDeadlineTurn = Math.max(latestDeadlineTurn, Math.min(commitment.dueTurn, currentTurn));
+  }
+  const fulfillmentLogs =
+    acceptedCommitmentReceipts.length > 0 &&
+    receiptActions.size > 0 &&
+    latestDeadlineTurn >= earliestOfferTurn
+      ? await capitalActionLogsCollection(db)
+          .find(
+            {
+              characterId: { $in: [...receiptCharacterIds.values()] },
+              nppId: { $in: [...receiptNppIds.values()] },
+              action: { $in: [...receiptActions] },
+              turn: { $gte: earliestOfferTurn, $lte: latestDeadlineTurn },
+            },
+            { projection: { characterId: 1, nppId: 1, action: 1, turn: 1 } }
+          )
+          .sort({ turn: 1 })
+          .toArray()
+      : [];
+  const fulfillmentTurnsByKey = new Map<string, number[]>();
+  for (const log of fulfillmentLogs) {
+    const key = `${log.characterId.toString()}:${log.nppId.toString()}:${log.action}`;
+    const turns = fulfillmentTurnsByKey.get(key) ?? [];
+    turns.push(log.turn);
+    fulfillmentTurnsByKey.set(key, turns);
+  }
+  const findReceiptTurn = (
+    relationship: (typeof context.relationships)[number],
+    commitment: (typeof acceptedCommitmentReceipts)[number]["commitment"]
+  ): number | null => {
+    let receiptTurn: number | null = null;
+    const deadline = Math.min(commitment.dueTurn, currentTurn);
+    for (const action of COMMITMENT_FULFILLMENT_ACTIONS[commitment.kind]) {
+      const turns =
+        fulfillmentTurnsByKey.get(
+          `${relationship.characterId.toString()}:${relationship.nppId.toString()}:${action}`
+        ) ?? [];
+      for (const turn of turns) {
+        if (turn < commitment.offeredTurn || turn > deadline) continue;
+        if (receiptTurn == null || turn < receiptTurn) receiptTurn = turn;
+      }
+    }
+    return receiptTurn;
+  };
   const offerProfileByNpp = new Map(pendingProfileByNpp);
   const offerProfilesToWrite = new Set<string>();
   for (const relationship of context.relationships) {
@@ -1178,18 +1241,8 @@ export async function processTerenaPoliticalActivity(
       changed = true;
     }
     for (const row of commitments.filter((item) => item.status === "accepted")) {
-      const actions = COMMITMENT_FULFILLMENT_ACTIONS[row.kind];
-      const receipt = actions.length
-        ? await capitalActionLogsCollection(db).findOne(
-            {
-              characterId: relationship.characterId,
-              nppId: relationship.nppId,
-              action: { $in: [...actions] },
-              turn: { $gte: row.offeredTurn, $lte: Math.min(row.dueTurn, currentTurn) },
-            },
-            { sort: { turn: 1 } }
-          )
-        : null;
+      const receiptTurn = findReceiptTurn(relationship, row);
+      const receipt = receiptTurn != null ? { turn: receiptTurn } : null;
       if (!receipt && currentTurn <= row.dueTurn) continue;
       const respondedTurn = row.respondedTurn ?? row.offeredTurn;
       const resolved = resolveInterpersonalCommitment({
