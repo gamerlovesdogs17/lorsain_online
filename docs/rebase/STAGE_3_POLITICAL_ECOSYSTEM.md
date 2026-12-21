@@ -1,5 +1,9 @@
 # Stage 3: The Living Political Ecosystem
 
+## Stage 4.2 status update (December 21, 2026)
+
+Stage 4.2 builds on this Stage 3 record without changing its preserved evidence. Binding national and caucus chair elections now use the native weighted resolvers described under Stage 3.1; the older Stage 3.0 note that they still used the generic resolver is historical and superseded. Stage 4.2 adds single-caucus active-membership eligibility for faction chairs (`terenaFactionChairCandidacyEligibility`, enforced in player entry, NPC candidacy and the caucus chair resolver), skips repeated identical national and caucus votes by NPCs, rotates NPC fallback work among real Assembly agenda attention, policy advocacy and faction organizing, and blocks current caucus chairs from switching factions. The 53,769 collective NPC AP at T78 is documented legacy accumulation, not drained. Assembly regular-term and vacancy hosts now resolve and seat a special-election winner on isolated s42d (T78 to T92, 14 native turns), so earlier text listing the special remainder-term host as outstanding is superseded for vacancy resolution; a June regular transition was not reached in that run. The amendment catalogue audit is reconciled to 21 founding baselines, 20 fully operative selectable alternatives, 1 partially operative selectable alternative and 37 unavailable alternatives. See [STAGE_4_INSTITUTIONAL_CLOSURE.md](STAGE_4_INSTITUTIONAL_CLOSURE.md) and [TERENA_AMENDMENT_CATALOGUE_AUDIT.md](TERENA_AMENDMENT_CATALOGUE_AUDIT.md).
+
 ## Stage 3.1: Autonomous politics and institutional competition
 
 Stage 3.1 continues from `2952cb562ce6f6a3b368cd93ff5d95d75b382f72` on `rebase/ahd-integration` without resetting checkpoints or changing production data.

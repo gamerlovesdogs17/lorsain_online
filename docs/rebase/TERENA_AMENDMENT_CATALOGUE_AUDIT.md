@@ -1,110 +1,89 @@
 # Terena constitutional amendment catalogue audit
 
-This audit classifies all 21 subjects and 79 alternatives in `src/lib/countries/ter/data/constitutionalAmendments.ts` after the Stage 4 constitutional expansion.
+This audit classifies all 21 subjects and 79 alternatives in `src/lib/countries/ter/data/constitutionalAmendments.ts` against the actual enforcement gates in `src/lib/countries/ter/rules/constitutionalAmendments.ts`. The live counts below were recomputed from `terenaAmendmentCatalogue()` on 21 December 2026.
 
 ## Classification totals
 
-| Class                   | Count | Meaning                                                                                                        |
-| ----------------------- | ----: | -------------------------------------------------------------------------------------------------------------- |
-| Founding arrangements   |    21 | The current constitutional baseline. Listed for clarity and never selectable as amendments.                    |
-| Selectable alternatives |    40 | Mapped to operative values and rules in the native constitutional order.                                       |
-| Unsupported mechanics   |    18 | Listed with a specific reason and refused by native proposal validation until the relevant institution exists. |
-| Total                   |    79 | 21 subjects across Articles I to XII.                                                                          |
+| Class                            | Count | Meaning                                                                                                                                                                          |
+| -------------------------------- | ----: | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Founding baseline                |    21 | One founding alternative per subject. Listed for clarity and never selectable as an amendment.                                                                                   |
+| Selectable - fully operative     |    20 | Mapped to an operative rule that a native lifecycle host or authority actually reads.                                                                                            |
+| Selectable - partially operative |     1 | `art9_provincial_competence/enumerated_provincial`. Enforced on provincial-motion admissibility and adopted priorities; fiscal and national-consent procedures are not modelled. |
+| Unavailable                      |    37 | Listed with a specific reason and refused by native proposal validation until the relevant institution exists.                                                                   |
+| Total                            |    79 | 21 subjects across Articles I to XII.                                                                                                                                            |
 
-## Operative rule layer
+Selectable alternatives are therefore **21** (20 fully operative plus 1 partially operative), unavailable alternatives are **37**, and founding baselines are **21**.
 
-Ratified amendments update `ConstitutionalOrderState` and the central rules in `src/lib/countries/ter/rules/constitutionalLaw.ts`. Every selectable alternative changes at least one operative rule value. No alternative grants presidential amendment authority.
+## Selectable alternatives (21)
 
-Lifecycle hooks exposed for native authorities:
+| Subject                        | Selectable alternatives                                                   | Enforcement                                                                                                                                                                                                                                                                                             |
+| ------------------------------ | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `art2_citizenship_guard`       | `duty_conditioned_citizenship`                                            | `terenaPresidentialEligibilityWithOrder` applies the prior public service requirement to future presidential candidacies through native eligibility, filing and transition hosts.                                                                                                                       |
+| `art3_presidential_term_limit` | `single_term_limit`, `three_term_limit`, `no_term_limit`                  | `terenaPresidentialTermLimit` and `terenaPresidentialEligibilityWithOrder` in the same native eligibility, filing and transition hosts.                                                                                                                                                                 |
+| `art4_assembly_term`           | `three_year_assembly`, `five_year_assembly`, `six_year_assembly`          | `terenaAssemblyTermYears`, `terenaAssemblyRegularElectionOnOrAfter` and `terenaAssemblyCalendarFor` in the native Assembly lifecycle host. A change applies to the next qualifying regular poll.                                                                                                        |
+| `art5_veto_override`           | `fifty_five_override`, `three_fifths_override`, `three_quarters_override` | `terenaVetoOverrideFraction` in `src/lib/countries/ter/elections/billLifecycle.ts` override tallies.                                                                                                                                                                                                    |
+| `art8_court_term`              | `six_year_court`, `nine_year_court`, `fifteen_year_court`                 | `terenaCourtTermYears` when a confirmed Justice is appointed. Sitting terms are unchanged.                                                                                                                                                                                                              |
+| `art8_judicial_review`         | `strong_review`, `deferential_review`, `legislative_finality`             | `terenaJusticeReviewOutcome` reads the operative review mode for standards of review, binding effect and advisory-only finality. Striking a pending bill marks it `failed` and records `terenaConstitutionalRuling`.                                                                                    |
+| `art9_provincial_competence`   | `enumerated_provincial` (partially operative)                             | `terenaProvincialMotionAdmissible` reads the operative competence mode. Under founding `concurrent_powers`, intergovernmental requests and memorials are admissible; under ratified `enumerated_provincial`, the native provincial route rejects intergovernmental requests and lets petitions proceed. |
+| `art12_amendment_process`      | `three_fifths_plus_11_provinces`, `three_quarters_only`                   | `terenaProposeConstitutionalAmendment`, Assembly ballot resolution and provincial ratification in the native amendment host use the operative threshold and provincial requirement.                                                                                                                     |
+| `art12_unamendable_core`       | `heightened_threshold_core`, `hard_entrenchment`                          | Proposal validation and the Assembly threshold enforce the higher core threshold or absolute prohibition.                                                                                                                                                                                               |
 
-- `terenaAssemblyTermYears`, `terenaAssemblyRegularElectionOnOrAfter`, and `terenaAssemblyCalendarFor` for regular Assembly polling and terms.
-- `terenaPresidentialTermLimit` and `terenaPresidentialEligibilityWithOrder` for future presidential candidacies.
-- `terenaVetoOverrideFraction` and `terenaVetoOverrideSeats` for presidential veto override tallies.
-- `terenaCourtTermYears` for new Constitutional Court appointments.
-- `terenaJudicialReviewRule` for constitutional review powers.
-- `terenaExecutiveAuthorityRule`, `terenaCabinetFormationRule`, `terenaProvincialCompetenceRule`, `terenaLocalGovernmentRule`, `terenaEmergencyRule`, `terenaDefenseControlRule`, and `terenaTreatyApprovalRule` for the corresponding institutional rules.
-- `terenaConstitutionalRules` for the read model used by the Constitution page and API.
-- `readTerenaConstitutionalOrder` for hosts that need the current operative order.
+## Unavailable alternatives (37)
 
-## Enforced alternatives
+Every alternative below is `selectable: false`. `terenaProposeConstitutionalAmendment` refuses it with the reason stored on the alternative; the Constitution page shows it as unavailable and never as a playable ballot choice.
 
-### Presidential term limits
+| Subject                           | Unavailable alternatives                                                                        | Reason                                                                                                                                                                                                                                 |
+| --------------------------------- | ----------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `art1_republic_form`              | `peoples_republic`, `unitary_party_republic`                                                    | No separate native enforcement. `peoples_republic` is not linked as a playable proxy for executive, judicial or party changes; use the specific subject instead. `unitary_party_republic` needs the unimplemented single-party regime. |
+| `art2_civil_liberties`            | `broad_democratic_liberties`, `security_qualified_liberties`, `restricted_political_expression` | Rights limitation and court proportionality rules are not wired into native rights enforcement.                                                                                                                                        |
+| `art2_press_freedom`              | `licensed_press`, `state_media_priority`                                                        | Media licensing and state broadcast priority are not wired into native press coverage.                                                                                                                                                 |
+| `art3_executive_authority`        | `standard_presidential`, `strengthened_executive`, `assembly_dominant`                          | Executive regulation co-approval, council countersignature and Assembly no-confidence procedures are not implemented.                                                                                                                  |
+| `art3_presidential_election_mode` | `plurality`, `majority_runoff`, `assembly_selection`                                            | Native presidential counts use ranked-choice voting; these counting methods are not implemented.                                                                                                                                       |
+| `art4_assembly_election_mode`     | `closed_list_pr`, `mixed_member`, `fptp`                                                        | Native Assembly elections use STV; these electoral systems are not implemented.                                                                                                                                                        |
+| `art6_cabinet_formation`          | `assembly_confidence`, `party_slate`                                                            | Assembly confidence votes and party-slate cabinet formation are not implemented; the President appoints ministers directly.                                                                                                            |
+| `art7_party_system`               | `restricted_registration`, `single_legal_party`, `nonpartisan_candidates`                       | Party registration and ballot-status restrictions are not wired into native party and election administration.                                                                                                                         |
+| `art9_local_government`           | `shared_local_gov`, `nationally_directed_local`, `metro_charter_cities`                         | Municipal institutions and charter-city procedures are not implemented.                                                                                                                                                                |
+| `art9_provincial_competence`      | `national_supremacy`, `strong_devolution`                                                       | Provincial fiscal autonomy, national consent and interprovincial negotiation procedures are not modelled; only `enumerated_provincial` has operative motion-admissibility hooks.                                                       |
+| `art10_defense_control`           | `joint_command`, `executive_command`                                                            | Assembly authorisation of military deployments and the unilateral command window are not implemented.                                                                                                                                  |
+| `art10_emergency_powers`          | `narrow_assembly_supervised`, `broad_executive_emergency`, `assembly_declared_only`             | A national emergency declaration with Assembly confirmation, renewal and termination is not implemented.                                                                                                                               |
+| `art11_treaty_approval`           | `assembly_ratification`, `assembly_and_provinces`, `executive_alone`, `supermajority_assembly`  | A native treaty negotiation and ratification workflow is not implemented.                                                                                                                                                              |
+| `art12_amendment_process`         | `simple_plus_referendum`                                                                        | National referendum is not implemented.                                                                                                                                                                                                |
+| `art12_unamendable_core`          | `soft_entrenchment`, `referendum_core_entrenchment`                                             | Election interlock and core referendum are not implemented.                                                                                                                                                                            |
 
-- `single_term_limit`: one elected term maximum.
-- `three_term_limit`: three elected terms maximum.
-- `no_term_limit`: no limit on re-election.
-- The founding two-term limit remains the default.
+## Founding arrangements that remain in force through native institutions
 
-### Assembly term lengths
+The founding values of the unavailable subjects are still operative baseline rules, not amendment choices:
 
-- `three_year_assembly`: three-year regular poll interval.
-- `five_year_assembly`: five-year regular poll interval.
-- `six_year_assembly`: six-year regular poll interval.
-- The founding four-year cycle remains the default.
+- The President is head of the executive and appoints ministers directly; there is no Assembly confidence vote or party-slate cabinet requirement.
+- The President may declare war through the existing executive war machinery; there is no constitutional unilateral window or automatic Assembly referral.
+- Treaties are handled by existing native instruments; there is no separate Assembly ratification threshold.
+- Provincial assemblies exist with weighted delegate motions, priorities, leadership elections and constitutional ratification. Founding `concurrent_powers` permits priority, petition, intergovernmental request, constitutional memorial and leadership motions.
+- Municipal offices use existing local government data; no charter-city pathway exists.
 
-### Veto override thresholds
+## Operative rule layer and enforcement limits
 
-- `fifty_five_override`: 55 percent of seated seats.
-- `three_fifths_override`: 60 percent of seated seats.
-- `three_quarters_override`: 75 percent of seated seats.
-- The founding two-thirds threshold remains the default.
+Ratified amendments update `ConstitutionalOrderState` through `terenaNormalizedOrderPatch`. `terenaConstitutionalOrder` reads the stored order and `terenaConstitutionalRules` exposes the resolved rule set to the Constitution page and API. A value is never selectable merely because it can be written to `ConstitutionalOrderState`; it must pass the availability gate above and have a native consumer.
 
-### Constitutional Court terms
+Lifecycle and gameplay consumers:
 
-- `six_year_court`: six-year non-renewable term.
-- `nine_year_court`: nine-year non-renewable term.
-- `fifteen_year_court`: fifteen-year non-renewable term.
-- The founding twelve-year term remains the default.
+- `readTerenaConstitutionalOrder` supplies the operative order to the Assembly lifecycle host, Court hosts, bill override tallies, presidential eligibility/filing/transition, provincial admissibility and amendment hosts.
+- `terenaConstitutionalTransitionPolicy` records that term-length changes affect the next qualifying poll, judicial terms affect new appointments, and sitting Assembly members, the President and Justices are not removed retroactively.
+- `terenaJudicialReviewRule`, `terenaExecutiveAuthorityRule`, `terenaCabinetFormationRule`, `terenaProvincialCompetenceRule`, `terenaLocalGovernmentRule`, `terenaEmergencyRule`, `terenaDefenseControlRule` and `terenaTreatyApprovalRule` are pure rule views. Only `terenaProvincialCompetenceRule` currently has a selectable delivery path (`enumerated_provincial`); the other rule views document the founding or dormant alternatives and must not be described as enforced gameplay.
 
-### Executive, cabinet and judicial institutions
+Precise limitations:
 
-- Executive authority: `standard_presidential`, `strengthened_executive`, `assembly_dominant`.
-- Cabinet formation: `assembly_confidence`, `party_slate`.
-- Judicial review: `strong_review`, `deferential_review`, `legislative_finality`.
-- Republic form: `peoples_republic` (linked to strengthened executive and deferential review).
-
-### Provincial and local institutions
-
-- Provincial competence: `enumerated_provincial`, `national_supremacy`, `strong_devolution`.
-- Local government: `shared_local_gov`, `nationally_directed_local`, `metro_charter_cities`.
-
-### Emergency, defense, treaty and citizenship rules
-
-- Emergency powers: `narrow_assembly_supervised`, `broad_executive_emergency`, `assembly_declared_only`.
-- Defense control: `joint_command`, `executive_command`.
-- Treaty approval: `assembly_and_provinces`, `executive_alone`, `supermajority_assembly`.
-- Citizenship: `duty_conditioned_citizenship` (prior public service requirement for presidential candidacy).
-
-### Amendment procedure and entrenchment
-
-- `three_fifths_plus_11_provinces`: three-fifths Assembly approval and ratification by 11 provinces.
-- `three_quarters_only`: three-quarters Assembly approval without provincial ratification.
-- `heightened_threshold_core`: higher Assembly threshold for core provisions.
-- `hard_entrenchment`: absolute prohibition on amending foundational provisions.
-
-## Unsupported alternatives
-
-Eighteen alternatives stay unavailable with explicit reasons:
-
-- `art12_amendment_process/simple_plus_referendum`: national referendum is not implemented.
-- `art12_unamendable_core/soft_entrenchment`: election interlock is not implemented.
-- `art12_unamendable_core/referendum_core_entrenchment`: core referendum is not implemented.
-- `art3_presidential_election_mode/plurality`, `majority_runoff`, `assembly_selection`: native presidential counts use ranked-choice voting.
-- `art4_assembly_election_mode/closed_list_pr`, `mixed_member`, `fptp`: native Assembly elections use STV.
-- `art7_party_system/restricted_registration`, `single_legal_party`, `nonpartisan_candidates`: party registration and ballot-status restrictions are not wired into native party and election administration.
-- `art2_civil_liberties/broad_democratic_liberties`, `security_qualified_liberties`, `restricted_political_expression`: rights limitation and proportionality rules are not wired into native rights enforcement.
-- `art2_press_freedom/licensed_press`, `state_media_priority`: media licensing and state broadcast priority are not wired into native press coverage.
-- `art1_republic_form/unitary_party_republic`: requires the unimplemented single-party ballot regime.
-
-## Transition behaviour
-
-- Sitting Assembly members keep their mandate until the regular transition or a lawful vacancy process. A term-length amendment governs the next qualifying regular poll cycle.
-- Sitting justices keep their appointed term. A judicial term amendment applies to new appointments only.
-- A presidential term-limit amendment applies to future candidacies and never removes a sitting president.
-- The veto override rule applies to pending and future override tallies, not completed enactments.
-- Existing amendment proposals retain the Assembly and provincial thresholds recorded when they were opened.
-- Legacy ratified records with separate numeric `rulePatch` values are normalized on read without rewriting stored history.
+- Judicial review applies binding consequences to bills in progress: striking a pending bill sets its status to `failed`, stores `terenaConstitutionalRuling` and stops further legislative processing. For already signed bills, the ruling records `invalidatedEnactedBill: true`; already-applied policy effects are not automatically reversed by a generic rollback engine. `strong_review` records the stricter revival rule but does not yet block a newly introduced bill with similar text.
+- Executive authority, cabinet formation, national emergency, defence command and treaty approval have no selectable amendment alternatives because their native procedures do not exist. They remain future institutional work.
+- Provincial competence enforcement covers motion admissibility and the presence of adopted priorities. `enumerated_provincial` does not create a new national-consent veto or alter fiscal transfers.
+- `heightened_threshold_core` and `hard_entrenchment` gate amendment proposals; they are not a general-purpose review of ordinary bills.
+- `duty_conditioned_citizenship` affects presidential eligibility through the existing legal-facts pipeline and does not create new civic duties for ordinary citizens.
 
 ## Ratification behaviour
 
-Proposals use a separate Assembly seat-weighted ballot with no presidential signature or veto. Where the current order requires provincial ratification, each native provincial assembly resolves from its seated delegates. Delegates come from actual resident party organization officers and carry the organization's canonical `organizationUnits` weight. Party delegates vote according to their party's actual Assembly ballots on the proposal. Unsupported alternatives fail closed at proposal validation and are not presented as playable choices.
+Proposals use a separate Assembly seat-weighted ballot with no presidential signature or veto. Where the operative order requires provincial ratification, each native provincial assembly resolves from its seated delegates. Delegates come from actual resident party organization members and carry the organization's canonical `organizationUnits` weight. Party delegates vote according to their party's actual Assembly ballots on the proposal. Unsupported alternatives fail closed at proposal validation and are not presented as playable choices.
+
+## Verification
+
+- `src/lib/countries/ter/rules/constitutionalAmendments.test.ts` covers the 21 subjects, 79 alternatives, proposal refusal for unavailable alternatives, threshold and provincial ratification, and the native amendment host.
+- `src/lib/countries/ter/rules/constitutionalLaw.test.ts` covers the 21 selectable alternatives, every selectable alternative changing `terenaConstitutionalRules`, unavailable election/party/media/rights/referendum options, and legacy rule normalization.
+- `docs/rebase/evidence/terena-stage42-court-provinces-runtime-20261221.json` records a 29-step authenticated-player acceptance on an isolated fixture clone, including President nomination, Assembly confirmation, five player Justices deciding a case, a pending bill stopped natively by the ruling, rejection of an inadmissible intergovernmental request under a fixture-ratified `enumerated_provincial` order, and adoption of a provincial priority motion.

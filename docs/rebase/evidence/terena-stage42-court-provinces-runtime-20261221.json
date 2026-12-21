@@ -1,0 +1,219 @@
+{
+  "database": "lorsain-2-dev-terena-processing-internal-alpha-s43a-20261221",
+  "sourceDatabase": "lorsain-2-dev-terena-processing-internal-alpha-s42d-20261221",
+  "scope": "Stage 4.2 Court and provincial gameplay acceptance on an isolated fixture clone",
+  "fixtureNote": "Isolated clone of the T92 s42d checkpoint with documented fixture mutations: one existing player character seated as President, one as an Assembly member weighted to 420 seats for the confirmation threshold, five player characters seated on Court seats 0-4, Court seat 8 vacated, four player characters seated as P01 provincial delegates, a fixture ratified amendment for enumerated provincial competence, and a pending TER bill. No preserved world was changed.",
+  "baseUrl": "http://127.0.0.1:3012",
+  "steps": [
+    {
+      "name": "ordinary player login",
+      "ok": true,
+      "president": {
+        "characterId": "6b27566ed9cca93362653825"
+      }
+    },
+    {
+      "name": "court page serves signed-in player",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "name": "court read model lists 9 seats with one fixture vacancy",
+      "ok": true,
+      "status": 200,
+      "seats": 9,
+      "occupied": 8,
+      "nominations": 0
+    },
+    {
+      "name": "President nominates a Justice",
+      "ok": true,
+      "status": 201,
+      "nominationId": "6b2946f19b6e17973f033c5e"
+    },
+    {
+      "name": "ordinary non-President cannot nominate",
+      "ok": true,
+      "status": 403,
+      "error": "Only the sitting President may nominate a Justice."
+    },
+    {
+      "name": "Assembly player casts confirmation ballot",
+      "ok": true,
+      "status": 200,
+      "ballot": {
+        "vote": "for",
+        "seats": 420,
+        "castTurn": 92
+      }
+    },
+    {
+      "name": "non-Assembly player cannot cast confirmation ballot",
+      "ok": true,
+      "status": 403,
+      "error": "Only sitting Assembly members may vote on confirmations."
+    },
+    {
+      "name": "nomination resolves as confirmed",
+      "ok": true,
+      "status": 200,
+      "confirmed": true
+    },
+    {
+      "name": "confirmed nominee holds Court seat 8",
+      "ok": true,
+      "seatIndex": 8,
+      "termEnds": "2041-12-01"
+    },
+    {
+      "name": "ordinary Terenan player files a constitutional case",
+      "ok": true,
+      "status": 201,
+      "caseId": "6b2946f29b6e17973f033c62"
+    },
+    {
+      "name": "player Justice 1 casts strike",
+      "ok": true,
+      "status": 200,
+      "votes": 1
+    },
+    {
+      "name": "player Justice 2 casts strike",
+      "ok": true,
+      "status": 200,
+      "votes": 2
+    },
+    {
+      "name": "player Justice 3 casts strike",
+      "ok": true,
+      "status": 200,
+      "votes": 3
+    },
+    {
+      "name": "player Justice 4 casts uphold",
+      "ok": true,
+      "status": 200,
+      "votes": 4
+    },
+    {
+      "name": "player Justice 5 casts uphold",
+      "ok": true,
+      "status": 200,
+      "votes": 5
+    },
+    {
+      "name": "non-Justice player cannot vote on a case",
+      "ok": true,
+      "status": 403,
+      "error": "Only a seated Justice may vote in a constitutional case."
+    },
+    {
+      "name": "player Justice delivers a binding constitutional ruling",
+      "ok": true,
+      "status": 200,
+      "decision": "strike",
+      "binding": true
+    },
+    {
+      "name": "judicial invalidation stops the pending bill natively",
+      "ok": true,
+      "billStatus": "failed",
+      "ruling": {
+        "caseId": "6b2946f29b6e17973f033c62",
+        "decision": "strike",
+        "binding": true,
+        "date": "2029-12-01",
+        "turn": 93,
+        "reason": "The challenged act is invalidated by the Court's binding judgment.",
+        "billStatusAtRuling": "active",
+        "stoppedPendingBill": true,
+        "invalidatedEnactedBill": false
+      }
+    },
+    {
+      "name": "provinces page serves signed-in delegate",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "name": "provincial read model lists 21 assemblies",
+      "ok": true,
+      "status": 200,
+      "assemblies": 21
+    },
+    {
+      "name": "non-delegate player cannot open a provincial motion",
+      "ok": true,
+      "status": 400,
+      "error": "A seated provincial delegate must sponsor the motion."
+    },
+    {
+      "name": "ratified enumerated provincial competence rejects inadmissible request",
+      "ok": true,
+      "status": 400,
+      "error": "Enumerated provincial powers do not include intergovernmental requests; use a petition."
+    },
+    {
+      "name": "player delegate opens provincial priority motion",
+      "ok": true,
+      "status": 201,
+      "motionId": "6b2946f39b6e17973f033c67"
+    },
+    {
+      "name": "player delegate 1 casts weighted ballot",
+      "ok": true,
+      "status": 200,
+      "ballots": 1
+    },
+    {
+      "name": "player delegate 2 casts weighted ballot",
+      "ok": true,
+      "status": 200,
+      "ballots": 2
+    },
+    {
+      "name": "player delegate 3 casts weighted ballot",
+      "ok": true,
+      "status": 200,
+      "ballots": 3
+    },
+    {
+      "name": "player delegate 4 casts weighted ballot",
+      "ok": true,
+      "status": 200,
+      "ballots": 4
+    },
+    {
+      "name": "provincial motion resolves as adopted",
+      "ok": true,
+      "status": 200,
+      "motionStatus": "adopted",
+      "outcome": {
+        "quorumMet": true,
+        "yesWeight": 1370,
+        "noWeight": 0,
+        "abstainWeight": 0,
+        "approved": true
+      }
+    },
+    {
+      "name": "adopted priority persists as provincial consequence",
+      "ok": true,
+      "priority": {
+        "provinceId": "P01",
+        "motionId": "6b2946f39b6e17973f033c67",
+        "subject": "Prioritise provincial harbour maintenance in the next budget.",
+        "adoptedTurn": 94,
+        "adoptedDate": "2029-12-08"
+      }
+    }
+  ],
+  "passed": true,
+  "finalTurn": 94,
+  "finalState": {
+    "courtConfirmedSeatIndex": 8,
+    "billStatus": "failed",
+    "motionStatus": "adopted",
+    "provincePriorityMotionId": "6b2946f39b6e17973f033c67"
+  }
+}
