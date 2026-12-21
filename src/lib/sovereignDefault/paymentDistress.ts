@@ -31,6 +31,7 @@ import { EXECUTIVE_DECISION_HOURS, EXECUTIVE_DECISION_TURNS } from "./constants"
 import {
   adjustedInvestorConfidenceForPaymentDistress,
   assessSovereignPaymentDistress,
+  buildPaymentDistressRecovery,
   paymentDistressCreditRating,
 } from "./rules/paymentDistress";
 import { logger } from "@/lib/observability/logger";
@@ -142,6 +143,7 @@ async function processSovereignPaymentDistressInTransaction(
       $or: [
         { _id: { $in: dueCountries.map((country) => getNationalBudgetId(country as CountryId)) } },
         { "sovereignPaymentDistress.status": { $in: ["default", "arrears"] } },
+        { "sovereignPaymentDistress.recovery.untilTurn": { $lt: currentTurn } },
       ],
     })
     .toArray();
@@ -210,6 +212,7 @@ async function processSovereignPaymentDistressInTransaction(
     interest: number;
     partial: number;
     currencyCode: string | null;
+    severity: "default" | "arrears";
   }> = [];
   const now = new Date(realtimeMs);
 
@@ -245,6 +248,13 @@ async function processSovereignPaymentDistressInTransaction(
     const existing = budget.sovereignPaymentDistress ?? null;
     if (assessment.status === "current") {
       if (existing && recordStatusActive(existing.status)) {
+        const { history, recovery } = buildPaymentDistressRecovery({
+          priorHistory: existing.history,
+          kind: existing.status === "default" ? "default" : "arrears",
+          declaredTurn: existing.declaredTurn,
+          resolvedTurn: currentTurn,
+          peakUnpaidLocal: existing.totalUnpaidLocal,
+        });
         const curedRecord: SovereignPaymentDistressRecord = {
           ...existing,
           status: "repaid",
@@ -253,6 +263,8 @@ async function processSovereignPaymentDistressInTransaction(
           unpaidPrincipalLocal: 0,
           unpaidInterestLocal: 0,
           totalUnpaidLocal: 0,
+          history,
+          recovery,
         };
         const curedTerms = budget.debt
           ? sovereignDebtTerms(
@@ -296,6 +308,46 @@ async function processSovereignPaymentDistressInTransaction(
         }
         cureCountries.push(country);
         report.cured.push(country);
+      } else if (existing?.recovery && existing.recovery.untilTurn < currentTurn) {
+        const cleared: SovereignPaymentDistressRecord = {
+          ...existing,
+          updatedTurn: currentTurn,
+          recovery: null,
+        };
+        const terms = budget.debt
+          ? sovereignDebtTerms(
+              budget.debt.principal,
+              {
+                gdp: budget.gdp ?? 0,
+                gdpSmoothed: budget.gdpSmoothed,
+                investorConfidence: budget.investorConfidence,
+                imfBailoutActive: budget.imfSovereignBailoutActive,
+                sovereignRiskAnchor: budget.sovereignRiskAnchor,
+                sovereignCrisisState: budget.sovereignCrisisState,
+                crisisChoice: budget.crisisChoice,
+                lastDefaultTurn: budget.lastDefaultTurn,
+                sovereignPaymentDistress: cleared,
+              },
+              currentTurn
+            )
+          : null;
+        budgetOps.push({
+          updateOne: {
+            filter: { _id: budget._id },
+            update: {
+              $set: {
+                sovereignPaymentDistress: cleared,
+                ...(terms
+                  ? {
+                      "debt.interestRate": terms.interestRate,
+                      creditRating: terms.creditRating,
+                    }
+                  : {}),
+                updatedAt: now,
+              },
+            },
+          },
+        });
       }
       continue;
     }
@@ -318,6 +370,7 @@ async function processSovereignPaymentDistressInTransaction(
       partialRepaymentLocal: assessment.partialRepaymentLocal,
       resolvedTurn: null,
       resolution: null,
+      ...(existing?.history?.length ? { history: existing.history } : {}),
     };
 
     const nextRating =
@@ -403,13 +456,26 @@ async function processSovereignPaymentDistressInTransaction(
     if (assessment.status === "default") report.defaultsRecorded.push(country);
     else report.arrearsRecorded.push(country);
 
-    newsToEmit.push({
-      country,
-      principal: assessment.unpaidPrincipalLocal,
-      interest: assessment.unpaidInterestLocal,
-      partial: assessment.partialRepaymentLocal,
-      currencyCode,
-    });
+    const previousItemIds = new Set(
+      (existing?.items ?? []).map((item) => `${item.kind}:${item.sourceId}`)
+    );
+    const hasNewUnpaidItem = assessment.items.some(
+      (item) => !previousItemIds.has(`${item.kind}:${item.sourceId}`)
+    );
+    const shouldAnnounce =
+      !existing ||
+      !recordStatusActive(existing.status) ||
+      existing.status !== assessment.status ||
+      hasNewUnpaidItem;
+    if (shouldAnnounce)
+      newsToEmit.push({
+        country,
+        principal: assessment.unpaidPrincipalLocal,
+        interest: assessment.unpaidInterestLocal,
+        partial: assessment.partialRepaymentLocal,
+        currencyCode,
+        severity: assessment.status,
+      });
   }
 
   if (budgetOps.length) await federalBudgetCollection(db).bulkWrite(budgetOps);
@@ -489,7 +555,8 @@ async function processSovereignPaymentDistressInTransaction(
           row.principal,
           row.interest,
           row.partial,
-          row.currencyCode
+          row.currencyCode,
+          row.severity
         )
       );
     }

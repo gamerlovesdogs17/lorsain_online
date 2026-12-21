@@ -5,12 +5,29 @@
  * creditor priority and emergency financing need stakeholder approval.
  */
 
-import type { CreditRating, SovereignPaymentDistressItem } from "@/lib/db/types/budget";
+import type {
+  CreditRating,
+  SovereignPaymentDistressEpisode,
+  SovereignPaymentDistressItem,
+  SovereignPaymentDistressRecord,
+  SovereignPaymentDistressRecovery,
+} from "@/lib/db/types/budget";
 import {
   PAYMENT_ARREARS_CREDIT_RATING,
   PAYMENT_DEFAULT_CREDIT_RATING,
   PAYMENT_DEFAULT_INVESTOR_CONFIDENCE_HIT,
   PAYMENT_DISTRESS_TOLERANCE_LOCAL,
+  PAYMENT_RECOVERY_ARREARS_CEILING,
+  PAYMENT_RECOVERY_ARREARS_PREMIUM,
+  PAYMENT_RECOVERY_ARREARS_WINDOW_TURNS,
+  PAYMENT_RECOVERY_DEFAULT_CEILINGS,
+  PAYMENT_RECOVERY_DEFAULT_PREMIUM,
+  PAYMENT_RECOVERY_DEFAULT_PREMIUM_CAP,
+  PAYMENT_RECOVERY_DEFAULT_PREMIUM_STEP,
+  PAYMENT_RECOVERY_DEFAULT_WINDOW_TURNS,
+  PAYMENT_RECOVERY_LOOKBACK_TURNS,
+  PAYMENT_RECOVERY_MAX_EPISODES,
+  PAYMENT_RECOVERY_MAX_WINDOW_TURNS,
 } from "../constants";
 
 export const SOVEREIGN_PAYMENT_DISTRESS_POLICY = {
@@ -141,6 +158,116 @@ export function paymentDistressCoversOverdueBonds(
       .map((item) => item.sourceId)
   );
   return overdueBondIds.every((id) => covered.has(id));
+}
+
+/** Only active, still-unpaid distress belongs in a player-facing unpaid report. */
+export function activePaymentDistressForReport(
+  record: SovereignPaymentDistressRecord | null | undefined
+): SovereignPaymentDistressRecord | null {
+  if (!record || (record.status !== "default" && record.status !== "arrears")) return null;
+  if (
+    !(record.unpaidPrincipalLocal + record.unpaidInterestLocal > PAYMENT_DISTRESS_TOLERANCE_LOCAL)
+  )
+    return null;
+  return record;
+}
+
+/**
+ * After a cure, keep a bounded history and a graded credit-recovery window.
+ * Repeated defaults within the lookback raise the rating ceiling, lengthen
+ * recovery and keep a modest premium until the window expires.
+ */
+export function buildPaymentDistressRecovery(input: {
+  priorHistory?: readonly SovereignPaymentDistressEpisode[];
+  kind: "default" | "arrears";
+  declaredTurn: number;
+  resolvedTurn: number;
+  peakUnpaidLocal: number;
+  outcome?: SovereignPaymentDistressEpisode["outcome"];
+}): {
+  history: SovereignPaymentDistressEpisode[];
+  recovery: SovereignPaymentDistressRecovery;
+} {
+  const episode: SovereignPaymentDistressEpisode = {
+    kind: input.kind,
+    declaredTurn: input.declaredTurn,
+    resolvedTurn: input.resolvedTurn,
+    outcome: input.outcome ?? "cured",
+    peakUnpaidLocal: Math.max(0, input.peakUnpaidLocal),
+  };
+  const history = [...(input.priorHistory ?? []), episode].slice(-PAYMENT_RECOVERY_MAX_EPISODES);
+  const since = input.resolvedTurn - PAYMENT_RECOVERY_LOOKBACK_TURNS;
+  const recent = history.filter((row) => row.resolvedTurn >= since);
+  const defaultsInWindow = recent.filter((row) => row.kind === "default").length;
+  if (defaultsInWindow > 0) {
+    const step = Math.min(PAYMENT_RECOVERY_DEFAULT_CEILINGS.length - 1, defaultsInWindow - 1);
+    return {
+      history,
+      recovery: {
+        sinceTurn: input.resolvedTurn,
+        untilTurn:
+          input.resolvedTurn +
+          Math.min(
+            PAYMENT_RECOVERY_MAX_WINDOW_TURNS,
+            PAYMENT_RECOVERY_DEFAULT_WINDOW_TURNS * defaultsInWindow
+          ),
+        ceiling: PAYMENT_RECOVERY_DEFAULT_CEILINGS[step]!,
+        premium: Math.min(
+          PAYMENT_RECOVERY_DEFAULT_PREMIUM_CAP,
+          PAYMENT_RECOVERY_DEFAULT_PREMIUM +
+            PAYMENT_RECOVERY_DEFAULT_PREMIUM_STEP * (defaultsInWindow - 1)
+        ),
+        defaultsInWindow,
+      },
+    };
+  }
+  return {
+    history,
+    recovery: {
+      sinceTurn: input.resolvedTurn,
+      untilTurn: input.resolvedTurn + PAYMENT_RECOVERY_ARREARS_WINDOW_TURNS,
+      ceiling: PAYMENT_RECOVERY_ARREARS_CEILING,
+      premium: PAYMENT_RECOVERY_ARREARS_PREMIUM,
+      defaultsInWindow: 0,
+    },
+  };
+}
+
+/**
+ * Close an active distress ledger when a resolution is ratified. The resolved
+ * claims live on their bonds or claim records, so the ledger keeps the episode
+ * in bounded history and no longer reports the closed amounts as unpaid.
+ */
+export function resolvePaymentDistressRecord(
+  record: SovereignPaymentDistressRecord,
+  resolution: "restructure" | "repudiate",
+  currentTurn: number
+): SovereignPaymentDistressRecord {
+  const active = record.status === "default" || record.status === "arrears";
+  const closed = active
+    ? buildPaymentDistressRecovery({
+        priorHistory: record.history,
+        kind: "default",
+        declaredTurn: record.declaredTurn,
+        resolvedTurn: currentTurn,
+        peakUnpaidLocal: record.totalUnpaidLocal,
+        outcome: resolution === "restructure" ? "restructured" : "repudiated",
+      })
+    : { history: record.history ?? [], recovery: record.recovery ?? null };
+  return {
+    ...record,
+    status: resolution === "restructure" ? "restructuring" : "repudiated",
+    updatedTurn: currentTurn,
+    resolvedTurn: currentTurn,
+    resolution,
+    items: [],
+    unpaidPrincipalLocal: 0,
+    unpaidInterestLocal: 0,
+    totalUnpaidLocal: 0,
+    partialRepaymentLocal: 0,
+    history: closed.history,
+    recovery: closed.recovery,
+  };
 }
 
 export function paymentDistressCreditRating(

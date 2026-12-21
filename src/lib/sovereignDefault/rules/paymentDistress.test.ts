@@ -1,9 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
+  activePaymentDistressForReport,
   adjustedInvestorConfidenceForPaymentDistress,
   assessSovereignPaymentDistress,
+  buildPaymentDistressRecovery,
   paymentDistressCoversOverdueBonds,
   paymentDistressCreditRating,
+  resolvePaymentDistressRecord,
 } from "./paymentDistress";
 
 describe("sovereign payment distress rules", () => {
@@ -64,6 +67,158 @@ describe("sovereign payment distress rules", () => {
     expect(paymentDistressCoversOverdueBonds(items, ["a", "missing"])).toBe(false);
     expect(paymentDistressCoversOverdueBonds([], ["a"])).toBe(false);
     expect(paymentDistressCoversOverdueBonds([], [])).toBe(true);
+  });
+
+  it("grades post-cure recovery by repeated defaults inside the bounded lookback", () => {
+    const first = buildPaymentDistressRecovery({
+      kind: "default",
+      declaredTurn: 97,
+      resolvedTurn: 99,
+      peakUnpaidLocal: 8_897_582_000,
+    });
+    expect(first.recovery).toMatchObject({
+      sinceTurn: 99,
+      untilTurn: 123,
+      ceiling: "A",
+      premium: 0.02,
+      defaultsInWindow: 1,
+    });
+    expect(first.history).toHaveLength(1);
+    const second = buildPaymentDistressRecovery({
+      priorHistory: first.history,
+      kind: "default",
+      declaredTurn: 130,
+      resolvedTurn: 131,
+      peakUnpaidLocal: 2_000_000,
+    });
+    expect(second.recovery).toMatchObject({ untilTurn: 179, ceiling: "BBB", premium: 0.03 });
+    const third = buildPaymentDistressRecovery({
+      priorHistory: second.history,
+      kind: "default",
+      declaredTurn: 200,
+      resolvedTurn: 201,
+      peakUnpaidLocal: 1_000_000,
+    });
+    expect(third.recovery).toMatchObject({ untilTurn: 273, ceiling: "BB", premium: 0.04 });
+    const arrearsOnly = buildPaymentDistressRecovery({
+      priorHistory: [
+        {
+          kind: "arrears",
+          declaredTurn: 10,
+          resolvedTurn: 11,
+          outcome: "cured",
+          peakUnpaidLocal: 100,
+        },
+        {
+          kind: "default",
+          declaredTurn: 20,
+          resolvedTurn: 21,
+          outcome: "cured",
+          peakUnpaidLocal: 100,
+        },
+      ],
+      kind: "arrears",
+      declaredTurn: 500,
+      resolvedTurn: 501,
+      peakUnpaidLocal: 50,
+    });
+    expect(arrearsOnly.recovery).toMatchObject({
+      untilTurn: 513,
+      ceiling: "A",
+      premium: 0.01,
+      defaultsInWindow: 0,
+    });
+  });
+
+  it("closes an active ledger on resolution and keeps the episode in history", () => {
+    const record = {
+      status: "default" as const,
+      declaredTurn: 41,
+      updatedTurn: 50,
+      currencyCode: "TRN",
+      items: [
+        {
+          sourceId: "bond-1",
+          kind: "principal" as const,
+          dueTurn: 41,
+          amountDueLocal: 120,
+          escrowLocal: 20,
+          unpaidLocal: 100,
+        },
+      ],
+      unpaidPrincipalLocal: 100,
+      unpaidInterestLocal: 0,
+      totalUnpaidLocal: 100,
+      partialRepaymentLocal: 20,
+      resolvedTurn: null,
+      resolution: null,
+    };
+    const resolved = resolvePaymentDistressRecord(record, "restructure", 52);
+    expect(resolved).toMatchObject({
+      status: "restructuring",
+      resolvedTurn: 52,
+      resolution: "restructure",
+      items: [],
+      unpaidPrincipalLocal: 0,
+      unpaidInterestLocal: 0,
+      totalUnpaidLocal: 0,
+      history: [
+        {
+          kind: "default",
+          declaredTurn: 41,
+          resolvedTurn: 52,
+          outcome: "restructured",
+          peakUnpaidLocal: 100,
+        },
+      ],
+      recovery: {
+        sinceTurn: 52,
+        untilTurn: 76,
+        ceiling: "A",
+        premium: 0.02,
+        defaultsInWindow: 1,
+      },
+    });
+    expect(activePaymentDistressForReport(resolved)).toBeNull();
+    const second = resolvePaymentDistressRecord(
+      { ...record, declaredTurn: 60, updatedTurn: 61, history: resolved.history },
+      "restructure",
+      63
+    );
+    expect(second.recovery).toMatchObject({
+      untilTurn: 111,
+      ceiling: "BBB",
+      premium: 0.03,
+      defaultsInWindow: 2,
+    });
+    const repudiated = resolvePaymentDistressRecord(record, "repudiate", 70);
+    expect(repudiated.status).toBe("repudiated");
+    expect(repudiated.history?.[0]?.outcome).toBe("repudiated");
+  });
+
+  it("reports only active unpaid distress as currently unpaid", () => {
+    const base = {
+      declaredTurn: 97,
+      updatedTurn: 97,
+      currencyCode: "TRN",
+      items: [],
+      unpaidPrincipalLocal: 10,
+      unpaidInterestLocal: 0,
+      totalUnpaidLocal: 10,
+      partialRepaymentLocal: 0,
+      resolvedTurn: null,
+      resolution: null,
+    };
+    expect(activePaymentDistressForReport({ ...base, status: "default" })).not.toBeNull();
+    expect(activePaymentDistressForReport({ ...base, status: "repaid" })).toBeNull();
+    expect(
+      activePaymentDistressForReport({
+        ...base,
+        status: "default",
+        unpaidPrincipalLocal: 0,
+        totalUnpaidLocal: 0,
+      })
+    ).toBeNull();
   });
 
   it("caps rating and confidence for a default and leaves confidence alone when unknown", () => {

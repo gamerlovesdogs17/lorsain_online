@@ -17,6 +17,7 @@ import {
   sovereignDebtTerms,
 } from "@/lib/bonds/sovereignPrincipal";
 import { applyCountryBondRestructure } from "../bondMutations/restructure";
+import { resolvePaymentDistressRecord } from "../rules/paymentDistress";
 import { applyCrossCountryTrustHit } from "../sideEffects/trustHit";
 import { applyExchangeRateDepreciation } from "../sideEffects/fxDepreciation";
 import { emitRestructuredNews } from "../crisisNews";
@@ -135,13 +136,21 @@ async function applyRestructureResolutionInTransaction(
     )
     .toArray();
   const writtenDownPrincipal = Math.round(sumOutstandingSovereignPrincipal(postHaircutBonds));
-  const terms = sovereignDebtTerms(writtenDownPrincipal, {
-    gdp: budget.gdp ?? 0,
-    gdpSmoothed: budget.gdpSmoothed,
-    investorConfidence: budget.investorConfidence,
-    imfBailoutActive: budget.imfSovereignBailoutActive,
-    sovereignRiskAnchor: budget.sovereignRiskAnchor,
-  });
+  const resolvedDistress = budget.sovereignPaymentDistress
+    ? resolvePaymentDistressRecord(budget.sovereignPaymentDistress, "restructure", currentTurn)
+    : null;
+  const terms = sovereignDebtTerms(
+    writtenDownPrincipal,
+    {
+      gdp: budget.gdp ?? 0,
+      gdpSmoothed: budget.gdpSmoothed,
+      investorConfidence: budget.investorConfidence,
+      imfBailoutActive: budget.imfSovereignBailoutActive,
+      sovereignRiskAnchor: budget.sovereignRiskAnchor,
+      sovereignPaymentDistress: resolvedDistress,
+    },
+    currentTurn
+  );
 
   const update: Partial<FederalBudget> = {
     crisisChoice: "restructure",
@@ -156,17 +165,7 @@ async function applyRestructureResolutionInTransaction(
     creditRating: RESTRUCTURE_CREDIT_RATING,
     crisisAutoActionAt: null,
     crisisLegislativeDeadlineAt: null,
-    ...(budget.sovereignPaymentDistress
-      ? {
-          sovereignPaymentDistress: {
-            ...budget.sovereignPaymentDistress,
-            status: "restructuring" as const,
-            updatedTurn: currentTurn,
-            resolvedTurn: currentTurn,
-            resolution: "restructure" as const,
-          },
-        }
-      : {}),
+    ...(resolvedDistress ? { sovereignPaymentDistress: resolvedDistress } : {}),
     debt: {
       ...budget.debt,
       principal: writtenDownPrincipal,

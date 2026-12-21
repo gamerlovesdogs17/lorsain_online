@@ -148,11 +148,19 @@ export function buildFyHistory(
 export type SovereignCeilingStatus = "clear" | "warning" | "critical" | "exceeded";
 
 export interface SovereignPaymentDistressProjection {
-  status: "default" | "arrears" | "restructuring";
+  status: "default" | "arrears";
   declaredTurn: number;
   unpaidPrincipalLocal: number;
   unpaidInterestLocal: number;
   resolvedTurn: number | null;
+}
+
+export interface SovereignPaymentRecoveryProjection {
+  sinceTurn: number;
+  untilTurn: number;
+  ceiling: CreditRating;
+  premium: number;
+  defaultsInWindow: number;
 }
 
 export interface SovereignProjection {
@@ -169,6 +177,8 @@ export interface SovereignProjection {
   consolidation: FiscalConsolidationSummary | null;
   /** Lawful unpaid sovereign claims recorded by the native bond phase. */
   paymentDistress?: SovereignPaymentDistressProjection | null;
+  /** Active bounded credit recovery after a resolved distress episode. */
+  paymentRecovery?: SovereignPaymentRecoveryProjection | null;
 }
 
 type SovereignProjectionBudget = {
@@ -182,20 +192,41 @@ type SovereignProjectionBudget = {
   fiscalConsolidation?: { lastPackage?: ConsolidationPackageInput | null };
   sovereignPaymentDistress?: Pick<
     NonNullable<FederalBudget["sovereignPaymentDistress"]>,
-    "status" | "declaredTurn" | "unpaidPrincipalLocal" | "unpaidInterestLocal" | "resolvedTurn"
+    | "status"
+    | "declaredTurn"
+    | "unpaidPrincipalLocal"
+    | "unpaidInterestLocal"
+    | "resolvedTurn"
+    | "recovery"
   > | null;
 };
 
 function projectPaymentDistress(
   record: SovereignProjectionBudget["sovereignPaymentDistress"]
 ): SovereignPaymentDistressProjection | null {
-  if (!record || !["default", "arrears", "restructuring"].includes(record.status)) return null;
+  if (!record || (record.status !== "default" && record.status !== "arrears")) return null;
+  if (!(record.unpaidPrincipalLocal + record.unpaidInterestLocal > 0)) return null;
   return {
-    status: record.status as SovereignPaymentDistressProjection["status"],
+    status: record.status,
     declaredTurn: record.declaredTurn,
     unpaidPrincipalLocal: record.unpaidPrincipalLocal,
     unpaidInterestLocal: record.unpaidInterestLocal,
     resolvedTurn: record.resolvedTurn ?? null,
+  };
+}
+
+function projectPaymentRecovery(
+  record: SovereignProjectionBudget["sovereignPaymentDistress"],
+  currentTurn: number
+): SovereignPaymentRecoveryProjection | null {
+  const recovery = record?.recovery;
+  if (!recovery || recovery.untilTurn < currentTurn) return null;
+  return {
+    sinceTurn: recovery.sinceTurn,
+    untilTurn: recovery.untilTurn,
+    ceiling: recovery.ceiling,
+    premium: recovery.premium,
+    defaultsInWindow: recovery.defaultsInWindow,
   };
 }
 
@@ -275,6 +306,7 @@ export function projectSovereign(
       TURNS_PER_YEAR
     ),
     paymentDistress: projectPaymentDistress(budget.sovereignPaymentDistress),
+    paymentRecovery: projectPaymentRecovery(budget.sovereignPaymentDistress, currentTurn),
   };
 }
 

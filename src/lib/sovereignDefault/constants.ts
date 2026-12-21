@@ -161,6 +161,19 @@ export const PAYMENT_DEFAULT_RATE_PREMIUM = 0.08;
 export const PAYMENT_ARREARS_RATE_PREMIUM = 0.03;
 export const PAYMENT_DISTRESS_RATE_CAP = 0.25;
 
+// Bounded post-cure credit recovery after a resolved payment-distress episode.
+export const PAYMENT_RECOVERY_LOOKBACK_TURNS = 192;
+export const PAYMENT_RECOVERY_DEFAULT_WINDOW_TURNS = 24;
+export const PAYMENT_RECOVERY_ARREARS_WINDOW_TURNS = 12;
+export const PAYMENT_RECOVERY_MAX_WINDOW_TURNS = 72;
+export const PAYMENT_RECOVERY_DEFAULT_CEILINGS = ["A", "BBB", "BB"] as const;
+export const PAYMENT_RECOVERY_ARREARS_CEILING = "A";
+export const PAYMENT_RECOVERY_DEFAULT_PREMIUM = 0.02;
+export const PAYMENT_RECOVERY_DEFAULT_PREMIUM_STEP = 0.01;
+export const PAYMENT_RECOVERY_DEFAULT_PREMIUM_CAP = 0.04;
+export const PAYMENT_RECOVERY_ARREARS_PREMIUM = 0.01;
+export const PAYMENT_RECOVERY_MAX_EPISODES = 8;
+
 // Repudiate
 export const REPUDIATE_GDP_PENALTY = 0.12; // -12%
 export const REPUDIATE_GDP_PENALTY_TURNS = 3;

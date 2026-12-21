@@ -993,6 +993,22 @@ export interface SovereignPaymentDistressItem {
   unpaidLocal: number;
 }
 
+export interface SovereignPaymentDistressEpisode {
+  kind: "default" | "arrears";
+  declaredTurn: number;
+  resolvedTurn: number;
+  outcome: "cured" | "restructured" | "repudiated";
+  peakUnpaidLocal: number;
+}
+
+export interface SovereignPaymentDistressRecovery {
+  sinceTurn: number;
+  untilTurn: number;
+  ceiling: CreditRating;
+  premium: number;
+  defaultsInWindow: number;
+}
+
 export interface SovereignPaymentDistressRecord {
   status: "arrears" | "default" | "restructuring" | "repaid" | "repudiated";
   declaredTurn: number;
@@ -1005,6 +1021,10 @@ export interface SovereignPaymentDistressRecord {
   partialRepaymentLocal: number;
   resolvedTurn?: number | null;
   resolution?: SovereignResolutionChoice | null;
+  /** Bounded resolved-episode history, oldest first. */
+  history?: SovereignPaymentDistressEpisode[];
+  /** Bounded post-cure credit recovery; expires without erasing the history. */
+  recovery?: SovereignPaymentDistressRecovery | null;
 }
 
 export interface FundedSovereignCouponClaim {

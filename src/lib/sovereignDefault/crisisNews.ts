@@ -151,10 +151,13 @@ export async function emitPaymentDefaultNews(
   unpaidPrincipalLocal: number,
   unpaidInterestLocal: number,
   partialRepaymentLocal: number,
-  currencyCode?: string | null
+  currencyCode?: string | null,
+  severity: "default" | "arrears" = "default"
 ): Promise<void> {
   const parts = [
-    `unpaid principal ${formatLocalAbbrev(unpaidPrincipalLocal, currencyCode)}`,
+    ...(unpaidPrincipalLocal > 0
+      ? [`unpaid principal ${formatLocalAbbrev(unpaidPrincipalLocal, currencyCode)}`]
+      : []),
     ...(unpaidInterestLocal > 0
       ? [`unpaid interest ${formatLocalAbbrev(unpaidInterestLocal, currencyCode)}`]
       : []),
@@ -164,8 +167,10 @@ export async function emitPaymentDefaultNews(
         ]
       : []),
   ];
+  const headline =
+    severity === "default" ? "Sovereign Payment Default" : "Sovereign Payment Arrears";
   const content =
-    `Sovereign Payment Default in ${countryDisplayName(countryCode)}: due obligations remain unpaid ` +
+    `${headline} in ${countryDisplayName(countryCode)}: due obligations remain unpaid ` +
     `(${parts.join(", ")}). The liabilities stay on the sovereign ledger; ` +
     `the executive and Assembly must choose a lawful resolution. (turn ${currentTurn})`;
   await createSystemNewsPost(content, "sovereign");

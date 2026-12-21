@@ -47,13 +47,17 @@ export function sovereignDebtTerms(
       : input.sovereignPaymentDistress?.status === "arrears"
         ? PAYMENT_ARREARS_RATE_PREMIUM
         : 0;
+  const recovery = input.sovereignPaymentDistress?.recovery;
+  const recoveryPremium =
+    turn !== undefined && recovery && turn <= recovery.untilTurn ? recovery.premium : 0;
+  const appliedPremium = Math.max(distressPremium, recoveryPremium);
   const baseRate =
     calculateInterestRate(debtToGdpRatio, input.imfBailoutActive, input.sovereignRiskAnchor) +
     getSovereignConfidencePremium(input.investorConfidence) +
-    distressPremium;
+    appliedPremium;
   return {
     interestRate:
-      distressPremium > 0
+      appliedPremium > 0
         ? Math.min(PAYMENT_DISTRESS_RATE_CAP, baseRate)
         : Math.min(MAX_SOVEREIGN_RATE, baseRate),
     debtToGdpRatio,

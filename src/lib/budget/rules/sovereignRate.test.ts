@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { IMF_SOVEREIGN_DEFAULT_RATE } from "@/lib/sovereignDefault/constants";
+import type { SovereignPaymentDistressRecord } from "@/lib/db/types/budget";
+import { sovereignDebtTerms } from "@/lib/bonds/sovereignPrincipal";
 import {
   MAX_SOVEREIGN_RATE,
   calculateInterestRate,
+  capSovereignRecoveryRating,
   explainSovereignRate,
   getSovereignConfidencePremium,
 } from "./sovereignRate";
@@ -16,6 +19,47 @@ const base = {
   investorConfidence: 80,
   imfBailoutActive: false,
 };
+
+describe("post-cure credit recovery", () => {
+  const recovery: NonNullable<SovereignPaymentDistressRecord["recovery"]> = {
+    sinceTurn: 100,
+    untilTurn: 124,
+    ceiling: "A",
+    premium: 0.02,
+    defaultsInWindow: 1,
+  };
+  const budget = {
+    sovereignCrisisState: "normal" as const,
+    crisisChoice: null,
+    lastDefaultTurn: null,
+    sovereignPaymentDistress: {
+      status: "repaid" as const,
+      declaredTurn: 97,
+      updatedTurn: 100,
+      currencyCode: "TRN",
+      items: [],
+      unpaidPrincipalLocal: 0,
+      unpaidInterestLocal: 0,
+      totalUnpaidLocal: 0,
+      partialRepaymentLocal: 0,
+      resolvedTurn: 100,
+      recovery,
+    },
+  };
+
+  it("caps the rating only while the bounded recovery window is active", () => {
+    expect(capSovereignRecoveryRating("AA", budget, 110)).toBe("A");
+    expect(capSovereignRecoveryRating("AA", budget, 125)).toBe("AA");
+  });
+
+  it("keeps a modest borrowing premium during recovery without stacking the default penalty", () => {
+    const recovered = sovereignDebtTerms(1_000, { ...budget, gdp: 1_500 }, 110);
+    const expired = sovereignDebtTerms(1_000, { ...budget, gdp: 1_500 }, 125);
+    expect(recovered.creditRating).toBe("A");
+    expect(recovered.interestRate).toBeGreaterThan(expired.interestRate);
+    expect(recovered.interestRate - expired.interestRate).toBeCloseTo(0.02, 6);
+  });
+});
 
 describe("explainSovereignRate", () => {
   it("attributes the rate to ladder, confidence and trajectory", () => {

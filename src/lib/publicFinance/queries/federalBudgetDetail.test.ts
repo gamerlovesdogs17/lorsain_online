@@ -158,6 +158,82 @@ describe("projectSovereign", () => {
     expect(projectSovereign({}, 1000).consolidation).toBeNull();
   });
 
+  it("shows payment distress only while unpaid obligations remain active", () => {
+    const active = projectSovereign(
+      {
+        sovereignPaymentDistress: {
+          status: "default",
+          declaredTurn: 41,
+          unpaidPrincipalLocal: 100,
+          unpaidInterestLocal: 5,
+          resolvedTurn: null,
+        },
+      },
+      50
+    );
+    expect(active.paymentDistress).toMatchObject({
+      status: "default",
+      declaredTurn: 41,
+      unpaidPrincipalLocal: 100,
+    });
+    const resolved = projectSovereign(
+      {
+        sovereignPaymentDistress: {
+          status: "repaid",
+          declaredTurn: 41,
+          unpaidPrincipalLocal: 0,
+          unpaidInterestLocal: 0,
+          resolvedTurn: 51,
+        },
+      },
+      52
+    );
+    expect(resolved.paymentDistress).toBeNull();
+    const restructured = projectSovereign(
+      {
+        sovereignPaymentDistress: {
+          status: "restructuring",
+          declaredTurn: 41,
+          unpaidPrincipalLocal: 100,
+          unpaidInterestLocal: 0,
+          resolvedTurn: 51,
+        },
+      },
+      52
+    );
+    expect(restructured.paymentDistress).toBeNull();
+  });
+
+  it("projects an active credit recovery window and drops it after expiry", () => {
+    const budget = {
+      sovereignPaymentDistress: {
+        status: "restructuring" as const,
+        declaredTurn: 46,
+        unpaidPrincipalLocal: 0,
+        unpaidInterestLocal: 0,
+        resolvedTurn: 47,
+        recovery: {
+          sinceTurn: 47,
+          untilTurn: 95,
+          ceiling: "BBB" as const,
+          premium: 0.03,
+          defaultsInWindow: 2,
+        },
+      },
+    };
+    expect(projectSovereign(budget, 60)).toMatchObject({
+      paymentDistress: null,
+      paymentRecovery: {
+        sinceTurn: 47,
+        untilTurn: 95,
+        ceiling: "BBB",
+        premium: 0.03,
+        defaultsInWindow: 2,
+      },
+    });
+    expect(projectSovereign(budget, 96).paymentRecovery).toBeNull();
+  });
+
   it("treats an elapsed lock turn as open", () => {
     expect(projectSovereign({ marketAccessLockedUntilTurn: 50 }, 100).marketAccess).toBe("Open");
   });

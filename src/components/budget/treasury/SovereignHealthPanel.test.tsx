@@ -53,6 +53,52 @@ describe("SovereignHealthPanel payment distress", () => {
     expect(box.textContent).toContain("turn 97");
     expect(box.textContent).toContain("creditors retain their recorded claims");
   });
+
+  it("shows an active bounded credit recovery after a resolved episode", () => {
+    render(
+      <SovereignHealthPanel
+        sym="Ŧ"
+        sovereign={{
+          ...warningSovereign,
+          paymentRecovery: {
+            sinceTurn: 47,
+            untilTurn: 95,
+            ceiling: "BBB",
+            premium: 0.03,
+            defaultsInWindow: 2,
+          },
+        }}
+      />
+    );
+    const box = screen.getByTestId("payment-recovery");
+    expect(box.textContent).toContain("capped at BBB until turn 95");
+    expect(box.textContent).toContain("3 percentage point premium");
+    expect(box.textContent).toContain("2 resolved defaults");
+    expect(screen.queryByTestId("payment-distress")).toBeNull();
+  });
+
+  it("does not report resolved or zero-unpaid obligations as currently unpaid", () => {
+    const { rerender } = render(
+      <SovereignHealthPanel
+        sym="Ŧ"
+        sovereign={{
+          ...warningSovereign,
+          paymentDistress: {
+            status: "arrears",
+            declaredTurn: 99,
+            unpaidPrincipalLocal: 0,
+            unpaidInterestLocal: 0,
+            resolvedTurn: null,
+          },
+        }}
+      />
+    );
+    expect(screen.queryByTestId("payment-distress")).toBeNull();
+    rerender(
+      <SovereignHealthPanel sym="Ŧ" sovereign={{ ...warningSovereign, paymentDistress: null }} />
+    );
+    expect(screen.queryByTestId("payment-distress")).toBeNull();
+  });
 });
 
 describe("SovereignHealthPanel austerity package", () => {

@@ -742,17 +742,21 @@ export async function processTreasuryTurn(_turn: number): Promise<{ countriesPro
     // service). Uses the PRE-slice stock so the rate reflects this turn's opening
     // position. Never touches `debt.principal` itself.
     const bondPrincipal = Math.max(0, b.debt?.principal ?? 0);
-    const terms = sovereignDebtTerms(bondPrincipal, {
-      gdp: b.gdp ?? 0,
-      gdpSmoothed: b.gdpSmoothed,
-      investorConfidence: b.investorConfidence,
-      imfBailoutActive: b.imfSovereignBailoutActive,
-      sovereignRiskAnchor: b.sovereignRiskAnchor,
-      sovereignCrisisState: b.sovereignCrisisState,
-      crisisChoice: b.crisisChoice,
-      lastDefaultTurn: b.lastDefaultTurn,
-      sovereignPaymentDistress: b.sovereignPaymentDistress,
-    });
+    const terms = sovereignDebtTerms(
+      bondPrincipal,
+      {
+        gdp: b.gdp ?? 0,
+        gdpSmoothed: b.gdpSmoothed,
+        investorConfidence: b.investorConfidence,
+        imfBailoutActive: b.imfSovereignBailoutActive,
+        sovereignRiskAnchor: b.sovereignRiskAnchor,
+        sovereignCrisisState: b.sovereignCrisisState,
+        crisisChoice: b.crisisChoice,
+        lastDefaultTurn: b.lastDefaultTurn,
+        sovereignPaymentDistress: b.sovereignPaymentDistress,
+      },
+      _turn
+    );
     // Outstanding bonds pay locked coupons. Unissued stock pays the marginal ladder rate.
     const debtServiceTurn =
       bondPrincipal > 0

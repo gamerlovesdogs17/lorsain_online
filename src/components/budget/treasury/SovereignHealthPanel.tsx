@@ -140,12 +140,8 @@ function PaymentDistressNotice({
   sym: string;
 }) {
   const total = distress.unpaidPrincipalLocal + distress.unpaidInterestLocal;
-  const statusLabel =
-    distress.status === "default"
-      ? "Payment default"
-      : distress.status === "arrears"
-        ? "Payment arrears"
-        : "Restructuring in progress";
+  if (!(total > 0)) return null;
+  const statusLabel = distress.status === "default" ? "Payment default" : "Payment arrears";
   return (
     <div
       className={`mt-3 rounded-md border px-3 py-2 ${TONE_BADGE.down}`}
@@ -158,6 +154,30 @@ function PaymentDistressNotice({
         {formatFundsCompact(distress.unpaidPrincipalLocal, sym)} principal,{" "}
         {formatFundsCompact(distress.unpaidInterestLocal, sym)} interest). Declared on turn{" "}
         {distress.declaredTurn}; creditors retain their recorded claims.
+      </div>
+    </div>
+  );
+}
+
+function PaymentRecoveryNotice({
+  recovery,
+}: {
+  recovery: NonNullable<SovereignProjection["paymentRecovery"]>;
+}) {
+  const premiumPoints = (recovery.premium * 100).toFixed(1).replace(/\.0$/, "");
+  return (
+    <div
+      className={`mt-3 rounded-md border px-3 py-2 ${TONE_BADGE.warning}`}
+      role="status"
+      data-testid="payment-recovery"
+    >
+      <div className="text-body-sm font-semibold">Credit recovery in effect</div>
+      <div className="mt-0.5 text-body-sm leading-snug text-foreground/80">
+        The sovereign rating is capped at {recovery.ceiling} until turn {recovery.untilTurn}. New
+        borrowing carries a {premiumPoints} percentage point premium
+        {recovery.defaultsInWindow > 1
+          ? `; ${recovery.defaultsInWindow} resolved defaults are inside the lookback window.`
+          : "."}
       </div>
     </div>
   );
@@ -279,6 +299,8 @@ export function SovereignHealthPanel({
       {sovereign.paymentDistress && (
         <PaymentDistressNotice distress={sovereign.paymentDistress} sym={sym} />
       )}
+
+      {sovereign.paymentRecovery && <PaymentRecoveryNotice recovery={sovereign.paymentRecovery} />}
 
       {sovereign.consolidation && <ConsolidationNotice summary={sovereign.consolidation} />}
 

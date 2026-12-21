@@ -99,6 +99,15 @@ export async function GET(_req: Request, { params }: RouteParams) {
       }
     : null;
 
+  const distress = budget?.sovereignPaymentDistress;
+  const activeDistress =
+    distress &&
+    (distress.status === "default" || distress.status === "arrears") &&
+    distress.unpaidPrincipalLocal + distress.unpaidInterestLocal > 0
+      ? distress
+      : null;
+  const activeRecovery =
+    distress?.recovery && distress.recovery.untilTurn >= currentTurn ? distress.recovery : null;
   return NextResponse.json({
     countryCode: upperCode,
     currentTurn,
@@ -106,7 +115,8 @@ export async function GET(_req: Request, { params }: RouteParams) {
     demand,
     dsa,
     crisisState: budget?.sovereignCrisisState ?? "normal",
-    paymentDistress: budget?.sovereignPaymentDistress ?? null,
+    paymentDistress: activeDistress,
+    paymentRecovery: activeRecovery,
     consecutiveFailedAuctions: budget?.failedAuctionConsecutiveCount ?? 0,
     openDecisionId: surfaced?.state === "open" ? (surfaced._id?.toString() ?? null) : null,
     activeLegislativePhase,

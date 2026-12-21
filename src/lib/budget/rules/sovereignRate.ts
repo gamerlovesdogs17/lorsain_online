@@ -152,6 +152,9 @@ export function capSovereignRecoveryRating(
   const distressStatus = budget.sovereignPaymentDistress?.status;
   if (distressStatus === "default") ceilings.push(PAYMENT_DEFAULT_CREDIT_RATING);
   else if (distressStatus === "arrears") ceilings.push(PAYMENT_ARREARS_CREDIT_RATING);
+  const recovery = budget.sovereignPaymentDistress?.recovery;
+  if (turn !== undefined && recovery && turn <= recovery.untilTurn && recovery.ceiling)
+    ceilings.push(recovery.ceiling);
   if (ceilings.length === 0) return rating;
   const ceiling = ceilings.reduce((worst, next) =>
     ratingRank(next) > ratingRank(worst) ? next : worst

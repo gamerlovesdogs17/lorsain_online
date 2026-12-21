@@ -13,6 +13,8 @@ import type { CountryId } from "@/lib/constants/countries";
 
 import { tallyChamberOutcome } from "./tallyChamberOutcome";
 import { buildUpperChamberPhase } from "./buildPhases";
+import { loadChamberSeatWeights } from "./loadChamberSeatWeights";
+import { chamberVotesComplete } from "./rules/chamberVotesComplete";
 import { applyRepudiateResolution } from "@/lib/sovereignDefault/resolution/repudiate";
 import { applyRestructureResolution } from "@/lib/sovereignDefault/resolution/restructure";
 import { applyBailoutResolution } from "@/lib/sovereignDefault/resolution/bailout";
@@ -73,14 +75,6 @@ export async function processSovereignLegislativeTurn(
           countryCode: decision.countryCode as CountryId,
         });
 
-        // Turn-first window close (freezes on pause) with a wall-clock fallback for
-        // phases opened before `endsOnTurn` existed.
-        const windowStillOpen =
-          typeof phase.endsOnTurn === "number"
-            ? phase.endsOnTurn > currentTurn
-            : phase.endsAtRealtimeMs > realtimeMs;
-        if (windowStillOpen) return;
-
         // Re-fetch the phase from the latest decision row so the tally sees
         // any NPC votes that just landed. CRITICAL: also use the refreshed
         // `phases` array as the basis for any subsequent
@@ -90,7 +84,22 @@ export async function processSovereignLegislativeTurn(
           _id: decision._id as ObjectId,
         });
         const livePhases = refreshed?.legislativePhases ?? phases;
-        const refreshedPhase = livePhases[idx];
+        const refreshedPhase = livePhases[idx] ?? phase;
+        const seatWeights = await loadChamberSeatWeights(
+          db,
+          decision.countryCode as CountryId,
+          refreshedPhase.chamberKey
+        );
+        const allSeatsVoted = chamberVotesComplete(seatWeights, refreshedPhase.votes);
+
+        // The 24-turn window is a maximum: once every seat has voted, the
+        // chamber has spoken and the tally may proceed early.
+        const windowStillOpen =
+          !allSeatsVoted &&
+          (typeof refreshedPhase.endsOnTurn === "number"
+            ? refreshedPhase.endsOnTurn > currentTurn
+            : refreshedPhase.endsAtRealtimeMs > realtimeMs);
+        if (windowStillOpen) return;
         const outcome = tallyChamberOutcome(refreshedPhase ?? phase);
 
         // Phase 11b: per-voter favorability deltas. Defined here, called below

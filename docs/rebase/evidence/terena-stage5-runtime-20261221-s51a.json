@@ -1,0 +1,2246 @@
+{
+  "database": "lorsain-2-dev-terena-processing-internal-alpha-s51a-20261221",
+  "scope": "Stage 5 economic native-turn verification on an isolated Internal Alpha clone",
+  "sourceRevision": "3a2ebd87e80a728115ed1f22a45ee7a1ad18319c",
+  "throughTurn": 55,
+  "acceptedTurns": [
+    {
+      "turn": 41,
+      "durationMs": 5210,
+      "success": true,
+      "message": "Turn 41 processed with 1 warning(s). 2 characters received action points.",
+      "warnings": [
+        "Resuming crashed turn 41: skipping 54 phase(s) already applied by the previous holder, which died at phase \"corporationTurn\""
+      ],
+      "health": {
+        "severity": "error",
+        "warningCount": 1,
+        "errorCount": 0,
+        "processingWarningCount": 1,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "non-passing"
+      },
+      "after": {
+        "budget": {
+          "_id": "TER",
+          "creditRating": "CCC",
+          "crisisChoice": null,
+          "debt": {
+            "principal": 2093233357000,
+            "interestRate": 0.10500000000000001,
+            "ceiling": 2203200000000,
+            "ceilingLastRaisedYear": 2028
+          },
+          "economicFactors": {
+            "inflationRate": 2.84
+          },
+          "failedAuctionConsecutiveCount": 1,
+          "gdp": 3246104731565.087,
+          "lastDefaultTurn": null,
+          "revenue": {
+            "total": 1074103220336.5952
+          },
+          "sovereignCrisisState": "crisisResolving",
+          "spending": {
+            "debtInterest": 87305536775,
+            "total": 1201865536775
+          },
+          "treasuryBalance": -2227145641930,
+          "treasuryCashLocal": 9946216292.351622,
+          "sovereignPaymentDistress": {
+            "status": "default",
+            "declaredTurn": 41,
+            "updatedTurn": 41,
+            "currencyCode": "TRN",
+            "items": [
+              {
+                "sourceId": "0dbb65bece631155bc6dda7f",
+                "kind": "principal",
+                "dueTurn": 24,
+                "amountDueLocal": 33750000000,
+                "escrowLocal": 15757872000,
+                "unpaidLocal": 17992128000
+              },
+              {
+                "sourceId": "7656cf5ad04dbb742db8beed",
+                "kind": "principal",
+                "dueTurn": 24,
+                "amountDueLocal": 23625000000,
+                "escrowLocal": 1575783000,
+                "unpaidLocal": 22049217000
+              },
+              {
+                "sourceId": "cb511ba607f6c9222293fa4a",
+                "kind": "principal",
+                "dueTurn": 24,
+                "amountDueLocal": 10800000000,
+                "escrowLocal": 157578000,
+                "unpaidLocal": 10642422000
+              },
+              {
+                "sourceId": "f4a9fd40fe9606b85dd5bf73",
+                "kind": "principal",
+                "dueTurn": 36,
+                "amountDueLocal": 33750000000,
+                "escrowLocal": 15731000,
+                "unpaidLocal": 33734269000
+              },
+              {
+                "sourceId": "a01fd480c39b9a05f8adb9bb",
+                "kind": "principal",
+                "dueTurn": 36,
+                "amountDueLocal": 23625000000,
+                "escrowLocal": 1573000,
+                "unpaidLocal": 23623427000
+              },
+              {
+                "sourceId": "b735c2004341736201dca0ab",
+                "kind": "principal",
+                "dueTurn": 36,
+                "amountDueLocal": 10800000000,
+                "escrowLocal": 157000,
+                "unpaidLocal": 10799843000
+              }
+            ],
+            "unpaidPrincipalLocal": 118841306000,
+            "unpaidInterestLocal": 0,
+            "totalUnpaidLocal": 118841306000,
+            "partialRepaymentLocal": 17508694000,
+            "resolvedTurn": null,
+            "resolution": null
+          }
+        },
+        "overdueBonds": [
+          {
+            "dueTurn": 24,
+            "claimId": "sovereign-maturity:0dbb65bece631155bc6dda7f:24",
+            "escrowLocal": 15757872000,
+            "amountLocal": 33750000000
+          },
+          {
+            "dueTurn": 24,
+            "claimId": "sovereign-maturity:7656cf5ad04dbb742db8beed:24",
+            "escrowLocal": 1575783000,
+            "amountLocal": 23625000000
+          },
+          {
+            "dueTurn": 24,
+            "claimId": "sovereign-maturity:cb511ba607f6c9222293fa4a:24",
+            "escrowLocal": 157578000,
+            "amountLocal": 10800000000
+          },
+          {
+            "dueTurn": 36,
+            "claimId": "sovereign-maturity:f4a9fd40fe9606b85dd5bf73:36",
+            "escrowLocal": 15731000,
+            "amountLocal": 33750000000
+          },
+          {
+            "dueTurn": 36,
+            "claimId": "sovereign-maturity:a01fd480c39b9a05f8adb9bb:36",
+            "escrowLocal": 1573000,
+            "amountLocal": 23625000000
+          },
+          {
+            "dueTurn": 36,
+            "claimId": "sovereign-maturity:b735c2004341736201dca0ab:36",
+            "escrowLocal": 157000,
+            "amountLocal": 10800000000
+          }
+        ],
+        "decisions": [
+          {
+            "id": "6b2987123733370da48bd1b2",
+            "state": "executiveProposed",
+            "choice": "restructure",
+            "firedAtTurn": 41,
+            "resolvedReason": null,
+            "phases": [
+              {
+                "chamberKey": "terAssembly",
+                "endsOnTurn": 65,
+                "outcome": "pending",
+                "votesFor": 0,
+                "votesAgainst": 0
+              }
+            ]
+          }
+        ],
+        "latestNews": [
+          {
+            "at": "2026-12-21T20:07:49.394Z",
+            "content": "Sovereign Payment Default in Republic of Terena: due obligations remain unpaid (unpaid principal Ŧ119B, partial repayment already held in escrow Ŧ17.5B). The liabilities stay on the sovereign ledger; the executive and Assembly must choose a lawful resolution. (turn 41)"
+          },
+          {
+            "at": "2026-12-21T14:33:06.501Z",
+            "content": "Bond Auction Failed in TER: demand collapsed to 1.25 (1/3 consecutive failed auctions). One more failure may force a sovereign-debt crisis."
+          }
+        ]
+      }
+    },
+    {
+      "turn": 42,
+      "durationMs": 4829,
+      "success": true,
+      "message": "Turn 42 processed successfully. 2 characters received action points.",
+      "warnings": [],
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "after": {
+        "budget": {
+          "_id": "TER",
+          "creditRating": "B",
+          "crisisChoice": "restructure",
+          "debt": {
+            "principal": 1255940014200,
+            "interestRate": 0.04,
+            "ceiling": 2203200000000,
+            "ceilingLastRaisedYear": 2028
+          },
+          "economicFactors": {
+            "inflationRate": 2.87
+          },
+          "failedAuctionConsecutiveCount": 1,
+          "gdp": 3246248351327.3755,
+          "lastDefaultTurn": 42,
+          "revenue": {
+            "total": 1074156535103.1831
+          },
+          "sovereignCrisisState": "recovering",
+          "spending": {
+            "debtInterest": 87305536775,
+            "total": 1201865536775
+          },
+          "treasuryBalance": -2229991485210,
+          "treasuryCashLocal": 7679360321.812985,
+          "sovereignPaymentDistress": {
+            "status": "restructuring",
+            "declaredTurn": 41,
+            "updatedTurn": 42,
+            "currencyCode": "TRN",
+            "items": [],
+            "unpaidPrincipalLocal": 0,
+            "unpaidInterestLocal": 0,
+            "totalUnpaidLocal": 0,
+            "partialRepaymentLocal": 0,
+            "resolvedTurn": 42,
+            "resolution": "restructure",
+            "history": [
+              {
+                "kind": "default",
+                "declaredTurn": 41,
+                "resolvedTurn": 42,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 118841306000
+              }
+            ],
+            "recovery": {
+              "sinceTurn": 42,
+              "untilTurn": 66,
+              "ceiling": "A",
+              "premium": 0.02,
+              "defaultsInWindow": 1
+            }
+          }
+        },
+        "overdueBonds": [],
+        "decisions": [
+          {
+            "id": "6b2987123733370da48bd1b2",
+            "state": "ratified",
+            "choice": "restructure",
+            "firedAtTurn": 41,
+            "resolvedReason": "Legislative ratification complete (phase 9b)",
+            "phases": [
+              {
+                "chamberKey": "terAssembly",
+                "endsOnTurn": 65,
+                "outcome": "passed",
+                "votesFor": 293,
+                "votesAgainst": 127
+              }
+            ]
+          }
+        ],
+        "latestNews": [
+          {
+            "at": "2026-12-21T20:07:51.059Z",
+            "content": "Civil Unrest — TER: Opposition leaders arrested in pre-dawn raid following street violence."
+          },
+          {
+            "at": "2026-12-21T20:07:51.054Z",
+            "content": "Sovereign Default Cascade — TER: 92 bond series cascaded across 1 levels; 0 corporate insolvencies triggered."
+          },
+          {
+            "at": "2026-12-21T20:07:51.050Z",
+            "content": "Sovereign Restructuring in TER: 40% haircut applied to 92 sovereign bond series, with extended maturities. Recovery beginning. (turn 42)"
+          },
+          {
+            "at": "2026-12-21T20:07:49.394Z",
+            "content": "Sovereign Payment Default in Republic of Terena: due obligations remain unpaid (unpaid principal Ŧ119B, partial repayment already held in escrow Ŧ17.5B). The liabilities stay on the sovereign ledger; the executive and Assembly must choose a lawful resolution. (turn 41)"
+          },
+          {
+            "at": "2026-12-21T14:33:06.501Z",
+            "content": "Bond Auction Failed in TER: demand collapsed to 1.25 (1/3 consecutive failed auctions). One more failure may force a sovereign-debt crisis."
+          }
+        ]
+      }
+    },
+    {
+      "turn": 43,
+      "durationMs": 4081,
+      "success": true,
+      "message": "Turn 43 processed successfully. 2 characters received action points.",
+      "warnings": [],
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "after": {
+        "budget": {
+          "_id": "TER",
+          "creditRating": "B",
+          "crisisChoice": "restructure",
+          "debt": {
+            "principal": 1255940014200,
+            "interestRate": 0.04,
+            "ceiling": 2203200000000,
+            "ceilingLastRaisedYear": 2028
+          },
+          "economicFactors": {
+            "inflationRate": 2.8
+          },
+          "failedAuctionConsecutiveCount": 1,
+          "gdp": 3245648568772.881,
+          "lastDefaultTurn": 42,
+          "revenue": {
+            "total": 1074093527654.0776
+          },
+          "sovereignCrisisState": "recovering",
+          "spending": {
+            "debtInterest": 52383322064.99998,
+            "total": 1166943322065
+          },
+          "treasuryBalance": -2231924077921,
+          "treasuryCashLocal": 5413550415.383501,
+          "sovereignPaymentDistress": {
+            "status": "restructuring",
+            "declaredTurn": 41,
+            "updatedTurn": 42,
+            "currencyCode": "TRN",
+            "items": [],
+            "unpaidPrincipalLocal": 0,
+            "unpaidInterestLocal": 0,
+            "totalUnpaidLocal": 0,
+            "partialRepaymentLocal": 0,
+            "resolvedTurn": 42,
+            "resolution": "restructure",
+            "history": [
+              {
+                "kind": "default",
+                "declaredTurn": 41,
+                "resolvedTurn": 42,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 118841306000
+              }
+            ],
+            "recovery": {
+              "sinceTurn": 42,
+              "untilTurn": 66,
+              "ceiling": "A",
+              "premium": 0.02,
+              "defaultsInWindow": 1
+            }
+          }
+        },
+        "overdueBonds": [],
+        "decisions": [
+          {
+            "id": "6b2987123733370da48bd1b2",
+            "state": "ratified",
+            "choice": "restructure",
+            "firedAtTurn": 41,
+            "resolvedReason": "Legislative ratification complete (phase 9b)",
+            "phases": [
+              {
+                "chamberKey": "terAssembly",
+                "endsOnTurn": 65,
+                "outcome": "passed",
+                "votesFor": 293,
+                "votesAgainst": 127
+              }
+            ]
+          }
+        ],
+        "latestNews": [
+          {
+            "at": "2026-12-21T20:07:51.059Z",
+            "content": "Civil Unrest — TER: Opposition leaders arrested in pre-dawn raid following street violence."
+          },
+          {
+            "at": "2026-12-21T20:07:51.054Z",
+            "content": "Sovereign Default Cascade — TER: 92 bond series cascaded across 1 levels; 0 corporate insolvencies triggered."
+          },
+          {
+            "at": "2026-12-21T20:07:51.050Z",
+            "content": "Sovereign Restructuring in TER: 40% haircut applied to 92 sovereign bond series, with extended maturities. Recovery beginning. (turn 42)"
+          },
+          {
+            "at": "2026-12-21T20:07:49.394Z",
+            "content": "Sovereign Payment Default in Republic of Terena: due obligations remain unpaid (unpaid principal Ŧ119B, partial repayment already held in escrow Ŧ17.5B). The liabilities stay on the sovereign ledger; the executive and Assembly must choose a lawful resolution. (turn 41)"
+          },
+          {
+            "at": "2026-12-21T14:33:06.501Z",
+            "content": "Bond Auction Failed in TER: demand collapsed to 1.25 (1/3 consecutive failed auctions). One more failure may force a sovereign-debt crisis."
+          }
+        ]
+      }
+    },
+    {
+      "turn": 44,
+      "durationMs": 5858,
+      "success": true,
+      "message": "Turn 44 processed successfully. 2 characters received action points.",
+      "warnings": [],
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "after": {
+        "budget": {
+          "_id": "TER",
+          "creditRating": "B",
+          "crisisChoice": "restructure",
+          "debt": {
+            "principal": 1255940014200,
+            "interestRate": 0.04,
+            "ceiling": 2203200000000,
+            "ceilingLastRaisedYear": 2028
+          },
+          "economicFactors": {
+            "inflationRate": 2.77
+          },
+          "failedAuctionConsecutiveCount": 1,
+          "gdp": 3244333158389.9688,
+          "lastDefaultTurn": 42,
+          "revenue": {
+            "total": 1073942501790.1038
+          },
+          "sovereignCrisisState": "recovering",
+          "spending": {
+            "debtInterest": 52383322064.99998,
+            "total": 1166943322065
+          },
+          "treasuryBalance": -2233858249318,
+          "treasuryCashLocal": 3146164882.0255866,
+          "sovereignPaymentDistress": {
+            "status": "restructuring",
+            "declaredTurn": 41,
+            "updatedTurn": 42,
+            "currencyCode": "TRN",
+            "items": [],
+            "unpaidPrincipalLocal": 0,
+            "unpaidInterestLocal": 0,
+            "totalUnpaidLocal": 0,
+            "partialRepaymentLocal": 0,
+            "resolvedTurn": 42,
+            "resolution": "restructure",
+            "history": [
+              {
+                "kind": "default",
+                "declaredTurn": 41,
+                "resolvedTurn": 42,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 118841306000
+              }
+            ],
+            "recovery": {
+              "sinceTurn": 42,
+              "untilTurn": 66,
+              "ceiling": "A",
+              "premium": 0.02,
+              "defaultsInWindow": 1
+            }
+          }
+        },
+        "overdueBonds": [],
+        "decisions": [
+          {
+            "id": "6b2987123733370da48bd1b2",
+            "state": "ratified",
+            "choice": "restructure",
+            "firedAtTurn": 41,
+            "resolvedReason": "Legislative ratification complete (phase 9b)",
+            "phases": [
+              {
+                "chamberKey": "terAssembly",
+                "endsOnTurn": 65,
+                "outcome": "passed",
+                "votesFor": 293,
+                "votesAgainst": 127
+              }
+            ]
+          }
+        ],
+        "latestNews": [
+          {
+            "at": "2026-12-21T20:07:51.059Z",
+            "content": "Civil Unrest — TER: Opposition leaders arrested in pre-dawn raid following street violence."
+          },
+          {
+            "at": "2026-12-21T20:07:51.054Z",
+            "content": "Sovereign Default Cascade — TER: 92 bond series cascaded across 1 levels; 0 corporate insolvencies triggered."
+          },
+          {
+            "at": "2026-12-21T20:07:51.050Z",
+            "content": "Sovereign Restructuring in TER: 40% haircut applied to 92 sovereign bond series, with extended maturities. Recovery beginning. (turn 42)"
+          },
+          {
+            "at": "2026-12-21T20:07:49.394Z",
+            "content": "Sovereign Payment Default in Republic of Terena: due obligations remain unpaid (unpaid principal Ŧ119B, partial repayment already held in escrow Ŧ17.5B). The liabilities stay on the sovereign ledger; the executive and Assembly must choose a lawful resolution. (turn 41)"
+          },
+          {
+            "at": "2026-12-21T14:33:06.501Z",
+            "content": "Bond Auction Failed in TER: demand collapsed to 1.25 (1/3 consecutive failed auctions). One more failure may force a sovereign-debt crisis."
+          }
+        ]
+      }
+    },
+    {
+      "turn": 45,
+      "durationMs": 3478,
+      "success": true,
+      "message": "Turn 45 processed successfully. 2 characters received action points.",
+      "warnings": [],
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "after": {
+        "budget": {
+          "_id": "TER",
+          "creditRating": "B",
+          "crisisChoice": "restructure",
+          "debt": {
+            "principal": 1255940014200,
+            "interestRate": 0.04,
+            "ceiling": 2203200000000,
+            "ceilingLastRaisedYear": 2028
+          },
+          "economicFactors": {
+            "inflationRate": 2.76
+          },
+          "failedAuctionConsecutiveCount": 1,
+          "gdp": 3243021142650.7783,
+          "lastDefaultTurn": 42,
+          "revenue": {
+            "total": 1073769024368.4413
+          },
+          "sovereignCrisisState": "recovering",
+          "spending": {
+            "debtInterest": 52383322064.99998,
+            "total": 1166943322065
+          },
+          "treasuryBalance": -2235795931442,
+          "treasuryCashLocal": 875264081.6265008,
+          "sovereignPaymentDistress": {
+            "status": "restructuring",
+            "declaredTurn": 41,
+            "updatedTurn": 42,
+            "currencyCode": "TRN",
+            "items": [],
+            "unpaidPrincipalLocal": 0,
+            "unpaidInterestLocal": 0,
+            "totalUnpaidLocal": 0,
+            "partialRepaymentLocal": 0,
+            "resolvedTurn": 42,
+            "resolution": "restructure",
+            "history": [
+              {
+                "kind": "default",
+                "declaredTurn": 41,
+                "resolvedTurn": 42,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 118841306000
+              }
+            ],
+            "recovery": {
+              "sinceTurn": 42,
+              "untilTurn": 66,
+              "ceiling": "A",
+              "premium": 0.02,
+              "defaultsInWindow": 1
+            }
+          }
+        },
+        "overdueBonds": [],
+        "decisions": [
+          {
+            "id": "6b2987123733370da48bd1b2",
+            "state": "ratified",
+            "choice": "restructure",
+            "firedAtTurn": 41,
+            "resolvedReason": "Legislative ratification complete (phase 9b)",
+            "phases": [
+              {
+                "chamberKey": "terAssembly",
+                "endsOnTurn": 65,
+                "outcome": "passed",
+                "votesFor": 293,
+                "votesAgainst": 127
+              }
+            ]
+          }
+        ],
+        "latestNews": [
+          {
+            "at": "2026-12-21T20:07:51.059Z",
+            "content": "Civil Unrest — TER: Opposition leaders arrested in pre-dawn raid following street violence."
+          },
+          {
+            "at": "2026-12-21T20:07:51.054Z",
+            "content": "Sovereign Default Cascade — TER: 92 bond series cascaded across 1 levels; 0 corporate insolvencies triggered."
+          },
+          {
+            "at": "2026-12-21T20:07:51.050Z",
+            "content": "Sovereign Restructuring in TER: 40% haircut applied to 92 sovereign bond series, with extended maturities. Recovery beginning. (turn 42)"
+          },
+          {
+            "at": "2026-12-21T20:07:49.394Z",
+            "content": "Sovereign Payment Default in Republic of Terena: due obligations remain unpaid (unpaid principal Ŧ119B, partial repayment already held in escrow Ŧ17.5B). The liabilities stay on the sovereign ledger; the executive and Assembly must choose a lawful resolution. (turn 41)"
+          },
+          {
+            "at": "2026-12-21T14:33:06.501Z",
+            "content": "Bond Auction Failed in TER: demand collapsed to 1.25 (1/3 consecutive failed auctions). One more failure may force a sovereign-debt crisis."
+          }
+        ]
+      }
+    },
+    {
+      "turn": 46,
+      "durationMs": 3321,
+      "success": true,
+      "message": "Turn 46 processed successfully. 2 characters received action points.",
+      "warnings": [],
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "after": {
+        "budget": {
+          "_id": "TER",
+          "creditRating": "BB",
+          "crisisChoice": "restructure",
+          "debt": {
+            "principal": 1255940014200,
+            "interestRate": 0.05,
+            "ceiling": 2203200000000,
+            "ceilingLastRaisedYear": 2028
+          },
+          "economicFactors": {
+            "inflationRate": 2.76
+          },
+          "failedAuctionConsecutiveCount": 1,
+          "gdp": 3241712452835.126,
+          "lastDefaultTurn": 42,
+          "revenue": {
+            "total": 1073593876488.575
+          },
+          "sovereignCrisisState": "crisisResolving",
+          "spending": {
+            "debtInterest": 52383322064.99998,
+            "total": 1166943322065
+          },
+          "treasuryBalance": -2237737215798,
+          "treasuryCashLocal": 24849910.58530553,
+          "sovereignPaymentDistress": {
+            "status": "arrears",
+            "declaredTurn": 46,
+            "updatedTurn": 46,
+            "currencyCode": "TRN",
+            "items": [
+              {
+                "sourceId": "sovereign-coupon:grp~TER~TRN~market:46",
+                "kind": "interest",
+                "dueTurn": 46,
+                "amountDueLocal": 1424099472.6562495,
+                "escrowLocal": 0,
+                "unpaidLocal": 1424099472.6562495
+              }
+            ],
+            "unpaidPrincipalLocal": 0,
+            "unpaidInterestLocal": 1424099472.6562495,
+            "totalUnpaidLocal": 1424099472.6562495,
+            "partialRepaymentLocal": 0,
+            "resolvedTurn": null,
+            "resolution": null,
+            "history": [
+              {
+                "kind": "default",
+                "declaredTurn": 41,
+                "resolvedTurn": 42,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 118841306000
+              }
+            ]
+          }
+        },
+        "overdueBonds": [],
+        "decisions": [
+          {
+            "id": "6b2987293733370da48be293",
+            "state": "executiveProposed",
+            "choice": "restructure",
+            "firedAtTurn": 46,
+            "resolvedReason": null,
+            "phases": [
+              {
+                "chamberKey": "terAssembly",
+                "endsOnTurn": 70,
+                "outcome": "pending",
+                "votesFor": 0,
+                "votesAgainst": 0
+              }
+            ]
+          },
+          {
+            "id": "6b2987123733370da48bd1b2",
+            "state": "ratified",
+            "choice": "restructure",
+            "firedAtTurn": 41,
+            "resolvedReason": "Legislative ratification complete (phase 9b)",
+            "phases": [
+              {
+                "chamberKey": "terAssembly",
+                "endsOnTurn": 65,
+                "outcome": "passed",
+                "votesFor": 293,
+                "votesAgainst": 127
+              }
+            ]
+          }
+        ],
+        "latestNews": [
+          {
+            "at": "2026-12-21T20:08:11.804Z",
+            "content": "Sovereign Payment Arrears in Republic of Terena: due obligations remain unpaid (unpaid interest Ŧ1.4B). The liabilities stay on the sovereign ledger; the executive and Assembly must choose a lawful resolution. (turn 46)"
+          },
+          {
+            "at": "2026-12-21T20:07:51.059Z",
+            "content": "Civil Unrest — TER: Opposition leaders arrested in pre-dawn raid following street violence."
+          },
+          {
+            "at": "2026-12-21T20:07:51.054Z",
+            "content": "Sovereign Default Cascade — TER: 92 bond series cascaded across 1 levels; 0 corporate insolvencies triggered."
+          },
+          {
+            "at": "2026-12-21T20:07:51.050Z",
+            "content": "Sovereign Restructuring in TER: 40% haircut applied to 92 sovereign bond series, with extended maturities. Recovery beginning. (turn 42)"
+          },
+          {
+            "at": "2026-12-21T20:07:49.394Z",
+            "content": "Sovereign Payment Default in Republic of Terena: due obligations remain unpaid (unpaid principal Ŧ119B, partial repayment already held in escrow Ŧ17.5B). The liabilities stay on the sovereign ledger; the executive and Assembly must choose a lawful resolution. (turn 41)"
+          }
+        ]
+      }
+    },
+    {
+      "turn": 47,
+      "durationMs": 3809,
+      "success": true,
+      "message": "Turn 47 processed successfully. 2 characters received action points.",
+      "warnings": [],
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "after": {
+        "budget": {
+          "_id": "TER",
+          "creditRating": "B",
+          "crisisChoice": "restructure",
+          "debt": {
+            "principal": 1255940014200,
+            "interestRate": 0.05,
+            "ceiling": 2203200000000,
+            "ceilingLastRaisedYear": 2028
+          },
+          "economicFactors": {
+            "inflationRate": 2.77
+          },
+          "failedAuctionConsecutiveCount": 1,
+          "gdp": 3240407063360.3574,
+          "lastDefaultTurn": 47,
+          "revenue": {
+            "total": 1073418477052.0549
+          },
+          "sovereignCrisisState": "recovering",
+          "spending": {
+            "debtInterest": 52383322064.99998,
+            "total": 1166943322065
+          },
+          "treasuryBalance": -2239682142452,
+          "treasuryCashLocal": 19540316999.669212,
+          "sovereignPaymentDistress": {
+            "status": "restructuring",
+            "declaredTurn": 46,
+            "updatedTurn": 47,
+            "currencyCode": "TRN",
+            "items": [],
+            "unpaidPrincipalLocal": 0,
+            "unpaidInterestLocal": 0,
+            "totalUnpaidLocal": 0,
+            "partialRepaymentLocal": 0,
+            "resolvedTurn": 47,
+            "resolution": "restructure",
+            "history": [
+              {
+                "kind": "default",
+                "declaredTurn": 41,
+                "resolvedTurn": 42,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 118841306000
+              },
+              {
+                "kind": "default",
+                "declaredTurn": 46,
+                "resolvedTurn": 47,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 1424099472.6562495
+              }
+            ],
+            "recovery": {
+              "sinceTurn": 47,
+              "untilTurn": 95,
+              "ceiling": "BBB",
+              "premium": 0.03,
+              "defaultsInWindow": 2
+            }
+          }
+        },
+        "overdueBonds": [],
+        "decisions": [
+          {
+            "id": "6b2987293733370da48be293",
+            "state": "ratified",
+            "choice": "restructure",
+            "firedAtTurn": 46,
+            "resolvedReason": "Legislative ratification complete (phase 9b)",
+            "phases": [
+              {
+                "chamberKey": "terAssembly",
+                "endsOnTurn": 70,
+                "outcome": "passed",
+                "votesFor": 319,
+                "votesAgainst": 101
+              }
+            ]
+          },
+          {
+            "id": "6b2987123733370da48bd1b2",
+            "state": "ratified",
+            "choice": "restructure",
+            "firedAtTurn": 41,
+            "resolvedReason": "Legislative ratification complete (phase 9b)",
+            "phases": [
+              {
+                "chamberKey": "terAssembly",
+                "endsOnTurn": 65,
+                "outcome": "passed",
+                "votesFor": 293,
+                "votesAgainst": 127
+              }
+            ]
+          }
+        ],
+        "latestNews": [
+          {
+            "at": "2026-12-21T20:08:13.385Z",
+            "content": "Civil Unrest — TER: Bank runs reported as depositors line up overnight to withdraw savings."
+          },
+          {
+            "at": "2026-12-21T20:08:13.315Z",
+            "content": "Sovereign Default Cascade — TER: 92 bond series cascaded across 1 levels; 0 corporate insolvencies triggered."
+          },
+          {
+            "at": "2026-12-21T20:08:13.310Z",
+            "content": "Sovereign Restructuring in TER: 40% haircut applied to 92 sovereign bond series, with extended maturities. Recovery beginning. (turn 47)"
+          },
+          {
+            "at": "2026-12-21T20:08:11.804Z",
+            "content": "Sovereign Payment Arrears in Republic of Terena: due obligations remain unpaid (unpaid interest Ŧ1.4B). The liabilities stay on the sovereign ledger; the executive and Assembly must choose a lawful resolution. (turn 46)"
+          },
+          {
+            "at": "2026-12-21T20:07:51.059Z",
+            "content": "Civil Unrest — TER: Opposition leaders arrested in pre-dawn raid following street violence."
+          }
+        ]
+      }
+    },
+    {
+      "turn": 48,
+      "durationMs": 4129,
+      "success": true,
+      "message": "Turn 48 processed successfully. 2 characters received action points.",
+      "warnings": [],
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "after": {
+        "budget": {
+          "_id": "TER",
+          "creditRating": "B",
+          "crisisChoice": "restructure",
+          "debt": {
+            "principal": 1255940014200,
+            "interestRate": 0.05,
+            "ceiling": 2203200000000,
+            "ceilingLastRaisedYear": 2028
+          },
+          "economicFactors": {
+            "inflationRate": 2.78
+          },
+          "failedAuctionConsecutiveCount": 1,
+          "gdp": 3238413854295.458,
+          "lastDefaultTurn": 47,
+          "revenue": {
+            "total": 1073192029579.5333
+          },
+          "sovereignCrisisState": "recovering",
+          "spending": {
+            "debtInterest": 52383322064.99998,
+            "total": 1166943322065
+          },
+          "treasuryBalance": -2241630719009,
+          "treasuryCashLocal": 17258504645.280643,
+          "sovereignPaymentDistress": {
+            "status": "restructuring",
+            "declaredTurn": 46,
+            "updatedTurn": 47,
+            "currencyCode": "TRN",
+            "items": [],
+            "unpaidPrincipalLocal": 0,
+            "unpaidInterestLocal": 0,
+            "totalUnpaidLocal": 0,
+            "partialRepaymentLocal": 0,
+            "resolvedTurn": 47,
+            "resolution": "restructure",
+            "history": [
+              {
+                "kind": "default",
+                "declaredTurn": 41,
+                "resolvedTurn": 42,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 118841306000
+              },
+              {
+                "kind": "default",
+                "declaredTurn": 46,
+                "resolvedTurn": 47,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 1424099472.6562495
+              }
+            ],
+            "recovery": {
+              "sinceTurn": 47,
+              "untilTurn": 95,
+              "ceiling": "BBB",
+              "premium": 0.03,
+              "defaultsInWindow": 2
+            }
+          }
+        },
+        "overdueBonds": [],
+        "decisions": [
+          {
+            "id": "6b2987293733370da48be293",
+            "state": "ratified",
+            "choice": "restructure",
+            "firedAtTurn": 46,
+            "resolvedReason": "Legislative ratification complete (phase 9b)",
+            "phases": [
+              {
+                "chamberKey": "terAssembly",
+                "endsOnTurn": 70,
+                "outcome": "passed",
+                "votesFor": 319,
+                "votesAgainst": 101
+              }
+            ]
+          },
+          {
+            "id": "6b2987123733370da48bd1b2",
+            "state": "ratified",
+            "choice": "restructure",
+            "firedAtTurn": 41,
+            "resolvedReason": "Legislative ratification complete (phase 9b)",
+            "phases": [
+              {
+                "chamberKey": "terAssembly",
+                "endsOnTurn": 65,
+                "outcome": "passed",
+                "votesFor": 293,
+                "votesAgainst": 127
+              }
+            ]
+          }
+        ],
+        "latestNews": [
+          {
+            "at": "2026-12-21T20:08:13.385Z",
+            "content": "Civil Unrest — TER: Bank runs reported as depositors line up overnight to withdraw savings."
+          },
+          {
+            "at": "2026-12-21T20:08:13.315Z",
+            "content": "Sovereign Default Cascade — TER: 92 bond series cascaded across 1 levels; 0 corporate insolvencies triggered."
+          },
+          {
+            "at": "2026-12-21T20:08:13.310Z",
+            "content": "Sovereign Restructuring in TER: 40% haircut applied to 92 sovereign bond series, with extended maturities. Recovery beginning. (turn 47)"
+          },
+          {
+            "at": "2026-12-21T20:08:11.804Z",
+            "content": "Sovereign Payment Arrears in Republic of Terena: due obligations remain unpaid (unpaid interest Ŧ1.4B). The liabilities stay on the sovereign ledger; the executive and Assembly must choose a lawful resolution. (turn 46)"
+          },
+          {
+            "at": "2026-12-21T20:07:51.059Z",
+            "content": "Civil Unrest — TER: Opposition leaders arrested in pre-dawn raid following street violence."
+          }
+        ]
+      }
+    },
+    {
+      "turn": 49,
+      "durationMs": 3680,
+      "success": true,
+      "message": "Turn 49 processed successfully. 2 characters received action points.",
+      "warnings": [],
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "after": {
+        "budget": {
+          "_id": "TER",
+          "creditRating": "B",
+          "crisisChoice": "restructure",
+          "debt": {
+            "principal": 1255940014200,
+            "interestRate": 0.05,
+            "ceiling": 2203200000000,
+            "ceilingLastRaisedYear": 2028
+          },
+          "economicFactors": {
+            "inflationRate": 2.79
+          },
+          "failedAuctionConsecutiveCount": 1,
+          "gdp": 3235759431451.452,
+          "lastDefaultTurn": 47,
+          "revenue": {
+            "total": 1072899433903.8171
+          },
+          "sovereignCrisisState": "recovering",
+          "spending": {
+            "debtInterest": 52383322064.99998,
+            "total": 1166943322065
+          },
+          "treasuryBalance": -2243584371192,
+          "treasuryCashLocal": 14971597517.802753,
+          "sovereignPaymentDistress": {
+            "status": "restructuring",
+            "declaredTurn": 46,
+            "updatedTurn": 47,
+            "currencyCode": "TRN",
+            "items": [],
+            "unpaidPrincipalLocal": 0,
+            "unpaidInterestLocal": 0,
+            "totalUnpaidLocal": 0,
+            "partialRepaymentLocal": 0,
+            "resolvedTurn": 47,
+            "resolution": "restructure",
+            "history": [
+              {
+                "kind": "default",
+                "declaredTurn": 41,
+                "resolvedTurn": 42,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 118841306000
+              },
+              {
+                "kind": "default",
+                "declaredTurn": 46,
+                "resolvedTurn": 47,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 1424099472.6562495
+              }
+            ],
+            "recovery": {
+              "sinceTurn": 47,
+              "untilTurn": 95,
+              "ceiling": "BBB",
+              "premium": 0.03,
+              "defaultsInWindow": 2
+            }
+          }
+        },
+        "overdueBonds": [],
+        "decisions": [
+          {
+            "id": "6b2987293733370da48be293",
+            "state": "ratified",
+            "choice": "restructure",
+            "firedAtTurn": 46,
+            "resolvedReason": "Legislative ratification complete (phase 9b)",
+            "phases": [
+              {
+                "chamberKey": "terAssembly",
+                "endsOnTurn": 70,
+                "outcome": "passed",
+                "votesFor": 319,
+                "votesAgainst": 101
+              }
+            ]
+          },
+          {
+            "id": "6b2987123733370da48bd1b2",
+            "state": "ratified",
+            "choice": "restructure",
+            "firedAtTurn": 41,
+            "resolvedReason": "Legislative ratification complete (phase 9b)",
+            "phases": [
+              {
+                "chamberKey": "terAssembly",
+                "endsOnTurn": 65,
+                "outcome": "passed",
+                "votesFor": 293,
+                "votesAgainst": 127
+              }
+            ]
+          }
+        ],
+        "latestNews": [
+          {
+            "at": "2026-12-21T20:08:13.385Z",
+            "content": "Civil Unrest — TER: Bank runs reported as depositors line up overnight to withdraw savings."
+          },
+          {
+            "at": "2026-12-21T20:08:13.315Z",
+            "content": "Sovereign Default Cascade — TER: 92 bond series cascaded across 1 levels; 0 corporate insolvencies triggered."
+          },
+          {
+            "at": "2026-12-21T20:08:13.310Z",
+            "content": "Sovereign Restructuring in TER: 40% haircut applied to 92 sovereign bond series, with extended maturities. Recovery beginning. (turn 47)"
+          },
+          {
+            "at": "2026-12-21T20:08:11.804Z",
+            "content": "Sovereign Payment Arrears in Republic of Terena: due obligations remain unpaid (unpaid interest Ŧ1.4B). The liabilities stay on the sovereign ledger; the executive and Assembly must choose a lawful resolution. (turn 46)"
+          },
+          {
+            "at": "2026-12-21T20:07:51.059Z",
+            "content": "Civil Unrest — TER: Opposition leaders arrested in pre-dawn raid following street violence."
+          }
+        ]
+      }
+    },
+    {
+      "turn": 50,
+      "durationMs": 6275,
+      "success": true,
+      "message": "Turn 50 processed successfully. 2 characters received action points.",
+      "warnings": [],
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "after": {
+        "budget": {
+          "_id": "TER",
+          "creditRating": "B",
+          "crisisChoice": "restructure",
+          "debt": {
+            "principal": 1255940014200,
+            "interestRate": 0.05,
+            "ceiling": 2203200000000,
+            "ceilingLastRaisedYear": 2028
+          },
+          "economicFactors": {
+            "inflationRate": 2.81
+          },
+          "failedAuctionConsecutiveCount": 1,
+          "gdp": 3233119048242.6465,
+          "lastDefaultTurn": 47,
+          "revenue": {
+            "total": 1072601827416.5327
+          },
+          "sovereignCrisisState": "recovering",
+          "spending": {
+            "debtInterest": 52383322064.99998,
+            "total": 1166943322065
+          },
+          "treasuryBalance": -2245544481877,
+          "treasuryCashLocal": 12678229380.83443,
+          "sovereignPaymentDistress": {
+            "status": "restructuring",
+            "declaredTurn": 46,
+            "updatedTurn": 47,
+            "currencyCode": "TRN",
+            "items": [],
+            "unpaidPrincipalLocal": 0,
+            "unpaidInterestLocal": 0,
+            "totalUnpaidLocal": 0,
+            "partialRepaymentLocal": 0,
+            "resolvedTurn": 47,
+            "resolution": "restructure",
+            "history": [
+              {
+                "kind": "default",
+                "declaredTurn": 41,
+                "resolvedTurn": 42,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 118841306000
+              },
+              {
+                "kind": "default",
+                "declaredTurn": 46,
+                "resolvedTurn": 47,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 1424099472.6562495
+              }
+            ],
+            "recovery": {
+              "sinceTurn": 47,
+              "untilTurn": 95,
+              "ceiling": "BBB",
+              "premium": 0.03,
+              "defaultsInWindow": 2
+            }
+          }
+        },
+        "overdueBonds": [],
+        "decisions": [
+          {
+            "id": "6b2987293733370da48be293",
+            "state": "ratified",
+            "choice": "restructure",
+            "firedAtTurn": 46,
+            "resolvedReason": "Legislative ratification complete (phase 9b)",
+            "phases": [
+              {
+                "chamberKey": "terAssembly",
+                "endsOnTurn": 70,
+                "outcome": "passed",
+                "votesFor": 319,
+                "votesAgainst": 101
+              }
+            ]
+          },
+          {
+            "id": "6b2987123733370da48bd1b2",
+            "state": "ratified",
+            "choice": "restructure",
+            "firedAtTurn": 41,
+            "resolvedReason": "Legislative ratification complete (phase 9b)",
+            "phases": [
+              {
+                "chamberKey": "terAssembly",
+                "endsOnTurn": 65,
+                "outcome": "passed",
+                "votesFor": 293,
+                "votesAgainst": 127
+              }
+            ]
+          }
+        ],
+        "latestNews": [
+          {
+            "at": "2026-12-21T20:08:13.385Z",
+            "content": "Civil Unrest — TER: Bank runs reported as depositors line up overnight to withdraw savings."
+          },
+          {
+            "at": "2026-12-21T20:08:13.315Z",
+            "content": "Sovereign Default Cascade — TER: 92 bond series cascaded across 1 levels; 0 corporate insolvencies triggered."
+          },
+          {
+            "at": "2026-12-21T20:08:13.310Z",
+            "content": "Sovereign Restructuring in TER: 40% haircut applied to 92 sovereign bond series, with extended maturities. Recovery beginning. (turn 47)"
+          },
+          {
+            "at": "2026-12-21T20:08:11.804Z",
+            "content": "Sovereign Payment Arrears in Republic of Terena: due obligations remain unpaid (unpaid interest Ŧ1.4B). The liabilities stay on the sovereign ledger; the executive and Assembly must choose a lawful resolution. (turn 46)"
+          },
+          {
+            "at": "2026-12-21T20:07:51.059Z",
+            "content": "Civil Unrest — TER: Opposition leaders arrested in pre-dawn raid following street violence."
+          }
+        ]
+      }
+    },
+    {
+      "turn": 51,
+      "durationMs": 3765,
+      "success": true,
+      "message": "Turn 51 processed successfully. 2 characters received action points.",
+      "warnings": [],
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "after": {
+        "budget": {
+          "_id": "TER",
+          "creditRating": "B",
+          "crisisChoice": "restructure",
+          "debt": {
+            "principal": 1255940014200,
+            "interestRate": 0.05,
+            "ceiling": 2203200000000,
+            "ceilingLastRaisedYear": 2028
+          },
+          "economicFactors": {
+            "inflationRate": 2.83
+          },
+          "failedAuctionConsecutiveCount": 1,
+          "gdp": 3230493080269.878,
+          "lastDefaultTurn": 47,
+          "revenue": {
+            "total": 1072325779562.2937
+          },
+          "sovereignCrisisState": "recovering",
+          "spending": {
+            "debtInterest": 52383322064.99998,
+            "total": 1166943322065
+          },
+          "treasuryBalance": -2247510798109,
+          "treasuryCashLocal": 10378643391.357626,
+          "sovereignPaymentDistress": {
+            "status": "restructuring",
+            "declaredTurn": 46,
+            "updatedTurn": 47,
+            "currencyCode": "TRN",
+            "items": [],
+            "unpaidPrincipalLocal": 0,
+            "unpaidInterestLocal": 0,
+            "totalUnpaidLocal": 0,
+            "partialRepaymentLocal": 0,
+            "resolvedTurn": 47,
+            "resolution": "restructure",
+            "history": [
+              {
+                "kind": "default",
+                "declaredTurn": 41,
+                "resolvedTurn": 42,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 118841306000
+              },
+              {
+                "kind": "default",
+                "declaredTurn": 46,
+                "resolvedTurn": 47,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 1424099472.6562495
+              }
+            ],
+            "recovery": {
+              "sinceTurn": 47,
+              "untilTurn": 95,
+              "ceiling": "BBB",
+              "premium": 0.03,
+              "defaultsInWindow": 2
+            }
+          }
+        },
+        "overdueBonds": [],
+        "decisions": [
+          {
+            "id": "6b2987293733370da48be293",
+            "state": "ratified",
+            "choice": "restructure",
+            "firedAtTurn": 46,
+            "resolvedReason": "Legislative ratification complete (phase 9b)",
+            "phases": [
+              {
+                "chamberKey": "terAssembly",
+                "endsOnTurn": 70,
+                "outcome": "passed",
+                "votesFor": 319,
+                "votesAgainst": 101
+              }
+            ]
+          },
+          {
+            "id": "6b2987123733370da48bd1b2",
+            "state": "ratified",
+            "choice": "restructure",
+            "firedAtTurn": 41,
+            "resolvedReason": "Legislative ratification complete (phase 9b)",
+            "phases": [
+              {
+                "chamberKey": "terAssembly",
+                "endsOnTurn": 65,
+                "outcome": "passed",
+                "votesFor": 293,
+                "votesAgainst": 127
+              }
+            ]
+          }
+        ],
+        "latestNews": [
+          {
+            "at": "2026-12-21T20:08:13.385Z",
+            "content": "Civil Unrest — TER: Bank runs reported as depositors line up overnight to withdraw savings."
+          },
+          {
+            "at": "2026-12-21T20:08:13.315Z",
+            "content": "Sovereign Default Cascade — TER: 92 bond series cascaded across 1 levels; 0 corporate insolvencies triggered."
+          },
+          {
+            "at": "2026-12-21T20:08:13.310Z",
+            "content": "Sovereign Restructuring in TER: 40% haircut applied to 92 sovereign bond series, with extended maturities. Recovery beginning. (turn 47)"
+          },
+          {
+            "at": "2026-12-21T20:08:11.804Z",
+            "content": "Sovereign Payment Arrears in Republic of Terena: due obligations remain unpaid (unpaid interest Ŧ1.4B). The liabilities stay on the sovereign ledger; the executive and Assembly must choose a lawful resolution. (turn 46)"
+          },
+          {
+            "at": "2026-12-21T20:07:51.059Z",
+            "content": "Civil Unrest — TER: Opposition leaders arrested in pre-dawn raid following street violence."
+          }
+        ]
+      }
+    },
+    {
+      "turn": 52,
+      "durationMs": 3285,
+      "success": true,
+      "message": "Turn 52 processed successfully. 2 characters received action points.",
+      "warnings": [],
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "after": {
+        "budget": {
+          "_id": "TER",
+          "creditRating": "B",
+          "crisisChoice": "restructure",
+          "debt": {
+            "principal": 1255940014200,
+            "interestRate": 0.05,
+            "ceiling": 2203200000000,
+            "ceilingLastRaisedYear": 2028
+          },
+          "economicFactors": {
+            "inflationRate": 2.46
+          },
+          "failedAuctionConsecutiveCount": 1,
+          "gdp": 3227881936894.6875,
+          "lastDefaultTurn": 47,
+          "revenue": {
+            "total": 1072072144927.9409
+          },
+          "sovereignCrisisState": "recovering",
+          "spending": {
+            "debtInterest": 52383322064.99998,
+            "total": 1166943322065
+          },
+          "treasuryBalance": -2249482902472,
+          "treasuryCashLocal": 8073269443.2422695,
+          "sovereignPaymentDistress": {
+            "status": "restructuring",
+            "declaredTurn": 46,
+            "updatedTurn": 47,
+            "currencyCode": "TRN",
+            "items": [],
+            "unpaidPrincipalLocal": 0,
+            "unpaidInterestLocal": 0,
+            "totalUnpaidLocal": 0,
+            "partialRepaymentLocal": 0,
+            "resolvedTurn": 47,
+            "resolution": "restructure",
+            "history": [
+              {
+                "kind": "default",
+                "declaredTurn": 41,
+                "resolvedTurn": 42,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 118841306000
+              },
+              {
+                "kind": "default",
+                "declaredTurn": 46,
+                "resolvedTurn": 47,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 1424099472.6562495
+              }
+            ],
+            "recovery": {
+              "sinceTurn": 47,
+              "untilTurn": 95,
+              "ceiling": "BBB",
+              "premium": 0.03,
+              "defaultsInWindow": 2
+            }
+          }
+        },
+        "overdueBonds": [],
+        "decisions": [
+          {
+            "id": "6b2987293733370da48be293",
+            "state": "ratified",
+            "choice": "restructure",
+            "firedAtTurn": 46,
+            "resolvedReason": "Legislative ratification complete (phase 9b)",
+            "phases": [
+              {
+                "chamberKey": "terAssembly",
+                "endsOnTurn": 70,
+                "outcome": "passed",
+                "votesFor": 319,
+                "votesAgainst": 101
+              }
+            ]
+          },
+          {
+            "id": "6b2987123733370da48bd1b2",
+            "state": "ratified",
+            "choice": "restructure",
+            "firedAtTurn": 41,
+            "resolvedReason": "Legislative ratification complete (phase 9b)",
+            "phases": [
+              {
+                "chamberKey": "terAssembly",
+                "endsOnTurn": 65,
+                "outcome": "passed",
+                "votesFor": 293,
+                "votesAgainst": 127
+              }
+            ]
+          }
+        ],
+        "latestNews": [
+          {
+            "at": "2026-12-21T20:08:13.385Z",
+            "content": "Civil Unrest — TER: Bank runs reported as depositors line up overnight to withdraw savings."
+          },
+          {
+            "at": "2026-12-21T20:08:13.315Z",
+            "content": "Sovereign Default Cascade — TER: 92 bond series cascaded across 1 levels; 0 corporate insolvencies triggered."
+          },
+          {
+            "at": "2026-12-21T20:08:13.310Z",
+            "content": "Sovereign Restructuring in TER: 40% haircut applied to 92 sovereign bond series, with extended maturities. Recovery beginning. (turn 47)"
+          },
+          {
+            "at": "2026-12-21T20:08:11.804Z",
+            "content": "Sovereign Payment Arrears in Republic of Terena: due obligations remain unpaid (unpaid interest Ŧ1.4B). The liabilities stay on the sovereign ledger; the executive and Assembly must choose a lawful resolution. (turn 46)"
+          },
+          {
+            "at": "2026-12-21T20:07:51.059Z",
+            "content": "Civil Unrest — TER: Opposition leaders arrested in pre-dawn raid following street violence."
+          }
+        ]
+      }
+    },
+    {
+      "turn": 53,
+      "durationMs": 3322,
+      "success": true,
+      "message": "Turn 53 processed successfully. 2 characters received action points.",
+      "warnings": [],
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "after": {
+        "budget": {
+          "_id": "TER",
+          "creditRating": "B",
+          "crisisChoice": "restructure",
+          "debt": {
+            "principal": 1255940014200,
+            "interestRate": 0.05,
+            "ceiling": 2203200000000,
+            "ceilingLastRaisedYear": 2028
+          },
+          "economicFactors": {
+            "inflationRate": 1.89
+          },
+          "failedAuctionConsecutiveCount": 1,
+          "gdp": 3225284370316.2075,
+          "lastDefaultTurn": 47,
+          "revenue": {
+            "total": 1071779189426.3533
+          },
+          "sovereignCrisisState": "recovering",
+          "spending": {
+            "debtInterest": 52383322064.99998,
+            "total": 1166943322065
+          },
+          "treasuryBalance": -2251460328928,
+          "treasuryCashLocal": 5762570620.561261,
+          "sovereignPaymentDistress": {
+            "status": "restructuring",
+            "declaredTurn": 46,
+            "updatedTurn": 47,
+            "currencyCode": "TRN",
+            "items": [],
+            "unpaidPrincipalLocal": 0,
+            "unpaidInterestLocal": 0,
+            "totalUnpaidLocal": 0,
+            "partialRepaymentLocal": 0,
+            "resolvedTurn": 47,
+            "resolution": "restructure",
+            "history": [
+              {
+                "kind": "default",
+                "declaredTurn": 41,
+                "resolvedTurn": 42,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 118841306000
+              },
+              {
+                "kind": "default",
+                "declaredTurn": 46,
+                "resolvedTurn": 47,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 1424099472.6562495
+              }
+            ],
+            "recovery": {
+              "sinceTurn": 47,
+              "untilTurn": 95,
+              "ceiling": "BBB",
+              "premium": 0.03,
+              "defaultsInWindow": 2
+            }
+          }
+        },
+        "overdueBonds": [],
+        "decisions": [
+          {
+            "id": "6b2987293733370da48be293",
+            "state": "ratified",
+            "choice": "restructure",
+            "firedAtTurn": 46,
+            "resolvedReason": "Legislative ratification complete (phase 9b)",
+            "phases": [
+              {
+                "chamberKey": "terAssembly",
+                "endsOnTurn": 70,
+                "outcome": "passed",
+                "votesFor": 319,
+                "votesAgainst": 101
+              }
+            ]
+          },
+          {
+            "id": "6b2987123733370da48bd1b2",
+            "state": "ratified",
+            "choice": "restructure",
+            "firedAtTurn": 41,
+            "resolvedReason": "Legislative ratification complete (phase 9b)",
+            "phases": [
+              {
+                "chamberKey": "terAssembly",
+                "endsOnTurn": 65,
+                "outcome": "passed",
+                "votesFor": 293,
+                "votesAgainst": 127
+              }
+            ]
+          }
+        ],
+        "latestNews": [
+          {
+            "at": "2026-12-21T20:08:13.385Z",
+            "content": "Civil Unrest — TER: Bank runs reported as depositors line up overnight to withdraw savings."
+          },
+          {
+            "at": "2026-12-21T20:08:13.315Z",
+            "content": "Sovereign Default Cascade — TER: 92 bond series cascaded across 1 levels; 0 corporate insolvencies triggered."
+          },
+          {
+            "at": "2026-12-21T20:08:13.310Z",
+            "content": "Sovereign Restructuring in TER: 40% haircut applied to 92 sovereign bond series, with extended maturities. Recovery beginning. (turn 47)"
+          },
+          {
+            "at": "2026-12-21T20:08:11.804Z",
+            "content": "Sovereign Payment Arrears in Republic of Terena: due obligations remain unpaid (unpaid interest Ŧ1.4B). The liabilities stay on the sovereign ledger; the executive and Assembly must choose a lawful resolution. (turn 46)"
+          },
+          {
+            "at": "2026-12-21T20:07:51.059Z",
+            "content": "Civil Unrest — TER: Opposition leaders arrested in pre-dawn raid following street violence."
+          }
+        ]
+      }
+    },
+    {
+      "turn": 54,
+      "durationMs": 3647,
+      "success": true,
+      "message": "Turn 54 processed successfully. 2 characters received action points.",
+      "warnings": [],
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "after": {
+        "budget": {
+          "_id": "TER",
+          "creditRating": "B",
+          "crisisChoice": "restructure",
+          "debt": {
+            "principal": 1255940014200,
+            "interestRate": 0.05,
+            "ceiling": 2203200000000,
+            "ceilingLastRaisedYear": 2028
+          },
+          "economicFactors": {
+            "inflationRate": 1.43
+          },
+          "failedAuctionConsecutiveCount": 1,
+          "gdp": 3222698298362.964,
+          "lastDefaultTurn": 47,
+          "revenue": {
+            "total": 1071415895105.6372
+          },
+          "sovereignCrisisState": "recovering",
+          "spending": {
+            "debtInterest": 52383322064.99998,
+            "total": 1166943322065
+          },
+          "treasuryBalance": -2253443895920,
+          "treasuryCashLocal": 3445723545.016385,
+          "sovereignPaymentDistress": {
+            "status": "restructuring",
+            "declaredTurn": 46,
+            "updatedTurn": 47,
+            "currencyCode": "TRN",
+            "items": [],
+            "unpaidPrincipalLocal": 0,
+            "unpaidInterestLocal": 0,
+            "totalUnpaidLocal": 0,
+            "partialRepaymentLocal": 0,
+            "resolvedTurn": 47,
+            "resolution": "restructure",
+            "history": [
+              {
+                "kind": "default",
+                "declaredTurn": 41,
+                "resolvedTurn": 42,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 118841306000
+              },
+              {
+                "kind": "default",
+                "declaredTurn": 46,
+                "resolvedTurn": 47,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 1424099472.6562495
+              }
+            ],
+            "recovery": {
+              "sinceTurn": 47,
+              "untilTurn": 95,
+              "ceiling": "BBB",
+              "premium": 0.03,
+              "defaultsInWindow": 2
+            }
+          }
+        },
+        "overdueBonds": [],
+        "decisions": [
+          {
+            "id": "6b2987293733370da48be293",
+            "state": "ratified",
+            "choice": "restructure",
+            "firedAtTurn": 46,
+            "resolvedReason": "Legislative ratification complete (phase 9b)",
+            "phases": [
+              {
+                "chamberKey": "terAssembly",
+                "endsOnTurn": 70,
+                "outcome": "passed",
+                "votesFor": 319,
+                "votesAgainst": 101
+              }
+            ]
+          },
+          {
+            "id": "6b2987123733370da48bd1b2",
+            "state": "ratified",
+            "choice": "restructure",
+            "firedAtTurn": 41,
+            "resolvedReason": "Legislative ratification complete (phase 9b)",
+            "phases": [
+              {
+                "chamberKey": "terAssembly",
+                "endsOnTurn": 65,
+                "outcome": "passed",
+                "votesFor": 293,
+                "votesAgainst": 127
+              }
+            ]
+          }
+        ],
+        "latestNews": [
+          {
+            "at": "2026-12-21T20:08:13.385Z",
+            "content": "Civil Unrest — TER: Bank runs reported as depositors line up overnight to withdraw savings."
+          },
+          {
+            "at": "2026-12-21T20:08:13.315Z",
+            "content": "Sovereign Default Cascade — TER: 92 bond series cascaded across 1 levels; 0 corporate insolvencies triggered."
+          },
+          {
+            "at": "2026-12-21T20:08:13.310Z",
+            "content": "Sovereign Restructuring in TER: 40% haircut applied to 92 sovereign bond series, with extended maturities. Recovery beginning. (turn 47)"
+          },
+          {
+            "at": "2026-12-21T20:08:11.804Z",
+            "content": "Sovereign Payment Arrears in Republic of Terena: due obligations remain unpaid (unpaid interest Ŧ1.4B). The liabilities stay on the sovereign ledger; the executive and Assembly must choose a lawful resolution. (turn 46)"
+          },
+          {
+            "at": "2026-12-21T20:07:51.059Z",
+            "content": "Civil Unrest — TER: Opposition leaders arrested in pre-dawn raid following street violence."
+          }
+        ]
+      }
+    },
+    {
+      "turn": 55,
+      "durationMs": 3900,
+      "success": true,
+      "message": "Turn 55 processed successfully. 2 characters received action points.",
+      "warnings": [],
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "after": {
+        "budget": {
+          "_id": "TER",
+          "creditRating": "B",
+          "crisisChoice": "restructure",
+          "debt": {
+            "principal": 1255940014200,
+            "interestRate": 0.05,
+            "ceiling": 2203200000000,
+            "ceilingLastRaisedYear": 2028
+          },
+          "economicFactors": {
+            "inflationRate": 1.08
+          },
+          "failedAuctionConsecutiveCount": 1,
+          "gdp": 3220122152527.138,
+          "lastDefaultTurn": 47,
+          "revenue": {
+            "total": 1071001145908.0884
+          },
+          "sovereignCrisisState": "recovering",
+          "spending": {
+            "debtInterest": 52383322064.99998,
+            "total": 1166943322065
+          },
+          "treasuryBalance": -2255435078359,
+          "treasuryCashLocal": 1121257981.3199205,
+          "sovereignPaymentDistress": {
+            "status": "restructuring",
+            "declaredTurn": 46,
+            "updatedTurn": 47,
+            "currencyCode": "TRN",
+            "items": [],
+            "unpaidPrincipalLocal": 0,
+            "unpaidInterestLocal": 0,
+            "totalUnpaidLocal": 0,
+            "partialRepaymentLocal": 0,
+            "resolvedTurn": 47,
+            "resolution": "restructure",
+            "history": [
+              {
+                "kind": "default",
+                "declaredTurn": 41,
+                "resolvedTurn": 42,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 118841306000
+              },
+              {
+                "kind": "default",
+                "declaredTurn": 46,
+                "resolvedTurn": 47,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 1424099472.6562495
+              }
+            ],
+            "recovery": {
+              "sinceTurn": 47,
+              "untilTurn": 95,
+              "ceiling": "BBB",
+              "premium": 0.03,
+              "defaultsInWindow": 2
+            }
+          }
+        },
+        "overdueBonds": [],
+        "decisions": [
+          {
+            "id": "6b2987293733370da48be293",
+            "state": "ratified",
+            "choice": "restructure",
+            "firedAtTurn": 46,
+            "resolvedReason": "Legislative ratification complete (phase 9b)",
+            "phases": [
+              {
+                "chamberKey": "terAssembly",
+                "endsOnTurn": 70,
+                "outcome": "passed",
+                "votesFor": 319,
+                "votesAgainst": 101
+              }
+            ]
+          },
+          {
+            "id": "6b2987123733370da48bd1b2",
+            "state": "ratified",
+            "choice": "restructure",
+            "firedAtTurn": 41,
+            "resolvedReason": "Legislative ratification complete (phase 9b)",
+            "phases": [
+              {
+                "chamberKey": "terAssembly",
+                "endsOnTurn": 65,
+                "outcome": "passed",
+                "votesFor": 293,
+                "votesAgainst": 127
+              }
+            ]
+          }
+        ],
+        "latestNews": [
+          {
+            "at": "2026-12-21T20:08:13.385Z",
+            "content": "Civil Unrest — TER: Bank runs reported as depositors line up overnight to withdraw savings."
+          },
+          {
+            "at": "2026-12-21T20:08:13.315Z",
+            "content": "Sovereign Default Cascade — TER: 92 bond series cascaded across 1 levels; 0 corporate insolvencies triggered."
+          },
+          {
+            "at": "2026-12-21T20:08:13.310Z",
+            "content": "Sovereign Restructuring in TER: 40% haircut applied to 92 sovereign bond series, with extended maturities. Recovery beginning. (turn 47)"
+          },
+          {
+            "at": "2026-12-21T20:08:11.804Z",
+            "content": "Sovereign Payment Arrears in Republic of Terena: due obligations remain unpaid (unpaid interest Ŧ1.4B). The liabilities stay on the sovereign ledger; the executive and Assembly must choose a lawful resolution. (turn 46)"
+          },
+          {
+            "at": "2026-12-21T20:07:51.059Z",
+            "content": "Civil Unrest — TER: Opposition leaders arrested in pre-dawn raid following street violence."
+          }
+        ]
+      }
+    }
+  ],
+  "before": {
+    "budget": {
+      "_id": "TER",
+      "creditRating": "AA",
+      "crisisChoice": null,
+      "debt": {
+        "principal": 2080790207000,
+        "interestRate": 0.025,
+        "ceiling": 2203200000000,
+        "ceilingLastRaisedYear": 2028
+      },
+      "economicFactors": {
+        "inflationRate": 2.6
+      },
+      "failedAuctionConsecutiveCount": 1,
+      "gdp": 3245955239069.693,
+      "lastDefaultTurn": null,
+      "revenue": {
+        "total": 1074105318657.0728
+      },
+      "sovereignCrisisState": "warning",
+      "spending": {
+        "debtInterest": 86665958865,
+        "total": 1201225958865
+      },
+      "treasuryBalance": -2236983754880,
+      "treasuryCashLocal": 35.24702453613281
+    },
+    "overdueBonds": [
+      {
+        "dueTurn": 24,
+        "claimId": "sovereign-maturity:0dbb65bece631155bc6dda7f:24",
+        "escrowLocal": 4559026000,
+        "amountLocal": 33750000000
+      },
+      {
+        "dueTurn": 24,
+        "claimId": "sovereign-maturity:7656cf5ad04dbb742db8beed:24",
+        "escrowLocal": 455899000,
+        "amountLocal": 23625000000
+      },
+      {
+        "dueTurn": 24,
+        "claimId": "sovereign-maturity:cb511ba607f6c9222293fa4a:24",
+        "escrowLocal": 45589000,
+        "amountLocal": 10800000000
+      },
+      {
+        "dueTurn": 36,
+        "claimId": "sovereign-maturity:f4a9fd40fe9606b85dd5bf73:36",
+        "escrowLocal": 4532000,
+        "amountLocal": 33750000000
+      },
+      {
+        "dueTurn": 36,
+        "claimId": "sovereign-maturity:a01fd480c39b9a05f8adb9bb:36",
+        "escrowLocal": 453000,
+        "amountLocal": 23625000000
+      },
+      {
+        "dueTurn": 36,
+        "claimId": "sovereign-maturity:b735c2004341736201dca0ab:36",
+        "escrowLocal": 45000,
+        "amountLocal": 10800000000
+      }
+    ],
+    "decisions": [],
+    "latestNews": [
+      {
+        "at": "2026-12-21T14:33:06.501Z",
+        "content": "Bond Auction Failed in TER: demand collapsed to 1.25 (1/3 consecutive failed auctions). One more failure may force a sovereign-debt crisis."
+      }
+    ]
+  },
+  "startingTurn": 40,
+  "latest": {
+    "budget": {
+      "_id": "TER",
+      "creditRating": "B",
+      "crisisChoice": "restructure",
+      "debt": {
+        "principal": 1255940014200,
+        "interestRate": 0.05,
+        "ceiling": 2203200000000,
+        "ceilingLastRaisedYear": 2028
+      },
+      "economicFactors": {
+        "inflationRate": 1.08
+      },
+      "failedAuctionConsecutiveCount": 1,
+      "gdp": 3220122152527.138,
+      "lastDefaultTurn": 47,
+      "revenue": {
+        "total": 1071001145908.0884
+      },
+      "sovereignCrisisState": "recovering",
+      "spending": {
+        "debtInterest": 52383322064.99998,
+        "total": 1166943322065
+      },
+      "treasuryBalance": -2255435078359,
+      "treasuryCashLocal": 1121257981.3199205,
+      "sovereignPaymentDistress": {
+        "status": "restructuring",
+        "declaredTurn": 46,
+        "updatedTurn": 47,
+        "currencyCode": "TRN",
+        "items": [],
+        "unpaidPrincipalLocal": 0,
+        "unpaidInterestLocal": 0,
+        "totalUnpaidLocal": 0,
+        "partialRepaymentLocal": 0,
+        "resolvedTurn": 47,
+        "resolution": "restructure",
+        "history": [
+          {
+            "kind": "default",
+            "declaredTurn": 41,
+            "resolvedTurn": 42,
+            "outcome": "restructured",
+            "peakUnpaidLocal": 118841306000
+          },
+          {
+            "kind": "default",
+            "declaredTurn": 46,
+            "resolvedTurn": 47,
+            "outcome": "restructured",
+            "peakUnpaidLocal": 1424099472.6562495
+          }
+        ],
+        "recovery": {
+          "sinceTurn": 47,
+          "untilTurn": 95,
+          "ceiling": "BBB",
+          "premium": 0.03,
+          "defaultsInWindow": 2
+        }
+      }
+    },
+    "overdueBonds": [],
+    "decisions": [
+      {
+        "id": "6b2987293733370da48be293",
+        "state": "ratified",
+        "choice": "restructure",
+        "firedAtTurn": 46,
+        "resolvedReason": "Legislative ratification complete (phase 9b)",
+        "phases": [
+          {
+            "chamberKey": "terAssembly",
+            "endsOnTurn": 70,
+            "outcome": "passed",
+            "votesFor": 319,
+            "votesAgainst": 101
+          }
+        ]
+      },
+      {
+        "id": "6b2987123733370da48bd1b2",
+        "state": "ratified",
+        "choice": "restructure",
+        "firedAtTurn": 41,
+        "resolvedReason": "Legislative ratification complete (phase 9b)",
+        "phases": [
+          {
+            "chamberKey": "terAssembly",
+            "endsOnTurn": 65,
+            "outcome": "passed",
+            "votesFor": 293,
+            "votesAgainst": 127
+          }
+        ]
+      }
+    ],
+    "latestNews": [
+      {
+        "at": "2026-12-21T20:08:13.385Z",
+        "content": "Civil Unrest — TER: Bank runs reported as depositors line up overnight to withdraw savings."
+      },
+      {
+        "at": "2026-12-21T20:08:13.315Z",
+        "content": "Sovereign Default Cascade — TER: 92 bond series cascaded across 1 levels; 0 corporate insolvencies triggered."
+      },
+      {
+        "at": "2026-12-21T20:08:13.310Z",
+        "content": "Sovereign Restructuring in TER: 40% haircut applied to 92 sovereign bond series, with extended maturities. Recovery beginning. (turn 47)"
+      },
+      {
+        "at": "2026-12-21T20:08:11.804Z",
+        "content": "Sovereign Payment Arrears in Republic of Terena: due obligations remain unpaid (unpaid interest Ŧ1.4B). The liabilities stay on the sovereign ledger; the executive and Assembly must choose a lawful resolution. (turn 46)"
+      },
+      {
+        "at": "2026-12-21T20:07:51.059Z",
+        "content": "Civil Unrest — TER: Opposition leaders arrested in pre-dawn raid following street violence."
+      }
+    ]
+  },
+  "finishedTurn": 55
+}

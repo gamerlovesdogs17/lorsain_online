@@ -18,6 +18,7 @@ import {
   sovereignDebtTerms,
 } from "@/lib/bonds/sovereignPrincipal";
 import { markCountryBondsRepudiated } from "../bondMutations/repudiate";
+import { resolvePaymentDistressRecord } from "../rules/paymentDistress";
 import { applyCrossCountryTrustHit } from "../sideEffects/trustHit";
 import { applyExchangeRateDepreciation } from "../sideEffects/fxDepreciation";
 import { emitRepudiatedNews } from "../crisisNews";
@@ -130,13 +131,21 @@ async function applyRepudiateResolutionInTransaction(
     )
     .toArray();
   const writtenDownPrincipal = Math.round(sumOutstandingSovereignPrincipal(postDefaultBonds));
-  const terms = sovereignDebtTerms(writtenDownPrincipal, {
-    gdp: budget.gdp ?? 0,
-    gdpSmoothed: budget.gdpSmoothed,
-    investorConfidence: budget.investorConfidence,
-    imfBailoutActive: budget.imfSovereignBailoutActive,
-    sovereignRiskAnchor: budget.sovereignRiskAnchor,
-  });
+  const resolvedDistress = budget.sovereignPaymentDistress
+    ? resolvePaymentDistressRecord(budget.sovereignPaymentDistress, "repudiate", currentTurn)
+    : null;
+  const terms = sovereignDebtTerms(
+    writtenDownPrincipal,
+    {
+      gdp: budget.gdp ?? 0,
+      gdpSmoothed: budget.gdpSmoothed,
+      investorConfidence: budget.investorConfidence,
+      imfBailoutActive: budget.imfSovereignBailoutActive,
+      sovereignRiskAnchor: budget.sovereignRiskAnchor,
+      sovereignPaymentDistress: resolvedDistress,
+    },
+    currentTurn
+  );
 
   const update: Partial<FederalBudget> = {
     crisisChoice: "repudiate",
@@ -151,17 +160,7 @@ async function applyRepudiateResolutionInTransaction(
     creditRating: REPUDIATE_CREDIT_RATING,
     crisisAutoActionAt: null,
     crisisLegislativeDeadlineAt: null,
-    ...(budget.sovereignPaymentDistress
-      ? {
-          sovereignPaymentDistress: {
-            ...budget.sovereignPaymentDistress,
-            status: "repudiated" as const,
-            updatedTurn: currentTurn,
-            resolvedTurn: currentTurn,
-            resolution: "repudiate" as const,
-          },
-        }
-      : {}),
+    ...(resolvedDistress ? { sovereignPaymentDistress: resolvedDistress } : {}),
     debt: {
       ...budget.debt,
       principal: writtenDownPrincipal,
