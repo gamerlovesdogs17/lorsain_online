@@ -58,6 +58,8 @@ function runCycle(
     nativeTaxLocal?: number;
     nativePrimarySpentLocal?: number;
     nativeInstitutionalCustodyLocal?: number;
+    nativeSovereignCouponReceiptsLocal?: number;
+    nativeSovereignPrincipalReceiptsLocal?: number;
   } = {}
 ) {
   const tax = options.nativeTaxLocal ?? 0;
@@ -73,6 +75,8 @@ function runCycle(
     observedExternalBroadMoneyLocal: observed,
     nativeInstitutionalCustodyLocal:
       options.nativeInstitutionalCustodyLocal ?? state.book.bank.sovereignHoldingsLocal,
+    nativeSovereignCouponReceiptsLocal: options.nativeSovereignCouponReceiptsLocal ?? 0,
+    nativeSovereignPrincipalReceiptsLocal: options.nativeSovereignPrincipalReceiptsLocal ?? 0,
   });
 }
 
@@ -249,7 +253,9 @@ describe("Terena background recurring cycle", () => {
       expect(sector.depositsLocal).toBeGreaterThanOrEqual(0);
       expect(sector.loansLocal).toBeGreaterThanOrEqual(0);
       expect(sector.revenueLastTurnLocal).toBeCloseTo(
-        sector.consumptionSalesLastTurnLocal + sector.procurementSalesLastTurnLocal,
+        sector.consumptionSalesLastTurnLocal +
+          sector.procurementSalesLastTurnLocal +
+          sector.investmentSalesLastTurnLocal,
         6
       );
       expect(sector.operatingExpensesLastTurnLocal).toBeCloseTo(
@@ -307,6 +313,57 @@ describe("Terena background recurring cycle", () => {
     balanceCheck(result.book);
   });
 
+  it("books coupon income, principal receipts and purchases without counting maturity as a loss", () => {
+    const opening = openingBook();
+    const coupon = 1_304_000_000;
+    const base = runCycle(opening, 1);
+    const withCoupon = runCycle(opening, 1, { nativeSovereignCouponReceiptsLocal: coupon });
+    expect(withCoupon.summary.sovereignCouponIncomeLocal).toBeCloseTo(coupon, 3);
+    expect(withCoupon.summary.sovereignWriteDownLocal).toBe(0);
+    expect(withCoupon.book.bank.income.sovereignCouponIncomeLastTurnLocal).toBeCloseTo(coupon, 3);
+    expect(withCoupon.book.bank.equityLocal - base.book.bank.equityLocal).toBeCloseTo(coupon, 3);
+    expect(withCoupon.book.bank.reservesLocal - base.book.bank.reservesLocal).toBeCloseTo(
+      coupon,
+      3
+    );
+    expect(withCoupon.book.bank.sovereignHoldingsLocal).toBe(
+      opening.book.bank.sovereignHoldingsLocal
+    );
+    balanceCheck(withCoupon.book);
+
+    const principal = 200_000_000_000;
+    const afterMaturity = opening.book.bank.sovereignHoldingsLocal - principal;
+    const withPrincipal = runCycle(opening, 1, {
+      nativeInstitutionalCustodyLocal: afterMaturity,
+      nativeSovereignPrincipalReceiptsLocal: principal,
+    });
+    expect(withPrincipal.summary.sovereignPrincipalReceiptsLocal).toBeCloseTo(principal, 3);
+    expect(withPrincipal.summary.sovereignWriteDownLocal).toBe(0);
+    expect(withPrincipal.book.bank.sovereignHoldingsLocal).toBe(afterMaturity);
+    expect(withPrincipal.book.bank.equityLocal).toBeCloseTo(base.book.bank.equityLocal, 3);
+    expect(withPrincipal.book.bank.reservesLocal).toBeCloseTo(
+      base.book.bank.reservesLocal + principal,
+      3
+    );
+    balanceCheck(withPrincipal.book);
+
+    const purchase = 9_000_000_000;
+    const withPurchase = runCycle(opening, 1, {
+      nativeInstitutionalCustodyLocal: opening.book.bank.sovereignHoldingsLocal + purchase,
+    });
+    expect(withPurchase.summary.sovereignPurchasesLocal).toBeCloseTo(purchase, 3);
+    expect(withPurchase.summary.sovereignWriteDownLocal).toBe(0);
+    expect(withPurchase.book.bank.sovereignHoldingsLocal).toBe(
+      opening.book.bank.sovereignHoldingsLocal + purchase
+    );
+    expect(withPurchase.book.bank.reservesLocal).toBeCloseTo(
+      base.book.bank.reservesLocal - purchase,
+      3
+    );
+    expect(withPurchase.book.bank.equityLocal).toBeCloseTo(base.book.bank.equityLocal, 3);
+    balanceCheck(withPurchase.book);
+  });
+
   it("carries missed payments into arrears and cures them only after collection", () => {
     const opening = openingBook();
     const book = structuredClone(opening.book);
@@ -348,6 +405,7 @@ describe("Terena background recurring cycle", () => {
       arrears +
       scheduled +
       target2.annualLabourIncomeLocal / TERENA_BACKGROUND_RULES.turnsPerYear +
+      target2.wageArrearsLocal +
       3_000_000_000;
     target2.depositsLocal += topUp;
     target2.regions = target2.regions.map((row, index) =>

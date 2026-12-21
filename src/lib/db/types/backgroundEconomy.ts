@@ -21,6 +21,7 @@ export interface TerenaBackgroundSectorDoc {
   riskTier: TerenaBackgroundRiskTier;
   riskWeight: number;
   annualValueAddedLocal: number;
+  annualCapacityLocal: number;
   openingEmployees: number;
   employees: number;
   openingAnnualLabourIncomeLocal: number;
@@ -36,9 +37,11 @@ export interface TerenaBackgroundSectorDoc {
   arrearsTurns: number;
   realizedLossesLocal: number;
   unpaidPayrollLocal: number;
+  wageArrearsLocal: number;
   unpaidTaxLocal: number;
   consumptionSalesLastTurnLocal: number;
   procurementSalesLastTurnLocal: number;
+  investmentSalesLastTurnLocal: number;
   revenueLastTurnLocal: number;
   payrollLastTurnLocal: number;
   taxesLastTurnLocal: number;
@@ -121,6 +124,9 @@ export interface TerenaBackgroundBankState {
     provisionsLastTurnLocal: number;
     realizedLossesLastTurnLocal: number;
     sovereignWriteDownLastTurnLocal: number;
+    sovereignCouponIncomeLastTurnLocal: number;
+    sovereignPurchasesLastTurnLocal: number;
+    sovereignPrincipalReceiptsLastTurnLocal: number;
     netIncomeLastTurnLocal: number;
     cumulativeNetIncomeLocal: number;
     centralBankBorrowingLastTurnLocal: number;
@@ -153,6 +159,12 @@ export interface TerenaBackgroundCycleSummary {
   provisionsLocal: number;
   writeOffsLocal: number;
   sovereignWriteDownLocal: number;
+  sovereignCouponIncomeLocal: number;
+  sovereignPrincipalReceiptsLocal: number;
+  sovereignPurchasesLocal: number;
+  wageArrearsLocal: number;
+  investmentFundedLocal: number;
+  investmentSalesLocal: number;
   businessOriginationLocal: number;
   householdOriginationLocal: number;
   defaultedSectors: string[];
@@ -204,6 +216,7 @@ export interface TerenaBackgroundBookDoc {
   lastProcessedTurn: number;
   lastObservedExternalBroadMoneyLocal: number;
   sovereignCustodyBondIds?: string[];
+  sovereignSettlementTurn?: number;
   opening: TerenaBackgroundReconciliation;
   bank: TerenaBackgroundBankState;
   households: TerenaBackgroundHouseholdsState;

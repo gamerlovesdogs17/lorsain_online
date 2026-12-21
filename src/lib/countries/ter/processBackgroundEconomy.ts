@@ -1,4 +1,4 @@
-import { ObjectId, type Db, type Document } from "mongodb";
+import type { Db, Document } from "mongodb";
 import type { GameState } from "@/lib/db/types/gameState";
 import { withSessionDb } from "@/lib/db/sessionDb";
 import { settleTransition } from "@/lib/banking/settlementJournal";
@@ -11,6 +11,7 @@ import {
   backgroundBusinessSectorsCollection,
   backgroundEconomyBooksCollection,
 } from "@/lib/db/repositories/backgroundEconomy";
+import { keptFaceFraction } from "@/lib/sovereignDefault/rules/restructureTerms";
 import { applyTerenaBackgroundCycle } from "./rules/backgroundEconomy";
 
 export interface TerenaBackgroundCycleOutcome {
@@ -40,6 +41,8 @@ export async function processTerenaBackgroundEconomy(
       countryId: "TER",
     });
     if (!book) return null;
+    if (book.version !== 1 || !book.opening)
+      throw new Error("Background economy book version is not supported");
     if (book.lastProcessedTurn >= turn)
       throw new Error("Background economy turn was already processed");
     const epoch = clock.worldEpochId;
@@ -93,21 +96,59 @@ export async function processTerenaBackgroundEconomy(
       typeof bankDoc?.primeRate === "number" && Number.isFinite(bankDoc.primeRate)
         ? bankDoc.primeRate
         : 4.5;
-    const custodyIds = book.sovereignCustodyBondIds ?? [];
-    const custodyBonds = await bondsCollection(tx)
+    const sovereignBonds = await bondsCollection(tx)
       .find(
-        custodyIds.length
-          ? { _id: { $in: custodyIds.map((id) => new ObjectId(id)) } }
-          : { countryId: "TER", issuerType: "sovereign", issuedAtTurn: { $lte: 1 } },
-        { projection: { matured: 1, publicFloat: 1, faceValue: 1 } }
+        { countryId: "TER", issuerType: "sovereign", publicFloat: { $gt: 0 } },
+        {
+          projection: {
+            matured: 1,
+            defaulted: 1,
+            publicFloat: 1,
+            faceValue: 1,
+            restructureHaircutPercent: 1,
+          },
+        }
       )
       .toArray();
-    if (custodyIds.length && custodyBonds.length !== custodyIds.length)
-      throw new Error("Background sovereign custody bonds are missing");
     let nativeInstitutionalCustodyLocal = 0;
-    for (const bond of custodyBonds) {
-      if (bond.matured === true) continue;
-      nativeInstitutionalCustodyLocal += (bond.publicFloat ?? 0) * bond.faceValue;
+    for (const bond of sovereignBonds) {
+      if (bond.matured === true || bond.defaulted === true) continue;
+      nativeInstitutionalCustodyLocal +=
+        (bond.publicFloat ?? 0) * bond.faceValue * keptFaceFraction(bond.restructureHaircutPercent);
+    }
+    const settlementCursor = book.sovereignSettlementTurn ?? Math.max(0, book.lastProcessedTurn);
+    const sovereignReceipts = await journal
+      .find(
+        {
+          turn: { $gt: settlementCursor, $lt: turn },
+          status: "applied",
+          kind: {
+            $in: [
+              "sovereign_coupon_funded_payout",
+              "sovereign_coupon_funded_batch_payout",
+              "sovereign_maturity_payout",
+            ],
+          },
+        },
+        { projection: { kind: 1, legs: 1 } }
+      )
+      .toArray();
+    let nativeSovereignCouponReceiptsLocal = 0;
+    let nativeSovereignPrincipalReceiptsLocal = 0;
+    for (const receipt of sovereignReceipts) {
+      const legs: Array<Record<string, unknown>> = Array.isArray(receipt.legs) ? receipt.legs : [];
+      for (const leg of legs) {
+        if (leg.kind !== "credit") continue;
+        if (leg.collection !== "bondMarketPools" || leg.path !== "cashLocal") continue;
+        const filter = leg.filter as Record<string, unknown> | undefined;
+        if (String(filter?._id ?? "TRN") !== "TRN") continue;
+        const amount = leg.amount;
+        if (typeof amount !== "number" || !Number.isFinite(amount) || amount < 0)
+          throw new Error("Sovereign settlement receipt carries an invalid pool amount");
+        if (receipt.kind === "sovereign_maturity_payout")
+          nativeSovereignPrincipalReceiptsLocal += amount;
+        else nativeSovereignCouponReceiptsLocal += amount;
+      }
     }
     const result = applyTerenaBackgroundCycle({
       turn,
@@ -118,6 +159,8 @@ export async function processTerenaBackgroundEconomy(
       nativePrimarySpentLocal,
       observedExternalBroadMoneyLocal,
       nativeInstitutionalCustodyLocal,
+      nativeSovereignCouponReceiptsLocal,
+      nativeSovereignPrincipalReceiptsLocal,
     });
     const now = new Date();
     const projections: TransitionProjection[] = [
@@ -137,6 +180,7 @@ export async function processTerenaBackgroundEconomy(
           households: result.book.households,
           cycleSequence: result.book.cycleSequence,
           lastProcessedTurn: result.book.lastProcessedTurn,
+          sovereignSettlementTurn: result.book.sovereignSettlementTurn,
           lastObservedExternalBroadMoneyLocal: result.book.lastObservedExternalBroadMoneyLocal,
           lastCycle: result.book.lastCycle,
           recentCycles: result.book.recentCycles,
@@ -155,6 +199,8 @@ export async function processTerenaBackgroundEconomy(
         update: {
           $set: {
             employees: sector.employees,
+            annualValueAddedLocal: sector.annualValueAddedLocal,
+            annualCapacityLocal: sector.annualCapacityLocal,
             annualLabourIncomeLocal: sector.annualLabourIncomeLocal,
             depositsLocal: sector.depositsLocal,
             loansLocal: sector.loansLocal,
@@ -165,9 +211,11 @@ export async function processTerenaBackgroundEconomy(
             arrearsTurns: sector.arrearsTurns,
             realizedLossesLocal: sector.realizedLossesLocal,
             unpaidPayrollLocal: sector.unpaidPayrollLocal,
+            wageArrearsLocal: sector.wageArrearsLocal,
             unpaidTaxLocal: sector.unpaidTaxLocal,
             consumptionSalesLastTurnLocal: sector.consumptionSalesLastTurnLocal,
             procurementSalesLastTurnLocal: sector.procurementSalesLastTurnLocal,
+            investmentSalesLastTurnLocal: sector.investmentSalesLastTurnLocal,
             revenueLastTurnLocal: sector.revenueLastTurnLocal,
             payrollLastTurnLocal: sector.payrollLastTurnLocal,
             taxesLastTurnLocal: sector.taxesLastTurnLocal,

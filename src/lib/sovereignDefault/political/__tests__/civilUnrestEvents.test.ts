@@ -95,18 +95,22 @@ describe("emitCivilUnrestEvents", () => {
     );
   });
 
-  it("each emitted news article tags the country and 'sovereign' category", async () => {
+  it("each emitted news article tags the country, names the decision and avoids unproven incidents", async () => {
     const { db } = makeDb();
-    await emitCivilUnrestEvents(db, "JP", "repudiate");
+    for (const path of ["repudiate", "monetize", "restructure", "bailout"] as const) {
+      await emitCivilUnrestEvents(db, "JP", path);
+    }
     const calls = vi.mocked(createSystemNewsPost).mock.calls;
+    expect(calls.length).toBe(7);
     for (const [content, category] of calls) {
       expect(content).toContain("JP");
-      expect(content.toLowerCase()).toContain("civil unrest");
+      expect(content).toContain("Sovereign debt decision");
+      expect(content).not.toMatch(/arrest|bank run|strike|riot|curfew|protest/i);
       expect(category).toBe("sovereign");
     }
   });
 
-  it("deterministic with injected rng — picks the same templates", async () => {
+  it("deterministic with injected rng picks the same lines", async () => {
     const { db: db1 } = makeDb();
     const { db: db2 } = makeDb();
     let i1 = 0;

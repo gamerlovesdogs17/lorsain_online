@@ -46,10 +46,43 @@ export async function seedTerenaBackgroundEconomy(
       const books = backgroundEconomyBooksCollection(tx);
       const sectorBooks = backgroundBusinessSectorsCollection(tx);
       const existingBook = await books.findOne({ _id: "TER" });
-      const existingSectors = await sectorBooks.countDocuments({ countryId: "TER" });
+      const existingSectorRows = existingBook
+        ? await sectorBooks.find({ countryId: "TER" }).toArray()
+        : [];
+      const existingSectors = existingSectorRows.length;
       if (existingBook) {
-        if (existingSectors !== 15 || !existingBook.opening) {
-          throw new Error("Partial background economy opening requires inspection before recovery");
+        if (!existingBook.bank) {
+          throw new Error("Preserved background economy opening failed version reconciliation");
+        }
+        const sectorDeposits = existingSectorRows.reduce(
+          (sum, row) => sum + (row.depositsLocal ?? 0),
+          0
+        );
+        const sectorLoans = existingSectorRows.reduce((sum, row) => sum + (row.loansLocal ?? 0), 0);
+        const bankAssets =
+          existingBook.bank.reservesLocal +
+          existingBook.bank.householdLoansLocal +
+          existingBook.bank.businessLoansLocal -
+          existingBook.bank.loanLossAllowanceLocal +
+          existingBook.bank.sovereignHoldingsLocal;
+        const bankClaims =
+          existingBook.bank.householdDepositsLocal +
+          existingBook.bank.businessDepositsLocal +
+          existingBook.bank.centralBankBorrowingLocal +
+          existingBook.bank.equityLocal;
+        const valid =
+          existingBook.version === 1 &&
+          existingBook.classification === "provisional calibration assumption" &&
+          !!existingBook.opening &&
+          existingSectors === 15 &&
+          existingSectorRows.every(
+            (row) => row.countryId === "TER" && row.currency === "TRN" && row.regions.length === 21
+          ) &&
+          Math.abs(sectorDeposits - existingBook.bank.businessDepositsLocal) <= 0.05 &&
+          Math.abs(sectorLoans - existingBook.bank.businessLoansLocal) <= 0.05 &&
+          Math.abs(bankAssets - bankClaims) <= Math.max(0.05, Math.abs(bankAssets) * 1e-12);
+        if (!valid) {
+          throw new Error("Preserved background economy opening failed version reconciliation");
         }
         return {
           inserted: false,
