@@ -48,6 +48,7 @@ import {
   isoDate,
 } from "./assemblyElectionShared";
 import { hasSuspendedTerenaDuties } from "../actingDuties";
+import { mergeRankedBallots, type RankedBallot } from "@/lib/elections/rules/prStv";
 
 const DISTRICTS = geography.constituencies as readonly {
   id: string;
@@ -151,6 +152,106 @@ function countDigest(input: {
       })
     )
     .digest("hex");
+}
+
+/**
+ * Cast native district ballots for a completed uncertified race from actual
+ * resident Terenan political identities (player characters and NPPs whose
+ * home province overlaps the district). Every voter ranks same-party
+ * candidates first, then the remaining field by support. Ballots are merged
+ * into the tally and counted by the existing authored PR-STV rule; this
+ * function never selects or seats a winner itself.
+ */
+async function castTerenaAssemblyBallots(
+  tx: Db,
+  input: { now: Date; elections: AssemblyElectionRecord[] }
+): Promise<number> {
+  const pending = input.elections.filter(
+    (row) =>
+      row.status === "completed" &&
+      row.terenaAssemblyMandate &&
+      !row.terenaAssemblyMandate.certification
+  );
+  if (pending.length === 0) return 0;
+  const ids = pending.map((row) => row._id);
+  const [existingTallies, candidates, characters, npps] = await Promise.all([
+    electionVoteTalliesCollection(tx)
+      .find({ electionId: { $in: ids } }, { projection: { electionId: 1 } })
+      .toArray(),
+    electionCandidatesCollection(tx)
+      .find({ electionId: { $in: ids }, status: "active" })
+      .toArray(),
+    charactersCollection(tx)
+      .find({ countryId: "TER" }, { projection: { party: 1, homeState: 1 } })
+      .toArray(),
+    nppsCollection(tx)
+      .find({ countryId: "TER", retiredAt: null }, { projection: { party: 1, homeState: 1 } })
+      .toArray(),
+  ]);
+  const hasTally = new Set(existingTallies.map((row) => row.electionId.toHexString()));
+  const voters = [
+    ...characters.map((row) => ({ party: row.party ?? "independent", homeState: row.homeState })),
+    ...npps.map((row) => ({ party: row.party ?? "independent", homeState: row.homeState })),
+  ].filter((row): row is { party: string; homeState: string } => typeof row.homeState === "string");
+  let cast = 0;
+  for (const election of pending) {
+    if (hasTally.has(election._id.toHexString())) continue;
+    const district = DISTRICTS.find((row) => row.id === election.state);
+    if (!district) continue;
+    const field = candidates.filter((row) => row.electionId.equals(election._id));
+    if (field.length === 0) continue;
+    const provinces = new Set(district.province_population_shares.map((row) => row.province_id));
+    const districtVoters = voters.filter((row) => provinces.has(row.homeState));
+    if (districtVoters.length === 0) continue;
+    const supportOf = (row: ElectionCandidate) =>
+      typeof row.support === "number" && Number.isFinite(row.support) ? row.support : 0;
+    const ordered = [...field].sort(
+      (a, b) =>
+        supportOf(b) - supportOf(a) || a._id.toHexString().localeCompare(b._id.toHexString())
+    );
+    const ballots: RankedBallot[] = districtVoters.map((voter) => {
+      const sameParty =
+        voter.party !== "independent" ? ordered.filter((row) => row.party === voter.party) : [];
+      const rest = ordered.filter((row) => !sameParty.includes(row));
+      return {
+        preferences: [...sameParty, ...rest].map((row) => row._id.toHexString()),
+        weight: 1,
+      };
+    });
+    const merged = mergeRankedBallots([], ballots);
+    if (merged.length === 0) continue;
+    const totalVotes: Record<string, number> = Object.fromEntries(
+      field.map((row) => [row._id.toHexString(), 0])
+    );
+    for (const ballot of merged) {
+      const first = ballot.preferences[0];
+      if (first && first in totalVotes) totalVotes[first] += ballot.weight;
+    }
+    if (Object.values(totalVotes).every((votes) => votes === 0)) continue;
+    const tally: ElectionVoteTally = {
+      _id: new ObjectId(),
+      electionId: election._id,
+      state: district.id,
+      countingMethod: "pr_stv",
+      rankedBallots: merged,
+      totalVotes,
+      candidateNames: Object.fromEntries(
+        field.map((row) => [row._id.toHexString(), row.characterName])
+      ),
+      candidateParties: Object.fromEntries(field.map((row) => [row._id.toHexString(), row.party])),
+      turnSnapshots: [],
+      finalized: false,
+      createdAt: input.now,
+      updatedAt: input.now,
+    };
+    const written = await electionVoteTalliesCollection(tx).updateOne(
+      { electionId: election._id },
+      { $setOnInsert: tally },
+      { upsert: true }
+    );
+    if (written.upsertedCount === 1) cast += 1;
+  }
+  return cast;
 }
 
 export async function processTerenaAssemblyLifecycle(
@@ -278,6 +379,9 @@ export async function processTerenaAssemblyLifecycle(
       currentTurn,
       elections,
     });
+
+    // Cast district ballots into completed uncertified races before the count.
+    await castTerenaAssemblyBallots(tx, { now, elections });
 
     // Load native tallies and candidates for completed uncertified races once.
     const uncertified = elections.filter(

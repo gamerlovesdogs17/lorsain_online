@@ -683,7 +683,8 @@ async function processCompletedNationalElectionsInTransaction(
       // an uncontested or unvoted race is not a repudiation.
       const party = partyMap.get(`${election.countryId ?? "US"}:${partyId}`);
       const holderId = party ? (party[POSITION_FIELD[position]] ?? null) : null;
-      const holderNppId = party && position === "chair" ? (party.chairNppId ?? null) : null;
+      const holderNppId =
+        party && position === "chair" && !party.chairId ? (party.chairNppId ?? null) : null;
       const incumbentStood =
         (holderId != null && candidates.some((c) => c.characterId.equals(holderId))) ||
         (holderNppId != null && candidates.some((c) => c.characterId.equals(holderNppId)));

@@ -8,6 +8,7 @@ export interface TerenaProvincialDelegate {
   partyId: string;
   identity: string | null;
   nppId: string | null;
+  characterId?: string | null;
   weight: number;
 }
 
@@ -15,7 +16,8 @@ export interface TerenaProvincialPresidingOfficer {
   organizationId: string;
   partyId: string;
   identity: string;
-  nppId: string;
+  nppId: string | null;
+  characterId?: string | null;
   weight: number;
   basis: "elected" | "senior_delegate";
   electedTurn?: number;
@@ -84,6 +86,7 @@ export function buildTerenaProvincialAssemblies(input: {
     organizationUnits: number;
   }[];
   npps: readonly { id: string; party: string; homeState?: string | null }[];
+  players?: readonly { id: string; party: string; homeState?: string | null }[];
 }): TerenaProvincialAssembly[] {
   const provinces = [...input.provinceIds];
   if (new Set(provinces).size !== provinces.length || !provinces.length)
@@ -100,15 +103,28 @@ export function buildTerenaProvincialAssemblies(input: {
       const person = members.find(
         (row) => row.homeState === provinceId && row.party === organization.partyId
       );
+      const player = [...(input.players ?? [])]
+        .filter((row) => row.homeState === provinceId && row.party === organization.partyId)
+        .sort((a, b) => a.id.localeCompare(b.id))[0];
       const weight =
         Number.isFinite(organization.organizationUnits) && organization.organizationUnits > 0
           ? organization.organizationUnits
           : 0;
+      if (player && weight > 0)
+        return {
+          organizationId: organization._id,
+          partyId: organization.partyId,
+          identity: `player:${player.id}`,
+          nppId: null,
+          characterId: player.id,
+          weight,
+        };
       return {
         organizationId: organization._id,
         partyId: organization.partyId,
         identity: person && weight > 0 ? `npp:${person.id}` : null,
         nppId: person && weight > 0 ? person.id : null,
+        characterId: null,
         weight,
       };
     });
@@ -176,8 +192,8 @@ export function terenaProvincialPresidingOfficer(
   assembly: TerenaProvincialAssembly
 ): TerenaProvincialPresidingOfficer | null {
   const seated = assembly.delegates.filter(
-    (delegate): delegate is TerenaProvincialDelegate & { identity: string; nppId: string } =>
-      delegate.identity !== null && delegate.nppId !== null
+    (delegate): delegate is TerenaProvincialDelegate & { identity: string } =>
+      delegate.identity !== null
   );
   if (seated.length === 0) return null;
   const persisted = assembly.presidingOfficer;
@@ -190,7 +206,8 @@ export function terenaProvincialPresidingOfficer(
       return {
         ...persisted,
         partyId: delegate.partyId,
-        nppId: delegate.nppId,
+        nppId: delegate.nppId ?? null,
+        characterId: delegate.characterId ?? null,
         weight: delegate.weight,
         basis: "elected",
       };
@@ -205,7 +222,8 @@ export function terenaProvincialPresidingOfficer(
     organizationId: senior.organizationId,
     partyId: senior.partyId,
     identity: senior.identity,
-    nppId: senior.nppId,
+    nppId: senior.nppId ?? null,
+    characterId: senior.characterId ?? null,
     weight: senior.weight,
     basis: "senior_delegate",
   };
@@ -232,10 +250,7 @@ export function terenaProvincialMotionAdmissible(input: {
   candidateIdentity?: string;
   /** Operative division of powers; national supremacy narrows provincial requests. */
   provincialCompetence?:
-    | "enumerated_provincial"
-    | "concurrent_powers"
-    | "national_supremacy"
-    | "strong_devolution";
+    "enumerated_provincial" | "concurrent_powers" | "national_supremacy" | "strong_devolution";
 }): { admissible: boolean; reason?: string } {
   if (
     input.provincialCompetence === "national_supremacy" &&
@@ -244,6 +259,25 @@ export function terenaProvincialMotionAdmissible(input: {
     return {
       admissible: false,
       reason: "National supremacy leaves intergovernmental requests to ordinary petition.",
+    };
+  if (
+    input.provincialCompetence === "national_supremacy" &&
+    input.kind === "constitutional_memorial"
+  )
+    return {
+      admissible: false,
+      reason: "National supremacy reserves constitutional memorials to national institutions.",
+    };
+  if (
+    input.provincialCompetence === "enumerated_provincial" &&
+    (input.kind === "intergovernmental_request" || input.kind === "constitutional_memorial")
+  )
+    return {
+      admissible: false,
+      reason:
+        input.kind === "intergovernmental_request"
+          ? "Enumerated provincial powers do not include intergovernmental requests; use a petition."
+          : "Enumerated provincial powers do not include constitutional memorials; use a petition.",
     };
   if (input.assembly.seats < 1)
     return { admissible: false, reason: "No seated provincial delegates are available." };

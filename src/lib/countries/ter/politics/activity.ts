@@ -1,3 +1,4 @@
+import { nppHoldsPartyChair } from "@/lib/parties/rules/chairAuthority";
 /**
  * Bounded, persistent Terena NPC political activity.
  *
@@ -55,8 +56,10 @@ import { refreshTerenaCaucusInfluence } from "./influence";
 import { insertManyIgnoringDuplicateKey } from "@/lib/elections/duplicateKey";
 import {
   offerInterpersonalCommitment,
-  type InterpersonalCommitment,
+  resolveInterpersonalCommitment,
+  type InterpersonalCommitmentKind,
 } from "@/lib/influence/rules/interpersonal";
+import { capitalActionLogsCollection } from "@/lib/db/repositories/capitalActionLogs";
 import canonParties from "../data/terena_parties.json";
 
 const PROFILE_ACTIVITY_LIMIT = 12;
@@ -64,6 +67,19 @@ const PROFILE_MEMORY_LIMIT = 16;
 const FACTION_CHANGE_COOLDOWN = 12;
 const COMMITMENT_OFFER_COOLDOWN = 8;
 const ACTION_COOLDOWN = 4;
+const COMMITMENT_FULFILLMENT_ACTIONS: Record<
+  InterpersonalCommitmentKind,
+  readonly ("private_meeting" | "request_endorsement")[]
+> = {
+  meeting_followup: ["private_meeting", "request_endorsement"],
+  policy_consultation: ["private_meeting"],
+  campaign_support: ["request_endorsement"],
+  constituency_service: ["private_meeting"],
+  leadership_support: ["request_endorsement", "private_meeting"],
+  legislative_support: ["request_endorsement", "private_meeting"],
+  party_organizing: ["request_endorsement", "private_meeting"],
+  constituency_activity: ["private_meeting"],
+};
 
 export interface TerenaPoliticalActivityResult {
   acted: number;
@@ -506,6 +522,24 @@ export async function processTerenaPoliticalActivity(
   const context = await loadContext(db, currentTurn);
   if (context.npps.length === 0) return result;
 
+  // Single custody: a player chair (chairId) is authoritative. Clear any stale
+  // NPC chair pointer left beside it before NPCs read incumbent status.
+  const staleChairParties = context.parties.filter(
+    (party) => party.chairId != null && party.chairNppId != null
+  );
+  if (staleChairParties.length > 0) {
+    await politicalPartiesCollection(db).bulkWrite(
+      staleChairParties.map((party) => ({
+        updateOne: {
+          filter: { _id: party._id, chairId: party.chairId, chairNppId: party.chairNppId },
+          update: { $set: { chairNppId: null, updatedAt: now } },
+        },
+      })),
+      { ordered: false }
+    );
+    for (const party of staleChairParties) party.chairNppId = null;
+  }
+
   const notificationInputs: NotificationInput[] = [];
 
   const nationalCandidateInserts: NationalPartyCandidate[] = [];
@@ -558,7 +592,7 @@ export async function processTerenaPoliticalActivity(
     if (nationalElection && voteEligible > 0) {
       const electionKey = nationalElection._id.toString();
       const candidates = context.nationalCandidatesByElection.get(electionKey) ?? [];
-      const isIncumbentChair = Boolean(party.chairNppId?.equals(npp._id));
+      const isIncumbentChair = nppHoldsPartyChair(party, npp._id);
       const ownCandidacy = candidates.some((candidate) => candidate.characterId.equals(npp._id));
       const eligibility = terenaLeadershipCandidateEligibility(canonicalId, {
         member: true,
@@ -1014,78 +1048,143 @@ export async function processTerenaPoliticalActivity(
     await nppsCollection(db).bulkWrite(nppActionOps, { ordered: false });
   }
 
-  // Proactive NPC offers use the existing relationship and commitment custody.
+  // Settle accepted commitments from native receipts, breach overdue ones, and
+  // let NPCs proactively offer new agreements from the updated relationship.
   const offerProfileByNpp = new Map(pendingProfileByNpp);
   const offerProfilesToWrite = new Set<string>();
   for (const relationship of context.relationships) {
     const npp = context.nppById.get(relationship.nppId.toString());
     if (!npp) continue;
-    const party = context.partyById.get(npp.party);
-    if (!party) continue;
     const nppKey = npp._id.toString();
     const profile = offerProfileByNpp.get(nppKey) ?? normalizeProfile(npp.politicalProfile, npp);
-    if (
-      profile.lastCommitmentOfferTurn != null &&
-      currentTurn - profile.lastCommitmentOfferTurn < COMMITMENT_OFFER_COOLDOWN
-    )
-      continue;
-    const commitments = relationship.commitments ?? [];
-    if (commitments.some((row) => row.status === "offered" || row.status === "accepted")) continue;
-    if ((relationship.trustScore ?? 0) < 2 || (relationship.affinityScore ?? 0) < 0) continue;
-    const hasLeadershipRace = context.nationalByParty.has(npp.party);
-    const kind = pickCommitmentKind({
-      hasLeadershipRace,
-      office: officeTypeOf(npp.currentOffice),
-      priorityIssue: profile.policyPriorities[0] ?? null,
-    });
-    const offered = offerInterpersonalCommitment({
-      commitments,
-      id: new ObjectId().toHexString(),
-      ownerCharacterId: relationship.characterId.toString(),
-      nppId: npp._id.toString(),
-      kind,
-      terms: commitmentTerms(kind, profile, profile.policyPriorities[0] ?? null),
-      turn: currentTurn,
-      dueTurn: currentTurn + 6,
-      initiatedBy: "npp",
-    });
-    if (!offered.ok) continue;
-    const profileNext = remember(
-      profile,
-      {
-        turn: currentTurn,
-        kind: "commitment_offer",
-        summary: `Offered a ${kind.replace(/_/g, " ")} agreement.`,
-        actorId: relationship.characterId.toString(),
-      },
-      currentTurn,
-      { touchAction: false }
-    );
-    profileNext.lastCommitmentOfferTurn = currentTurn;
-    offerProfileByNpp.set(nppKey, profileNext);
-    offerProfilesToWrite.add(nppKey);
-    relationshipOps.push({
-      updateOne: {
-        filter: { _id: relationship._id },
-        update: { $set: { commitments: offered.commitments, updatedAt: now } },
-      },
-    });
     const character = context.characterById.get(relationship.characterId.toString());
-    if (character?.userId) {
-      notificationInputs.push({
-        userId: character.userId,
-        type: "system",
-        title: `${npp.name} proposed a political agreement`,
-        message: `${npp.name} offered terms: ${offered.commitment.terms}`,
-        metadata: {
-          nppId: npp._id.toString(),
-          commitmentId: offered.commitment.id,
-          kind,
-          recipientCharacterId: relationship.characterId.toString(),
+    let commitments = relationship.commitments ?? [];
+    let trustScore = relationship.trustScore ?? 0;
+    let affinityScore = relationship.affinityScore ?? 0;
+    let changed = false;
+    for (const row of commitments.filter(
+      (item) => item.status === "offered" && currentTurn > item.dueTurn
+    )) {
+      commitments = commitments.map((item) =>
+        item.id === row.id
+          ? { ...item, status: "withdrawn" as const, resolvedTurn: item.dueTurn }
+          : item
+      );
+      changed = true;
+    }
+    for (const row of commitments.filter((item) => item.status === "accepted")) {
+      const actions = COMMITMENT_FULFILLMENT_ACTIONS[row.kind];
+      const receipt = actions.length
+        ? await capitalActionLogsCollection(db).findOne(
+            {
+              characterId: relationship.characterId,
+              nppId: relationship.nppId,
+              action: { $in: [...actions] },
+              turn: { $gte: row.offeredTurn, $lte: Math.min(row.dueTurn, currentTurn) },
+            },
+            { sort: { turn: 1 } }
+          )
+        : null;
+      if (!receipt && currentTurn <= row.dueTurn) continue;
+      const respondedTurn = row.respondedTurn ?? row.offeredTurn;
+      const resolved = resolveInterpersonalCommitment({
+        commitments,
+        id: row.id,
+        ownerCharacterId: relationship.characterId.toString(),
+        nppId: npp._id.toString(),
+        fulfilled: Boolean(receipt),
+        turn: receipt ? Math.max(receipt.turn, respondedTurn) : row.dueTurn,
+      });
+      if (!resolved.ok) continue;
+      commitments = resolved.commitments;
+      trustScore = clamp(trustScore + resolved.scoreDelta.trust, -100, 100);
+      affinityScore = clamp(affinityScore + resolved.scoreDelta.affinity, -100, 100);
+      changed = true;
+      if (character?.userId) {
+        notificationInputs.push({
+          userId: character.userId,
+          type: "system",
+          title: receipt
+            ? `Agreement with ${npp.name} fulfilled`
+            : `Agreement with ${npp.name} missed`,
+          message: receipt
+            ? `${npp.name} confirmed that the commitment was met.`
+            : `${npp.name} recorded the commitment as breached after the due turn.`,
+          metadata: {
+            nppId: npp._id.toString(),
+            commitmentId: row.id,
+            recipientCharacterId: relationship.characterId.toString(),
+          },
+        });
+      }
+    }
+    const canOffer =
+      (profile.lastCommitmentOfferTurn == null ||
+        currentTurn - profile.lastCommitmentOfferTurn >= COMMITMENT_OFFER_COOLDOWN) &&
+      !commitments.some((row) => row.status === "offered" || row.status === "accepted") &&
+      trustScore >= 2 &&
+      affinityScore >= 0;
+    let profileNext = profile;
+    if (canOffer) {
+      const hasLeadershipRace = context.nationalByParty.has(npp.party);
+      const kind = pickCommitmentKind({
+        hasLeadershipRace,
+        office: officeTypeOf(npp.currentOffice),
+        priorityIssue: profile.policyPriorities[0] ?? null,
+      });
+      const offered = offerInterpersonalCommitment({
+        commitments,
+        id: new ObjectId().toHexString(),
+        ownerCharacterId: relationship.characterId.toString(),
+        nppId: npp._id.toString(),
+        kind,
+        terms: commitmentTerms(kind, profile, profile.policyPriorities[0] ?? null),
+        turn: currentTurn,
+        dueTurn: currentTurn + 6,
+        initiatedBy: "npp",
+      });
+      if (offered.ok) {
+        commitments = offered.commitments;
+        changed = true;
+        profileNext = remember(
+          profile,
+          {
+            turn: currentTurn,
+            kind: "commitment_offer",
+            summary: `Offered a ${kind.replace(/_/g, " ")} agreement.`,
+            actorId: relationship.characterId.toString(),
+          },
+          currentTurn,
+          { touchAction: false }
+        );
+        profileNext.lastCommitmentOfferTurn = currentTurn;
+        offerProfileByNpp.set(nppKey, profileNext);
+        offerProfilesToWrite.add(nppKey);
+        if (character?.userId) {
+          notificationInputs.push({
+            userId: character.userId,
+            type: "system",
+            title: `${npp.name} proposed a political agreement`,
+            message: `${npp.name} offered terms: ${offered.commitment.terms}`,
+            metadata: {
+              nppId: npp._id.toString(),
+              commitmentId: offered.commitment.id,
+              kind,
+              recipientCharacterId: relationship.characterId.toString(),
+            },
+          });
+        }
+        result.commitmentOffers++;
+      }
+    }
+    if (changed) {
+      relationshipOps.push({
+        updateOne: {
+          filter: { _id: relationship._id },
+          update: { $set: { commitments, trustScore, affinityScore, updatedAt: now } },
         },
       });
     }
-    result.commitmentOffers++;
   }
   if (relationshipOps.length > 0) {
     await nppRelationshipsCollection(db).bulkWrite(relationshipOps, { ordered: false });

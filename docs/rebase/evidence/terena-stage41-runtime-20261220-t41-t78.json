@@ -1,0 +1,2555 @@
+{
+  "database": "lorsain-2-dev-terena-processing-internal-alpha-stage41-20261220",
+  "scope": "Stage 3.1 native-turn runtime acceptance on isolated Internal Alpha clone",
+  "sourceRevision": "33fac789a2616960f203cce8ad9628dcf519c481",
+  "startedTurn": 3,
+  "before": {
+    "turn": 40,
+    "nppActionPoints": {
+      "total": 35164,
+      "withPoints": 539
+    },
+    "profiled": 511,
+    "withMemories": 511,
+    "withActivities": 511,
+    "totalMemories": 4722,
+    "activityKinds": {
+      "leadership_vote": 4378,
+      "leadership_candidacy": 34,
+      "faction_switch": 24,
+      "faction_organizing": 274,
+      "policy_advocacy": 12
+    },
+    "recentActivityEntries": 4722,
+    "factionMembers": 511,
+    "caucusMemberships": 536,
+    "caucuses": [
+      {
+        "name": "Reform Labour",
+        "chair": "1c4e668ad86eae6dca7480db"
+      },
+      {
+        "name": "Social Democratic Caucus",
+        "chair": "c9792c629cc14bb79d160c1a"
+      },
+      {
+        "name": "Workers’ Bloc",
+        "chair": "91d249a52b22d4ad7394843c"
+      },
+      {
+        "name": "Workers’ Left",
+        "chair": "08c52c4496df75d6f8728162"
+      },
+      {
+        "name": "Market Conservatives",
+        "chair": "8729f3e7c04b3d6e0443cadc"
+      },
+      {
+        "name": "National Conservatives",
+        "chair": "3337a56590ee630be4ee0987"
+      },
+      {
+        "name": "One Nation Caucus",
+        "chair": "889846605768672356ae1262"
+      },
+      {
+        "name": "Civic Moderates",
+        "chair": "72337650fa0d4ab8d9314ff1"
+      },
+      {
+        "name": "Liberal Reform Caucus",
+        "chair": "75b70a36fd8bc455146ea258"
+      },
+      {
+        "name": "Eco-Social Wing",
+        "chair": "c2794d23eb342e61fc7eb198"
+      },
+      {
+        "name": "Green Mainstream",
+        "chair": "69804f67431a04fff30e91c8"
+      },
+      {
+        "name": "Agrarian Cooperative Wing",
+        "chair": "8ad68b30bc149488f73ce9da"
+      },
+      {
+        "name": "Provincial Autonomists",
+        "chair": "ed600739023a573235350719"
+      },
+      {
+        "name": "Economic Nationalists",
+        "chair": "d3ecf1fb3cb7cf9b1030c57f"
+      },
+      {
+        "name": "National Populists",
+        "chair": "2edc505c84d9f96a6fd6658f"
+      }
+    ],
+    "partyChairs": [
+      {
+        "party": "Labour Party",
+        "chair": "6b27566ed9cca93362653825",
+        "chairNpp": null,
+        "authoritative": "player:6b27566ed9cca93362653825",
+        "ambiguous": false
+      },
+      {
+        "party": "National Union",
+        "chair": null,
+        "chairNpp": "51ef34a019b3fc6e7d612649",
+        "authoritative": "npp:51ef34a019b3fc6e7d612649",
+        "ambiguous": false
+      },
+      {
+        "party": "Civic Reform Party",
+        "chair": null,
+        "chairNpp": "75b70a36fd8bc455146ea258",
+        "authoritative": "npp:75b70a36fd8bc455146ea258",
+        "ambiguous": false
+      },
+      {
+        "party": "Green Alliance",
+        "chair": null,
+        "chairNpp": "69804f67431a04fff30e91c8",
+        "authoritative": "npp:69804f67431a04fff30e91c8",
+        "ambiguous": false
+      },
+      {
+        "party": "Regional League",
+        "chair": null,
+        "chairNpp": "ed600739023a573235350719",
+        "authoritative": "npp:ed600739023a573235350719",
+        "ambiguous": false
+      },
+      {
+        "party": "People’s Movement",
+        "chair": null,
+        "chairNpp": "2edc505c84d9f96a6fd6658f",
+        "authoritative": "npp:2edc505c84d9f96a6fd6658f",
+        "ambiguous": false
+      }
+    ],
+    "nationalElections": {
+      "total": 18,
+      "voting": 18,
+      "completed": 0,
+      "withWinner": 0,
+      "winners": []
+    },
+    "caucusChairElections": {
+      "total": 15,
+      "completed": 0,
+      "withWinner": 0
+    },
+    "commitments": {
+      "total": 2,
+      "nppInitiated": 0,
+      "accepted": 2,
+      "pending": 0,
+      "fulfilled": 0
+    },
+    "characters": [
+      {
+        "id": "6b27566ed9cca93362653825",
+        "name": "Alina Voss",
+        "party": "1",
+        "actions": 191,
+        "lastGrantTurn": 40
+      },
+      {
+        "id": "6b2803e1d6c175f43665a39b",
+        "name": "Mira Halden",
+        "party": "1",
+        "actions": 129,
+        "lastGrantTurn": 40
+      }
+    ],
+    "characterActions": {
+      "total": 320,
+      "withPoints": 2
+    },
+    "news": 3
+  },
+  "acceptedTurns": [
+    {
+      "turn": 41,
+      "durationMs": 9613,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "nppActionPoints": {
+        "total": 36109,
+        "withPoints": 539
+      },
+      "profiled": 511,
+      "withMemories": 511,
+      "activityKinds": {
+        "leadership_vote": 4502,
+        "leadership_candidacy": 34,
+        "faction_switch": 24,
+        "faction_organizing": 283,
+        "policy_advocacy": 12
+      },
+      "factionMembers": 511,
+      "commitments": {
+        "total": 2,
+        "nppInitiated": 0,
+        "accepted": 2,
+        "pending": 0,
+        "fulfilled": 0
+      },
+      "nationalElections": {
+        "total": 18,
+        "voting": 18,
+        "completed": 0,
+        "withWinner": 0,
+        "winners": []
+      },
+      "caucusChairElections": {
+        "total": 15,
+        "completed": 0,
+        "withWinner": 0
+      },
+      "logs": [
+        {
+          "_id": "6b2880b8ab31cab39cad3723",
+          "turn": 41
+        }
+      ]
+    },
+    {
+      "turn": 42,
+      "durationMs": 5771,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "nppActionPoints": {
+        "total": 37056,
+        "withPoints": 539
+      },
+      "profiled": 511,
+      "withMemories": 511,
+      "activityKinds": {
+        "leadership_vote": 4629,
+        "leadership_candidacy": 34,
+        "faction_switch": 24,
+        "faction_organizing": 287,
+        "policy_advocacy": 12
+      },
+      "factionMembers": 511,
+      "commitments": {
+        "total": 2,
+        "nppInitiated": 0,
+        "accepted": 2,
+        "pending": 0,
+        "fulfilled": 0
+      },
+      "nationalElections": {
+        "total": 18,
+        "voting": 18,
+        "completed": 0,
+        "withWinner": 0,
+        "winners": []
+      },
+      "caucusChairElections": {
+        "total": 15,
+        "completed": 0,
+        "withWinner": 0
+      },
+      "logs": [
+        {
+          "_id": "6b2880bfab31cab39cad3a6b",
+          "turn": 42
+        }
+      ]
+    },
+    {
+      "turn": 43,
+      "durationMs": 5796,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "nppActionPoints": {
+        "total": 38010,
+        "withPoints": 539
+      },
+      "profiled": 511,
+      "withMemories": 511,
+      "activityKinds": {
+        "leadership_vote": 4751,
+        "leadership_candidacy": 34,
+        "faction_switch": 24,
+        "faction_organizing": 289,
+        "policy_advocacy": 12
+      },
+      "factionMembers": 511,
+      "commitments": {
+        "total": 2,
+        "nppInitiated": 0,
+        "accepted": 2,
+        "pending": 0,
+        "fulfilled": 0
+      },
+      "nationalElections": {
+        "total": 18,
+        "voting": 18,
+        "completed": 0,
+        "withWinner": 0,
+        "winners": []
+      },
+      "caucusChairElections": {
+        "total": 15,
+        "completed": 0,
+        "withWinner": 0
+      },
+      "logs": [
+        {
+          "_id": "6b2880c5ab31cab39cad3e2f",
+          "turn": 43
+        }
+      ]
+    },
+    {
+      "turn": 44,
+      "durationMs": 7653,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "nppActionPoints": {
+        "total": 38965,
+        "withPoints": 539
+      },
+      "profiled": 511,
+      "withMemories": 511,
+      "activityKinds": {
+        "leadership_vote": 4856,
+        "leadership_candidacy": 34,
+        "faction_switch": 24,
+        "faction_organizing": 306,
+        "policy_advocacy": 13
+      },
+      "factionMembers": 511,
+      "commitments": {
+        "total": 2,
+        "nppInitiated": 0,
+        "accepted": 2,
+        "pending": 0,
+        "fulfilled": 0
+      },
+      "nationalElections": {
+        "total": 18,
+        "voting": 18,
+        "completed": 0,
+        "withWinner": 0,
+        "winners": []
+      },
+      "caucusChairElections": {
+        "total": 15,
+        "completed": 0,
+        "withWinner": 0
+      },
+      "logs": [
+        {
+          "_id": "6b2880cdab31cab39cad416f",
+          "turn": 44
+        }
+      ]
+    },
+    {
+      "turn": 45,
+      "durationMs": 5968,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "nppActionPoints": {
+        "total": 39910,
+        "withPoints": 539
+      },
+      "profiled": 511,
+      "withMemories": 511,
+      "activityKinds": {
+        "leadership_vote": 4980,
+        "leadership_candidacy": 34,
+        "faction_switch": 24,
+        "faction_organizing": 315,
+        "policy_advocacy": 13
+      },
+      "factionMembers": 511,
+      "commitments": {
+        "total": 2,
+        "nppInitiated": 0,
+        "accepted": 2,
+        "pending": 0,
+        "fulfilled": 0
+      },
+      "nationalElections": {
+        "total": 18,
+        "voting": 18,
+        "completed": 0,
+        "withWinner": 0,
+        "winners": []
+      },
+      "caucusChairElections": {
+        "total": 15,
+        "completed": 0,
+        "withWinner": 0
+      },
+      "logs": [
+        {
+          "_id": "6b2880d3ab31cab39cad450b",
+          "turn": 45
+        }
+      ]
+    },
+    {
+      "turn": 46,
+      "durationMs": 5883,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "nppActionPoints": {
+        "total": 40857,
+        "withPoints": 539
+      },
+      "profiled": 511,
+      "withMemories": 511,
+      "activityKinds": {
+        "leadership_vote": 5107,
+        "leadership_candidacy": 34,
+        "faction_switch": 24,
+        "faction_organizing": 319,
+        "policy_advocacy": 13
+      },
+      "factionMembers": 511,
+      "commitments": {
+        "total": 2,
+        "nppInitiated": 0,
+        "accepted": 2,
+        "pending": 0,
+        "fulfilled": 0
+      },
+      "nationalElections": {
+        "total": 18,
+        "voting": 18,
+        "completed": 0,
+        "withWinner": 0,
+        "winners": []
+      },
+      "caucusChairElections": {
+        "total": 15,
+        "completed": 0,
+        "withWinner": 0
+      },
+      "logs": [
+        {
+          "_id": "6b2880d9ab31cab39cad485f",
+          "turn": 46
+        }
+      ]
+    },
+    {
+      "turn": 47,
+      "durationMs": 5749,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "nppActionPoints": {
+        "total": 41811,
+        "withPoints": 539
+      },
+      "profiled": 511,
+      "withMemories": 511,
+      "activityKinds": {
+        "leadership_vote": 5229,
+        "leadership_candidacy": 34,
+        "faction_switch": 24,
+        "faction_organizing": 321,
+        "policy_advocacy": 13
+      },
+      "factionMembers": 511,
+      "commitments": {
+        "total": 2,
+        "nppInitiated": 0,
+        "accepted": 2,
+        "pending": 0,
+        "fulfilled": 0
+      },
+      "nationalElections": {
+        "total": 18,
+        "voting": 18,
+        "completed": 0,
+        "withWinner": 0,
+        "winners": []
+      },
+      "caucusChairElections": {
+        "total": 15,
+        "completed": 0,
+        "withWinner": 0
+      },
+      "logs": [
+        {
+          "_id": "6b2880dfab31cab39cad4c10",
+          "turn": 47
+        }
+      ]
+    },
+    {
+      "turn": 48,
+      "durationMs": 6353,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "nppActionPoints": {
+        "total": 42766,
+        "withPoints": 539
+      },
+      "profiled": 511,
+      "withMemories": 511,
+      "activityKinds": {
+        "leadership_vote": 5334,
+        "leadership_candidacy": 34,
+        "faction_switch": 24,
+        "faction_organizing": 338,
+        "policy_advocacy": 14
+      },
+      "factionMembers": 511,
+      "commitments": {
+        "total": 2,
+        "nppInitiated": 0,
+        "accepted": 2,
+        "pending": 0,
+        "fulfilled": 0
+      },
+      "nationalElections": {
+        "total": 18,
+        "voting": 18,
+        "completed": 0,
+        "withWinner": 0,
+        "winners": []
+      },
+      "caucusChairElections": {
+        "total": 15,
+        "completed": 0,
+        "withWinner": 0
+      },
+      "logs": [
+        {
+          "_id": "6b2880e6ab31cab39cad4f51",
+          "turn": 48
+        }
+      ]
+    },
+    {
+      "turn": 49,
+      "durationMs": 5914,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "nppActionPoints": {
+        "total": 43711,
+        "withPoints": 539
+      },
+      "profiled": 511,
+      "withMemories": 511,
+      "activityKinds": {
+        "leadership_vote": 5458,
+        "leadership_candidacy": 34,
+        "faction_switch": 24,
+        "faction_organizing": 347,
+        "policy_advocacy": 14
+      },
+      "factionMembers": 511,
+      "commitments": {
+        "total": 2,
+        "nppInitiated": 0,
+        "accepted": 2,
+        "pending": 0,
+        "fulfilled": 0
+      },
+      "nationalElections": {
+        "total": 18,
+        "voting": 18,
+        "completed": 0,
+        "withWinner": 0,
+        "winners": []
+      },
+      "caucusChairElections": {
+        "total": 15,
+        "completed": 0,
+        "withWinner": 0
+      },
+      "logs": [
+        {
+          "_id": "6b2880ecab31cab39cad531b",
+          "turn": 49
+        }
+      ]
+    },
+    {
+      "turn": 50,
+      "durationMs": 7746,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "nppActionPoints": {
+        "total": 44658,
+        "withPoints": 539
+      },
+      "profiled": 511,
+      "withMemories": 511,
+      "activityKinds": {
+        "leadership_vote": 5585,
+        "leadership_candidacy": 34,
+        "faction_switch": 24,
+        "faction_organizing": 351,
+        "policy_advocacy": 14
+      },
+      "factionMembers": 511,
+      "commitments": {
+        "total": 2,
+        "nppInitiated": 0,
+        "accepted": 2,
+        "pending": 0,
+        "fulfilled": 0
+      },
+      "nationalElections": {
+        "total": 18,
+        "voting": 18,
+        "completed": 0,
+        "withWinner": 0,
+        "winners": []
+      },
+      "caucusChairElections": {
+        "total": 15,
+        "completed": 0,
+        "withWinner": 0
+      },
+      "logs": [
+        {
+          "_id": "6b2880f4ab31cab39cad566b",
+          "turn": 50
+        }
+      ]
+    },
+    {
+      "turn": 51,
+      "durationMs": 5942,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "nppActionPoints": {
+        "total": 45612,
+        "withPoints": 539
+      },
+      "profiled": 511,
+      "withMemories": 511,
+      "activityKinds": {
+        "leadership_vote": 5707,
+        "leadership_candidacy": 34,
+        "faction_switch": 24,
+        "faction_organizing": 353,
+        "policy_advocacy": 14
+      },
+      "factionMembers": 511,
+      "commitments": {
+        "total": 2,
+        "nppInitiated": 0,
+        "accepted": 2,
+        "pending": 0,
+        "fulfilled": 0
+      },
+      "nationalElections": {
+        "total": 18,
+        "voting": 18,
+        "completed": 0,
+        "withWinner": 0,
+        "winners": []
+      },
+      "caucusChairElections": {
+        "total": 15,
+        "completed": 0,
+        "withWinner": 0
+      },
+      "logs": [
+        {
+          "_id": "6b2880faab31cab39cad5a21",
+          "turn": 51
+        }
+      ]
+    },
+    {
+      "turn": 52,
+      "durationMs": 5734,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "nppActionPoints": {
+        "total": 46567,
+        "withPoints": 539
+      },
+      "profiled": 511,
+      "withMemories": 511,
+      "activityKinds": {
+        "leadership_vote": 5729,
+        "leadership_candidacy": 17,
+        "faction_switch": 17,
+        "faction_organizing": 357,
+        "policy_advocacy": 12
+      },
+      "factionMembers": 511,
+      "commitments": {
+        "total": 2,
+        "nppInitiated": 0,
+        "accepted": 2,
+        "pending": 0,
+        "fulfilled": 0
+      },
+      "nationalElections": {
+        "total": 18,
+        "voting": 18,
+        "completed": 0,
+        "withWinner": 0,
+        "winners": []
+      },
+      "caucusChairElections": {
+        "total": 15,
+        "completed": 0,
+        "withWinner": 0
+      },
+      "logs": [
+        {
+          "_id": "6b288100ab31cab39cad5d6f",
+          "turn": 52
+        }
+      ]
+    },
+    {
+      "turn": 53,
+      "durationMs": 6168,
+      "health": {
+        "severity": "warning",
+        "warningCount": 1,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 1,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "nppActionPoints": {
+        "total": 47512,
+        "withPoints": 539
+      },
+      "profiled": 511,
+      "withMemories": 511,
+      "activityKinds": {
+        "leadership_vote": 5730,
+        "faction_switch": 17,
+        "leadership_candidacy": 9,
+        "faction_organizing": 364,
+        "policy_advocacy": 12
+      },
+      "factionMembers": 511,
+      "commitments": {
+        "total": 2,
+        "nppInitiated": 0,
+        "accepted": 2,
+        "pending": 0,
+        "fulfilled": 0
+      },
+      "nationalElections": {
+        "total": 18,
+        "voting": 18,
+        "completed": 0,
+        "withWinner": 0,
+        "winners": []
+      },
+      "caucusChairElections": {
+        "total": 15,
+        "completed": 0,
+        "withWinner": 0
+      },
+      "logs": [
+        {
+          "_id": "6b288107ab31cab39cad6111",
+          "turn": 53
+        }
+      ]
+    },
+    {
+      "turn": 54,
+      "durationMs": 6727,
+      "health": {
+        "severity": "warning",
+        "warningCount": 1,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 1,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "nppActionPoints": {
+        "total": 48403,
+        "withPoints": 539
+      },
+      "profiled": 511,
+      "withMemories": 511,
+      "activityKinds": {
+        "leadership_vote": 5730,
+        "faction_switch": 14,
+        "leadership_candidacy": 8,
+        "faction_organizing": 368,
+        "policy_advocacy": 12
+      },
+      "factionMembers": 511,
+      "commitments": {
+        "total": 2,
+        "nppInitiated": 0,
+        "accepted": 2,
+        "pending": 0,
+        "fulfilled": 0
+      },
+      "nationalElections": {
+        "total": 18,
+        "voting": 18,
+        "completed": 0,
+        "withWinner": 0,
+        "winners": []
+      },
+      "caucusChairElections": {
+        "total": 15,
+        "completed": 0,
+        "withWinner": 0
+      },
+      "logs": [
+        {
+          "_id": "6b28810eab31cab39cad6456",
+          "turn": 54
+        }
+      ]
+    },
+    {
+      "turn": 55,
+      "durationMs": 5983,
+      "health": {
+        "severity": "warning",
+        "warningCount": 1,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 1,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "nppActionPoints": {
+        "total": 49301,
+        "withPoints": 539
+      },
+      "profiled": 511,
+      "withMemories": 511,
+      "activityKinds": {
+        "leadership_vote": 5730,
+        "faction_switch": 14,
+        "leadership_candidacy": 7,
+        "faction_organizing": 369,
+        "policy_advocacy": 12
+      },
+      "factionMembers": 511,
+      "commitments": {
+        "total": 2,
+        "nppInitiated": 0,
+        "accepted": 2,
+        "pending": 0,
+        "fulfilled": 0
+      },
+      "nationalElections": {
+        "total": 18,
+        "voting": 18,
+        "completed": 0,
+        "withWinner": 0,
+        "winners": []
+      },
+      "caucusChairElections": {
+        "total": 15,
+        "completed": 0,
+        "withWinner": 0
+      },
+      "logs": [
+        {
+          "_id": "6b288114ab31cab39cad6804",
+          "turn": 55
+        }
+      ]
+    },
+    {
+      "turn": 56,
+      "durationMs": 10792,
+      "health": {
+        "severity": "warning",
+        "warningCount": 1,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 1,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "nppActionPoints": {
+        "total": 50200,
+        "withPoints": 539
+      },
+      "profiled": 511,
+      "withMemories": 511,
+      "activityKinds": {
+        "leadership_vote": 5735,
+        "faction_switch": 7,
+        "leadership_candidacy": 5,
+        "faction_organizing": 373,
+        "policy_advocacy": 12
+      },
+      "factionMembers": 511,
+      "commitments": {
+        "total": 2,
+        "nppInitiated": 0,
+        "accepted": 2,
+        "pending": 0,
+        "fulfilled": 0
+      },
+      "nationalElections": {
+        "total": 18,
+        "voting": 18,
+        "completed": 0,
+        "withWinner": 0,
+        "winners": []
+      },
+      "caucusChairElections": {
+        "total": 15,
+        "completed": 0,
+        "withWinner": 0
+      },
+      "logs": [
+        {
+          "_id": "6b28811fab31cab39cad6b2b",
+          "turn": 56
+        }
+      ]
+    },
+    {
+      "turn": 57,
+      "durationMs": 5872,
+      "health": {
+        "severity": "warning",
+        "warningCount": 1,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 1,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "nppActionPoints": {
+        "total": 51089,
+        "withPoints": 539
+      },
+      "profiled": 511,
+      "withMemories": 511,
+      "activityKinds": {
+        "leadership_vote": 5736,
+        "leadership_candidacy": 4,
+        "faction_organizing": 377,
+        "faction_switch": 3,
+        "policy_advocacy": 12
+      },
+      "factionMembers": 511,
+      "commitments": {
+        "total": 2,
+        "nppInitiated": 0,
+        "accepted": 2,
+        "pending": 0,
+        "fulfilled": 0
+      },
+      "nationalElections": {
+        "total": 18,
+        "voting": 18,
+        "completed": 0,
+        "withWinner": 0,
+        "winners": []
+      },
+      "caucusChairElections": {
+        "total": 15,
+        "completed": 0,
+        "withWinner": 0
+      },
+      "logs": [
+        {
+          "_id": "6b288125ab31cab39cad6ead",
+          "turn": 57
+        }
+      ]
+    },
+    {
+      "turn": 58,
+      "durationMs": 5689,
+      "health": {
+        "severity": "warning",
+        "warningCount": 1,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 1,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "nppActionPoints": {
+        "total": 51980,
+        "withPoints": 539
+      },
+      "profiled": 511,
+      "withMemories": 511,
+      "activityKinds": {
+        "leadership_vote": 5736,
+        "leadership_candidacy": 4,
+        "faction_organizing": 378,
+        "faction_switch": 2,
+        "policy_advocacy": 12
+      },
+      "factionMembers": 511,
+      "commitments": {
+        "total": 2,
+        "nppInitiated": 0,
+        "accepted": 2,
+        "pending": 0,
+        "fulfilled": 0
+      },
+      "nationalElections": {
+        "total": 18,
+        "voting": 18,
+        "completed": 0,
+        "withWinner": 0,
+        "winners": []
+      },
+      "caucusChairElections": {
+        "total": 15,
+        "completed": 0,
+        "withWinner": 0
+      },
+      "logs": [
+        {
+          "_id": "6b28812cab31cab39cad71fa",
+          "turn": 58
+        }
+      ]
+    },
+    {
+      "turn": 59,
+      "durationMs": 5566,
+      "health": {
+        "severity": "warning",
+        "warningCount": 1,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 1,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "nppActionPoints": {
+        "total": 52878,
+        "withPoints": 539
+      },
+      "profiled": 511,
+      "withMemories": 511,
+      "activityKinds": {
+        "leadership_vote": 5736,
+        "leadership_candidacy": 4,
+        "faction_organizing": 379,
+        "policy_advocacy": 12,
+        "faction_switch": 1
+      },
+      "factionMembers": 511,
+      "commitments": {
+        "total": 2,
+        "nppInitiated": 0,
+        "accepted": 2,
+        "pending": 0,
+        "fulfilled": 0
+      },
+      "nationalElections": {
+        "total": 18,
+        "voting": 18,
+        "completed": 0,
+        "withWinner": 0,
+        "winners": []
+      },
+      "caucusChairElections": {
+        "total": 15,
+        "completed": 0,
+        "withWinner": 0
+      },
+      "logs": [
+        {
+          "_id": "6b288131ab31cab39cad759c",
+          "turn": 59
+        }
+      ]
+    },
+    {
+      "turn": 60,
+      "durationMs": 6113,
+      "health": {
+        "severity": "warning",
+        "warningCount": 1,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 1,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "nppActionPoints": {
+        "total": 53777,
+        "withPoints": 539
+      },
+      "profiled": 511,
+      "withMemories": 511,
+      "activityKinds": {
+        "leadership_vote": 5736,
+        "leadership_candidacy": 3,
+        "faction_organizing": 381,
+        "policy_advocacy": 12
+      },
+      "factionMembers": 511,
+      "commitments": {
+        "total": 2,
+        "nppInitiated": 0,
+        "accepted": 2,
+        "pending": 0,
+        "fulfilled": 0
+      },
+      "nationalElections": {
+        "total": 18,
+        "voting": 18,
+        "completed": 0,
+        "withWinner": 0,
+        "winners": []
+      },
+      "caucusChairElections": {
+        "total": 15,
+        "completed": 0,
+        "withWinner": 0
+      },
+      "logs": [
+        {
+          "_id": "6b288138ab31cab39cad78cc",
+          "turn": 60
+        }
+      ]
+    },
+    {
+      "turn": 61,
+      "durationMs": 6775,
+      "health": {
+        "severity": "warning",
+        "warningCount": 1,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 1,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "nppActionPoints": {
+        "total": 53767,
+        "withPoints": 539
+      },
+      "profiled": 511,
+      "withMemories": 511,
+      "activityKinds": {
+        "leadership_vote": 5736,
+        "faction_organizing": 382,
+        "leadership_candidacy": 2,
+        "policy_advocacy": 12
+      },
+      "factionMembers": 511,
+      "commitments": {
+        "total": 2,
+        "nppInitiated": 0,
+        "accepted": 2,
+        "pending": 0,
+        "fulfilled": 0
+      },
+      "nationalElections": {
+        "total": 18,
+        "voting": 18,
+        "completed": 0,
+        "withWinner": 0,
+        "winners": []
+      },
+      "caucusChairElections": {
+        "total": 15,
+        "completed": 0,
+        "withWinner": 0
+      },
+      "logs": [
+        {
+          "_id": "6b28813fab31cab39cad7c97",
+          "turn": 61
+        }
+      ]
+    },
+    {
+      "turn": 62,
+      "durationMs": 9776,
+      "health": {
+        "severity": "warning",
+        "warningCount": 1,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 1,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "nppActionPoints": {
+        "total": 53769,
+        "withPoints": 539
+      },
+      "profiled": 511,
+      "withMemories": 511,
+      "activityKinds": {
+        "leadership_vote": 5736,
+        "faction_organizing": 383,
+        "leadership_candidacy": 1,
+        "policy_advocacy": 12
+      },
+      "factionMembers": 511,
+      "commitments": {
+        "total": 2,
+        "nppInitiated": 0,
+        "accepted": 2,
+        "pending": 0,
+        "fulfilled": 0
+      },
+      "nationalElections": {
+        "total": 18,
+        "voting": 18,
+        "completed": 0,
+        "withWinner": 0,
+        "winners": []
+      },
+      "caucusChairElections": {
+        "total": 15,
+        "completed": 0,
+        "withWinner": 0
+      },
+      "logs": [
+        {
+          "_id": "6b288149ab31cab39cad7fd4",
+          "turn": 62
+        }
+      ]
+    },
+    {
+      "turn": 63,
+      "durationMs": 6238,
+      "health": {
+        "severity": "warning",
+        "warningCount": 1,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 1,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "nppActionPoints": {
+        "total": 53776,
+        "withPoints": 539
+      },
+      "profiled": 511,
+      "withMemories": 511,
+      "activityKinds": {
+        "leadership_vote": 5736,
+        "faction_organizing": 384,
+        "policy_advocacy": 12
+      },
+      "factionMembers": 511,
+      "commitments": {
+        "total": 2,
+        "nppInitiated": 0,
+        "accepted": 2,
+        "pending": 0,
+        "fulfilled": 0
+      },
+      "nationalElections": {
+        "total": 18,
+        "voting": 18,
+        "completed": 0,
+        "withWinner": 0,
+        "winners": []
+      },
+      "caucusChairElections": {
+        "total": 15,
+        "completed": 0,
+        "withWinner": 0
+      },
+      "logs": [
+        {
+          "_id": "6b28814fab31cab39cad8377",
+          "turn": 63
+        }
+      ]
+    },
+    {
+      "turn": 64,
+      "durationMs": 6253,
+      "health": {
+        "severity": "warning",
+        "warningCount": 1,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 1,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "nppActionPoints": {
+        "total": 53777,
+        "withPoints": 539
+      },
+      "profiled": 511,
+      "withMemories": 511,
+      "activityKinds": {
+        "leadership_vote": 5736,
+        "faction_organizing": 384,
+        "policy_advocacy": 12
+      },
+      "factionMembers": 511,
+      "commitments": {
+        "total": 2,
+        "nppInitiated": 0,
+        "accepted": 2,
+        "pending": 0,
+        "fulfilled": 0
+      },
+      "nationalElections": {
+        "total": 18,
+        "voting": 18,
+        "completed": 0,
+        "withWinner": 0,
+        "winners": []
+      },
+      "caucusChairElections": {
+        "total": 15,
+        "completed": 0,
+        "withWinner": 0
+      },
+      "logs": [
+        {
+          "_id": "6b288156ab31cab39cad86b3",
+          "turn": 64
+        }
+      ]
+    },
+    {
+      "turn": 65,
+      "durationMs": 6811,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "nppActionPoints": {
+        "total": 53767,
+        "withPoints": 539
+      },
+      "profiled": 511,
+      "withMemories": 511,
+      "activityKinds": {
+        "leadership_vote": 5736,
+        "faction_organizing": 384,
+        "policy_advocacy": 12
+      },
+      "factionMembers": 511,
+      "commitments": {
+        "total": 2,
+        "nppInitiated": 0,
+        "accepted": 2,
+        "pending": 0,
+        "fulfilled": 0
+      },
+      "nationalElections": {
+        "total": 18,
+        "voting": 18,
+        "completed": 0,
+        "withWinner": 0,
+        "winners": []
+      },
+      "caucusChairElections": {
+        "total": 15,
+        "completed": 0,
+        "withWinner": 0
+      },
+      "logs": [
+        {
+          "_id": "6b28815dab31cab39cad8a48",
+          "turn": 65
+        }
+      ]
+    },
+    {
+      "turn": 66,
+      "durationMs": 6521,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "nppActionPoints": {
+        "total": 53769,
+        "withPoints": 539
+      },
+      "profiled": 511,
+      "withMemories": 511,
+      "activityKinds": {
+        "leadership_vote": 5736,
+        "faction_organizing": 384,
+        "policy_advocacy": 12
+      },
+      "factionMembers": 511,
+      "commitments": {
+        "total": 2,
+        "nppInitiated": 0,
+        "accepted": 2,
+        "pending": 0,
+        "fulfilled": 0
+      },
+      "nationalElections": {
+        "total": 18,
+        "voting": 18,
+        "completed": 0,
+        "withWinner": 0,
+        "winners": []
+      },
+      "caucusChairElections": {
+        "total": 15,
+        "completed": 0,
+        "withWinner": 0
+      },
+      "logs": [
+        {
+          "_id": "6b288164ab31cab39cad8d80",
+          "turn": 66
+        }
+      ]
+    },
+    {
+      "turn": 67,
+      "durationMs": 6007,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "nppActionPoints": {
+        "total": 53776,
+        "withPoints": 539
+      },
+      "profiled": 511,
+      "withMemories": 511,
+      "activityKinds": {
+        "leadership_vote": 5736,
+        "faction_organizing": 384,
+        "policy_advocacy": 12
+      },
+      "factionMembers": 511,
+      "commitments": {
+        "total": 2,
+        "nppInitiated": 0,
+        "accepted": 2,
+        "pending": 0,
+        "fulfilled": 0
+      },
+      "nationalElections": {
+        "total": 18,
+        "voting": 18,
+        "completed": 0,
+        "withWinner": 0,
+        "winners": []
+      },
+      "caucusChairElections": {
+        "total": 15,
+        "completed": 0,
+        "withWinner": 0
+      },
+      "logs": [
+        {
+          "_id": "6b28816aab31cab39cad9133",
+          "turn": 67
+        }
+      ]
+    },
+    {
+      "turn": 68,
+      "durationMs": 11285,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "nppActionPoints": {
+        "total": 53777,
+        "withPoints": 539
+      },
+      "profiled": 511,
+      "withMemories": 511,
+      "activityKinds": {
+        "leadership_vote": 5736,
+        "faction_organizing": 384,
+        "policy_advocacy": 12
+      },
+      "factionMembers": 511,
+      "commitments": {
+        "total": 2,
+        "nppInitiated": 0,
+        "accepted": 2,
+        "pending": 0,
+        "fulfilled": 0
+      },
+      "nationalElections": {
+        "total": 18,
+        "voting": 18,
+        "completed": 0,
+        "withWinner": 0,
+        "winners": []
+      },
+      "caucusChairElections": {
+        "total": 15,
+        "completed": 0,
+        "withWinner": 0
+      },
+      "logs": [
+        {
+          "_id": "6b288176ab31cab39cad9462",
+          "turn": 68
+        }
+      ]
+    },
+    {
+      "turn": 69,
+      "durationMs": 6338,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "nppActionPoints": {
+        "total": 53767,
+        "withPoints": 539
+      },
+      "profiled": 511,
+      "withMemories": 511,
+      "activityKinds": {
+        "leadership_vote": 5736,
+        "faction_organizing": 384,
+        "policy_advocacy": 12
+      },
+      "factionMembers": 511,
+      "commitments": {
+        "total": 2,
+        "nppInitiated": 0,
+        "accepted": 2,
+        "pending": 0,
+        "fulfilled": 0
+      },
+      "nationalElections": {
+        "total": 18,
+        "voting": 18,
+        "completed": 0,
+        "withWinner": 0,
+        "winners": []
+      },
+      "caucusChairElections": {
+        "total": 15,
+        "completed": 0,
+        "withWinner": 0
+      },
+      "logs": [
+        {
+          "_id": "6b28817cab31cab39cad97eb",
+          "turn": 69
+        }
+      ]
+    },
+    {
+      "turn": 70,
+      "durationMs": 5644,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "nppActionPoints": {
+        "total": 53769,
+        "withPoints": 539
+      },
+      "profiled": 511,
+      "withMemories": 511,
+      "activityKinds": {
+        "leadership_vote": 5736,
+        "faction_organizing": 384,
+        "policy_advocacy": 12
+      },
+      "factionMembers": 511,
+      "commitments": {
+        "total": 2,
+        "nppInitiated": 0,
+        "accepted": 2,
+        "pending": 0,
+        "fulfilled": 0
+      },
+      "nationalElections": {
+        "total": 18,
+        "voting": 18,
+        "completed": 0,
+        "withWinner": 0,
+        "winners": []
+      },
+      "caucusChairElections": {
+        "total": 15,
+        "completed": 0,
+        "withWinner": 0
+      },
+      "logs": [
+        {
+          "_id": "6b288182ab31cab39cad9b32",
+          "turn": 70
+        }
+      ]
+    },
+    {
+      "turn": 71,
+      "durationMs": 5477,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "nppActionPoints": {
+        "total": 53776,
+        "withPoints": 539
+      },
+      "profiled": 511,
+      "withMemories": 511,
+      "activityKinds": {
+        "leadership_vote": 5736,
+        "faction_organizing": 384,
+        "policy_advocacy": 12
+      },
+      "factionMembers": 511,
+      "commitments": {
+        "total": 2,
+        "nppInitiated": 0,
+        "accepted": 2,
+        "pending": 0,
+        "fulfilled": 0
+      },
+      "nationalElections": {
+        "total": 18,
+        "voting": 18,
+        "completed": 0,
+        "withWinner": 0,
+        "winners": []
+      },
+      "caucusChairElections": {
+        "total": 15,
+        "completed": 0,
+        "withWinner": 0
+      },
+      "logs": [
+        {
+          "_id": "6b288188ab31cab39cad9ec4",
+          "turn": 71
+        }
+      ]
+    },
+    {
+      "turn": 72,
+      "durationMs": 6396,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "nppActionPoints": {
+        "total": 53777,
+        "withPoints": 539
+      },
+      "profiled": 511,
+      "withMemories": 511,
+      "activityKinds": {
+        "leadership_vote": 5736,
+        "faction_organizing": 384,
+        "policy_advocacy": 12
+      },
+      "factionMembers": 511,
+      "commitments": {
+        "total": 2,
+        "nppInitiated": 0,
+        "accepted": 2,
+        "pending": 0,
+        "fulfilled": 0
+      },
+      "nationalElections": {
+        "total": 18,
+        "voting": 18,
+        "completed": 0,
+        "withWinner": 0,
+        "winners": []
+      },
+      "caucusChairElections": {
+        "total": 15,
+        "completed": 0,
+        "withWinner": 0
+      },
+      "logs": [
+        {
+          "_id": "6b28818fab31cab39cada1e9",
+          "turn": 72
+        }
+      ]
+    },
+    {
+      "turn": 73,
+      "durationMs": 6046,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "nppActionPoints": {
+        "total": 53767,
+        "withPoints": 539
+      },
+      "profiled": 511,
+      "withMemories": 511,
+      "activityKinds": {
+        "leadership_vote": 5736,
+        "faction_organizing": 384,
+        "policy_advocacy": 12
+      },
+      "factionMembers": 511,
+      "commitments": {
+        "total": 2,
+        "nppInitiated": 0,
+        "accepted": 2,
+        "pending": 0,
+        "fulfilled": 0
+      },
+      "nationalElections": {
+        "total": 18,
+        "voting": 18,
+        "completed": 0,
+        "withWinner": 0,
+        "winners": []
+      },
+      "caucusChairElections": {
+        "total": 15,
+        "completed": 0,
+        "withWinner": 0
+      },
+      "logs": [
+        {
+          "_id": "6b288195ab31cab39cada5af",
+          "turn": 73
+        }
+      ]
+    },
+    {
+      "turn": 74,
+      "durationMs": 9086,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "nppActionPoints": {
+        "total": 53769,
+        "withPoints": 539
+      },
+      "profiled": 511,
+      "withMemories": 511,
+      "activityKinds": {
+        "leadership_vote": 5701,
+        "leadership_candidacy": 16,
+        "faction_organizing": 393,
+        "faction_switch": 9,
+        "policy_advocacy": 13
+      },
+      "factionMembers": 511,
+      "commitments": {
+        "total": 2,
+        "nppInitiated": 0,
+        "accepted": 2,
+        "pending": 0,
+        "fulfilled": 0
+      },
+      "nationalElections": {
+        "total": 36,
+        "voting": 18,
+        "completed": 18,
+        "withWinner": 6,
+        "winners": [
+          {
+            "partyId": "1",
+            "position": "chair",
+            "winnerId": "705d3f6dec65f1e311d443a4"
+          },
+          {
+            "partyId": "2",
+            "position": "chair",
+            "winnerId": "a44b77106eec50590bbe462c"
+          },
+          {
+            "partyId": "3",
+            "position": "chair",
+            "winnerId": "f6de45ac4fa0ce8e4c0400f8"
+          },
+          {
+            "partyId": "4",
+            "position": "chair",
+            "winnerId": "69804f67431a04fff30e91c8"
+          },
+          {
+            "partyId": "5",
+            "position": "chair",
+            "winnerId": "ed600739023a573235350719"
+          },
+          {
+            "partyId": "6",
+            "position": "chair",
+            "winnerId": "b3ba9826a352a35ce02a8654"
+          }
+        ]
+      },
+      "caucusChairElections": {
+        "total": 30,
+        "completed": 15,
+        "withWinner": 3
+      },
+      "logs": [
+        {
+          "_id": "6b28819fab31cab39cadaae3",
+          "turn": 74
+        }
+      ]
+    },
+    {
+      "turn": 75,
+      "durationMs": 5706,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "nppActionPoints": {
+        "total": 53776,
+        "withPoints": 539
+      },
+      "profiled": 511,
+      "withMemories": 511,
+      "activityKinds": {
+        "leadership_vote": 5698,
+        "leadership_candidacy": 20,
+        "faction_organizing": 392,
+        "faction_switch": 9,
+        "policy_advocacy": 13
+      },
+      "factionMembers": 511,
+      "commitments": {
+        "total": 2,
+        "nppInitiated": 0,
+        "accepted": 2,
+        "pending": 0,
+        "fulfilled": 0
+      },
+      "nationalElections": {
+        "total": 36,
+        "voting": 18,
+        "completed": 18,
+        "withWinner": 6,
+        "winners": [
+          {
+            "partyId": "1",
+            "position": "chair",
+            "winnerId": "705d3f6dec65f1e311d443a4"
+          },
+          {
+            "partyId": "2",
+            "position": "chair",
+            "winnerId": "a44b77106eec50590bbe462c"
+          },
+          {
+            "partyId": "3",
+            "position": "chair",
+            "winnerId": "f6de45ac4fa0ce8e4c0400f8"
+          },
+          {
+            "partyId": "4",
+            "position": "chair",
+            "winnerId": "69804f67431a04fff30e91c8"
+          },
+          {
+            "partyId": "5",
+            "position": "chair",
+            "winnerId": "ed600739023a573235350719"
+          },
+          {
+            "partyId": "6",
+            "position": "chair",
+            "winnerId": "b3ba9826a352a35ce02a8654"
+          }
+        ]
+      },
+      "caucusChairElections": {
+        "total": 30,
+        "completed": 15,
+        "withWinner": 3
+      },
+      "logs": [
+        {
+          "_id": "6b2881a5ab31cab39cadaeb8",
+          "turn": 75
+        }
+      ]
+    },
+    {
+      "turn": 76,
+      "durationMs": 6055,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "nppActionPoints": {
+        "total": 53777,
+        "withPoints": 539
+      },
+      "profiled": 511,
+      "withMemories": 511,
+      "activityKinds": {
+        "leadership_vote": 5702,
+        "leadership_candidacy": 27,
+        "faction_organizing": 382,
+        "faction_switch": 9,
+        "policy_advocacy": 12
+      },
+      "factionMembers": 511,
+      "commitments": {
+        "total": 2,
+        "nppInitiated": 0,
+        "accepted": 2,
+        "pending": 0,
+        "fulfilled": 0
+      },
+      "nationalElections": {
+        "total": 36,
+        "voting": 18,
+        "completed": 18,
+        "withWinner": 6,
+        "winners": [
+          {
+            "partyId": "1",
+            "position": "chair",
+            "winnerId": "705d3f6dec65f1e311d443a4"
+          },
+          {
+            "partyId": "2",
+            "position": "chair",
+            "winnerId": "a44b77106eec50590bbe462c"
+          },
+          {
+            "partyId": "3",
+            "position": "chair",
+            "winnerId": "f6de45ac4fa0ce8e4c0400f8"
+          },
+          {
+            "partyId": "4",
+            "position": "chair",
+            "winnerId": "69804f67431a04fff30e91c8"
+          },
+          {
+            "partyId": "5",
+            "position": "chair",
+            "winnerId": "ed600739023a573235350719"
+          },
+          {
+            "partyId": "6",
+            "position": "chair",
+            "winnerId": "b3ba9826a352a35ce02a8654"
+          }
+        ]
+      },
+      "caucusChairElections": {
+        "total": 30,
+        "completed": 15,
+        "withWinner": 3
+      },
+      "logs": [
+        {
+          "_id": "6b2881abab31cab39cadb218",
+          "turn": 76
+        }
+      ]
+    },
+    {
+      "turn": 77,
+      "durationMs": 5862,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "nppActionPoints": {
+        "total": 53767,
+        "withPoints": 539
+      },
+      "profiled": 511,
+      "withMemories": 511,
+      "activityKinds": {
+        "leadership_vote": 5708,
+        "leadership_candidacy": 28,
+        "faction_organizing": 375,
+        "faction_switch": 9,
+        "policy_advocacy": 12
+      },
+      "factionMembers": 511,
+      "commitments": {
+        "total": 2,
+        "nppInitiated": 0,
+        "accepted": 2,
+        "pending": 0,
+        "fulfilled": 0
+      },
+      "nationalElections": {
+        "total": 36,
+        "voting": 18,
+        "completed": 18,
+        "withWinner": 6,
+        "winners": [
+          {
+            "partyId": "1",
+            "position": "chair",
+            "winnerId": "705d3f6dec65f1e311d443a4"
+          },
+          {
+            "partyId": "2",
+            "position": "chair",
+            "winnerId": "a44b77106eec50590bbe462c"
+          },
+          {
+            "partyId": "3",
+            "position": "chair",
+            "winnerId": "f6de45ac4fa0ce8e4c0400f8"
+          },
+          {
+            "partyId": "4",
+            "position": "chair",
+            "winnerId": "69804f67431a04fff30e91c8"
+          },
+          {
+            "partyId": "5",
+            "position": "chair",
+            "winnerId": "ed600739023a573235350719"
+          },
+          {
+            "partyId": "6",
+            "position": "chair",
+            "winnerId": "b3ba9826a352a35ce02a8654"
+          }
+        ]
+      },
+      "caucusChairElections": {
+        "total": 30,
+        "completed": 15,
+        "withWinner": 3
+      },
+      "logs": [
+        {
+          "_id": "6b2881b1ab31cab39cadb5b7",
+          "turn": 77
+        }
+      ]
+    },
+    {
+      "turn": 78,
+      "durationMs": 7115,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "nppActionPoints": {
+        "total": 53769,
+        "withPoints": 539
+      },
+      "profiled": 511,
+      "withMemories": 511,
+      "activityKinds": {
+        "leadership_vote": 5694,
+        "leadership_candidacy": 29,
+        "faction_switch": 17,
+        "faction_organizing": 380,
+        "policy_advocacy": 12
+      },
+      "factionMembers": 511,
+      "commitments": {
+        "total": 2,
+        "nppInitiated": 0,
+        "accepted": 2,
+        "pending": 0,
+        "fulfilled": 0
+      },
+      "nationalElections": {
+        "total": 36,
+        "voting": 18,
+        "completed": 18,
+        "withWinner": 6,
+        "winners": [
+          {
+            "partyId": "1",
+            "position": "chair",
+            "winnerId": "705d3f6dec65f1e311d443a4"
+          },
+          {
+            "partyId": "2",
+            "position": "chair",
+            "winnerId": "a44b77106eec50590bbe462c"
+          },
+          {
+            "partyId": "3",
+            "position": "chair",
+            "winnerId": "f6de45ac4fa0ce8e4c0400f8"
+          },
+          {
+            "partyId": "4",
+            "position": "chair",
+            "winnerId": "69804f67431a04fff30e91c8"
+          },
+          {
+            "partyId": "5",
+            "position": "chair",
+            "winnerId": "ed600739023a573235350719"
+          },
+          {
+            "partyId": "6",
+            "position": "chair",
+            "winnerId": "b3ba9826a352a35ce02a8654"
+          }
+        ]
+      },
+      "caucusChairElections": {
+        "total": 30,
+        "completed": 15,
+        "withWinner": 3
+      },
+      "logs": [
+        {
+          "_id": "6b2881b8ab31cab39cadb94d",
+          "turn": 78
+        }
+      ]
+    }
+  ],
+  "latest": {
+    "turn": 78,
+    "nppActionPoints": {
+      "total": 53769,
+      "withPoints": 539
+    },
+    "profiled": 511,
+    "withMemories": 511,
+    "withActivities": 511,
+    "totalMemories": 8176,
+    "activityKinds": {
+      "leadership_vote": 5694,
+      "leadership_candidacy": 29,
+      "faction_switch": 17,
+      "faction_organizing": 380,
+      "policy_advocacy": 12
+    },
+    "recentActivityEntries": 6132,
+    "factionMembers": 511,
+    "caucusMemberships": 553,
+    "caucuses": [
+      {
+        "name": "Reform Labour",
+        "chair": "08c52c4496df75d6f8728162"
+      },
+      {
+        "name": "Social Democratic Caucus",
+        "chair": "c9792c629cc14bb79d160c1a"
+      },
+      {
+        "name": "Workers’ Bloc",
+        "chair": "91d249a52b22d4ad7394843c"
+      },
+      {
+        "name": "Workers’ Left",
+        "chair": "08c52c4496df75d6f8728162"
+      },
+      {
+        "name": "Market Conservatives",
+        "chair": "51ef34a019b3fc6e7d612649"
+      },
+      {
+        "name": "National Conservatives",
+        "chair": "3337a56590ee630be4ee0987"
+      },
+      {
+        "name": "One Nation Caucus",
+        "chair": "889846605768672356ae1262"
+      },
+      {
+        "name": "Civic Moderates",
+        "chair": "72337650fa0d4ab8d9314ff1"
+      },
+      {
+        "name": "Liberal Reform Caucus",
+        "chair": "75b70a36fd8bc455146ea258"
+      },
+      {
+        "name": "Eco-Social Wing",
+        "chair": "c2794d23eb342e61fc7eb198"
+      },
+      {
+        "name": "Green Mainstream",
+        "chair": "69804f67431a04fff30e91c8"
+      },
+      {
+        "name": "Agrarian Cooperative Wing",
+        "chair": "8ad68b30bc149488f73ce9da"
+      },
+      {
+        "name": "Provincial Autonomists",
+        "chair": "ed600739023a573235350719"
+      },
+      {
+        "name": "Economic Nationalists",
+        "chair": "bfb734255488069b3359d881"
+      },
+      {
+        "name": "National Populists",
+        "chair": "2edc505c84d9f96a6fd6658f"
+      }
+    ],
+    "partyChairs": [
+      {
+        "party": "Labour Party",
+        "chair": null,
+        "chairNpp": "705d3f6dec65f1e311d443a4",
+        "authoritative": "npp:705d3f6dec65f1e311d443a4",
+        "ambiguous": false
+      },
+      {
+        "party": "National Union",
+        "chair": null,
+        "chairNpp": "a44b77106eec50590bbe462c",
+        "authoritative": "npp:a44b77106eec50590bbe462c",
+        "ambiguous": false
+      },
+      {
+        "party": "Civic Reform Party",
+        "chair": null,
+        "chairNpp": "f6de45ac4fa0ce8e4c0400f8",
+        "authoritative": "npp:f6de45ac4fa0ce8e4c0400f8",
+        "ambiguous": false
+      },
+      {
+        "party": "Green Alliance",
+        "chair": null,
+        "chairNpp": "69804f67431a04fff30e91c8",
+        "authoritative": "npp:69804f67431a04fff30e91c8",
+        "ambiguous": false
+      },
+      {
+        "party": "Regional League",
+        "chair": null,
+        "chairNpp": "ed600739023a573235350719",
+        "authoritative": "npp:ed600739023a573235350719",
+        "ambiguous": false
+      },
+      {
+        "party": "People’s Movement",
+        "chair": null,
+        "chairNpp": "b3ba9826a352a35ce02a8654",
+        "authoritative": "npp:b3ba9826a352a35ce02a8654",
+        "ambiguous": false
+      }
+    ],
+    "nationalElections": {
+      "total": 36,
+      "voting": 18,
+      "completed": 18,
+      "withWinner": 6,
+      "winners": [
+        {
+          "partyId": "1",
+          "position": "chair",
+          "winnerId": "705d3f6dec65f1e311d443a4"
+        },
+        {
+          "partyId": "2",
+          "position": "chair",
+          "winnerId": "a44b77106eec50590bbe462c"
+        },
+        {
+          "partyId": "3",
+          "position": "chair",
+          "winnerId": "f6de45ac4fa0ce8e4c0400f8"
+        },
+        {
+          "partyId": "4",
+          "position": "chair",
+          "winnerId": "69804f67431a04fff30e91c8"
+        },
+        {
+          "partyId": "5",
+          "position": "chair",
+          "winnerId": "ed600739023a573235350719"
+        },
+        {
+          "partyId": "6",
+          "position": "chair",
+          "winnerId": "b3ba9826a352a35ce02a8654"
+        }
+      ]
+    },
+    "caucusChairElections": {
+      "total": 30,
+      "completed": 15,
+      "withWinner": 3
+    },
+    "commitments": {
+      "total": 2,
+      "nppInitiated": 0,
+      "accepted": 2,
+      "pending": 0,
+      "fulfilled": 0
+    },
+    "characters": [
+      {
+        "id": "6b27566ed9cca93362653825",
+        "name": "Alina Voss",
+        "party": "1",
+        "actions": 217,
+        "lastGrantTurn": 78
+      },
+      {
+        "id": "6b2803e1d6c175f43665a39b",
+        "name": "Mira Halden",
+        "party": "1",
+        "actions": 167,
+        "lastGrantTurn": 78
+      }
+    ],
+    "characterActions": {
+      "total": 384,
+      "withPoints": 2
+    },
+    "news": 10
+  }
+}

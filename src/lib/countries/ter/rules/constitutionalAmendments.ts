@@ -95,6 +95,69 @@ const UNSUPPORTED_ORDER_VALUES: Partial<
     reason:
       "Media licensing and state broadcast priority are not yet wired into native press coverage.",
   },
+  republicForm: {
+    values: ["peoples_republic", "unitary_party_republic"],
+    reason:
+      "Form-of-republic alternatives have no separate native enforcement; use the specific executive, judicial, party-system or election amendments instead.",
+  },
+  executiveAuthority: {
+    values: [
+      "constrained_dual_mandate",
+      "standard_presidential",
+      "strengthened_executive",
+      "assembly_dominant",
+    ],
+    reason:
+      "Executive regulation co-approval, council countersignature and Assembly no-confidence procedures are not implemented yet.",
+  },
+  cabinetFormation: {
+    values: ["presidential_choice", "assembly_confidence", "party_slate"],
+    reason:
+      "Assembly confidence votes and party-slate cabinet formation are not implemented yet; the President appoints ministers directly.",
+  },
+  localGovernment: {
+    values: ["provincial_primary", "shared", "nationally_directed", "metro_charter_cities"],
+    reason: "Municipal institutions and charter-city procedures are not implemented yet.",
+  },
+  emergencyPowers: {
+    values: [
+      "narrow_assembly_supervised",
+      "standard_emergency",
+      "broad_executive_emergency",
+      "assembly_declared_only",
+    ],
+    reason:
+      "A national emergency declaration with Assembly confirmation, renewal and termination is not implemented yet.",
+  },
+  defenseControl: {
+    values: ["civil_supremacy", "joint_command", "executive_command"],
+    reason:
+      "Assembly authorisation of military deployments and the unilateral command window are not implemented yet.",
+  },
+  treatyApproval: {
+    values: [
+      "assembly_ratification",
+      "assembly_and_provinces",
+      "executive_alone",
+      "supermajority_assembly",
+    ],
+    reason: "A native treaty negotiation and ratification workflow is not implemented yet.",
+  },
+};
+
+/** Operable but not yet complete: native hooks exist for some institutional actions only. */
+const PARTIAL_ORDER_VALUES: Partial<
+  Record<keyof ConstitutionalOrderState, { values: readonly string[]; note: string }>
+> = {
+  provincialCompetence: {
+    values: [
+      "enumerated_provincial",
+      "concurrent_powers",
+      "national_supremacy",
+      "strong_devolution",
+    ],
+    note: "Enforced on provincial-motion admissibility and adopted priorities; fiscal autonomy and national consent procedures are not yet modelled.",
+  },
 };
 
 /** Translate legacy numeric rule patches into operative constitutional order fields. */
@@ -116,9 +179,14 @@ export function terenaNormalizedOrderPatch(
   return patch;
 }
 
+export type TerenaEnforcementStatus =
+  "founding_baseline" | "fully_operative" | "partially_operative" | "unavailable";
+
 export type TerenaAmendmentAlternativeView = ConstitutionChangeAlternative & {
   isFounding: boolean;
   selectable: boolean;
+  enforcement: TerenaEnforcementStatus;
+  enforcementNote?: string;
   unavailableReason?: string;
 };
 
@@ -129,18 +197,32 @@ export type TerenaAmendmentSubjectView = Omit<ConstitutionChangeSubject, "altern
 function alternativeAvailability(
   subject: ConstitutionChangeSubject,
   alternative: ConstitutionChangeAlternative
-): { selectable: boolean; unavailableReason?: string } {
+): {
+  selectable: boolean;
+  enforcement: TerenaEnforcementStatus;
+  enforcementNote?: string;
+  unavailableReason?: string;
+} {
   if (alternative.id === subject.foundingAlternativeId) {
-    return { selectable: false, unavailableReason: "Founding text is the current baseline." };
+    return {
+      selectable: false,
+      enforcement: "founding_baseline",
+      unavailableReason: "Founding text is the current baseline.",
+    };
   }
   const rules = alternative.rulePatch ?? {};
   for (const [key, value] of Object.entries(rules)) {
     if (!SUPPORTED_RULE_PATCH_KEYS.has(key)) {
-      return { selectable: false, unavailableReason: "No operative institution is wired yet." };
+      return {
+        selectable: false,
+        enforcement: "unavailable",
+        unavailableReason: "No operative institution is wired yet.",
+      };
     }
     if (!SUPPORTED_RULE_VALUES[key]?.includes(value)) {
       return {
         selectable: false,
+        enforcement: "unavailable",
         unavailableReason: "This value has no operative constitutional rule yet.",
       };
     }
@@ -148,19 +230,42 @@ function alternativeAvailability(
   const patch = terenaNormalizedOrderPatch(alternative);
   const keys = Object.keys(patch);
   if (keys.length === 0) {
-    return { selectable: false, unavailableReason: "No operative institution is wired yet." };
+    return {
+      selectable: false,
+      enforcement: "unavailable",
+      unavailableReason: "No operative institution is wired yet.",
+    };
   }
+  let partialNote: string | undefined;
   for (const key of keys) {
     if (!KNOWN_ORDER_KEYS.has(key)) {
-      return { selectable: false, unavailableReason: "No operative institution is wired yet." };
+      return {
+        selectable: false,
+        enforcement: "unavailable",
+        unavailableReason: "No operative institution is wired yet.",
+      };
     }
-    const blocked = UNSUPPORTED_ORDER_VALUES[key as keyof ConstitutionalOrderState];
     const value = patch[key as keyof ConstitutionalOrderState];
+    const blocked = UNSUPPORTED_ORDER_VALUES[key as keyof ConstitutionalOrderState];
     if (blocked && typeof value === "string" && blocked.values.includes(value)) {
-      return { selectable: false, unavailableReason: blocked.reason };
+      return {
+        selectable: false,
+        enforcement: "unavailable",
+        unavailableReason: blocked.reason,
+      };
+    }
+    const partial = PARTIAL_ORDER_VALUES[key as keyof ConstitutionalOrderState];
+    if (partial && typeof value === "string" && partial.values.includes(value)) {
+      partialNote = partial.note;
     }
   }
-  return { selectable: true };
+  return partialNote
+    ? {
+        selectable: true,
+        enforcement: "partially_operative",
+        enforcementNote: partialNote,
+      }
+    : { selectable: true, enforcement: "fully_operative" };
 }
 
 /** Full 21-subject catalogue. Unsupported alternatives stay visible but cannot be proposed. */

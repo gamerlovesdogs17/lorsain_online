@@ -21,6 +21,7 @@ async function main() {
   const reportPath =
     extra.find((value) => value.startsWith("--report="))?.replace(/^--report=/, "") ??
     `docs/rebase/evidence/terena-stage4-runtime-${database}.json`;
+  const continuation = extra.includes("--continue");
   if (
     !arg?.startsWith("--database=") ||
     !database ||
@@ -30,6 +31,7 @@ async function main() {
       (value) =>
         value !== throughArg &&
         value !== reportPath &&
+        value !== "--continue" &&
         !value.startsWith("--max-turns=") &&
         !value.startsWith("--report=")
     ) ||
@@ -101,7 +103,10 @@ async function main() {
           .toArray(),
         db
           .collection("characters")
-          .find({}, { projection: { name: 1, actionPoints: 1, party: 1, homeState: 1 } })
+          .find(
+            {},
+            { projection: { name: 1, actions: 1, actionGrantLog: 1, party: 1, homeState: 1 } }
+          )
           .toArray(),
         db
           .collection("politicalParties")
@@ -182,6 +187,12 @@ async function main() {
           party: row.name,
           chair: row.chairId ? String(row.chairId) : null,
           chairNpp: row.chairNppId ? String(row.chairNppId) : null,
+          authoritative: row.chairId
+            ? `player:${String(row.chairId)}`
+            : row.chairNppId
+              ? `npp:${String(row.chairNppId)}`
+              : null,
+          ambiguous: Boolean(row.chairId && row.chairNppId),
         })),
         nationalElections: {
           total: nationalElections.length,
@@ -205,34 +216,71 @@ async function main() {
           total: commitments.length,
           nppInitiated: commitments.filter((row) => row.initiatedBy === "npp").length,
           accepted: commitments.filter((row) => row.status === "accepted").length,
-          pending: commitments.filter((row) => row.status === "pending").length,
+          offered: commitments.filter((row) => row.status === "offered").length,
+          pending: commitments.filter((row) => row.status === "offered").length,
           fulfilled: commitments.filter((row) => row.status === "fulfilled").length,
+          breached: commitments.filter((row) => row.status === "breached").length,
+          withdrawn: commitments.filter((row) => row.status === "withdrawn").length,
         },
+        relationships: relationships.map((row) => ({
+          characterId: String(row.characterId),
+          nppId: String(row.nppId),
+          trustScore: row.trustScore ?? null,
+          affinityScore: row.affinityScore ?? null,
+          commitments: (row.commitments ?? []).map((commitment: Record<string, unknown>) => ({
+            id: commitment.id,
+            kind: commitment.kind,
+            initiatedBy: commitment.initiatedBy ?? null,
+            status: commitment.status,
+            offeredTurn: commitment.offeredTurn,
+            dueTurn: commitment.dueTurn,
+            resolvedTurn: commitment.resolvedTurn ?? null,
+          })),
+        })),
         characters: characters.map((row) => ({
           id: String(row._id),
           name: row.name,
           party: row.party,
-          actionPoints: row.actionPoints ?? 0,
+          actions: row.actions ?? 0,
+          lastGrantTurn:
+            row.actionGrantLog && row.actionGrantLog.length > 0
+              ? (row.actionGrantLog[row.actionGrantLog.length - 1].turn ?? null)
+              : null,
         })),
+        characterActions: {
+          total: characters.reduce((sum, row) => sum + (row.actions ?? 0), 0),
+          withPoints: characters.filter((row) => (row.actions ?? 0) >= 1).length,
+        },
         news,
       };
     };
     const state = await gameStateCollection(db).findOne({ _id: "current" });
     assert(state, "Target world is missing");
     assert.equal(state.isProcessing, false, "Target world must be paused after processing");
-    assert.equal(state.currentTurn, 3, "Stage 4 runtime target starts at the staged T3 state");
+    if (continuation) {
+      assert(
+        state.currentTurn >= 3 && state.currentTurn < throughTurn,
+        "Continuation target must be an existing isolated checkpoint before the target turn"
+      );
+    } else {
+      assert.equal(state.currentTurn, 3, "Stage 4 runtime target starts at the staged T3 state");
+    }
     const refusal = await terenaInternalAlphaProcessingRefusal(db, state, {
       databaseName: database,
       expectedTurn: state.currentTurn,
     });
     assert.equal(refusal, null, refusal ?? "Internal Alpha target must be qualified");
     const before = await snapshot();
-    assert(before.profiled === 0, "Fresh staged profiles should start empty");
+    if (continuation) {
+      assert(before.profiled > 0, "Continuation target must already carry NPC political profiles");
+    } else {
+      assert(before.profiled === 0, "Fresh staged profiles should start empty");
+    }
     assert.equal(state.isActive, false);
     const started = await startTurnSystem();
     assert.equal(started.success, true, started.message);
     const deadline = Math.min(throughTurn, state.currentTurn + maxTurnsPerInvocation);
-    let pause = stopTurnSystem;
+    const pause = stopTurnSystem;
     try {
       for (let expectedTurn = state.currentTurn; expectedTurn < deadline; expectedTurn++) {
         const deferredBefore = deferredTurnWorkOutcome();
@@ -295,12 +343,47 @@ async function main() {
             factionMembers: after.factionMembers,
             commitments: after.commitments,
             npe: after.nationalElections,
+            characterActions: after.characterActions,
+            nppActionPoints: after.nppActionPoints,
           })
         );
       }
     } finally {
       await pause();
       await until();
+    }
+    // Ordinary player participation: accept the latest native NPC agreement offer.
+    let playerResponse: {
+      commitmentId: string;
+      nppId: string;
+      characterId: string;
+      accepted: boolean;
+    } | null = null;
+    {
+      const relationship = await db
+        .collection("nppRelationships")
+        .findOne({ totalAttempts: { $gte: 1 } });
+      const offer = (relationship?.commitments ?? []).find(
+        (row: Record<string, unknown>) => row.status === "offered" && row.initiatedBy === "npp"
+      ) as Record<string, unknown> | undefined;
+      if (relationship && offer) {
+        const { respondNppCommitment } =
+          await import("../../src/lib/npps/commands/interpersonalCommitments");
+        const responded = await respondNppCommitment(db, {
+          characterId: relationship.characterId,
+          nppId: relationship.nppId,
+          commitmentId: String(offer.id),
+          accept: true,
+          now: new Date(),
+        });
+        assert(responded.ok, responded.ok ? "" : `Player response failed: ${responded.error}`);
+        playerResponse = {
+          commitmentId: String(offer.id),
+          nppId: String(relationship.nppId),
+          characterId: String(relationship.characterId),
+          accepted: true,
+        };
+      }
     }
     const after = await snapshot();
     const preservedAfter = await Promise.all(preservedNames.map(checkpoint));
@@ -314,6 +397,14 @@ async function main() {
       after.nppActionPoints.total > 0,
       "NPP action points must refill while NPP economy is off"
     );
+    assert(
+      after.characterActions.total > before.characterActions.total,
+      "Player character action points must replenish each turn"
+    );
+    assert(
+      after.partyChairs.every((row) => !row.ambiguous),
+      "Party chair custody must be unambiguous after autonomous activity"
+    );
     assert(after.profiled > 0, "NPC political profiles were not persisted");
     assert(after.withMemories > 0, "NPC political memories were not persisted");
     assert(
@@ -324,23 +415,47 @@ async function main() {
     );
     const nppOffers = after.commitments.nppInitiated;
     assert(nppOffers > before.commitments.nppInitiated, "No proactive NPC commitment was offered");
+    assert(
+      after.commitments.fulfilled > before.commitments.fulfilled,
+      "No accepted commitment was fulfilled through a native receipt"
+    );
+    assert(playerResponse, "No proactive NPC commitment was available for player response");
+    assert(
+      after.relationships.some((row) =>
+        row.commitments.some(
+          (commitment) =>
+            commitment.id === playerResponse!.commitmentId && commitment.status === "accepted"
+        )
+      ),
+      "Player acceptance of the NPC agreement was not recorded"
+    );
+    if ((after.turn ?? 0) >= 74) {
+      assert(
+        after.nationalElections.completed >= 6 && after.nationalElections.withWinner >= 6,
+        "Internal leadership contests did not complete with winners"
+      );
+    }
     const summary = {
       database,
       sourceRevision: execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim(),
-      scope: "Stage 3.1 native-turn runtime acceptance on isolated Internal Alpha clone",
-      startedTurn: 3,
+      scope: continuation
+        ? "Stage 4.1 continued native-turn runtime acceptance on an isolated Internal Alpha checkpoint clone"
+        : "Stage 3.1 native-turn runtime acceptance on isolated Internal Alpha clone",
+      startedTurn: state.currentTurn,
       reachedTurn: after.turn,
       turnsAccepted: acceptedTurns.length,
       runtimeDigest: createHash("sha256")
         .update(JSON.stringify({ before, acceptedTurns, latest: after }))
         .digest("hex"),
       preservedWorldsUnchanged: true,
+      playerParticipation: playerResponse,
       before,
       after,
       acceptedTurns,
       limitations: [
-        "The staged leadership elections close on turn 74; this pass observes autonomous activity through the configured bound.",
-        "The T97 fiscal maturity blocker belongs to the separate long-running economic world and is untouched here.",
+        after.nationalElections.completed === 0
+          ? "The staged leadership elections close on turn 74; this pass observes autonomous activity through the configured bound before they resolve."
+          : "Leadership election results are recorded by the native national and caucus election phases; the T97 fiscal maturity blocker belongs to the separate long-running economic world and is untouched here.",
       ],
     };
     writeFileSync(reportPath, JSON.stringify(summary, null, 2) + "\n");

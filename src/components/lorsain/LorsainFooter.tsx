@@ -10,6 +10,8 @@ const FOOTER_COLUMNS: Array<{ title: string; links: Array<[string, string]> }> =
       ["/parties", "Political parties"],
       ["/elections", "Elections"],
       ["/constitution", "Constitution"],
+      ["/court", "Constitutional Court"],
+      ["/provinces", "Provincial assemblies"],
     ],
   },
   {

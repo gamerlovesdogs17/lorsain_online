@@ -565,7 +565,7 @@ export default function WhiteHouseClient({
         {/* Tabs — Address + Orders tabs only visible to President + admin */}
         <nav
           className="-mt-2 flex min-w-0 gap-1 overflow-x-auto border-b border-card-border pb-2"
-          aria-label="White House sections"
+          aria-label="Executive sections"
         >
           <TabButton active={activeTab === "overview"} onClick={() => setActiveTab("overview")}>
             Overview
@@ -819,10 +819,14 @@ export default function WhiteHouseClient({
                       </Link>
                     )}
                     <Link
-                      href={`/country/${countryId.toLowerCase()}/executive/cabinet`}
+                      href={
+                        countryId === COUNTRY_CLIENT_CONFIGS.TER.id
+                          ? "/government"
+                          : `/country/${countryId.toLowerCase()}/executive/cabinet`
+                      }
                       className="rounded-md border border-card-border px-2.5 py-1 text-body-sm font-medium text-muted transition-colors hover:text-foreground"
                     >
-                      Cabinet room
+                      {countryId === COUNTRY_CLIENT_CONFIGS.TER.id ? "Government" : "Cabinet room"}
                     </Link>
                   </>
                 }

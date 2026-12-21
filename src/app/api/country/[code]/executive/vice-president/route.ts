@@ -31,6 +31,9 @@ export async function GET(_request: Request, { params }: { params: Promise<{ cod
     if (!COUNTRY_CONFIGS[countryId]) {
       return errorResponse(400, "Invalid country");
     }
+    if (!COUNTRY_CONFIGS[countryId].officeTypes.some((office) => office.key === "vicePresident")) {
+      return errorResponse(404, "This country does not have a vice-presidential office");
+    }
 
     const db = await getDb();
     const authUser = await getAuthUser().catch(() => null);

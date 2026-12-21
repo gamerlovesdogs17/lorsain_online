@@ -295,7 +295,7 @@ describe("catalogue enforcement gates", () => {
         .filter((alternative) => alternative.selectable)
         .map((alternative) => ({ subject, alternative }))
     );
-    expect(selectable.length).toBeGreaterThan(30);
+    expect(selectable.length).toBe(21);
     for (const { subject, alternative } of selectable) {
       expect(alternative.mechanicalEffects.length).toBeGreaterThan(0);
       const order = terenaConstitutionalOrder(stateWith(subject.id, alternative.id));

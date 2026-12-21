@@ -49,7 +49,7 @@ function pretty(value: unknown, key: keyof ConstitutionalOrderState): string {
     return typeof value === "number" ? `${value} years` : "Not recorded";
   }
   if (key === "vetoOverrideFraction" && typeof value === "number") {
-    return `${Math.round(value * 100)} percent of seated seats`;
+    return `${Math.round(value * 100)} percent of the 420 authorized Assembly seats`;
   }
   if (typeof value !== "string") return "Not recorded";
   return value.replaceAll("_", " ");
@@ -252,7 +252,7 @@ export function ConstitutionClient({
                 <dd className="mt-1 text-[1.5rem] font-semibold tabular-nums">{selectableCount}</dd>
               </div>
               <div>
-                <dt className="lr-label">Unsupported alternatives</dt>
+                <dt className="lr-label">Unavailable alternatives</dt>
                 <dd className="mt-1 text-[1.5rem] font-semibold tabular-nums">
                   {unsupportedCount}
                 </dd>
@@ -423,7 +423,7 @@ export function ConstitutionClient({
                               {selectable.length} selectable{" "}
                               {selectable.length === 1 ? "alternative" : "alternatives"}
                               {unsupported.length > 0
-                                ? ` · ${unsupported.length} not available in native gameplay`
+                                ? ` · ${unsupported.length} unavailable (no operative native enforcement)`
                                 : ""}
                             </p>
                           </div>
@@ -458,7 +458,9 @@ export function ConstitutionClient({
                 provincial assemblies where the current order requires it. The President has no
                 amendment veto. A ratified amendment governs future elections, appointments and
                 proceedings; it does not remove sitting officeholders. Alternatives marked
-                unavailable are not playable and cannot be proposed.
+                unavailable are not playable and cannot be proposed. Partially operative
+                alternatives are enforced only where native institutional hooks exist, as noted on
+                each alternative.
               </p>
               <dl className="mt-4 grid gap-x-8 sm:grid-cols-2">
                 {ORDER_LABELS.map((entry) => (
@@ -563,7 +565,9 @@ export function ConstitutionClient({
                                           {isOperative
                                             ? "In force"
                                             : alt.selectable
-                                              ? "Selectable alternative"
+                                              ? alt.enforcement === "partially_operative"
+                                                ? "Partially operative alternative"
+                                                : "Selectable alternative"
                                               : "Not available in native gameplay"}
                                         </span>
                                         {alt.orderPatch &&
@@ -601,7 +605,13 @@ export function ConstitutionClient({
                                           {alt.unavailableReason ??
                                             "Not available in native gameplay."}
                                         </p>
-                                      ) : canVote ? (
+                                      ) : alt.enforcement === "partially_operative" &&
+                                        alt.enforcementNote ? (
+                                        <p className="mt-2 text-xs text-[var(--lr-muted)]">
+                                          Partial enforcement: {alt.enforcementNote}
+                                        </p>
+                                      ) : null}
+                                      {alt.selectable && canVote ? (
                                         <button
                                           type="button"
                                           className="lr-btn lr-btn-primary lr-btn-sm mt-3"

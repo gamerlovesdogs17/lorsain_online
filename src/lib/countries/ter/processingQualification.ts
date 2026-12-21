@@ -236,9 +236,9 @@ export async function terenaOpeningProcessingRefusal(
     regions: regions.every((row) => row.countryId === "TER") ? regions.length : 0,
     population: regions.reduce((sum, row) => sum + row.population, 0),
     ministries: ministers,
-    assembly: offices.filter(
-      (row) => row.officeType === "terAssembly" && (row.nppId != null || row.characterId != null)
-    ).length,
+    // Every authorized seat keeps its native row even while vacant; a lawful
+    // by-election vacancy must not disqualify the isolated world.
+    assembly: offices.filter((row) => row.officeType === "terAssembly").length,
     president: held("president"),
     speaker: held("speaker"),
     companies,
@@ -333,9 +333,9 @@ export async function terenaInternalAlphaProcessingRefusal(
     regions: regions.every((row) => row.countryId === "TER") ? regions.length : 0,
     population: regions.reduce((sum, row) => sum + row.population, 0),
     ministries: ministers,
-    assembly: offices.filter(
-      (row) => row.officeType === "terAssembly" && (row.nppId != null || row.characterId != null)
-    ).length,
+    // Every authorized seat keeps its native row even while vacant; a lawful
+    // by-election vacancy must not disqualify the isolated world.
+    assembly: offices.filter((row) => row.officeType === "terAssembly").length,
     president: held("president"),
     speaker: held("speaker"),
     companies,

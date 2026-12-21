@@ -1,6 +1,6 @@
 "use client";
 
-import { useParams } from "next/navigation";
+import { notFound, useParams } from "next/navigation";
 import { OfficeholderPortrait } from "@/components/OfficeholderPortrait";
 import { PartyChip } from "@/app/congress/components/CongressShared";
 import { Skeleton } from "@/components/ui";
@@ -8,6 +8,7 @@ import { type CountryId } from "@/lib/constants/countriesCore";
 import { useVicePresidentOffice, type VpOfficeHolder } from "./useVicePresidentOffice";
 import { VpActionPanel } from "./components/VpActionPanel";
 import { useCountryDisplayName } from "@/contexts/RegisteredCountriesContext";
+import { COUNTRY_CONFIGS } from "@/lib/constants/countries";
 
 function HolderRow({ label, holder }: { label: string; holder: VpOfficeHolder | null }) {
   return (
@@ -40,7 +41,7 @@ function HolderRow({ label, holder }: { label: string; holder: VpOfficeHolder | 
   );
 }
 
-export default function VicePresidentOfficePage() {
+function VicePresidentOfficeView() {
   const resolveCountryName = useCountryDisplayName();
   const params = useParams();
   const countryCode = (params.code as string).toLowerCase();
@@ -105,4 +106,13 @@ export default function VicePresidentOfficePage() {
       </main>
     </div>
   );
+}
+
+export default function VicePresidentOfficePage() {
+  const params = useParams();
+  const countryCode = (params.code as string).toLowerCase();
+  const countryId = countryCode.toUpperCase() as CountryId;
+  if (!COUNTRY_CONFIGS[countryId]?.officeTypes.some((office) => office.key === "vicePresident"))
+    notFound();
+  return <VicePresidentOfficeView />;
 }

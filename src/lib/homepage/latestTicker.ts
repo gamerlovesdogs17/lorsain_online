@@ -158,7 +158,7 @@ export async function loadLatestTickerItems(db: Db, limit = 8): Promise<LatestTi
     });
   }
   for (const party of parties) {
-    const chairId = (party.chairNppId ?? party.chairId)?.toString();
+    const chairId = (party.chairId ?? party.chairNppId)?.toString();
     if (!chairId) continue;
     const chairName = chairNames.get(chairId);
     if (!chairName) continue;

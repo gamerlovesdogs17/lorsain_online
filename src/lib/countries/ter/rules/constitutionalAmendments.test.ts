@@ -33,26 +33,14 @@ describe("Terena amendment catalogue", () => {
     const selectable = subjects.flatMap((row) =>
       row.alternatives.filter((a) => a.selectable).map((a) => `${row.id}:${a.id}`)
     );
-    expect(selectable).toHaveLength(40);
+    expect(selectable).toHaveLength(21);
     expect(selectable.sort()).toEqual(
       [
-        "art10_defense_control:executive_command",
-        "art10_defense_control:joint_command",
-        "art10_emergency_powers:assembly_declared_only",
-        "art10_emergency_powers:broad_executive_emergency",
-        "art10_emergency_powers:narrow_assembly_supervised",
-        "art11_treaty_approval:assembly_and_provinces",
-        "art11_treaty_approval:executive_alone",
-        "art11_treaty_approval:supermajority_assembly",
         "art12_amendment_process:three_fifths_plus_11_provinces",
         "art12_amendment_process:three_quarters_only",
         "art12_unamendable_core:hard_entrenchment",
         "art12_unamendable_core:heightened_threshold_core",
-        "art1_republic_form:peoples_republic",
         "art2_citizenship_guard:duty_conditioned_citizenship",
-        "art3_executive_authority:assembly_dominant",
-        "art3_executive_authority:standard_presidential",
-        "art3_executive_authority:strengthened_executive",
         "art3_presidential_term_limit:no_term_limit",
         "art3_presidential_term_limit:single_term_limit",
         "art3_presidential_term_limit:three_term_limit",
@@ -62,35 +50,42 @@ describe("Terena amendment catalogue", () => {
         "art5_veto_override:fifty_five_override",
         "art5_veto_override:three_fifths_override",
         "art5_veto_override:three_quarters_override",
-        "art6_cabinet_formation:assembly_confidence",
-        "art6_cabinet_formation:party_slate",
         "art8_court_term:fifteen_year_court",
         "art8_court_term:nine_year_court",
         "art8_court_term:six_year_court",
         "art8_judicial_review:deferential_review",
         "art8_judicial_review:legislative_finality",
         "art8_judicial_review:strong_review",
-        "art9_local_government:metro_charter_cities",
-        "art9_local_government:nationally_directed_local",
-        "art9_local_government:shared_local_gov",
         "art9_provincial_competence:enumerated_provincial",
-        "art9_provincial_competence:national_supremacy",
-        "art9_provincial_competence:strong_devolution",
       ].sort()
     );
     const unavailable = subjects.flatMap((row) =>
       row.alternatives.filter((a) => !a.isFounding && !a.selectable)
     );
-    expect(unavailable).toHaveLength(18);
+    expect(unavailable).toHaveLength(37);
     for (const subject of subjects) {
       for (const alt of subject.alternatives) {
         if (alt.id === subject.foundingAlternativeId) {
           expect(alt.isFounding).toBe(true);
           expect(alt.selectable).toBe(false);
+          expect(alt.enforcement).toBe("founding_baseline");
+        } else if (alt.selectable) {
+          expect(
+            alt.enforcement === "fully_operative" || alt.enforcement === "partially_operative"
+          ).toBe(true);
+          if (alt.enforcement === "partially_operative") expect(alt.enforcementNote).toBeTruthy();
+        } else {
+          expect(alt.enforcement).toBe("unavailable");
+          expect(alt.unavailableReason).toBeTruthy();
         }
-        if (!alt.selectable) expect(alt.unavailableReason).toBeTruthy();
       }
     }
+    const partial = subjects.flatMap((row) =>
+      row.alternatives
+        .filter((alt) => alt.enforcement === "partially_operative")
+        .map((alt) => `${row.id}:${alt.id}`)
+    );
+    expect(partial).toEqual(["art9_provincial_competence:enumerated_provincial"]);
     expect(TERENA_PROVINCE_IDS).toHaveLength(21);
   });
 

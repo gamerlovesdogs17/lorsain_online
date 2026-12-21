@@ -21,6 +21,7 @@ import {
   mustUseTerenaAssemblyLifecycle,
   terenaAssemblyCandidateEligibility,
 } from "../rules/assemblyElection";
+import { TERENA_ASSEMBLY_INCOMPATIBLE_OFFICES } from "../rules/constitution";
 import type { CountryCandidateFilingProvider } from "../../contract";
 
 const DISTRICTS = geography.constituencies as readonly {
@@ -248,9 +249,59 @@ export type AssemblyFilingElectionInput = {
   electionType: string;
   state: string;
   status: string;
+  startTurn?: number;
   primaryEndTurn?: number;
   totalSeats?: number;
 };
+
+/**
+ * Legacy Assembly NPC candidacies were created without `boundedNpcNomineeId`.
+ * Bind them to their district race so the global active-candidate index cannot
+ * block the same NPP from contesting a presidential election.
+ */
+export async function repairTerenaUnboundAssemblyNpcCandidates(
+  db: Db,
+  electionIds?: readonly ObjectId[]
+): Promise<number> {
+  const elections =
+    electionIds ??
+    (
+      await electionsCollection(db)
+        .find(
+          {
+            countryId: "TER",
+            electionType: { $in: ["terAssembly", "special_terAssembly"] },
+            status: { $in: ["upcoming", "active"] },
+          },
+          { projection: { _id: 1 } }
+        )
+        .toArray()
+    ).map((row) => row._id);
+  if (elections.length === 0) return 0;
+  const unbound = await electionCandidatesCollection(db)
+    .find(
+      {
+        electionId: { $in: [...elections] },
+        status: "active",
+        isNPP: true,
+        nppId: { $exists: true },
+        boundedNpcNomineeId: { $exists: false },
+      },
+      { projection: { _id: 1, nppId: 1 } }
+    )
+    .toArray();
+  if (unbound.length === 0) return 0;
+  const result = await electionCandidatesCollection(db).bulkWrite(
+    unbound.map((row) => ({
+      updateOne: {
+        filter: { _id: row._id, status: "active", nppId: row.nppId },
+        update: { $set: { boundedNpcNomineeId: row.nppId } },
+      },
+    })),
+    { ordered: false }
+  );
+  return result.modifiedCount;
+}
 
 export async function fileTerenaAssemblyNpcCandidates(
   db: Db,
@@ -259,20 +310,33 @@ export async function fileTerenaAssemblyNpcCandidates(
   const open = input.elections.filter((row) => {
     if (!mustUseTerenaAssemblyLifecycle(row)) return false;
     const primaryEndTurn = row.primaryEndTurn;
+    const startTurn = row.startTurn;
     return (
       (row.status === "upcoming" || row.status === "active") &&
       typeof primaryEndTurn === "number" &&
       input.currentTurn >= 1 &&
+      (typeof startTurn !== "number" || input.currentTurn >= startTurn) &&
       input.currentTurn < primaryEndTurn
     );
   });
   if (open.length === 0) return 0;
-  const electionIds = open.map((row) => row._id);
+  // Bind every active Assembly candidacy, including regular races when a
+  // special by-election is filed on its own, so an NPP is never nominated in
+  // two Assembly contests at once.
+  const assemblyElectionIds = (
+    await electionsCollection(db)
+      .find(
+        { countryId: "TER", electionType: { $in: ["terAssembly", "special_terAssembly"] } },
+        { projection: { _id: 1 } }
+      )
+      .toArray()
+  ).map((row) => row._id);
+  await repairTerenaUnboundAssemblyNpcCandidates(db, assemblyElectionIds);
   const [candidates, npps, officials] = await Promise.all([
     electionCandidatesCollection(db)
       .find(
-        { electionId: { $in: electionIds }, status: "active" },
-        { projection: { electionId: 1, nppId: 1, constituencyId: 1 } }
+        { electionId: { $in: assemblyElectionIds }, status: "active" },
+        { projection: { _id: 1, electionId: 1, nppId: 1, constituencyId: 1, party: 1 } }
       )
       .toArray(),
     nppsCollection(db)
@@ -284,14 +348,18 @@ export async function fileTerenaAssemblyNpcCandidates(
       .toArray(),
     electedOfficialsCollection(db)
       .find(
-        { countryId: "TER", officeType: "terAssembly", seatsHeld: { $gt: 0 } },
-        { projection: { nppId: 1, constituencyId: 1 } }
+        { countryId: "TER", seatsHeld: { $gt: 0 } },
+        { projection: { nppId: 1, constituencyId: 1, officeType: 1 } }
       )
       .toArray(),
   ]);
   const incumbentDistrict = new Map<string, string>();
+  const ineligibleNppIds = new Set<string>();
   for (const office of officials) {
-    if (office.nppId && office.constituencyId)
+    if (!office.nppId) continue;
+    if ((TERENA_ASSEMBLY_INCOMPATIBLE_OFFICES as readonly string[]).includes(office.officeType))
+      ineligibleNppIds.add(office.nppId.toHexString());
+    if (office.officeType === "terAssembly" && office.constituencyId)
       incumbentDistrict.set(office.nppId.toHexString(), office.constituencyId);
   }
   const existing = new Set(
@@ -303,8 +371,11 @@ export async function fileTerenaAssemblyNpcCandidates(
     candidates.filter((row) => row.nppId).map((row) => row.nppId!.toHexString())
   );
   const ops: AnyBulkWriteOperation<ElectionCandidate>[] = [];
+  const nppById = new Map(npps.map((npp) => [npp._id.toHexString(), npp]));
   const activeNpps = npps.filter(
-    (npp) => npp.party !== "independent" || incumbentDistrict.has(npp._id.toHexString())
+    (npp) =>
+      !ineligibleNppIds.has(npp._id.toHexString()) &&
+      (npp.party !== "independent" || incumbentDistrict.has(npp._id.toHexString()))
   );
   const sortedOpen = [...open].sort((a, b) => {
     const aSpecial = a.electionType === "special_terAssembly" ? 0 : 1;
@@ -315,7 +386,9 @@ export async function fileTerenaAssemblyNpcCandidates(
     const district = districtOf(String(election.state));
     if (!district) continue;
     const electionId = election._id as ObjectId;
-    const needed = Math.max(2, Math.min(district.seats * 2, district.seats + 4));
+    const isSpecial = election.electionType === "special_terAssembly";
+    const contestSeats = isSpecial ? 1 : district.seats;
+    const needed = Math.max(2, Math.min(contestSeats * 2, contestSeats + 4));
     const present = candidates.filter((row) => row.electionId.equals(electionId)).length;
     const incumbentIds = new Set(
       [...incumbentDistrict.entries()]
@@ -323,10 +396,11 @@ export async function fileTerenaAssemblyNpcCandidates(
         .map(([nppId]) => nppId)
     );
     const ranked = activeNpps
+      .filter((npp) => !(isSpecial && incumbentIds.has(npp._id.toHexString())))
       .map((npp) => ({
         npp,
         score:
-          (incumbentIds.has(npp._id.toHexString()) ? 100 : 0) +
+          (!isSpecial && incumbentIds.has(npp._id.toHexString()) ? 100 : 0) +
           districtPriorityForNpp(npp.homeState, district),
       }))
       .sort(
@@ -341,7 +415,7 @@ export async function fileTerenaAssemblyNpcCandidates(
       const nppId = npp._id.toHexString();
       if (existing.has(key) || assignedNpp.has(nppId)) continue;
       const partyCount = parties.get(npp.party) ?? 0;
-      if (partyCount >= Math.max(1, district.seats)) continue;
+      if (partyCount >= Math.max(1, contestSeats)) continue;
       parties.set(npp.party, partyCount + 1);
       chosen.push(npp);
     }
@@ -355,6 +429,7 @@ export async function fileTerenaAssemblyNpcCandidates(
         countryId: "TER",
         isNPP: true,
         nppId: npp._id,
+        boundedNpcNomineeId: npp._id,
         characterId: npp._id,
         characterName: npp.name,
         party: npp.party,
@@ -370,6 +445,52 @@ export async function fileTerenaAssemblyNpcCandidates(
           upsert: true,
         },
       });
+    }
+    // A by-election can open after every eligible party figure already filed
+    // in a regular district race. Let local non-incumbent candidates switch
+    // contests before the regular filing deadline rather than leave the seat
+    // without a field. Sitting members of the district are never moved.
+    if (isSpecial && present + chosen.length < needed) {
+      const transferable = candidates
+        .filter((row) => {
+          if (!row.nppId || row.electionId.equals(electionId)) return false;
+          const nppId = row.nppId.toHexString();
+          return !incumbentIds.has(nppId) && !ineligibleNppIds.has(nppId);
+        })
+        .map((row) => {
+          const npp = nppById.get(row.nppId!.toHexString());
+          return { row, npp, priority: npp ? districtPriorityForNpp(npp.homeState, district) : 0 };
+        })
+        .sort(
+          (a, b) =>
+            b.priority - a.priority ||
+            a.row.nppId!.toHexString().localeCompare(b.row.nppId!.toHexString())
+        );
+      for (const entry of transferable) {
+        if (present + chosen.length >= needed) break;
+        const { row, npp } = entry;
+        const party = npp?.party ?? row.party ?? "independent";
+        const partyCount = parties.get(party) ?? 0;
+        if (partyCount >= Math.max(1, contestSeats)) continue;
+        parties.set(party, partyCount + 1);
+        const previousElectionId = row.electionId;
+        row.electionId = electionId;
+        existing.add(`${electionId.toHexString()}:${row.nppId!.toHexString()}`);
+        ops.push({
+          updateOne: {
+            filter: { _id: row._id, status: "active", electionId: previousElectionId },
+            update: {
+              $set: {
+                electionId,
+                constituencyId: district.id,
+                boundedNpcNomineeId: row.nppId,
+                enteredAt: input.now,
+                updatedAt: input.now,
+              },
+            },
+          },
+        });
+      }
     }
   }
   if (ops.length === 0) return 0;

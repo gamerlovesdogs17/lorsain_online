@@ -32,6 +32,7 @@ import {
   appointTerenaNominationDelegates,
 } from "./nominationAuthorization";
 import { registerTerenaPresidentialFiling } from "./presidentialFiling";
+import { repairTerenaUnboundAssemblyNpcCandidates } from "./assemblyFiling";
 import { recordTerenaNominationSupport } from "./nominationSupport";
 import { registerTerenaCivicSupporter } from "./nominationSupporter";
 import {
@@ -573,6 +574,7 @@ export async function processTerenaNpcNominationHost(now: Date, currentTurn?: nu
     return { filingActions: 0, supportActions: 0, certificationActions: 0 };
   const turn = currentTurn ?? 0;
   if (turn < 1) return { filingActions: 0, supportActions: 0, certificationActions: 0 };
+  await repairTerenaUnboundAssemblyNpcCandidates(db);
   const election = await electionsCollection(db).findOne(
     {
       countryId: "TER",

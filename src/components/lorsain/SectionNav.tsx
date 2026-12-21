@@ -17,6 +17,8 @@ export const POLITICS_NAV: SectionNavItem[] = [
   { href: "/factions", label: "Factions", match: ["/factions"] },
   { href: "/elections", label: "Elections", match: ["/elections", "/contests"] },
   { href: "/constitution", label: "Constitution" },
+  { href: "/court", label: "Court" },
+  { href: "/provinces", label: "Provinces" },
 ];
 
 export const ECONOMY_NAV: SectionNavItem[] = [

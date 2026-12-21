@@ -30,6 +30,7 @@ import {
   terenaCourtSeatTitle,
   terenaJusticeConfirmationSeats,
   terenaJusticeNomineeGaps,
+  TERENA_JUSTICE_MIN_QUORUM,
   terenaJusticeReviewOutcome,
   terenaJusticeTermEnd,
   terenaJusticeTermExpired,
@@ -918,6 +919,18 @@ export async function decideTerenaConstitutionalCase(
       current.challengedId
     ) {
       if (ObjectId.isValid(current.challengedId)) {
+        const bill = await billsCollection(tx).findOne(
+          { _id: new ObjectId(current.challengedId), countryId: "TER" },
+          { projection: { status: 1 } }
+        );
+        const finalStatuses = new Set([
+          "signed",
+          "vetoed",
+          "failed",
+          "override_failed",
+          "withdrawn",
+        ]);
+        const stopsBill = !!bill && !finalStatuses.has(bill.status);
         await billsCollection(tx).updateOne(
           { _id: new ObjectId(current.challengedId), countryId: "TER" },
           {
@@ -929,7 +942,10 @@ export async function decideTerenaConstitutionalCase(
                 date: input.date,
                 turn: input.turn,
                 reason: outcome.reason,
+                billStatusAtRuling: bill?.status ?? null,
+                stoppedPendingBill: stopsBill,
               },
+              ...(stopsBill ? { status: "failed", failedAt: now } : {}),
               updatedAt: now,
             },
           }
@@ -1030,11 +1046,92 @@ export async function processTerenaJudiciaryPhase(now: Date, currentTurn?: numbe
   const db = await getDb();
   const state = await gameStateCollection(db).findOne(
     { _id: "current" },
-    { projection: { currentTurn: 1, preset: 1 } }
+    {
+      projection: {
+        currentTurn: 1,
+        preset: 1,
+        startingYear: 1,
+        preIteration: 1,
+        preIterationTurns: 1,
+      },
+    }
   );
-  if (!state) return { inserted: 0, vacancies: 0 };
+  if (!state) return { inserted: 0, vacancies: 0, confirmationsResolved: 0, rulings: 0 };
   const turn = currentTurn ?? state.currentTurn ?? 1;
+  const date = terenaCivilDateAtTurn(turn, state.startingYear ?? 2028, {
+    preIterationActive: state.preIteration?.active,
+    preIterationTurns: state.preIterationTurns,
+  });
   const ensured = await ensureTerenaConstitutionalCourt(db, now);
   const vacancies = await processTerenaCourtVacancies(db, now, turn);
-  return { ...ensured, ...vacancies };
+
+  // Resolve confirmations whose Assembly ballot window has closed.
+  let confirmationsResolved = 0;
+  let judicial = await readJudicialState(db);
+  for (const nomination of judicial.nominations) {
+    if (nomination.status !== "pending_confirmation" || turn < nomination.closesTurn) continue;
+    const resolved = await resolveTerenaJusticeConfirmation(db, {
+      nominationId: nomination.id,
+      turn,
+      date,
+      now,
+    });
+    if (resolved.ok) confirmationsResolved += 1;
+  }
+
+  // Autonomous judicial activity: seated NPC Justices cast their votes from
+  // the case record, and the Court rules once every seated Justice has voted.
+  const seated = await electedOfficialsCollection(db)
+    .find(
+      {
+        countryId: "TER",
+        officeType: "constitutional_court_justice",
+        seatsHeld: { $gt: 0 },
+      },
+      { projection: { nppId: 1, characterId: 1, seatsHeld: 1, terenaDutySuspension: 1 } }
+    )
+    .toArray();
+  const seatedIdentities = seated
+    .filter((row) => !hasSuspendedTerenaDuties(row))
+    .map((row) => holderIdentity(row))
+    .filter((value): value is string => value !== null);
+  judicial = await readJudicialState(db);
+  let rulings = 0;
+  for (const legalCase of judicial.cases) {
+    if (legalCase.status !== "open") continue;
+    for (const justice of seated) {
+      if (hasSuspendedTerenaDuties(justice)) continue;
+      if (!justice.nppId) continue;
+      const identity = holderIdentity(justice);
+      if (!identity || legalCase.votes[identity]) continue;
+      const vote: TerenaJusticeCaseVote =
+        legalCase.kind === "impeachment" ||
+        legalCase.ground === "manifest" ||
+        legalCase.ground === "competence" ||
+        legalCase.ground === "procedure"
+          ? "strike"
+          : "uphold";
+      await castTerenaJusticeCaseVote(db, {
+        caseId: legalCase.id,
+        justiceIdentity: identity,
+        vote,
+        turn,
+        now,
+      });
+    }
+    judicial = await readJudicialState(db);
+    const refreshed = judicial.cases.find((row) => row.id === legalCase.id);
+    if (!refreshed || refreshed.status !== "open") continue;
+    const voted = seatedIdentities.filter((identity) => refreshed.votes[identity]).length;
+    if (voted < Math.min(TERENA_JUSTICE_MIN_QUORUM, seatedIdentities.length)) continue;
+    if (voted < seatedIdentities.length) continue;
+    const decided = await decideTerenaConstitutionalCase(db, {
+      caseId: refreshed.id,
+      turn,
+      date,
+      now,
+    });
+    if (decided.ok) rulings += 1;
+  }
+  return { ...ensured, ...vacancies, confirmationsResolved, rulings };
 }

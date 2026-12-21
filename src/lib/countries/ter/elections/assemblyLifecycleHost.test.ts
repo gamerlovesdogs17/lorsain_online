@@ -238,4 +238,169 @@ describe("native Terena Assembly lifecycle", () => {
       })
     ).toBe(9);
   });
+
+  it("fills a special remainder vacancy from native resident ballots and keeps sitting members", async () => {
+    const f = fixture();
+    const district = DISTRICTS.find((row) => row.id === "C002")!;
+    const province = district.plurality_province_id;
+    const residents = Array.from({ length: 9 }, (_, index) => ({
+      _id: new ObjectId(),
+      countryId: "TER",
+      name: `C002 resident ${index + 1}`,
+      party: String((index % 3) + 1),
+      homeState: province,
+      retiredAt: null,
+    }));
+    f.memory.seed("npps", residents);
+    f.memory.seed("electedOfficials", [
+      {
+        _id: new ObjectId(),
+        countryId: "TER",
+        officeType: "president",
+        state: province,
+        characterId: null,
+        nppId: residents[0]._id,
+        characterName: residents[0].name,
+        party: residents[0].party,
+        isNPP: true,
+        seatsHeld: 1,
+        electedAt: f.now,
+        createdAt: f.now,
+        updatedAt: f.now,
+      },
+    ]);
+    const victim = await f.db
+      .collection("electedOfficials")
+      .findOne({ officeType: "terAssembly", constituencyId: "C002" });
+    await f.db.collection("electedOfficials").deleteOne({ _id: victim!._id });
+    const sittingBefore = await f.db
+      .collection("electedOfficials")
+      .find({ officeType: "terAssembly", constituencyId: "C002", nppId: { $ne: null } })
+      .toArray();
+    expect(sittingBefore).toHaveLength(8);
+
+    const scheduled = await processTerenaAssemblyLifecycle(f.db, f.now, 1);
+    expect(scheduled.specialElectionsScheduled).toBe(1);
+    const special = await f.db
+      .collection("elections")
+      .findOne({ electionType: "special_terAssembly", state: "C002" });
+    expect(special).toBeTruthy();
+    const field = await f.db
+      .collection("electionCandidates")
+      .find({ electionId: special!._id, status: "active" })
+      .toArray();
+    expect(field).toHaveLength(2);
+    expect(new Set(field.map((row) => row.party)).size).toBe(2);
+    expect(field.some((row) => row.nppId?.equals(residents[0]._id))).toBe(false);
+    const sittingDuringVacancy = await f.db
+      .collection("electedOfficials")
+      .find({ officeType: "terAssembly", constituencyId: "C002", nppId: { $ne: null } })
+      .toArray();
+    expect(sittingDuringVacancy.map((row) => row._id.toHexString()).sort()).toEqual(
+      sittingBefore.map((row) => row._id.toHexString()).sort()
+    );
+
+    const result = await processTerenaAssemblyLifecycle(f.db, f.now, special!.endTurn);
+    expect(result.certifications).toBe(1);
+    expect(result.assumptions).toBe(1);
+    const tally = await f.db
+      .collection("electionVoteTallies")
+      .findOne({ electionId: special!._id });
+    expect(tally?.countingMethod).toBe("pr_stv");
+    expect(tally?.finalized).toBe(true);
+    expect(tally?.rankedBallots?.length).toBeGreaterThan(0);
+    const filled = await f.db
+      .collection("electedOfficials")
+      .find({ officeType: "terAssembly", constituencyId: "C002" })
+      .toArray();
+    expect(filled).toHaveLength(9);
+    const winner = filled.find((row) => !sittingBefore.some((old) => old._id.equals(row._id)));
+    expect(winner?.nppId).toBeTruthy();
+    expect(winner?.terenaAssemblyVacancy?.status).toBe("filled");
+    expect(winner?.terenaAssemblyTerm).toMatchObject({
+      termEnd: "2030-06-01",
+      cycle: 2026,
+      status: "sitting",
+    });
+    for (const old of sittingBefore)
+      expect(filled.some((row) => row._id.equals(old._id))).toBe(true);
+  });
+
+  it("refuses to seat a winner who holds an incompatible office and leaves the seat vacant", async () => {
+    const f = fixture();
+    const victim = await f.db
+      .collection("electedOfficials")
+      .findOne({ officeType: "terAssembly", constituencyId: "C003" });
+    await f.db.collection("electedOfficials").deleteOne({ _id: victim!._id });
+    await processTerenaAssemblyLifecycle(f.db, f.now, 1);
+    const special = await f.db
+      .collection("elections")
+      .findOne({ electionType: "special_terAssembly", state: "C003" });
+    expect(special).toBeTruthy();
+    const candidateId = new ObjectId();
+    const incompatibleNppId = new ObjectId();
+    await f.db.collection("electionCandidates").deleteMany({ electionId: special!._id });
+    f.memory.seed("electionCandidates", [
+      {
+        _id: candidateId,
+        electionId: special!._id,
+        countryId: "TER",
+        isNPP: true,
+        nppId: incompatibleNppId,
+        characterId: incompatibleNppId,
+        characterName: "Sitting President",
+        party: "1",
+        constituencyId: "C003",
+        status: "active",
+        support: 50,
+        enteredAt: f.now,
+      },
+    ]);
+    f.memory.seed("electedOfficials", [
+      {
+        _id: new ObjectId(),
+        countryId: "TER",
+        officeType: "president",
+        state: "P01",
+        characterId: null,
+        nppId: incompatibleNppId,
+        characterName: "Sitting President",
+        party: "1",
+        isNPP: true,
+        seatsHeld: 1,
+        electedAt: f.now,
+        createdAt: f.now,
+        updatedAt: f.now,
+      },
+    ]);
+    f.memory.seed("electionVoteTallies", [
+      {
+        _id: new ObjectId(),
+        electionId: special!._id,
+        state: "C003",
+        countingMethod: "pr_stv",
+        finalized: false,
+        updatedAt: f.now,
+        totalVotes: { [candidateId.toHexString()]: 10 },
+        candidateNames: { [candidateId.toHexString()]: "Sitting President" },
+        candidateParties: { [candidateId.toHexString()]: "1" },
+        turnSnapshots: [],
+        rankedBallots: [{ preferences: [candidateId.toHexString()], weight: 10 }],
+      },
+    ]);
+    const result = await processTerenaAssemblyLifecycle(f.db, f.now, special!.endTurn);
+    const certified = await f.db.collection("elections").findOne({ _id: special!._id });
+    expect(certified?.terenaAssemblyMandate?.certification?.seatsFilled).toBe(0);
+    expect(certified?.terenaAssemblyMandate?.certification?.vacancies).toBe(1);
+    expect(certified?.terenaAssemblyMandate?.certification?.winners).toEqual([]);
+    expect(result.assumptions).toBe(0);
+    const rows = await f.db
+      .collection("electedOfficials")
+      .find({ officeType: "terAssembly", constituencyId: "C003" })
+      .toArray();
+    expect(rows.some((row) => row.nppId?.equals(incompatibleNppId))).toBe(false);
+    const vacant = rows.find((row) => !row.nppId && !row.characterId);
+    expect(vacant).toBeTruthy();
+    expect(vacant?.terenaAssemblyVacancy?.status).toBe("scheduled");
+  });
 });
