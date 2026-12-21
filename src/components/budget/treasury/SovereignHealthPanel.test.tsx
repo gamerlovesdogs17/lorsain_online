@@ -17,6 +17,7 @@ const warningSovereign: SovereignProjection = {
   ceilingHeadroomYears: 1.53,
   ceilingStatus: "warning",
   consolidation: null,
+  paymentDistress: null,
 };
 
 describe("SovereignHealthPanel ceiling signal", () => {
@@ -26,6 +27,31 @@ describe("SovereignHealthPanel ceiling signal", () => {
     expect(screen.getByText("Debt ceiling warning")).toBeTruthy();
     expect(screen.getByText(/89% of the effective limit is used/)).toBeTruthy();
     expect(screen.getByText(/1.5 years/)).toBeTruthy();
+  });
+});
+
+describe("SovereignHealthPanel payment distress", () => {
+  it("shows unpaid sovereign claims without hiding the liability", () => {
+    render(
+      <SovereignHealthPanel
+        sym="Ŧ"
+        sovereign={{
+          ...warningSovereign,
+          paymentDistress: {
+            status: "default",
+            declaredTurn: 97,
+            unpaidPrincipalLocal: 8_897_582_000,
+            unpaidInterestLocal: 0,
+            resolvedTurn: null,
+          },
+        }}
+      />
+    );
+    const box = screen.getByTestId("payment-distress");
+    expect(box.textContent).toContain("Payment default");
+    expect(box.textContent).toContain("principal");
+    expect(box.textContent).toContain("turn 97");
+    expect(box.textContent).toContain("creditors retain their recorded claims");
   });
 });
 

@@ -35,7 +35,13 @@ describe("bounded native fiscal continuation", () => {
     ).toEqual([40]);
     expect(
       terenaApprovedRenewalFilingPeriods({ periodStart: 88, nextPeriodStart: 136 }, true)
+    ).toEqual([88, 136]);
+    expect(
+      terenaApprovedRenewalFilingPeriods({ periodStart: 88, nextPeriodStart: 136 }, false)
     ).toEqual([88]);
+    expect(
+      terenaApprovedRenewalFilingPeriods({ periodStart: 136, nextPeriodStart: 184 }, true)
+    ).toEqual([136, 184]);
   });
   it("requires conserved resources and actual current receipts without promising future solvency", () => {
     expect(terenaFiscalContinuationGaps(continuationFacts)).toEqual([]);
@@ -171,15 +177,24 @@ describe("bounded native fiscal continuation", () => {
     expect(isTerenaAnnualRenewalProposal(bill)).toBe(false);
     const later = { ...renewal, supplyPlan: { ...renewal.supplyPlan, periodStart: 88 } };
     expect(isTerenaAnnualRenewalProposal(later)).toBe(true);
+    const laterStill = {
+      ...later,
+      supplyPlan: { ...later.supplyPlan, periodStart: 136 },
+    };
+    expect(isTerenaAnnualRenewalProposal(laterStill)).toBe(true);
     expect(
       isTerenaAnnualRenewalProposal({
         ...later,
-        supplyPlan: { ...later.supplyPlan, periodStart: 136 },
+        supplyPlan: { ...later.supplyPlan, periodStart: 137 },
       })
     ).toBe(false);
     expect(hasUniqueApprovedTerenaFiscalProposals([bill, renewal, later])).toBe(true);
+    expect(hasUniqueApprovedTerenaFiscalProposals([bill, renewal, later, laterStill])).toBe(true);
     expect(hasUniqueApprovedTerenaFiscalProposals([bill, renewal, renewal])).toBe(false);
     expect(hasUniqueApprovedTerenaFiscalProposals([bill, later, later])).toBe(false);
+    expect(hasUniqueApprovedTerenaFiscalProposals([bill, later, laterStill, laterStill])).toBe(
+      false
+    );
     expect(isTerenaOpeningFiscalProposal({ ...bill, category: "custom" })).toBe(false);
     expect(isTerenaOpeningFiscalProposal({ ...bill, status: "vetoed" })).toBe(false);
     expect(

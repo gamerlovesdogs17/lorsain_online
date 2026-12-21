@@ -132,6 +132,37 @@ function ceilingNotice(sovereign: SovereignProjection, sym: string) {
   return { title: "Debt ceiling warning", detail: `${use}${headroom}${horizon}` };
 }
 
+function PaymentDistressNotice({
+  distress,
+  sym,
+}: {
+  distress: NonNullable<SovereignProjection["paymentDistress"]>;
+  sym: string;
+}) {
+  const total = distress.unpaidPrincipalLocal + distress.unpaidInterestLocal;
+  const statusLabel =
+    distress.status === "default"
+      ? "Payment default"
+      : distress.status === "arrears"
+        ? "Payment arrears"
+        : "Restructuring in progress";
+  return (
+    <div
+      className={`mt-3 rounded-md border px-3 py-2 ${TONE_BADGE.down}`}
+      role="status"
+      data-testid="payment-distress"
+    >
+      <div className="text-body-sm font-semibold">{statusLabel}</div>
+      <div className="mt-0.5 text-body-sm leading-snug text-foreground/80">
+        {formatFundsCompact(total, sym)} in due sovereign obligations is unpaid (
+        {formatFundsCompact(distress.unpaidPrincipalLocal, sym)} principal,{" "}
+        {formatFundsCompact(distress.unpaidInterestLocal, sym)} interest). Declared on turn{" "}
+        {distress.declaredTurn}; creditors retain their recorded claims.
+      </div>
+    </div>
+  );
+}
+
 function sharePct(share: number, digits = 1): string {
   return `${(share * 100).toFixed(digits)}%`;
 }
@@ -244,6 +275,10 @@ export function SovereignHealthPanel({
           gold={ceilingSignalTone === "warning"}
         />
       </div>
+
+      {sovereign.paymentDistress && (
+        <PaymentDistressNotice distress={sovereign.paymentDistress} sym={sym} />
+      )}
 
       {sovereign.consolidation && <ConsolidationNotice summary={sovereign.consolidation} />}
 

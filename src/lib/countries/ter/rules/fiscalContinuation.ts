@@ -19,7 +19,7 @@ function isTerenaApprovedFiscalProposal(
     | "status"
     | "supplyOutcome"
   >,
-  periodStart: 1 | 40 | 88
+  periodStart: number
 ) {
   const plan = bill.supplyPlan;
   return (
@@ -45,37 +45,52 @@ export function isTerenaOpeningFiscalProposal(
   return isTerenaApprovedFiscalProposal(bill, 1);
 }
 
+/** Terena renews its annual cash authority on a 48-turn fiscal cycle after opening. */
+function isTerenaRenewalPeriod(periodStart: number) {
+  return Number.isSafeInteger(periodStart) && periodStart >= 40 && (periodStart - 40) % 48 === 0;
+}
+
 export function isTerenaAnnualRenewalProposal(
   bill: Parameters<typeof isTerenaApprovedFiscalProposal>[0]
 ) {
-  return isTerenaApprovedFiscalProposal(bill, 40) || isTerenaApprovedFiscalProposal(bill, 88);
+  const periodStart = bill.supplyPlan?.periodStart;
+  return (
+    periodStart !== undefined &&
+    isTerenaRenewalPeriod(periodStart) &&
+    isTerenaApprovedFiscalProposal(bill, periodStart)
+  );
 }
 
 export function terenaApprovedRenewalFilingPeriods(
   docket: { periodStart: number; nextPeriodStart: number },
   laterApproved: boolean
 ) {
-  return [40, ...(laterApproved ? [88] : [])].filter(
-    (period) => period === docket.periodStart || period === docket.nextPeriodStart
+  const candidates = new Set([
+    40,
+    docket.periodStart,
+    ...(laterApproved ? [docket.nextPeriodStart] : []),
+  ]);
+  return [...candidates].filter(
+    (period) =>
+      isTerenaRenewalPeriod(period) &&
+      (period === docket.periodStart || period === docket.nextPeriodStart)
   );
 }
 
 export function hasUniqueApprovedTerenaFiscalProposals(
   bills: readonly Parameters<typeof isTerenaApprovedFiscalProposal>[0][]
 ) {
-  return (
-    bills.every(
+  if (
+    !bills.every(
       (bill) => isTerenaOpeningFiscalProposal(bill) || isTerenaAnnualRenewalProposal(bill)
-    ) &&
-    bills.filter(isTerenaOpeningFiscalProposal).length === 1 &&
-    [40, 88].every(
-      (periodStart) =>
-        bills.filter(
-          (bill) =>
-            isTerenaAnnualRenewalProposal(bill) && bill.supplyPlan?.periodStart === periodStart
-        ).length <= 1
-    )
-  );
+    ) ||
+    bills.filter(isTerenaOpeningFiscalProposal).length !== 1
+  )
+    return false;
+  const periods = bills
+    .filter(isTerenaAnnualRenewalProposal)
+    .map((bill) => bill.supplyPlan!.periodStart);
+  return new Set(periods).size === periods.length;
 }
 
 export interface TerenaFiscalContinuationFacts {

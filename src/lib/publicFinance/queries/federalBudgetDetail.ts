@@ -147,6 +147,14 @@ export function buildFyHistory(
 /** Live sovereign-health signals for the Sovereign Health panel (read-only). */
 export type SovereignCeilingStatus = "clear" | "warning" | "critical" | "exceeded";
 
+export interface SovereignPaymentDistressProjection {
+  status: "default" | "arrears" | "restructuring";
+  declaredTurn: number;
+  unpaidPrincipalLocal: number;
+  unpaidInterestLocal: number;
+  resolvedTurn: number | null;
+}
+
 export interface SovereignProjection {
   state: SovereignCrisisState;
   demandRatio: number | null;
@@ -159,6 +167,8 @@ export interface SovereignProjection {
   ceilingStatus: SovereignCeilingStatus;
   /** Latest austerity package while its approval cost is still fading. */
   consolidation: FiscalConsolidationSummary | null;
+  /** Lawful unpaid sovereign claims recorded by the native bond phase. */
+  paymentDistress?: SovereignPaymentDistressProjection | null;
 }
 
 type SovereignProjectionBudget = {
@@ -170,7 +180,24 @@ type SovereignProjectionBudget = {
   revenue?: Pick<FederalBudget["revenue"], "total">;
   spending?: Pick<FederalBudget["spending"], "total">;
   fiscalConsolidation?: { lastPackage?: ConsolidationPackageInput | null };
+  sovereignPaymentDistress?: Pick<
+    NonNullable<FederalBudget["sovereignPaymentDistress"]>,
+    "status" | "declaredTurn" | "unpaidPrincipalLocal" | "unpaidInterestLocal" | "resolvedTurn"
+  >;
 };
+
+function projectPaymentDistress(
+  record: SovereignProjectionBudget["sovereignPaymentDistress"]
+): SovereignPaymentDistressProjection | null {
+  if (!record || !["default", "arrears", "restructuring"].includes(record.status)) return null;
+  return {
+    status: record.status as SovereignPaymentDistressProjection["status"],
+    declaredTurn: record.declaredTurn,
+    unpaidPrincipalLocal: record.unpaidPrincipalLocal,
+    unpaidInterestLocal: record.unpaidInterestLocal,
+    resolvedTurn: record.resolvedTurn ?? null,
+  };
+}
 
 function projectCeiling(
   budget: SovereignProjectionBudget
@@ -247,6 +274,7 @@ export function projectSovereign(
       currentTurn,
       TURNS_PER_YEAR
     ),
+    paymentDistress: projectPaymentDistress(budget.sovereignPaymentDistress),
   };
 }
 
