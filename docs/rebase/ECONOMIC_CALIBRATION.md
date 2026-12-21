@@ -1,6 +1,10 @@
 # Terena provisional economic calibration
 
-## Stage 5 checkpoint: calibration unchanged
+## Stage 5.1 checkpoint: calibration unchanged, recovery policy added
+
+No opening calibration parameter, population, labour, wage, sector, tax or monetary stock changed. On isolated clone `s51a` (T41–T55, from paused `s42a` T40), the 40% restructuring haircut moved debt principal from 2,093.23bn TRN to 1,255.94bn TRN and the native recovery rating was B with a 4.0% rate after T42 and 5.0% after T47, which includes the new 2% and 3% recovery premiums. The bounded recovery rules are provisional policy, not a calibration revision: 192-turn lookback, 24/48/72-turn windows, A/BBB/BB ceilings, 2/3/4% default premiums and 1% arrears premium (12-turn A window). Observed end-state at T55: treasury cash 1.121bn TRN, outstanding sovereign principal 1,255.94bn TRN, no overdue bond and two resolved defaults in the lookback. Monetary opening stocks, the 700bn TRN business loan book and bank balance sheets remain prepared data only and unchanged. These are observed outcomes from one isolated continuation, not a new equilibrium. Street-level wage/payroll reconciliation, household consumption/savings/credit, bank balance sheets, the remaining fiscal-distress observations and regional incidence remain open Stage 5 work; see [STAGE_5_LIVING_ECONOMY.md](STAGE_5_LIVING_ECONOMY.md).
+
+## Historical Stage 5 checkpoint: calibration unchanged
 
 No opening calibration parameter, population, labour, wage, sector, tax or monetary stock was changed in this checkpoint. The 54-turn T97–T150 run used the existing calibration and existing native stocks; annual totals remain native annual figures and per-turn turn processing uses the existing 48-turn convention. Observed end-state (T150): GDP 3.272tn TRN, annual revenue 1.109tn, annual spending 1.220tn, debt principal 2.278tn, treasury cash 8.295bn, headline inflation −0.11% (native annual field at that turn), and no overdue sovereign bond. These are observed outcomes from one fiscal-distress continuation, not a new equilibrium or a calibration revision. Street-level wage/payroll reconciliation, household consumption/savings/credit, bank balance sheets and regional incidence remain open Stage 5 work; see [STAGE_5_LIVING_ECONOMY.md](STAGE_5_LIVING_ECONOMY.md).
 

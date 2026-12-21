@@ -1,6 +1,10 @@
 # Terena fiscal continuation qualification
 
-## Current checkpoint: T97–T150 fiscal-distress continuation on an isolated T96 clone
+## Current checkpoint: T41 accounting fix and T41–T55 qualified continuation
+
+Commit `3a2ebd87e` resolves the fresh-world T41 blocker through legitimate accounting. A combined market advance is refused as a whole when funded Treasury cash is short; the full obligation is recorded with `source: "market_advance"` and its purposes, cash is unchanged, and the turn continues. Recurring primary nets the refused amount so the per-turn obligation equals the annual obligation divided by 48. The native recurring-fiscal MongoDB fixture accepts the rollback and obligation record. Isolated clone `s51a` (from paused `s42a` T40) ran T41–T55: T41 ended with 9.946bn TRN cash and 118.841bn TRN unpaid sovereign principal across six matured instruments; T42–T55 had zero warnings. The Assembly ratified restructuring at T42 (293/127) and T47 (319/101) before the deadlines, cutting debt principal from 2,093.23bn to 1,255.94bn TRN. The T41 crash-recovery warning is the native resume message from a previous holder that died in `corporationTurn`, not an economic or authority error. Evidence: [terena-stage5-runtime-20261221-s51a.json](evidence/terena-stage5-runtime-20261221-s51a.json). Unresolved stakeholder decisions now have concrete proposals in [STAGE_5_POLICY_PROPOSALS.md](STAGE_5_POLICY_PROPOSALS.md); none is enacted.
+
+## Historical checkpoint: T97–T150 fiscal-distress continuation on an isolated T96 clone
 
 Preserved T96 world remains `lorsain-2-dev-terena-processing-alpha-20261219-h2`. Clone `s5f` ran **54 native turns T97–T150 with zero warnings**. T97 recorded a lawful 8.898bn TRN principal default (70.758m escrow applied) through the native crisis path; T98 added 2.014bn coupon arrears; T99 cured both from real inflows, restored AA/2.5% and expired the open restructure decision. Four bounded coupon-arrears episodes followed (T104–T107, T119–T121, T123–T128, T141–T150); each triggered the NPC restructure proposal and each cured before ratification. T150 closed with no overdue bonds, 8.295bn cash, 2,277.8bn debt principal and AA rating.
 
