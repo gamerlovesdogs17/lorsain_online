@@ -1,6 +1,10 @@
 # Lorsain 2.0 implementation handoff
 
-## Current checkpoint: Stage 4.2 institutional closure and atlas improvements
+## Current checkpoint: Stage 5 sovereign payment distress and bounded continuation
+
+Stage 5 has started on `rebase/ahd-integration` from `bd7e3d8a4`. The T97 maturity blocker is addressed through lawful payment distress (provisional policy `TER-DEV-PAYMENT-DISTRESS-1`) and an isolated clone of the preserved T96 world ran **54 native turns, T97–T150, with zero warnings** on the native renewal cycle past period 88. The default, coupon arrears, partial repayment, NPC restructure proposals, cure and rating/rate recovery were observed; a ratified claim-aware restructuring was unit-tested but not reached before cure. [Stage 5 report](STAGE_5_LIVING_ECONOMY.md) lists the delivered rules, policy decisions requiring stakeholder approval, checks and the large remaining Stage 5 scope (budget/ministerial gameplay, banking opening balance sheets, monetary policy, businesses, households, regions, NPC behavior, wider interfaces and institutional dependencies). No preserved world was changed. See [Stage 5 evidence](evidence/terena-stage5-runtime-20261221-s5f.json).
+
+## Historical checkpoint: Stage 4.2 institutional closure and atlas improvements
 
 Stage 4.2 is on `rebase/ahd-integration` through commit `e4e0720c3` (plus this documentation commit). No checkpoint was reset, no preserved world was changed, no master promotion or deploy occurred, and the separate T97 fiscal maturity blocker remains untouched. See [Stage 4 institutional record](STAGE_4_INSTITUTIONAL_CLOSURE.md) for full scope, limits and evidence links.
 

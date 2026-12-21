@@ -1,5 +1,9 @@
 # Terena provisional economic calibration
 
+## Stage 5 checkpoint: calibration unchanged
+
+No opening calibration parameter, population, labour, wage, sector, tax or monetary stock was changed in this checkpoint. The 54-turn T97–T150 run used the existing calibration and existing native stocks; annual totals remain native annual figures and per-turn turn processing uses the existing 48-turn convention. Observed end-state (T150): GDP 3.272tn TRN, annual revenue 1.109tn, annual spending 1.220tn, debt principal 2.278tn, treasury cash 8.295bn, headline inflation −0.11% (native annual field at that turn), and no overdue sovereign bond. These are observed outcomes from one fiscal-distress continuation, not a new equilibrium or a calibration revision. Street-level wage/payroll reconciliation, household consumption/savings/credit, bank balance sheets and regional incidence remain open Stage 5 work; see [STAGE_5_LIVING_ECONOMY.md](STAGE_5_LIVING_ECONOMY.md).
+
 Version: TER-2028-PROVISIONAL-1. Reference: January 1, 2028. Scope: issue #3. DRAFT ONLY; no world writes or shipping activation.
 
 ## Basis and classification

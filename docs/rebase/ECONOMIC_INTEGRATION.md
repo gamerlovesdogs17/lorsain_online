@@ -1,6 +1,12 @@
 # Native Terena economic integration
 
-## Current economic evidence: bounded processing achieved, continuation unqualified
+## Current checkpoint: sovereign payment distress integrated with the native ledger
+
+The native bond phase now records unpaid due principal and coupon claims when the treasury-cash ledger is enabled. Existing escrow is applied first; unpaid amounts remain liabilities on the sovereign ledger and on affected bonds, and the distress record is separate from the crisis decision state. The existing crisis decision, Assembly ratification, restructuring and repudiation paths consume that record: default lowers rating to CCC and adds an 8-point rate premium; arrears lowers rating to BB and adds a 3-point premium; cure clears the active record, restores the normal state/rating/rate and expires an open decision. Claim-aware restructuring scales and extends frozen maturity claims while preserving escrow and holder legs; repudiation preserves the claim record. No money is created, forgiven or marked settled.
+
+On isolated clone `s5f`, the preserved T96 world ran 54 native turns to T150: default at T97–T98, cure at T99 with 10.8bn principal plus 2.014bn coupon interest paid from real inflows, four later coupon-arrears episodes (T104–T107, T119–T121, T123–T128, T141–T150), five NPC restructure proposals, and no ratified restructuring or repudiation. Treasury moved from 2.945bn to 8.295bn TRN, debt principal from 2,241.7bn to 2,277.8bn TRN, and rating moved AA → CCC → AA and BB → AA across episodes. The 136 renewal law was enacted on the ordinary Assembly cycle before T136. Full accounting and limits: [STAGE_5_LIVING_ECONOMY.md](STAGE_5_LIVING_ECONOMY.md).
+
+## Historical checkpoint: bounded processing achieved, continuation unqualified
 
 Native initialization and twelve complete turns are achieved; historical initialization-only statements below are superseded. The preserved processing world remains paused at T13. A new [fiscal cash audit](FISCAL_CONTINUATION.md) distinguishes spendable government liquidity, signed shadow accruals, claim escrow, outstanding debt and actual funded settlement.
 

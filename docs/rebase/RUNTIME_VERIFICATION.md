@@ -1,6 +1,12 @@
 # Isolated runtime verification
 
-## Current checkpoint: Stage 4.2 institutional closure and atlas improvements
+## Current checkpoint: Stage 5 sovereign-distress continuation (isolated s5f)
+
+Clone `lorsain-2-dev-terena-processing-internal-alpha-20261221-s5f` was created from preserved T96 `lorsain-2-dev-terena-processing-alpha-20261219-h2`. `scripts/rebase/verify-terena-stage5-runtime.mts` ran 54 turns from T97 to T150 with `terenaInternalAlphaProcessingRefusal` before each turn. Result: 54/54 successful turns, zero warnings, zero failed turns, zero refusals, deferred work completed each turn, and the world paused at T150. Evidence: [terena-stage5-runtime-20261221-s5f.json](evidence/terena-stage5-runtime-20261221-s5f.json). Default/arrears/cure, rating/rate moves (AA/2.5% ↔ CCC/10.5% or BB/5.5%), NPC restructure proposals and the period-136 annual renewal were observed. A ratified claim-aware restructuring, repudiation or monetization was not reached before each cure.
+
+Focused checks on final source: 68 test files / 550 tests passed (`paymentDistress`, sovereign bond mutations/resolution, `bondTurn`, `sovereignRate`, `fiscalContinuation`, `terenaReadiness`, `SovereignHealthPanel`, `sovereign-status` route); `node scripts/ci/typecheck.mjs` passes all five partitions; `npm run architecture:audit` passes all 32 contract files / 316 tests, including `turnMongoLoops`, comment and hygiene ratchets. Full Stage 5 scope not delivered here (budget/ministerial gameplay, banking, monetary policy, business/household/regional/NPC expansion, fresh T3→T78 world) is listed in [STAGE_5_LIVING_ECONOMY.md](STAGE_5_LIVING_ECONOMY.md).
+
+## Historical checkpoint: Stage 4.2 institutional closure and atlas improvements
 
 All Stage 4.2 runtime checks used isolated clones; preserved worlds (including s21, s41d and s42d) were not reset or edited.
 

@@ -1,6 +1,12 @@
 # Terena fiscal continuation qualification
 
-## Current checkpoint: recurring fiscal cash and T29 native processing
+## Current checkpoint: T97–T150 fiscal-distress continuation on an isolated T96 clone
+
+Preserved T96 world remains `lorsain-2-dev-terena-processing-alpha-20261219-h2`. Clone `s5f` ran **54 native turns T97–T150 with zero warnings**. T97 recorded a lawful 8.898bn TRN principal default (70.758m escrow applied) through the native crisis path; T98 added 2.014bn coupon arrears; T99 cured both from real inflows, restored AA/2.5% and expired the open restructure decision. Four bounded coupon-arrears episodes followed (T104–T107, T119–T121, T123–T128, T141–T150); each triggered the NPC restructure proposal and each cured before ratification. T150 closed with no overdue bonds, 8.295bn cash, 2,277.8bn debt principal and AA rating.
+
+The earlier T135 cash law ended at T135. Native annual renewal now accepts the 48-turn cycle past period 88 (40, 88, 136, 184, …), so a period-136 annual bill was filed during period 88, passed the ordinary Assembly lifecycle and was signed before taking effect. This is an annual renewal, not an automatic continuing appropriation; essential continuation still needs a separately enacted continuation instrument (four-turn limit). Provisional distress policy `TER-DEV-PAYMENT-DISTRESS-1` and open stakeholder decisions (repayment priority, emergency financing/repudiation limits, haircut/tenor changes, automatic continuation limits) are documented in [STAGE_5_LIVING_ECONOMY.md](STAGE_5_LIVING_ECONOMY.md). Evidence: [terena-stage5-runtime-20261221-s5f.json](evidence/terena-stage5-runtime-20261221-s5f.json).
+
+## Historical checkpoint: recurring fiscal cash and T29 native processing
 
 Fresh `lorsain-2-dev-terena-processing-recurring-20261218-e2` completed **28 complete ordinary native turns, T1-T29**, January 1-August 1, 2028. T25 reached July 1. Every turn passed integrity with zero phase warnings, completed deferred work and completed post-lock reporting. The actual Assembly vote recorded 128 for, zero against and 292 abstentions across 420 native voter records. After the unchanged T25 deadline and real passage, the seated President executed the stakeholder-authorized native signing command. This is ordinary native legislative processing, not a claim of autonomous presidential policy selection.
 
