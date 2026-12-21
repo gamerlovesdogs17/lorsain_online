@@ -1,0 +1,799 @@
+{
+  "database": "lorsain-2-dev-terena-processing-internal-alpha-s44d-20261221",
+  "sourceRevision": "e4e0720c322e6487dba0374886e1ed1a0a06daab",
+  "scope": "Stage 4.2 Assembly lifecycle continuation on an isolated Internal Alpha checkpoint clone",
+  "startedTurn": 92,
+  "reachedTurn": 93,
+  "turnsAccepted": 1,
+  "runtimeDigest": "f37e1f5dd286ad6a20b9462bdc1f9349c4718686c86430f2f017bd0b584c410e",
+  "preservedWorldsUnchanged": true,
+  "playerParticipation": null,
+  "before": {
+    "assembly": {
+      "totalRows": 420,
+      "vacantRows": 0,
+      "chronicleCertifiedPosts": 1,
+      "specialElection": {
+        "id": "6b293d0fef22a9a9938864af",
+        "status": "completed",
+        "candidates": 6,
+        "tallyFinalized": true,
+        "certifiedSeats": 1,
+        "assumedTurn": 91,
+        "vacancyStatus": "filled"
+      },
+      "specialOfficialFilled": true,
+      "specialVacancyFilled": true,
+      "specialWinnerHasOffice": true
+    },
+    "turn": 92,
+    "nppActionPoints": {
+      "total": 53777,
+      "withPoints": 539
+    },
+    "profiled": 512,
+    "withMemories": 512,
+    "withActivities": 512,
+    "totalMemories": 8187,
+    "activityKinds": {
+      "commitment_offer": 11,
+      "leadership_vote": 5735,
+      "leadership_candidacy": 32,
+      "faction_switch": 17,
+      "faction_organizing": 340,
+      "policy_advocacy": 8
+    },
+    "recentActivityEntries": 6143,
+    "factionMembers": 511,
+    "caucusMemberships": 553,
+    "caucuses": [
+      {
+        "name": "Social Democratic Caucus",
+        "chair": "c9792c629cc14bb79d160c1a"
+      },
+      {
+        "name": "Workers’ Left",
+        "chair": "08c52c4496df75d6f8728162"
+      },
+      {
+        "name": "Workers’ Bloc",
+        "chair": "91d249a52b22d4ad7394843c"
+      },
+      {
+        "name": "Reform Labour",
+        "chair": "08c52c4496df75d6f8728162"
+      },
+      {
+        "name": "One Nation Caucus",
+        "chair": "889846605768672356ae1262"
+      },
+      {
+        "name": "Market Conservatives",
+        "chair": "51ef34a019b3fc6e7d612649"
+      },
+      {
+        "name": "National Conservatives",
+        "chair": "3337a56590ee630be4ee0987"
+      },
+      {
+        "name": "Liberal Reform Caucus",
+        "chair": "75b70a36fd8bc455146ea258"
+      },
+      {
+        "name": "Civic Moderates",
+        "chair": "72337650fa0d4ab8d9314ff1"
+      },
+      {
+        "name": "Green Mainstream",
+        "chair": "69804f67431a04fff30e91c8"
+      },
+      {
+        "name": "Eco-Social Wing",
+        "chair": "c2794d23eb342e61fc7eb198"
+      },
+      {
+        "name": "Provincial Autonomists",
+        "chair": "ed600739023a573235350719"
+      },
+      {
+        "name": "Agrarian Cooperative Wing",
+        "chair": "8ad68b30bc149488f73ce9da"
+      },
+      {
+        "name": "National Populists",
+        "chair": "2edc505c84d9f96a6fd6658f"
+      },
+      {
+        "name": "Economic Nationalists",
+        "chair": "bfb734255488069b3359d881"
+      }
+    ],
+    "partyChairs": [
+      {
+        "party": "Labour Party",
+        "chair": null,
+        "chairNpp": "705d3f6dec65f1e311d443a4",
+        "authoritative": "npp:705d3f6dec65f1e311d443a4",
+        "ambiguous": false
+      },
+      {
+        "party": "National Union",
+        "chair": null,
+        "chairNpp": "a44b77106eec50590bbe462c",
+        "authoritative": "npp:a44b77106eec50590bbe462c",
+        "ambiguous": false
+      },
+      {
+        "party": "Civic Reform Party",
+        "chair": null,
+        "chairNpp": "f6de45ac4fa0ce8e4c0400f8",
+        "authoritative": "npp:f6de45ac4fa0ce8e4c0400f8",
+        "ambiguous": false
+      },
+      {
+        "party": "Green Alliance",
+        "chair": null,
+        "chairNpp": "69804f67431a04fff30e91c8",
+        "authoritative": "npp:69804f67431a04fff30e91c8",
+        "ambiguous": false
+      },
+      {
+        "party": "Regional League",
+        "chair": null,
+        "chairNpp": "ed600739023a573235350719",
+        "authoritative": "npp:ed600739023a573235350719",
+        "ambiguous": false
+      },
+      {
+        "party": "People’s Movement",
+        "chair": null,
+        "chairNpp": "b3ba9826a352a35ce02a8654",
+        "authoritative": "npp:b3ba9826a352a35ce02a8654",
+        "ambiguous": false
+      }
+    ],
+    "nationalElections": {
+      "total": 36,
+      "voting": 18,
+      "completed": 18,
+      "withWinner": 6,
+      "winners": [
+        {
+          "partyId": "1",
+          "position": "chair",
+          "winnerId": "705d3f6dec65f1e311d443a4"
+        },
+        {
+          "partyId": "2",
+          "position": "chair",
+          "winnerId": "a44b77106eec50590bbe462c"
+        },
+        {
+          "partyId": "3",
+          "position": "chair",
+          "winnerId": "f6de45ac4fa0ce8e4c0400f8"
+        },
+        {
+          "partyId": "4",
+          "position": "chair",
+          "winnerId": "69804f67431a04fff30e91c8"
+        },
+        {
+          "partyId": "5",
+          "position": "chair",
+          "winnerId": "ed600739023a573235350719"
+        },
+        {
+          "partyId": "6",
+          "position": "chair",
+          "winnerId": "b3ba9826a352a35ce02a8654"
+        }
+      ]
+    },
+    "caucusChairElections": {
+      "total": 30,
+      "completed": 15,
+      "withWinner": 3
+    },
+    "commitments": {
+      "total": 13,
+      "nppInitiated": 11,
+      "accepted": 1,
+      "offered": 0,
+      "pending": 0,
+      "fulfilled": 2,
+      "breached": 1,
+      "withdrawn": 9
+    },
+    "relationships": [
+      {
+        "characterId": "6b27566ed9cca93362653825",
+        "nppId": "03a47f36c4f45f7daca93c41",
+        "trustScore": 6,
+        "affinityScore": 5,
+        "commitments": [
+          {
+            "id": "6b275afea9d8d3fd259bfbde",
+            "kind": "meeting_followup",
+            "initiatedBy": "player",
+            "status": "fulfilled",
+            "offeredTurn": 1,
+            "dueTurn": 7,
+            "resolvedTurn": 1
+          },
+          {
+            "id": "6b28003fd6c175f436659b20",
+            "kind": "meeting_followup",
+            "initiatedBy": "player",
+            "status": "fulfilled",
+            "offeredTurn": 1,
+            "dueTurn": 7,
+            "resolvedTurn": 1
+          },
+          {
+            "id": "6b288d872567840c964e9c38",
+            "kind": "party_organizing",
+            "initiatedBy": "npp",
+            "status": "withdrawn",
+            "offeredTurn": 11,
+            "dueTurn": 17,
+            "resolvedTurn": 17
+          },
+          {
+            "id": "6b288dc12567840c964eb617",
+            "kind": "party_organizing",
+            "initiatedBy": "npp",
+            "status": "withdrawn",
+            "offeredTurn": 19,
+            "dueTurn": 25,
+            "resolvedTurn": 25
+          },
+          {
+            "id": "6b288dfc2567840c964ecfb2",
+            "kind": "party_organizing",
+            "initiatedBy": "npp",
+            "status": "withdrawn",
+            "offeredTurn": 27,
+            "dueTurn": 33,
+            "resolvedTurn": 33
+          },
+          {
+            "id": "6b288e382567840c964ee97d",
+            "kind": "party_organizing",
+            "initiatedBy": "npp",
+            "status": "withdrawn",
+            "offeredTurn": 35,
+            "dueTurn": 41,
+            "resolvedTurn": 41
+          },
+          {
+            "id": "6b288e722567840c964f038f",
+            "kind": "party_organizing",
+            "initiatedBy": "npp",
+            "status": "withdrawn",
+            "offeredTurn": 43,
+            "dueTurn": 49,
+            "resolvedTurn": 49
+          },
+          {
+            "id": "6b288eb02567840c964f1e37",
+            "kind": "party_organizing",
+            "initiatedBy": "npp",
+            "status": "withdrawn",
+            "offeredTurn": 51,
+            "dueTurn": 57,
+            "resolvedTurn": 57
+          },
+          {
+            "id": "6b288eec2567840c964f38b3",
+            "kind": "party_organizing",
+            "initiatedBy": "npp",
+            "status": "withdrawn",
+            "offeredTurn": 59,
+            "dueTurn": 65,
+            "resolvedTurn": 65
+          },
+          {
+            "id": "6b288f292567840c964f531e",
+            "kind": "party_organizing",
+            "initiatedBy": "npp",
+            "status": "withdrawn",
+            "offeredTurn": 67,
+            "dueTurn": 73,
+            "resolvedTurn": 73
+          },
+          {
+            "id": "6b288f6c2567840c964f6f27",
+            "kind": "party_organizing",
+            "initiatedBy": "npp",
+            "status": "breached",
+            "offeredTurn": 75,
+            "dueTurn": 81,
+            "resolvedTurn": 81
+          },
+          {
+            "id": "6b293d34ef22a9a9938872b4",
+            "kind": "party_organizing",
+            "initiatedBy": "npp",
+            "status": "withdrawn",
+            "offeredTurn": 83,
+            "dueTurn": 89,
+            "resolvedTurn": 89
+          },
+          {
+            "id": "6b293d74ef22a9a993888f0b",
+            "kind": "party_organizing",
+            "initiatedBy": "npp",
+            "status": "accepted",
+            "offeredTurn": 91,
+            "dueTurn": 97,
+            "resolvedTurn": null
+          }
+        ]
+      }
+    ],
+    "characters": [
+      {
+        "id": "6b27566ed9cca93362653825",
+        "name": "Alina Voss",
+        "party": "1",
+        "actions": 217,
+        "lastGrantTurn": 92
+      },
+      {
+        "id": "6b2803e1d6c175f43665a39b",
+        "name": "Mira Halden",
+        "party": "1",
+        "actions": 181,
+        "lastGrantTurn": 92
+      }
+    ],
+    "characterActions": {
+      "total": 398,
+      "withPoints": 2
+    },
+    "news": 22
+  },
+  "after": {
+    "assembly": {
+      "totalRows": 420,
+      "vacantRows": 0,
+      "chronicleCertifiedPosts": 1,
+      "specialElection": {
+        "id": "6b293d0fef22a9a9938864af",
+        "status": "completed",
+        "candidates": 6,
+        "tallyFinalized": true,
+        "certifiedSeats": 1,
+        "assumedTurn": 91,
+        "vacancyStatus": "filled"
+      },
+      "specialOfficialFilled": true,
+      "specialVacancyFilled": true,
+      "specialWinnerHasOffice": true
+    },
+    "turn": 93,
+    "nppActionPoints": {
+      "total": 53767,
+      "withPoints": 539
+    },
+    "profiled": 512,
+    "withMemories": 512,
+    "withActivities": 512,
+    "totalMemories": 8187,
+    "activityKinds": {
+      "commitment_offer": 11,
+      "leadership_vote": 5636,
+      "faction_switch": 81,
+      "leadership_candidacy": 34,
+      "faction_organizing": 340,
+      "policy_advocacy": 28,
+      "legislative_activity": 13
+    },
+    "recentActivityEntries": 6143,
+    "factionMembers": 511,
+    "caucusMemberships": 617,
+    "caucuses": [
+      {
+        "name": "Social Democratic Caucus",
+        "chair": "c9792c629cc14bb79d160c1a"
+      },
+      {
+        "name": "Workers’ Left",
+        "chair": "08c52c4496df75d6f8728162"
+      },
+      {
+        "name": "Workers’ Bloc",
+        "chair": "91d249a52b22d4ad7394843c"
+      },
+      {
+        "name": "Reform Labour",
+        "chair": "08c52c4496df75d6f8728162"
+      },
+      {
+        "name": "One Nation Caucus",
+        "chair": "889846605768672356ae1262"
+      },
+      {
+        "name": "Market Conservatives",
+        "chair": "51ef34a019b3fc6e7d612649"
+      },
+      {
+        "name": "National Conservatives",
+        "chair": "3337a56590ee630be4ee0987"
+      },
+      {
+        "name": "Liberal Reform Caucus",
+        "chair": "75b70a36fd8bc455146ea258"
+      },
+      {
+        "name": "Civic Moderates",
+        "chair": "72337650fa0d4ab8d9314ff1"
+      },
+      {
+        "name": "Green Mainstream",
+        "chair": "69804f67431a04fff30e91c8"
+      },
+      {
+        "name": "Eco-Social Wing",
+        "chair": "c2794d23eb342e61fc7eb198"
+      },
+      {
+        "name": "Provincial Autonomists",
+        "chair": "ed600739023a573235350719"
+      },
+      {
+        "name": "Agrarian Cooperative Wing",
+        "chair": "8ad68b30bc149488f73ce9da"
+      },
+      {
+        "name": "National Populists",
+        "chair": "2edc505c84d9f96a6fd6658f"
+      },
+      {
+        "name": "Economic Nationalists",
+        "chair": "bfb734255488069b3359d881"
+      }
+    ],
+    "partyChairs": [
+      {
+        "party": "Labour Party",
+        "chair": null,
+        "chairNpp": "705d3f6dec65f1e311d443a4",
+        "authoritative": "npp:705d3f6dec65f1e311d443a4",
+        "ambiguous": false
+      },
+      {
+        "party": "National Union",
+        "chair": null,
+        "chairNpp": "a44b77106eec50590bbe462c",
+        "authoritative": "npp:a44b77106eec50590bbe462c",
+        "ambiguous": false
+      },
+      {
+        "party": "Civic Reform Party",
+        "chair": null,
+        "chairNpp": "f6de45ac4fa0ce8e4c0400f8",
+        "authoritative": "npp:f6de45ac4fa0ce8e4c0400f8",
+        "ambiguous": false
+      },
+      {
+        "party": "Green Alliance",
+        "chair": null,
+        "chairNpp": "69804f67431a04fff30e91c8",
+        "authoritative": "npp:69804f67431a04fff30e91c8",
+        "ambiguous": false
+      },
+      {
+        "party": "Regional League",
+        "chair": null,
+        "chairNpp": "ed600739023a573235350719",
+        "authoritative": "npp:ed600739023a573235350719",
+        "ambiguous": false
+      },
+      {
+        "party": "People’s Movement",
+        "chair": null,
+        "chairNpp": "b3ba9826a352a35ce02a8654",
+        "authoritative": "npp:b3ba9826a352a35ce02a8654",
+        "ambiguous": false
+      }
+    ],
+    "nationalElections": {
+      "total": 36,
+      "voting": 18,
+      "completed": 18,
+      "withWinner": 6,
+      "winners": [
+        {
+          "partyId": "1",
+          "position": "chair",
+          "winnerId": "705d3f6dec65f1e311d443a4"
+        },
+        {
+          "partyId": "2",
+          "position": "chair",
+          "winnerId": "a44b77106eec50590bbe462c"
+        },
+        {
+          "partyId": "3",
+          "position": "chair",
+          "winnerId": "f6de45ac4fa0ce8e4c0400f8"
+        },
+        {
+          "partyId": "4",
+          "position": "chair",
+          "winnerId": "69804f67431a04fff30e91c8"
+        },
+        {
+          "partyId": "5",
+          "position": "chair",
+          "winnerId": "ed600739023a573235350719"
+        },
+        {
+          "partyId": "6",
+          "position": "chair",
+          "winnerId": "b3ba9826a352a35ce02a8654"
+        }
+      ]
+    },
+    "caucusChairElections": {
+      "total": 30,
+      "completed": 15,
+      "withWinner": 3
+    },
+    "commitments": {
+      "total": 13,
+      "nppInitiated": 11,
+      "accepted": 1,
+      "offered": 0,
+      "pending": 0,
+      "fulfilled": 2,
+      "breached": 1,
+      "withdrawn": 9
+    },
+    "relationships": [
+      {
+        "characterId": "6b27566ed9cca93362653825",
+        "nppId": "03a47f36c4f45f7daca93c41",
+        "trustScore": 6,
+        "affinityScore": 5,
+        "commitments": [
+          {
+            "id": "6b275afea9d8d3fd259bfbde",
+            "kind": "meeting_followup",
+            "initiatedBy": "player",
+            "status": "fulfilled",
+            "offeredTurn": 1,
+            "dueTurn": 7,
+            "resolvedTurn": 1
+          },
+          {
+            "id": "6b28003fd6c175f436659b20",
+            "kind": "meeting_followup",
+            "initiatedBy": "player",
+            "status": "fulfilled",
+            "offeredTurn": 1,
+            "dueTurn": 7,
+            "resolvedTurn": 1
+          },
+          {
+            "id": "6b288d872567840c964e9c38",
+            "kind": "party_organizing",
+            "initiatedBy": "npp",
+            "status": "withdrawn",
+            "offeredTurn": 11,
+            "dueTurn": 17,
+            "resolvedTurn": 17
+          },
+          {
+            "id": "6b288dc12567840c964eb617",
+            "kind": "party_organizing",
+            "initiatedBy": "npp",
+            "status": "withdrawn",
+            "offeredTurn": 19,
+            "dueTurn": 25,
+            "resolvedTurn": 25
+          },
+          {
+            "id": "6b288dfc2567840c964ecfb2",
+            "kind": "party_organizing",
+            "initiatedBy": "npp",
+            "status": "withdrawn",
+            "offeredTurn": 27,
+            "dueTurn": 33,
+            "resolvedTurn": 33
+          },
+          {
+            "id": "6b288e382567840c964ee97d",
+            "kind": "party_organizing",
+            "initiatedBy": "npp",
+            "status": "withdrawn",
+            "offeredTurn": 35,
+            "dueTurn": 41,
+            "resolvedTurn": 41
+          },
+          {
+            "id": "6b288e722567840c964f038f",
+            "kind": "party_organizing",
+            "initiatedBy": "npp",
+            "status": "withdrawn",
+            "offeredTurn": 43,
+            "dueTurn": 49,
+            "resolvedTurn": 49
+          },
+          {
+            "id": "6b288eb02567840c964f1e37",
+            "kind": "party_organizing",
+            "initiatedBy": "npp",
+            "status": "withdrawn",
+            "offeredTurn": 51,
+            "dueTurn": 57,
+            "resolvedTurn": 57
+          },
+          {
+            "id": "6b288eec2567840c964f38b3",
+            "kind": "party_organizing",
+            "initiatedBy": "npp",
+            "status": "withdrawn",
+            "offeredTurn": 59,
+            "dueTurn": 65,
+            "resolvedTurn": 65
+          },
+          {
+            "id": "6b288f292567840c964f531e",
+            "kind": "party_organizing",
+            "initiatedBy": "npp",
+            "status": "withdrawn",
+            "offeredTurn": 67,
+            "dueTurn": 73,
+            "resolvedTurn": 73
+          },
+          {
+            "id": "6b288f6c2567840c964f6f27",
+            "kind": "party_organizing",
+            "initiatedBy": "npp",
+            "status": "breached",
+            "offeredTurn": 75,
+            "dueTurn": 81,
+            "resolvedTurn": 81
+          },
+          {
+            "id": "6b293d34ef22a9a9938872b4",
+            "kind": "party_organizing",
+            "initiatedBy": "npp",
+            "status": "withdrawn",
+            "offeredTurn": 83,
+            "dueTurn": 89,
+            "resolvedTurn": 89
+          },
+          {
+            "id": "6b293d74ef22a9a993888f0b",
+            "kind": "party_organizing",
+            "initiatedBy": "npp",
+            "status": "accepted",
+            "offeredTurn": 91,
+            "dueTurn": 97,
+            "resolvedTurn": null
+          }
+        ]
+      }
+    ],
+    "characters": [
+      {
+        "id": "6b27566ed9cca93362653825",
+        "name": "Alina Voss",
+        "party": "1",
+        "actions": 217,
+        "lastGrantTurn": 93
+      },
+      {
+        "id": "6b2803e1d6c175f43665a39b",
+        "name": "Mira Halden",
+        "party": "1",
+        "actions": 182,
+        "lastGrantTurn": 93
+      }
+    ],
+    "characterActions": {
+      "total": 399,
+      "withPoints": 2
+    },
+    "news": 22
+  },
+  "acceptedTurns": [
+    {
+      "turn": 93,
+      "durationMs": 8881,
+      "health": {
+        "severity": "warning",
+        "warningCount": 1,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 1,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "nppActionPoints": {
+        "total": 53767,
+        "withPoints": 539
+      },
+      "profiled": 512,
+      "withMemories": 512,
+      "activityKinds": {
+        "commitment_offer": 11,
+        "leadership_vote": 5636,
+        "faction_switch": 81,
+        "leadership_candidacy": 34,
+        "faction_organizing": 340,
+        "policy_advocacy": 28,
+        "legislative_activity": 13
+      },
+      "factionMembers": 511,
+      "commitments": {
+        "total": 13,
+        "nppInitiated": 11,
+        "accepted": 1,
+        "offered": 0,
+        "pending": 0,
+        "fulfilled": 2,
+        "breached": 1,
+        "withdrawn": 9
+      },
+      "nationalElections": {
+        "total": 36,
+        "voting": 18,
+        "completed": 18,
+        "withWinner": 6,
+        "winners": [
+          {
+            "partyId": "1",
+            "position": "chair",
+            "winnerId": "705d3f6dec65f1e311d443a4"
+          },
+          {
+            "partyId": "2",
+            "position": "chair",
+            "winnerId": "a44b77106eec50590bbe462c"
+          },
+          {
+            "partyId": "3",
+            "position": "chair",
+            "winnerId": "f6de45ac4fa0ce8e4c0400f8"
+          },
+          {
+            "partyId": "4",
+            "position": "chair",
+            "winnerId": "69804f67431a04fff30e91c8"
+          },
+          {
+            "partyId": "5",
+            "position": "chair",
+            "winnerId": "ed600739023a573235350719"
+          },
+          {
+            "partyId": "6",
+            "position": "chair",
+            "winnerId": "b3ba9826a352a35ce02a8654"
+          }
+        ]
+      },
+      "caucusChairElections": {
+        "total": 30,
+        "completed": 15,
+        "withWinner": 3
+      },
+      "logs": [
+        {
+          "_id": "6b295cf43c11eeb2a1ad3006",
+          "turn": 93
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "Leadership election results are recorded by the native national and caucus election phases; the T97 fiscal maturity blocker belongs to the separate long-running economic world and is untouched here."
+  ]
+}

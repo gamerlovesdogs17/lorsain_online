@@ -1,14 +1,14 @@
 {
-  "database": "lorsain-2-dev-terena-processing-internal-alpha-s42d-20261221",
-  "sourceRevision": "59b9bfca4e89e679f248388d174e0705b7e846cd",
+  "database": "lorsain-2-dev-terena-processing-internal-alpha-s42e-20261221",
+  "sourceRevision": "e4e0720c322e6487dba0374886e1ed1a0a06daab",
   "scope": "Stage 4.2 Assembly lifecycle continuation on an isolated Internal Alpha checkpoint clone",
   "startedTurn": 78,
   "reachedTurn": 92,
   "turnsAccepted": 14,
-  "runtimeDigest": "92d318ccce765305aac39e3f859856239ac40e3f450f7224d76d10a05185c747",
+  "runtimeDigest": "89eaf1146abdb86c25cb3f545d983f5c2f42b37460ac01370cf9d00ae1b094d8",
   "preservedWorldsUnchanged": true,
   "playerParticipation": {
-    "commitmentId": "6b293d74ef22a9a993888f0b",
+    "commitmentId": "6b295cb7c4c94de4b2e76942",
     "nppId": "03a47f36c4f45f7daca93c41",
     "characterId": "6b27566ed9cca93362653825",
     "accepted": true
@@ -339,7 +339,7 @@
       "vacantRows": 0,
       "chronicleCertifiedPosts": 1,
       "specialElection": {
-        "id": "6b293d0fef22a9a9938864af",
+        "id": "6b295c5ac4c94de4b2e73e24",
         "status": "completed",
         "candidates": 6,
         "tallyFinalized": true,
@@ -362,15 +362,15 @@
     "totalMemories": 8187,
     "activityKinds": {
       "commitment_offer": 11,
-      "leadership_vote": 5735,
-      "leadership_candidacy": 32,
-      "faction_switch": 17,
-      "faction_organizing": 340,
-      "policy_advocacy": 8
+      "leadership_vote": 4220,
+      "faction_switch": 271,
+      "faction_organizing": 668,
+      "leadership_candidacy": 37,
+      "policy_advocacy": 936
     },
     "recentActivityEntries": 6143,
     "factionMembers": 511,
-    "caucusMemberships": 553,
+    "caucusMemberships": 807,
     "caucuses": [
       {
         "name": "Social Democratic Caucus",
@@ -637,7 +637,7 @@
             "resolvedTurn": 81
           },
           {
-            "id": "6b293d34ef22a9a9938872b4",
+            "id": "6b295c7ac4c94de4b2e74cc1",
             "kind": "party_organizing",
             "initiatedBy": "npp",
             "status": "withdrawn",
@@ -646,7 +646,7 @@
             "resolvedTurn": 89
           },
           {
-            "id": "6b293d74ef22a9a993888f0b",
+            "id": "6b295cb7c4c94de4b2e76942",
             "kind": "party_organizing",
             "initiatedBy": "npp",
             "status": "accepted",
@@ -682,7 +682,7 @@
   "acceptedTurns": [
     {
       "turn": 79,
-      "durationMs": 9082,
+      "durationMs": 8975,
       "health": {
         "severity": "ok",
         "warningCount": 0,
@@ -702,11 +702,11 @@
       "withMemories": 512,
       "activityKinds": {
         "commitment_offer": 9,
-        "leadership_vote": 5691,
+        "leadership_vote": 5572,
         "leadership_candidacy": 29,
-        "faction_switch": 17,
-        "faction_organizing": 383,
-        "policy_advocacy": 12
+        "faction_switch": 90,
+        "faction_organizing": 392,
+        "policy_advocacy": 49
       },
       "factionMembers": 511,
       "commitments": {
@@ -764,14 +764,14 @@
       },
       "logs": [
         {
-          "_id": "6b293d12ef22a9a993886589",
+          "_id": "6b295c5cc4c94de4b2e73ef9",
           "turn": 79
         }
       ]
     },
     {
       "turn": 80,
-      "durationMs": 12616,
+      "durationMs": 10764,
       "health": {
         "severity": "ok",
         "warningCount": 0,
@@ -791,11 +791,11 @@
       "withMemories": 512,
       "activityKinds": {
         "commitment_offer": 9,
-        "leadership_vote": 5702,
-        "leadership_candidacy": 32,
-        "faction_switch": 17,
-        "faction_organizing": 370,
-        "policy_advocacy": 11
+        "leadership_vote": 5496,
+        "leadership_candidacy": 34,
+        "faction_switch": 134,
+        "faction_organizing": 385,
+        "policy_advocacy": 83
       },
       "factionMembers": 511,
       "commitments": {
@@ -853,14 +853,14 @@
       },
       "logs": [
         {
-          "_id": "6b293d1fef22a9a9938868e3",
+          "_id": "6b295c67c4c94de4b2e74282",
           "turn": 80
         }
       ]
     },
     {
       "turn": 81,
-      "durationMs": 7040,
+      "durationMs": 6810,
       "health": {
         "severity": "ok",
         "warningCount": 0,
@@ -880,11 +880,11 @@
       "withMemories": 512,
       "activityKinds": {
         "commitment_offer": 9,
-        "leadership_vote": 5710,
-        "leadership_candidacy": 32,
-        "faction_switch": 17,
-        "faction_organizing": 362,
-        "policy_advocacy": 11
+        "leadership_vote": 5399,
+        "faction_switch": 198,
+        "leadership_candidacy": 36,
+        "faction_organizing": 387,
+        "policy_advocacy": 112
       },
       "factionMembers": 511,
       "commitments": {
@@ -942,14 +942,14 @@
       },
       "logs": [
         {
-          "_id": "6b293d26ef22a9a993886c6f",
+          "_id": "6b295c6ec4c94de4b2e7464f",
           "turn": 81
         }
       ]
     },
     {
       "turn": 82,
-      "durationMs": 7969,
+      "durationMs": 6409,
       "health": {
         "severity": "ok",
         "warningCount": 0,
@@ -969,11 +969,11 @@
       "withMemories": 512,
       "activityKinds": {
         "commitment_offer": 9,
-        "leadership_vote": 5703,
-        "leadership_candidacy": 32,
-        "faction_switch": 17,
-        "faction_organizing": 369,
-        "policy_advocacy": 11
+        "leadership_vote": 5310,
+        "faction_switch": 243,
+        "leadership_candidacy": 36,
+        "policy_advocacy": 147,
+        "faction_organizing": 396
       },
       "factionMembers": 511,
       "commitments": {
@@ -1031,14 +1031,14 @@
       },
       "logs": [
         {
-          "_id": "6b293d2fef22a9a993886fdd",
+          "_id": "6b295c75c4c94de4b2e749ea",
           "turn": 82
         }
       ]
     },
     {
       "turn": 83,
-      "durationMs": 7221,
+      "durationMs": 6560,
       "health": {
         "severity": "ok",
         "warningCount": 0,
@@ -1058,11 +1058,11 @@
       "withMemories": 512,
       "activityKinds": {
         "commitment_offer": 10,
-        "leadership_vote": 5702,
-        "leadership_candidacy": 32,
-        "faction_switch": 17,
-        "faction_organizing": 370,
-        "policy_advocacy": 11
+        "leadership_vote": 5226,
+        "faction_switch": 243,
+        "leadership_candidacy": 36,
+        "policy_advocacy": 210,
+        "faction_organizing": 417
       },
       "factionMembers": 511,
       "commitments": {
@@ -1120,14 +1120,14 @@
       },
       "logs": [
         {
-          "_id": "6b293d36ef22a9a99388737c",
+          "_id": "6b295c7cc4c94de4b2e74d89",
           "turn": 83
         }
       ]
     },
     {
       "turn": 84,
-      "durationMs": 7485,
+      "durationMs": 7045,
       "health": {
         "severity": "ok",
         "warningCount": 0,
@@ -1147,11 +1147,11 @@
       "withMemories": 512,
       "activityKinds": {
         "commitment_offer": 10,
-        "leadership_vote": 5713,
-        "leadership_candidacy": 32,
-        "faction_switch": 17,
-        "faction_organizing": 360,
-        "policy_advocacy": 10
+        "leadership_vote": 5135,
+        "faction_switch": 246,
+        "leadership_candidacy": 37,
+        "policy_advocacy": 274,
+        "faction_organizing": 440
       },
       "factionMembers": 511,
       "commitments": {
@@ -1209,14 +1209,14 @@
       },
       "logs": [
         {
-          "_id": "6b293d3eef22a9a9938876d5",
+          "_id": "6b295c83c4c94de4b2e750e8",
           "turn": 84
         }
       ]
     },
     {
       "turn": 85,
-      "durationMs": 7805,
+      "durationMs": 7946,
       "health": {
         "severity": "ok",
         "warningCount": 0,
@@ -1236,11 +1236,11 @@
       "withMemories": 512,
       "activityKinds": {
         "commitment_offer": 10,
-        "leadership_vote": 5721,
-        "leadership_candidacy": 32,
-        "faction_switch": 17,
-        "faction_organizing": 352,
-        "policy_advocacy": 10
+        "leadership_vote": 5041,
+        "faction_switch": 256,
+        "leadership_candidacy": 37,
+        "policy_advocacy": 340,
+        "faction_organizing": 458
       },
       "factionMembers": 511,
       "commitments": {
@@ -1298,14 +1298,14 @@
       },
       "logs": [
         {
-          "_id": "6b293d46ef22a9a993887a9b",
+          "_id": "6b295c8cc4c94de4b2e754ba",
           "turn": 85
         }
       ]
     },
     {
       "turn": 86,
-      "durationMs": 11285,
+      "durationMs": 10820,
       "health": {
         "severity": "ok",
         "warningCount": 0,
@@ -1325,11 +1325,11 @@
       "withMemories": 512,
       "activityKinds": {
         "commitment_offer": 10,
-        "leadership_vote": 5714,
-        "leadership_candidacy": 32,
-        "faction_switch": 17,
-        "faction_organizing": 359,
-        "policy_advocacy": 10
+        "leadership_vote": 4925,
+        "faction_switch": 271,
+        "leadership_candidacy": 37,
+        "policy_advocacy": 415,
+        "faction_organizing": 484
       },
       "factionMembers": 511,
       "commitments": {
@@ -1387,14 +1387,14 @@
       },
       "logs": [
         {
-          "_id": "6b293d52ef22a9a993887e09",
+          "_id": "6b295c97c4c94de4b2e75836",
           "turn": 86
         }
       ]
     },
     {
       "turn": 87,
-      "durationMs": 6951,
+      "durationMs": 6407,
       "health": {
         "severity": "ok",
         "warningCount": 0,
@@ -1414,11 +1414,11 @@
       "withMemories": 512,
       "activityKinds": {
         "commitment_offer": 10,
-        "leadership_vote": 5713,
-        "leadership_candidacy": 32,
-        "faction_switch": 17,
-        "faction_organizing": 360,
-        "policy_advocacy": 10
+        "leadership_vote": 4803,
+        "faction_switch": 271,
+        "leadership_candidacy": 37,
+        "policy_advocacy": 500,
+        "faction_organizing": 521
       },
       "factionMembers": 511,
       "commitments": {
@@ -1476,14 +1476,14 @@
       },
       "logs": [
         {
-          "_id": "6b293d59ef22a9a9938881ae",
+          "_id": "6b295c9dc4c94de4b2e75bdb",
           "turn": 87
         }
       ]
     },
     {
       "turn": 88,
-      "durationMs": 7064,
+      "durationMs": 6822,
       "health": {
         "severity": "ok",
         "warningCount": 0,
@@ -1503,11 +1503,11 @@
       "withMemories": 512,
       "activityKinds": {
         "commitment_offer": 10,
-        "leadership_vote": 5724,
-        "leadership_candidacy": 32,
-        "faction_switch": 17,
-        "faction_organizing": 350,
-        "policy_advocacy": 9
+        "leadership_vote": 4698,
+        "faction_switch": 271,
+        "leadership_candidacy": 37,
+        "policy_advocacy": 587,
+        "faction_organizing": 539
       },
       "factionMembers": 511,
       "commitments": {
@@ -1565,14 +1565,14 @@
       },
       "logs": [
         {
-          "_id": "6b293d60ef22a9a99388851f",
+          "_id": "6b295ca4c4c94de4b2e75f4f",
           "turn": 88
         }
       ]
     },
     {
       "turn": 89,
-      "durationMs": 6600,
+      "durationMs": 6432,
       "health": {
         "severity": "ok",
         "warningCount": 0,
@@ -1592,11 +1592,11 @@
       "withMemories": 512,
       "activityKinds": {
         "commitment_offer": 10,
-        "leadership_vote": 5732,
-        "leadership_candidacy": 32,
-        "faction_switch": 17,
-        "faction_organizing": 342,
-        "policy_advocacy": 9
+        "leadership_vote": 4574,
+        "faction_switch": 271,
+        "faction_organizing": 576,
+        "leadership_candidacy": 37,
+        "policy_advocacy": 674
       },
       "factionMembers": 511,
       "commitments": {
@@ -1654,14 +1654,14 @@
       },
       "logs": [
         {
-          "_id": "6b293d67ef22a9a9938888bb",
+          "_id": "6b295cabc4c94de4b2e762e8",
           "turn": 89
         }
       ]
     },
     {
       "turn": 90,
-      "durationMs": 7147,
+      "durationMs": 6536,
       "health": {
         "severity": "ok",
         "warningCount": 0,
@@ -1681,11 +1681,11 @@
       "withMemories": 512,
       "activityKinds": {
         "commitment_offer": 10,
-        "leadership_vote": 5725,
-        "leadership_candidacy": 32,
-        "faction_switch": 17,
-        "faction_organizing": 349,
-        "policy_advocacy": 9
+        "leadership_vote": 4447,
+        "faction_switch": 271,
+        "faction_organizing": 606,
+        "leadership_candidacy": 37,
+        "policy_advocacy": 771
       },
       "factionMembers": 511,
       "commitments": {
@@ -1743,14 +1743,14 @@
       },
       "logs": [
         {
-          "_id": "6b293d6fef22a9a993888c22",
+          "_id": "6b295cb2c4c94de4b2e7664f",
           "turn": 90
         }
       ]
     },
     {
       "turn": 91,
-      "durationMs": 7396,
+      "durationMs": 7064,
       "health": {
         "severity": "warning",
         "warningCount": 1,
@@ -1770,11 +1770,11 @@
       "withMemories": 512,
       "activityKinds": {
         "commitment_offer": 11,
-        "leadership_vote": 5724,
-        "leadership_candidacy": 32,
-        "faction_switch": 17,
-        "faction_organizing": 350,
-        "policy_advocacy": 9
+        "leadership_vote": 4325,
+        "faction_switch": 271,
+        "faction_organizing": 648,
+        "leadership_candidacy": 37,
+        "policy_advocacy": 851
       },
       "factionMembers": 511,
       "commitments": {
@@ -1832,14 +1832,14 @@
       },
       "logs": [
         {
-          "_id": "6b293d76ef22a9a993888fe3",
+          "_id": "6b295cb9c4c94de4b2e76a10",
           "turn": 91
         }
       ]
     },
     {
       "turn": 92,
-      "durationMs": 11577,
+      "durationMs": 11234,
       "health": {
         "severity": "warning",
         "warningCount": 1,
@@ -1859,11 +1859,11 @@
       "withMemories": 512,
       "activityKinds": {
         "commitment_offer": 11,
-        "leadership_vote": 5735,
-        "leadership_candidacy": 32,
-        "faction_switch": 17,
-        "faction_organizing": 340,
-        "policy_advocacy": 8
+        "leadership_vote": 4220,
+        "faction_switch": 271,
+        "faction_organizing": 668,
+        "leadership_candidacy": 37,
+        "policy_advocacy": 936
       },
       "factionMembers": 511,
       "commitments": {
@@ -1921,7 +1921,7 @@
       },
       "logs": [
         {
-          "_id": "6b293d82ef22a9a993889339",
+          "_id": "6b295cc5c4c94de4b2e76d66",
           "turn": 92
         }
       ]

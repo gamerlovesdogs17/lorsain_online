@@ -27,21 +27,23 @@ This document is the permanent reference for shared interactive SVG maps in Lors
 
 `src/lib/maps/mapLabels.ts` (`layoutMapLabels`) places labels in base-viewBox coordinates and projects them to screen space with the active viewport. It:
 
-- shows all priority labels first (hovered, keyboard-focused or selected places), so hover or selection reveals a label even when it would normally be hidden;
-- orders other labels largest projected area first;
-- shows a label only when its projected area (`area * scale * scale`) is at least `minArea` and its estimated screen rectangle does not overlap any previously placed label;
-- keeps labels from overlapping by construction (estimated text width plus padding);
+- places priority labels first by rank: selection before keyboard focus before hover (`priorityRank`), so a selected label stays visible when a hovered neighbor would collide with it;
+- reveals hover or focus labels when they do not collide with a higher-ranked or already placed label;
+- orders remaining labels largest projected area first;
+- shows a label only when its projected area (`area * scale * scale`) is at least `minArea` and its estimated screen rectangle does not overlap any already placed label, priority labels included;
+- keeps every rendered label non-overlapping by construction (estimated text width plus padding); when two priority labels collide, the higher-ranked label is shown and the other is suppressed;
 - attaches labels to the transform group so they stay aligned during zoom and pan while drawn at constant screen font size.
 
 The Atlas passes `minLabelArea={520}` for districts, so small districts reveal labels as the user zooms in; provinces have no area threshold. The Assembly roster map uses special small font sizes for compact regions (`FDV`, `P19`, `P20`) and shows district labels after focusing a region.
 
 ## Themes and colours
 
-Map colours use shared tokens (`--lr-*`) and inline party colours. The Economy layer uses a diverging scale from orange/yellow (index 92 or lower) through neutral near 100 to teal/green (index 106 or higher), with no data rendered in a muted surface token. Legend and selected-stat cards state the index meaning, estimate status and source. All map overlays have accessible text equivalents in the selected-place card so meaning is not carried by colour alone.
+Map colours use shared tokens (`--lr-*`) and inline party colours. The Economy layer uses `src/lib/maps/economyColor.ts`, a single owner for the diverging scale from orange/yellow (index 92 or lower) through neutral near 100 to teal/green (index 106 or higher) and for the legend gradient. No data renders in a muted surface token. Legend and selected-stat cards state the index meaning, estimate status and source. All map overlays have accessible text equivalents in the selected-place card so meaning is not carried by colour alone.
 
 ## Verification hooks
 
 - `src/lib/maps/mapViewport.test.ts` covers wheel factor, anchored zoom, pan bounds, fit and client-to-viewBox conversion.
-- `src/lib/maps/mapLabels.test.ts` covers priority reveal, zoom-dependent density, collision avoidance and font sizes.
+- `src/lib/maps/mapLabels.test.ts` covers priority reveal and rank priority, zoom-dependent density, collision avoidance and font sizes.
+- `src/lib/maps/economyColor.test.ts` covers the shared scale endpoints and legend gradient.
 - `src/lib/countries/ter/districtEconomy.test.ts` covers direct vs estimate vs unavailable states, multi-region blending, reconciliation and totals.
 - Browser checks on `/atlas` and `/country/ter/map` verified zoom, drag-without-select, selected highlight, label overlaps (0 at 100% and 256%), Economy colouring and legend, and selected district stats; `/assembly` roster map was checked for region focus, district labels at 450%, keyboard selection and National view reset.
