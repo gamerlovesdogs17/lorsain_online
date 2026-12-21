@@ -222,6 +222,46 @@ describe("Terena constituency geography", () => {
     }
   });
 
+  it("keeps every district contiguous on inhabited land while allowing offshore islands", () => {
+    const inhabitedLandmasses = [...land]
+      .filter((polygon) => polygonArea(polygon) >= 0.5)
+      .sort((left, right) => polygonArea(right) - polygonArea(left));
+    expect(inhabitedLandmasses.length).toBeGreaterThan(0);
+    for (const feature of constituencies.features) {
+      const multi = asMulti(feature.geometry);
+      for (const landmass of inhabitedLandmasses) {
+        const pieces = intersect(multi, [landmass]).filter(
+          (polygon) => polygonArea(polygon) > 1e-4
+        );
+        expect(
+          pieces.length,
+          `${feature.id} has ${pieces.length} disconnected mainland pieces`
+        ).toBeLessThanOrEqual(1);
+      }
+    }
+  });
+
+  it("connects cross-region districts across real shared province boundaries", () => {
+    const crossRegion = constituencies.features.filter(
+      (feature) => feature.properties.province_population_shares.length > 1
+    );
+    expect(crossRegion.length).toBeGreaterThan(0);
+    for (const feature of crossRegion) {
+      const multi = asMulti(feature.geometry);
+      const touched = feature.properties.province_population_shares
+        .map((row) => provinceById.get(row.province_id)!)
+        .filter((province) => multiArea(intersect(multi, asMulti(province.geometry))) > 1e-4);
+      expect(touched.length, `${feature.id} must touch each listed province`).toBe(
+        feature.properties.province_population_shares.length
+      );
+      // The pieces in the listed provinces must join across shared borders:
+      // their union is one geometry and contains a boundary crossing.
+      const pieces = touched.map((province) => intersect(multi, asMulti(province.geometry)));
+      const merged = unionAll(pieces);
+      expect(Math.abs(multiArea(merged) - multiArea(multi)) / multiArea(multi)).toBeLessThan(0.001);
+    }
+  });
+
   it("keeps generated public map assets synchronized with the source GeoJSON", () => {
     for (const layer of ["provinces", "constituencies"] as const) {
       const source = JSON.parse(

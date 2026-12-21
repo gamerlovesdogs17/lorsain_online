@@ -9,7 +9,7 @@ import type { WorldEntityRegion } from "@/lib/world/worldEntityManifest";
  */
 
 /** Bump when generated Terena map assets change so browsers refetch geometry. */
-export const TER_MAP_ASSET_VERSION = "2";
+export const TER_MAP_ASSET_VERSION = "3";
 
 export const TER_CONTINENT: Continent = "Europe";
 
