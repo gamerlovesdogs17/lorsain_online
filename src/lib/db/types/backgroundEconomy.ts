@@ -97,6 +97,7 @@ export interface TerenaBackgroundBankState {
   equityLocal: number;
   paidInEquityLocal: number;
   currencyInCirculationLocal: number;
+  unresolvedNativeDrainLocal?: number;
   lastObservedExternalBroadMoneyLocal: number;
   rates: {
     policyRatePercent: number;

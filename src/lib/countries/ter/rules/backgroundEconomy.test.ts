@@ -126,6 +126,17 @@ describe("Terena background economy opening", () => {
     expect(book.households.byRegion.reduce((sum, row) => sum + row.loansLocal, 0)).toBe(
       book.households.loansLocal
     );
+    expect(book.households.byRegion.reduce((sum, row) => sum + row.employed, 0)).toBe(
+      book.households.employed
+    );
+    expect(book.households.employed).toBe(book.opening.backgroundEmployed);
+    expect(
+      Math.abs(
+        book.households.byRegion.reduce((sum, row) => sum + row.annualWageBillLocal, 0) -
+          book.households.annualWageBillLocal
+      )
+    ).toBeLessThan(0.01);
+    expect(book.households.annualWageBillLocal).toBeCloseTo(backgroundLabour, 3);
     expect(
       sectors.reduce((sum, row) => sum + row.regions.reduce((s, r) => s + r.depositsLocal, 0), 0)
     ).toBe(book.bank.businessDepositsLocal);
@@ -293,6 +304,125 @@ describe("Terena background recurring cycle", () => {
       businessLocal: 0,
       householdLocal: 0,
     });
+    balanceCheck(result.book);
+  });
+
+  it("carries missed payments into arrears and cures them only after collection", () => {
+    const opening = openingBook();
+    const book = structuredClone(opening.book);
+    const sectors = structuredClone(opening.sectors).map((sector) => ({
+      ...sector,
+      depositsLocal: 0,
+      regions: sector.regions.map((row) => ({ ...row, depositsLocal: 0 })),
+    }));
+    book.bank.reservesLocal = 0;
+    book.bank.businessDepositsLocal = 0;
+    book.bank.equityLocal =
+      book.bank.householdLoansLocal +
+      book.bank.businessLoansLocal +
+      book.bank.sovereignHoldingsLocal -
+      book.bank.householdDepositsLocal -
+      book.bank.centralBankBorrowingLocal;
+    book.lastObservedExternalBroadMoneyLocal =
+      book.bank.currencyInCirculationLocal +
+      book.bank.householdDepositsLocal +
+      book.bank.businessDepositsLocal;
+    balanceCheck(book);
+    const turn1 = runCycle({ book, sectors }, 1);
+    const delinquent = turn1.sectors.find(
+      (row) => row.arrearsPrincipalLocal + row.arrearsInterestLocal > 0
+    );
+    expect(delinquent).toBeDefined();
+    expect(delinquent!.loanStatus).toBe("delinquent");
+    expect(delinquent!.arrearsTurns).toBe(1);
+    balanceCheck(turn1.book);
+
+    const state2Book = structuredClone(turn1.book);
+    const state2Sectors = structuredClone(turn1.sectors);
+    const target2 = state2Sectors.find((row) => row.sectorType === delinquent!.sectorType)!;
+    const arrears = target2.arrearsPrincipalLocal + target2.arrearsInterestLocal;
+    const scheduled =
+      target2.loansLocal / TERENA_BACKGROUND_RULES.businessTermTurns +
+      (target2.loansLocal * (target2.loanRatePercent / 100)) / TERENA_BACKGROUND_RULES.turnsPerYear;
+    const topUp =
+      arrears +
+      scheduled +
+      target2.annualLabourIncomeLocal / TERENA_BACKGROUND_RULES.turnsPerYear +
+      3_000_000_000;
+    target2.depositsLocal += topUp;
+    target2.regions = target2.regions.map((row, index) =>
+      index === 0 ? { ...row, depositsLocal: row.depositsLocal + topUp } : row
+    );
+    state2Book.bank.businessDepositsLocal += topUp;
+    state2Book.bank.reservesLocal += topUp;
+    state2Book.lastObservedExternalBroadMoneyLocal += topUp;
+    balanceCheck(state2Book);
+    const turn2 = runCycle({ book: state2Book, sectors: state2Sectors }, 2);
+    const after2 = turn2.sectors.find((row) => row.sectorType === target2.sectorType)!;
+    expect(after2.arrearsPrincipalLocal + after2.arrearsInterestLocal).toBeLessThan(0.01);
+    expect(after2.arrearsTurns).toBe(0);
+    expect(after2.loanStatus).toBe("performing");
+    expect(after2.loansLocal).toBeLessThan(delinquent!.loansLocal);
+    balanceCheck(turn2.book);
+  });
+
+  it("conserves broad money when tax exceeds available deposits", () => {
+    const opening = openingBook();
+    const book = structuredClone(opening.book);
+    const sectors = structuredClone(opening.sectors);
+    const hhScale = 3_000_000_000 / book.bank.householdDepositsLocal;
+    const bizScale = 346_000_000 / book.bank.businessDepositsLocal;
+    book.bank.householdDepositsLocal *= hhScale;
+    book.households.depositsLocal *= hhScale;
+    book.households.loansLocal *= hhScale;
+    book.households.byRegion = book.households.byRegion.map((row) => ({
+      ...row,
+      depositsLocal: row.depositsLocal * hhScale,
+      loansLocal: row.loansLocal * hhScale,
+    }));
+    book.bank.householdLoansLocal *= hhScale;
+    book.bank.businessDepositsLocal *= bizScale;
+    book.bank.businessLoansLocal *= bizScale;
+    for (const sector of sectors) {
+      sector.depositsLocal *= bizScale;
+      sector.loansLocal *= bizScale;
+      sector.regions = sector.regions.map((row) => ({
+        ...row,
+        depositsLocal: row.depositsLocal * bizScale,
+        loansLocal: row.loansLocal * bizScale,
+      }));
+    }
+    book.bank.reservesLocal = 0;
+    const assets =
+      book.bank.householdLoansLocal +
+      book.bank.businessLoansLocal +
+      book.bank.sovereignHoldingsLocal;
+    book.bank.equityLocal =
+      assets - book.bank.householdDepositsLocal - book.bank.businessDepositsLocal;
+    balanceCheck(book);
+    const depositsBefore = book.bank.householdDepositsLocal + book.bank.businessDepositsLocal;
+    const currencyBefore = book.bank.currencyInCirculationLocal;
+    book.lastObservedExternalBroadMoneyLocal = currencyBefore + depositsBefore;
+    const tax = 10_000_000_000;
+    const result = runCycle({ book, sectors }, 1, { nativeTaxLocal: tax });
+    expect(result.book.bank.householdDepositsLocal).toBe(0);
+    expect(result.book.bank.businessDepositsLocal).toBe(0);
+    expect(result.book.households.unpaidTaxesLocal).toBeGreaterThan(0);
+    expect(result.book.bank.currencyInCirculationLocal).toBeCloseTo(
+      currencyBefore - (tax - depositsBefore),
+      3
+    );
+    expect(result.nextExternalBroadMoneyLocal).toBeCloseTo(
+      currencyBefore + depositsBefore - tax,
+      3
+    );
+    expect(result.nextExternalBroadMoneyLocal).toBeCloseTo(
+      result.book.bank.currencyInCirculationLocal +
+        result.book.bank.householdDepositsLocal +
+        result.book.bank.businessDepositsLocal -
+        (result.book.bank.unresolvedNativeDrainLocal ?? 0),
+      3
+    );
     balanceCheck(result.book);
   });
 

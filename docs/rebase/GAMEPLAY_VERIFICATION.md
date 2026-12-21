@@ -4,7 +4,7 @@
 
 The Stage 5.2 slice records native books and runs a native recurring economic cycle for Terena in the isolated-development path. It adds no page, action, button or form. Banking, household, employment, business and budget interfaces, ordinary-player business actions, ministerial budget gameplay, NPC business-manager decisions and the longer integrated demonstration with a player therefore remain **not verified** and not delivered. The s51a bank-run and opposition-arrest narrative reports have not yet been audited.
 
-What was verified is backend only: rules tests (9 tests) and an isolated native-turn run on `s52c-20261221` (17 applied cycles, zero warnings, reconciled bank and broad-money books, sovereign write-down at T17 with credit halt). See [STAGE_5_LIVING_ECONOMY.md](STAGE_5_LIVING_ECONOMY.md) and [terena-stage5-runtime-20261221-s52c.json](evidence/terena-stage5-runtime-20261221-s52c.json). Nothing in this checkpoint demonstrates ordinary-player access to the new economy.
+What was verified is backend only: rules tests (11 tests) and an isolated native-turn run on `s52c-20261221` (17 applied cycles, zero warnings, reconciled bank and broad-money books, sovereign write-down at T17 with credit halt). See [STAGE_5_LIVING_ECONOMY.md](STAGE_5_LIVING_ECONOMY.md) and [terena-stage5-runtime-20261221-s52c.json](evidence/terena-stage5-runtime-20261221-s52c.json). Nothing in this checkpoint demonstrates ordinary-player access to the new economy.
 
 ## Current checkpoint: Stage 5.1 distress recovery, resolved-ledger display and browser inspection
 
