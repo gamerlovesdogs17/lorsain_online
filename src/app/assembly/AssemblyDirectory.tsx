@@ -515,7 +515,7 @@ export function AssemblyDirectory({
   }
 
   return (
-    <div className="grid gap-5 lg:grid-cols-[minmax(0,1.42fr)_minmax(330px,0.92fr)] lg:items-start">
+    <div className="grid gap-5">
       <div className="min-w-0">
         <AssemblyRosterMap
           provinces={provinces}

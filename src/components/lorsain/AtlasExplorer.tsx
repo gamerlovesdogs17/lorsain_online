@@ -122,10 +122,13 @@ function populationColor(population: number, max: number): string {
 
 function economyColor(index: number | undefined): string {
   if (index == null) return "var(--lr-surface-muted, #2b3035)";
-  const clamped = Math.max(88, Math.min(112, index));
-  const ratio = (clamped - 88) / 24;
-  const light = Math.round(62 - ratio * 34);
-  return `hsl(165 46% ${light}%)`;
+  const clamped = Math.max(92, Math.min(106, index));
+  if (clamped <= 100) {
+    const ratio = (clamped - 92) / 8;
+    return `hsl(${Math.round(18 + ratio * 27)} 68% ${Math.round(58 - ratio * 8)}%)`;
+  }
+  const ratio = (clamped - 100) / 6;
+  return `hsl(${Math.round(160 + ratio * 4)} ${Math.round(46 + ratio * 12)}% ${Math.round(54 - ratio * 16)}%)`;
 }
 
 export function AtlasExplorer({
@@ -372,10 +375,11 @@ export function AtlasExplorer({
                     aria-hidden="true"
                     className="h-2.5 w-28 rounded-full"
                     style={{
-                      background: "linear-gradient(90deg, hsl(165 46% 62%), hsl(165 46% 28%))",
+                      background:
+                        "linear-gradient(90deg, hsl(18 68% 58%) 0%, hsl(45 68% 50%) 57%, hsl(160 46% 54%) 58%, hsl(164 58% 38%) 100%)",
                     }}
                   />
-                  <span>Index 88 or lower to 112 or higher</span>
+                  <span>Index 92 or lower (weaker) to 106 or higher (stronger); 100 baseline</span>
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <span
