@@ -239,16 +239,20 @@ function interiorGrid(multi) {
   const columns = Math.max(14, Math.min(46, Math.round(width / 0.24)));
   const rows = Math.max(14, Math.min(46, Math.round(height / 0.24)));
   const points = [];
+  const cells = [];
   for (let row = 0; row < rows; row += 1) {
     for (let column = 0; column < columns; column += 1) {
       const x = minX + ((column + 0.5) / columns) * width;
       const y = minY + ((row + 0.5) / rows) * height;
-      if (pointInMulti([x, y], multi)) points.push([x, y]);
+      if (!pointInMulti([x, y], multi)) continue;
+      points.push([x, y]);
+      cells.push({ x, y, row, column });
     }
   }
   return {
     bounds: { minX, maxX, minY, maxY, width, height },
     points,
+    cells,
   };
 }
 
@@ -332,7 +336,7 @@ function chooseCommunitySites(province, associatedConstituencies, cities, provin
   const seed = provinceAnchor;
   // Stable site ordering prevents floating-point or iteration drift.
   sites.sort((a, b) => a[0] - b[0] || a[1] - b[1] || distance(a, seed) - distance(b, seed));
-  return { multi, inhabitedComponents, sites, centroid, points, diagonal };
+  return { multi, inhabitedComponents, sites, centroid, points, diagonal, grid };
 }
 
 function matchDistrictsToSites(province, associatedConstituencies, sites, points, provinceAnchor) {
@@ -630,14 +634,527 @@ function computeUnweightedVoronoi(provinceMulti, assignments, center, extent) {
 // outlines remain untouched.
 // ---------------------------------------------------------------------------
 
-function densifyAndCurve(cell, provinceMulti, maxSegmentLength = 0.32) {
-  const boundaryWidth = 0.55;
-  const amplitude = 0.09;
+// ---------------------------------------------------------------------------
+// Community clusters: districts are unions of several settlement sites, not
+// single-seed wedges. Seeds grow into compact clusters over the province grid,
+// then a grouped power diagram balances each district's area to its population
+// share. Shared boundaries follow small, terrain-curved community borders.
+// ---------------------------------------------------------------------------
+
+function mulberry32(seed) {
+  let state = seed >>> 0;
+  return () => {
+    state = (state + 0x6d2b79f5) | 0;
+    let value = Math.imul(state ^ (state >>> 15), 1 | state);
+    value = (value + Math.imul(value ^ (value >>> 7), 61 | value)) ^ value;
+    return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function hashString(value) {
+  let hash = 2166136261;
+  for (let index = 0; index < value.length; index += 1) {
+    hash ^= value.charCodeAt(index);
+    hash = Math.imul(hash, 16777619);
+  }
+  return hash >>> 0;
+}
+
+function nearestInteriorIn(multi, points, target, fallback) {
+  if (pointInMulti(target, multi)) return target;
+  let best = fallback ?? points[0] ?? target;
+  let bestDistance = Infinity;
+  for (const point of points) {
+    const value = distance(point, target);
+    if (value < bestDistance) {
+      bestDistance = value;
+      best = point;
+    }
+  }
+  return best;
+}
+
+function chooseMicroSites(province, siteInfo, cities, needed) {
+  const rng = mulberry32(hashString(`terena-district-communities:${province.properties.id}`));
+  const inhabited = siteInfo.inhabitedComponents;
+  const points = siteInfo.points;
+  const fallback = siteInfo.centroid;
+  const spacing = Math.max(0.09, siteInfo.diagonal * 0.045);
+  const sites = [];
+  const tryAdd = (candidate, minDistance = spacing) => {
+    if (sites.some((site) => distance(site, candidate) < minDistance)) return false;
+    sites.push(candidate);
+    return true;
+  };
+  const recorded = cities
+    .filter((city) => city.province_id === province.properties.id)
+    .sort(
+      (a, b) => b.source_population_weight - a.source_population_weight || a.id.localeCompare(b.id)
+    )
+    .map((city) => nearestInteriorIn(inhabited, points, cityPoint(city), fallback));
+  for (const point of recorded) tryAdd(point);
+  for (const point of siteInfo.sites) tryAdd(point);
+  const targetCount = Math.max(8, Math.min(36, needed * 3));
+  const edgeMargin = Math.max(0.03, siteInfo.diagonal * 0.035);
+  let guard = 0;
+  while (sites.length < targetCount && guard < targetCount * 4) {
+    guard += 1;
+    let best = null;
+    let bestScore = -1;
+    for (const candidate of points) {
+      let nearest = Infinity;
+      let tooClose = false;
+      for (const site of sites) {
+        const value = distance(site, candidate);
+        if (value < spacing * 0.65) {
+          tooClose = true;
+          break;
+        }
+        if (value < nearest) nearest = value;
+      }
+      if (tooClose) continue;
+      const edge = Math.min(1, distanceToMultiBoundary(candidate, inhabited) / edgeMargin);
+      const score = nearest * (0.82 + 0.18 * edge) * (0.82 + rng() * 0.36);
+      if (score > bestScore) {
+        bestScore = score;
+        best = candidate;
+      }
+    }
+    if (!best) break;
+    const jitter = spacing * 0.22;
+    const jittered = [best[0] + (rng() * 2 - 1) * jitter, best[1] + (rng() * 2 - 1) * jitter];
+    if (!tryAdd(pointInMulti(jittered, inhabited) ? jittered : best, spacing * 0.55)) {
+      tryAdd(best, 0.01);
+    }
+  }
+  return sites;
+}
+
+function buildSiteGraph(sites, grid, inhabited) {
+  let active = sites.slice();
+  let assignment = new Map();
+  let counts = [];
+  for (let pass = 0; pass < 4; pass += 1) {
+    assignment = new Map();
+    counts = new Array(active.length).fill(0);
+    for (const cell of grid.cells) {
+      const point = [cell.x, cell.y];
+      if (!pointInMulti(point, inhabited)) continue;
+      let best = -1;
+      let bestDistance = Infinity;
+      for (let index = 0; index < active.length; index += 1) {
+        const value = distance(active[index], point);
+        if (value < bestDistance) {
+          bestDistance = value;
+          best = index;
+        }
+      }
+      if (best < 0) continue;
+      assignment.set(`${cell.row}:${cell.column}`, best);
+      counts[best] += 1;
+    }
+    const kept = active.filter((_, index) => counts[index] > 0);
+    if (kept.length === active.length || kept.length === 0) break;
+    active = kept;
+  }
+  const adjacency = active.map(() => new Set());
+  for (const cell of grid.cells) {
+    if (!pointInMulti([cell.x, cell.y], inhabited)) continue;
+    const a = assignment.get(`${cell.row}:${cell.column}`);
+    if (a == null) continue;
+    for (const [rowStep, columnStep] of [
+      [0, 1],
+      [1, 0],
+    ]) {
+      const b = assignment.get(`${cell.row + rowStep}:${cell.column + columnStep}`);
+      if (b == null || b === a) continue;
+      adjacency[a].add(b);
+      adjacency[b].add(a);
+    }
+  }
+  return { sites: active, gridCounts: counts, adjacency };
+}
+
+function assignSitesToDistricts(associated, primaryAssignments, graph, targetArea) {
+  const { sites, gridCounts, adjacency } = graph;
+  const districts = associated.map((entry) => entry.district);
+  const targetPoints = new Map();
+  const totalTargetArea =
+    districts.reduce((sum, district) => sum + (targetArea.get(district.id) ?? 0), 0) || 1;
+  const totalGrid = Math.max(
+    1,
+    gridCounts.reduce((sum, value) => sum + value, 0)
+  );
+  for (const district of districts) {
+    targetPoints.set(
+      district.id,
+      ((targetArea.get(district.id) ?? 0) / totalTargetArea) * totalGrid
+    );
+  }
+  const seedByDistrict = new Map();
+  const usedSeeds = new Set();
+  const ordered = [...districts].sort(
+    (a, b) => (targetArea.get(b.id) ?? 0) - (targetArea.get(a.id) ?? 0) || a.id.localeCompare(b.id)
+  );
+  for (const district of ordered) {
+    const target = primaryAssignments.get(district.id) ?? sites[0];
+    let best = -1;
+    let bestDistance = Infinity;
+    for (let index = 0; index < sites.length; index += 1) {
+      if (usedSeeds.has(index)) continue;
+      const value = distance(sites[index], target);
+      if (value < bestDistance) {
+        bestDistance = value;
+        best = index;
+      }
+    }
+    if (best < 0)
+      best = Math.max(
+        0,
+        sites.findIndex((_, index) => !usedSeeds.has(index))
+      );
+    usedSeeds.add(best);
+    seedByDistrict.set(district.id, best);
+  }
+  const owner = new Array(sites.length).fill(null);
+  const current = new Map(districts.map((district) => [district.id, 0]));
+  for (const [districtId, index] of seedByDistrict) {
+    owner[index] = districtId;
+    current.set(districtId, (current.get(districtId) ?? 0) + gridCounts[index]);
+  }
+  let remaining = sites.filter((_, index) => owner[index] == null).length;
+  let guard = 0;
+  while (remaining > 0 && guard < sites.length * 8) {
+    guard += 1;
+    let pick = null;
+    for (const district of districts) {
+      const target = targetPoints.get(district.id) ?? 0;
+      const actual = current.get(district.id) ?? 0;
+      const deficit = target - actual;
+      const ratio = deficit / Math.max(1, target);
+      const seed = sites[seedByDistrict.get(district.id)];
+      let candidate = -1;
+      let candidateScore = -Infinity;
+      for (let index = 0; index < sites.length; index += 1) {
+        if (owner[index] != null) continue;
+        if (!adjacency[index].has(seed)) {
+          let touches = false;
+          for (const neighbor of adjacency[index]) {
+            if (owner[neighbor] === district.id) {
+              touches = true;
+              break;
+            }
+          }
+          if (!touches) continue;
+        }
+        const score = -distance(sites[index], seed);
+        if (score > candidateScore) {
+          candidateScore = score;
+          candidate = index;
+        }
+      }
+      if (candidate < 0) continue;
+      const priority = (deficit > 0 ? 10 : 0) + ratio;
+      if (!pick || priority > pick.priority) {
+        pick = { districtId: district.id, site: candidate, priority };
+      }
+    }
+    if (!pick) {
+      for (let index = 0; index < sites.length; index += 1) {
+        if (owner[index] != null) continue;
+        let bestNeighbor = -1;
+        let bestDistance = Infinity;
+        for (const neighbor of adjacency[index]) {
+          if (owner[neighbor] == null) continue;
+          const value = distance(sites[index], sites[neighbor]);
+          if (value < bestDistance) {
+            bestDistance = value;
+            bestNeighbor = neighbor;
+          }
+        }
+        const districtId =
+          bestNeighbor >= 0
+            ? owner[bestNeighbor]
+            : [...districts].sort(
+                (a, b) =>
+                  distance(sites[index], sites[seedByDistrict.get(a.id)]) -
+                  distance(sites[index], sites[seedByDistrict.get(b.id)])
+              )[0].id;
+        owner[index] = districtId;
+        current.set(districtId, (current.get(districtId) ?? 0) + gridCounts[index]);
+        remaining -= 1;
+      }
+      break;
+    }
+    owner[pick.site] = pick.districtId;
+    current.set(pick.districtId, (current.get(pick.districtId) ?? 0) + gridCounts[pick.site]);
+    remaining -= 1;
+  }
+  const sitesByDistrict = new Map(districts.map((district) => [district.id, []]));
+  for (let index = 0; index < sites.length; index += 1) {
+    const districtId = owner[index] ?? districts[0].id;
+    sitesByDistrict.get(districtId).push(sites[index]);
+  }
+  for (const [districtId, list] of sitesByDistrict) {
+    if (list.length > 0) continue;
+    const seed = sites[seedByDistrict.get(districtId)] ?? sites[0];
+    sitesByDistrict.set(districtId, [seed]);
+  }
+  return sitesByDistrict;
+}
+
+function computeGroupedPowerCells(
+  provinceMulti,
+  sitesByDistrict,
+  targetArea,
+  center,
+  extent,
+  maxIterations = 36
+) {
+  const entries = [...sitesByDistrict.entries()].map(([districtId, sites]) => ({
+    districtId,
+    sites,
+    weight: 0,
+    target: targetArea.get(districtId) ?? 0,
+    siteCells: [],
+    area: 0,
+  }));
+  if (entries.length === 1) {
+    return new Map([[entries[0].districtId, provinceMulti]]);
+  }
+  const totalArea = entries.reduce((sum, entry) => sum + entry.target, 0);
+  let nearestScale = Infinity;
+  for (const entry of entries) {
+    for (const other of entries) {
+      if (other === entry) continue;
+      for (const site of entry.sites) {
+        for (const otherSite of other.sites) {
+          nearestScale = Math.min(nearestScale, distance(site, otherSite));
+        }
+      }
+    }
+  }
+  if (!Number.isFinite(nearestScale)) nearestScale = Math.max(0.05, extent * 0.1);
+  const weightScale = Math.max(0.01, nearestScale * nearestScale);
+
+  const buildCells = () => {
+    for (const entry of entries) {
+      const siteCells = [];
+      let area = 0;
+      for (const site of entry.sites) {
+        let siteCell = provinceMulti;
+        for (const other of entries) {
+          for (const otherSite of other.sites) {
+            if (other === entry && otherSite === site) continue;
+            const halfPlane = halfPlanePolygon(
+              site,
+              otherSite,
+              entry.weight,
+              other.weight,
+              center,
+              extent
+            );
+            if (!halfPlane) continue;
+            siteCell = pc.intersection(siteCell, halfPlane);
+            if (!siteCell || siteCell.length === 0) {
+              siteCell = [];
+              break;
+            }
+          }
+          if (!siteCell || siteCell.length === 0) break;
+        }
+        if (siteCell && siteCell.length > 0) {
+          siteCells.push(siteCell);
+          area += multiArea(siteCell);
+        }
+      }
+      entry.siteCells = siteCells;
+      entry.area = area;
+    }
+  };
+
+  for (let iteration = 0; iteration < maxIterations; iteration += 1) {
+    buildCells();
+    if (iteration === maxIterations - 1) break;
+    const deviations = entries.map(
+      (entry) => Math.abs(entry.area - entry.target) / Math.max(entry.target, totalArea * 1e-6)
+    );
+    if (Math.max(...deviations) < 0.035) break;
+
+    let moved = 0;
+    for (const entry of entries) {
+      const actual = Math.max(entry.area, totalArea * 1e-7);
+      const perimeter = Math.max(
+        multiPerimeter(
+          entry.siteCells.length > 0 ? entry.siteCells.flatMap((cell) => cell) : provinceMulti
+        ),
+        0.15
+      );
+      let nearest = Infinity;
+      for (const other of entries) {
+        if (other === entry) continue;
+        for (const site of entry.sites) {
+          for (const otherSite of other.sites) {
+            nearest = Math.min(nearest, distance(site, otherSite));
+          }
+        }
+      }
+      if (!Number.isFinite(nearest)) nearest = nearestScale;
+      const delta = (2 * nearest * (entry.target - actual)) / perimeter;
+      const capped = Math.max(-1.2 * weightScale, Math.min(1.2 * weightScale, delta * 0.65));
+      entry.weight += capped;
+      if (entry.area <= totalArea * 1e-8) entry.weight += 0.25 * weightScale;
+      moved += Math.abs(capped);
+    }
+    const mean = entries.reduce((sum, entry) => sum + entry.weight, 0) / entries.length;
+    for (const entry of entries) {
+      entry.weight -= mean;
+      entry.weight = Math.max(-28 * weightScale, Math.min(28 * weightScale, entry.weight));
+    }
+    if (moved < totalArea * 1e-7) break;
+  }
+
+  const result = new Map();
+  let failed = false;
+  for (const entry of entries) {
+    if (entry.siteCells.length === 0) {
+      const site = entry.sites[0];
+      const radius = Math.max(
+        0.012,
+        Math.sqrt((Math.max(entry.target, totalArea * 1e-5) / Math.PI) * 0.35)
+      );
+      const ring = Array.from({ length: 17 }, (_, index) => {
+        const angle = (index * 2 * Math.PI) / 16;
+        return [site[0] + Math.cos(angle) * radius, site[1] + Math.sin(angle) * radius];
+      });
+      result.set(
+        entry.districtId,
+        normalizeCellsForClipping(pc.intersection(provinceMulti, [ring]))
+      );
+      continue;
+    }
+    if (entry.siteCells.length === 1) {
+      result.set(entry.districtId, normalizeCellsForClipping(entry.siteCells[0]));
+      continue;
+    }
+    try {
+      const snapped = entry.siteCells.map((cell) =>
+        cell
+          .map((polygon) =>
+            polygon
+              .map((ring) => {
+                const points = [];
+                for (const [x, y] of ring) {
+                  const sx = Math.round(x * 1e5) / 1e5;
+                  const sy = Math.round(y * 1e5) / 1e5;
+                  const last = points[points.length - 1];
+                  if (last && last[0] === sx && last[1] === sy) continue;
+                  points.push([sx, sy]);
+                }
+                if (points.length > 2) {
+                  const first = points[0];
+                  const last = points[points.length - 1];
+                  if (first[0] !== last[0] || first[1] !== last[1])
+                    points.push([first[0], first[1]]);
+                }
+                return points;
+              })
+              .filter((ring) => ring.length >= 4)
+          )
+          .filter((polygon) => polygon.length > 0)
+      );
+      const merged = pc.union(...snapped);
+      result.set(entry.districtId, normalizeCellsForClipping(merged));
+    } catch {
+      failed = true;
+      break;
+    }
+  }
+  const summed = [...result.values()].reduce((sum, cell) => sum + multiArea(cell), 0);
+  const provinceArea = multiArea(provinceMulti);
+  if (failed || Math.abs(summed - provinceArea) > provinceArea * 0.02) {
+    const seedAssignments = new Map(entries.map((entry) => [entry.districtId, entry.sites[0]]));
+    return computeUnweightedVoronoi(provinceMulti, seedAssignments, center, extent);
+  }
+  return result;
+}
+
+function planarizeCells(cells) {
+  const vertices = [];
+  const seen = new Set();
+  for (const cell of cells.values()) {
+    for (const polygon of cell) {
+      for (const ring of polygon) {
+        for (let index = 0; index < ring.length - 1; index += 1) {
+          const point = ring[index];
+          const key = `${Math.round(point[0] * 1e6)}:${Math.round(point[1] * 1e6)}`;
+          if (seen.has(key)) continue;
+          seen.add(key);
+          vertices.push(point);
+        }
+      }
+    }
+  }
+  const tolerance = 2e-5;
+  const splitCuts = (start, end) => {
+    const dx = end[0] - start[0];
+    const dy = end[1] - start[1];
+    const lengthSquared = dx * dx + dy * dy;
+    if (lengthSquared < 1e-12) return [];
+    const cuts = [];
+    for (const vertex of vertices) {
+      const t = ((vertex[0] - start[0]) * dx + (vertex[1] - start[1]) * dy) / lengthSquared;
+      if (t <= 1e-7 || t >= 1 - 1e-7) continue;
+      const px = start[0] + dx * t;
+      const py = start[1] + dy * t;
+      if (Math.hypot(vertex[0] - px, vertex[1] - py) > tolerance) continue;
+      if (cuts.length > 0 && Math.abs(cuts[cuts.length - 1].t - t) < 1e-7) continue;
+      cuts.push({ t, point: [vertex[0], vertex[1]] });
+    }
+    cuts.sort((a, b) => a.t - b.t);
+    return cuts.map((cut) => cut.point);
+  };
+  const result = new Map();
+  for (const [districtId, cell] of cells) {
+    const polygons = [];
+    for (const polygon of cell) {
+      const rings = [];
+      for (const ring of polygon) {
+        const points = [];
+        for (let index = 0; index < ring.length - 1; index += 1) {
+          const start = ring[index];
+          const end = ring[index + 1];
+          points.push(start);
+          for (const cut of splitCuts(start, end)) points.push(cut);
+        }
+        points.push(ring[0]);
+        const cleaned = [];
+        for (const point of points) {
+          const last = cleaned[cleaned.length - 1];
+          if (last && distance(last, point) < 1e-9) continue;
+          cleaned.push(point);
+        }
+        if (cleaned.length >= 4) rings.push(cleaned);
+      }
+      if (rings.length > 0) polygons.push(rings);
+    }
+    result.set(districtId, polygons);
+  }
+  return result;
+}
+
+function densifyAndCurve(cell, provinceMulti, maxSegmentLength = 0.24) {
+  const boundaryWidth = 0.45;
+  const amplitude = 0.085;
   const warp = (point, weight) => {
     if (weight <= 0) return point;
     const [x, y] = point;
-    const dx = Math.sin(0.37 * y + 0.8) * amplitude + Math.cos(0.23 * x - 0.4) * amplitude * 0.45;
-    const dy = Math.cos(0.31 * x + 0.25) * amplitude + Math.sin(0.19 * y + 1.1) * amplitude * 0.45;
+    const dx =
+      Math.sin(0.61 * y + 0.43 * x + 0.8) * amplitude +
+      Math.cos(0.37 * x - 0.52 * y - 0.4) * amplitude * 0.55;
+    const dy =
+      Math.cos(0.55 * x + 0.31 * y + 0.25) * amplitude +
+      Math.sin(0.43 * y - 0.36 * x + 1.1) * amplitude * 0.55;
     return [x + dx * weight, y + dy * weight];
   };
   const weights = (point) => {
@@ -797,9 +1314,17 @@ function generateConstituencies() {
           Math.max(0, (mainTargetArea.get(targetDistrict.id) ?? 0) - area)
         );
       }
-      cells = computePowerCells(
-        inhabited,
+      const microSites = chooseMicroSites(province, siteInfo, cities, associated.length);
+      const siteGraph = buildSiteGraph(microSites, siteInfo.grid, inhabited);
+      const sitesByDistrict = assignSitesToDistricts(
+        associated,
         assignments,
+        siteGraph,
+        mainTargetArea
+      );
+      cells = computeGroupedPowerCells(
+        inhabited,
+        sitesByDistrict,
         mainTargetArea,
         siteInfo.centroid,
         siteInfo.diagonal
@@ -810,6 +1335,7 @@ function generateConstituencies() {
         cells.set(district.id, cell);
       }
     }
+    cells = planarizeCells(cells);
     for (const { district, share } of associated) {
       const cell = cells.get(district.id) ?? [];
       const curved = densifyAndCurve(cell, provinceMulti);
@@ -858,25 +1384,46 @@ function generateConstituencies() {
       if (!(area < roughArea * 0.005 && area < (largestByProvince.get(entry.provinceId) ?? 0)))
         return true;
       const centroid = ringCentroid(entry.polygon[0]);
+      let nearestId = null;
+      // Prefer a district polygon that has this sliver inside one of its holes.
       for (const [otherId, otherEntries] of normalizedByDistrict) {
         if (otherId === districtId) continue;
         for (const other of otherEntries) {
           if (other.polygon.length < 2 || !pointInRing(centroid, other.polygon[0])) continue;
           if (!other.polygon.slice(1).some((hole) => pointInRing(centroid, hole))) continue;
-          const additions = absorbedAdditions.get(otherId) ?? [];
-          additions.push(entry.polygon);
-          absorbedAdditions.set(otherId, additions);
-          return false;
+          nearestId = otherId;
+          break;
         }
+        if (nearestId) break;
+      }
+      // Otherwise attach the sliver to the closest district polygon in the same
+      // province so the province partition keeps its full coverage.
+      if (!nearestId) {
+        let nearestDistance = Infinity;
+        for (const [otherId, otherEntries] of normalizedByDistrict) {
+          if (otherId === districtId) continue;
+          for (const other of otherEntries) {
+            if (other.provinceId !== entry.provinceId) continue;
+            const d = distanceToMultiBoundary(centroid, [other.polygon]);
+            if (d < nearestDistance) {
+              nearestDistance = d;
+              nearestId = otherId;
+            }
+          }
+        }
+      }
+      if (nearestId !== null) {
+        const additions = absorbedAdditions.get(nearestId) ?? [];
+        additions.push({ provinceId: entry.provinceId, polygon: entry.polygon });
+        absorbedAdditions.set(nearestId, additions);
+        return false;
       }
       return true;
     });
     normalizedByDistrict.set(districtId, kept);
   }
   for (const [districtId, additions] of absorbedAdditions) {
-    normalizedByDistrict
-      .get(districtId)
-      .push(...additions.map((polygon) => ({ provinceId: "absorbed", polygon })));
+    normalizedByDistrict.get(districtId).push(...additions);
   }
 
   const features = districts.map((district) => {

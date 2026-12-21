@@ -8,6 +8,9 @@ import type { WorldEntityRegion } from "@/lib/world/worldEntityManifest";
  * Fictional sovereign: no ISO-3166 numeric; capital Valen (FDV).
  */
 
+/** Bump when generated Terena map assets change so browsers refetch geometry. */
+export const TER_MAP_ASSET_VERSION = "2";
+
 export const TER_CONTINENT: Continent = "Europe";
 
 /** No Natural Earth feature; empty like BAL until a world map entity lands. */
@@ -57,7 +60,7 @@ export const TER_MAP_REGISTRY: CountryMapConfig = {
   overviewPath: "/country/ter",
   mapPath: "/country/ter/map",
   hasRegionMap: true,
-  geoUrl: "/maps/ter-provinces.json",
+  geoUrl: `/maps/ter-provinces.json?v=${TER_MAP_ASSET_VERSION}`,
   projection: "mercator",
   projectionCenter: [-17.1768, 8.9615],
   projectionScale: 850,

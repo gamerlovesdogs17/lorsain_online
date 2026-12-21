@@ -1,5 +1,6 @@
 "use client";
 
+import { TER_MAP_ASSET_VERSION } from "@/lib/countries/ter/geographyFacts";
 import { useEffect, useMemo, useState } from "react";
 import { geoMercator, geoPath } from "d3-geo";
 import type { Feature, FeatureCollection, GeoJsonProperties, Geometry } from "geojson";
@@ -128,12 +129,12 @@ export function AssemblyRosterMap({
     let cancelled = false;
     Promise.all([
       fetchMapJson<FeatureCollection<Geometry, GeoJsonProperties>>(
-        "/maps/ter-provinces.json",
+        `/maps/ter-provinces.json?v=${TER_MAP_ASSET_VERSION}`,
         undefined,
         "assembly-roster-map"
       ),
       fetchMapJson<FeatureCollection<Geometry, GeoJsonProperties>>(
-        "/maps/ter-constituencies.json",
+        `/maps/ter-constituencies.json?v=${TER_MAP_ASSET_VERSION}`,
         undefined,
         "assembly-roster-map"
       ),
