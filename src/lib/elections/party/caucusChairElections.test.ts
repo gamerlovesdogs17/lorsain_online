@@ -249,6 +249,12 @@ describe("caucusChairElections", () => {
       }),
     });
     const membershipCollection = setMockCollection("caucusMemberships", {
+      find: vi.fn().mockReturnValue({
+        toArray: vi.fn().mockResolvedValue([
+          { caucusId, memberType: "character", memberId: winnerId, status: "active" },
+          { caucusId, memberType: "character", memberId: oldChairId, status: "active" },
+        ]),
+      }),
       updateMany: vi.fn().mockResolvedValue({ modifiedCount: 1 }),
       updateOne: vi.fn().mockResolvedValue({ modifiedCount: 1 }),
     });

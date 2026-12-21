@@ -931,6 +931,7 @@ export async function decideTerenaConstitutionalCase(
           "withdrawn",
         ]);
         const stopsBill = !!bill && !finalStatuses.has(bill.status);
+        const invalidatesEnactedBill = bill?.status === "signed";
         await billsCollection(tx).updateOne(
           { _id: new ObjectId(current.challengedId), countryId: "TER" },
           {
@@ -944,6 +945,7 @@ export async function decideTerenaConstitutionalCase(
                 reason: outcome.reason,
                 billStatusAtRuling: bill?.status ?? null,
                 stoppedPendingBill: stopsBill,
+                invalidatedEnactedBill: invalidatesEnactedBill,
               },
               ...(stopsBill ? { status: "failed", failedAt: now } : {}),
               updatedAt: now,

@@ -53,6 +53,8 @@ import {
   type LeadershipVoterFacts,
 } from "./leadership";
 import { refreshTerenaCaucusInfluence } from "./influence";
+import { terenaFactionChairCandidacyEligibility } from "./chairEligibility";
+import { billsCollection } from "@/lib/db/repositories/bills";
 import { insertManyIgnoringDuplicateKey } from "@/lib/elections/duplicateKey";
 import {
   offerInterpersonalCommitment,
@@ -88,6 +90,7 @@ export interface TerenaPoliticalActivityResult {
   endorsements: number;
   factionChanges: number;
   activityRecords: number;
+  legislativeActivity: number;
   commitmentOffers: number;
   skipped: number;
 }
@@ -100,6 +103,7 @@ function zeroResult(): TerenaPoliticalActivityResult {
     endorsements: 0,
     factionChanges: 0,
     activityRecords: 0,
+    legislativeActivity: 0,
     commitmentOffers: 0,
     skipped: 0,
   };
@@ -325,18 +329,60 @@ async function loadContext(db: Db, currentTurn: number) {
   ]);
   const nationalElectionIds = nationalElections.map((election) => election._id);
   const caucusElectionIds = caucusElections.map((election) => election._id);
-  const [nationalCandidates, caucusCandidates] = await Promise.all([
-    nationalElectionIds.length > 0
-      ? nationalPartyCandidatesCollection(db)
-          .find({ electionId: { $in: nationalElectionIds }, status: "active" })
-          .toArray()
-      : Promise.resolve([]),
-    caucusElectionIds.length > 0
-      ? caucusChairCandidatesCollection(db)
-          .find({ electionId: { $in: caucusElectionIds }, status: "active" })
-          .toArray()
-      : Promise.resolve([]),
-  ]);
+  const [nationalCandidates, caucusCandidates, nationalVotes, caucusVotes, openBills] =
+    await Promise.all([
+      nationalElectionIds.length > 0
+        ? nationalPartyCandidatesCollection(db)
+            .find({ electionId: { $in: nationalElectionIds }, status: "active" })
+            .toArray()
+        : Promise.resolve([]),
+      caucusElectionIds.length > 0
+        ? caucusChairCandidatesCollection(db)
+            .find({ electionId: { $in: caucusElectionIds }, status: "active" })
+            .toArray()
+        : Promise.resolve([]),
+      nationalElectionIds.length > 0
+        ? nationalPartyVotesCollection(db)
+            .find(
+              { electionId: { $in: nationalElectionIds } },
+              { projection: { electionId: 1, voterId: 1, candidateId: 1 } }
+            )
+            .toArray()
+        : Promise.resolve([]),
+      caucusElectionIds.length > 0
+        ? caucusChairVotesCollection(db)
+            .find(
+              { electionId: { $in: caucusElectionIds } },
+              { projection: { electionId: 1, voterId: 1, candidateId: 1 } }
+            )
+            .toArray()
+        : Promise.resolve([]),
+      billsCollection(db)
+        .find(
+          {
+            countryId: "TER",
+            status: { $in: ["proposed", "active", "enrolled", "veto_override"] },
+          },
+          { projection: { title: 1, status: 1, category: 1 } }
+        )
+        .sort({ updatedAt: -1, proposedAt: -1 })
+        .limit(20)
+        .toArray(),
+    ]);
+  const nationalVoteByVoter = new Map<string, string>();
+  for (const vote of nationalVotes) {
+    nationalVoteByVoter.set(
+      `${vote.electionId.toString()}:${vote.voterId.toString()}`,
+      vote.candidateId.toString()
+    );
+  }
+  const caucusVoteByVoter = new Map<string, string>();
+  for (const vote of caucusVotes) {
+    caucusVoteByVoter.set(
+      `${vote.electionId.toString()}:${vote.voterId.toString()}`,
+      vote.candidateId.toString()
+    );
+  }
   const characterIds = new Set<string>();
   for (const candidate of [...nationalCandidates, ...caucusCandidates]) {
     if (!candidate.isNpp && !candidate.nppId) characterIds.add(candidate.characterId.toString());
@@ -420,6 +466,9 @@ async function loadContext(db: Db, currentTurn: number) {
     nppById,
     nationalCandidatesByElection,
     caucusCandidatesByElection,
+    nationalVoteByVoter,
+    caucusVoteByVoter,
+    openBills,
     characterById,
     provinceStatsByParty,
   };
@@ -592,6 +641,10 @@ export async function processTerenaPoliticalActivity(
     if (nationalElection && voteEligible > 0) {
       const electionKey = nationalElection._id.toString();
       const candidates = context.nationalCandidatesByElection.get(electionKey) ?? [];
+      const existingVote = context.nationalVoteByVoter.get(`${electionKey}:${npp._id.toString()}`);
+      const existingVoteStillActive =
+        !!existingVote &&
+        candidates.some((candidate) => candidate.characterId.toString() === existingVote);
       const isIncumbentChair = nppHoldsPartyChair(party, npp._id);
       const ownCandidacy = candidates.some((candidate) => candidate.characterId.equals(npp._id));
       const eligibility = terenaLeadershipCandidateEligibility(canonicalId, {
@@ -643,7 +696,7 @@ export async function processTerenaPoliticalActivity(
         );
         acted = true;
         result.candidacies++;
-      } else if (!ownCandidacy && candidates.length > 0) {
+      } else if (!ownCandidacy && candidates.length > 0 && !existingVoteStillActive) {
         const candidatePolicies = new Map<string, NPP["policies"] | undefined>();
         const candidateFactions = new Map<string, ObjectId | null | undefined>();
         for (const candidate of candidates) {
@@ -791,10 +844,24 @@ export async function processTerenaPoliticalActivity(
         if (inCaucus) {
           const electionKey = election._id.toString();
           const candidates = context.caucusCandidatesByElection.get(electionKey) ?? [];
+          const existingVote = context.caucusVoteByVoter.get(
+            `${electionKey}:${npp._id.toString()}`
+          );
+          const existingVoteStillActive =
+            !!existingVote &&
+            candidates.some((candidate) => candidate.characterId.toString() === existingVote);
           const isChair = caucus.chairNppId?.equals(npp._id);
           const own = candidates.some((candidate) => candidate.characterId.equals(npp._id));
+          const chairsOtherCaucus = context.caucuses.some(
+            (row) => !row._id.equals(caucus._id) && row.chairNppId?.equals(npp._id)
+          );
+          const candidacy = terenaFactionChairCandidacyEligibility({
+            activeMember: true,
+            chairsOtherCaucus,
+          });
           if (
             !own &&
+            candidacy.eligible &&
             (isChair || profile.ambitions.includes("faction_leadership")) &&
             candidates.length < 3
           ) {
@@ -829,7 +896,7 @@ export async function processTerenaPoliticalActivity(
             );
             acted = true;
             result.candidacies++;
-          } else if (!own && candidates.length > 0) {
+          } else if (!own && candidates.length > 0 && !existingVoteStillActive) {
             const p = knownPolicies(npp.policies);
             let chosen = candidates[0]!;
             let best = -Infinity;
@@ -891,9 +958,13 @@ export async function processTerenaPoliticalActivity(
       const existingMembership = context.membershipByMember.get(`npp:${npp._id}`);
       const currentFactionId =
         existingMembership?.caucusId.toString() ?? npp.factionId?.toString() ?? null;
+      const currentCaucusChair = context.caucuses.some(
+        (row) => row._id.toString() === currentFactionId && row.chairNppId?.equals(npp._id)
+      );
       const canSwitch =
-        profile.lastFactionChangeTurn == null ||
-        currentTurn - profile.lastFactionChangeTurn >= FACTION_CHANGE_COOLDOWN;
+        !currentCaucusChair &&
+        (profile.lastFactionChangeTurn == null ||
+          currentTurn - profile.lastFactionChangeTurn >= FACTION_CHANGE_COOLDOWN);
       if (
         bestFaction &&
         bestFaction._id.toString() !== currentFactionId &&
@@ -958,6 +1029,46 @@ export async function processTerenaPoliticalActivity(
         profileNext.lastFactionChangeTurn = currentTurn;
         result.factionChanges++;
         acted = true;
+      }
+    }
+
+    if (!acted) {
+      const isAssembly = officeTypeOf(npp.currentOffice) === "terAssembly";
+      const priority = profile.policyPriorities[0] ?? null;
+      const priorityLabel = priority?.replace("ISS_", "").toLowerCase();
+      const roll = hash(`${npp._id.toString()}:${currentTurn}:${priority ?? "none"}`) % 100;
+      const bestFaction = pickFaction(npp, context);
+      if (isAssembly && priority && context.openBills.length > 0 && roll < 34) {
+        const bill =
+          context.openBills[
+            hash(`${npp._id.toString()}:${currentTurn}:bill`) % context.openBills.length
+          ]!;
+        profileNext = remember(
+          profile,
+          {
+            turn: currentTurn,
+            kind: "legislative_activity",
+            summary: `Worked the Assembly agenda on "${bill.title}".`,
+          },
+          currentTurn
+        );
+        result.legislativeActivity++;
+        result.activityRecords++;
+        acted = true;
+      } else if (priority && (roll < 67 || !bestFaction)) {
+        profileNext = remember(
+          profile,
+          {
+            turn: currentTurn,
+            kind: "policy_advocacy",
+            summary: isAssembly
+              ? `Pressed the Assembly on ${priorityLabel}.`
+              : `Pressed the party leadership on ${priorityLabel}.`,
+          },
+          currentTurn
+        );
+        result.activityRecords++;
+        acted = true;
       } else if (bestFaction) {
         const isLeader = bestFaction.chairNppId?.equals(npp._id);
         profileNext = remember(
@@ -966,7 +1077,7 @@ export async function processTerenaPoliticalActivity(
             turn: currentTurn,
             kind: "faction_organizing",
             summary: isLeader
-              ? `Organized ${bestFaction.name} members around ${profile.policyPriorities[0]?.replace("ISS_", "").toLowerCase() ?? "the faction platform"}.`
+              ? `Organized ${bestFaction.name} members around ${priorityLabel ?? "the faction platform"}.`
               : `Attended a ${bestFaction.name} organizing meeting.`,
             actorId: bestFaction._id.toString(),
           },
@@ -975,25 +1086,19 @@ export async function processTerenaPoliticalActivity(
         refreshCaucusIds.add(bestFaction._id.toString());
         result.activityRecords++;
         acted = true;
+      } else if (priority) {
+        profileNext = remember(
+          profile,
+          {
+            turn: currentTurn,
+            kind: "policy_advocacy",
+            summary: `Pressed the party leadership on ${priorityLabel}.`,
+          },
+          currentTurn
+        );
+        result.activityRecords++;
+        acted = true;
       }
-    }
-
-    if (
-      !acted &&
-      profile.policyPriorities.length > 0 &&
-      officeTypeOf(npp.currentOffice) === "terAssembly"
-    ) {
-      profileNext = remember(
-        profile,
-        {
-          turn: currentTurn,
-          kind: "policy_advocacy",
-          summary: `Pressed the Assembly on ${profile.policyPriorities[0]!.replace("ISS_", "").toLowerCase()}.`,
-        },
-        currentTurn
-      );
-      result.activityRecords++;
-      acted = true;
     }
 
     if (acted) {

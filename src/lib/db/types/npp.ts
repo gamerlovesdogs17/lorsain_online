@@ -41,6 +41,7 @@ export interface NppPoliticalMemory {
     | "faction_switch"
     | "faction_organizing"
     | "policy_advocacy"
+    | "legislative_activity"
     | "commitment_offer"
     | "leadership_outcome";
   summary: string;

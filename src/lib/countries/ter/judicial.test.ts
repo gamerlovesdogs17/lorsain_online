@@ -209,6 +209,65 @@ describe("native Terena Constitutional Court", () => {
     }
     expect(
       (await f.db.collection("bills").findOne({ _id: billId }))?.terenaConstitutionalRuling
-    ).toMatchObject({ decision: "strike", binding: true });
+    ).toMatchObject({
+      decision: "strike",
+      binding: true,
+      invalidatedEnactedBill: true,
+      stoppedPendingBill: false,
+    });
+  });
+
+  it("stops a pending bill natively when the Court strikes it", async () => {
+    const f = fixture();
+    await ensureTerenaConstitutionalCourt(f.db, f.now);
+    const billId = new ObjectId();
+    f.memory.seed("bills", [
+      { _id: billId, countryId: "TER", title: "Pending Act", status: "active" },
+    ]);
+    const filed = await fileTerenaConstitutionalCase(f.db, {
+      title: "Pending Act review",
+      kind: "constitutional_review",
+      ground: "manifest",
+      challengedType: "bill",
+      challengedId: billId.toHexString(),
+      filedBy: "citizen petition",
+      question: "Does the pending Act violate the Constitution?",
+      turn: 5,
+      date: "2029-06-04",
+      now: f.now,
+    });
+    expect(filed.ok).toBe(true);
+    if (!filed.ok) return;
+    const currentCourt = await electedOfficialsCollection(f.db)
+      .find({ countryId: "TER", officeType: "constitutional_court_justice", seatsHeld: 1 })
+      .toArray();
+    for (const [index, justice] of currentCourt.slice(0, 5).entries()) {
+      expect(
+        (
+          await castTerenaJusticeCaseVote(f.db, {
+            caseId: filed.legalCase.id,
+            justiceIdentity: `npp:${justice.nppId!.toHexString()}`,
+            vote: index < 3 ? "strike" : "uphold",
+            turn: 5,
+            now: f.now,
+          })
+        ).ok
+      ).toBe(true);
+    }
+    const decided = await decideTerenaConstitutionalCase(f.db, {
+      caseId: filed.legalCase.id,
+      turn: 6,
+      date: "2029-06-05",
+      now: f.now,
+    });
+    expect(decided.ok).toBe(true);
+    const bill = await f.db.collection("bills").findOne({ _id: billId });
+    expect(bill?.status).toBe("failed");
+    expect(bill?.terenaConstitutionalRuling).toMatchObject({
+      decision: "strike",
+      binding: true,
+      stoppedPendingBill: true,
+      billStatusAtRuling: "active",
+    });
   });
 });

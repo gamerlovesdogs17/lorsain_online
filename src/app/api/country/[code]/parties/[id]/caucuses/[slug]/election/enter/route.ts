@@ -18,6 +18,8 @@ import type { Document } from "mongodb";
 import { caucusMembershipsCollection } from "@/lib/db/repositories/caucusMemberships";
 import { caucusChairElectionsCollection } from "@/lib/db/repositories/caucusChairElections";
 import { caucusChairCandidatesCollection } from "@/lib/db/repositories/caucusChairCandidates";
+import { caucusesCollection } from "@/lib/db/repositories/caucuses";
+import { terenaFactionChairCandidacyEligibility } from "@/lib/countries/ter/politics/chairEligibility";
 
 const bodySchema = z.object({
   withdraw: z.boolean().optional(),
@@ -63,8 +65,24 @@ export async function POST(
       memberId: auth.user.character._id,
       status: "active",
     });
-    if (!membership) {
-      return errorResponse(403, "Only active caucus members may run for chair.");
+    const chairsOtherCaucus = membership
+      ? Boolean(
+          await caucusesCollection(db).findOne({
+            disbandedAt: null,
+            _id: { $ne: caucus._id },
+            $or: [{ chairId: auth.user.character._id }, { chairNppId: auth.user.character._id }],
+          })
+        )
+      : false;
+    const candidacy = terenaFactionChairCandidacyEligibility({
+      activeMember: Boolean(membership),
+      chairsOtherCaucus,
+    });
+    if (!candidacy.eligible) {
+      return errorResponse(
+        403,
+        candidacy.reason ?? "You are not eligible to run for caucus chair."
+      );
     }
 
     const election = await caucusChairElectionsCollection(db).findOne({

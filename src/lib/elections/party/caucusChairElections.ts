@@ -19,6 +19,7 @@ import { caucusMembershipsCollection } from "@/lib/db/repositories/caucusMembers
 import { caucusChairElectionsCollection } from "@/lib/db/repositories/caucusChairElections";
 import { caucusChairCandidatesCollection } from "@/lib/db/repositories/caucusChairCandidates";
 import { terenaChairEndorsementMultiplier } from "@/lib/countries/ter/politics/leadership";
+import { terenaFactionChairCandidacyEligibility } from "@/lib/countries/ter/politics/chairEligibility";
 
 const CAUCUS_ELECTION_LABEL = "Caucus Chair";
 
@@ -212,7 +213,6 @@ async function resolveCaucusChairElections(
   if (endedElections.length === 0) return 0;
 
   const electionIds = endedElections.map((entry) => entry._id);
-  const caucusIds = endedElections.map((entry) => entry.caucusId);
   const bannedCharacterIds = await getBannedCharacterIds(db);
   const bannedVoterIds = [...bannedCharacterIds].map((id) => new ObjectId(id));
 
@@ -222,9 +222,7 @@ async function resolveCaucusChairElections(
   }
 
   const [caucuses, allCandidatesRaw, allVoteCounts] = await Promise.all([
-    caucusesCollection(db)
-      .find({ _id: { $in: caucusIds } })
-      .toArray(),
+    caucusesCollection(db).find({ disbandedAt: null }).toArray(),
     caucusChairCandidatesCollection(db)
       .find({ electionId: { $in: electionIds }, status: "active" })
       .toArray(),
@@ -257,6 +255,27 @@ async function resolveCaucusChairElections(
   const allCandidates = allCandidatesRaw.filter(
     (candidate) => !bannedCharacterIds.has(candidate.characterId.toString())
   );
+  const activeMemberships =
+    allCandidates.length > 0
+      ? await caucusMembershipsCollection(db)
+          .find({
+            status: "active",
+            memberId: { $in: allCandidates.map((row) => row.characterId) },
+          })
+          .toArray()
+      : [];
+  const activeMemberKeys = new Set(
+    activeMemberships.map(
+      (row) => `${row.caucusId.toString()}:${row.memberType}:${row.memberId.toString()}`
+    )
+  );
+  const candidateIsNpp = (candidate: CaucusChairCandidate) =>
+    Boolean(candidate.isNpp || candidate.nppId?.equals(candidate.characterId));
+  const chairByCaucus = new Map<string, string>();
+  for (const row of caucuses) {
+    const chairId = row.chairNppId ?? row.chairId;
+    if (chairId) chairByCaucus.set(row._id.toString(), chairId.toString());
+  }
 
   const candidatesByElection = new Map<string, CaucusChairCandidate[]>();
   for (const candidate of allCandidates) {
@@ -312,10 +331,26 @@ async function resolveCaucusChairElections(
   const caucusOps: AnyBulkWriteOperation<Caucus>[] = [];
   const membershipOps: AnyBulkWriteOperation<CaucusMembership>[] = [];
   for (const election of endedElections) {
-    const candidates = candidatesByElection.get(election._id.toString()) ?? [];
-    const voteCounts = voteCountsByElection.get(election._id.toString()) ?? [];
     const caucus = caucusMap.get(election.caucusId.toString());
     if (!caucus) continue;
+    const caucusIdKey = caucus._id.toString();
+    const candidates = (candidatesByElection.get(election._id.toString()) ?? []).filter(
+      (candidate) => {
+        const isNpp = candidateIsNpp(candidate);
+        const activeMember = activeMemberKeys.has(
+          `${caucusIdKey}:${isNpp ? "npp" : "character"}:${candidate.characterId.toString()}`
+        );
+        const chairsOtherCaucus = [...chairByCaucus.entries()].some(
+          ([otherCaucusId, chairId]) =>
+            otherCaucusId !== caucusIdKey && chairId === candidate.characterId.toString()
+        );
+        return terenaFactionChairCandidacyEligibility({ activeMember, chairsOtherCaucus }).eligible;
+      }
+    );
+    const eligibleIds = new Set(candidates.map((candidate) => candidate.characterId.toString()));
+    const voteCounts = (voteCountsByElection.get(election._id.toString()) ?? []).filter((entry) =>
+      eligibleIds.has(entry.candidateId.toString())
+    );
 
     let winnerId: ObjectId | null = null;
     let winnerName: string | null = null;
@@ -350,6 +385,7 @@ async function resolveCaucusChairElections(
     });
 
     if (!winnerId || !winnerName) continue;
+    chairByCaucus.set(caucusIdKey, winnerId.toString());
 
     const previousChairId = caucus.chairId;
     caucusOps.push({
