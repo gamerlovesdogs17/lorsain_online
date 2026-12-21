@@ -60,11 +60,13 @@ function runCycle(
     nativeInstitutionalCustodyLocal?: number;
     nativeSovereignCouponReceiptsLocal?: number;
     nativeSovereignPrincipalReceiptsLocal?: number;
+    observedDeltaLocal?: number;
   } = {}
 ) {
   const tax = options.nativeTaxLocal ?? 0;
   const primary = options.nativePrimarySpentLocal ?? 0;
-  const observed = state.book.lastObservedExternalBroadMoneyLocal - tax + primary;
+  const observed =
+    state.book.lastObservedExternalBroadMoneyLocal + (options.observedDeltaLocal ?? -tax + primary);
   return applyTerenaBackgroundCycle({
     turn,
     book: state.book,
@@ -481,6 +483,36 @@ describe("Terena background recurring cycle", () => {
         (result.book.bank.unresolvedNativeDrainLocal ?? 0),
       3
     );
+    balanceCheck(result.book);
+  });
+
+  it("balances when an unmodelled native drain exceeds a sector tax share", () => {
+    const opening = openingBook();
+    const book = structuredClone(opening.book);
+    const sectors = structuredClone(opening.sectors);
+    const tax = 5_000_000_000;
+    const result = runCycle({ book, sectors }, 1, {
+      nativeTaxLocal: tax,
+      nativePrimarySpentLocal: 4_000_000_000,
+      observedDeltaLocal: -3_600_000_000_000,
+    });
+    expect(result.book.bank.householdDepositsLocal).toBeLessThan(
+      opening.book.bank.householdDepositsLocal
+    );
+    expect(result.book.bank.businessDepositsLocal).toBeLessThan(
+      opening.book.bank.businessDepositsLocal
+    );
+    for (const sector of result.sectors) {
+      expect(sector.depositsLocal).toBeGreaterThanOrEqual(0);
+      expect(sector.unpaidTaxLocal).toBeGreaterThanOrEqual(0);
+      expect(sector.taxesLastTurnLocal).toBeGreaterThanOrEqual(0);
+    }
+    expect(result.book.households.unpaidTaxesLocal).toBeGreaterThan(0);
+    expect(result.sectors.reduce((sum, sector) => sum + sector.unpaidTaxLocal, 0)).toBeGreaterThan(
+      0
+    );
+    expect(result.book.bank.reservesLocal).toBeGreaterThanOrEqual(0);
+    expect(result.book.bank.unresolvedNativeDrainLocal ?? 0).toBeGreaterThan(0);
     balanceCheck(result.book);
   });
 

@@ -693,8 +693,11 @@ export function applyTerenaBackgroundCycle(
 
   households.depositsLocal += householdFixedNative + householdOtherNative;
   households.unpaidTaxesLocal = 0;
+  let clampedNativeShortfall = 0;
   if (households.depositsLocal < 0) {
-    households.unpaidTaxesLocal = -households.depositsLocal;
+    const shortfall = -households.depositsLocal;
+    households.unpaidTaxesLocal = Math.min(householdTax, shortfall);
+    clampedNativeShortfall += shortfall;
     households.depositsLocal = 0;
   }
   for (const sector of nextSectors) {
@@ -704,7 +707,9 @@ export function applyTerenaBackgroundCycle(
     sector.unpaidTaxLocal = 0;
     sector.unpaidPayrollLocal = 0;
     if (sector.depositsLocal < 0) {
-      sector.unpaidTaxLocal = Math.min(taxShare, -sector.depositsLocal);
+      const shortfall = -sector.depositsLocal;
+      sector.unpaidTaxLocal = Math.min(taxShare, shortfall);
+      clampedNativeShortfall += shortfall;
       sector.depositsLocal = 0;
     }
     sector.consumptionSalesLastTurnLocal = 0;
@@ -716,15 +721,13 @@ export function applyTerenaBackgroundCycle(
   }
   households.lastTaxesLocal = householdTax - households.unpaidTaxesLocal;
   households.lastBenefitsLocal = householdBenefits;
-  const clampedTax =
-    households.unpaidTaxesLocal + nextSectors.reduce((sum, row) => sum + row.unpaidTaxLocal, 0);
-  if (clampedTax > 0) {
-    const currencyReduction = Math.min(bank.currencyInCirculationLocal, clampedTax);
+  if (clampedNativeShortfall > 0) {
+    const currencyReduction = Math.min(bank.currencyInCirculationLocal, clampedNativeShortfall);
     bank.currencyInCirculationLocal -= currencyReduction;
-    const unresolved = clampedTax - currencyReduction;
+    const unresolved = clampedNativeShortfall - currencyReduction;
     bank.unresolvedNativeDrainLocal = (bank.unresolvedNativeDrainLocal ?? 0) + unresolved;
   }
-  bank.reservesLocal += nativeDelta + clampedTax;
+  bank.reservesLocal += nativeDelta + clampedNativeShortfall;
   let centralBankBorrowingDrawn = 0;
   if (bank.reservesLocal < 0) {
     centralBankBorrowingDrawn = -bank.reservesLocal;

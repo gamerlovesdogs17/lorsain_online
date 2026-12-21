@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
-import { MongoClient, type Db } from "mongodb";
+import { MongoClient } from "mongodb";
 import { localMongoTarget, assertLocalReplicaPrimary } from "./check-local-runtime.mjs";
 
 /**
@@ -371,8 +371,8 @@ async function main() {
             productionPolicy: sector.productionPolicy ?? null,
             pricingPosture: sector.pricingPosture ?? null,
             wageLevel: sector.wageLevel ?? null,
-            inventory: sector.inventory ?? null,
-            lastProcessedTurn: sector.lastProcessedTurn ?? null,
+            inventory: sector.producerInventory ?? null,
+            lastProcessedTurn: sector.updatedAt ?? null,
           })),
         },
         npcEconomy: {
@@ -385,7 +385,7 @@ async function main() {
           votesFor: bill.votesFor ?? 0,
           votesAgainst: bill.votesAgainst ?? 0,
           periodStart: bill.supplyPlan?.periodStart ?? null,
-          outcome: bill.supplyOutcome?.status ?? null,
+          outcome: bill.supplyOutcome ?? null,
         })),
       };
     };
