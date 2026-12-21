@@ -71,6 +71,14 @@ describe("Terena Assembly election rules", () => {
         targetConstituencyId: "C002",
       }).eligible
     ).toBe(false);
+    expect(
+      terenaAssemblyCandidateEligibility({
+        activeDuties: ["terAssembly"],
+        heldConstituencyId: "C001",
+        targetConstituencyId: "C001",
+        electionKind: "special",
+      }).eligible
+    ).toBe(false);
   });
 
   it("applies an amended term length to future regular terms and vacancy calendars", () => {

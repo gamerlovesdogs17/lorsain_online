@@ -66,6 +66,7 @@ export function terenaAssemblyCandidateEligibility(input: {
   retired?: boolean;
   heldConstituencyId?: string | null;
   targetConstituencyId: string;
+  electionKind?: TerenaAssemblyElectionKind;
 }): { eligible: boolean; gaps: string[] } {
   const gaps: string[] = [];
   if (input.retired) gaps.push("A retired political identity cannot assume an Assembly mandate");
@@ -79,8 +80,12 @@ export function terenaAssemblyCandidateEligibility(input: {
     gaps.push(
       "An incompatible national or judicial office must end before an Assembly mandate begins"
     );
-  if (input.heldConstituencyId && input.heldConstituencyId !== input.targetConstituencyId)
-    gaps.push("A sitting member must vacate their current district before representing another");
+  if (input.heldConstituencyId) {
+    if (input.electionKind === "special")
+      gaps.push("A sitting member cannot contest a by-election while holding an Assembly seat");
+    else if (input.heldConstituencyId !== input.targetConstituencyId)
+      gaps.push("A sitting member must vacate their current district before representing another");
+  }
   return { eligible: gaps.length === 0, gaps };
 }
 

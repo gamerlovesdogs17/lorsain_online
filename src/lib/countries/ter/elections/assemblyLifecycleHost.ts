@@ -532,6 +532,7 @@ export async function processTerenaAssemblyLifecycle(
             retired,
             heldConstituencyId: currentMandate?.constituencyId ?? null,
             targetConstituencyId: district.id,
+            electionKind: kind,
           });
           if (!eligibility.eligible) continue;
           winners.push({
@@ -707,10 +708,7 @@ export async function processTerenaAssemblyLifecycle(
             .filter((row) => (row.seatsHeld ?? 1) > 0)
             .map((row) => row.officeType);
           const currentMandate = offices.find(
-            (row) =>
-              row.officeType === "terAssembly" &&
-              (row.seatsHeld ?? 1) > 0 &&
-              row.constituencyId !== district.id
+            (row) => row.officeType === "terAssembly" && (row.seatsHeld ?? 1) > 0
           );
           const suspended = offices.some((row) => hasSuspendedTerenaDuties(row));
           const retired = winner.isNPP && winner.nppId ? retiredNppIds.has(winner.nppId) : false;
@@ -720,6 +718,7 @@ export async function processTerenaAssemblyLifecycle(
             retired,
             heldConstituencyId: currentMandate?.constituencyId ?? null,
             targetConstituencyId: district.id,
+            electionKind: kind,
           });
           if (eligibility.eligible) accepted.push({ winner, candidate });
         }

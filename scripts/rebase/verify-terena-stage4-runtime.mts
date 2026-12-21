@@ -22,6 +22,7 @@ async function main() {
     extra.find((value) => value.startsWith("--report="))?.replace(/^--report=/, "") ??
     `docs/rebase/evidence/terena-stage4-runtime-${database}.json`;
   const continuation = extra.includes("--continue");
+  const assemblyOnly = extra.includes("--assembly-only");
   if (
     !arg?.startsWith("--database=") ||
     !database ||
@@ -32,6 +33,7 @@ async function main() {
         value !== throughArg &&
         value !== reportPath &&
         value !== "--continue" &&
+        value !== "--assembly-only" &&
         !value.startsWith("--max-turns=") &&
         !value.startsWith("--report=")
     ) ||
@@ -498,22 +500,27 @@ async function main() {
       ),
       "No faction or policy activity was recorded"
     );
-    const nppOffers = after.commitments.nppInitiated;
-    assert(nppOffers > before.commitments.nppInitiated, "No proactive NPC commitment was offered");
-    assert(
-      after.commitments.fulfilled > before.commitments.fulfilled,
-      "No accepted commitment was fulfilled through a native receipt"
-    );
-    assert(playerResponse, "No proactive NPC commitment was available for player response");
-    assert(
-      after.relationships.some((row) =>
-        row.commitments.some(
-          (commitment: { id?: unknown; status?: unknown }) =>
-            commitment.id === playerResponse!.commitmentId && commitment.status === "accepted"
-        )
-      ),
-      "Player acceptance of the NPC agreement was not recorded"
-    );
+    if (!assemblyOnly) {
+      const nppOffers = after.commitments.nppInitiated;
+      assert(
+        nppOffers > before.commitments.nppInitiated,
+        "No proactive NPC commitment was offered"
+      );
+      assert(
+        after.commitments.fulfilled > before.commitments.fulfilled,
+        "No accepted commitment was fulfilled through a native receipt"
+      );
+      assert(playerResponse, "No proactive NPC commitment was available for player response");
+      assert(
+        after.relationships.some((row) =>
+          row.commitments.some(
+            (commitment: { id?: unknown; status?: unknown }) =>
+              commitment.id === playerResponse!.commitmentId && commitment.status === "accepted"
+          )
+        ),
+        "Player acceptance of the NPC agreement was not recorded"
+      );
+    }
     if (after.assembly.totalRows > 0) {
       assert.equal(after.assembly.totalRows, 420, "Assembly roster must retain 420 seat rows");
       assert.equal(after.assembly.vacantRows, 0, "Assembly roster must have no vacant seat rows");
@@ -545,9 +552,11 @@ async function main() {
     const summary = {
       database,
       sourceRevision: execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim(),
-      scope: continuation
-        ? "Stage 4.1 continued native-turn runtime acceptance on an isolated Internal Alpha checkpoint clone"
-        : "Stage 3.1 native-turn runtime acceptance on isolated Internal Alpha clone",
+      scope: assemblyOnly
+        ? "Stage 4.2 Assembly lifecycle continuation on an isolated Internal Alpha checkpoint clone"
+        : continuation
+          ? "Stage 4.1 continued native-turn runtime acceptance on an isolated Internal Alpha checkpoint clone"
+          : "Stage 3.1 native-turn runtime acceptance on isolated Internal Alpha clone",
       startedTurn: state.currentTurn,
       reachedTurn: after.turn,
       turnsAccepted: acceptedTurns.length,

@@ -20,6 +20,7 @@ import geography from "../data/terena_geography.json";
 import {
   mustUseTerenaAssemblyLifecycle,
   terenaAssemblyCandidateEligibility,
+  terenaAssemblyElectionKind,
 } from "../rules/assemblyElection";
 import { TERENA_ASSEMBLY_INCOMPATIBLE_OFFICES } from "../rules/constitution";
 import type { CountryCandidateFilingProvider } from "../../contract";
@@ -48,6 +49,7 @@ export async function terenaAssemblyFilingGaps(
     targetConstituencyId: string;
     nppId?: ObjectId | null;
     characterId?: ObjectId | null;
+    electionKind?: "regular" | "special";
   }
 ): Promise<string[]> {
   const holder = input.nppId
@@ -86,6 +88,7 @@ export async function terenaAssemblyFilingGaps(
     suspended,
     heldConstituencyId: currentMandate?.constituencyId ?? null,
     targetConstituencyId: input.targetConstituencyId,
+    electionKind: input.electionKind,
   }).gaps;
 }
 
@@ -158,6 +161,7 @@ export async function registerTerenaAssemblyFiling(input: {
       targetConstituencyId: district.id,
       nppId: actor.kind === "npp" ? actor.id : null,
       characterId: actor.kind === "player" ? actor.id : null,
+      electionKind: terenaAssemblyElectionKind(election.electionType) ?? undefined,
     });
     if (gaps.length)
       return {
@@ -396,7 +400,11 @@ export async function fileTerenaAssemblyNpcCandidates(
         .map(([nppId]) => nppId)
     );
     const ranked = activeNpps
-      .filter((npp) => !(isSpecial && incumbentIds.has(npp._id.toHexString())))
+      .filter((npp) => {
+        const incumbentOf = incumbentDistrict.get(npp._id.toHexString());
+        if (!incumbentOf) return true;
+        return !isSpecial && incumbentOf === district.id;
+      })
       .map((npp) => ({
         npp,
         score:
@@ -455,7 +463,7 @@ export async function fileTerenaAssemblyNpcCandidates(
         .filter((row) => {
           if (!row.nppId || row.electionId.equals(electionId)) return false;
           const nppId = row.nppId.toHexString();
-          return !incumbentIds.has(nppId) && !ineligibleNppIds.has(nppId);
+          return !incumbentDistrict.has(nppId) && !ineligibleNppIds.has(nppId);
         })
         .map((row) => {
           const npp = nppById.get(row.nppId!.toHexString());
