@@ -17,7 +17,10 @@ import {
 import {
   IMF_SOVEREIGN_DEFAULT_RATE,
   PAYMENT_ARREARS_CREDIT_RATING,
+  PAYMENT_ARREARS_RATE_PREMIUM,
   PAYMENT_DEFAULT_CREDIT_RATING,
+  PAYMENT_DEFAULT_RATE_PREMIUM,
+  PAYMENT_DISTRESS_RATE_CAP,
   REPUDIATE_CREDIT_RATING,
   RESTRUCTURE_CREDIT_RATING,
 } from "@/lib/sovereignDefault/constants";
@@ -226,6 +229,27 @@ export interface SovereignRateInputs {
   investorConfidence: number | null | undefined;
   imfBailoutActive: boolean | null | undefined;
   sovereignRiskAnchor?: SovereignRiskAnchor;
+  /** Active payment distress or recovery window; adds its bounded premium. */
+  sovereignPaymentDistress?: FederalBudget["sovereignPaymentDistress"] | null;
+  /** Current turn for the recovery window check. */
+  turn?: number;
+}
+
+/** Shared by rollover pricing and new sovereign borrowing. */
+export function sovereignStressPremium(
+  distress: FederalBudget["sovereignPaymentDistress"] | null | undefined,
+  turn?: number
+): number {
+  const distressPremium =
+    distress?.status === "default"
+      ? PAYMENT_DEFAULT_RATE_PREMIUM
+      : distress?.status === "arrears"
+        ? PAYMENT_ARREARS_RATE_PREMIUM
+        : 0;
+  const recovery = distress?.recovery;
+  const recoveryPremium =
+    turn !== undefined && recovery && turn <= recovery.untilTurn ? recovery.premium : 0;
+  return Math.max(distressPremium, recoveryPremium);
 }
 
 export interface SovereignRateBreakdown {
@@ -270,8 +294,13 @@ export function explainSovereignRate(inputs: SovereignRateInputs): SovereignRate
 
   const confidencePremium = getSovereignConfidencePremium(inputs.investorConfidence);
   const trajectoryPremium = debtSustainabilityPremium(path);
-  const uncappedRate = afterImfCapRate + confidencePremium + trajectoryPremium;
-  const effectiveRate = Math.max(0, Math.min(MAX_SOVEREIGN_RATE, uncappedRate));
+  const stressPremium = sovereignStressPremium(inputs.sovereignPaymentDistress, inputs.turn);
+  const uncappedRate = afterImfCapRate + confidencePremium + trajectoryPremium + stressPremium;
+  const hardCap =
+    stressPremium > 0
+      ? Math.min(MAX_SOVEREIGN_RATE, PAYMENT_DISTRESS_RATE_CAP)
+      : MAX_SOVEREIGN_RATE;
+  const effectiveRate = Math.max(0, Math.min(hardCap, uncappedRate));
 
   return {
     ladderRate,
@@ -282,7 +311,7 @@ export function explainSovereignRate(inputs: SovereignRateInputs): SovereignRate
     trajectoryPremium,
     uncappedRate,
     effectiveRate,
-    maxCapApplied: uncappedRate > MAX_SOVEREIGN_RATE,
+    maxCapApplied: uncappedRate > hardCap,
     path,
   };
 }

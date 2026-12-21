@@ -88,8 +88,14 @@ function makeDb(rows: FakeDecision[]) {
   return { db, sets };
 }
 
+const seatMocks = vi.hoisted(() => ({ loadChamberSeatWeights: vi.fn() }));
+vi.mock("../loadChamberSeatWeights", () => ({
+  loadChamberSeatWeights: seatMocks.loadChamberSeatWeights,
+}));
+
 beforeEach(() => {
   vi.clearAllMocks();
+  seatMocks.loadChamberSeatWeights.mockResolvedValue(new Map());
 });
 
 describe("processSovereignLegislativeTurn", () => {
@@ -124,6 +130,75 @@ describe("processSovereignLegislativeTurn", () => {
     const r = await processSovereignLegislativeTurn(db, Date.now(), 100);
     expect(r.decisionsEvaluated).toBe(1);
     expect(sets).toHaveLength(0);
+  });
+
+  it("passes the lower chamber early once every weighted seat has voted", async () => {
+    const now = Date.now();
+    seatMocks.loadChamberSeatWeights.mockResolvedValue(
+      new Map([
+        ["seat-a", 1],
+        ["seat-b", 1],
+      ])
+    );
+    const { db, sets } = makeDb([
+      {
+        _id: new ObjectId(),
+        state: "executiveProposed",
+        countryCode: "US",
+        executiveChoice: "bailout",
+        currentChamberIndex: 0,
+        legislativePhases: [
+          {
+            chamberKey: "house",
+            startedAtRealtimeMs: now,
+            endsAtRealtimeMs: now + 60_000,
+            votesFor: 2,
+            votesAgainst: 0,
+            votes: { "seat-a": "for", "seat-b": "for" },
+            outcome: "pending",
+          },
+        ],
+      },
+    ]);
+    const r = await processSovereignLegislativeTurn(db, now, 100);
+    expect(r.advanced).toEqual(["US"]);
+    expect(sets[0].$set.currentChamberIndex).toBe(1);
+    expect(applyBailoutResolution).not.toHaveBeenCalled();
+  });
+
+  it("keeps the deadline open when every seat voted to reject before it", async () => {
+    const now = Date.now();
+    seatMocks.loadChamberSeatWeights.mockResolvedValue(
+      new Map([
+        ["seat-a", 1],
+        ["seat-b", 1],
+      ])
+    );
+    const { db, sets } = makeDb([
+      {
+        _id: new ObjectId(),
+        state: "executiveProposed",
+        countryCode: "US",
+        executiveChoice: "bailout",
+        currentChamberIndex: 0,
+        legislativePhases: [
+          {
+            chamberKey: "house",
+            startedAtRealtimeMs: now,
+            endsAtRealtimeMs: now + 60_000,
+            votesFor: 0,
+            votesAgainst: 2,
+            votes: { "seat-a": "against", "seat-b": "against" },
+            outcome: "pending",
+          },
+        ],
+      },
+    ]);
+    const r = await processSovereignLegislativeTurn(db, now, 100);
+    expect(r.decisionsEvaluated).toBe(1);
+    expect(r.rejected).toEqual([]);
+    expect(sets).toHaveLength(0);
+    expect(applyRepudiateResolution).not.toHaveBeenCalled();
   });
 
   it("rejects → calls applyRepudiateResolution + sets decision to rejected", async () => {

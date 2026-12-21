@@ -196,6 +196,30 @@ describe("sovereign payment distress rules", () => {
     expect(repudiated.history?.[0]?.outcome).toBe("repudiated");
   });
 
+  it("records a resolved arrears-only episode without counting it as a default", () => {
+    const arrearsRecord = {
+      status: "arrears",
+      declaredTurn: 46,
+      updatedTurn: 46,
+      currencyCode: "TRN",
+      items: [],
+      unpaidPrincipalLocal: 0,
+      unpaidInterestLocal: 1_000,
+      totalUnpaidLocal: 1_000,
+      partialRepaymentLocal: 0,
+      resolvedTurn: null,
+      resolution: null,
+    } as import("@/lib/db/types/budget").SovereignPaymentDistressRecord;
+    const resolved = resolvePaymentDistressRecord(arrearsRecord, "restructure", 47);
+    expect(resolved.history?.[0]).toMatchObject({ kind: "arrears", outcome: "restructured" });
+    expect(resolved.recovery).toMatchObject({
+      ceiling: "A",
+      premium: 0.01,
+      defaultsInWindow: 0,
+      untilTurn: 59,
+    });
+  });
+
   it("reports only active unpaid distress as currently unpaid", () => {
     const base = {
       declaredTurn: 97,

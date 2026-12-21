@@ -161,15 +161,15 @@ export function paymentDistressCoversOverdueBonds(
 }
 
 /** Only active, still-unpaid distress belongs in a player-facing unpaid report. */
-export function activePaymentDistressForReport(
-  record: SovereignPaymentDistressRecord | null | undefined
-): SovereignPaymentDistressRecord | null {
+export function activePaymentDistressForReport<
+  T extends { status: string; unpaidPrincipalLocal: number; unpaidInterestLocal: number },
+>(record: T | null | undefined): (T & { status: "default" | "arrears" }) | null {
   if (!record || (record.status !== "default" && record.status !== "arrears")) return null;
   if (
     !(record.unpaidPrincipalLocal + record.unpaidInterestLocal > PAYMENT_DISTRESS_TOLERANCE_LOCAL)
   )
     return null;
-  return record;
+  return record as T & { status: "default" | "arrears" };
 }
 
 /**
@@ -247,7 +247,7 @@ export function resolvePaymentDistressRecord(
   const closed = active
     ? buildPaymentDistressRecovery({
         priorHistory: record.history,
-        kind: "default",
+        kind: record.status === "arrears" ? "arrears" : "default",
         declaredTurn: record.declaredTurn,
         resolvedTurn: currentTurn,
         peakUnpaidLocal: record.totalUnpaidLocal,

@@ -11,6 +11,7 @@ import { getCurrentTurn } from "@/lib/turn/currentTurn";
 import { loadCountrySovereignSnapshot } from "@/lib/sovereignDefault/snapshotLoader";
 import { computeMarketDemand } from "@/lib/sovereignDefault/marketDemand";
 import { projectSovereignDefaultAftermath } from "@/lib/sovereignDefault/rules/aftermath";
+import { activePaymentDistressForReport } from "@/lib/sovereignDefault/rules/paymentDistress";
 import { currentSovereignCreditRating } from "@/lib/budget/rules/sovereignRate";
 import { computeDsa } from "@/lib/sovereignDefault/debtSustainability";
 import { getNationalBudgetId } from "@/lib/bonds/sovereign";
@@ -100,12 +101,7 @@ export async function GET(_req: Request, { params }: RouteParams) {
     : null;
 
   const distress = budget?.sovereignPaymentDistress;
-  const activeDistress =
-    distress &&
-    (distress.status === "default" || distress.status === "arrears") &&
-    distress.unpaidPrincipalLocal + distress.unpaidInterestLocal > 0
-      ? distress
-      : null;
+  const activeDistress = activePaymentDistressForReport(distress);
   const activeRecovery =
     distress?.recovery && distress.recovery.untilTurn >= currentTurn ? distress.recovery : null;
   return NextResponse.json({

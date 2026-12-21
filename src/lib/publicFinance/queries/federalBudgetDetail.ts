@@ -25,6 +25,7 @@ import { estimateCountryOwnedBudgetNetLocal } from "@/lib/budget/publicEnterpris
 import { readStateOwnershipConcentration } from "@/lib/nationalization/concentration";
 import { nationalLawCountryQuery } from "@/lib/policy/nationalPolicyRecords";
 import { effectiveBorrowingLimit } from "@/lib/budget/borrowingLimit";
+import { activePaymentDistressForReport } from "@/lib/sovereignDefault/rules/paymentDistress";
 import {
   summariseFiscalConsolidation,
   type ConsolidationPackageInput,
@@ -204,14 +205,14 @@ type SovereignProjectionBudget = {
 function projectPaymentDistress(
   record: SovereignProjectionBudget["sovereignPaymentDistress"]
 ): SovereignPaymentDistressProjection | null {
-  if (!record || (record.status !== "default" && record.status !== "arrears")) return null;
-  if (!(record.unpaidPrincipalLocal + record.unpaidInterestLocal > 0)) return null;
+  const active = activePaymentDistressForReport(record);
+  if (!active) return null;
   return {
-    status: record.status,
-    declaredTurn: record.declaredTurn,
-    unpaidPrincipalLocal: record.unpaidPrincipalLocal,
-    unpaidInterestLocal: record.unpaidInterestLocal,
-    resolvedTurn: record.resolvedTurn ?? null,
+    status: active.status,
+    declaredTurn: active.declaredTurn,
+    unpaidPrincipalLocal: active.unpaidPrincipalLocal,
+    unpaidInterestLocal: active.unpaidInterestLocal,
+    resolvedTurn: active.resolvedTurn ?? null,
   };
 }
 

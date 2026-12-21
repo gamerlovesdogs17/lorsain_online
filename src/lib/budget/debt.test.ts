@@ -212,6 +212,36 @@ describe("debt module", () => {
       expect(afterRecovery.creditRating).toBe("AAA");
     });
 
+    it("charges the post-cure recovery premium at rollover until its window ends", async () => {
+      const federalBudget = {
+        debt: { principal: 1000000, interestRate: 0.02, ceiling: 2000000 },
+        spending: { total: 500000 },
+        revenue: { total: 450000 },
+        investorConfidence: 80,
+        sovereignPaymentDistress: {
+          status: "repaid",
+          recovery: {
+            sinceTurn: 10,
+            untilTurn: 30,
+            ceiling: "A",
+            premium: 0.02,
+            defaultsInWindow: 1,
+          },
+        },
+      } as unknown as FederalBudget;
+      const baseline = await processAnnualDebt(
+        mockDb,
+        { ...federalBudget, sovereignPaymentDistress: null } as FederalBudget,
+        5000000,
+        undefined,
+        20
+      );
+      const during = await processAnnualDebt(mockDb, federalBudget, 5000000, undefined, 20);
+      const after = await processAnnualDebt(mockDb, federalBudget, 5000000, undefined, 31);
+      expect(during.interestRate - baseline.interestRate).toBeCloseTo(0.02, 6);
+      expect(after.interestRate).toBeCloseTo(baseline.interestRate, 6);
+    });
+
     it("calculates interest payment correctly", async () => {
       const federalBudget = {
         debt: {

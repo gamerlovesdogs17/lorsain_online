@@ -59,6 +59,22 @@ describe("post-cure credit recovery", () => {
     expect(recovered.interestRate).toBeGreaterThan(expired.interestRate);
     expect(recovered.interestRate - expired.interestRate).toBeCloseTo(0.02, 6);
   });
+
+  it("includes the recovery premium in the explained rollover rate until the window ends", () => {
+    const withoutDistress = explainSovereignRate({ ...base, turn: 110 });
+    const during = explainSovereignRate({
+      ...base,
+      sovereignPaymentDistress: budget.sovereignPaymentDistress,
+      turn: 110,
+    });
+    const after = explainSovereignRate({
+      ...base,
+      sovereignPaymentDistress: budget.sovereignPaymentDistress,
+      turn: 125,
+    });
+    expect(during.effectiveRate - withoutDistress.effectiveRate).toBeCloseTo(0.02, 6);
+    expect(after.effectiveRate).toBeCloseTo(withoutDistress.effectiveRate, 6);
+  });
 });
 
 describe("explainSovereignRate", () => {

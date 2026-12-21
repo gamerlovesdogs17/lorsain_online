@@ -91,16 +91,18 @@ export async function processSovereignLegislativeTurn(
           refreshedPhase.chamberKey
         );
         const allSeatsVoted = chamberVotesComplete(seatWeights, refreshedPhase.votes);
+        const outcome = tallyChamberOutcome(refreshedPhase ?? phase);
 
-        // The 24-turn window is a maximum: once every seat has voted, the
-        // chamber has spoken and the tally may proceed early.
+        // The 24-turn window is a maximum for a chamber that has finished
+        // voting, but only a passing tally concludes early. A rejection waits
+        // for the deadline so a cure can still pre-empt the deadlock repudiation.
+        const earlyPass = allSeatsVoted && outcome !== "rejected";
         const windowStillOpen =
-          !allSeatsVoted &&
+          !earlyPass &&
           (typeof refreshedPhase.endsOnTurn === "number"
             ? refreshedPhase.endsOnTurn > currentTurn
             : refreshedPhase.endsAtRealtimeMs > realtimeMs);
         if (windowStillOpen) return;
-        const outcome = tallyChamberOutcome(refreshedPhase ?? phase);
 
         // Phase 11b: per-voter favorability deltas. Defined here, called below
         // AFTER each branch's decision-row update so a mid-process crash leaves

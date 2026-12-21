@@ -167,4 +167,72 @@ describe("GET /api/country/[code]/sovereign-status", () => {
     });
     expect(body.creditRating).toBe("CCC");
   });
+
+  it("returns active payment distress and recovery but hides resolved distress records", async () => {
+    mockGetCurrentTurn.mockResolvedValue(120);
+    const makeDb = (distress: Record<string, unknown> | null) => ({
+      collection: () => ({
+        findOne: () =>
+          Promise.resolve({
+            sovereignCrisisState: "normal",
+            sovereignPaymentDistress: distress,
+            imfSovereignBailoutActive: false,
+          }),
+        find: () => ({
+          sort: () => ({ limit: () => ({ toArray: () => Promise.resolve([]) }) }),
+          project: () => ({ toArray: () => Promise.resolve([]) }),
+        }),
+      }),
+    });
+    mockLoadSnapshot.mockResolvedValue({
+      countryCode: "US",
+      currentTurn: 120,
+      debtToGdp: 0.6,
+      inflationRate: 0.05,
+      trust: 0.5,
+      sovereignCouponRate: 4.0,
+      fxDepreciationRate10t: 0,
+      turnsSinceLastDefault: null,
+    });
+    mockComputeDemand.mockReturnValue({ demandRatio: 1.0, components: [] });
+    const recovery = {
+      sinceTurn: 118,
+      untilTurn: 166,
+      ceiling: "A",
+      premium: 0.02,
+      defaultsInWindow: 1,
+    };
+    const params = Promise.resolve({ code: "US" });
+    const req = new Request("http://localhost/api/country/US/sovereign-status");
+
+    mockGetDb.mockResolvedValueOnce(
+      makeDb({
+        status: "default",
+        unpaidPrincipalLocal: 100,
+        unpaidInterestLocal: 20,
+        recovery,
+      })
+    );
+    let res = await GET(req, { params });
+    let body = await res.json();
+    expect(body.paymentDistress).toMatchObject({
+      status: "default",
+      unpaidPrincipalLocal: 100,
+      unpaidInterestLocal: 20,
+    });
+    expect(body.paymentRecovery).toEqual(recovery);
+
+    mockGetDb.mockResolvedValueOnce(
+      makeDb({
+        status: "restructuring",
+        unpaidPrincipalLocal: 100,
+        unpaidInterestLocal: 20,
+        recovery: null,
+      })
+    );
+    res = await GET(req, { params });
+    body = await res.json();
+    expect(body.paymentDistress).toBeNull();
+    expect(body.paymentRecovery).toBeNull();
+  });
 });
