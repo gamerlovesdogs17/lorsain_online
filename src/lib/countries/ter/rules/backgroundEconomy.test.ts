@@ -57,6 +57,7 @@ function runCycle(
     policyRatePercent?: number;
     nativeTaxLocal?: number;
     nativePrimarySpentLocal?: number;
+    nativeDiscretionarySpendingLocal?: number;
     nativeInstitutionalCustodyLocal?: number;
     nativeSovereignCouponReceiptsLocal?: number;
     nativeSovereignPrincipalReceiptsLocal?: number;
@@ -65,8 +66,10 @@ function runCycle(
 ) {
   const tax = options.nativeTaxLocal ?? 0;
   const primary = options.nativePrimarySpentLocal ?? 0;
+  const discretionary = options.nativeDiscretionarySpendingLocal ?? 0;
   const observed =
-    state.book.lastObservedExternalBroadMoneyLocal + (options.observedDeltaLocal ?? -tax + primary);
+    state.book.lastObservedExternalBroadMoneyLocal +
+    (options.observedDeltaLocal ?? -tax + primary + discretionary);
   return applyTerenaBackgroundCycle({
     turn,
     book: state.book,
@@ -74,6 +77,7 @@ function runCycle(
     policyRatePercent: options.policyRatePercent ?? snapshot.currency.policyRatePercent,
     nativeTaxLocal: tax,
     nativePrimarySpentLocal: primary,
+    nativeDiscretionarySpendingLocal: discretionary,
     observedExternalBroadMoneyLocal: observed,
     nativeInstitutionalCustodyLocal:
       options.nativeInstitutionalCustodyLocal ?? state.book.bank.sovereignHoldingsLocal,
@@ -261,7 +265,14 @@ describe("Terena background recurring cycle", () => {
         6
       );
       expect(sector.operatingExpensesLastTurnLocal).toBeCloseTo(
-        sector.payrollLastTurnLocal + sector.taxesLastTurnLocal + sector.interestLastTurnLocal,
+        sector.payrollLastTurnLocal +
+          (sector.intermediateConsumptionLastTurnLocal ?? 0) +
+          sector.taxesLastTurnLocal +
+          sector.interestLastTurnLocal,
+        6
+      );
+      expect(sector.grossOutputLastTurnLocal ?? 0).toBeCloseTo(
+        sector.revenueLastTurnLocal + (sector.intermediateSalesLastTurnLocal ?? 0),
         6
       );
       expect(sector.investmentLastTurnLocal).toBeGreaterThan(0);
@@ -294,7 +305,7 @@ describe("Terena background recurring cycle", () => {
     );
   });
 
-  it("recognizes sovereign restructuring losses on the bank book and halts credit", () => {
+  it("recognizes sovereign restructuring losses and recaps the restricted bank from depositors", () => {
     const state = openingBook();
     const custody = 1_367_570_307_000;
     const result = runCycle(state, 1, { nativeInstitutionalCustodyLocal: custody });
@@ -304,14 +315,18 @@ describe("Terena background recurring cycle", () => {
       1_566_000_000_000 - custody,
       3
     );
+    expect(result.summary.privateRecapitalizationLocal ?? 0).toBeGreaterThan(0);
     expect(result.book.bank.equityLocal).toBeLessThan(
-      state.book.bank.equityLocal - 198_000_000_000
+      state.book.bank.equityLocal -
+        198_000_000_000 +
+        (result.summary.privateRecapitalizationLocal ?? 0)
     );
-    expect(result.book.bank.capitalStanding).toBe("restricted");
-    expect(result.book.bank.originationsLastTurnLocal).toEqual({
-      businessLocal: 0,
-      householdLocal: 0,
-    });
+    expect(result.book.bank.capitalStanding).toBe("adequate");
+    expect(result.book.bank.householdBankEquityLocal ?? 0).toBeCloseTo(
+      result.summary.privateRecapitalizationLocal ?? 0,
+      3
+    );
+    expect(result.book.bank.originationsLastTurnLocal.businessLocal).toBe(0);
     balanceCheck(result.book);
   });
 
@@ -579,21 +594,41 @@ describe("Terena background recurring cycle", () => {
     state = { book: last.book, sectors: last.sectors };
     balanceCheck(last.book);
     let defaults = 0;
+    let writeOffs = 0;
+    let forgiveness = 0;
+    let restructurings = 0;
+    let exits = 0;
     for (let turn = 2; turn <= 20; turn += 1) {
       last = runCycle(state, turn);
       state = { book: last.book, sectors: last.sectors };
       balanceCheck(last.book);
       defaults += last.summary.defaultedSectors.length;
-      if (defaults > 0 && last.summary.capitalStanding === "insolvent") break;
+      writeOffs += last.summary.writeOffsLocal;
+      forgiveness += last.summary.legalForgivenessLocal ?? 0;
+      restructurings += last.summary.restructuringsLocal ?? 0;
+      exits += last.summary.businessExitsLocal ?? 0;
+      if (defaults > 0 && forgiveness > 0 && last.summary.capitalStanding === "insolvent") break;
     }
     expect(defaults).toBeGreaterThan(0);
-    expect(last.summary.writeOffsLocal).toBeGreaterThan(0);
-    const failed = last.sectors.filter((row) => row.loanStatus === "defaulted");
-    expect(failed.length).toBeGreaterThan(0);
-    for (const sector of failed) {
-      expect(sector.loansLocal).toBe(0);
-      expect(sector.realizedLossesLocal).toBeGreaterThan(0);
+    expect(writeOffs).toBeGreaterThan(0);
+    expect(forgiveness).toBeGreaterThan(0);
+    expect(restructurings).toBeGreaterThan(0);
+    expect(exits).toBeGreaterThan(0);
+    const distressed = state.sectors.filter(
+      (row) =>
+        row.realizedLossesLocal > 0 &&
+        ((row.writtenOffClaimsLocal ?? 0) > 0 || (row.legalForgivenessLocal ?? 0) > 0)
+    );
+    expect(distressed.length).toBeGreaterThan(0);
+    for (const sector of distressed) {
+      expect(sector.loansLocal).toBeGreaterThanOrEqual(0);
       expect(sector.employees).toBeLessThan(sector.openingEmployees);
+      expect(
+        (sector.performingLoansLocal ?? 0) +
+          (sector.delinquentLoansLocal ?? 0) +
+          (sector.impairedLoansLocal ?? 0) +
+          (sector.recoveringLoansLocal ?? 0)
+      ).toBeCloseTo(sector.loansLocal, 2);
     }
     expect(last.summary.capitalStanding).toBe("insolvent");
     expect(last.book.bank.equityLocal).toBeLessThan(0);
@@ -604,6 +639,184 @@ describe("Terena background recurring cycle", () => {
     expect(last.book.bank.liquidity.capitalRatio).toBeLessThan(
       TERENA_BACKGROUND_RULES.minimumCapitalRatio
     );
+  });
+
+  it("reconciles B2B intermediate flows, gross output and value added", () => {
+    const state = openingBook();
+    const tax = 1_101_600_000_000 / 48;
+    const primary = 1_114_560_000_000 / 48;
+    const result = runCycle(state, 1, { nativeTaxLocal: tax, nativePrimarySpentLocal: primary });
+    let intermediateSales = 0;
+    let intermediateConsumption = 0;
+    let finalSales = 0;
+    let grossValueAdded = 0;
+    for (const sector of result.sectors) {
+      const sales =
+        sector.consumptionSalesLastTurnLocal +
+        sector.procurementSalesLastTurnLocal +
+        sector.investmentSalesLastTurnLocal;
+      const grossOutput = sales + (sector.intermediateSalesLastTurnLocal ?? 0);
+      expect(sector.finalSalesLastTurnLocal).toBeCloseTo(sales, 6);
+      expect(sector.grossOutputLastTurnLocal).toBeCloseTo(grossOutput, 6);
+      expect(sector.grossValueAddedLastTurnLocal).toBeCloseTo(
+        grossOutput - (sector.intermediateConsumptionLastTurnLocal ?? 0),
+        6
+      );
+      expect(sector.intermediateConsumptionLastTurnLocal ?? 0).toBeGreaterThan(0);
+      expect(sector.intermediateSalesLastTurnLocal ?? 0).toBeGreaterThan(0);
+      intermediateSales += sector.intermediateSalesLastTurnLocal ?? 0;
+      intermediateConsumption += sector.intermediateConsumptionLastTurnLocal ?? 0;
+      finalSales += sales;
+      grossValueAdded += sector.grossValueAddedLastTurnLocal ?? 0;
+    }
+    expect(intermediateSales).toBeCloseTo(intermediateConsumption, 4);
+    expect(grossValueAdded).toBeCloseTo(finalSales, 4);
+    expect(result.summary.intermediateSalesLocal ?? 0).toBeCloseTo(intermediateSales, 4);
+    expect(result.summary.intermediateConsumptionLocal ?? 0).toBeCloseTo(
+      intermediateConsumption,
+      4
+    );
+    expect(result.summary.grossOutputLocal ?? 0).toBeGreaterThan(finalSales);
+    expect(result.summary.grossValueAddedLocal ?? 0).toBeCloseTo(finalSales, 4);
+    balanceCheck(result.book);
+  });
+
+  it("counts discretionary fiscal spending as business procurement", () => {
+    const state = openingBook();
+    const tax = 1_101_600_000_000 / 48;
+    const primary = 1_114_560_000_000 / 48;
+    const discretionary = 5_000_000_000;
+    const base = runCycle(state, 1, {
+      nativeTaxLocal: tax,
+      nativePrimarySpentLocal: primary,
+    });
+    const withDiscretionary = runCycle(state, 1, {
+      nativeTaxLocal: tax,
+      nativePrimarySpentLocal: primary,
+      nativeDiscretionarySpendingLocal: discretionary,
+    });
+    expect(withDiscretionary.summary.discretionarySpendingLocal).toBeCloseTo(discretionary, 4);
+    expect(withDiscretionary.summary.businessProcurementLocal).toBeCloseTo(
+      base.summary.businessProcurementLocal + discretionary,
+      4
+    );
+    expect(withDiscretionary.summary.householdBenefitsLocal).toBeCloseTo(
+      base.summary.householdBenefitsLocal,
+      4
+    );
+    expect(withDiscretionary.book.bank.businessDepositsLocal).toBeGreaterThan(
+      base.book.bank.businessDepositsLocal
+    );
+    balanceCheck(withDiscretionary.book);
+  });
+
+  it("recovers written-off claims separately from new credit and bank income", () => {
+    const opening = openingBook();
+    const base = runCycle(opening, 1);
+    const book = structuredClone(opening.book);
+    const sectors = structuredClone(opening.sectors);
+    const target = sectors.find((row) => row.sectorType === "manufacturing")!;
+    target.writtenOffClaimsLocal = 50_000_000_000;
+    target.recoveriesCumulativeLocal = 0;
+    const result = runCycle({ book, sectors }, 1);
+    const after = result.sectors.find((row) => row.sectorType === "manufacturing")!;
+    const recovery = result.summary.recoveriesLocal ?? 0;
+    expect(recovery).toBeGreaterThan(0);
+    expect(after.recoveriesLastTurnLocal ?? 0).toBeCloseTo(recovery, 4);
+    expect(after.recoveriesCumulativeLocal ?? 0).toBeCloseTo(recovery, 4);
+    expect(after.writtenOffClaimsLocal ?? 0).toBeCloseTo(50_000_000_000 - recovery, 4);
+    expect(result.book.bank.recoveryIncomeLastTurnLocal ?? 0).toBeCloseTo(recovery, 4);
+    const equityGain = result.book.bank.equityLocal - base.book.bank.equityLocal;
+    expect(equityGain).toBeGreaterThanOrEqual(recovery - 1);
+    expect(equityGain).toBeLessThan(recovery + 5_000_000);
+    expect(
+      result.book.households.depositsLocal +
+        result.sectors.reduce((sum, row) => sum + row.depositsLocal, 0) -
+        (base.book.households.depositsLocal +
+          base.sectors.reduce((sum, row) => sum + row.depositsLocal, 0))
+    ).toBeLessThan(0);
+    balanceCheck(result.book);
+  });
+
+  it("restores exited capacity through new entry only when credit is renewed", () => {
+    const opening = openingBook();
+    const book = structuredClone(opening.book);
+    const sectors = structuredClone(opening.sectors);
+    const target = sectors.find((row) => row.sectorType === "manufacturing")!;
+    const removedCapacity = target.annualCapacityLocal * 0.05;
+    target.annualCapacityLocal -= removedCapacity;
+    target.exitedCapacityLocal = removedCapacity;
+    const result = runCycle({ book, sectors }, 1);
+    const after = result.sectors.find((row) => row.sectorType === "manufacturing")!;
+    expect(result.summary.businessEntriesLocal ?? 0).toBeGreaterThan(0);
+    expect(after.businessEntriesLastTurnLocal ?? 0).toBeGreaterThan(0);
+    expect(after.exitedCapacityLocal ?? 0).toBeLessThan(removedCapacity);
+    expect(after.annualCapacityLocal).toBeGreaterThan(target.annualCapacityLocal);
+    expect(after.originationsLastTurnLocal).toBeGreaterThan(0);
+    balanceCheck(result.book);
+  });
+
+  it("originates renewed credit to a performing sector with no loans", () => {
+    const opening = openingBook();
+    const book = structuredClone(opening.book);
+    const sectors = structuredClone(opening.sectors);
+    const target = sectors.find((row) => row.sectorType === "healthcare")!;
+    const removedLoans = target.loansLocal;
+    target.loansLocal = 0;
+    target.performingLoansLocal = 0;
+    target.delinquentLoansLocal = 0;
+    target.impairedLoansLocal = 0;
+    target.recoveringLoansLocal = 0;
+    target.regions = target.regions.map((row) => ({ ...row, loansLocal: 0 }));
+    book.bank.businessLoansLocal -= removedLoans;
+    book.bank.equityLocal -= removedLoans;
+    balanceCheck(book);
+    const result = runCycle({ book, sectors }, 1);
+    const after = result.sectors.find((row) => row.sectorType === "healthcare")!;
+    expect(after.originationsLastTurnLocal).toBeGreaterThan(0);
+    expect(after.loansLocal).toBeGreaterThan(0);
+    expect(after.performingLoansLocal ?? 0).toBeCloseTo(after.loansLocal, 4);
+    expect(after.loanStatus).toBe("performing");
+    balanceCheck(result.book);
+  });
+
+  it("recapitalizes restricted banks from depositor equity and never when equity is not positive", () => {
+    const opening = openingBook();
+    const restrictedBook = structuredClone(opening.book);
+    const restrictedSectors = structuredClone(opening.sectors);
+    const equityDrop = restrictedBook.bank.equityLocal - 20_000_000_000;
+    restrictedBook.bank.equityLocal -= equityDrop;
+    restrictedBook.bank.centralBankBorrowingLocal += equityDrop;
+    balanceCheck(restrictedBook);
+    const recapitalized = runCycle({ book: restrictedBook, sectors: restrictedSectors }, 1);
+    const recap = recapitalized.summary.privateRecapitalizationLocal ?? 0;
+    expect(recap).toBeGreaterThan(0);
+    expect(recapitalized.book.bank.privateRecapitalizationLastTurnLocal ?? 0).toBeCloseTo(recap, 4);
+    expect(recapitalized.book.bank.householdBankEquityLocal ?? 0).toBeCloseTo(recap, 4);
+    expect(
+      recapitalized.book.bank.paidInEquityLocal - opening.book.bank.paidInEquityLocal
+    ).toBeCloseTo(recap, 4);
+    const preRecapDeposits = recapitalized.book.households.depositsLocal + recap;
+    expect(recap).toBeLessThanOrEqual(
+      preRecapDeposits * TERENA_BACKGROUND_RULES.privateRecapitalizationSharePerTurn + 1
+    );
+    expect(recapitalized.book.bank.capitalStanding).not.toBe("insolvent");
+    balanceCheck(recapitalized.book);
+
+    const insolventBook = structuredClone(opening.book);
+    const insolventSectors = structuredClone(opening.sectors);
+    const insolventDrop = insolventBook.bank.equityLocal + 1_000_000_000;
+    insolventBook.bank.equityLocal -= insolventDrop;
+    insolventBook.bank.centralBankBorrowingLocal += insolventDrop;
+    balanceCheck(insolventBook);
+    const noRecap = runCycle({ book: insolventBook, sectors: insolventSectors }, 1);
+    expect(noRecap.summary.privateRecapitalizationLocal ?? 0).toBe(0);
+    expect(noRecap.book.bank.capitalStanding).toBe("insolvent");
+    expect(noRecap.book.bank.originationsLastTurnLocal).toEqual({
+      businessLocal: 0,
+      householdLocal: 0,
+    });
+    balanceCheck(noRecap.book);
   });
 
   it("reconciles regional flows and conditions with every national total", () => {
@@ -715,18 +928,28 @@ describe("Terena background recurring cycle", () => {
       book.bank.businessDepositsLocal;
     balanceCheck(book);
     const beforeEmployees = target.employees;
-    const result = runCycle({ book, sectors }, 1);
-    const after = result.sectors.find((row) => row.sectorType === "retail")!;
-    expect(after.wageArrearsLocal).toBeGreaterThan(0);
+    let state = { book, sectors };
+    let after = target;
+    for (let turn = 1; turn <= 8; turn += 1) {
+      const result = runCycle(state, turn);
+      state = { book: result.book, sectors: result.sectors };
+      after = result.sectors.find((row) => row.sectorType === "retail")!;
+      if (turn === 1) {
+        expect(after.wageArrearsLocal).toBeGreaterThan(0);
+        expect(after.employees).toBe(beforeEmployees);
+      }
+      if (after.employees < beforeEmployees && (after.pricingPosture ?? 0) > 0) break;
+    }
     expect(after.employees).toBeLessThan(beforeEmployees);
     expect(after.pricingPosture ?? 0).toBeGreaterThan(0);
+    expect(after.staffingStressStreak ?? 0).toBe(0);
     expect(after.capacityUtilizationLastTurn ?? 0).toBeGreaterThanOrEqual(0);
     expect(after.regions.reduce((sum, row) => sum + row.employees, 0)).toBe(after.employees);
     expect(after.annualLabourIncomeLocal).toBeCloseTo(
       after.regions.reduce((sum, row) => sum + row.annualLabourIncomeLocal, 0),
       3
     );
-    balanceCheck(result.book);
+    balanceCheck(state.book);
   });
 
   it("runs 48 turns with reconciled regional books and active manager decisions", () => {

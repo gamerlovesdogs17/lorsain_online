@@ -8,6 +8,8 @@ import type {
 import snapshot from "../data/terena_provisional_economy_2028.json";
 import {
   CAPITAL_GOODS_WEIGHTS,
+  INTERMEDIATE_INPUT_MATRIX,
+  INTERMEDIATE_INPUT_SHARE,
   RISK,
   TERENA_BACKGROUND_RULES,
   allocateFloat,
@@ -24,6 +26,7 @@ export interface TerenaBackgroundCycleInput {
   policyRatePercent: number;
   nativeTaxLocal: number;
   nativePrimarySpentLocal: number;
+  nativeDiscretionarySpendingLocal?: number;
   observedExternalBroadMoneyLocal: number;
   nativeInstitutionalCustodyLocal: number;
   nativeSovereignCouponReceiptsLocal?: number;
@@ -94,6 +97,44 @@ function reallocateSectorWorkforce(
   sector.annualLabourIncomeLocal = labourSum;
 }
 
+function ensureSectorCreditFields(sector: TerenaBackgroundSectorDoc): void {
+  const share = INTERMEDIATE_INPUT_SHARE[sector.sectorType] ?? 0.25;
+  if (!Number.isFinite(sector.annualGrossOutputLocal) || !sector.annualGrossOutputLocal) {
+    const gross = sector.annualValueAddedLocal / Math.max(0.1, 1 - share);
+    sector.annualGrossOutputLocal = gross;
+    sector.annualIntermediateConsumptionLocal = gross * share;
+  }
+  const legacyDefaulted = sector.loanStatus === "defaulted";
+  sector.performingLoansLocal ??= legacyDefaulted ? 0 : Math.max(0, sector.loansLocal);
+  sector.delinquentLoansLocal ??= 0;
+  sector.impairedLoansLocal ??= legacyDefaulted ? Math.max(0, sector.loansLocal) : 0;
+  sector.recoveringLoansLocal ??= 0;
+  if (legacyDefaulted && (sector.loansLocal ?? 0) <= 0.01) {
+    sector.performingLoansLocal = 0;
+    sector.impairedLoansLocal = 0;
+  }
+  const cohortSum =
+    (sector.performingLoansLocal ?? 0) +
+    (sector.delinquentLoansLocal ?? 0) +
+    (sector.impairedLoansLocal ?? 0) +
+    (sector.recoveringLoansLocal ?? 0);
+  const gap = (sector.loansLocal ?? 0) - cohortSum;
+  if (Math.abs(gap) > 0.01) {
+    sector.performingLoansLocal = Math.max(0, (sector.performingLoansLocal ?? 0) + gap);
+  }
+  if (legacyDefaulted && (sector.loansLocal ?? 0) > 0.01) sector.loanStatus = "impaired";
+  sector.writtenOffClaimsLocal ??= 0;
+  sector.legalForgivenessLocal ??= 0;
+  sector.recoveriesCumulativeLocal ??= 0;
+  sector.recoveryCleanTurns ??= 0;
+  sector.pricePressureStreak ??= 0;
+  sector.priceReliefStreak ??= 0;
+  sector.staffingStressStreak ??= 0;
+  sector.staffingBoomStreak ??= 0;
+  sector.lastStaffingAction ??= null;
+  sector.exitedCapacityLocal ??= 0;
+}
+
 export function applyTerenaBackgroundCycle(
   input: TerenaBackgroundCycleInput
 ): TerenaBackgroundCycleResult {
@@ -103,6 +144,8 @@ export function applyTerenaBackgroundCycle(
   checkFiniteNonNegative("native primary spending", input.nativePrimarySpentLocal);
   checkFiniteNonNegative("policy rate", input.policyRatePercent);
   checkFiniteNonNegative("native institutional custody", input.nativeInstitutionalCustodyLocal);
+  const discretionarySpending = input.nativeDiscretionarySpendingLocal ?? 0;
+  checkFiniteNonNegative("native discretionary spending", discretionarySpending);
   const sovereignCouponReceipts = input.nativeSovereignCouponReceiptsLocal ?? 0;
   const sovereignPrincipalReceipts = input.nativeSovereignPrincipalReceiptsLocal ?? 0;
   checkFiniteNonNegative("sovereign coupon receipts", sovereignCouponReceipts);
@@ -133,9 +176,20 @@ export function applyTerenaBackgroundCycle(
     row.lastDepositInterestLocal = 0;
     row.lastInterestPaidLocal = 0;
     row.lastPrincipalPaidLocal = 0;
+    row.lastMixedIncomeLocal = 0;
     row.originationsLastTurnLocal = 0;
   }
   for (const sector of nextSectors) {
+    ensureSectorCreditFields(sector);
+    sector.restructuringLossLastTurnLocal = 0;
+    sector.recoveriesLastTurnLocal = 0;
+    sector.restructuringsLastTurnLocal = 0;
+    sector.businessExitsLastTurnLocal = 0;
+    sector.businessEntriesLastTurnLocal = 0;
+    sector.mixedIncomePaidLastTurnLocal = 0;
+    sector.unpaidInputsLocal = 0;
+    sector.intermediateConsumptionLastTurnLocal = 0;
+    sector.intermediateSalesLastTurnLocal = 0;
     for (const region of sector.regions) {
       region.payrollPaidLastTurnLocal = 0;
       region.consumptionSalesLastTurnLocal = 0;
@@ -143,6 +197,7 @@ export function applyTerenaBackgroundCycle(
       region.investmentSalesLastTurnLocal = 0;
       region.investmentFundedLastTurnLocal = 0;
       region.originationsLastTurnLocal = 0;
+      region.intermediateSalesLastTurnLocal = 0;
     }
   }
 
@@ -274,7 +329,8 @@ export function applyTerenaBackgroundCycle(
   const businessTax = input.nativeTaxLocal * rules.businessTaxShare;
   const householdTax = input.nativeTaxLocal - businessTax;
   const householdBenefits = input.nativePrimarySpentLocal * rules.householdBenefitsShare;
-  const businessProcurement = input.nativePrimarySpentLocal - householdBenefits;
+  const businessProcurement =
+    input.nativePrimarySpentLocal - householdBenefits + discretionarySpending;
   const depositShareHousehold =
     depositsBefore > 0 ? openingBank.householdDepositsLocal / depositsBefore : 0.9;
   const householdFixedNative = householdBenefits - householdTax;
@@ -380,8 +436,57 @@ export function applyTerenaBackgroundCycle(
     bank.centralBankBorrowingLocal += centralBankBorrowingDrawn;
   }
 
+  const inputPaidByBuyer = new Map<string, number>();
+  for (const sector of nextSectors) {
+    const share = INTERMEDIATE_INPUT_SHARE[sector.sectorType] ?? 0.25;
+    const grossOutputAnnual =
+      sector.annualGrossOutputLocal ?? sector.annualValueAddedLocal / Math.max(0.1, 1 - share);
+    const activity = clamp(sector.capacityUtilizationLastTurn ?? 1, 0.4, 1.15);
+    const planned = (grossOutputAnnual / rules.turnsPerYear) * share * activity;
+    const available = Math.max(0, sector.depositsLocal);
+    const paid = Math.min(planned, available);
+    const weights = normalizedWeights(
+      sector.regions.map((row) => Math.max(0, row.annualValueAddedLocal))
+    );
+    const balances = sector.regions.map((row) => row.depositsLocal);
+    const flow = applySignedRegionFlow(balances, -paid, weights);
+    let actual = 0;
+    for (let index = 0; index < sector.regions.length; index += 1) {
+      sector.regions[index].depositsLocal = Math.max(0, balances[index]);
+      actual += -flow.applied[index];
+    }
+    sector.depositsLocal = sector.regions.reduce((sum, row) => sum + row.depositsLocal, 0);
+    sector.intermediateConsumptionLastTurnLocal = actual;
+    sector.unpaidInputsLocal = Math.max(0, planned - actual);
+    inputPaidByBuyer.set(sector.sectorType, actual);
+  }
+  for (const supplier of nextSectors) {
+    let sales = 0;
+    for (const buyer of nextSectors) {
+      const row = INTERMEDIATE_INPUT_MATRIX[buyer.sectorType];
+      const weight = row?.[supplier.sectorType] ?? 0;
+      if (weight <= 0) continue;
+      const rowTotal = Object.values(row ?? {}).reduce((sum, value) => sum + value, 0);
+      if (rowTotal <= 0) continue;
+      sales += (inputPaidByBuyer.get(buyer.sectorType) ?? 0) * (weight / rowTotal);
+    }
+    if (sales > 0) {
+      const weights = normalizedWeights(
+        supplier.regions.map((row) => Math.max(0, row.annualValueAddedLocal))
+      );
+      const amounts = allocateFloat(sales, weights);
+      for (let index = 0; index < supplier.regions.length; index += 1) {
+        supplier.regions[index].depositsLocal += amounts[index];
+        supplier.regions[index].intermediateSalesLastTurnLocal = amounts[index];
+      }
+      supplier.depositsLocal = supplier.regions.reduce((sum, row) => sum + row.depositsLocal, 0);
+    }
+    supplier.intermediateSalesLastTurnLocal = sales;
+  }
+
   let payrollPaidTotal = 0;
   let mixedIncomeTotal = 0;
+  let operatingSurplusDistributed = 0;
   for (const sector of nextSectors) {
     const wageArrearsBefore = sector.wageArrearsLocal ?? 0;
     const labourDue = sector.annualLabourIncomeLocal / rules.turnsPerYear;
@@ -418,6 +523,33 @@ export function applyTerenaBackgroundCycle(
       Math.max(0, sector.annualLabourIncomeLocal - sector.annualValueAddedLocal) /
       rules.turnsPerYear;
     mixedIncomeTotal += Math.min(currentPaid, mixedDue);
+    const gosMonthly =
+      Math.max(0, sector.annualValueAddedLocal - sector.annualLabourIncomeLocal) /
+      rules.turnsPerYear;
+    const activity = clamp(labourDue > 0 ? currentPaid / labourDue : 1, 0.35, 1.1);
+    const payoutDue = gosMonthly * rules.operatingSurplusPayoutShare * activity;
+    const cashGuard = Math.max(0, sector.depositsLocal - labourDue * 0.25);
+    const paidOut = sector.wageArrearsLocal > 0 ? 0 : Math.min(payoutDue, cashGuard);
+    if (paidOut > 0) {
+      const balancesOut = sector.regions.map((row) => row.depositsLocal);
+      const outFlow = applySignedRegionFlow(balancesOut, -paidOut, labourWeights);
+      let actualOut = 0;
+      for (let index = 0; index < sector.regions.length; index += 1) {
+        const region = sector.regions[index];
+        region.depositsLocal = Math.max(0, balancesOut[index]);
+        const amount = -outFlow.applied[index];
+        actualOut += amount;
+        const householdRegion = householdRegionById.get(region.regionId);
+        if (householdRegion) {
+          householdRegion.depositsLocal += amount;
+          householdRegion.lastMixedIncomeLocal =
+            (householdRegion.lastMixedIncomeLocal ?? 0) + amount;
+        }
+      }
+      sector.depositsLocal = sector.regions.reduce((sum, row) => sum + row.depositsLocal, 0);
+      sector.mixedIncomePaidLastTurnLocal = actualOut;
+      operatingSurplusDistributed += actualOut;
+    }
   }
   households.depositsLocal = householdRegions.reduce((sum, row) => sum + row.depositsLocal, 0);
 
@@ -438,14 +570,17 @@ export function applyTerenaBackgroundCycle(
   );
   const consumptionIncomeBase = Math.max(
     0,
-    payrollPaidTotal + householdBenefits - households.lastTaxesLocal
+    payrollPaidTotal + householdBenefits + operatingSurplusDistributed - households.lastTaxesLocal
   );
   const plannedConsumption =
     rules.householdConsumptionPropensity * consumptionRateAdjustment * consumptionIncomeBase;
   const regionalConsumptionCapacity = householdRegions.map((row) =>
     Math.max(
       0,
-      (row.lastPayrollLocal ?? 0) + (row.lastBenefitsLocal ?? 0) - (row.lastTaxesLocal ?? 0)
+      (row.lastPayrollLocal ?? 0) +
+        (row.lastMixedIncomeLocal ?? 0) +
+        (row.lastBenefitsLocal ?? 0) -
+        (row.lastTaxesLocal ?? 0)
     )
   );
   const regionalCapacityWeights = normalizedWeights(regionalConsumptionCapacity);
@@ -559,22 +694,72 @@ export function applyTerenaBackgroundCycle(
 
   let businessInterestPaid = 0;
   let businessPrincipalPaid = 0;
+  let restructuringLossTotal = 0;
+  let recoveriesTotal = 0;
+  let legalForgivenessTotal = 0;
+  let restructuringsTotal = 0;
+  let businessExitsTotal = 0;
   const defaultedSectors: string[] = [];
   for (const sector of nextSectors) {
-    if (sector.loanStatus === "defaulted") {
+    if ((sector.impairedLoansLocal ?? 0) > 0.01) {
+      const impaired = sector.impairedLoansLocal ?? 0;
+      const forgiveness = impaired * rules.restructureForgivenessShare;
+      const remaining = Math.max(0, impaired - forgiveness);
+      sector.impairedLoansLocal = 0;
+      sector.delinquentLoansLocal = 0;
+      sector.recoveringLoansLocal = (sector.recoveringLoansLocal ?? 0) + remaining;
+      const regionalLoanTotal = sector.regions.reduce((sum, row) => sum + row.loansLocal, 0) || 1;
+      for (const region of sector.regions) {
+        const cut = Math.min(
+          region.loansLocal,
+          forgiveness * (region.loansLocal / regionalLoanTotal)
+        );
+        region.loansLocal = Math.max(0, region.loansLocal - cut);
+      }
+      sector.loansLocal = sector.regions.reduce((sum, row) => sum + row.loansLocal, 0);
+      sector.loanStatus = "recovering";
+      sector.recoveryCleanTurns = 0;
+      sector.legalForgivenessLocal = (sector.legalForgivenessLocal ?? 0) + forgiveness;
+      sector.realizedLossesLocal += forgiveness;
+      sector.restructuringLossLastTurnLocal =
+        (sector.restructuringLossLastTurnLocal ?? 0) + forgiveness;
+      sector.restructuringsLastTurnLocal = (sector.restructuringsLastTurnLocal ?? 0) + 1;
+      sector.arrearsPrincipalLocal = 0;
+      sector.arrearsInterestLocal = 0;
+      sector.arrearsTurns = 0;
+      restructuringLossTotal += forgiveness;
+      legalForgivenessTotal += forgiveness;
+      restructuringsTotal += 1;
+    }
+    const accrualLoans =
+      (sector.performingLoansLocal ?? 0) +
+      (sector.delinquentLoansLocal ?? 0) +
+      (sector.recoveringLoansLocal ?? 0);
+    if ((sector.loansLocal ?? 0) <= 0.01 && accrualLoans <= 0.01) {
+      sector.loansLocal = 0;
+      sector.performingLoansLocal = 0;
+      sector.delinquentLoansLocal = 0;
+      sector.impairedLoansLocal = 0;
+      sector.recoveringLoansLocal = 0;
       sector.interestLastTurnLocal = 0;
       sector.principalLastTurnLocal = 0;
       sector.arrearsPrincipalLocal = 0;
       sector.arrearsInterestLocal = 0;
+      sector.loanStatus = "performing";
       continue;
     }
-    const scheduledInterest =
-      (sector.loansLocal * (sector.loanRatePercent / 100)) / rules.turnsPerYear;
-    const scheduledPrincipal = sector.loansLocal / rules.businessTermTurns;
+    if ((sector.impairedLoansLocal ?? 0) > 0.01) {
+      sector.interestLastTurnLocal = 0;
+      sector.principalLastTurnLocal = 0;
+      sector.loanStatus = "impaired";
+      continue;
+    }
+    const scheduledInterest = (accrualLoans * (sector.loanRatePercent / 100)) / rules.turnsPerYear;
+    const scheduledPrincipal = Math.min(accrualLoans, accrualLoans / rules.businessTermTurns);
     const loanWeights = normalizedWeights(sector.regions.map((row) => row.loansLocal));
     const interestDueTotal = scheduledInterest + sector.arrearsInterestLocal;
     const principalDueTotal = Math.min(
-      sector.loansLocal,
+      accrualLoans,
       scheduledPrincipal + sector.arrearsPrincipalLocal
     );
     const sectorBalances = sector.regions.map((row) => row.depositsLocal);
@@ -597,39 +782,126 @@ export function applyTerenaBackgroundCycle(
       region.loansLocal = Math.max(0, region.loansLocal - principalByRegion[index]);
     }
     sector.depositsLocal = sector.regions.reduce((sum, row) => sum + row.depositsLocal, 0);
-    sector.loansLocal = sector.regions.reduce((sum, row) => sum + row.loansLocal, 0);
+    const principalRatio = accrualLoans > 0 ? sectorPrincipalPaid / accrualLoans : 0;
+    sector.performingLoansLocal = (sector.performingLoansLocal ?? 0) * (1 - principalRatio);
+    sector.delinquentLoansLocal = (sector.delinquentLoansLocal ?? 0) * (1 - principalRatio);
+    sector.recoveringLoansLocal = (sector.recoveringLoansLocal ?? 0) * (1 - principalRatio);
+    const impairedBalance = sector.impairedLoansLocal ?? 0;
+    sector.loansLocal =
+      (sector.performingLoansLocal ?? 0) +
+      (sector.delinquentLoansLocal ?? 0) +
+      (sector.recoveringLoansLocal ?? 0) +
+      impairedBalance;
     sector.interestLastTurnLocal = sectorInterestPaid;
     sector.principalLastTurnLocal = sectorPrincipalPaid;
     businessInterestPaid += sectorInterestPaid;
     businessPrincipalPaid += sectorPrincipalPaid;
     sector.arrearsInterestLocal = Math.max(0, interestDueTotal - sectorInterestPaid);
     sector.arrearsPrincipalLocal = Math.max(0, principalDueTotal - sectorPrincipalPaid);
-    if (sector.arrearsInterestLocal + sector.arrearsPrincipalLocal > 0.01) {
+    const hasArrears = sector.arrearsInterestLocal + sector.arrearsPrincipalLocal > 0.01;
+    if (hasArrears) {
       sector.arrearsTurns += 1;
+      sector.delinquentLoansLocal =
+        (sector.delinquentLoansLocal ?? 0) +
+        (sector.performingLoansLocal ?? 0) +
+        (sector.recoveringLoansLocal ?? 0);
+      sector.performingLoansLocal = 0;
+      sector.recoveringLoansLocal = 0;
+      sector.recoveryCleanTurns = 0;
       sector.loanStatus = "delinquent";
+      if (sector.arrearsTurns >= rules.defaultArrearsTurns && sector.delinquentLoansLocal > 0.01) {
+        const impairedAmount = sector.delinquentLoansLocal;
+        sector.delinquentLoansLocal = 0;
+        const writeOff = impairedAmount * rules.impairmentLossShare;
+        sector.impairedLoansLocal = Math.max(0, impairedAmount - writeOff);
+        const loanTotalBefore = sector.regions.reduce((sum, row) => sum + row.loansLocal, 0) || 1;
+        let written = 0;
+        for (const region of sector.regions) {
+          const cut = Math.min(region.loansLocal, writeOff * (region.loansLocal / loanTotalBefore));
+          region.loansLocal = Math.max(0, region.loansLocal - cut);
+          written += cut;
+        }
+        sector.loansLocal =
+          (sector.impairedLoansLocal ?? 0) +
+          (sector.performingLoansLocal ?? 0) +
+          (sector.delinquentLoansLocal ?? 0) +
+          (sector.recoveringLoansLocal ?? 0);
+        sector.writtenOffClaimsLocal = (sector.writtenOffClaimsLocal ?? 0) + written;
+        sector.realizedLossesLocal += written;
+        sector.creditLossesLastTurnLocal += written;
+        bank.creditLossesLastTurnLocal.businessLocal += written;
+        sector.loanStatus = "impaired";
+        sector.recoveryCleanTurns = 0;
+        defaultedSectors.push(sector.sectorType);
+        const exit = sector.annualCapacityLocal * rules.businessExitCapacityShare;
+        sector.annualCapacityLocal = Math.max(
+          sector.annualValueAddedLocal * 0.1,
+          sector.annualCapacityLocal - exit
+        );
+        sector.exitedCapacityLocal = (sector.exitedCapacityLocal ?? 0) + exit;
+        sector.businessExitsLastTurnLocal = exit;
+        businessExitsTotal += exit;
+        const layoffs = Math.floor(sector.employees * rules.defaultLayoffShare);
+        if (layoffs > 0) {
+          reallocateSectorWorkforce(
+            sector,
+            Math.max(0, sector.employees - layoffs),
+            (region) => 2 - regionConditionsWeight(region.regionId, priorConditions)
+          );
+        }
+        sector.arrearsPrincipalLocal = 0;
+        sector.arrearsInterestLocal = 0;
+        sector.arrearsTurns = 0;
+      }
     } else {
       sector.arrearsTurns = 0;
-      sector.loanStatus = "performing";
+      if ((sector.recoveringLoansLocal ?? 0) > 0.01) {
+        sector.loanStatus = "recovering";
+        sector.recoveryCleanTurns = (sector.recoveryCleanTurns ?? 0) + 1;
+        if (sector.recoveryCleanTurns >= rules.recoveryGraduationTurns) {
+          sector.performingLoansLocal =
+            (sector.performingLoansLocal ?? 0) + (sector.recoveringLoansLocal ?? 0);
+          sector.recoveringLoansLocal = 0;
+          sector.recoveryCleanTurns = 0;
+          sector.loanStatus = "performing";
+        }
+      } else if ((sector.delinquentLoansLocal ?? 0) > 0.01) {
+        sector.performingLoansLocal =
+          (sector.performingLoansLocal ?? 0) + (sector.delinquentLoansLocal ?? 0);
+        sector.delinquentLoansLocal = 0;
+        sector.loanStatus = "performing";
+      } else {
+        sector.loanStatus = "performing";
+      }
     }
-    if (sector.arrearsTurns >= rules.defaultArrearsTurns && sector.loansLocal > 0) {
-      const loss = sector.loansLocal;
-      sector.realizedLossesLocal += loss;
-      sector.creditLossesLastTurnLocal = loss;
-      sector.loansLocal = 0;
-      for (const region of sector.regions) region.loansLocal = 0;
-      sector.arrearsPrincipalLocal = 0;
-      sector.arrearsInterestLocal = 0;
-      sector.loanStatus = "defaulted";
-      defaultedSectors.push(sector.sectorType);
-      bank.creditLossesLastTurnLocal.businessLocal += loss;
-      const layoffs = Math.floor(sector.employees * rules.defaultLayoffShare);
-      reallocateSectorWorkforce(
-        sector,
-        Math.max(0, sector.employees - layoffs),
-        (region) => 2 - regionConditionsWeight(region.regionId, priorConditions)
+    const writtenOffClaims = sector.writtenOffClaimsLocal ?? 0;
+    if (writtenOffClaims > 0.01 && sector.depositsLocal > 0) {
+      const recovery = Math.min(
+        writtenOffClaims * rules.recoverySharePerTurn,
+        sector.depositsLocal * 0.1
       );
+      if (recovery > 0.001) {
+        const weights = normalizedWeights(
+          sector.regions.map((row) => Math.max(0, row.annualValueAddedLocal))
+        );
+        const balancesRecover = sector.regions.map((row) => row.depositsLocal);
+        const recoveryFlow = applySignedRegionFlow(balancesRecover, -recovery, weights);
+        let actual = 0;
+        for (let index = 0; index < sector.regions.length; index += 1) {
+          sector.regions[index].depositsLocal = Math.max(0, balancesRecover[index]);
+          actual += -recoveryFlow.applied[index];
+        }
+        sector.depositsLocal = sector.regions.reduce((sum, row) => sum + row.depositsLocal, 0);
+        sector.writtenOffClaimsLocal = Math.max(0, writtenOffClaims - actual);
+        sector.recoveriesLastTurnLocal = actual;
+        sector.recoveriesCumulativeLocal = (sector.recoveriesCumulativeLocal ?? 0) + actual;
+        recoveriesTotal += actual;
+      }
     }
   }
+  bank.equityLocal += recoveriesTotal;
+  bank.recoveryIncomeLastTurnLocal = recoveriesTotal;
+  bank.restructuringLossLastTurnLocal = restructuringLossTotal;
 
   bank.householdLoansLocal = households.loansLocal;
   bank.businessLoansLocal = nextSectors.reduce((sum, row) => sum + row.loansLocal, 0);
@@ -640,23 +912,32 @@ export function applyTerenaBackgroundCycle(
     householdLocal: householdPrincipalPaid,
   };
 
-  const grossLoans = bank.householdLoansLocal + bank.businessLoansLocal;
   const realizedThisTurn =
     bank.creditLossesLastTurnLocal.businessLocal + bank.creditLossesLastTurnLocal.householdLocal;
   const allowanceUsed = Math.min(bank.loanLossAllowanceLocal, realizedThisTurn);
   bank.loanLossAllowanceLocal -= allowanceUsed;
   let equity = bank.equityLocal;
   equity -= realizedThisTurn - allowanceUsed;
+  equity -= restructuringLossTotal;
 
-  const delinquentLoans =
-    (households.loanStatus === "delinquent" ? households.loansLocal : 0) +
-    nextSectors
-      .filter((row) => row.loanStatus === "delinquent")
-      .reduce((sum, row) => sum + row.loansLocal, 0);
-  const performingLoans = Math.max(0, grossLoans - delinquentLoans);
+  let performingLoans = households.loanStatus === "delinquent" ? 0 : households.loansLocal;
+  const householdDelinquentLoans =
+    households.loanStatus === "delinquent" ? households.loansLocal : 0;
+  let delinquentLoans = householdDelinquentLoans;
+  let recoveringLoans = 0;
+  let impairedLoans = 0;
+  for (const sector of nextSectors) {
+    performingLoans += sector.performingLoansLocal ?? 0;
+    delinquentLoans += sector.delinquentLoansLocal ?? 0;
+    recoveringLoans += sector.recoveringLoansLocal ?? 0;
+    impairedLoans += sector.impairedLoansLocal ?? 0;
+  }
+  performingLoans = Math.max(0, performingLoans);
   const targetAllowance =
     performingLoans * rules.provisionPerformingRate +
-    delinquentLoans * rules.provisionDelinquentRate;
+    delinquentLoans * rules.provisionDelinquentRate +
+    recoveringLoans * rules.provisionRecoveringRate +
+    impairedLoans * rules.provisionImpairedRate;
   const provisions =
     Math.max(0, targetAllowance - bank.loanLossAllowanceLocal) * rules.provisionBuildPerTurn;
   bank.loanLossAllowanceLocal += provisions;
@@ -708,6 +989,8 @@ export function applyTerenaBackgroundCycle(
     depositInterestExpenseTotal -
     provisions -
     (realizedThisTurn - allowanceUsed) -
+    restructuringLossTotal +
+    recoveriesTotal -
     sovereignWriteDown +
     sovereignCouponReceipts;
   bank.income.centralBankBorrowingLastTurnLocal = centralBankBorrowingDrawn;
@@ -723,9 +1006,11 @@ export function applyTerenaBackgroundCycle(
   }
 
   households.lastWageIncomeLocal = payrollPaidTotal;
-  households.lastMixedIncomeLocal = mixedIncomeTotal;
+  households.lastMixedIncomeLocal = mixedIncomeTotal + operatingSurplusDistributed;
   households.lastSavingsLocal =
     payrollPaidTotal +
+    mixedIncomeTotal +
+    operatingSurplusDistributed +
     householdDepositInterest +
     householdBenefits -
     consumption -
@@ -754,7 +1039,7 @@ export function applyTerenaBackgroundCycle(
     bank.householdLoansLocal * rules.householdRiskWeight +
     nextSectors.reduce((sum, row) => sum + row.loansLocal * row.riskWeight, 0);
   const healthy = equity > 0 && liquidityHeadroom > 0;
-  const liquidityOriginationCap = Math.max(0, liquidityHeadroom / rules.minimumReserveRatio);
+  const liquidityOriginationCap = Math.max(0, liquidityHeadroom);
 
   let businessOrigination = 0;
   let householdOrigination = 0;
@@ -769,18 +1054,34 @@ export function applyTerenaBackgroundCycle(
       )
     );
     const businessTargets = nextSectors.map((sector) => {
-      if (sector.loanStatus === "defaulted" || sector.loansLocal <= 0) return 0;
-      const principalDue = sector.loansLocal / rules.businessTermTurns;
+      if (sector.loanStatus === "impaired" || (sector.impairedLoansLocal ?? 0) > 0.01) return 0;
+      const riskFactor = sector.loanStatus === "recovering" ? 0.6 : 1;
+      const accrualLoans =
+        (sector.performingLoansLocal ?? 0) +
+        (sector.delinquentLoansLocal ?? 0) +
+        (sector.recoveringLoansLocal ?? 0);
+      const principalDue = accrualLoans / rules.businessTermTurns;
       const shortfall = Math.max(
         0,
         Math.max(sector.unpaidPayrollLocal, sector.wageArrearsLocal ?? 0) +
           sector.unpaidTaxLocal +
-          sector.arrearsPrincipalLocal
+          sector.arrearsPrincipalLocal +
+          (sector.unpaidInputsLocal ?? 0) * 0.5
       );
       const monthlyInvestment = sector.annualInvestmentLocal / rules.turnsPerYear;
-      return Math.min(
-        sector.loansLocal * rules.businessOriginationCapRate * businessMultiplier,
-        (principalDue + shortfall + monthlyInvestment) * businessMultiplier
+      const baseLoans = Math.max(sector.loansLocal, sector.annualValueAddedLocal * 0.02);
+      const cap = baseLoans * rules.businessOriginationCapRate * businessMultiplier;
+      if (sector.loansLocal <= 0.01) {
+        return Math.max(
+          0,
+          Math.min(baseLoans * rules.newEntrantOriginationShare, monthlyInvestment * 0.5) *
+            businessMultiplier
+        );
+      }
+      return Math.max(
+        0,
+        Math.min(cap, (principalDue + shortfall + monthlyInvestment) * businessMultiplier) *
+          riskFactor
       );
     });
     const businessWanted = businessTargets.reduce((sum, value) => sum + value, 0);
@@ -823,8 +1124,36 @@ export function applyTerenaBackgroundCycle(
       sector.loansLocal = sector.regions.reduce((sum, row) => sum + row.loansLocal, 0);
       sector.depositsLocal = sector.regions.reduce((sum, row) => sum + row.depositsLocal, 0);
       sector.originationsLastTurnLocal = amount;
+      sector.performingLoansLocal = (sector.performingLoansLocal ?? 0) + amount;
+      if (sector.loansLocal > 0 && sector.loanStatus === "performing") {
+        sector.loanStatus = "performing";
+      }
       businessOrigination += amount;
       riskWeightedAssets += amount * sector.riskWeight;
+    }
+    for (const sector of nextSectors) {
+      const exited = sector.exitedCapacityLocal ?? 0;
+      if (exited <= 0.01) continue;
+      if (sector.loanStatus === "impaired" || (sector.impairedLoansLocal ?? 0) > 0.01) continue;
+      if (sector.originationsLastTurnLocal <= 0.001) continue;
+      const referenceCapacity = Math.max(sector.annualValueAddedLocal, 1);
+      const maxRestore = Math.max(0, referenceCapacity - sector.annualCapacityLocal);
+      if (maxRestore <= 0.01) continue;
+      const restore = Math.min(
+        exited,
+        maxRestore,
+        referenceCapacity * rules.businessEntryCapacitySharePerTurn * 0.5
+      );
+      if (restore <= 0.001) continue;
+      sector.annualCapacityLocal += restore;
+      sector.exitedCapacityLocal = Math.max(0, exited - restore);
+      sector.businessEntriesLastTurnLocal = restore;
+      const hires = Math.floor((restore / referenceCapacity) * sector.openingEmployees * 0.5);
+      if (hires > 0) {
+        reallocateSectorWorkforce(sector, sector.employees + hires, (region) =>
+          regionConditionsWeight(region.regionId, regionConditions)
+        );
+      }
     }
 
     const householdMultiplier = Math.min(
@@ -875,6 +1204,43 @@ export function applyTerenaBackgroundCycle(
     bank.businessDepositsLocal = nextSectors.reduce((sum, row) => sum + row.depositsLocal, 0);
   }
   households.originationsLastTurnLocal = householdOrigination;
+  let privateRecap = 0;
+  {
+    const rwaNow =
+      bank.householdLoansLocal * rules.householdRiskWeight +
+      nextSectors.reduce((sum, row) => sum + row.loansLocal * row.riskWeight, 0);
+    if (equity > 0 && rwaNow > 0 && equity / rwaNow < rules.minimumCapitalRatio) {
+      const needed = rules.minimumCapitalRatio * rwaNow - equity;
+      const cap = households.depositsLocal * rules.privateRecapitalizationSharePerTurn;
+      let plannedRecap = Math.min(needed, Math.max(0, cap));
+      if (plannedRecap > 0.001) {
+        const weights = normalizedWeights(
+          householdRegions.map((row) => Math.max(0, row.depositsLocal))
+        );
+        const amounts = allocateFloat(plannedRecap, weights);
+        let actual = 0;
+        for (let index = 0; index < householdRegions.length; index += 1) {
+          const take = Math.min(amounts[index], householdRegions[index].depositsLocal);
+          householdRegions[index].depositsLocal -= take;
+          actual += take;
+        }
+        plannedRecap = actual;
+        if (actual > 0.001) {
+          privateRecap = actual;
+          households.depositsLocal = householdRegions.reduce(
+            (sum, row) => sum + row.depositsLocal,
+            0
+          );
+          bank.householdDepositsLocal = households.depositsLocal;
+          equity += actual;
+          bank.paidInEquityLocal += actual;
+          bank.householdBankEquityLocal = (bank.householdBankEquityLocal ?? 0) + actual;
+          bank.privateRecapitalizationLastTurnLocal = actual;
+        }
+      }
+    }
+  }
+  if (privateRecap <= 0) bank.privateRecapitalizationLastTurnLocal = 0;
   bank.income.cumulativeNetIncomeLocal = equity - bank.paidInEquityLocal;
   bank.equityLocal = equity;
 
@@ -942,21 +1308,35 @@ export function applyTerenaBackgroundCycle(
   }
 
   for (const sector of nextSectors) {
-    sector.revenueLastTurnLocal =
+    const finalSales =
       sector.consumptionSalesLastTurnLocal +
       sector.procurementSalesLastTurnLocal +
       sector.investmentSalesLastTurnLocal;
+    sector.finalSalesLastTurnLocal = finalSales;
+    const grossOutput = finalSales + (sector.intermediateSalesLastTurnLocal ?? 0);
+    sector.grossOutputLastTurnLocal = grossOutput;
+    sector.revenueLastTurnLocal = finalSales;
+    const intermediateConsumption = sector.intermediateConsumptionLastTurnLocal ?? 0;
+    const grossValueAdded = grossOutput - intermediateConsumption;
+    sector.grossValueAddedLastTurnLocal = grossValueAdded;
+    sector.operatingSurplusLastTurnLocal = grossValueAdded - sector.payrollLastTurnLocal;
     sector.operatingExpensesLastTurnLocal =
-      sector.payrollLastTurnLocal + sector.taxesLastTurnLocal + sector.interestLastTurnLocal;
+      sector.payrollLastTurnLocal +
+      intermediateConsumption +
+      sector.taxesLastTurnLocal +
+      sector.interestLastTurnLocal;
     sector.netCashFlowLastTurnLocal =
-      sector.revenueLastTurnLocal -
+      grossOutput -
       sector.operatingExpensesLastTurnLocal -
       sector.principalLastTurnLocal -
-      sector.investmentLastTurnLocal;
+      sector.investmentLastTurnLocal -
+      (sector.mixedIncomePaidLastTurnLocal ?? 0);
+    const share = INTERMEDIATE_INPUT_SHARE[sector.sectorType] ?? 0.25;
     const capacityForUtilization =
-      (sector.annualCapacityLocal ?? sector.annualValueAddedLocal) / rules.turnsPerYear;
-    const utilization =
-      capacityForUtilization > 0 ? sector.revenueLastTurnLocal / capacityForUtilization : 0;
+      (sector.annualCapacityLocal ?? sector.annualValueAddedLocal) /
+      Math.max(0.1, 1 - share) /
+      rules.turnsPerYear;
+    const utilization = capacityForUtilization > 0 ? grossOutput / capacityForUtilization : 0;
     sector.capacityUtilizationLastTurn = utilization;
     const monthlyPayroll = sector.annualLabourIncomeLocal / rules.turnsPerYear;
     let posture = clamp(
@@ -964,22 +1344,59 @@ export function applyTerenaBackgroundCycle(
       -rules.managerMaxPricePosture,
       rules.managerMaxPricePosture
     );
-    if (sector.wageArrearsLocal > 0 || utilization > rules.managerUtilizationHigh) {
+    const priceStress = sector.wageArrearsLocal > 0 || utilization > rules.managerUtilizationHigh;
+    const priceRelief =
+      utilization < rules.managerUtilizationLow && sector.depositsLocal > monthlyPayroll;
+    if (priceStress) {
+      sector.pricePressureStreak = (sector.pricePressureStreak ?? 0) + 1;
+      sector.priceReliefStreak = 0;
+    } else if (priceRelief) {
+      sector.priceReliefStreak = (sector.priceReliefStreak ?? 0) + 1;
+      sector.pricePressureStreak = 0;
+    } else {
+      sector.pricePressureStreak = 0;
+      sector.priceReliefStreak = 0;
+    }
+    const priceCooldownReady =
+      sector.lastPriceActionTurn === undefined ||
+      turn - sector.lastPriceActionTurn >= rules.managerActionCooldownTurns;
+    if (priceCooldownReady && (sector.pricePressureStreak ?? 0) >= rules.managerPriceStreakTurns) {
       posture = Math.min(rules.managerMaxPricePosture, posture + rules.managerPriceStep);
-    } else if (utilization < rules.managerUtilizationLow && sector.depositsLocal > monthlyPayroll) {
+      sector.pricePressureStreak = 0;
+      sector.lastPriceActionTurn = turn;
+    } else if (
+      priceCooldownReady &&
+      (sector.priceReliefStreak ?? 0) >= rules.managerPriceStreakTurns
+    ) {
       posture = Math.max(-rules.managerMaxPricePosture, posture - rules.managerPriceStep);
+      sector.priceReliefStreak = 0;
+      sector.lastPriceActionTurn = turn;
     }
     sector.pricingPosture = posture;
-    if (sector.loanStatus !== "defaulted" && sector.employees > 0) {
+    const staffStress = sector.wageArrearsLocal > 0 || sector.depositsLocal < monthlyPayroll * 0.5;
+    const canHire =
+      (sector.loanStatus === "performing" || sector.loanStatus === "recovering") &&
+      utilization > rules.managerHireUtilization &&
+      sector.depositsLocal > monthlyPayroll * 2;
+    if (staffStress) {
+      sector.staffingStressStreak = (sector.staffingStressStreak ?? 0) + 1;
+      sector.staffingBoomStreak = 0;
+    } else if (canHire) {
+      sector.staffingBoomStreak = (sector.staffingBoomStreak ?? 0) + 1;
+      sector.staffingStressStreak = 0;
+    } else {
+      sector.staffingStressStreak = 0;
+      sector.staffingBoomStreak = 0;
+    }
+    const staffCooldownReady =
+      sector.lastStaffingActionTurn === undefined ||
+      turn - sector.lastStaffingActionTurn >= rules.managerActionCooldownTurns;
+    if (sector.loanStatus !== "impaired" && sector.employees > 0 && staffCooldownReady) {
       const floorEmployees = Math.max(
         1,
         Math.floor(sector.openingEmployees * rules.managerMinimumEmploymentShare)
       );
-      if (
-        sector.wageArrearsLocal > 0 ||
-        (sector.depositsLocal < monthlyPayroll * 0.5 &&
-          (sector.loanStatus === "delinquent" || posture < 0))
-      ) {
+      if ((sector.staffingStressStreak ?? 0) >= rules.managerStaffStreakTurns) {
         const layoffs = Math.max(1, Math.floor(sector.employees * rules.managerLayoffShare));
         const nextEmployees = Math.max(floorEmployees, sector.employees - layoffs);
         if (nextEmployees < sector.employees) {
@@ -988,16 +1405,18 @@ export function applyTerenaBackgroundCycle(
             nextEmployees,
             (region) => 2 - regionConditionsWeight(region.regionId, regionConditions)
           );
+          sector.lastStaffingActionTurn = turn;
+          sector.lastStaffingAction = "layoff";
         }
-      } else if (
-        sector.loanStatus === "performing" &&
-        utilization > rules.managerHireUtilization &&
-        sector.depositsLocal > monthlyPayroll * 2
-      ) {
+        sector.staffingStressStreak = 0;
+      } else if ((sector.staffingBoomStreak ?? 0) >= rules.managerStaffStreakTurns) {
         const hires = Math.max(1, Math.floor(sector.employees * rules.managerHireShare));
         reallocateSectorWorkforce(sector, sector.employees + hires, (region) =>
           regionConditionsWeight(region.regionId, regionConditions)
         );
+        sector.lastStaffingActionTurn = turn;
+        sector.lastStaffingAction = "hire";
+        sector.staffingBoomStreak = 0;
       }
     }
     sector.lastProcessedTurn = turn;
@@ -1131,6 +1550,7 @@ export function applyTerenaBackgroundCycle(
     businessProcurementLocal: businessProcurement,
     payrollPaidLocal: payrollPaidTotal,
     mixedIncomeLocal: mixedIncomeTotal,
+    operatingSurplusDistributedLocal: operatingSurplusDistributed,
     consumptionLocal: consumption,
     householdInterestPaidLocal: householdInterestPaid,
     householdPrincipalPaidLocal: householdPrincipalPaid,
@@ -1161,6 +1581,32 @@ export function applyTerenaBackgroundCycle(
     reserveRatio: reserveRatioEnd,
     capitalRatio: capitalRatioEnd,
     capitalStanding: bank.capitalStanding,
+    intermediateConsumptionLocal: nextSectors.reduce(
+      (sum, row) => sum + (row.intermediateConsumptionLastTurnLocal ?? 0),
+      0
+    ),
+    intermediateSalesLocal: nextSectors.reduce(
+      (sum, row) => sum + (row.intermediateSalesLastTurnLocal ?? 0),
+      0
+    ),
+    grossOutputLocal: nextSectors.reduce(
+      (sum, row) => sum + (row.grossOutputLastTurnLocal ?? 0),
+      0
+    ),
+    grossValueAddedLocal: nextSectors.reduce(
+      (sum, row) => sum + (row.grossValueAddedLastTurnLocal ?? 0),
+      0
+    ),
+    recoveriesLocal: recoveriesTotal,
+    restructuringsLocal: restructuringsTotal,
+    legalForgivenessLocal: legalForgivenessTotal,
+    businessExitsLocal: businessExitsTotal,
+    businessEntriesLocal: nextSectors.reduce(
+      (sum, row) => sum + (row.businessEntriesLastTurnLocal ?? 0),
+      0
+    ),
+    privateRecapitalizationLocal: privateRecap,
+    discretionarySpendingLocal: discretionarySpending,
   };
 
   const nextBook: TerenaBackgroundBookDoc = {

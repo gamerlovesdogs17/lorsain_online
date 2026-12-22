@@ -12,6 +12,7 @@ import monetary from "../data/terena_monetary_opening_2028.json";
 import snapshot from "../data/terena_provisional_economy_2028.json";
 
 import {
+  INTERMEDIATE_INPUT_SHARE,
   RISK,
   TERENA_BACKGROUND_RULES,
   TERENA_SECTOR_RISK_TIER,
@@ -187,6 +188,13 @@ export function buildTerenaBackgroundOpening(
     riskWeight: sector.riskWeight,
     annualValueAddedLocal: sector.annualValueAddedLocal,
     annualCapacityLocal: sector.annualValueAddedLocal,
+    annualGrossOutputLocal:
+      sector.annualValueAddedLocal /
+      Math.max(0.1, 1 - (INTERMEDIATE_INPUT_SHARE[sector.sectorType] ?? 0.25)),
+    annualIntermediateConsumptionLocal:
+      (sector.annualValueAddedLocal /
+        Math.max(0.1, 1 - (INTERMEDIATE_INPUT_SHARE[sector.sectorType] ?? 0.25))) *
+      (INTERMEDIATE_INPUT_SHARE[sector.sectorType] ?? 0.25),
     openingEmployees: sector.employees,
     employees: sector.employees,
     openingAnnualLabourIncomeLocal: sector.annualLabourIncomeLocal,
@@ -198,6 +206,20 @@ export function buildTerenaBackgroundOpening(
     loanRatePercent:
       openingRate + TERENA_BACKGROUND_RULES.businessSpreadPp + RISK[sector.riskTier].premiumPp,
     loanStatus: "performing",
+    performingLoansLocal: sector.regions.reduce((sum, row) => sum + row.loansLocal, 0),
+    delinquentLoansLocal: 0,
+    impairedLoansLocal: 0,
+    recoveringLoansLocal: 0,
+    writtenOffClaimsLocal: 0,
+    legalForgivenessLocal: 0,
+    recoveriesCumulativeLocal: 0,
+    recoveryCleanTurns: 0,
+    pricePressureStreak: 0,
+    priceReliefStreak: 0,
+    staffingStressStreak: 0,
+    staffingBoomStreak: 0,
+    lastStaffingAction: null,
+    exitedCapacityLocal: 0,
     arrearsPrincipalLocal: 0,
     arrearsInterestLocal: 0,
     arrearsTurns: 0,

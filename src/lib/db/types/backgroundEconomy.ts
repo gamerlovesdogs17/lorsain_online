@@ -2,7 +2,8 @@ export const BACKGROUND_ECONOMY_BOOKS = "backgroundEconomyBooks";
 export const BACKGROUND_BUSINESS_SECTORS = "backgroundBusinessSectors";
 
 export type TerenaBackgroundRiskTier = "low" | "medium" | "high";
-export type TerenaBackgroundLoanStatus = "performing" | "delinquent" | "defaulted";
+export type TerenaBackgroundLoanStatus =
+  "performing" | "delinquent" | "impaired" | "recovering" | "defaulted";
 
 export interface TerenaBackgroundSectorRegion {
   regionId: string;
@@ -17,6 +18,7 @@ export interface TerenaBackgroundSectorRegion {
   investmentSalesLastTurnLocal?: number;
   investmentFundedLastTurnLocal?: number;
   originationsLastTurnLocal?: number;
+  intermediateSalesLastTurnLocal?: number;
 }
 
 export interface TerenaBackgroundSectorDoc {
@@ -60,6 +62,37 @@ export interface TerenaBackgroundSectorDoc {
   originationsLastTurnLocal: number;
   pricingPosture?: number;
   capacityUtilizationLastTurn?: number;
+  annualGrossOutputLocal?: number;
+  annualIntermediateConsumptionLocal?: number;
+  performingLoansLocal?: number;
+  delinquentLoansLocal?: number;
+  impairedLoansLocal?: number;
+  recoveringLoansLocal?: number;
+  writtenOffClaimsLocal?: number;
+  legalForgivenessLocal?: number;
+  restructuringLossLastTurnLocal?: number;
+  recoveriesLastTurnLocal?: number;
+  recoveriesCumulativeLocal?: number;
+  restructuringsLastTurnLocal?: number;
+  recoveryCleanTurns?: number;
+  unpaidInputsLocal?: number;
+  intermediateConsumptionLastTurnLocal?: number;
+  intermediateSalesLastTurnLocal?: number;
+  finalSalesLastTurnLocal?: number;
+  grossOutputLastTurnLocal?: number;
+  grossValueAddedLastTurnLocal?: number;
+  operatingSurplusLastTurnLocal?: number;
+  mixedIncomePaidLastTurnLocal?: number;
+  pricePressureStreak?: number;
+  priceReliefStreak?: number;
+  lastPriceActionTurn?: number;
+  staffingStressStreak?: number;
+  staffingBoomStreak?: number;
+  lastStaffingActionTurn?: number;
+  lastStaffingAction?: "hire" | "layoff" | null;
+  exitedCapacityLocal?: number;
+  businessExitsLastTurnLocal?: number;
+  businessEntriesLastTurnLocal?: number;
   regions: TerenaBackgroundSectorRegion[];
   lastProcessedTurn: number;
 }
@@ -81,6 +114,7 @@ export interface TerenaBackgroundHouseholdRegion {
   lastDepositInterestLocal?: number;
   lastInterestPaidLocal?: number;
   lastPrincipalPaidLocal?: number;
+  lastMixedIncomeLocal?: number;
   originationsLastTurnLocal?: number;
 }
 
@@ -155,6 +189,10 @@ export interface TerenaBackgroundBankState {
   originationsLastTurnLocal: { businessLocal: number; householdLocal: number };
   principalRepaidLastTurnLocal: { businessLocal: number; householdLocal: number };
   creditLossesLastTurnLocal: { businessLocal: number; householdLocal: number };
+  restructuringLossLastTurnLocal?: number;
+  recoveryIncomeLastTurnLocal?: number;
+  privateRecapitalizationLastTurnLocal?: number;
+  householdBankEquityLocal?: number;
 }
 
 export interface TerenaBackgroundCycleSummary {
@@ -169,6 +207,7 @@ export interface TerenaBackgroundCycleSummary {
   businessProcurementLocal: number;
   payrollPaidLocal: number;
   mixedIncomeLocal: number;
+  operatingSurplusDistributedLocal?: number;
   consumptionLocal: number;
   householdInterestPaidLocal: number;
   householdPrincipalPaidLocal: number;
@@ -196,6 +235,18 @@ export interface TerenaBackgroundCycleSummary {
   reserveRatio: number;
   capitalRatio: number;
   capitalStanding: TerenaBackgroundBankState["capitalStanding"];
+  intermediateConsumptionLocal?: number;
+  intermediateSalesLocal?: number;
+  grossOutputLocal?: number;
+  grossValueAddedLocal?: number;
+  mixedIncomePaidLocal?: number;
+  recoveriesLocal?: number;
+  restructuringsLocal?: number;
+  legalForgivenessLocal?: number;
+  businessExitsLocal?: number;
+  businessEntriesLocal?: number;
+  privateRecapitalizationLocal?: number;
+  discretionarySpendingLocal?: number;
 }
 
 export interface TerenaBackgroundReconciliation {

@@ -1,4 +1,5 @@
 import type { TerenaBackgroundRiskTier } from "@/lib/db/types/backgroundEconomy";
+import snapshot from "../data/terena_provisional_economy_2028.json";
 
 export const TERENA_BACKGROUND_RULES = {
   turnsPerYear: 48,
@@ -6,7 +7,7 @@ export const TERENA_BACKGROUND_RULES = {
   householdSpreadPp: 2.25,
   depositSpreadPp: 1.5,
   rateAdjustmentPerTurn: 0.25,
-  householdConsumptionPropensity: 0.68,
+  householdConsumptionPropensity: 0.82,
   householdConsumptionRateSensitivity: 0.02,
   businessTaxShare: 0.3,
   householdBenefitsShare: 0.6,
@@ -38,7 +39,205 @@ export const TERENA_BACKGROUND_RULES = {
   managerHireUtilization: 0.98,
   managerInvestmentBoost: 1.2,
   managerInvestmentCut: 0.5,
+  managerPriceStreakTurns: 4,
+  managerStaffStreakTurns: 4,
+  managerActionCooldownTurns: 6,
+  operatingSurplusPayoutShare: 0.65,
+  impairmentLossShare: 0.4,
+  restructureForgivenessShare: 0.35,
+  recoverySharePerTurn: 0.02,
+  recoveryGraduationTurns: 12,
+  provisionRecoveringRate: 0.05,
+  provisionImpairedRate: 0.5,
+  privateRecapitalizationSharePerTurn: 0.03,
+  businessExitCapacityShare: 0.1,
+  businessEntryCapacitySharePerTurn: 0.1,
+  newEntrantOriginationShare: 0.02,
 } as const;
+
+/** Provisional input weights from buyer sector to supplying sectors. */
+const RAW_INTERMEDIATE_INPUT_MATRIX: Readonly<Record<string, Readonly<Record<string, number>>>> = {
+  agriculture: {
+    chemical_industries: 0.25,
+    energy: 0.15,
+    logistics: 0.15,
+    manufacturing: 0.15,
+    financial: 0.1,
+    real_estate: 0.1,
+    telecommunications: 0.1,
+  },
+  manufacturing: {
+    extraction: 0.25,
+    chemical_industries: 0.15,
+    energy: 0.15,
+    logistics: 0.15,
+    real_estate: 0.1,
+    financial: 0.08,
+    telecommunications: 0.07,
+    manufacturing: 0.05,
+  },
+  retail: {
+    manufacturing: 0.3,
+    agriculture: 0.2,
+    logistics: 0.2,
+    real_estate: 0.12,
+    financial: 0.08,
+    telecommunications: 0.1,
+  },
+  construction: {
+    manufacturing: 0.3,
+    extraction: 0.2,
+    chemical_industries: 0.12,
+    real_estate: 0.15,
+    financial: 0.08,
+    logistics: 0.1,
+    energy: 0.05,
+  },
+  energy: {
+    extraction: 0.4,
+    manufacturing: 0.15,
+    logistics: 0.15,
+    financial: 0.1,
+    real_estate: 0.1,
+    telecommunications: 0.1,
+  },
+  financial: {
+    technology: 0.3,
+    telecommunications: 0.25,
+    real_estate: 0.25,
+    media: 0.1,
+    healthcare: 0.1,
+  },
+  healthcare: {
+    manufacturing: 0.3,
+    chemical_industries: 0.2,
+    technology: 0.15,
+    logistics: 0.1,
+    real_estate: 0.1,
+    financial: 0.08,
+    telecommunications: 0.07,
+  },
+  technology: {
+    manufacturing: 0.25,
+    energy: 0.15,
+    telecommunications: 0.2,
+    financial: 0.15,
+    real_estate: 0.15,
+    logistics: 0.1,
+  },
+  logistics: {
+    energy: 0.3,
+    manufacturing: 0.2,
+    extraction: 0.1,
+    real_estate: 0.15,
+    financial: 0.1,
+    telecommunications: 0.15,
+  },
+  real_estate: {
+    construction: 0.35,
+    manufacturing: 0.15,
+    financial: 0.2,
+    energy: 0.1,
+    telecommunications: 0.1,
+    real_estate: 0.1,
+  },
+  chemical_industries: {
+    extraction: 0.35,
+    energy: 0.2,
+    manufacturing: 0.15,
+    logistics: 0.12,
+    financial: 0.08,
+    real_estate: 0.06,
+    telecommunications: 0.04,
+  },
+  telecommunications: {
+    manufacturing: 0.25,
+    energy: 0.2,
+    construction: 0.15,
+    financial: 0.15,
+    real_estate: 0.15,
+    technology: 0.1,
+  },
+  media: {
+    technology: 0.3,
+    telecommunications: 0.3,
+    financial: 0.12,
+    real_estate: 0.13,
+    manufacturing: 0.15,
+  },
+  defense: {
+    manufacturing: 0.35,
+    chemical_industries: 0.12,
+    extraction: 0.1,
+    technology: 0.15,
+    logistics: 0.1,
+    financial: 0.08,
+    real_estate: 0.05,
+    telecommunications: 0.05,
+  },
+  extraction: {
+    manufacturing: 0.25,
+    energy: 0.2,
+    chemical_industries: 0.12,
+    logistics: 0.15,
+    financial: 0.1,
+    real_estate: 0.1,
+    telecommunications: 0.08,
+  },
+};
+
+export const INTERMEDIATE_INPUT_SHARE: Readonly<Record<string, number>> = {
+  agriculture: 0.35,
+  manufacturing: 0.5,
+  retail: 0.22,
+  construction: 0.45,
+  energy: 0.3,
+  financial: 0.2,
+  healthcare: 0.25,
+  technology: 0.25,
+  logistics: 0.4,
+  real_estate: 0.2,
+  chemical_industries: 0.5,
+  telecommunications: 0.28,
+  media: 0.22,
+  defense: 0.45,
+  extraction: 0.3,
+};
+
+function buildBalancedIntermediateMatrix(): Record<string, Record<string, number>> {
+  const types = snapshot.sectors.map((row) => row.type);
+  const valueAdded = new Map(snapshot.sectors.map((row) => [row.type, row.annualValueAddedTrn]));
+  const targets = types.map((type) => {
+    const share = INTERMEDIATE_INPUT_SHARE[type] ?? 0.25;
+    return ((valueAdded.get(type) ?? 0) * share) / Math.max(0.1, 1 - share);
+  });
+  const targetTotal = targets.reduce((sum, value) => sum + value, 0) || 1;
+  const targetShares = targets.map((value) => value / targetTotal);
+  const matrix = types.map((buyer) =>
+    types.map((supplier) => 0.01 + (RAW_INTERMEDIATE_INPUT_MATRIX[buyer]?.[supplier] ?? 0))
+  );
+  for (let iteration = 0; iteration < 500; iteration += 1) {
+    for (let i = 0; i < types.length; i += 1) {
+      const rowSum = matrix[i].reduce((sum, value) => sum + value, 0);
+      if (rowSum > 0)
+        for (let j = 0; j < types.length; j += 1) matrix[i][j] *= targetShares[i] / rowSum;
+    }
+    for (let j = 0; j < types.length; j += 1) {
+      const columnSum = matrix.reduce((sum, row) => sum + row[j], 0);
+      if (columnSum > 0)
+        for (let i = 0; i < types.length; i += 1) matrix[i][j] *= targetShares[j] / columnSum;
+    }
+  }
+  const balanced: Record<string, Record<string, number>> = {};
+  for (let i = 0; i < types.length; i += 1) {
+    balanced[types[i]] = {};
+    for (let j = 0; j < types.length; j += 1) balanced[types[i]][types[j]] = matrix[i][j];
+  }
+  return balanced;
+}
+
+export const INTERMEDIATE_INPUT_MATRIX: Readonly<Record<string, Readonly<Record<string, number>>>> =
+  buildBalancedIntermediateMatrix();
 
 export const CAPITAL_GOODS_WEIGHTS: Readonly<Record<string, number>> = {
   construction: 0.34,
