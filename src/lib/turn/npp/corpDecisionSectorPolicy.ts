@@ -11,9 +11,9 @@ import {
   type PlacementSignals,
   type CommodityPriceRatioFn,
   sectorShortageScore,
-  computeMacroProductionPolicy,
   sectorInputPressure,
 } from "@/lib/turn/npp/marketSignals";
+import { SECTOR_DEMAND, type CommodityType } from "@/lib/constants/commodities";
 import type { CorporateSector } from "@/lib/db/types";
 import { allowsNppIndustryInvestment } from "./rules/investmentProtection";
 import { STRATEGY_COOLDOWN_TURNS } from "@/lib/constants/sectorStrategies";
@@ -30,7 +30,11 @@ import { chooseNppStrategyRetool } from "@/lib/turn/npp/strategyRetooling";
 import { pushNppWageUpdates } from "@/lib/turn/npp/nppWagePolicy";
 import { ceoCompetenceProfile } from "@/lib/corporations/rules/ceoCompetence";
 import { decideNppSectorPricing } from "@/lib/turn/npp/rules/nppPricingPolicy";
-import { nppSoldShare } from "@/lib/turn/npp/rules/fundedSellThrough";
+import {
+  decideNppOutputPolicy,
+  nppSectorInputAvailability,
+} from "@/lib/turn/npp/rules/nppOperatingPolicy";
+import { nppSoldShare, soldShareFundedEpoch } from "@/lib/turn/npp/rules/fundedSellThrough";
 import { soldShareWorldOfDecision } from "@/lib/turn/npp/corpDecisionTypes";
 import type { CeoArchetypeModifiers } from "@/lib/npp/ceoArchetype";
 import type { StrategyLevers } from "@/lib/turn/npp/corpStrategy";
@@ -55,6 +59,8 @@ export function applyNppSectorPolicies({
   ctx,
   sectors,
   operator,
+  cashCrisis,
+  debtDominant,
 }: {
   sectorProfits: SectorProfitInfo[];
   divestedSectorIds: ObjectId[];
@@ -87,8 +93,11 @@ export function applyNppSectorPolicies({
   ctx: NppCorpDecisionContext;
   sectors: CorporateSector[];
   operator: OperatorPermissions;
+  cashCrisis: boolean;
+  debtDominant: boolean;
 }) {
   const soldShareWorld = soldShareWorldOfDecision(ctx);
+  const fundedTurn = soldShareFundedEpoch(soldShareWorld) != null;
   for (const sp of sectorProfits) {
     // Skip sectors being divested
     if (divestedSectorIds.includes(sp.sector._id)) continue;
@@ -193,28 +202,70 @@ export function applyNppSectorPolicies({
     }
   }
 
-  // ── 2b. Macro-aware production policy ─────────────────────────────────────
-  // Ramp output of scarce/premium commodities. Glut response is growth-only
-  // (section 2a) — see computeMacroProductionPolicy for why negative policy
-  // is forbidden here. Trends 1pt/turn toward the target via the turn engine.
+  // ── 2b. Operating-aware production policy ──────────────────────────────────
+  // Uses the same productionPolicy lever a player CEO sets, but reads the
+  // plant's actual cash, debt service, margin, sell-through, inventory, input
+  // delivery and staffing instead of price signals alone. Target changes are
+  // bounded steps gated on persisted streaks; the turn engine still trends the
+  // active level one point per turn toward the target.
+  const plannedProductionPolicyBySectorId = new Map<string, number>();
+  let outputAdjustments = 0;
   for (const sp of sectorProfits) {
     if (divestedSectorIds.includes(sp.sector._id)) continue;
     if (sp.sector.mothballed === true) continue;
-    const sectorCountryId = sp.sector.countryId ?? corp.countryId;
-    let target = computeMacroProductionPolicy(sp.sector.sectorType, sectorCountryId, priceRatioOf);
-    if (target == null) continue;
-    // Fill-awareness: under chronic low fill, cap the production policy at 0.
-    // A shortage price signal is no reason to ramp output this sector
-    // demonstrably cannot sell.
-    const soldShare = nppSoldShare(sp.sector, soldShareWorld);
-    if (soldShare != null && soldShare < CHRONIC_LOW_FILL_THRESHOLD) {
-      target = Math.min(target, 0);
-    }
-    if (target !== (sp.sector.productionPolicy ?? 0)) {
+    const sector = sp.sector;
+    const sectorCountryId = sector.countryId ?? corp.countryId;
+    const shortage = sectorShortageScore(
+      sector.sectorType,
+      sectorCountryId,
+      (commodity, cid) =>
+        placementSignals?.statePriceRatioOf?.(commodity, sector.stateId) ??
+        priceRatioOf(commodity, cid)
+    );
+    const soldShare = nppSoldShare(sector, soldShareWorld);
+    const lowFillTurns = (fundedTurn ? sector.fundedLowSaleTurns : sector.lowFillTurns) ?? 0;
+    const inputPressure = sectorInputPressure(sector.sectorType, sectorCountryId, priceRatioOf);
+    const availabilityOf = placementSignals?.stateInputAvailabilityOf;
+    const inputAvailability = availabilityOf
+      ? nppSectorInputAvailability(SECTOR_DEMAND[sector.sectorType] ?? [], (commodity) =>
+          availabilityOf(commodity as CommodityType, sector.stateId)
+        )
+      : null;
+    const staffingFactor =
+      typeof sector.labourStaffingFactor === "number" &&
+      Number.isFinite(sector.labourStaffingFactor)
+        ? sector.labourStaffingFactor
+        : typeof sector.workersDesired === "number" &&
+            sector.workersDesired > 0 &&
+            typeof sector.workers === "number" &&
+            Number.isFinite(sector.workers)
+          ? sector.workers / sector.workersDesired
+          : null;
+    const holdingInventory = Object.values(sector.inventoryUnits ?? {}).some(
+      (units) => typeof units === "number" && units > 0
+    );
+    const decision = decideNppOutputPolicy({
+      currentTarget: sector.productionPolicy,
+      shortageScore: shortage,
+      soldShare,
+      marginPct: sp.margin,
+      lossTurns: sector.pnlLossTurns ?? 0,
+      lowFillTurns,
+      demandIdleTurns: sector.demandIdleTurns ?? 0,
+      inputPressure,
+      inputAvailability,
+      labourStaffingFactor: staffingFactor,
+      holdingInventory,
+      cashCrisis,
+      debtDominant,
+    });
+    plannedProductionPolicyBySectorId.set(sector._id.toString(), decision.nextTarget);
+    if (decision.changed) {
       sectorUpdates.push({
-        filter: { _id: sp.sector._id },
-        update: { $set: { productionPolicy: target, updatedAt: now } },
+        filter: { _id: sector._id },
+        update: { $set: { productionPolicy: decision.nextTarget, updatedAt: now } },
       });
+      outputAdjustments += 1;
     }
   }
 
@@ -324,9 +375,9 @@ export function applyNppSectorPolicies({
     }
   }
 
-  // ── 2d. Wage policy ───────────────────────────────────────
-  // Stepped toward shortage/glut targets one tick at a time; see nppWagePolicy.
-  pushNppWageUpdates({
+  // ── 2d. Wage and hiring policy ────────────────────────────
+  // Stepped toward hiring, shortage or distress targets one tick at a time.
+  const wageAdjustments = pushNppWageUpdates({
     corp,
     sectorProfits,
     divestedSectorIds,
@@ -334,6 +385,9 @@ export function applyNppSectorPolicies({
     now,
     sectorUpdates,
     soldShareWorld,
+    cashCrisis,
+    debtDominant,
+    plannedProductionPolicyBySectorId,
   });
 
   // ── 2f. Smooth active pricing posture & cost-plus defense ─────────────────
@@ -387,5 +441,11 @@ export function applyNppSectorPolicies({
     }
   }
 
-  return { conversionApplied, conversionCharge, pricingAdjustments };
+  return {
+    conversionApplied,
+    conversionCharge,
+    pricingAdjustments,
+    outputAdjustments,
+    wageAdjustments,
+  };
 }

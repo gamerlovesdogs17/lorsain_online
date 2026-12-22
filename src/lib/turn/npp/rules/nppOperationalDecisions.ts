@@ -115,6 +115,8 @@ export function buildNppLastDecision(input: {
   listedCount: number;
   divestedCount: number;
   pricingAdjustments: number;
+  outputAdjustments?: number;
+  wageAdjustments?: number;
   entryReason?: string;
   isCashCrisis: boolean;
   debtDominant: boolean;
@@ -138,6 +140,10 @@ export function buildNppLastDecision(input: {
   if (input.divestedCount > 0) actions.push(`Closed ${siteLabel(input.divestedCount)}`);
   if (input.pricingAdjustments > 0)
     actions.push(`Adjusted pricing on ${siteLabel(input.pricingAdjustments)}`);
+  if ((input.outputAdjustments ?? 0) > 0)
+    actions.push(`Adjusted output policy on ${siteLabel(input.outputAdjustments ?? 0)}`);
+  if ((input.wageAdjustments ?? 0) > 0)
+    actions.push(`Adjusted wages on ${siteLabel(input.wageAdjustments ?? 0)}`);
 
   let constraint: string | undefined;
   let reason: string | undefined;

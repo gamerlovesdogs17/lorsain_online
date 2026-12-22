@@ -514,7 +514,14 @@ export function makeNppCorpDecision(
   // starves shortages (a thin sector selling a scarce commodity never grew).
   // Shortage outputs get +1 growth, deep-glut outputs −1, so NPP capacity
   // chases unmet demand instead of pure own-margin momentum.
-  const { conversionApplied, conversionCharge, pricingAdjustments } = applyNppSectorPolicies({
+  const isCashCrisis = liquidCapital <= effectiveCashFloor;
+  const {
+    conversionApplied,
+    conversionCharge,
+    pricingAdjustments,
+    outputAdjustments,
+    wageAdjustments,
+  } = applyNppSectorPolicies({
     sectorProfits,
     divestedSectorIds,
     operatingCorpType,
@@ -531,6 +538,8 @@ export function makeNppCorpDecision(
     ctx,
     sectors,
     operator,
+    cashCrisis: isCashCrisis,
+    debtDominant,
   });
 
   // ── 3. Budget decisions (revenue-based, not cash-based) ───────────────────
@@ -539,7 +548,6 @@ export function makeNppCorpDecision(
 
   // Base budget shares by margin band, then scaled by archetype (marketing/R&D).
   // Logistics is an operational lever, not a personality one, so it's unscaled.
-  const isCashCrisis = liquidCapital <= effectiveCashFloor;
   const budgetRevenue = totalRevenue;
   const budgetIncome = totalIncome;
   const budgetProfitable = settled ? budgetIncome > 0 : isProfitable;
@@ -897,6 +905,8 @@ export function makeNppCorpDecision(
     listedCount: listedForSaleIds.size,
     divestedCount: divestedSectorIds.length,
     pricingAdjustments,
+    outputAdjustments,
+    wageAdjustments,
     entryReason: entryDiagnostic?.reason,
     isCashCrisis,
     debtDominant,
