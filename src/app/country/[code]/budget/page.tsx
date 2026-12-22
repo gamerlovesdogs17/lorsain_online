@@ -8,6 +8,8 @@ import { getTreasuryIdentity } from "@/lib/constants/treasuryIdentity";
 import { publicPageMetadata } from "@/lib/siteMetadata";
 import { COUNTRY_LABELS } from "./BudgetLabels";
 import { NationalBudgetClient } from "./NationalBudgetClient";
+import { TerenaBudgetPanel } from "./TerenaBudgetPanel";
+import { isTerenaCountry } from "@/lib/countries/ter/countryId";
 
 export const dynamic = "force-dynamic";
 
@@ -48,6 +50,7 @@ export default async function NationalBudgetPage({ params }: PageProps) {
         treasuryIdentity={getTreasuryIdentity(countryId)}
         executiveLabel={COUNTRY_DISPLAY_LABELS[countryId].executiveLabel}
       />
+      {isTerenaCountry(countryId) ? <TerenaBudgetPanel countryId={countryId} /> : null}
     </>
   );
 }

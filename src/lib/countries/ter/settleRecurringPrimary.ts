@@ -13,7 +13,7 @@ import { withTerenaFiscalLedger } from "./fiscalLedger";
 import { terenaAuthorizedCategories } from "./rules/authorizedCategories";
 import { terenaRecurringPrimary, terenaRecurringPrimaryOutcome } from "./rules/recurringPrimary";
 import { terenaUnpaidObligation, terenaUnpaidPrimaryTransition } from "./rules/fiscalDistress";
-import type { TerenaSpendingPurpose } from "./rules/fiscalAuthority";
+import { TERENA_PRIMARY_APPROPRIATIONS, type TerenaSpendingPurpose } from "./rules/fiscalAuthority";
 import { terenaAdvanceRowsSchema, terenaReturnRowsSchema } from "./returnMarketFiscalAdvance";
 
 /** The remainder settles only after native procurement has returned unused cash and authority. */
@@ -113,11 +113,19 @@ export async function processTerenaRecurringPrimary(db: Db, turn: number, state:
     };
     const outcome = terenaRecurringPrimaryOutcome(fundingInput);
     if (outcome.status === "unfunded") {
+      const purposes: Partial<Record<TerenaSpendingPurpose, number>> = {};
+      for (const row of outcome.rows) {
+        if (row.background > 0 && row.purpose in TERENA_PRIMARY_APPROPRIATIONS)
+          purposes[row.purpose as TerenaSpendingPurpose] =
+            (purposes[row.purpose as TerenaSpendingPurpose] ?? 0) + row.background;
+      }
       const obligation = terenaUnpaidObligation({
         turn,
         law,
         amount: outcome.amount,
         treasuryCash: outcome.treasuryCash,
+        source: "recurring_primary",
+        ...(Object.keys(purposes).length ? { purposes } : {}),
       });
       const unpaid = terenaUnpaidPrimaryTransition({
         worldEpoch: epoch,

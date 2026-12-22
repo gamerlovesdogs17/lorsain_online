@@ -11,9 +11,12 @@ export interface TerenaUnpaidObligation {
   treasuryCash: number;
   shortfall: number;
   reason: "treasury_shortfall";
-  status: "outstanding";
-  source?: "market_advance" | "recurring_primary";
+  status: "outstanding" | "settled";
+  source?: "market_advance" | "recurring_primary" | "procurement";
   purposes?: Partial<Record<TerenaSpendingPurpose, number>>;
+  purpose?: TerenaSpendingPurpose;
+  obligationId?: string;
+  settledTurn?: number;
 }
 
 export interface TerenaUnpaidPrimaryScheduleRow {
@@ -32,6 +35,8 @@ export function terenaUnpaidObligation(input: {
   treasuryCash: number;
   source?: TerenaUnpaidObligation["source"];
   purposes?: Partial<Record<TerenaSpendingPurpose, number>>;
+  purpose?: TerenaSpendingPurpose;
+  obligationId?: string;
 }): TerenaUnpaidObligation {
   if (
     !Number.isSafeInteger(input.turn) ||
@@ -54,6 +59,8 @@ export function terenaUnpaidObligation(input: {
     status: "outstanding",
     ...(input.source ? { source: input.source } : {}),
     ...(input.purposes ? { purposes: input.purposes } : {}),
+    ...(input.purpose ? { purpose: input.purpose } : {}),
+    ...(input.obligationId ? { obligationId: input.obligationId } : {}),
   };
 }
 

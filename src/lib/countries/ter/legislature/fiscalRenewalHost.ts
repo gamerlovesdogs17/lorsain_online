@@ -68,7 +68,7 @@ export async function processTerenaApprovedFiscalHost(
       preset
     );
   }
-  if (filed > 0) await scheduleTerenaNpcBusiness(db, new Date(), turn);
+  await scheduleTerenaNpcBusiness(db, new Date(), turn);
 
   const enrolled = await billsCollection(db)
     .find(

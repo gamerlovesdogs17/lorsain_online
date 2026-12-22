@@ -69,6 +69,9 @@ import { caretakerBlocksBill, CARETAKER_BILL_MESSAGE } from "@/lib/elections/rul
 import { charactersCollection } from "@/lib/db/repositories/characters";
 import { electedOfficialsCollection } from "@/lib/db/repositories/electedOfficials";
 import { hasSuspendedTerenaDuties } from "@/lib/countries/ter/actingDuties";
+import { resolveTerenaBudgetProposer } from "@/lib/countries/ter/budgetProposalAuthority";
+import { usesTerenaAnnualBudget } from "@/lib/countries/ter/rules/budgetEligibility";
+import { isTerenaSpendingPurpose } from "@/lib/countries/ter/rules/budgetGovernance";
 import { politicalPartiesCollection } from "@/lib/db/repositories/politicalParties";
 import { billsCollection } from "@/lib/db/repositories/bills";
 
@@ -289,6 +292,23 @@ async function proposeNationalBillInTransaction(
       ? null
       : await electedOfficialsCollection(db).findOne(officialFilter);
   const official = heldOfficial && !hasSuspendedTerenaDuties(heldOfficial) ? heldOfficial : null;
+  const terenaExecutiveProposal =
+    isSupply &&
+    !isNationalOmnibusSupply &&
+    usesTerenaAnnualBudget({ countryId }) &&
+    !partySponsor &&
+    !isAdmin &&
+    !official
+      ? await resolveTerenaBudgetProposer(
+          db,
+          character._id,
+          (input.supplyPlan?.lines ?? []).flatMap((line) =>
+            isTerenaSpendingPurpose(line.programId)
+              ? [{ purpose: line.programId, percent: line.percent }]
+              : []
+          )
+        )
+      : null;
   const usingAdminOverride =
     isAdmin && !official && !(isNationalOmnibusSupply && omnibusAuthority?.canDraft);
   const usingSovereignOverride =
@@ -308,7 +328,15 @@ async function proposeNationalBillInTransaction(
   if (usingAdminOverride || usingSovereignOverride || isNationalOmnibusSupply)
     sponsorChamberKey = chamber;
   if (partySponsor) sponsorChamberKey = partySponsor.chamber;
-  if (!partySponsor && !isAdmin && !usingSovereignOverride && !isNationalOmnibusSupply) {
+  if (
+    !partySponsor &&
+    !isAdmin &&
+    !usingSovereignOverride &&
+    !isNationalOmnibusSupply &&
+    terenaExecutiveProposal?.authorized
+  ) {
+    sponsorChamberKey = lowerKey;
+  } else if (!partySponsor && !isAdmin && !usingSovereignOverride && !isNationalOmnibusSupply) {
     if (!official) {
       const chamberLabels =
         allowedOriginKeys.length > 1 && upperKey

@@ -5,6 +5,7 @@ import { billsCollection } from "@/lib/db/repositories/bills";
 import { gameStateCollection } from "@/lib/db/repositories/gameState";
 import { assertTerenaDevelopmentFiscalTarget } from "./developmentFiscalTarget";
 import type { SupplyPlan, SupplyState } from "@/lib/appropriations/rules";
+import { terenaObligationByPurpose } from "./rules/budgetGovernance";
 import {
   TERENA_PRIMARY_APPROPRIATIONS,
   terenaAnnualPurposeLimit,
@@ -105,12 +106,32 @@ export async function attachTerenaCashAuthority(
     lines: plan.kind === "continuation" ? parent!.lines : grant.lines,
     ...(plan.kind === "continuation" ? { originalBillId: parent!.billId } : {}),
   };
-  for (const purpose of Object.keys(TERENA_PRIMARY_APPROPRIATIONS) as TerenaSpendingPurpose[]) {
-    if (
-      terenaAnnualPurposeLimit(law, purpose) <
-      (prior?.cashSpentByPeriod?.[law.periodStart]?.[purpose] ?? 0)
-    )
-      throw new Error("An appropriation amendment cannot erase consumed authority");
+  const purposes = Object.keys(TERENA_PRIMARY_APPROPRIATIONS) as TerenaSpendingPurpose[];
+  const outstandingByPurpose = Object.fromEntries(
+    purposes.map((purpose) => [purpose, 0])
+  ) as Record<TerenaSpendingPurpose, number>;
+  for (const obligation of prior?.terenaUnpaidObligations ?? []) {
+    if (obligation.status !== "outstanding" || obligation.periodStart !== law.periodStart) continue;
+    const split = terenaObligationByPurpose(obligation);
+    for (const purpose of purposes) outstandingByPurpose[purpose] += split[purpose];
+  }
+  const committedByPurpose = Object.fromEntries(purposes.map((purpose) => [purpose, 0])) as Record<
+    TerenaSpendingPurpose,
+    number
+  >;
+  for (const order of prior?.terenaProcurements ?? []) {
+    if (order.status !== "committed" || order.periodStart !== law.periodStart) continue;
+    committedByPurpose[order.purpose] += order.amount;
+  }
+  for (const purpose of purposes) {
+    const consumed =
+      (prior?.cashSpentByPeriod?.[law.periodStart]?.[purpose] ?? 0) +
+      outstandingByPurpose[purpose] +
+      committedByPurpose[purpose];
+    if (terenaAnnualPurposeLimit(law, purpose) < consumed)
+      throw new Error(
+        "An appropriation amendment cannot erase paid, accrued or committed spending"
+      );
   }
   state.terenaCashLaws = [...(prior?.terenaCashLaws ?? []), law];
 }

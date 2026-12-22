@@ -1,5 +1,6 @@
 import { TURNS_PER_YEAR } from "@/lib/constants/calendar";
 import type { TerenaCashLaw } from "@/lib/countries/ter/rules/fiscalAuthority";
+import type { TerenaProcurementOrder } from "@/lib/countries/ter/rules/budgetGovernance";
 import type { TerenaUnpaidObligation } from "@/lib/countries/ter/rules/fiscalDistress";
 import {
   MAX_OMNIBUS_YEARS,
@@ -84,6 +85,7 @@ export interface SupplyGrant extends SupplyPlan {
 export interface SupplyState {
   terenaCashLaws?: TerenaCashLaw[];
   terenaUnpaidObligations?: TerenaUnpaidObligation[];
+  terenaProcurements?: TerenaProcurementOrder[];
   cashRevenueByTurn?: Record<string, number>;
   cashSpentByPeriod?: Record<string, Record<string, number>>;
   cashSpentByTurn?: Record<string, Record<string, number>>;
@@ -385,7 +387,9 @@ export function validateDocketPlan(
     if (!program) return "Only approved programs in this jurisdiction can receive funding.";
     if (plan.packageId && usAppropriationForProgram(line.programId) !== plan.packageId)
       return "This program belongs to a different appropriations bill.";
-    if (program.protected) return "This program is funded by standing law.";
+    // Terena cash law sets shared purpose ceilings, including for standing services.
+    if (program.protected && !plan.terenaCashPolicy)
+      return "This program is funded by standing law.";
     if (seen.has(line.programId)) return "Each program can appear only once.";
     if (!Number.isInteger(line.percent) || line.percent < 0 || line.percent > MAX_SUPPLY_PERCENT)
       return "Funding must be a whole percentage from 0 to 200.";
@@ -580,6 +584,7 @@ export function grantSupply(
     ...(state?.terenaUnpaidObligations
       ? { terenaUnpaidObligations: state.terenaUnpaidObligations }
       : {}),
+    ...(state?.terenaProcurements ? { terenaProcurements: state.terenaProcurements } : {}),
     ...(state?.cashSpentByPeriod ? { cashSpentByPeriod: state.cashSpentByPeriod } : {}),
     ...(state?.cashSpentByTurn ? { cashSpentByTurn: state.cashSpentByTurn } : {}),
     ...(state?.cashRevenueByTurn ? { cashRevenueByTurn: state.cashRevenueByTurn } : {}),

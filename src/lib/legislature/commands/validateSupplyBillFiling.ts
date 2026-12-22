@@ -185,6 +185,9 @@ export async function validateSupplyBillFiling(
       filing: {
         supplyStatement: projectSupplyStatement(docket.statement, normalizedPlan),
         supplyPlan: {
+          ...(normalizedPlan.terenaCashPolicy
+            ? { terenaCashPolicy: normalizedPlan.terenaCashPolicy }
+            : {}),
           ...(normalizedPlan.packageId && { packageId: normalizedPlan.packageId }),
           kind: normalizedPlan.kind,
           periodStart: normalizedPlan.periodStart,

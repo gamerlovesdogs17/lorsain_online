@@ -12,6 +12,7 @@ import { exchangeRatesCollection } from "@/lib/db/repositories/exchangeRates";
 import { producerEconomyAccountsCollection } from "@/lib/db/repositories/producerEconomyAccounts";
 import { activeSupplyGrant } from "@/lib/appropriations/rules";
 import { terenaFiscalPayment } from "./rules/fiscalAuthority";
+import { terenaUnpaidObligation } from "./rules/fiscalDistress";
 import { withTerenaFiscalLedger } from "./fiscalLedger";
 import { assertTerenaDevelopmentFiscalTarget } from "./developmentFiscalTarget";
 
@@ -28,10 +29,20 @@ type Payment = Pick<
 > & {
   actorId: string;
   actorKind: "npp" | "character";
+  procurement?: { orderId: string };
 };
 
+export interface TerenaFiscalPaymentResult {
+  status: "applied" | "replayed" | "outstanding";
+  amount: number;
+  unpaidAmount?: number;
+}
+
 /** Available authority, holder authority, cash and receipt commit as one native transaction. */
-export async function spendTerenaAppropriation(db: Db, input: Payment) {
+export async function spendTerenaAppropriation(
+  db: Db,
+  input: Payment
+): Promise<TerenaFiscalPaymentResult> {
   assertTerenaDevelopmentFiscalTarget(db);
   if (!ObjectId.isValid(input.actorId)) throw new Error("Invalid ministry holder");
   return withSessionDb(db, async (tx) => {
@@ -56,6 +67,7 @@ export async function spendTerenaAppropriation(db: Db, input: Payment) {
           input.recipient.kind === "publicBuyer" ? input.recipient.accountId : null,
           input.actorId,
           input.actorKind,
+          input.procurement?.orderId ?? null,
         ])
       )
       .digest("hex");
@@ -92,6 +104,30 @@ export async function spendTerenaAppropriation(db: Db, input: Payment) {
     ]);
     if (!budget || !minister || incompatible || !quote)
       throw new Error("Current ministry authority is unavailable");
+    const supply = budget.legislativeSupply;
+    const grant = activeSupplyGrant(supply, input.turn);
+    const law = supply?.terenaCashLaws?.find((row) => row.billId === grant?.billId);
+    if (!law) throw new Error("Opening budget supply is not an enacted cash appropriation");
+    const procurementOrder = input.procurement
+      ? supply?.terenaProcurements?.find((row) => row.orderId === input.procurement!.orderId)
+      : undefined;
+    if (input.procurement) {
+      if (!procurementOrder) throw new Error("Authorized procurement order was not found");
+      if (procurementOrder.status !== "committed" && procurementOrder.status !== "outstanding")
+        throw new Error("Procurement order is not open for payment");
+      if (procurementOrder.periodStart !== law.periodStart)
+        throw new Error("Procurement order belongs to another fiscal period");
+      if (procurementOrder.purpose !== input.purpose || procurementOrder.amount !== input.amount)
+        throw new Error("Procurement order does not match this payment");
+      if (procurementOrder.counterparty.kind !== input.recipient.kind)
+        throw new Error("Procurement order counterparty does not match this payment");
+      if (
+        procurementOrder.counterparty.kind === "publicBuyer" &&
+        input.recipient.kind === "publicBuyer" &&
+        procurementOrder.counterparty.accountId !== input.recipient.accountId
+      )
+        throw new Error("Procurement order counterparty does not match this payment");
+    }
     const fenced = await cabinetMembersCollection(tx).updateOne(
       { _id: minister._id, countryId: "TER", positionId: input.positionId, ...holder },
       { $inc: { fiscalAuthorityRevision: 1 } }
@@ -107,10 +143,6 @@ export async function spendTerenaAppropriation(db: Db, input: Payment) {
       { $inc: { annualBudgetRevision: 1 } }
     );
     if (clock.matchedCount !== 1) throw new Error("Fiscal clock changed concurrently");
-    const supply = budget.legislativeSupply;
-    const grant = activeSupplyGrant(supply, input.turn);
-    const law = supply?.terenaCashLaws?.find((row) => row.billId === grant?.billId);
-    if (!law) throw new Error("Opening budget supply is not an enacted cash appropriation");
     const enacted = await billsCollection(tx).findOne(
       {
         _id: new ObjectId(law.billId),
@@ -144,14 +176,108 @@ export async function spendTerenaAppropriation(db: Db, input: Payment) {
       treasuryCash: budget.treasuryCashLocal ?? 0,
       localPerAnchor: quote.rate,
     });
-    if (!decision.ok) throw new Error(decision.reason);
-    decision.transition.event.meta = { ...decision.transition.event.meta, intent };
+    if (!decision.ok) {
+      if (
+        input.procurement &&
+        procurementOrder &&
+        decision.reason === "Insufficient funded treasury cash"
+      ) {
+        if (procurementOrder.status === "outstanding")
+          return {
+            status: "outstanding" as const,
+            amount: input.amount,
+            unpaidAmount: input.amount,
+          };
+        const obligation = terenaUnpaidObligation({
+          turn: input.turn,
+          law,
+          amount: input.amount,
+          treasuryCash: budget.treasuryCashLocal ?? 0,
+          source: "procurement",
+          purposes: { [input.purpose]: input.amount },
+          purpose: input.purpose,
+          obligationId: procurementOrder.obligationId,
+        });
+        const nextProcurements = (supply!.terenaProcurements ?? []).map((row) =>
+          row.orderId === procurementOrder.orderId
+            ? { ...row, status: "outstanding" as const, accruedTurn: input.turn }
+            : row
+        );
+        const nextObligations = [...(supply!.terenaUnpaidObligations ?? []), obligation];
+        const recorded = await federalBudgetCollection(tx).updateOne(
+          {
+            _id: "TER",
+            countryId: "TER",
+            "legislativeSupply.revision": supply!.revision,
+          },
+          {
+            $set: {
+              "legislativeSupply.terenaProcurements": nextProcurements,
+              "legislativeSupply.terenaUnpaidObligations": nextObligations,
+              "legislativeSupply.revision": supply!.revision + 1,
+            },
+          }
+        );
+        if (recorded.matchedCount !== 1)
+          throw new Error("Fiscal procurement ledger changed concurrently");
+        return { status: "outstanding" as const, amount: input.amount, unpaidAmount: input.amount };
+      }
+      throw new Error(decision.reason);
+    }
+    decision.transition.event.meta = {
+      ...decision.transition.event.meta,
+      intent,
+      ...(input.procurement ? { procurementOrderId: input.procurement.orderId } : {}),
+    };
     const result = await settleTransition(
       tx,
       withTerenaFiscalLedger(decision.transition, "gov_budget_transfer")
     );
     if (result.status !== "applied" && result.status !== "replayed")
       throw new Error(`Fiscal payment rolled back: ${result.error ?? result.status}`);
+    if (input.procurement && procurementOrder) {
+      const fresh = await federalBudgetCollection(tx).findOne(
+        { _id: "TER", countryId: "TER" },
+        { projection: { legislativeSupply: 1 } }
+      );
+      const freshSupply = fresh?.legislativeSupply;
+      if (!freshSupply) throw new Error("Fiscal budget ledger is unavailable after payment");
+      const nextProcurements = (freshSupply.terenaProcurements ?? []).map((row) =>
+        row.orderId === procurementOrder.orderId
+          ? {
+              ...row,
+              status: "paid" as const,
+              accruedTurn: row.accruedTurn ?? input.turn,
+              paidTurn: input.turn,
+            }
+          : row
+      );
+      const nextObligations =
+        procurementOrder.status === "outstanding"
+          ? (freshSupply.terenaUnpaidObligations ?? []).map((row) =>
+              row.obligationId === procurementOrder.obligationId && row.status === "outstanding"
+                ? { ...row, status: "settled" as const, settledTurn: input.turn }
+                : row
+            )
+          : freshSupply.terenaUnpaidObligations;
+      const updated = await federalBudgetCollection(tx).updateOne(
+        {
+          _id: "TER",
+          countryId: "TER",
+          "legislativeSupply.revision": freshSupply.revision,
+        },
+        {
+          $set: {
+            "legislativeSupply.terenaProcurements": nextProcurements,
+            ...(nextObligations
+              ? { "legislativeSupply.terenaUnpaidObligations": nextObligations }
+              : {}),
+          },
+        }
+      );
+      if (updated.matchedCount !== 1)
+        throw new Error("Fiscal procurement ledger changed concurrently");
+    }
     return { status: result.status, amount: input.amount };
   });
 }
