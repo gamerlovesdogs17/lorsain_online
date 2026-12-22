@@ -4,7 +4,11 @@ import { publicOrders } from "@/lib/market/producerMarket/shadowRules";
 import { shadowBook } from "@/lib/market/producerMarket/shadowCarryRules";
 import { productionOrderOutcomes } from "@/lib/market/producerMarket/productionOrderOutcomes";
 import type { PublicBudgetLinePurchase } from "@/lib/market/producerMarket/publicBuyerRules";
-import { terenaMarketAdvanceRows, terenaMarketReturnRows } from "./marketFiscalDemand";
+import {
+  publicBuyerCloseBalanceProblem,
+  terenaMarketAdvanceRows,
+  terenaMarketReturnRows,
+} from "./marketFiscalDemand";
 
 const byBudgetLine: PublicBudgetLinePurchase[] = [
   { category: "healthcare", commodity: "pharmaceuticals", book: "world", amountLocal: 200 },
@@ -75,6 +79,21 @@ describe("native fiscal demand and cleared expenditure", () => {
     expect(Object.values(displayed).reduce((sum, amount) => sum + amount, 0)).toBeCloseTo(1000, 8);
     expect(displayed.treasury).toBeCloseTo(750, 8);
     expect(displayed.supplier).toBe(200);
+  });
+
+  it("keeps treasury procurement receipts in the public buyer wallet after the advance closes", () => {
+    expect(
+      publicBuyerCloseBalanceProblem({ closingCash: 750000, openingCash: 750000, advanced: 1e9 })
+    ).toBeNull();
+    expect(
+      publicBuyerCloseBalanceProblem({ closingCash: 1750000, openingCash: 750000, advanced: 1e9 })
+    ).toMatch(/differs/);
+    expect(
+      publicBuyerCloseBalanceProblem({ closingCash: -1, openingCash: 0, advanced: 1e9 })
+    ).toMatch(/invalid/);
+    expect(
+      publicBuyerCloseBalanceProblem({ closingCash: 750000, openingCash: null, advanced: 1e9 })
+    ).toBeNull();
   });
 
   it("refuses newly added public demand without its budget-purpose funding rows", () => {

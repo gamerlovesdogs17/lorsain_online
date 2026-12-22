@@ -5,6 +5,7 @@ import { settleTransition } from "@/lib/banking/settlementJournal";
 import { bankMoneyMovesCollection } from "@/lib/db/repositories/bankMoneyMoves";
 import { federalBudgetCollection } from "@/lib/db/repositories/federalBudget";
 import { gameStateCollection } from "@/lib/db/repositories/gameState";
+import { producerEconomyAccountsCollection } from "@/lib/db/repositories/producerEconomyAccounts";
 import { activeSupplyGrant } from "@/lib/appropriations/rules";
 import { assertTerenaDevelopmentFiscalTarget } from "./developmentFiscalTarget";
 import { terenaFiscalAdvanceOutcome, type TerenaFiscalAdvanceRow } from "./rules/fiscalAdvances";
@@ -120,6 +121,20 @@ export async function fundTerenaMarket(
             purposes: outcome.byPurpose,
           })
         : undefined;
+    const publicWalletIds = [
+      ...new Set(rows.filter((row) => row.walletKind === "publicBuyer").map((row) => row.walletId)),
+    ];
+    const publicWallets = publicWalletIds.length
+      ? await producerEconomyAccountsCollection(tx)
+          .find({ _id: { $in: publicWalletIds } }, { projection: { cash: 1 } })
+          .toArray()
+      : [];
+    const openingPublicBuyerCash = Object.fromEntries(
+      publicWalletIds.map((walletId) => {
+        const wallet = publicWallets.find((row) => String(row._id) === walletId);
+        return [walletId, typeof wallet?.cash === "number" ? wallet.cash : 0];
+      })
+    );
     const plan =
       outcome.status === "funded"
         ? outcome.transition
@@ -134,6 +149,7 @@ export async function fundTerenaMarket(
       ...plan.event.meta,
       intent,
       authoritiesJson: JSON.stringify(authorityIds),
+      openingPublicBuyerCashJson: JSON.stringify(openingPublicBuyerCash),
     };
     const result = await settleTransition(
       tx,

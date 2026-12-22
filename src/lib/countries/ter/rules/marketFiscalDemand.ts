@@ -8,6 +8,29 @@ function tolerance(amount: number) {
   return Number.EPSILON * 64 * Math.max(1, Math.abs(amount));
 }
 
+/**
+ * After the advance returns, the public buyer keeps only the opening balance
+ * it held before the advance (for example, a treasury procurement receipt).
+ * Legacy receipts without the witness accept any nonnegative close.
+ */
+export function publicBuyerCloseBalanceProblem(input: {
+  closingCash: number | undefined;
+  openingCash: number | null;
+  advanced: number;
+}): string | null {
+  const tol = tolerance(input.advanced);
+  if (
+    typeof input.closingCash !== "number" ||
+    !Number.isFinite(input.closingCash) ||
+    input.closingCash < -tol
+  )
+    return "invalid buyer cash";
+  if (input.openingCash === null) return null;
+  if (Math.abs(input.closingCash - input.openingCash) > Math.max(tol, tol * input.openingCash))
+    return "closing cash differs from the opening balance";
+  return null;
+}
+
 /** Native demand remains in anchor units until this single fiscal conversion boundary. */
 export function terenaMarketAdvanceRows(input: {
   publicWalletId: string;

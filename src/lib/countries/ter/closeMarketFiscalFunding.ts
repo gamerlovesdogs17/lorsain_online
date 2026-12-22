@@ -3,7 +3,7 @@ import { bankMoneyMovesCollection } from "@/lib/db/repositories/bankMoneyMoves";
 import { producerEconomyAccountsCollection } from "@/lib/db/repositories/producerEconomyAccounts";
 import { assertTerenaDevelopmentFiscalTarget } from "./developmentFiscalTarget";
 import { returnTerenaMarketAdvance, terenaAdvanceRowsSchema } from "./returnMarketFiscalAdvance";
-import { terenaMarketReturnRows } from "./rules/marketFiscalDemand";
+import { publicBuyerCloseBalanceProblem, terenaMarketReturnRows } from "./rules/marketFiscalDemand";
 
 export async function closeTerenaMarketFiscalFunding(
   db: Db,
@@ -52,8 +52,27 @@ export async function closeTerenaMarketFiscalFunding(
   const advanced = original
     .filter((row) => row.walletKind === "publicBuyer")
     .reduce((sum, row) => sum + row.amount, 0);
-  const tolerance = Number.EPSILON * 64 * Math.max(1, advanced);
-  if (!account || !Number.isFinite(account.cash) || Math.abs(account.cash) > tolerance)
-    throw new Error("Closed public advance does not reconcile with its native buyer balance");
+  let openingCash: number | null = null;
+  if (typeof receipt.event.meta.openingPublicBuyerCashJson === "string") {
+    try {
+      const parsed = JSON.parse(receipt.event.meta.openingPublicBuyerCashJson) as Record<
+        string,
+        unknown
+      >;
+      const value = parsed?.[input.publicWalletId];
+      if (typeof value === "number" && Number.isFinite(value) && value >= 0) openingCash = value;
+    } catch {
+      openingCash = null;
+    }
+  }
+  const problem = publicBuyerCloseBalanceProblem({
+    closingCash: account?.cash,
+    openingCash,
+    advanced,
+  });
+  if (problem)
+    throw new Error(
+      "Closed public advance does not reconcile with its native buyer balance: " + problem
+    );
   return result;
 }
