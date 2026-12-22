@@ -1,6 +1,22 @@
 # Lorsain 2.0 - AHD Foundation Rebase (master plan)
 
-## Current checkpoint: Stage 5.5 completion (economic recovery and playable fiscal governance)
+## Current checkpoint: Stage 6 civil society closure (architecture, workout HTTP, constitutional restriction)
+
+Stage 6 closes on `rebase/ahd-integration` from published checkpoint `3ef1cc736` plus this closure pass. Preserved worlds were not reset or advanced; all closure runtime evidence comes from isolated clones. No architecture threshold or size-pin baseline was changed, and no unapproved policy proposal was enacted.
+
+| Stage 6 workstream                  | Status at Stage 6 closure                                                                                                                                                                                                                                              |
+| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Architecture: profile decomposition | **Implemented and checked.** `OrganizationProfileClient.tsx` reduced to 675 LOC and 5 `useState`; LeaderActions, MediaDeskPanel, legislative advocacy and contribution/leader forms extracted to local components under `src/app/civil-society/[slug]/`.               |
+| Architecture: command split         | **Implemented and checked.** `src/lib/civilSociety/commands.ts` is a 27 LOC facade over `commands/{common,membership,advocacy,civicEvents,media}.ts`; existing public interfaces preserved.                                                                            |
+| Corporate workout HTTP acceptance   | **Runtime-verified with 21 checks** on isolated clone `s6w` through the real dev server with login cookies: auth/role gates, restructuring, repeat and premature refusals, deep-insolvency liquidation, persisted terms and audit entries.                             |
+| Constitutional-restriction scenario | **Runtime-verified with 20 checks** on isolated clone `s6r`, turns 80-85 with zero warnings: restricted expression and licensed press, linked manifest review, Court strike and lift at turn 84, fresh-state permits, and relief blocking reimposition at turn 85.     |
+| Judicial relief lifecycle           | **Implemented and checked.** Pure `restrictionReliefActive` uses a 12-turn relief window; `turn.ts` skips reimposition during relief and rebuilds lifecycle organization state from fresh database records after restriction changes.                                  |
+| Existing Stage 6 acceptance         | **Preserved.** 65 runtime checks, 12 follow-up checks and 17 browser checks pass on fresh clones after the closure changes; 0 hydration warnings, console errors or failed requests.                                                                                   |
+| Verification and documentation      | **Updated.** Stage 6 report, handoff, master plan, constitutional catalogue and verification records use the new evidence; architecture audit exits 0 with 0 blocking findings and 75 pre-existing warnings; typecheck passes all five partitions; focused tests pass. |
+
+Policy-blocked: all five proposals in [STAGE_5_POLICY_PROPOSALS.md](STAGE_5_POLICY_PROPOSALS.md), opening continuity `TER-DEV-OPENING-CONTINUITY-1`, recapitalization, private banking, repayment priority, central-bank seniority, restructuring terms, spending-gap closure and emergency financing remain unapproved. Limitations: workout HTTP evidence is fixture-mutated on an isolated clone; the constitutional scenario uses fixture-ratified records with explicit fixture reset, not a full ratification run. See [STAGE_6_CIVIL_SOCIETY.md](STAGE_6_CIVIL_SOCIETY.md).
+
+## Historical checkpoint: Stage 5.5 completion (economic recovery and playable fiscal governance)
 
 Stage 5.5 completes on `rebase/ahd-integration` from base `bbca10dc7` through commits `19bf5e799`, `e3ab95ff0`, `271b735f8`, `3ef7715c2`, `9f4bd1b26`, `8f2b6c2d0` and this documentation update. Preserved `s53b` (T68) and `s55` (T30) were not reset or advanced; isolated clones `s53d` (T77) and `s55d` (T79) provide the runtime evidence. Stage 5 is complete enough to begin Stage 6 civil society, with the policy dependencies below open.
 

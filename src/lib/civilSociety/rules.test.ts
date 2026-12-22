@@ -12,6 +12,7 @@ import {
   organizationCapacityTarget,
   organizationInfluenceScore,
   organizationConstituentWeight,
+  restrictionReliefActive,
   type OpinionMacroInput,
 } from "./rules";
 import type { CivilSocietyOrganization } from "@/lib/db/types/civilSociety";
@@ -153,6 +154,24 @@ describe("organization capacity, stance and media influence", () => {
       organizationInfluenceScore(org({ treasury: 10 }), free, 0)
     );
     expect(organizationConstituentWeight(org())).toBeGreaterThan(0);
+  });
+});
+
+describe("restriction relief after judicial review", () => {
+  it("blocks reimposition through the same ground while court relief holds", () => {
+    const lifted = {
+      reason: "Restricted by government order.",
+      imposedTurn: 80,
+      status: "lifted" as const,
+      caseId: "case-1",
+      liftedTurn: 84,
+      liftedByCaseId: "case-1",
+    };
+    expect(restrictionReliefActive(null, 84)).toBe(false);
+    expect(restrictionReliefActive({ ...lifted, status: "active" }, 84)).toBe(false);
+    expect(restrictionReliefActive(lifted, 84)).toBe(true);
+    expect(restrictionReliefActive(lifted, 95)).toBe(true);
+    expect(restrictionReliefActive(lifted, 96)).toBe(false);
   });
 });
 

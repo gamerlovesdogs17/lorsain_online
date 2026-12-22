@@ -1,0 +1,518 @@
+{
+  "database": "lorsain-2-dev-terena-processing-internal-alpha-s6w-20261222",
+  "baseUrl": "http://127.0.0.1:3021",
+  "scope": "Stage 6 corporate workout HTTP route acceptance with real login, isolated clone fixture and native host writes",
+  "startedAt": "2026-12-22T18:33:46.501Z",
+  "checks": [
+    {
+      "name": "clone starts at turn 79 inactive",
+      "detail": {
+        "turn": 79,
+        "isActive": false
+      }
+    },
+    {
+      "name": "GET workout without auth returns 401",
+      "detail": {
+        "status": 401,
+        "body": {
+          "error": "Authentication required",
+          "code": "UNAUTHORIZED",
+          "ref": "cb2f05cddbd44212"
+        }
+      }
+    },
+    {
+      "name": "POST workout without auth returns 401",
+      "detail": {
+        "status": 401,
+        "body": {
+          "error": "Authentication required",
+          "code": "UNAUTHORIZED",
+          "ref": "dbbcc310237343d5"
+        }
+      }
+    },
+    {
+      "name": "login succeeds for amara_s55 with an auth cookie",
+      "detail": {
+        "status": 200,
+        "username": "amara_s55",
+        "cookieNames": ["auth-token-local", "ahd-needs-character", "__ahd_track"]
+      }
+    },
+    {
+      "name": "login succeeds for citizen_s55d with an auth cookie",
+      "detail": {
+        "status": 200,
+        "username": "citizen_s55d",
+        "cookieNames": ["auth-token-local", "ahd-needs-character", "__ahd_track"]
+      }
+    },
+    {
+      "name": "POST workout rejects an unsupported action with 400",
+      "detail": {
+        "status": 400,
+        "body": {
+          "error": "action: Invalid option: expected one of \"restructure\"|\"liquidate\"",
+          "code": "BAD_REQUEST",
+          "ref": "9e113a290f9b4ac9"
+        }
+      }
+    },
+    {
+      "name": "non-CEO authenticated GET returns the view with viewerIsCeo false",
+      "detail": {
+        "status": 200,
+        "body": {
+          "corporationId": "6b29e5cead95678caf447efd",
+          "name": "Voss Valley Foods",
+          "ownerKind": "player",
+          "assessment": {
+            "stage": "impaired",
+            "distressTurns": 6,
+            "cleanTurns": 0,
+            "cashAnchor": 1235.923530609329,
+            "netWorthAnchor": 9930.768433619829,
+            "totalDebtAnchor": 73707.77059182798,
+            "cashLocal": 10000,
+            "currency": "TRN",
+            "payablesAnchor": 70000,
+            "bankLoansAnchor": 3707.770591827987,
+            "bondDebtAnchor": 0,
+            "operatingArrearsAnchor": 0,
+            "taxArrearsAnchor": 0,
+            "canRestructure": true,
+            "canLiquidate": false
+          },
+          "workout": {
+            "stage": "delinquent",
+            "sinceTurn": 73,
+            "lastReviewedTurn": 78,
+            "distressTurns": 5,
+            "restructuringCount": 0,
+            "cleanTurns": 0,
+            "cumulativeLegalForgivenessAnchor": 0,
+            "cumulativeAccountingWriteOffAnchor": 0,
+            "cumulativeRecoveredAnchor": 0,
+            "history": []
+          },
+          "recoveryTurnsRequired": 12,
+          "viewerIsCeo": false
+        }
+      }
+    },
+    {
+      "name": "non-CEO authenticated POST is refused with 403",
+      "detail": {
+        "status": 403,
+        "body": {
+          "error": "Only the CEO can request a corporate workout.",
+          "code": "FORBIDDEN",
+          "ref": "96648b39bb8d4665"
+        }
+      }
+    },
+    {
+      "name": "CEO GET returns the impaired workout view with viewer authority",
+      "detail": {
+        "status": 200,
+        "body": {
+          "corporationId": "6b29e5cead95678caf447efd",
+          "name": "Voss Valley Foods",
+          "ownerKind": "player",
+          "assessment": {
+            "stage": "impaired",
+            "distressTurns": 6,
+            "cleanTurns": 0,
+            "cashAnchor": 1235.923530609329,
+            "netWorthAnchor": 9930.768433619829,
+            "totalDebtAnchor": 73707.77059182798,
+            "cashLocal": 10000,
+            "currency": "TRN",
+            "payablesAnchor": 70000,
+            "bankLoansAnchor": 3707.770591827987,
+            "bondDebtAnchor": 0,
+            "operatingArrearsAnchor": 0,
+            "taxArrearsAnchor": 0,
+            "canRestructure": true,
+            "canLiquidate": false
+          },
+          "workout": {
+            "stage": "delinquent",
+            "sinceTurn": 73,
+            "lastReviewedTurn": 78,
+            "distressTurns": 5,
+            "restructuringCount": 0,
+            "cleanTurns": 0,
+            "cumulativeLegalForgivenessAnchor": 0,
+            "cumulativeAccountingWriteOffAnchor": 0,
+            "cumulativeRecoveredAnchor": 0,
+            "history": []
+          },
+          "recoveryTurnsRequired": 12,
+          "viewerIsCeo": true
+        }
+      }
+    },
+    {
+      "name": "public corporation liquidation requires a passed shareholder dissolution vote",
+      "detail": {
+        "status": 403,
+        "body": {
+          "error": "Public corporations need a passed shareholder dissolution vote before enforcement liquidation.",
+          "code": "FORBIDDEN",
+          "ref": "cc5961c9f59e4201"
+        }
+      }
+    },
+    {
+      "name": "CEO POST restructure completes a creditor workout through the HTTP route",
+      "detail": {
+        "status": 200,
+        "result": {
+          "ok": true,
+          "stage": "restructuring",
+          "planId": "corporate-workout:6b29e5cead95678caf447efd:79",
+          "haircutPercent": 44.76,
+          "legalForgivenessAnchor": 32990.81224620791
+        },
+        "supplierClaimBefore": 70000,
+        "supplierClaimAfter": 38668.18775379209
+      }
+    },
+    {
+      "name": "HTTP restructuring persists workout state, supplier payable and bank loan terms",
+      "detail": {
+        "workout": {
+          "stage": "restructuring",
+          "restructuringCount": 1,
+          "lastRestructureTurn": 79
+        },
+        "loanOutstandingAfter": 16576.839432921162,
+        "loanStatus": "current",
+        "shorrenLoansBefore": 0,
+        "shorrenLoansAfter": 16576.839432921162
+      }
+    },
+    {
+      "name": "API restructuring records a corp.workout_restructure audit entry",
+      "detail": {
+        "action": "corp.workout_restructure",
+        "source": "api",
+        "outcome": "ok"
+      }
+    },
+    {
+      "name": "GET after restructure shows the recovering assessment and stored plan",
+      "detail": {
+        "status": 200,
+        "body": {
+          "corporationId": "6b29e5cead95678caf447efd",
+          "name": "Voss Valley Foods",
+          "ownerKind": "player",
+          "assessment": {
+            "stage": "recovering",
+            "distressTurns": 5,
+            "cleanTurns": 1,
+            "cashAnchor": 1235.923530609329,
+            "netWorthAnchor": 42921.58067982773,
+            "totalDebtAnchor": 40716.95834562008,
+            "cashLocal": 10000,
+            "currency": "TRN",
+            "payablesAnchor": 38668.18775379209,
+            "bankLoansAnchor": 2048.770591827987,
+            "bondDebtAnchor": 0,
+            "operatingArrearsAnchor": 0,
+            "taxArrearsAnchor": 0,
+            "canRestructure": false,
+            "canLiquidate": false
+          },
+          "workout": {
+            "stage": "restructuring",
+            "sinceTurn": 73,
+            "lastReviewedTurn": 79,
+            "distressTurns": 5,
+            "restructuringCount": 1,
+            "cleanTurns": 0,
+            "cumulativeLegalForgivenessAnchor": 32990.81224620791,
+            "cumulativeAccountingWriteOffAnchor": 1659,
+            "cumulativeRecoveredAnchor": 0,
+            "history": [
+              {
+                "turn": 79,
+                "event": "restructured",
+                "note": "Creditors accepted a 44.76 percent haircut over supplier and bank claims.",
+                "legalForgivenessAnchor": 32990.81224620791,
+                "accountingWriteOffAnchor": 1659
+              }
+            ],
+            "lastRestructureTurn": 79,
+            "recoveryStartedTurn": 79,
+            "plan": {
+              "planId": "corporate-workout:6b29e5cead95678caf447efd:79",
+              "startedTurn": 79,
+              "recoveryTurnsRequired": 12,
+              "cleanTurns": 0,
+              "haircutPercent": 44.76,
+              "legalForgivenessAnchor": 32990.81224620791,
+              "bankAccountingWriteOffAnchor": 1659,
+              "supplierClaimReductionAnchor": 31331.81224620791,
+              "bankRebookedAnchor": 0,
+              "totalRecoveredAnchor": 0,
+              "claims": [
+                {
+                  "kind": "supplier",
+                  "claimId": "[\"6b29e5cead95678caf447efd\",\"[\\\"6b29e5592be9e1422260d8c4\\\",\\\"households\\\",\\\"TER\\\",\\\"P05\\\",\\\"TRN\\\"]\",\"stage6-http-supplier\",\"operating\"]",
+                  "creditorId": "[\"6b29e5592be9e1422260d8c4\",\"households\",\"TER\",\"P05\",\"TRN\"]",
+                  "amountAnchor": 70000,
+                  "remainingAnchor": 38668.18775379209,
+                  "forgivenAnchor": 31331.81224620791,
+                  "alreadyWrittenOff": false,
+                  "accountingWriteOffAnchor": 0
+                },
+                {
+                  "kind": "bank",
+                  "claimId": "6b2ac28ad5ebd0955b64fa4d",
+                  "creditorId": "7568c1d26fff51750f7d38f0",
+                  "currency": "TRN",
+                  "amountAnchor": 3707.770591827987,
+                  "amountLocal": 30000,
+                  "remainingAnchor": 2048.770591827987,
+                  "remainingLocal": 16576.839432921162,
+                  "forgivenAnchor": 1659,
+                  "alreadyWrittenOff": false,
+                  "accountingWriteOffAnchor": 1659
+                }
+              ]
+            }
+          },
+          "recoveryTurnsRequired": 12,
+          "viewerIsCeo": true
+        }
+      }
+    },
+    {
+      "name": "a second restructuring in the same turn is refused with 400",
+      "detail": {
+        "status": 400,
+        "body": {
+          "error": "The company was already restructured this turn.",
+          "code": "BAD_REQUEST",
+          "ref": "794afde6e4cc4c61"
+        }
+      }
+    },
+    {
+      "name": "liquidation before eligibility is refused with 400",
+      "detail": {
+        "status": 400,
+        "body": {
+          "error": "The company is not eligible for liquidation.",
+          "code": "BAD_REQUEST",
+          "ref": "ea390a7d278e4b34"
+        }
+      }
+    },
+    {
+      "name": "GET sees the deeply insolvent company as liquidating with authority",
+      "detail": {
+        "status": 200,
+        "body": {
+          "corporationId": "6b29e5cead95678caf447efd",
+          "name": "Voss Valley Foods",
+          "ownerKind": "player",
+          "assessment": {
+            "stage": "liquidating",
+            "distressTurns": 1,
+            "cleanTurns": 0,
+            "cashAnchor": -123592.3530609329,
+            "netWorthAnchor": -81906.6959117145,
+            "totalDebtAnchor": 40716.95834562008,
+            "cashLocal": -1000000,
+            "currency": "TRN",
+            "payablesAnchor": 38668.18775379209,
+            "bankLoansAnchor": 2048.770591827987,
+            "bondDebtAnchor": 0,
+            "operatingArrearsAnchor": 0,
+            "taxArrearsAnchor": 0,
+            "canRestructure": false,
+            "canLiquidate": true
+          },
+          "workout": {
+            "stage": "performing",
+            "sinceTurn": 79,
+            "lastReviewedTurn": 79,
+            "distressTurns": 0,
+            "restructuringCount": 0,
+            "cleanTurns": 0,
+            "cumulativeLegalForgivenessAnchor": 0,
+            "cumulativeAccountingWriteOffAnchor": 0,
+            "cumulativeRecoveredAnchor": 0,
+            "history": []
+          },
+          "recoveryTurnsRequired": 12,
+          "viewerIsCeo": true
+        }
+      }
+    },
+    {
+      "name": "CEO POST liquidate completes enforcement liquidation through the HTTP route",
+      "detail": {
+        "status": 200,
+        "result": {
+          "ok": true,
+          "corporationId": "6b29e5cead95678caf447efd",
+          "stage": "liquidating",
+          "legalForgivenessAnchor": 40716.95834562008,
+          "recoveredAnchor": 0,
+          "paidAnchor": 0,
+          "exited": true
+        },
+        "corporationRemoved": true,
+        "exitReason": "forced_liquidation",
+        "exitTurn": 79,
+        "loanStatus": "repaid",
+        "exitRecorded": true
+      }
+    },
+    {
+      "name": "API liquidation records a corp.workout_liquidate audit entry",
+      "detail": {
+        "action": "corp.workout_liquidate",
+        "source": "api",
+        "outcome": "ok"
+      }
+    },
+    {
+      "name": "GET workout for a missing corporation returns 404",
+      "detail": {
+        "status": 404,
+        "body": {
+          "error": "Corporation not found",
+          "code": "NOT_FOUND",
+          "ref": "c559918b4f284256"
+        }
+      }
+    },
+    {
+      "name": "GET workout for an invalid id returns 400",
+      "detail": {
+        "status": 400,
+        "body": {
+          "error": "Invalid corporation ID",
+          "code": "BAD_REQUEST",
+          "ref": "9e3c5fad1de74ab5"
+        }
+      }
+    }
+  ],
+  "exchanges": [
+    {
+      "request": "GET /api/corporations/6b29e5cead95678caf447efd/workout [unauthenticated GET]",
+      "status": 401,
+      "error": "Authentication required"
+    },
+    {
+      "request": "POST /api/corporations/6b29e5cead95678caf447efd/workout [unauthenticated POST]",
+      "status": 401,
+      "error": "Authentication required"
+    },
+    {
+      "request": "POST /api/auth/login (amara_s55)",
+      "status": 200
+    },
+    {
+      "request": "POST /api/auth/login (citizen_s55d)",
+      "status": 200
+    },
+    {
+      "request": "POST /api/corporations/6b29e5cead95678caf447efd/workout (authenticated) [invalid action]",
+      "status": 400,
+      "error": "action: Invalid option: expected one of \"restructure\"|\"liquidate\""
+    },
+    {
+      "request": "GET /api/corporations/6b29e5cead95678caf447efd/workout (authenticated) [non-CEO GET]",
+      "status": 200,
+      "error": null
+    },
+    {
+      "request": "POST /api/corporations/6b29e5cead95678caf447efd/workout (authenticated) [non-CEO POST]",
+      "status": 403,
+      "error": "Only the CEO can request a corporate workout."
+    },
+    {
+      "request": "GET /api/corporations/6b29e5cead95678caf447efd/workout (authenticated) [CEO GET]",
+      "status": 200,
+      "error": null
+    },
+    {
+      "request": "POST /api/corporations/6b29e5cead95678caf447efd/workout (authenticated) [public liquidation without vote]",
+      "status": 403,
+      "error": "Public corporations need a passed shareholder dissolution vote before enforcement liquidation."
+    },
+    {
+      "request": "POST /api/corporations/6b29e5cead95678caf447efd/workout (authenticated) [CEO restructure]",
+      "status": 200,
+      "error": null
+    },
+    {
+      "request": "GET /api/corporations/6b29e5cead95678caf447efd/workout (authenticated) [CEO GET after restructure]",
+      "status": 200,
+      "error": null
+    },
+    {
+      "request": "POST /api/corporations/6b29e5cead95678caf447efd/workout (authenticated) [repeat restructure same turn]",
+      "status": 400,
+      "error": "The company was already restructured this turn."
+    },
+    {
+      "request": "POST /api/corporations/6b29e5cead95678caf447efd/workout (authenticated) [premature liquidation]",
+      "status": 400,
+      "error": "The company is not eligible for liquidation."
+    },
+    {
+      "request": "GET /api/corporations/6b29e5cead95678caf447efd/workout (authenticated) [CEO GET before liquidation]",
+      "status": 200,
+      "error": null
+    },
+    {
+      "request": "POST /api/corporations/6b29e5cead95678caf447efd/workout (authenticated) [CEO liquidate]",
+      "status": 200,
+      "error": null
+    },
+    {
+      "request": "GET /api/corporations/ffffffffffffffffffffffff/workout (authenticated) [missing corporation]",
+      "status": 404,
+      "error": "Corporation not found"
+    },
+    {
+      "request": "GET /api/corporations/not-an-id/workout (authenticated) [invalid corporation id]",
+      "status": 400,
+      "error": "Invalid corporation ID"
+    }
+  ],
+  "final": {
+    "corporationId": "6b29e5cead95678caf447efd",
+    "previousFixtureLoanIds": [],
+    "restructure": {
+      "stage": "restructuring",
+      "planId": "corporate-workout:6b29e5cead95678caf447efd:79",
+      "haircutPercent": 44.76,
+      "supplierClaimAfter": 38668.18775379209,
+      "bankLoanOutstandingAfter": 16576.839432921162,
+      "auditAction": "corp.workout_restructure"
+    },
+    "liquidation": {
+      "resultStage": "liquidating",
+      "corporationRemoved": true,
+      "exited": true,
+      "exitReason": "forced_liquidation",
+      "exitTurn": 79,
+      "supplierPayablesCleared": true,
+      "bankLoanStatus": "repaid",
+      "auditAction": "corp.workout_liquidate"
+    }
+  },
+  "finishedAt": "2026-12-22T18:33:48.694Z"
+}

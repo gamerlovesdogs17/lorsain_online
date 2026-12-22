@@ -1,0 +1,512 @@
+{
+  "database": "lorsain-2-dev-terena-processing-internal-alpha-s6r-20261222",
+  "scope": "Stage 6 isolated constitutional-restriction scenario: restricted expression and licensed press, then security-qualified deferential review, court strike, relief and fresh lifecycle state",
+  "sourceRevision": "3ef1cc736195d097470e27343defbd0c85598d06",
+  "startedAt": "2026-12-22T18:41:58.287Z",
+  "checks": [
+    {
+      "name": "clone starts at turn 79 inactive",
+      "detail": {
+        "turn": 79,
+        "isActive": false
+      }
+    },
+    {
+      "name": "isolated clone seeds 16 canonical organizations for the scenario",
+      "detail": {
+        "inserted": 16,
+        "preserved": 0,
+        "refreshed": 12
+      }
+    },
+    {
+      "name": "fixture-ratified restricted expression record resolves the operative order",
+      "detail": {
+        "civilLiberties": "restricted_political_expression",
+        "pressFreedom": "licensed_press",
+        "ratified": "2029-08-24"
+      }
+    },
+    {
+      "name": "restricted expression rules require permits, block critical advocacy and remove court review",
+      "detail": {
+        "mode": "restricted_political_expression",
+        "registrationRequired": true,
+        "permitRequiredForProtest": true,
+        "permitRequiredForCampaign": true,
+        "organizingCapacityBonus": -4,
+        "restrictionReviewable": false,
+        "suspensionAuthority": "government_order",
+        "allowCriticalAdvocacy": false,
+        "note": "Political expression outside registered organizations is restricted. Protests and campaigns need permits, and critical organizations can be suspended without court review."
+      }
+    },
+    {
+      "name": "licensed press rules impose one editorial per turn and critical-outlet reach limits",
+      "detail": {
+        "pressRule": {
+          "mode": "licensed_press",
+          "licenseRequiredForEditorials": true,
+          "publicBroadcasterReachMultiplier": 1,
+          "alignedOutletReachMultiplier": 1.2,
+          "criticalOutletReachMultiplier": 0.65,
+          "editorialCapPerTurn": 1,
+          "pluralismPenalty": 6,
+          "note": "Editorials need a communications licence. Outlets whose editorial line conflicts with the governing economic lean face licence limits and reduced reach."
+        },
+        "governingLean": -0.13452380952380952
+      }
+    },
+    {
+      "name": "restricted expression denies a critical organization's protest permit",
+      "detail": {
+        "result": {
+          "ok": true,
+          "status": 201,
+          "eventId": "6b2ac481d81ee8c1d04be85c",
+          "statusLabel": "blocked",
+          "permitStatus": "denied",
+          "outcomeSummary": "The permit was refused because the action criticizes the governing order under the restricted expression regime.",
+          "participants": 0
+        },
+        "persistedStatus": "blocked",
+        "permitStatus": "denied",
+        "permitNote": "The permit was refused because the action criticizes the governing order under the restricted expression regime.",
+        "actionsBefore": 140,
+        "actionsAfter": 138
+      }
+    },
+    {
+      "name": "turn 80 preserves critical organizations until a restriction trigger and applies licensed press status",
+      "detail": {
+        "canStatus": "active",
+        "pubStatus": "active",
+        "licenseStatuses": [
+          {
+            "name": "Valen Ledger",
+            "licenseStatus": "licensed"
+          },
+          {
+            "name": "Solenne Herald",
+            "licenseStatus": "licensed"
+          },
+          {
+            "name": "Northmarch Dispatch",
+            "licenseStatus": "restricted"
+          },
+          {
+            "name": "Public Broadcast",
+            "licenseStatus": "public_charter"
+          }
+        ]
+      }
+    },
+    {
+      "name": "turn 81 suspends critical organizations without a court case under restricted expression",
+      "detail": {
+        "canStatus": "suspended",
+        "canRestriction": {
+          "reason": "Suspended by government order for political expression outside the registered limits.",
+          "imposedTurn": 81,
+          "status": "active"
+        },
+        "pubStatus": "suspended",
+        "pubRestriction": {
+          "reason": "Suspended by government order for political expression outside the registered limits.",
+          "imposedTurn": 81,
+          "status": "active"
+        },
+        "casesAfter81": []
+      }
+    },
+    {
+      "name": "restricted-expression suspension records a government-order advocacy statement without a case reference",
+      "detail": {
+        "advocacy": {
+          "kind": "public_statement",
+          "actorName": "Government order",
+          "evidenceRefs": ["restriction:622d13af4ce12a8c4240c58c"],
+          "note": "Suspended by government order for political expression outside the registered limits."
+        }
+      }
+    },
+    {
+      "name": "lifecycle reads the fresh restricted organization and blocks the planned protest",
+      "detail": {
+        "status": "blocked",
+        "permitStatus": "denied",
+        "permitNote": "The permit was refused because the action criticizes the governing order under the restricted expression regime."
+      }
+    },
+    {
+      "name": "licensed press blocks the restricted outlet's editorials and caps each licensed outlet at one per turn",
+      "detail": {
+        "northmarchLicense": "restricted",
+        "editorialCounts": {
+          "northmarch": 0,
+          "valen": 1,
+          "solenne": 1,
+          "publicBroadcast": 1
+        },
+        "totalEditorials81": 3
+      }
+    },
+    {
+      "name": "fixture-ratified security-qualified and deferential records resolve the operative order",
+      "detail": {
+        "civilLiberties": "security_qualified_liberties",
+        "judicialReview": "deferential_review",
+        "pressFreedom": "licensed_press"
+      }
+    },
+    {
+      "name": "security-qualified liberties permit protest with review while deferential review reaches manifest breaches only",
+      "detail": {
+        "civilRule": {
+          "mode": "security_qualified_liberties",
+          "registrationRequired": true,
+          "permitRequiredForProtest": true,
+          "permitRequiredForCampaign": false,
+          "organizingCapacityBonus": 0,
+          "restrictionReviewable": true,
+          "suspensionAuthority": "government_order",
+          "allowCriticalAdvocacy": true,
+          "note": "Public protests need a permit and organizations must be registered. Government restrictions are reviewable under the operative judicial review mode."
+        },
+        "reviewRule": {
+          "mode": "deferential_review",
+          "canStrikeLegislation": true,
+          "bindingOnPublicBodies": true,
+          "assemblyCanDisregard": false,
+          "manifestBreachOnly": true,
+          "proportionalityReview": false,
+          "revivalRequiresConstitutionalAmendment": true,
+          "standardOfReview": "manifest_breach",
+          "executiveActsReviewable": true
+        }
+      }
+    },
+    {
+      "name": "turn 82 leaves the reset critical organization active before the next restriction trigger",
+      "detail": {
+        "status": "active",
+        "restriction": null
+      }
+    },
+    {
+      "name": "turn 83 restricts the critical organization with a linked manifest review case",
+      "detail": {
+        "status": "suspended",
+        "restriction": {
+          "reason": "Restricted by government order on public order grounds pending constitutional review.",
+          "imposedTurn": 83,
+          "status": "active",
+          "caseId": "7d70661cfeaeac92ea01f30c"
+        },
+        "case": {
+          "id": "7d70661cfeaeac92ea01f30c",
+          "kind": "constitutional_review",
+          "ground": "manifest",
+          "challengedType": "executive_act",
+          "challengedId": "622d13af4ce12a8c4240c58c",
+          "openedTurn": 83
+        }
+      }
+    },
+    {
+      "name": "NPC Justices vote on the linked case and the deferential Court strikes the manifest breach",
+      "detail": {
+        "seatedJustices": 8,
+        "caseId": "7d70661cfeaeac92ea01f30c",
+        "decision": "strike",
+        "outcome": {
+          "mode": "deferential_review",
+          "seatedJustices": 8,
+          "participatingJustices": 8,
+          "strikeVotes": 8,
+          "upholdVotes": 0,
+          "decision": "strike",
+          "binding": true,
+          "invalidatesChallengedAct": true,
+          "assemblyCanDisregard": false,
+          "requiresConstitutionalAmendmentToRevive": true,
+          "reason": "The challenged act is invalidated by the Court's binding judgment."
+        },
+        "voteCount": 8
+      }
+    },
+    {
+      "name": "turn 84 lifts the invalidated restriction through the Court's relief path",
+      "detail": {
+        "canStatus": "active",
+        "canRestriction": {
+          "reason": "Restricted by government order on public order grounds pending constitutional review.",
+          "imposedTurn": 83,
+          "status": "lifted",
+          "caseId": "7d70661cfeaeac92ea01f30c",
+          "liftedByCaseId": "7d70661cfeaeac92ea01f30c",
+          "liftedTurn": 84
+        },
+        "pubStatus": "active",
+        "pubRestriction": {
+          "reason": "Restricted by government order on public order grounds pending constitutional review.",
+          "imposedTurn": 83,
+          "status": "lifted",
+          "caseId": "239c4b9d1e599bcd29072c8d",
+          "liftedByCaseId": "239c4b9d1e599bcd29072c8d",
+          "liftedTurn": 84
+        }
+      }
+    },
+    {
+      "name": "civic-event lifecycle uses fresh post-lift organization state and grants the permit",
+      "detail": {
+        "status": "active",
+        "permitStatus": "granted",
+        "permitNote": "A permit was granted under the security-qualified assembly rules.",
+        "actualParticipants": 600
+      }
+    },
+    {
+      "name": "security-qualified rules grant a CLF protest permit once the organization is active",
+      "detail": {
+        "result": {
+          "ok": true,
+          "status": 201,
+          "eventId": "6b2ac4a0d81ee8c1d04bfa38",
+          "statusLabel": "active",
+          "permitStatus": "granted",
+          "participants": 2022
+        },
+        "persistedStatus": "active",
+        "permitStatus": "granted",
+        "permitNote": "A permit was granted under the security-qualified assembly rules.",
+        "actionsBefore": 138,
+        "actionsAfter": 136
+      }
+    },
+    {
+      "name": "turn 85 matches the same restriction trigger but judicial relief prevents reimposition",
+      "detail": {
+        "canTrigger85": true,
+        "pubTrigger85": false,
+        "canStatus": "active",
+        "canRestriction": {
+          "reason": "Restricted by government order on public order grounds pending constitutional review.",
+          "imposedTurn": 83,
+          "status": "lifted",
+          "caseId": "7d70661cfeaeac92ea01f30c",
+          "liftedByCaseId": "7d70661cfeaeac92ea01f30c",
+          "liftedTurn": 84
+        },
+        "pubStatus": "active",
+        "pubRestriction": {
+          "reason": "Restricted by government order on public order grounds pending constitutional review.",
+          "imposedTurn": 83,
+          "status": "lifted",
+          "caseId": "239c4b9d1e599bcd29072c8d",
+          "liftedByCaseId": "239c4b9d1e599bcd29072c8d",
+          "liftedTurn": 84
+        },
+        "canCasesAfter85": [
+          {
+            "id": "7d70661cfeaeac92ea01f30c",
+            "ground": "manifest",
+            "openedTurn": 83,
+            "decision": "strike"
+          }
+        ]
+      }
+    }
+  ],
+  "turns": [
+    {
+      "turn": 80,
+      "expected": 80,
+      "durationMs": 12593,
+      "success": true,
+      "message": "Turn 80 processed successfully. 3 characters received action points.",
+      "warnings": [],
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      }
+    },
+    {
+      "turn": 81,
+      "expected": 81,
+      "durationMs": 5007,
+      "success": true,
+      "message": "Turn 81 processed successfully. 3 characters received action points.",
+      "warnings": [],
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      }
+    },
+    {
+      "turn": 82,
+      "expected": 82,
+      "durationMs": 4702,
+      "success": true,
+      "message": "Turn 82 processed successfully. 3 characters received action points.",
+      "warnings": [],
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      }
+    },
+    {
+      "turn": 83,
+      "expected": 83,
+      "durationMs": 4509,
+      "success": true,
+      "message": "Turn 83 processed successfully. 3 characters received action points.",
+      "warnings": [],
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      }
+    },
+    {
+      "turn": 84,
+      "expected": 84,
+      "durationMs": 4639,
+      "success": true,
+      "message": "Turn 84 processed successfully. 3 characters received action points.",
+      "warnings": [],
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      }
+    },
+    {
+      "turn": 85,
+      "expected": 85,
+      "durationMs": 4643,
+      "success": true,
+      "message": "Turn 85 processed successfully. 3 characters received action points.",
+      "warnings": [],
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      }
+    }
+  ],
+  "final": {
+    "turn": 85,
+    "phase1": {
+      "mode": "restricted_political_expression",
+      "pressMode": "licensed_press",
+      "deniedPermitEventId": "6b2ac481d81ee8c1d04be85c",
+      "suspendedOrganizations": [
+        {
+          "name": "Climate Action Network",
+          "status": "suspended",
+          "restriction": {
+            "reason": "Suspended by government order for political expression outside the registered limits.",
+            "imposedTurn": 81,
+            "status": "active"
+          }
+        },
+        {
+          "name": "Public Service Employees Union",
+          "status": "suspended",
+          "restriction": {
+            "reason": "Suspended by government order for political expression outside the registered limits.",
+            "imposedTurn": 81,
+            "status": "active"
+          }
+        }
+      ],
+      "editorialCounts81": {
+        "northmarch": 0,
+        "valen": 1,
+        "solenne": 1,
+        "publicBroadcast": 1
+      }
+    },
+    "phase2": {
+      "mode": "security_qualified_liberties",
+      "judicialReview": "deferential_review",
+      "pressMode": "licensed_press",
+      "caseId": "7d70661cfeaeac92ea01f30c",
+      "decision": "strike",
+      "outcome": {
+        "mode": "deferential_review",
+        "seatedJustices": 8,
+        "participatingJustices": 8,
+        "strikeVotes": 8,
+        "upholdVotes": 0,
+        "decision": "strike",
+        "binding": true,
+        "invalidatesChallengedAct": true,
+        "assemblyCanDisregard": false,
+        "requiresConstitutionalAmendmentToRevive": true,
+        "reason": "The challenged act is invalidated by the Court's binding judgment."
+      },
+      "liftedRestriction": {
+        "reason": "Restricted by government order on public order grounds pending constitutional review.",
+        "imposedTurn": 83,
+        "status": "lifted",
+        "caseId": "7d70661cfeaeac92ea01f30c",
+        "liftedByCaseId": "7d70661cfeaeac92ea01f30c",
+        "liftedTurn": 84
+      },
+      "liftedEvent": {
+        "status": "active",
+        "permitStatus": "granted",
+        "permitNote": "A permit was granted under the security-qualified assembly rules."
+      },
+      "clfPermit": {
+        "eventId": "6b2ac4a0d81ee8c1d04bfa38",
+        "status": "active",
+        "permitStatus": "granted",
+        "permitNote": "A permit was granted under the security-qualified assembly rules."
+      }
+    }
+  },
+  "finishedAt": "2026-12-22T18:42:45.464Z"
+}

@@ -47,7 +47,7 @@ export interface CivilSocietyMediaProfile {
   /** Editorial capacity regenerates each turn. It is separate from money. */
   editorialCapacity: number;
   lastPublishedTurn?: number;
-  /** Story keys already covered recently, used to avoid repeating the same record. */
+  /** Story keys recently covered, to avoid repeating the same record. */
   recentStoryKeys?: string[];
 }
 

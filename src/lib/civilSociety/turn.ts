@@ -35,6 +35,7 @@ import {
   nextCapacity,
   organizationCapacityTarget,
   organizationConstituentWeight,
+  restrictionReliefActive,
   round1,
   round2,
 } from "./rules";
@@ -351,6 +352,7 @@ async function imposeRestrictionsIfAuthorized(
   for (const org of orgs) {
     if (org.status !== "active" || org.category === "media") continue;
     if (org.restriction?.status === "active") continue;
+    if (restrictionReliefActive(org.restriction, turn)) continue;
     if (org.leanPartyIds.length === 0) continue;
     const alignment =
       alignmentByOrg.get(org._id.toHexString()) ??
@@ -845,7 +847,6 @@ export async function processCivilSocietyTurn(
   const orgCollection = civilSocietyOrganizationsCollection<CivilSocietyOrganization>(db);
   const membershipCollection = civilSocietyMembershipsCollection<CivilSocietyMembership>(db);
   const orgs = await orgCollection.find({ countryId: "TER" }).toArray();
-  const orgById = new Map(orgs.map((org) => [org._id.toHexString(), org]));
 
   const memberships = await membershipCollection
     .find({ countryId: "TER", status: "active" })
@@ -915,7 +916,19 @@ export async function processCivilSocietyTurn(
     alignmentMap
   );
 
-  const lifecycle = await processCivicEventLifecycle(db, newTurn, now, constitution, orgById);
+  // Restriction changes above can alter suspension or relief state; lifecycle
+  // decisions must read the organizations as they now stand.
+  const orgsAfterRestrictions = await orgCollection.find({ countryId: "TER" }).toArray();
+  const lifecycleOrgById = new Map(
+    orgsAfterRestrictions.map((org) => [org._id.toHexString(), org])
+  );
+  const lifecycle = await processCivicEventLifecycle(
+    db,
+    newTurn,
+    now,
+    constitution,
+    lifecycleOrgById
+  );
 
   // Native NPP union behavior runs with its Terena adapter when the global NPC
   // autonomy switch is off. If autonomy v3 already ran, the native phase won.

@@ -13,6 +13,7 @@ import type {
 import { CIVIL_SOCIETY_GROUPS, CANONICAL_ISSUE_IDS } from "./canonical";
 
 export const CIVIL_SOCIETY_MAX_CAPACITY = 100;
+export const CIVIL_SOCIETY_RESTRICTION_RELIEF_TURNS = 12;
 export const CIVIL_SOCIETY_EVENT_CAPACITY_COST: Record<CivilSocietyCivicEvent["kind"], number> = {
   petition: 12,
   campaign: 22,
@@ -34,6 +35,16 @@ export const CIVIL_SOCIETY_EVENT_MAX_DURATION: Record<CivilSocietyCivicEvent["ki
   demonstration: 5,
   protest: 6,
 };
+
+/** A court-invalidated restriction cannot be reimposed through the same ground while relief holds. */
+export function restrictionReliefActive(
+  restriction: CivilSocietyOrganization["restriction"] | null,
+  turn: number
+): boolean {
+  if (!restriction || restriction.status !== "lifted") return false;
+  if (typeof restriction.liftedTurn !== "number") return false;
+  return turn - restriction.liftedTurn < CIVIL_SOCIETY_RESTRICTION_RELIEF_TURNS;
+}
 
 export function clamp(value: number, min: number, max: number): number {
   if (!Number.isFinite(value)) return min;

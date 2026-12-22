@@ -1,8 +1,8 @@
 {
   "database": "lorsain-2-dev-terena-processing-internal-alpha-stage6-20261222",
   "scope": "Stage 6 civil society native-turn and command acceptance on an isolated Internal Alpha clone",
-  "sourceRevision": "223d005b104b5d37d54914b4b3e18cc0e8760c18",
-  "startedAt": "2026-12-22T17:18:40.332Z",
+  "sourceRevision": "3ef1cc736195d097470e27343defbd0c85598d06",
+  "startedAt": "2026-12-22T18:44:51.924Z",
   "checks": [
     {
       "name": "clone starts at turn 79 inactive",
@@ -219,7 +219,7 @@
       "detail": {
         "ok": true,
         "status": 200,
-        "campaignId": "6b2ab0fdf9ddd3823a0b8895",
+        "campaignId": "6b2ac52fb277e50a6de60241",
         "campaignStatus": "negotiating",
         "currentOffer": {
           "revision": 2,
@@ -228,7 +228,7 @@
           "agreementDurationTurns": 48,
           "noStrikeTurns": 24,
           "proposedAtTurn": 79,
-          "proposedAt": "2026-12-22T17:18:53.177Z"
+          "proposedAt": "2026-12-22T18:45:03.029Z"
         }
       }
     },
@@ -237,7 +237,7 @@
       "detail": {
         "ok": true,
         "status": 200,
-        "campaignId": "6b2ab0fdf9ddd3823a0b8895",
+        "campaignId": "6b2ac52fb277e50a6de60241",
         "campaignStatus": "negotiating",
         "currentOffer": {
           "revision": 3,
@@ -246,7 +246,7 @@
           "agreementDurationTurns": 48,
           "noStrikeTurns": 24,
           "proposedAtTurn": 79,
-          "proposedAt": "2026-12-22T17:18:53.208Z"
+          "proposedAt": "2026-12-22T18:45:03.039Z"
         }
       }
     },
@@ -301,7 +301,7 @@
       "detail": {
         "ok": true,
         "status": 201,
-        "advocacyId": "6b2ab0fdf9ddd3823a0b889c",
+        "advocacyId": "6b2ac52fb277e50a6de60248",
         "conditions": "Support the negotiated retail wage floor and protect public service funding in the next budget."
       }
     },
@@ -427,7 +427,7 @@
         },
         "uncertainty": 14.8,
         "prevDelta": {
-          "governmentApproval": 0.7
+          "governmentApproval": 0.5
         }
       }
     },
@@ -479,7 +479,7 @@
     {
       "name": "media editor publishes a second-turn editorial within the per-turn cap",
       "detail": {
-        "postId": "6b2ab10cf9ddd3823a0b8c78"
+        "postId": "6b2ac537b277e50a6de60624"
       }
     },
     {
@@ -646,7 +646,7 @@
     {
       "turn": 80,
       "expected": 80,
-      "durationMs": 14779,
+      "durationMs": 8481,
       "success": true,
       "message": "Turn 80 processed successfully. 3 characters received action points.",
       "warnings": [],
@@ -665,7 +665,7 @@
     {
       "turn": 81,
       "expected": 81,
-      "durationMs": 4839,
+      "durationMs": 4671,
       "success": true,
       "message": "Turn 81 processed successfully. 3 characters received action points.",
       "warnings": [],
@@ -684,7 +684,7 @@
     {
       "turn": 82,
       "expected": 82,
-      "durationMs": 4378,
+      "durationMs": 4470,
       "success": true,
       "message": "Turn 82 processed successfully. 3 characters received action points.",
       "warnings": [],
@@ -712,7 +712,7 @@
     "tomasActions": 39,
     "approvalRating": 28
   },
-  "clfEventId": "6b2ab111f9ddd3823a0b8f9b",
+  "clfEventId": "6b2ac53cb277e50a6de60947",
   "final": {
     "turn": 82,
     "organizationCount": 18,
@@ -741,5 +741,5 @@
       "character": 1
     }
   },
-  "finishedAt": "2026-12-22T17:19:18.108Z"
+  "finishedAt": "2026-12-22T18:45:21.195Z"
 }

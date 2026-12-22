@@ -1,8 +1,8 @@
 {
   "database": "lorsain-2-dev-terena-processing-internal-alpha-s6f-20261222",
   "scope": "Stage 6 follow-up acceptance: native corporate workout host, industrial action economic effects, union and employer accounting on an isolated clone",
-  "sourceRevision": "223d005b104b5d37d54914b4b3e18cc0e8760c18",
-  "startedAt": "2026-12-22T17:02:28.214Z",
+  "sourceRevision": "3ef1cc736195d097470e27343defbd0c85598d06",
+  "startedAt": "2026-12-22T18:45:24.456Z",
   "checks": [
     {
       "name": "clone starts at turn 79 inactive",
@@ -215,7 +215,7 @@
     {
       "turn": 80,
       "expected": 80,
-      "durationMs": 13169,
+      "durationMs": 10218,
       "success": true,
       "message": "Turn 80 processed successfully. 3 characters received action points.",
       "warnings": [],
@@ -234,7 +234,7 @@
     {
       "turn": 81,
       "expected": 81,
-      "durationMs": 8309,
+      "durationMs": 4607,
       "success": true,
       "message": "Turn 81 processed successfully. 3 characters received action points.",
       "warnings": [],
@@ -253,7 +253,7 @@
     {
       "turn": 82,
       "expected": 82,
-      "durationMs": 7058,
+      "durationMs": 4720,
       "success": true,
       "message": "Turn 82 processed successfully. 3 characters received action points.",
       "warnings": [],
@@ -325,5 +325,5 @@
       }
     }
   },
-  "finishedAt": "2026-12-22T17:03:07.070Z"
+  "finishedAt": "2026-12-22T18:45:56.257Z"
 }

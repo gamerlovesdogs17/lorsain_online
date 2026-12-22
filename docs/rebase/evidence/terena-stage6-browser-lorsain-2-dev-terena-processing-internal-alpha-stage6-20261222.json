@@ -1,7 +1,7 @@
 {
   "database": "lorsain-2-dev-terena-processing-internal-alpha-stage6-20261222",
   "baseUrl": "http://127.0.0.1:3021",
-  "startedAt": "2026-12-22T17:19:22.873Z",
+  "startedAt": "2026-12-22T18:46:25.247Z",
   "turnBefore": 82,
   "checks": [
     {
@@ -13,25 +13,25 @@
     {
       "name": "directory shows canonical Terena organizations with leadership, treasury and capacity",
       "detail": {
-        "excerpt": "Skip to main content LORSAIN REPUBLIC OF TERENA My character Home Politics Economy Atlas The Chronicle 132 actions 8 Amara Voss Overview Assembly Government Parties Civil society Factions Elections Constitution Court Provinces POLITICS · CIVIL SOCIETY AND PUBLIC LIFE Civil society Unions, employer associations, professional bodies, advocacy organizations, media desks and the public they answer to. Organizations act o"
+        "excerpt": "Skip to main content LORSAIN REPUBLIC OF TERENA Home Politics Economy Atlas The Chronicle Overview Assembly Government Parties Civil society Factions Elections Constitution Court Provinces POLITICS · CIVIL SOCIETY AND PUBLIC LIFE Civil society Unions, employer associations, professional bodies, advocacy organizations, media desks and the public they answer to. Organizations act on their own priorities, resources and "
       }
     },
     {
       "name": "directory player copy does not expose internal identifiers",
       "detail": {
-        "excerpt": "Skip to main content LORSAIN REPUBLIC OF TERENA My character Home Politics Economy Atlas The Chronicle 132 actions 8 Amara Voss Overview Assembly Government Parties Civil society Factions Elections Co"
+        "excerpt": "Skip to main content LORSAIN REPUBLIC OF TERENA Home Politics Economy Atlas The Chronicle Overview Assembly Government Parties Civil society Factions Elections Constitution Court Provinces POLITICS · "
       }
     },
     {
       "name": "public opinion tab renders national, group and regional sentiment",
       "detail": {
-        "excerpt": "Skip to main content LORSAIN REPUBLIC OF TERENA My character Home Politics Economy Atlas The Chronicle 132 actions 8 Amara Voss Overview Assembly Government Parties Civil society Factions Elections Constitution Court Provinces POLITICS · CIVIL SOCIETY AND PUBLIC LIFE Civil society Unions, employer associations, professional bodies, advocacy organizations, media desks and the public they answer to. Organizations act o"
+        "excerpt": "Skip to main content LORSAIN REPUBLIC OF TERENA Home Politics Economy Atlas The Chronicle Overview Assembly Government Parties Civil society Factions Elections Constitution Court Provinces POLITICS · CIVIL SOCIETY AND PUBLIC LIFE Civil society Unions, employer associations, professional bodies, advocacy organizations, media desks and the public they answer to. Organizations act on their own priorities, resources and "
       }
     },
     {
       "name": "civic events tab lists persisted events with schedules, participation and completed outcomes",
       "detail": {
-        "excerpt": "Skip to main content LORSAIN REPUBLIC OF TERENA My character Home Politics Economy Atlas The Chronicle 132 actions 8 Amara Voss Overview Assembly Government Parties Civil society Factions Elections Constitution Court Provinces POLITICS · CIVIL SOCIETY AND PUBLIC LIFE Civil society Unions, employer associations, professional bodies, advocacy organizations, media desks and the public they answer to. Organizations act o"
+        "excerpt": "Skip to main content LORSAIN REPUBLIC OF TERENA Home Politics Economy Atlas The Chronicle Overview Assembly Government Parties Civil society Factions Elections Constitution Court Provinces POLITICS · CIVIL SOCIETY AND PUBLIC LIFE Civil society Unions, employer associations, professional bodies, advocacy organizations, media desks and the public they answer to. Organizations act on their own priorities, resources and "
       }
     },
     {
@@ -157,5 +157,5 @@
   },
   "regionHydrationWarnings": [],
   "ok": true,
-  "finishedAt": "2026-12-22T17:19:54.660Z"
+  "finishedAt": "2026-12-22T18:46:56.977Z"
 }

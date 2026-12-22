@@ -4,6 +4,8 @@ import { execFileSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
 import { MongoClient, ObjectId } from "mongodb";
 import { localMongoTarget, assertLocalReplicaPrimary } from "./check-local-runtime.mjs";
+import type { Character } from "../../src/lib/db/types/character";
+import type { Union } from "../../src/lib/db/types/union";
 
 /**
  * Stage 6 limited Stage 5 follow-up acceptance on an explicitly isolated clone:
@@ -74,6 +76,8 @@ async function main() {
 
     const { getDb } = await import("../../src/lib/mongodb");
     const db = await getDb();
+    const characters = db.collection<Character>("characters");
+    const unions = db.collection<Union>("unions");
     const { gameStateCollection } = await import("../../src/lib/db/repositories/gameState");
     const { startTurnSystem, stopTurnSystem, processTurn } =
       await import("../../src/lib/turnSystem");
@@ -105,7 +109,7 @@ async function main() {
       }
     );
 
-    const tomas0 = await db.collection("characters").findOne({ name: "Tomas Reed" });
+    const tomas0 = await characters.findOne({ name: "Tomas Reed" });
     const voss = await db.collection("corporations").findOne({ name: "Voss Valley Foods" });
     const vossSector = await db.collection("corporateSectors").findOne({
       _id: new ObjectId("6b29fa11862c11ec4057d9df"),
@@ -200,29 +204,29 @@ async function main() {
     // ---------------------------------------------------------------------
     // 2. Ordinary player union leadership and bargaining dispute at Voss.
     // ---------------------------------------------------------------------
-    let tomas = await db.collection("characters").findOne({ _id: tomas0!._id });
-    let union = await db.collection("unions").findOne({ _id: retailUnion0!._id });
+    let tomas = await characters.findOne({ _id: tomas0!._id });
+    let union = await unions.findOne({ _id: retailUnion0!._id });
     for (let index = 0; index < 10; index += 1) {
       const organized = await organizeUnion(db, tomas!, union!);
       if (!organized.ok) throw new Error(`organizeUnion failed: ${organized.error}`);
-      tomas = await db.collection("characters").findOne({ _id: tomas0!._id });
-      union = await db.collection("unions").findOne({ _id: retailUnion0!._id });
+      tomas = await characters.findOne({ _id: tomas0!._id });
+      union = await unions.findOne({ _id: retailUnion0!._id });
     }
     const vote = await voteUnionLeader(db, tomas!, union!, tomas0!._id);
     if (!vote.ok) throw new Error(`voteUnionLeader failed: ${vote.error}`);
-    union = await db.collection("unions").findOne({ _id: retailUnion0!._id });
+    union = await unions.findOne({ _id: retailUnion0!._id });
     const accepted = await acceptUnionLeadership(db, tomas!, union!);
     if (!accepted.ok) throw new Error(`acceptUnionLeadership failed: ${accepted.error}`);
-    tomas = await db.collection("characters").findOne({ _id: tomas0!._id });
+    tomas = await characters.findOne({ _id: tomas0!._id });
     const unionId = retailUnion0!._id.toString();
     const funded = await fundUnionTreasury(db, tomas!, unionId, 100_000);
     if (!funded.ok) throw new Error(`fundUnionTreasury failed: ${funded.error}`);
     for (let index = 0; index < 6; index += 1) {
-      tomas = await db.collection("characters").findOne({ _id: tomas0!._id });
+      tomas = await characters.findOne({ _id: tomas0!._id });
       const driven = await organizeSector(db, tomas!, unionId, vossSector!._id.toString());
       if (!driven.ok) throw new Error(`organizeSector failed: ${driven.error}`);
     }
-    tomas = await db.collection("characters").findOne({ _id: tomas0!._id });
+    tomas = await characters.findOne({ _id: tomas0!._id });
     const duesSet = await setUnionDues(db, tomas!, unionId, 120);
     if (!duesSet.ok) throw new Error(`setUnionDues failed: ${duesSet.error}`);
     // Persisted shop-floor expectation from a prior high-pay period. This is
@@ -236,7 +240,7 @@ async function main() {
     const sectorBeforeCampaign = await db
       .collection("corporateSectors")
       .findOne({ _id: vossSector!._id });
-    union = await db.collection("unions").findOne({ _id: retailUnion0!._id });
+    union = await unions.findOne({ _id: retailUnion0!._id });
     check(
       "ordinary player leads the retail union with organized locals and a funded strike fund",
       union!.ownerType === "character" &&
@@ -429,7 +433,7 @@ async function main() {
 
     const vossSector80 = await db.collection("corporateSectors").findOne({ _id: vossSector!._id });
     const vossCorp80 = await db.collection("corporations").findOne({ _id: voss!._id });
-    const union80 = await db.collection("unions").findOne({ _id: retailUnion0!._id });
+    const union80 = await unions.findOne({ _id: retailUnion0!._id });
     check(
       "turn 80 completes with healthy employer cash movement and union dues income",
       Number(vossCorp80!.liquidCapital) > 0 &&
@@ -444,7 +448,7 @@ async function main() {
     );
 
     // Escalate to an overtime ban after turn 80 (allowed once per turn).
-    tomas = await db.collection("characters").findOne({ _id: tomas0!._id });
+    tomas = await characters.findOne({ _id: tomas0!._id });
     const banEscalation = await actOnBargainingCampaignAsUnion(
       db,
       tomas!,
@@ -467,13 +471,13 @@ async function main() {
         result: banEscalation.ok ? { cashSpent: banEscalation.cashSpent } : banEscalation,
       }
     );
-    const unionBeforeBanTurn = await db.collection("unions").findOne({ _id: retailUnion0!._id });
+    const unionBeforeBanTurn = await unions.findOne({ _id: retailUnion0!._id });
     await runOneTurn(81);
 
     const campaign81 = await db.collection("bargainingCampaigns").findOne({
       _id: new ObjectId(campaignId),
     });
-    const union81 = await db.collection("unions").findOne({ _id: retailUnion0!._id });
+    const union81 = await unions.findOne({ _id: retailUnion0!._id });
     const vossSector81 = await db.collection("corporateSectors").findOne({ _id: vossSector!._id });
     const banUpkeep = 40; // one covered local at OVERTIME_BAN_UPKEEP_PER_LOCAL
     const banTurnDues =
@@ -496,7 +500,7 @@ async function main() {
 
     // Escalate to selective strike after turn 81; the native command charges
     // the strike fund and places the covered local into strike state.
-    tomas = await db.collection("characters").findOne({ _id: tomas0!._id });
+    tomas = await characters.findOne({ _id: tomas0!._id });
     const strikeEscalation = await actOnBargainingCampaignAsUnion(
       db,
       tomas!,
@@ -508,7 +512,7 @@ async function main() {
     const campaignAfterStrikeOrder = await db.collection("bargainingCampaigns").findOne({
       _id: new ObjectId(campaignId),
     });
-    const unionAfterStrikeOrder = await db.collection("unions").findOne({ _id: retailUnion0!._id });
+    const unionAfterStrikeOrder = await unions.findOne({ _id: retailUnion0!._id });
     const sectorAfterStrikeOrder = await db
       .collection("corporateSectors")
       .findOne({ _id: vossSector!._id });
@@ -535,7 +539,7 @@ async function main() {
 
     const vossSector82 = await db.collection("corporateSectors").findOne({ _id: vossSector!._id });
     const vossCorp82 = await db.collection("corporations").findOne({ _id: voss!._id });
-    const union82 = await db.collection("unions").findOne({ _id: retailUnion0!._id });
+    const union82 = await unions.findOne({ _id: retailUnion0!._id });
     const campaign82 = await db.collection("bargainingCampaigns").findOne({
       _id: new ObjectId(campaignId),
     });

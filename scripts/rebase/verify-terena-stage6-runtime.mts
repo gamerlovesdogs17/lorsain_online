@@ -4,6 +4,8 @@ import { execFileSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
 import { MongoClient, ObjectId } from "mongodb";
 import { localMongoTarget, assertLocalReplicaPrimary } from "./check-local-runtime.mjs";
+import type { Character } from "../../src/lib/db/types/character";
+import type { Union } from "../../src/lib/db/types/union";
 
 /**
  * Stage 6 civil society runtime acceptance on an explicitly isolated Internal
@@ -59,6 +61,8 @@ async function main() {
     await adminClient.close();
     const { getDb } = await import("../../src/lib/mongodb");
     const db = await getDb();
+    const characters = db.collection<Character>("characters");
+    const unions = db.collection<Union>("unions");
 
     const { gameStateCollection } = await import("../../src/lib/db/repositories/gameState");
     const { startTurnSystem, stopTurnSystem, processTurn } =
@@ -156,7 +160,7 @@ async function main() {
     const tcl = orgByCanonical.get("ORG_TCL");
     check(
       "canonical union confederation links native unions without duplicating them",
-      Boolean(tcl) &&
+      tcl !== undefined &&
         tcl.linkedUnionSectorTypes.length === 14 &&
         tcl.linkedNativeUnionIds.length === 14 &&
         tcl.baseConstituents > 0,
@@ -166,7 +170,7 @@ async function main() {
         baseConstituents: tcl?.baseConstituents,
       }
     );
-    const nativeUnionCount = await db.collection("unions").countDocuments({ countryId: "TER" });
+    const nativeUnionCount = await unions.countDocuments({ countryId: "TER" });
     check("native union records remain 15", nativeUnionCount === 15, { nativeUnionCount });
     const clf = orgByCanonical.get("ORG_CLF");
     const smb = orgByCanonical.get("ORG_SMB");
@@ -175,8 +179,8 @@ async function main() {
     // ---------------------------------------------------------------------
     // 2. Ordinary player union participation, leadership and bargaining.
     // ---------------------------------------------------------------------
-    const tomas0 = await db.collection("characters").findOne({ name: "Tomas Reed" });
-    const amara0 = await db.collection("characters").findOne({ name: "Amara Voss" });
+    const tomas0 = await characters.findOne({ name: "Tomas Reed" });
+    const amara0 = await characters.findOne({ name: "Amara Voss" });
     assert.ok(tomas0 && amara0, "Expected Terena characters must exist");
     const voss = await db.collection("corporations").findOne({ name: "Voss Valley Foods" });
     assert.ok(voss, "Voss Valley Foods must exist");
@@ -192,8 +196,8 @@ async function main() {
     const vossSectorId = vossSector!._id.toString();
     const unionId = retailUnion0!._id.toString();
 
-    let tomas = await db.collection("characters").findOne({ _id: tomas0!._id });
-    let union = await db.collection("unions").findOne({ _id: retailUnion0!._id });
+    let tomas = await characters.findOne({ _id: tomas0!._id });
+    let union = await unions.findOne({ _id: retailUnion0!._id });
     const tomasActionsBefore = tomas!.actions;
     for (let index = 0; index < 10; index += 1) {
       const organized = await organizeUnion(db, tomas!, union!);
@@ -202,8 +206,8 @@ async function main() {
         organized.ok,
         organized.ok ? organized : organized
       );
-      tomas = await db.collection("characters").findOne({ _id: tomas0!._id });
-      union = await db.collection("unions").findOne({ _id: retailUnion0!._id });
+      tomas = await characters.findOne({ _id: tomas0!._id });
+      union = await unions.findOne({ _id: retailUnion0!._id });
     }
     const organizer = await db.collection("unionOrganizers").findOne({
       unionId: retailUnion0!._id,
@@ -211,7 +215,7 @@ async function main() {
     });
     check(
       "ordinary player's ten organize drives build union strength and banked organizer weight",
-      union!.strength >= 100 &&
+      (union!.strength ?? 0) >= 100 &&
         organizer?.strength === 100 &&
         tomas!.actions === tomasActionsBefore - 50,
       {
@@ -227,10 +231,10 @@ async function main() {
       vote.ok && vote.pendingLeaderCharacterId === tomas0!._id.toString(),
       vote
     );
-    union = await db.collection("unions").findOne({ _id: retailUnion0!._id });
+    union = await unions.findOne({ _id: retailUnion0!._id });
     const accepted = await acceptUnionLeadership(db, tomas!, union!);
-    union = await db.collection("unions").findOne({ _id: retailUnion0!._id });
-    tomas = await db.collection("characters").findOne({ _id: tomas0!._id });
+    union = await unions.findOne({ _id: retailUnion0!._id });
+    tomas = await characters.findOne({ _id: tomas0!._id });
     check(
       "ordinary player accepts the union presidency through the native route",
       accepted.ok &&
@@ -240,11 +244,11 @@ async function main() {
       { accepted: accepted.ok, ownerType: union!.ownerType, ownerId: union!.ownerId?.toString?.() }
     );
 
-    const fundsBefore = tomas!.funds;
+    const fundsBefore = tomas!.funds ?? 0;
     const campaignBefore = tomas!.currencyBalances?.campaign;
     const funded = await fundUnionTreasury(db, tomas!, unionId, 100_000);
-    tomas = await db.collection("characters").findOne({ _id: tomas0!._id });
-    union = await db.collection("unions").findOne({ _id: retailUnion0!._id });
+    tomas = await characters.findOne({ _id: tomas0!._id });
+    union = await unions.findOne({ _id: retailUnion0!._id });
     const campaignDebit =
       (campaignBefore ?? 0) -
       (tomas!.currencyBalances?.campaign ?? 0) +
@@ -256,12 +260,12 @@ async function main() {
     );
 
     for (let index = 0; index < 6; index += 1) {
-      tomas = await db.collection("characters").findOne({ _id: tomas0!._id });
+      tomas = await characters.findOne({ _id: tomas0!._id });
       const driven = await organizeSector(db, tomas!, unionId, vossSectorId);
       if (!driven.ok) throw new Error(`organizeSector failed: ${driven.error}`);
     }
-    tomas = await db.collection("characters").findOne({ _id: tomas0!._id });
-    union = await db.collection("unions").findOne({ _id: retailUnion0!._id });
+    tomas = await characters.findOne({ _id: tomas0!._id });
+    union = await unions.findOne({ _id: retailUnion0!._id });
     let vossSectorNow = await db.collection("corporateSectors").findOne({ _id: vossSector!._id });
     check(
       "six targeted drives exceed the bargaining coverage threshold at Voss Valley Foods",
@@ -271,10 +275,10 @@ async function main() {
       { unionization: vossSectorNow!.unionization, treasury: union!.treasury }
     );
     const duesSet = await setUnionDues(db, tomas!, unionId, 120);
-    union = await db.collection("unions").findOne({ _id: retailUnion0!._id });
+    union = await unions.findOne({ _id: retailUnion0!._id });
     check(
       "union president sets dues within the native wage ceiling",
-      duesSet.ok && union!.duesPerWorkerAnnual > 0,
+      duesSet.ok && (union!.duesPerWorkerAnnual ?? 0) > 0,
       { duesPerWorkerAnnual: union!.duesPerWorkerAnnual, result: duesSet.ok ? duesSet : duesSet }
     );
 
@@ -362,7 +366,7 @@ async function main() {
     // ---------------------------------------------------------------------
     // 3. Civil society membership, contribution, leadership and media.
     // ---------------------------------------------------------------------
-    tomas = await db.collection("characters").findOne({ _id: tomas0!._id });
+    tomas = await characters.findOne({ _id: tomas0!._id });
     const tomasCashBeforeJoin = tomas!.cashOnHand ?? 0;
     const clfTreasuryBeforeJoin = (await db
       .collection("civilSocietyOrganizations")
@@ -375,7 +379,7 @@ async function main() {
       memberId: tomas0!._id,
       status: "active",
     });
-    tomas = await db.collection("characters").findOne({ _id: tomas0!._id });
+    tomas = await characters.findOne({ _id: tomas0!._id });
     check(
       "ordinary player joins the Civil Liberties Forum and pays dues into its treasury",
       joined.ok &&
@@ -400,7 +404,7 @@ async function main() {
       memberId: tomas0!._id,
       status: "active",
     });
-    tomas = await db.collection("characters").findOne({ _id: tomas0!._id });
+    tomas = await characters.findOne({ _id: tomas0!._id });
     check(
       "membership contribution moves personal TRN into organizational treasury and raises participation",
       contrib1.ok &&
@@ -427,7 +431,7 @@ async function main() {
     if (!foundOrg.ok) throw new Error(`Founding player organization failed: ${foundOrg.error}`);
     const newOrgSlug = String(foundOrg.slug);
     const newOrg = await db.collection("civilSocietyOrganizations").findOne({ slug: newOrgSlug });
-    tomas = await db.collection("characters").findOne({ _id: tomas0!._id });
+    tomas = await characters.findOne({ _id: tomas0!._id });
     check(
       "ordinary player founds a community organization and becomes its founding chair",
       newOrg?.leadership?.kind === "character" &&
@@ -490,7 +494,7 @@ async function main() {
     if (!mediaFound.ok) throw new Error(`Media outlet founding failed: ${mediaFound.error}`);
     const mediaSlug = String(mediaFound.slug);
     const mediaOrg = await db.collection("civilSocietyOrganizations").findOne({ slug: mediaSlug });
-    let amara = await db.collection("characters").findOne({ _id: amara0!._id });
+    let amara = await characters.findOne({ _id: amara0!._id });
     check(
       "ordinary player founds a licensed private media outlet",
       mediaOrg?.category === "media" &&
@@ -542,7 +546,7 @@ async function main() {
     const createdEvent = await db
       .collection("civilSocietyCivicEvents")
       .findOne({ _id: new ObjectId(eventId) });
-    amara = await db.collection("characters").findOne({ _id: amara0!._id });
+    amara = await characters.findOne({ _id: amara0!._id });
     const rsvp = await rsvpCivicEvent(db, amara!, eventId);
     const eventAfterRsvp = await db
       .collection("civilSocietyCivicEvents")
@@ -608,10 +612,13 @@ async function main() {
       vossSectorWagePerWorker: vossSectorNow!.wagePerWorker,
       vossSectorLaborCost: vossSectorNow!.laborCost,
       vossLiquidCapital: vossAfterContribution!.liquidCapital,
-      unionTreasury: (await db.collection("unions").findOne({ _id: retailUnion0!._id }))!.treasury,
+      unionTreasury: (await unions.findOne({ _id: retailUnion0!._id }))!.treasury,
       tomasActions: tomas!.actions,
-      approvalRating: (await db.collection("governmentApprovals").findOne({ _id: "TER" }))
-        ?.approvalRating,
+      approvalRating: (
+        await db
+          .collection<{ _id: string } & Record<string, any>>("governmentApprovals")
+          .findOne({ _id: "TER" })
+      )?.approvalRating,
     };
     report.preTurn = preTurn;
 
@@ -698,7 +705,7 @@ async function main() {
       }
     );
 
-    const union80 = await db.collection("unions").findOne({ _id: retailUnion0!._id });
+    const union80 = await unions.findOne({ _id: retailUnion0!._id });
     check(
       "union treasury grows from member dues collected on the turn",
       union80!.treasury > preTurn.unionTreasury - 1,
@@ -737,7 +744,7 @@ async function main() {
       }
     );
 
-    const nppLedUnions = await db.collection("unions").countDocuments({
+    const nppLedUnions = await unions.countDocuments({
       countryId: "TER",
       ownerType: "npp",
       ownerId: { $ne: null },
@@ -820,7 +827,7 @@ async function main() {
     });
 
     const snapshot80 = await db
-      .collection("civilSocietyOpinionSnapshots")
+      .collection<{ _id: string } & Record<string, any>>("civilSocietyOpinionSnapshots")
       .findOne({ _id: "TER:80" });
     check(
       "persisted opinion snapshot separates national, regional, group and institutional sentiment",
@@ -841,7 +848,9 @@ async function main() {
       }
     );
     const civilMods80 = await loadCivilSocietyApprovalModifiers(db, 80);
-    const approval80 = await db.collection("governmentApprovals").findOne({ _id: "TER" });
+    const approval80 = await db
+      .collection<{ _id: string } & Record<string, any>>("governmentApprovals")
+      .findOne({ _id: "TER" });
     const nationalCivilModifier80 = (approval80?.activeNationalModifiers ?? []).find(
       (modifier: any) => modifier.id === "civil_society_climate"
     );
@@ -860,8 +869,8 @@ async function main() {
     // ---------------------------------------------------------------------
     // 6. Second-cycle player actions and turn 81.
     // ---------------------------------------------------------------------
-    tomas = await db.collection("characters").findOne({ _id: tomas0!._id });
-    amara = await db.collection("characters").findOne({ _id: amara0!._id });
+    tomas = await characters.findOne({ _id: tomas0!._id });
+    amara = await characters.findOne({ _id: amara0!._id });
     const contrib2 = await contributeToOrganization(db, tomas!, clf.slug, 2500);
     check(
       "returning member contributes again on turn 80",
@@ -878,7 +887,7 @@ async function main() {
     if (clfNpcEvent) {
       clfRsvp = await rsvpCivicEvent(db, tomas!, clfNpcEvent._id.toString());
     }
-    tomas = await db.collection("characters").findOne({ _id: tomas0!._id });
+    tomas = await characters.findOne({ _id: tomas0!._id });
     const membership80 = await db.collection("civilSocietyMemberships").findOne({
       orgId: clf._id,
       memberKind: "character",
@@ -902,7 +911,7 @@ async function main() {
       }
     );
     // Give Amara active membership in the Forum so an earned endorsement is possible.
-    amara = await db.collection("characters").findOne({ _id: amara0!._id });
+    amara = await characters.findOne({ _id: amara0!._id });
     const amaraJoin = await joinCivilSocietyOrganization(db, amara!, clf.slug);
     check(
       "second player joins the Civil Liberties Forum",
@@ -910,7 +919,7 @@ async function main() {
       amaraJoin.ok ? { slug: clf.slug } : amaraJoin
     );
 
-    amara = await db.collection("characters").findOne({ _id: amara0!._id });
+    amara = await characters.findOne({ _id: amara0!._id });
     const editorial2 = await publishOrganizationEditorial(db, amara!, mediaSlug, {
       title: "Public services are part of the bargain",
       body: "Higher wages mean little when clinics and local services are starved of funds. The Assembly should treat the wage floor and service funding as two halves of the same settlement with working people.",
@@ -940,7 +949,7 @@ async function main() {
       turn: post81State!.currentTurn,
     });
     const snapshot81 = await db
-      .collection("civilSocietyOpinionSnapshots")
+      .collection<{ _id: string } & Record<string, any>>("civilSocietyOpinionSnapshots")
       .findOne({ _id: "TER:81" });
     const editorialInfluence81 =
       (snapshot81?.mediaCoverage?.editorials ?? 0) > 0 &&
@@ -958,7 +967,9 @@ async function main() {
         uncertainty: snapshot81?.uncertainty,
       }
     );
-    const approval81 = await db.collection("governmentApprovals").findOne({ _id: "TER" });
+    const approval81 = await db
+      .collection<{ _id: string } & Record<string, any>>("governmentApprovals")
+      .findOne({ _id: "TER" });
     const civilMod81 = (approval81?.activeNationalModifiers ?? []).find(
       (modifier: any) => modifier.id === "civil_society_climate"
     );
@@ -969,7 +980,7 @@ async function main() {
     );
 
     // Leadership of the canonical Forum by turn 81 if it was not yet available on turn 80.
-    tomas = await db.collection("characters").findOne({ _id: tomas0!._id });
+    tomas = await characters.findOne({ _id: tomas0!._id });
     const clfNow = await db.collection("civilSocietyOrganizations").findOne({ _id: clf._id });
     if (
       clfNow!.leadership?.kind !== "character" ||
@@ -977,7 +988,7 @@ async function main() {
     ) {
       const contrib3 = await contributeToOrganization(db, tomas!, clf.slug, 2500);
       if (!contrib3.ok) throw new Error(`Third contribution failed: ${contrib3.error}`);
-      tomas = await db.collection("characters").findOne({ _id: tomas0!._id });
+      tomas = await characters.findOne({ _id: tomas0!._id });
       const leadership = await assumeOrganizationLeadership(db, tomas!, clf.slug);
       if (!leadership.ok) throw new Error(`Assumed leadership failed: ${leadership.error}`);
       assumed = leadership;
@@ -1010,7 +1021,7 @@ async function main() {
       endorsement.ok && Boolean(membershipClf),
       endorsement.ok ? { targetName: endorsement.targetName } : endorsement
     );
-    tomas = await db.collection("characters").findOne({ _id: tomas0!._id });
+    tomas = await characters.findOne({ _id: tomas0!._id });
     const clfMeeting = await recordMeeting(db, tomas!, clf.slug, {
       targetKind: "character",
       targetId: amara0!._id.toString(),
@@ -1046,7 +1057,7 @@ async function main() {
       }
     );
 
-    tomas = await db.collection("characters").findOne({ _id: tomas0!._id });
+    tomas = await characters.findOne({ _id: tomas0!._id });
     const clfMe = await db.collection("civilSocietyOrganizations").findOne({ _id: clf._id });
     const clfCapacity = clfMe!.capacity ?? 0;
     let clfEventId: string | null = null;
@@ -1091,7 +1102,7 @@ async function main() {
       }
     );
     const snapshot82 = await db
-      .collection("civilSocietyOpinionSnapshots")
+      .collection<{ _id: string } & Record<string, any>>("civilSocietyOpinionSnapshots")
       .findOne({ _id: "TER:82" });
     check(
       "turn 82 opinion snapshot persists civil society activity with bounded change and uncertainty",
@@ -1107,7 +1118,9 @@ async function main() {
         media: snapshot82?.mediaCoverage,
       }
     );
-    const approval82 = await db.collection("governmentApprovals").findOne({ _id: "TER" });
+    const approval82 = await db
+      .collection<{ _id: string } & Record<string, any>>("governmentApprovals")
+      .findOne({ _id: "TER" });
     const civilMod82 = (approval82?.activeNationalModifiers ?? []).find(
       (modifier: any) => modifier.id === "civil_society_climate"
     );
@@ -1173,7 +1186,7 @@ async function main() {
         .filter((org) => org.founderCharacterId != null)
         .map((org) => ({ name: org.name, category: org.category, treasury: org.treasury })),
       unionsLedByPlayersOrNpp: {
-        npp: await db.collection("unions").countDocuments({ countryId: "TER", ownerType: "npp" }),
+        npp: await unions.countDocuments({ countryId: "TER", ownerType: "npp" }),
         character: await db
           .collection("unions")
           .countDocuments({ countryId: "TER", ownerType: "character" }),
