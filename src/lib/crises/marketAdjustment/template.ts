@@ -37,7 +37,7 @@ export const MARKET_ADJUSTMENT_TEMPLATE: CrisisTemplate = {
   },
   effects: [],
   wireMessageOnStart:
-    "Plants across the country are losing money because buyers cannot afford what they produce. Closures and retirements are expected until capacity matches demand.",
+    "Plants across the country are losing money because buyers cannot afford what they produce. Capacity will need to shrink until supply matches demand.",
   wireMessageOnEnd: "Most plants are covering their costs again and the adjustment is over.",
   interactionDefinition: {
     autoResolveOnExpiry: true,
@@ -64,7 +64,7 @@ export const MARKET_ADJUSTMENT_TEMPLATE: CrisisTemplate = {
           {
             optionId: "let_it_run",
             label: "Let the adjustment run",
-            description: "Hold spending. Closures and layoffs follow the market.",
+            description: "Hold spending. Output and employment follow the market.",
             effects: [],
             nextNodeId: "resolved",
           },

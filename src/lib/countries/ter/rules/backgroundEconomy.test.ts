@@ -605,4 +605,182 @@ describe("Terena background recurring cycle", () => {
       TERENA_BACKGROUND_RULES.minimumCapitalRatio
     );
   });
+
+  it("reconciles regional flows and conditions with every national total", () => {
+    const state = openingBook();
+    const tax = 1_101_600_000_000 / 48;
+    const primary = 1_114_560_000_000 / 48;
+    const result = runCycle(state, 1, { nativeTaxLocal: tax, nativePrimarySpentLocal: primary });
+    const hhRegions = result.book.households.byRegion;
+    expect(hhRegions.reduce((sum, row) => sum + row.depositsLocal, 0)).toBeCloseTo(
+      result.book.households.depositsLocal,
+      4
+    );
+    expect(hhRegions.reduce((sum, row) => sum + row.loansLocal, 0)).toBeCloseTo(
+      result.book.households.loansLocal,
+      4
+    );
+    expect(hhRegions.reduce((sum, row) => sum + (row.lastConsumptionLocal ?? 0), 0)).toBeCloseTo(
+      result.summary.consumptionLocal,
+      4
+    );
+    expect(hhRegions.reduce((sum, row) => sum + (row.lastPayrollLocal ?? 0), 0)).toBeCloseTo(
+      result.summary.payrollPaidLocal,
+      4
+    );
+    expect(hhRegions.reduce((sum, row) => sum + row.employed, 0)).toBe(
+      result.book.households.employed
+    );
+    expect(hhRegions.every((row) => typeof row.conditionsIndex === "number")).toBe(true);
+    expect(hhRegions.every((row) => row.depositsLocal >= 0 && row.loansLocal >= 0)).toBe(true);
+    for (const sector of result.sectors) {
+      expect(sector.regions.reduce((sum, row) => sum + row.depositsLocal, 0)).toBeCloseTo(
+        sector.depositsLocal,
+        4
+      );
+      expect(sector.regions.reduce((sum, row) => sum + row.loansLocal, 0)).toBeCloseTo(
+        sector.loansLocal,
+        4
+      );
+      expect(
+        sector.regions.reduce((sum, row) => sum + (row.payrollPaidLastTurnLocal ?? 0), 0)
+      ).toBeCloseTo(sector.payrollLastTurnLocal, 4);
+      expect(
+        sector.regions.reduce((sum, row) => sum + (row.consumptionSalesLastTurnLocal ?? 0), 0)
+      ).toBeCloseTo(sector.consumptionSalesLastTurnLocal, 4);
+      expect(
+        sector.regions.reduce((sum, row) => sum + (row.procurementSalesLastTurnLocal ?? 0), 0)
+      ).toBeCloseTo(sector.procurementSalesLastTurnLocal, 4);
+      expect(
+        sector.regions.reduce((sum, row) => sum + (row.investmentSalesLastTurnLocal ?? 0), 0)
+      ).toBeCloseTo(sector.investmentSalesLastTurnLocal, 4);
+      expect(
+        sector.regions.reduce((sum, row) => sum + (row.investmentFundedLastTurnLocal ?? 0), 0)
+      ).toBeCloseTo(sector.investmentLastTurnLocal, 4);
+      expect(
+        sector.regions.reduce((sum, row) => sum + (row.originationsLastTurnLocal ?? 0), 0)
+      ).toBeCloseTo(sector.originationsLastTurnLocal, 4);
+      expect(sector.pricingPosture ?? 0).toBeGreaterThanOrEqual(
+        -TERENA_BACKGROUND_RULES.managerMaxPricePosture
+      );
+      expect(sector.pricingPosture ?? 0).toBeLessThanOrEqual(
+        TERENA_BACKGROUND_RULES.managerMaxPricePosture
+      );
+    }
+    balanceCheck(result.book);
+  });
+
+  it("lets regional liquidity and conditions change local credit access", () => {
+    const opening = openingBook();
+    const book = structuredClone(opening.book);
+    book.households.byRegion = book.households.byRegion.map((row, index) =>
+      index === 0
+        ? {
+            ...row,
+            depositsLocal: book.households.depositsLocal,
+            loansLocal: row.loansLocal,
+          }
+        : { ...row, depositsLocal: 0 }
+    );
+    balanceCheck(book);
+    const result = runCycle({ book, sectors: opening.sectors }, 1);
+    const regions = result.book.households.byRegion;
+    const rich = regions[0];
+    const drained = regions[regions.length - 1];
+    expect(rich.conditionsIndex!).toBeGreaterThan(drained.conditionsIndex!);
+    expect(drained.conditionsIndex!).toBeLessThan(100);
+    const perWorker = (row: (typeof regions)[number]) =>
+      (row.originationsLastTurnLocal ?? 0) / Math.max(1, row.employed);
+    expect(perWorker(rich)).toBeGreaterThan(perWorker(drained));
+    expect(regions.reduce((sum, row) => sum + (row.originationsLastTurnLocal ?? 0), 0)).toBeCloseTo(
+      result.summary.householdOriginationLocal,
+      4
+    );
+    balanceCheck(result.book);
+  });
+
+  it("has sector managers cut staff and raise prices under liquidity stress", () => {
+    const opening = openingBook();
+    const book = structuredClone(opening.book);
+    const sectors = structuredClone(opening.sectors);
+    const target = sectors.find((row) => row.sectorType === "retail")!;
+    const removed = target.depositsLocal;
+    for (const row of target.regions) row.depositsLocal = 0;
+    target.depositsLocal = 0;
+    book.bank.businessDepositsLocal -= removed;
+    book.bank.reservesLocal -= removed;
+    book.lastObservedExternalBroadMoneyLocal =
+      book.bank.currencyInCirculationLocal +
+      book.bank.householdDepositsLocal +
+      book.bank.businessDepositsLocal;
+    balanceCheck(book);
+    const beforeEmployees = target.employees;
+    const result = runCycle({ book, sectors }, 1);
+    const after = result.sectors.find((row) => row.sectorType === "retail")!;
+    expect(after.wageArrearsLocal).toBeGreaterThan(0);
+    expect(after.employees).toBeLessThan(beforeEmployees);
+    expect(after.pricingPosture ?? 0).toBeGreaterThan(0);
+    expect(after.capacityUtilizationLastTurn ?? 0).toBeGreaterThanOrEqual(0);
+    expect(after.regions.reduce((sum, row) => sum + row.employees, 0)).toBe(after.employees);
+    expect(after.annualLabourIncomeLocal).toBeCloseTo(
+      after.regions.reduce((sum, row) => sum + row.annualLabourIncomeLocal, 0),
+      3
+    );
+    balanceCheck(result.book);
+  });
+
+  it("runs 48 turns with reconciled regional books and active manager decisions", () => {
+    let state = openingBook();
+    const tax = 1_101_600_000_000 / 48;
+    const primary = 1_114_560_000_000 / 48;
+    const openingEmployees = new Map(state.sectors.map((row) => [row.sectorType, row.employees]));
+    let turnsWithStaffChange = 0;
+    let maxAbsPosture = 0;
+    for (let turn = 1; turn <= 48; turn += 1) {
+      const result = runCycle(state, turn, {
+        nativeTaxLocal: tax,
+        nativePrimarySpentLocal: primary,
+      });
+      state = { ...state, book: result.book, sectors: result.sectors };
+      balanceCheck(state.book);
+      const hhRegions = state.book.households.byRegion;
+      expect(hhRegions.reduce((sum, row) => sum + row.depositsLocal, 0)).toBeCloseTo(
+        state.book.households.depositsLocal,
+        3
+      );
+      expect(hhRegions.reduce((sum, row) => sum + row.loansLocal, 0)).toBeCloseTo(
+        state.book.households.loansLocal,
+        3
+      );
+      expect(hhRegions.reduce((sum, row) => sum + row.employed, 0)).toBe(
+        state.book.households.employed
+      );
+      expect(hhRegions.every((row) => Number.isFinite(row.conditionsIndex ?? 100))).toBe(true);
+      for (const sector of state.sectors) {
+        expect(sector.regions.reduce((sum, row) => sum + row.employees, 0)).toBe(sector.employees);
+        expect(sector.regions.reduce((sum, row) => sum + row.depositsLocal, 0)).toBeCloseTo(
+          sector.depositsLocal,
+          3
+        );
+        expect(sector.regions.reduce((sum, row) => sum + row.loansLocal, 0)).toBeCloseTo(
+          sector.loansLocal,
+          3
+        );
+        const posture = sector.pricingPosture ?? 0;
+        expect(Number.isFinite(posture)).toBe(true);
+        expect(Math.abs(posture)).toBeLessThanOrEqual(
+          TERENA_BACKGROUND_RULES.managerMaxPricePosture + 1e-9
+        );
+        maxAbsPosture = Math.max(maxAbsPosture, Math.abs(posture));
+      }
+      if (state.sectors.some((row) => row.employees !== openingEmployees.get(row.sectorType))) {
+        turnsWithStaffChange += 1;
+      }
+    }
+    expect(turnsWithStaffChange).toBeGreaterThan(0);
+    expect(maxAbsPosture).toBeLessThanOrEqual(TERENA_BACKGROUND_RULES.managerMaxPricePosture);
+    expect(state.book.households.byRegion.some((row) => (row.conditionsIndex ?? 100) !== 100)).toBe(
+      true
+    );
+  });
 });

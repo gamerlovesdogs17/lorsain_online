@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 import { useGameEvents } from "@/hooks/useGameEvents";
 import type { TerenaLivingEconomyView } from "@/lib/economy/queries/livingEconomy";
-import { formatPercent, formatCount } from "@/lib/ui/numbers";
+import { isTerenaCountry } from "@/lib/countries/ter/countryId";
+import { formatPercent, formatCount, formatScore } from "@/lib/ui/numbers";
 import { formatCurrencyCompactChip } from "@/lib/utils/formattersCore";
 
 const money = (value: number) => formatCurrencyCompactChip(value, "Ŧ");
@@ -89,7 +90,7 @@ export function LivingEconomyPanel({ countryId }: { countryId: string }) {
   useGameEvents(() => setRefreshKey((key) => key + 1), ["turn_complete", "market_tick"]);
 
   useEffect(() => {
-    if (countryId.toUpperCase() !== "TER") return;
+    if (!isTerenaCountry(countryId.toUpperCase())) return;
     let cancelled = false;
     fetch(`/api/country/${countryId.toLowerCase()}/economy/background`, {
       signal: AbortSignal.timeout(20_000),
@@ -114,7 +115,7 @@ export function LivingEconomyPanel({ countryId }: { countryId: string }) {
     };
   }, [countryId, refreshKey]);
 
-  if (countryId.toUpperCase() !== "TER") return null;
+  if (!isTerenaCountry(countryId.toUpperCase())) return null;
   if (status === "loading") {
     return (
       <div className="rounded-xl border border-card-border bg-card px-5 py-6 text-body-sm text-muted">
@@ -357,11 +358,14 @@ export function LivingEconomyPanel({ countryId }: { countryId: string }) {
         </SectionCard>
       </div>
 
-      <SectionCard title="Regional economy" note="21 regions, live after each turn">
+      <SectionCard title="Regional economy" note="21 regions, provisional aggregate model">
         <Table
           headers={[
             "Region",
+            "Conditions",
             "Employed",
+            "Last payroll",
+            "Last consumption",
             "Annual wages",
             "Business output /yr",
             "Business deposits",
@@ -371,7 +375,21 @@ export function LivingEconomyPanel({ countryId }: { countryId: string }) {
           ]}
           rows={view.regions.map((region) => [
             region.name,
+            <span
+              key="conditions"
+              className={
+                region.conditionsIndex < 95
+                  ? "text-warning"
+                  : region.conditionsIndex > 105
+                    ? "text-success"
+                    : ""
+              }
+            >
+              {formatScore(region.conditionsIndex, 1)}
+            </span>,
             count(region.employed),
+            money(region.lastPayrollLocal),
+            money(region.lastConsumptionLocal),
             money(region.annualWageBillLocal),
             money(region.sectorValueAddedLocal),
             money(region.businessDepositsLocal),
@@ -380,6 +398,12 @@ export function LivingEconomyPanel({ countryId }: { countryId: string }) {
             money(region.householdLoansLocal),
           ])}
         />
+        <p className="mt-3 text-body-sm text-muted">
+          Regional rows are a provisional aggregate model. The conditions index uses 100 as the
+          opening baseline; values below 100 mean weaker regional employment or household deposits.
+          Payroll, consumption, sales and credit are allocated to the region where the activity is
+          recorded.
+        </p>
       </SectionCard>
 
       <SectionCard title="Recent cycles" note="last recorded turns">

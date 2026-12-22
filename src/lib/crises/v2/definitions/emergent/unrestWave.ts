@@ -30,7 +30,7 @@ export const unrestWaveDefinition: CrisisDefinition = {
     {
       id: "address-the-nation",
       role: "headOfState",
-      label: "Open talks with protest leaders",
+      label: "Open talks with community leaders",
       mitigation: 2.5,
       cost: { politicalCapital: 5 },
       cooldownTurns: 5,
@@ -64,7 +64,7 @@ export const unrestWaveDefinition: CrisisDefinition = {
     {
       id: "party-outreach",
       role: "partyLeader",
-      label: "Meet the groups behind the protests",
+      label: "Meet community groups reporting hardship",
       mitigation: 1.5,
       cost: { politicalCapital: 3 },
       cooldownTurns: 5,

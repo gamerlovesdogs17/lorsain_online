@@ -21,7 +21,20 @@ export interface LivingEconomyRegion {
   businessDepositsLocal: number;
   businessLoansLocal: number;
   sectorValueAddedLocal: number;
+  conditionsIndex: number;
+  lastConsumptionLocal: number;
+  lastPayrollLocal: number;
 }
+
+type HouseholdRegionExtras = {
+  conditionsIndex?: number;
+  lastConsumptionLocal?: number;
+  lastPayrollLocal?: number;
+};
+
+type SectorRegionExtras = {
+  payrollPaidLastTurnLocal?: number;
+};
 
 export interface TerenaLivingEconomyView {
   available: true;
@@ -80,6 +93,9 @@ export async function buildTerenaLivingEconomy(db: Db): Promise<TerenaLivingEcon
       businessDepositsLocal: 0,
       businessLoansLocal: 0,
       sectorValueAddedLocal: 0,
+      conditionsIndex: 100,
+      lastConsumptionLocal: 0,
+      lastPayrollLocal: 0,
     };
     regionMap.set(regionId, created);
     return created;
@@ -92,12 +108,18 @@ export async function buildTerenaLivingEconomy(db: Db): Promise<TerenaLivingEcon
       row.businessDepositsLocal += region.depositsLocal;
       row.businessLoansLocal += region.loansLocal;
       row.sectorValueAddedLocal += region.annualValueAddedLocal;
+      row.lastPayrollLocal += (region as SectorRegionExtras).payrollPaidLastTurnLocal ?? 0;
     }
   }
   for (const region of book.households.byRegion) {
     const row = ensureRegion(String(region.regionId));
+    const extras = region as HouseholdRegionExtras;
     row.householdDepositsLocal += region.depositsLocal;
     row.householdLoansLocal += region.loansLocal;
+    if (typeof extras.conditionsIndex === "number" && Number.isFinite(extras.conditionsIndex)) {
+      row.conditionsIndex = extras.conditionsIndex;
+    }
+    row.lastConsumptionLocal += extras.lastConsumptionLocal ?? 0;
   }
   const sortedSectors = [...sectors].sort(
     (a, b) => b.annualValueAddedLocal - a.annualValueAddedLocal

@@ -106,9 +106,9 @@ export async function announceCountryRecessions(
     const name = COUNTRY_CONFIGS[r.countryId]?.name ?? r.countryId;
     try {
       await createSystemNewsPost(
-        `Asset prices in ${name} have fallen sharply after years of speculative growth. Banks are calling in loans and companies are closing plants they can no longer keep busy. Economists expect ${name}'s productive capacity to shrink by about ${Math.round(r.capacityCutPct)}% over the next ${Math.floor(r.turns)} turns before the economy steadies.`,
+        `Asset prices in ${name} have fallen sharply after years of speculative growth. Credit is tightening and demand is weakening. Economists expect ${name}'s productive capacity to shrink by about ${Math.round(r.capacityCutPct)}% over the next ${Math.floor(r.turns)} turns before the economy steadies.`,
         "general",
-        { title: `Bubble Bursts in ${name} as Recession Takes Hold` }
+        { title: `Recession Takes Hold in ${name}` }
       );
       posted++;
     } catch {

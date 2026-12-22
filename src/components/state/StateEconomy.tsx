@@ -92,12 +92,38 @@ interface EconomySector {
   plantDemandMix?: { commodity: string; rate: number }[];
 }
 
+interface RegionBackgroundEconomy {
+  classification: string;
+  turn: number;
+  regionId: string;
+  employed: number;
+  annualWageBillLocal: number;
+  conditionsIndex: number;
+  householdDepositsLocal: number;
+  householdLoansLocal: number;
+  businessDepositsLocal: number;
+  businessLoansLocal: number;
+  sectorValueAddedLocal: number;
+  lastConsumptionLocal: number;
+  lastPayrollLocal: number;
+  sectors: Array<{
+    sectorType: string;
+    label: string;
+    employees: number;
+    annualValueAddedLocal: number;
+    depositsLocal: number;
+    loansLocal: number;
+    consumptionSalesLastTurnLocal: number;
+  }>;
+}
+
 interface EconomyData {
   /**
    * True when capacity is the growth lever, so unmet demand in units is what a
    * player builds against.
    */
   plantsMode?: boolean;
+  backgroundEconomy?: RegionBackgroundEconomy | null;
   stateId: string;
   stateName: string;
   stateGdp: number;

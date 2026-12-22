@@ -273,6 +273,54 @@ describe("StateEconomy", () => {
   });
 });
 
+describe("StateEconomy regional background economy", () => {
+  it("renders the provisional regional background section when supplied", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({
+          ...payload,
+          stateId: "P09",
+          stateName: "Aurel",
+          backgroundEconomy: {
+            classification: "provisional calibration assumption",
+            turn: 12,
+            regionId: "P09",
+            employed: 1_200_000,
+            annualWageBillLocal: 61_000_000_000,
+            conditionsIndex: 94.5,
+            householdDepositsLocal: 150_000_000_000,
+            householdLoansLocal: 60_000_000_000,
+            businessDepositsLocal: 8_000_000_000,
+            businessLoansLocal: 16_000_000_000,
+            sectorValueAddedLocal: 488_000_000_000,
+            lastConsumptionLocal: 2_000_000_000,
+            lastPayrollLocal: 1_200_000_000,
+            sectors: [
+              {
+                sectorType: "manufacturing",
+                label: "Manufacturing",
+                employees: 600_000,
+                annualValueAddedLocal: 90_000_000_000,
+                depositsLocal: 4_000_000_000,
+                loansLocal: 8_000_000_000,
+                consumptionSalesLastTurnLocal: 700_000_000,
+              },
+            ],
+          },
+        }),
+      })
+    );
+    render(<StateEconomy stateId="P09" countryId="TER" />);
+    await waitFor(() => expect(screen.getByText("Regional background economy")).toBeTruthy());
+    expect(screen.getByText("Conditions index")).toBeTruthy();
+    expect(screen.getByText("94.5")).toBeTruthy();
+    expect(screen.getByText("Manufacturing")).toBeTruthy();
+    expect(screen.getByText(/provisional background-economy aggregates/i)).toBeTruthy();
+  });
+});
+
 describe("StateEconomy market control under plants (ticket #1162)", () => {
   /** Control reads from owner shares, so an empty sector never reads as fully owned. */
   const plantsPayload = {

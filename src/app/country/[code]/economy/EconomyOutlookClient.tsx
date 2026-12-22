@@ -15,6 +15,7 @@ import { deriveEconomicOutlook } from "@/lib/economy/outlook";
 import type { CountryEconomyOutlook } from "@/lib/economy/queries/countryEconomyOutlook";
 import { formatCurrencyCompactChip } from "@/lib/utils/formattersCore";
 import { EconomyMasthead } from "@/components/economy/EconomyMasthead";
+import { isTerenaCountry } from "@/lib/countries/ter/countryId";
 import { PulseStrip } from "@/components/economy/PulseStrip";
 const NationalSectorBoard = dynamic(
   () => import("@/components/economy/NationalSectorBoard").then((m) => m.NationalSectorBoard),
@@ -216,7 +217,7 @@ export function EconomyOutlookClient({
               </div>
             </div>
 
-            {countryId === "TER" && <LivingEconomyPanel countryId={countryId} />}
+            {isTerenaCountry(countryId) && <LivingEconomyPanel countryId={countryId} />}
 
             <NationalHistoryPanel countryId={countryId} />
           </>

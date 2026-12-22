@@ -237,7 +237,7 @@ export const RECESSION_TEMPLATE: CrisisTemplate = {
     fx("tick", "approval", "government", "overall", -0.03, "Government approval erosion"),
   ],
   wireMessageOnStart:
-    "Official figures confirm the economy is contracting. Retailers and manufacturers report falling orders and layoffs have begun.",
+    "Official figures confirm the economy is contracting. Orders and consumer spending are falling, and unemployment is rising.",
   wireMessageOnEnd: "The recession ends. GDP returns to growth.",
   interactionDefinition: {
     decisionTree: [
@@ -290,7 +290,7 @@ export const RECESSION_TEMPLATE: CrisisTemplate = {
         title: "Response complete",
         description: "The recession response is complete.",
         outcomeMessage:
-          "The fiscal response has been deployed and economic conditions are stabilizing. Consumer spending is cautiously returning, and layoffs are beginning to slow as businesses regain confidence.",
+          "The fiscal response has been deployed and economic conditions are stabilizing. Consumer spending is cautiously returning, and unemployment is beginning to ease as businesses regain confidence.",
         outcomeEffects: [
           fx("flat", "metric", "economy", "unemployment", -0.008, "Hiring cautiously resumes"),
           fx(
@@ -732,7 +732,7 @@ const WILDFIRE_TEMPLATE: CrisisTemplate = {
 // ── POLITICAL / SOCIAL ───────────────────────────────────────────────────────
 
 export const MASS_PROTESTS_TEMPLATE: CrisisTemplate = {
-  name: "Mass Protests",
+  name: "Public discontent",
   autoTrigger: {
     kind: "condition",
     cooldownTurns: 144,
@@ -748,28 +748,29 @@ export const MASS_PROTESTS_TEMPLATE: CrisisTemplate = {
   heroImage:
     "https://images.unsplash.com/photo-1591259622709-bdb033b4be2b?auto=format&fit=crop&w=1600&q=70",
   description:
-    "Large crowds have taken to the streets over inequality and corruption. Roads and transit are blocked, shops close early, and investors move money out. Government approval drops quickly, and business margins and growth take a hit for about 5 turns.",
+    "Approval has fallen sharply while unemployment is high. Households are angry, spending and investment weaken, and the government faces sustained pressure to respond. Approval, business margins and growth face pressure for about 5 turns.",
   scope: "country",
   countryIds: [],
   regionIds: [],
   durationTurns: 5,
   durationByScope: { country: 5, region: 4, global: 8 },
   effects: [
-    marginShock(-3, "Unrest disrupts commerce and margins"),
-    fx("tick", "metric", "economy", "gdp", -0.015, "Protest GDP disruption"),
+    marginShock(-3, "Public discontent weighs on commerce and margins"),
+    fx("tick", "metric", "economy", "gdp", -0.015, "Discontent GDP drag"),
     fx("tick", "metric", "economy", "investorConfidence", -0.04, "Investor confidence erosion"),
     fx("tick", "approval", "government", "overall", -0.05, "Government approval collapse"),
   ],
   wireMessageOnStart:
-    "Tens of thousands marched in cities across the country tonight, blocking main roads. Police have not cleared the squares.",
-  wireMessageOnEnd: "The protests subside. Normalcy gradually returns.",
+    "Public discontent is spreading as approval falls and unemployment stays high. The government is under pressure to respond.",
+  wireMessageOnEnd: "Public discontent eases. Normal conditions return.",
   interactionDefinition: {
     decisionTree: [
       {
         nodeId: "response",
         type: "choice",
-        title: "Protest response",
-        description: "Mass protests are sweeping the nation. How do you respond?",
+        title: "Public discontent response",
+        description:
+          "Public discontent is high as approval falls and unemployment stays high. How do you respond?",
         requiredRoles: ["headOfState"],
         timeLimitMinutes: null,
         options: [
@@ -777,7 +778,7 @@ export const MASS_PROTESTS_TEMPLATE: CrisisTemplate = {
             optionId: "response_reform",
             label: "Promise Reform",
             description:
-              "Announce anti-corruption and economic reforms. Reduces unrest but requires follow-through.",
+              "Announce anti-corruption and economic reforms. Reduces pressure but requires follow-through.",
             nextNodeId: "followthrough",
             effects: [
               fx(
@@ -794,7 +795,7 @@ export const MASS_PROTESTS_TEMPLATE: CrisisTemplate = {
             optionId: "response_crackdown",
             label: "Crack Down",
             description:
-              "Deploy security forces to clear streets. Ends protests quickly but damages international reputation and approval.",
+              "Deploy security forces under emergency powers. Restores order quickly but damages international reputation and approval.",
             nextNodeId: "terminal",
             effects: [
               fx("flat", "approval", "government", "overall", -0.08, "Crackdown approval collapse"),
@@ -811,7 +812,7 @@ export const MASS_PROTESTS_TEMPLATE: CrisisTemplate = {
           {
             optionId: "response_ignore",
             label: "Ignore",
-            description: "No official response. Protests continue at full intensity.",
+            description: "No official response. Discontent continues at full intensity.",
             nextNodeId: "terminal",
             effects: [],
           },
@@ -839,11 +840,11 @@ export const MASS_PROTESTS_TEMPLATE: CrisisTemplate = {
           {
             optionId: "followthrough_no",
             label: "Backtrack",
-            description: "Abandon reform promises. Protests reignite with renewed intensity.",
+            description: "Abandon reform promises. Discontent builds again.",
             nextNodeId: "terminal",
             effects: [
               fx("flat", "approval", "government", "overall", -0.06, "Backtrack betrayal penalty"),
-              fx("flat", "metric", "economy", "gdp", -0.01, "Backtrack renewed unrest cost"),
+              fx("flat", "metric", "economy", "gdp", -0.01, "Backtrack renewed pressure cost"),
             ],
           },
         ],
@@ -852,7 +853,7 @@ export const MASS_PROTESTS_TEMPLATE: CrisisTemplate = {
         nodeId: "terminal",
         type: "terminal",
         title: "Crisis resolved",
-        description: "The protest crisis is resolved.",
+        description: "The discontent crisis is resolved.",
         requiredRoles: ["any"],
         timeLimitMinutes: null,
       },
@@ -2647,14 +2648,14 @@ const NUCLEAR_ACCIDENT_TEMPLATE: CrisisTemplate = {
 };
 
 export const COUP_ATTEMPT_TEMPLATE: CrisisTemplate = {
-  name: "Coup Attempt",
+  name: "Government authority crisis",
   autoTrigger: {
     kind: "condition",
     cooldownTurns: 288,
     condition: {
       all: [
-        // Same self-reinforcing shape: the coup ticks approval -0.06 a turn and
-        // its own trigger reads approval.
+        // Same self-reinforcing shape: the crisis ticks approval -0.06 a turn
+        // and its own trigger reads approval.
         { metric: "approval", op: "lt", threshold: 25, clearMargin: 3 },
         { metric: "gdpGrowth", op: "lt", threshold: -2, clearMargin: 0.5 },
       ],
@@ -2663,7 +2664,7 @@ export const COUP_ATTEMPT_TEMPLATE: CrisisTemplate = {
   heroImage:
     "https://images.unsplash.com/photo-1608396941316-ea89219bd56e?auto=format&fit=crop&w=1600&q=70",
   description:
-    "Armed factions have seized government buildings and the capital is locked down. Nobody is sure who is in charge, investors pull their money out, and public order breaks down. Growth takes a big one-off hit, investor and public safety confidence collapse, and approval falls sharply for about 3 turns.",
+    "The government's authority is in question after approval fell and the economy contracted. Investors are pulling money out and public order is strained. Growth takes a big one-off hit, investor and public safety confidence fall, and approval drops sharply for about 3 turns.",
   scope: "country",
   countryIds: [],
   regionIds: [],
@@ -2677,52 +2678,52 @@ export const COUP_ATTEMPT_TEMPLATE: CrisisTemplate = {
     fx("tick", "approval", "government", "overall", -0.06, "Government approval collapse"),
   ],
   wireMessageOnStart:
-    "Soldiers have taken control of key buildings in the capital. The government says it is working to restore order.",
-  wireMessageOnEnd: "The coup attempt is defeated. Constitutional order is restored.",
+    "The government's authority is in question after approval fell and the economy contracted. Officials are warning of instability.",
+  wireMessageOnEnd: "The challenge to the government's authority has passed and order is restored.",
   interactionDefinition: {
     decisionTree: [
       {
         nodeId: "response",
         type: "choice",
-        title: "Coup response",
-        description: "A coup is underway. How do you respond?",
+        title: "Authority crisis response",
+        description: "The government's authority is being challenged. How do you respond?",
         requiredRoles: ["headOfState"],
         timeLimitMinutes: null,
         options: [
           {
             optionId: "response_resist",
-            label: "Call for Resistance",
+            label: "Assert constitutional authority",
             description:
-              "Broadcast a call to loyal forces and the public to resist. Rallies support but risks violence.",
+              "Call on loyal institutions and the public to uphold the constitution. Builds support but risks confrontation.",
             nextNodeId: "aftermath",
             effects: [
-              fx("flat", "approval", "government", "overall", 0.04, "Resistance rally"),
-              fx("flat", "metric", "publicsafety", "confidence", -0.05, "Escalating violence fear"),
+              fx("flat", "approval", "government", "overall", 0.04, "Public support rally"),
+              fx(
+                "flat",
+                "metric",
+                "publicsafety",
+                "confidence",
+                -0.05,
+                "Escalating confrontation fear"
+              ),
             ],
           },
           {
             optionId: "response_negotiate",
-            label: "Negotiate with Coup Leaders",
+            label: "Negotiate with rival leaders",
             description:
-              "Seek a political settlement. Avoids bloodshed but may require concessions.",
+              "Seek a political settlement. Avoids confrontation but may require concessions.",
             nextNodeId: "aftermath",
             effects: [fx("flat", "approval", "government", "overall", -0.03, "Perceived weakness")],
           },
           {
             optionId: "response_flee",
-            label: "Go Into Exile",
+            label: "Stand down",
             description:
-              "Leave the country and build international pressure for restoration. Crisis duration extends.",
+              "Leave office and build international pressure from abroad. Crisis duration extends.",
             nextNodeId: "terminal",
             effects: [
-              fx(
-                "flat",
-                "approval",
-                "international",
-                "overall",
-                0.04,
-                "Exile international sympathy"
-              ),
+              fx("flat", "approval", "international", "overall", 0.04, "International sympathy"),
             ],
           },
         ],
@@ -2730,15 +2731,16 @@ export const COUP_ATTEMPT_TEMPLATE: CrisisTemplate = {
       {
         nodeId: "aftermath",
         type: "choice",
-        title: "Post-coup accountability",
-        description: "The coup has failed. How do you handle the perpetrators?",
+        title: "Accountability after the challenge",
+        description: "The challenge has failed. How do you handle those responsible?",
         requiredRoles: ["headOfState"],
         timeLimitMinutes: null,
         options: [
           {
             optionId: "trial",
             label: "Civilian Trials",
-            description: "Prosecute coup leaders through civilian courts. Strengthens rule of law.",
+            description:
+              "Prosecute those responsible through civilian courts. Strengthens rule of law.",
             nextNodeId: "terminal",
             effects: [
               fx("flat", "approval", "government", "overall", 0.04, "Rule of law approval"),
@@ -2746,9 +2748,9 @@ export const COUP_ATTEMPT_TEMPLATE: CrisisTemplate = {
           },
           {
             optionId: "purge",
-            label: "Military Purge",
+            label: "Security services purge",
             description:
-              "Purge the military of suspected sympathizers. Neutralizes the threat but risks overreach.",
+              "Remove suspected sympathizers from the security services. Neutralizes the threat but risks overreach.",
             nextNodeId: "terminal",
             effects: [
               fx(
@@ -2775,7 +2777,7 @@ export const COUP_ATTEMPT_TEMPLATE: CrisisTemplate = {
         nodeId: "terminal",
         type: "terminal",
         title: "Crisis resolved",
-        description: "The coup attempt is resolved.",
+        description: "The authority crisis is resolved.",
         requiredRoles: ["any"],
         timeLimitMinutes: null,
       },

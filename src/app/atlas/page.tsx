@@ -8,7 +8,11 @@ import { readTerenaAssembly } from "@/lib/countries/ter/assemblyRead";
 import { gameStateCollection } from "@/lib/db/repositories/gameState";
 import { fictionalMonthYear } from "@/lib/time/lorsainCalendar";
 import { AtlasExplorer, type AtlasOverlayData } from "@/components/lorsain/AtlasExplorer";
-import { TER_DISTRICT_ECONOMY } from "@/lib/countries/ter/districtEconomy";
+import { buildTerenaDistrictEconomy } from "@/lib/countries/ter/districtEconomy";
+import {
+  backgroundBusinessSectorsCollection,
+  backgroundEconomyBooksCollection,
+} from "@/lib/db/repositories/backgroundEconomy";
 
 function loadTerenaJson(name: string): unknown {
   return JSON.parse(readFileSync(join(process.cwd(), "src/lib/countries/ter/data", name), "utf8"));
@@ -124,19 +128,8 @@ export default async function AtlasPage({
     provincePartySeats[provinceId] = floors;
   }
 
-  const provinceEconomy: AtlasOverlayData["provinceEconomy"] = {};
-  for (const row of economy.provinces) {
-    provinceEconomy[row.province_id] = {
-      conditions: row.conditions_index,
-      employment: row.employment_index,
-      housing: row.housing_index,
-      character: row.character,
-      outputTrn: TER_DISTRICT_ECONOMY.provinceOutputTrn[row.province_id],
-    };
-  }
-
   const db = await getDb();
-  const [assembly, game] = await Promise.all([
+  const [assembly, game, backgroundBook, backgroundSectors] = await Promise.all([
     readTerenaAssembly(db).catch(() => null),
     gameStateCollection(db)
       .findOne(
@@ -144,8 +137,59 @@ export default async function AtlasPage({
         { projection: { currentTurn: 1, startingYear: 1, preIterationTurns: 1, preIteration: 1 } }
       )
       .catch(() => null),
+    backgroundEconomyBooksCollection(db)
+      .findOne({ _id: "TER", countryId: "TER" })
+      .catch(() => null),
+    backgroundBusinessSectorsCollection(db)
+      .find({ countryId: "TER" })
+      .toArray()
+      .catch(() => []),
   ]);
   const calendar = game ? fictionalMonthYear(game) : null;
+
+  // Live regional background output and conditions, when the provisional book exists.
+  let liveEconomy: {
+    regionalOutput: Record<string, number>;
+    regionalConditions: Record<string, number>;
+  } | null = null;
+  if (backgroundBook && backgroundSectors.length > 0) {
+    const regionalOutput: Record<string, number> = {};
+    for (const sector of backgroundSectors) {
+      for (const cell of sector.regions ?? []) {
+        const id = String(cell.regionId).toUpperCase();
+        const value = cell.annualValueAddedLocal;
+        if (typeof value === "number" && Number.isFinite(value) && value >= 0) {
+          regionalOutput[id] = (regionalOutput[id] ?? 0) + value;
+        }
+      }
+    }
+    const regionalConditions: Record<string, number> = {};
+    for (const row of backgroundBook.households?.byRegion ?? []) {
+      const conditions = (row as { conditionsIndex?: number }).conditionsIndex;
+      if (typeof conditions === "number" && Number.isFinite(conditions)) {
+        regionalConditions[String(row.regionId).toUpperCase()] = conditions;
+      }
+    }
+    if (Object.keys(regionalOutput).length > 0) {
+      liveEconomy = { regionalOutput, regionalConditions };
+    }
+  }
+  const districtEconomy = buildTerenaDistrictEconomy(liveEconomy);
+
+  const provinceEconomy: AtlasOverlayData["provinceEconomy"] = {};
+  for (const row of economy.provinces) {
+    const liveCondition = liveEconomy?.regionalConditions[row.province_id.toUpperCase()];
+    provinceEconomy[row.province_id] = {
+      conditions:
+        districtEconomy.live && typeof liveCondition === "number" && Number.isFinite(liveCondition)
+          ? liveCondition
+          : row.conditions_index,
+      employment: row.employment_index,
+      housing: row.housing_index,
+      character: row.character,
+      outputTrn: districtEconomy.provinceOutputTrn[row.province_id],
+    };
+  }
 
   const partyColors: Record<string, string> = { ...seedColors };
   if (assembly) {
@@ -174,7 +218,7 @@ export default async function AtlasPage({
         provincePartySeats,
         provinceEconomy,
         districtEconomy: Object.fromEntries(
-          Object.entries(TER_DISTRICT_ECONOMY.districts).map(([id, row]) => [
+          Object.entries(districtEconomy.districts).map(([id, row]) => [
             id,
             {
               status: row.status,
@@ -187,8 +231,12 @@ export default async function AtlasPage({
           ])
         ),
         economyReference: {
-          nationalOutputTrn: TER_DISTRICT_ECONOMY.nationalOutputTrn,
-          outputReferenceDate: TER_DISTRICT_ECONOMY.outputReferenceDate,
+          nationalOutputTrn: districtEconomy.nationalOutputTrn,
+          outputReferenceDate: districtEconomy.live
+            ? "the live background economy"
+            : districtEconomy.outputReferenceDate,
+          live: districtEconomy.live,
+          liveTurn: districtEconomy.live ? (backgroundBook?.lastProcessedTurn ?? null) : null,
         },
         nationalPartyTotals,
         provenance: {
@@ -198,6 +246,10 @@ export default async function AtlasPage({
           assemblySeats: assembly?.totalSeats ?? 420,
           electionDate: "10 May 2026",
           economyAsOf: economy.as_of ?? "2028-01-01",
+          economyLive: districtEconomy.live,
+          economyLiveTurn: districtEconomy.live
+            ? (backgroundBook?.lastProcessedTurn ?? null)
+            : null,
           geographyReferenceDate: TER_ATLAS.referenceDate,
         },
       }}

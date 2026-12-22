@@ -226,6 +226,8 @@ export async function processTerenaBackgroundEconomy(
             netCashFlowLastTurnLocal: sector.netCashFlowLastTurnLocal,
             creditLossesLastTurnLocal: sector.creditLossesLastTurnLocal,
             originationsLastTurnLocal: sector.originationsLastTurnLocal,
+            pricingPosture: sector.pricingPosture ?? 0,
+            capacityUtilizationLastTurn: sector.capacityUtilizationLastTurn ?? 0,
             regions: sector.regions,
             lastProcessedTurn: sector.lastProcessedTurn,
           },

@@ -44,8 +44,8 @@ export async function syncWorldHeadline(db: Db): Promise<"opened" | "closed" | n
   try {
     await createSystemNewsPost(
       nowOpen
-        ? `Plants are losing money across ${countriesOpen} economies at once as the world adjusts to what buyers can pay for. Closures and retirements are spreading.`
-        : "The wave of plant closures is easing as most economies move back to covering their costs.",
+        ? `Plants are losing money across ${countriesOpen} economies at once as buyers cannot pay what producers need to cover costs. Capacity is under pressure worldwide.`
+        : "More plants are covering their costs again as the market adjustment eases.",
       "general",
       {
         title: nowOpen

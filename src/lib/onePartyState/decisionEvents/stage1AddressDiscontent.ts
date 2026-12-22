@@ -64,7 +64,7 @@ const crackDown: DecisionOption = {
       ctx.countryId,
       ctx.leaderCharacterId,
       -1,
-      "Decision: Crack down on protests",
+      "Decision: Crack down on discontent",
       ctx.currentTurn
     );
     await recordPurgeEvent(ctx.db, ctx.countryId, {

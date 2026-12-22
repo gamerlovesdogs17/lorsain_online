@@ -1,5 +1,5 @@
 /**
- * Stage 2 — "Respond to mass unrest" decision handler.
+ * Stage 2 "Respond to public discontent" decision handler.
  *
  * Fires when popularLegitimacy stays at or below 35 for the sustained
  * (36-turn) or cumulative-in-168 (48-turn) thresholds. Four options +
@@ -20,7 +20,7 @@ const openDialogue: DecisionOption = {
   id: "openDialogue",
   label: "Open dialogue",
   description:
-    "Call a public hearing to acknowledge the protests' demands. Costs intra-party confidence but gives a +6 popular boost and doubles the Stage 2 dwell counter's decay rate for 48 turns — buying real recovery time.",
+    "Call a public hearing to acknowledge the public's grievances. Costs intra-party confidence but gives a +6 popular boost and doubles the Stage 2 dwell counter's decay rate for 48 turns, buying real recovery time.",
   async apply(ctx) {
     await adjustLeaderConfidence(
       ctx.db,
@@ -95,7 +95,7 @@ const martialLaw: DecisionOption = {
   id: "martialLaw",
   label: "Martial law",
   description:
-    "Suppress the protests by force. Direct: -8 popular. Also inserts an extreme-severity `discipline` purge event that bleeds into both drivers over subsequent turns. In exchange, the popular-decay modifier is set to 0× for 72 turns (popular legitimacy stops falling at all) and Stage-3 escalation is blocked for the same 72-turn window. High-risk: if the Stage-3 dwell counter is already past its threshold when the block expires, this only delayed the inevitable.",
+    "Suppress the discontent by force. Direct: -8 popular. Also inserts an extreme-severity `discipline` purge event that bleeds into both drivers over subsequent turns. In exchange, the popular-decay modifier is set to 0× for 72 turns (popular legitimacy stops falling at all) and Stage-3 escalation is blocked for the same 72-turn window. High-risk: if the Stage-3 dwell counter is already past its threshold when the block expires, this only delayed the inevitable.",
   async apply(ctx) {
     await adjustPopularLegitimacy(
       ctx.db,

@@ -3,6 +3,7 @@ import { getDb } from "@/lib/mongodb";
 import { handleRouteError, errorResponse } from "@/lib/api/errors";
 import { COUNTRY_CONFIGS, type CountryId } from "@/lib/constants/countries";
 import { buildTerenaLivingEconomy } from "@/lib/economy/queries/livingEconomy";
+import { isTerenaCountry } from "@/lib/countries/ter/countryId";
 
 interface RouteParams {
   params: Promise<{ code: string }>;
@@ -18,7 +19,7 @@ export async function GET(_request: Request, { params }: RouteParams) {
     if (!COUNTRY_CONFIGS[countryId]) {
       return errorResponse(400, "Invalid country code");
     }
-    if (countryId !== "TER") {
+    if (!isTerenaCountry(countryId)) {
       return errorResponse(404, "Living economy books are not available for this country");
     }
     const db = await getDb();

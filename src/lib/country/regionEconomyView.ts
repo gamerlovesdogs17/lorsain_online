@@ -59,8 +59,13 @@ import { corporateSectorsCollection } from "@/lib/db/repositories/corporateSecto
 import { imperialCharactersCollection } from "@/lib/db/repositories/imperialCharacters";
 import { usersCollection } from "@/lib/db/repositories/users";
 import { gameConfigCollection } from "@/lib/db/repositories/gameConfig";
-import type { Document } from "mongodb";
+import type { Db, Document } from "mongodb";
+import {
+  backgroundBusinessSectorsCollection,
+  backgroundEconomyBooksCollection,
+} from "@/lib/db/repositories/backgroundEconomy";
 import { macroMetricsCollection } from "@/lib/db/repositories/macroMetrics";
+import { isTerenaCountry } from "@/lib/countries/ter/countryId";
 import { stateResourceCapacityCollection } from "@/lib/db/repositories/stateResourceCapacity";
 
 type AuthedViewer = Awaited<ReturnType<typeof getAuthUser>>;
@@ -89,6 +94,109 @@ export interface RegionEconomyArgs {
   stateId: string;
   user: AuthedViewer;
   modViewRequested: boolean;
+}
+
+export interface RegionBackgroundEconomySector {
+  sectorType: string;
+  label: string;
+  employees: number;
+  annualValueAddedLocal: number;
+  depositsLocal: number;
+  loansLocal: number;
+  consumptionSalesLastTurnLocal: number;
+}
+
+export interface RegionBackgroundEconomy {
+  classification: string;
+  turn: number;
+  regionId: string;
+  employed: number;
+  annualWageBillLocal: number;
+  conditionsIndex: number;
+  householdDepositsLocal: number;
+  householdLoansLocal: number;
+  businessDepositsLocal: number;
+  businessLoansLocal: number;
+  sectorValueAddedLocal: number;
+  lastConsumptionLocal: number;
+  lastPayrollLocal: number;
+  sectors: RegionBackgroundEconomySector[];
+}
+
+type HouseholdRegionExtras = {
+  conditionsIndex?: number;
+  lastConsumptionLocal?: number;
+  lastPayrollLocal?: number;
+};
+
+type SectorRegionExtras = {
+  payrollPaidLastTurnLocal?: number;
+  consumptionSalesLastTurnLocal?: number;
+};
+
+/** Provisional background-economy aggregates for one Terena region. */
+async function loadTerenaRegionalBackground(
+  db: Db,
+  stateId: string
+): Promise<RegionBackgroundEconomy | null> {
+  const [book, sectors] = await Promise.all([
+    backgroundEconomyBooksCollection(db).findOne({ _id: "TER", countryId: "TER" }),
+    backgroundBusinessSectorsCollection(db).find({ countryId: "TER" }).toArray(),
+  ]);
+  if (!book || sectors.length === 0) return null;
+  const target = stateId.toUpperCase();
+  const householdRow = book.households.byRegion.find(
+    (row) => String(row.regionId).toUpperCase() === target
+  );
+  const householdExtras = (householdRow ?? {}) as HouseholdRegionExtras;
+  const sectorRows: RegionBackgroundEconomySector[] = [];
+  let businessDepositsLocal = 0;
+  let businessLoansLocal = 0;
+  let sectorValueAddedLocal = 0;
+  let lastPayrollLocal = 0;
+  for (const sector of sectors) {
+    for (const region of sector.regions) {
+      if (String(region.regionId).toUpperCase() !== target) continue;
+      const extras = region as SectorRegionExtras;
+      businessDepositsLocal += region.depositsLocal ?? 0;
+      businessLoansLocal += region.loansLocal ?? 0;
+      sectorValueAddedLocal += region.annualValueAddedLocal ?? 0;
+      lastPayrollLocal += extras.payrollPaidLastTurnLocal ?? 0;
+      sectorRows.push({
+        sectorType: sector.sectorType,
+        label:
+          OPERATING_SECTOR_TYPE_LABELS[sector.sectorType as OperatingSectorType] ??
+          sector.sectorType.replaceAll("_", " "),
+        employees: region.employees ?? 0,
+        annualValueAddedLocal: region.annualValueAddedLocal ?? 0,
+        depositsLocal: region.depositsLocal ?? 0,
+        loansLocal: region.loansLocal ?? 0,
+        consumptionSalesLastTurnLocal: extras.consumptionSalesLastTurnLocal ?? 0,
+      });
+    }
+  }
+  sectorRows.sort((a, b) => b.annualValueAddedLocal - a.annualValueAddedLocal);
+  const conditions =
+    typeof householdExtras.conditionsIndex === "number" &&
+    Number.isFinite(householdExtras.conditionsIndex)
+      ? householdExtras.conditionsIndex
+      : 100;
+  return {
+    classification: book.classification,
+    turn: book.lastProcessedTurn,
+    regionId: stateId,
+    employed: householdRow?.employed ?? 0,
+    annualWageBillLocal: householdRow?.annualWageBillLocal ?? 0,
+    conditionsIndex: conditions,
+    householdDepositsLocal: householdRow?.depositsLocal ?? 0,
+    householdLoansLocal: householdRow?.loansLocal ?? 0,
+    businessDepositsLocal,
+    businessLoansLocal,
+    sectorValueAddedLocal,
+    lastConsumptionLocal: householdExtras.lastConsumptionLocal ?? 0,
+    lastPayrollLocal,
+    sectors: sectorRows,
+  };
 }
 
 /** Economic breakdown for one region: market size, corporate owners and the unowned remainder per sector. */
@@ -180,6 +288,9 @@ export async function buildRegionEconomyResponse({
   if (!state) {
     return errorResponse(404, "State not found");
   }
+  const backgroundEconomy = isTerenaCountry(countryId)
+    ? await loadTerenaRegionalBackground(db, stateId)
+    : null;
   const workforceSkill = stateMetricsDoc?.education?.workforceSkill?.value ?? null;
 
   // Macro header context. Null-safe throughout: missing metrics degrade the
@@ -591,5 +702,6 @@ export async function buildRegionEconomyResponse({
     userLiquidCapitalAnchor: Math.round(userLiquidCapitalAnchor),
     attackMsCost: calculateSplitMsCost(userSplitEscalation),
     stateResources: stateCapDoc?.resources ?? null,
+    ...(backgroundEconomy ? { backgroundEconomy } : {}),
   });
 }

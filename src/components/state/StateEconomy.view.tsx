@@ -41,6 +41,8 @@ import { PlantSplitPlannerModal } from "@/components/corporation/PlantSplitPlann
 import { getCountryFlagUrlForEra } from "@/lib/constants/flags";
 
 import { formatMarketingStrength, formatGDP } from "@/lib/utils/formatters";
+import { formatCurrencyCompactChip } from "@/lib/utils/formattersCore";
+import { formatCount, formatScore } from "@/lib/ui/numbers";
 import { getCurrencyPrefix } from "@/lib/utils/budgetCalculations";
 import { SectorBoard } from "@/components/state/economy/SectorBoard";
 
@@ -151,6 +153,104 @@ export function renderStateEconomyView(context: StateEconomyViewContext): ReactN
           </span>
         </div>
       </div>
+
+      {data.backgroundEconomy ? (
+        <section
+          aria-labelledby="regional-background-economy"
+          className="rounded-xl border border-card-border bg-card px-4 py-4"
+        >
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h3 id="regional-background-economy" className="text-body font-bold text-foreground">
+              Regional background economy
+            </h3>
+            <span className="text-body-sm text-muted">
+              Provisional aggregate model, turn {data.backgroundEconomy.turn}
+            </span>
+          </div>
+          {(() => {
+            const bg = data.backgroundEconomy!;
+            const money = (value: number) => formatCurrencyCompactChip(value, "Ŧ");
+            const metrics: Array<[string, string]> = [
+              ["Conditions index", formatScore(bg.conditionsIndex, 1)],
+              ["Employed", formatCount(bg.employed)],
+              ["Annual wage bill", money(bg.annualWageBillLocal)],
+              ["Last-turn payroll", money(bg.lastPayrollLocal)],
+              ["Last-turn consumption", money(bg.lastConsumptionLocal)],
+              ["Sector value added /yr", money(bg.sectorValueAddedLocal)],
+              ["Household deposits", money(bg.householdDepositsLocal)],
+              ["Household loans", money(bg.householdLoansLocal)],
+              ["Business deposits", money(bg.businessDepositsLocal)],
+              ["Business loans", money(bg.businessLoansLocal)],
+            ];
+            return (
+              <>
+                <dl className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+                  {metrics.map(([label, value]) => (
+                    <div key={label} className="min-w-0">
+                      <dt className="text-body-sm text-muted">{label}</dt>
+                      <dd className="font-mono text-body font-bold tabular-nums text-foreground">
+                        {value}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+                {bg.sectors.length > 0 ? (
+                  <div className="mt-4 overflow-x-auto">
+                    <table className="w-full min-w-[560px] text-left text-body-sm">
+                      <thead>
+                        <tr className="border-b border-card-border text-muted">
+                          <th className="py-2 pr-3 font-semibold">Sector</th>
+                          <th className="py-2 pr-3 font-semibold">Employees</th>
+                          <th className="py-2 pr-3 font-semibold">Value added /yr</th>
+                          <th className="py-2 pr-3 font-semibold">Deposits</th>
+                          <th className="py-2 pr-3 font-semibold">Loans</th>
+                          <th className="py-2 pr-3 font-semibold">Consumption sales</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {bg.sectors.map((row) => (
+                          <tr
+                            key={row.sectorType}
+                            className="border-b border-card-border/50 last:border-b-0"
+                          >
+                            <th
+                              scope="row"
+                              className="py-2 pr-3 text-left font-semibold text-foreground"
+                            >
+                              {row.label}
+                            </th>
+                            <td className="py-2 pr-3 font-mono tabular-nums">
+                              {formatCount(row.employees)}
+                            </td>
+                            <td className="py-2 pr-3 font-mono tabular-nums">
+                              {money(row.annualValueAddedLocal)}
+                            </td>
+                            <td className="py-2 pr-3 font-mono tabular-nums">
+                              {money(row.depositsLocal)}
+                            </td>
+                            <td className="py-2 pr-3 font-mono tabular-nums">
+                              {money(row.loansLocal)}
+                            </td>
+                            <td className="py-2 pr-3 font-mono tabular-nums">
+                              {money(row.consumptionSalesLastTurnLocal)}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                ) : null}
+                <p className="mt-3 text-body-sm text-muted">
+                  These are provisional background-economy aggregates for this region, covering
+                  unmodelled firms and households. They are separate from explicitly simulated
+                  corporations and are not a census or direct measurement. The conditions index uses
+                  100 as the opening baseline.
+                </p>
+              </>
+            );
+          })()}
+        </section>
+      ) : null}
 
       {/* Primary control — pick a sector; the detail below is that sector.
           The full tile grid moved to "State sector breakdown" at the bottom

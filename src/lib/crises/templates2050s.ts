@@ -210,10 +210,10 @@ const AQUIFER_COLLAPSE = modernCrisis({
 });
 
 const LOGISTICS_STALL = modernCrisis({
-  name: "Autonomous Logistics Stall",
+  name: "Freight Network Strain",
   heroImage: HERO.port,
   description:
-    "A coordination fault has frozen the self-driving freight fleets that carry most goods. Warehouses fill while shelves empty, and nobody can say how long the fix will take. Output drops about 0.9% at once. For about 4 turns margins fall on idle fleets and spoiled stock, shortages dent consumer confidence and approval falls.",
+    "Power reliability has fallen far enough that freight operators are warning of stoppages across the network. Warehouses are filling while deliveries slow, and nobody can say how long the disruption will last. Output drops about 0.9% at once. For about 4 turns margins fall on idle fleets and spoiled stock, consumer confidence weakens and approval falls.",
   durationTurns: 4,
   fromYear: 2050,
   untilYear: 2059,
@@ -231,12 +231,12 @@ const LOGISTICS_STALL = modernCrisis({
     fx("tick", "approval", "government", "overall", -0.02, "Anger at empty shelves"),
   ],
   wireStart:
-    "Self-driving freight fleets across {location} have stopped. Retailers warn of shortages within days.",
-  wireEnd: "The freight network is moving again.",
+    "Freight operators are warning of stoppages across {location} as power reliability falls. Retailers say shelves could empty within days.",
+  wireEnd: "Power reliability is recovering and freight is moving again.",
   prompt: {
-    title: "Freight stall response",
+    title: "Freight disruption response",
     description:
-      "Operators are blaming each other and stock is running low. What does the government do?",
+      "Operators are warning of stoppages and stock is running low. What does the government do?",
   },
   options: [
     {
@@ -283,10 +283,10 @@ const LOGISTICS_STALL = modernCrisis({
 });
 
 const AUTOMATION_LAYOFFS = modernCrisis({
-  name: "Automation Layoff Wave",
+  name: "Persistent Unemployment",
   heroImage: HERO.labor,
   description:
-    "Several large employers replaced whole departments with automated systems in the same season. Tens of thousands of skilled workers are out of work, and towns built around one employer are hit hardest. For about 6 turns unemployment rises, pay falls for those still working and approval drops among frightened workers.",
+    "Unemployment has stayed above 8 percent for three seasons and is now entrenched. Jobless workers are exhausting savings, and towns dependent on one industry are hit hardest. For about 6 turns unemployment rises, pay weakens for those still working and approval drops among worried workers.",
   durationTurns: 6,
   fromYear: 2050,
   untilYear: 2059,
@@ -306,16 +306,16 @@ const AUTOMATION_LAYOFFS = modernCrisis({
     },
   },
   effects: [
-    fx("tick", "metric", "economy", "unemployment", 0.01, "Skilled jobs disappear"),
+    fx("tick", "metric", "economy", "unemployment", 0.01, "Jobs stay scarce"),
     fx("tick", "metric", "economy", "realWages", -0.008, "Pay falls for those still working"),
     fx("tick", "approval", "workers", "overall", -0.03, "Fear and anger among workers"),
   ],
   wireStart:
-    "Major employers in {location} are cutting thousands of jobs as automation takes over. Unions are calling for talks.",
-  wireEnd: "The layoff wave has passed. Retraining places are filling up.",
+    "Unemployment has stayed high in {location} for a third season. Job centres are overwhelmed and unions are calling for talks.",
+  wireEnd: "Unemployment is easing. Retraining places are filling up.",
   prompt: {
-    title: "Layoff wave response",
-    description: "Whole towns are losing their main employer. What does the government do?",
+    title: "Unemployment response",
+    description: "Joblessness has stayed high for months. What does the government do?",
   },
   options: [
     {
@@ -331,9 +331,9 @@ const AUTOMATION_LAYOFFS = modernCrisis({
     },
     {
       id: "automation_levy",
-      label: "Tax the automated profits to fund wage support",
+      label: "Levy large employers to fund wage support",
       description:
-        "Raise a levy on the firms that automated and pay it out as wage insurance. Fair to many, but investors object.",
+        "Raise a levy on the largest employers and pay it out as wage insurance. Fair to many, but investors object.",
       effects: [
         fx(
           "flat",
@@ -349,7 +349,7 @@ const AUTOMATION_LAYOFFS = modernCrisis({
     {
       id: "market_adjusts",
       label: "Let the labor market adjust",
-      description: "Trust new industries to hire the displaced.",
+      description: "Trust new industries to hire the unemployed.",
       effects: [fx("flat", "approval", "workers", "overall", -0.03, "Workers feel abandoned")],
     },
   ],
@@ -360,7 +360,7 @@ const AUTOMATION_LAYOFFS = modernCrisis({
   },
   outcome: {
     message:
-      "Retrained workers are finding new roles and the worst-hit towns have new anchor employers.",
+      "Retrained workers are finding new roles and the worst-hit towns are gaining new employers.",
     effects: [
       fx("flat", "metric", "economy", "unemployment", -0.01, "Workers re-employed"),
       fx("flat", "metric", "economy", "consumerConfidence", 0.015, "Households steadier"),

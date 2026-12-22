@@ -4,7 +4,7 @@ export const bankingPanicDefinition: CrisisDefinition = {
   id: "emergent-banking-panic",
   source: "emergent",
   scope: "national",
-  label: "Banking panic",
+  label: "Banking stress",
   stages: {
     signal: { minTurns: 1, maxTurns: 4 },
     onset: { minTurns: 2, maxTurns: 8 },

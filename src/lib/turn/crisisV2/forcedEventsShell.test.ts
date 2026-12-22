@@ -18,12 +18,14 @@ const event = (kind: ForcedEventThreshold["event"]): ForcedEventThreshold => ({
   sustainedTurns: 1,
 });
 
-function makeDb() {
+function makeDb(modifiedCount = 1) {
   const writes: { name: string; filter: unknown; update: unknown }[] = [];
   const db = {
     collection: (name: string) => ({
-      updateMany: async (filter: unknown, update: unknown) =>
-        void writes.push({ name, filter, update }),
+      updateMany: async (filter: unknown, update: unknown) => {
+        writes.push({ name, filter, update });
+        return { modifiedCount };
+      },
     }),
   };
   return { db: db as never, writes };
@@ -38,8 +40,14 @@ const scope = {
   def: { affectedSectors: ["energy"] },
 };
 
+function lastWireMessage(): string {
+  const call = logWireEvent.mock.calls.at(-1) as unknown[] | undefined;
+  return String(call?.[1] ?? "");
+}
+
 describe("runForcedEvents", () => {
   it("starts strikes in affected sectors that are not already striking or cooling off", async () => {
+    logWireEvent.mockClear();
     const { db, writes } = makeDb();
     await runForcedEvents(db, [event("strike")], scope);
     const write = writes.find((w) => w.name === "corporateSectors")!;
@@ -49,10 +57,24 @@ describe("runForcedEvents", () => {
       stateId: { $in: ["TX"] },
       sectorType: { $in: ["energy"] },
     });
-    expect(logWireEvent).toHaveBeenCalled();
+    expect(logWireEvent).toHaveBeenCalledWith(
+      "crisis_outcome",
+      expect.stringContaining("Strike action begins"),
+      expect.anything()
+    );
+  });
+
+  it("reports labour pressure without a walkout when no sector strike was recorded", async () => {
+    logWireEvent.mockClear();
+    const { db } = makeDb(0);
+    await runForcedEvents(db, [event("strike")], scope);
+    const message = lastWireMessage();
+    expect(message).toContain("Labour tension rises");
+    expect(message).not.toMatch(/walk out|strike action begins/i);
   });
 
   it("moves each country to the edge of the sovereign default process", async () => {
+    logWireEvent.mockClear();
     const { db, writes } = makeDb();
     await runForcedEvents(db, [event("sovereignDefaultPath")], scope);
     const write = writes.find((w) => w.name === "federalBudget")!;
@@ -60,21 +82,30 @@ describe("runForcedEvents", () => {
       $set: { sovereignCrisisState: "warning" },
       $max: { failedAuctionConsecutiveCount: 2 },
     });
+    const message = lastWireMessage();
+    expect(message).toMatch(/sovereign financing strain/i);
+    expect(message).not.toMatch(/lenders warn/i);
   });
 
-  it("starts a bank panic through the existing path", async () => {
+  it("starts a bank panic through the existing path and reports strain, not queues", async () => {
+    logWireEvent.mockClear();
     const { db } = makeDb();
     await runForcedEvents(db, [event("bankRun")], scope);
     expect(applyBankStress).toHaveBeenCalledWith(db, 4, ["US"]);
+    const message = lastWireMessage();
+    expect(message).toMatch(/banking strain/i);
+    expect(message).not.toMatch(/depositors|line up|queue/i);
   });
 
-  it("announces an impeachment motion without filing anything", async () => {
+  it("announces legislative pressure without filing anything", async () => {
     logWireEvent.mockClear();
     const { db, writes } = makeDb();
     const done = await runForcedEvents(db, [event("impeachmentMotion")], scope);
     expect(done).toBe(1);
     expect(writes).toHaveLength(0);
     expect(logWireEvent).toHaveBeenCalledTimes(1);
+    const message = lastWireMessage();
+    expect(message).toMatch(/pressure grows/i);
   });
 
   it("leaves a state of emergency to the instance itself", async () => {

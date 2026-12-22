@@ -1,6 +1,10 @@
 # Terena fiscal continuation qualification
 
-## Current checkpoint: Stage 5.3 enacted laws and real receipts on s53b
+## Current checkpoint: Stage 5.3 continuation fiscal status unchanged
+
+The regional and sector-manager continuation on `6161e8cd7` enacts no new fiscal rule and changes no appropriation, tax or disbursement authority. Native tax receipts and primary spending still enter the background cycle at their actual native totals and are now allocated to the 21 regions with exact conservation (household and business tax shares, benefit and procurement shares, and regional procurement sales). The five proposals in STAGE_5_POLICY_PROPOSALS.md remain unenacted, including automatic continuing appropriations and emergency financing. The s53b enacted-law evidence below remains the latest native fiscal run; no fresh world was run in this continuation.
+
+## Historical checkpoint: Stage 5.3 first slice (enacted laws and real receipts on s53b)
 
 Fresh isolated `lorsain-2-dev-terena-processing-internal-alpha-s53b-20261221` carried an ordinary player company and lawful annual appropriations. The runner filed and signed baseline bills through the native Assembly process: period 1 became law effective T26 through T39; period 40 was already seeded and effective T40 through T87; period 49 was also signed; period 88 was filed during period 88 and signed before T88, effective T88 through T135. No automatic continuing appropriation was created.
 

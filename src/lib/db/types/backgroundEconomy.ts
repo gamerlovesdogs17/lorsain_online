@@ -11,6 +11,12 @@ export interface TerenaBackgroundSectorRegion {
   annualLabourIncomeLocal: number;
   depositsLocal: number;
   loansLocal: number;
+  payrollPaidLastTurnLocal?: number;
+  consumptionSalesLastTurnLocal?: number;
+  procurementSalesLastTurnLocal?: number;
+  investmentSalesLastTurnLocal?: number;
+  investmentFundedLastTurnLocal?: number;
+  originationsLastTurnLocal?: number;
 }
 
 export interface TerenaBackgroundSectorDoc {
@@ -52,6 +58,8 @@ export interface TerenaBackgroundSectorDoc {
   netCashFlowLastTurnLocal: number;
   creditLossesLastTurnLocal: number;
   originationsLastTurnLocal: number;
+  pricingPosture?: number;
+  capacityUtilizationLastTurn?: number;
   regions: TerenaBackgroundSectorRegion[];
   lastProcessedTurn: number;
 }
@@ -62,6 +70,18 @@ export interface TerenaBackgroundHouseholdRegion {
   annualWageBillLocal: number;
   depositsLocal: number;
   loansLocal: number;
+  openingEmployed?: number;
+  openingDepositsLocal?: number;
+  openingLoansLocal?: number;
+  conditionsIndex?: number;
+  lastPayrollLocal?: number;
+  lastBenefitsLocal?: number;
+  lastTaxesLocal?: number;
+  lastConsumptionLocal?: number;
+  lastDepositInterestLocal?: number;
+  lastInterestPaidLocal?: number;
+  lastPrincipalPaidLocal?: number;
+  originationsLastTurnLocal?: number;
 }
 
 export interface TerenaBackgroundHouseholdsState {

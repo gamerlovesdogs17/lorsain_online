@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { buildDistrictEconomy, TER_DISTRICT_ECONOMY } from "./districtEconomy";
+import {
+  buildDistrictEconomy,
+  buildTerenaDistrictEconomy,
+  TER_DISTRICT_ECONOMY,
+} from "./districtEconomy";
 import geography from "./data/terena_geography.json";
 import regionalEconomy from "./data/terena_economy_2028.json";
 import provisionalEconomy from "./data/terena_provisional_economy_2028.json";
@@ -54,6 +58,46 @@ describe("Terena district economy estimates", () => {
     expect(
       estimate.provinces.reduce((sum, row) => sum + (row.estimatedOutputTrn ?? 0), 0)
     ).toBeCloseTo(estimate.outputTrn!, 6);
+  });
+
+  it("uses live regional output and conditions while keeping district allocations reconciled", () => {
+    const liveOutput = Object.fromEntries(
+      provisionalEconomy.provinces.map((province) => [
+        province.id,
+        province.id === "P09" ? province.gdpTrnPerYear * 1.1 : province.gdpTrnPerYear,
+      ])
+    );
+    const liveConditions = Object.fromEntries(
+      provisionalEconomy.provinces.map((province) => [
+        province.id,
+        province.id === "P09" ? 82 : 104,
+      ])
+    );
+    const live = buildTerenaDistrictEconomy({
+      regionalOutput: liveOutput,
+      regionalConditions: liveConditions,
+    });
+    expect(live.live).toBe(true);
+    expect(live.reconciles).toBe(true);
+    expect(live.nationalOutputTrn).toBeCloseTo(
+      Object.values(liveOutput).reduce((sum, value) => sum + value, 0),
+      3
+    );
+    const districtTotal = Object.values(live.districts).reduce(
+      (sum, row) => sum + (row.outputTrn ?? 0),
+      0
+    );
+    expect(districtTotal).toBeCloseTo(live.nationalOutputTrn, 0);
+    const p09Allocated = Object.values(live.districts).reduce((sum, row) => {
+      const part = row.provinces.find((item) => item.provinceId === "P09");
+      return sum + (part?.estimatedOutputTrn ?? 0);
+    }, 0);
+    expect(p09Allocated).toBeCloseTo(liveOutput.P09, 0);
+    for (const district of Object.values(live.districts)) {
+      expect(district.conditionsIndex).not.toBeNull();
+      expect(district.conditionsIndex!).toBeGreaterThanOrEqual(82 - 1e-9);
+      expect(district.conditionsIndex!).toBeLessThanOrEqual(104 + 1e-9);
+    }
   });
 
   it("allocates output by claimed district population even when regional indices are missing", () => {

@@ -47,6 +47,8 @@ export type AtlasOverlayData = {
   economyReference: {
     nationalOutputTrn: number;
     outputReferenceDate: string;
+    live?: boolean;
+    liveTurn?: number | null;
   };
   nationalPartyTotals: AtlasPartySeat[];
   provenance: {
@@ -56,6 +58,8 @@ export type AtlasOverlayData = {
     assemblySeats: number;
     electionDate: string;
     economyAsOf: string;
+    economyLive?: boolean;
+    economyLiveTurn?: number | null;
     geographyReferenceDate: string;
   };
 };
@@ -148,8 +152,21 @@ export function AtlasExplorer({
   const provinceName = new Map(atlas.provinces.map((province) => [province.id, province.name]));
   const maxPopulation = Math.max(...rows.map((row) => row.population), 1);
   const overlayInfo = OVERLAYS.find((item) => item.id === activeOverlay) ?? OVERLAYS[0];
+  const economyLive = overlay.provenance.economyLive === true;
+  const overlayHelp =
+    activeOverlay === "economy" && economyLive
+      ? "Live provisional background economy; district values are estimates from regional data"
+      : overlayInfo.help;
+  const overlaySource =
+    activeOverlay === "economy" && economyLive
+      ? "Live provisional background model at turn " +
+        (overlay.provenance.economyLiveTurn ?? overlay.provenance.turn ?? "current") +
+        ", not observed statistics"
+      : overlayInfo.source;
   const historicalOverlay =
-    activeOverlay === "political" || activeOverlay === "strength" || activeOverlay === "economy";
+    activeOverlay === "political" ||
+    activeOverlay === "strength" ||
+    (activeOverlay === "economy" && !economyLive);
 
   const filteredRows = useMemo(() => {
     const needle = query.trim().toLowerCase();
@@ -199,10 +216,16 @@ export function AtlasExplorer({
             const economy = overlay.provinceEconomy[row.id];
             tooltip.push(
               economy?.conditions != null
-                ? `2028 reference conditions index: ${formatLorsainNumber(economy.conditions, 1)}`
+                ? economyLive
+                  ? `Live conditions index: ${formatLorsainNumber(economy.conditions, 1)} (provisional model)`
+                  : `2028 reference conditions index: ${formatLorsainNumber(economy.conditions, 1)}`
                 : "Regional economy reference unavailable",
               ...(economy?.outputTrn != null
-                ? [`Regional reference output: ${formatLorsainCompact(economy.outputTrn)}`]
+                ? [
+                    economyLive
+                      ? `Regional background output: ${formatLorsainCompact(economy.outputTrn)} (provisional model)`
+                      : `Regional reference output: ${formatLorsainCompact(economy.outputTrn)}`,
+                  ]
                 : [])
             );
           } else {
@@ -224,7 +247,7 @@ export function AtlasExplorer({
         return [row.id, { label: row.name, color, tooltip }];
       })
     );
-  }, [rows, layer, activeOverlay, overlay, maxPopulation, district]);
+  }, [rows, layer, activeOverlay, overlay, maxPopulation, district, economyLive]);
 
   const selectedSeats =
     selected &&
@@ -366,7 +389,11 @@ export function AtlasExplorer({
                     className="h-2.5 w-28 rounded-full"
                     style={{ background: ECONOMY_LEGEND_GRADIENT }}
                   />
-                  <span>Index 92 or lower (weaker) to 106 or higher (stronger); 100 baseline</span>
+                  <span>
+                    {economyLive
+                      ? "Conditions index: 100 is the opening baseline; lower is weaker and higher is stronger"
+                      : "Index 92 or lower (weaker) to 106 or higher (stronger); 100 baseline"}
+                  </span>
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <span
@@ -377,17 +404,17 @@ export function AtlasExplorer({
                   Estimate unavailable
                 </span>
                 <span>
-                  Reference index 100 = January 2028 baseline. District output estimates add up to{" "}
+                  {economyLive
+                    ? "Latest provisional background turn. District output estimates add up to "
+                    : "Reference index 100 = January 2028 baseline. District output estimates add up to "}
                   {formatLorsainCompact(overlay.economyReference.nationalOutputTrn)}.
                 </span>
               </div>
             ) : null}
             <div className="mt-2 flex flex-wrap items-start justify-between gap-2 px-1 text-[0.74rem] text-[var(--lr-muted)]">
               <span>
-                Scroll or pinch to zoom, drag to pan. {overlayInfo.help}.{" "}
-                <span className={historicalOverlay ? "font-semibold" : ""}>
-                  {overlayInfo.source}.
-                </span>
+                Scroll or pinch to zoom, drag to pan. {overlayHelp}.{" "}
+                <span className={historicalOverlay ? "font-semibold" : ""}>{overlaySource}.</span>
               </span>
               <span>Original Lorsain boundaries · reference date {atlas.referenceDate}</span>
             </div>
@@ -495,7 +522,11 @@ export function AtlasExplorer({
 
                   {selectedEconomy ? (
                     <div className="mt-4 border-t border-[var(--lr-divider)] pt-3">
-                      <p className="lr-label">Opening 2028 regional conditions</p>
+                      <p className="lr-label">
+                        {economyLive
+                          ? "Regional background economy (live provisional model)"
+                          : "Opening 2028 regional conditions"}
+                      </p>
                       <dl className="mt-2 text-sm">
                         {[
                           ["Conditions index", selectedEconomy.conditions],
@@ -511,7 +542,11 @@ export function AtlasExplorer({
                         ))}
                         {selectedEconomy.outputTrn != null ? (
                           <div className="lr-kv">
-                            <dt>Regional reference output</dt>
+                            <dt>
+                              {economyLive
+                                ? "Regional background output"
+                                : "Regional reference output"}
+                            </dt>
                             <dd>{formatLorsainCompact(selectedEconomy.outputTrn)}</dd>
                           </div>
                         ) : null}
@@ -522,8 +557,9 @@ export function AtlasExplorer({
                         </p>
                       ) : null}
                       <p className="mt-1.5 text-[0.72rem] text-[var(--lr-muted)]">
-                        2028 opening scenario ({overlay.provenance.economyAsOf}); not a live
-                        statistic.
+                        {economyLive
+                          ? `Provisional background model at turn ${overlay.provenance.economyLiveTurn ?? overlay.provenance.turn ?? "current"}. Conditions and output are modelled aggregates; employment and housing indices remain opening reference values.`
+                          : `2028 opening scenario (${overlay.provenance.economyAsOf}); not a live statistic.`}
                       </p>
                     </div>
                   ) : null}
@@ -531,7 +567,11 @@ export function AtlasExplorer({
                   {layer === "constituencies" && activeOverlay === "economy" ? (
                     <div className="mt-4 border-t border-[var(--lr-divider)] pt-3">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <p className="lr-label">Estimated district economy (2028 reference)</p>
+                        <p className="lr-label">
+                          {economyLive
+                            ? "Estimated district economy (live provisional model)"
+                            : "Estimated district economy (2028 reference)"}
+                        </p>
                         <span className="lr-status lr-status-accent">
                           {selectedDistrictEconomy?.status === "direct"
                             ? "Direct district data"
@@ -595,8 +635,9 @@ export function AtlasExplorer({
                         </>
                       )}
                       <p className="mt-2 text-[0.72rem] leading-relaxed text-[var(--lr-muted)]">
-                        Estimated by applying regional reference figures to this district&apos;s
-                        population shares.
+                        {economyLive
+                          ? "Estimated by applying live provisional regional background figures to this district's population shares."
+                          : "Estimated by applying regional reference figures to this district's population shares."}
                         {district && district.provinceIds.length > 1
                           ? " This district crosses regional boundaries, so its estimate blends the regions it covers."
                           : ""}{" "}
@@ -710,17 +751,17 @@ export function AtlasExplorer({
                 <div className="border-b border-[var(--lr-divider)] py-2">
                   <dt className="font-semibold">Regional conditions</dt>
                   <dd className="text-[var(--lr-muted)]">
-                    Reference conditions as of {overlay.provenance.economyAsOf}. Historical, not
-                    live.
+                    {economyLive
+                      ? `Live provisional background model at turn ${overlay.provenance.economyLiveTurn ?? overlay.provenance.turn ?? "current"}. Modelled aggregates, not observed statistics.`
+                      : `Reference conditions as of ${overlay.provenance.economyAsOf}. Historical, not live.`}
                   </dd>
                 </div>
                 <div className="border-b border-[var(--lr-divider)] py-2">
                   <dt className="font-semibold">District economy estimates</dt>
                   <dd className="text-[var(--lr-muted)]">
-                    Estimated from regional reference conditions and output for{" "}
-                    {overlay.economyReference.outputReferenceDate} using district population shares.
-                    Estimates only, not measured district statistics; district output allocations
-                    reconcile with regional and national reference totals.
+                    {economyLive
+                      ? `Estimated from live provisional regional background output and conditions at turn ${overlay.provenance.economyLiveTurn ?? overlay.provenance.turn ?? "current"} using district population shares. Estimates only, not measured district statistics; district output allocations reconcile with regional and national totals.`
+                      : `Estimated from regional reference conditions and output for ${overlay.economyReference.outputReferenceDate} using district population shares. Estimates only, not measured district statistics; district output allocations reconcile with regional and national reference totals.`}
                   </dd>
                 </div>
                 <div className="py-2">

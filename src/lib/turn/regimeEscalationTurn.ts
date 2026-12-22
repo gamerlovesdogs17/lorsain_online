@@ -218,7 +218,7 @@ function headlineForTransition(stage: RegimeStage, countryId: CountryId): string
     case "discontent":
       return `Public discontent grows in ${countryId}`;
     case "crisis":
-      return `Mass protests sweep ${countryId}`;
+      return `Regime crisis deepens in ${countryId}`;
     case "internalChallenge":
       return `Internal challenge to the ruling party in ${countryId}`;
     case "collapse":

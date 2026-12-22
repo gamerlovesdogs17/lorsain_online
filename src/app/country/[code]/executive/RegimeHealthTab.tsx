@@ -142,7 +142,7 @@ const STAGE_VISUALS: Record<string, StageVisual> = {
     bgClass: "bg-orange-500/5",
     textClass: "text-orange-700 dark:text-orange-400",
     blurb:
-      "Mass unrest. Popular legitimacy has been at or below 35 for 36+ sustained turns or 48 cumulative turns in a 168-turn window. The Stage-2 decision (Open dialogue / Selective concession / Martial law) is available; ignoring it accelerates the Stage-3 trip.",
+      "Regime crisis. Popular legitimacy has been at or below 35 for 36+ sustained turns or 48 cumulative turns in a 168-turn window. The Stage-2 decision (Open dialogue / Selective concession / Martial law) is available; ignoring it accelerates the Stage-3 trip.",
   },
   internalChallenge: {
     borderClass: "border-rose-500/40",
@@ -170,7 +170,7 @@ const REFORM_LABEL: Record<string, string> = {
 
 const DECISION_LABEL: Record<string, string> = {
   "stage1.addressDiscontent": "Address public discontent",
-  "stage2.respondToUnrest": "Respond to mass unrest",
+  "stage2.respondToUnrest": "Respond to public discontent",
   "stage3.respondToFactionSplit": "Respond to faction split",
   "stage4.faceCollapse": "Face the collapse",
   "convention.draft": "Submit convention draft",

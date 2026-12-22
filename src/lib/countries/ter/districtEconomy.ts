@@ -226,7 +226,20 @@ export function buildDistrictEconomy(source: DistrictEconomySource): DistrictEco
   };
 }
 
-export function buildTerenaDistrictEconomy() {
+export interface TerenaDistrictEconomyLiveInput {
+  /** Annual regional output in TRN, keyed by province id. */
+  regionalOutput?: Readonly<Record<string, number>>;
+  /** Regional conditions index, keyed by province id. 100 is the opening baseline. */
+  regionalConditions?: Readonly<Record<string, number>>;
+}
+
+function liveValue(map: Readonly<Record<string, number>> | undefined, id: string): number | null {
+  if (!map) return null;
+  const value = map[id] ?? map[id.toUpperCase()];
+  return finite(value) && value >= 0 ? value : null;
+}
+
+export function buildTerenaDistrictEconomy(live?: TerenaDistrictEconomyLiveInput | null) {
   const source: DistrictEconomySource = {
     provinces: geography.provinces.map((province) => ({
       id: province.id,
@@ -244,19 +257,29 @@ export function buildTerenaDistrictEconomy() {
       regionalEconomy.provinces.map((province) => [
         province.province_id,
         {
-          conditions: province.conditions_index,
+          conditions:
+            liveValue(live?.regionalConditions, province.province_id) ?? province.conditions_index,
           employment: province.employment_index,
           housing: province.housing_index,
         },
       ])
     ),
     regionalOutput: Object.fromEntries(
-      provisionalEconomy.provinces.map((province) => [province.id, province.gdpTrnPerYear])
+      provisionalEconomy.provinces.map((province) => [
+        province.id,
+        liveValue(live?.regionalOutput, province.id) ?? province.gdpTrnPerYear,
+      ])
     ),
   };
   const result = buildDistrictEconomy(source);
+  const liveApplied = Boolean(
+    live &&
+    (Object.keys(live.regionalOutput ?? {}).length > 0 ||
+      Object.keys(live.regionalConditions ?? {}).length > 0)
+  );
   return {
     ...result,
+    live: liveApplied,
     asOf: regionalEconomy.as_of ?? "2028-01-01",
     outputReferenceDate: provisionalEconomy.referenceDate,
     provinceCharacters: Object.fromEntries(

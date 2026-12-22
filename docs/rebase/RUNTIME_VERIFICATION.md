@@ -1,6 +1,14 @@
 # Isolated runtime verification
 
-## Current checkpoint: Stage 5.3 integrated economic demonstration (isolated s53b)
+## Current checkpoint: Stage 5.3 continuation rules simulation and focused checks
+
+No preserved or isolated world was reset or advanced in this continuation. The latest isolated native-world run remains the preserved `s53b` world below, which predates regional differentiation, manager decisions and the wider narrative audit. No fresh isolated world was prepared with the new rules.
+
+A 48-turn rules simulation in `src/lib/countries/ter/rules/backgroundEconomy.test.ts` starts from a fresh opening and applies the calibrated annual native tax (1,101.6bn) and primary spending (1,114.56bn) divided by 48 per turn, with the observed broad-money delta mirrored into bank reserves. Every turn passed the bank identity and regional reconciliation checks (regional deposits, loans, employment and flows summing to their household and sector totals; nonnegative regional balances; pricing posture within 0.10). End state: background employment 28,259,931 from 31,715,307, household deposits 3.399tn from 3.000tn, bank equity 295.65bn from 300bn, wage arrears 142.45bn, zero sector defaults, regional conditions 98.37 to 99.37, and pricing posture reached the 0.10 cap. Staffing changed in every turn. This is a provisional rules simulation of aggregate behavior, not native turn processing.
+
+Focused checks on the final working tree: `backgroundEconomy.test.ts` 17 tests, `districtEconomy.test.ts` 5 tests, `StateEconomy.test.tsx` 15 tests and `forcedEventsShell.test.ts` 6 tests pass (43 tests in 4 files); `templates.test.ts`, `templates2050s.test.ts`, `countryRecession.test.ts`, `regimeEscalationTurn.test.ts` and one-party stage 1 and stage 2 tests pass (340 tests in 6 files). `npm run typecheck` passes all five partitions; `npm run architecture:contracts` passes 32 files and 316 tests; Prettier was applied and ESLint reports zero errors on changed TypeScript files. Browser inspection was not repeated in this continuation.
+
+## Stage 5.3 integrated economic demonstration (isolated s53b, first slice)
 
 Fresh isolated world `lorsain-2-dev-terena-processing-internal-alpha-s53b-20261221` was prepared from empty and qualified at T1. Source base `7ad4a0eff` plus `db13d5d1c`, `6a7d1a043`, `eb2f4f92b` and `9be86cf9d`. Ordinary non-admin player `amara_s53b` founded Voss Valley Foods (retail, FDV) and expanded its sector. Runs: T1 to T25 on pre-fix code (credit formula present, deposit-clamp identity defect still present); first T26 attempt failed with `Background bank identity does not balance after turn 26: assets 2922141831032.9697 claims 2922141839429.4556`; after `9be86cf9d`, T26 was recovered with one native crash-recovery warning and a second invocation ran T27 to T65 (39 turns, zero warnings); a final invocation ran T65 to T68 (3 turns, zero warnings) with `--allow-warnings` after the player management actions. The separate early `s53a` world is preserved as the pre-credit-fix diagnostic with 260bn wage arrears at T25 and is not advanced.
 

@@ -32,10 +32,10 @@ const WORLD_EVENTS: ReadonlySet<ForcedEventKind> = new Set([
   "bankRun",
 ]);
 
-async function startStrikes(db: Db, scope: ForcedEventScope): Promise<void> {
-  if (scope.stateIds.length === 0) return;
+async function startStrikes(db: Db, scope: ForcedEventScope): Promise<number> {
+  if (scope.stateIds.length === 0) return 0;
   const sectors = scope.def.affectedSectors;
-  await (
+  const result = await (
     await getCorporateSectorsCollection(db)
   ).updateMany(
     {
@@ -56,6 +56,7 @@ async function startStrikes(db: Db, scope: ForcedEventScope): Promise<void> {
       $set: { strikeStartedAtTurn: scope.turn },
     }
   );
+  return result.modifiedCount ?? 0;
 }
 
 /** Pushes each country one failed auction short of the sovereign default crisis. */
@@ -75,12 +76,16 @@ async function openSovereignDefaultPath(db: Db, scope: ForcedEventScope): Promis
   );
 }
 
+// Each headline describes only the state the event records: strike starts on
+// sectors, a sovereign warning state, bank stress carry and legislative pressure.
 const HEADLINES: Partial<Record<ForcedEventKind, (label: string) => string>> = {
-  strike: (label) => `Workers walk out as the ${label.toLowerCase()} deepens.`,
+  strike: (label) =>
+    `Strike action begins in affected workplaces as the ${label.toLowerCase()} deepens.`,
   impeachmentMotion: (label) =>
-    `Calls grow in the legislature to hold the government to account over the ${label.toLowerCase()}.`,
-  sovereignDefaultPath: (label) => `Lenders warn of default as the ${label.toLowerCase()} deepens.`,
-  bankRun: (label) => `Depositors line up at banks as the ${label.toLowerCase()} deepens.`,
+    `Pressure grows in the legislature to hold the government to account over the ${label.toLowerCase()}.`,
+  sovereignDefaultPath: (label) =>
+    `Sovereign financing strain deepens as the ${label.toLowerCase()} continues.`,
+  bankRun: (label) => `Banking strain intensifies as the ${label.toLowerCase()} deepens.`,
 };
 
 /**
@@ -104,20 +109,28 @@ export async function runForcedEvents(
       continue;
     }
     try {
+      let headline: string | undefined;
       switch (threshold.event) {
-        case "strike":
-          await startStrikes(db, scope);
+        case "strike": {
+          const started = await startStrikes(db, scope);
+          headline =
+            started > 0
+              ? HEADLINES.strike?.(scope.label)
+              : `Labour tension rises as the ${scope.label.toLowerCase()} deepens.`;
           break;
+        }
         case "sovereignDefaultPath":
           await openSovereignDefaultPath(db, scope);
+          headline = HEADLINES.sovereignDefaultPath?.(scope.label);
           break;
         case "bankRun":
           await applyBankStress(db, MAX_PANIC_TURNS, [...scope.countryIds]);
+          headline = HEADLINES.bankRun?.(scope.label);
           break;
         default:
+          headline = HEADLINES[threshold.event]?.(scope.label);
           break;
       }
-      const headline = HEADLINES[threshold.event]?.(scope.label);
       if (headline) {
         await logWireEvent("crisis_outcome", headline, { href: `/world/crises/${scope.crisisId}` });
       }
