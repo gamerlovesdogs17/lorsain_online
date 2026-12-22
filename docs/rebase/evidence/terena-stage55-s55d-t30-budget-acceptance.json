@@ -1,0 +1,1157 @@
+{
+  "anonView": {
+    "status": 200,
+    "turn": 30,
+    "viewer": {
+      "authenticated": false,
+      "name": null,
+      "isPresident": false,
+      "isFinanceMinister": false,
+      "isAssemblyMember": false,
+      "spendPurposes": [],
+      "billPurposes": [],
+      "canFileMeasure": false,
+      "canSpend": false
+    },
+    "treasury": 13065114.028631926,
+    "activeLaw": {
+      "billId": "e82527b342e0df5e50c3ca69",
+      "kind": "annual",
+      "periodStart": 1,
+      "effectiveTurn": 26,
+      "through": 39,
+      "lines": []
+    },
+    "rows": [
+      {
+        "p": "healthcare",
+        "percent": 100,
+        "app": 226800000000,
+        "committed": 0,
+        "accrued": 23622091681.034485,
+        "paid": 18897673344.827587,
+        "outstanding": 4724418336.206897,
+        "available": 203177908318.9655
+      },
+      {
+        "p": "education",
+        "percent": 100,
+        "app": 162000000000,
+        "committed": 0,
+        "accrued": 16872922629.310345,
+        "paid": 13498338103.448277,
+        "outstanding": 3374584525.862069,
+        "available": 145127077370.68967
+      },
+      {
+        "p": "socialSecurity",
+        "percent": 100,
+        "app": 291600000000,
+        "committed": 0,
+        "accrued": 30375000000,
+        "paid": 24300747853.448277,
+        "outstanding": 6074252146.551724,
+        "available": 261225000000
+      },
+      {
+        "p": "defense",
+        "percent": 100,
+        "app": 64800000000,
+        "committed": 0,
+        "accrued": 6749169051.724138,
+        "paid": 5399335241.379311,
+        "outstanding": 1349833810.3448277,
+        "available": 58050830948.27586
+      },
+      {
+        "p": "infrastructure",
+        "percent": 100,
+        "app": 97200000000,
+        "committed": 0,
+        "accrued": 10123753577.586208,
+        "paid": 8099002862.068966,
+        "outstanding": 2024750715.5172415,
+        "available": 87076246422.41379
+      },
+      {
+        "p": "administration",
+        "percent": 100,
+        "app": 97200000000,
+        "committed": 0,
+        "accrued": 10125000000,
+        "paid": 8100000000,
+        "outstanding": 2025000000,
+        "available": 87075000000
+      },
+      {
+        "p": "other",
+        "percent": 100,
+        "app": 174960000000,
+        "committed": 0,
+        "accrued": 18224439109.91379,
+        "paid": 14579551287.931034,
+        "outstanding": 3644887821.9827585,
+        "available": 156735560890.0862
+      }
+    ],
+    "totals": {
+      "annualCeiling": 1114560000000,
+      "appropriated": 1114560000000,
+      "committed": 0,
+      "accrued": 116092376049.56897,
+      "paid": 92874648693.10344,
+      "outstanding": 23217727356.465515,
+      "available": 998467623950.431,
+      "overcommitted": false
+    },
+    "obligations": [
+      {
+        "id": null,
+        "turn": 26,
+        "amount": 23217727356.465515,
+        "shortfall": 803498413.4316864,
+        "source": "recurring_primary",
+        "purpose": null
+      }
+    ],
+    "procurements": [],
+    "proposals": [
+      {
+        "id": "43642a93852cb58157973911",
+        "title": "Annual appropriations for turn 49",
+        "status": "active",
+        "awaitingSpeaker": false,
+        "periodStart": 49,
+        "votesFor": 110,
+        "votesAgainst": 0,
+        "lines": []
+      },
+      {
+        "id": "569b57105cc53099cc2062dd",
+        "title": "Annual appropriations for turn 40",
+        "status": "signed",
+        "awaitingSpeaker": false,
+        "periodStart": 40,
+        "votesFor": 35,
+        "votesAgainst": 0,
+        "lines": []
+      },
+      {
+        "id": "e82527b342e0df5e50c3ca69",
+        "title": "Annual appropriations for turn 1",
+        "status": "signed",
+        "awaitingSpeaker": false,
+        "periodStart": 1,
+        "votesFor": 128,
+        "votesAgainst": 0,
+        "lines": []
+      }
+    ]
+  },
+  "financeLogin": {
+    "status": 200,
+    "user": {
+      "id": "6b29e5b9ad95678caf447eed",
+      "role": "player",
+      "isAdmin": false
+    }
+  },
+  "financeOrdinaryView": {
+    "status": 200,
+    "turn": 30,
+    "viewer": {
+      "authenticated": true,
+      "name": "Amara Voss",
+      "isPresident": false,
+      "isFinanceMinister": false,
+      "isAssemblyMember": false,
+      "spendPurposes": [],
+      "billPurposes": [],
+      "canFileMeasure": false,
+      "canSpend": false
+    },
+    "treasury": 13065114.028631926,
+    "activeLaw": {
+      "billId": "e82527b342e0df5e50c3ca69",
+      "kind": "annual",
+      "periodStart": 1,
+      "effectiveTurn": 26,
+      "through": 39,
+      "lines": []
+    },
+    "rows": [
+      {
+        "p": "healthcare",
+        "percent": 100,
+        "app": 226800000000,
+        "committed": 0,
+        "accrued": 23622091681.034485,
+        "paid": 18897673344.827587,
+        "outstanding": 4724418336.206897,
+        "available": 203177908318.9655
+      },
+      {
+        "p": "education",
+        "percent": 100,
+        "app": 162000000000,
+        "committed": 0,
+        "accrued": 16872922629.310345,
+        "paid": 13498338103.448277,
+        "outstanding": 3374584525.862069,
+        "available": 145127077370.68967
+      },
+      {
+        "p": "socialSecurity",
+        "percent": 100,
+        "app": 291600000000,
+        "committed": 0,
+        "accrued": 30375000000,
+        "paid": 24300747853.448277,
+        "outstanding": 6074252146.551724,
+        "available": 261225000000
+      },
+      {
+        "p": "defense",
+        "percent": 100,
+        "app": 64800000000,
+        "committed": 0,
+        "accrued": 6749169051.724138,
+        "paid": 5399335241.379311,
+        "outstanding": 1349833810.3448277,
+        "available": 58050830948.27586
+      },
+      {
+        "p": "infrastructure",
+        "percent": 100,
+        "app": 97200000000,
+        "committed": 0,
+        "accrued": 10123753577.586208,
+        "paid": 8099002862.068966,
+        "outstanding": 2024750715.5172415,
+        "available": 87076246422.41379
+      },
+      {
+        "p": "administration",
+        "percent": 100,
+        "app": 97200000000,
+        "committed": 0,
+        "accrued": 10125000000,
+        "paid": 8100000000,
+        "outstanding": 2025000000,
+        "available": 87075000000
+      },
+      {
+        "p": "other",
+        "percent": 100,
+        "app": 174960000000,
+        "committed": 0,
+        "accrued": 18224439109.91379,
+        "paid": 14579551287.931034,
+        "outstanding": 3644887821.9827585,
+        "available": 156735560890.0862
+      }
+    ],
+    "totals": {
+      "annualCeiling": 1114560000000,
+      "appropriated": 1114560000000,
+      "committed": 0,
+      "accrued": 116092376049.56897,
+      "paid": 92874648693.10344,
+      "outstanding": 23217727356.465515,
+      "available": 998467623950.431,
+      "overcommitted": false
+    },
+    "obligations": [
+      {
+        "id": null,
+        "turn": 26,
+        "amount": 23217727356.465515,
+        "shortfall": 803498413.4316864,
+        "source": "recurring_primary",
+        "purpose": null
+      }
+    ],
+    "procurements": [],
+    "proposals": [
+      {
+        "id": "43642a93852cb58157973911",
+        "title": "Annual appropriations for turn 49",
+        "status": "active",
+        "awaitingSpeaker": false,
+        "periodStart": 49,
+        "votesFor": 110,
+        "votesAgainst": 0,
+        "lines": []
+      },
+      {
+        "id": "569b57105cc53099cc2062dd",
+        "title": "Annual appropriations for turn 40",
+        "status": "signed",
+        "awaitingSpeaker": false,
+        "periodStart": 40,
+        "votesFor": 35,
+        "votesAgainst": 0,
+        "lines": []
+      },
+      {
+        "id": "e82527b342e0df5e50c3ca69",
+        "title": "Annual appropriations for turn 1",
+        "status": "signed",
+        "awaitingSpeaker": false,
+        "periodStart": 1,
+        "votesFor": 128,
+        "votesAgainst": 0,
+        "lines": []
+      }
+    ]
+  },
+  "ordinaryFile": {
+    "status": 403,
+    "body": {
+      "error": "A minister can file a budget measure only for purposes assigned to that ministry."
+    }
+  },
+  "ordinaryProcure": {
+    "status": 403,
+    "body": {
+      "error": "Only the responsible minister can authorize procurement for this purpose."
+    }
+  },
+  "citizenRegister": {
+    "status": 201,
+    "body": "Account created successfully"
+  },
+  "citizenLogin": {
+    "status": 200,
+    "user": {
+      "id": "6b29f75e862c11ec4057d992",
+      "role": "player",
+      "isAdmin": false
+    }
+  },
+  "citizenCharacter": {
+    "status": 201,
+    "id": "6b29f75e862c11ec4057d999"
+  },
+  "citizenView": {
+    "status": 200,
+    "turn": 30,
+    "viewer": {
+      "authenticated": true,
+      "name": "Tomas Reed",
+      "isPresident": false,
+      "isFinanceMinister": false,
+      "isAssemblyMember": false,
+      "spendPurposes": [],
+      "billPurposes": [],
+      "canFileMeasure": false,
+      "canSpend": false
+    },
+    "treasury": 13065114.028631926,
+    "activeLaw": {
+      "billId": "e82527b342e0df5e50c3ca69",
+      "kind": "annual",
+      "periodStart": 1,
+      "effectiveTurn": 26,
+      "through": 39,
+      "lines": []
+    },
+    "rows": [
+      {
+        "p": "healthcare",
+        "percent": 100,
+        "app": 226800000000,
+        "committed": 0,
+        "accrued": 23622091681.034485,
+        "paid": 18897673344.827587,
+        "outstanding": 4724418336.206897,
+        "available": 203177908318.9655
+      },
+      {
+        "p": "education",
+        "percent": 100,
+        "app": 162000000000,
+        "committed": 0,
+        "accrued": 16872922629.310345,
+        "paid": 13498338103.448277,
+        "outstanding": 3374584525.862069,
+        "available": 145127077370.68967
+      },
+      {
+        "p": "socialSecurity",
+        "percent": 100,
+        "app": 291600000000,
+        "committed": 0,
+        "accrued": 30375000000,
+        "paid": 24300747853.448277,
+        "outstanding": 6074252146.551724,
+        "available": 261225000000
+      },
+      {
+        "p": "defense",
+        "percent": 100,
+        "app": 64800000000,
+        "committed": 0,
+        "accrued": 6749169051.724138,
+        "paid": 5399335241.379311,
+        "outstanding": 1349833810.3448277,
+        "available": 58050830948.27586
+      },
+      {
+        "p": "infrastructure",
+        "percent": 100,
+        "app": 97200000000,
+        "committed": 0,
+        "accrued": 10123753577.586208,
+        "paid": 8099002862.068966,
+        "outstanding": 2024750715.5172415,
+        "available": 87076246422.41379
+      },
+      {
+        "p": "administration",
+        "percent": 100,
+        "app": 97200000000,
+        "committed": 0,
+        "accrued": 10125000000,
+        "paid": 8100000000,
+        "outstanding": 2025000000,
+        "available": 87075000000
+      },
+      {
+        "p": "other",
+        "percent": 100,
+        "app": 174960000000,
+        "committed": 0,
+        "accrued": 18224439109.91379,
+        "paid": 14579551287.931034,
+        "outstanding": 3644887821.9827585,
+        "available": 156735560890.0862
+      }
+    ],
+    "totals": {
+      "annualCeiling": 1114560000000,
+      "appropriated": 1114560000000,
+      "committed": 0,
+      "accrued": 116092376049.56897,
+      "paid": 92874648693.10344,
+      "outstanding": 23217727356.465515,
+      "available": 998467623950.431,
+      "overcommitted": false
+    },
+    "obligations": [
+      {
+        "id": null,
+        "turn": 26,
+        "amount": 23217727356.465515,
+        "shortfall": 803498413.4316864,
+        "source": "recurring_primary",
+        "purpose": null
+      }
+    ],
+    "procurements": [],
+    "proposals": [
+      {
+        "id": "43642a93852cb58157973911",
+        "title": "Annual appropriations for turn 49",
+        "status": "active",
+        "awaitingSpeaker": false,
+        "periodStart": 49,
+        "votesFor": 110,
+        "votesAgainst": 0,
+        "lines": []
+      },
+      {
+        "id": "569b57105cc53099cc2062dd",
+        "title": "Annual appropriations for turn 40",
+        "status": "signed",
+        "awaitingSpeaker": false,
+        "periodStart": 40,
+        "votesFor": 35,
+        "votesAgainst": 0,
+        "lines": []
+      },
+      {
+        "id": "e82527b342e0df5e50c3ca69",
+        "title": "Annual appropriations for turn 1",
+        "status": "signed",
+        "awaitingSpeaker": false,
+        "periodStart": 1,
+        "votesFor": 128,
+        "votesAgainst": 0,
+        "lines": []
+      }
+    ]
+  },
+  "citizenFile": {
+    "status": 403,
+    "body": {
+      "error": "A minister can file a budget measure only for purposes assigned to that ministry."
+    }
+  },
+  "citizenProcure": {
+    "status": 403,
+    "body": {
+      "error": "Only the responsible minister can authorize procurement for this purpose."
+    }
+  },
+  "adminRegister": {
+    "status": 201,
+    "body": "Account created successfully with admin privileges"
+  },
+  "adminLogin": {
+    "status": 200,
+    "user": {
+      "id": "6b29f75f862c11ec4057d9a4",
+      "role": "player",
+      "isAdmin": true
+    }
+  },
+  "healthRegister": {
+    "status": 201,
+    "body": "Account created successfully"
+  },
+  "healthLogin": {
+    "status": 200,
+    "user": {
+      "id": "6b29f75f862c11ec4057d9ab",
+      "role": "player",
+      "isAdmin": false
+    }
+  },
+  "healthCharacter": {
+    "status": 201,
+    "id": "6b29f760862c11ec4057d9b2"
+  },
+  "appointFinance": {
+    "status": 200,
+    "body": {
+      "message": "Amara Voss appointed as Minister of Finance"
+    }
+  },
+  "appointHealth": {
+    "status": 200,
+    "body": {
+      "message": "Elian Marr appointed as Minister of Health"
+    }
+  },
+  "financeAfterView": {
+    "status": 200,
+    "turn": 30,
+    "viewer": {
+      "authenticated": true,
+      "name": "Amara Voss",
+      "isPresident": false,
+      "isFinanceMinister": true,
+      "isAssemblyMember": false,
+      "spendPurposes": ["administration"],
+      "billPurposes": [
+        "healthcare",
+        "education",
+        "socialSecurity",
+        "defense",
+        "infrastructure",
+        "administration",
+        "other"
+      ],
+      "canFileMeasure": true,
+      "canSpend": true
+    },
+    "treasury": 13065114.028631926,
+    "activeLaw": {
+      "billId": "e82527b342e0df5e50c3ca69",
+      "kind": "annual",
+      "periodStart": 1,
+      "effectiveTurn": 26,
+      "through": 39,
+      "lines": []
+    },
+    "rows": [
+      {
+        "p": "healthcare",
+        "percent": 100,
+        "app": 226800000000,
+        "committed": 0,
+        "accrued": 23622091681.034485,
+        "paid": 18897673344.827587,
+        "outstanding": 4724418336.206897,
+        "available": 203177908318.9655
+      },
+      {
+        "p": "education",
+        "percent": 100,
+        "app": 162000000000,
+        "committed": 0,
+        "accrued": 16872922629.310345,
+        "paid": 13498338103.448277,
+        "outstanding": 3374584525.862069,
+        "available": 145127077370.68967
+      },
+      {
+        "p": "socialSecurity",
+        "percent": 100,
+        "app": 291600000000,
+        "committed": 0,
+        "accrued": 30375000000,
+        "paid": 24300747853.448277,
+        "outstanding": 6074252146.551724,
+        "available": 261225000000
+      },
+      {
+        "p": "defense",
+        "percent": 100,
+        "app": 64800000000,
+        "committed": 0,
+        "accrued": 6749169051.724138,
+        "paid": 5399335241.379311,
+        "outstanding": 1349833810.3448277,
+        "available": 58050830948.27586
+      },
+      {
+        "p": "infrastructure",
+        "percent": 100,
+        "app": 97200000000,
+        "committed": 0,
+        "accrued": 10123753577.586208,
+        "paid": 8099002862.068966,
+        "outstanding": 2024750715.5172415,
+        "available": 87076246422.41379
+      },
+      {
+        "p": "administration",
+        "percent": 100,
+        "app": 97200000000,
+        "committed": 0,
+        "accrued": 10125000000,
+        "paid": 8100000000,
+        "outstanding": 2025000000,
+        "available": 87075000000
+      },
+      {
+        "p": "other",
+        "percent": 100,
+        "app": 174960000000,
+        "committed": 0,
+        "accrued": 18224439109.91379,
+        "paid": 14579551287.931034,
+        "outstanding": 3644887821.9827585,
+        "available": 156735560890.0862
+      }
+    ],
+    "totals": {
+      "annualCeiling": 1114560000000,
+      "appropriated": 1114560000000,
+      "committed": 0,
+      "accrued": 116092376049.56897,
+      "paid": 92874648693.10344,
+      "outstanding": 23217727356.465515,
+      "available": 998467623950.431,
+      "overcommitted": false
+    },
+    "obligations": [
+      {
+        "id": null,
+        "turn": 26,
+        "amount": 23217727356.465515,
+        "shortfall": 803498413.4316864,
+        "source": "recurring_primary",
+        "purpose": null
+      }
+    ],
+    "procurements": [],
+    "proposals": [
+      {
+        "id": "43642a93852cb58157973911",
+        "title": "Annual appropriations for turn 49",
+        "status": "active",
+        "awaitingSpeaker": false,
+        "periodStart": 49,
+        "votesFor": 110,
+        "votesAgainst": 0,
+        "lines": []
+      },
+      {
+        "id": "569b57105cc53099cc2062dd",
+        "title": "Annual appropriations for turn 40",
+        "status": "signed",
+        "awaitingSpeaker": false,
+        "periodStart": 40,
+        "votesFor": 35,
+        "votesAgainst": 0,
+        "lines": []
+      },
+      {
+        "id": "e82527b342e0df5e50c3ca69",
+        "title": "Annual appropriations for turn 1",
+        "status": "signed",
+        "awaitingSpeaker": false,
+        "periodStart": 1,
+        "votesFor": 128,
+        "votesAgainst": 0,
+        "lines": []
+      }
+    ]
+  },
+  "healthView": {
+    "status": 200,
+    "turn": 30,
+    "viewer": {
+      "authenticated": true,
+      "name": "Elian Marr",
+      "isPresident": false,
+      "isFinanceMinister": false,
+      "isAssemblyMember": false,
+      "spendPurposes": ["healthcare"],
+      "billPurposes": ["healthcare"],
+      "canFileMeasure": true,
+      "canSpend": true
+    },
+    "treasury": 13065114.028631926,
+    "activeLaw": {
+      "billId": "e82527b342e0df5e50c3ca69",
+      "kind": "annual",
+      "periodStart": 1,
+      "effectiveTurn": 26,
+      "through": 39,
+      "lines": []
+    },
+    "rows": [
+      {
+        "p": "healthcare",
+        "percent": 100,
+        "app": 226800000000,
+        "committed": 0,
+        "accrued": 23622091681.034485,
+        "paid": 18897673344.827587,
+        "outstanding": 4724418336.206897,
+        "available": 203177908318.9655
+      },
+      {
+        "p": "education",
+        "percent": 100,
+        "app": 162000000000,
+        "committed": 0,
+        "accrued": 16872922629.310345,
+        "paid": 13498338103.448277,
+        "outstanding": 3374584525.862069,
+        "available": 145127077370.68967
+      },
+      {
+        "p": "socialSecurity",
+        "percent": 100,
+        "app": 291600000000,
+        "committed": 0,
+        "accrued": 30375000000,
+        "paid": 24300747853.448277,
+        "outstanding": 6074252146.551724,
+        "available": 261225000000
+      },
+      {
+        "p": "defense",
+        "percent": 100,
+        "app": 64800000000,
+        "committed": 0,
+        "accrued": 6749169051.724138,
+        "paid": 5399335241.379311,
+        "outstanding": 1349833810.3448277,
+        "available": 58050830948.27586
+      },
+      {
+        "p": "infrastructure",
+        "percent": 100,
+        "app": 97200000000,
+        "committed": 0,
+        "accrued": 10123753577.586208,
+        "paid": 8099002862.068966,
+        "outstanding": 2024750715.5172415,
+        "available": 87076246422.41379
+      },
+      {
+        "p": "administration",
+        "percent": 100,
+        "app": 97200000000,
+        "committed": 0,
+        "accrued": 10125000000,
+        "paid": 8100000000,
+        "outstanding": 2025000000,
+        "available": 87075000000
+      },
+      {
+        "p": "other",
+        "percent": 100,
+        "app": 174960000000,
+        "committed": 0,
+        "accrued": 18224439109.91379,
+        "paid": 14579551287.931034,
+        "outstanding": 3644887821.9827585,
+        "available": 156735560890.0862
+      }
+    ],
+    "totals": {
+      "annualCeiling": 1114560000000,
+      "appropriated": 1114560000000,
+      "committed": 0,
+      "accrued": 116092376049.56897,
+      "paid": 92874648693.10344,
+      "outstanding": 23217727356.465515,
+      "available": 998467623950.431,
+      "overcommitted": false
+    },
+    "obligations": [
+      {
+        "id": null,
+        "turn": 26,
+        "amount": 23217727356.465515,
+        "shortfall": 803498413.4316864,
+        "source": "recurring_primary",
+        "purpose": null
+      }
+    ],
+    "procurements": [],
+    "proposals": [
+      {
+        "id": "43642a93852cb58157973911",
+        "title": "Annual appropriations for turn 49",
+        "status": "active",
+        "awaitingSpeaker": false,
+        "periodStart": 49,
+        "votesFor": 110,
+        "votesAgainst": 0,
+        "lines": []
+      },
+      {
+        "id": "569b57105cc53099cc2062dd",
+        "title": "Annual appropriations for turn 40",
+        "status": "signed",
+        "awaitingSpeaker": false,
+        "periodStart": 40,
+        "votesFor": 35,
+        "votesAgainst": 0,
+        "lines": []
+      },
+      {
+        "id": "e82527b342e0df5e50c3ca69",
+        "title": "Annual appropriations for turn 1",
+        "status": "signed",
+        "awaitingSpeaker": false,
+        "periodStart": 1,
+        "votesFor": 128,
+        "votesAgainst": 0,
+        "lines": []
+      }
+    ]
+  },
+  "healthFileEducation": {
+    "status": 403,
+    "body": {
+      "error": "A minister can file a budget measure only for purposes assigned to that ministry."
+    }
+  },
+  "financeHealthProcure": {
+    "status": 403,
+    "body": {
+      "error": "Only the responsible minister can authorize procurement for this purpose."
+    }
+  },
+  "counterpartyBefore": {
+    "accountId": "[\"6b29e5592be9e1422260d8c4\",\"publicBuyer\",\"TER\",null,\"TRN\"]",
+    "label": "Public buyer account 1",
+    "cashLocal": 0
+  },
+  "healthAuthorizePaid": {
+    "status": 201,
+    "body": {
+      "order": {
+        "orderId": "6b29f761862c11ec4057d9be",
+        "periodStart": 1,
+        "purpose": "healthcare",
+        "title": "Clinic supplies",
+        "amount": 750000,
+        "counterparty": {
+          "kind": "publicBuyer",
+          "accountId": "[\"6b29e5592be9e1422260d8c4\",\"publicBuyer\",\"TER\",null,\"TRN\"]",
+          "name": "Public buyer account"
+        },
+        "status": "committed",
+        "authorizedByCharacterId": "6b29f760862c11ec4057d9b2",
+        "authorizedByName": "Elian Marr",
+        "authorizedPositionId": "minister_of_health",
+        "authorizedTurn": 30,
+        "paymentOperationId": "procurement:6b29f761862c11ec4057d9be",
+        "obligationId": "procurement-obligation:6b29f761862c11ec4057d9be",
+        "createdAt": "2026-12-22T04:06:57.651Z",
+        "purposeLabel": "Healthcare"
+      }
+    }
+  },
+  "payPaid": {
+    "status": 200,
+    "body": {
+      "orderId": "6b29f761862c11ec4057d9be",
+      "paymentStatus": "paid",
+      "settlementStatus": "applied",
+      "amount": 750000
+    }
+  },
+  "healthAuthorizeOutstanding": {
+    "status": 201,
+    "orderId": "6b29f761862c11ec4057d9c1",
+    "body": {
+      "order": {
+        "orderId": "6b29f761862c11ec4057d9c1",
+        "periodStart": 1,
+        "purpose": "healthcare",
+        "title": "Hospital equipment",
+        "amount": 20000000,
+        "counterparty": {
+          "kind": "background",
+          "name": "Background suppliers"
+        },
+        "status": "committed",
+        "authorizedByCharacterId": "6b29f760862c11ec4057d9b2",
+        "authorizedByName": "Elian Marr",
+        "authorizedPositionId": "minister_of_health",
+        "authorizedTurn": 30,
+        "paymentOperationId": "procurement:6b29f761862c11ec4057d9c1",
+        "obligationId": "procurement-obligation:6b29f761862c11ec4057d9c1",
+        "createdAt": "2026-12-22T04:06:57.774Z",
+        "purposeLabel": "Healthcare"
+      }
+    }
+  },
+  "payOutstanding": {
+    "status": 200,
+    "body": {
+      "orderId": "6b29f761862c11ec4057d9c1",
+      "paymentStatus": "outstanding",
+      "message": "Delivery is recorded. Treasury cash is insufficient, so the payment remains an outstanding obligation."
+    }
+  },
+  "healthAuthorizeCancel": {
+    "status": 201,
+    "orderId": "6b29f761862c11ec4057d9c4"
+  },
+  "financeCancel": {
+    "status": 403,
+    "body": {
+      "error": "Only the responsible minister can cancel procurement for this purpose."
+    }
+  },
+  "healthCancel": {
+    "status": 200,
+    "body": {
+      "orderId": "6b29f761862c11ec4057d9c4",
+      "status": "cancelled"
+    }
+  },
+  "payCancelled": {
+    "status": 409,
+    "body": {
+      "error": "This procurement order cannot be paid."
+    }
+  },
+  "financeAuthorizePaid": {
+    "status": 201,
+    "orderId": "6b29f761862c11ec4057d9c9"
+  },
+  "financePay": {
+    "status": 200,
+    "body": {
+      "orderId": "6b29f761862c11ec4057d9c9",
+      "paymentStatus": "paid",
+      "settlementStatus": "applied",
+      "amount": 100000
+    }
+  },
+  "healthAfterView": {
+    "status": 200,
+    "turn": 30,
+    "viewer": {
+      "authenticated": true,
+      "name": "Elian Marr",
+      "isPresident": false,
+      "isFinanceMinister": false,
+      "isAssemblyMember": false,
+      "spendPurposes": ["healthcare"],
+      "billPurposes": ["healthcare"],
+      "canFileMeasure": true,
+      "canSpend": true
+    },
+    "treasury": 12215114.028631926,
+    "activeLaw": {
+      "billId": "e82527b342e0df5e50c3ca69",
+      "kind": "annual",
+      "periodStart": 1,
+      "effectiveTurn": 26,
+      "through": 39,
+      "lines": []
+    },
+    "rows": [
+      {
+        "p": "healthcare",
+        "percent": 100,
+        "app": 226800000000,
+        "committed": 0,
+        "accrued": 23642841681.034485,
+        "paid": 18898423344.827587,
+        "outstanding": 4744418336.206897,
+        "available": 203157158318.9655
+      },
+      {
+        "p": "education",
+        "percent": 100,
+        "app": 162000000000,
+        "committed": 0,
+        "accrued": 16872922629.310345,
+        "paid": 13498338103.448277,
+        "outstanding": 3374584525.862069,
+        "available": 145127077370.68967
+      },
+      {
+        "p": "socialSecurity",
+        "percent": 100,
+        "app": 291600000000,
+        "committed": 0,
+        "accrued": 30375000000,
+        "paid": 24300747853.448277,
+        "outstanding": 6074252146.551724,
+        "available": 261225000000
+      },
+      {
+        "p": "defense",
+        "percent": 100,
+        "app": 64800000000,
+        "committed": 0,
+        "accrued": 6749169051.724138,
+        "paid": 5399335241.379311,
+        "outstanding": 1349833810.3448277,
+        "available": 58050830948.27586
+      },
+      {
+        "p": "infrastructure",
+        "percent": 100,
+        "app": 97200000000,
+        "committed": 0,
+        "accrued": 10123753577.586208,
+        "paid": 8099002862.068966,
+        "outstanding": 2024750715.5172415,
+        "available": 87076246422.41379
+      },
+      {
+        "p": "administration",
+        "percent": 100,
+        "app": 97200000000,
+        "committed": 0,
+        "accrued": 10125100000,
+        "paid": 8100100000,
+        "outstanding": 2025000000,
+        "available": 87074900000
+      },
+      {
+        "p": "other",
+        "percent": 100,
+        "app": 174960000000,
+        "committed": 0,
+        "accrued": 18224439109.91379,
+        "paid": 14579551287.931034,
+        "outstanding": 3644887821.9827585,
+        "available": 156735560890.0862
+      }
+    ],
+    "totals": {
+      "annualCeiling": 1114560000000,
+      "appropriated": 1114560000000,
+      "committed": 0,
+      "accrued": 116113226049.56897,
+      "paid": 92875498693.10344,
+      "outstanding": 23237727356.465515,
+      "available": 998446773950.431,
+      "overcommitted": false
+    },
+    "obligations": [
+      {
+        "id": null,
+        "turn": 26,
+        "amount": 23217727356.465515,
+        "shortfall": 803498413.4316864,
+        "source": "recurring_primary",
+        "purpose": null
+      },
+      {
+        "id": "procurement-obligation:6b29f761862c11ec4057d9c1",
+        "turn": 30,
+        "amount": 20000000,
+        "shortfall": 7684885.971368074,
+        "source": "procurement",
+        "purpose": "healthcare"
+      }
+    ],
+    "procurements": [
+      {
+        "id": "6b29f761862c11ec4057d9c9",
+        "title": "Office supplies",
+        "status": "paid",
+        "amount": 100000,
+        "paidTurn": 30,
+        "accruedTurn": 30
+      },
+      {
+        "id": "6b29f761862c11ec4057d9c4",
+        "title": "Cancelled order",
+        "status": "cancelled",
+        "amount": 500000
+      },
+      {
+        "id": "6b29f761862c11ec4057d9c1",
+        "title": "Hospital equipment",
+        "status": "outstanding",
+        "amount": 20000000,
+        "accruedTurn": 30
+      },
+      {
+        "id": "6b29f761862c11ec4057d9be",
+        "title": "Clinic supplies",
+        "status": "paid",
+        "amount": 750000,
+        "paidTurn": 30,
+        "accruedTurn": 30
+      }
+    ],
+    "proposals": [
+      {
+        "id": "43642a93852cb58157973911",
+        "title": "Annual appropriations for turn 49",
+        "status": "active",
+        "awaitingSpeaker": false,
+        "periodStart": 49,
+        "votesFor": 110,
+        "votesAgainst": 0,
+        "lines": []
+      },
+      {
+        "id": "569b57105cc53099cc2062dd",
+        "title": "Annual appropriations for turn 40",
+        "status": "signed",
+        "awaitingSpeaker": false,
+        "periodStart": 40,
+        "votesFor": 35,
+        "votesAgainst": 0,
+        "lines": []
+      },
+      {
+        "id": "e82527b342e0df5e50c3ca69",
+        "title": "Annual appropriations for turn 1",
+        "status": "signed",
+        "awaitingSpeaker": false,
+        "periodStart": 1,
+        "votesFor": 128,
+        "votesAgainst": 0,
+        "lines": []
+      }
+    ]
+  },
+  "counterpartyAfter": {
+    "accountId": "[\"6b29e5592be9e1422260d8c4\",\"publicBuyer\",\"TER\",null,\"TRN\"]",
+    "label": "Public buyer account 1",
+    "cashLocal": 750000
+  }
+}

@@ -1,0 +1,161 @@
+{
+  "login": {
+    "url": "http://127.0.0.1:3017/profile",
+    "cookies": ["auth-token-local"]
+  },
+  "budget": {
+    "url": "http://127.0.0.1:3017/country/TER/budget",
+    "hasHealthcare95": true,
+    "hasAppropriated": true,
+    "signInPrompt": false,
+    "signInProcurement": false,
+    "buttons": [
+      "Politics",
+      "Economy",
+      "Public",
+      "Finance minister",
+      "vs FY2028",
+      "Income Tax Ŧ428B 40.3%",
+      "Sales Tax Ŧ346B 32.6%",
+      "Payroll Tax Ŧ171B 16.1%",
+      "Corporate Tax, Domestic Ŧ87.6B 8.2%",
+      "Corporate Tax, Foreign Ŧ29.2B 2.7%",
+      "Social Security Ŧ292B 24.8%",
+      "Healthcare Ŧ227B 19.3%",
+      "Other Ŧ175B 14.9%",
+      "Education Ŧ162B 13.8%",
+      "Infrastructure Ŧ97.2B 8.3%",
+      "Administration Ŧ97.2B 8.3%",
+      "Defense Ŧ64.8B 5.5%",
+      "Debt Service Ŧ60.6B 5.2%",
+      "Sector Subsidies Ŧ0 0.0%",
+      "Federal Transfers Ŧ0 0.0%",
+      "File budget measure",
+      "Authorize procurement"
+    ],
+    "inputs": [
+      {
+        "tag": "INPUT",
+        "type": "range",
+        "value": "2029"
+      },
+      {
+        "tag": "SELECT",
+        "type": "select-one",
+        "value": "amendment"
+      },
+      {
+        "tag": "INPUT",
+        "type": "number",
+        "value": ""
+      },
+      {
+        "tag": "INPUT",
+        "type": "number",
+        "value": ""
+      },
+      {
+        "tag": "INPUT",
+        "type": "number",
+        "value": ""
+      },
+      {
+        "tag": "INPUT",
+        "type": "number",
+        "value": ""
+      },
+      {
+        "tag": "INPUT",
+        "type": "number",
+        "value": ""
+      },
+      {
+        "tag": "INPUT",
+        "type": "number",
+        "value": ""
+      },
+      {
+        "tag": "INPUT",
+        "type": "number",
+        "value": ""
+      },
+      {
+        "tag": "SELECT",
+        "type": "select-one",
+        "value": "administration"
+      },
+      {
+        "tag": "INPUT",
+        "type": "text",
+        "value": ""
+      },
+      {
+        "tag": "INPUT",
+        "type": "number",
+        "value": ""
+      },
+      {
+        "tag": "SELECT",
+        "type": "select-one",
+        "value": "background"
+      }
+    ],
+    "excerpt": "Skip to main content | LORSAIN | REPUBLIC OF TERENA | My character | Home | Politics | Economy | Atlas | The Chronicle | 140 | actions | 8 | Amara Voss | Active crises | Crisis board | Cultural Breakout Moment | Bilateral Trade Deal Offer | Public discontent | Energy shortage | Legislative funding docket | TER | Terena · Ministry of Finance | National Budget | Republic of Terena · Ministry of Finance | Fiscal year 2029 | Presidency | Live · next FY in 9t | Lens | Public | Finance minister | FY | 2029 | vs FY2028 | Revenue | Ŧ1.1T | ≈ $531.0B | Spending | Ŧ1.2T | ≈ $587.6B | Deficit | Ŧ113.1B | 3.6% of budget GDP · ≈ -$56.6B | Debt-to-GDP | 42.5% | of smoothed budget GDP Ŧ3.1T | Outstanding bond principal | Ŧ1.3T | sovereign bonds outstanding · ≈ $661.9B | Credit rating | B | Sovereign, from debt-to-GDP | GDP | Ŧ2.9T | -2.6% FY assumption · ≈ $1.4T | Signed fiscal position | Ŧ2.2T | legacy signed position · ≈ -$1.1T | Funded treasury cash | Ŧ31.1B | spendable cash balance, a separate ledger from the yearly budget figures | Bank claims due | Ŧ0.0 | unpaid sovereign coupon and maturity claims | Frontier programme races: fund a 2040s programme for the nation from the treasury. | How these fiscal figures work | Raw debt-to-GDP | 42.5% | Debt divided by fiscal GDP. | Solvency debt-to-GDP (smoothed) | 42.5% | The credit rating uses smoothed GDP to avoid short-term GDP swings moving solvency. | Primary balance | Ŧ52.6B",
+    "consoleErrors": [],
+    "failed": []
+  },
+  "business": {
+    "url": "http://127.0.0.1:3017/corporation/6b29e5cead95678caf447efd/sector/6b29fa11862c11ec4057d9df",
+    "saveResponse": {
+      "status": 200,
+      "body": "{\"success\":true,\"displayName\":\"Voss Valley Valen Market\"}"
+    },
+    "hasNewName": true,
+    "consoleErrors": [],
+    "failed": [],
+    "excerpt": "Skip to main content | LORSAIN | REPUBLIC OF TERENA | My character | Home | Politics | Economy | Atlas | The Chronicle | 140 | actions | 8 | Amara Voss | All Voss Valley Foods sectors | Private, not listed | Open more stores | Voss Valley Valen Market | Retail | Federal District of Valen | Voss Valley Foods | Amara Voss | Actual revenue | Ŧ35/turn | Net profit | Ŧ23/turn | Pre-tax margin, this sector | 65.8% | Market share | 100% | Workers | 13 | Overview | Operations | Market & supply | People | Manage | Sector administration | Identity, ownership and irreversible actions are kept together here. | Sector name | Give this sector a custom display name. Leave blank to use the default type label. | Save name | Sector name saved. | List sector for sale | Set an asking price for another CEO. The suggested price considers profits and plant value. | List for sale | Abandon sector | An NPP operator takes over most of its built plants. This cannot be undone. | Abandon | LORSAIN | RE"
+  },
+  "livingEconomy": {
+    "url": "http://127.0.0.1:3017/economy",
+    "hasHeading": false,
+    "hasBank": true,
+    "hasInsolvent": false,
+    "hasRetail": true,
+    "excerpt": "Skip to main content | LORSAIN | REPUBLIC OF TERENA | My character | Home | Politics | Economy | Atlas | The Chronicle | 140 | actions | 8 | Amara Voss | Overview | National accounts | Government finances | Businesses | Markets | Banking | REPUBLIC OF TERENA · NATIONAL ACCOUNTS | The national economy | Output, prices, employment, public finances and the markets of Terena. National figures update as the simulation clock advances. All amounts are in Terenan marks (Ŧ). | Detailed outlook | Federal budget | Central Bank | Economic pulse · Turn 79 | Gross domestic product | Ŧ2.87T | Ŧ39,294 per person | GDP growth | -2.6% | Central Bank national figure | Inflation | 0.2% | Target 2.0% | Prime rate | 4.5% | Neutral 3.0% | Households and work | Detailed outlook | Unemployment | 27.0% | Trend +0.80 | Median income | Ŧ61,944 | Ŧ60,991 in purchasing power | Population | 73,012,716 | Across all provinces | Wage growth | 3.0% | Trade growth | 2.0% | Credit rating | B | Public debt 0.4% of GDP | The national market | Sector board | Agriculture | Largest market: Aurel | Ŧ3.2M | 1% corporate | Technology | Largest market: Aurel | Ŧ2.4M | 1% corporate | Logistics | Largest market: Aurel | Ŧ1.3M | 2% corporate | Real Estate | Largest market: Aurel | Ŧ1.1M | 0% corporate | Telecommunications | Largest market: Norval | Ŧ993,163 | 2% corporate | Media | Largest market: Norval | Ŧ868,514 | 34% corpora",
+    "consoleErrors": [],
+    "failed": []
+  },
+  "region": {
+    "url": "http://127.0.0.1:3017/country/TER/region/FDV",
+    "hasFDV": true,
+    "excerpt": "Skip to main content | LORSAIN | REPUBLIC OF TERENA | My character | Home | Politics | Economy | Atlas | The Chronicle | 140 | actions | 8 | Amara Voss | Active crises | Crisis board | Cultural Breakout Moment | Bilateral Trade Deal Offer | Public discontent | Energy shortage | Republic of Terena | / | Federal District of Valen | The Province of | Federal District of Valen | Population | 1.1M | GDP | Ŧ63B | Assembly districts | 6 | Lean | Swing | Government approval | 44.2% | Governor | Vacant | Overview | Politics | Economy | Demographics | Governance | Party strength | Organization (Org) is each party's share of the ground game here, and it scales how many votes the party gets in general elections. Party officers grow it with Build Organization, which spends the party's Political Strength (PS) and treasury money. A party that stops building here slowly loses share. Registration is which party voters have signed up with. | Organization | CR | 24.7% | Civic Reform Party | 24.7% | Labour Party | 21.5% | National Union | 19.0% | Green Alliance | 14.6% | Regional League | 7.6% | People’s Movement | 6.3% | Unaffiliated | 6.3% | CR leads here with 24.7% Organization. | Builds per click | x1 | x5 | x10 | Buil",
+    "consoleErrors": [
+      "A tree hydrated but some attributes of the server rendered HTML didn't match the client properties. This won't be patched up. This can happen if a SSR-ed Client Component used:\n\n- A server/client bran"
+    ],
+    "failed": []
+  },
+  "atlas": {
+    "url": "http://127.0.0.1:3017/atlas",
+    "hasTerena": true,
+    "hasAllocateModal": false,
+    "svgCount": 10,
+    "excerpt": "Skip to main content | LORSAIN | REPUBLIC OF TERENA | My character | Home | Politics | Economy | Atlas | The Chronicle | 140 | actions | 8 | Amara Voss | NATIONAL ATLAS · TERENA GEOGRAPHY | The Republic of Terena | The original Lorsain map: 21 regions and 48 Assembly districts. Select any area for population, representation, party strength and regional conditions. | Residents | 72,000,000 | Regions | 21 | Districts | 48 | World clock: June 2030 · Turn 79 | 21 regions | 48 districts | Party strength | Representation | Population | Economy | Federal District of Valen | Solenne | Norval | Varelia | Galar | Southmark | Veyra | Rethvale | Aurel | Eastridge | Shorren | Darsen | Karsen | Arven | Lyrden | Caldria | Northmarch | Kintal | Shuma | + | 100% | − | Reset | Scroll or pinch to zoom, drag to pan. Leading party in each district or region. Opening 2026 Assembly election district results (historical reference layer). | Original Lorsain boundaries · reference date 2028-01-01 | Find a region ",
+    "consoleErrors": [],
+    "failed": []
+  },
+  "livingEconomyPanel": {
+    "url": "http://127.0.0.1:3017/country/TER/economy",
+    "hasLivingEconomy": true,
+    "hasBank": true,
+    "hasInsolvent": true,
+    "hasStanding": true,
+    "hasProvisional": true,
+    "hasPrivateBanking": true,
+    "hasSectorRows": true,
+    "hasRegionTable": true,
+    "excerpt": "Living economy | Household, business, regional and aggregate bank books after turn 79 · classification: provisional calibration assumption | Aggregate commercial bank | provisional national book, not a chartered bank | Insolvent | Capital ratio -157.5% against minimum 8.0% · reserve ratio 6.0% against minimum 5.0% | Total assets Ŧ1.90T | Deposits Ŧ2.77T (households Ŧ2.77T · business Ŧ752.67M) | Equity -Ŧ867.74B | Reserves Ŧ166.11B | Household loans Ŧ690.17B | Business loans Ŧ33.00B | Sovereign holdings Ŧ1.03T settled through turn 78 | Coupon income last turn Ŧ1.55B | New business credit Ŧ0 | New household credit Ŧ0 | New lending is halted because the aggregate bank has no positive equity. Private banking stays disabled. | Households: employed 21,414,636, wage bill Ŧ1.14T, deposits Ŧ2.77T, loans Ŧ690.17B, consumption Ŧ1.24B, savings Ŧ1.03B | Business sectors: Manufacturing, Retail, Agriculture rows with wage-arrears tags",
+    "consoleErrors": [],
+    "failed": [],
+    "excerptSource": "Extracted from signed-in /country/TER/economy page text in the same Playwright run"
+  }
+}

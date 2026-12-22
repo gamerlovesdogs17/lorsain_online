@@ -1,0 +1,242 @@
+{
+  "financeLogin": {
+    "status": 200,
+    "user": {
+      "id": "6b29e5b9ad95678caf447eed",
+      "role": "player",
+      "isAdmin": false
+    }
+  },
+  "healthLogin": {
+    "status": 200,
+    "user": {
+      "id": "6b29f75f862c11ec4057d9ab",
+      "role": "player",
+      "isAdmin": false
+    }
+  },
+  "beforeBudgetView": {
+    "status": 200,
+    "turn": 66,
+    "viewer": {
+      "authenticated": true,
+      "name": "Elian Marr",
+      "isPresident": false,
+      "isFinanceMinister": false,
+      "isAssemblyMember": false,
+      "spendPurposes": ["healthcare"],
+      "billPurposes": ["healthcare"],
+      "canFileMeasure": true,
+      "canSpend": true
+    },
+    "treasury": 11607607703.786875,
+    "activeLaw": {
+      "billId": "6b29f7aa862c11ec4057d9d0",
+      "kind": "annual",
+      "periodStart": 40,
+      "effectiveTurn": 66,
+      "through": 87,
+      "lines": [
+        {
+          "purpose": "healthcare",
+          "percent": 95
+        }
+      ]
+    },
+    "rows": [
+      {
+        "p": "healthcare",
+        "percent": 95,
+        "app": 215460000000,
+        "committed": 0,
+        "accrued": 127323074160.77582,
+        "paid": 122598655824.56892,
+        "outstanding": 4724418336.206897,
+        "available": 88136925839.22418
+      },
+      {
+        "p": "education",
+        "percent": 100,
+        "app": 162000000000,
+        "committed": 0,
+        "accrued": 91113782198.2759,
+        "paid": 87739197672.41382,
+        "outstanding": 3374584525.862069,
+        "available": 70886217801.7241
+      },
+      {
+        "p": "socialSecurity",
+        "percent": 100,
+        "app": 291600000000,
+        "committed": 0,
+        "accrued": 164025000000,
+        "paid": 157950747853.44827,
+        "outstanding": 6074252146.551724,
+        "available": 127575000000
+      },
+      {
+        "p": "defense",
+        "percent": 100,
+        "app": 64800000000,
+        "committed": 0,
+        "accrued": 36445513044.60455,
+        "paid": 35095679234.25973,
+        "outstanding": 1349833810.3448277,
+        "available": 28354486955.395447
+      },
+      {
+        "p": "infrastructure",
+        "percent": 100,
+        "app": 97200000000,
+        "committed": 0,
+        "accrued": 54668272790.14395,
+        "paid": 52643522074.62671,
+        "outstanding": 2024750715.5172415,
+        "available": 42531727209.85605
+      },
+      {
+        "p": "administration",
+        "percent": 100,
+        "app": 97200000000,
+        "committed": 0,
+        "accrued": 54675000000,
+        "paid": 52650000000,
+        "outstanding": 2025000000,
+        "available": 42525000000
+      },
+      {
+        "p": "other",
+        "percent": 100,
+        "app": 174960000000,
+        "committed": 0,
+        "accrued": 98411971193.53447,
+        "paid": 94767083371.55171,
+        "outstanding": 3644887821.9827585,
+        "available": 76548028806.46553
+      }
+    ],
+    "totals": {
+      "annualCeiling": 1114560000000,
+      "appropriated": 1103220000000,
+      "committed": 0,
+      "accrued": 626662613387.3346,
+      "paid": 603444886030.8691,
+      "outstanding": 23217727356.465515,
+      "available": 476557386612.66534,
+      "overcommitted": false
+    },
+    "obligations": [
+      {
+        "id": null,
+        "turn": 41,
+        "amount": 23217727356.465515,
+        "shortfall": 477967617.74012756,
+        "source": "recurring_primary",
+        "purpose": null
+      }
+    ],
+    "procurements": [
+      {
+        "id": "6b29f761862c11ec4057d9c9",
+        "title": "Office supplies",
+        "status": "paid",
+        "amount": 100000,
+        "paidTurn": 30,
+        "accruedTurn": 30
+      },
+      {
+        "id": "6b29f761862c11ec4057d9c4",
+        "title": "Cancelled order",
+        "status": "cancelled",
+        "amount": 500000
+      },
+      {
+        "id": "6b29f761862c11ec4057d9c1",
+        "title": "Hospital equipment",
+        "status": "outstanding",
+        "amount": 20000000,
+        "accruedTurn": 30
+      },
+      {
+        "id": "6b29f761862c11ec4057d9be",
+        "title": "Clinic supplies",
+        "status": "paid",
+        "amount": 750000,
+        "paidTurn": 30,
+        "accruedTurn": 30
+      }
+    ],
+    "proposals": [
+      {
+        "id": "6b29f7aa862c11ec4057d9d0",
+        "title": "Budget amendment: Healthcare",
+        "status": "signed",
+        "awaitingSpeaker": false,
+        "periodStart": 40,
+        "votesFor": 6,
+        "votesAgainst": 0,
+        "lines": [
+          {
+            "purpose": "healthcare",
+            "label": "Healthcare",
+            "percent": 95
+          }
+        ]
+      },
+      {
+        "id": "c33326826f4efee4494ba62f",
+        "title": "Annual appropriations for turn 88",
+        "status": "signed",
+        "awaitingSpeaker": false,
+        "periodStart": 88,
+        "votesFor": 128,
+        "votesAgainst": 0,
+        "lines": []
+      },
+      {
+        "id": "43642a93852cb58157973911",
+        "title": "Annual appropriations for turn 49",
+        "status": "signed",
+        "awaitingSpeaker": false,
+        "periodStart": 49,
+        "votesFor": 110,
+        "votesAgainst": 0,
+        "lines": []
+      },
+      {
+        "id": "569b57105cc53099cc2062dd",
+        "title": "Annual appropriations for turn 40",
+        "status": "signed",
+        "awaitingSpeaker": false,
+        "periodStart": 40,
+        "votesFor": 35,
+        "votesAgainst": 0,
+        "lines": []
+      },
+      {
+        "id": "e82527b342e0df5e50c3ca69",
+        "title": "Annual appropriations for turn 1",
+        "status": "signed",
+        "awaitingSpeaker": false,
+        "periodStart": 1,
+        "votesFor": 128,
+        "votesAgainst": 0,
+        "lines": []
+      }
+    ]
+  },
+  "budgetFiling": {
+    "status": 400,
+    "body": {
+      "error": "Only approved programs in this jurisdiction can receive funding."
+    }
+  },
+  "healthBudgetRestriction": {
+    "status": 201,
+    "body": {
+      "success": true,
+      "billId": "6b29f956862c11ec4057d9d8",
+      "message": "Bill proposed; awaiting a floor vote."
+    }
+  }
+}

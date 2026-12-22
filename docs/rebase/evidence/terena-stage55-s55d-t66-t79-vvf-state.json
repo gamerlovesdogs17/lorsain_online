@@ -1,0 +1,66 @@
+{
+  "database": "lorsain-2-dev-terena-processing-internal-alpha-s55d-20261222",
+  "turn": 79,
+  "corporation": {
+    "id": "6b29e5cead95678caf447efd",
+    "name": "Voss Valley Foods",
+    "ticker": "VVF",
+    "liquidCapital": 520982.7593258234,
+    "description": "Valen neighbourhood grocer expanding capacity through the downturn.",
+    "marketingBudget": 0
+  },
+  "sector": {
+    "id": "6b29fa11862c11ec4057d9df",
+    "stateId": "FDV",
+    "sectorType": "retail",
+    "displayName": "Voss Valley Valen Market",
+    "workers": 13,
+    "capitalStock": 89.54360084578715,
+    "plantCount": 1,
+    "realizedRevenue": 850.0592157969216,
+    "profitMargin": 35,
+    "productionPolicy": 10,
+    "pricingMode": "market",
+    "pricingPosture": -0.05,
+    "wageLevel": 1.1,
+    "buildQueue": []
+  },
+  "history": [
+    {
+      "turn": 72,
+      "revenue": 130,
+      "income": 18,
+      "liquidCapital": 520858.73861474125,
+      "headcount": 12
+    },
+    {
+      "turn": 73,
+      "revenue": 127,
+      "income": 17,
+      "liquidCapital": 520876.1303205916,
+      "headcount": 13
+    },
+    {
+      "turn": 77,
+      "revenue": 130,
+      "income": 18,
+      "liquidCapital": 520947.25885829015,
+      "headcount": 13
+    },
+    {
+      "turn": 78,
+      "revenue": 130,
+      "income": 18,
+      "liquidCapital": 520965.26760188263,
+      "headcount": 13
+    },
+    {
+      "turn": 79,
+      "revenue": 127,
+      "income": 17,
+      "liquidCapital": 520982.7593258234,
+      "headcount": 13
+    }
+  ],
+  "sourceLog": "terena-stage55-s55d-t66-business-actions.txt"
+}

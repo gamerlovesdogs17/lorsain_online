@@ -1,0 +1,36 @@
+settings 400 {"error":"Combined operating budgets cannot exceed 150% of daily gross revenue ($0/day). A corporation with no gross revenue cannot set positive operating budgets.","code":"BAD_REQUEST","ref":"c9696a91f6aa4576"}
+policy 200 {"success":true,"productionPolicy":10}
+pricing 200 {"success":true,"pricingPosture":-0.05,"pricingMode":"market"}
+wage 200 {"success":true,"wageLevel":1.1}
+buildPreview 200 {"reserveTurns":3,"operatingReserveLocal":0,"maxAffordableLocal":587763,"belowOperatingReserve":false,"runningBillsLocal":0,"runRevenueLocal":0,"success":true,"preview":true,"units":10,"costAnchor":8282,"totalCostAnchor":8282.400000000001,"affordable":true,"to
+build 201 {"success":true,"units":10,"costAnchor":8282,"chargedAnchor":8282,"onlineTurn":78,"constructionInProgressAnchor":82824,"message":"Build ordered. 10 units come online in 12 turns."}
+citizenSettings 403 {"error":"Only the CEO can perform this action","code":"FORBIDDEN","ref":"b3fe7660931d417c"}
+anonSettings 401 {"error":"Authentication required","code":"UNAUTHORIZED","ref":"de8a35af1c1f4994"}
+anonExpand 401 {"error":"Authentication required","code":"UNAUTHORIZED","ref":"918588117c874f79"}
+after 200 {"sector":{"_id":"6b29fa11862c11ec4057d9df","stateId":"FDV","countryId":"TER","stateName":"Federal District of Valen","sectorType":"retail","mediaAdvertisingCampaignFactor":1,"sectorLabel":"Retail","displayName":null,"targetGrowthRate":0,"currentGrowthRate":0,
+after keys [
+  'sector',
+  'corporation',
+  'ceo',
+  'pricing',
+  'capital',
+  'plantsEnabled',
+  'plants',
+  'commodities',
+  'margins',
+  'financials',
+  'market',
+  'isCeo',
+  'parentDirection',
+  'labourEnabled',
+  'labourFullEnabled',
+  'prospectingEnabled',
+  'stateResources',
+  'extractionProspectingContext',
+  'extractionCapacity',
+  'extractionOpportunities',
+  'attackInfo',
+  'forSaleInfo',
+  'strategy',
+  'financialVisibility'
+]

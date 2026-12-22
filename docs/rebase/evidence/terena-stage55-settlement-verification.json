@@ -1,0 +1,1943 @@
+{
+  "generatedAt": "2026-12-22T04:39:20.345Z",
+  "readOnly": true,
+  "databases": [
+    {
+      "database": "lorsain-2-dev-terena-processing-internal-alpha-s55d-20261222",
+      "turn": 79,
+      "checks": [
+        {
+          "name": "sovereign-moves-anchor-conservation",
+          "ok": true,
+          "detail": {
+            "sovereign_coupon_funded_batch_payout": {
+              "moves": 78,
+              "turns": [2, 79],
+              "debitAnchor": 22650170297.16,
+              "creditAnchor": 22650170297.16,
+              "worstAnchorGap": 0,
+              "debitLocalAmount": 108130406720.77,
+              "creditLocalAmount": 108124875998.58,
+              "ok": true
+            },
+            "sovereign_maturity_payout": {
+              "moves": 5,
+              "turns": [12, 12],
+              "debitAnchor": 22279482000,
+              "creditAnchor": 22279482000,
+              "worstAnchorGap": 0,
+              "debitLocalAmount": 44558964000,
+              "creditLocalAmount": 44554482000,
+              "ok": true
+            },
+            "sovereign_maturity_funding": {
+              "moves": 5,
+              "turns": [12, 12],
+              "debitAnchor": 22279482000,
+              "creditAnchor": 22279482000,
+              "worstAnchorGap": 0,
+              "debitLocalAmount": 44558964000,
+              "creditLocalAmount": 44558964000,
+              "ok": true
+            },
+            "sovereign_primary_placement": {
+              "moves": 5,
+              "turns": [12, 72],
+              "debitAnchor": 92975357000,
+              "creditAnchor": 92975357000,
+              "worstAnchorGap": 0,
+              "debitLocalAmount": 92975357000,
+              "creditLocalAmount": 92975357000,
+              "ok": true
+            }
+          }
+        },
+        {
+          "name": "coupon-settlement-reconciles-background-bank-income",
+          "ok": true,
+          "detail": {
+            "couponMoves": 78,
+            "couponsPaidLocal": 108130406720.77,
+            "cyclesWithCouponIncome": 68,
+            "backgroundBankCouponIncomeLocal": 106458247477.42,
+            "priorTurnPoolCreditsLocal": 106458247477.42,
+            "unexplainedGaps": []
+          }
+        },
+        {
+          "name": "principal-repayment-funded-from-treasury-escrow",
+          "ok": true,
+          "detail": {
+            "payoutMoves": 5,
+            "payoutTurns": [12, 12, 12, 12, 12],
+            "principalPaidLocal": 44558964000,
+            "principalPaidAnchor": 22279482000,
+            "fundingMoves": 5,
+            "fundingTreasuryDebitAnchor": 22279482000,
+            "payeeCollections": ["centralBanks", "indexFunds"],
+            "backgroundPrincipalReceiptCycles": []
+          }
+        },
+        {
+          "name": "bond-purchases-custody-recognised",
+          "ok": true,
+          "detail": {
+            "placementMoves": 5,
+            "totalPlacementsLocal": 92975357000,
+            "newMoneyPlacementsLocal": 92961805000,
+            "refundingPlacementsLocal": 13552000,
+            "placements": [
+              {
+                "turn": 12,
+                "amountLocal": 15043446000,
+                "creditCollections": ["federalBudget"],
+                "refunding": false
+              },
+              {
+                "turn": 48,
+                "amountLocal": 24845962000,
+                "creditCollections": ["federalBudget"],
+                "refunding": false
+              },
+              {
+                "turn": 60,
+                "amountLocal": 26031277000,
+                "creditCollections": ["federalBudget"],
+                "refunding": false
+              },
+              {
+                "turn": 72,
+                "amountLocal": 27041120000,
+                "creditCollections": ["federalBudget"],
+                "refunding": false
+              },
+              {
+                "turn": 12,
+                "amountLocal": 13552000,
+                "creditCollections": ["bonds"],
+                "refunding": true
+              }
+            ],
+            "cycleCustodyRecognitionByPlacementTurn": [
+              {
+                "turn": 12,
+                "placementLocal": 15056998000,
+                "nextCyclePurchasesLocal": 15013860000,
+                "ratioToPlacement": 0.997135
+              },
+              {
+                "turn": 48,
+                "placementLocal": 24845962000,
+                "nextCyclePurchasesLocal": 24839044600,
+                "ratioToPlacement": 0.999722
+              },
+              {
+                "turn": 60,
+                "placementLocal": 26031277000,
+                "nextCyclePurchasesLocal": 26015005200,
+                "ratioToPlacement": 0.999375
+              },
+              {
+                "turn": 72,
+                "placementLocal": 27041120000,
+                "nextCyclePurchasesLocal": 27037557000,
+                "ratioToPlacement": 0.999868
+              }
+            ]
+          }
+        },
+        {
+          "name": "restructuring-loss-recognised-and-bank-identity",
+          "ok": true,
+          "detail": {
+            "bankIdentityFailures": [],
+            "cyclesCheckedForIdentity": 78,
+            "restructuringCycles": [
+              {
+                "turn": 5,
+                "writeDownLocal": 102265000,
+                "bankEquityLocal": 293675400261.42,
+                "bankAssetsLocal": 3691804693936.16,
+                "bankLiabilitiesLocal": 3398129293674.74,
+                "reserveRatio": 0.054118,
+                "capitalRatio": 0.17864
+              },
+              {
+                "turn": 8,
+                "writeDownLocal": 188869000,
+                "bankEquityLocal": 296039359213.61,
+                "bankAssetsLocal": 3735997082768.13,
+                "bankLiabilitiesLocal": 3439957723554.52,
+                "reserveRatio": 0.054599,
+                "capitalRatio": 0.175418
+              },
+              {
+                "turn": 10,
+                "writeDownLocal": 144926000,
+                "bankEquityLocal": 298828902239.44,
+                "bankAssetsLocal": 3767764749479.97,
+                "bankLiabilitiesLocal": 3468935847240.53,
+                "reserveRatio": 0.054895,
+                "capitalRatio": 0.173951
+              },
+              {
+                "turn": 14,
+                "writeDownLocal": 632136970200,
+                "bankEquityLocal": -326017637224.26,
+                "bankAssetsLocal": 3166227261364.88,
+                "bankLiabilitiesLocal": 3492244898589.14,
+                "reserveRatio": 0.051735,
+                "capitalRatio": -0.186635
+              }
+            ],
+            "totalSovereignWriteDownLocal": 632573030200,
+            "nativeBondsWithHaircut": 64,
+            "haircutPercentages": [0.4],
+            "crisisDecisionRecords": 0,
+            "firstRestructuringEquity": 293675400261.42,
+            "lastRestructuringEquity": -326017637224.26
+          }
+        },
+        {
+          "name": "impaired-credit-recoveries-and-restructuring-events",
+          "ok": true,
+          "detail": {
+            "recoveryCycles": [
+              {
+                "turn": 39,
+                "recoveriesLocal": 176623582.42,
+                "restructuringsLocal": 14,
+                "legalForgivenessLocal": 138017074078.08,
+                "bankEquityLocal": -707955593851.28,
+                "bankAssetsLocal": 2344643310331.14,
+                "bankLiabilitiesLocal": 3052598904182.42,
+                "reserveRatio": 0.060232,
+                "capitalRatio": -0.689552
+              },
+              {
+                "turn": 40,
+                "recoveriesLocal": 143351705.65,
+                "restructuringsLocal": 0,
+                "legalForgivenessLocal": 0,
+                "bankEquityLocal": -706560546587.63,
+                "bankAssetsLocal": 2335733729519.39,
+                "bankLiabilitiesLocal": 3042294276107.01,
+                "reserveRatio": 0.06119,
+                "capitalRatio": -0.694407
+              },
+              {
+                "turn": 57,
+                "recoveriesLocal": 35573969.94,
+                "restructuringsLocal": 14,
+                "legalForgivenessLocal": 18905562889.98,
+                "bankEquityLocal": -877244259583.21,
+                "bankAssetsLocal": 2027810559386.98,
+                "bankLiabilitiesLocal": 2905054818970.19,
+                "reserveRatio": 0.063225,
+                "capitalRatio": -1.294785
+              },
+              {
+                "turn": 58,
+                "recoveriesLocal": 60158113.9,
+                "restructuringsLocal": 0,
+                "legalForgivenessLocal": 0,
+                "bankEquityLocal": -879399726800.29,
+                "bankAssetsLocal": 2019852532484.48,
+                "bankLiabilitiesLocal": 2899252259284.77,
+                "reserveRatio": 0.064197,
+                "capitalRatio": -1.325898
+              },
+              {
+                "turn": 59,
+                "recoveriesLocal": 80573198.52,
+                "restructuringsLocal": 1,
+                "legalForgivenessLocal": 3634868052.64,
+                "bankEquityLocal": -883174700257.87,
+                "bankAssetsLocal": 2010341398179.86,
+                "bankLiabilitiesLocal": 2893516098437.73,
+                "reserveRatio": 0.065172,
+                "capitalRatio": -1.352221
+              },
+              {
+                "turn": 60,
+                "recoveriesLocal": 96352644.19,
+                "restructuringsLocal": 0,
+                "legalForgivenessLocal": 0,
+                "bankEquityLocal": -883030760980.8,
+                "bankAssetsLocal": 2004804070240.98,
+                "bankLiabilitiesLocal": 2887834831221.78,
+                "reserveRatio": 0.06615,
+                "capitalRatio": -1.363543
+              },
+              {
+                "turn": 61,
+                "recoveriesLocal": 108681287.07,
+                "restructuringsLocal": 0,
+                "legalForgivenessLocal": 0,
+                "bankEquityLocal": -882660692788.95,
+                "bankAssetsLocal": 1999550379149.94,
+                "bankLiabilitiesLocal": 2882211071938.9,
+                "reserveRatio": 0.058105,
+                "capitalRatio": -1.374607
+              },
+              {
+                "turn": 62,
+                "recoveriesLocal": 118428532.89,
+                "restructuringsLocal": 0,
+                "legalForgivenessLocal": 0,
+                "bankEquityLocal": -882065826614.45,
+                "bankAssetsLocal": 1994580663382.94,
+                "bankLiabilitiesLocal": 2876646489997.38,
+                "reserveRatio": 0.059097,
+                "capitalRatio": -1.385407
+              },
+              {
+                "turn": 63,
+                "recoveriesLocal": 126240302.33,
+                "restructuringsLocal": 0,
+                "legalForgivenessLocal": 0,
+                "bankEquityLocal": -881343787543.65,
+                "bankAssetsLocal": 1989798376672.7,
+                "bankLiabilitiesLocal": 2871142164216.35,
+                "reserveRatio": 0.060091,
+                "capitalRatio": -1.396089
+              },
+              {
+                "turn": 64,
+                "recoveriesLocal": 132584751.45,
+                "restructuringsLocal": 0,
+                "legalForgivenessLocal": 0,
+                "bankEquityLocal": -880562381197.18,
+                "bankAssetsLocal": 1985136229904.45,
+                "bankLiabilitiesLocal": 2865698611101.63,
+                "reserveRatio": 0.061088,
+                "capitalRatio": -1.406758
+              },
+              {
+                "turn": 65,
+                "recoveriesLocal": 137808508.14,
+                "restructuringsLocal": 0,
+                "legalForgivenessLocal": 0,
+                "bankEquityLocal": -879690574768.71,
+                "bankAssetsLocal": 1980625431221.45,
+                "bankLiabilitiesLocal": 2860316005990.16,
+                "reserveRatio": 0.062088,
+                "capitalRatio": -1.417361
+              },
+              {
+                "turn": 66,
+                "recoveriesLocal": 122798945.03,
+                "restructuringsLocal": 0,
+                "legalForgivenessLocal": 0,
+                "bankEquityLocal": -878806033518.55,
+                "bankAssetsLocal": 1975971271015.92,
+                "bankLiabilitiesLocal": 2854777304534.47,
+                "reserveRatio": 0.063013,
+                "capitalRatio": -1.428021
+              },
+              {
+                "turn": 67,
+                "recoveriesLocal": 112180427.42,
+                "restructuringsLocal": 0,
+                "legalForgivenessLocal": 0,
+                "bankEquityLocal": -877881390929.56,
+                "bankAssetsLocal": 1971432021028.79,
+                "bankLiabilitiesLocal": 2849313411958.35,
+                "reserveRatio": 0.063939,
+                "capitalRatio": -1.438694
+              },
+              {
+                "turn": 68,
+                "recoveriesLocal": 104763306.62,
+                "restructuringsLocal": 0,
+                "legalForgivenessLocal": 0,
+                "bankEquityLocal": -876949341554.7,
+                "bankAssetsLocal": 1966970810835.78,
+                "bankLiabilitiesLocal": 2843920152390.48,
+                "reserveRatio": 0.064867,
+                "capitalRatio": -1.449433
+              },
+              {
+                "turn": 69,
+                "recoveriesLocal": 99816633.7,
+                "restructuringsLocal": 0,
+                "legalForgivenessLocal": 0,
+                "bankEquityLocal": -876034818530.22,
+                "bankAssetsLocal": 1962561064148.35,
+                "bankLiabilitiesLocal": 2838595882678.57,
+                "reserveRatio": 0.065797,
+                "capitalRatio": -1.460279
+              },
+              {
+                "turn": 70,
+                "recoveriesLocal": 96774309.31,
+                "restructuringsLocal": 0,
+                "legalForgivenessLocal": 0,
+                "bankEquityLocal": -875122341421.56,
+                "bankAssetsLocal": 1958216873514.43,
+                "bankLiabilitiesLocal": 2833339214935.99,
+                "reserveRatio": 0.06673,
+                "capitalRatio": -1.471207
+              },
+              {
+                "turn": 71,
+                "recoveriesLocal": 95198427.51,
+                "restructuringsLocal": 0,
+                "legalForgivenessLocal": 0,
+                "bankEquityLocal": -874212070978.07,
+                "bankAssetsLocal": 1953936885992.58,
+                "bankLiabilitiesLocal": 2828148956970.65,
+                "reserveRatio": 0.067665,
+                "capitalRatio": -1.482219
+              },
+              {
+                "turn": 74,
+                "recoveriesLocal": 16734195.41,
+                "restructuringsLocal": 0,
+                "legalForgivenessLocal": 0,
+                "bankEquityLocal": -872343004988.35,
+                "bankAssetsLocal": 1923758399546.75,
+                "bankLiabilitiesLocal": 2796101404535.1,
+                "reserveRatio": 0.055123,
+                "capitalRatio": -1.516942
+              },
+              {
+                "turn": 75,
+                "recoveriesLocal": 38888949.25,
+                "restructuringsLocal": 0,
+                "legalForgivenessLocal": 0,
+                "bankEquityLocal": -871430217864.19,
+                "bankAssetsLocal": 1919783496233.87,
+                "bankLiabilitiesLocal": 2791213714098.06,
+                "reserveRatio": 0.056075,
+                "capitalRatio": -1.528291
+              },
+              {
+                "turn": 76,
+                "recoveriesLocal": 54464469.16,
+                "restructuringsLocal": 0,
+                "legalForgivenessLocal": 0,
+                "bankEquityLocal": -870513121381.54,
+                "bankAssetsLocal": 1915845647169.6,
+                "bankLiabilitiesLocal": 2786358768551.14,
+                "reserveRatio": 0.057031,
+                "capitalRatio": -1.539769
+              },
+              {
+                "turn": 77,
+                "recoveriesLocal": 65457520.92,
+                "restructuringsLocal": 0,
+                "legalForgivenessLocal": 0,
+                "bankEquityLocal": -869596104947.19,
+                "bankAssetsLocal": 1911947331145.07,
+                "bankLiabilitiesLocal": 2781543436092.26,
+                "reserveRatio": 0.057991,
+                "capitalRatio": -1.551378
+              },
+              {
+                "turn": 78,
+                "recoveriesLocal": 73451115.73,
+                "restructuringsLocal": 0,
+                "legalForgivenessLocal": 0,
+                "bankEquityLocal": -868671236571.33,
+                "bankAssetsLocal": 1908102849565.88,
+                "bankLiabilitiesLocal": 2776774086137.21,
+                "reserveRatio": 0.058955,
+                "capitalRatio": -1.563091
+              },
+              {
+                "turn": 79,
+                "recoveriesLocal": 83577285.57,
+                "restructuringsLocal": 0,
+                "legalForgivenessLocal": 0,
+                "bankEquityLocal": -867737710381.28,
+                "bankAssetsLocal": 1904353892847.7,
+                "bankLiabilitiesLocal": 2772091603228.98,
+                "reserveRatio": 0.059922,
+                "capitalRatio": -1.574754
+              }
+            ],
+            "recoveryTotalFromCyclesLocal": 2180482182.13,
+            "recoveryTotalFromSectorBooksLocal": 2180482182.14,
+            "sectorsWithRecoveries": 15,
+            "sectorRows": [
+              {
+                "sectorType": "agriculture",
+                "loanStatus": "performing",
+                "recoveriesCumulativeLocal": 196879426.92,
+                "writtenOffClaimsLocal": 38198444579.7,
+                "legalForgivenessLocal": 20157545103.48,
+                "realizedLossesLocal": 58552869110.1,
+                "loansLocal": 2676991805.31,
+                "recoveringLoansLocal": 0,
+                "delinquentLoansLocal": 0
+              },
+              {
+                "sectorType": "chemical_industries",
+                "loanStatus": "performing",
+                "recoveriesCumulativeLocal": 87639473.69,
+                "writtenOffClaimsLocal": 16984024428,
+                "legalForgivenessLocal": 8962623548.39,
+                "realizedLossesLocal": 26034287450.08,
+                "loansLocal": 1190446379.37,
+                "recoveringLoansLocal": 0,
+                "delinquentLoansLocal": 0
+              },
+              {
+                "sectorType": "construction",
+                "loanStatus": "performing",
+                "recoveriesCumulativeLocal": 78584013.94,
+                "writtenOffClaimsLocal": 24942120671.58,
+                "legalForgivenessLocal": 13135869959.9,
+                "realizedLossesLocal": 38156574645.41,
+                "loansLocal": 5413301173.19,
+                "recoveringLoansLocal": 0,
+                "delinquentLoansLocal": 0
+              },
+              {
+                "sectorType": "defense",
+                "loanStatus": "performing",
+                "recoveriesCumulativeLocal": 65452873.51,
+                "writtenOffClaimsLocal": 12735113934.07,
+                "legalForgivenessLocal": 6720297573.98,
+                "realizedLossesLocal": 19520864381.57,
+                "loansLocal": 892491490.3,
+                "recoveringLoansLocal": 0,
+                "delinquentLoansLocal": 0
+              },
+              {
+                "sectorType": "energy",
+                "loanStatus": "performing",
+                "recoveriesCumulativeLocal": 128938157.87,
+                "writtenOffClaimsLocal": 25458131804.09,
+                "legalForgivenessLocal": 13433211730.03,
+                "realizedLossesLocal": 39020281691.98,
+                "loansLocal": 1783074044.96,
+                "recoveringLoansLocal": 0,
+                "delinquentLoansLocal": 0
+              },
+              {
+                "sectorType": "extraction",
+                "loanStatus": "performing",
+                "recoveriesCumulativeLocal": 95622610.81,
+                "writtenOffClaimsLocal": 16963207808.19,
+                "legalForgivenessLocal": 8955885969.98,
+                "realizedLossesLocal": 26014716388.98,
+                "loansLocal": 1187590195.68,
+                "recoveringLoansLocal": 0,
+                "delinquentLoansLocal": 0
+              },
+              {
+                "sectorType": "financial",
+                "loanStatus": "performing",
+                "recoveriesCumulativeLocal": 175738368.68,
+                "writtenOffClaimsLocal": 33954220723.3,
+                "legalForgivenessLocal": 17918228523.29,
+                "realizedLossesLocal": 52048187615.28,
+                "loansLocal": 2379256455.26,
+                "recoveringLoansLocal": 0,
+                "delinquentLoansLocal": 0
+              },
+              {
+                "sectorType": "healthcare",
+                "loanStatus": "performing",
+                "recoveriesCumulativeLocal": 132334137.65,
+                "writtenOffClaimsLocal": 25417235478.23,
+                "legalForgivenessLocal": 13413524048.33,
+                "realizedLossesLocal": 38963093664.21,
+                "loansLocal": 1777375799.02,
+                "recoveringLoansLocal": 0,
+                "delinquentLoansLocal": 0
+              },
+              {
+                "sectorType": "logistics",
+                "loanStatus": "performing",
+                "recoveriesCumulativeLocal": 171204276.68,
+                "writtenOffClaimsLocal": 34001295522.65,
+                "legalForgivenessLocal": 17940562394.65,
+                "realizedLossesLocal": 52113062193.97,
+                "loansLocal": 2385864491.53,
+                "recoveringLoansLocal": 0,
+                "delinquentLoansLocal": 0
+              },
+              {
+                "sectorType": "manufacturing",
+                "loanStatus": "performing",
+                "recoveriesCumulativeLocal": 443176799.05,
+                "writtenOffClaimsLocal": 76057996090.35,
+                "legalForgivenessLocal": 40163115766.93,
+                "realizedLossesLocal": 116664288656.33,
+                "loansLocal": 5303753900.43,
+                "recoveringLoansLocal": 0,
+                "delinquentLoansLocal": 0
+              },
+              {
+                "sectorType": "media",
+                "loanStatus": "performing",
+                "recoveriesCumulativeLocal": 43593371.26,
+                "writtenOffClaimsLocal": 8488892447.21,
+                "legalForgivenessLocal": 4479555054.69,
+                "realizedLossesLocal": 13012040873.16,
+                "loansLocal": 594890509.58,
+                "recoveringLoansLocal": 0,
+                "delinquentLoansLocal": 0
+              },
+              {
+                "sectorType": "real_estate",
+                "loanStatus": "performing",
+                "recoveriesCumulativeLocal": 107265903.13,
+                "writtenOffClaimsLocal": 21292568355.92,
+                "legalForgivenessLocal": 11234912986,
+                "realizedLossesLocal": 32634747245.05,
+                "loansLocal": 1497384998.86,
+                "recoveringLoansLocal": 0,
+                "delinquentLoansLocal": 0
+              },
+              {
+                "sectorType": "retail",
+                "loanStatus": "performing",
+                "recoveriesCumulativeLocal": 217227210.57,
+                "writtenOffClaimsLocal": 42452655791.12,
+                "legalForgivenessLocal": 22401688575.89,
+                "realizedLossesLocal": 65071571577.58,
+                "loansLocal": 2975903198.22,
+                "recoveringLoansLocal": 0,
+                "delinquentLoansLocal": 0
+              },
+              {
+                "sectorType": "technology",
+                "loanStatus": "performing",
+                "recoveriesCumulativeLocal": 148519093.1,
+                "writtenOffClaimsLocal": 25308214825.77,
+                "legalForgivenessLocal": 13364785307.41,
+                "realizedLossesLocal": 38821519226.28,
+                "loansLocal": 1761371242.35,
+                "recoveringLoansLocal": 0,
+                "delinquentLoansLocal": 0
+              },
+              {
+                "sectorType": "telecommunications",
+                "loanStatus": "performing",
+                "recoveriesCumulativeLocal": 88306465.28,
+                "writtenOffClaimsLocal": 16947188529,
+                "legalForgivenessLocal": 8943634872,
+                "realizedLossesLocal": 25979129866.28,
+                "loansLocal": 1185124438.26,
+                "recoveringLoansLocal": 0,
+                "delinquentLoansLocal": 0
+              }
+            ],
+            "restructuringEvents": [
+              {
+                "turn": 39,
+                "restructuringsLocal": 14,
+                "legalForgivenessLocal": 138017074078.08,
+                "defaultedSectors": []
+              },
+              {
+                "turn": 49,
+                "restructuringsLocal": 14,
+                "legalForgivenessLocal": 51166934486.98,
+                "defaultedSectors": []
+              },
+              {
+                "turn": 51,
+                "restructuringsLocal": 1,
+                "legalForgivenessLocal": 9501001907.26,
+                "defaultedSectors": []
+              },
+              {
+                "turn": 57,
+                "restructuringsLocal": 14,
+                "legalForgivenessLocal": 18905562889.98,
+                "defaultedSectors": []
+              },
+              {
+                "turn": 59,
+                "restructuringsLocal": 1,
+                "legalForgivenessLocal": 3634868052.64,
+                "defaultedSectors": []
+              }
+            ],
+            "legalForgivenessFromSectorBooksLocal": 221225441414.94,
+            "exitCycles": [
+              {
+                "turn": 38,
+                "businessExitsLocal": 275924723844.74,
+                "defaultedSectors": 14
+              },
+              {
+                "turn": 48,
+                "businessExitsLocal": 220032066950.97,
+                "defaultedSectors": 14
+              },
+              {
+                "turn": 50,
+                "businessExitsLocal": 22093155000,
+                "defaultedSectors": 1
+              },
+              {
+                "turn": 56,
+                "businessExitsLocal": 174927660255.88,
+                "defaultedSectors": 14
+              },
+              {
+                "turn": 58,
+                "businessExitsLocal": 18145039500,
+                "defaultedSectors": 1
+              }
+            ],
+            "latestBankEquityLocal": -867737710381.28,
+            "latestBankReservesLocal": 166108376344.24,
+            "latestBankCapitalStanding": "insolvent",
+            "latestBankCapitalRatio": 0,
+            "latestBankReserveRatio": 0,
+            "latestCycleOriginationLocal": 0,
+            "recapitalizationGateEnabledAtHost": false
+          }
+        },
+        {
+          "name": "intermediate-transactions-conserve-and-gva-not-double-counted",
+          "ok": true,
+          "detail": {
+            "turn": 79,
+            "intermediateSalesLocal": 3216280318.68,
+            "intermediateConsumptionLocal": 3216280318.68,
+            "intermediateConserves": true,
+            "finalSalesLocal": 11189203652.2,
+            "grossOutputLocal": 14405483970.88,
+            "grossValueAddedLocal": 11189203652.2,
+            "sectorRevenueLocal": 11189203652.2,
+            "summary": {
+              "intermediateSalesLocal": 3216280318.68,
+              "intermediateConsumptionLocal": 3216280318.68,
+              "finalSalesLocal": 11189203652.2,
+              "grossOutputLocal": 14405483970.88,
+              "grossValueAddedLocal": 11189203652.2,
+              "investmentFundedLocal": 752665692.38,
+              "investmentSalesLocal": 752665692.38
+            },
+            "outputIdentity": true,
+            "revenueEqualsFinalSalesNotGrossOutput": true
+          }
+        },
+        {
+          "name": "npc-sector-manager-persisted-actions-and-outcomes",
+          "ok": true,
+          "detail": {
+            "sectorManagers": 15,
+            "latestActionTurn": 79,
+            "staffingActionCounts": {
+              "layoff": 15
+            },
+            "pricePostureRange": [0.05000000000000001, 0.07],
+            "sectors": [
+              {
+                "sectorType": "agriculture",
+                "employees": 3763762,
+                "openingEmployees": 5708761,
+                "employeesVsOpening": -0.3407,
+                "pricingPosture": 0.07,
+                "lastPriceActionTurn": 79,
+                "lastStaffingAction": "layoff",
+                "lastStaffingActionTurn": 79,
+                "capacityUtilizationLastTurn": 0.44140833214337605,
+                "investmentLastTurnLocal": 65740026.26,
+                "revenueLastTurnLocal": 885519410.29,
+                "wageArrearsLocal": 265712583973.41,
+                "loanStatus": "performing",
+                "realCapacityAdditions": 0
+              },
+              {
+                "sectorType": "chemical_industries",
+                "employees": 633635,
+                "openingEmployees": 951461,
+                "employeesVsOpening": -0.334,
+                "pricingPosture": 0.05000000000000001,
+                "lastPriceActionTurn": 76,
+                "lastStaffingAction": "layoff",
+                "lastStaffingActionTurn": 75,
+                "capacityUtilizationLastTurn": 0.36478374063339064,
+                "investmentLastTurnLocal": 30161334.14,
+                "revenueLastTurnLocal": 402423125.78,
+                "wageArrearsLocal": 29666757653.48,
+                "loanStatus": "performing",
+                "realCapacityAdditions": 0
+              },
+              {
+                "sectorType": "construction",
+                "employees": 1727140,
+                "openingEmployees": 2220071,
+                "employeesVsOpening": -0.222,
+                "pricingPosture": 0.07,
+                "lastPriceActionTurn": 76,
+                "lastStaffingAction": "layoff",
+                "lastStaffingActionTurn": 75,
+                "capacityUtilizationLastTurn": 0.3523585963015695,
+                "investmentLastTurnLocal": 37340348.29,
+                "revenueLastTurnLocal": 1216486411.85,
+                "wageArrearsLocal": 66326271124.7,
+                "loanStatus": "performing",
+                "realCapacityAdditions": 0
+              },
+              {
+                "sectorType": "defense",
+                "employees": 633635,
+                "openingEmployees": 951461,
+                "employeesVsOpening": -0.334,
+                "pricingPosture": 0.06000000000000001,
+                "lastPriceActionTurn": 76,
+                "lastStaffingAction": "layoff",
+                "lastStaffingActionTurn": 75,
+                "capacityUtilizationLastTurn": 0.40179395173677485,
+                "investmentLastTurnLocal": 22264655.85,
+                "revenueLastTurnLocal": 298462502.36,
+                "wageArrearsLocal": 35330012798.73,
+                "loanStatus": "performing",
+                "realCapacityAdditions": 0
+              },
+              {
+                "sectorType": "energy",
+                "employees": 633629,
+                "openingEmployees": 951454,
+                "employeesVsOpening": -0.334,
+                "pricingPosture": 0.05000000000000001,
+                "lastPriceActionTurn": 78,
+                "lastStaffingAction": "layoff",
+                "lastStaffingActionTurn": 76,
+                "capacityUtilizationLastTurn": 0.4374163589513197,
+                "investmentLastTurnLocal": 44246257.11,
+                "revenueLastTurnLocal": 621837798.1,
+                "wageArrearsLocal": 36086518063.45,
+                "loanStatus": "performing",
+                "realCapacityAdditions": 0
+              },
+              {
+                "sectorType": "extraction",
+                "employees": 646451,
+                "openingEmployees": 951461,
+                "employeesVsOpening": -0.3206,
+                "pricingPosture": 0.07,
+                "lastPriceActionTurn": 76,
+                "lastStaffingAction": "layoff",
+                "lastStaffingActionTurn": 75,
+                "capacityUtilizationLastTurn": 0.4319735685669587,
+                "investmentLastTurnLocal": 33144993.4,
+                "revenueLastTurnLocal": 477710528.11,
+                "wageArrearsLocal": 36944257543.94,
+                "loanStatus": "performing",
+                "realCapacityAdditions": 0
+              },
+              {
+                "sectorType": "financial",
+                "employees": 844841,
+                "openingEmployees": 1268609,
+                "employeesVsOpening": -0.334,
+                "pricingPosture": 0.06000000000000001,
+                "lastPriceActionTurn": 75,
+                "lastStaffingAction": "layoff",
+                "lastStaffingActionTurn": 75,
+                "capacityUtilizationLastTurn": 0.46943591447670696,
+                "investmentLastTurnLocal": 59390596.31,
+                "revenueLastTurnLocal": 811049167.73,
+                "wageArrearsLocal": 52449715848.94,
+                "loanStatus": "performing",
+                "realCapacityAdditions": 0
+              },
+              {
+                "sectorType": "healthcare",
+                "employees": 1881887,
+                "openingEmployees": 2854384,
+                "employeesVsOpening": -0.3407,
+                "pricingPosture": 0.07,
+                "lastPriceActionTurn": 78,
+                "lastStaffingAction": "layoff",
+                "lastStaffingActionTurn": 79,
+                "capacityUtilizationLastTurn": 0.4769446676868159,
+                "investmentLastTurnLocal": 44681832.65,
+                "revenueLastTurnLocal": 595215440.04,
+                "wageArrearsLocal": 134033601587.38,
+                "loanStatus": "performing",
+                "realCapacityAdditions": 0
+              },
+              {
+                "sectorType": "logistics",
+                "employees": 1689679,
+                "openingEmployees": 2537221,
+                "employeesVsOpening": -0.334,
+                "pricingPosture": 0.05000000000000001,
+                "lastPriceActionTurn": 78,
+                "lastStaffingAction": "layoff",
+                "lastStaffingActionTurn": 77,
+                "capacityUtilizationLastTurn": 0.41563730900857315,
+                "investmentLastTurnLocal": 59091609.62,
+                "revenueLastTurnLocal": 839044383.11,
+                "wageArrearsLocal": 99095381349.13,
+                "loanStatus": "performing",
+                "realCapacityAdditions": 0
+              },
+              {
+                "sectorType": "manufacturing",
+                "employees": 4114624,
+                "openingEmployees": 6025908,
+                "employeesVsOpening": -0.3172,
+                "pricingPosture": 0.07,
+                "lastPriceActionTurn": 75,
+                "lastStaffingAction": "layoff",
+                "lastStaffingActionTurn": 75,
+                "capacityUtilizationLastTurn": 0.40275993292355633,
+                "investmentLastTurnLocal": 151898133.21,
+                "revenueLastTurnLocal": 2227096380.33,
+                "wageArrearsLocal": 204717553824.73,
+                "loanStatus": "performing",
+                "realCapacityAdditions": 0
+              },
+              {
+                "sectorType": "media",
+                "employees": 418200,
+                "openingEmployees": 634308,
+                "employeesVsOpening": -0.3407,
+                "pricingPosture": 0.07,
+                "lastPriceActionTurn": 78,
+                "lastStaffingAction": "layoff",
+                "lastStaffingActionTurn": 77,
+                "capacityUtilizationLastTurn": 0.4830002413604514,
+                "investmentLastTurnLocal": 14776682.26,
+                "revenueLastTurnLocal": 198345605.96,
+                "wageArrearsLocal": 29130468496.65,
+                "loanStatus": "performing",
+                "realCapacityAdditions": 0
+              },
+              {
+                "sectorType": "real_estate",
+                "employees": 422424,
+                "openingEmployees": 634308,
+                "employeesVsOpening": -0.334,
+                "pricingPosture": 0.06000000000000001,
+                "lastPriceActionTurn": 77,
+                "lastStaffingAction": "layoff",
+                "lastStaffingActionTurn": 75,
+                "capacityUtilizationLastTurn": 0.46309516154241953,
+                "investmentLastTurnLocal": 36919877.15,
+                "revenueLastTurnLocal": 500002926.76,
+                "wageArrearsLocal": 24765107855.83,
+                "loanStatus": "performing",
+                "realCapacityAdditions": 0
+              },
+              {
+                "sectorType": "retail",
+                "employees": 2509174,
+                "openingEmployees": 3805839,
+                "employeesVsOpening": -0.3407,
+                "pricingPosture": 0.07,
+                "lastPriceActionTurn": 79,
+                "lastStaffingAction": "layoff",
+                "lastStaffingActionTurn": 79,
+                "capacityUtilizationLastTurn": 0.46661562164284826,
+                "investmentLastTurnLocal": 72417042.2,
+                "revenueLastTurnLocal": 978214826.27,
+                "wageArrearsLocal": 178679501007.54,
+                "loanStatus": "performing",
+                "realCapacityAdditions": 0
+              },
+              {
+                "sectorType": "technology",
+                "employees": 861926,
+                "openingEmployees": 1268607,
+                "employeesVsOpening": -0.3206,
+                "pricingPosture": 0.07,
+                "lastPriceActionTurn": 75,
+                "lastStaffingAction": "layoff",
+                "lastStaffingActionTurn": 75,
+                "capacityUtilizationLastTurn": 0.47056599452934567,
+                "investmentLastTurnLocal": 50671712.28,
+                "revenueLastTurnLocal": 724674366.99,
+                "wageArrearsLocal": 48855774179.79,
+                "loanStatus": "performing",
+                "realCapacityAdditions": 0
+              },
+              {
+                "sectorType": "telecommunications",
+                "employees": 633629,
+                "openingEmployees": 951454,
+                "employeesVsOpening": -0.334,
+                "pricingPosture": 0.06000000000000001,
+                "lastPriceActionTurn": 76,
+                "lastStaffingAction": "layoff",
+                "lastStaffingActionTurn": 76,
+                "capacityUtilizationLastTurn": 0.4587480000319644,
+                "investmentLastTurnLocal": 29920591.64,
+                "revenueLastTurnLocal": 413120778.52,
+                "wageArrearsLocal": 39667085124.86,
+                "loanStatus": "performing",
+                "realCapacityAdditions": 0
+              }
+            ]
+          }
+        }
+      ],
+      "ok": true
+    },
+    {
+      "database": "lorsain-2-dev-terena-processing-internal-alpha-s55-20261222",
+      "turn": 30,
+      "checks": [
+        {
+          "name": "sovereign-moves-anchor-conservation",
+          "ok": true,
+          "detail": {
+            "sovereign_coupon_funded_batch_payout": {
+              "moves": 29,
+              "turns": [2, 30],
+              "debitAnchor": 14044325566.9,
+              "creditAnchor": 14044325566.9,
+              "worstAnchorGap": 0,
+              "debitLocalAmount": 38499523279.12,
+              "creditLocalAmount": 38498006158.48,
+              "ok": true
+            },
+            "sovereign_maturity_payout": {
+              "moves": 5,
+              "turns": [12, 12],
+              "debitAnchor": 22279482000,
+              "creditAnchor": 22279482000,
+              "worstAnchorGap": 0,
+              "debitLocalAmount": 44558964000,
+              "creditLocalAmount": 44554482000,
+              "ok": true
+            },
+            "sovereign_maturity_funding": {
+              "moves": 5,
+              "turns": [12, 12],
+              "debitAnchor": 22279482000,
+              "creditAnchor": 22279482000,
+              "worstAnchorGap": 0,
+              "debitLocalAmount": 44558964000,
+              "creditLocalAmount": 44558964000,
+              "ok": true
+            },
+            "sovereign_primary_placement": {
+              "moves": 2,
+              "turns": [12, 12],
+              "debitAnchor": 15056998000,
+              "creditAnchor": 15056998000,
+              "worstAnchorGap": 0,
+              "debitLocalAmount": 15056998000,
+              "creditLocalAmount": 15056998000,
+              "ok": true
+            }
+          }
+        },
+        {
+          "name": "coupon-settlement-reconciles-background-bank-income",
+          "ok": true,
+          "detail": {
+            "couponMoves": 29,
+            "couponsPaidLocal": 38499523279.12,
+            "cyclesWithCouponIncome": 19,
+            "backgroundBankCouponIncomeLocal": 37137678419.19,
+            "priorTurnPoolCreditsLocal": 37137678419.19,
+            "unexplainedGaps": []
+          }
+        },
+        {
+          "name": "principal-repayment-funded-from-treasury-escrow",
+          "ok": true,
+          "detail": {
+            "payoutMoves": 5,
+            "payoutTurns": [12, 12, 12, 12, 12],
+            "principalPaidLocal": 44558964000,
+            "principalPaidAnchor": 22279482000,
+            "fundingMoves": 5,
+            "fundingTreasuryDebitAnchor": 22279482000,
+            "payeeCollections": ["centralBanks", "indexFunds"],
+            "backgroundPrincipalReceiptCycles": []
+          }
+        },
+        {
+          "name": "bond-purchases-custody-recognised",
+          "ok": true,
+          "detail": {
+            "placementMoves": 2,
+            "totalPlacementsLocal": 15056998000,
+            "newMoneyPlacementsLocal": 15043446000,
+            "refundingPlacementsLocal": 13552000,
+            "placements": [
+              {
+                "turn": 12,
+                "amountLocal": 15043446000,
+                "creditCollections": ["federalBudget"],
+                "refunding": false
+              },
+              {
+                "turn": 12,
+                "amountLocal": 13552000,
+                "creditCollections": ["bonds"],
+                "refunding": true
+              }
+            ],
+            "cycleCustodyRecognitionByPlacementTurn": [
+              {
+                "turn": 12,
+                "placementLocal": 15056998000,
+                "nextCyclePurchasesLocal": 15013860000,
+                "ratioToPlacement": 0.997135
+              }
+            ]
+          }
+        },
+        {
+          "name": "restructuring-loss-recognised-and-bank-identity",
+          "ok": true,
+          "detail": {
+            "bankIdentityFailures": [],
+            "cyclesCheckedForIdentity": 29,
+            "restructuringCycles": [
+              {
+                "turn": 5,
+                "writeDownLocal": 102265000,
+                "bankEquityLocal": 293675400261.42,
+                "bankAssetsLocal": 3691804693936.16,
+                "bankLiabilitiesLocal": 3398129293674.74,
+                "reserveRatio": 0.054118,
+                "capitalRatio": 0.17864
+              },
+              {
+                "turn": 8,
+                "writeDownLocal": 188869000,
+                "bankEquityLocal": 296039359213.61,
+                "bankAssetsLocal": 3735997082768.13,
+                "bankLiabilitiesLocal": 3439957723554.52,
+                "reserveRatio": 0.054599,
+                "capitalRatio": 0.175418
+              },
+              {
+                "turn": 10,
+                "writeDownLocal": 144926000,
+                "bankEquityLocal": 298828902239.44,
+                "bankAssetsLocal": 3767764749479.97,
+                "bankLiabilitiesLocal": 3468935847240.53,
+                "reserveRatio": 0.054895,
+                "capitalRatio": 0.173951
+              },
+              {
+                "turn": 14,
+                "writeDownLocal": 632136970200,
+                "bankEquityLocal": -326017637224.26,
+                "bankAssetsLocal": 3166227261364.88,
+                "bankLiabilitiesLocal": 3492244898589.14,
+                "reserveRatio": 0.051735,
+                "capitalRatio": -0.186635
+              }
+            ],
+            "totalSovereignWriteDownLocal": 632573030200,
+            "nativeBondsWithHaircut": 64,
+            "haircutPercentages": [0.4],
+            "crisisDecisionRecords": 0,
+            "firstRestructuringEquity": 293675400261.42,
+            "lastRestructuringEquity": -326017637224.26
+          }
+        },
+        {
+          "name": "impaired-credit-recoveries-and-restructuring-events",
+          "ok": true,
+          "detail": {
+            "recoveryCycles": [],
+            "recoveryTotalFromCyclesLocal": 0,
+            "recoveryTotalFromSectorBooksLocal": 0,
+            "sectorsWithRecoveries": 0,
+            "sectorRows": [],
+            "restructuringEvents": [],
+            "legalForgivenessFromSectorBooksLocal": 0,
+            "exitCycles": [],
+            "latestBankEquityLocal": -292454362402.4,
+            "latestBankReservesLocal": 183591959292.47,
+            "latestBankCapitalStanding": "insolvent",
+            "latestBankCapitalRatio": 0,
+            "latestBankReserveRatio": 0,
+            "latestCycleOriginationLocal": 0,
+            "recapitalizationGateEnabledAtHost": false
+          }
+        },
+        {
+          "name": "intermediate-transactions-conserve-and-gva-not-double-counted",
+          "ok": true,
+          "detail": {
+            "turn": 30,
+            "intermediateSalesLocal": 16966858594.68,
+            "intermediateConsumptionLocal": 16966858594.68,
+            "intermediateConserves": true,
+            "finalSalesLocal": 35221194769.29,
+            "grossOutputLocal": 52188053363.98,
+            "grossValueAddedLocal": 35221194769.29,
+            "sectorRevenueLocal": 35221194769.29,
+            "summary": {
+              "intermediateSalesLocal": 16966858594.68,
+              "intermediateConsumptionLocal": 16966858594.68,
+              "finalSalesLocal": 35221194769.29,
+              "grossOutputLocal": 52188053363.98,
+              "grossValueAddedLocal": 35221194769.29,
+              "investmentFundedLocal": 8830659694.5,
+              "investmentSalesLocal": 8830659694.5
+            },
+            "outputIdentity": true,
+            "revenueEqualsFinalSalesNotGrossOutput": true
+          }
+        },
+        {
+          "name": "npc-sector-manager-persisted-actions-and-outcomes",
+          "ok": true,
+          "detail": {
+            "sectorManagers": 15,
+            "latestActionTurn": 30,
+            "staffingActionCounts": {
+              "layoff": 11,
+              "hire": 4
+            },
+            "pricePostureRange": [-0.03, 0.019999999999999997],
+            "sectors": [
+              {
+                "sectorType": "agriculture",
+                "employees": 5651674,
+                "openingEmployees": 5708761,
+                "employeesVsOpening": -0.01,
+                "pricingPosture": -0.019999999999999997,
+                "lastPriceActionTurn": 25,
+                "lastStaffingAction": "layoff",
+                "lastStaffingActionTurn": 25,
+                "capacityUtilizationLastTurn": 0.41208359383083093,
+                "investmentLastTurnLocal": 698625000,
+                "revenueLastTurnLocal": 2328850472.12,
+                "wageArrearsLocal": 38388232062.16,
+                "loanStatus": "performing",
+                "realCapacityAdditions": 0
+              },
+              {
+                "sectorType": "chemical_industries",
+                "employees": 941947,
+                "openingEmployees": 951461,
+                "employeesVsOpening": -0.01,
+                "pricingPosture": -0.03,
+                "lastPriceActionTurn": 18,
+                "lastStaffingAction": "layoff",
+                "lastStaffingActionTurn": 27,
+                "capacityUtilizationLastTurn": 0.441084480693133,
+                "investmentLastTurnLocal": 573662781.65,
+                "revenueLastTurnLocal": 1033213786.98,
+                "wageArrearsLocal": 0,
+                "loanStatus": "performing",
+                "realCapacityAdditions": 0
+              },
+              {
+                "sectorType": "construction",
+                "employees": 2264804,
+                "openingEmployees": 2220071,
+                "employeesVsOpening": 0.0201,
+                "pricingPosture": 0.019999999999999997,
+                "lastPriceActionTurn": 29,
+                "lastStaffingAction": "hire",
+                "lastStaffingActionTurn": 24,
+                "capacityUtilizationLastTurn": 0.744183072820055,
+                "investmentLastTurnLocal": 1086750000,
+                "revenueLastTurnLocal": 5010155920.46,
+                "wageArrearsLocal": 0,
+                "loanStatus": "performing",
+                "realCapacityAdditions": 0
+              },
+              {
+                "sectorType": "defense",
+                "employees": 941947,
+                "openingEmployees": 951461,
+                "employeesVsOpening": -0.01,
+                "pricingPosture": -0.019999999999999997,
+                "lastPriceActionTurn": 28,
+                "lastStaffingAction": "layoff",
+                "lastStaffingActionTurn": 26,
+                "capacityUtilizationLastTurn": 0.4312584622283959,
+                "investmentLastTurnLocal": 232875000,
+                "revenueLastTurnLocal": 780063799.17,
+                "wageArrearsLocal": 1697912195.79,
+                "loanStatus": "performing",
+                "realCapacityAdditions": 0
+              },
+              {
+                "sectorType": "energy",
+                "employees": 941940,
+                "openingEmployees": 951454,
+                "employeesVsOpening": -0.01,
+                "pricingPosture": -0.03,
+                "lastPriceActionTurn": 30,
+                "lastStaffingAction": "layoff",
+                "lastStaffingActionTurn": 28,
+                "capacityUtilizationLastTurn": 0.4649018744799925,
+                "investmentLastTurnLocal": 453893814.14,
+                "revenueLastTurnLocal": 1868779123.44,
+                "wageArrearsLocal": 1682785177.28,
+                "loanStatus": "performing",
+                "realCapacityAdditions": 0
+              },
+              {
+                "sectorType": "extraction",
+                "employees": 960999,
+                "openingEmployees": 951461,
+                "employeesVsOpening": 0.01,
+                "pricingPosture": -0.01,
+                "lastPriceActionTurn": 25,
+                "lastStaffingAction": "hire",
+                "lastStaffingActionTurn": 13,
+                "capacityUtilizationLastTurn": 0.5486024934223092,
+                "investmentLastTurnLocal": 605416856.01,
+                "revenueLastTurnLocal": 1616153477.35,
+                "wageArrearsLocal": 0,
+                "loanStatus": "performing",
+                "realCapacityAdditions": 0
+              },
+              {
+                "sectorType": "financial",
+                "employees": 1255923,
+                "openingEmployees": 1268609,
+                "employeesVsOpening": -0.01,
+                "pricingPosture": -0.019999999999999997,
+                "lastPriceActionTurn": 27,
+                "lastStaffingAction": "layoff",
+                "lastStaffingActionTurn": 27,
+                "capacityUtilizationLastTurn": 0.43923012655869603,
+                "investmentLastTurnLocal": 621000000,
+                "revenueLastTurnLocal": 2256783325.02,
+                "wageArrearsLocal": 4070881898.99,
+                "loanStatus": "performing",
+                "realCapacityAdditions": 0
+              },
+              {
+                "sectorType": "healthcare",
+                "employees": 2797583,
+                "openingEmployees": 2854384,
+                "employeesVsOpening": -0.0199,
+                "pricingPosture": -0.009999999999999997,
+                "lastPriceActionTurn": 30,
+                "lastStaffingAction": "layoff",
+                "lastStaffingActionTurn": 30,
+                "capacityUtilizationLastTurn": 0.4230263506782485,
+                "investmentLastTurnLocal": 465750000,
+                "revenueLastTurnLocal": 1548800641.86,
+                "wageArrearsLocal": 19475579168.67,
+                "loanStatus": "performing",
+                "realCapacityAdditions": 0
+              },
+              {
+                "sectorType": "logistics",
+                "employees": 2511849,
+                "openingEmployees": 2537221,
+                "employeesVsOpening": -0.01,
+                "pricingPosture": -0.03,
+                "lastPriceActionTurn": 30,
+                "lastStaffingAction": "layoff",
+                "lastStaffingActionTurn": 29,
+                "capacityUtilizationLastTurn": 0.4847589259284551,
+                "investmentLastTurnLocal": 599561242.7,
+                "revenueLastTurnLocal": 2556203509.77,
+                "wageArrearsLocal": 5184512437.66,
+                "loanStatus": "performing",
+                "realCapacityAdditions": 0
+              },
+              {
+                "sectorType": "manufacturing",
+                "employees": 6116748,
+                "openingEmployees": 6025908,
+                "employeesVsOpening": 0.0151,
+                "pricingPosture": -0.01,
+                "lastPriceActionTurn": 25,
+                "lastStaffingAction": "hire",
+                "lastStaffingActionTurn": 19,
+                "capacityUtilizationLastTurn": 0.5327626092586971,
+                "investmentLastTurnLocal": 1397250000,
+                "revenueLastTurnLocal": 8088351190.82,
+                "wageArrearsLocal": 0,
+                "loanStatus": "performing",
+                "realCapacityAdditions": 0
+              },
+              {
+                "sectorType": "media",
+                "employees": 621686,
+                "openingEmployees": 634308,
+                "employeesVsOpening": -0.0199,
+                "pricingPosture": -0.009999999999999997,
+                "lastPriceActionTurn": 30,
+                "lastStaffingAction": "layoff",
+                "lastStaffingActionTurn": 29,
+                "capacityUtilizationLastTurn": 0.42054585292097313,
+                "investmentLastTurnLocal": 155250000,
+                "revenueLastTurnLocal": 516247082.81,
+                "wageArrearsLocal": 4130566969.36,
+                "loanStatus": "performing",
+                "realCapacityAdditions": 0
+              },
+              {
+                "sectorType": "real_estate",
+                "employees": 627965,
+                "openingEmployees": 634308,
+                "employeesVsOpening": -0.01,
+                "pricingPosture": -0.019999999999999997,
+                "lastPriceActionTurn": 29,
+                "lastStaffingAction": "layoff",
+                "lastStaffingActionTurn": 27,
+                "capacityUtilizationLastTurn": 0.41718056793105823,
+                "investmentLastTurnLocal": 388125000,
+                "revenueLastTurnLocal": 1303211770.33,
+                "wageArrearsLocal": 1597640803.93,
+                "loanStatus": "performing",
+                "realCapacityAdditions": 0
+              },
+              {
+                "sectorType": "retail",
+                "employees": 3767781,
+                "openingEmployees": 3805839,
+                "employeesVsOpening": -0.01,
+                "pricingPosture": -0.019999999999999997,
+                "lastPriceActionTurn": 25,
+                "lastStaffingAction": "layoff",
+                "lastStaffingActionTurn": 25,
+                "capacityUtilizationLastTurn": 0.41878371569475015,
+                "investmentLastTurnLocal": 776250000,
+                "revenueLastTurnLocal": 2581235414.03,
+                "wageArrearsLocal": 25104532369.45,
+                "loanStatus": "performing",
+                "realCapacityAdditions": 0
+              },
+              {
+                "sectorType": "technology",
+                "employees": 1281324,
+                "openingEmployees": 1268607,
+                "employeesVsOpening": 0.01,
+                "pricingPosture": -0.01,
+                "lastPriceActionTurn": 25,
+                "lastStaffingAction": "hire",
+                "lastStaffingActionTurn": 13,
+                "capacityUtilizationLastTurn": 0.5470414808472331,
+                "investmentLastTurnLocal": 465750000,
+                "revenueLastTurnLocal": 2516407400.05,
+                "wageArrearsLocal": 324774047.37,
+                "loanStatus": "performing",
+                "realCapacityAdditions": 0
+              },
+              {
+                "sectorType": "telecommunications",
+                "employees": 941940,
+                "openingEmployees": 951454,
+                "employeesVsOpening": -0.01,
+                "pricingPosture": -0.019999999999999997,
+                "lastPriceActionTurn": 28,
+                "lastStaffingAction": "layoff",
+                "lastStaffingActionTurn": 28,
+                "capacityUtilizationLastTurn": 0.46000873519940383,
+                "investmentLastTurnLocal": 310500000,
+                "revenueLastTurnLocal": 1216737855.08,
+                "wageArrearsLocal": 3429664179.84,
+                "loanStatus": "performing",
+                "realCapacityAdditions": 0
+              }
+            ]
+          }
+        }
+      ],
+      "ok": true
+    },
+    {
+      "database": "lorsain-2-dev-terena-processing-internal-alpha-s53d-20261222",
+      "turn": 77,
+      "checks": [
+        {
+          "name": "sovereign-moves-anchor-conservation",
+          "ok": true,
+          "detail": {
+            "sovereign_coupon_funded_batch_payout": {
+              "moves": 76,
+              "turns": [2, 77],
+              "debitAnchor": 19921617846.16,
+              "creditAnchor": 19921617846.16,
+              "worstAnchorGap": 0,
+              "debitLocalAmount": 104873373191,
+              "creditLocalAmount": 104867770456.53,
+              "ok": true
+            },
+            "sovereign_maturity_payout": {
+              "moves": 5,
+              "turns": [12, 12],
+              "debitAnchor": 22279482000,
+              "creditAnchor": 22279482000,
+              "worstAnchorGap": 0,
+              "debitLocalAmount": 44558964000,
+              "creditLocalAmount": 44554482000,
+              "ok": true
+            },
+            "sovereign_maturity_funding": {
+              "moves": 5,
+              "turns": [12, 12],
+              "debitAnchor": 22279482000,
+              "creditAnchor": 22279482000,
+              "worstAnchorGap": 0,
+              "debitLocalAmount": 44558964000,
+              "creditLocalAmount": 44558964000,
+              "ok": true
+            },
+            "sovereign_primary_placement": {
+              "moves": 4,
+              "turns": [12, 60],
+              "debitAnchor": 69626750000,
+              "creditAnchor": 69626750000,
+              "worstAnchorGap": 0,
+              "debitLocalAmount": 69626750000,
+              "creditLocalAmount": 69626750000,
+              "ok": true
+            }
+          }
+        },
+        {
+          "name": "coupon-settlement-reconciles-background-bank-income",
+          "ok": true,
+          "detail": {
+            "couponMoves": 76,
+            "couponsPaidLocal": 104873373191,
+            "cyclesWithCouponIncome": 62,
+            "backgroundBankCouponIncomeLocal": 103269836435.22,
+            "priorTurnPoolCreditsLocal": 103269836435.22,
+            "unexplainedGaps": []
+          }
+        },
+        {
+          "name": "principal-repayment-funded-from-treasury-escrow",
+          "ok": true,
+          "detail": {
+            "payoutMoves": 5,
+            "payoutTurns": [12, 12, 12, 12, 12],
+            "principalPaidLocal": 44558964000,
+            "principalPaidAnchor": 22279482000,
+            "fundingMoves": 5,
+            "fundingTreasuryDebitAnchor": 22279482000,
+            "payeeCollections": ["centralBanks", "indexFunds"],
+            "backgroundPrincipalReceiptCycles": []
+          }
+        },
+        {
+          "name": "bond-purchases-custody-recognised",
+          "ok": true,
+          "detail": {
+            "placementMoves": 4,
+            "totalPlacementsLocal": 69626750000,
+            "newMoneyPlacementsLocal": 69613198000,
+            "refundingPlacementsLocal": 13552000,
+            "placements": [
+              {
+                "turn": 12,
+                "amountLocal": 15043441000,
+                "creditCollections": ["federalBudget"],
+                "refunding": false
+              },
+              {
+                "turn": 48,
+                "amountLocal": 26043080000,
+                "creditCollections": ["federalBudget"],
+                "refunding": false
+              },
+              {
+                "turn": 60,
+                "amountLocal": 28526677000,
+                "creditCollections": ["federalBudget"],
+                "refunding": false
+              },
+              {
+                "turn": 12,
+                "amountLocal": 13552000,
+                "creditCollections": ["bonds"],
+                "refunding": true
+              }
+            ],
+            "cycleCustodyRecognitionByPlacementTurn": [
+              {
+                "turn": 12,
+                "placementLocal": 15056993000,
+                "nextCyclePurchasesLocal": 15013855000,
+                "ratioToPlacement": 0.997135
+              },
+              {
+                "turn": 48,
+                "placementLocal": 26043080000,
+                "nextCyclePurchasesLocal": 26036222600,
+                "ratioToPlacement": 0.999737
+              },
+              {
+                "turn": 60,
+                "placementLocal": 28526677000,
+                "nextCyclePurchasesLocal": 28510461000,
+                "ratioToPlacement": 0.999432
+              }
+            ]
+          }
+        },
+        {
+          "name": "restructuring-loss-recognised-and-bank-identity",
+          "ok": true,
+          "detail": {
+            "bankIdentityFailures": [],
+            "cyclesCheckedForIdentity": 76,
+            "restructuringCycles": [
+              {
+                "turn": 5,
+                "writeDownLocal": 102265000,
+                "bankEquityLocal": 293675400260.79,
+                "bankAssetsLocal": 3691804694529.33,
+                "bankLiabilitiesLocal": 3398129294268.54,
+                "reserveRatio": 0.054118,
+                "capitalRatio": 0.17864
+              },
+              {
+                "turn": 8,
+                "writeDownLocal": 188869000,
+                "bankEquityLocal": 296039359208.82,
+                "bankAssetsLocal": 3735997085817.43,
+                "bankLiabilitiesLocal": 3439957726608.61,
+                "reserveRatio": 0.054599,
+                "capitalRatio": 0.175418
+              },
+              {
+                "turn": 10,
+                "writeDownLocal": 144923000,
+                "bankEquityLocal": 298828906229.81,
+                "bankAssetsLocal": 3767764758573.23,
+                "bankLiabilitiesLocal": 3468935852343.42,
+                "reserveRatio": 0.054895,
+                "capitalRatio": 0.173951
+              },
+              {
+                "turn": 14,
+                "writeDownLocal": 632136970200,
+                "bankEquityLocal": -326017632215.56,
+                "bankAssetsLocal": 3166227275837.17,
+                "bankLiabilitiesLocal": 3492244908052.74,
+                "reserveRatio": 0.051735,
+                "capitalRatio": -0.186635
+              },
+              {
+                "turn": 62,
+                "writeDownLocal": 21763253400,
+                "bankEquityLocal": -944783744330.41,
+                "bankAssetsLocal": 1975839931535.64,
+                "bankLiabilitiesLocal": 2920623675866.04,
+                "reserveRatio": 0.058889,
+                "capitalRatio": -1.469998
+              }
+            ],
+            "totalSovereignWriteDownLocal": 654336280600,
+            "nativeBondsWithHaircut": 70,
+            "haircutPercentages": [0.4],
+            "crisisDecisionRecords": 0,
+            "firstRestructuringEquity": 293675400260.79,
+            "lastRestructuringEquity": -944783744330.41
+          }
+        },
+        {
+          "name": "impaired-credit-recoveries-and-restructuring-events",
+          "ok": true,
+          "detail": {
+            "recoveryCycles": [],
+            "recoveryTotalFromCyclesLocal": 0,
+            "recoveryTotalFromSectorBooksLocal": 0,
+            "sectorsWithRecoveries": 0,
+            "sectorRows": [],
+            "restructuringEvents": [],
+            "legalForgivenessFromSectorBooksLocal": 0,
+            "exitCycles": [],
+            "latestBankEquityLocal": -934170669186.67,
+            "latestBankReservesLocal": 193784379839.95,
+            "latestBankCapitalStanding": "insolvent",
+            "latestBankCapitalRatio": 0,
+            "latestBankReserveRatio": 0,
+            "latestCycleOriginationLocal": 0,
+            "recapitalizationGateEnabledAtHost": false
+          }
+        },
+        {
+          "name": "intermediate-transactions-conserve-and-gva-not-double-counted",
+          "ok": true,
+          "detail": {
+            "turn": 77,
+            "intermediateSalesLocal": 5907833789.28,
+            "intermediateConsumptionLocal": 5907833789.28,
+            "intermediateConserves": true,
+            "finalSalesLocal": 16448816890.78,
+            "grossOutputLocal": 22356650680.06,
+            "grossValueAddedLocal": 16448816890.78,
+            "sectorRevenueLocal": 16448816890.78,
+            "summary": {
+              "intermediateSalesLocal": 5907833789.28,
+              "intermediateConsumptionLocal": 5907833789.28,
+              "finalSalesLocal": 16448816890.78,
+              "grossOutputLocal": 22356650680.06,
+              "grossValueAddedLocal": 16448816890.78,
+              "investmentFundedLocal": 3419651308.12,
+              "investmentSalesLocal": 3419651308.12
+            },
+            "outputIdentity": true,
+            "revenueEqualsFinalSalesNotGrossOutput": true
+          }
+        },
+        {
+          "name": "npc-sector-manager-persisted-actions-and-outcomes",
+          "ok": true,
+          "detail": {
+            "sectorManagers": 15,
+            "latestActionTurn": 73,
+            "staffingActionCounts": {
+              "layoff": 15
+            },
+            "pricePostureRange": [0.01, 0.01],
+            "sectors": [
+              {
+                "sectorType": "agriculture",
+                "employees": 5086507,
+                "openingEmployees": 5708761,
+                "employeesVsOpening": -0.109,
+                "pricingPosture": 0.01,
+                "lastPriceActionTurn": 72,
+                "lastStaffingAction": "layoff",
+                "lastStaffingActionTurn": 72,
+                "capacityUtilizationLastTurn": 0.30767448637560063,
+                "investmentLastTurnLocal": 313372032.54,
+                "revenueLastTurnLocal": 1090418077.47,
+                "wageArrearsLocal": 351853560854.17,
+                "loanStatus": "performing",
+                "realCapacityAdditions": 0
+              },
+              {
+                "sectorType": "chemical_industries",
+                "employees": 847752,
+                "openingEmployees": 951461,
+                "employeesVsOpening": -0.109,
+                "pricingPosture": 0.01,
+                "lastPriceActionTurn": 72,
+                "lastStaffingAction": "layoff",
+                "lastStaffingActionTurn": 72,
+                "capacityUtilizationLastTurn": 0.2890380496783272,
+                "investmentLastTurnLocal": 142703791.29,
+                "revenueLastTurnLocal": 496556098.14,
+                "wageArrearsLocal": 48212197889.33,
+                "loanStatus": "performing",
+                "realCapacityAdditions": 0
+              },
+              {
+                "sectorType": "construction",
+                "employees": 2197871,
+                "openingEmployees": 2220071,
+                "employeesVsOpening": -0.01,
+                "pricingPosture": 0.01,
+                "lastPriceActionTurn": 73,
+                "lastStaffingAction": "layoff",
+                "lastStaffingActionTurn": 73,
+                "capacityUtilizationLastTurn": 0.36121635800576224,
+                "investmentLastTurnLocal": 0,
+                "revenueLastTurnLocal": 2292732818.61,
+                "wageArrearsLocal": 14117483879.65,
+                "loanStatus": "delinquent",
+                "realCapacityAdditions": 0
+              },
+              {
+                "sectorType": "defense",
+                "employees": 847752,
+                "openingEmployees": 951461,
+                "employeesVsOpening": -0.109,
+                "pricingPosture": 0.01,
+                "lastPriceActionTurn": 72,
+                "lastStaffingAction": "layoff",
+                "lastStaffingActionTurn": 72,
+                "capacityUtilizationLastTurn": 0.303986511574726,
+                "investmentLastTurnLocal": 105623764.66,
+                "revenueLastTurnLocal": 367531401.78,
+                "wageArrearsLocal": 52118315952.39,
+                "loanStatus": "performing",
+                "realCapacityAdditions": 0
+              },
+              {
+                "sectorType": "energy",
+                "employees": 847746,
+                "openingEmployees": 951454,
+                "employeesVsOpening": -0.109,
+                "pricingPosture": 0.01,
+                "lastPriceActionTurn": 72,
+                "lastStaffingAction": "layoff",
+                "lastStaffingActionTurn": 72,
+                "capacityUtilizationLastTurn": 0.3145329943115027,
+                "investmentLastTurnLocal": 226446826.63,
+                "revenueLastTurnLocal": 924736755.35,
+                "wageArrearsLocal": 30958818724.94,
+                "loanStatus": "performing",
+                "realCapacityAdditions": 0
+              },
+              {
+                "sectorType": "extraction",
+                "employees": 847752,
+                "openingEmployees": 951461,
+                "employeesVsOpening": -0.109,
+                "pricingPosture": 0.01,
+                "lastPriceActionTurn": 72,
+                "lastStaffingAction": "layoff",
+                "lastStaffingActionTurn": 72,
+                "capacityUtilizationLastTurn": 0.3544921963769171,
+                "investmentLastTurnLocal": 154362543.93,
+                "revenueLastTurnLocal": 742303297.98,
+                "wageArrearsLocal": 27783297460.71,
+                "loanStatus": "performing",
+                "realCapacityAdditions": 0
+              },
+              {
+                "sectorType": "financial",
+                "employees": 1130332,
+                "openingEmployees": 1268609,
+                "employeesVsOpening": -0.109,
+                "pricingPosture": 0.01,
+                "lastPriceActionTurn": 72,
+                "lastStaffingAction": "layoff",
+                "lastStaffingActionTurn": 72,
+                "capacityUtilizationLastTurn": 0.31640313272812276,
+                "investmentLastTurnLocal": 295756108.62,
+                "revenueLastTurnLocal": 1097514242.73,
+                "wageArrearsLocal": 53353163845.72,
+                "loanStatus": "performing",
+                "realCapacityAdditions": 0
+              },
+              {
+                "sectorType": "healthcare",
+                "employees": 2543257,
+                "openingEmployees": 2854384,
+                "employeesVsOpening": -0.109,
+                "pricingPosture": 0.01,
+                "lastPriceActionTurn": 72,
+                "lastStaffingAction": "layoff",
+                "lastStaffingActionTurn": 72,
+                "capacityUtilizationLastTurn": 0.3249148652153445,
+                "investmentLastTurnLocal": 209515858.33,
+                "revenueLastTurnLocal": 729037232.79,
+                "wageArrearsLocal": 170624891769.75,
+                "loanStatus": "performing",
+                "realCapacityAdditions": 0
+              },
+              {
+                "sectorType": "logistics",
+                "employees": 2260665,
+                "openingEmployees": 2537221,
+                "employeesVsOpening": -0.109,
+                "pricingPosture": 0.01,
+                "lastPriceActionTurn": 72,
+                "lastStaffingAction": "layoff",
+                "lastStaffingActionTurn": 72,
+                "capacityUtilizationLastTurn": 0.32820786067450325,
+                "investmentLastTurnLocal": 291365767,
+                "revenueLastTurnLocal": 1219023539.72,
+                "wageArrearsLocal": 113664090786.58,
+                "loanStatus": "performing",
+                "realCapacityAdditions": 0
+              },
+              {
+                "sectorType": "manufacturing",
+                "employees": 5369085,
+                "openingEmployees": 6025908,
+                "employeesVsOpening": -0.109,
+                "pricingPosture": 0.01,
+                "lastPriceActionTurn": 72,
+                "lastStaffingAction": "layoff",
+                "lastStaffingActionTurn": 72,
+                "capacityUtilizationLastTurn": 0.35397995026852436,
+                "investmentLastTurnLocal": 692789029.29,
+                "revenueLastTurnLocal": 3641722528.11,
+                "wageArrearsLocal": 180303054812.03,
+                "loanStatus": "performing",
+                "realCapacityAdditions": 0
+              },
+              {
+                "sectorType": "media",
+                "employees": 565170,
+                "openingEmployees": 634308,
+                "employeesVsOpening": -0.109,
+                "pricingPosture": 0.01,
+                "lastPriceActionTurn": 72,
+                "lastStaffingAction": "layoff",
+                "lastStaffingActionTurn": 72,
+                "capacityUtilizationLastTurn": 0.3221947002722506,
+                "investmentLastTurnLocal": 70415843.11,
+                "revenueLastTurnLocal": 245020934.52,
+                "wageArrearsLocal": 35705530710.12,
+                "loanStatus": "performing",
+                "realCapacityAdditions": 0
+              },
+              {
+                "sectorType": "real_estate",
+                "employees": 565170,
+                "openingEmployees": 634308,
+                "employeesVsOpening": -0.109,
+                "pricingPosture": 0.01,
+                "lastPriceActionTurn": 72,
+                "lastStaffingAction": "layoff",
+                "lastStaffingActionTurn": 72,
+                "capacityUtilizationLastTurn": 0.3084152459426704,
+                "investmentLastTurnLocal": 182722852.9,
+                "revenueLastTurnLocal": 635807542.75,
+                "wageArrearsLocal": 28132906034.09,
+                "loanStatus": "performing",
+                "realCapacityAdditions": 0
+              },
+              {
+                "sectorType": "retail",
+                "employees": 3391004,
+                "openingEmployees": 3805839,
+                "employeesVsOpening": -0.109,
+                "pricingPosture": 0.01,
+                "lastPriceActionTurn": 72,
+                "lastStaffingAction": "layoff",
+                "lastStaffingActionTurn": 72,
+                "capacityUtilizationLastTurn": 0.31932610683639995,
+                "investmentLastTurnLocal": 350315246.32,
+                "revenueLastTurnLocal": 1218966716.04,
+                "wageArrearsLocal": 221038674955.16,
+                "loanStatus": "performing",
+                "realCapacityAdditions": 0
+              },
+              {
+                "sectorType": "technology",
+                "employees": 1130330,
+                "openingEmployees": 1268607,
+                "employeesVsOpening": -0.109,
+                "pricingPosture": 0.01,
+                "lastPriceActionTurn": 72,
+                "lastStaffingAction": "layoff",
+                "lastStaffingActionTurn": 72,
+                "capacityUtilizationLastTurn": 0.35986337646138084,
+                "investmentLastTurnLocal": 237527746.68,
+                "revenueLastTurnLocal": 1168473312.73,
+                "wageArrearsLocal": 30219988373.07,
+                "loanStatus": "performing",
+                "realCapacityAdditions": 0
+              },
+              {
+                "sectorType": "telecommunications",
+                "employees": 847746,
+                "openingEmployees": 951454,
+                "employeesVsOpening": -0.109,
+                "pricingPosture": 0.01,
+                "lastPriceActionTurn": 72,
+                "lastStaffingAction": "layoff",
+                "lastStaffingActionTurn": 72,
+                "capacityUtilizationLastTurn": 0.32563489468752926,
+                "investmentLastTurnLocal": 146733896.81,
+                "revenueLastTurnLocal": 578972392.05,
+                "wageArrearsLocal": 41938667738.12,
+                "loanStatus": "performing",
+                "realCapacityAdditions": 0
+              }
+            ]
+          }
+        }
+      ],
+      "ok": true
+    }
+  ],
+  "ok": true
+}

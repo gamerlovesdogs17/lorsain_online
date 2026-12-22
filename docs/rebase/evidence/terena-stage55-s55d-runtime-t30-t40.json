@@ -1,0 +1,2332 @@
+{
+  "database": "lorsain-2-dev-terena-processing-internal-alpha-s55d-20261222",
+  "scope": "Stage 5 economic native-turn verification on an isolated Internal Alpha clone",
+  "sourceRevision": "19bf5e799a1cd9ddd32f02b15de796f5cd3938aa",
+  "throughTurn": 40,
+  "acceptedTurns": [
+    {
+      "turn": 31,
+      "durationMs": 4844,
+      "success": true,
+      "message": "Turn 31 processed successfully. 3 characters received action points.",
+      "warnings": [],
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "after": {
+        "budget": {
+          "_id": "TER",
+          "creditRating": "B",
+          "crisisChoice": "restructure",
+          "debt": {
+            "principal": 1245898820400,
+            "interestRate": 0.03,
+            "ceiling": 2203200000000,
+            "ceilingLastRaisedYear": 2028
+          },
+          "economicFactors": {
+            "inflationRate": 3.35
+          },
+          "failedAuctionConsecutiveCount": 0,
+          "gdp": 3215124849468.215,
+          "lastDefaultTurn": 26,
+          "revenue": {
+            "total": 1070549207643.1257
+          },
+          "sovereignCrisisState": "recovering",
+          "spending": {
+            "debtInterest": 50522037246.6,
+            "total": 1165082037246.6
+          },
+          "treasuryBalance": -2205779432616,
+          "treasuryCashLocal": 20975618874.219807,
+          "sovereignPaymentDistress": {
+            "status": "restructuring",
+            "declaredTurn": 25,
+            "updatedTurn": 26,
+            "currencyCode": "TRN",
+            "items": [],
+            "unpaidPrincipalLocal": 0,
+            "unpaidInterestLocal": 0,
+            "totalUnpaidLocal": 0,
+            "partialRepaymentLocal": 0,
+            "resolvedTurn": 26,
+            "resolution": "restructure",
+            "history": [
+              {
+                "kind": "arrears",
+                "declaredTurn": 18,
+                "resolvedTurn": 19,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 2681197044.208333
+              },
+              {
+                "kind": "arrears",
+                "declaredTurn": 19,
+                "resolvedTurn": 20,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 4021738498.8124995
+              },
+              {
+                "kind": "arrears",
+                "declaredTurn": 20,
+                "resolvedTurn": 21,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 5362244175.760416
+              },
+              {
+                "kind": "arrears",
+                "declaredTurn": 21,
+                "resolvedTurn": 22,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 6702680344.895833
+              },
+              {
+                "kind": "arrears",
+                "declaredTurn": 22,
+                "resolvedTurn": 23,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 8043086722.46875
+              },
+              {
+                "kind": "arrears",
+                "declaredTurn": 23,
+                "resolvedTurn": 24,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 9383493100.041668
+              },
+              {
+                "kind": "arrears",
+                "declaredTurn": 24,
+                "resolvedTurn": 25,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 10723774658.864586
+              },
+              {
+                "kind": "arrears",
+                "declaredTurn": 25,
+                "resolvedTurn": 26,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 12064038883.937502
+              }
+            ],
+            "recovery": {
+              "sinceTurn": 26,
+              "untilTurn": 38,
+              "ceiling": "A",
+              "premium": 0.01,
+              "defaultsInWindow": 0
+            }
+          }
+        },
+        "overdueBonds": [],
+        "decisions": [
+          {
+            "id": "6b29e8f799c477498b7ab85f",
+            "state": "ratified",
+            "choice": "restructure",
+            "firedAtTurn": 25,
+            "resolvedReason": "Legislative ratification complete (phase 9b)",
+            "phases": [
+              {
+                "chamberKey": "terAssembly",
+                "endsOnTurn": 49,
+                "outcome": "passed",
+                "votesFor": 299,
+                "votesAgainst": 121
+              }
+            ]
+          },
+          {
+            "id": "6b29e657489b72d33cb941d0",
+            "state": "ratified",
+            "choice": "restructure",
+            "firedAtTurn": 24,
+            "resolvedReason": "Legislative ratification complete (phase 9b)",
+            "phases": [
+              {
+                "chamberKey": "terAssembly",
+                "endsOnTurn": 48,
+                "outcome": "passed",
+                "votesFor": 322,
+                "votesAgainst": 98
+              }
+            ]
+          },
+          {
+            "id": "6b29e653489b72d33cb93efd",
+            "state": "ratified",
+            "choice": "restructure",
+            "firedAtTurn": 23,
+            "resolvedReason": "Legislative ratification complete (phase 9b)",
+            "phases": [
+              {
+                "chamberKey": "terAssembly",
+                "endsOnTurn": 47,
+                "outcome": "passed",
+                "votesFor": 304,
+                "votesAgainst": 116
+              }
+            ]
+          }
+        ],
+        "latestNews": [
+          {
+            "at": "2026-12-22T03:05:33.732Z",
+            "content": "Sovereign debt decision (TER): The government has restructured sovereign debt, extending maturities and reducing the amount creditors will be paid."
+          },
+          {
+            "at": "2026-12-22T03:05:33.728Z",
+            "content": "Sovereign Default Cascade — TER: 64 bond series cascaded across 1 levels; 0 corporate insolvencies triggered."
+          },
+          {
+            "at": "2026-12-22T03:05:33.723Z",
+            "content": "Sovereign Restructuring in TER: 40% haircut applied to 64 sovereign bond series, with extended maturities. Recovery beginning. (turn 26)"
+          },
+          {
+            "at": "2026-12-22T03:05:30.328Z",
+            "content": "Sovereign Payment Arrears in Republic of Terena: due obligations remain unpaid (unpaid interest Ŧ12.1B). The liabilities stay on the sovereign ledger; the executive and Assembly must choose a lawful resolution. (turn 25)"
+          },
+          {
+            "at": "2026-12-22T03:05:27.938Z",
+            "content": "Sovereign debt decision (TER): The government has restructured sovereign debt, extending maturities and reducing the amount creditors will be paid."
+          }
+        ]
+      }
+    },
+    {
+      "turn": 32,
+      "durationMs": 5355,
+      "success": true,
+      "message": "Turn 32 processed successfully. 3 characters received action points.",
+      "warnings": [],
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "after": {
+        "budget": {
+          "_id": "TER",
+          "creditRating": "B",
+          "crisisChoice": "restructure",
+          "debt": {
+            "principal": 1245898820400,
+            "interestRate": 0.03,
+            "ceiling": 2203200000000,
+            "ceilingLastRaisedYear": 2028
+          },
+          "economicFactors": {
+            "inflationRate": 3.27
+          },
+          "failedAuctionConsecutiveCount": 0,
+          "gdp": 3212767364489.637,
+          "lastDefaultTurn": 26,
+          "revenue": {
+            "total": 1070360592495.7645
+          },
+          "sovereignCrisisState": "recovering",
+          "spending": {
+            "debtInterest": 50522037246.6,
+            "total": 1165082037246.6
+          },
+          "treasuryBalance": -2207749665246,
+          "treasuryCashLocal": 18717764597.550198,
+          "sovereignPaymentDistress": {
+            "status": "restructuring",
+            "declaredTurn": 25,
+            "updatedTurn": 26,
+            "currencyCode": "TRN",
+            "items": [],
+            "unpaidPrincipalLocal": 0,
+            "unpaidInterestLocal": 0,
+            "totalUnpaidLocal": 0,
+            "partialRepaymentLocal": 0,
+            "resolvedTurn": 26,
+            "resolution": "restructure",
+            "history": [
+              {
+                "kind": "arrears",
+                "declaredTurn": 18,
+                "resolvedTurn": 19,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 2681197044.208333
+              },
+              {
+                "kind": "arrears",
+                "declaredTurn": 19,
+                "resolvedTurn": 20,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 4021738498.8124995
+              },
+              {
+                "kind": "arrears",
+                "declaredTurn": 20,
+                "resolvedTurn": 21,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 5362244175.760416
+              },
+              {
+                "kind": "arrears",
+                "declaredTurn": 21,
+                "resolvedTurn": 22,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 6702680344.895833
+              },
+              {
+                "kind": "arrears",
+                "declaredTurn": 22,
+                "resolvedTurn": 23,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 8043086722.46875
+              },
+              {
+                "kind": "arrears",
+                "declaredTurn": 23,
+                "resolvedTurn": 24,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 9383493100.041668
+              },
+              {
+                "kind": "arrears",
+                "declaredTurn": 24,
+                "resolvedTurn": 25,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 10723774658.864586
+              },
+              {
+                "kind": "arrears",
+                "declaredTurn": 25,
+                "resolvedTurn": 26,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 12064038883.937502
+              }
+            ],
+            "recovery": {
+              "sinceTurn": 26,
+              "untilTurn": 38,
+              "ceiling": "A",
+              "premium": 0.01,
+              "defaultsInWindow": 0
+            }
+          }
+        },
+        "overdueBonds": [],
+        "decisions": [
+          {
+            "id": "6b29e8f799c477498b7ab85f",
+            "state": "ratified",
+            "choice": "restructure",
+            "firedAtTurn": 25,
+            "resolvedReason": "Legislative ratification complete (phase 9b)",
+            "phases": [
+              {
+                "chamberKey": "terAssembly",
+                "endsOnTurn": 49,
+                "outcome": "passed",
+                "votesFor": 299,
+                "votesAgainst": 121
+              }
+            ]
+          },
+          {
+            "id": "6b29e657489b72d33cb941d0",
+            "state": "ratified",
+            "choice": "restructure",
+            "firedAtTurn": 24,
+            "resolvedReason": "Legislative ratification complete (phase 9b)",
+            "phases": [
+              {
+                "chamberKey": "terAssembly",
+                "endsOnTurn": 48,
+                "outcome": "passed",
+                "votesFor": 322,
+                "votesAgainst": 98
+              }
+            ]
+          },
+          {
+            "id": "6b29e653489b72d33cb93efd",
+            "state": "ratified",
+            "choice": "restructure",
+            "firedAtTurn": 23,
+            "resolvedReason": "Legislative ratification complete (phase 9b)",
+            "phases": [
+              {
+                "chamberKey": "terAssembly",
+                "endsOnTurn": 47,
+                "outcome": "passed",
+                "votesFor": 304,
+                "votesAgainst": 116
+              }
+            ]
+          }
+        ],
+        "latestNews": [
+          {
+            "at": "2026-12-22T03:05:33.732Z",
+            "content": "Sovereign debt decision (TER): The government has restructured sovereign debt, extending maturities and reducing the amount creditors will be paid."
+          },
+          {
+            "at": "2026-12-22T03:05:33.728Z",
+            "content": "Sovereign Default Cascade — TER: 64 bond series cascaded across 1 levels; 0 corporate insolvencies triggered."
+          },
+          {
+            "at": "2026-12-22T03:05:33.723Z",
+            "content": "Sovereign Restructuring in TER: 40% haircut applied to 64 sovereign bond series, with extended maturities. Recovery beginning. (turn 26)"
+          },
+          {
+            "at": "2026-12-22T03:05:30.328Z",
+            "content": "Sovereign Payment Arrears in Republic of Terena: due obligations remain unpaid (unpaid interest Ŧ12.1B). The liabilities stay on the sovereign ledger; the executive and Assembly must choose a lawful resolution. (turn 25)"
+          },
+          {
+            "at": "2026-12-22T03:05:27.938Z",
+            "content": "Sovereign debt decision (TER): The government has restructured sovereign debt, extending maturities and reducing the amount creditors will be paid."
+          }
+        ]
+      }
+    },
+    {
+      "turn": 33,
+      "durationMs": 3407,
+      "success": true,
+      "message": "Turn 33 processed successfully. 3 characters received action points.",
+      "warnings": [],
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "after": {
+        "budget": {
+          "_id": "TER",
+          "creditRating": "B",
+          "crisisChoice": "restructure",
+          "debt": {
+            "principal": 1245898820400,
+            "interestRate": 0.03,
+            "ceiling": 2203200000000,
+            "ceilingLastRaisedYear": 2028
+          },
+          "economicFactors": {
+            "inflationRate": 3.18
+          },
+          "failedAuctionConsecutiveCount": 0,
+          "gdp": 3210423912113.8315,
+          "lastDefaultTurn": 26,
+          "revenue": {
+            "total": 1070164228211.2759
+          },
+          "sovereignCrisisState": "recovering",
+          "spending": {
+            "debtInterest": 50522037246.6,
+            "total": 1165082037246.6
+          },
+          "treasuryBalance": -2209723796179,
+          "treasuryCashLocal": 16455988061.440914,
+          "sovereignPaymentDistress": {
+            "status": "restructuring",
+            "declaredTurn": 25,
+            "updatedTurn": 26,
+            "currencyCode": "TRN",
+            "items": [],
+            "unpaidPrincipalLocal": 0,
+            "unpaidInterestLocal": 0,
+            "totalUnpaidLocal": 0,
+            "partialRepaymentLocal": 0,
+            "resolvedTurn": 26,
+            "resolution": "restructure",
+            "history": [
+              {
+                "kind": "arrears",
+                "declaredTurn": 18,
+                "resolvedTurn": 19,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 2681197044.208333
+              },
+              {
+                "kind": "arrears",
+                "declaredTurn": 19,
+                "resolvedTurn": 20,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 4021738498.8124995
+              },
+              {
+                "kind": "arrears",
+                "declaredTurn": 20,
+                "resolvedTurn": 21,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 5362244175.760416
+              },
+              {
+                "kind": "arrears",
+                "declaredTurn": 21,
+                "resolvedTurn": 22,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 6702680344.895833
+              },
+              {
+                "kind": "arrears",
+                "declaredTurn": 22,
+                "resolvedTurn": 23,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 8043086722.46875
+              },
+              {
+                "kind": "arrears",
+                "declaredTurn": 23,
+                "resolvedTurn": 24,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 9383493100.041668
+              },
+              {
+                "kind": "arrears",
+                "declaredTurn": 24,
+                "resolvedTurn": 25,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 10723774658.864586
+              },
+              {
+                "kind": "arrears",
+                "declaredTurn": 25,
+                "resolvedTurn": 26,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 12064038883.937502
+              }
+            ],
+            "recovery": {
+              "sinceTurn": 26,
+              "untilTurn": 38,
+              "ceiling": "A",
+              "premium": 0.01,
+              "defaultsInWindow": 0
+            }
+          }
+        },
+        "overdueBonds": [],
+        "decisions": [
+          {
+            "id": "6b29e8f799c477498b7ab85f",
+            "state": "ratified",
+            "choice": "restructure",
+            "firedAtTurn": 25,
+            "resolvedReason": "Legislative ratification complete (phase 9b)",
+            "phases": [
+              {
+                "chamberKey": "terAssembly",
+                "endsOnTurn": 49,
+                "outcome": "passed",
+                "votesFor": 299,
+                "votesAgainst": 121
+              }
+            ]
+          },
+          {
+            "id": "6b29e657489b72d33cb941d0",
+            "state": "ratified",
+            "choice": "restructure",
+            "firedAtTurn": 24,
+            "resolvedReason": "Legislative ratification complete (phase 9b)",
+            "phases": [
+              {
+                "chamberKey": "terAssembly",
+                "endsOnTurn": 48,
+                "outcome": "passed",
+                "votesFor": 322,
+                "votesAgainst": 98
+              }
+            ]
+          },
+          {
+            "id": "6b29e653489b72d33cb93efd",
+            "state": "ratified",
+            "choice": "restructure",
+            "firedAtTurn": 23,
+            "resolvedReason": "Legislative ratification complete (phase 9b)",
+            "phases": [
+              {
+                "chamberKey": "terAssembly",
+                "endsOnTurn": 47,
+                "outcome": "passed",
+                "votesFor": 304,
+                "votesAgainst": 116
+              }
+            ]
+          }
+        ],
+        "latestNews": [
+          {
+            "at": "2026-12-22T03:05:33.732Z",
+            "content": "Sovereign debt decision (TER): The government has restructured sovereign debt, extending maturities and reducing the amount creditors will be paid."
+          },
+          {
+            "at": "2026-12-22T03:05:33.728Z",
+            "content": "Sovereign Default Cascade — TER: 64 bond series cascaded across 1 levels; 0 corporate insolvencies triggered."
+          },
+          {
+            "at": "2026-12-22T03:05:33.723Z",
+            "content": "Sovereign Restructuring in TER: 40% haircut applied to 64 sovereign bond series, with extended maturities. Recovery beginning. (turn 26)"
+          },
+          {
+            "at": "2026-12-22T03:05:30.328Z",
+            "content": "Sovereign Payment Arrears in Republic of Terena: due obligations remain unpaid (unpaid interest Ŧ12.1B). The liabilities stay on the sovereign ledger; the executive and Assembly must choose a lawful resolution. (turn 25)"
+          },
+          {
+            "at": "2026-12-22T03:05:27.938Z",
+            "content": "Sovereign debt decision (TER): The government has restructured sovereign debt, extending maturities and reducing the amount creditors will be paid."
+          }
+        ]
+      }
+    },
+    {
+      "turn": 34,
+      "durationMs": 5216,
+      "success": true,
+      "message": "Turn 34 processed successfully. 3 characters received action points.",
+      "warnings": [],
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "after": {
+        "budget": {
+          "_id": "TER",
+          "creditRating": "B",
+          "crisisChoice": "restructure",
+          "debt": {
+            "principal": 1245898820400,
+            "interestRate": 0.03,
+            "ceiling": 2203200000000,
+            "ceilingLastRaisedYear": 2028
+          },
+          "economicFactors": {
+            "inflationRate": 3.11
+          },
+          "failedAuctionConsecutiveCount": 0,
+          "gdp": 3208094081636.4995,
+          "lastDefaultTurn": 26,
+          "revenue": {
+            "total": 1069956898454.5156
+          },
+          "sovereignCrisisState": "recovering",
+          "spending": {
+            "debtInterest": 50522037246.6,
+            "total": 1165082037246.6
+          },
+          "treasuryBalance": -2211702006378,
+          "treasuryCashLocal": 14190128170.181843,
+          "sovereignPaymentDistress": {
+            "status": "restructuring",
+            "declaredTurn": 25,
+            "updatedTurn": 26,
+            "currencyCode": "TRN",
+            "items": [],
+            "unpaidPrincipalLocal": 0,
+            "unpaidInterestLocal": 0,
+            "totalUnpaidLocal": 0,
+            "partialRepaymentLocal": 0,
+            "resolvedTurn": 26,
+            "resolution": "restructure",
+            "history": [
+              {
+                "kind": "arrears",
+                "declaredTurn": 18,
+                "resolvedTurn": 19,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 2681197044.208333
+              },
+              {
+                "kind": "arrears",
+                "declaredTurn": 19,
+                "resolvedTurn": 20,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 4021738498.8124995
+              },
+              {
+                "kind": "arrears",
+                "declaredTurn": 20,
+                "resolvedTurn": 21,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 5362244175.760416
+              },
+              {
+                "kind": "arrears",
+                "declaredTurn": 21,
+                "resolvedTurn": 22,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 6702680344.895833
+              },
+              {
+                "kind": "arrears",
+                "declaredTurn": 22,
+                "resolvedTurn": 23,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 8043086722.46875
+              },
+              {
+                "kind": "arrears",
+                "declaredTurn": 23,
+                "resolvedTurn": 24,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 9383493100.041668
+              },
+              {
+                "kind": "arrears",
+                "declaredTurn": 24,
+                "resolvedTurn": 25,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 10723774658.864586
+              },
+              {
+                "kind": "arrears",
+                "declaredTurn": 25,
+                "resolvedTurn": 26,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 12064038883.937502
+              }
+            ],
+            "recovery": {
+              "sinceTurn": 26,
+              "untilTurn": 38,
+              "ceiling": "A",
+              "premium": 0.01,
+              "defaultsInWindow": 0
+            }
+          }
+        },
+        "overdueBonds": [],
+        "decisions": [
+          {
+            "id": "6b29e8f799c477498b7ab85f",
+            "state": "ratified",
+            "choice": "restructure",
+            "firedAtTurn": 25,
+            "resolvedReason": "Legislative ratification complete (phase 9b)",
+            "phases": [
+              {
+                "chamberKey": "terAssembly",
+                "endsOnTurn": 49,
+                "outcome": "passed",
+                "votesFor": 299,
+                "votesAgainst": 121
+              }
+            ]
+          },
+          {
+            "id": "6b29e657489b72d33cb941d0",
+            "state": "ratified",
+            "choice": "restructure",
+            "firedAtTurn": 24,
+            "resolvedReason": "Legislative ratification complete (phase 9b)",
+            "phases": [
+              {
+                "chamberKey": "terAssembly",
+                "endsOnTurn": 48,
+                "outcome": "passed",
+                "votesFor": 322,
+                "votesAgainst": 98
+              }
+            ]
+          },
+          {
+            "id": "6b29e653489b72d33cb93efd",
+            "state": "ratified",
+            "choice": "restructure",
+            "firedAtTurn": 23,
+            "resolvedReason": "Legislative ratification complete (phase 9b)",
+            "phases": [
+              {
+                "chamberKey": "terAssembly",
+                "endsOnTurn": 47,
+                "outcome": "passed",
+                "votesFor": 304,
+                "votesAgainst": 116
+              }
+            ]
+          }
+        ],
+        "latestNews": [
+          {
+            "at": "2026-12-22T03:05:33.732Z",
+            "content": "Sovereign debt decision (TER): The government has restructured sovereign debt, extending maturities and reducing the amount creditors will be paid."
+          },
+          {
+            "at": "2026-12-22T03:05:33.728Z",
+            "content": "Sovereign Default Cascade — TER: 64 bond series cascaded across 1 levels; 0 corporate insolvencies triggered."
+          },
+          {
+            "at": "2026-12-22T03:05:33.723Z",
+            "content": "Sovereign Restructuring in TER: 40% haircut applied to 64 sovereign bond series, with extended maturities. Recovery beginning. (turn 26)"
+          },
+          {
+            "at": "2026-12-22T03:05:30.328Z",
+            "content": "Sovereign Payment Arrears in Republic of Terena: due obligations remain unpaid (unpaid interest Ŧ12.1B). The liabilities stay on the sovereign ledger; the executive and Assembly must choose a lawful resolution. (turn 25)"
+          },
+          {
+            "at": "2026-12-22T03:05:27.938Z",
+            "content": "Sovereign debt decision (TER): The government has restructured sovereign debt, extending maturities and reducing the amount creditors will be paid."
+          }
+        ]
+      }
+    },
+    {
+      "turn": 35,
+      "durationMs": 3373,
+      "success": true,
+      "message": "Turn 35 processed successfully. 3 characters received action points.",
+      "warnings": [],
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "after": {
+        "budget": {
+          "_id": "TER",
+          "creditRating": "B",
+          "crisisChoice": "restructure",
+          "debt": {
+            "principal": 1245898820400,
+            "interestRate": 0.03,
+            "ceiling": 2203200000000,
+            "ceilingLastRaisedYear": 2028
+          },
+          "economicFactors": {
+            "inflationRate": 3.03
+          },
+          "failedAuctionConsecutiveCount": 0,
+          "gdp": 3205777380619.2256,
+          "lastDefaultTurn": 26,
+          "revenue": {
+            "total": 1069735596420.0804
+          },
+          "sovereignCrisisState": "recovering",
+          "spending": {
+            "debtInterest": 50522037246.6,
+            "total": 1165082037246.6
+          },
+          "treasuryBalance": -2213684512388,
+          "treasuryCashLocal": 11919956231.517527,
+          "sovereignPaymentDistress": {
+            "status": "restructuring",
+            "declaredTurn": 25,
+            "updatedTurn": 26,
+            "currencyCode": "TRN",
+            "items": [],
+            "unpaidPrincipalLocal": 0,
+            "unpaidInterestLocal": 0,
+            "totalUnpaidLocal": 0,
+            "partialRepaymentLocal": 0,
+            "resolvedTurn": 26,
+            "resolution": "restructure",
+            "history": [
+              {
+                "kind": "arrears",
+                "declaredTurn": 18,
+                "resolvedTurn": 19,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 2681197044.208333
+              },
+              {
+                "kind": "arrears",
+                "declaredTurn": 19,
+                "resolvedTurn": 20,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 4021738498.8124995
+              },
+              {
+                "kind": "arrears",
+                "declaredTurn": 20,
+                "resolvedTurn": 21,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 5362244175.760416
+              },
+              {
+                "kind": "arrears",
+                "declaredTurn": 21,
+                "resolvedTurn": 22,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 6702680344.895833
+              },
+              {
+                "kind": "arrears",
+                "declaredTurn": 22,
+                "resolvedTurn": 23,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 8043086722.46875
+              },
+              {
+                "kind": "arrears",
+                "declaredTurn": 23,
+                "resolvedTurn": 24,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 9383493100.041668
+              },
+              {
+                "kind": "arrears",
+                "declaredTurn": 24,
+                "resolvedTurn": 25,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 10723774658.864586
+              },
+              {
+                "kind": "arrears",
+                "declaredTurn": 25,
+                "resolvedTurn": 26,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 12064038883.937502
+              }
+            ],
+            "recovery": {
+              "sinceTurn": 26,
+              "untilTurn": 38,
+              "ceiling": "A",
+              "premium": 0.01,
+              "defaultsInWindow": 0
+            }
+          }
+        },
+        "overdueBonds": [],
+        "decisions": [
+          {
+            "id": "6b29e8f799c477498b7ab85f",
+            "state": "ratified",
+            "choice": "restructure",
+            "firedAtTurn": 25,
+            "resolvedReason": "Legislative ratification complete (phase 9b)",
+            "phases": [
+              {
+                "chamberKey": "terAssembly",
+                "endsOnTurn": 49,
+                "outcome": "passed",
+                "votesFor": 299,
+                "votesAgainst": 121
+              }
+            ]
+          },
+          {
+            "id": "6b29e657489b72d33cb941d0",
+            "state": "ratified",
+            "choice": "restructure",
+            "firedAtTurn": 24,
+            "resolvedReason": "Legislative ratification complete (phase 9b)",
+            "phases": [
+              {
+                "chamberKey": "terAssembly",
+                "endsOnTurn": 48,
+                "outcome": "passed",
+                "votesFor": 322,
+                "votesAgainst": 98
+              }
+            ]
+          },
+          {
+            "id": "6b29e653489b72d33cb93efd",
+            "state": "ratified",
+            "choice": "restructure",
+            "firedAtTurn": 23,
+            "resolvedReason": "Legislative ratification complete (phase 9b)",
+            "phases": [
+              {
+                "chamberKey": "terAssembly",
+                "endsOnTurn": 47,
+                "outcome": "passed",
+                "votesFor": 304,
+                "votesAgainst": 116
+              }
+            ]
+          }
+        ],
+        "latestNews": [
+          {
+            "at": "2026-12-22T03:05:33.732Z",
+            "content": "Sovereign debt decision (TER): The government has restructured sovereign debt, extending maturities and reducing the amount creditors will be paid."
+          },
+          {
+            "at": "2026-12-22T03:05:33.728Z",
+            "content": "Sovereign Default Cascade — TER: 64 bond series cascaded across 1 levels; 0 corporate insolvencies triggered."
+          },
+          {
+            "at": "2026-12-22T03:05:33.723Z",
+            "content": "Sovereign Restructuring in TER: 40% haircut applied to 64 sovereign bond series, with extended maturities. Recovery beginning. (turn 26)"
+          },
+          {
+            "at": "2026-12-22T03:05:30.328Z",
+            "content": "Sovereign Payment Arrears in Republic of Terena: due obligations remain unpaid (unpaid interest Ŧ12.1B). The liabilities stay on the sovereign ledger; the executive and Assembly must choose a lawful resolution. (turn 25)"
+          },
+          {
+            "at": "2026-12-22T03:05:27.938Z",
+            "content": "Sovereign debt decision (TER): The government has restructured sovereign debt, extending maturities and reducing the amount creditors will be paid."
+          }
+        ]
+      }
+    },
+    {
+      "turn": 36,
+      "durationMs": 3474,
+      "success": true,
+      "message": "Turn 36 processed successfully. 3 characters received action points.",
+      "warnings": [],
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "after": {
+        "budget": {
+          "_id": "TER",
+          "creditRating": "B",
+          "crisisChoice": "restructure",
+          "debt": {
+            "principal": 1245898820400,
+            "interestRate": 0.03,
+            "ceiling": 2203200000000,
+            "ceilingLastRaisedYear": 2028
+          },
+          "economicFactors": {
+            "inflationRate": 2.96
+          },
+          "failedAuctionConsecutiveCount": 0,
+          "gdp": 3203473453760.389,
+          "lastDefaultTurn": 26,
+          "revenue": {
+            "total": 1069505116479.696
+          },
+          "sovereignCrisisState": "recovering",
+          "spending": {
+            "debtInterest": 50522037246.6,
+            "total": 1165082037246.6
+          },
+          "treasuryBalance": -2215671621653,
+          "treasuryCashLocal": 9645180332.53306,
+          "sovereignPaymentDistress": {
+            "status": "restructuring",
+            "declaredTurn": 25,
+            "updatedTurn": 26,
+            "currencyCode": "TRN",
+            "items": [],
+            "unpaidPrincipalLocal": 0,
+            "unpaidInterestLocal": 0,
+            "totalUnpaidLocal": 0,
+            "partialRepaymentLocal": 0,
+            "resolvedTurn": 26,
+            "resolution": "restructure",
+            "history": [
+              {
+                "kind": "arrears",
+                "declaredTurn": 18,
+                "resolvedTurn": 19,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 2681197044.208333
+              },
+              {
+                "kind": "arrears",
+                "declaredTurn": 19,
+                "resolvedTurn": 20,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 4021738498.8124995
+              },
+              {
+                "kind": "arrears",
+                "declaredTurn": 20,
+                "resolvedTurn": 21,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 5362244175.760416
+              },
+              {
+                "kind": "arrears",
+                "declaredTurn": 21,
+                "resolvedTurn": 22,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 6702680344.895833
+              },
+              {
+                "kind": "arrears",
+                "declaredTurn": 22,
+                "resolvedTurn": 23,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 8043086722.46875
+              },
+              {
+                "kind": "arrears",
+                "declaredTurn": 23,
+                "resolvedTurn": 24,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 9383493100.041668
+              },
+              {
+                "kind": "arrears",
+                "declaredTurn": 24,
+                "resolvedTurn": 25,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 10723774658.864586
+              },
+              {
+                "kind": "arrears",
+                "declaredTurn": 25,
+                "resolvedTurn": 26,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 12064038883.937502
+              }
+            ],
+            "recovery": {
+              "sinceTurn": 26,
+              "untilTurn": 38,
+              "ceiling": "A",
+              "premium": 0.01,
+              "defaultsInWindow": 0
+            }
+          }
+        },
+        "overdueBonds": [],
+        "decisions": [
+          {
+            "id": "6b29e8f799c477498b7ab85f",
+            "state": "ratified",
+            "choice": "restructure",
+            "firedAtTurn": 25,
+            "resolvedReason": "Legislative ratification complete (phase 9b)",
+            "phases": [
+              {
+                "chamberKey": "terAssembly",
+                "endsOnTurn": 49,
+                "outcome": "passed",
+                "votesFor": 299,
+                "votesAgainst": 121
+              }
+            ]
+          },
+          {
+            "id": "6b29e657489b72d33cb941d0",
+            "state": "ratified",
+            "choice": "restructure",
+            "firedAtTurn": 24,
+            "resolvedReason": "Legislative ratification complete (phase 9b)",
+            "phases": [
+              {
+                "chamberKey": "terAssembly",
+                "endsOnTurn": 48,
+                "outcome": "passed",
+                "votesFor": 322,
+                "votesAgainst": 98
+              }
+            ]
+          },
+          {
+            "id": "6b29e653489b72d33cb93efd",
+            "state": "ratified",
+            "choice": "restructure",
+            "firedAtTurn": 23,
+            "resolvedReason": "Legislative ratification complete (phase 9b)",
+            "phases": [
+              {
+                "chamberKey": "terAssembly",
+                "endsOnTurn": 47,
+                "outcome": "passed",
+                "votesFor": 304,
+                "votesAgainst": 116
+              }
+            ]
+          }
+        ],
+        "latestNews": [
+          {
+            "at": "2026-12-22T03:05:33.732Z",
+            "content": "Sovereign debt decision (TER): The government has restructured sovereign debt, extending maturities and reducing the amount creditors will be paid."
+          },
+          {
+            "at": "2026-12-22T03:05:33.728Z",
+            "content": "Sovereign Default Cascade — TER: 64 bond series cascaded across 1 levels; 0 corporate insolvencies triggered."
+          },
+          {
+            "at": "2026-12-22T03:05:33.723Z",
+            "content": "Sovereign Restructuring in TER: 40% haircut applied to 64 sovereign bond series, with extended maturities. Recovery beginning. (turn 26)"
+          },
+          {
+            "at": "2026-12-22T03:05:30.328Z",
+            "content": "Sovereign Payment Arrears in Republic of Terena: due obligations remain unpaid (unpaid interest Ŧ12.1B). The liabilities stay on the sovereign ledger; the executive and Assembly must choose a lawful resolution. (turn 25)"
+          },
+          {
+            "at": "2026-12-22T03:05:27.938Z",
+            "content": "Sovereign debt decision (TER): The government has restructured sovereign debt, extending maturities and reducing the amount creditors will be paid."
+          }
+        ]
+      }
+    },
+    {
+      "turn": 37,
+      "durationMs": 3433,
+      "success": true,
+      "message": "Turn 37 processed successfully. 3 characters received action points.",
+      "warnings": [],
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "after": {
+        "budget": {
+          "_id": "TER",
+          "creditRating": "B",
+          "crisisChoice": "restructure",
+          "debt": {
+            "principal": 1245898820400,
+            "interestRate": 0.03,
+            "ceiling": 2203200000000,
+            "ceilingLastRaisedYear": 2028
+          },
+          "economicFactors": {
+            "inflationRate": 2.93
+          },
+          "failedAuctionConsecutiveCount": 0,
+          "gdp": 3201181948705.744,
+          "lastDefaultTurn": 26,
+          "revenue": {
+            "total": 1069265436623.9607
+          },
+          "sovereignCrisisState": "recovering",
+          "spending": {
+            "debtInterest": 50522037246.6,
+            "total": 1165082037246.6
+          },
+          "treasuryBalance": -2217663519957,
+          "treasuryCashLocal": 7365609241.184459,
+          "sovereignPaymentDistress": {
+            "status": "restructuring",
+            "declaredTurn": 25,
+            "updatedTurn": 26,
+            "currencyCode": "TRN",
+            "items": [],
+            "unpaidPrincipalLocal": 0,
+            "unpaidInterestLocal": 0,
+            "totalUnpaidLocal": 0,
+            "partialRepaymentLocal": 0,
+            "resolvedTurn": 26,
+            "resolution": "restructure",
+            "history": [
+              {
+                "kind": "arrears",
+                "declaredTurn": 18,
+                "resolvedTurn": 19,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 2681197044.208333
+              },
+              {
+                "kind": "arrears",
+                "declaredTurn": 19,
+                "resolvedTurn": 20,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 4021738498.8124995
+              },
+              {
+                "kind": "arrears",
+                "declaredTurn": 20,
+                "resolvedTurn": 21,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 5362244175.760416
+              },
+              {
+                "kind": "arrears",
+                "declaredTurn": 21,
+                "resolvedTurn": 22,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 6702680344.895833
+              },
+              {
+                "kind": "arrears",
+                "declaredTurn": 22,
+                "resolvedTurn": 23,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 8043086722.46875
+              },
+              {
+                "kind": "arrears",
+                "declaredTurn": 23,
+                "resolvedTurn": 24,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 9383493100.041668
+              },
+              {
+                "kind": "arrears",
+                "declaredTurn": 24,
+                "resolvedTurn": 25,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 10723774658.864586
+              },
+              {
+                "kind": "arrears",
+                "declaredTurn": 25,
+                "resolvedTurn": 26,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 12064038883.937502
+              }
+            ],
+            "recovery": {
+              "sinceTurn": 26,
+              "untilTurn": 38,
+              "ceiling": "A",
+              "premium": 0.01,
+              "defaultsInWindow": 0
+            }
+          }
+        },
+        "overdueBonds": [],
+        "decisions": [
+          {
+            "id": "6b29e8f799c477498b7ab85f",
+            "state": "ratified",
+            "choice": "restructure",
+            "firedAtTurn": 25,
+            "resolvedReason": "Legislative ratification complete (phase 9b)",
+            "phases": [
+              {
+                "chamberKey": "terAssembly",
+                "endsOnTurn": 49,
+                "outcome": "passed",
+                "votesFor": 299,
+                "votesAgainst": 121
+              }
+            ]
+          },
+          {
+            "id": "6b29e657489b72d33cb941d0",
+            "state": "ratified",
+            "choice": "restructure",
+            "firedAtTurn": 24,
+            "resolvedReason": "Legislative ratification complete (phase 9b)",
+            "phases": [
+              {
+                "chamberKey": "terAssembly",
+                "endsOnTurn": 48,
+                "outcome": "passed",
+                "votesFor": 322,
+                "votesAgainst": 98
+              }
+            ]
+          },
+          {
+            "id": "6b29e653489b72d33cb93efd",
+            "state": "ratified",
+            "choice": "restructure",
+            "firedAtTurn": 23,
+            "resolvedReason": "Legislative ratification complete (phase 9b)",
+            "phases": [
+              {
+                "chamberKey": "terAssembly",
+                "endsOnTurn": 47,
+                "outcome": "passed",
+                "votesFor": 304,
+                "votesAgainst": 116
+              }
+            ]
+          }
+        ],
+        "latestNews": [
+          {
+            "at": "2026-12-22T03:05:33.732Z",
+            "content": "Sovereign debt decision (TER): The government has restructured sovereign debt, extending maturities and reducing the amount creditors will be paid."
+          },
+          {
+            "at": "2026-12-22T03:05:33.728Z",
+            "content": "Sovereign Default Cascade — TER: 64 bond series cascaded across 1 levels; 0 corporate insolvencies triggered."
+          },
+          {
+            "at": "2026-12-22T03:05:33.723Z",
+            "content": "Sovereign Restructuring in TER: 40% haircut applied to 64 sovereign bond series, with extended maturities. Recovery beginning. (turn 26)"
+          },
+          {
+            "at": "2026-12-22T03:05:30.328Z",
+            "content": "Sovereign Payment Arrears in Republic of Terena: due obligations remain unpaid (unpaid interest Ŧ12.1B). The liabilities stay on the sovereign ledger; the executive and Assembly must choose a lawful resolution. (turn 25)"
+          },
+          {
+            "at": "2026-12-22T03:05:27.938Z",
+            "content": "Sovereign debt decision (TER): The government has restructured sovereign debt, extending maturities and reducing the amount creditors will be paid."
+          }
+        ]
+      }
+    },
+    {
+      "turn": 38,
+      "durationMs": 5064,
+      "success": true,
+      "message": "Turn 38 processed successfully. 3 characters received action points.",
+      "warnings": [],
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "after": {
+        "budget": {
+          "_id": "TER",
+          "creditRating": "B",
+          "crisisChoice": "restructure",
+          "debt": {
+            "principal": 1245898820400,
+            "interestRate": 0.03,
+            "ceiling": 2203200000000,
+            "ceilingLastRaisedYear": 2028
+          },
+          "economicFactors": {
+            "inflationRate": 1.74
+          },
+          "failedAuctionConsecutiveCount": 0,
+          "gdp": 3198902558666.718,
+          "lastDefaultTurn": 26,
+          "revenue": {
+            "total": 1069018383018.023
+          },
+          "sovereignCrisisState": "recovering",
+          "spending": {
+            "debtInterest": 50522037246.6,
+            "total": 1165082037246.6
+          },
+          "treasuryBalance": -2219660395280,
+          "treasuryCashLocal": 5081050846.560573,
+          "sovereignPaymentDistress": {
+            "status": "restructuring",
+            "declaredTurn": 25,
+            "updatedTurn": 26,
+            "currencyCode": "TRN",
+            "items": [],
+            "unpaidPrincipalLocal": 0,
+            "unpaidInterestLocal": 0,
+            "totalUnpaidLocal": 0,
+            "partialRepaymentLocal": 0,
+            "resolvedTurn": 26,
+            "resolution": "restructure",
+            "history": [
+              {
+                "kind": "arrears",
+                "declaredTurn": 18,
+                "resolvedTurn": 19,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 2681197044.208333
+              },
+              {
+                "kind": "arrears",
+                "declaredTurn": 19,
+                "resolvedTurn": 20,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 4021738498.8124995
+              },
+              {
+                "kind": "arrears",
+                "declaredTurn": 20,
+                "resolvedTurn": 21,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 5362244175.760416
+              },
+              {
+                "kind": "arrears",
+                "declaredTurn": 21,
+                "resolvedTurn": 22,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 6702680344.895833
+              },
+              {
+                "kind": "arrears",
+                "declaredTurn": 22,
+                "resolvedTurn": 23,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 8043086722.46875
+              },
+              {
+                "kind": "arrears",
+                "declaredTurn": 23,
+                "resolvedTurn": 24,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 9383493100.041668
+              },
+              {
+                "kind": "arrears",
+                "declaredTurn": 24,
+                "resolvedTurn": 25,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 10723774658.864586
+              },
+              {
+                "kind": "arrears",
+                "declaredTurn": 25,
+                "resolvedTurn": 26,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 12064038883.937502
+              }
+            ],
+            "recovery": {
+              "sinceTurn": 26,
+              "untilTurn": 38,
+              "ceiling": "A",
+              "premium": 0.01,
+              "defaultsInWindow": 0
+            }
+          }
+        },
+        "overdueBonds": [],
+        "decisions": [
+          {
+            "id": "6b29e8f799c477498b7ab85f",
+            "state": "ratified",
+            "choice": "restructure",
+            "firedAtTurn": 25,
+            "resolvedReason": "Legislative ratification complete (phase 9b)",
+            "phases": [
+              {
+                "chamberKey": "terAssembly",
+                "endsOnTurn": 49,
+                "outcome": "passed",
+                "votesFor": 299,
+                "votesAgainst": 121
+              }
+            ]
+          },
+          {
+            "id": "6b29e657489b72d33cb941d0",
+            "state": "ratified",
+            "choice": "restructure",
+            "firedAtTurn": 24,
+            "resolvedReason": "Legislative ratification complete (phase 9b)",
+            "phases": [
+              {
+                "chamberKey": "terAssembly",
+                "endsOnTurn": 48,
+                "outcome": "passed",
+                "votesFor": 322,
+                "votesAgainst": 98
+              }
+            ]
+          },
+          {
+            "id": "6b29e653489b72d33cb93efd",
+            "state": "ratified",
+            "choice": "restructure",
+            "firedAtTurn": 23,
+            "resolvedReason": "Legislative ratification complete (phase 9b)",
+            "phases": [
+              {
+                "chamberKey": "terAssembly",
+                "endsOnTurn": 47,
+                "outcome": "passed",
+                "votesFor": 304,
+                "votesAgainst": 116
+              }
+            ]
+          }
+        ],
+        "latestNews": [
+          {
+            "at": "2026-12-22T03:05:33.732Z",
+            "content": "Sovereign debt decision (TER): The government has restructured sovereign debt, extending maturities and reducing the amount creditors will be paid."
+          },
+          {
+            "at": "2026-12-22T03:05:33.728Z",
+            "content": "Sovereign Default Cascade — TER: 64 bond series cascaded across 1 levels; 0 corporate insolvencies triggered."
+          },
+          {
+            "at": "2026-12-22T03:05:33.723Z",
+            "content": "Sovereign Restructuring in TER: 40% haircut applied to 64 sovereign bond series, with extended maturities. Recovery beginning. (turn 26)"
+          },
+          {
+            "at": "2026-12-22T03:05:30.328Z",
+            "content": "Sovereign Payment Arrears in Republic of Terena: due obligations remain unpaid (unpaid interest Ŧ12.1B). The liabilities stay on the sovereign ledger; the executive and Assembly must choose a lawful resolution. (turn 25)"
+          },
+          {
+            "at": "2026-12-22T03:05:27.938Z",
+            "content": "Sovereign debt decision (TER): The government has restructured sovereign debt, extending maturities and reducing the amount creditors will be paid."
+          }
+        ]
+      }
+    },
+    {
+      "turn": 39,
+      "durationMs": 3106,
+      "success": true,
+      "message": "Turn 39 processed successfully. 3 characters received action points.",
+      "warnings": [],
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "after": {
+        "budget": {
+          "_id": "TER",
+          "creditRating": "B",
+          "crisisChoice": "restructure",
+          "debt": {
+            "principal": 1245898820400,
+            "interestRate": 0.02,
+            "ceiling": 2203200000000,
+            "ceilingLastRaisedYear": 2028
+          },
+          "economicFactors": {
+            "inflationRate": 1.45
+          },
+          "failedAuctionConsecutiveCount": 0,
+          "gdp": 3196631456937.109,
+          "lastDefaultTurn": 26,
+          "revenue": {
+            "total": 1068634379306.82
+          },
+          "sovereignCrisisState": "recovering",
+          "spending": {
+            "debtInterest": 50522037246.6,
+            "total": 1165082037246.6
+          },
+          "treasuryBalance": -2221662410396,
+          "treasuryCashLocal": 2791350329.38404,
+          "sovereignPaymentDistress": {
+            "status": "restructuring",
+            "declaredTurn": 25,
+            "updatedTurn": 39,
+            "currencyCode": "TRN",
+            "items": [],
+            "unpaidPrincipalLocal": 0,
+            "unpaidInterestLocal": 0,
+            "totalUnpaidLocal": 0,
+            "partialRepaymentLocal": 0,
+            "resolvedTurn": 26,
+            "resolution": "restructure",
+            "history": [
+              {
+                "kind": "arrears",
+                "declaredTurn": 18,
+                "resolvedTurn": 19,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 2681197044.208333
+              },
+              {
+                "kind": "arrears",
+                "declaredTurn": 19,
+                "resolvedTurn": 20,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 4021738498.8124995
+              },
+              {
+                "kind": "arrears",
+                "declaredTurn": 20,
+                "resolvedTurn": 21,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 5362244175.760416
+              },
+              {
+                "kind": "arrears",
+                "declaredTurn": 21,
+                "resolvedTurn": 22,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 6702680344.895833
+              },
+              {
+                "kind": "arrears",
+                "declaredTurn": 22,
+                "resolvedTurn": 23,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 8043086722.46875
+              },
+              {
+                "kind": "arrears",
+                "declaredTurn": 23,
+                "resolvedTurn": 24,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 9383493100.041668
+              },
+              {
+                "kind": "arrears",
+                "declaredTurn": 24,
+                "resolvedTurn": 25,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 10723774658.864586
+              },
+              {
+                "kind": "arrears",
+                "declaredTurn": 25,
+                "resolvedTurn": 26,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 12064038883.937502
+              }
+            ],
+            "recovery": null
+          }
+        },
+        "overdueBonds": [],
+        "decisions": [
+          {
+            "id": "6b29e8f799c477498b7ab85f",
+            "state": "ratified",
+            "choice": "restructure",
+            "firedAtTurn": 25,
+            "resolvedReason": "Legislative ratification complete (phase 9b)",
+            "phases": [
+              {
+                "chamberKey": "terAssembly",
+                "endsOnTurn": 49,
+                "outcome": "passed",
+                "votesFor": 299,
+                "votesAgainst": 121
+              }
+            ]
+          },
+          {
+            "id": "6b29e657489b72d33cb941d0",
+            "state": "ratified",
+            "choice": "restructure",
+            "firedAtTurn": 24,
+            "resolvedReason": "Legislative ratification complete (phase 9b)",
+            "phases": [
+              {
+                "chamberKey": "terAssembly",
+                "endsOnTurn": 48,
+                "outcome": "passed",
+                "votesFor": 322,
+                "votesAgainst": 98
+              }
+            ]
+          },
+          {
+            "id": "6b29e653489b72d33cb93efd",
+            "state": "ratified",
+            "choice": "restructure",
+            "firedAtTurn": 23,
+            "resolvedReason": "Legislative ratification complete (phase 9b)",
+            "phases": [
+              {
+                "chamberKey": "terAssembly",
+                "endsOnTurn": 47,
+                "outcome": "passed",
+                "votesFor": 304,
+                "votesAgainst": 116
+              }
+            ]
+          }
+        ],
+        "latestNews": [
+          {
+            "at": "2026-12-22T03:05:33.732Z",
+            "content": "Sovereign debt decision (TER): The government has restructured sovereign debt, extending maturities and reducing the amount creditors will be paid."
+          },
+          {
+            "at": "2026-12-22T03:05:33.728Z",
+            "content": "Sovereign Default Cascade — TER: 64 bond series cascaded across 1 levels; 0 corporate insolvencies triggered."
+          },
+          {
+            "at": "2026-12-22T03:05:33.723Z",
+            "content": "Sovereign Restructuring in TER: 40% haircut applied to 64 sovereign bond series, with extended maturities. Recovery beginning. (turn 26)"
+          },
+          {
+            "at": "2026-12-22T03:05:30.328Z",
+            "content": "Sovereign Payment Arrears in Republic of Terena: due obligations remain unpaid (unpaid interest Ŧ12.1B). The liabilities stay on the sovereign ledger; the executive and Assembly must choose a lawful resolution. (turn 25)"
+          },
+          {
+            "at": "2026-12-22T03:05:27.938Z",
+            "content": "Sovereign debt decision (TER): The government has restructured sovereign debt, extending maturities and reducing the amount creditors will be paid."
+          }
+        ]
+      }
+    },
+    {
+      "turn": 40,
+      "durationMs": 3292,
+      "success": true,
+      "message": "Turn 40 processed successfully. 3 characters received action points.",
+      "warnings": [],
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "after": {
+        "budget": {
+          "_id": "TER",
+          "creditRating": "B",
+          "crisisChoice": "restructure",
+          "debt": {
+            "principal": 1245898820400,
+            "interestRate": 0.02,
+            "ceiling": 2203200000000,
+            "ceilingLastRaisedYear": 2028
+          },
+          "economicFactors": {
+            "inflationRate": 0.92
+          },
+          "failedAuctionConsecutiveCount": 0,
+          "gdp": 3192123725321.7485,
+          "lastDefaultTurn": 26,
+          "revenue": {
+            "total": 1067987525251.0696
+          },
+          "sovereignCrisisState": "recovering",
+          "spending": {
+            "debtInterest": 50522037246.6,
+            "total": 1165082037246.6
+          },
+          "treasuryBalance": -2223672434209,
+          "treasuryCashLocal": 493639791.4058752,
+          "sovereignPaymentDistress": {
+            "status": "restructuring",
+            "declaredTurn": 25,
+            "updatedTurn": 39,
+            "currencyCode": "TRN",
+            "items": [],
+            "unpaidPrincipalLocal": 0,
+            "unpaidInterestLocal": 0,
+            "totalUnpaidLocal": 0,
+            "partialRepaymentLocal": 0,
+            "resolvedTurn": 26,
+            "resolution": "restructure",
+            "history": [
+              {
+                "kind": "arrears",
+                "declaredTurn": 18,
+                "resolvedTurn": 19,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 2681197044.208333
+              },
+              {
+                "kind": "arrears",
+                "declaredTurn": 19,
+                "resolvedTurn": 20,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 4021738498.8124995
+              },
+              {
+                "kind": "arrears",
+                "declaredTurn": 20,
+                "resolvedTurn": 21,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 5362244175.760416
+              },
+              {
+                "kind": "arrears",
+                "declaredTurn": 21,
+                "resolvedTurn": 22,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 6702680344.895833
+              },
+              {
+                "kind": "arrears",
+                "declaredTurn": 22,
+                "resolvedTurn": 23,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 8043086722.46875
+              },
+              {
+                "kind": "arrears",
+                "declaredTurn": 23,
+                "resolvedTurn": 24,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 9383493100.041668
+              },
+              {
+                "kind": "arrears",
+                "declaredTurn": 24,
+                "resolvedTurn": 25,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 10723774658.864586
+              },
+              {
+                "kind": "arrears",
+                "declaredTurn": 25,
+                "resolvedTurn": 26,
+                "outcome": "restructured",
+                "peakUnpaidLocal": 12064038883.937502
+              }
+            ],
+            "recovery": null
+          }
+        },
+        "overdueBonds": [],
+        "decisions": [
+          {
+            "id": "6b29e8f799c477498b7ab85f",
+            "state": "ratified",
+            "choice": "restructure",
+            "firedAtTurn": 25,
+            "resolvedReason": "Legislative ratification complete (phase 9b)",
+            "phases": [
+              {
+                "chamberKey": "terAssembly",
+                "endsOnTurn": 49,
+                "outcome": "passed",
+                "votesFor": 299,
+                "votesAgainst": 121
+              }
+            ]
+          },
+          {
+            "id": "6b29e657489b72d33cb941d0",
+            "state": "ratified",
+            "choice": "restructure",
+            "firedAtTurn": 24,
+            "resolvedReason": "Legislative ratification complete (phase 9b)",
+            "phases": [
+              {
+                "chamberKey": "terAssembly",
+                "endsOnTurn": 48,
+                "outcome": "passed",
+                "votesFor": 322,
+                "votesAgainst": 98
+              }
+            ]
+          },
+          {
+            "id": "6b29e653489b72d33cb93efd",
+            "state": "ratified",
+            "choice": "restructure",
+            "firedAtTurn": 23,
+            "resolvedReason": "Legislative ratification complete (phase 9b)",
+            "phases": [
+              {
+                "chamberKey": "terAssembly",
+                "endsOnTurn": 47,
+                "outcome": "passed",
+                "votesFor": 304,
+                "votesAgainst": 116
+              }
+            ]
+          }
+        ],
+        "latestNews": [
+          {
+            "at": "2026-12-22T03:05:33.732Z",
+            "content": "Sovereign debt decision (TER): The government has restructured sovereign debt, extending maturities and reducing the amount creditors will be paid."
+          },
+          {
+            "at": "2026-12-22T03:05:33.728Z",
+            "content": "Sovereign Default Cascade — TER: 64 bond series cascaded across 1 levels; 0 corporate insolvencies triggered."
+          },
+          {
+            "at": "2026-12-22T03:05:33.723Z",
+            "content": "Sovereign Restructuring in TER: 40% haircut applied to 64 sovereign bond series, with extended maturities. Recovery beginning. (turn 26)"
+          },
+          {
+            "at": "2026-12-22T03:05:30.328Z",
+            "content": "Sovereign Payment Arrears in Republic of Terena: due obligations remain unpaid (unpaid interest Ŧ12.1B). The liabilities stay on the sovereign ledger; the executive and Assembly must choose a lawful resolution. (turn 25)"
+          },
+          {
+            "at": "2026-12-22T03:05:27.938Z",
+            "content": "Sovereign debt decision (TER): The government has restructured sovereign debt, extending maturities and reducing the amount creditors will be paid."
+          }
+        ]
+      }
+    }
+  ],
+  "before": {
+    "budget": {
+      "_id": "TER",
+      "creditRating": "B",
+      "crisisChoice": "restructure",
+      "debt": {
+        "principal": 1245898820400,
+        "interestRate": 0.03,
+        "ceiling": 2203200000000,
+        "ceilingLastRaisedYear": 2028
+      },
+      "economicFactors": {
+        "inflationRate": 3.46
+      },
+      "failedAuctionConsecutiveCount": 0,
+      "gdp": 3217496693417.6606,
+      "lastDefaultTurn": 26,
+      "revenue": {
+        "total": 1070719068477.1841
+      },
+      "sovereignCrisisState": "recovering",
+      "spending": {
+        "debtInterest": 50522037246.6,
+        "total": 1165082037246.6
+      },
+      "treasuryBalance": -2203812729957,
+      "treasuryCashLocal": 12215114.028631926,
+      "sovereignPaymentDistress": {
+        "status": "restructuring",
+        "declaredTurn": 25,
+        "updatedTurn": 26,
+        "currencyCode": "TRN",
+        "items": [],
+        "unpaidPrincipalLocal": 0,
+        "unpaidInterestLocal": 0,
+        "totalUnpaidLocal": 0,
+        "partialRepaymentLocal": 0,
+        "resolvedTurn": 26,
+        "resolution": "restructure",
+        "history": [
+          {
+            "kind": "arrears",
+            "declaredTurn": 18,
+            "resolvedTurn": 19,
+            "outcome": "restructured",
+            "peakUnpaidLocal": 2681197044.208333
+          },
+          {
+            "kind": "arrears",
+            "declaredTurn": 19,
+            "resolvedTurn": 20,
+            "outcome": "restructured",
+            "peakUnpaidLocal": 4021738498.8124995
+          },
+          {
+            "kind": "arrears",
+            "declaredTurn": 20,
+            "resolvedTurn": 21,
+            "outcome": "restructured",
+            "peakUnpaidLocal": 5362244175.760416
+          },
+          {
+            "kind": "arrears",
+            "declaredTurn": 21,
+            "resolvedTurn": 22,
+            "outcome": "restructured",
+            "peakUnpaidLocal": 6702680344.895833
+          },
+          {
+            "kind": "arrears",
+            "declaredTurn": 22,
+            "resolvedTurn": 23,
+            "outcome": "restructured",
+            "peakUnpaidLocal": 8043086722.46875
+          },
+          {
+            "kind": "arrears",
+            "declaredTurn": 23,
+            "resolvedTurn": 24,
+            "outcome": "restructured",
+            "peakUnpaidLocal": 9383493100.041668
+          },
+          {
+            "kind": "arrears",
+            "declaredTurn": 24,
+            "resolvedTurn": 25,
+            "outcome": "restructured",
+            "peakUnpaidLocal": 10723774658.864586
+          },
+          {
+            "kind": "arrears",
+            "declaredTurn": 25,
+            "resolvedTurn": 26,
+            "outcome": "restructured",
+            "peakUnpaidLocal": 12064038883.937502
+          }
+        ],
+        "recovery": {
+          "sinceTurn": 26,
+          "untilTurn": 38,
+          "ceiling": "A",
+          "premium": 0.01,
+          "defaultsInWindow": 0
+        }
+      }
+    },
+    "overdueBonds": [],
+    "decisions": [
+      {
+        "id": "6b29e8f799c477498b7ab85f",
+        "state": "ratified",
+        "choice": "restructure",
+        "firedAtTurn": 25,
+        "resolvedReason": "Legislative ratification complete (phase 9b)",
+        "phases": [
+          {
+            "chamberKey": "terAssembly",
+            "endsOnTurn": 49,
+            "outcome": "passed",
+            "votesFor": 299,
+            "votesAgainst": 121
+          }
+        ]
+      },
+      {
+        "id": "6b29e657489b72d33cb941d0",
+        "state": "ratified",
+        "choice": "restructure",
+        "firedAtTurn": 24,
+        "resolvedReason": "Legislative ratification complete (phase 9b)",
+        "phases": [
+          {
+            "chamberKey": "terAssembly",
+            "endsOnTurn": 48,
+            "outcome": "passed",
+            "votesFor": 322,
+            "votesAgainst": 98
+          }
+        ]
+      },
+      {
+        "id": "6b29e653489b72d33cb93efd",
+        "state": "ratified",
+        "choice": "restructure",
+        "firedAtTurn": 23,
+        "resolvedReason": "Legislative ratification complete (phase 9b)",
+        "phases": [
+          {
+            "chamberKey": "terAssembly",
+            "endsOnTurn": 47,
+            "outcome": "passed",
+            "votesFor": 304,
+            "votesAgainst": 116
+          }
+        ]
+      }
+    ],
+    "latestNews": [
+      {
+        "at": "2026-12-22T03:05:33.732Z",
+        "content": "Sovereign debt decision (TER): The government has restructured sovereign debt, extending maturities and reducing the amount creditors will be paid."
+      },
+      {
+        "at": "2026-12-22T03:05:33.728Z",
+        "content": "Sovereign Default Cascade — TER: 64 bond series cascaded across 1 levels; 0 corporate insolvencies triggered."
+      },
+      {
+        "at": "2026-12-22T03:05:33.723Z",
+        "content": "Sovereign Restructuring in TER: 40% haircut applied to 64 sovereign bond series, with extended maturities. Recovery beginning. (turn 26)"
+      },
+      {
+        "at": "2026-12-22T03:05:30.328Z",
+        "content": "Sovereign Payment Arrears in Republic of Terena: due obligations remain unpaid (unpaid interest Ŧ12.1B). The liabilities stay on the sovereign ledger; the executive and Assembly must choose a lawful resolution. (turn 25)"
+      },
+      {
+        "at": "2026-12-22T03:05:27.938Z",
+        "content": "Sovereign debt decision (TER): The government has restructured sovereign debt, extending maturities and reducing the amount creditors will be paid."
+      }
+    ]
+  },
+  "startingTurn": 30,
+  "latest": {
+    "budget": {
+      "_id": "TER",
+      "creditRating": "B",
+      "crisisChoice": "restructure",
+      "debt": {
+        "principal": 1245898820400,
+        "interestRate": 0.02,
+        "ceiling": 2203200000000,
+        "ceilingLastRaisedYear": 2028
+      },
+      "economicFactors": {
+        "inflationRate": 0.92
+      },
+      "failedAuctionConsecutiveCount": 0,
+      "gdp": 3192123725321.7485,
+      "lastDefaultTurn": 26,
+      "revenue": {
+        "total": 1067987525251.0696
+      },
+      "sovereignCrisisState": "recovering",
+      "spending": {
+        "debtInterest": 50522037246.6,
+        "total": 1165082037246.6
+      },
+      "treasuryBalance": -2223672434209,
+      "treasuryCashLocal": 493639791.4058752,
+      "sovereignPaymentDistress": {
+        "status": "restructuring",
+        "declaredTurn": 25,
+        "updatedTurn": 39,
+        "currencyCode": "TRN",
+        "items": [],
+        "unpaidPrincipalLocal": 0,
+        "unpaidInterestLocal": 0,
+        "totalUnpaidLocal": 0,
+        "partialRepaymentLocal": 0,
+        "resolvedTurn": 26,
+        "resolution": "restructure",
+        "history": [
+          {
+            "kind": "arrears",
+            "declaredTurn": 18,
+            "resolvedTurn": 19,
+            "outcome": "restructured",
+            "peakUnpaidLocal": 2681197044.208333
+          },
+          {
+            "kind": "arrears",
+            "declaredTurn": 19,
+            "resolvedTurn": 20,
+            "outcome": "restructured",
+            "peakUnpaidLocal": 4021738498.8124995
+          },
+          {
+            "kind": "arrears",
+            "declaredTurn": 20,
+            "resolvedTurn": 21,
+            "outcome": "restructured",
+            "peakUnpaidLocal": 5362244175.760416
+          },
+          {
+            "kind": "arrears",
+            "declaredTurn": 21,
+            "resolvedTurn": 22,
+            "outcome": "restructured",
+            "peakUnpaidLocal": 6702680344.895833
+          },
+          {
+            "kind": "arrears",
+            "declaredTurn": 22,
+            "resolvedTurn": 23,
+            "outcome": "restructured",
+            "peakUnpaidLocal": 8043086722.46875
+          },
+          {
+            "kind": "arrears",
+            "declaredTurn": 23,
+            "resolvedTurn": 24,
+            "outcome": "restructured",
+            "peakUnpaidLocal": 9383493100.041668
+          },
+          {
+            "kind": "arrears",
+            "declaredTurn": 24,
+            "resolvedTurn": 25,
+            "outcome": "restructured",
+            "peakUnpaidLocal": 10723774658.864586
+          },
+          {
+            "kind": "arrears",
+            "declaredTurn": 25,
+            "resolvedTurn": 26,
+            "outcome": "restructured",
+            "peakUnpaidLocal": 12064038883.937502
+          }
+        ],
+        "recovery": null
+      }
+    },
+    "overdueBonds": [],
+    "decisions": [
+      {
+        "id": "6b29e8f799c477498b7ab85f",
+        "state": "ratified",
+        "choice": "restructure",
+        "firedAtTurn": 25,
+        "resolvedReason": "Legislative ratification complete (phase 9b)",
+        "phases": [
+          {
+            "chamberKey": "terAssembly",
+            "endsOnTurn": 49,
+            "outcome": "passed",
+            "votesFor": 299,
+            "votesAgainst": 121
+          }
+        ]
+      },
+      {
+        "id": "6b29e657489b72d33cb941d0",
+        "state": "ratified",
+        "choice": "restructure",
+        "firedAtTurn": 24,
+        "resolvedReason": "Legislative ratification complete (phase 9b)",
+        "phases": [
+          {
+            "chamberKey": "terAssembly",
+            "endsOnTurn": 48,
+            "outcome": "passed",
+            "votesFor": 322,
+            "votesAgainst": 98
+          }
+        ]
+      },
+      {
+        "id": "6b29e653489b72d33cb93efd",
+        "state": "ratified",
+        "choice": "restructure",
+        "firedAtTurn": 23,
+        "resolvedReason": "Legislative ratification complete (phase 9b)",
+        "phases": [
+          {
+            "chamberKey": "terAssembly",
+            "endsOnTurn": 47,
+            "outcome": "passed",
+            "votesFor": 304,
+            "votesAgainst": 116
+          }
+        ]
+      }
+    ],
+    "latestNews": [
+      {
+        "at": "2026-12-22T03:05:33.732Z",
+        "content": "Sovereign debt decision (TER): The government has restructured sovereign debt, extending maturities and reducing the amount creditors will be paid."
+      },
+      {
+        "at": "2026-12-22T03:05:33.728Z",
+        "content": "Sovereign Default Cascade — TER: 64 bond series cascaded across 1 levels; 0 corporate insolvencies triggered."
+      },
+      {
+        "at": "2026-12-22T03:05:33.723Z",
+        "content": "Sovereign Restructuring in TER: 40% haircut applied to 64 sovereign bond series, with extended maturities. Recovery beginning. (turn 26)"
+      },
+      {
+        "at": "2026-12-22T03:05:30.328Z",
+        "content": "Sovereign Payment Arrears in Republic of Terena: due obligations remain unpaid (unpaid interest Ŧ12.1B). The liabilities stay on the sovereign ledger; the executive and Assembly must choose a lawful resolution. (turn 25)"
+      },
+      {
+        "at": "2026-12-22T03:05:27.938Z",
+        "content": "Sovereign debt decision (TER): The government has restructured sovereign debt, extending maturities and reducing the amount creditors will be paid."
+      }
+    ]
+  },
+  "finishedTurn": 40
+}
