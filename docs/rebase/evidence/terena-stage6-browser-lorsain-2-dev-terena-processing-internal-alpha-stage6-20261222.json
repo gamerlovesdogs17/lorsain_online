@@ -1,0 +1,161 @@
+{
+  "database": "lorsain-2-dev-terena-processing-internal-alpha-stage6-20261222",
+  "baseUrl": "http://127.0.0.1:3021",
+  "startedAt": "2026-12-22T17:19:22.873Z",
+  "turnBefore": 82,
+  "checks": [
+    {
+      "name": "signed in as ordinary player Amara Voss",
+      "detail": {
+        "url": "http://127.0.0.1:3021/profile"
+      }
+    },
+    {
+      "name": "directory shows canonical Terena organizations with leadership, treasury and capacity",
+      "detail": {
+        "excerpt": "Skip to main content LORSAIN REPUBLIC OF TERENA My character Home Politics Economy Atlas The Chronicle 132 actions 8 Amara Voss Overview Assembly Government Parties Civil society Factions Elections Constitution Court Provinces POLITICS · CIVIL SOCIETY AND PUBLIC LIFE Civil society Unions, employer associations, professional bodies, advocacy organizations, media desks and the public they answer to. Organizations act o"
+      }
+    },
+    {
+      "name": "directory player copy does not expose internal identifiers",
+      "detail": {
+        "excerpt": "Skip to main content LORSAIN REPUBLIC OF TERENA My character Home Politics Economy Atlas The Chronicle 132 actions 8 Amara Voss Overview Assembly Government Parties Civil society Factions Elections Co"
+      }
+    },
+    {
+      "name": "public opinion tab renders national, group and regional sentiment",
+      "detail": {
+        "excerpt": "Skip to main content LORSAIN REPUBLIC OF TERENA My character Home Politics Economy Atlas The Chronicle 132 actions 8 Amara Voss Overview Assembly Government Parties Civil society Factions Elections Constitution Court Provinces POLITICS · CIVIL SOCIETY AND PUBLIC LIFE Civil society Unions, employer associations, professional bodies, advocacy organizations, media desks and the public they answer to. Organizations act o"
+      }
+    },
+    {
+      "name": "civic events tab lists persisted events with schedules, participation and completed outcomes",
+      "detail": {
+        "excerpt": "Skip to main content LORSAIN REPUBLIC OF TERENA My character Home Politics Economy Atlas The Chronicle 132 actions 8 Amara Voss Overview Assembly Government Parties Civil society Factions Elections Constitution Court Provinces POLITICS · CIVIL SOCIETY AND PUBLIC LIFE Civil society Unions, employer associations, professional bodies, advocacy organizations, media desks and the public they answer to. Organizations act o"
+      }
+    },
+    {
+      "name": "an open civic event exists for browser participation",
+      "detail": {
+        "eventTitle": "Farmers Cooperative protest over trade and industrial policy"
+      }
+    },
+    {
+      "name": "signed-in player RSVP in the browser persists participation through the API",
+      "detail": {
+        "status": 200,
+        "response": {
+          "success": true,
+          "eventId": "fca38060366fc6fdcc5cda7d",
+          "participants": 2229,
+          "turn": 82
+        },
+        "eventTitle": "Farmers Cooperative protest over trade and industrial policy",
+        "participantsBefore": 2228,
+        "participantsAfter": 2229,
+        "amaraActionsBefore": 132,
+        "amaraActionsAfter": 131
+      }
+    },
+    {
+      "name": "media desks tab separates factual reports from labeled editorials",
+      "detail": {
+        "excerpt": "Skip to main content LORSAIN REPUBLIC OF TERENA My character Home Politics Economy Atlas The Chronicle 132 actions 8 Amara Voss Overview Assembly Government Parties Civil society Factions Elections Constitution Court Provinces POLITICS · CIVIL SOCIETY AND PUBLIC LIFE Civil society Unions, employer associations, professional bodies, advocacy organizations, media desks and the public they answer to. Organizations act o"
+      }
+    },
+    {
+      "name": "light theme renders directory and opinion screens",
+      "detail": {
+        "theme": "light"
+      }
+    },
+    {
+      "name": "media organization profile exposes newsroom state and leader controls",
+      "detail": {
+        "excerpt": "Skip to main content LORSAIN REPUBLIC OF TERENA My character Home Politics Economy Atlas The Chronicle 131 actions 8 Amara Voss Civil society directory / Media organizations MEDIA ORGANIZATIONS Valen Civic Review An independent Valen newsroom covering labor, public services and the National Assembly with a reform-minded editorial board. Valen readers and subscribers · Federal District of Valen, Solenne Active Leader "
+      }
+    },
+    {
+      "name": "media leader publishes a labeled editorial in the browser and it appears in the outlet record",
+      "detail": {
+        "status": 200,
+        "title": "A civic voice for working Valen"
+      }
+    },
+    {
+      "name": "The Chronicle carries the persisted editorial alongside factual reports",
+      "detail": {
+        "excerpt": "Skip to main content LORSAIN REPUBLIC OF TERENA Home Politics Economy Atlas The Chronicle Valen, Republic of Terena · National edition THE TERENA CHRONICLE Terena's journal of record, established with the Republic Edition of July 2030 · Turn 82 · Edition dates follow the Terena calendar. Publication times are account t"
+      }
+    },
+    {
+      "name": "mobile layout keeps navigation accessible and has no page-level horizontal overflow",
+      "detail": {
+        "mobileOverflow": 0,
+        "mobileMenuVisible": true
+      }
+    },
+    {
+      "name": "regional profile renders Federal District of Valen live data",
+      "detail": {
+        "excerpt": "Skip to main content LORSAIN REPUBLIC OF TERENA My character Home Politics Economy Atlas The Chronicle 129 actions 8 Amara Voss Active crises Crisis board Cultural Breakout Moment Bilateral Trade Deal Offer Public discontent Energy shortage"
+      }
+    },
+    {
+      "name": "civil society API returns seeded directory, opinion and media data to the signed-in browser",
+      "detail": {
+        "status": 200,
+        "organizations": 18,
+        "media": 33,
+        "opinionTurn": 82
+      }
+    },
+    {
+      "name": "no failed network requests on the tested civil society, Chronicle and regional screens",
+      "detail": []
+    },
+    {
+      "name": "no console errors on the tested civil society, Chronicle and regional screens",
+      "detail": []
+    }
+  ],
+  "consoleErrors": [],
+  "hydrationWarnings": [],
+  "failedRequests": [],
+  "abortedRequests": [
+    {
+      "url": "http://127.0.0.1:3021/api/maintenance",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://127.0.0.1:3021/api/maintenance",
+      "error": "net::ERR_ABORTED"
+    }
+  ],
+  "screenshots": [
+    ".cache\\stage6-browser\\stage6-directory-dark.png",
+    ".cache\\stage6-browser\\stage6-media-dark.png",
+    ".cache\\stage6-browser\\stage6-directory-light.png",
+    ".cache\\stage6-browser\\stage6-opinion-light.png",
+    ".cache\\stage6-browser\\stage6-newsroom-light.png",
+    ".cache\\stage6-browser\\stage6-chronicle-light.png",
+    ".cache\\stage6-browser\\stage6-opinion-mobile.png"
+  ],
+  "rsvp": {
+    "status": 200,
+    "response": {
+      "success": true,
+      "eventId": "fca38060366fc6fdcc5cda7d",
+      "participants": 2229,
+      "turn": 82
+    },
+    "eventTitle": "Farmers Cooperative protest over trade and industrial policy",
+    "participantsBefore": 2228,
+    "participantsAfter": 2229,
+    "amaraActionsBefore": 132,
+    "amaraActionsAfter": 131
+  },
+  "regionHydrationWarnings": [],
+  "ok": true,
+  "finishedAt": "2026-12-22T17:19:54.660Z"
+}

@@ -33,7 +33,7 @@ describe("Terena amendment catalogue", () => {
     const selectable = subjects.flatMap((row) =>
       row.alternatives.filter((a) => a.selectable).map((a) => `${row.id}:${a.id}`)
     );
-    expect(selectable).toHaveLength(21);
+    expect(selectable).toHaveLength(26);
     expect(selectable.sort()).toEqual(
       [
         "art12_amendment_process:three_fifths_plus_11_provinces",
@@ -41,6 +41,11 @@ describe("Terena amendment catalogue", () => {
         "art12_unamendable_core:hard_entrenchment",
         "art12_unamendable_core:heightened_threshold_core",
         "art2_citizenship_guard:duty_conditioned_citizenship",
+        "art2_civil_liberties:broad_democratic_liberties",
+        "art2_civil_liberties:restricted_political_expression",
+        "art2_civil_liberties:security_qualified_liberties",
+        "art2_press_freedom:licensed_press",
+        "art2_press_freedom:state_media_priority",
         "art3_presidential_term_limit:no_term_limit",
         "art3_presidential_term_limit:single_term_limit",
         "art3_presidential_term_limit:three_term_limit",
@@ -62,7 +67,7 @@ describe("Terena amendment catalogue", () => {
     const unavailable = subjects.flatMap((row) =>
       row.alternatives.filter((a) => !a.isFounding && !a.selectable)
     );
-    expect(unavailable).toHaveLength(37);
+    expect(unavailable).toHaveLength(32);
     for (const subject of subjects) {
       for (const alt of subject.alternatives) {
         if (alt.id === subject.foundingAlternativeId) {
@@ -85,7 +90,14 @@ describe("Terena amendment catalogue", () => {
         .filter((alt) => alt.enforcement === "partially_operative")
         .map((alt) => `${row.id}:${alt.id}`)
     );
-    expect(partial).toEqual(["art9_provincial_competence:enumerated_provincial"]);
+    expect(partial.sort()).toEqual(
+      [
+        "art2_civil_liberties:restricted_political_expression",
+        "art2_civil_liberties:security_qualified_liberties",
+        "art2_press_freedom:licensed_press",
+        "art9_provincial_competence:enumerated_provincial",
+      ].sort()
+    );
     expect(TERENA_PROVINCE_IDS).toHaveLength(21);
   });
 

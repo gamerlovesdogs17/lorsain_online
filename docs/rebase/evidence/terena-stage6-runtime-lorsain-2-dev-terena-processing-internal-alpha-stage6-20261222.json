@@ -1,0 +1,745 @@
+{
+  "database": "lorsain-2-dev-terena-processing-internal-alpha-stage6-20261222",
+  "scope": "Stage 6 civil society native-turn and command acceptance on an isolated Internal Alpha clone",
+  "sourceRevision": "223d005b104b5d37d54914b4b3e18cc0e8760c18",
+  "startedAt": "2026-12-22T17:18:40.332Z",
+  "checks": [
+    {
+      "name": "clone starts at turn 79 inactive",
+      "detail": {
+        "turn": 79,
+        "isActive": false
+      }
+    },
+    {
+      "name": "clone starts without Stage 6 civil society collections",
+      "detail": []
+    },
+    {
+      "name": "first civil society seed inserts 16 canonical organizations and outlets",
+      "detail": {
+        "inserted": 16,
+        "preserved": 0,
+        "refreshed": 12
+      }
+    },
+    {
+      "name": "second civil society seed preserves all 16 organizations without duplicates",
+      "detail": {
+        "inserted": 0,
+        "preserved": 16,
+        "refreshed": 0
+      }
+    },
+    {
+      "name": "civil society collection holds 16 seeded rows",
+      "detail": {
+        "count": 16
+      }
+    },
+    {
+      "name": "canonical union confederation links native unions without duplicating them",
+      "detail": {
+        "linkedUnionSectorTypes": 14,
+        "linkedNativeUnionIds": 14,
+        "baseConstituents": 9814730
+      }
+    },
+    {
+      "name": "native union records remain 15",
+      "detail": {
+        "nativeUnionCount": 15
+      }
+    },
+    {
+      "name": "native organize drive 1 succeeds",
+      "detail": {
+        "ok": true,
+        "status": 200,
+        "strength": 10,
+        "myStrength": 10,
+        "electionOpen": false,
+        "actionsSpent": 5
+      }
+    },
+    {
+      "name": "native organize drive 2 succeeds",
+      "detail": {
+        "ok": true,
+        "status": 200,
+        "strength": 20,
+        "myStrength": 20,
+        "electionOpen": false,
+        "actionsSpent": 5
+      }
+    },
+    {
+      "name": "native organize drive 3 succeeds",
+      "detail": {
+        "ok": true,
+        "status": 200,
+        "strength": 30,
+        "myStrength": 30,
+        "electionOpen": false,
+        "actionsSpent": 5
+      }
+    },
+    {
+      "name": "native organize drive 4 succeeds",
+      "detail": {
+        "ok": true,
+        "status": 200,
+        "strength": 40,
+        "myStrength": 40,
+        "electionOpen": false,
+        "actionsSpent": 5
+      }
+    },
+    {
+      "name": "native organize drive 5 succeeds",
+      "detail": {
+        "ok": true,
+        "status": 200,
+        "strength": 50,
+        "myStrength": 50,
+        "electionOpen": false,
+        "actionsSpent": 5
+      }
+    },
+    {
+      "name": "native organize drive 6 succeeds",
+      "detail": {
+        "ok": true,
+        "status": 200,
+        "strength": 60,
+        "myStrength": 60,
+        "electionOpen": false,
+        "actionsSpent": 5
+      }
+    },
+    {
+      "name": "native organize drive 7 succeeds",
+      "detail": {
+        "ok": true,
+        "status": 200,
+        "strength": 70,
+        "myStrength": 70,
+        "electionOpen": false,
+        "actionsSpent": 5
+      }
+    },
+    {
+      "name": "native organize drive 8 succeeds",
+      "detail": {
+        "ok": true,
+        "status": 200,
+        "strength": 80,
+        "myStrength": 80,
+        "electionOpen": false,
+        "actionsSpent": 5
+      }
+    },
+    {
+      "name": "native organize drive 9 succeeds",
+      "detail": {
+        "ok": true,
+        "status": 200,
+        "strength": 90,
+        "myStrength": 90,
+        "electionOpen": false,
+        "actionsSpent": 5
+      }
+    },
+    {
+      "name": "native organize drive 10 succeeds",
+      "detail": {
+        "ok": true,
+        "status": 200,
+        "strength": 100,
+        "myStrength": 100,
+        "electionOpen": true,
+        "actionsSpent": 5
+      }
+    },
+    {
+      "name": "ordinary player's ten organize drives build union strength and banked organizer weight",
+      "detail": {
+        "unionStrength": 100,
+        "organizerStrength": 100,
+        "actions": 51
+      }
+    },
+    {
+      "name": "organizer ballot names Tomas Reed as president-elect",
+      "detail": {
+        "ok": true,
+        "status": 200,
+        "pendingLeaderCharacterId": "6b29f75e862c11ec4057d999"
+      }
+    },
+    {
+      "name": "ordinary player accepts the union presidency through the native route",
+      "detail": {
+        "accepted": true,
+        "ownerType": "character",
+        "ownerId": "6b29f75e862c11ec4057d999"
+      }
+    },
+    {
+      "name": "union funding debits character campaign funds and credits the same amount to the union treasury",
+      "detail": {
+        "funded": true,
+        "treasury": 100000,
+        "campaignDebit": 100000
+      }
+    },
+    {
+      "name": "six targeted drives exceed the bargaining coverage threshold at Voss Valley Foods",
+      "detail": {
+        "unionization": 34.5,
+        "treasury": 99700
+      }
+    },
+    {
+      "name": "union president sets dues within the native wage ceiling",
+      "detail": {
+        "duesPerWorkerAnnual": 120,
+        "result": {
+          "ok": true,
+          "status": 200,
+          "duesPerWorkerAnnual": 120,
+          "maxDuesPerWorkerAnnual": 128.27521568903973,
+          "members": 69,
+          "duesIncomePerTurn": 2070
+        }
+      }
+    },
+    {
+      "name": "employer CEO answers the union claim with a counteroffer",
+      "detail": {
+        "ok": true,
+        "status": 200,
+        "campaignId": "6b2ab0fdf9ddd3823a0b8895",
+        "campaignStatus": "negotiating",
+        "currentOffer": {
+          "revision": 2,
+          "proposedBy": "employer",
+          "wageLevel": 1.18,
+          "agreementDurationTurns": 48,
+          "noStrikeTurns": 24,
+          "proposedAtTurn": 79,
+          "proposedAt": "2026-12-22T17:18:53.177Z"
+        }
+      }
+    },
+    {
+      "name": "union president answers with a revised wage claim",
+      "detail": {
+        "ok": true,
+        "status": 200,
+        "campaignId": "6b2ab0fdf9ddd3823a0b8895",
+        "campaignStatus": "negotiating",
+        "currentOffer": {
+          "revision": 3,
+          "proposedBy": "union",
+          "wageLevel": 1.2,
+          "agreementDurationTurns": 48,
+          "noStrikeTurns": 24,
+          "proposedAtTurn": 79,
+          "proposedAt": "2026-12-22T17:18:53.208Z"
+        }
+      }
+    },
+    {
+      "name": "negotiated collective agreement persists at 1.20 with a no-strike term",
+      "detail": {
+        "campaignStatus": "settled",
+        "agreementWage": 1.2,
+        "noStrikeUntilTurn": 103,
+        "expiresAtTurn": 127
+      }
+    },
+    {
+      "name": "settlement does not overwrite stored sector wage level and does not move employer cash directly",
+      "detail": {
+        "sectorWageLevel": 1.1,
+        "employerCashDelta": 0
+      }
+    },
+    {
+      "name": "ordinary player joins the Civil Liberties Forum and pays dues into its treasury",
+      "detail": {
+        "duesPaid": 100,
+        "personalDebit": 100,
+        "participationScore": 1
+      }
+    },
+    {
+      "name": "membership contribution moves personal TRN into organizational treasury and raises participation",
+      "detail": {
+        "treasury": 5100,
+        "participationScore": 2
+      }
+    },
+    {
+      "name": "ordinary player founds a community organization and becomes its founding chair",
+      "detail": {
+        "treasury": 25000,
+        "personalDebit": 25000
+      }
+    },
+    {
+      "name": "organization takes a bill position based on its recorded priorities",
+      "detail": {
+        "billId": "6b29f9ad862c11ec4057d9dc",
+        "stance": "oppose",
+        "note": "Valen Workers' Voice opposes \"Budget proposal: Healthcare\" based on its recorded priorities."
+      }
+    },
+    {
+      "name": "organization records a conditional policy commitment",
+      "detail": {
+        "ok": true,
+        "status": 201,
+        "advocacyId": "6b2ab0fdf9ddd3823a0b889c",
+        "conditions": "Support the negotiated retail wage floor and protect public service funding in the next budget."
+      }
+    },
+    {
+      "name": "ordinary player founds a licensed private media outlet",
+      "detail": {
+        "treasury": 50000,
+        "ownership": "Member-owned outlet",
+        "personalDebit": 50000
+      }
+    },
+    {
+      "name": "player editor publishes a labeled editorial distinct from factual reporting",
+      "detail": {
+        "title": "Editorial: A wage floor worth keeping",
+        "newsKind": "editorial",
+        "organizationSlug": "valen-civic-review"
+      }
+    },
+    {
+      "name": "civic petition is created as an organizational event and another player joins it",
+      "detail": {
+        "permitStatus": "not_required",
+        "participantsBefore": 284,
+        "participantsAfterRsvp": 285
+      }
+    },
+    {
+      "name": "corporate contribution debits corporate cash, credits the employer association and records membership",
+      "detail": {
+        "corporateDebit": 10000,
+        "associationCredit": 10000,
+        "membership": true
+      }
+    },
+    {
+      "name": "turn 80 committed and became current",
+      "detail": {
+        "turn": 80
+      }
+    },
+    {
+      "name": "active collective agreement supplies the 1.20 wage floor while stored wage level stays 1.10",
+      "detail": {
+        "agreementFloor80": 1.2,
+        "storedWageLevel": 1.1
+      }
+    },
+    {
+      "name": "applied wage floor raises persisted worker pay and employer labor cost on the corporation turn",
+      "detail": {
+        "preWagePerWorker": 426.8200710733372,
+        "postWagePerWorker": 476.095238263454,
+        "ratio": 1.1154471650459246,
+        "expectedRatio": 1.0909090909090908,
+        "preLaborCost": 44894.8562474396,
+        "postLaborCost": 50077.84012635081,
+        "employerCashDelta": 17.91683187079616
+      }
+    },
+    {
+      "name": "union treasury grows from member dues collected on the turn",
+      "detail": {
+        "treasuryBeforeTurn": 99700,
+        "treasuryAfterTurn": 101770
+      }
+    },
+    {
+      "name": "player petition is active with persisted participant count and scheduled end turn",
+      "detail": {
+        "status": "active",
+        "participants": 285,
+        "endTurn": 81
+      }
+    },
+    {
+      "name": "NPC organization leaders persist autonomous advocacy or civic events",
+      "detail": {
+        "npcEventCount": 2,
+        "npcAdvocacyCount": 4
+      }
+    },
+    {
+      "name": "native NPP union behavior operates in Terena despite world NPP autonomy off",
+      "detail": {
+        "nppLedUnions": 14,
+        "terenaCampaigns80": 10,
+        "terenaAgreements80": 1
+      }
+    },
+    {
+      "name": "media desk reports the persisted civic event and collective agreement as factual reports",
+      "detail": {
+        "reports": 6,
+        "eventReportTitle": "Valen Workers' Voice petition: Valen Fair Wages Petition",
+        "agreementReportTitle": "Voss Valley Foods and Republic of Terena Retail Workers' Union conclude collective agreement"
+      }
+    },
+    {
+      "name": "factual reports cite only persisted simulation records",
+      "detail": {
+        "reportRefsValidated": 6
+      }
+    },
+    {
+      "name": "persisted opinion snapshot separates national, regional, group and institutional sentiment",
+      "detail": {
+        "regions": 21,
+        "groups": 9,
+        "trust": {
+          "courts": 51,
+          "assembly": 51,
+          "executive": 49,
+          "media": 51,
+          "unions": 49.8,
+          "civilSociety": 51
+        },
+        "mediaCoverage": {
+          "reports": 6,
+          "editorials": 5,
+          "outlets": 5,
+          "pressFreedomNote": "Outlets publish freely without licensing or distribution preference."
+        },
+        "uncertainty": 14.8,
+        "prevDelta": {
+          "governmentApproval": 0.7
+        }
+      }
+    },
+    {
+      "name": "civil society snapshot feeds a bounded modifier into the native approval snapshot",
+      "detail": {
+        "providerModifier": {
+          "id": "civil_society_climate",
+          "label": "Civil society and media climate",
+          "effect": 0.1,
+          "marginEffect": 0,
+          "source": "metric",
+          "sinceTurn": 80,
+          "detail": "Public trust in civic organizations is 51 and in the media is 51. Based on persisted advocacy, events and coverage from turn 80."
+        },
+        "persistedModifier": {
+          "id": "civil_society_climate",
+          "label": "Civil society and media climate",
+          "effect": 0.1,
+          "marginEffect": 0,
+          "source": "metric",
+          "sinceTurn": 80,
+          "detail": "Public trust in civic organizations is 51 and in the media is 51. Based on persisted advocacy, events and coverage from turn 80."
+        },
+        "approvalRating": 28.1
+      }
+    },
+    {
+      "name": "returning member contributes again on turn 80",
+      "detail": {
+        "amount": 2500
+      }
+    },
+    {
+      "name": "participating member reaches the threshold to stand for civil society leadership",
+      "detail": {
+        "participationScore": 3,
+        "clfNpcEventFound": false,
+        "rsvpOk": false,
+        "leadershipAssumed": false
+      }
+    },
+    {
+      "name": "second player joins the Civil Liberties Forum",
+      "detail": {
+        "slug": "civil-liberties-forum"
+      }
+    },
+    {
+      "name": "media editor publishes a second-turn editorial within the per-turn cap",
+      "detail": {
+        "postId": "6b2ab10cf9ddd3823a0b8c78"
+      }
+    },
+    {
+      "name": "editorial cap prevents repetitive publication from manufacturing extra influence",
+      "detail": {
+        "status": 429,
+        "error": "This outlet already published its editorial for this turn."
+      }
+    },
+    {
+      "name": "turn 81 committed and became current",
+      "detail": {
+        "turn": 81
+      }
+    },
+    {
+      "name": "next opinion snapshot reflects persisted media coverage and keeps bounded change",
+      "detail": {
+        "mediaCoverage": {
+          "reports": 12,
+          "editorials": 9,
+          "outlets": 5,
+          "pressFreedomNote": "Outlets publish freely without licensing or distribution preference."
+        },
+        "prevDelta": {
+          "governmentApproval": 0.5
+        },
+        "uncertainty": 12.7
+      }
+    },
+    {
+      "name": "turn 81 approval consumes the civil society climate modifier with its bounded effect",
+      "detail": {
+        "modifier": {
+          "id": "civil_society_climate",
+          "label": "Civil society and media climate",
+          "effect": 0.2,
+          "marginEffect": 0,
+          "source": "metric",
+          "sinceTurn": 81,
+          "detail": "Public trust in civic organizations is 52 and in the media is 52. Based on persisted advocacy, events and coverage from turn 81."
+        },
+        "approvalRating": 28.5
+      }
+    },
+    {
+      "name": "participating member assumes leadership of a canonical civil society organization",
+      "detail": {
+        "leader": "Tomas Reed",
+        "title": "Director",
+        "sinceTurn": 81
+      }
+    },
+    {
+      "name": "organization leader issues an earned candidate endorsement to an active member",
+      "detail": {
+        "targetName": "Amara Voss"
+      }
+    },
+    {
+      "name": "canonical organization leader records a meeting with an official and gains a relationship",
+      "detail": {
+        "relationship": [
+          {
+            "subjectKind": "character",
+            "subjectId": "6b29f75e862c11ec4057d999",
+            "subjectName": "Tomas Reed",
+            "score": 3,
+            "lastTurn": 79
+          },
+          {
+            "subjectKind": "character",
+            "subjectId": "6b29e5c0ad95678caf447ef5",
+            "subjectName": "Amara Voss",
+            "score": 8,
+            "lastTurn": 81
+          }
+        ]
+      }
+    },
+    {
+      "name": "player petition completes on the following turn with persisted participants and bounded effects",
+      "detail": {
+        "status": "completed",
+        "participants": 285,
+        "effects": {
+          "approvalModifier": 0,
+          "issueSalienceDelta": 1,
+          "institutionalTrustDelta": 0.12
+        },
+        "outcomeSummary": "Valen Workers' Voice completed petition \"Valen Fair Wages Petition\" after 2 turns. 285 participants were recorded. Pressured priority: labor and collective bargaining. Approval signal +0.00."
+      }
+    },
+    {
+      "name": "canonical organization leader schedules a civic town hall",
+      "detail": {
+        "clfCapacity": 20.799999999999997
+      }
+    },
+    {
+      "name": "turn 82 committed and became current",
+      "detail": {
+        "turn": 82
+      }
+    },
+    {
+      "name": "canonical organization civic town hall completes with persisted participation and effects",
+      "detail": {
+        "status": "completed",
+        "participants": 1075,
+        "effects": {
+          "approvalModifier": -0.06,
+          "issueSalienceDelta": 0.6,
+          "institutionalTrustDelta": 0.06
+        },
+        "endTurn": 82
+      }
+    },
+    {
+      "name": "turn 82 opinion snapshot persists civil society activity with bounded change and uncertainty",
+      "detail": {
+        "prevDelta": {
+          "governmentApproval": 0.4
+        },
+        "uncertainty": 11.1,
+        "activity": {
+          "advocacy": 17,
+          "activeEvents": 6,
+          "participants": 16121
+        },
+        "media": {
+          "reports": 12,
+          "editorials": 8,
+          "outlets": 5,
+          "pressFreedomNote": "Outlets publish freely without licensing or distribution preference."
+        }
+      }
+    },
+    {
+      "name": "turn 82 approval keeps the civil society modifier bounded",
+      "detail": {
+        "modifier": {
+          "id": "civil_society_climate",
+          "label": "Civil society and media climate",
+          "effect": 0.3,
+          "marginEffect": 0,
+          "source": "metric",
+          "sinceTurn": 82,
+          "detail": "Public trust in civic organizations is 53 and in the media is 53. Based on persisted advocacy, events and coverage from turn 82."
+        },
+        "approvalRating": 28.7
+      }
+    },
+    {
+      "name": "founding constitutional order leaves assembly and association without prior permit",
+      "detail": {
+        "civilMode": "standard_charter",
+        "pressMode": "free_press",
+        "governingLean": -0.13452380952380952
+      }
+    }
+  ],
+  "turns": [
+    {
+      "turn": 80,
+      "expected": 80,
+      "durationMs": 14779,
+      "success": true,
+      "message": "Turn 80 processed successfully. 3 characters received action points.",
+      "warnings": [],
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      }
+    },
+    {
+      "turn": 81,
+      "expected": 81,
+      "durationMs": 4839,
+      "success": true,
+      "message": "Turn 81 processed successfully. 3 characters received action points.",
+      "warnings": [],
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      }
+    },
+    {
+      "turn": 82,
+      "expected": 82,
+      "durationMs": 4378,
+      "success": true,
+      "message": "Turn 82 processed successfully. 3 characters received action points.",
+      "warnings": [],
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      }
+    }
+  ],
+  "preTurn": {
+    "turn": 79,
+    "vossSectorWageLevel": 1.1,
+    "vossSectorUnionization": 34.5,
+    "vossSectorWagePerWorker": 426.8200710733372,
+    "vossSectorLaborCost": 44894.8562474396,
+    "vossLiquidCapital": 510982.7593258234,
+    "unionTreasury": 99700,
+    "tomasActions": 39,
+    "approvalRating": 28
+  },
+  "clfEventId": "6b2ab111f9ddd3823a0b8f9b",
+  "final": {
+    "turn": 82,
+    "organizationCount": 18,
+    "membershipCount": 5,
+    "advocacyCount": 23,
+    "civicEventCount": 10,
+    "campaignCount": 10,
+    "activeAgreementCount": 1,
+    "reportsTurn80": 6,
+    "reportsTurn81": 6,
+    "editorialsTurn81": 4,
+    "playerOrganizations": [
+      {
+        "name": "Valen Workers' Voice",
+        "category": "community",
+        "treasury": 25000
+      },
+      {
+        "name": "Valen Civic Review",
+        "category": "media",
+        "treasury": 50000
+      }
+    ],
+    "unionsLedByPlayersOrNpp": {
+      "npp": 14,
+      "character": 1
+    }
+  },
+  "finishedAt": "2026-12-22T17:19:18.108Z"
+}

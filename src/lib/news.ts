@@ -14,17 +14,46 @@ const SYSTEM_AUTHOR_NAME = "National Wire Service";
 export async function createSystemNewsPost(
   content: string,
   category: NewsCategory,
-  options: { title?: string; id?: ObjectId; db?: Db } = {}
+  options: {
+    title?: string;
+    id?: ObjectId;
+    db?: Db;
+    authorName?: string;
+    newsKind?: "report" | "editorial";
+    organizationId?: ObjectId;
+    organizationSlug?: string;
+    sourceName?: string;
+    sourceOwnership?: string;
+    editorialStance?: number;
+    credibility?: number;
+    eventRefs?: string[];
+    regionIds?: string[];
+    civilSocietyTurn?: number;
+  } = {}
 ): Promise<void> {
   const db = options.db ?? (await getDb());
   const now = new Date();
 
   const post: Omit<NewsPost, "_id"> = {
     authorId: new ObjectId("000000000000000000000000"), // Sentinel for system
-    authorName: SYSTEM_AUTHOR_NAME,
+    authorName: options.authorName ?? SYSTEM_AUTHOR_NAME,
     isSystem: true,
     category,
     ...(options.title ? { title: options.title } : {}),
+    ...(options.newsKind ? { newsKind: options.newsKind } : {}),
+    ...(options.organizationId ? { organizationId: options.organizationId } : {}),
+    ...(options.organizationSlug ? { organizationSlug: options.organizationSlug } : {}),
+    ...(options.sourceName ? { sourceName: options.sourceName } : {}),
+    ...(options.sourceOwnership ? { sourceOwnership: options.sourceOwnership } : {}),
+    ...(typeof options.editorialStance === "number"
+      ? { editorialStance: options.editorialStance }
+      : {}),
+    ...(typeof options.credibility === "number" ? { credibility: options.credibility } : {}),
+    ...(options.eventRefs ? { eventRefs: options.eventRefs } : {}),
+    ...(options.regionIds ? { regionIds: options.regionIds } : {}),
+    ...(typeof options.civilSocietyTurn === "number"
+      ? { civilSocietyTurn: options.civilSocietyTurn }
+      : {}),
     content,
     reactions: { agree: 0, disagree: 0 },
     replyCount: 0,

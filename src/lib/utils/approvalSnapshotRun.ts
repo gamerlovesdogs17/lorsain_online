@@ -66,6 +66,7 @@ import { ObjectId } from "mongodb";
 import { createHash } from "node:crypto";
 import { createSystemNewsPost } from "@/lib/news";
 import { approvalSwingStory } from "@/lib/country/rules/approvalSwing";
+import { loadCivilSocietyApprovalModifiers } from "@/lib/civilSociety/opinion";
 
 export interface ApprovalSnapshotRun {
   /** How many countries were snapshotted this turn. */
@@ -368,6 +369,10 @@ export async function snapshotApprovalsForTurn(
     }
   }
   const formationsByCountry = new Map(formations.map((formation) => [formation._id, formation]));
+  const civilSocietyModifiers = await loadCivilSocietyApprovalModifiers(db, turn).catch(() => ({
+    nationalByCountry: new Map<string, ActiveModifier[]>(),
+    regionalByState: new Map<string, ActiveModifier[]>(),
+  }));
   const world: ApprovalSnapshotWorldReads = {
     gameStateDoc,
     statesByCountry,
@@ -380,6 +385,8 @@ export async function snapshotApprovalsForTurn(
     unionBudgetsByCountry: groupByCountry(budgets),
     regionalHistoryByCountry: groupByCountry(regionalHistory),
     orgStatementModifiersByCountry,
+    civilSocietyNationalModifiersByCountry: civilSocietyModifiers.nationalByCountry,
+    civilSocietyRegionalModifiersByState: civilSocietyModifiers.regionalByState,
     politicalMetricsByCountry: groupByCountry(politicalMetrics),
     fairnessByCountry,
     presidentElectedAtByKey,

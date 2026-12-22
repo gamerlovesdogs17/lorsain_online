@@ -9,6 +9,7 @@
  */
 import { substepMarker } from "@/lib/observability/phaseSubsteps";
 import type { AnyBulkWriteOperation, Db, ObjectId } from "mongodb";
+import type { CountryId } from "@/lib/constants/countriesCoreTables";
 import type { BargainingCampaign, CorporateSector, Union } from "@/lib/db/types";
 import type { NPP } from "@/lib/db/types/npp";
 import { getNppAutonomyLevel, nppAutonomyLevelAtLeast } from "@/lib/nppAutonomy/featureFlag";
@@ -123,17 +124,32 @@ function campaignSectors(
     .filter((sector): sector is CorporateSector => sector != null);
 }
 
+export interface NppUnionBehaviorOptions {
+  /**
+   * Terena civil society host: run the native union behavior for one country
+   * even while the world NPP autonomy switch is off. The same services, policy
+   * and limits are used; this is not a separate NPC engine.
+   */
+  force?: boolean;
+  countryIds?: string[];
+}
+
 export async function processNppUnionBehavior(
   db: Db,
-  currentTurn: number
+  currentTurn: number,
+  options: NppUnionBehaviorOptions = {}
 ): Promise<NppUnionBehaviorResult> {
   const steps = substepMarker();
   const autonomy = await getNppAutonomyLevel(db);
-  if (!nppAutonomyLevelAtLeast(autonomy, "v3")) return { ...EMPTY };
+  if (!options.force && !nppAutonomyLevelAtLeast(autonomy, "v3")) return { ...EMPTY };
+  const countryFilter: { countryId?: { $in: CountryId[] } } = {};
+  if (options.countryIds?.length) {
+    countryFilter.countryId = { $in: options.countryIds as CountryId[] };
+  }
 
   const unions = await unionsCollection(db)
     .find(
-      { suspended: { $ne: true } },
+      { suspended: { $ne: true }, ...countryFilter },
       {
         projection: {
           countryId: 1,
@@ -263,7 +279,7 @@ export async function processNppUnionBehavior(
       // reads the bargaining inputs and the employer/scope key.
       corporateSectorsCollection(db)
         .find(
-          {},
+          { ...countryFilter },
           {
             projection: {
               _id: 1,
@@ -284,12 +300,15 @@ export async function processNppUnionBehavior(
         .find({ isDefunct: { $ne: true } }, { projection: { _id: 1, ceoId: 1, ceoType: 1 } })
         .toArray(),
       bargainingCampaignsCollection(db)
-        .find({ status: { $in: ["negotiating", "dispute"] } })
+        .find({ status: { $in: ["negotiating", "dispute"] }, ...countryFilter })
         .toArray(),
       collectiveAgreementsCollection(db)
-        .find(activeCollectiveAgreementFilter(currentTurn), {
-          projection: { unionId: 1, employerCorporationId: 1 },
-        })
+        .find(
+          { ...activeCollectiveAgreementFilter(currentTurn), ...countryFilter },
+          {
+            projection: { unionId: 1, employerCorporationId: 1 },
+          }
+        )
         .toArray(),
       loadBargainingLastEnded(
         db,

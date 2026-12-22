@@ -231,6 +231,12 @@ export const INDEX_TARGETS = [
     description:
       "Player and expiry lookups on casinoHighLowSessions, and the open-draw, channel listing and sweeper scans on casinoRounds.",
   },
+  {
+    id: "indexesCivilSociety",
+    label: "Indexes — Civil society",
+    description:
+      "Canonical organization slug and category lookups, unique organization memberships, advocacy targets, civic event schedules and public opinion snapshots.",
+  },
 ] as const satisfies readonly IndexTargetMeta[];
 
 export type IndexTargetId = (typeof INDEX_TARGETS)[number]["id"];

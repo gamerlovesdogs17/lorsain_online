@@ -7,6 +7,7 @@ import { getNewsFeed } from "@/lib/news/queries/newsQueries";
 import { gameStateCollection } from "@/lib/db/repositories/gameState";
 import { fictionalMonthYear } from "@/lib/time/lorsainCalendar";
 import { sitePageTitle } from "@/lib/siteBrand";
+import { loadRecentOutletMedia } from "@/lib/civilSociety/views";
 
 export const dynamic = "force-dynamic";
 
@@ -36,7 +37,7 @@ function excerpt(text: string, length: number): string {
 export default async function ChroniclePage() {
   const db = await getDb();
   const user = await getAuthUser().catch(() => null);
-  const [articleFeed, wireFeed, world] = await Promise.all([
+  const [articleFeed, wireFeed, world, outletMedia] = await Promise.all([
     getNewsFeed(db, {
       limit: 24,
       offset: 0,
@@ -57,6 +58,7 @@ export default async function ChroniclePage() {
         { projection: { currentTurn: 1, startingYear: 1, preIterationTurns: 1, preIteration: 1 } }
       )
       .catch(() => null),
+    loadRecentOutletMedia(db, 12).catch(() => []),
   ]);
 
   const articles = articleFeed?.posts ?? [];
@@ -116,6 +118,9 @@ export default async function ChroniclePage() {
           <div className="flex flex-wrap gap-2">
             <Link href="/news" className="lr-btn lr-btn-sm">
               News desk
+            </Link>
+            <Link href="/civil-society?tab=media" className="lr-btn lr-btn-sm">
+              Media desks
             </Link>
             <Link href="/news?feed=wire" className="lr-btn lr-btn-sm">
               Official wire
@@ -288,6 +293,63 @@ export default async function ChroniclePage() {
             </aside>
           </div>
         )}
+
+        {outletMedia.length > 0 ? (
+          <section className="mt-8 border-t-2 border-[var(--lr-ink)] pt-4">
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <h2 className="lr-title !text-[1.5rem]">Civil society media desks</h2>
+                <p className="mt-1 text-sm text-[var(--lr-muted)]">
+                  Reports and labeled editorials from Terena media organizations. Reports cite
+                  persisted bills, agreements, campaigns, court records and civic events. Editorials
+                  are the stated view of the outlet that published them.
+                </p>
+              </div>
+              <Link href="/civil-society?tab=media" className="lr-btn lr-btn-sm">
+                All media desks
+              </Link>
+            </div>
+            <div className="mt-4 grid gap-6 md:grid-cols-2">
+              {outletMedia.map((post) => (
+                <article key={post.id} className="border-b border-[var(--lr-divider)] pb-4">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span
+                      className={`lr-status ${post.newsKind === "editorial" ? "lr-status-warning" : "lr-status-accent"}`}
+                    >
+                      {post.newsKind === "editorial" ? "Editorial" : "Report"}
+                    </span>
+                    {post.organizationSlug ? (
+                      <Link
+                        href={`/civil-society/${post.organizationSlug}`}
+                        className="text-xs font-semibold text-[var(--lr-ink)] hover:text-[var(--lr-accent-ink)] hover:underline"
+                      >
+                        {post.organizationName ?? post.authorName}
+                      </Link>
+                    ) : (
+                      <span className="text-xs font-semibold">
+                        {post.organizationName ?? post.authorName}
+                      </span>
+                    )}
+                    {post.ownership ? (
+                      <span className="text-xs text-[var(--lr-muted)]">{post.ownership}</span>
+                    ) : null}
+                    {post.turn ? (
+                      <span className="text-xs text-[var(--lr-muted)]">Turn {post.turn}</span>
+                    ) : null}
+                  </div>
+                  <h3 className="lr-article-title mt-2 text-[1.1rem] font-bold leading-snug">
+                    <Link href={`/news/${post.id}`} className="hover:text-[var(--lr-accent-ink)]">
+                      {post.title}
+                    </Link>
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[var(--lr-muted)]">
+                    {excerpt(post.content, 260)}
+                  </p>
+                </article>
+              ))}
+            </div>
+          </section>
+        ) : null}
       </div>
     </div>
   );

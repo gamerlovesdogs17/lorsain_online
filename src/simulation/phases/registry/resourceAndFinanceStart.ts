@@ -26,6 +26,7 @@ import { processCorporationTurn } from "@/lib/turn/corporationTurn";
 import { processOffTypeHandover } from "@/lib/corporations/offTypeHandover";
 import { processUnionsTurn } from "@/lib/turn/unions";
 import { processNppUnionBehavior } from "@/lib/turn/unions/nppUnionBehavior";
+import { processCivilSocietyTurn } from "@/lib/civilSociety/turn";
 import { processDecolonizationTurn } from "@/lib/turn/decolonizationTurn";
 import { runNppCorporateAttacksPhase } from "@/lib/turn/nppCorporateAttacks";
 import {
@@ -286,6 +287,15 @@ export function getResourceAndFinanceStartPhases(
             );
           }
         });
+        const civilSocietyWork = unionAndNpp.then(async () => {
+          const result = await runtime.runPhase(
+            "civilSocietyTurn",
+            () => processCivilSocietyTurn(context.db, newTurn),
+            { checkpoint: true }
+          );
+          (phaseResults as Record<string, unknown>).civilSocietyTurn = result;
+          return result;
+        });
         const yearBoundary =
           isFiscalYearEnd(context.calendarTurn) || newTurn % TURNS_PER_YEAR === 0;
         const decolonization = () =>
@@ -293,7 +303,7 @@ export function getResourceAndFinanceStartPhases(
             processDecolonizationTurn(context.db, newTurn, currentYear)
           );
         const unionAndInfluence = waitForResourceWork([unionWork, influenceWork]);
-        const unionAndDecolonization = waitForResourceWork([unionAndNpp, influenceWork]).then(
+        const unionAndDecolonization = waitForResourceWork([civilSocietyWork, influenceWork]).then(
           decolonization
         );
         const startFinance = () =>

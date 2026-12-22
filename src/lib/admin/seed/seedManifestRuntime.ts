@@ -26,4 +26,35 @@ export const RUNTIME: CollectionEntry[] = [
     notes:
       "Terena isolated-development aggregated background-business sector books, one per native sector type. Wiped on reset; re-seeded only by the qualified opening path.",
   },
+  {
+    name: "civilSocietyOrganizations",
+    category: "runtime",
+    seededBy: "seedTerenaCivilSociety",
+    notes:
+      "Canonical and player-founded Terena civil society, employer, professional, advocacy and media organizations. Canonical rows are insert-only and preserve existing memberships, influence and finances. Runtime: wiped on reset and re-seeded by seedTER or the civil society turn host.",
+  },
+  {
+    name: "civilSocietyMemberships",
+    category: "runtime",
+    notes:
+      "Explicit character and corporation memberships in civil society organizations. Native union membership stays on native unions and is never duplicated here.",
+  },
+  {
+    name: "civilSocietyAdvocacy",
+    category: "runtime",
+    notes:
+      "Persisted organizational positions, recommendations, meetings, endorsements, commitments and real contribution records.",
+  },
+  {
+    name: "civilSocietyCivicEvents",
+    category: "runtime",
+    notes:
+      "Persisted petitions, campaigns, protests and public meetings with capacity costs, permits, participants, outcomes and evidence references.",
+  },
+  {
+    name: "civilSocietyOpinionSnapshots",
+    category: "runtime",
+    notes:
+      "Per-turn Terena public opinion snapshots with national, regional and group sentiment, drivers, media coverage and bounded uncertainty.",
+  },
 ];

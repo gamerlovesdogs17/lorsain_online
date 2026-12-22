@@ -57,7 +57,7 @@ The instrument carries the same calibrated annual revenue baseline and purpose c
 
 ### What this would change
 
-With period 1 revenue and spending active from turn 1, the calibrated annual primary deficit is about 0.9bn TRN per turn and the opening cash balance is 50bn TRN. The approved finite institutional allocation (`TER-DEV-FISCAL-1`, 369.9bn TRN from the existing money stock to the dealer pool) may or may not also be authorized for the viable world; native auctions and prices decide placement. The expected result to test on a fresh world is whether native receipts fund the turn 12 maturity without default, and whether ordinary activity continues without a guaranteed bailout or forced growth. No outcome is promised here.
+With period 1 revenue and spending active from turn 1, annual primary expenditure of 1,114.56bn TRN minus annual revenue of 1,101.6bn TRN gives a primary deficit of 12.96bn TRN per year, or 270m TRN per turn across 48 turns. Including calibrated interest expenditure, the total deficit is 2.025bn TRN per turn. The opening cash balance is 50bn TRN. The approved finite institutional allocation (`TER-DEV-FISCAL-1`, 369.9bn TRN from the existing money stock to the dealer pool) may or may not also be authorized for the viable world; native auctions and prices decide placement. The expected result to test on a fresh world is whether native receipts fund the turn 12 maturity without default, and whether ordinary activity continues without a guaranteed bailout or forced growth. No outcome is promised here.
 
 ### Implementation gate and approval needed
 

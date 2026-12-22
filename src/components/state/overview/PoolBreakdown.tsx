@@ -42,7 +42,10 @@ function ringPath(t0: number, t1: number): string {
     return `${ringPath(t0, t0 + Math.PI)} ${ringPath(t0 + Math.PI, t0 + FULL_TURN)}`;
   }
   const large = t1 - t0 > Math.PI ? 1 : 0;
-  const p = (r: number, t: number) => `${c + r * Math.cos(t)},${c + r * Math.sin(t)}`;
+  // Fixed precision keeps SSR and browser SVG path strings byte-identical
+  // across engines whose trig results differ in the last floating-point bit.
+  const p = (r: number, t: number) =>
+    `${(c + r * Math.cos(t)).toFixed(3)},${(c + r * Math.sin(t)).toFixed(3)}`;
   return [
     `M${p(OUTER, t0)}`,
     `A${OUTER},${OUTER} 0 ${large} 1 ${p(OUTER, t1)}`,

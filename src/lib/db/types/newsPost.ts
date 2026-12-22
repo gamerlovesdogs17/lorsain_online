@@ -41,6 +41,17 @@ export interface NewsPost {
   feedType?: NewsFeedType;
   /** True for automated system-generated news (election results, bill signings, etc.) */
   isSystem?: boolean;
+  /** Civil society media desks distinguish factual reports from editorials. */
+  newsKind?: "report" | "editorial";
+  organizationId?: ObjectId;
+  organizationSlug?: string;
+  sourceName?: string;
+  sourceOwnership?: string;
+  editorialStance?: number;
+  credibility?: number;
+  eventRefs?: string[];
+  regionIds?: string[];
+  civilSocietyTurn?: number;
   /** Category for system news to enable filtering */
   category?: NewsCategory;
   /** Absent = visible. Non-visible posts are filtered from public reads. */

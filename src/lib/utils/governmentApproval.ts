@@ -523,6 +523,8 @@ export interface ApprovalSnapshotWorldReads {
   >;
   regionalHistoryByCountry?: ReadonlyMap<string, StateApprovalHistory[]>;
   orgStatementModifiersByCountry?: ReadonlyMap<string, ActiveModifier[]>;
+  civilSocietyNationalModifiersByCountry?: ReadonlyMap<string, ActiveModifier[]>;
+  civilSocietyRegionalModifiersByState?: ReadonlyMap<string, ActiveModifier[]>;
   politicalMetricsByCountry?: PoliticalApprovalPreload["politicalMetricsByCountry"];
   fairnessByCountry?: ReadonlyMap<string, FairnessGapPreload>;
   headRefByCountry?: ReadonlyMap<CountryId, LeaderReference | null>;
@@ -694,6 +696,7 @@ async function snapshotApprovalHistoryInSession(
       ...(addressModifiersByState.get(stateId) ?? []),
       ...(fairnessModifiersByState.get(stateId) ?? []),
       ...(politicalBases?.regionalModifiersByRegion?.get(stateId) ?? []),
+      ...(world?.civilSocietyRegionalModifiersByState?.get(stateId) ?? []),
     ];
     const previous = prevByState.get(stateId);
     return {
@@ -847,9 +850,13 @@ async function snapshotApprovalHistoryInSession(
   // winning front is capped the same way every other positive is. That is the
   // consistent reading and it is deliberate; raising or exempting the cap is a
   // balance decision, not a side effect of splitting a chip.
+  const civilSocietyNationalMods = world?.civilSocietyNationalModifiersByCountry
+    ? (world.civilSocietyNationalModifiersByCountry.get(countryId) ?? [])
+    : [];
   const nationalMods = [
     ...nationalAddressMods,
     ...orgStatementMods,
+    ...civilSocietyNationalMods,
     ...war.modifiers,
     ...cabinetMods,
     ...bankFailureMods,

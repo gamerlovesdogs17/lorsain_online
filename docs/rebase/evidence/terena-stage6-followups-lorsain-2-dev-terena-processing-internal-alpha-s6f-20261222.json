@@ -1,0 +1,329 @@
+{
+  "database": "lorsain-2-dev-terena-processing-internal-alpha-s6f-20261222",
+  "scope": "Stage 6 follow-up acceptance: native corporate workout host, industrial action economic effects, union and employer accounting on an isolated clone",
+  "sourceRevision": "223d005b104b5d37d54914b4b3e18cc0e8760c18",
+  "startedAt": "2026-12-22T17:02:28.214Z",
+  "checks": [
+    {
+      "name": "clone starts at turn 79 inactive",
+      "detail": {
+        "turn": 79,
+        "isActive": false
+      }
+    },
+    {
+      "name": "ordinary player leads the retail union with organized locals and a funded strike fund",
+      "detail": {
+        "unionization": 34.5,
+        "treasury": 99700,
+        "ownerType": "character"
+      }
+    },
+    {
+      "name": "employer rejection moves the native campaign into dispute with sufficient strike support",
+      "detail": {
+        "mandate": {
+          "coverage": 34.5,
+          "grievance": 100,
+          "laborTightness": 50,
+          "lawSupport": 50,
+          "strikeFundRunway": 6,
+          "support": 55.7,
+          "leverage": 64.6,
+          "organizedLocalCount": 1,
+          "totalLocalCount": 1
+        },
+        "status": "dispute"
+      }
+    },
+    {
+      "name": "native corporate workout host restructures the distressed NPP employer on turn 80",
+      "detail": {
+        "stage": "restructuring",
+        "restructuringCount": 1,
+        "haircutPercent": 20,
+        "legalForgivenessAnchor": 147418.00269227795,
+        "bankAccountingWriteOffAnchor": 7415,
+        "supplierClaimBefore": 700000,
+        "supplierClaimAfter": 559998.997307722,
+        "planClaimCount": 4,
+        "claimArithmeticOk": true,
+        "history": ["impaired", "restructured"]
+      }
+    },
+    {
+      "name": "workout reschedules the bank loan, reports the write-off to the lender and conserves claim arithmetic",
+      "detail": {
+        "loanStatus": "current",
+        "loanOutstandingBefore": 300000,
+        "loanOutstandingAfter": 240004.37877945174,
+        "loanForgivenessLocal": 59995.62122054826,
+        "bankWriteOffLocal": 59995.621220548266,
+        "bankTotalLoansBefore": 300000,
+        "bankTotalLoansAfter": 240004.37877945174,
+        "bankAccountingWriteOffAnchor": 7415,
+        "planLiabilityAnchor": 737090.0134613898
+      }
+    },
+    {
+      "name": "turn 80 completes with healthy employer cash movement and union dues income",
+      "detail": {
+        "vossSector": {
+          "revenue": 217243.60810876376,
+          "realizedRevenue": 864.9894734108149,
+          "profitMargin": 35,
+          "effectiveProfitMargin": 65.93,
+          "laborCost": 45904.68678248824,
+          "wagePerWorker": 436.42063507483283,
+          "wageLevel": 1.1,
+          "unionization": 36,
+          "workerExpectationIndex": 1.78,
+          "strikeStartedAtTurn": null,
+          "strikeCooldownUntilTurn": null,
+          "strikeActiveNow": false
+        },
+        "vossLiquidCapital": 521000.5821625037,
+        "unionTreasuryBefore": 99700,
+        "unionTreasuryAfter": 101770
+      }
+    },
+    {
+      "name": "union leader escalates the dispute to an overtime ban through the native command",
+      "detail": {
+        "escalationLevel": "overtime_ban",
+        "support": 56.6,
+        "result": {
+          "cashSpent": 0
+        }
+      }
+    },
+    {
+      "name": "overtime ban is held, funded from union treasury and persists through turn 81",
+      "detail": {
+        "escalationLevel": "overtime_ban",
+        "treasuryBeforeTurn": 101770,
+        "treasuryAfterTurn": 103680,
+        "banUpkeep": 40,
+        "duesIncomeDuringBanTurn": 1950,
+        "vossSector": {
+          "revenue": 217134.98630470937,
+          "realizedRevenue": 866.6653234085808,
+          "profitMargin": 35,
+          "effectiveProfitMargin": 65.88,
+          "laborCost": 45829.62777610461,
+          "wagePerWorker": 435.70704128888144,
+          "wageLevel": 1.1,
+          "unionization": 37.5,
+          "workerExpectationIndex": 1.76,
+          "strikeStartedAtTurn": null,
+          "strikeCooldownUntilTurn": null,
+          "strikeActiveNow": false
+        }
+      }
+    },
+    {
+      "name": "union leader calls a selective strike and the native command charges the strike fund",
+      "detail": {
+        "escalationLevel": "selective_strike",
+        "strikeStartedAtTurn": 81,
+        "lastCalledStrikeTurn": 81,
+        "treasuryBeforeStrikeCall": 103680,
+        "treasuryAfterStrikeCall": 103280,
+        "sectorsStriking": 1,
+        "cashSpent": 400
+      }
+    },
+    {
+      "name": "active selective strike persists through turn 82 and throttles realized revenue and margin",
+      "detail": {
+        "vossSector80": {
+          "revenue": 217243.60810876376,
+          "realizedRevenue": 864.9894734108149,
+          "profitMargin": 35,
+          "effectiveProfitMargin": 65.93,
+          "laborCost": 45904.68678248824,
+          "wagePerWorker": 436.42063507483283,
+          "wageLevel": 1.1,
+          "unionization": 36,
+          "workerExpectationIndex": 1.78,
+          "strikeStartedAtTurn": null,
+          "strikeCooldownUntilTurn": null,
+          "strikeActiveNow": false
+        },
+        "vossSector81": {
+          "revenue": 217134.98630470937,
+          "realizedRevenue": 866.6653234085808,
+          "profitMargin": 35,
+          "effectiveProfitMargin": 65.88,
+          "laborCost": 45829.62777610461,
+          "wagePerWorker": 435.70704128888144,
+          "wageLevel": 1.1,
+          "unionization": 37.5,
+          "workerExpectationIndex": 1.76,
+          "strikeStartedAtTurn": null,
+          "strikeCooldownUntilTurn": null,
+          "strikeActiveNow": false
+        },
+        "vossSector82": {
+          "revenue": 217026.41881155703,
+          "realizedRevenue": 771.78997960036,
+          "profitMargin": 35,
+          "effectiveProfitMargin": 61.48,
+          "laborCost": 45753.991141219194,
+          "wagePerWorker": 434.9879559286429,
+          "wageLevel": 1.1,
+          "unionization": 39,
+          "workerExpectationIndex": 0.9230690842645304,
+          "strikeStartedAtTurn": 81,
+          "strikeCooldownUntilTurn": null,
+          "strikeActiveNow": true
+        },
+        "realizedRevenueRatioStrikeVsOvertimeBan": 0.8905282797803914,
+        "effectiveProfitMarginChangePp": -4.399999999999999,
+        "employerLiquidCapital": {
+          "turn80": 521000.5821625037,
+          "turn81": 521018.42434650165,
+          "turn82": 521033.25240846205
+        }
+      }
+    },
+    {
+      "name": "strike turn collects dues, charges the strike fund and records the campaign state",
+      "detail": {
+        "campaignStatus": "dispute",
+        "escalationLevel": "selective_strike",
+        "unionTreasuryAfterStrikeCall": 103280,
+        "unionTreasuryAfterTurn82": 105170,
+        "strikeCost": 400,
+        "duesIncomeDuringStrikeTurn": 2290
+      }
+    },
+    {
+      "name": "strike turn persists employer labour cost and income movement without duplicating payroll",
+      "detail": {
+        "workersTurn81": 13,
+        "workersTurn82": 13,
+        "laborCostTurn81": 45829.62777610461,
+        "laborCostTurn82": 45753.991141219194,
+        "wagePerWorkerTurn82": 434.9879559286429,
+        "realizedRevenueTurn81": 866.6653234085808,
+        "realizedRevenueTurn82": 771.78997960036
+      }
+    }
+  ],
+  "turns": [
+    {
+      "turn": 80,
+      "expected": 80,
+      "durationMs": 13169,
+      "success": true,
+      "message": "Turn 80 processed successfully. 3 characters received action points.",
+      "warnings": [],
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      }
+    },
+    {
+      "turn": 81,
+      "expected": 81,
+      "durationMs": 8309,
+      "success": true,
+      "message": "Turn 81 processed successfully. 3 characters received action points.",
+      "warnings": [],
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      }
+    },
+    {
+      "turn": 82,
+      "expected": 82,
+      "durationMs": 7058,
+      "success": true,
+      "message": "Turn 82 processed successfully. 3 characters received action points.",
+      "warnings": [],
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      }
+    }
+  ],
+  "preTurn": {
+    "turn": 79,
+    "vossSector": {
+      "revenue": 217352.2842508892,
+      "realizedRevenue": 850.0592157969216,
+      "profitMargin": 35,
+      "effectiveProfitMargin": 65.85,
+      "laborCost": 44894.8562474396,
+      "wagePerWorker": 426.8200710733372,
+      "wageLevel": 1.1,
+      "unionization": 34.5,
+      "workerExpectationIndex": 1.8,
+      "strikeStartedAtTurn": null,
+      "strikeCooldownUntilTurn": null,
+      "strikeActiveNow": false
+    },
+    "vossLiquidCapital": 520982.7593258234,
+    "unionTreasury": 99700,
+    "shorrenTotalLoans": 300000,
+    "vareliaCash": -100000,
+    "vareliaSupplierClaim": 700000,
+    "vareliaBankLoan": 300000
+  },
+  "final": {
+    "turn": 82,
+    "workout": {
+      "corporation": "Varelia Stores",
+      "stage": "restructuring",
+      "restructuringCount": 1,
+      "planHaircutPercent": 20,
+      "legalForgivenessAnchor": 147418.00269227795,
+      "bankAccountingWriteOffAnchor": 7415,
+      "supplierClaimBefore": 700000,
+      "supplierClaimAfter": 559998.997307722,
+      "bankLoanBefore": 300000,
+      "bankLoanAfter": 240004.37877945174,
+      "bankLoanStatus": "current",
+      "bankTotalLoansAfter": 240004.37877945174
+    },
+    "industrialAction": {
+      "campaignStatus": "dispute",
+      "escalationLevel": "selective_strike",
+      "strikeStartedAtTurn": 81,
+      "sectorRealizedRevenueTurn81": 866.6653234085808,
+      "sectorRealizedRevenueTurn82": 771.78997960036,
+      "realizedRevenueRatio": 0.8905282797803914,
+      "effectiveProfitMarginChangePp": -4.399999999999999,
+      "unionTreasury": {
+        "beforeBanTurn": 101770,
+        "afterBanTurn": 103680,
+        "afterStrikeCall": 103280,
+        "afterStrikeTurn": 105170
+      }
+    }
+  },
+  "finishedAt": "2026-12-22T17:03:07.070Z"
+}

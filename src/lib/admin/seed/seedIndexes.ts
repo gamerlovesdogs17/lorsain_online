@@ -33,6 +33,7 @@ import { seedIdentityHistoryIndexes } from "./indexes/identityHistory";
 import { seedProviderLinkHistoryIndexes } from "./indexes/providerLinkHistory";
 import { seedTelemetryIndexes } from "./indexes/telemetry";
 import { seedMoneyFlowIndexes } from "./indexes/moneyFlow";
+import { seedCivilSocietyIndexes } from "./indexes/civilSociety";
 import { INDEX_TARGETS, type IndexTargetId, type IndexTargetMeta } from "./indexTargets";
 
 export { INDEX_TARGETS, INDEX_TARGET_IDS } from "./indexTargets";
@@ -90,6 +91,7 @@ const INDEX_RUNNERS: Record<IndexTargetId, IndexModule> = {
   indexesTelemetry: seedTelemetryIndexes,
   indexesMoneyFlow: seedMoneyFlowIndexes,
   indexesCasino: seedCasinoIndexes,
+  indexesCivilSociety: seedCivilSocietyIndexes,
 };
 
 export interface IndexModuleEntry extends Omit<IndexTargetMeta, "id"> {
@@ -155,4 +157,5 @@ export {
   seedSettlementIndexes,
   seedProductVentureIndexes,
   seedCampaignFieldOfficeIndexes,
+  seedCivilSocietyIndexes,
 };

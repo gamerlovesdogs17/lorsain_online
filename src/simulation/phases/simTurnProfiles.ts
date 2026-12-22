@@ -151,6 +151,7 @@ export const ELECTIONS_SKIP_PHASES: ReadonlySet<string> = new Set<string>([
   "departmentProgramSettlement",
   "unionsTurn",
   "nppUnionBehavior",
+  "civilSocietyTurn",
   "savingsInterestTurn",
   "npcBankPolicyTurn",
   "bankingTurn",

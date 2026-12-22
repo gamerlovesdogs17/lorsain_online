@@ -295,7 +295,7 @@ describe("catalogue enforcement gates", () => {
         .filter((alternative) => alternative.selectable)
         .map((alternative) => ({ subject, alternative }))
     );
-    expect(selectable.length).toBe(21);
+    expect(selectable.length).toBe(26);
     for (const { subject, alternative } of selectable) {
       expect(alternative.mechanicalEffects.length).toBeGreaterThan(0);
       const order = terenaConstitutionalOrder(stateWith(subject.id, alternative.id));
@@ -306,13 +306,37 @@ describe("catalogue enforcement gates", () => {
     }
   });
 
-  it("keeps unsupported election, party, media, rights and referendum options unavailable", () => {
+  it("opens Article II civil society and press alternatives with operative enforcement", () => {
+    for (const [subjectId, alternativeId] of [
+      ["art2_civil_liberties", "broad_democratic_liberties"],
+      ["art2_civil_liberties", "security_qualified_liberties"],
+      ["art2_civil_liberties", "restricted_political_expression"],
+      ["art2_press_freedom", "licensed_press"],
+      ["art2_press_freedom", "state_media_priority"],
+    ] as const) {
+      const found = findTerenaAmendmentAlternative(subjectId, alternativeId);
+      expect(found?.selectable, `${subjectId}:${alternativeId}`).toBe(true);
+      expect(
+        found?.enforcement === "fully_operative" || found?.enforcement === "partially_operative"
+      ).toBe(true);
+      expect(found?.enforcementNote).toBeTruthy();
+      expect(
+        terenaProposeConstitutionalAmendment(emptyTerenaConstitutionalStateForTest(), {
+          proposalId: "proposal-000001",
+          sponsorKey: "character:one",
+          subjectId,
+          alternativeId,
+          turn: 1,
+        }).ok
+      ).toBe(true);
+    }
+  });
+
+  it("keeps unsupported election, party and referendum options unavailable", () => {
     for (const [subjectId, alternativeId] of [
       ["art3_presidential_election_mode", "plurality"],
       ["art4_assembly_election_mode", "fptp"],
       ["art7_party_system", "single_legal_party"],
-      ["art2_press_freedom", "licensed_press"],
-      ["art2_civil_liberties", "security_qualified_liberties"],
       ["art12_amendment_process", "simple_plus_referendum"],
       ["art12_unamendable_core", "soft_entrenchment"],
       ["art1_republic_form", "unitary_party_republic"],

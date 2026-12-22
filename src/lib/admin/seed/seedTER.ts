@@ -88,6 +88,11 @@ export async function seedTER(
   log(
     `TER regional organizations inserted: ${organizations.inserted}; preserved: ${organizations.preserved}`
   );
+  const { seedTerenaCivilSociety } = await import("@/lib/civilSociety/seed");
+  const civilSociety = await seedTerenaCivilSociety(db, new Date());
+  log(
+    `TER civil society organizations inserted: ${civilSociety.inserted}; preserved: ${civilSociety.preserved}; refreshed: ${civilSociety.refreshed}`
+  );
   if (options.production) {
     const { seedTerenaProduction } = await import("@/lib/countries/ter/seedProduction");
     const result = await seedTerenaProduction(db);

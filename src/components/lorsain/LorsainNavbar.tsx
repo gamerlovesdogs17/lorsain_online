@@ -53,6 +53,7 @@ const POLITICS: NavEntry = {
     "/assembly",
     "/government",
     "/parties",
+    "/civil-society",
     "/elections",
     "/constitution",
     "/congress",
@@ -88,6 +89,12 @@ const POLITICS: NavEntry = {
       label: "Parties",
       description: "Six membership parties and headquarters",
       match: ["/parties"],
+    },
+    {
+      href: "/civil-society",
+      label: "Civil society",
+      description: "Unions, associations, media and public opinion",
+      match: ["/civil-society"],
     },
     {
       href: "/elections",

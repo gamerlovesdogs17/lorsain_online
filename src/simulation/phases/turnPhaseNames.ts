@@ -10,6 +10,7 @@ export const BASE_TURN_PHASE_NAMES = [
   "departmentProgramSettlement",
   "unionsTurn",
   "nppUnionBehavior",
+  "civilSocietyTurn",
   "partyInfluenceTurn",
   "caucusTax",
   "nppFundGeneration",

@@ -81,20 +81,6 @@ const UNSUPPORTED_ORDER_VALUES: Partial<
     reason:
       "Party registration and ballot-status restrictions are not wired into native party and election administration.",
   },
-  civilLiberties: {
-    values: [
-      "broad_democratic_liberties",
-      "security_qualified_liberties",
-      "restricted_political_expression",
-    ],
-    reason:
-      "Rights limitation and court proportionality rules are not yet wired into native rights enforcement.",
-  },
-  pressFreedom: {
-    values: ["licensed_press", "state_media_priority"],
-    reason:
-      "Media licensing and state broadcast priority are not yet wired into native press coverage.",
-  },
   republicForm: {
     values: ["peoples_republic", "unitary_party_republic"],
     reason:
@@ -160,6 +146,47 @@ const PARTIAL_ORDER_VALUES: Partial<
   },
 };
 
+/** Article II alternatives wired into the Stage 6 civil society, media and court hosts. */
+const CIVIL_SOCIETY_ENFORCEMENT: Record<
+  string,
+  {
+    selectable: true;
+    enforcement: "fully_operative" | "partially_operative";
+    enforcementNote: string;
+  }
+> = {
+  "art2_civil_liberties/broad_democratic_liberties": {
+    selectable: true,
+    enforcement: "fully_operative",
+    enforcementNote:
+      "Enforced on organization registration, assembly permits, organizing capacity and court-ordered restrictions. Freedom of conscience and religion are not separately modelled.",
+  },
+  "art2_civil_liberties/security_qualified_liberties": {
+    selectable: true,
+    enforcement: "partially_operative",
+    enforcementNote:
+      "Enforced through registration, protest permits, government restrictions and court review under the operative judicial review mode. Assembly legislation by simple majority is represented by the permit and restriction gates.",
+  },
+  "art2_civil_liberties/restricted_political_expression": {
+    selectable: true,
+    enforcement: "partially_operative",
+    enforcementNote:
+      "Enforced through registration, campaign and protest permits, suspension of critical organizations without court review and press licensing. Party banning is not modelled.",
+  },
+  "art2_press_freedom/licensed_press": {
+    selectable: true,
+    enforcement: "partially_operative",
+    enforcementNote:
+      "Enforced through outlet licence status derived from the governing economic lean, editorial blocking and reduced reach. A separate licensing authority procedure is not modelled.",
+  },
+  "art2_press_freedom/state_media_priority": {
+    selectable: true,
+    enforcement: "fully_operative",
+    enforcementNote:
+      "Enforced by raising public broadcaster reach and prioritising government-aligned outlets in the media desk and opinion snapshot.",
+  },
+};
+
 /** Translate legacy numeric rule patches into operative constitutional order fields. */
 export function terenaNormalizedOrderPatch(
   alternative: ConstitutionChangeAlternative
@@ -210,6 +237,8 @@ function alternativeAvailability(
       unavailableReason: "Founding text is the current baseline.",
     };
   }
+  const civilSocietyOverride = CIVIL_SOCIETY_ENFORCEMENT[`${subject.id}/${alternative.id}`];
+  if (civilSocietyOverride) return civilSocietyOverride;
   const rules = alternative.rulePatch ?? {};
   for (const [key, value] of Object.entries(rules)) {
     if (!SUPPORTED_RULE_PATCH_KEYS.has(key)) {
