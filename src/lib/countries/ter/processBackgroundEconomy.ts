@@ -185,8 +185,9 @@ export async function processTerenaBackgroundEconomy(
         else nativeSovereignCouponReceiptsLocal += amount;
       }
     }
-    // Insolvent-bank private recapitalization stays gated off until an
-    // approved bank-resolution law supplies legal authority.
+    // Insolvent-bank depositor-to-equity recapitalization stays gated off until
+    // an approved bank-resolution law supplies legal authority. The host does
+    // not pass the gate, so runtime worlds remain without this conversion.
     const result = applyTerenaBackgroundCycle({
       turn,
       book,

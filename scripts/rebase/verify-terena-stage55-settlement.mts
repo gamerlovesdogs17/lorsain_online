@@ -142,19 +142,8 @@ async function inspectDatabase(client: MongoClient, dbName: string) {
   ];
   const couponByTurn = new Map<number, Document>();
   for (const move of couponMoves) couponByTurn.set(Number(move.turn), move);
-  const couponRecon: Array<Record<string, number>> = [];
-  let couponReconOk = true;
-  let couponReconCount = 0;
-  let couponIncomeTotal = 0;
-  let couponPoolTotal = 0;
-  for (const [cycleTurn, entry] of sortedCycles) {
-    const income = Number(entry.summary.sovereignCouponIncomeLocal ?? 0);
-    if (!(income > 0)) continue;
-    couponReconCount += 1;
-    couponIncomeTotal += income;
-    const priorPayout = couponByTurn.get(cycleTurn - 1);
-    const legs = (priorPayout?.legs ?? []) as Document[];
-    const poolCredit = legs
+  const couponPoolCreditOf = (move: Document | undefined) =>
+    ((move?.legs ?? []) as Document[])
       .filter(
         (leg) =>
           leg.kind === "credit" &&
@@ -163,9 +152,20 @@ async function inspectDatabase(client: MongoClient, dbName: string) {
           String(leg.filter?._id ?? "TRN") === "TRN"
       )
       .reduce((total, leg) => total + Number(leg.amount ?? 0), 0);
-    couponPoolTotal += poolCredit;
+  const couponRecon: Array<Record<string, number>> = [];
+  let couponReconOk = true;
+  let couponReconCount = 0;
+  let couponIncomeTotal = 0;
+  let couponPriorPoolTotal = 0;
+  for (const [cycleTurn, entry] of sortedCycles) {
+    const income = Number(entry.summary.sovereignCouponIncomeLocal ?? 0);
+    const poolCredit = couponPoolCreditOf(couponByTurn.get(cycleTurn - 1));
+    if (income === 0 && poolCredit === 0) continue;
+    if (income > 0) couponReconCount += 1;
+    couponIncomeTotal += income;
+    couponPriorPoolTotal += poolCredit;
     const gap = Math.abs(income - poolCredit);
-    if (gap > tolerance(poolCredit)) {
+    if (gap > tolerance(Math.max(income, poolCredit))) {
       couponReconOk = false;
       couponRecon.push({
         cycleTurn,
@@ -175,9 +175,25 @@ async function inspectDatabase(client: MongoClient, dbName: string) {
       });
     }
   }
+  const totalCouponPoolCredit = couponMoves.reduce(
+    (total, move) => total + couponPoolCreditOf(move),
+    0
+  );
+  // A turn's payout is booked by the next turn's cycle. Moves without a following cycle are pending.
+  const unprocessedCouponMoves = couponMoves
+    .filter((move) => !cycleByTurn.has(Number(move.turn) + 1))
+    .sort((a, b) => Number(a.turn) - Number(b.turn));
+  const unprocessedCouponPoolCredit = unprocessedCouponMoves.reduce(
+    (total, move) => total + couponPoolCreditOf(move),
+    0
+  );
+  const couponTotalGap = Math.abs(
+    couponIncomeTotal + unprocessedCouponPoolCredit - totalCouponPoolCredit
+  );
+  const couponTotalReconOk = couponTotalGap <= tolerance(totalCouponPoolCredit);
   checks.push({
     name: "coupon-settlement-reconciles-background-bank-income",
-    ok: couponReconOk,
+    ok: couponReconOk && couponTotalReconOk,
     detail: {
       couponMoves: couponMoves.length,
       couponsPaidLocal: round(
@@ -191,7 +207,12 @@ async function inspectDatabase(client: MongoClient, dbName: string) {
       ),
       cyclesWithCouponIncome: couponReconCount,
       backgroundBankCouponIncomeLocal: round(couponIncomeTotal),
-      priorTurnPoolCreditsLocal: round(couponPoolTotal),
+      priorTurnPoolCreditsLocal: round(couponPriorPoolTotal),
+      totalPoolCreditAllMovesLocal: round(totalCouponPoolCredit),
+      unprocessedPayoutTurns: unprocessedCouponMoves.map((move) => Number(move.turn)),
+      unprocessedPoolCreditLocal: round(unprocessedCouponPoolCredit),
+      couponTotalGapLocal: round(couponTotalGap),
+      couponTotalReconOk,
       unexplainedGaps: couponRecon.slice(0, 10),
     },
   });
@@ -207,18 +228,91 @@ async function inspectDatabase(client: MongoClient, dbName: string) {
     (total, move) => total + sumLegs((move.legs ?? []) as Document[], "debit", true),
     0
   );
+  const maturityFundingLegsOk = maturityFunding.every((move) => {
+    const legs = (move.legs ?? []) as Document[];
+    const debits = legs.filter((leg) => leg.kind === "debit");
+    const credits = legs.filter((leg) => leg.kind === "credit");
+    return (
+      debits.length > 0 &&
+      credits.length > 0 &&
+      debits.every(
+        (leg) => leg.collection === "federalBudget" && leg.path === "treasuryCashLocal"
+      ) &&
+      credits.every(
+        (leg) => leg.collection === "bonds" && leg.path === "sovereignMaturityClaim.escrowLocal"
+      ) &&
+      Math.abs(sumLegs(legs, "debit", true) - sumLegs(legs, "credit", true)) <= 0.05
+    );
+  });
+  const maturityPayoutLegsOk = maturityPayouts.every((move) => {
+    const legs = (move.legs ?? []) as Document[];
+    const debits = legs.filter((leg) => leg.kind === "debit");
+    const credits = legs.filter((leg) => leg.kind === "credit");
+    return (
+      debits.length > 0 &&
+      credits.length > 0 &&
+      debits.every(
+        (leg) => leg.collection === "bonds" && leg.path === "sovereignMaturityClaim.escrowLocal"
+      ) &&
+      Math.abs(sumLegs(legs, "debit", true) - sumLegs(legs, "credit", true)) <= 0.05
+    );
+  });
+  const maturityFundingByTurn = new Map<number, number>();
+  for (const move of maturityFunding) {
+    const turn = Number(move.turn);
+    maturityFundingByTurn.set(
+      turn,
+      (maturityFundingByTurn.get(turn) ?? 0) +
+        sumLegs((move.legs ?? []) as Document[], "debit", true)
+    );
+  }
+  const maturityPayoutByTurn = new Map<number, number>();
+  for (const move of maturityPayouts) {
+    const turn = Number(move.turn);
+    maturityPayoutByTurn.set(
+      turn,
+      (maturityPayoutByTurn.get(turn) ?? 0) +
+        sumLegs((move.legs ?? []) as Document[], "debit", true)
+    );
+  }
+  const maturityTurns = [
+    ...new Set([...maturityFundingByTurn.keys(), ...maturityPayoutByTurn.keys()]),
+  ].sort((a, b) => a - b);
+  const maturityByTurnOk = maturityTurns.every(
+    (turn) =>
+      Math.abs((maturityFundingByTurn.get(turn) ?? 0) - (maturityPayoutByTurn.get(turn) ?? 0)) <=
+      tolerance(maturityFundingByTurn.get(turn) ?? 0)
+  );
   const principalCycles = sortedCycles.filter(
     ([, entry]) => Number(entry.summary.sovereignPrincipalReceiptsLocal ?? 0) > 0
   );
+  const principalCycleRows = principalCycles.map(([turn, entry]) => {
+    const payout = maturityPayoutByTurn.get(turn - 1) ?? 0;
+    const booked = Number(entry.summary.sovereignPrincipalReceiptsLocal ?? 0);
+    return {
+      turn,
+      backgroundPrincipalReceiptsLocal: round(booked),
+      priorTurnMaturityPayoutAnchor: round(payout),
+      gapLocal: round(Math.abs(booked - payout)),
+    };
+  });
+  const principalCyclesOk = principalCycleRows.every(
+    (row) =>
+      row.gapLocal <=
+      tolerance(Math.max(row.backgroundPrincipalReceiptsLocal, row.priorTurnMaturityPayoutAnchor))
+  );
+  const fundingMatchesPayout =
+    Math.abs(maturityFundingAnchor - maturityPayoutAnchor) <=
+      tolerance(Math.max(maturityFundingAnchor, maturityPayoutAnchor)) &&
+    maturityFunding.length === maturityPayouts.length;
   checks.push({
     name: "principal-repayment-funded-from-treasury-escrow",
-    ok: maturityPayouts.every(
-      (move) =>
-        Math.abs(
-          sumLegs((move.legs ?? []) as Document[], "debit", true) -
-            sumLegs((move.legs ?? []) as Document[], "credit", true)
-        ) <= 0.05
-    ),
+    ok:
+      maturityFundingLegsOk &&
+      maturityPayoutLegsOk &&
+      fundingMatchesPayout &&
+      maturityByTurnOk &&
+      principalCyclesOk,
     detail: {
       payoutMoves: maturityPayouts.length,
       payoutTurns: maturityPayouts.map((move) => Number(move.turn)),
@@ -231,6 +325,12 @@ async function inspectDatabase(client: MongoClient, dbName: string) {
       principalPaidAnchor: round(maturityPayoutAnchor),
       fundingMoves: maturityFunding.length,
       fundingTreasuryDebitAnchor: round(maturityFundingAnchor),
+      fundingMatchesPayout,
+      maturityFundingLegsOk,
+      maturityPayoutLegsOk,
+      maturityByTurnOk,
+      fundingByTurnAnchor: Object.fromEntries(maturityFundingByTurn),
+      payoutByTurnAnchor: Object.fromEntries(maturityPayoutByTurn),
       payeeCollections: [
         ...new Set(
           maturityPayouts.flatMap((move) =>
@@ -240,12 +340,8 @@ async function inspectDatabase(client: MongoClient, dbName: string) {
           )
         ),
       ],
-      backgroundPrincipalReceiptCycles: principalCycles.map(([turn, entry]) => ({
-        turn,
-        backgroundPrincipalReceiptsLocal: round(
-          Number(entry.summary.sovereignPrincipalReceiptsLocal ?? 0)
-        ),
-      })),
+      principalCyclesOk,
+      backgroundPrincipalReceiptCycles: principalCycleRows,
     },
   });
 
@@ -335,16 +431,58 @@ async function inspectDatabase(client: MongoClient, dbName: string) {
     }
   }
   const restructuringCycles = sortedCycles
-    .filter(([, entry]) => Number(entry.summary.sovereignWriteDownLocal ?? 0) > 1e8)
-    .map(([turn, entry]) => ({
-      turn,
-      writeDownLocal: round(Number(entry.summary.sovereignWriteDownLocal ?? 0)),
-      bankEquityLocal: round(Number(entry.summary.bankEquityLocal ?? 0)),
-      bankAssetsLocal: round(Number(entry.summary.bankAssetsLocal ?? 0)),
-      bankLiabilitiesLocal: round(Number(entry.summary.bankLiabilitiesLocal ?? 0)),
-      reserveRatio: round(Number(entry.summary.reserveRatio ?? 0), 6),
-      capitalRatio: round(Number(entry.summary.capitalRatio ?? 0), 6),
+    .map(([turn, entry], index) => {
+      const prior = index > 0 ? sortedCycles[index - 1][1].summary : undefined;
+      return {
+        turn,
+        writeDownRaw: Number(entry.summary.sovereignWriteDownLocal ?? 0),
+        equityRaw: Number(entry.summary.bankEquityLocal ?? 0),
+        assetsRaw: Number(entry.summary.bankAssetsLocal ?? 0),
+        priorEquityRaw: prior ? Number(prior.bankEquityLocal ?? 0) : null,
+        priorAssetsRaw: prior ? Number(prior.bankAssetsLocal ?? 0) : null,
+        entry,
+      };
+    })
+    .filter((row) => row.writeDownRaw > 1e8)
+    .map((row) => ({
+      turn: row.turn,
+      writeDownLocal: round(row.writeDownRaw),
+      bankEquityLocal: round(row.equityRaw),
+      bankAssetsLocal: round(row.assetsRaw),
+      bankLiabilitiesLocal: round(Number(row.entry.summary.bankLiabilitiesLocal ?? 0)),
+      priorBankEquityLocal: row.priorEquityRaw === null ? null : round(row.priorEquityRaw),
+      bankEquityChangeLocal:
+        row.priorEquityRaw === null ? null : round(row.equityRaw - row.priorEquityRaw),
+      bankAssetsChangeLocal:
+        row.priorAssetsRaw === null ? null : round(row.assetsRaw - row.priorAssetsRaw),
+      reserveRatio: round(Number(row.entry.summary.reserveRatio ?? 0), 6),
+      capitalRatio: round(Number(row.entry.summary.capitalRatio ?? 0), 6),
+      _writeDownRaw: row.writeDownRaw,
+      _priorAssetsRaw: row.priorAssetsRaw,
+      _equityChangeRaw: row.priorEquityRaw === null ? null : row.equityRaw - row.priorEquityRaw,
+      _assetsChangeRaw: row.priorAssetsRaw === null ? null : row.assetsRaw - row.priorAssetsRaw,
     }));
+  // Write-downs at least 5 percent of prior assets must dominate that cycle's equity and asset move.
+  const substantialWriteDownOk = restructuringCycles
+    .filter((row) => row.priorBankEquityLocal !== null && row._writeDownRaw >= 1e9)
+    .filter((row) => {
+      const priorAssets = Number(row._priorAssetsRaw ?? 0);
+      return priorAssets > 0 && row._writeDownRaw >= priorAssets * 0.05;
+    })
+    .every(
+      (row) =>
+        row._equityChangeRaw !== null &&
+        row._assetsChangeRaw !== null &&
+        row._equityChangeRaw <= -row._writeDownRaw * 0.9 &&
+        row._assetsChangeRaw <= -row._writeDownRaw * 0.9 &&
+        Math.abs(row._equityChangeRaw + row._writeDownRaw) <= row._writeDownRaw * 0.05
+    );
+  for (const row of restructuringCycles) {
+    delete (row as Record<string, unknown>)._writeDownRaw;
+    delete (row as Record<string, unknown>)._priorAssetsRaw;
+    delete (row as Record<string, unknown>)._equityChangeRaw;
+    delete (row as Record<string, unknown>)._assetsChangeRaw;
+  }
   const haircutBonds = await db
     .collection<Document>("bonds")
     .find({ countryId: "TER", restructureHaircutPercent: { $gt: 0 } })
@@ -363,10 +501,15 @@ async function inspectDatabase(client: MongoClient, dbName: string) {
   );
   checks.push({
     name: "restructuring-loss-recognised-and-bank-identity",
-    ok: identityFailures.length === 0 && restructuringCycles.length > 0 && haircuts.length > 0,
+    ok:
+      identityFailures.length === 0 &&
+      restructuringCycles.length > 0 &&
+      haircuts.length > 0 &&
+      substantialWriteDownOk,
     detail: {
       bankIdentityFailures: identityFailures.slice(0, 5),
       cyclesCheckedForIdentity: sortedCycles.length,
+      substantialWriteDownOk,
       restructuringCycles,
       totalSovereignWriteDownLocal: round(totalWriteDownLocal),
       nativeBondsWithHaircut: haircutBonds.length,
@@ -431,14 +574,35 @@ async function inspectDatabase(client: MongoClient, dbName: string) {
   const recoveryCumulativeOk =
     Math.abs(recoveryCyclesTotal - sectorRecoveriesTotal) <=
     Math.max(1, recoveryCyclesTotal * 1e-6);
+  const hasDistressEvents =
+    recoveryCycles.length > 0 || restructuringEventCycles.length > 0 || exitCycles.length > 0;
+  const allRecoveredPerforming =
+    sectorRecoveringRows.length > 0 &&
+    sectorRecoveringRows.every((row) => row.loanStatus.trim().toLowerCase() === "performing");
+  const performingSectors = sectors.filter(
+    (sector) => String(sector.loanStatus ?? "").toLowerCase() === "performing"
+  ).length;
+  const rehabilitationOk =
+    !hasDistressEvents ||
+    (recoveryCyclesTotal > 0 &&
+      restructuringEventCycles.length > 0 &&
+      exitCycles.length > 0 &&
+      sectorRecoveringRows.length > 0 &&
+      allRecoveredPerforming &&
+      performingSectors === sectors.length);
   checks.push({
     name: "impaired-credit-recoveries-and-restructuring-events",
-    ok: recoveryCumulativeOk,
+    ok: recoveryCumulativeOk && rehabilitationOk,
     detail: {
       recoveryCycles,
       recoveryTotalFromCyclesLocal: round(recoveryCyclesTotal),
       recoveryTotalFromSectorBooksLocal: round(sectorRecoveriesTotal),
+      recoveryCumulativeOk,
+      rehabilitationOk,
       sectorsWithRecoveries: sectorRecoveringRows.length,
+      allRecoveredPerforming,
+      performingSectors,
+      totalSectors: sectors.length,
       sectorRows: sectorRecoveringRows,
       restructuringEvents: restructuringEventCycles,
       legalForgivenessFromSectorBooksLocal: round(sectorForgivenessTotal),
@@ -452,6 +616,7 @@ async function inspectDatabase(client: MongoClient, dbName: string) {
         Number(sortedCycles.at(-1)?.[1].summary.businessOriginationLocal ?? 0)
       ),
       recapitalizationGateEnabledAtHost: false,
+      recapitalizationGateKind: "depositor_to_equity",
     },
   });
 
@@ -580,6 +745,118 @@ async function inspectDatabase(client: MongoClient, dbName: string) {
           ]
         : null,
       sectors: managerSectors,
+    },
+  });
+
+  // 9. Native NPC corporation manager decisions and their persisted sector settings.
+  const nativeNpcCorps = await db
+    .collection<Document>("corporations")
+    .find(
+      { countryId: "TER", "nppLastDecision.turn": { $exists: true } },
+      {
+        projection: {
+          name: 1,
+          tickerSymbol: 1,
+          liquidCapital: 1,
+          nppLastDecision: 1,
+          corporateWorkout: 1,
+        },
+      }
+    )
+    .toArray();
+  const nativeNpcIds = nativeNpcCorps.map((corp) => corp._id);
+  const nativeNpcSectors = nativeNpcIds.length
+    ? await db
+        .collection<Document>("corporateSectors")
+        .find(
+          { corporationId: { $in: nativeNpcIds } },
+          {
+            projection: {
+              corporationId: 1,
+              stateId: 1,
+              sectorType: 1,
+              workers: 1,
+              productionPolicy: 1,
+              wageLevel: 1,
+              pricingPosture: 1,
+              revenue: 1,
+              capitalStock: 1,
+            },
+          }
+        )
+        .toArray()
+    : [];
+  const nativeNpcDiagnostics = await db
+    .collection<Document>("nppOperatorDiagnostics")
+    .find({ turn: { $lte: Number(state?.currentTurn ?? 0) } })
+    .sort({ turn: -1 })
+    .limit(1)
+    .toArray();
+  const nativeNpcDecisionCounts: Record<string, number> = {};
+  for (const corp of nativeNpcCorps) {
+    const summary = String((corp.nppLastDecision as Document | undefined)?.summary ?? "none");
+    nativeNpcDecisionCounts[summary] = (nativeNpcDecisionCounts[summary] ?? 0) + 1;
+  }
+  const nativeNpcDecisionTurns = nativeNpcCorps
+    .map((corp) => Number((corp.nppLastDecision as Document | undefined)?.turn ?? 0))
+    .filter((turn) => turn > 0);
+  const numericSetting = (value: unknown) => typeof value === "number" && Number.isFinite(value);
+  const nativeNpcSectorSettingsOk =
+    nativeNpcSectors.length > 0 &&
+    nativeNpcSectors.every(
+      (sector) =>
+        numericSetting(sector.productionPolicy) &&
+        numericSetting(sector.wageLevel) &&
+        numericSetting(sector.pricingPosture)
+    );
+  const latestDiagnostic = nativeNpcDiagnostics[0];
+  const diagnosticsObserved = Number(latestDiagnostic?.corporationsObserved ?? 0);
+  const nativeNpcDiagnosticsOk = !latestDiagnostic || diagnosticsObserved >= nativeNpcCorps.length;
+  const nativeNpcOk =
+    nativeNpcCorps.length === 0 ||
+    (nativeNpcCorps.length >= 5 &&
+      nativeNpcSectorSettingsOk &&
+      nativeNpcCorps.every(
+        (corp) => typeof (corp.nppLastDecision as Document | undefined)?.summary === "string"
+      ) &&
+      nativeNpcDiagnosticsOk);
+  const settingRange = (select: (sector: Document) => number) =>
+    nativeNpcSectors.length
+      ? [Math.min(...nativeNpcSectors.map(select)), Math.max(...nativeNpcSectors.map(select))]
+      : null;
+  checks.push({
+    name: "native-npc-corporation-decisions-and-settings",
+    ok: nativeNpcOk,
+    detail: {
+      corporationsObserved: nativeNpcCorps.length,
+      decisionCounts: nativeNpcDecisionCounts,
+      latestDecisionTurn: nativeNpcDecisionTurns.length
+        ? Math.max(...nativeNpcDecisionTurns)
+        : null,
+      sectorCount: nativeNpcSectors.length,
+      sectorSettingsOk: nativeNpcSectorSettingsOk,
+      productionPolicyRange: settingRange((sector) => Number(sector.productionPolicy)),
+      wageLevelRange: settingRange((sector) => Number(sector.wageLevel)),
+      pricingPostureRange: settingRange((sector) => Number(sector.pricingPosture)),
+      diagnostics: latestDiagnostic
+        ? {
+            turn: Number(latestDiagnostic.turn ?? 0),
+            corporationsObserved: diagnosticsObserved,
+            budgetBandCounts: latestDiagnostic.budgetBandCounts ?? {},
+            bindingGateCounts: latestDiagnostic.bindingGateCounts ?? {},
+          }
+        : null,
+      nativeNpcDiagnosticsOk,
+      corporations: nativeNpcCorps.map((corp) => ({
+        name: String(corp.name ?? ""),
+        tickerSymbol: corp.tickerSymbol ?? null,
+        liquidCapitalLocal: round(Number(corp.liquidCapital ?? 0)),
+        decision: corp.nppLastDecision ?? null,
+        sectorWorkoutRecords: nativeNpcSectors.filter(
+          (sector) => String(sector.corporationId) === String(corp._id)
+        ).length,
+        corporateWorkoutStage: (corp.corporateWorkout as Document | undefined)?.stage ?? null,
+      })),
     },
   });
 

@@ -272,6 +272,32 @@ describe("Terena budget governance service", () => {
     });
   });
 
+  it("files all seven Terena shared purposes, including defense, into the national docket", async () => {
+    const f = fixture();
+    const purposes = [
+      "healthcare",
+      "education",
+      "socialSecurity",
+      "defense",
+      "infrastructure",
+      "administration",
+      "other",
+    ] as const;
+    const result = await fileTerenaBudgetMeasure(f.db, f.auth(f.president), f.president as never, {
+      kind: "budget",
+      lines: purposes.map((purpose) => ({ purpose, percent: 100 })),
+    });
+    expect(result.status, JSON.stringify(result.body)).toBe(201);
+    const bill = await f.memory
+      .collection("bills")
+      .findOne({ _id: new ObjectId(String(result.body.billId)) });
+    expect(
+      (bill?.supplyPlan as { lines: Array<{ programId: string }> }).lines.map(
+        (line) => line.programId
+      )
+    ).toEqual([...purposes]);
+  });
+
   it("enacts a filed budget bill through the native supply process and applies its limit", async () => {
     const f = fixture();
     const filed = await fileTerenaBudgetMeasure(

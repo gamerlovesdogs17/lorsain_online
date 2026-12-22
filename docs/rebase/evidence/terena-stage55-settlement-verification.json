@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-22T04:39:20.345Z",
+  "generatedAt": "2026-12-22T05:09:58.796Z",
   "readOnly": true,
   "databases": [
     {
@@ -61,6 +61,11 @@
             "cyclesWithCouponIncome": 68,
             "backgroundBankCouponIncomeLocal": 106458247477.42,
             "priorTurnPoolCreditsLocal": 106458247477.42,
+            "totalPoolCreditAllMovesLocal": 108006120645.76,
+            "unprocessedPayoutTurns": [79],
+            "unprocessedPoolCreditLocal": 1547873168.34,
+            "couponTotalGapLocal": 0,
+            "couponTotalReconOk": true,
             "unexplainedGaps": []
           }
         },
@@ -74,7 +79,18 @@
             "principalPaidAnchor": 22279482000,
             "fundingMoves": 5,
             "fundingTreasuryDebitAnchor": 22279482000,
+            "fundingMatchesPayout": true,
+            "maturityFundingLegsOk": true,
+            "maturityPayoutLegsOk": true,
+            "maturityByTurnOk": true,
+            "fundingByTurnAnchor": {
+              "12": 22279482000
+            },
+            "payoutByTurnAnchor": {
+              "12": 22279482000
+            },
             "payeeCollections": ["centralBanks", "indexFunds"],
+            "principalCyclesOk": true,
             "backgroundPrincipalReceiptCycles": []
           }
         },
@@ -152,6 +168,7 @@
           "detail": {
             "bankIdentityFailures": [],
             "cyclesCheckedForIdentity": 78,
+            "substantialWriteDownOk": true,
             "restructuringCycles": [
               {
                 "turn": 5,
@@ -159,6 +176,9 @@
                 "bankEquityLocal": 293675400261.42,
                 "bankAssetsLocal": 3691804693936.16,
                 "bankLiabilitiesLocal": 3398129293674.74,
+                "priorBankEquityLocal": 293750140633.35,
+                "bankEquityChangeLocal": -74740371.93,
+                "bankAssetsChangeLocal": 13341994051.09,
                 "reserveRatio": 0.054118,
                 "capitalRatio": 0.17864
               },
@@ -168,6 +188,9 @@
                 "bankEquityLocal": 296039359213.61,
                 "bankAssetsLocal": 3735997082768.13,
                 "bankLiabilitiesLocal": 3439957723554.52,
+                "priorBankEquityLocal": 295045445323.89,
+                "bankEquityChangeLocal": 993913889.72,
+                "bankAssetsChangeLocal": 15205737744.09,
                 "reserveRatio": 0.054599,
                 "capitalRatio": 0.175418
               },
@@ -177,6 +200,9 @@
                 "bankEquityLocal": 298828902239.44,
                 "bankAssetsLocal": 3767764749479.97,
                 "bankLiabilitiesLocal": 3468935847240.53,
+                "priorBankEquityLocal": 297408130635.31,
+                "bankEquityChangeLocal": 1420771604.13,
+                "bankAssetsChangeLocal": 15911149173.15,
                 "reserveRatio": 0.054895,
                 "capitalRatio": 0.173951
               },
@@ -186,6 +212,9 @@
                 "bankEquityLocal": -326017637224.26,
                 "bankAssetsLocal": 3166227261364.88,
                 "bankLiabilitiesLocal": 3492244898589.14,
+                "priorBankEquityLocal": 304145524274.42,
+                "bankEquityChangeLocal": -630163161498.68,
+                "bankAssetsChangeLocal": -650219337901.11,
                 "reserveRatio": 0.051735,
                 "capitalRatio": -0.186635
               }
@@ -459,7 +488,12 @@
             ],
             "recoveryTotalFromCyclesLocal": 2180482182.13,
             "recoveryTotalFromSectorBooksLocal": 2180482182.14,
+            "recoveryCumulativeOk": true,
+            "rehabilitationOk": true,
             "sectorsWithRecoveries": 15,
+            "allRecoveredPerforming": true,
+            "performingSectors": 15,
+            "totalSectors": 15,
             "sectorRows": [
               {
                 "sectorType": "agriculture",
@@ -693,7 +727,8 @@
             "latestBankCapitalRatio": 0,
             "latestBankReserveRatio": 0,
             "latestCycleOriginationLocal": 0,
-            "recapitalizationGateEnabledAtHost": false
+            "recapitalizationGateEnabledAtHost": false,
+            "recapitalizationGateKind": "depositor_to_equity"
           }
         },
         {
@@ -974,6 +1009,162 @@
               }
             ]
           }
+        },
+        {
+          "name": "native-npc-corporation-decisions-and-settings",
+          "ok": true,
+          "detail": {
+            "corporationsObserved": 9,
+            "decisionCounts": {
+              "Held capacity: Holding steady on current footprint": 5,
+              "Adjusted wages on 1 site": 4
+            },
+            "latestDecisionTurn": 79,
+            "sectorCount": 10,
+            "sectorSettingsOk": true,
+            "productionPolicyRange": [-4, -4],
+            "wageLevelRange": [1.08, 1.1],
+            "pricingPostureRange": [0.08, 0.1],
+            "diagnostics": {
+              "turn": 79,
+              "corporationsObserved": 9,
+              "budgetBandCounts": {
+                "strong": 9
+              },
+              "bindingGateCounts": {
+                "no_enterable_market": 9
+              }
+            },
+            "nativeNpcDiagnosticsOk": true,
+            "corporations": [
+              {
+                "name": "Southmark Foods",
+                "tickerSymbol": "SFD",
+                "liquidCapitalLocal": 17840864.94,
+                "decision": {
+                  "turn": 79,
+                  "strategy": "expand",
+                  "summary": "Held capacity: Holding steady on current footprint",
+                  "reason": "Holding steady on current footprint",
+                  "constraint": "no_enterable_market"
+                },
+                "sectorWorkoutRecords": 1,
+                "corporateWorkoutStage": null
+              },
+              {
+                "name": "Aurel Engineering",
+                "tickerSymbol": "AEN",
+                "liquidCapitalLocal": 28289469.31,
+                "decision": {
+                  "turn": 79,
+                  "strategy": "expand",
+                  "summary": "Held capacity: Holding steady on current footprint",
+                  "reason": "Holding steady on current footprint",
+                  "constraint": "no_enterable_market"
+                },
+                "sectorWorkoutRecords": 1,
+                "corporateWorkoutStage": null
+              },
+              {
+                "name": "Northmarch Energy",
+                "tickerSymbol": "NME",
+                "liquidCapitalLocal": 33228341.75,
+                "decision": {
+                  "turn": 79,
+                  "strategy": "expand",
+                  "summary": "Adjusted wages on 1 site",
+                  "reason": "Holding steady on current footprint",
+                  "constraint": "no_enterable_market"
+                },
+                "sectorWorkoutRecords": 1,
+                "corporateWorkoutStage": null
+              },
+              {
+                "name": "Solenne Freight",
+                "tickerSymbol": "SFR",
+                "liquidCapitalLocal": 15029443.19,
+                "decision": {
+                  "turn": 79,
+                  "strategy": "expand",
+                  "summary": "Adjusted wages on 1 site",
+                  "reason": "Holding steady on current footprint",
+                  "constraint": "no_enterable_market"
+                },
+                "sectorWorkoutRecords": 1,
+                "corporateWorkoutStage": null
+              },
+              {
+                "name": "Valen Construction",
+                "tickerSymbol": "VCN",
+                "liquidCapitalLocal": 14117318.27,
+                "decision": {
+                  "turn": 78,
+                  "strategy": "expand",
+                  "summary": "Adjusted wages on 1 site",
+                  "reason": "Holding steady on current footprint",
+                  "constraint": "no_enterable_market"
+                },
+                "sectorWorkoutRecords": 1,
+                "corporateWorkoutStage": null
+              },
+              {
+                "name": "Varelia Stores",
+                "tickerSymbol": "VST",
+                "liquidCapitalLocal": 11284465.2,
+                "decision": {
+                  "turn": 75,
+                  "strategy": "expand",
+                  "summary": "Held capacity: Holding steady on current footprint",
+                  "reason": "Holding steady on current footprint",
+                  "constraint": "no_enterable_market"
+                },
+                "sectorWorkoutRecords": 2,
+                "corporateWorkoutStage": null
+              },
+              {
+                "name": "Norval Networks",
+                "tickerSymbol": "NNW",
+                "liquidCapitalLocal": 25315686.25,
+                "decision": {
+                  "turn": 73,
+                  "strategy": "expand",
+                  "summary": "Held capacity: Holding steady on current footprint",
+                  "reason": "Holding steady on current footprint",
+                  "constraint": "no_enterable_market"
+                },
+                "sectorWorkoutRecords": 1,
+                "corporateWorkoutStage": null
+              },
+              {
+                "name": "Shorren Finance",
+                "tickerSymbol": "SHF",
+                "liquidCapitalLocal": 53760847.4,
+                "decision": {
+                  "turn": 79,
+                  "strategy": "expand",
+                  "summary": "Adjusted wages on 1 site",
+                  "reason": "Holding steady on current footprint",
+                  "constraint": "no_enterable_market"
+                },
+                "sectorWorkoutRecords": 1,
+                "corporateWorkoutStage": null
+              },
+              {
+                "name": "Arven Software",
+                "tickerSymbol": "ASW",
+                "liquidCapitalLocal": 11542431.9,
+                "decision": {
+                  "turn": 75,
+                  "strategy": "expand",
+                  "summary": "Held capacity: Holding steady on current footprint",
+                  "reason": "Holding steady on current footprint",
+                  "constraint": "no_enterable_market"
+                },
+                "sectorWorkoutRecords": 1,
+                "corporateWorkoutStage": null
+              }
+            ]
+          }
         }
       ],
       "ok": true
@@ -1037,6 +1228,11 @@
             "cyclesWithCouponIncome": 19,
             "backgroundBankCouponIncomeLocal": 37137678419.19,
             "priorTurnPoolCreditsLocal": 37137678419.19,
+            "totalPoolCreditAllMovesLocal": 38477671010.13,
+            "unprocessedPayoutTurns": [30],
+            "unprocessedPoolCreditLocal": 1339992590.94,
+            "couponTotalGapLocal": 0,
+            "couponTotalReconOk": true,
             "unexplainedGaps": []
           }
         },
@@ -1050,7 +1246,18 @@
             "principalPaidAnchor": 22279482000,
             "fundingMoves": 5,
             "fundingTreasuryDebitAnchor": 22279482000,
+            "fundingMatchesPayout": true,
+            "maturityFundingLegsOk": true,
+            "maturityPayoutLegsOk": true,
+            "maturityByTurnOk": true,
+            "fundingByTurnAnchor": {
+              "12": 22279482000
+            },
+            "payoutByTurnAnchor": {
+              "12": 22279482000
+            },
             "payeeCollections": ["centralBanks", "indexFunds"],
+            "principalCyclesOk": true,
             "backgroundPrincipalReceiptCycles": []
           }
         },
@@ -1092,6 +1299,7 @@
           "detail": {
             "bankIdentityFailures": [],
             "cyclesCheckedForIdentity": 29,
+            "substantialWriteDownOk": true,
             "restructuringCycles": [
               {
                 "turn": 5,
@@ -1099,6 +1307,9 @@
                 "bankEquityLocal": 293675400261.42,
                 "bankAssetsLocal": 3691804693936.16,
                 "bankLiabilitiesLocal": 3398129293674.74,
+                "priorBankEquityLocal": 293750140633.35,
+                "bankEquityChangeLocal": -74740371.93,
+                "bankAssetsChangeLocal": 13341994051.09,
                 "reserveRatio": 0.054118,
                 "capitalRatio": 0.17864
               },
@@ -1108,6 +1319,9 @@
                 "bankEquityLocal": 296039359213.61,
                 "bankAssetsLocal": 3735997082768.13,
                 "bankLiabilitiesLocal": 3439957723554.52,
+                "priorBankEquityLocal": 295045445323.89,
+                "bankEquityChangeLocal": 993913889.72,
+                "bankAssetsChangeLocal": 15205737744.09,
                 "reserveRatio": 0.054599,
                 "capitalRatio": 0.175418
               },
@@ -1117,6 +1331,9 @@
                 "bankEquityLocal": 298828902239.44,
                 "bankAssetsLocal": 3767764749479.97,
                 "bankLiabilitiesLocal": 3468935847240.53,
+                "priorBankEquityLocal": 297408130635.31,
+                "bankEquityChangeLocal": 1420771604.13,
+                "bankAssetsChangeLocal": 15911149173.15,
                 "reserveRatio": 0.054895,
                 "capitalRatio": 0.173951
               },
@@ -1126,6 +1343,9 @@
                 "bankEquityLocal": -326017637224.26,
                 "bankAssetsLocal": 3166227261364.88,
                 "bankLiabilitiesLocal": 3492244898589.14,
+                "priorBankEquityLocal": 304145524274.42,
+                "bankEquityChangeLocal": -630163161498.68,
+                "bankAssetsChangeLocal": -650219337901.11,
                 "reserveRatio": 0.051735,
                 "capitalRatio": -0.186635
               }
@@ -1145,7 +1365,12 @@
             "recoveryCycles": [],
             "recoveryTotalFromCyclesLocal": 0,
             "recoveryTotalFromSectorBooksLocal": 0,
+            "recoveryCumulativeOk": true,
+            "rehabilitationOk": true,
             "sectorsWithRecoveries": 0,
+            "allRecoveredPerforming": false,
+            "performingSectors": 15,
+            "totalSectors": 15,
             "sectorRows": [],
             "restructuringEvents": [],
             "legalForgivenessFromSectorBooksLocal": 0,
@@ -1156,7 +1381,8 @@
             "latestBankCapitalRatio": 0,
             "latestBankReserveRatio": 0,
             "latestCycleOriginationLocal": 0,
-            "recapitalizationGateEnabledAtHost": false
+            "recapitalizationGateEnabledAtHost": false,
+            "recapitalizationGateKind": "depositor_to_equity"
           }
         },
         {
@@ -1438,6 +1664,162 @@
               }
             ]
           }
+        },
+        {
+          "name": "native-npc-corporation-decisions-and-settings",
+          "ok": true,
+          "detail": {
+            "corporationsObserved": 9,
+            "decisionCounts": {
+              "Held capacity: Holding steady on current footprint": 8,
+              "Adjusted pricing on 1 site": 1
+            },
+            "latestDecisionTurn": 30,
+            "sectorCount": 10,
+            "sectorSettingsOk": true,
+            "productionPolicyRange": [-4, 0],
+            "wageLevelRange": [1, 1.08],
+            "pricingPostureRange": [0.03, 0.04],
+            "diagnostics": {
+              "turn": 30,
+              "corporationsObserved": 9,
+              "budgetBandCounts": {
+                "strong": 9
+              },
+              "bindingGateCounts": {
+                "no_enterable_market": 9
+              }
+            },
+            "nativeNpcDiagnosticsOk": true,
+            "corporations": [
+              {
+                "name": "Southmark Foods",
+                "tickerSymbol": "SFD",
+                "liquidCapitalLocal": 77277122.54,
+                "decision": {
+                  "turn": 29,
+                  "strategy": "expand",
+                  "summary": "Held capacity: Holding steady on current footprint",
+                  "reason": "Holding steady on current footprint",
+                  "constraint": "no_enterable_market"
+                },
+                "sectorWorkoutRecords": 1,
+                "corporateWorkoutStage": null
+              },
+              {
+                "name": "Aurel Engineering",
+                "tickerSymbol": "AEN",
+                "liquidCapitalLocal": 127888774.51,
+                "decision": {
+                  "turn": 27,
+                  "strategy": "expand",
+                  "summary": "Held capacity: Holding steady on current footprint",
+                  "reason": "Holding steady on current footprint",
+                  "constraint": "no_enterable_market"
+                },
+                "sectorWorkoutRecords": 1,
+                "corporateWorkoutStage": null
+              },
+              {
+                "name": "Northmarch Energy",
+                "tickerSymbol": "NME",
+                "liquidCapitalLocal": 150576270.36,
+                "decision": {
+                  "turn": 30,
+                  "strategy": "expand",
+                  "summary": "Held capacity: Holding steady on current footprint",
+                  "reason": "Holding steady on current footprint",
+                  "constraint": "no_enterable_market"
+                },
+                "sectorWorkoutRecords": 1,
+                "corporateWorkoutStage": null
+              },
+              {
+                "name": "Solenne Freight",
+                "tickerSymbol": "SFR",
+                "liquidCapitalLocal": 65138953.92,
+                "decision": {
+                  "turn": 30,
+                  "strategy": "expand",
+                  "summary": "Adjusted pricing on 1 site",
+                  "reason": "Holding steady on current footprint",
+                  "constraint": "no_enterable_market"
+                },
+                "sectorWorkoutRecords": 1,
+                "corporateWorkoutStage": null
+              },
+              {
+                "name": "Valen Construction",
+                "tickerSymbol": "VCN",
+                "liquidCapitalLocal": 63976226.77,
+                "decision": {
+                  "turn": 30,
+                  "strategy": "expand",
+                  "summary": "Held capacity: Holding steady on current footprint",
+                  "reason": "Holding steady on current footprint",
+                  "constraint": "no_enterable_market"
+                },
+                "sectorWorkoutRecords": 1,
+                "corporateWorkoutStage": null
+              },
+              {
+                "name": "Varelia Stores",
+                "tickerSymbol": "VST",
+                "liquidCapitalLocal": 50389033.76,
+                "decision": {
+                  "turn": 27,
+                  "strategy": "expand",
+                  "summary": "Held capacity: Holding steady on current footprint",
+                  "reason": "Holding steady on current footprint",
+                  "constraint": "no_enterable_market"
+                },
+                "sectorWorkoutRecords": 2,
+                "corporateWorkoutStage": null
+              },
+              {
+                "name": "Norval Networks",
+                "tickerSymbol": "NNW",
+                "liquidCapitalLocal": 114818749.73,
+                "decision": {
+                  "turn": 25,
+                  "strategy": "expand",
+                  "summary": "Held capacity: Holding steady on current footprint",
+                  "reason": "Holding steady on current footprint",
+                  "constraint": "no_enterable_market"
+                },
+                "sectorWorkoutRecords": 1,
+                "corporateWorkoutStage": null
+              },
+              {
+                "name": "Shorren Finance",
+                "tickerSymbol": "SHF",
+                "liquidCapitalLocal": 250914396.03,
+                "decision": {
+                  "turn": 25,
+                  "strategy": "expand",
+                  "summary": "Held capacity: Holding steady on current footprint",
+                  "reason": "Holding steady on current footprint",
+                  "constraint": "no_enterable_market"
+                },
+                "sectorWorkoutRecords": 1,
+                "corporateWorkoutStage": null
+              },
+              {
+                "name": "Arven Software",
+                "tickerSymbol": "ASW",
+                "liquidCapitalLocal": 51257667.54,
+                "decision": {
+                  "turn": 26,
+                  "strategy": "expand",
+                  "summary": "Held capacity: Holding steady on current footprint",
+                  "reason": "Holding steady on current footprint",
+                  "constraint": "no_enterable_market"
+                },
+                "sectorWorkoutRecords": 1,
+                "corporateWorkoutStage": null
+              }
+            ]
+          }
         }
       ],
       "ok": true
@@ -1501,6 +1883,11 @@
             "cyclesWithCouponIncome": 62,
             "backgroundBankCouponIncomeLocal": 103269836435.22,
             "priorTurnPoolCreditsLocal": 103269836435.22,
+            "totalPoolCreditAllMovesLocal": 104755084880.5,
+            "unprocessedPayoutTurns": [77],
+            "unprocessedPoolCreditLocal": 1485248445.29,
+            "couponTotalGapLocal": 0,
+            "couponTotalReconOk": true,
             "unexplainedGaps": []
           }
         },
@@ -1514,7 +1901,18 @@
             "principalPaidAnchor": 22279482000,
             "fundingMoves": 5,
             "fundingTreasuryDebitAnchor": 22279482000,
+            "fundingMatchesPayout": true,
+            "maturityFundingLegsOk": true,
+            "maturityPayoutLegsOk": true,
+            "maturityByTurnOk": true,
+            "fundingByTurnAnchor": {
+              "12": 22279482000
+            },
+            "payoutByTurnAnchor": {
+              "12": 22279482000
+            },
             "payeeCollections": ["centralBanks", "indexFunds"],
+            "principalCyclesOk": true,
             "backgroundPrincipalReceiptCycles": []
           }
         },
@@ -1580,6 +1978,7 @@
           "detail": {
             "bankIdentityFailures": [],
             "cyclesCheckedForIdentity": 76,
+            "substantialWriteDownOk": true,
             "restructuringCycles": [
               {
                 "turn": 5,
@@ -1587,6 +1986,9 @@
                 "bankEquityLocal": 293675400260.79,
                 "bankAssetsLocal": 3691804694529.33,
                 "bankLiabilitiesLocal": 3398129294268.54,
+                "priorBankEquityLocal": 293750140633.09,
+                "bankEquityChangeLocal": -74740372.3,
+                "bankAssetsChangeLocal": 13341994379.44,
                 "reserveRatio": 0.054118,
                 "capitalRatio": 0.17864
               },
@@ -1596,6 +1998,9 @@
                 "bankEquityLocal": 296039359208.82,
                 "bankAssetsLocal": 3735997085817.43,
                 "bankLiabilitiesLocal": 3439957726608.61,
+                "priorBankEquityLocal": 295045445321,
+                "bankEquityChangeLocal": 993913887.81,
+                "bankAssetsChangeLocal": 15205738823.3,
                 "reserveRatio": 0.054599,
                 "capitalRatio": 0.175418
               },
@@ -1605,6 +2010,9 @@
                 "bankEquityLocal": 298828906229.81,
                 "bankAssetsLocal": 3767764758573.23,
                 "bankLiabilitiesLocal": 3468935852343.42,
+                "priorBankEquityLocal": 297408131628.04,
+                "bankEquityChangeLocal": 1420774601.77,
+                "bankAssetsChangeLocal": 15911153301.94,
                 "reserveRatio": 0.054895,
                 "capitalRatio": 0.173951
               },
@@ -1614,6 +2022,9 @@
                 "bankEquityLocal": -326017632215.56,
                 "bankAssetsLocal": 3166227275837.17,
                 "bankLiabilitiesLocal": 3492244908052.74,
+                "priorBankEquityLocal": 304145529262.39,
+                "bankEquityChangeLocal": -630163161477.96,
+                "bankAssetsChangeLocal": -650219336443.52,
                 "reserveRatio": 0.051735,
                 "capitalRatio": -0.186635
               },
@@ -1623,6 +2034,9 @@
                 "bankEquityLocal": -944783744330.41,
                 "bankAssetsLocal": 1975839931535.64,
                 "bankLiabilitiesLocal": 2920623675866.04,
+                "priorBankEquityLocal": -925288842231.06,
+                "bankEquityChangeLocal": -19494902099.35,
+                "bankAssetsChangeLocal": -24663314539.58,
                 "reserveRatio": 0.058889,
                 "capitalRatio": -1.469998
               }
@@ -1642,7 +2056,12 @@
             "recoveryCycles": [],
             "recoveryTotalFromCyclesLocal": 0,
             "recoveryTotalFromSectorBooksLocal": 0,
+            "recoveryCumulativeOk": true,
+            "rehabilitationOk": true,
             "sectorsWithRecoveries": 0,
+            "allRecoveredPerforming": false,
+            "performingSectors": 14,
+            "totalSectors": 15,
             "sectorRows": [],
             "restructuringEvents": [],
             "legalForgivenessFromSectorBooksLocal": 0,
@@ -1653,7 +2072,8 @@
             "latestBankCapitalRatio": 0,
             "latestBankReserveRatio": 0,
             "latestCycleOriginationLocal": 0,
-            "recapitalizationGateEnabledAtHost": false
+            "recapitalizationGateEnabledAtHost": false,
+            "recapitalizationGateKind": "depositor_to_equity"
           }
         },
         {
@@ -1931,6 +2351,162 @@
                 "wageArrearsLocal": 41938667738.12,
                 "loanStatus": "performing",
                 "realCapacityAdditions": 0
+              }
+            ]
+          }
+        },
+        {
+          "name": "native-npc-corporation-decisions-and-settings",
+          "ok": true,
+          "detail": {
+            "corporationsObserved": 9,
+            "decisionCounts": {
+              "Held capacity: Holding steady on current footprint": 8,
+              "Adjusted pricing on 1 site": 1
+            },
+            "latestDecisionTurn": 77,
+            "sectorCount": 10,
+            "sectorSettingsOk": true,
+            "productionPolicyRange": [-4, -4],
+            "wageLevelRange": [1.08, 1.08],
+            "pricingPostureRange": [0.08, 0.1],
+            "diagnostics": {
+              "turn": 77,
+              "corporationsObserved": 9,
+              "budgetBandCounts": {
+                "strong": 9
+              },
+              "bindingGateCounts": {
+                "no_enterable_market": 9
+              }
+            },
+            "nativeNpcDiagnosticsOk": true,
+            "corporations": [
+              {
+                "name": "Southmark Foods",
+                "tickerSymbol": "SFD",
+                "liquidCapitalLocal": 17609416.29,
+                "decision": {
+                  "turn": 77,
+                  "strategy": "expand",
+                  "summary": "Held capacity: Holding steady on current footprint",
+                  "reason": "Holding steady on current footprint",
+                  "constraint": "no_enterable_market"
+                },
+                "sectorWorkoutRecords": 1,
+                "corporateWorkoutStage": null
+              },
+              {
+                "name": "Aurel Engineering",
+                "tickerSymbol": "AEN",
+                "liquidCapitalLocal": 29027150.96,
+                "decision": {
+                  "turn": 75,
+                  "strategy": "expand",
+                  "summary": "Held capacity: Holding steady on current footprint",
+                  "reason": "Holding steady on current footprint",
+                  "constraint": "no_enterable_market"
+                },
+                "sectorWorkoutRecords": 1,
+                "corporateWorkoutStage": null
+              },
+              {
+                "name": "Northmarch Energy",
+                "tickerSymbol": "NME",
+                "liquidCapitalLocal": 32664594.3,
+                "decision": {
+                  "turn": 77,
+                  "strategy": "expand",
+                  "summary": "Adjusted pricing on 1 site",
+                  "reason": "Holding steady on current footprint",
+                  "constraint": "no_enterable_market"
+                },
+                "sectorWorkoutRecords": 1,
+                "corporateWorkoutStage": null
+              },
+              {
+                "name": "Solenne Freight",
+                "tickerSymbol": "SFR",
+                "liquidCapitalLocal": 19942562.57,
+                "decision": {
+                  "turn": 71,
+                  "strategy": "expand",
+                  "summary": "Held capacity: Holding steady on current footprint",
+                  "reason": "Holding steady on current footprint",
+                  "constraint": "no_enterable_market"
+                },
+                "sectorWorkoutRecords": 1,
+                "corporateWorkoutStage": null
+              },
+              {
+                "name": "Valen Construction",
+                "tickerSymbol": "VCN",
+                "liquidCapitalLocal": 14009119.14,
+                "decision": {
+                  "turn": 75,
+                  "strategy": "expand",
+                  "summary": "Held capacity: Holding steady on current footprint",
+                  "reason": "Holding steady on current footprint",
+                  "constraint": "no_enterable_market"
+                },
+                "sectorWorkoutRecords": 1,
+                "corporateWorkoutStage": null
+              },
+              {
+                "name": "Varelia Stores",
+                "tickerSymbol": "VST",
+                "liquidCapitalLocal": 11764677.4,
+                "decision": {
+                  "turn": 75,
+                  "strategy": "expand",
+                  "summary": "Held capacity: Holding steady on current footprint",
+                  "reason": "Holding steady on current footprint",
+                  "constraint": "no_enterable_market"
+                },
+                "sectorWorkoutRecords": 2,
+                "corporateWorkoutStage": null
+              },
+              {
+                "name": "Norval Networks",
+                "tickerSymbol": "NNW",
+                "liquidCapitalLocal": 25277703.08,
+                "decision": {
+                  "turn": 73,
+                  "strategy": "expand",
+                  "summary": "Held capacity: Holding steady on current footprint",
+                  "reason": "Holding steady on current footprint",
+                  "constraint": "no_enterable_market"
+                },
+                "sectorWorkoutRecords": 1,
+                "corporateWorkoutStage": null
+              },
+              {
+                "name": "Shorren Finance",
+                "tickerSymbol": "SHF",
+                "liquidCapitalLocal": 53222031.91,
+                "decision": {
+                  "turn": 73,
+                  "strategy": "expand",
+                  "summary": "Held capacity: Holding steady on current footprint",
+                  "reason": "Holding steady on current footprint",
+                  "constraint": "no_enterable_market"
+                },
+                "sectorWorkoutRecords": 1,
+                "corporateWorkoutStage": null
+              },
+              {
+                "name": "Arven Software",
+                "tickerSymbol": "ASW",
+                "liquidCapitalLocal": 12107964.41,
+                "decision": {
+                  "turn": 74,
+                  "strategy": "expand",
+                  "summary": "Held capacity: Holding steady on current footprint",
+                  "reason": "Holding steady on current footprint",
+                  "constraint": "no_enterable_market"
+                },
+                "sectorWorkoutRecords": 1,
+                "corporateWorkoutStage": null
               }
             ]
           }

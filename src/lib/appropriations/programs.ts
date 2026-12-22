@@ -45,6 +45,12 @@ import {
 } from "./rules/programFunding";
 import type { SupplyProgram } from "./rules";
 import { nationalAnnualSecurityProgram } from "@/lib/countries/us/appropriations";
+import { isTerenaCountry } from "@/lib/countries/ter/countryId";
+import {
+  TERENA_PRIMARY_APPROPRIATIONS,
+  type TerenaSpendingPurpose,
+} from "@/lib/countries/ter/rules/fiscalAuthority";
+import { TERENA_PURPOSE_LABELS } from "@/lib/countries/ter/rules/budgetGovernance";
 import { usesNationalOmnibus } from "./rules/countryBudgetProfile";
 
 export interface SupplyScope {
@@ -412,6 +418,18 @@ async function addBudgetPrograms(
       title: servicesTitle(category),
       protected: standingSupplyCategory(category),
     });
+  }
+  // Terena cash law uses one shared purpose ceiling per primary portfolio, including defense.
+  // The generic external-supply filter would otherwise omit defense from the filing docket.
+  if (!scope.stateId && isTerenaCountry(scope.countryId)) {
+    for (const purpose of Object.keys(TERENA_PRIMARY_APPROPRIATIONS) as TerenaSpendingPurpose[]) {
+      if (byId.has(purpose)) continue;
+      byId.set(purpose, {
+        programId: purpose,
+        title: TERENA_PURPOSE_LABELS[purpose],
+        protected: standingSupplyCategory(purpose),
+      });
+    }
   }
   return [...byId.values()];
 }

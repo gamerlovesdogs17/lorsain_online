@@ -38,12 +38,13 @@ export interface TerenaBackgroundCycleInput {
   nativeSovereignCouponReceiptsLocal?: number;
   nativeSovereignPrincipalReceiptsLocal?: number;
   /**
-   * Legal gate for private depositor-to-equity recapitalization of an
-   * insolvent bank. Hosts supply true only when an enacted bank-resolution law
-   * authorizes the conversion of existing deposits into paid-in equity. No
-   * public funds, new money or new lending authority are created.
+   * Legal gate for depositor-to-equity recapitalization of an insolvent bank.
+   * Hosts supply true only when an enacted bank-resolution law authorizes the
+   * conversion of existing household deposits into paid-in equity. This is a
+   * depositor bail-in, not an outside-investor cash injection. No public funds,
+   * new money or new lending authority are created.
    */
-  insolventPrivateRecapitalizationAuthorized?: boolean;
+  insolventDepositorRecapitalizationAuthorized?: boolean;
 }
 
 export interface TerenaBackgroundCycleResult {
@@ -1084,7 +1085,7 @@ export function applyTerenaBackgroundCycle(
     const recapBasis =
       equity > 0
         ? rules.privateRecapitalizationSharePerTurn
-        : input.insolventPrivateRecapitalizationAuthorized === true
+        : input.insolventDepositorRecapitalizationAuthorized === true
           ? rules.insolventRecapitalizationSharePerTurn
           : 0;
     if (recapBasis > 0 && rwaNow > 0 && equity / rwaNow < rules.minimumCapitalRatio) {

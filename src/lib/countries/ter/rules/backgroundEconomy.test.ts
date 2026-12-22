@@ -62,7 +62,7 @@ function runCycle(
     nativeSovereignCouponReceiptsLocal?: number;
     nativeSovereignPrincipalReceiptsLocal?: number;
     observedDeltaLocal?: number;
-    insolventPrivateRecapitalizationAuthorized?: boolean;
+    insolventDepositorRecapitalizationAuthorized?: boolean;
   } = {}
 ) {
   const tax = options.nativeTaxLocal ?? 0;
@@ -84,7 +84,8 @@ function runCycle(
       options.nativeInstitutionalCustodyLocal ?? state.book.bank.sovereignHoldingsLocal,
     nativeSovereignCouponReceiptsLocal: options.nativeSovereignCouponReceiptsLocal ?? 0,
     nativeSovereignPrincipalReceiptsLocal: options.nativeSovereignPrincipalReceiptsLocal ?? 0,
-    insolventPrivateRecapitalizationAuthorized: options.insolventPrivateRecapitalizationAuthorized,
+    insolventDepositorRecapitalizationAuthorized:
+      options.insolventDepositorRecapitalizationAuthorized,
   });
 }
 
@@ -782,7 +783,7 @@ describe("Terena background recurring cycle", () => {
     balanceCheck(result.book);
   });
 
-  it("recapitalizes restricted banks from depositor equity and never when equity is not positive", () => {
+  it("converts depositor equity for restricted banks and gates insolvent depositor recapitalization", () => {
     const opening = openingBook();
     const restrictedBook = structuredClone(opening.book);
     const restrictedSectors = structuredClone(opening.sectors);
@@ -823,7 +824,7 @@ describe("Terena background recurring cycle", () => {
     const unauthorized = runCycle(
       { book: structuredClone(insolventBook), sectors: structuredClone(insolventSectors) },
       1,
-      { insolventPrivateRecapitalizationAuthorized: false }
+      { insolventDepositorRecapitalizationAuthorized: false }
     );
     expect(unauthorized.summary.privateRecapitalizationLocal ?? 0).toBe(0);
     expect(unauthorized.book.bank.capitalStanding).toBe("insolvent");
@@ -832,7 +833,7 @@ describe("Terena background recurring cycle", () => {
     const authorized = runCycle(
       { book: structuredClone(insolventBook), sectors: structuredClone(insolventSectors) },
       1,
-      { insolventPrivateRecapitalizationAuthorized: true }
+      { insolventDepositorRecapitalizationAuthorized: true }
     );
     const authorizedRecap = authorized.summary.privateRecapitalizationLocal ?? 0;
     expect(authorizedRecap).toBeGreaterThan(0);
@@ -868,7 +869,7 @@ describe("Terena background recurring cycle", () => {
     let recoveredOrigininated = 0;
     for (let turn = 2; turn <= 16; turn += 1) {
       const step = runCycle(recoveredState, turn, {
-        insolventPrivateRecapitalizationAuthorized: true,
+        insolventDepositorRecapitalizationAuthorized: true,
       });
       recoveredState = { book: step.book, sectors: step.sectors };
       balanceCheck(step.book);
