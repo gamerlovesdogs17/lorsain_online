@@ -1,4 +1,4 @@
-import { MongoClient, type Document } from "mongodb";
+import { MongoClient, type CreateCollectionOptions, type Document } from "mongodb";
 import { localMongoTarget, assertLocalReplicaPrimary } from "./check-local-runtime.mjs";
 
 /**
@@ -48,14 +48,29 @@ async function main() {
     let documents = 0;
     for (const info of existingSource) {
       const name = info.name;
-      const options = info.options ?? {};
-      await targetDb.createCollection(name, {
-        ...(options.capped ? { capped: true, size: options.size } : {}),
-        ...(options.validator ? { validator: options.validator } : {}),
-        ...(options.validationLevel ? { validationLevel: options.validationLevel } : {}),
-        ...(options.validationAction ? { validationAction: options.validationAction } : {}),
-        ...(options.collation ? { collation: options.collation } : {}),
-      });
+      const options =
+        (
+          info as {
+            options?: {
+              capped?: boolean;
+              size?: number;
+              validator?: Document;
+              validationLevel?: "off" | "strict" | "moderate";
+              validationAction?: "error" | "warn";
+              collation?: CreateCollectionOptions["collation"];
+            };
+          }
+        ).options ?? {};
+      const createOptions: CreateCollectionOptions = {};
+      if (options.capped) {
+        createOptions.capped = true;
+        if (typeof options.size === "number") createOptions.size = options.size;
+      }
+      if (options.validator) createOptions.validator = options.validator;
+      if (options.validationLevel) createOptions.validationLevel = options.validationLevel;
+      if (options.validationAction) createOptions.validationAction = options.validationAction;
+      if (options.collation) createOptions.collation = options.collation;
+      await targetDb.createCollection(name, createOptions);
       const indexes = await sourceDb
         .collection(name)
         .listIndexes()
