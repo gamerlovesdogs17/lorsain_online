@@ -50,6 +50,7 @@ export const TERENA_BACKGROUND_RULES = {
   provisionRecoveringRate: 0.05,
   provisionImpairedRate: 0.5,
   privateRecapitalizationSharePerTurn: 0.03,
+  insolventRecapitalizationSharePerTurn: 0.01,
   businessExitCapacityShare: 0.1,
   businessEntryCapacitySharePerTurn: 0.1,
   newEntrantOriginationShare: 0.02,

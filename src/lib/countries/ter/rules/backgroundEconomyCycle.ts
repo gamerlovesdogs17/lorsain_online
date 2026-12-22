@@ -37,6 +37,13 @@ export interface TerenaBackgroundCycleInput {
   nativeInstitutionalCustodyLocal: number;
   nativeSovereignCouponReceiptsLocal?: number;
   nativeSovereignPrincipalReceiptsLocal?: number;
+  /**
+   * Legal gate for private depositor-to-equity recapitalization of an
+   * insolvent bank. Hosts supply true only when an enacted bank-resolution law
+   * authorizes the conversion of existing deposits into paid-in equity. No
+   * public funds, new money or new lending authority are created.
+   */
+  insolventPrivateRecapitalizationAuthorized?: boolean;
 }
 
 export interface TerenaBackgroundCycleResult {
@@ -1074,9 +1081,15 @@ export function applyTerenaBackgroundCycle(
     const rwaNow =
       bank.householdLoansLocal * rules.householdRiskWeight +
       nextSectors.reduce((sum, row) => sum + row.loansLocal * row.riskWeight, 0);
-    if (equity > 0 && rwaNow > 0 && equity / rwaNow < rules.minimumCapitalRatio) {
+    const recapBasis =
+      equity > 0
+        ? rules.privateRecapitalizationSharePerTurn
+        : input.insolventPrivateRecapitalizationAuthorized === true
+          ? rules.insolventRecapitalizationSharePerTurn
+          : 0;
+    if (recapBasis > 0 && rwaNow > 0 && equity / rwaNow < rules.minimumCapitalRatio) {
       const needed = rules.minimumCapitalRatio * rwaNow - equity;
-      const cap = households.depositsLocal * rules.privateRecapitalizationSharePerTurn;
+      const cap = households.depositsLocal * recapBasis;
       let plannedRecap = Math.min(needed, Math.max(0, cap));
       if (plannedRecap > 0.001) {
         const weights = normalizedWeights(

@@ -62,6 +62,7 @@ function runCycle(
     nativeSovereignCouponReceiptsLocal?: number;
     nativeSovereignPrincipalReceiptsLocal?: number;
     observedDeltaLocal?: number;
+    insolventPrivateRecapitalizationAuthorized?: boolean;
   } = {}
 ) {
   const tax = options.nativeTaxLocal ?? 0;
@@ -83,6 +84,7 @@ function runCycle(
       options.nativeInstitutionalCustodyLocal ?? state.book.bank.sovereignHoldingsLocal,
     nativeSovereignCouponReceiptsLocal: options.nativeSovereignCouponReceiptsLocal ?? 0,
     nativeSovereignPrincipalReceiptsLocal: options.nativeSovereignPrincipalReceiptsLocal ?? 0,
+    insolventPrivateRecapitalizationAuthorized: options.insolventPrivateRecapitalizationAuthorized,
   });
 }
 
@@ -817,6 +819,98 @@ describe("Terena background recurring cycle", () => {
       householdLocal: 0,
     });
     balanceCheck(noRecap.book);
+
+    const unauthorized = runCycle(
+      { book: structuredClone(insolventBook), sectors: structuredClone(insolventSectors) },
+      1,
+      { insolventPrivateRecapitalizationAuthorized: false }
+    );
+    expect(unauthorized.summary.privateRecapitalizationLocal ?? 0).toBe(0);
+    expect(unauthorized.book.bank.capitalStanding).toBe("insolvent");
+    balanceCheck(unauthorized.book);
+
+    const authorized = runCycle(
+      { book: structuredClone(insolventBook), sectors: structuredClone(insolventSectors) },
+      1,
+      { insolventPrivateRecapitalizationAuthorized: true }
+    );
+    const authorizedRecap = authorized.summary.privateRecapitalizationLocal ?? 0;
+    expect(authorizedRecap).toBeGreaterThan(0);
+    expect(authorizedRecap).toBeLessThanOrEqual(
+      (authorized.book.households.depositsLocal + authorizedRecap) *
+        TERENA_BACKGROUND_RULES.insolventRecapitalizationSharePerTurn +
+        1
+    );
+    expect(authorized.book.bank.equityLocal).toBeCloseTo(
+      unauthorized.book.bank.equityLocal + authorizedRecap,
+      3
+    );
+    expect(
+      authorized.book.bank.paidInEquityLocal - unauthorized.book.bank.paidInEquityLocal
+    ).toBeCloseTo(authorizedRecap, 3);
+    expect(
+      (authorized.book.bank.householdBankEquityLocal ?? 0) -
+        (unauthorized.book.bank.householdBankEquityLocal ?? 0)
+    ).toBeCloseTo(authorizedRecap, 3);
+    expect(
+      unauthorized.book.households.depositsLocal - authorized.book.households.depositsLocal
+    ).toBeCloseTo(authorizedRecap, 1);
+    expect(authorized.book.bank.businessLoansLocal).toBeCloseTo(
+      unauthorized.book.bank.businessLoansLocal,
+      3
+    );
+    expect(
+      unauthorized.nextExternalBroadMoneyLocal - authorized.nextExternalBroadMoneyLocal
+    ).toBeCloseTo(authorizedRecap, 1);
+    balanceCheck(authorized.book);
+
+    let recoveredState = { book: authorized.book, sectors: authorized.sectors };
+    let recoveredOrigininated = 0;
+    for (let turn = 2; turn <= 16; turn += 1) {
+      const step = runCycle(recoveredState, turn, {
+        insolventPrivateRecapitalizationAuthorized: true,
+      });
+      recoveredState = { book: step.book, sectors: step.sectors };
+      balanceCheck(step.book);
+      recoveredOrigininated += step.book.bank.originationsLastTurnLocal.businessLocal;
+      if (
+        step.book.bank.capitalStanding === "adequate" &&
+        step.book.bank.originationsLastTurnLocal.businessLocal > 0
+      )
+        break;
+    }
+    expect(recoveredState.book.bank.equityLocal).toBeGreaterThan(0);
+    expect(recoveredState.book.bank.capitalStanding).not.toBe("insolvent");
+    expect(recoveredOrigininated).toBeGreaterThan(0);
+  });
+
+  it("aligns stale legacy regional cells to sector totals before processing", () => {
+    const opening = openingBook();
+    const book = structuredClone(opening.book);
+    const sectors = structuredClone(opening.sectors);
+    const target = sectors.find((row) => row.sectorType === "agriculture")!;
+    const removedLoans = target.loansLocal;
+    target.loansLocal = 0;
+    target.performingLoansLocal = 0;
+    target.delinquentLoansLocal = 0;
+    target.impairedLoansLocal = 0;
+    target.recoveringLoansLocal = 0;
+    target.loanStatus = "defaulted";
+    target.regions = target.regions.map((row) => ({
+      ...row,
+      depositsLocal: row.depositsLocal * 0.5,
+    }));
+    book.bank.businessLoansLocal -= removedLoans;
+    book.bank.equityLocal -= removedLoans;
+    balanceCheck(book);
+    const result = runCycle({ book, sectors }, 1);
+    const after = result.sectors.find((row) => row.sectorType === "agriculture")!;
+    const regionLoans = after.regions.reduce((sum, row) => sum + row.loansLocal, 0);
+    const regionDeposits = after.regions.reduce((sum, row) => sum + row.depositsLocal, 0);
+    expect(regionLoans).toBeCloseTo(after.loansLocal, 4);
+    expect(regionDeposits).toBeCloseTo(after.depositsLocal, 4);
+    expect(after.loansLocal).toBeLessThan(1_000_000_000);
+    balanceCheck(result.book);
   });
 
   it("reconciles regional flows and conditions with every national total", () => {

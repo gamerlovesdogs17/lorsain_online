@@ -109,6 +109,49 @@ export function ensureSectorCreditFields(sector: TerenaBackgroundSectorDoc): voi
   sector.staffingBoomStreak ??= 0;
   sector.lastStaffingAction ??= null;
   sector.exitedCapacityLocal ??= 0;
+  reconcileLegacyRegionBalances(sector);
+}
+
+/**
+ * Earlier development worlds could zero or clamp a sector total without
+ * updating its regional cells. Align cells to the authoritative sector total
+ * without changing any national total or the bank book.
+ */
+function reconcileLegacyRegionBalances(sector: TerenaBackgroundSectorDoc): void {
+  if (!Array.isArray(sector.regions) || sector.regions.length === 0) return;
+  const align = (key: "depositsLocal" | "loansLocal", target: number) => {
+    const regions = sector.regions;
+    const sum = regions.reduce((accumulator, row) => accumulator + (row[key] ?? 0), 0);
+    if (Math.abs(sum - target) <= Math.max(0.05, Math.abs(target) * 1e-9)) return;
+    if (sum > 0) {
+      const factor = target / sum;
+      let running = 0;
+      for (const row of regions) {
+        row[key] = (row[key] ?? 0) * factor;
+        running += row[key];
+      }
+      const residual = target - running;
+      if (Math.abs(residual) > 0) {
+        let largest = regions[0];
+        for (const row of regions) if (row[key] > largest[key]) largest = row;
+        largest[key] = Math.max(0, largest[key] + residual);
+      }
+      return;
+    }
+    if (target <= 0) {
+      for (const row of regions) row[key] = 0;
+      return;
+    }
+    const weights = normalizedWeights(
+      regions.map((row) => Math.max(0, row.annualValueAddedLocal) || 1)
+    );
+    const amounts = allocateFloat(target, weights);
+    regions.forEach((row, index) => {
+      row[key] = amounts[index];
+    });
+  };
+  align("depositsLocal", Math.max(0, sector.depositsLocal));
+  align("loansLocal", Math.max(0, sector.loansLocal));
 }
 
 /** Buyer input payments are recycled to suppliers so aggregate business cash is unchanged. */

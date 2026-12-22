@@ -185,6 +185,8 @@ export async function processTerenaBackgroundEconomy(
         else nativeSovereignCouponReceiptsLocal += amount;
       }
     }
+    // Insolvent-bank private recapitalization stays gated off until an
+    // approved bank-resolution law supplies legal authority.
     const result = applyTerenaBackgroundCycle({
       turn,
       book,
