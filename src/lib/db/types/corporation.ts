@@ -802,6 +802,8 @@ export interface Corporation {
    * Absent ⇒ not currently in financial distress.
    */
   financialDistressSinceTurn?: number;
+  /** Native distress stage, restructuring plan and creditor recovery history. */
+  corporateWorkout?: import("./corporateWorkout").CorporateWorkoutState;
   /**
    * Turn an NPP corp's effective cash (liquidCapital + positive share escrow,
    * anchor-converted) first went negative, uncured. Stamped/cleared each turn;

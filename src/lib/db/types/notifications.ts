@@ -70,6 +70,8 @@ export const NOTIFICATION_TYPES = [
   "corp_bond_repaid",
   "corp_bond_auto_refinanced",
   "corp_bond_auto_restructured",
+  "corp_restructured",
+  "corp_liquidated",
   "cb_auction_shortfall",
   "corp_inactive_ceo_share_release_warning",
   "wire_received",

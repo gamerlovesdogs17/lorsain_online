@@ -160,6 +160,7 @@ const CORPORATION_TURN_BASE_PROJECTION = {
   federalTaxArrearsLastTurnByCountry: 1,
   federationPendingHeadquartersId: 1,
   financialDistressSinceTurn: 1,
+  corporateWorkout: 1,
   foundedAtTurn: 1,
   foundingIpoUnderwritingPending: 1,
   frontierMethods: 1,

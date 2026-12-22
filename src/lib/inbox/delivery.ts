@@ -106,6 +106,8 @@ export const DELIVERY_OF: Record<NotificationType, NotificationDelivery> = {
   corp_bond_repaid: "inbox",
   corp_bond_auto_refinanced: "inbox",
   corp_bond_auto_restructured: "push",
+  corp_restructured: "inbox",
+  corp_liquidated: "inbox",
   corp_inactive_ceo_share_release_warning: "inbox",
   corp_nationalization_cancelled: "inbox",
   corp_privatization_offered: "push",

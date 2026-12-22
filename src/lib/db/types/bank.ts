@@ -418,6 +418,12 @@ export interface BankLoan {
   constructionSettlementOwner?: string;
   /** Timestamp when an in-flight voluntary early repayment acquired the loan lock. */
   repaymentLockAt?: Date;
+  /** Turn the loan was legally restructured under a corporate workout. */
+  workoutRestructuredAtTurn?: number;
+  /** Contractual principal released by a corporate workout. */
+  workoutLegalForgivenessLocal?: number;
+  /** Turn an enforcement liquidation closed the loan. */
+  workoutLiquidatedAtTurn?: number;
   /** Sector pledge attached to a paid build, with principal capped by new construction cost. */
   constructionCollateral?: {
     claimId: string;

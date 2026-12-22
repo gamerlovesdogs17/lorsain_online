@@ -1029,6 +1029,27 @@ async function settleCorporationTurnPayoutsWork(
     }
     mark("financialDistress");
 
+    // Translate distress into native workouts before the NPP insolvency exit runs.
+    try {
+      const { processCorporateWorkouts } = await import("@/lib/corporations/insolvency/host");
+      const workoutResult = await runJournaledStepWithOutput(
+        journal,
+        "corporateWorkouts",
+        "refuse",
+        () => processCorporateWorkouts(db, turn)
+      );
+      if (workoutResult.reviewed > 0) {
+        logger.info(
+          "corporationTurn",
+          `corporate workouts reviewed ${workoutResult.reviewed}, restructured ${workoutResult.restructured}, liquidated ${workoutResult.liquidated}, recovered ${workoutResult.recovered}`
+        );
+      }
+    } catch (err) {
+      if (err instanceof CorporationTurnStepRefusedError) throw err;
+      logger.error("corporationTurn", "corporate workout sweep failed", err);
+    }
+    mark("corporateWorkouts");
+
     // Subsidiary corporations (dynamic import to avoid circular deps): clear the
     // formalization marker + dividend-floor fields on any corp whose controlling
     // parent has slipped below 50% voting power. Derived-model equivalent of
