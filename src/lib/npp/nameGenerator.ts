@@ -117,6 +117,11 @@ import {
   FI_FIRST_NAMES_MALE,
   FI_FIRST_NAMES_FEMALE,
 } from "./nameLists5";
+import {
+  TER_FIRST_NAMES_MALE,
+  TER_FIRST_NAMES_FEMALE,
+  TER_SURNAMES,
+} from "./nameListsTer";
 
 // Name suffixes (rare but add variety)
 const SUFFIXES = ["Jr.", "Sr.", "III", "IV"];
@@ -812,7 +817,22 @@ const COUNTRY_NAME_POOLS: Record<
     firstNames: [...CN_GIVEN_NAMES_MALE, ...CN_GIVEN_NAMES_FEMALE],
     surnameFirst: true,
   },
+  TER: {
+    surnames: TER_SURNAMES,
+    firstNames: [...TER_FIRST_NAMES_MALE, ...TER_FIRST_NAMES_FEMALE],
+  },
 };
+
+// ─── Terena Name Pool ───────────────────────────────────────────────────────
+// Fictional Terenan names drawn from the native opening figures and historical candidates.
+function generateTerNameAndGender(): { name: string; gender: "male" | "female" } {
+  const isFemale = Math.random() < 0.45;
+  const gender: "male" | "female" = isFemale ? "female" : "male";
+  const firstNames = isFemale ? TER_FIRST_NAMES_FEMALE : TER_FIRST_NAMES_MALE;
+  const firstName = firstNames[Math.floor(Math.random() * firstNames.length)];
+  const surname = TER_SURNAMES[Math.floor(Math.random() * TER_SURNAMES.length)];
+  return { name: `${firstName} ${surname}`, gender };
+}
 
 /**
  * A country's own name pool (first names of both genders, surnames), or null
@@ -1020,6 +1040,7 @@ export function generateUniqueNPPNameAndGender(
     GR: generateGRNameAndGender,
     FI: generateFINameAndGender,
     UKR: generateUKRNameAndGender,
+    TER: generateTerNameAndGender,
   };
   const generator = countryId ? NAME_GENERATORS[countryId.toUpperCase()] : generateNPPNameAndGender;
   if (!generator) throw new Error(`No NPP name pool for country ${countryId}`);

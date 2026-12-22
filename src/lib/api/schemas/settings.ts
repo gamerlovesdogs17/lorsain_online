@@ -146,6 +146,11 @@ export const profileBioSchema = z.object({
     .string()
     .max(500, "Bio must be 500 characters or fewer")
     .transform((s) => s.trim()),
+  profileTagline: z
+    .string()
+    .max(120, "Tagline must be 120 characters or fewer")
+    .transform((s) => s.trim())
+    .optional(),
 });
 
 export const campaignSongSchema = z.object({

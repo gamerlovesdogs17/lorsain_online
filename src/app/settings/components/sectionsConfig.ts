@@ -5,6 +5,7 @@ export interface CharacterData {
   _id: string;
   name: string;
   bio?: string;
+  profileTagline?: string;
   avatarUrl?: string;
   profileHeaderImageUrl?: string;
   policies: { economic: number; social: number };

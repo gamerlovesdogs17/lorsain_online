@@ -39,6 +39,7 @@ import { CommonsCarveUpPanel } from "@/components/uk/elections/CommonsCarveUpPan
 import { ManifestoFlavorBar } from "@/components/uk/elections/ManifestoFlavorBar";
 import { buildCommonsCarveUpSlices } from "@/lib/countries/uk/elections/commonsCarveUp";
 import { ELECTION_STATE_NAMES } from "@/app/elections/electionsHelpers";
+import { electionRegionLabel } from "@/lib/elections/electionRegionLabel";
 import { isCommonsGeneralElection } from "@/lib/utils/electionLabels";
 
 import {
@@ -309,8 +310,10 @@ export default function ElectionsClient({ code, initialElections }: ElectionsCli
                 <ManifestoFlavorBar countryCode={code} electionId={election.id} data={manifestos} />
                 <CommonsCarveUpPanel
                   regionName={
-                    ELECTION_STATE_NAMES[election.state] ??
-                    displayCanadianRegionCode(election.state)
+                    code === "CA"
+                      ? (ELECTION_STATE_NAMES[election.state] ??
+                        displayCanadianRegionCode(election.state))
+                      : electionRegionLabel(election.countryId, election.state, ELECTION_STATE_NAMES)
                   }
                   regionId={election.state}
                   slices={carveUp.slices}

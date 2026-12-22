@@ -1,0 +1,487 @@
+{
+  "database": "lorsain-2-dev-terena-processing-living-world-20261222-a1",
+  "scope": "Stage 7 Living World native long-horizon simulation on an isolated clone with NPP turnover and party renewal enabled",
+  "sourceRevision": "27cc4e9d7564ec0f18efe12e45a50bcbea841f83",
+  "seed": "living-world-a1",
+  "throughTurn": 81,
+  "startedAt": "2026-12-22T20:11:22.000Z",
+  "turns": [
+    {
+      "turn": 80,
+      "expected": 80,
+      "durationMs": 15576,
+      "success": true,
+      "message": "Turn 80 processed successfully. 3 characters received action points.",
+      "warnings": [],
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      }
+    },
+    {
+      "turn": 81,
+      "expected": 81,
+      "durationMs": 7636,
+      "success": true,
+      "message": "Turn 81 processed successfully. 3 characters received action points.",
+      "warnings": [],
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      }
+    }
+  ],
+  "snapshots": [
+    {
+      "turn": 79,
+      "date": "2029-08-16",
+      "currentYear": null,
+      "population": 73012716,
+      "gdp": 2868990,
+      "gdpPerCapita": 0.04,
+      "approval": 28,
+      "president": {
+        "name": "Sera Talin",
+        "party": "5",
+        "isNPP": true
+      },
+      "electedByType": {
+        "terAssembly": 420,
+        "president": 1,
+        "speaker": 1,
+        "constitutional_court_justice": 9
+      },
+      "assemblyFilledSeats": 420,
+      "assemblyVacantSeats": 0,
+      "assemblyComposition": [
+        {
+          "id": "1",
+          "name": "Labour Party",
+          "seats": 128
+        },
+        {
+          "id": "2",
+          "name": "National Union",
+          "seats": 110
+        },
+        {
+          "id": "3",
+          "name": "Civic Reform Party",
+          "seats": 70
+        },
+        {
+          "id": "4",
+          "name": "Green Alliance",
+          "seats": 41
+        },
+        {
+          "id": "5",
+          "name": "Regional League",
+          "seats": 34
+        },
+        {
+          "id": "6",
+          "name": "People’s Movement",
+          "seats": 29
+        },
+        {
+          "id": "independent",
+          "name": "independent",
+          "seats": 8
+        }
+      ],
+      "npps": {
+        "total": 539,
+        "retired": 0,
+        "active": 539,
+        "maxSequentialId": 539
+      },
+      "parties": 6,
+      "elections": [
+        {
+          "type": "terAssembly",
+          "status": "active",
+          "count": 48
+        },
+        {
+          "type": "president",
+          "status": "resolved",
+          "count": 1
+        },
+        {
+          "type": "president",
+          "status": "upcoming",
+          "count": 1
+        },
+        {
+          "type": "special_terAssembly",
+          "status": "completed",
+          "count": 1
+        }
+      ],
+      "civilSociety": {
+        "organizations": 0,
+        "activeOrganizations": 0,
+        "treasury": 0,
+        "averageCapacity": null,
+        "events": {},
+        "advocacyRecords": 0,
+        "mediaPosts": 59
+      },
+      "opinion": null,
+      "budget": {
+        "_id": "TER",
+        "currencyCode": "TRN",
+        "fiscalYear": 2029
+      },
+      "monetary": {
+        "externalBroadMoney": 3018105224630.907,
+        "policyRate": null
+      },
+      "demographics": {
+        "total": 0,
+        "vectors": 21
+      },
+      "bills": {
+        "active": 2,
+        "signed": 5
+      },
+      "judicial": {
+        "cases": 0,
+        "history": 1
+      },
+      "storage": {
+        "collections": 422,
+        "objects": 97324,
+        "dataSize": 127469703,
+        "storageSize": 18583552
+      },
+      "turnLogs": 78,
+      "flags": {
+        "nppTurnoverEnabled": true,
+        "nppPartyRenewalEnabled": true,
+        "nppAutonomyLevel": "off"
+      }
+    },
+    {
+      "turn": 80,
+      "date": "2029-08-24",
+      "currentYear": null,
+      "population": 73025860,
+      "gdp": 2868456,
+      "gdpPerCapita": 0.04,
+      "approval": 28,
+      "president": {
+        "name": "Sera Talin",
+        "party": "5",
+        "isNPP": true
+      },
+      "electedByType": {
+        "terAssembly": 420,
+        "president": 1,
+        "speaker": 1,
+        "constitutional_court_justice": 9
+      },
+      "assemblyFilledSeats": 420,
+      "assemblyVacantSeats": 0,
+      "assemblyComposition": [
+        {
+          "id": "1",
+          "name": "Labour Party",
+          "seats": 128
+        },
+        {
+          "id": "2",
+          "name": "National Union",
+          "seats": 110
+        },
+        {
+          "id": "3",
+          "name": "Civic Reform Party",
+          "seats": 70
+        },
+        {
+          "id": "4",
+          "name": "Green Alliance",
+          "seats": 41
+        },
+        {
+          "id": "5",
+          "name": "Regional League",
+          "seats": 34
+        },
+        {
+          "id": "6",
+          "name": "People’s Movement",
+          "seats": 29
+        },
+        {
+          "id": "independent",
+          "name": "independent",
+          "seats": 8
+        }
+      ],
+      "npps": {
+        "total": 539,
+        "retired": 0,
+        "active": 539,
+        "maxSequentialId": 539
+      },
+      "parties": 6,
+      "elections": [
+        {
+          "type": "special_terAssembly",
+          "status": "completed",
+          "count": 1
+        },
+        {
+          "type": "president",
+          "status": "upcoming",
+          "count": 1
+        },
+        {
+          "type": "president",
+          "status": "resolved",
+          "count": 1
+        },
+        {
+          "type": "terAssembly",
+          "status": "active",
+          "count": 48
+        }
+      ],
+      "civilSociety": {
+        "organizations": 16,
+        "activeOrganizations": 16,
+        "treasury": 0,
+        "averageCapacity": 58.63,
+        "events": {
+          "planned": 2
+        },
+        "advocacyRecords": 4,
+        "mediaPosts": 69
+      },
+      "opinion": {
+        "approval": 28.5,
+        "trust": {
+          "courts": 51,
+          "assembly": 51,
+          "executive": 49,
+          "media": 51,
+          "unions": 49.4,
+          "civilSociety": 50.2
+        },
+        "uncertainty": 22
+      },
+      "budget": {
+        "_id": "TER",
+        "currencyCode": "TRN",
+        "fiscalYear": 2029
+      },
+      "monetary": {
+        "externalBroadMoney": 3013481262481.6694,
+        "policyRate": null
+      },
+      "demographics": {
+        "total": 0,
+        "vectors": 21
+      },
+      "bills": {
+        "active": 2,
+        "signed": 5
+      },
+      "judicial": {
+        "cases": 0,
+        "history": 1
+      },
+      "storage": {
+        "collections": 426,
+        "objects": 98732,
+        "dataSize": 129047806,
+        "storageSize": 46112768
+      },
+      "turnLogs": 79,
+      "flags": {
+        "nppTurnoverEnabled": true,
+        "nppPartyRenewalEnabled": true,
+        "nppAutonomyLevel": "off"
+      }
+    },
+    {
+      "turn": 81,
+      "date": "2029-09-01",
+      "currentYear": null,
+      "population": 73038997,
+      "gdp": 2867994,
+      "gdpPerCapita": 0.04,
+      "approval": 28.4,
+      "president": {
+        "name": "Sera Talin",
+        "party": "5",
+        "isNPP": true
+      },
+      "electedByType": {
+        "terAssembly": 420,
+        "president": 1,
+        "speaker": 1,
+        "constitutional_court_justice": 9
+      },
+      "assemblyFilledSeats": 420,
+      "assemblyVacantSeats": 0,
+      "assemblyComposition": [
+        {
+          "id": "1",
+          "name": "Labour Party",
+          "seats": 128
+        },
+        {
+          "id": "2",
+          "name": "National Union",
+          "seats": 110
+        },
+        {
+          "id": "3",
+          "name": "Civic Reform Party",
+          "seats": 70
+        },
+        {
+          "id": "4",
+          "name": "Green Alliance",
+          "seats": 41
+        },
+        {
+          "id": "5",
+          "name": "Regional League",
+          "seats": 34
+        },
+        {
+          "id": "6",
+          "name": "People’s Movement",
+          "seats": 29
+        },
+        {
+          "id": "independent",
+          "name": "independent",
+          "seats": 8
+        }
+      ],
+      "npps": {
+        "total": 539,
+        "retired": 0,
+        "active": 539,
+        "maxSequentialId": 539
+      },
+      "parties": 6,
+      "elections": [
+        {
+          "type": "special_terAssembly",
+          "status": "completed",
+          "count": 1
+        },
+        {
+          "type": "terAssembly",
+          "status": "active",
+          "count": 48
+        },
+        {
+          "type": "president",
+          "status": "resolved",
+          "count": 1
+        },
+        {
+          "type": "president",
+          "status": "upcoming",
+          "count": 1
+        }
+      ],
+      "civilSociety": {
+        "organizations": 16,
+        "activeOrganizations": 16,
+        "treasury": 0,
+        "averageCapacity": 56.48,
+        "events": {
+          "active": 2,
+          "planned": 4
+        },
+        "advocacyRecords": 5,
+        "mediaPosts": 78
+      },
+      "opinion": {
+        "approval": 29,
+        "trust": {
+          "courts": 51.8,
+          "assembly": 52,
+          "executive": 48,
+          "media": 52,
+          "unions": 48.9,
+          "civilSociety": 50.5
+        },
+        "uncertainty": 21.5
+      },
+      "budget": {
+        "_id": "TER",
+        "currencyCode": "TRN",
+        "fiscalYear": 2029
+      },
+      "monetary": {
+        "externalBroadMoney": 3008910853449.4893,
+        "policyRate": null
+      },
+      "demographics": {
+        "total": 0,
+        "vectors": 21
+      },
+      "bills": {
+        "signed": 5,
+        "active": 2
+      },
+      "judicial": {
+        "cases": 0,
+        "history": 1
+      },
+      "storage": {
+        "collections": 426,
+        "objects": 100001,
+        "dataSize": 130667883,
+        "storageSize": 46112768
+      },
+      "turnLogs": 80,
+      "flags": {
+        "nppTurnoverEnabled": true,
+        "nppPartyRenewalEnabled": true,
+        "nppAutonomyLevel": "off"
+      }
+    }
+  ],
+  "failure": null,
+  "startTurn": 79,
+  "startingYear": 2028,
+  "startingYearAtTurn": "2029-08-16",
+  "horizonYearsTarget": 0,
+  "targetCivilDate": "2029-09-01",
+  "finalState": {
+    "currentTurn": 81,
+    "isActive": true,
+    "nppTurnoverEnabled": true,
+    "nppPartyRenewalEnabled": true
+  },
+  "finalCivilDate": "2029-09-01",
+  "turnsProcessed": 2,
+  "horizonYearsReached": 0.04,
+  "completed": true,
+  "finishedAt": "2026-12-22T20:12:00.479Z"
+}

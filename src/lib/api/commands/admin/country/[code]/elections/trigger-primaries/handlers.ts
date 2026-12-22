@@ -34,6 +34,7 @@ import {
   type CountryId,
 } from "@/lib/constants/countries";
 import { parseSeatId } from "@/lib/seats/seatId";
+import { nativeAssemblyPrimaryAdvanceLimit } from "@/lib/elections/resolution/assemblyPrimaryProgression";
 import { getGameTime } from "@/lib/time/gameTime";
 import { primaryOpenFilter } from "@/lib/elections/electionDeadlineFilters";
 import { archiveCampaignsForCandidates } from "@/lib/campaigns/archiveWithdrawnCampaigns";
@@ -211,10 +212,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ cod
 
       // Must match resolvePrimariesIfNeeded: 1 would wrongly withdraw candidates
       // the resolver advances (3 for UK/JP/DE, 7 for one-party states).
-      const maxAdvancing = getPrimaryWinnersForElection(
-        electionCountryId as CountryId,
-        election.electionType
-      );
+      const maxAdvancing =
+        nativeAssemblyPrimaryAdvanceLimit(election, activeCandidates.length) ??
+        getPrimaryWinnersForElection(electionCountryId as CountryId, election.electionType);
 
       const loserIds: string[] = [];
       for (const [partyId, count] of partyCounts) {

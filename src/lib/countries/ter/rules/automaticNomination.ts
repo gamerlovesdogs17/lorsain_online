@@ -36,6 +36,100 @@ export function orderTerenaCanonicalFigures<
     );
 }
 
+export interface TerenaProvincialAuthority {
+  identity: string;
+  provinceId: string;
+}
+
+export function terenaProvincialEndorsementMinimum() {
+  const minimum = pack.rules.find((row) => row.party_id === "PARTY_PM")?.entry_requirements
+    .provincial_organization_endorsements_min;
+  if (!minimum || !Number.isSafeInteger(minimum) || minimum < 1)
+    throw new Error("Canonical People's Movement endorsement minimum is unavailable");
+  return minimum;
+}
+
+/** Choose one native provincial party authority per province from current organization records. */
+export function selectTerenaProvincialAuthorities(input: {
+  organizations: readonly {
+    provinceId: string;
+    chairIdentity?: string | null;
+    viceChairIdentity?: string | null;
+  }[];
+  eligibleMemberIdentities: readonly string[];
+  provinceIds: readonly string[];
+}): TerenaProvincialAuthority[] {
+  const provinces = new Set(input.provinceIds);
+  const members = new Set(input.eligibleMemberIdentities);
+  const chosen = new Map<string, string>();
+  for (const organization of [...input.organizations].sort((a, b) =>
+    a.provinceId.localeCompare(b.provinceId)
+  )) {
+    if (!provinces.has(organization.provinceId) || chosen.has(organization.provinceId)) continue;
+    const identity =
+      organization.chairIdentity && members.has(organization.chairIdentity)
+        ? organization.chairIdentity
+        : organization.viceChairIdentity && members.has(organization.viceChairIdentity)
+          ? organization.viceChairIdentity
+          : null;
+    if (identity) chosen.set(organization.provinceId, identity);
+  }
+  return [...chosen.entries()]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([provinceId, identity]) => ({ provinceId, identity }));
+}
+
+/**
+ * True only when the current native records can staff this party's approved
+ * nomination method. The automatic host must not authorize or file a contest
+ * that no actual delegate college, caucus or provincial organization can finish.
+ */
+export function terenaAutomaticNominationFeasible(input: {
+  canonicalPartyId: TerenaAutomaticContestParty;
+  activeMemberIdentities: readonly string[];
+  unionDelegateIdentities?: readonly string[];
+  caucusIdentities?: readonly string[];
+  provincialAuthorities?: readonly TerenaProvincialAuthority[];
+  candidateIdentity?: string;
+}): boolean {
+  const members = new Set(input.activeMemberIdentities);
+  if (!members.size) return false;
+  const otherMembers = [...members].filter((identity) => identity !== input.candidateIdentity);
+  if (input.canonicalPartyId === "PARTY_LAB") {
+    const unionDelegates = input.unionDelegateIdentities ?? [];
+    return otherMembers.length > 0 && unionDelegates.some((identity) => members.has(identity));
+  }
+  if (input.canonicalPartyId === "PARTY_NU") {
+    const caucus = input.caucusIdentities ?? [];
+    if (!caucus.length) return false;
+    const threshold = terenaCaucusEndorsementThreshold(caucus.length);
+    return (
+      caucus.filter(
+        (identity) => identity !== input.candidateIdentity && members.has(identity)
+      ).length >= threshold
+    );
+  }
+  if (input.canonicalPartyId === "PARTY_CR" || input.canonicalPartyId === "PARTY_GRN")
+    return otherMembers.length > 0;
+  if (input.canonicalPartyId === "PARTY_RL")
+    return (input.provincialAuthorities ?? []).some(
+      (authority) =>
+        authority.identity !== input.candidateIdentity && members.has(authority.identity)
+    );
+  if (input.canonicalPartyId === "PARTY_PM") {
+    const provinces = new Set(
+      (input.provincialAuthorities ?? [])
+        .filter(
+          (authority) =>
+            authority.identity !== input.candidateIdentity && members.has(authority.identity)
+        )
+        .map((authority) => authority.provinceId)
+    );
+    return provinces.size >= terenaProvincialEndorsementMinimum();
+  }
+  return false;
+}
+
 export function terenaCaucusEndorsementThreshold(caucusSize: number) {
   if (!Number.isSafeInteger(caucusSize) || caucusSize < 1)
     throw new Error("National Union caucus threshold requires a current native caucus");

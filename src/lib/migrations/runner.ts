@@ -4,10 +4,28 @@
 // `migrationsRun` collection, runs the rest, and writes a marker on success.
 // `--only` and `--from` narrow the run set; `--force` (with `--only`) re-runs
 // an idempotent migration even if its marker exists.
+//
+// Applying migrations also takes the world upgrade lease and journals progress
+// in the preserved upgrade gate documents. A failed migration records a
+// blocking failure state and never writes a success marker; concurrent runners
+// wait for the single lease, and an interrupted run requires explicit recovery.
 
+import { randomUUID } from "node:crypto";
 import type { Db } from "mongodb";
 import type { Migration, MigrationMarker, MigrationResult } from "./types";
 import { migrationsRunCollection } from "@/lib/db/repositories/migrationsRun";
+import {
+  acquireUpgradeLock,
+  DEFAULT_UPGRADE_LOCK_LEASE_MS,
+  DEFAULT_UPGRADE_LOCK_WAIT_MS,
+  readUpgradeState,
+  refreshUpgradeLock,
+  releaseUpgradeLock,
+  WORLD_SCHEMA_VERSION,
+  writeUpgradeState,
+  type WorldUpgradeFailureRecord,
+  type WorldUpgradeStateDocument,
+} from "./upgradeGate";
 
 export interface RunOpts {
   migrations: Migration[];
@@ -21,6 +39,16 @@ export interface RunOpts {
    * forces a re-run during a normal full pass (too easy to footgun).
    */
   force?: boolean;
+  /** Operator identity recorded in the upgrade journal; a random id otherwise. */
+  ownerId?: string;
+  appVersion?: string | null;
+  codeRevision?: string | null;
+  lockLeaseMs?: number;
+  lockWaitMs?: number;
+  /** Allow taking over an upgrade whose previous holder left it running. */
+  recoverInterrupted?: boolean;
+  /** Allow retrying a non-idempotent migration after it failed. */
+  recoverFailed?: boolean;
 }
 
 export interface RunSummary {
@@ -30,9 +58,67 @@ export interface RunSummary {
   dryRun: boolean;
 }
 
+function errorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
+function buildRunningState(
+  prior: WorldUpgradeStateDocument | null,
+  input: {
+    ownerId: string;
+    migrationId: string;
+    appVersion: string | null;
+    codeRevision: string | null;
+    startedAt: Date;
+    now: Date;
+  }
+): WorldUpgradeStateDocument {
+  const state: WorldUpgradeStateDocument = {
+    _id: "__upgrade_state__",
+    kind: "upgrade_state",
+    markerVersion: 1,
+    status: "running",
+    ownerId: input.ownerId,
+    activeMigrationId: input.migrationId,
+    startedAt: prior?.status === "running" && prior.startedAt ? prior.startedAt : input.startedAt,
+    updatedAt: input.now,
+    completedAt: null,
+    failedAt: null,
+    error: null,
+    appVersion: input.appVersion,
+    codeRevision: input.codeRevision,
+    lastFailure: prior?.lastFailure ?? null,
+  };
+  if (typeof prior?.worldSchemaVersion === "number") {
+    state.worldSchemaVersion = prior.worldSchemaVersion;
+  }
+  return state;
+}
+
+async function runWithoutJournal(
+  db: Db,
+  ordered: Migration[],
+  opts: RunOpts,
+  summary: RunSummary
+): Promise<RunSummary> {
+  for (const migration of ordered) {
+    const existing = await migrationsRunCollection<MigrationMarker>(db).findOne({
+      _id: migration.id,
+    });
+    const forcedRerun = opts.force === true && opts.only?.includes(migration.id) === true;
+    if (existing != null && !forcedRerun) {
+      summary.skippedIds.push(migration.id);
+      continue;
+    }
+    const result = await migration.execute(db, { dryRun: opts.dryRun });
+    summary.results[migration.id] = result;
+    summary.ranIds.push(migration.id);
+  }
+  return summary;
+}
+
 export async function runMigrations(db: Db, opts: RunOpts): Promise<RunSummary> {
   const summary: RunSummary = { ranIds: [], skippedIds: [], results: {}, dryRun: opts.dryRun };
-
   const ordered = selectMigrations(opts);
   // Validate the entire selection before executing any migration. A bad later
   // entry must not leave an earlier migration applied on a rejected request.
@@ -40,26 +126,113 @@ export async function runMigrations(db: Db, opts: RunOpts): Promise<RunSummary> 
     const unsafe = ordered.find((migration) => !migration.idempotent);
     if (unsafe) throw new Error(`Cannot force non-idempotent migration: ${unsafe.id}`);
   }
-  for (const migration of ordered) {
-    const existing = await migrationsRunCollection<MigrationMarker>(db).findOne({
-      _id: migration.id,
-    });
+  if (ordered.length === 0 || opts.dryRun) {
+    return runWithoutJournal(db, ordered, opts, summary);
+  }
 
-    const forcedRerun = opts.force === true && opts.only?.includes(migration.id) === true;
-    const shouldSkip = existing != null && !forcedRerun;
-    if (shouldSkip) {
-      summary.skippedIds.push(migration.id);
-      continue;
+  const ownerId = opts.ownerId ?? `migrator-${randomUUID()}`;
+  const appVersion = opts.appVersion ?? process.env.npm_package_version ?? null;
+  const codeRevision = opts.codeRevision ?? process.env.LOHSAIN_CODE_REVISION ?? null;
+  const leaseMs = opts.lockLeaseMs ?? DEFAULT_UPGRADE_LOCK_LEASE_MS;
+  const startedAt = new Date();
+
+  const lock = await acquireUpgradeLock(db, {
+    ownerId,
+    migrationIds: ordered.map((migration) => migration.id),
+    leaseMs,
+    waitMs: opts.lockWaitMs ?? DEFAULT_UPGRADE_LOCK_WAIT_MS,
+    appVersion,
+    codeRevision,
+  });
+
+  try {
+    const priorState = await readUpgradeState(db);
+    if (
+      priorState &&
+      typeof priorState.worldSchemaVersion === "number" &&
+      priorState.worldSchemaVersion > WORLD_SCHEMA_VERSION
+    ) {
+      throw new Error(
+        `World schema v${priorState.worldSchemaVersion} is newer than this application supports (v${WORLD_SCHEMA_VERSION}); refusing to run migrations with older code.`
+      );
+    }
+    if (priorState?.status === "running" && !opts.recoverInterrupted) {
+      throw new Error(
+        `The previous upgrade was interrupted in another process${priorState.activeMigrationId ? ` while applying ${priorState.activeMigrationId}` : ""}. Inspect the world with --status, then rerun with --recover-interrupted to take over.`
+      );
     }
 
-    const result = await migration.execute(db, { dryRun: opts.dryRun });
-    summary.results[migration.id] = result;
-    summary.ranIds.push(migration.id);
+    const failureOutstanding = priorState?.status === "failed" ? priorState : null;
+    const failedMigrationId = failureOutstanding?.activeMigrationId ?? null;
+    if (failureOutstanding && failedMigrationId) {
+      const failedMigration = ordered.find((migration) => migration.id === failedMigrationId);
+      if (!failedMigration) {
+        throw new Error(
+          `World upgrade is blocked by failed migration ${failedMigrationId}. Include that migration in the run or clear the failure explicitly before other migrations.`
+        );
+      }
+      if (!failedMigration.idempotent && !opts.recoverFailed) {
+        throw new Error(
+          `Migration ${failedMigrationId} failed and is not idempotent. Inspect the partial state, then rerun with --recover-failed if it is safe to try again.`
+        );
+      }
+    }
 
-    if (!opts.dryRun) {
-      // Upsert, not insert: a --force rerun executes over an existing marker,
-      // and an insertOne here threw E11000 AFTER the migration had already
-      // applied, which reads as a failed run when the data change succeeded.
+    for (const migration of ordered) {
+      const existing = await migrationsRunCollection<MigrationMarker>(db).findOne({
+        _id: migration.id,
+      });
+      const forcedRerun = opts.force === true && opts.only?.includes(migration.id) === true;
+      if (existing != null && !forcedRerun) {
+        summary.skippedIds.push(migration.id);
+        continue;
+      }
+
+      const refreshed = await refreshUpgradeLock(db, ownerId, leaseMs);
+      if (!refreshed) {
+        throw new Error("Lost the world upgrade lease before applying the next migration.");
+      }
+      const migrationStartedAt = new Date();
+      const runningState = buildRunningState(priorState, {
+        ownerId,
+        migrationId: migration.id,
+        appVersion,
+        codeRevision,
+        startedAt,
+        now: migrationStartedAt,
+      });
+      await writeUpgradeState(db, runningState);
+
+      let result: MigrationResult;
+      try {
+        result = await migration.execute(db, { dryRun: false });
+      } catch (error) {
+        const failedAt = new Date();
+        const message = errorMessage(error);
+        const lastFailure: WorldUpgradeFailureRecord = {
+          migrationId: migration.id,
+          error: message,
+          failedAt,
+        };
+        try {
+          await writeUpgradeState(db, {
+            ...runningState,
+            status: "failed",
+            activeMigrationId: migration.id,
+            failedAt,
+            error: message,
+            updatedAt: failedAt,
+            lastFailure,
+          });
+        } catch {
+          // The migration error is the primary failure. If the journal write
+          // also fails, the turn gate still fails closed when it cannot read
+          // the upgrade state.
+        }
+        throw error;
+      }
+
+      // Marker reflects actual completion, and only after execute() resolved.
       await migrationsRunCollection<MigrationMarker>(db).replaceOne(
         { _id: migration.id },
         {
@@ -70,7 +243,68 @@ export async function runMigrations(db: Db, opts: RunOpts): Promise<RunSummary> 
         },
         { upsert: true }
       );
+      summary.results[migration.id] = result;
+      summary.ranIds.push(migration.id);
+
+      const progressAt = new Date();
+      await writeUpgradeState(db, {
+        ...runningState,
+        status: "running",
+        activeMigrationId: null,
+        updatedAt: progressAt,
+      });
     }
+
+    // Complete the journal unless an earlier failure remains unresolved.
+    let failureResolved =
+      !failureOutstanding || !failedMigrationId || summary.ranIds.includes(failedMigrationId);
+    if (!failureResolved && failedMigrationId) {
+      const marker = await migrationsRunCollection<MigrationMarker>(db).findOne({
+        _id: failedMigrationId,
+      });
+      if (marker) failureResolved = true;
+    }
+    if (failureResolved) {
+      const now = new Date();
+      const completedState: WorldUpgradeStateDocument = {
+        _id: "__upgrade_state__",
+        kind: "upgrade_state",
+        markerVersion: 1,
+        status: "completed",
+        ownerId,
+        activeMigrationId: null,
+        startedAt:
+          priorState?.status === "running" && priorState.startedAt ? priorState.startedAt : startedAt,
+        updatedAt: now,
+        completedAt: now,
+        failedAt: null,
+        error: null,
+        appVersion,
+        codeRevision,
+        worldSchemaVersion: Math.max(
+          typeof priorState?.worldSchemaVersion === "number" ? priorState.worldSchemaVersion : 0,
+          WORLD_SCHEMA_VERSION
+        ),
+        lastRunRanIds: summary.ranIds,
+        lastRunAt: now,
+        lastFailure:
+          failureOutstanding
+            ? (failureOutstanding.lastFailure ?? {
+                migrationId: failedMigrationId,
+                error: failureOutstanding.error ?? "Migration failed",
+                failedAt: failureOutstanding.failedAt ?? null,
+              })
+            : (priorState?.lastFailure ?? null),
+        failureClearedAt: failureOutstanding ? now : (priorState?.failureClearedAt ?? null),
+        failureClearedBy: failureOutstanding ? ownerId : (priorState?.failureClearedBy ?? null),
+        failureClearReason: failureOutstanding
+          ? "Migration succeeded on retry"
+          : (priorState?.failureClearReason ?? null),
+      };
+      await writeUpgradeState(db, completedState);
+    }
+  } finally {
+    await releaseUpgradeLock(db, ownerId);
   }
 
   return summary;

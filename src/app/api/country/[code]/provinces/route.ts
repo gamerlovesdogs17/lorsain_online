@@ -20,7 +20,7 @@ import geography from "@/lib/countries/ter/data/terena_geography.json";
 const bodySchema = z.discriminatedUnion("action", [
   z.object({
     action: z.literal("open_motion"),
-    provinceId: z.string().regex(/^P\d{2}$/),
+    provinceId: z.string().regex(/^(P\d{2}|FDV)$/),
     title: z.string().trim().min(4).max(160),
     subject: z.string().trim().min(4).max(240),
     kind: z.enum([

@@ -404,6 +404,8 @@ export interface Character {
   terenaPresidentialFacts?: TerenaPresidentialFacts;
   demographics?: CharacterDemographics;
   bio?: string;
+  /** Short player-written public statement shown under the character's name. */
+  profileTagline?: string;
   lastNameChange?: Date;
   lastPoll?: StoredPoll;
   lastPollLarge?: StoredPoll;

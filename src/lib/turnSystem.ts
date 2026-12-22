@@ -228,8 +228,23 @@ async function processTurnImpl(
     // steady game-clock offset after an outage does not false-positive.
     {
       const preLockState = await (await getGameStateCollection(db)).findOne({ _id: "current" });
+      const upgradeRefusal = await (
+        await import("@/lib/migrations/upgradeGate")
+      ).worldUpgradeTurnRefusal(db);
+      if (upgradeRefusal) {
+        logger.error("Turn System", `Refused turn: ${upgradeRefusal}`);
+        return {
+          success: false,
+          turn: preLockState?.currentTurn ?? 0,
+          message: upgradeRefusal,
+          warnings,
+          health: null,
+        };
+      }
       const internalAlphaTarget =
         /^lorsain-2-dev-terena-processing-internal-alpha-[a-z0-9-]+$/.test(db.databaseName);
+      const livingWorldTarget =
+        /^lorsain-2-dev-terena-processing-living-world-[a-z0-9-]+$/.test(db.databaseName);
       const developmentRefusal =
         preLockState?.preset === "2028-default" && options.developmentTarget
           ? await (
@@ -242,7 +257,14 @@ async function processTurnImpl(
                 databaseName: db.databaseName,
                 expectedTurn: preLockState.currentTurn ?? 0,
               })
-            : developmentProcessingRefusal(preLockState?.preset);
+            : preLockState?.preset === "2028-default" && livingWorldTarget
+              ? await (
+                  await import("@/lib/countries/ter/processingQualification")
+                ).terenaLivingWorldProcessingRefusal(db, preLockState, {
+                  databaseName: db.databaseName,
+                  expectedTurn: preLockState.currentTurn ?? 0,
+                })
+              : developmentProcessingRefusal(preLockState?.preset);
       if (developmentRefusal)
         return {
           success: false,

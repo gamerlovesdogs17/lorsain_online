@@ -49,6 +49,9 @@ export type AdminLogAction =
   // Tri-state actions, same "X_set"/"X_disabled" split as labour_system_*.
   | "maintenance_mode_set"
   | "maintenance_mode_disabled"
+  | "world_maintenance_enabled"
+  | "world_maintenance_disabled"
+  | "world_upgrade_failure_cleared"
   | "poll_banner_set"
   | "poll_banner_disabled"
   | "test_mode_enabled"

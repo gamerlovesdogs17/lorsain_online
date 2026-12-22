@@ -1,4 +1,5 @@
 import { migration as unifyResetTreasuryCash } from "./entries/2026-12-14-unify-reset-treasury-cash";
+import { migration as terenaHistoryReadIndexes } from "./entries/2026-12-22-terena-history-read-indexes";
 import { migration as primarySnapshotRetentionIndex } from "./entries/2026-12-10-primary-snapshot-retention-index";
 import { migration as removeTurnLogTtl } from "./entries/2026-12-08-remove-turn-log-ttl";
 import { migration as federalAppropriationsSponsors } from "./entries/2026-12-07-federal-appropriations-sponsors";
@@ -453,6 +454,8 @@ export const MIGRATIONS: Migration[] = [
   fundedPricePaceDecouple,
   primarySnapshotRetentionIndex,
   unifyResetTreasuryCash,
+  // Terena history/archive read paths: resolved election history and civil society milestones.
+  terenaHistoryReadIndexes,
 ];
 
 // D13 rollback drill - registered but deliberately OUTSIDE the normal chain.

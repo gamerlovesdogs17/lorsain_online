@@ -1,0 +1,32 @@
+{
+  "database": "lorsain-2-dev-terena-processing-internal-alpha-browser-s7",
+  "baseUrl": "http://127.0.0.1:3022",
+  "startedAt": "2026-12-22T21:19:55.822Z",
+  "turnBefore": 82,
+  "checks": [],
+  "consoleErrors": [],
+  "hydrationWarnings": [],
+  "failedRequests": [],
+  "abortedRequests": [
+    {
+      "url": "http://127.0.0.1:3022/api/game/turn/status",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://127.0.0.1:3022/api/game/turn/status",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://127.0.0.1:3022/api/maintenance",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://127.0.0.1:3022/api/game/turn/status",
+      "error": "net::ERR_ABORTED"
+    }
+  ],
+  "screenshots": [],
+  "ok": false,
+  "error": "page.waitForResponse: Timeout 20000ms exceeded while waiting for event \"response\"",
+  "finishedAt": "2026-12-22T21:20:47.129Z"
+}

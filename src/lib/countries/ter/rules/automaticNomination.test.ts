@@ -2,7 +2,10 @@ import { describe, expect, it } from "vitest";
 import {
   orderTerenaCanonicalFigures,
   selectTerenaNpcNominationVoters,
+  selectTerenaProvincialAuthorities,
+  terenaAutomaticNominationFeasible,
   terenaCaucusEndorsementThreshold,
+  terenaProvincialEndorsementMinimum,
 } from "./automaticNomination";
 
 const figures = [
@@ -25,6 +28,77 @@ describe("automatic nominated contest rules", () => {
     expect(terenaCaucusEndorsementThreshold(110)).toBe(17);
     expect(terenaCaucusEndorsementThreshold(1)).toBe(1);
     expect(() => terenaCaucusEndorsementThreshold(0)).toThrow();
+  });
+
+  it("rejects Regional League and People's Movement contests without actual provincial officers", () => {
+    const npp = `npp:${"a".repeat(24)}`;
+    const members = [npp, `npp:${"b".repeat(24)}`];
+    expect(
+      terenaAutomaticNominationFeasible({
+        canonicalPartyId: "PARTY_RL",
+        activeMemberIdentities: members,
+        provincialAuthorities: [],
+      })
+    ).toBe(false);
+    expect(
+      terenaAutomaticNominationFeasible({
+        canonicalPartyId: "PARTY_PM",
+        activeMemberIdentities: members,
+        provincialAuthorities: [{ provinceId: "P01", identity: npp }],
+      })
+    ).toBe(false);
+    expect(terenaProvincialEndorsementMinimum()).toBe(4);
+  });
+
+  it("accepts provincial parties only with enough distinct member authorities", () => {
+    const members = Array.from({ length: 5 }, (_, i) => `npp:${String(i).padStart(24, "0")}`);
+    const authorities = members.slice(0, 4).map((identity, i) => ({
+      identity,
+      provinceId: `P0${i + 1}`,
+    }));
+    expect(
+      terenaAutomaticNominationFeasible({
+        canonicalPartyId: "PARTY_RL",
+        activeMemberIdentities: members,
+        provincialAuthorities: authorities,
+      })
+    ).toBe(true);
+    expect(
+      terenaAutomaticNominationFeasible({
+        canonicalPartyId: "PARTY_PM",
+        activeMemberIdentities: members,
+        provincialAuthorities: authorities,
+      })
+    ).toBe(true);
+    expect(
+      terenaAutomaticNominationFeasible({
+        canonicalPartyId: "PARTY_PM",
+        activeMemberIdentities: members,
+        provincialAuthorities: authorities,
+        candidateIdentity: members[0],
+      })
+    ).toBe(false);
+  });
+
+  it("selects chair first and falls back to an eligible vice chair per province", () => {
+    const chair = `npp:${"1".repeat(24)}`;
+    const vice = `npp:${"2".repeat(24)}`;
+    const outsider = `npp:${"3".repeat(24)}`;
+    const selected = selectTerenaProvincialAuthorities({
+      organizations: [
+        { provinceId: "P02", chairIdentity: null, viceChairIdentity: vice },
+        { provinceId: "P01", chairIdentity: outsider, viceChairIdentity: vice },
+        { provinceId: "P03", chairIdentity: chair, viceChairIdentity: vice },
+        { provinceId: "P99", chairIdentity: chair, viceChairIdentity: null },
+      ],
+      eligibleMemberIdentities: [chair, vice],
+      provinceIds: ["P01", "P02", "P03"],
+    });
+    expect(selected).toEqual([
+      { provinceId: "P01", identity: vice },
+      { provinceId: "P02", identity: vice },
+      { provinceId: "P03", identity: chair },
+    ]);
   });
 
   it("selects a bounded deterministic actual roll sample with delegates first", () => {

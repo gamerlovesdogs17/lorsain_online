@@ -1,4 +1,5 @@
 import { migration as unifyResetTreasuryCash } from "./entries/2026-12-14-unify-reset-treasury-cash";
+import { migration as terenaHistoryReadIndexes } from "./entries/2026-12-22-terena-history-read-indexes";
 import { migration as federalAppropriationsSponsors } from "./entries/2026-12-07-federal-appropriations-sponsors";
 import { migration as appropriationsPeriodIndexes } from "./entries/2026-12-07-appropriations-period-indexes";
 import { migration as cabinetDirectivesIndex } from "./entries/2026-12-01-cabinet-directives-index";
@@ -184,6 +185,8 @@ export const REQUIRED_STARTUP_INDEX_MIGRATIONS: readonly Migration[] = [
   // The ledger listing sorts by turn, write time and id; without this index Mongo
   // sorts the whole filtered log in memory on every page.
   financialTxLogTurnOrderIndex,
+  // History and archive reads: resolved elections and civil society milestones.
+  terenaHistoryReadIndexes,
 ];
 
 export async function ensureAppropriationsIndexes(db: Db): Promise<RunSummary> {

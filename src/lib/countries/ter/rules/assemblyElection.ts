@@ -16,6 +16,21 @@ import { TERENA_ASSEMBLY_INCOMPATIBLE_OFFICES } from "./constitution";
 
 export type TerenaAssemblyElectionKind = "regular" | "special";
 
+/**
+ * Terena Assembly districts are multi-member PR-STV contests. Single-winner
+ * primary elimination must not withdraw co-partisan nominees before the STV
+ * count; every filed candidate advances so the district count fills all seats.
+ */
+export function terenaAssemblyPrimaryAdvanceLimit(
+  election: { countryId?: string | null; electionType?: string | null },
+  candidates: number
+): number | null {
+  if (election.countryId !== "TER") return null;
+  if (election.electionType !== "terAssembly" && election.electionType !== "special_terAssembly")
+    return null;
+  return Math.max(0, Math.floor(candidates));
+}
+
 export interface TerenaAssemblyMandateMetadata {
   pollDate: string;
   assumptionDate: string;

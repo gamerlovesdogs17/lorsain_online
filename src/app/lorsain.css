@@ -1215,13 +1215,13 @@ html[data-theme="light"] .lr-card {
   align-items: center;
   gap: 4px;
   height: 64px;
-  padding: 0 10px;
+  padding: 0 9px;
   flex-shrink: 0;
   border: 0;
   background: transparent;
   color: var(--lr-nav-muted);
   font-family: var(--lr-font-sans);
-  font-size: 0.93rem;
+  font-size: 0.89rem;
   font-weight: 600;
   line-height: 1;
   white-space: nowrap;
@@ -1260,45 +1260,137 @@ html[data-theme="light"] .lr-card {
   transform: rotate(180deg);
 }
 
-.lr-nav-menu {
+.lr-nav-mega {
   position: absolute;
-  top: calc(100% - 8px);
-  left: 2px;
+  top: 100%;
+  left: 50%;
   z-index: 70;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 236px;
-  padding: 6px;
+  display: none;
+  grid-template-columns: minmax(0, 1fr) 224px;
+  gap: 26px;
+  width: min(900px, calc(100vw - 32px));
+  padding: 22px 24px 22px;
+  transform: translateX(-50%);
   border: 1px solid #2d3a5c;
-  border-radius: 8px;
-  background: #17213c;
-  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.48);
-}
-
-.lr-nav-menu a {
-  display: block;
-  padding: 8px 10px;
-  border-radius: 6px;
-  color: #dbe3f2;
-  font-size: 0.86rem;
-  font-weight: 600;
-  line-height: 1.25;
-  text-decoration: none;
-}
-
-.lr-nav-menu a:hover,
-.lr-nav-menu a:focus-visible {
-  background: var(--lr-blue-hover);
+  border-top: 2px solid #4b93f0;
+  border-radius: 0 0 12px 12px;
+  background: linear-gradient(180deg, #182444 0%, #131c36 100%);
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.5);
   color: #ffffff;
 }
 
-.lr-nav-menu small {
+@media (min-width: 1200px) {
+  .lr-nav-mega {
+    display: grid;
+  }
+}
+
+.lr-mega-columns {
+  display: flex;
+  gap: 28px;
+  min-width: 0;
+}
+
+.lr-mega-col {
+  flex: 1;
+  min-width: 0;
+}
+
+.lr-mega-heading {
+  display: block;
+  margin-bottom: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #2a3859;
+  color: #8fa8d4;
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+
+.lr-mega-link {
+  display: block;
+  margin: 2px -9px;
+  padding: 7px 9px;
+  border-radius: 7px;
+  color: #e7edf9;
+  text-decoration: none;
+  transition: background 110ms ease;
+}
+
+.lr-mega-link strong {
+  display: block;
+  font-size: 0.84rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #f4f7fd;
+}
+
+.lr-mega-link span {
   display: block;
   margin-top: 2px;
-  color: #9daccc;
+  color: #9fb0d2;
   font-size: 0.72rem;
   font-weight: 500;
+  line-height: 1.32;
+}
+
+.lr-mega-link:hover,
+.lr-mega-link:focus-visible,
+.lr-mega-link[data-active="true"] {
+  background: rgba(75, 147, 240, 0.18);
+}
+
+.lr-mega-link:hover strong,
+.lr-mega-link:focus-visible strong,
+.lr-mega-link[data-active="true"] strong {
+  color: #ffffff;
+}
+
+.lr-mega-banner {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  align-self: start;
+  padding: 15px 16px;
+  border: 1px solid rgba(125, 170, 240, 0.28);
+  border-radius: 10px;
+  background: linear-gradient(160deg, rgba(75, 147, 240, 0.26), rgba(20, 34, 68, 0.5));
+}
+
+.lr-mega-eyebrow {
+  color: #9cc0ff;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.lr-mega-banner p {
+  margin: 0;
+  color: #dbe4f5;
+  font-size: 0.8rem;
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+.lr-mega-banner a {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  margin-top: 2px;
+  padding: 7px 11px;
+  border-radius: 6px;
+  background: #3b82f6;
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.lr-mega-banner a:hover,
+.lr-mega-banner a:focus-visible {
+  background: var(--lr-blue-hover);
 }
 
 .lr-nav-actions {
@@ -1521,6 +1613,20 @@ html[data-theme="light"] .lr-card {
 .lr-mobile-menu a[aria-current="page"] {
   background: rgba(59, 130, 246, 0.22);
   color: #ffffff;
+}
+
+.lr-mobile-menu-col {
+  padding: 2px 0 4px;
+}
+
+.lr-mobile-menu-subheading {
+  display: block;
+  padding: 5px 8px 2px;
+  color: #6f86ae;
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .lr-mobile-menu-meta {

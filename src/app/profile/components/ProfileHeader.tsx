@@ -80,7 +80,7 @@ export function ProfileHeader({
   const actions = ownProfileHref ? (
     <div className="flex shrink-0 items-center gap-2">
       <CopyProfileLinkButton href={ownProfileHref} />
-      <Link href="/settings" className={PROFILE_BUTTON_CLASS}>
+      <Link href="/settings?section=profile" className={PROFILE_BUTTON_CLASS}>
         {t("editProfile")}
       </Link>
     </div>
@@ -149,6 +149,11 @@ export function ProfileHeader({
                 </Fragment>
               ))}
             </p>
+            {character.profileTagline?.trim() ? (
+              <p className="mt-2 max-w-2xl text-body-lg italic leading-snug text-muted">
+                {character.profileTagline.trim()}
+              </p>
+            ) : null}
           </div>
           {actions}
         </div>

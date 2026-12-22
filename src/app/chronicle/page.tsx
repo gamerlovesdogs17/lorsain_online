@@ -119,7 +119,7 @@ export default async function ChroniclePage() {
             <Link href="/news" className="lr-btn lr-btn-sm">
               News desk
             </Link>
-            <Link href="/civil-society?tab=media" className="lr-btn lr-btn-sm">
+            <Link href="/civil-society/media" className="lr-btn lr-btn-sm">
               Media desks
             </Link>
             <Link href="/news?feed=wire" className="lr-btn lr-btn-sm">
@@ -305,7 +305,7 @@ export default async function ChroniclePage() {
                   are the stated view of the outlet that published them.
                 </p>
               </div>
-              <Link href="/civil-society?tab=media" className="lr-btn lr-btn-sm">
+              <Link href="/civil-society/media" className="lr-btn lr-btn-sm">
                 All media desks
               </Link>
             </div>

@@ -4,8 +4,10 @@ import {
   terenaAssemblyCandidateEligibility,
   terenaAssemblyDistrictCount,
   terenaAssemblyElectionKind,
+  terenaAssemblyPrimaryAdvanceLimit,
   terenaAssemblySpecialRemainderTerm,
 } from "./assemblyElection";
+import { nativeAssemblyPrimaryAdvanceLimit } from "@/lib/elections/resolution/assemblyPrimaryProgression";
 import { terenaAssemblyTermFor, terenaAssemblyVacancyCalendar } from "./assemblyLifecycle";
 import {
   terenaJusticeConfirmationSeats,
@@ -34,6 +36,41 @@ describe("Terena Assembly election rules", () => {
     expect(result.winners).toHaveLength(9);
     expect(result.vacancies).toBe(0);
     expect(new Set(result.winners).size).toBe(9);
+  });
+
+  it("advances every filed Terena Assembly candidate past the primary into PR-STV", () => {
+    expect(
+      terenaAssemblyPrimaryAdvanceLimit(
+        { countryId: "TER", electionType: "terAssembly" },
+        13
+      )
+    ).toBe(13);
+    expect(
+      terenaAssemblyPrimaryAdvanceLimit(
+        { countryId: "TER", electionType: "special_terAssembly" },
+        4
+      )
+    ).toBe(4);
+    expect(
+      terenaAssemblyPrimaryAdvanceLimit(
+        { countryId: "TER", electionType: "president" },
+        4
+      )
+    ).toBeNull();
+    expect(
+      terenaAssemblyPrimaryAdvanceLimit(
+        { countryId: "US", electionType: "house" },
+        4
+      )
+    ).toBeNull();
+  });
+
+  it("feeds the Terena Assembly limit into the shared primary resolution helper", () => {
+    const election = {
+      countryId: "TER",
+      electionType: "terAssembly",
+    } as Parameters<typeof nativeAssemblyPrimaryAdvanceLimit>[0];
+    expect(nativeAssemblyPrimaryAdvanceLimit(election, 13)).toBe(13);
   });
 
   it("handles fewer candidates than seats as remaining vacancies", () => {

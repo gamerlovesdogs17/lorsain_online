@@ -373,7 +373,10 @@
       "changeFailed": "Failed to change name.",
       "publicBio": "Public Bio",
       "bioPlaceholder": "A seasoned political operative from the heartland, known for...",
-      "saveBio": "Save Bio"
+      "saveBio": "Save Bio",
+      "tagline": "Profile tagline",
+      "taglinePlaceholder": "A short personal statement shown under your name",
+      "taglineHint": "Optional. This appears on your public profile; offices and achievements still come from the simulation record."
     },
     "identity": {
       "discordRequirementFailed": "Unable to check Discord linking requirements. Reload settings to try again.",

@@ -11,8 +11,7 @@ import { COUNTRY_CONFIGS } from "@/lib/constants/countries";
 import { computeSeatMargins, type SeatProjection } from "@/lib/elections/seatMargins";
 import type { CongressionalDistrict } from "@/lib/db/types/congressionalDistrict";
 import { oneRowPerTurn } from "@/lib/elections/rules/turnSlice";
-import { hu1991PrimaryAdvanceLimit } from "@/lib/countries/hu/rules/assemblyCampaign1991";
-import { russianAssemblyPrimaryAdvanceLimit } from "@/lib/countries/ru/assemblyPrimaryProgression";
+import { nativeAssemblyPrimaryAdvanceLimit } from "@/lib/elections/resolution/assemblyPrimaryProgression";
 import { usesLegacyPresidentialCampaign } from "@/lib/countries/ru/rules/presidentialCampaign";
 /**
  * Low-level enrichment function that accepts pre-fetched dependencies.
@@ -352,8 +351,7 @@ async function prepare_enrichElection(
   // governor/president races are always 1. Resolved once here and returned as
   // `primaryAdvanceCount` so client surfaces read it instead of recomputing it.
   const primaryAdvanceCount =
-    hu1991PrimaryAdvanceLimit(election, enrichedWithYou.length) ??
-    russianAssemblyPrimaryAdvanceLimit(election, enrichedWithYou.length) ??
+    nativeAssemblyPrimaryAdvanceLimit(election, enrichedWithYou.length) ??
     getPrimaryWinnersForElection(countryId as CountryId, election.electionType);
 
   // Display candidates: post-primary dedup, up to `primaryAdvanceCount`

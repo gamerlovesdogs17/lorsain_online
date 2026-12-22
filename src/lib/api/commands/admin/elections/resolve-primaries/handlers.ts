@@ -28,6 +28,7 @@ import {
 import { getPrimaryWinnersForElection, type CountryId } from "@/lib/constants/countries";
 import type { Character } from "@/lib/db/types/character";
 import type { ElectionCandidate } from "@/lib/db/types/election";
+import { nativeAssemblyPrimaryAdvanceLimit } from "@/lib/elections/resolution/assemblyPrimaryProgression";
 import { ObjectId } from "mongodb";
 import { parseSeatId } from "@/lib/seats/seatId";
 import { getGameTime } from "@/lib/time/gameTime";
@@ -132,10 +133,12 @@ export const POST = withAdminRoute(async (_auth) => {
     // (presidential → 1, parliamentary → 3, onePartyState → 7), except
     // single-winner executive races (governor/president) which always cap at 1.
     // Keep the top `maxAdvancing` scored candidates per party, prune the rest.
-    const maxAdvancing = getPrimaryWinnersForElection(
-      (election.countryId ?? "US") as CountryId,
-      election.electionType
-    );
+    const maxAdvancing =
+      nativeAssemblyPrimaryAdvanceLimit(election, candidates.length) ??
+      getPrimaryWinnersForElection(
+        (election.countryId ?? "US") as CountryId,
+        election.electionType
+      );
     const hasContestedParty = [...partyCounts.values()].some((v) => v > maxAdvancing);
 
     if (hasContestedParty) {

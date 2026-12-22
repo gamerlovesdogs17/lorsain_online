@@ -192,6 +192,9 @@ export default async function PlayerDashboardPage() {
               >
                 Public profile
               </Link>
+              <Link href="/settings?section=profile" className="lr-btn">
+                Customize profile
+              </Link>
               <Link href="/profile" className="lr-btn">
                 Profile and finances
               </Link>

@@ -17,6 +17,7 @@ import { ELECTION_STATE_NAMES } from "@/app/elections/electionsHelpers";
 import type { ContestFilter, PrimaryFilter, RaceFilter } from "../electionsUrlState";
 import { CLOSE_RACE_RULE_TEXT } from "@/lib/elections/rules/closeRace";
 import { sortByRegionLabel } from "@/lib/regionOptions";
+import { electionRegionLabel } from "@/lib/elections/electionRegionLabel";
 
 const CLASS_ROMAN = ["I", "II", "III"];
 
@@ -126,7 +127,10 @@ export function ElectionsControls({
         options={[
           { value: "", label: `All ${regionLabelPlural}` },
           ...sortByRegionLabel(
-            availableRegions.map((r) => ({ value: r, label: ELECTION_STATE_NAMES[r] ?? r })),
+            availableRegions.map((r) => ({
+              value: r,
+              label: electionRegionLabel(countryId, r, ELECTION_STATE_NAMES),
+            })),
             (option) => option.label
           ),
         ]}

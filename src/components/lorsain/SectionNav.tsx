@@ -2,54 +2,59 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { navGroupLinks, type LorsainNavLink } from "@/lib/navigation/lorsainNav";
 
 export type SectionNavItem = { href: string; label: string; match?: string[] };
 
-export const POLITICS_NAV: SectionNavItem[] = [
-  { href: "/politics", label: "Overview" },
-  {
-    href: "/assembly",
-    label: "Assembly",
-    match: ["/assembly", "/country/ter/legislature", "/congress"],
-  },
-  { href: "/government", label: "Government", match: ["/government", "/country/ter/executive"] },
-  { href: "/parties", label: "Parties", match: ["/parties", "/country/ter/parties"] },
-  { href: "/civil-society", label: "Civil society" },
-  { href: "/factions", label: "Factions", match: ["/factions"] },
-  { href: "/elections", label: "Elections", match: ["/elections", "/contests"] },
-  { href: "/constitution", label: "Constitution" },
-  { href: "/court", label: "Court" },
-  { href: "/provinces", label: "Provinces" },
+function fromGroup(groupId: string, options?: { overviewHref?: string; omit?: string[] }): SectionNavItem[] {
+  const links = navGroupLinks(groupId);
+  const seen = new Set<string>();
+  const items: SectionNavItem[] = [];
+  for (const link of links) {
+    if (options?.omit?.includes(link.href)) continue;
+    if (seen.has(link.href)) continue;
+    seen.add(link.href);
+    const isOverview = options?.overviewHref === link.href;
+    items.push({
+      href: link.href,
+      label: isOverview ? "Overview" : link.label,
+      match: link.match,
+    });
+  }
+  return items;
+}
+
+/** Section sub-navigation for Politics pages. Mirrors the global Politics menu. */
+export const POLITICS_NAV: SectionNavItem[] = fromGroup("politics", {
+  overviewHref: "/politics",
+  omit: ["/history#elections"],
+});
+
+export const ELECTIONS_NAV: SectionNavItem[] = fromGroup("elections");
+
+export const ECONOMY_NAV: SectionNavItem[] = fromGroup("economy", {
+  overviewHref: "/economy",
+});
+
+export const CIVIL_SOCIETY_NAV: SectionNavItem[] = [
+  { href: "/civil-society", label: "Organizations" },
+  { href: "/unions", label: "Labour unions", match: ["/unions"] },
+  { href: "/civil-society/opinion", label: "Public opinion" },
+  { href: "/civil-society/events", label: "Civic events" },
+  { href: "/civil-society/media", label: "Media" },
 ];
 
-export const ECONOMY_NAV: SectionNavItem[] = [
-  { href: "/economy", label: "Overview" },
-  {
-    href: "/country/ter/economy",
-    label: "National accounts",
-    match: ["/country/ter/economy", "/country/ter/metrics"],
-  },
-  {
-    href: "/country/ter/budget",
-    label: "Government finances",
-    match: ["/country/ter/budget", "/budget"],
-  },
-  { href: "/corporations", label: "Businesses", match: ["/corporations", "/corporation"] },
-  {
-    href: "/country/ter/stockmarket",
-    label: "Markets",
-    match: ["/country/ter/stockmarket", "/country/ter/forex"],
-  },
-  {
-    href: "/country/ter/central-bank",
-    label: "Banking",
-    match: ["/country/ter/central-bank", "/banking", "/centralbank"],
-  },
+export const WORLD_NAV: SectionNavItem[] = [
+  { href: "/atlas", label: "Atlas" },
+  { href: "/history", label: "History and archive" },
 ];
 
 function active(pathname: string, item: SectionNavItem, index: number): boolean {
   if (item.match?.length) {
-    return item.match.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
+    return item.match.some(
+      (prefix) =>
+        !prefix.includes("#") && (pathname === prefix || pathname.startsWith(`${prefix}/`))
+    );
   }
   return index === 0 ? pathname === item.href : pathname === item.href;
 }
@@ -75,3 +80,5 @@ export function SectionNav({ items, label }: { items: SectionNavItem[]; label: s
     </nav>
   );
 }
+
+export type { LorsainNavLink };

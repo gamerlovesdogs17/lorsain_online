@@ -18,6 +18,7 @@ import type { EntryAction } from "@/lib/elections/entryEligibility";
 import { isByElectionType } from "@/lib/utils/electionLabels";
 import { relevantDeadlineTurn } from "../electionsSelectors";
 import { CLOSE_RACE_RULE_TEXT } from "@/lib/elections/rules/closeRace";
+import { electionRegionLabel } from "@/lib/elections/electionRegionLabel";
 
 const CLASS_ROMAN: Record<number, string> = { 1: "I", 2: "II", 3: "III" };
 
@@ -27,7 +28,11 @@ const CLASS_ROMAN: Record<number, string> = { 1: "I", 2: "II", 3: "III" };
  * so it is tagged to tell the two rows apart.
  */
 export function RegionCell({ election }: { election: ElectionDisplay }) {
-  const regionName = ELECTION_STATE_NAMES[election.state] ?? election.state;
+  const regionName = electionRegionLabel(
+    election.countryId,
+    election.state,
+    ELECTION_STATE_NAMES
+  );
   const cls = election.senateClass ?? election.chamberClass ?? null;
   const seats = election.totalSeats && election.totalSeats > 1 ? election.totalSeats : null;
 

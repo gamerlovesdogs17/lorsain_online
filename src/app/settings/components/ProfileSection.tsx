@@ -7,10 +7,12 @@ import { MessageBanner, SpinnerIcon, CheckIcon } from "./shared";
 import { apiErrorText } from "@/lib/errors/catalog";
 
 const MAX_BIO = 500;
+const MAX_TAGLINE = 120;
 
 interface CharacterData {
   name: string;
   bio?: string;
+  profileTagline?: string;
   lastNameChange?: string;
 }
 
@@ -29,8 +31,9 @@ export function ProfileSection({ character, onCharacterUpdate, profileHref }: Pr
   const [nameSaved, setNameSaved] = useState(false);
   const [cooldownRemaining, setCooldownRemaining] = useState<string | null>(null);
 
-  // Bio form state
+  // Bio and public statement form state
   const [bio, setBio] = useState(character.bio ?? "");
+  const [tagline, setTagline] = useState(character.profileTagline ?? "");
   const [bioSaving, setBioSaving] = useState(false);
   const [bioMsg, setBioMsg] = useState<{ text: string; ok: boolean } | null>(null);
   const [bioSaved, setBioSaved] = useState(false);
@@ -107,10 +110,11 @@ export function ProfileSection({ character, onCharacterUpdate, profileHref }: Pr
       const res = await fetch("/api/profile/bio", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ bio }),
+        body: JSON.stringify({ bio, profileTagline: tagline }),
       });
       const data = await res.json();
       if (res.ok) {
+        onCharacterUpdate({ bio: data.bio, profileTagline: data.profileTagline ?? "" });
         setBioSaved(true);
         setTimeout(() => setBioSaved(false), 1500);
       } else setBioMsg({ text: apiErrorText(data, t("common.saveFailed")), ok: false });
@@ -219,7 +223,34 @@ export function ProfileSection({ character, onCharacterUpdate, profileHref }: Pr
 
       <div className="my-8 border-t border-card-border" />
 
-      <form onSubmit={handleBioSave} className="space-y-3">
+      <form onSubmit={handleBioSave} className="space-y-4">
+        <div>
+          <label
+            htmlFor="profileTagline"
+            className="mb-1.5 block text-body font-medium text-foreground"
+          >
+            {t("profile.tagline")}
+          </label>
+          <input
+            id="profileTagline"
+            type="text"
+            value={tagline}
+            onChange={(e) => setTagline(e.target.value.slice(0, MAX_TAGLINE))}
+            maxLength={MAX_TAGLINE}
+            placeholder={t("profile.taglinePlaceholder")}
+            className="w-full rounded-xl border border-card-border bg-background px-4 py-2.5 text-body focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/50 disabled:cursor-not-allowed disabled:opacity-50"
+            disabled={bioSaving}
+          />
+          <div className="mt-1.5 flex items-start justify-between gap-3">
+            <p className="text-body-sm text-muted">{t("profile.taglineHint")}</p>
+            <span
+              className={`shrink-0 text-body-sm ${tagline.length >= MAX_TAGLINE ? "text-error" : "text-muted"}`}
+            >
+              {tagline.length}/{MAX_TAGLINE}
+            </span>
+          </div>
+        </div>
+        <div className="space-y-3">
         <label htmlFor="bio" className="block text-body font-medium text-foreground mb-1.5">
           {t("profile.publicBio")}
         </label>
@@ -242,6 +273,7 @@ export function ProfileSection({ character, onCharacterUpdate, profileHref }: Pr
         {bioMsg && (
           <MessageBanner ok={bioMsg.ok} text={bioMsg.text} onDismiss={() => setBioMsg(null)} />
         )}
+        </div>
         <button
           type="submit"
           disabled={bioSaving}

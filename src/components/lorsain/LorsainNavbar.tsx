@@ -18,195 +18,33 @@ import {
   X,
 } from "lucide-react";
 import { useOptionalAuthMe } from "@/contexts/AuthDataContext";
+import {
+  LORSAIN_CHRONICLE_LINK,
+  LORSAIN_NAV_GROUPS,
+  isNavPathActive,
+  type LorsainNavGroup,
+} from "@/lib/navigation/lorsainNav";
 
-type NavLeaf = { href: string; label: string; description?: string; match: string[] };
-
-type NavEntry =
-  | { kind: "link"; href: string; label: string; match: string[] }
-  | { kind: "group"; label: string; href: string; match: string[]; children: NavLeaf[] };
-
-const HOME: NavEntry = { kind: "link", href: "/", label: "Home", match: ["/"] };
-
-const CHARACTER: NavEntry = {
-  kind: "link",
-  href: "/player",
-  label: "My character",
-  match: [
-    "/player",
-    "/profile",
-    "/character",
-    "/create-character",
-    "/portfolio",
-    "/actions",
-    "/campaign",
-    "/campaign-manager",
-    "/contests",
-  ],
-};
-
-const POLITICS: NavEntry = {
-  kind: "group",
-  label: "Politics",
-  href: "/politics",
-  match: [
-    "/politics",
-    "/assembly",
-    "/government",
-    "/parties",
-    "/civil-society",
-    "/elections",
-    "/constitution",
-    "/congress",
-    "/approval",
-    "/country/ter/legislature",
-    "/country/ter/executive",
-    "/country/ter/parties",
-    "/country/ter/politicians",
-    "/country/ter/policy",
-    "/country/ter/referendums",
-  ],
-  children: [
-    {
-      href: "/politics",
-      label: "Politics overview",
-      description: "Institutions, parties and public records",
-      match: ["/politics"],
-    },
-    {
-      href: "/assembly",
-      label: "National Assembly",
-      description: "420 seats, legislation and voting record",
-      match: ["/assembly"],
-    },
-    {
-      href: "/government",
-      label: "Government",
-      description: "President, cabinet and ministries",
-      match: ["/government"],
-    },
-    {
-      href: "/parties",
-      label: "Parties",
-      description: "Six membership parties and headquarters",
-      match: ["/parties"],
-    },
-    {
-      href: "/civil-society",
-      label: "Civil society",
-      description: "Unions, associations, media and public opinion",
-      match: ["/civil-society"],
-    },
-    {
-      href: "/elections",
-      label: "Elections",
-      description: "Contests, candidates and results",
-      match: ["/elections", "/contests"],
-    },
-    {
-      href: "/constitution",
-      label: "Constitution",
-      description: "Operative text and amendment procedure",
-      match: ["/constitution"],
-    },
-  ],
-};
-
-const ECONOMY: NavEntry = {
-  kind: "group",
-  label: "Economy",
-  href: "/economy",
-  match: [
-    "/economy",
-    "/banking",
-    "/budget",
-    "/corporations",
-    "/corporation",
-    "/centralbank",
-    "/commodity",
-    "/forex",
-    "/country/ter/economy",
-    "/country/ter/budget",
-    "/country/ter/central-bank",
-    "/country/ter/stockmarket",
-    "/country/ter/state-ownership",
-    "/country/ter/forex",
-    "/country/ter/metrics",
-  ],
-  children: [
-    {
-      href: "/economy",
-      label: "Economy overview",
-      description: "Output, households and national market",
-      match: ["/economy"],
-    },
-    {
-      href: "/country/ter/economy",
-      label: "National accounts",
-      description: "GDP, labour and regional conditions",
-      match: ["/country/ter/economy", "/country/ter/metrics"],
-    },
-    {
-      href: "/country/ter/budget",
-      label: "Government finances",
-      description: "Revenue, spending and treasury position",
-      match: ["/country/ter/budget", "/budget"],
-    },
-    {
-      href: "/corporations",
-      label: "Businesses",
-      description: "Companies and state ownership",
-      match: ["/corporations", "/corporation"],
-    },
-    {
-      href: "/country/ter/stockmarket",
-      label: "Markets",
-      description: "Listings, exchange and commodities",
-      match: ["/country/ter/stockmarket", "/country/ter/forex"],
-    },
-    {
-      href: "/country/ter/central-bank",
-      label: "Banking",
-      description: "Central bank, rates and credit",
-      match: ["/country/ter/central-bank", "/banking", "/centralbank"],
-    },
-  ],
-};
-
-const ATLAS: NavEntry = {
-  kind: "link",
-  href: "/atlas",
-  label: "Atlas",
-  match: ["/atlas", "/country/ter/map", "/country/ter/region"],
-};
-
-const CHRONICLE: NavEntry = {
-  kind: "link",
-  href: "/chronicle",
-  label: "The Chronicle",
-  match: ["/chronicle", "/news"],
-};
-
-const NAV_ENTRIES: NavEntry[] = [HOME, POLITICS, ECONOMY, ATLAS, CHRONICLE];
+const HOME_MATCH = ["/"];
 
 type GameClock = { currentTurn?: number; currentYear?: number; isActive?: boolean };
 
-function matches(pathname: string, prefixes: string[]): boolean {
-  if (prefixes.includes("/")) return pathname === "/";
-  return prefixes.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
-}
-
-function isActiveEntry(pathname: string, entry: NavEntry): boolean {
-  return matches(pathname, entry.match);
+function isLeafActive(pathname: string, linkHref: string, match: string[]): boolean {
+  if (linkHref.includes("#")) return false;
+  return isNavPathActive(pathname, match);
 }
 
 export function LorsainNavbar() {
   const pathname = usePathname() ?? "/";
   const auth = useOptionalAuthMe();
   const [open, setOpen] = useState(false);
-  const [openGroup, setOpenGroup] = useState<string | null>(null);
+  const [openGroupId, setOpenGroupId] = useState<string | null>(null);
   const [signedOut, setSignedOut] = useState(false);
   const [clock, setClock] = useState<GameClock | null>(null);
   const headerRef = useRef<HTMLElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const buttonRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const focusFirstLink = useRef(false);
 
   const user = auth?.user ?? null;
   const navData = auth?.navData ?? null;
@@ -233,7 +71,7 @@ export function LorsainNavbar() {
 
   useEffect(() => {
     setOpen(false);
-    setOpenGroup(null);
+    setOpenGroupId(null);
   }, [pathname]);
 
   // Client-side navigation after sign-in updates the shared auth context, so a
@@ -243,14 +81,17 @@ export function LorsainNavbar() {
   }, [user]);
 
   useEffect(() => {
-    if (!openGroup) return;
+    if (!openGroupId) return;
     const onPointerDown = (event: MouseEvent | TouchEvent) => {
       if (headerRef.current && !headerRef.current.contains(event.target as Node)) {
-        setOpenGroup(null);
+        setOpenGroupId(null);
       }
     };
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpenGroup(null);
+      if (event.key !== "Escape") return;
+      const groupId = openGroupId;
+      setOpenGroupId(null);
+      buttonRefs.current[groupId]?.focus();
     };
     document.addEventListener("mousedown", onPointerDown);
     document.addEventListener("touchstart", onPointerDown);
@@ -260,7 +101,13 @@ export function LorsainNavbar() {
       document.removeEventListener("touchstart", onPointerDown);
       document.removeEventListener("keydown", onKeyDown);
     };
-  }, [openGroup]);
+  }, [openGroupId]);
+
+  useEffect(() => {
+    if (!openGroupId || !focusFirstLink.current) return;
+    focusFirstLink.current = false;
+    panelRef.current?.querySelector<HTMLElement>("a")?.focus();
+  }, [openGroupId]);
 
   async function signOut() {
     try {
@@ -271,10 +118,24 @@ export function LorsainNavbar() {
     window.location.assign("/");
   }
 
+  function toggleGroup(groupId: string) {
+    setOpenGroupId((current) => (current === groupId ? null : groupId));
+  }
+
+  function handleGroupKeyDown(event: React.KeyboardEvent<HTMLButtonElement>, groupId: string) {
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      focusFirstLink.current = true;
+      setOpenGroupId(groupId);
+    }
+  }
+
   const character = navData?.user?.character ?? user?.character ?? null;
   const displayName = character?.name ?? user?.username ?? null;
   const actions = typeof navData?.actions === "number" ? navData.actions : null;
   const unread = navData?.unreadCount ?? 0;
+  const activeGroup: LorsainNavGroup | null =
+    LORSAIN_NAV_GROUPS.find((group) => group.id === openGroupId) ?? null;
   const clockLabel = clock?.currentTurn ? (
     <>
       <span aria-hidden="true" className="lr-nav-clock-dot" data-paused={!clock.isActive} />
@@ -285,6 +146,7 @@ export function LorsainNavbar() {
       <span>· {clock.isActive ? "In session" : "Paused"}</span>
     </>
   ) : null;
+  const mobileMenuId = "lr-mobile-menu";
 
   return (
     <header className="lr-navbar" ref={headerRef}>
@@ -298,45 +160,40 @@ export function LorsainNavbar() {
         </Link>
 
         <nav className="lr-nav-links" aria-label="Primary">
-          {user ? (
-            <Link
-              href="/player"
-              className="lr-nav-link"
-              data-active={isActiveEntry(pathname, CHARACTER)}
-              aria-current={isActiveEntry(pathname, CHARACTER) ? "page" : undefined}
-            >
-              My character
-            </Link>
-          ) : null}
-          {NAV_ENTRIES.map((entry) => {
-            if (entry.kind === "link") {
-              const active = isActiveEntry(pathname, entry);
-              return (
-                <Link
-                  key={entry.href}
-                  href={entry.href}
-                  className="lr-nav-link"
-                  data-active={active}
-                  aria-current={active ? "page" : undefined}
-                >
-                  {entry.label}
-                </Link>
-              );
-            }
-            const active = isActiveEntry(pathname, entry);
-            const expanded = openGroup === entry.label;
+          <Link
+            href="/"
+            className="lr-nav-link"
+            data-active={pathname === "/"}
+            aria-current={pathname === "/" ? "page" : undefined}
+          >
+            Home
+          </Link>
+          {LORSAIN_NAV_GROUPS.map((group) => {
+            const active = isNavPathActive(pathname, group.match);
+            const expanded = openGroupId === group.id;
             return (
-              <div key={entry.label} className="lr-nav-dropdown">
+              <div
+                key={group.id}
+                className="lr-nav-dropdown"
+                onMouseEnter={() => {
+                  if (openGroupId && openGroupId !== group.id) setOpenGroupId(group.id);
+                }}
+              >
                 <button
                   type="button"
+                  ref={(node) => {
+                    buttonRefs.current[group.id] = node;
+                  }}
                   className="lr-nav-link"
                   data-active={active}
+                  data-open={expanded}
                   aria-expanded={expanded}
                   aria-haspopup="true"
-                  aria-controls={`lr-nav-menu-${entry.label.toLowerCase()}`}
-                  onClick={() => setOpenGroup(expanded ? null : entry.label)}
+                  aria-controls="lr-nav-mega"
+                  onClick={() => toggleGroup(group.id)}
+                  onKeyDown={(event) => handleGroupKeyDown(event, group.id)}
                 >
-                  {entry.label}
+                  {group.label}
                   <ChevronDown
                     size={14}
                     strokeWidth={2.4}
@@ -344,29 +201,19 @@ export function LorsainNavbar() {
                     aria-hidden="true"
                   />
                 </button>
-                {expanded ? (
-                  <div
-                    id={`lr-nav-menu-${entry.label.toLowerCase()}`}
-                    className="lr-nav-menu"
-                    role="menu"
-                  >
-                    {entry.children.map((child) => (
-                      <Link
-                        key={child.href}
-                        href={child.href}
-                        role="menuitem"
-                        aria-current={pathname === child.href ? "page" : undefined}
-                        onClick={() => setOpenGroup(null)}
-                      >
-                        {child.label}
-                        {child.description ? <small>{child.description}</small> : null}
-                      </Link>
-                    ))}
-                  </div>
-                ) : null}
               </div>
             );
           })}
+          <Link
+            href={LORSAIN_CHRONICLE_LINK.href}
+            className="lr-nav-link"
+            data-active={isNavPathActive(pathname, LORSAIN_CHRONICLE_LINK.match)}
+            aria-current={
+              isNavPathActive(pathname, LORSAIN_CHRONICLE_LINK.match) ? "page" : undefined
+            }
+          >
+            {LORSAIN_CHRONICLE_LINK.label}
+          </Link>
         </nav>
 
         <div className="lr-nav-actions">
@@ -409,12 +256,12 @@ export function LorsainNavbar() {
               >
                 <Settings size={15} aria-hidden="true" />
               </Link>
-              {user.isAdmin ? (
+              {user.isAdmin || user.isModerator || user.isJuniorDev ? (
                 <Link
                   href="/control"
                   className="lr-nav-icon lr-nav-icon-ghost hidden md:inline-flex"
-                  aria-label="Admin control panel"
-                  title="Admin"
+                  aria-label="Control panel"
+                  title={user.isAdmin ? "Admin" : "Staff control panel"}
                 >
                   <Shield size={15} aria-hidden="true" />
                 </Link>
@@ -459,7 +306,7 @@ export function LorsainNavbar() {
             className="lr-nav-toggle"
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
-            aria-controls="lr-mobile-menu"
+            aria-controls={mobileMenuId}
             onClick={() => setOpen((value) => !value)}
           >
             {open ? <X size={19} aria-hidden="true" /> : <Menu size={19} aria-hidden="true" />}
@@ -467,8 +314,50 @@ export function LorsainNavbar() {
         </div>
       </div>
 
+      {activeGroup ? (
+        <div
+          id="lr-nav-mega"
+          ref={panelRef}
+          className="lr-nav-mega"
+          data-group={activeGroup.id}
+          role="region"
+          aria-label={`${activeGroup.label} menu`}
+        >
+          <div className="lr-mega-columns">
+            {activeGroup.columns.map((column) => (
+              <div key={column.heading} className="lr-mega-col">
+                <span className="lr-mega-heading">{column.heading}</span>
+                {column.links.map((item) => {
+                  const leafActive = isLeafActive(pathname, item.href, item.match);
+                  return (
+                    <Link
+                      key={`${item.href}-${item.label}`}
+                      href={item.href}
+                      className="lr-mega-link"
+                      data-active={leafActive}
+                      aria-current={leafActive ? "page" : undefined}
+                      onClick={() => setOpenGroupId(null)}
+                    >
+                      <strong>{item.label}</strong>
+                      <span>{item.description}</span>
+                    </Link>
+                  );
+                })}
+              </div>
+            ))}
+          </div>
+          <div className="lr-mega-banner">
+            <span className="lr-mega-eyebrow">{activeGroup.label}</span>
+            <p>{activeGroup.tagline}</p>
+            <Link href={activeGroup.href} onClick={() => setOpenGroupId(null)}>
+              Open {activeGroup.label} overview
+            </Link>
+          </div>
+        </div>
+      ) : null}
+
       {open ? (
-        <div id="lr-mobile-menu" className="lr-mobile-menu" data-open="true">
+        <div id={mobileMenuId} className="lr-mobile-menu" data-open="true">
           <div className="lr-mobile-menu-group">
             <span className="lr-mobile-menu-heading">The Republic</span>
             <Link href="/" aria-current={pathname === "/" ? "page" : undefined}>
@@ -477,41 +366,44 @@ export function LorsainNavbar() {
             {user ? (
               <Link
                 href="/player"
-                aria-current={isActiveEntry(pathname, CHARACTER) ? "page" : undefined}
+                aria-current={
+                  isNavPathActive(pathname, ["/player", "/profile", "/actions"]) ? "page" : undefined
+                }
               >
                 My character
               </Link>
             ) : null}
-          </div>
-
-          {[POLITICS, ECONOMY].map((entry) =>
-            entry.kind === "group" ? (
-              <div key={entry.label} className="lr-mobile-menu-group">
-                <span className="lr-mobile-menu-heading">{entry.label}</span>
-                {entry.children.map((child) => (
-                  <Link
-                    key={child.href}
-                    href={child.href}
-                    aria-current={pathname === child.href ? "page" : undefined}
-                  >
-                    {child.label}
-                  </Link>
-                ))}
-              </div>
-            ) : null
-          )}
-
-          <div className="lr-mobile-menu-group">
-            <Link href="/atlas" aria-current={isActiveEntry(pathname, ATLAS) ? "page" : undefined}>
-              Atlas
-            </Link>
             <Link
-              href="/chronicle"
-              aria-current={isActiveEntry(pathname, CHRONICLE) ? "page" : undefined}
+              href={LORSAIN_CHRONICLE_LINK.href}
+              aria-current={
+                isNavPathActive(pathname, LORSAIN_CHRONICLE_LINK.match) ? "page" : undefined
+              }
             >
-              The Chronicle
+              {LORSAIN_CHRONICLE_LINK.label}
             </Link>
           </div>
+
+          {LORSAIN_NAV_GROUPS.map((group) => (
+            <div key={group.id} className="lr-mobile-menu-group">
+              <span className="lr-mobile-menu-heading">{group.label}</span>
+              {group.columns.map((column) => (
+                <div key={column.heading} className="lr-mobile-menu-col">
+                  <span className="lr-mobile-menu-subheading">{column.heading}</span>
+                  {column.links.map((item) => (
+                    <Link
+                      key={`${item.href}-${item.label}`}
+                      href={item.href}
+                      aria-current={
+                        isLeafActive(pathname, item.href, item.match) ? "page" : undefined
+                      }
+                    >
+                      {item.label}
+                    </Link>
+                  ))}
+                </div>
+              ))}
+            </div>
+          ))}
 
           {user ? (
             <div className="lr-mobile-menu-meta">
@@ -521,9 +413,9 @@ export function LorsainNavbar() {
               <Link href="/settings">
                 <Settings size={13} aria-hidden="true" /> Settings
               </Link>
-              {user.isAdmin ? (
+              {user.isAdmin || user.isModerator || user.isJuniorDev ? (
                 <Link href="/control">
-                  <Shield size={13} aria-hidden="true" /> Admin
+                  <Shield size={13} aria-hidden="true" /> Control panel
                 </Link>
               ) : null}
               <Link href="/player">
@@ -548,3 +440,5 @@ export function LorsainNavbar() {
     </header>
   );
 }
+
+export { HOME_MATCH };

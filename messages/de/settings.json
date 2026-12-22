@@ -383,7 +383,10 @@
       "changeFailed": "Namensänderung fehlgeschlagen.",
       "publicBio": "Öffentliche Bio",
       "bioPlaceholder": "Ein erfahrener politischer Stratege aus der Provinz, bekannt für...",
-      "saveBio": "Bio speichern"
+      "saveBio": "Bio speichern",
+      "tagline": "Profil-Schlagzeile",
+      "taglinePlaceholder": "Eine kurze persönliche Aussage unter deinem Namen",
+      "taglineHint": "Optional. Sie erscheint auf deinem öffentlichen Profil; Ämter und Erfolge stammen weiterhin aus dem Simulationsstand."
     },
     "identity": {
       "discordRequirementFailed": "Die Discord-Anforderung konnte nicht geprüft werden. Lade die Einstellungen erneut.",
