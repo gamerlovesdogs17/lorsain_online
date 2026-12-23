@@ -590,7 +590,7 @@ async function main() {
     assert.ok(startTurn >= 1, "Living World clone has no current turn");
     report.startTurn = startTurn;
     const horizonStartTurn = horizonStartArg ?? startTurn;
-    assert.ok(horizonStartTurn >= startTurn, "Horizon start cannot be before the current turn");
+    assert.ok(horizonStartTurn <= startTurn, "Horizon start cannot be after the current turn");
     report.horizonStartTurn = horizonStartTurn;
     report.startingYear = initial!.startingYear ?? 2028;
     report.startingYearAtTurn = null;
