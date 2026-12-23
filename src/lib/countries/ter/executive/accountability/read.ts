@@ -3,7 +3,13 @@
  */
 import type { Db, ObjectId } from "mongodb";
 import { loadTerenaAssemblyRoster } from "../censure/shared";
-import { holderIdentityOf, loadPresidentOffice, readAccountabilityState } from "./shared";
+import {
+  holderIdentityOf,
+  loadPresidentOffice,
+  loadTerenaImpeachmentTargets,
+  readAccountabilityState,
+  type TerenaImpeachmentTarget,
+} from "./shared";
 import type {
   TerenaAccountabilityState,
   TerenaEmergencyDeclaration,
@@ -26,6 +32,7 @@ export interface TerenaAccountabilityRead {
   viewer: TerenaAccountabilityViewer;
   recalls: TerenaRecallMotion[];
   impeachments: TerenaImpeachmentMotion[];
+  impeachmentTargets: TerenaImpeachmentTarget[];
   emergencies: TerenaEmergencyDeclaration[];
   history: TerenaAccountabilityState["history"];
 }
@@ -34,10 +41,11 @@ export async function readTerenaAccountability(
   db: Db,
   input: { viewerCharacterId?: ObjectId; currentTurn: number }
 ): Promise<TerenaAccountabilityRead> {
-  const [state, roster, president] = await Promise.all([
+  const [state, roster, president, impeachmentTargets] = await Promise.all([
     readAccountabilityState(db),
     loadTerenaAssemblyRoster(db),
     loadPresidentOffice(db),
+    loadTerenaImpeachmentTargets(db),
   ]);
   const identity = input.viewerCharacterId
     ? `player:${input.viewerCharacterId.toHexString()}`
@@ -61,12 +69,13 @@ export async function readTerenaAccountability(
       isPresident,
       isAssemblyMember,
       canFileRecall: isAssemblyMember && !openRecall && !!president,
-      canFileImpeachment: isAssemblyMember && !openImpeachment && !!president,
+      canFileImpeachment: isAssemblyMember && !openImpeachment && impeachmentTargets.length > 0,
       canDeclareEmergency: isPresident && !openEmergency,
       canVoteAssembly: isAssemblyMember,
     },
     recalls: state.recalls.slice(-40),
     impeachments: state.impeachments.slice(-40),
+    impeachmentTargets,
     emergencies: state.emergencies.slice(-30),
     history: state.history.slice(-80),
   };

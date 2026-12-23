@@ -119,7 +119,7 @@ function ImpeachmentCard({
       <div className="flex flex-wrap items-center gap-2 text-xs">
         <span className="lr-status">{motion.status.replaceAll("_", " ")}</span>
         <span className="lr-meta">
-          {motion.targetName}
+          {motion.targetOfficeLabel ?? "President"}: {motion.targetName}
           {motion.targetParty ? ` · ${motion.targetParty}` : ""}
         </span>
       </div>
@@ -136,7 +136,7 @@ function ImpeachmentCard({
           busy={busy}
           choices={["for", "against", "abstain"]}
           onVote={(choice) => onVote(motion.id, choice)}
-          labels={{ for: "Charge the President", against: "Oppose charges", abstain: "Abstain" }}
+          labels={{ for: "Vote to charge", against: "Oppose charges", abstain: "Abstain" }}
         />
       ) : null}
     </article>
@@ -260,6 +260,10 @@ export function AccountabilityClient({
   const [reason, setReason] = useState("");
   const [scope, setScope] = useState("");
   const [extensionDays, setExtensionDays] = useState(14);
+  const [impeachTargetKey, setImpeachTargetKey] = useState(() => {
+    const first = initialModel?.impeachmentTargets?.[0];
+    return first ? `${first.office}:${first.officeId}` : "";
+  });
 
   const refresh = async () => {
     const res = await fetch(API, { cache: "no-store" });
@@ -299,7 +303,7 @@ export function AccountabilityClient({
   if (!model) {
     return (
       <section>
-        <h1 className="text-2xl font-semibold">Presidential accountability</h1>
+        <h1 className="text-2xl font-semibold">Constitutional accountability</h1>
         <p className="lr-alert lr-alert-error mt-4" role="alert">
           The accountability record could not be loaded. Please try again shortly.
         </p>
@@ -310,17 +314,23 @@ export function AccountabilityClient({
   const activeEmergencies = model.emergencies.filter(
     (row) => row.status === "active" || row.status === "pending_confirmation"
   );
+  const impeachmentTargets = model.impeachmentTargets ?? [];
+  const selectedTarget =
+    impeachmentTargets.find((row) => `${row.office}:${row.officeId}` === impeachTargetKey) ??
+    impeachmentTargets[0] ??
+    null;
 
   return (
     <section className="space-y-6" aria-live="polite">
       <header>
         <p className="lr-kicker">National Assembly · Constitutional safeguards</p>
-        <h1 className="mt-1 text-2xl font-semibold md:text-3xl">Presidential accountability</h1>
+        <h1 className="mt-1 text-2xl font-semibold md:text-3xl">Constitutional accountability</h1>
         <p className="lr-lede mt-2 max-w-3xl text-sm text-[var(--lr-muted)]">
           The Assembly may refer a presidential recall by three fifths of its seats, then the voters
           decide in a national vote. Impeachment requires two thirds of Assembly seats and a
-          Constitutional Court judgment. A President may declare an emergency within the
-          constitutional limits, with Assembly confirmation and expedited Court review.
+          Constitutional Court judgment. The Assembly may impeach the President, a Minister or the
+          Speaker. A President may declare an emergency within the constitutional limits, with
+          Assembly confirmation and expedited Court review.
         </p>
         <p className="lr-meta mt-2">Current turn {model.currentTurn}</p>
       </header>
@@ -373,15 +383,40 @@ export function AccountabilityClient({
           <h2 id="impeachment-heading" className="text-lg font-semibold">
             Impeachment
           </h2>
-          {model.viewer.canFileImpeachment ? (
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() => void act({ action: "file_impeachment" })}
-              className="lr-btn lr-btn-sm"
-            >
-              File impeachment charges
-            </button>
+          {model.viewer.canFileImpeachment && selectedTarget ? (
+            <div className="flex flex-wrap items-center gap-2">
+              <label className="lr-meta text-sm">
+                Officer
+                <select
+                  value={`${selectedTarget.office}:${selectedTarget.officeId}`}
+                  onChange={(event) => setImpeachTargetKey(event.target.value)}
+                  className="ml-2 rounded border border-[var(--lr-card-border)] px-2 py-1"
+                >
+                  {model.impeachmentTargets.map((target) => (
+                    <option
+                      key={`${target.office}:${target.officeId}`}
+                      value={`${target.office}:${target.officeId}`}
+                    >
+                      {target.officeLabel}: {target.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() =>
+                  void act({
+                    action: "file_impeachment",
+                    targetOffice: selectedTarget.office,
+                    targetOfficeId: selectedTarget.officeId,
+                  })
+                }
+                className="lr-btn lr-btn-sm"
+              >
+                File impeachment charges
+              </button>
+            </div>
           ) : null}
         </div>
         {model.impeachments.length === 0 ? (

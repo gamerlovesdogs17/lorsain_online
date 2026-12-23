@@ -4,20 +4,19 @@ import { isHexObjectIdString } from "@/lib/utils/objectIdHex";
 import { electionsCollection } from "@/lib/db/repositories/elections";
 
 /**
- * True when `id` is a seat slug (e.g. US-president), not a 24-char hex ObjectId.
- * Mirrors GET /api/elections/[id].
+ * True when `id` is a seat slug (e.g. US-president, TER-president), not a
+ * 24-char hex ObjectId. Country codes are two or three letters.
  */
 export function isElectionRouteSeatId(id: string): boolean {
   if (isHexObjectIdString(id)) return false;
   const parts = id.split("-");
   if (parts.length < 2) return false;
-  if (!/^[A-Z]{2}$/i.test(parts[0])) return false;
-  return true;
+  return /^[A-Z]{2,3}$/.test(parts[0] ?? "");
 }
 
 async function findElectionForSeatId(db: Db, seatId: string): Promise<Election | null> {
   const elections = await electionsCollection(db)
-    .find({ seatId })
+    .find({ seatId, status: { $ne: "cancelled" } })
     .sort({ cycle: -1 })
     .limit(10)
     .toArray();

@@ -56,7 +56,7 @@ function stanceOf(policies: unknown): TerenaCensureStance | null {
   return { economic, social };
 }
 
-async function restoreCensuredMinisterOffice(
+export async function restoreCensuredMinisterOffice(
   tx: Db,
   member: CabinetMember,
   now: Date

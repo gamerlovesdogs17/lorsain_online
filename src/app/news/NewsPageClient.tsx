@@ -59,6 +59,18 @@ export function NewsPageClient({
     return () => document.removeEventListener("keydown", onKey);
   }, [composerFeedType]);
 
+  const writeButtonRef = useRef<HTMLButtonElement | null>(null);
+  const composeRequestHandled = useRef(false);
+  useEffect(() => {
+    if (userLoading || composeRequestHandled.current || authorId) return;
+    const character = user?.imperialCharacter ?? user?.character;
+    if (!character?.name) return;
+    composeRequestHandled.current = true;
+    if (new URLSearchParams(window.location.search).get("compose") === "article") {
+      writeButtonRef.current?.click();
+    }
+  }, [user, userLoading, authorId]);
+
   const handlePost = (post: SerializedPost) => {
     const kind = post.feedType ?? "article";
     const targetFeed: NewsTabFeed = kind === "advertisement" ? "advertisement" : "article";
@@ -102,6 +114,7 @@ export function NewsPageClient({
                   {!userLoading && currentUser && !authorId && (
                     <>
                       <button
+                        ref={writeButtonRef}
                         type="button"
                         onClick={() => {
                           setComposerMode("text");

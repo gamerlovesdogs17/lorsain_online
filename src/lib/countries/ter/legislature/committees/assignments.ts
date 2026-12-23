@@ -3,8 +3,9 @@
  * replacements, member requests and refusals. Assignment authority follows
  * the standing orders in rules.ts and never belongs to Whips.
  */
-import { ObjectId, type Db } from "mongodb";
+import { ObjectId, type Db, type Document } from "mongodb";
 import { terenaAssemblyCommitteesCollection } from "@/lib/db/repositories/terenaAssemblyCommittees";
+import { countryGameStatesCollection } from "@/lib/db/repositories/countryGameStates";
 import { withAtomicStatusResult } from "@/lib/api/withAtomicStatusResult";
 import {
   TERENA_COMMITTEE_IDS,
@@ -26,6 +27,25 @@ function committeesCollection(db: Db) {
   return terenaAssemblyCommitteesCollection<TerenaCommitteeDocument>(db);
 }
 
+/**
+ * Membership limits span all six committee documents. Every assignment write
+ * bumps one shared custody revision first, so concurrent transactions conflict
+ * and retry against fresh membership counts instead of overfilling a party.
+ */
+async function claimCommitteeAssignmentCustody(tx: Db, now: Date): Promise<void> {
+  await countryGameStatesCollection<
+    Document & { _id: "TER"; terenaCommitteeAssignmentRevision?: number }
+  >(tx).updateOne(
+    { _id: "TER" },
+    {
+      $inc: { terenaCommitteeAssignmentRevision: 1 },
+      $set: { updatedAt: now },
+      $setOnInsert: { countryId: "TER", createdAt: now },
+    },
+    { upsert: true }
+  );
+}
+
 /* ------------------------------------------------------------------ */
 
 function memberCommitteesCount(docs: readonly TerenaCommitteeDocument[], memberId: string): number {
@@ -43,6 +63,7 @@ export async function appointCommitteeMember(
   }
 ): Promise<CommitteeCommandResult> {
   return withAtomicStatusResult(db, async (tx) => {
+    await claimCommitteeAssignmentCustody(tx, input.now);
     const definition = committeeDefinition(input.committeeId);
     if (!definition) return { status: 404, body: { error: "Committee not found." } };
     const doc = await committeesCollection(tx).findOne({ _id: definition.id });
@@ -149,6 +170,7 @@ export async function removeCommitteeMember(
   }
 ): Promise<CommitteeCommandResult> {
   return withAtomicStatusResult(db, async (tx) => {
+    await claimCommitteeAssignmentCustody(tx, input.now);
     const definition = committeeDefinition(input.committeeId);
     if (!definition) return { status: 404, body: { error: "Committee not found." } };
     const doc = await committeesCollection(tx).findOne({ _id: definition.id });
@@ -221,6 +243,7 @@ export async function requestCommitteeAssignment(
   }
 ): Promise<CommitteeCommandResult> {
   return withAtomicStatusResult(db, async (tx) => {
+    await claimCommitteeAssignmentCustody(tx, input.now);
     const definition = committeeDefinition(input.committeeId);
     if (!definition) return { status: 404, body: { error: "Committee not found." } };
     const doc = await committeesCollection(tx).findOne({ _id: definition.id });
@@ -320,6 +343,7 @@ export async function declineCommitteeAssignmentRequest(
   }
 ): Promise<CommitteeCommandResult> {
   return withAtomicStatusResult(db, async (tx) => {
+    await claimCommitteeAssignmentCustody(tx, input.now);
     const definition = committeeDefinition(input.committeeId);
     if (!definition) return { status: 404, body: { error: "Committee not found." } };
     const doc = await committeesCollection(tx).findOne({ _id: definition.id });

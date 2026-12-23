@@ -13,6 +13,11 @@ describe("electionParamResolution", () => {
       expect(isElectionRouteSeatId("US-president")).toBe(true);
     });
 
+    it("returns true for three-letter Terena seat slugs", () => {
+      expect(isElectionRouteSeatId("TER-president")).toBe(true);
+      expect(isElectionRouteSeatId("TER-special_president")).toBe(true);
+    });
+
     it("returns false for garbage strings", () => {
       expect(isElectionRouteSeatId("not-valid-id")).toBe(false);
     });

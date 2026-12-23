@@ -2,7 +2,7 @@
 
 ## Current checkpoint: final-development continuation (2026-12-23)
 
-See [FINAL_DEVELOPMENT_STATUS.md](FINAL_DEVELOPMENT_STATUS.md) for the latest implemented changes, observed checks and remaining gaps. Commits after `0bbe0550f` cover election routing and native Terena maps, currency display, special presidential elections, Floor Leader committee assignment authority, readable record cleanup and the Chronicle default route. The expanded institutional code has focused checks and a clean typecheck and architecture audit, but still needs a fresh production build, browser acceptance and a fresh migrated long-horizon qualification before it is a complete private-beta release candidate.
+See [FINAL_DEVELOPMENT_STATUS.md](FINAL_DEVELOPMENT_STATUS.md) for the latest implemented changes, observed checks and remaining gaps. Commits after `0bbe0550f` cover election routing and native Terena maps, currency display, special presidential elections, Floor Leader committee assignment authority, readable record cleanup, the Chronicle default route, non-presidential impeachment for Ministers and the Speaker, committee fallback scoring, assignment custody and term archives, and Chronicle search and author filters. The expanded institutional code has focused checks and a clean typecheck and architecture audit, but still needs a fresh production build, browser acceptance and a fresh migrated long-horizon qualification before it is a complete private-beta release candidate.
 
 ## Historical checkpoint: Stage 8 qualified subset (not a complete release candidate)
 

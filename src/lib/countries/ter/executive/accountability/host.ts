@@ -23,6 +23,7 @@ import {
   type TerenaJudicialState,
 } from "../../judicial";
 import { loadTerenaAssemblyRoster, type TerenaAssemblyRoster } from "../censure/shared";
+import { restoreCensuredMinisterOffice } from "../censure/host";
 import {
   tallyTerenaRecallNationalVote,
   tallyTerenaWeightedVotes,
@@ -44,6 +45,7 @@ import {
   type TerenaAccountabilityVote,
   type TerenaEmergencyDeclaration,
   type TerenaEmergencyMotionKind,
+  type TerenaImpeachableOffice,
   type TerenaImpeachmentMotion,
   type TerenaRecallMotion,
   type TerenaRecallNationalChoice,
@@ -55,6 +57,7 @@ import {
   accountabilityId,
   holderIdentityOf,
   loadPresidentOffice,
+  loadStanceForIdentity,
   readAccountabilityState,
   stanceOfPolicies,
   validAccountabilityTime,
@@ -224,6 +227,147 @@ function castRecallAssemblyNpcVotes(params: {
     cast += 1;
   }
   return cast;
+}
+
+function impeachmentOffice(motion: TerenaImpeachmentMotion): TerenaImpeachableOffice {
+  return motion.targetOffice ?? "president";
+}
+
+/** Whether the officer named by an impeachment motion still holds the seat. */
+async function impeachmentTargetStillHeld(
+  tx: Db,
+  motion: TerenaImpeachmentMotion
+): Promise<boolean> {
+  const office = impeachmentOffice(motion);
+  if (office === "president") {
+    const president = await loadPresidentOffice(tx);
+    return !!president && holderIdentityOf(president) === motion.targetIdentity;
+  }
+  if (!motion.targetOfficeId || !ObjectId.isValid(motion.targetOfficeId)) return false;
+  const rowId = new ObjectId(motion.targetOfficeId);
+  if (office === "minister") {
+    const member = await cabinetMembersCollection(tx).findOne({
+      _id: rowId,
+      countryId: "TER",
+      acting: { $ne: true },
+    });
+    const identity = member?.nppId
+      ? `npp:${member.nppId.toHexString()}`
+      : member?.characterId
+        ? `player:${member.characterId.toHexString()}`
+        : null;
+    return identity === motion.targetIdentity;
+  }
+  const speaker = await electedOfficialsCollection(tx).findOne({
+    _id: rowId,
+    countryId: "TER",
+    officeType: "speaker",
+    seatsHeld: { $gt: 0 },
+  });
+  if (!speaker || speaker.vacatedAt || speaker.terenaSpeakerTerm?.status === "ended") return false;
+  const identity = speaker.nppId
+    ? `npp:${speaker.nppId.toHexString()}`
+    : speaker.characterId
+      ? `player:${speaker.characterId.toHexString()}`
+      : null;
+  return identity === motion.targetIdentity;
+}
+
+async function removeImpeachedMinister(
+  tx: Db,
+  motion: TerenaImpeachmentMotion,
+  now: Date
+): Promise<boolean> {
+  if (!motion.targetOfficeId || !ObjectId.isValid(motion.targetOfficeId)) return false;
+  const members = cabinetMembersCollection(tx);
+  const member = await members.findOne({
+    _id: new ObjectId(motion.targetOfficeId),
+    countryId: "TER",
+    acting: { $ne: true },
+  });
+  if (!member) return false;
+  const identity = member.nppId
+    ? `npp:${member.nppId.toHexString()}`
+    : member.characterId
+      ? `player:${member.characterId.toHexString()}`
+      : null;
+  if (identity !== motion.targetIdentity) return false;
+  await restoreCensuredMinisterOffice(tx, member, now);
+  const deleted = await members.deleteOne({ _id: member._id, countryId: "TER" });
+  return deleted.deletedCount === 1;
+}
+
+async function restoreSpeakerHolderOffice(
+  tx: Db,
+  row: { nppId?: ObjectId | null; characterId?: ObjectId | null },
+  now: Date
+): Promise<void> {
+  const seat = await electedOfficialsCollection(tx).findOne({
+    countryId: "TER",
+    officeType: "terAssembly",
+    seatsHeld: { $gt: 0 },
+    ...(row.nppId ? { nppId: row.nppId } : { characterId: row.characterId }),
+  });
+  const restored = seat
+    ? {
+        type: "terAssembly" as const,
+        ...(seat.state ? { state: seat.state } : {}),
+        ...(seat.constituencyId ? { constituencyId: seat.constituencyId } : {}),
+        seatsHeld: seat.seatsHeld ?? 1,
+      }
+    : null;
+  if (row.nppId) {
+    await nppsCollection(tx).updateOne(
+      { _id: row.nppId, "currentOffice.type": "speaker" },
+      { $set: { currentOffice: restored, updatedAt: now } }
+    );
+  } else if (row.characterId) {
+    await charactersCollection(tx).updateOne(
+      { _id: row.characterId, "currentOffice.type": "speaker" },
+      { $set: { currentOffice: restored, updatedAt: now } }
+    );
+  }
+}
+
+async function removeImpeachedSpeaker(
+  tx: Db,
+  motion: TerenaImpeachmentMotion,
+  now: Date
+): Promise<boolean> {
+  if (!motion.targetOfficeId || !ObjectId.isValid(motion.targetOfficeId)) return false;
+  const officials = electedOfficialsCollection(tx);
+  const row = await officials.findOne({
+    _id: new ObjectId(motion.targetOfficeId),
+    countryId: "TER",
+    officeType: "speaker",
+  });
+  if (!row || row.vacatedAt || row.terenaSpeakerTerm?.status === "ended") return false;
+  const identity = row.nppId
+    ? `npp:${row.nppId.toHexString()}`
+    : row.characterId
+      ? `player:${row.characterId.toHexString()}`
+      : null;
+  if (identity !== motion.targetIdentity) return false;
+  const existingTerm = (row.terenaSpeakerTerm ?? {}) as Record<string, unknown>;
+  const written = await officials.updateOne(
+    { _id: row._id, countryId: "TER", officeType: "speaker" },
+    {
+      $set: {
+        vacatedAt: now,
+        vacancyReason: "impeachment",
+        terenaSpeakerTerm: {
+          ...existingTerm,
+          status: "ended",
+          endedAt: now,
+          endedReason: "impeachment",
+        },
+        updatedAt: now,
+      },
+    }
+  );
+  if (written.matchedCount !== 1) return false;
+  await restoreSpeakerHolderOffice(tx, row, now);
+  return true;
 }
 
 function castImpeachmentAssemblyNpcVotes(params: {
@@ -867,9 +1011,13 @@ export async function processTerenaAccountabilityLifecycle(
     }
 
     for (const motion of state.impeachments) {
+      const office = impeachmentOffice(motion);
       if (motion.status === "assembly_vote") {
-        const currentIdentity = president ? holderIdentityOf(president) : null;
-        if (!president || currentIdentity !== motion.targetIdentity) {
+        const held =
+          office === "president"
+            ? !!president && holderIdentityOf(president) === motion.targetIdentity
+            : await impeachmentTargetStillHeld(tx, motion);
+        if (!held) {
           motion.status = "cancelled";
           motion.resolvedTurn = currentTurn;
           logHistory(
@@ -882,12 +1030,16 @@ export async function processTerenaAccountabilityLifecycle(
           );
           continue;
         }
+        const targetStance =
+          office === "president"
+            ? leaderStance
+            : await loadStanceForIdentity(tx, motion.targetIdentity);
         result.npcVotesCast += castImpeachmentAssemblyNpcVotes({
           roster,
           profiles,
           votes: motion.assemblyVotes,
           motion,
-          leaderStance,
+          leaderStance: targetStance,
           currentTurn,
         });
         const shouldResolve =
@@ -960,6 +1112,19 @@ export async function processTerenaAccountabilityLifecycle(
           );
           continue;
         }
+        if (office !== "president" && !(await impeachmentTargetStillHeld(tx, motion))) {
+          motion.status = "cancelled";
+          motion.resolvedTurn = currentTurn;
+          logHistory(
+            state,
+            "impeachment_cancelled",
+            motion.id,
+            currentTurn,
+            now,
+            `Impeachment proceedings against ${motion.targetName} ended because the office changed.`
+          );
+          continue;
+        }
         if (legalCase.status !== "decided") continue;
         motion.resolvedTurn = currentTurn;
         motion.certifiedTurn = currentTurn;
@@ -967,21 +1132,30 @@ export async function processTerenaAccountabilityLifecycle(
         motion.courtDecision = legalCase.decision ?? legalCase.outcome?.decision ?? "uphold";
         result.impeachmentsResolved += 1;
         if (legalCase.outcome?.invalidatesChallengedAct === true) {
-          const removal = await vacatePresidentAndSeatSuccessor(
-            tx,
-            motion,
-            "impeachment",
-            now,
-            currentTurn,
-            civilDate
-          );
-          motion.status = "removed";
-          motion.succession = removal.succession ?? {
-            actingIdentity: null,
-            actingName: null,
-            pending: true,
-          };
-          if (removal.removed) result.impeachmentsRemoved += 1;
+          if (office === "president") {
+            const removal = await vacatePresidentAndSeatSuccessor(
+              tx,
+              motion,
+              "impeachment",
+              now,
+              currentTurn,
+              civilDate
+            );
+            motion.status = "removed";
+            motion.succession = removal.succession ?? {
+              actingIdentity: null,
+              actingName: null,
+              pending: true,
+            };
+            if (removal.removed) result.impeachmentsRemoved += 1;
+          } else {
+            const removed =
+              office === "minister"
+                ? await removeImpeachedMinister(tx, motion, now)
+                : await removeImpeachedSpeaker(tx, motion, now);
+            motion.status = "removed";
+            if (removed) result.impeachmentsRemoved += 1;
+          }
           logHistory(
             state,
             "impeachment_removed",

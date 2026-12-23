@@ -34,16 +34,25 @@ function excerpt(text: string, length: number): string {
   return clean.length > length ? `${clean.slice(0, length).trimEnd()}...` : clean;
 }
 
-export default async function ChroniclePage() {
+export default async function ChroniclePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string; author?: string }>;
+}) {
+  const { q: qParam, author: authorParam } = await searchParams;
+  const query = (qParam ?? "").trim().slice(0, 80);
+  const authorId = authorParam && /^[a-f0-9]{24}$/i.test(authorParam) ? authorParam : null;
+  const filtered = Boolean(query || authorId);
   const db = await getDb();
   const user = await getAuthUser().catch(() => null);
   const [articleFeed, wireFeed, world, outletMedia] = await Promise.all([
     getNewsFeed(db, {
       limit: 24,
       offset: 0,
-      authorId: null,
+      authorId,
       feed: "article",
       userId: user?.userId ?? null,
+      search: query || null,
     }).catch(() => null),
     getNewsFeed(db, {
       limit: 10,
@@ -67,6 +76,7 @@ export default async function ChroniclePage() {
   const lead = articles[0];
   const secondary = articles.slice(1, 4);
   const more = articles.slice(4, 20);
+  const filteredAuthorName = authorId ? (articles[0]?.authorName ?? null) : null;
   const calendar = world ? fictionalMonthYear(world) : null;
   const editionDate = calendar ? calendar.label : "Undated edition";
 
@@ -91,6 +101,34 @@ export default async function ChroniclePage() {
             Edition dates follow the Terena calendar. Publication times are account timestamps.
           </span>
         </div>
+
+        <form
+          action="/chronicle"
+          method="get"
+          role="search"
+          className="mt-4 flex flex-wrap items-center gap-2"
+        >
+          {authorId ? <input type="hidden" name="author" value={authorId} /> : null}
+          <label htmlFor="chronicle-search" className="sr-only">
+            Search the Chronicle
+          </label>
+          <input
+            id="chronicle-search"
+            name="q"
+            defaultValue={query}
+            maxLength={80}
+            placeholder="Search dispatches"
+            className="w-full max-w-xs rounded border border-[var(--lr-card-border)] px-3 py-1.5 text-sm"
+          />
+          <button type="submit" className="lr-btn lr-btn-sm">
+            Search
+          </button>
+          {filtered ? (
+            <Link href="/chronicle" className="lr-link text-sm font-semibold">
+              Clear filters
+            </Link>
+          ) : null}
+        </form>
 
         {wire.length > 0 ? (
           <div className="mt-4 flex flex-col gap-1 border-b border-[var(--lr-divider)] pb-4 sm:flex-row sm:items-start sm:gap-3">
@@ -125,28 +163,57 @@ export default async function ChroniclePage() {
             <a href="#wire" className="lr-btn lr-btn-sm">
               Official wire
             </a>
-            <Link href="/news?tab=article" className="lr-btn lr-btn-primary lr-btn-sm">
+            <Link
+              href="/news?tab=article&compose=article"
+              className="lr-btn lr-btn-primary lr-btn-sm"
+            >
               File a dispatch
             </Link>
           </div>
         </div>
+
+        {filtered ? (
+          <div className="lr-alert mt-4 flex flex-wrap items-center justify-between gap-2">
+            <span>
+              {query ? `Search results for "${query}"` : "Dispatches by one author"}
+              {authorId && filteredAuthorName ? ` by ${filteredAuthorName}` : ""}
+            </span>
+            <Link href="/chronicle" className="lr-link font-semibold">
+              Show the full edition
+            </Link>
+          </div>
+        ) : null}
 
         {feedFailed ? (
           <div className="lr-alert lr-alert-error mt-5">
             The Chronicle could not be loaded right now. Try reloading the page.
           </div>
         ) : !lead ? (
-          <div className="lr-empty mt-5">
-            <p className="lr-empty-strong lr-serif !text-xl">Today&apos;s edition is being set.</p>
-            <p className="mx-auto mt-2 max-w-md">
-              No citizen dispatches have been filed yet. As the world clock advances, national
-              developments appear on the wire and players can publish articles and comment on the
-              affairs of the Republic.
-            </p>
-            <Link href="/news?tab=article" className="lr-btn lr-btn-primary mt-4">
-              Write the first dispatch
-            </Link>
-          </div>
+          filtered ? (
+            <div className="lr-empty mt-5">
+              <p className="lr-empty-strong lr-serif !text-xl">No dispatches match this search.</p>
+              <p className="mx-auto mt-2 max-w-md">
+                Try a different word, or show the full edition to read every dispatch.
+              </p>
+              <Link href="/chronicle" className="lr-btn lr-btn-primary mt-4">
+                Show the full edition
+              </Link>
+            </div>
+          ) : (
+            <div className="lr-empty mt-5">
+              <p className="lr-empty-strong lr-serif !text-xl">
+                Today&apos;s edition is being set.
+              </p>
+              <p className="mx-auto mt-2 max-w-md">
+                No citizen dispatches have been filed yet. As the world clock advances, national
+                developments appear on the wire and players can publish articles and comment on the
+                affairs of the Republic.
+              </p>
+              <Link href="/news?tab=article&compose=article" className="lr-btn lr-btn-primary mt-4">
+                Write the first dispatch
+              </Link>
+            </div>
+          )
         ) : (
           <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(260px,1fr)]">
             <div>
@@ -175,7 +242,12 @@ export default async function ChroniclePage() {
                   {excerpt(lead.content, 420)}
                 </p>
                 <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--lr-muted)]">
-                  <span className="font-semibold text-[var(--lr-ink)]">{lead.authorName}</span>
+                  <Link
+                    href={`/news?tab=article&author=${lead.authorId}`}
+                    className="font-semibold text-[var(--lr-ink)] hover:text-[var(--lr-accent-ink)] hover:underline"
+                  >
+                    {lead.authorName}
+                  </Link>
                   {lead.authorParty ? <span>{lead.authorParty}</span> : null}
                   <span>{lead.replyCount} replies</span>
                   <span>
@@ -206,9 +278,12 @@ export default async function ChroniclePage() {
                         {excerpt(post.content, 180)}
                       </p>
                       <p className="mt-2 text-xs text-[var(--lr-muted)]">
-                        <span className="font-semibold text-[var(--lr-ink)]">
+                        <Link
+                          href={`/news?tab=article&author=${post.authorId}`}
+                          className="font-semibold text-[var(--lr-ink)] hover:text-[var(--lr-accent-ink)] hover:underline"
+                        >
                           {post.authorName}
-                        </span>
+                        </Link>
                         <span> · {post.replyCount} replies</span>
                       </p>
                     </article>
@@ -244,6 +319,14 @@ export default async function ChroniclePage() {
                       </article>
                     ))}
                   </div>
+                  {articles.length >= 20 ? (
+                    <Link
+                      href="/news?tab=article"
+                      className="lr-link mt-3 inline-block font-semibold"
+                    >
+                      More dispatches
+                    </Link>
+                  ) : null}
                 </section>
               ) : null}
             </div>

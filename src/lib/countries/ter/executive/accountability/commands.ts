@@ -16,6 +16,8 @@ import {
   holderIdentityOf,
   loadOperativeEmergencyRule,
   loadPresidentOffice,
+  loadTerenaImpeachmentTarget,
+  loadTerenaImpeachmentTargets,
   readAccountabilityState,
   validAccountabilityTime,
   writeAccountabilityState,
@@ -31,6 +33,7 @@ import {
   type TerenaAccountabilityState,
   type TerenaAccountabilityVote,
   type TerenaEmergencyDeclaration,
+  type TerenaImpeachableOffice,
   type TerenaImpeachmentMotion,
   type TerenaRecallMotion,
   type TerenaRecallNationalChoice,
@@ -288,10 +291,20 @@ export async function castTerenaRecallNationalVote(
 
 export async function fileTerenaImpeachment(
   db: Db,
-  input: { characterId: ObjectId; now: Date; currentTurn: number }
+  input: {
+    characterId: ObjectId;
+    targetOffice?: TerenaImpeachableOffice;
+    targetOfficeId?: string;
+    now: Date;
+    currentTurn: number;
+  }
 ): Promise<TerenaAccountabilityCommandResult> {
   if (!validAccountabilityTime(input.now, input.currentTurn)) {
     return { status: 400, body: { error: "Invalid impeachment filing time." } };
+  }
+  const targetOffice = input.targetOffice ?? "president";
+  if (targetOffice !== "president" && !input.targetOfficeId) {
+    return { status: 400, body: { error: "Choose the constitutional officer to impeach." } };
   }
   return withAtomicStatusResult(db, async (tx) => {
     const filer = await seatedAssemblyMember(tx, input.characterId);
@@ -301,9 +314,16 @@ export async function fileTerenaImpeachment(
         body: { error: "Only a seated Assembly member with active duties may file impeachment." },
       };
     }
-    const president = await currentPresident(tx);
-    if (!president) {
-      return { status: 409, body: { error: "The presidency is vacant." } };
+    const target =
+      targetOffice === "president" && !input.targetOfficeId
+        ? ((await loadTerenaImpeachmentTargets(tx)).find((row) => row.office === "president") ??
+          null)
+        : await loadTerenaImpeachmentTarget(tx, targetOffice, input.targetOfficeId ?? "");
+    if (!target) {
+      return {
+        status: 409,
+        body: { error: "That constitutional officer does not currently hold office." },
+      };
     }
     const state = await readAccountabilityState(tx);
     const existing = openImpeachment(state);
@@ -311,14 +331,14 @@ export async function fileTerenaImpeachment(
       return {
         status: 409,
         body: {
-          error: "A presidential impeachment is already before the Assembly or the Court.",
+          error: "An impeachment proceeding is already before the Assembly or the Court.",
           motionId: existing.id,
         },
       };
     }
     const cooldown = state.impeachments.find(
       (row) =>
-        row.targetIdentity === president.identity &&
+        row.targetIdentity === target.identity &&
         typeof row.retryAfterTurn === "number" &&
         row.retryAfterTurn > input.currentTurn
     );
@@ -326,7 +346,7 @@ export async function fileTerenaImpeachment(
       return {
         status: 409,
         body: {
-          error: `The Assembly may not start another impeachment against this President until turn ${cooldown.retryAfterTurn}.`,
+          error: `The Assembly may not start another impeachment against this official until turn ${cooldown.retryAfterTurn}.`,
           retryAfterTurn: cooldown.retryAfterTurn,
         },
       };
@@ -335,10 +355,12 @@ export async function fileTerenaImpeachment(
     const motionId = accountabilityId();
     const motion: TerenaImpeachmentMotion = {
       id: motionId,
-      targetOfficeId: president.office._id.toHexString(),
-      targetIdentity: president.identity,
-      targetName: president.office.characterName ?? "President",
-      ...(president.office.party ? { targetParty: president.office.party } : {}),
+      targetOfficeId: target.officeId,
+      targetOffice,
+      targetOfficeLabel: target.officeLabel,
+      targetIdentity: target.identity,
+      targetName: target.name,
+      ...(target.party ? { targetParty: target.party } : {}),
       filedByCharacterId: input.characterId.toHexString(),
       filedByName: filer.name,
       filedTurn: input.currentTurn,
@@ -353,7 +375,7 @@ export async function fileTerenaImpeachment(
       motionId,
       input.currentTurn,
       input.now,
-      `${filer.name} filed impeachment charges against ${motion.targetName}.`
+      `${filer.name} filed impeachment charges against ${target.officeLabel} ${target.name}.`
     );
     await writeAccountabilityState(tx, state, input.now);
     return {

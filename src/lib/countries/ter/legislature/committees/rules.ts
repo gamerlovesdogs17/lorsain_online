@@ -358,6 +358,50 @@ function hashRank(text: string): number {
   return value;
 }
 
+/** Policy priorities each committee reviews for member-subject matching. */
+const PRIORITY_COMMITTEES: Record<string, readonly TerenaCommitteeId[]> = {
+  ISS_LABOR: ["labour-social"],
+  ISS_WELFARE: ["labour-social"],
+  ISS_HOUSING: ["labour-social", "infrastructure-environment"],
+  ISS_CLIMATE: ["infrastructure-environment"],
+  ISS_OWNERSHIP: ["economic-affairs"],
+  ISS_TRADE: ["economic-affairs", "foreign-defence"],
+  ISS_LIBERTY: ["justice-constitutional"],
+  ISS_IMMIGRATION: ["justice-constitutional", "labour-social"],
+  ISS_POLICING: ["justice-constitutional"],
+  ISS_DECENT: ["labour-social"],
+  ISS_EXEC: ["justice-constitutional"],
+  ISS_REFORM: ["justice-constitutional"],
+  ISS_CONCORD: ["foreign-defence"],
+  ISS_VASKARA: ["foreign-defence"],
+  ISS_DEFENSE: ["foreign-defence"],
+  ISS_COURTS: ["justice-constitutional"],
+};
+
+export interface CommitteeAssignmentCandidate {
+  memberId: string;
+  policyPriorities?: readonly string[];
+  committeeCount?: number;
+}
+
+/**
+ * Lower scores are placed first. Existing committee load outweighs interest
+ * matching, which outweighs the term rotation tiebreak. The score is plain
+ * arithmetic so the fallback stays deterministic and cheap.
+ */
+export function committeeAssignmentScore(
+  committeeId: TerenaCommitteeId,
+  candidate: CommitteeAssignmentCandidate,
+  termCycle: number
+): number {
+  let score = hashRank(`${termCycle}:${committeeId}:${candidate.memberId}`) % 1000;
+  score += Math.max(0, candidate.committeeCount ?? 0) * 5000;
+  for (const priority of candidate.policyPriorities ?? []) {
+    if ((PRIORITY_COMMITTEES[priority] ?? []).includes(committeeId)) score -= 2000;
+  }
+  return score;
+}
+
 /**
  * Deterministic membership plan across all committees. Each party receives
  * committee seats proportional to its Assembly seats and rotates its members

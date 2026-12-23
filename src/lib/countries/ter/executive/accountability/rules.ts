@@ -26,6 +26,7 @@ export const TERENA_DAYS_PER_YEAR = 365;
 export type TerenaAccountabilityChoice = "for" | "against" | "abstain";
 export type TerenaRecallNationalChoice = "remove" | "retain" | "abstain";
 export type TerenaEmergencyMotionKind = "confirm" | "terminate" | "extend";
+export type TerenaImpeachableOffice = "president" | "minister" | "speaker";
 export type TerenaImpeachmentStatus =
   "assembly_vote" | "court" | "removed" | "retained" | "failed" | "cancelled";
 export type TerenaRecallStatus =
@@ -126,6 +127,9 @@ export interface TerenaImpeachmentMotion {
   targetOfficeId: string;
   targetIdentity: string;
   targetName: string;
+  /** Impeachable constitutional office. Older rows without it are presidential. */
+  targetOffice?: TerenaImpeachableOffice;
+  targetOfficeLabel?: string;
   targetParty?: string;
   filedByCharacterId?: string;
   filedByName: string;

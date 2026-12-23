@@ -11,9 +11,9 @@ import { AccountabilityClient } from "./AccountabilityClient";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: sitePageTitle("Presidential accountability"),
+  title: sitePageTitle("Constitutional accountability"),
   description:
-    "Terena presidential recall, impeachment and emergency authority proceedings before the Assembly and the Constitutional Court.",
+    "Terena presidential recall, impeachment of constitutional officers and emergency authority proceedings before the Assembly and the Constitutional Court.",
 };
 
 export default async function AccountabilityPage() {

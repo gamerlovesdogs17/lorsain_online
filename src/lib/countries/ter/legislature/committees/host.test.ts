@@ -378,6 +378,30 @@ describe("Terena Assembly committees host", () => {
     expect(question?.answer).toContain("maintenance schedule");
   });
 
+  it("archives prior-term committee membership and leadership when a new term opens", async () => {
+    const { db } = seedAssembly();
+    await syncTerenaCommittees(db, { now: NOW, currentTurn: 501 });
+    await db.collection("electedOfficials").updateMany(
+      { countryId: "TER", officeType: "terAssembly" },
+      {
+        $set: {
+          "terenaAssemblyTerm.cycle": 2042,
+          "terenaAssemblyTerm.pollDate": "2042-05-18",
+          "terenaAssemblyTerm.assumptionDate": "2042-06-01",
+          "terenaAssemblyTerm.termEnd": "2046-06-01",
+        },
+      }
+    );
+    const nextTerm = await syncTerenaCommittees(db, { now: NOW, currentTurn: 700 });
+    expect(nextTerm.termCycle).toBe(2042);
+    const finance = await committeeDoc(db, "finance-budget");
+    expect(finance.termCycle).toBe(2042);
+    expect(finance.termArchive).toHaveLength(1);
+    expect(finance.termArchive?.[0]).toMatchObject({ termCycle: 2038, archivedTurn: 700 });
+    expect(finance.termArchive?.[0]?.members).toHaveLength(4);
+    expect(finance.assignmentWindow?.termCycle).toBe(2042);
+  });
+
   it("lets NPC committee members record bounded reviews and periodic oversight questions", async () => {
     const { db, billId } = seedAssembly();
     await syncTerenaCommittees(db, { now: NOW, currentTurn: 501 });

@@ -39,7 +39,11 @@ const accountabilityActionSchema = z.discriminatedUnion("action", [
     motionId: z.string().trim().min(1).max(120),
     choice: z.enum(["remove", "retain", "abstain"]),
   }),
-  z.object({ action: z.literal("file_impeachment") }),
+  z.object({
+    action: z.literal("file_impeachment"),
+    targetOffice: z.enum(["president", "minister", "speaker"]).optional(),
+    targetOfficeId: z.string().trim().min(1).max(120).optional(),
+  }),
   z.object({
     action: z.literal("vote_impeachment_assembly"),
     motionId: z.string().trim().min(1).max(120),
@@ -152,6 +156,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ cod
     if (data.action === "file_impeachment") {
       const result = await fileTerenaImpeachment(db, {
         characterId: character._id,
+        ...(data.targetOffice ? { targetOffice: data.targetOffice } : {}),
+        ...(data.targetOfficeId ? { targetOfficeId: data.targetOfficeId } : {}),
         now,
         currentTurn,
       });

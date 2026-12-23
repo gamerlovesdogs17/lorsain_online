@@ -27,6 +27,7 @@ import {
   TERENA_COMMITTEE_RECORD_LIMIT,
   TERENA_COMMITTEE_SIZE,
   allocateCommitteeSeats,
+  committeeAssignmentScore,
   committeeDefinition,
   committeeForBill,
   decideCommitteeChair,
@@ -72,6 +73,8 @@ export interface TerenaCommitteeMember {
   constituencyId?: string | null;
   avatarUrl?: string | null;
   sequentialId?: number | null;
+  /** Policy priorities for matching NPC members to committee subjects. */
+  policyPriorities?: string[];
   /** How this seat was filled; Floor Leader appointments always carry their source. */
   source?: TerenaCommitteeAssignmentSource;
   appointedAtTurn?: number;
@@ -141,12 +144,23 @@ export interface TerenaCommitteeOversightRecord {
   answeredAt?: Date;
 }
 
+export interface TerenaCommitteeTermArchive {
+  termCycle: number;
+  archivedTurn: number;
+  members: TerenaCommitteeMember[];
+  chair: TerenaCommitteeChairTerm | null;
+  chairHistory: TerenaCommitteeChairTerm[];
+  assignmentHistory: NonNullable<TerenaCommitteeDocument["assignmentHistory"]>;
+}
+
 export interface TerenaCommitteeDocument {
   _id: string;
   committeeId: TerenaCommitteeId;
   name: string;
   termCycle: number;
   members: TerenaCommitteeMember[];
+  /** Closed-term rosters and leadership preserved across term transitions. */
+  termArchive?: TerenaCommitteeTermArchive[];
   chair: TerenaCommitteeChairTerm | null;
   chairElection: TerenaCommitteeChairElection | null;
   chairHistory: TerenaCommitteeChairTerm[];
@@ -230,7 +244,16 @@ export async function loadTerenaAssemblyRoster(db: Db): Promise<TerenaCommitteeR
       ? nppsCollection(db)
           .find(
             { _id: { $in: nppIds } },
-            { projection: { name: 1, party: 1, avatarUrl: 1, sequentialId: 1, retiredAt: 1 } }
+            {
+              projection: {
+                name: 1,
+                party: 1,
+                avatarUrl: 1,
+                sequentialId: 1,
+                retiredAt: 1,
+                "politicalProfile.policyPriorities": 1,
+              },
+            }
           )
           .toArray()
       : [],
@@ -278,6 +301,15 @@ export async function loadTerenaAssemblyRoster(db: Db): Promise<TerenaCommitteeR
       constituencyId: row.constituencyId ?? null,
       avatarUrl: live?.avatarUrl ?? null,
       sequentialId: live?.sequentialId ?? null,
+      ...(isNPP &&
+      live &&
+      "politicalProfile" in live &&
+      Array.isArray(live.politicalProfile?.policyPriorities) &&
+      live.politicalProfile.policyPriorities.length > 0
+        ? {
+            policyPriorities: live.politicalProfile.policyPriorities.map(String).slice(0, 6),
+          }
+        : {}),
     });
     seen.add(memberId);
     partySeats[party] = (partySeats[party] ?? 0) + (row.seatsHeld ?? 1);
@@ -377,10 +409,6 @@ function committeeSizeWithQuota(
   );
 }
 
-function autoScore(termCycle: number, committeeId: string, memberId: string): number {
-  return stableRank(`${termCycle}:${committeeId}:${memberId}`);
-}
-
 /**
  * Ensure all six committees exist for the current Assembly term. Floor Leader
  * appointments, member requests and valid existing assignments are preserved;
@@ -463,6 +491,28 @@ export async function syncTerenaCommittees(
       ? []
       : [...(existing?.assignmentRequests ?? [])];
     const history = termChanged ? [] : [...(existing?.assignmentHistory ?? [])];
+    let termArchive = existing?.termArchive ?? [];
+    if (
+      termChanged &&
+      existing &&
+      existing.termCycle !== roster.termCycle &&
+      (existing.members.length > 0 ||
+        existing.chair ||
+        (existing.chairHistory?.length ?? 0) > 0 ||
+        (existing.assignmentHistory?.length ?? 0) > 0)
+    ) {
+      termArchive = [
+        ...termArchive,
+        {
+          termCycle: existing.termCycle,
+          archivedTurn: input.currentTurn,
+          members: existing.members,
+          chair: existing.chair ?? null,
+          chairHistory: existing.chairHistory ?? [],
+          assignmentHistory: existing.assignmentHistory ?? [],
+        },
+      ].slice(-12);
+    }
     const add = (member: TerenaCommitteeMember, source: TerenaCommitteeAssignmentSource) => {
       if (members.some((row) => row.memberId === member.memberId)) return false;
       if ((usage.get(member.memberId) ?? 0) >= TERENA_COMMITTEE_MAX_PER_MEMBER) return false;
@@ -511,9 +561,24 @@ export async function syncTerenaCommittees(
           )
           .sort(
             (a, b) =>
-              autoScore(roster.termCycle, definition.id, a.memberId) -
-                autoScore(roster.termCycle, definition.id, b.memberId) ||
-              a.memberId.localeCompare(b.memberId)
+              committeeAssignmentScore(
+                definition.id,
+                {
+                  memberId: a.memberId,
+                  policyPriorities: a.policyPriorities,
+                  committeeCount: usage.get(a.memberId) ?? 0,
+                },
+                roster.termCycle
+              ) -
+                committeeAssignmentScore(
+                  definition.id,
+                  {
+                    memberId: b.memberId,
+                    policyPriorities: b.policyPriorities,
+                    committeeCount: usage.get(b.memberId) ?? 0,
+                  },
+                  roster.termCycle
+                ) || a.memberId.localeCompare(b.memberId)
           )[0];
         if (!candidate || !add(candidate, source)) break;
       }
@@ -579,6 +644,7 @@ export async function syncTerenaCommittees(
       name: definition.name,
       termCycle: roster.termCycle,
       members,
+      termArchive,
       chair,
       chairElection,
       chairHistory: chairHistory.slice(-40),

@@ -19,6 +19,7 @@ import { loadRegionalCampaignCells } from "@/lib/campaignTargeting/audience";
 import { isPrimaryEnded } from "@/lib/elections/phases";
 import { loadApportionment } from "./apportionment";
 import { parseSeatId } from "@/lib/seats/seatId";
+import { isElectionRouteSeatId } from "./electionParamResolution";
 import { findVoluntaryWithdrawals } from "@/lib/elections/voluntaryWithdrawal";
 import type { Db, ObjectId as MongoObjectId } from "mongodb";
 import { ObjectId } from "mongodb";
@@ -35,7 +36,6 @@ import type { State } from "@/lib/db/types/state";
 import type { StatePartyOrg } from "@/lib/db/types/statePartyOrg";
 import type { ElectionVoteTally } from "@/lib/db/types/voteTally";
 import { getGameTime } from "@/lib/time/gameTime";
-import { isHexObjectIdString } from "@/lib/utils/objectIdHex";
 import type {
   ElectionResponse,
   ResolveElectionOptions,
@@ -84,16 +84,12 @@ export { _enrichElection } from "./enrichElection";
 // ---------------------------------------------------------------------------
 
 /**
- * Returns true when `id` looks like a seatId (e.g. "US-senate-PA-1")
- * rather than a 24-character ObjectId hex string.
+ * Returns true when `id` looks like a seatId (e.g. "US-senate-PA-1" or
+ * "TER-president") rather than a 24-character ObjectId hex string. Shares the
+ * route validator so seat slugs resolve the same way everywhere.
  */
 export function isSeatId(id: string): boolean {
-  if (isHexObjectIdString(id)) return false;
-  const parts = id.split("-");
-  if (parts.length < 2) return false;
-  // First segment must be a country code (Terena uses the 3-letter TER).
-  if (!/^[A-Z]{2,3}$/i.test(parts[0])) return false;
-  return true;
+  return isElectionRouteSeatId(id);
 }
 
 // ---------------------------------------------------------------------------

@@ -41,19 +41,25 @@ export interface GetNewsFeedInput {
   category?: NewsCategory | null;
   userId: string | null;
   sort?: NewsSort;
+  search?: string | null;
+}
+
+function escapeRegex(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
 export async function getNewsFeed(
   db: Db,
-  { limit, offset, authorId, feed, category, userId, sort }: GetNewsFeedInput
+  { limit, offset, authorId, feed, category, userId, sort, search }: GetNewsFeedInput
 ): Promise<{ posts: NewsPostView[] }> {
   const feedParam = feed ?? "article";
   const sortParam: NewsSort = feedParam === "article" && sort === "popular" ? "popular" : "newest";
   const normalizedCategory = feedParam === "wire" && isWireNewsCategory(category) ? category : "";
   const normalizedAuthorId =
     feedParam !== "wire" && authorId && ObjectId.isValid(authorId) ? authorId : "";
+  const normalizedSearch = (search ?? "").trim().slice(0, 80);
   const userOid = userId ? new ObjectId(userId) : null;
-  const cacheKey = `${feedParam}:${sortParam}:${normalizedCategory}:${limit}:${offset}:${normalizedAuthorId}`;
+  const cacheKey = `${feedParam}:${sortParam}:${normalizedCategory}:${limit}:${offset}:${normalizedAuthorId}:${normalizedSearch}`;
   const now = Date.now();
 
   let bucket = newsFeedCache.get(db);
@@ -76,6 +82,10 @@ export async function getNewsFeed(
     }
     if (normalizedAuthorId) {
       query.authorId = new ObjectId(normalizedAuthorId);
+    }
+    if (normalizedSearch) {
+      const pattern = new RegExp(escapeRegex(normalizedSearch), "i");
+      query.$or = [{ title: pattern }, { content: pattern }];
     }
 
     const visible = withPublicNewsVisibility(query);

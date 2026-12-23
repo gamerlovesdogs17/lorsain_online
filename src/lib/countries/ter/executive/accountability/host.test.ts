@@ -17,7 +17,13 @@ import {
   requestTerenaEmergencyExtension,
 } from "./commands";
 
-function fixture(options?: { presidentParty?: string; presidentStance?: [number, number] }) {
+function fixture(options?: {
+  presidentParty?: string;
+  presidentStance?: [number, number];
+  speakerParty?: string;
+  speakerStance?: [number, number];
+  foreignMinisterParty?: string;
+}) {
   const { db, memory } = createTransactionalMemoryDb();
   Object.defineProperty(db, "databaseName", {
     value: "lorsain-2-test-terena-continuity-accountability",
@@ -63,18 +69,21 @@ function fixture(options?: { presidentParty?: string; presidentStance?: [number,
   });
   const presidentParty = options?.presidentParty ?? "5";
   const presidentStance = options?.presidentStance ?? [3, 2];
+  const speakerParty = options?.speakerParty ?? "1";
+  const speakerStance = options?.speakerStance ?? [-4, -3];
+  const foreignMinisterParty = options?.foreignMinisterParty ?? "2";
   memory.seed("npps", [
     npp(ids.presidentNpp, "President Sera Talin", presidentParty, presidentStance, {
       type: "president",
     }),
-    npp(ids.speakerNpp, "Speaker Maren Voss", "1", [-4, -3], { type: "speaker" }),
+    npp(ids.speakerNpp, "Speaker Maren Voss", speakerParty, speakerStance, { type: "speaker" }),
     npp(ids.labourNpp, "Labour Bloc", "1", [-4, -3]),
     npp(ids.nationalUnionNpp, "National Union Bloc", "2", [8, 7]),
     npp(ids.civicNpp, "Civic Reform Bloc", "3", [0, 0]),
     npp(ids.regionalNpp, "Regional League Bloc", "5", [3, 2]),
     npp(ids.justiceNpp, "Justice Minister", "2", [4, 3]),
     npp(ids.financeNpp, "Finance Minister", "1", [-4, -3]),
-    npp(ids.foreignNpp, "Foreign Minister", "2", [4, 3]),
+    npp(ids.foreignNpp, "Foreign Minister", foreignMinisterParty, [4, 3]),
     npp(ids.courtOne, "Justice One", "independent", [0, 0]),
     npp(ids.courtTwo, "Justice Two", "independent", [0, 0]),
     npp(ids.courtThree, "Justice Three", "independent", [0, 0]),
@@ -137,7 +146,11 @@ function fixture(options?: { presidentParty?: string; presidentStance?: [number,
       name: "Regional League Bloc",
       isNPP: true,
     }),
-    official("speaker", 1, "1", { nppId: ids.speakerNpp, name: "Speaker Maren Voss", isNPP: true }),
+    official("speaker", 1, speakerParty, {
+      nppId: ids.speakerNpp,
+      name: "Speaker Maren Voss",
+      isNPP: true,
+    }),
     official("president", 1, presidentParty, {
       nppId: ids.presidentNpp,
       name: "President Sera Talin",
@@ -178,7 +191,12 @@ function fixture(options?: { presidentParty?: string; presidentStance?: [number,
   memory.seed("cabinetMembers", [
     cabinet("minister_of_justice", ids.justiceNpp, "Justice Minister", "2"),
     cabinet("minister_of_finance", ids.financeNpp, "Finance Minister", "1"),
-    cabinet("minister_of_foreign_affairs", ids.foreignNpp, "Foreign Minister", "2"),
+    cabinet(
+      "minister_of_foreign_affairs",
+      ids.foreignNpp,
+      "Foreign Minister",
+      foreignMinisterParty
+    ),
   ]);
   return { db, memory, now, ids };
 }
@@ -382,6 +400,115 @@ describe("Terena constitutional accountability lifecycle", () => {
       .findOne({ countryId: "TER", officeType: "president" });
     expect(president?.nppId?.equals(f.ids.speakerNpp)).toBe(true);
     expect(president?.isActing).toBe(true);
+  });
+
+  it("impeaches a Minister and the Speaker on the same two-thirds and Court path", async () => {
+    const f = fixture({ speakerParty: "5", speakerStance: [4, 3], foreignMinisterParty: "5" });
+    const read = await readTerenaAccountability(f.db, {
+      viewerCharacterId: f.ids.humanMember,
+      currentTurn: 20,
+    });
+    expect(read.impeachmentTargets.map((row) => row.office)).toEqual(
+      expect.arrayContaining(["president", "speaker", "minister"])
+    );
+    const minister = read.impeachmentTargets.find(
+      (row) => row.office === "minister" && row.name === "Foreign Minister"
+    )!;
+    expect(minister?.officeLabel).toBe("Minister of Foreign Affairs");
+    const filedMinister = await fileTerenaImpeachment(f.db, {
+      characterId: f.ids.humanMember,
+      targetOffice: "minister",
+      targetOfficeId: minister.officeId,
+      now: f.now,
+      currentTurn: 20,
+    });
+    expect(filedMinister.status).toBe(201);
+    const ministerMotionId = String(filedMinister.body.motionId);
+    await castTerenaImpeachmentAssemblyVote(f.db, {
+      characterId: f.ids.humanMember,
+      motionId: ministerMotionId,
+      choice: "for",
+      now: f.now,
+      currentTurn: 20,
+    });
+    const ministerCharged = await processTerenaAccountabilityLifecycle(f.db, f.now, 23);
+    expect(ministerCharged.impeachmentsCharged).toBe(1);
+    const afterCharge = (await readAccountabilityState(f.db)).impeachments[0]!;
+    expect(afterCharge).toMatchObject({
+      status: "court",
+      targetOffice: "minister",
+      targetOfficeLabel: "Minister of Foreign Affairs",
+      assemblyTally: { totalSeats: 20, seatsRequired: 14, thresholdMet: true },
+    });
+    for (const justice of [f.ids.courtOne, f.ids.courtTwo, f.ids.courtThree]) {
+      const cast = await castTerenaJusticeCaseVote(f.db, {
+        caseId: ministerMotionId,
+        justiceIdentity: `npp:${justice.toHexString()}`,
+        vote: "strike",
+        turn: 24,
+        now: f.now,
+      });
+      expect(cast.ok).toBe(true);
+    }
+    await decideTerenaConstitutionalCase(f.db, {
+      caseId: ministerMotionId,
+      turn: 24,
+      date: "2031-01-10",
+      now: f.now,
+    });
+    const ministerResolved = await processTerenaAccountabilityLifecycle(f.db, f.now, 24);
+    expect(ministerResolved.impeachmentsRemoved).toBe(1);
+    expect((await readAccountabilityState(f.db)).impeachments[0]!.status).toBe("removed");
+    expect(
+      await f.db
+        .collection("cabinetMembers")
+        .countDocuments({ countryId: "TER", positionId: "minister_of_foreign_affairs" })
+    ).toBe(0);
+
+    const speaker = read.impeachmentTargets.find((row) => row.office === "speaker")!;
+    const filedSpeaker = await fileTerenaImpeachment(f.db, {
+      characterId: f.ids.humanMember,
+      targetOffice: "speaker",
+      targetOfficeId: speaker.officeId,
+      now: f.now,
+      currentTurn: 40,
+    });
+    expect(filedSpeaker.status).toBe(201);
+    const speakerMotionId = String(filedSpeaker.body.motionId);
+    await castTerenaImpeachmentAssemblyVote(f.db, {
+      characterId: f.ids.humanMember,
+      motionId: speakerMotionId,
+      choice: "for",
+      now: f.now,
+      currentTurn: 40,
+    });
+    const speakerCharged = await processTerenaAccountabilityLifecycle(f.db, f.now, 43);
+    expect(speakerCharged.impeachmentsCharged).toBe(1);
+    for (const justice of [f.ids.courtOne, f.ids.courtTwo, f.ids.courtThree]) {
+      const cast = await castTerenaJusticeCaseVote(f.db, {
+        caseId: speakerMotionId,
+        justiceIdentity: `npp:${justice.toHexString()}`,
+        vote: "strike",
+        turn: 44,
+        now: f.now,
+      });
+      expect(cast.ok).toBe(true);
+    }
+    await decideTerenaConstitutionalCase(f.db, {
+      caseId: speakerMotionId,
+      turn: 44,
+      date: "2031-01-30",
+      now: f.now,
+    });
+    const speakerResolved = await processTerenaAccountabilityLifecycle(f.db, f.now, 44);
+    expect(speakerResolved.impeachmentsRemoved).toBe(1);
+    const speakerRow = await f.db
+      .collection("electedOfficials")
+      .findOne({ countryId: "TER", officeType: "speaker" });
+    expect(speakerRow?.vacatedAt).toBeTruthy();
+    expect((speakerRow?.terenaSpeakerTerm as { status?: string } | undefined)?.status).toBe(
+      "ended"
+    );
   });
 
   it("keeps the President in office when the Court does not convict", async () => {

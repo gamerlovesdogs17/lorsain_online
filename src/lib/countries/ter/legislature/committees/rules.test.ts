@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   TERENA_ASSEMBLY_COMMITTEES,
   allocateCommitteeSeats,
+  committeeAssignmentScore,
   committeeForBill,
   committeeReportQuorum,
   decideCommitteeChair,
@@ -157,5 +158,22 @@ describe("Terena Assembly committee rules", () => {
     );
     expect(tied.status).toBe("pending");
     expect(tied.recommendation).toBe("no_recommendation");
+  });
+
+  it("scores automatic assignments by existing load and policy interest", () => {
+    const base = committeeAssignmentScore("finance-budget", { memberId: "npp:a" }, 2038);
+    const loaded = committeeAssignmentScore(
+      "finance-budget",
+      { memberId: "npp:a", committeeCount: 1 },
+      2038
+    );
+    expect(loaded).toBeGreaterThan(base);
+    const matched = committeeAssignmentScore(
+      "labour-social",
+      { memberId: "npp:a", policyPriorities: ["ISS_LABOR"] },
+      2038
+    );
+    const unmatched = committeeAssignmentScore("labour-social", { memberId: "npp:a" }, 2038);
+    expect(matched).toBe(unmatched - 2000);
   });
 });
