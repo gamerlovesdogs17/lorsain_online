@@ -25,15 +25,16 @@ Commits on top of the previously published checkpoint `0bbe0550f`:
 
 ## Checks observed on this continuation
 
-| Check                                 | Result                                                                                                                                                                                                             |
-| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `npm run typecheck`                   | All five partitions exit 0 (also after the audit fixes)                                                                                                                                                            |
-| `node scripts/architecture-audit.mjs` | Exit 0, 0 blocking findings, 79 pre-existing warnings                                                                                                                                                              |
-| `npm run architecture:contracts`      | 32 files, 316 tests passed                                                                                                                                                                                         |
-| `npm run comment:ratchet`             | Passed                                                                                                                                                                                                             |
-| `npm run changelog:check`             | Passed                                                                                                                                                                                                             |
-| Production build                      | Passed, exit 0, at `.cache/build-final7.log` on `8bef231e4`; a fresh build at `.cache/build-final8.log` covers the audit fixes                                                                                     |
-| Focused tests                         | seatId/redirect/active-president/campaign links/geoSource (64), presidential transition (27), committee host (5), executive host (7), judicial (2); focused rerun after audit fixes passed 41 tests across 4 files |
+| Check                                 | Result                                                                                                                                                                                                                                          |
+| ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run typecheck`                   | All five partitions exit 0 (also after the audit fixes)                                                                                                                                                                                         |
+| `node scripts/architecture-audit.mjs` | Exit 0, 0 blocking findings, 79 pre-existing warnings                                                                                                                                                                                           |
+| `npm run architecture:contracts`      | 32 files, 316 tests passed                                                                                                                                                                                                                      |
+| `npm run comment:ratchet`             | Passed                                                                                                                                                                                                                                          |
+| `npm run changelog:check`             | Passed                                                                                                                                                                                                                                          |
+| Production build                      | Passed, exit 0, at `.cache/build-final7.log` on `8bef231e4`, and exit 0 again at `.cache/build-final8.log` on the audit fixes                                                                                                                   |
+| Focused tests                         | seatId/redirect/active-president/campaign links/geoSource (64), presidential transition (27), committee host (5), executive host (7), judicial (2); focused rerun after audit fixes passed 41 tests across 4 files                              |
+| Production server smoke (signed out)  | On `127.0.0.1:3012`, `/chronicle`, `/elections`, `/assembly/committees`, `/history` and `/court` returned HTTP 200; `/news` and `/news?feed=wire` returned the Chronicle redirect payload. This was an HTTP check, not a browser visual review. |
 
 ## Runtime-qualified baseline (earlier source)
 
@@ -42,7 +43,7 @@ The previously published five-year Stage 8 qualification, upgrade acceptance, mu
 ## Not completed or not verified
 
 - Fresh migrated 5, 10 and 25-year qualification on the expanded code, including targeted presidential removal and special-election scenarios. NPC filing and history paths for special elections are wired but were not exercised in a real-Mongo lifecycle test.
-- Browser visual acceptance and signed-in multiplayer acceptance on this continuation.
+- Browser visual acceptance and signed-in multiplayer acceptance on this continuation. No signed-in account was exercised and no screenshots were captured.
 - PPUSA reference review for the full House and Senate families; some reference pages may require sign-in and no signed-in reference credentials were available.
 - Impeachment currently covers the President only. Extending it to other constitutional officers in `executive/accountability` remains open.
 - NPC parity gaps remain in party organization and treasury, recruitment and slates, coalition negotiation, campaign fundraising and spending, minor-party legislative agency and relationship exposure.
