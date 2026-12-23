@@ -290,7 +290,7 @@ export function ExecutiveClient({
               <div className="flex flex-wrap items-center gap-2 text-xs">
                 <span className="lr-status">{row.status.replaceAll("_", " ")}</span>
                 <span className="lr-meta">
-                  {KIND_LABELS[row.kind] ?? row.kind} · {row.issuerName} · turn {row.issuedTurn}
+                  {KIND_LABELS[row.kind] ?? row.kind} · {row.issuerName} · {row.issuedDate}
                 </span>
               </div>
               <p className="mt-2 text-sm font-medium">{row.title}</p>
@@ -298,9 +298,9 @@ export function ExecutiveClient({
               <p className="lr-meta mt-1">Legal basis: {row.legalBasis}</p>
               {row.status === "under_review" ? (
                 <p className="lr-meta mt-1">
-                  Review closes on turn {row.reviewEndsTurn ?? "unknown"}. Recorded seats:{" "}
-                  {row.seatsFor} for annulment, {row.seatsAgainst} against, {row.seatsAbstain}{" "}
-                  abstaining.
+                  Review closes {row.reviewEndsDate ?? "when the Assembly ballot ends"}. Recorded
+                  seats: {row.seatsFor} for annulment, {row.seatsAgainst} against,{" "}
+                  {row.seatsAbstain} abstaining.
                 </p>
               ) : null}
               {row.status === "under_review" &&

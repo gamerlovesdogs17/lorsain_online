@@ -15,6 +15,7 @@ import { nppsCollection } from "@/lib/db/repositories/npps";
 import { charactersCollection } from "@/lib/db/repositories/characters";
 import { cabinetMembersCollection } from "@/lib/db/repositories/cabinetMembers";
 import { billsCollection } from "@/lib/db/repositories/bills";
+import { politicalPartiesCollection } from "@/lib/db/repositories/politicalParties";
 import { assertTerenaConstitutionalTarget } from "./constitutionalTarget";
 import { hasSuspendedTerenaDuties } from "./actingDuties";
 import { terenaOpeningId } from "./openingIds";
@@ -990,7 +991,7 @@ export async function decideTerenaConstitutionalCase(
 }
 
 export async function getTerenaCourtReadModel(db: Db) {
-  const [officials, judicial] = await Promise.all([
+  const [officials, judicial, parties] = await Promise.all([
     electedOfficialsCollection(db)
       .find(
         { countryId: "TER", officeType: "constitutional_court_justice" },
@@ -1015,7 +1016,15 @@ export async function getTerenaCourtReadModel(db: Db) {
       )
       .toArray(),
     readJudicialState(db),
+    politicalPartiesCollection(db)
+      .find({ countryId: "TER" }, { projection: { sequentialId: 1, name: 1 } })
+      .toArray(),
   ]);
+  const partyNames = new Map(parties.map((row) => [String(row.sequentialId), row.name]));
+  const partyName = (raw: string | null | undefined): string | null => {
+    if (!raw) return null;
+    return partyNames.get(raw) ?? (/^\d+$/.test(raw) ? "Independent" : raw);
+  };
   const seats = Array.from({ length: TERENA_COURT_SEATS }, (_, seatIndex) => {
     const row = officials.find((item) => item.courtSeatIndex === seatIndex);
     const occupied =
@@ -1027,7 +1036,7 @@ export async function getTerenaCourtReadModel(db: Db) {
       occupied,
       holderName: occupied ? (row.characterName ?? null) : null,
       holderIdentity: occupied && row ? holderIdentity(row) : null,
-      party: occupied ? (row.party ?? null) : null,
+      party: occupied ? partyName(row.party ?? null) : null,
       termEnds: isoDate(row?.termEnds),
       appointedDate: row?.terenaCourtAppointment?.appointedDate ?? isoDate(row?.electedAt) ?? null,
       legalPhilosophy: row?.courtLegalPhilosophy ?? null,
@@ -1037,7 +1046,13 @@ export async function getTerenaCourtReadModel(db: Db) {
   return {
     seats,
     vacancies: seats.filter((seat) => !seat.occupied).length,
-    nominations: judicial.nominations.filter((row) => row.status === "pending_confirmation"),
+    nominations: judicial.nominations
+      .filter((row) => row.status === "pending_confirmation")
+      .map((row) => ({
+        ...row,
+        party: partyName(row.party) ?? "Independent",
+        closesDate: terenaCivilDateAtTurn(row.closesTurn, 2028),
+      })),
     cases: judicial.cases,
     history: judicial.history,
   };

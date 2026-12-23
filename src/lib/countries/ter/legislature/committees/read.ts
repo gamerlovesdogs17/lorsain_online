@@ -29,6 +29,7 @@ export interface TerenaCommitteeReviewView {
   memberId: string;
   memberName: string;
   party: string;
+  partyName: string;
   recommendation: TerenaCommitteeRecommendation;
   recommendationLabel: string;
   note: string;
@@ -193,7 +194,8 @@ function partyGroupsOf(members: readonly TerenaCommitteeMember[]): TerenaCommitt
 
 function latestReviewsByBill(
   reviews: readonly TerenaCommitteeReviewRecord[],
-  memberIds: readonly string[]
+  memberIds: readonly string[],
+  partyNameOf: (party: string) => string
 ): TerenaCommitteeBillReviewView[] {
   const byBill = new Map<string, Map<string, TerenaCommitteeReviewRecord>>();
   for (const review of reviews) {
@@ -228,6 +230,7 @@ function latestReviewsByBill(
           memberId: row.memberId,
           memberName: row.memberName,
           party: row.party,
+          partyName: partyNameOf(row.party),
           recommendation: row.recommendation,
           recommendationLabel: committeeRecommendationLabel(row.recommendation),
           note: row.note,
@@ -250,6 +253,7 @@ function viewOfDocument(
 ): TerenaCommitteeView {
   const election = doc.chairElection;
   const viewerBallot = viewerMemberId ? election?.ballots[viewerMemberId] : undefined;
+  const partyNameById = new Map(doc.members.map((member) => [member.party, member.partyName]));
   return {
     id: definition.id,
     name: definition.name,
@@ -316,7 +320,8 @@ function viewOfDocument(
     partyGroups: partyGroupsOf(doc.members),
     reviews: latestReviewsByBill(
       doc.reviews,
-      doc.members.map((member) => member.memberId)
+      doc.members.map((member) => member.memberId),
+      (party) => partyNameById.get(party) ?? "Independent"
     ),
     oversight: doc.oversight
       .slice(-20)

@@ -7,6 +7,7 @@ import { TER_CABINET_POSITIONS } from "../cabinet/positions";
 import { loadTerenaAssemblyRoster } from "./censure/shared";
 import { findSeatedTerenaPresident } from "./shared";
 import { readTerenaExecutiveState } from "./state";
+import { terenaCivilDateAtTurn } from "../rules/presidentialElection";
 
 export interface ExecutiveMinisterView {
   positionId: string;
@@ -33,6 +34,8 @@ export interface ExecutiveRegulationView {
   issuerName: string;
   issuedTurn: number;
   reviewEndsTurn: number | null;
+  issuedDate: string;
+  reviewEndsDate: string | null;
   seatsFor: number;
   seatsAgainst: number;
   seatsAbstain: number;
@@ -147,6 +150,9 @@ export async function readTerenaExecutivePage(
       issuerName: row.issuerName,
       issuedTurn: row.issuedTurn,
       reviewEndsTurn: row.reviewEndsTurn,
+      issuedDate: terenaCivilDateAtTurn(row.issuedTurn, 2028),
+      reviewEndsDate:
+        row.reviewEndsTurn != null ? terenaCivilDateAtTurn(row.reviewEndsTurn, 2028) : null,
       seatsFor: row.tally?.seatsFor ?? 0,
       seatsAgainst: row.tally?.seatsAgainst ?? 0,
       seatsAbstain: row.tally?.seatsAbstain ?? 0,

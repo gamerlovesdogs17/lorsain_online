@@ -27,6 +27,7 @@ type Nomination = {
   openedTurn: number;
   openedDate: string;
   closesTurn: number;
+  closesDate: string;
   ballots: Record<string, { vote: string; seats: number; castTurn: number }>;
 };
 
@@ -213,15 +214,15 @@ export function CourtClient({
                       <dl className="mt-2 space-y-1 text-xs text-[var(--lr-ink-muted)]">
                         <div>
                           <dt className="inline">Party: </dt>
-                          <dd className="inline">{seat.party ?? "independent"}</dd>
+                          <dd className="inline"> {seat.party ?? "Independent"}</dd>
                         </div>
                         <div>
                           <dt className="inline">Appointed: </dt>
-                          <dd className="inline">{seat.appointedDate ?? "—"}</dd>
+                          <dd className="inline">{seat.appointedDate ?? "Not recorded"}</dd>
                         </div>
                         <div>
                           <dt className="inline">Term ends: </dt>
-                          <dd className="inline">{seat.termEnds ?? "—"}</dd>
+                          <dd className="inline">{seat.termEnds ?? "Not recorded"}</dd>
                         </div>
                       </dl>
                     ) : (
@@ -257,7 +258,8 @@ export function CourtClient({
                     return (
                       <article key={nomination.id} className="lr-card p-4">
                         <p className="text-xs uppercase tracking-wide text-[var(--lr-ink-muted)]">
-                          Seat {nomination.seatIndex + 1} · closes turn {nomination.closesTurn}
+                          Seat {nomination.seatIndex + 1} · confirmation closes{" "}
+                          {nomination.closesDate}
                         </p>
                         <h3 className="mt-1 font-semibold">
                           {nomination.nomineeName} ({nomination.party})

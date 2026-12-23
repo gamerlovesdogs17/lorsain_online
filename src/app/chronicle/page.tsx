@@ -116,15 +116,15 @@ export default async function ChroniclePage() {
             Reporting from the capital, the provinces and the floor of the National Assembly.
           </p>
           <div className="flex flex-wrap gap-2">
-            <Link href="/news" className="lr-btn lr-btn-sm">
+            <Link href="/news?tab=article" className="lr-btn lr-btn-sm">
               News desk
             </Link>
             <Link href="/civil-society/media" className="lr-btn lr-btn-sm">
               Media desks
             </Link>
-            <Link href="/news?feed=wire" className="lr-btn lr-btn-sm">
+            <a href="#wire" className="lr-btn lr-btn-sm">
               Official wire
-            </Link>
+            </a>
             <Link href="/news?tab=article" className="lr-btn lr-btn-primary lr-btn-sm">
               File a dispatch
             </Link>
@@ -249,7 +249,7 @@ export default async function ChroniclePage() {
             </div>
 
             <aside>
-              <section className="border-t-2 border-[var(--lr-ink)] pt-3">
+              <section id="wire" className="scroll-mt-6 border-t-2 border-[var(--lr-ink)] pt-3">
                 <h2 className="lr-section-title">Notices of the Republic</h2>
                 {wire.length === 0 ? (
                   <p className="mt-2 text-sm leading-relaxed text-[var(--lr-muted)]">
@@ -282,7 +282,7 @@ export default async function ChroniclePage() {
                   national conversation. Publication rules apply.
                 </p>
                 <div className="mt-3 flex flex-wrap gap-2">
-                  <Link href="/news" className="lr-btn lr-btn-sm">
+                  <Link href="/news?tab=article" className="lr-btn lr-btn-sm">
                     News desk
                   </Link>
                   <Link href="/politics" className="lr-btn lr-btn-sm">

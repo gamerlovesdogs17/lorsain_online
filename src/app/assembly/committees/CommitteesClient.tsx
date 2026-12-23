@@ -391,7 +391,7 @@ function CommitteeCard({
                   {group.reviews.slice(-4).map((review) => (
                     <li key={review.memberId} className="text-[var(--lr-ink-soft)]">
                       <span className="font-medium text-[var(--lr-ink)]">{review.memberName}</span>{" "}
-                      <span className="lr-meta">({review.party})</span>:{" "}
+                      <span className="lr-meta">({review.partyName})</span>:{" "}
                       {review.recommendationLabel}
                       {review.note ? ` · ${review.note}` : ""}
                       {review.amendment ? (

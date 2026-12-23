@@ -16,6 +16,8 @@ import {
 import { charactersCollection } from "@/lib/db/repositories/characters";
 import { corporationsCollection } from "@/lib/db/repositories/corporations";
 import { nppsCollection } from "@/lib/db/repositories/npps";
+import { politicalPartiesCollection } from "@/lib/db/repositories/politicalParties";
+import { displayDomesticCurrencyText } from "@/lib/currency/lorsainCurrency";
 import { billsCollection } from "@/lib/db/repositories/bills";
 import { newsPostsCollection } from "@/lib/db/repositories/newsPosts";
 import { statesCollection } from "@/lib/db/repositories/states";
@@ -349,6 +351,7 @@ export async function loadCivilSocietyOrganizationProfile(
     bills,
     nativeUnions,
     corporations,
+    partyRows,
   ] = await Promise.all([
     loadStateNames(db),
     viewerCharacter ? getActiveMembership(db, org._id, viewerCharacter._id) : Promise.resolve(null),
@@ -432,7 +435,18 @@ export async function loadCivilSocietyOrganizationProfile(
           )
           .toArray()
       : Promise.resolve([]),
+    politicalPartiesCollection(db)
+      .find({ countryId: "TER" }, { projection: { sequentialId: 1, name: 1 } })
+      .toArray()
+      .catch(() => []),
   ]);
+  const partyNameBySeq = new Map(
+    partyRows.map((row) => [String(row.sequentialId), row.name] as const)
+  );
+  const partyLabel = (raw: string | null | undefined): string => {
+    if (!raw || raw === "independent") return "Independent";
+    return partyNameBySeq.get(String(raw)) ?? (/^\d+$/.test(String(raw)) ? "Independent" : raw);
+  };
   const currentTurn = gameState?.currentTurn ?? 1;
   const alignment = await organizationAlignmentWithGovernment(
     db,
@@ -447,8 +461,8 @@ export async function loadCivilSocietyOrganizationProfile(
     const evaluation = evaluateOrgBillStance(org, bill);
     return {
       id: bill._id.toHexString(),
-      title: bill.title ?? "Legislation",
-      summary: bill.summary ?? "",
+      title: displayDomesticCurrencyText(bill.title, "TER") ?? "Legislation",
+      summary: displayDomesticCurrencyText(bill.summary, "TER") ?? "",
       status: bill.status,
       sponsorName: bill.sponsorName ?? "Sponsor not recorded",
       issues: inferIssueIdsFromBill(bill).map(issueName),
@@ -491,7 +505,7 @@ export async function loadCivilSocietyOrganizationProfile(
       targetKind: "character",
       targetId: person._id.toHexString(),
       name: person.name,
-      party: person.party ?? "independent",
+      party: partyLabel(person.party ?? "independent"),
       role: "Legislator",
       relationshipScore:
         org.relationships?.find((row) => row.subjectId === person._id.toHexString())?.score ?? 0,
@@ -502,7 +516,7 @@ export async function loadCivilSocietyOrganizationProfile(
       targetKind: "npp",
       targetId: person._id.toHexString(),
       name: person.name,
-      party: person.party ?? "independent",
+      party: partyLabel(person.party ?? "independent"),
       role: "Legislator",
       relationshipScore:
         org.relationships?.find((row) => row.subjectId === person._id.toHexString())?.score ?? 0,
@@ -516,7 +530,7 @@ export async function loadCivilSocietyOrganizationProfile(
       targetKind: relationship.subjectKind,
       targetId: relationship.subjectId,
       name: relationship.subjectName ?? "Official",
-      party: "independent",
+      party: "Independent",
       role: "Established contact",
       relationshipScore: relationship.score,
     });

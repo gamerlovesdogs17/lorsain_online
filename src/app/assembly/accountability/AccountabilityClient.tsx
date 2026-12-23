@@ -128,9 +128,7 @@ function ImpeachmentCard({
         {motion.status === "assembly_vote"
           ? ` Assembly voting closes on turn ${motion.assemblyVotingEndsTurn}.`
           : null}
-        {motion.status === "court"
-          ? ` The Constitutional Court is reviewing case ${motion.caseId ?? "records"}.`
-          : null}
+        {motion.status === "court" ? " The Constitutional Court is reviewing the case." : null}
       </p>
       <VoteList votes={motion.assemblyVotes} />
       {motion.status === "assembly_vote" && model.viewer.canVoteAssembly ? (

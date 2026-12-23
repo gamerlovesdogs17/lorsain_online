@@ -1,4 +1,5 @@
 import { sitePageTitle } from "@/lib/siteBrand";
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import Link from "next/link";
 import type { WireEvent } from "@/lib/wireEvent";
@@ -103,9 +104,13 @@ async function CrisisWire() {
 export default async function NewsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ author?: string; tab?: string; feed?: string }>;
+  searchParams: Promise<{ author?: string; tab?: string; feed?: string; page?: string }>;
 }) {
-  const { author, tab, feed } = await searchParams;
+  const { author, tab, feed, page } = await searchParams;
+  // The Terena Chronicle is the canonical news-reading home. The news desk
+  // remains for author filters, pagination, search and publishing actions.
+  if (feed === "wire" && !author && !page) redirect("/chronicle#wire");
+  if (!tab && !feed && !author && !page) redirect("/chronicle");
   const authorId = author ?? null;
   const requestedFeed = tab ?? feed;
   const initialFeed: NewsTabFeed =
