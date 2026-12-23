@@ -9,7 +9,7 @@ import type {
   ContestView,
   LeaderView,
   TerenaLeadershipReadModel,
-} from "@/lib/countries/ter/legislature/leadership/host";
+} from "@/lib/countries/ter/legislature/leadership/read";
 
 const REASON_LABELS: Record<string, string> = {
   initial: "Opening Assembly",

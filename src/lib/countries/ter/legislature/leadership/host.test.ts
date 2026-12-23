@@ -9,9 +9,9 @@ import {
   nominateForTerenaAssemblyLeadership,
   openTerenaLeadershipChallenge,
   processTerenaAssemblyLeadershipLifecycle,
-  readTerenaAssemblyLeadership,
   setTerenaFloorLeaderPriority,
 } from "./host";
+import { readTerenaAssemblyLeadership } from "./read";
 import type { TerenaLeadershipElection, TerenaLeadershipTerm } from "./types";
 
 async function all<T>(db: Db, name: string): Promise<T[]> {

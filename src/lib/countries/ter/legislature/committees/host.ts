@@ -11,6 +11,7 @@ import { billsCollection } from "@/lib/db/repositories/bills";
 import { cabinetMembersCollection } from "@/lib/db/repositories/cabinetMembers";
 import { charactersCollection } from "@/lib/db/repositories/characters";
 import { electedOfficialsCollection } from "@/lib/db/repositories/electedOfficials";
+import { terenaAssemblyCommitteesCollection } from "@/lib/db/repositories/terenaAssemblyCommittees";
 import { nppsCollection } from "@/lib/db/repositories/npps";
 import { politicalPartiesCollection } from "@/lib/db/repositories/politicalParties";
 import { withAtomicStatusResult } from "@/lib/api/withAtomicStatusResult";
@@ -138,7 +139,7 @@ export interface CommitteeCommandResult {
 }
 
 function committeesCollection(db: Db) {
-  return db.collection<TerenaCommitteeDocument>(TERENA_COMMITTEES_COLLECTION);
+  return terenaAssemblyCommitteesCollection<TerenaCommitteeDocument>(db);
 }
 
 function stableRank(text: string): number {

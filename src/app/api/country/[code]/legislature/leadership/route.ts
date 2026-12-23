@@ -19,10 +19,10 @@ import {
   issueTerenaWhipRecommendation,
   nominateForTerenaAssemblyLeadership,
   openTerenaLeadershipChallenge,
-  readTerenaAssemblyLeadership,
   setTerenaFloorLeaderPriority,
   withdrawTerenaAssemblyLeadershipCandidacy,
 } from "@/lib/countries/ter/legislature/leadership/host";
+import { readTerenaAssemblyLeadership } from "@/lib/countries/ter/legislature/leadership/read";
 
 const actionSchema = z.object({
   action: z.enum(["nominate", "withdraw", "vote", "challenge", "recommendWhip", "floorPriority"]),

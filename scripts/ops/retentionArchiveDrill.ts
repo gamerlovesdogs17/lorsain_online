@@ -1,17 +1,5 @@
-/**
- * Isolated Stage 8 retention archive/restore drill.
- *
- * Runs only against a disposable loopback database named
- * lorsain-2-test-retention-drill-<suffix> and an archive directory in the
- * system temp directory. It never reads production credentials, never connects
- * to a preserved world, verifies every archive part before deleting source
- * rows, restores into a second disposable database, compares canonical
- * Extended JSON digests, and measures real collection storage before/after.
- *
- * Usage:
- *   npx tsx scripts/ops/retentionArchiveDrill.ts
- *   npx tsx scripts/ops/retentionArchiveDrill.ts --keep --report=.cache/retention-drill.json
- */
+/** Isolated Stage 8 retention archive/restore drill against disposable loopback databases and a temp archive directory. */
+// Usage: npx tsx scripts/ops/retentionArchiveDrill.ts [--keep] [--report=.cache/retention-drill.json]
 import { randomBytes } from "node:crypto";
 import { mkdtempSync, readdirSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";

@@ -54,7 +54,7 @@ export function buildTerenaCabinetMember(input: {
   actorId: ObjectId;
   now: Date;
 }): CabinetMember {
-  const base = {
+  const member: CabinetMember = {
     _id: new ObjectId(),
     countryId: "TER" as const,
     positionId: input.positionId,
@@ -70,7 +70,7 @@ export function buildTerenaCabinetMember(input: {
     updatedAt: input.now,
     ...initialMinisterialActionFields(input.now),
   };
-  return base as unknown as CabinetMember;
+  return member;
 }
 
 export function pushTerenaCabinetHistory(

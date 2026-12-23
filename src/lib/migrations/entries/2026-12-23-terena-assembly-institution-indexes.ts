@@ -1,5 +1,12 @@
 import type { Collection, Document } from "mongodb";
 import { TERENA_ASSEMBLY_INSTITUTION_INDEXES } from "@/lib/admin/seed/indexes/terenaAssemblyInstitutions";
+import { terenaAssemblyBallotsCollection } from "@/lib/db/repositories/terenaAssemblyBallots";
+import { terenaAssemblyCommitteesCollection } from "@/lib/db/repositories/terenaAssemblyCommittees";
+import { terenaAssemblyLeadershipElectionsCollection } from "@/lib/db/repositories/terenaAssemblyLeadershipElections";
+import { terenaAssemblyLeadershipTermsCollection } from "@/lib/db/repositories/terenaAssemblyLeadershipTerms";
+import { terenaCensureMotionsCollection } from "@/lib/db/repositories/terenaCensureMotions";
+import { terenaFloorLeaderPrioritiesCollection } from "@/lib/db/repositories/terenaFloorLeaderPriorities";
+import { terenaWhipRecommendationsCollection } from "@/lib/db/repositories/terenaWhipRecommendations";
 import type { Migration, MigrationResult } from "../types";
 
 function canonical(value: unknown): string {
@@ -22,12 +29,16 @@ export const migration: Migration = {
     const notes: string[] = [];
     let created = 0;
     const collections: Array<[string, Collection<Document>]> = [
-      ["terenaAssemblyBallots", db.collection("terenaAssemblyBallots")],
-      ["terenaAssemblyLeadershipElections", db.collection("terenaAssemblyLeadershipElections")],
-      ["terenaAssemblyLeadershipTerms", db.collection("terenaAssemblyLeadershipTerms")],
-      ["terenaWhipRecommendations", db.collection("terenaWhipRecommendations")],
-      ["terenaFloorLeaderPriorities", db.collection("terenaFloorLeaderPriorities")],
-      ["terenaCensureMotions", db.collection("terenaCensureMotions")],
+      ["terenaAssemblyBallots", terenaAssemblyBallotsCollection<Document>(db)],
+      ["terenaAssemblyCommittees", terenaAssemblyCommitteesCollection<Document>(db)],
+      [
+        "terenaAssemblyLeadershipElections",
+        terenaAssemblyLeadershipElectionsCollection<Document>(db),
+      ],
+      ["terenaAssemblyLeadershipTerms", terenaAssemblyLeadershipTermsCollection<Document>(db)],
+      ["terenaWhipRecommendations", terenaWhipRecommendationsCollection<Document>(db)],
+      ["terenaFloorLeaderPriorities", terenaFloorLeaderPrioritiesCollection<Document>(db)],
+      ["terenaCensureMotions", terenaCensureMotionsCollection<Document>(db)],
     ];
     for (const [collectionName, collection] of collections) {
       const specs = TERENA_ASSEMBLY_INSTITUTION_INDEXES.filter(([name]) => name === collectionName);

@@ -2,6 +2,7 @@ import { ObjectId, type Db } from "mongodb";
 import { billsCollection } from "@/lib/db/repositories/bills";
 import { cabinetMembersCollection } from "@/lib/db/repositories/cabinetMembers";
 import { electedOfficialsCollection } from "@/lib/db/repositories/electedOfficials";
+import { terenaAssemblyCommitteesCollection } from "@/lib/db/repositories/terenaAssemblyCommittees";
 import {
   TERENA_ASSEMBLY_COMMITTEES,
   TERENA_COMMITTEE_IDS,
@@ -13,7 +14,6 @@ import {
   type TerenaCommitteeRecommendation,
 } from "./rules";
 import {
-  TERENA_COMMITTEES_COLLECTION,
   loadTerenaAssemblyRoster,
   type TerenaCommitteeDocument,
   type TerenaCommitteeMember,
@@ -326,8 +326,7 @@ export async function readTerenaCommittees(
   const viewerCharacterId = input.viewerCharacterId ?? null;
   const viewerMemberId = viewerCharacterId ? `player:${viewerCharacterId.toHexString()}` : null;
   const [docs, roster, bills, cabinetRole, electedRole] = await Promise.all([
-    db
-      .collection<TerenaCommitteeDocument>(TERENA_COMMITTEES_COLLECTION)
+    terenaAssemblyCommitteesCollection<TerenaCommitteeDocument>(db)
       .find({ _id: { $in: [...TERENA_COMMITTEE_IDS] } })
       .toArray(),
     loadTerenaAssemblyRoster(db),
