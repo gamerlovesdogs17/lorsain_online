@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { ObjectId } from "mongodb";
 import { createTransactionalMemoryDb } from "@/lib/test-utils/transactionalMemoryDb";
 import { castTerenaJusticeCaseVote, decideTerenaConstitutionalCase } from "../../judicial";
+import { processTerenaSpeakerLifecycle } from "../../legislature/speakerElectionHost";
 import { readAccountabilityState } from "./shared";
 import { readTerenaAccountability } from "./read";
 import { processTerenaAccountabilityLifecycle } from "./host";
@@ -146,7 +147,7 @@ function fixture(options?: {
       name: "Regional League Bloc",
       isNPP: true,
     }),
-    official("speaker", 1, speakerParty, {
+    official("speaker", 0, speakerParty, {
       nppId: ids.speakerNpp,
       name: "Speaker Maren Voss",
       isNPP: true,
@@ -509,6 +510,13 @@ describe("Terena constitutional accountability lifecycle", () => {
     expect((speakerRow?.terenaSpeakerTerm as { status?: string } | undefined)?.status).toBe(
       "ended"
     );
+    const replacement = await processTerenaSpeakerLifecycle(f.db, {
+      now: f.now,
+      currentTurn: 45,
+      civilDate: "2031-02-01",
+      totalSeats: 20,
+    });
+    expect(replacement.opened).toBeGreaterThanOrEqual(1);
   });
 
   it("keeps the President in office when the Court does not convict", async () => {

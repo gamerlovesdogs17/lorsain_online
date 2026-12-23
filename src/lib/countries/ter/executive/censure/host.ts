@@ -17,7 +17,7 @@ import { cabinetMembersCollection } from "@/lib/db/repositories/cabinetMembers";
 import { electedOfficialsCollection } from "@/lib/db/repositories/electedOfficials";
 import { nppsCollection } from "@/lib/db/repositories/npps";
 import { charactersCollection } from "@/lib/db/repositories/characters";
-import { restoreCharacterOfficeAfterCabinet } from "@/lib/cabinet/restoreOffice";
+import { restoreTerenaMinisterOffice } from "../cabinet/restoreMinisterOffice";
 import {
   cabinetHolderMatchesSnapshot,
   loadTerenaAssemblyRoster,
@@ -54,57 +54,6 @@ function stanceOf(policies: unknown): TerenaCensureStance | null {
   if (typeof economic !== "number" || !Number.isFinite(economic)) return null;
   if (typeof social !== "number" || !Number.isFinite(social)) return null;
   return { economic, social };
-}
-
-export async function restoreCensuredMinisterOffice(
-  tx: Db,
-  member: CabinetMember,
-  now: Date
-): Promise<void> {
-  if (member.isNPP === true && member.nppId) {
-    const npp = await nppsCollection(tx).findOne(
-      { _id: member.nppId },
-      { projection: { currentOffice: 1 } }
-    );
-    const office = npp?.currentOffice as { type?: string; positionId?: string } | null | undefined;
-    if (
-      !office ||
-      office.type !== "parliamentaryCabinet" ||
-      office.positionId !== member.positionId
-    )
-      return;
-    const seat = await electedOfficialsCollection(tx).findOne({
-      countryId: "TER",
-      officeType: "terAssembly",
-      nppId: member.nppId,
-      seatsHeld: { $gt: 0 },
-    });
-    if (seat) {
-      await nppsCollection(tx).updateOne(
-        { _id: member.nppId },
-        {
-          $set: {
-            currentOffice: {
-              type: "terAssembly",
-              ...(seat.state ? { state: seat.state } : {}),
-              ...(seat.constituencyId ? { constituencyId: seat.constituencyId } : {}),
-              seatsHeld: seat.seatsHeld ?? 1,
-            },
-            updatedAt: now,
-          },
-        }
-      );
-    } else {
-      await nppsCollection(tx).updateOne(
-        { _id: member.nppId },
-        { $unset: { currentOffice: "" }, $set: { updatedAt: now } }
-      );
-    }
-    return;
-  }
-  if (member.characterId) {
-    await restoreCharacterOfficeAfterCabinet(tx, "TER", member.characterId, now);
-  }
 }
 
 function cancelCertification(
@@ -365,7 +314,7 @@ export async function processTerenaCensureLifecycle(
             },
           },
         });
-        await restoreCensuredMinisterOffice(tx, targetRow, now);
+        await restoreTerenaMinisterOffice(tx, targetRow, now);
         removed = true;
       }
       const certification: TerenaCensureCertification = {

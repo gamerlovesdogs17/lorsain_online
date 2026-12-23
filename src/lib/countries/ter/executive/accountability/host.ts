@@ -23,7 +23,12 @@ import {
   type TerenaJudicialState,
 } from "../../judicial";
 import { loadTerenaAssemblyRoster, type TerenaAssemblyRoster } from "../censure/shared";
-import { restoreCensuredMinisterOffice } from "../censure/host";
+import { terenaSpeakerRowActive } from "../../legislature/speakerOffice";
+import {
+  impeachmentOffice,
+  impeachmentTargetStillHeld,
+  removeImpeachedOfficer,
+} from "./impeachment";
 import {
   tallyTerenaRecallNationalVote,
   tallyTerenaWeightedVotes,
@@ -45,7 +50,6 @@ import {
   type TerenaAccountabilityVote,
   type TerenaEmergencyDeclaration,
   type TerenaEmergencyMotionKind,
-  type TerenaImpeachableOffice,
   type TerenaImpeachmentMotion,
   type TerenaRecallMotion,
   type TerenaRecallNationalChoice,
@@ -229,147 +233,6 @@ function castRecallAssemblyNpcVotes(params: {
   return cast;
 }
 
-function impeachmentOffice(motion: TerenaImpeachmentMotion): TerenaImpeachableOffice {
-  return motion.targetOffice ?? "president";
-}
-
-/** Whether the officer named by an impeachment motion still holds the seat. */
-async function impeachmentTargetStillHeld(
-  tx: Db,
-  motion: TerenaImpeachmentMotion
-): Promise<boolean> {
-  const office = impeachmentOffice(motion);
-  if (office === "president") {
-    const president = await loadPresidentOffice(tx);
-    return !!president && holderIdentityOf(president) === motion.targetIdentity;
-  }
-  if (!motion.targetOfficeId || !ObjectId.isValid(motion.targetOfficeId)) return false;
-  const rowId = new ObjectId(motion.targetOfficeId);
-  if (office === "minister") {
-    const member = await cabinetMembersCollection(tx).findOne({
-      _id: rowId,
-      countryId: "TER",
-      acting: { $ne: true },
-    });
-    const identity = member?.nppId
-      ? `npp:${member.nppId.toHexString()}`
-      : member?.characterId
-        ? `player:${member.characterId.toHexString()}`
-        : null;
-    return identity === motion.targetIdentity;
-  }
-  const speaker = await electedOfficialsCollection(tx).findOne({
-    _id: rowId,
-    countryId: "TER",
-    officeType: "speaker",
-    seatsHeld: { $gt: 0 },
-  });
-  if (!speaker || speaker.vacatedAt || speaker.terenaSpeakerTerm?.status === "ended") return false;
-  const identity = speaker.nppId
-    ? `npp:${speaker.nppId.toHexString()}`
-    : speaker.characterId
-      ? `player:${speaker.characterId.toHexString()}`
-      : null;
-  return identity === motion.targetIdentity;
-}
-
-async function removeImpeachedMinister(
-  tx: Db,
-  motion: TerenaImpeachmentMotion,
-  now: Date
-): Promise<boolean> {
-  if (!motion.targetOfficeId || !ObjectId.isValid(motion.targetOfficeId)) return false;
-  const members = cabinetMembersCollection(tx);
-  const member = await members.findOne({
-    _id: new ObjectId(motion.targetOfficeId),
-    countryId: "TER",
-    acting: { $ne: true },
-  });
-  if (!member) return false;
-  const identity = member.nppId
-    ? `npp:${member.nppId.toHexString()}`
-    : member.characterId
-      ? `player:${member.characterId.toHexString()}`
-      : null;
-  if (identity !== motion.targetIdentity) return false;
-  await restoreCensuredMinisterOffice(tx, member, now);
-  const deleted = await members.deleteOne({ _id: member._id, countryId: "TER" });
-  return deleted.deletedCount === 1;
-}
-
-async function restoreSpeakerHolderOffice(
-  tx: Db,
-  row: { nppId?: ObjectId | null; characterId?: ObjectId | null },
-  now: Date
-): Promise<void> {
-  const seat = await electedOfficialsCollection(tx).findOne({
-    countryId: "TER",
-    officeType: "terAssembly",
-    seatsHeld: { $gt: 0 },
-    ...(row.nppId ? { nppId: row.nppId } : { characterId: row.characterId }),
-  });
-  const restored = seat
-    ? {
-        type: "terAssembly" as const,
-        ...(seat.state ? { state: seat.state } : {}),
-        ...(seat.constituencyId ? { constituencyId: seat.constituencyId } : {}),
-        seatsHeld: seat.seatsHeld ?? 1,
-      }
-    : null;
-  if (row.nppId) {
-    await nppsCollection(tx).updateOne(
-      { _id: row.nppId, "currentOffice.type": "speaker" },
-      { $set: { currentOffice: restored, updatedAt: now } }
-    );
-  } else if (row.characterId) {
-    await charactersCollection(tx).updateOne(
-      { _id: row.characterId, "currentOffice.type": "speaker" },
-      { $set: { currentOffice: restored, updatedAt: now } }
-    );
-  }
-}
-
-async function removeImpeachedSpeaker(
-  tx: Db,
-  motion: TerenaImpeachmentMotion,
-  now: Date
-): Promise<boolean> {
-  if (!motion.targetOfficeId || !ObjectId.isValid(motion.targetOfficeId)) return false;
-  const officials = electedOfficialsCollection(tx);
-  const row = await officials.findOne({
-    _id: new ObjectId(motion.targetOfficeId),
-    countryId: "TER",
-    officeType: "speaker",
-  });
-  if (!row || row.vacatedAt || row.terenaSpeakerTerm?.status === "ended") return false;
-  const identity = row.nppId
-    ? `npp:${row.nppId.toHexString()}`
-    : row.characterId
-      ? `player:${row.characterId.toHexString()}`
-      : null;
-  if (identity !== motion.targetIdentity) return false;
-  const existingTerm = (row.terenaSpeakerTerm ?? {}) as Record<string, unknown>;
-  const written = await officials.updateOne(
-    { _id: row._id, countryId: "TER", officeType: "speaker" },
-    {
-      $set: {
-        vacatedAt: now,
-        vacancyReason: "impeachment",
-        terenaSpeakerTerm: {
-          ...existingTerm,
-          status: "ended",
-          endedAt: now,
-          endedReason: "impeachment",
-        },
-        updatedAt: now,
-      },
-    }
-  );
-  if (written.matchedCount !== 1) return false;
-  await restoreSpeakerHolderOffice(tx, row, now);
-  return true;
-}
-
 function castImpeachmentAssemblyNpcVotes(params: {
   roster: TerenaAssemblyRoster;
   profiles: Map<string, NppVoterProfile>;
@@ -491,7 +354,7 @@ async function seatActingSuccessor(
   const [speakerRows, cabinetRows] = await Promise.all([
     electedOfficialsCollection(tx)
       .find(
-        { countryId: "TER", officeType: "speaker", seatsHeld: { $gt: 0 } },
+        { countryId: "TER", officeType: "speaker" },
         {
           projection: {
             officeType: 1,
@@ -503,6 +366,8 @@ async function seatActingSuccessor(
             party: 1,
             seatsHeld: 1,
             terenaDutySuspension: 1,
+            vacatedAt: 1,
+            terenaSpeakerTerm: 1,
           },
         }
       )
@@ -549,7 +414,9 @@ async function seatActingSuccessor(
       ...(row.party ? { party: row.party } : {}),
     });
   };
-  for (const row of speakerRows) addCandidate(row);
+  for (const row of speakerRows) {
+    if (terenaSpeakerRowActive(row)) addCandidate(row);
+  }
   for (const positionId of [
     "minister_of_justice",
     "minister_of_finance",
@@ -609,11 +476,13 @@ async function seatActingSuccessor(
   if (candidate.nppId && (person as { retiredAt?: Date | null }).retiredAt) {
     return { actingIdentity: null, actingName: null, pending: true };
   }
-  const retainedElected = electedRows.filter(
-    (row) => (row.seatsHeld ?? 0) > 0 && !hasSuspendedTerenaDuties(row)
+  const retainedElected = electedRows.filter((row) => !hasSuspendedTerenaDuties(row));
+  const seatlessElected = retainedElected.filter(
+    (row) => row.officeType !== "speaker" && (row.seatsHeld ?? 0) <= 0
   );
   if (
     retainedElected.length !== electedRows.length ||
+    seatlessElected.length > 0 ||
     heldCabinet.some((row) => hasSuspendedTerenaDuties(row))
   ) {
     return { actingIdentity: null, actingName: null, pending: true };
@@ -1149,10 +1018,7 @@ export async function processTerenaAccountabilityLifecycle(
             };
             if (removal.removed) result.impeachmentsRemoved += 1;
           } else {
-            const removed =
-              office === "minister"
-                ? await removeImpeachedMinister(tx, motion, now)
-                : await removeImpeachedSpeaker(tx, motion, now);
+            const removed = await removeImpeachedOfficer(tx, motion, now);
             motion.status = "removed";
             if (removed) result.impeachmentsRemoved += 1;
           }

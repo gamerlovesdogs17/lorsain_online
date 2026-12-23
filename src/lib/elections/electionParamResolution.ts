@@ -14,18 +14,36 @@ export function isElectionRouteSeatId(id: string): boolean {
   return /^[A-Z]{2,3}$/.test(parts[0] ?? "");
 }
 
+/** Active special presidential contest for a country, if one is under way. */
+export async function findActiveSpecialPresidentElection(
+  db: Db,
+  countryCode: string
+): Promise<Election | null> {
+  if (!/^[A-Z]{2,3}$/.test(countryCode)) return null;
+  const rows = await electionsCollection(db)
+    .find({ seatId: `${countryCode}-special_president`, status: "active" })
+    .sort({ cycle: -1 })
+    .limit(1)
+    .toArray();
+  return rows[0] ?? null;
+}
+
 async function findElectionForSeatId(db: Db, seatId: string): Promise<Election | null> {
   const elections = await electionsCollection(db)
     .find({ seatId, status: { $ne: "cancelled" } })
     .sort({ cycle: -1 })
     .limit(10)
     .toArray();
-  return (
+  const chosen =
     elections.find((e) => e.status === "active") ??
     elections.find((e) => e.status === "upcoming") ??
     elections[0] ??
-    null
-  );
+    null;
+  if (chosen && chosen.electionType === "president" && chosen.status !== "active") {
+    const special = await findActiveSpecialPresidentElection(db, seatId.split("-")[0] ?? "");
+    if (special) return special;
+  }
+  return chosen;
 }
 
 export type ResolveElectionRouteParamResult =

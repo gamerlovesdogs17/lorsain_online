@@ -19,7 +19,10 @@ import { loadRegionalCampaignCells } from "@/lib/campaignTargeting/audience";
 import { isPrimaryEnded } from "@/lib/elections/phases";
 import { loadApportionment } from "./apportionment";
 import { parseSeatId } from "@/lib/seats/seatId";
-import { isElectionRouteSeatId } from "./electionParamResolution";
+import {
+  findActiveSpecialPresidentElection,
+  isElectionRouteSeatId,
+} from "./electionParamResolution";
 import { findVoluntaryWithdrawals } from "@/lib/elections/voluntaryWithdrawal";
 import type { Db, ObjectId as MongoObjectId } from "mongodb";
 import { ObjectId } from "mongodb";
@@ -135,6 +138,10 @@ export async function resolveElection(
           candidates.find((e) => e.status === "upcoming") ??
           candidates[0] ??
           null;
+        if (election && election.electionType === "president" && election.status !== "active") {
+          const special = await findActiveSpecialPresidentElection(db, id.split("-")[0] ?? "");
+          if (special) election = special;
+        }
       }
     } else {
       let oid: MongoObjectId;

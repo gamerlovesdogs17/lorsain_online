@@ -110,6 +110,12 @@ export interface TerenaCommitteeView {
   chairElection: TerenaCommitteeChairElectionView | null;
   assignmentWindow: TerenaCommitteeAssignmentWindow | null;
   assignmentRequests: TerenaCommitteeAssignmentRequest[];
+  termArchive: Array<{
+    termCycle: number;
+    archivedTurn: number;
+    memberCount: number;
+    chairName: string | null;
+  }>;
   members: Array<{
     memberId: string;
     name: string;
@@ -311,6 +317,12 @@ function viewOfDocument(
       : null,
     assignmentWindow: doc.assignmentWindow ?? null,
     assignmentRequests: (doc.assignmentRequests ?? []).slice(-40),
+    termArchive: (doc.termArchive ?? []).map((term) => ({
+      termCycle: term.termCycle,
+      archivedTurn: term.archivedTurn,
+      memberCount: term.members.length,
+      chairName: term.chair?.name ?? null,
+    })),
     members: doc.members.map((member) => ({
       memberId: member.memberId,
       name: member.name,

@@ -47,6 +47,58 @@ beforeEach(async () => {
   } as never);
 });
 
+describe("getNewsFeed search", () => {
+  it("filters by title or content, escapes patterns and separates cache entries", async () => {
+    await db.collection("newsPosts").insertOne({
+      _id: new ObjectId(),
+      authorId,
+      authorName: "Reporter",
+      authorParty: "1",
+      feedType: "article",
+      title: "Budget a+b debate",
+      content: "Committee review opens",
+      reactions: { agree: 0, disagree: 0 },
+      createdAt: new Date("2026-12-08T11:00:00Z"),
+    } as never);
+    const all = await getNewsFeed(db, {
+      limit: 20,
+      offset: 0,
+      authorId: null,
+      feed: "article",
+      userId: null,
+    });
+    expect(all.posts).toHaveLength(2);
+    const literal = await getNewsFeed(db, {
+      limit: 20,
+      offset: 0,
+      authorId: null,
+      feed: "article",
+      userId: null,
+      search: "a+b",
+    });
+    expect(literal.posts).toHaveLength(1);
+    expect(literal.posts[0]?.title).toBe("Budget a+b debate");
+    const content = await getNewsFeed(db, {
+      limit: 20,
+      offset: 0,
+      authorId: null,
+      feed: "article",
+      userId: null,
+      search: "committee",
+    });
+    expect(content.posts).toHaveLength(1);
+    const wildcard = await getNewsFeed(db, {
+      limit: 20,
+      offset: 0,
+      authorId: null,
+      feed: "article",
+      userId: null,
+      search: ".*",
+    });
+    expect(wildcard.posts).toHaveLength(0);
+  });
+});
+
 describe("getNewsFeed shared cache", () => {
   it("reuses shared post queries across users without leaking per-user reactions", async () => {
     const findSpy = vi.spyOn(db.collection("newsPosts"), "find");

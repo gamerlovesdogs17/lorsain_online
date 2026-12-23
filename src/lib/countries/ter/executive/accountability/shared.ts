@@ -5,8 +5,10 @@ import { charactersCollection } from "@/lib/db/repositories/characters";
 import { electedOfficialsCollection } from "@/lib/db/repositories/electedOfficials";
 import { gameStateCollection } from "@/lib/db/repositories/gameState";
 import { nppsCollection } from "@/lib/db/repositories/npps";
+import type { CabinetMember } from "@/lib/db/types/cabinet";
 import type { ElectedOfficial } from "@/lib/db/types/officials";
 import { terenaCensurePositionName } from "../censure/shared";
+import { terenaSpeakerRowActive } from "../../legislature/speakerOffice";
 import {
   emptyTerenaConstitutionalState,
   terenaConstitutionalOrder,
@@ -115,7 +117,7 @@ export async function loadPresidentOffice(db: Db): Promise<ElectedOfficial | nul
 }
 
 export function holderIdentityOf(
-  row: Pick<ElectedOfficial, "nppId" | "characterId" | "isNPP">
+  row: Pick<ElectedOfficial, "nppId" | "characterId">
 ): string | null {
   if (row.nppId) return `npp:${row.nppId.toHexString()}`;
   if (row.characterId) return `player:${row.characterId.toHexString()}`;
@@ -144,20 +146,48 @@ export interface TerenaImpeachmentTarget {
   officeLabel: string;
 }
 
-function holderIdentity(
-  row: { nppId?: ObjectId | null; characterId?: ObjectId | null } | null | undefined
-): string | null {
-  if (!row) return null;
-  if (row.nppId) return `npp:${row.nppId.toHexString()}`;
-  if (row.characterId) return `player:${row.characterId.toHexString()}`;
-  return null;
+function presidentTargetOf(row: ElectedOfficial | null): TerenaImpeachmentTarget | null {
+  const identity = row ? holderIdentityOf(row) : null;
+  if (!row || !identity) return null;
+  return {
+    office: "president",
+    officeId: row._id.toHexString(),
+    identity,
+    name: row.characterName ?? "President",
+    ...(row.party ? { party: row.party } : {}),
+    officeLabel: "President",
+  };
 }
 
-function speakerRowIsActive(row: {
-  vacatedAt?: Date | null;
-  terenaSpeakerTerm?: { status?: string } | null;
-}): boolean {
-  return !row.vacatedAt && row.terenaSpeakerTerm?.status !== "ended";
+function speakerTargetOf(row: ElectedOfficial | undefined): TerenaImpeachmentTarget | null {
+  const identity = row ? holderIdentityOf(row) : null;
+  if (!row || !identity) return null;
+  return {
+    office: "speaker",
+    officeId: row._id.toHexString(),
+    identity,
+    name: row.characterName ?? "Speaker",
+    ...(row.party ? { party: row.party } : {}),
+    officeLabel: "Speaker of the National Assembly",
+  };
+}
+
+function ministerTargetOf(row: CabinetMember | null): TerenaImpeachmentTarget | null {
+  const identity = row ? holderIdentityOf(row) : null;
+  if (!row || !identity) return null;
+  return {
+    office: "minister",
+    officeId: row._id.toHexString(),
+    identity,
+    name: row.characterName ?? "Minister",
+    ...(row.party ? { party: row.party } : {}),
+    officeLabel: terenaCensurePositionName(row.positionId),
+  };
+}
+
+async function actingPresidentIdentityOf(db: Db): Promise<string | null> {
+  const president = await loadPresidentOffice(db);
+  return president?.isActing ? holderIdentityOf(president) : null;
 }
 
 /** Seated constitutional officers the Assembly may impeach under Article V. */
@@ -166,7 +196,7 @@ export async function loadTerenaImpeachmentTargets(db: Db): Promise<TerenaImpeac
     loadPresidentOffice(db),
     electedOfficialsCollection(db)
       .find(
-        { countryId: "TER", officeType: "speaker", seatsHeld: { $gt: 0 } },
+        { countryId: "TER", officeType: "speaker" },
         {
           projection: {
             nppId: 1,
@@ -186,41 +216,20 @@ export async function loadTerenaImpeachmentTargets(db: Db): Promise<TerenaImpeac
       )
       .toArray(),
   ]);
+  const actingPresidentIdentity = president?.isActing ? holderIdentityOf(president) : null;
   const targets: TerenaImpeachmentTarget[] = [];
-  const presidentIdentity = holderIdentity(president);
-  if (president && presidentIdentity) {
-    targets.push({
-      office: "president",
-      officeId: president._id.toHexString(),
-      identity: presidentIdentity,
-      name: president.characterName ?? "President",
-      ...(president.party ? { party: president.party } : {}),
-      officeLabel: "President",
-    });
-  }
-  const speaker = speakerRows.find((row) => speakerRowIsActive(row) && holderIdentity(row));
-  const speakerIdentity = holderIdentity(speaker);
-  if (speaker && speakerIdentity) {
-    targets.push({
-      office: "speaker",
-      officeId: speaker._id.toHexString(),
-      identity: speakerIdentity,
-      name: speaker.characterName ?? "Speaker",
-      ...(speaker.party ? { party: speaker.party } : {}),
-      officeLabel: "Speaker of the National Assembly",
-    });
+  const presidentTarget = presidentTargetOf(president);
+  if (presidentTarget) targets.push(presidentTarget);
+  const speakerTarget = speakerTargetOf(
+    speakerRows.find((row) => terenaSpeakerRowActive(row) && holderIdentityOf(row) !== null)
+  );
+  if (speakerTarget && speakerTarget.identity !== actingPresidentIdentity) {
+    targets.push(speakerTarget);
   }
   for (const row of cabinetRows) {
-    const identity = holderIdentity(row);
-    if (!identity) continue;
-    targets.push({
-      office: "minister",
-      officeId: row._id.toHexString(),
-      identity,
-      name: row.characterName ?? "Minister",
-      ...(row.party ? { party: row.party } : {}),
-      officeLabel: terenaCensurePositionName(row.positionId),
-    });
+    const target = ministerTargetOf(row);
+    if (!target || target.identity === actingPresidentIdentity) continue;
+    targets.push(target);
   }
   return targets;
 }
@@ -231,8 +240,30 @@ export async function loadTerenaImpeachmentTarget(
   office: TerenaImpeachableOffice,
   officeId: string
 ): Promise<TerenaImpeachmentTarget | null> {
-  const targets = await loadTerenaImpeachmentTargets(db);
-  return targets.find((row) => row.office === office && row.officeId === officeId) ?? null;
+  if (!ObjectId.isValid(officeId)) return null;
+  const oid = new ObjectId(officeId);
+  if (office === "president") {
+    const row = await loadPresidentOffice(db);
+    return row && row._id.equals(oid) ? presidentTargetOf(row) : null;
+  }
+  const actingIdentity = await actingPresidentIdentityOf(db);
+  if (office === "speaker") {
+    const row = await electedOfficialsCollection(db).findOne({
+      _id: oid,
+      countryId: "TER",
+      officeType: "speaker",
+    });
+    if (!row || !terenaSpeakerRowActive(row)) return null;
+    const target = speakerTargetOf(row);
+    return target && target.identity !== actingIdentity ? target : null;
+  }
+  const row = await cabinetMembersCollection(db).findOne({
+    _id: oid,
+    countryId: "TER",
+    acting: { $ne: true },
+  });
+  const target = ministerTargetOf(row);
+  return target && target.identity !== actingIdentity ? target : null;
 }
 
 /** Current policy stance of an officeholder identity (`npp:<id>` or `player:<id>`). */

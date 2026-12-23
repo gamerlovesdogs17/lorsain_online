@@ -164,6 +164,9 @@ function orderedCompare(
 }
 
 function matchesCondition(value: unknown, condition: unknown): boolean {
+  if (condition instanceof RegExp) {
+    return typeof value === "string" && condition.test(value);
+  }
   if (isPlainObject(condition)) {
     const keys = Object.keys(condition);
     if (keys.some((k) => k.startsWith("$"))) {

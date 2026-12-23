@@ -164,10 +164,10 @@ export default async function ChroniclePage({
               Official wire
             </a>
             <Link
-              href="/news?tab=article&compose=article"
+              href={user ? "/news?tab=article&compose=article" : "/login"}
               className="lr-btn lr-btn-primary lr-btn-sm"
             >
-              File a dispatch
+              {user ? "File a dispatch" : "Sign in to write"}
             </Link>
           </div>
         </div>
@@ -321,7 +321,7 @@ export default async function ChroniclePage({
                   </div>
                   {articles.length >= 20 ? (
                     <Link
-                      href="/news?tab=article"
+                      href={authorId ? `/news?tab=article&author=${authorId}` : "/news?tab=article"}
                       className="lr-link mt-3 inline-block font-semibold"
                     >
                       More dispatches

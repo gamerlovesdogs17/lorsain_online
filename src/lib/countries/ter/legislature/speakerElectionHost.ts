@@ -18,6 +18,7 @@ import { charactersCollection } from "@/lib/db/repositories/characters";
 import { politicalPartiesCollection } from "@/lib/db/repositories/politicalParties";
 import { coalitionsCollection } from "@/lib/db/repositories/coalitions";
 import { cabinetMembersCollection } from "@/lib/db/repositories/cabinetMembers";
+import { terenaSpeakerRowActive } from "./speakerOffice";
 import { hasSuspendedTerenaDuties } from "../actingDuties";
 import { platformAxisVector } from "../politics/rules";
 import { TURNS_PER_YEAR, MS_PER_TURN } from "@/lib/constants/turnTime";
@@ -421,8 +422,7 @@ function activeSpeakerDocs(officials: ElectedOfficial[]): ElectedOfficial[] {
     (row) =>
       (row.countryId ?? "TER") === "TER" &&
       row.officeType === "speaker" &&
-      !row.vacatedAt &&
-      row.terenaSpeakerTerm?.status !== "ended"
+      terenaSpeakerRowActive(row)
   );
 }
 
