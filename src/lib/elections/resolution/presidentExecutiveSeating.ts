@@ -50,6 +50,8 @@ interface PresidentialSeatingOptions {
   /** Acting custody can retain the certified candidacy for later elected assumption. */
   preserveMandateCandidacy?: boolean;
   retainedDutiesReceiptId?: string;
+  /** A short remainder term that does not count toward the term limit. */
+  countsAsElectedTerm?: boolean;
 }
 
 export type SeatPresidentialExecutiveParams = PresidentialSeatingOptions &
@@ -264,7 +266,7 @@ export async function seatPresidentialExecutive(
     // Same counting as players: an elected term counts toward the limit, a
     // founding or acting term does not. The election id guard keeps a replayed
     // seating from counting the same win twice.
-    if (!acting && election.cycle !== 0) {
+    if (!acting && election.cycle !== 0 && params.countsAsElectedTerm !== false) {
       const electionId = election._id.toString();
       await nppsCollection(db).updateOne(
         { _id: winnerCandidate.nppId, lastExecutiveTermElectionId: { $ne: electionId } },
@@ -315,7 +317,7 @@ export async function seatPresidentialExecutive(
           currentOffice: presidentOffice,
           updatedAt: now,
           // An acting presidency is not an elected term (term limits).
-          ...(acting
+          ...(acting || params.countsAsElectedTerm === false
             ? {}
             : incrementExecutiveTermsServedUpdate(
                 winnerCharacter ?? { executiveTermsServed: undefined },

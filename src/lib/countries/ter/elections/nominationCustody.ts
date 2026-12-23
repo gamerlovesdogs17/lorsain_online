@@ -27,7 +27,7 @@ export async function loadTerenaNominationFilingContest(
     electionsCollection(tx).findOne({
       _id: input.candidate.electionId,
       countryId: "TER",
-      electionType: "president",
+      electionType: { $in: ["president", "special_president"] },
     }),
     politicalPartiesCollection(tx).findOne(
       {

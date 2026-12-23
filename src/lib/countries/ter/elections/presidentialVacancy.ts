@@ -34,7 +34,7 @@ export async function prepareTerenaActingResignation(db: Db, official: ElectedOf
     throw new Error("Acting resignation lost current native custody");
   const mandate = await electionsCollection(db).findOne({
     countryId: "TER",
-    electionType: "president",
+    electionType: { $in: ["president", "special_president"] },
     "terenaPresidentialMandate.actingAppointment.vacancyReceiptId":
       office.terenaActingService.receiptId,
   });
@@ -47,7 +47,8 @@ export async function prepareTerenaActingResignation(db: Db, official: ElectedOf
 export async function continueTerenaPresidentElectAfterResignation(
   db: Db,
   official: ElectedOfficial,
-  now: Date
+  now: Date,
+  cause: "resignation" | "death" | "recall" | "impeachment" | "other" = "resignation"
 ): Promise<void> {
   if (official.countryId !== "TER" || official.officeType !== "president") return;
   const state = await gameStateCollection(db).findOne({ _id: "current" });
@@ -82,6 +83,7 @@ export async function continueTerenaPresidentElectAfterResignation(
     turn: state.currentTurn,
     ...(official.isActing ? { prior: official.terenaPresidentialVacancy } : {}),
   });
+  if (cause !== "resignation") vacancy.cause = cause;
   const claimed = await electedOfficialsCollection(db).updateOne(
     {
       _id: official._id,

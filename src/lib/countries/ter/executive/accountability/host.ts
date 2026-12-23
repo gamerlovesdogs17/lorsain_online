@@ -15,6 +15,7 @@ import { charactersCollection } from "@/lib/db/repositories/characters";
 import type { ElectedOfficial } from "@/lib/db/types/officials";
 import type { CabinetMember } from "@/lib/db/types/cabinet";
 import { hasSuspendedTerenaDuties, restoreTerenaActingDuties } from "../../actingDuties";
+import { scheduleTerenaSpecialPresidentialElection } from "../../elections/specialPresidentialElection";
 import { terenaActingDutyPlan, type TerenaActingService } from "../../rules/actingDuties";
 import {
   fileTerenaConstitutionalCase,
@@ -642,6 +643,14 @@ async function vacatePresidentAndSeatSuccessor(
     }
   );
   if (vacated.matchedCount !== 1) throw new Error("Presidential removal custody changed");
+  await scheduleTerenaSpecialPresidentialElection(tx, {
+    office,
+    cause,
+    civilDate,
+    turn: currentTurn,
+    originReceiptId: motion.id,
+    now,
+  });
   const succession = await seatActingSuccessor(
     tx,
     office,

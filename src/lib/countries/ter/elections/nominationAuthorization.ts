@@ -26,7 +26,11 @@ export async function loadTerenaNominationAuthorization(
   scope: { electionId: ObjectId; nativePartyId: ObjectId; canonicalPartyId: string }
 ) {
   const row = await electionsCollection(db).findOne(
-    { _id: scope.electionId, countryId: "TER", electionType: "president" },
+    {
+      _id: scope.electionId,
+      countryId: "TER",
+      electionType: { $in: ["president", "special_president"] },
+    },
     { projection: { terenaNominationAuthorizations: 1 } }
   );
   const authorization = row?.terenaNominationAuthorizations?.[scope.nativePartyId.toHexString()];
@@ -264,7 +268,7 @@ async function loadTerenaNominationChairContext(
     electionsCollection(tx).findOne({
       _id: input.electionId,
       countryId: "TER",
-      electionType: "president",
+      electionType: { $in: ["president", "special_president"] },
       status: { $in: ["upcoming", "active"] },
     }),
     gameStateCollection(tx).findOne({ _id: "current" }),

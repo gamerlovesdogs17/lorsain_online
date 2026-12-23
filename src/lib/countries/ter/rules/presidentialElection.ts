@@ -1,11 +1,32 @@
 import { TURNS_PER_YEAR } from "@/lib/constants/calendar";
 import { calendarTurn, type CalendarClock } from "@/lib/utils/gameDate";
-import { terenaAssumptionDate, terenaRegularElectionOnOrAfter } from "./constitution";
+import {
+  terenaAssumptionDate,
+  terenaRegularElectionOnOrAfter,
+  terenaRemainderCountsAsElectedTerm,
+  terenaVacancyCalendar,
+} from "./constitution";
+
+export type TerenaPresidentialVacancyCause =
+  "resignation" | "death" | "recall" | "impeachment" | "other";
+
+export interface TerenaSpecialPresidentialTerms {
+  /** Original vacancy receipt; replacement acting service keeps this anchor. */
+  vacancyOriginReceiptId: string;
+  cause: TerenaPresidentialVacancyCause;
+  vacancyCivilDate: string;
+  regularPoll: string;
+  termStart: string;
+  termEnd: string;
+  /** True when the served remainder is longer than half of the vacated term. */
+  countsAsElectedTerm: boolean;
+}
 
 export interface TerenaPresidentialMandate {
-  version: "regular-rcv-1";
+  version: "regular-rcv-1" | "special-remainder-1";
   pollDate: string;
   assumptionDate: string;
+  special?: TerenaSpecialPresidentialTerms;
   certification?: {
     winnerCandidateId: string;
     winnerIdentity: string;
@@ -28,7 +49,7 @@ export interface TerenaPresidentialVacancy {
   receiptId: string;
   officeId: string;
   vacatedHolder: string;
-  cause: "resignation";
+  cause: TerenaPresidentialVacancyCause;
   civilDate: string;
   turn: number;
   origin?: { receiptId: string; civilDate: string; turn: number };
@@ -117,7 +138,7 @@ export function assertTerenaPresidentElectContinuity(input: {
   parseCivilDate(civilDate);
   if (
     !vacancy ||
-    vacancy.cause !== "resignation" ||
+    !["resignation", "death", "recall", "impeachment", "other"].includes(vacancy.cause) ||
     !vacancy.receiptId ||
     vacancy.officeId !== officeId ||
     vacancy.turn !== turn ||
@@ -205,13 +226,56 @@ export function buildTerenaPresidentialMandate(pollDate: string): TerenaPresiden
   };
 }
 
+export function buildTerenaSpecialPresidentialMandate(input: {
+  pollDate: string;
+  terms: TerenaSpecialPresidentialTerms;
+}): TerenaPresidentialMandate {
+  const { pollDate, terms } = input;
+  parseCivilDate(pollDate);
+  parseCivilDate(terms.vacancyCivilDate);
+  const calendar = terenaVacancyCalendar(terms.vacancyCivilDate);
+  if (!calendar.specialRequired) throw new Error("No special presidential election is required");
+  if (terms.regularPoll !== calendar.regularPoll)
+    throw new Error("Special presidential poll must preserve the regular calendar");
+  if (terms.termEnd !== calendar.regularAssumption)
+    throw new Error("Special presidential term must end with the regular assumption");
+  if (pollDate <= terms.vacancyCivilDate || pollDate > calendar.specialPollDeadline)
+    throw new Error("Special presidential poll is outside the constitutional 90-day window");
+  if (pollDate >= terms.regularPoll)
+    throw new Error("Special presidential poll must precede the regular election");
+  if (!terms.vacancyOriginReceiptId) throw new Error("Special poll requires its vacancy origin");
+  const countsAsElectedTerm = terenaRemainderCountsAsElectedTerm({
+    assumptionDate: pollDate,
+    termStart: terms.termStart,
+    termEnd: terms.termEnd,
+    acting: false,
+  });
+  return {
+    version: "special-remainder-1",
+    pollDate,
+    assumptionDate: pollDate,
+    special: { ...terms, countsAsElectedTerm },
+  };
+}
+
 export function assertTerenaPresidentialMandate(
   value: TerenaPresidentialMandate | undefined
 ): asserts value is TerenaPresidentialMandate {
+  if (!value) throw new Error("Missing or inconsistent Terena presidential mandate");
+  if (value.version === "regular-rcv-1") {
+    if (value.assumptionDate !== buildTerenaPresidentialMandate(value.pollDate).assumptionDate)
+      throw new Error("Missing or inconsistent Terena presidential mandate");
+    return;
+  }
+  if (value.version !== "special-remainder-1" || !value.special)
+    throw new Error("Missing or inconsistent Terena presidential mandate");
+  const expected = buildTerenaSpecialPresidentialMandate({
+    pollDate: value.pollDate,
+    terms: value.special,
+  });
   if (
-    !value ||
-    value.version !== "regular-rcv-1" ||
-    value.assumptionDate !== buildTerenaPresidentialMandate(value.pollDate).assumptionDate
+    value.assumptionDate !== expected.assumptionDate ||
+    value.special.countsAsElectedTerm !== expected.special!.countsAsElectedTerm
   )
     throw new Error("Missing or inconsistent Terena presidential mandate");
 }
@@ -244,7 +308,7 @@ export function isTerenaRankedPresidentialElection(
 ): boolean {
   if (
     !election ||
-    !isTerenaPresidentialElection(election) ||
+    !mustUseTerenaPresidentialLifecycle(election) ||
     election.state !== "TER" ||
     election.totalSeats !== 1 ||
     !Number.isSafeInteger(election.cycle) ||
@@ -261,9 +325,14 @@ export function isTerenaRankedPresidentialElection(
 
 export function terenaPresidentialTermEnd(mandate: TerenaPresidentialMandate): string {
   assertTerenaPresidentialMandate(mandate);
+  if (mandate.special) return mandate.special.termEnd;
   const next = new Date(`${mandate.assumptionDate}T00:00:00Z`);
   next.setUTCFullYear(next.getUTCFullYear() + 5);
   return next.toISOString().slice(0, 10);
+}
+
+export function terenaSpecialPresidentialCycle(regularPoll: string, startingYear: number): number {
+  return terenaPresidentialCycle(regularPoll, startingYear);
 }
 
 export function terenaPresidentialCycle(pollDate: string, startingYear: number): number {

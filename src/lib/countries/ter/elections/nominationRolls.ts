@@ -39,7 +39,7 @@ async function loadNominationRollContext(
     electionsCollection(tx).findOne({
       _id: input.electionId,
       countryId: "TER",
-      electionType: "president",
+      electionType: { $in: ["president", "special_president"] },
       status: { $in: ["upcoming", "active"] },
     }),
     politicalPartiesCollection(tx).findOne({

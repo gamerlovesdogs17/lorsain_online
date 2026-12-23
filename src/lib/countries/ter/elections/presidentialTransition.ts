@@ -32,6 +32,7 @@ import {
   terenaCivilDateReached,
   terenaPresidentialTermEnd,
   terenaPresidentialCycle,
+  terenaSpecialPresidentialCycle,
   terenaCivilDateAtTurn,
   assertTerenaPresidentElectContinuity,
 } from "../rules/presidentialElection";
@@ -310,20 +311,23 @@ export async function processTerenaPresidentialTransition(
       }
       return { certified: 0, assumed: 0 };
     }
-    if (election.electionType !== "president")
-      throw new Error(
-        "Terena special presidential ballots require the constitutional succession and remainder-term host"
-      );
+    if (election.electionType !== "president" && election.electionType !== "special_president")
+      throw new Error("Unsupported Terena presidential ballot type");
     const mandate = election.terenaPresidentialMandate;
     assertTerenaPresidentialMandate(mandate);
+    const special = mandate.version === "special-remainder-1";
+    const expectedCycle = special
+      ? terenaSpecialPresidentialCycle(mandate.special!.regularPoll, state.startingYear)
+      : terenaPresidentialCycle(mandate.pollDate, state.startingYear);
     if (
+      (election.electionType === "special_president") !== special ||
       election.state !== "TER" ||
       election.totalSeats !== 1 ||
       !Number.isSafeInteger(election.cycle) ||
       election.cycle < 1 ||
       election.conversionTerms ||
       election.electionYear !== Number(mandate.pollDate.slice(0, 4)) ||
-      election.cycle !== terenaPresidentialCycle(mandate.pollDate, state.startingYear)
+      election.cycle !== expectedCycle
     )
       throw new Error("Terena presidential ballot has inconsistent native scope");
     if (!terenaCivilDateReached(mandate.pollDate, turn, state.startingYear, clock))
@@ -525,6 +529,7 @@ export async function processTerenaPresidentialTransition(
       now,
       turn,
       preserveCabinet: true,
+      countsAsElectedTerm: special ? mandate.special!.countsAsElectedTerm : undefined,
     });
     const official = await electedOfficialsCollection(tx).updateOne(
       {

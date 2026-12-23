@@ -67,7 +67,7 @@ export async function registerTerenaPresidentialFiling(input: {
       electionsCollection(tx).findOne({
         _id: electionId,
         countryId: "TER",
-        electionType: "president",
+        electionType: { $in: ["president", "special_president"] },
       }),
       gameStateCollection(tx).findOne({ _id: "current" }),
       actor.kind === "npp"

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { displayDomesticCurrencyText } from "@/lib/currency/lorsainCurrency";
+import { resolveTerenaConstituencyName } from "@/lib/countries/ter/constituencyNames";
 import type {
   TerenaCommitteesReadModel,
   TerenaCommitteeView,
@@ -58,7 +59,20 @@ function CommitteeCard({
     TERENA_COMMITTEE_OVERSIGHT_TARGETS[committee.id]
   );
   const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [appointId, setAppointId] = useState("");
   const election = committee.chairElection;
+  const ledParties = model.viewer.floorLeaderParties;
+  const isFloorLeaderHere = ledParties.length > 0;
+  const ownPartyMembers = committee.members.filter((member) => ledParties.includes(member.party));
+  const appointable = model.eligibleMembers.filter(
+    (member) =>
+      ledParties.includes(member.party) &&
+      !committee.members.some((row) => row.memberId === member.memberId)
+  );
+  const pendingLeaderRequests = committee.assignmentRequests.filter(
+    (request) => request.status === "pending" && ledParties.includes(request.party)
+  );
+  const canRequest = model.viewer.seatedMember && !isMember && model.viewer.committees.length < 2;
 
   const submitReview = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -205,7 +219,9 @@ function CommitteeCard({
                   <li key={member.memberId} className="flex items-center justify-between gap-2">
                     <span>{memberLabel(member)}</span>
                     {member.constituencyId ? (
-                      <span className="lr-meta">{member.constituencyId}</span>
+                      <span className="lr-meta">
+                        {resolveTerenaConstituencyName(member.constituencyId)}
+                      </span>
                     ) : null}
                   </li>
                 ))}
@@ -213,6 +229,141 @@ function CommitteeCard({
             </div>
           ))}
         </div>
+      </div>
+
+      <div className="rounded border border-[var(--lr-card-border)] bg-[var(--lr-surface-subtle)] p-3">
+        <h3 className="text-sm font-semibold text-[var(--lr-ink-soft)]">Committee assignments</h3>
+        <p className="lr-meta mt-1">
+          {committee.assignmentWindow
+            ? committee.assignmentWindow.closed
+              ? "The six-turn assignment window for this term has closed. Unfilled seats are assigned automatically in proportion to Assembly seats. Floor Leaders may still replace their party's members."
+              : `Floor Leader assignment window: closes on turn ${committee.assignmentWindow.closesTurn}. Floor Leaders have six turns from the start of a term to fill their party's allocated seats; unfilled seats then go to automatic proportional assignment.`
+            : "Floor Leaders fill their party's allocated seats. Unfilled seats go to automatic proportional assignment after the six-turn window."}
+        </p>
+        {pendingLeaderRequests.length > 0 ? (
+          <ul className="mt-2 space-y-1 text-sm">
+            {pendingLeaderRequests.map((request) => (
+              <li
+                key={request.id}
+                className="flex flex-wrap items-center justify-between gap-2 rounded border border-[var(--lr-card-border)] bg-[var(--lr-card-bg)] px-2 py-1.5"
+              >
+                <span>
+                  {request.name} <span className="lr-meta">({request.partyName})</span>
+                </span>
+                <span className="flex gap-1">
+                  <button
+                    type="button"
+                    className="lr-btn lr-btn-sm lr-btn-primary"
+                    disabled={busy}
+                    onClick={() =>
+                      onAction({
+                        action: "appoint_member",
+                        committeeId: committee.id,
+                        memberId: request.memberId,
+                      })
+                    }
+                  >
+                    Appoint
+                  </button>
+                  <button
+                    type="button"
+                    className="lr-btn lr-btn-sm"
+                    disabled={busy}
+                    onClick={() =>
+                      onAction({
+                        action: "decline_request",
+                        committeeId: committee.id,
+                        requestId: request.id,
+                      })
+                    }
+                  >
+                    Decline
+                  </button>
+                </span>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        {isFloorLeaderHere ? (
+          <div className="mt-2 space-y-2 text-sm">
+            {ownPartyMembers.length > 0 ? (
+              <ul className="space-y-1">
+                {ownPartyMembers.map((member) => (
+                  <li key={member.memberId} className="flex items-center justify-between gap-2">
+                    <span>
+                      {member.name} <span className="lr-meta">({member.partyName})</span>
+                    </span>
+                    <button
+                      type="button"
+                      className="lr-btn lr-btn-sm"
+                      disabled={busy}
+                      onClick={() =>
+                        onAction({
+                          action: "remove_member",
+                          committeeId: committee.id,
+                          memberId: member.memberId,
+                        })
+                      }
+                    >
+                      Remove
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+            <div className="flex flex-wrap items-end gap-2">
+              <label className="min-w-[12rem] flex-1">
+                <span className="lr-meta block">Appoint a member of your party</span>
+                <select
+                  className="mt-1 w-full rounded border border-[var(--lr-card-border)] bg-[var(--lr-card-bg)] px-2 py-1 text-sm"
+                  value={appointId}
+                  onChange={(event) => setAppointId(event.target.value)}
+                >
+                  <option value="">Select a seated member</option>
+                  {appointable.map((member) => (
+                    <option key={member.memberId} value={member.memberId}>
+                      {member.name} ({member.partyName})
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <button
+                type="button"
+                className="lr-btn lr-btn-sm lr-btn-primary"
+                disabled={busy || !appointId}
+                onClick={() =>
+                  void onAction({
+                    action: "appoint_member",
+                    committeeId: committee.id,
+                    memberId: appointId,
+                  }).then(() => setAppointId(""))
+                }
+              >
+                Appoint
+              </button>
+            </div>
+          </div>
+        ) : null}
+        {canRequest ? (
+          <button
+            type="button"
+            className="lr-btn lr-btn-sm mt-2"
+            disabled={busy}
+            onClick={() => onAction({ action: "request_assignment", committeeId: committee.id })}
+          >
+            Request assignment to this committee
+          </button>
+        ) : null}
+        {committee.assignmentRequests.some((request) => request.status === "pending") &&
+        !isFloorLeaderHere ? (
+          <p className="lr-meta mt-2">
+            Pending requests:{" "}
+            {committee.assignmentRequests
+              .filter((request) => request.status === "pending")
+              .map((request) => request.name)
+              .join(", ")}
+          </p>
+        ) : null}
       </div>
 
       <div>

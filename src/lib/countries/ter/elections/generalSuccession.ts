@@ -10,6 +10,7 @@ import { assertTerenaConstitutionalTarget } from "../constitutionalTarget";
 import { hasSuspendedTerenaDuties, suspendTerenaActingDuties } from "../actingDuties";
 import { terenaActingSuccessor, terenaVacancyCalendar } from "../rules/constitution";
 import type { TerenaPresidentialVacancy } from "../rules/presidentialElection";
+import { scheduleTerenaSpecialPresidentialElection } from "./specialPresidentialElection";
 
 /** The native vacancy transaction owns appointment; no election or candidacy is manufactured. */
 export async function appointTerenaGeneralSuccessor(
@@ -31,11 +32,18 @@ export async function appointTerenaGeneralSuccessor(
     if (!vacancy.origin || !restored)
       throw new Error("Acting replacement requires restored native vacancy custody");
   }
-  const calendar = terenaVacancyCalendar(vacancy.origin?.civilDate ?? vacancy.civilDate);
-  if (calendar.specialRequired)
-    throw new Error(
-      `General succession host requires a qualified special election by ${calendar.specialPollDeadline}`
-    );
+  const originDate = vacancy.origin?.civilDate ?? vacancy.civilDate;
+  const calendar = terenaVacancyCalendar(originDate);
+  if (calendar.specialRequired) {
+    await scheduleTerenaSpecialPresidentialElection(db, {
+      office,
+      cause: vacancy.cause,
+      civilDate: originDate,
+      turn: vacancy.origin?.turn ?? vacancy.turn,
+      originReceiptId: vacancy.origin?.receiptId ?? vacancy.receiptId,
+      now,
+    });
+  }
   if (office.termEnds?.toISOString().slice(0, 10) !== calendar.regularAssumption)
     throw new Error("General succession host cannot change the constitutional term calendar");
   const [speakers, ministers] = await Promise.all([

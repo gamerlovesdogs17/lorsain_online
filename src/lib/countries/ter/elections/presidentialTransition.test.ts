@@ -556,12 +556,13 @@ describe("native Terena presidential certification and assumption", () => {
       expect((await nppsCollection(f.db).findOne({ _id: id }))?.executiveTermsServed?.TER).toBe(0);
   });
 
-  it("refuses an early vacancy while the mandatory special-election host remains unqualified", async () => {
+  it("refuses an early vacancy when no acting successor exists and rolls the special contest back", async () => {
     const f = fixture();
     await f.db
       .collection("gameState")
       .updateOne({ _id: "current" as never }, { $set: { currentTurn: 1 } });
     const office = (await electedOfficialsCollection(f.db).findOne({ officeType: "president" }))!;
+    const before = await f.db.collection("elections").countDocuments();
     await expect(
       resignNppExecutiveOffice(
         f.db,
@@ -569,10 +570,11 @@ describe("native Terena presidential certification and assumption", () => {
         (await nppsCollection(f.db).findOne({ _id: f.incumbent }))!,
         f.now
       )
-    ).rejects.toThrow("special election by 2028-03-31");
+    ).rejects.toThrow("no available constitutional successor");
     expect((await electedOfficialsCollection(f.db).findOne({ _id: office._id }))?.nppId).toEqual(
       f.incumbent
     );
+    expect(await f.db.collection("elections").countDocuments()).toBe(before);
   });
   it("rejects incompatible duties and preserves the incumbent instead of vacating early", async () => {
     const f = await continuityFixture();
@@ -865,7 +867,7 @@ describe("native Terena presidential certification and assumption", () => {
       .collection("elections")
       .updateOne({ _id: f.election._id }, { $set: { electionType: "special_president" } });
     await expect(processTerenaPresidentialTransition(f.db, f.now, 39)).rejects.toThrow(
-      "succession and remainder-term host"
+      "inconsistent native scope"
     );
     await f.db
       .collection("elections")

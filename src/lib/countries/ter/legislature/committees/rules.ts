@@ -193,6 +193,15 @@ export const TERENA_COMMITTEE_IDS: readonly TerenaCommitteeId[] = TERENA_ASSEMBL
 export const TERENA_COMMITTEE_SIZE = 15;
 export const TERENA_COMMITTEE_CHAIR_ELECTION_TURNS = 2;
 export const TERENA_COMMITTEE_RECORD_LIMIT = 80;
+/**
+ * Standing orders: each Floor Leader has six turns from the start of a new
+ * term (or from a committee document opening) to fill their party's allocated
+ * seats. After the window closes, unfilled seats go to automatic proportional
+ * assignment. A party with no eligible Floor Leader falls back immediately.
+ */
+export const TERENA_COMMITTEE_ASSIGNMENT_WINDOW_TURNS = 6;
+/** Maximum simultaneous committee seats one Assembly member may hold. */
+export const TERENA_COMMITTEE_MAX_PER_MEMBER = 2;
 
 export type TerenaCommitteeRecommendation =
   "recommend_pass" | "recommend_amend" | "recommend_reject" | "no_recommendation";

@@ -13,8 +13,12 @@ import {
   type TerenaCommitteeId,
   type TerenaCommitteeRecommendation,
 } from "./rules";
+import { terenaAssemblyLeadershipTermsCollection } from "@/lib/db/repositories/terenaAssemblyLeadershipTerms";
 import {
   loadTerenaAssemblyRoster,
+  type TerenaCommitteeAssignmentRequest,
+  type TerenaCommitteeAssignmentSource,
+  type TerenaCommitteeAssignmentWindow,
   type TerenaCommitteeDocument,
   type TerenaCommitteeMember,
   type TerenaCommitteeOversightRecord,
@@ -102,6 +106,8 @@ export interface TerenaCommitteeView {
     endedReason?: string;
   }>;
   chairElection: TerenaCommitteeChairElectionView | null;
+  assignmentWindow: TerenaCommitteeAssignmentWindow | null;
+  assignmentRequests: TerenaCommitteeAssignmentRequest[];
   members: Array<{
     memberId: string;
     name: string;
@@ -112,6 +118,7 @@ export interface TerenaCommitteeView {
     sequentialId: number | null;
     avatarUrl: string | null;
     constituencyId: string | null;
+    source: TerenaCommitteeAssignmentSource;
   }>;
   partyGroups: TerenaCommitteePartyGroup[];
   reviews: TerenaCommitteeBillReviewView[];
@@ -145,7 +152,17 @@ export interface TerenaCommitteesReadModel {
     committees: TerenaCommitteeId[];
     canActAsMember: boolean;
     canAnswerOversight: boolean;
+    seatedMember: boolean;
+    floorLeaderParties: string[];
   };
+  eligibleMembers: Array<{
+    memberId: string;
+    name: string;
+    party: string;
+    partyName: string;
+    sequentialId: number | null;
+    isNPP: boolean;
+  }>;
 }
 
 function partyGroupsOf(members: readonly TerenaCommitteeMember[]): TerenaCommitteePartyGroup[] {
@@ -282,6 +299,8 @@ function viewOfDocument(
           viewerBallotCandidateId: viewerBallot?.candidateId ?? null,
         }
       : null,
+    assignmentWindow: doc.assignmentWindow ?? null,
+    assignmentRequests: (doc.assignmentRequests ?? []).slice(-40),
     members: doc.members.map((member) => ({
       memberId: member.memberId,
       name: member.name,
@@ -292,6 +311,7 @@ function viewOfDocument(
       sequentialId: member.sequentialId ?? null,
       avatarUrl: member.avatarUrl ?? null,
       constituencyId: member.constituencyId ?? null,
+      source: member.source ?? "preserved",
     })),
     partyGroups: partyGroupsOf(doc.members),
     reviews: latestReviewsByBill(
@@ -325,7 +345,7 @@ export async function readTerenaCommittees(
   const currentTurn = input.currentTurn ?? 0;
   const viewerCharacterId = input.viewerCharacterId ?? null;
   const viewerMemberId = viewerCharacterId ? `player:${viewerCharacterId.toHexString()}` : null;
-  const [docs, roster, bills, cabinetRole, electedRole] = await Promise.all([
+  const [docs, roster, bills, cabinetRole, electedRole, leaderTerms] = await Promise.all([
     terenaAssemblyCommitteesCollection<TerenaCommitteeDocument>(db)
       .find({ _id: { $in: [...TERENA_COMMITTEE_IDS] } })
       .toArray(),
@@ -352,6 +372,16 @@ export async function readTerenaCommittees(
           officeType: { $in: ["president", "vicePresident", "primeMinister"] },
         })
       : Promise.resolve(null),
+    viewerMemberId
+      ? terenaAssemblyLeadershipTermsCollection(db)
+          .find({
+            countryId: "TER",
+            office: "floorLeader",
+            holderIdentity: viewerMemberId,
+            endedTurn: null,
+          })
+          .toArray()
+      : Promise.resolve([]),
   ]);
   const docById = new Map(docs.map((doc) => [doc._id, doc]));
   const fallbackPlan =
@@ -406,6 +436,16 @@ export async function readTerenaCommittees(
       committees: viewerCommittees,
       canActAsMember: viewerCommittees.length > 0,
       canAnswerOversight: Boolean(cabinetRole || electedRole),
+      seatedMember: Boolean(viewerMemberId && memberById.has(viewerMemberId)),
+      floorLeaderParties: leaderTerms.map((term) => term.party),
     },
+    eligibleMembers: roster.members.map((member) => ({
+      memberId: member.memberId,
+      name: member.name,
+      party: member.party,
+      partyName: member.partyName,
+      sequentialId: member.sequentialId ?? null,
+      isNPP: member.isNPP,
+    })),
   };
 }

@@ -59,10 +59,10 @@ async function loadHostSnapshot(tx: Db) {
       electionsCollection(tx).findOne(
         {
           countryId: "TER",
-          electionType: "president",
+          electionType: { $in: ["president", "special_president"] },
           status: { $in: ["upcoming", "active"] },
         },
-        { sort: { cycle: -1 } }
+        { sort: { endTurn: 1 } }
       ),
       politicalPartiesCollection(tx)
         .find(

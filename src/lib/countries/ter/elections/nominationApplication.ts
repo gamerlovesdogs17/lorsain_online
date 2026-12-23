@@ -55,7 +55,7 @@ export async function inspectTerenaNominationApplicationInTransaction(
     electionsCollection(tx).findOne({
       _id: candidate.electionId,
       countryId: "TER",
-      electionType: "president",
+      electionType: { $in: ["president", "special_president"] },
     }),
     politicalPartiesCollection(tx).findOne(
       {

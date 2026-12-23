@@ -16,9 +16,13 @@ import { isTerenaCountryId } from "@/lib/countries/ter/countryScope";
 import { readTerenaCommittees } from "@/lib/countries/ter/legislature/committees/read";
 import {
   answerCommitteeOversightQuestion,
+  appointCommitteeMember,
   askCommitteeOversightQuestion,
   castCommitteeChairBallot,
+  declineCommitteeAssignmentRequest,
   nominateForCommitteeChair,
+  removeCommitteeMember,
+  requestCommitteeAssignment,
   submitCommitteeBillReview,
 } from "@/lib/countries/ter/legislature/committees/host";
 
@@ -56,6 +60,25 @@ const actionSchema = z.discriminatedUnion("action", [
     committeeId: z.string().min(1),
     questionId: z.string().min(1),
     answer: z.string().max(1000),
+  }),
+  z.object({
+    action: z.literal("appoint_member"),
+    committeeId: z.string().min(1),
+    memberId: z.string().min(1),
+  }),
+  z.object({
+    action: z.literal("remove_member"),
+    committeeId: z.string().min(1),
+    memberId: z.string().min(1),
+  }),
+  z.object({
+    action: z.literal("request_assignment"),
+    committeeId: z.string().min(1),
+  }),
+  z.object({
+    action: z.literal("decline_request"),
+    committeeId: z.string().min(1),
+    requestId: z.string().min(1),
   }),
 ]);
 
@@ -106,6 +129,45 @@ export async function POST(request: Request) {
       const result = await nominateForCommitteeChair(db, {
         committeeId: input.committeeId,
         characterId: character._id,
+        now,
+        currentTurn,
+      });
+      return NextResponse.json(result.body, { status: result.status });
+    }
+    if (input.action === "appoint_member") {
+      const result = await appointCommitteeMember(db, {
+        committeeId: input.committeeId,
+        actorCharacterId: character._id,
+        memberId: input.memberId,
+        now,
+        currentTurn,
+      });
+      return NextResponse.json(result.body, { status: result.status });
+    }
+    if (input.action === "remove_member") {
+      const result = await removeCommitteeMember(db, {
+        committeeId: input.committeeId,
+        actorCharacterId: character._id,
+        memberId: input.memberId,
+        now,
+        currentTurn,
+      });
+      return NextResponse.json(result.body, { status: result.status });
+    }
+    if (input.action === "request_assignment") {
+      const result = await requestCommitteeAssignment(db, {
+        committeeId: input.committeeId,
+        characterId: character._id,
+        now,
+        currentTurn,
+      });
+      return NextResponse.json(result.body, { status: result.status });
+    }
+    if (input.action === "decline_request") {
+      const result = await declineCommitteeAssignmentRequest(db, {
+        committeeId: input.committeeId,
+        requestId: input.requestId,
+        actorCharacterId: character._id,
         now,
         currentTurn,
       });
