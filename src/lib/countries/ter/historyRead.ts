@@ -41,7 +41,7 @@ export type HistoryParty = { id: string; name: string; color: string };
 
 export type HistoryElectionRecord = {
   key: string;
-  type: "president" | "assembly" | "assembly_special";
+  type: "president" | "president_special" | "assembly" | "assembly_special";
   typeLabel: string;
   pollDate: string | null;
   year: number | null;
@@ -273,6 +273,7 @@ function buildPartyResolver(parties: DbPartyRow[]) {
 
 function electionTypeLabel(type: HistoryElectionRecord["type"]): string {
   if (type === "president") return "Presidential election";
+  if (type === "president_special") return "Special presidential election";
   if (type === "assembly") return "National Assembly election";
   return "Assembly by-election";
 }
@@ -407,11 +408,13 @@ export async function readTerenaHistory(db: Db): Promise<TerenaHistoryReadModel>
     const type =
       election.electionType === "president"
         ? "president"
-        : election.electionType === "terAssembly"
-          ? "assembly"
-          : election.electionType === "special_terAssembly"
-            ? "assembly_special"
-            : null;
+        : election.electionType === "special_president"
+          ? "president_special"
+          : election.electionType === "terAssembly"
+            ? "assembly"
+            : election.electionType === "special_terAssembly"
+              ? "assembly_special"
+              : null;
     if (!type) continue;
     const mandate = election.terenaAssemblyMandate;
     const key =
@@ -425,7 +428,7 @@ export async function readTerenaHistory(db: Db): Promise<TerenaHistoryReadModel>
 
   const electionRecords: HistoryElectionRecord[] = [];
   for (const [key, group] of groups.entries()) {
-    if (group.type === "president") {
+    if (group.type === "president" || group.type === "president_special") {
       const election = group.docs[0]!;
       const mandate = election.terenaPresidentialMandate;
       const certification = mandate?.certification;
@@ -435,8 +438,8 @@ export async function readTerenaHistory(db: Db): Promise<TerenaHistoryReadModel>
       const pollDate = mandate?.pollDate ?? null;
       electionRecords.push({
         key,
-        type: "president",
-        typeLabel: electionTypeLabel("president"),
+        type: group.type,
+        typeLabel: electionTypeLabel(group.type),
         pollDate,
         year: pollDate ? Number(pollDate.slice(0, 4)) : (election.electionYear ?? null),
         cycle: election.cycle ?? null,
@@ -616,7 +619,7 @@ export async function readTerenaHistory(db: Db): Promise<TerenaHistoryReadModel>
     note: row.notes ?? null,
   }));
   const simulatedPresidents = resolvedElections
-    .filter((row) => row.electionType === "president")
+    .filter((row) => row.electionType === "president" || row.electionType === "special_president")
     .map((row) => {
       const mandate = row.terenaPresidentialMandate;
       const winner = findCandidate(

@@ -201,7 +201,8 @@ export function ElectionDetailClient({ id, initialElection }: ElectionDetailClie
   // signed-out visitor's request could only 401.
   const signedIn = useSignedIn();
   const terenaPresidential =
-    election?.electionType === "president" && isTerenaCountry(election?.countryId);
+    (election?.electionType === "president" || election?.electionType === "special_president") &&
+    isTerenaCountry(election?.countryId);
   const wireWanted =
     signedIn &&
     election?.electionType === "president" &&

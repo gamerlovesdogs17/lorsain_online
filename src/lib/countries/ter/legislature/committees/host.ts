@@ -346,6 +346,26 @@ async function loadActiveFloorLeaders(db: Db, roster: TerenaCommitteeRoster) {
   return byParty;
 }
 
+/** Seated Floor Leader check shared by automatic sync and human assignment commands. */
+export async function isActiveFloorLeaderForParty(
+  db: Db,
+  characterId: ObjectId,
+  party: string
+): Promise<boolean> {
+  const memberId = `player:${characterId.toHexString()}`;
+  const roster = await loadTerenaAssemblyRoster(db);
+  const member = roster.members.find((row) => row.memberId === memberId);
+  if (!member || member.party !== party) return false;
+  const term = await terenaAssemblyLeadershipTermsCollection(db).findOne({
+    countryId: "TER",
+    office: "floorLeader",
+    party,
+    holderIdentity: memberId,
+    endedTurn: null,
+  });
+  return term != null;
+}
+
 function committeeSizeWithQuota(
   members: readonly TerenaCommitteeMember[],
   party: string,
@@ -453,12 +473,7 @@ export async function syncTerenaCommittees(
       usage.set(member.memberId, (usage.get(member.memberId) ?? 0) + 1);
       history.push({
         atTurn: input.currentTurn,
-        action:
-          source === "member_request"
-            ? "requested"
-            : source === "automatic"
-              ? "automatic"
-              : "appointed",
+        action: source === "automatic" ? "automatic" : "appointed",
         memberId: member.memberId,
         party: member.party,
         source,
@@ -466,7 +481,8 @@ export async function syncTerenaCommittees(
       return true;
     };
 
-    // Pending member requests are considered first while their seat is open.
+    // Pending member requests are considered first while their seat is open,
+    // except where a seated human Floor Leader still holds the assignment window.
     for (const request of requests) {
       if (request.status !== "pending" || request.committeeId !== definition.id) continue;
       const live = memberById.get(request.memberId);
@@ -475,6 +491,8 @@ export async function syncTerenaCommittees(
         request.resolvedAtTurn = input.currentTurn;
         continue;
       }
+      const requestLeader = leaders.get(request.party);
+      if (requestLeader?.isHuman && !window.closed) continue;
       if (add(live, "member_request")) {
         request.status = "granted";
         request.resolvedAtTurn = input.currentTurn;

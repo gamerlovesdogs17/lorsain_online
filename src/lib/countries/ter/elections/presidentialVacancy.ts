@@ -61,7 +61,7 @@ export async function continueTerenaPresidentElectAfterResignation(
   const election = await electionsCollection(db).findOne(
     {
       countryId: "TER",
-      electionType: "president",
+      electionType: { $in: ["president", "special_president"] },
       status: "completed",
       "terenaPresidentialMandate.certification": { $exists: true },
       "terenaPresidentialMandate.assumedAt": { $exists: false },

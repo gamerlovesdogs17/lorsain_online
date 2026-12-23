@@ -730,21 +730,31 @@ export async function processTerenaNpcNominationHost(now: Date, currentTurn?: nu
   const turn = currentTurn ?? 0;
   if (turn < 1) return { filingActions: 0, supportActions: 0, certificationActions: 0 };
   await repairTerenaUnboundAssemblyNpcCandidates(db);
-  const election = await electionsCollection(db).findOne(
-    {
-      countryId: "TER",
-      electionType: "president",
-      status: { $in: ["upcoming", "active"] },
-    },
-    {
-      projection: {
-        startTurn: 1,
-        primaryEndTurn: 1,
-        terenaPresidentialMandate: 1,
+  const liveElections = await electionsCollection(db)
+    .find(
+      {
+        countryId: "TER",
+        electionType: { $in: ["president", "special_president"] },
+        status: { $in: ["upcoming", "active"] },
       },
-    }
-  );
-  if (!election?.terenaPresidentialMandate || election.terenaPresidentialMandate.certification)
+      {
+        projection: {
+          status: 1,
+          startTurn: 1,
+          primaryEndTurn: 1,
+          terenaPresidentialMandate: 1,
+        },
+      }
+    )
+    .toArray();
+  const election = liveElections
+    .filter((row) => row.terenaPresidentialMandate && !row.terenaPresidentialMandate.certification)
+    .sort(
+      (a, b) =>
+        (a.status === "active" ? 0 : 1) - (b.status === "active" ? 0 : 1) ||
+        (b.startTurn ?? 0) - (a.startTurn ?? 0)
+    )[0];
+  if (!election?.terenaPresidentialMandate)
     return { filingActions: 0, supportActions: 0, certificationActions: 0 };
   const startTurn = election.startTurn ?? 1;
   const primaryEndTurn = election.primaryEndTurn;

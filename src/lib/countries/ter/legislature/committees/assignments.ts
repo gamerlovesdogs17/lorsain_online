@@ -5,7 +5,6 @@
  */
 import { ObjectId, type Db } from "mongodb";
 import { terenaAssemblyCommitteesCollection } from "@/lib/db/repositories/terenaAssemblyCommittees";
-import { terenaAssemblyLeadershipTermsCollection } from "@/lib/db/repositories/terenaAssemblyLeadershipTerms";
 import { withAtomicStatusResult } from "@/lib/api/withAtomicStatusResult";
 import {
   TERENA_COMMITTEE_IDS,
@@ -16,6 +15,7 @@ import {
 } from "./rules";
 import {
   createChairElection,
+  isActiveFloorLeaderForParty,
   loadTerenaAssemblyRoster,
   type CommitteeCommandResult,
   type TerenaCommitteeDocument,
@@ -27,21 +27,6 @@ function committeesCollection(db: Db) {
 }
 
 /* ------------------------------------------------------------------ */
-
-async function isActiveFloorLeaderForParty(
-  db: Db,
-  characterId: ObjectId,
-  party: string
-): Promise<boolean> {
-  const term = await terenaAssemblyLeadershipTermsCollection(db).findOne({
-    countryId: "TER",
-    office: "floorLeader",
-    party,
-    holderIdentity: `player:${characterId.toHexString()}`,
-    endedTurn: null,
-  });
-  return term != null;
-}
 
 function memberCommitteesCount(docs: readonly TerenaCommitteeDocument[], memberId: string): number {
   return docs.filter((doc) => doc.members.some((member) => member.memberId === memberId)).length;

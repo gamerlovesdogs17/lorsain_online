@@ -14,6 +14,7 @@ import {
   type TerenaCommitteeRecommendation,
 } from "./rules";
 import { terenaAssemblyLeadershipTermsCollection } from "@/lib/db/repositories/terenaAssemblyLeadershipTerms";
+import { politicalPartiesCollection } from "@/lib/db/repositories/politicalParties";
 import {
   loadTerenaAssemblyRoster,
   type TerenaCommitteeAssignmentRequest,
@@ -249,11 +250,16 @@ function latestReviewsByBill(
 function viewOfDocument(
   doc: TerenaCommitteeDocument,
   definition: (typeof TERENA_ASSEMBLY_COMMITTEES)[number],
-  viewerMemberId: string | null
+  viewerMemberId: string | null,
+  partyNameBySeq: ReadonlyMap<string, string>
 ): TerenaCommitteeView {
   const election = doc.chairElection;
   const viewerBallot = viewerMemberId ? election?.ballots[viewerMemberId] : undefined;
   const partyNameById = new Map(doc.members.map((member) => [member.party, member.partyName]));
+  const partyNameOf = (party: string) =>
+    partyNameById.get(party) ??
+    partyNameBySeq.get(party) ??
+    (party === "independent" ? "Independent" : party);
   return {
     id: definition.id,
     name: definition.name,
@@ -321,7 +327,7 @@ function viewOfDocument(
     reviews: latestReviewsByBill(
       doc.reviews,
       doc.members.map((member) => member.memberId),
-      (party) => partyNameById.get(party) ?? "Independent"
+      partyNameOf
     ),
     oversight: doc.oversight
       .slice(-20)
@@ -350,44 +356,52 @@ export async function readTerenaCommittees(
   const currentTurn = input.currentTurn ?? 0;
   const viewerCharacterId = input.viewerCharacterId ?? null;
   const viewerMemberId = viewerCharacterId ? `player:${viewerCharacterId.toHexString()}` : null;
-  const [docs, roster, bills, cabinetRole, electedRole, leaderTerms] = await Promise.all([
-    terenaAssemblyCommitteesCollection<TerenaCommitteeDocument>(db)
-      .find({ _id: { $in: [...TERENA_COMMITTEE_IDS] } })
-      .toArray(),
-    loadTerenaAssemblyRoster(db),
-    billsCollection(db)
-      .find(
-        { countryId: "TER", status: { $in: ["proposed", "active", "active_both"] } },
-        { projection: { title: 1, summary: 1, category: 1, status: 1, proposedAt: 1 } }
-      )
-      .sort({ proposedAt: -1, _id: 1 })
-      .limit(40)
-      .toArray(),
-    viewerCharacterId
-      ? cabinetMembersCollection(db).findOne({
-          countryId: "TER",
-          characterId: viewerCharacterId,
-        })
-      : Promise.resolve(null),
-    viewerCharacterId
-      ? electedOfficialsCollection(db).findOne({
-          countryId: "TER",
-          characterId: viewerCharacterId,
-          isNPP: { $ne: true },
-          officeType: { $in: ["president", "vicePresident", "primeMinister"] },
-        })
-      : Promise.resolve(null),
-    viewerMemberId
-      ? terenaAssemblyLeadershipTermsCollection(db)
-          .find({
+  const [docs, roster, bills, cabinetRole, electedRole, leaderTerms, partyRows] = await Promise.all(
+    [
+      terenaAssemblyCommitteesCollection<TerenaCommitteeDocument>(db)
+        .find({ _id: { $in: [...TERENA_COMMITTEE_IDS] } })
+        .toArray(),
+      loadTerenaAssemblyRoster(db),
+      billsCollection(db)
+        .find(
+          { countryId: "TER", status: { $in: ["proposed", "active", "active_both"] } },
+          { projection: { title: 1, summary: 1, category: 1, status: 1, proposedAt: 1 } }
+        )
+        .sort({ proposedAt: -1, _id: 1 })
+        .limit(40)
+        .toArray(),
+      viewerCharacterId
+        ? cabinetMembersCollection(db).findOne({
             countryId: "TER",
-            office: "floorLeader",
-            holderIdentity: viewerMemberId,
-            endedTurn: null,
+            characterId: viewerCharacterId,
           })
-          .toArray()
-      : Promise.resolve([]),
-  ]);
+        : Promise.resolve(null),
+      viewerCharacterId
+        ? electedOfficialsCollection(db).findOne({
+            countryId: "TER",
+            characterId: viewerCharacterId,
+            isNPP: { $ne: true },
+            officeType: { $in: ["president", "vicePresident", "primeMinister"] },
+          })
+        : Promise.resolve(null),
+      viewerMemberId
+        ? terenaAssemblyLeadershipTermsCollection(db)
+            .find({
+              countryId: "TER",
+              office: "floorLeader",
+              holderIdentity: viewerMemberId,
+              endedTurn: null,
+            })
+            .toArray()
+        : Promise.resolve([]),
+      politicalPartiesCollection(db)
+        .find({ countryId: "TER" }, { projection: { sequentialId: 1, name: 1 } })
+        .toArray(),
+    ]
+  );
+  const partyNameBySeq = new Map(
+    partyRows.map((row) => [String(row.sequentialId), row.name] as const)
+  );
   const docById = new Map(docs.map((doc) => [doc._id, doc]));
   const fallbackPlan =
     docs.length === 0 && roster.members.length > 0
@@ -399,7 +413,7 @@ export async function readTerenaCommittees(
   const memberById = new Map(roster.members.map((member) => [member.memberId, member]));
   const committees = TERENA_ASSEMBLY_COMMITTEES.map((definition) => {
     const doc = docById.get(definition.id);
-    if (doc) return viewOfDocument(doc, definition, viewerMemberId);
+    if (doc) return viewOfDocument(doc, definition, viewerMemberId, partyNameBySeq);
     const members = (fallbackPlan?.[definition.id] ?? [])
       .map((memberId) => memberById.get(memberId))
       .filter((member): member is TerenaCommitteeMember => Boolean(member));
@@ -417,7 +431,7 @@ export async function readTerenaCommittees(
       createdAt: new Date(0),
       updatedAt: new Date(0),
     };
-    return viewOfDocument(fallback, definition, viewerMemberId);
+    return viewOfDocument(fallback, definition, viewerMemberId, partyNameBySeq);
   });
   const viewerCommittees = viewerMemberId
     ? committees
