@@ -2,7 +2,7 @@
 
 Date: 2026-12-22
 Authority: Constitution of Terena, Article IV, Section 2
-Implementation: `src/lib/countries/ter/legislature/speakerElectionHost.ts`, `src/lib/countries/ter/legislature/speakerElectionCommands.ts`, `src/lib/countries/ter/legislature/speakerElectionRead.ts`, `src/lib/countries/ter/rules/speakerElection.ts`
+Implementation: `src/lib/countries/ter/legislature/speakerElectionHost.ts`, `src/lib/countries/ter/legislature/speakerElectionScoring.ts`, `src/lib/countries/ter/legislature/speakerElectionCommands.ts`, `src/lib/countries/ter/legislature/speakerElectionRead.ts`, `src/lib/countries/ter/rules/speakerElection.ts`
 
 ## 1. Office and eligibility
 
@@ -26,7 +26,7 @@ An election already active is advanced instead of opening a duplicate. A voided 
 
 ## 3. Timetable
 
-All deadlines use chamber turns (one turn is one game hour; 24 turns per civil day):
+All deadlines use simulated chamber turns. One turn advances the game calendar by one week; 48 turns are one game year. The civil date of a deadline comes from the turn clock (`terenaCivilDateAtTurn`), not from the real-world clock. Real-world processing time (how long a server or simulation takes to process a turn) never changes a nomination or ballot window. For example, the T79 to T319 trajectory covers five simulated civil years while its processing duration is an execution measurement only.
 
 | Stage        | Duration | Rules                                                                                                                                                                            |
 | ------------ | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

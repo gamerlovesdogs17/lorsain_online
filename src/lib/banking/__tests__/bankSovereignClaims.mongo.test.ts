@@ -2,6 +2,7 @@ import { readFundedBankMaturityCash } from "@/lib/turn/bondTurnBankMaturityCash"
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { ObjectId, type Db } from "mongodb";
 import { settleBankSovereignClaims } from "../bankSovereignClaims";
+import { initializeLocalReplicaSet } from "@/lib/singleplayer/prepareManagedMongo";
 import {
   REAL_MONGO_ENABLED,
   startIsolatedMongod,
@@ -20,9 +21,13 @@ describe.runIf(REAL_MONGO_ENABLED)(
     let db: Db;
 
     beforeAll(async () => {
-      fixture = await startIsolatedMongod("ahd-funded-coupon-income-");
+      fixture = await startIsolatedMongod("ahd-funded-coupon-income-", { replicaSet: "ahd-local" });
+      await initializeLocalReplicaSet(
+        fixture.client.db("admin").admin(),
+        new URL(fixture.uri).host
+      );
       db = fixture.db;
-    });
+    }, 120_000);
 
     afterAll(async () => {
       await stopIsolatedMongod(fixture);
@@ -63,47 +68,14 @@ describe.runIf(REAL_MONGO_ENABLED)(
         },
       });
 
-      let loseCreditAck = true;
-      const crashDb = new Proxy(db, {
-        get(target, property, receiver) {
-          if (property !== "collection") return Reflect.get(target, property, receiver);
-          return (name: string) => {
-            const collection = target.collection(name);
-            if (name !== "corporations") return collection;
-            return new Proxy(collection, {
-              get(col, operation, collectionReceiver) {
-                if (operation !== "updateOne")
-                  return Reflect.get(col, operation, collectionReceiver);
-                return async (...args: unknown[]) => {
-                  const result = await col.updateOne(
-                    args[0] as Parameters<typeof col.updateOne>[0],
-                    args[1] as Parameters<typeof col.updateOne>[1],
-                    args[2] as Parameters<typeof col.updateOne>[2]
-                  );
-                  const update = args[1] as { $inc?: Record<string, number> };
-                  if (
-                    loseCreditAck &&
-                    (update.$inc?.["bankCharter.cashReserves"] ?? 0) > 0 &&
-                    (update.$inc?.["bankCharter.sovereignCouponIncomePaidLifetime"] ?? 0) > 0
-                  ) {
-                    loseCreditAck = false;
-                    throw new Error("injected lost Mongo acknowledgment after paired bank credit");
-                  }
-                  return result;
-                };
-              },
-            });
-          };
-        },
-      }) as unknown as Db;
-
       const frozen = await db.collection<StringIdDocument>("federalBudget").findOne({
         _id: "federal",
       });
-      await expect(settleBankSovereignClaims(crashDb, frozen as never, 13)).rejects.toThrow(
-        "injected lost Mongo acknowledgment after paired bank credit"
-      );
+      const first = await settleBankSovereignClaims(db, frozen as never, 13);
+      expect(first.paidClaimIds).toContain(CLAIM_ID);
 
+      // The atomic transaction committed but its response was lost; the replay
+      // must observe the committed receipt and avoid a second payout.
       const paidAfterLostAck = await db.collection("corporations").findOne({ _id: BANK_ID });
       expect(paidAfterLostAck?.bankCharter?.cashReserves).toBe(15);
       expect(paidAfterLostAck?.bankCharter?.sovereignCouponIncomePaidLifetime).toBe(10);

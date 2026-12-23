@@ -16,6 +16,9 @@ import { jpRegionCensusData } from "@/lib/countries/jp/data/jpRegionCensusData";
 import { jpRegionCensusData1953 } from "@/lib/countries/jp/data/jpRegionCensusData1953";
 import { jpRegionCensusData1979 } from "@/lib/countries/jp/data/jpRegionCensusData1979";
 import { jpRegionCensusData1991 } from "@/lib/countries/jp/data/jpRegionCensusData1991";
+import { jpRegionCensusData1999 } from "@/lib/countries/jp/data/jpRegionCensusData1999";
+import { jpRegionCensusData2007 } from "@/lib/countries/jp/data/jpRegionCensusData2007";
+import { jpRegionCensusData2023 } from "@/lib/countries/jp/data/jpRegionCensusData2023";
 import { jpRegionCensusData2027 } from "@/lib/countries/jp/data/jpRegionCensusData2027";
 import { jpMetricPresets2019 } from "@/lib/countries/jp/data/jpMetricPresets";
 import { jpMetricPresets2027 } from "@/lib/countries/jp/data/jpMetricPresets2027";
@@ -90,6 +93,9 @@ const censusBundles = {
   "1979-default": jpRegionCensusData1979,
   "2019-default": jpRegionCensusData,
   "1991-default": jpRegionCensusData1991,
+  "1999-default": jpRegionCensusData1999,
+  "2007-default": jpRegionCensusData2007,
+  "2023-default": jpRegionCensusData2023,
   "2027-default": jpRegionCensusData2027,
 };
 

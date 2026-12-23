@@ -10,6 +10,9 @@ import { ukRegionCensusData } from "./data/ukRegionCensusData";
 import { ukRegionCensusData1953 } from "./data/ukRegionCensusData1953";
 import { ukRegionCensusData1979 } from "./data/ukRegionCensusData1979";
 import { ukRegionCensusData1991 } from "./data/ukRegionCensusData1991";
+import { ukRegionCensusData1999 } from "./data/ukRegionCensusData1999";
+import { ukRegionCensusData2007 } from "./data/ukRegionCensusData2007";
+import { ukRegionCensusData2023 } from "./data/ukRegionCensusData2023";
 import { ukRegionCensusData2027 } from "./data/ukRegionCensusData2027";
 import { ukRegions } from "./data/ukRegions";
 import { ukRegions1953 } from "./data/ukRegions1953";
@@ -58,6 +61,9 @@ const censusBundles = {
   "1979-default": ukRegionCensusData1979,
   "2019-default": ukRegionCensusData,
   "1991-default": ukRegionCensusData1991,
+  "1999-default": ukRegionCensusData1999,
+  "2007-default": ukRegionCensusData2007,
+  "2023-default": ukRegionCensusData2023,
   "2027-default": ukRegionCensusData2027,
 };
 

@@ -27,6 +27,8 @@ import {
 } from "@/lib/test-utils/realMongoFixture";
 import { castVote } from "./proposals";
 import type { CommitteeProposal } from "@/lib/db/types/committeeProposal";
+import { initializeLocalReplicaSet } from "@/lib/singleplayer/prepareManagedMongo";
+import { PROPOSAL_MIN_OPEN_MS } from "./rules/proposalOpenWindow";
 
 const ENABLED = REAL_MONGO_ENABLED;
 const RACE_SIZE = 24;
@@ -53,20 +55,22 @@ function seedParty(partyId: ObjectId, sequentialId: number, extra: Record<string
 }
 
 /** Five pre-seeded yes votes from distinct eligible voters (of a 9-voter set). */
-function fiveYes(): { voterId: ObjectId; vote: "yes"; votedAt: Date }[] {
-  return Array.from({ length: 5 }, () => ({
-    voterId: new ObjectId(),
+function fiveYes(voters: readonly ObjectId[]): { voterId: ObjectId; vote: "yes"; votedAt: Date }[] {
+  return voters.slice(0, 5).map((voterId) => ({
+    voterId,
     vote: "yes" as const,
     votedAt: new Date(),
   }));
 }
+const pastMinimumWindow = () => new Date(Date.now() - PROPOSAL_MIN_OPEN_MS - 60_000);
 
 describe.runIf(ENABLED)("committee-proposal vote race against isolated mongod", () => {
   let fixture: IsolatedMongod | null = null;
   let db: Db;
 
   beforeAll(async () => {
-    fixture = await startIsolatedMongod("ahd-vote-race-", { replicaSet: "politicalProposals" });
+    fixture = await startIsolatedMongod("ahd-vote-race-", { replicaSet: "ahd-local" });
+    await initializeLocalReplicaSet(fixture.client.db("admin").admin(), new URL(fixture.uri).host);
     db = fixture.db;
   }, 120_000);
 
@@ -112,12 +116,10 @@ describe.runIf(ENABLED)("committee-proposal vote race against isolated mongod", 
   it("keeps exactly one entry for a voter under a burst of concurrent votes", async () => {
     const partyId = new ObjectId();
     const proposalId = new ObjectId();
-    const decidingVoter = new ObjectId();
+    const partySeed = seedParty(partyId, 5);
+    const decidingVoter = partySeed.committeeIds[5]!;
 
-    await db.collection("politicalParties").insertOne({
-      ...seedParty(partyId, 5),
-      committeeIds: [...committeeIds(), decidingVoter],
-    });
+    await db.collection("politicalParties").insertOne(partySeed);
     await db.collection<CommitteeProposal>("committeeProposals").insertOne({
       _id: proposalId,
       type: "rename",
@@ -127,9 +129,9 @@ describe.runIf(ENABLED)("committee-proposal vote race against isolated mongod", 
       proposedBy: decidingVoter,
       createdAtTurn: CURRENT_TURN,
       expiresAtTurn: CURRENT_TURN + 24,
-      proposingVotes: fiveYes(),
+      proposingVotes: fiveYes(partySeed.committeeIds),
       rename: { newName: "Renamed Party", newAbbreviation: "RNP" },
-      createdAt: new Date(),
+      createdAt: pastMinimumWindow(),
       updatedAt: new Date(),
     } as CommitteeProposal);
 
@@ -156,27 +158,32 @@ describe.runIf(ENABLED)("committee-proposal vote race against isolated mongod", 
     const proposingPartyId = new ObjectId();
     const targetPartyId = new ObjectId();
     const proposalId = new ObjectId();
-    const proposingDecider = new ObjectId();
-    const targetDecider = new ObjectId();
+    const proposingPartySeed = seedParty(proposingPartyId, 11, { treasury: 500 });
+    const targetPartySeed = seedParty(targetPartyId, 22, { treasury: 1000 });
+    const proposingDecider = proposingPartySeed.committeeIds[5]!;
+    const targetDecider = targetPartySeed.committeeIds[5]!;
 
     await db
       .collection("states")
       .updateOne({ _id: "CA" } as never, { $set: { countryId: "US" } }, { upsert: true });
     await db.collection("characters").insertMany([
-      { _id: new ObjectId(), countryId: "US", homeState: "CA", party: "11" },
-      { _id: new ObjectId(), countryId: "US", homeState: "CA", party: "22" },
+      {
+        _id: new ObjectId(),
+        userId: new ObjectId(),
+        countryId: "US",
+        homeState: "CA",
+        party: "11",
+      },
+      {
+        _id: new ObjectId(),
+        userId: new ObjectId(),
+        countryId: "US",
+        homeState: "CA",
+        party: "22",
+      },
     ]);
 
-    await db.collection("politicalParties").insertMany([
-      {
-        ...seedParty(proposingPartyId, 11, { treasury: 500 }),
-        committeeIds: [...committeeIds(), proposingDecider],
-      },
-      {
-        ...seedParty(targetPartyId, 22, { treasury: 1000 }),
-        committeeIds: [...committeeIds(), targetDecider],
-      },
-    ]);
+    await db.collection("politicalParties").insertMany([proposingPartySeed, targetPartySeed]);
     await db.collection<CommitteeProposal>("committeeProposals").insertOne({
       _id: proposalId,
       type: "merge",
@@ -186,10 +193,10 @@ describe.runIf(ENABLED)("committee-proposal vote race against isolated mongod", 
       proposedBy: proposingDecider,
       createdAtTurn: CURRENT_TURN,
       expiresAtTurn: CURRENT_TURN + 24,
-      proposingVotes: fiveYes(),
-      targetVotes: fiveYes(),
+      proposingVotes: fiveYes(proposingPartySeed.committeeIds),
+      targetVotes: fiveYes(targetPartySeed.committeeIds),
       merge: { targetPartyId },
-      createdAt: new Date(),
+      createdAt: pastMinimumWindow(),
       updatedAt: new Date(),
     } as CommitteeProposal);
 

@@ -22,6 +22,10 @@ function parseArgs(argv: string[]) {
   const maxTurns = Number(
     argv.find((value) => value.startsWith("--max-turns="))?.split("=")[1] ?? "1300"
   );
+  const horizonStartArg = argv
+    .find((value) => value.startsWith("--horizon-start-turn="))
+    ?.split("=")[1];
+  const horizonStartTurn = horizonStartArg === undefined ? undefined : Number(horizonStartArg);
   const reportPath = argv.find((value) => value.startsWith("--report="))?.split("=")[1];
   const seed =
     argv.find((value) => value.startsWith("--seed="))?.split("=")[1] ?? "living-world-a1";
@@ -33,6 +37,7 @@ function parseArgs(argv: string[]) {
       value === "--diagnostic" ||
       value.startsWith("--database=") ||
       value.startsWith("--through-turn=") ||
+      value.startsWith("--horizon-start-turn=") ||
       value.startsWith("--max-turns=") ||
       value.startsWith("--report=") ||
       value.startsWith("--seed=") ||
@@ -54,9 +59,17 @@ function parseArgs(argv: string[]) {
     "Supply --through-turn=N"
   );
   assert.ok(Number.isSafeInteger(maxTurns) && maxTurns >= 1, "--max-turns must be positive");
+  assert.ok(
+    horizonStartTurn === undefined ||
+      (Number.isSafeInteger(horizonStartTurn) &&
+        horizonStartTurn >= 1 &&
+        horizonStartTurn < throughTurn),
+    "--horizon-start-turn must be a positive turn before --through-turn"
+  );
   return {
     database: database!,
     throughTurn,
+    horizonStartTurn,
     maxTurns,
     reportPath,
     seed,
@@ -475,6 +488,8 @@ function compactSummary(report: Record<string, unknown>) {
     startedAt: report.startedAt,
     finishedAt: report.finishedAt,
     startTurn: report.startTurn,
+    horizonStartTurn: report.horizonStartTurn,
+    horizonStartCivilDate: report.horizonStartCivilDate,
     throughTurn: report.throughTurn,
     horizonYearsTarget: report.horizonYearsTarget,
     targetCivilDate: report.targetCivilDate,
@@ -521,7 +536,7 @@ function compactSummary(report: Record<string, unknown>) {
 
 async function main() {
   const args = parseArgs(process.argv.slice(2));
-  const { database, throughTurn, maxTurns, seed, mode } = args;
+  const { database, throughTurn, horizonStartTurn: horizonStartArg, maxTurns, seed, mode } = args;
   const reportPath =
     args.reportPath ??
     `docs/rebase/evidence/terena-living-world-${database.replace("lorsain-2-dev-terena-processing-", "")}-t${throughTurn}.json`;
@@ -574,9 +589,13 @@ async function main() {
     const startTurn = Number(initial!.currentTurn ?? 0);
     assert.ok(startTurn >= 1, "Living World clone has no current turn");
     report.startTurn = startTurn;
+    const horizonStartTurn = horizonStartArg ?? startTurn;
+    assert.ok(horizonStartTurn >= startTurn, "Horizon start cannot be before the current turn");
+    report.horizonStartTurn = horizonStartTurn;
     report.startingYear = initial!.startingYear ?? 2028;
     report.startingYearAtTurn = null;
-    report.horizonYearsTarget = Math.round((throughTurn - startTurn) / TURNS_PER_YEAR);
+    report.horizonStartCivilDate = null;
+    report.horizonYearsTarget = Math.round((throughTurn - horizonStartTurn) / TURNS_PER_YEAR);
     console.log(`[living-world] ${database} start turn ${startTurn} -> target ${throughTurn}`);
 
     const { getDb } = await import("../../src/lib/mongodb");
@@ -618,6 +637,7 @@ async function main() {
     };
     const startingYear = state0!.startingYear ?? 2028;
     report.startingYearAtTurn = terenaCivilDateAtTurn(startTurn, startingYear, clock);
+    report.horizonStartCivilDate = terenaCivilDateAtTurn(horizonStartTurn, startingYear, clock);
     const targetDate = terenaCivilDateAtTurn(throughTurn, startingYear, clock);
     report.targetCivilDate = targetDate;
 
@@ -773,14 +793,16 @@ async function main() {
     report.finalCivilDate = finalCivilDate;
     report.turnsProcessed = turns.filter((row) => row.success === true).length;
     const horizonReached = (finalState?.currentTurn ?? 0) >= throughTurn;
-    const horizonYearsReached =
-      finalState && startTurn
-        ? Math.round(((finalState.currentTurn ?? startTurn) - startTurn) / (TURNS_PER_YEAR / 100)) /
-          100
-        : 0;
+    const horizonYearsReached = finalState
+      ? Math.round(
+          ((finalState.currentTurn ?? horizonStartTurn) - horizonStartTurn) / (TURNS_PER_YEAR / 100)
+        ) / 100
+      : 0;
     report.horizonYearsReached = horizonYearsReached;
     report.horizon = {
       requestedThroughTurn: throughTurn,
+      horizonStartTurn,
+      horizonStartCivilDate: report.horizonStartCivilDate,
       reachedTurn: finalState?.currentTurn ?? null,
       targetCivilDate: targetDate,
       finalCivilDate,

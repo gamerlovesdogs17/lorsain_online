@@ -19,6 +19,7 @@ import { processPlayerIncomeTax } from "@/lib/budget/playerIncomeTax";
 import { getDb } from "@/lib/mongodb";
 import { snapshotPortfolioValues } from "@/lib/turn/portfolioSnapshot";
 import { resetCorpFxRateCacheForTests } from "@/lib/currency/corporationCapital";
+import { initializeLocalReplicaSet } from "@/lib/singleplayer/prepareManagedMongo";
 vi.mock("@/lib/mongodb", () => ({ getDb: vi.fn() }));
 vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn() }));
 
@@ -35,7 +36,8 @@ describe.skipIf(!REAL_MONGO_ENABLED)("real Mongo stock holding and tax settlemen
     sellerId = new ObjectId(),
     buyerId = new ObjectId();
   beforeAll(async () => {
-    handle = await startIsolatedMongod("ahd-stock-tax-");
+    handle = await startIsolatedMongod("ahd-stock-tax-", { replicaSet: "ahd-local" });
+    await initializeLocalReplicaSet(handle.client.db("admin").admin(), new URL(handle.uri).host);
     measuredClient = new MongoClient(handle.uri, { monitorCommands: true });
     await measuredClient.connect();
     db = measuredClient.db(handle.dbName);
@@ -61,6 +63,7 @@ describe.skipIf(!REAL_MONGO_ENABLED)("real Mongo stock holding and tax settlemen
       currentTurn: 100,
       isActive: false,
       isProcessing: false,
+      forexEnabled: true,
     });
     await db.collection("exchangeRates").insertOne({ currencyCode: "USD", rate: 2 });
     await db.collection("federalBudget").insertOne({
