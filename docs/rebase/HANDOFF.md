@@ -1,6 +1,10 @@
 # Lorsain 2.0 implementation handoff
 
-## Current checkpoint: Stage 8 qualified subset (not a complete release candidate)
+## Current checkpoint: final-development continuation (2026-12-23)
+
+See [FINAL_DEVELOPMENT_STATUS.md](FINAL_DEVELOPMENT_STATUS.md) for the latest implemented changes, observed checks and remaining gaps. Commits after `0bbe0550f` cover election routing and native Terena maps, currency display, special presidential elections, Floor Leader committee assignment authority, readable record cleanup and the Chronicle default route. The expanded institutional code has focused checks and a clean typecheck and architecture audit, but still needs a fresh production build, browser acceptance and a fresh migrated long-horizon qualification before it is a complete private-beta release candidate.
+
+## Historical checkpoint: Stage 8 qualified subset (not a complete release candidate)
 
 Stages 7 and 8 are consolidated on `rebase/ahd-integration` from checkpoint `a67d5b053786844c77e27bdf2ad2ab8f81f2589b`. Preserved worlds (`s55d`, `s55`, `s53b`, `s53d`, `a3`, Stage 6 worlds) were not reset or advanced. Read [STAGE_8_RELEASE_CANDIDATE.md](STAGE_8_RELEASE_CANDIDATE.md) for final completion matrices and measured results, and [STAGE_7_LIVING_WORLD.md](STAGE_7_LIVING_WORLD.md) for Stage 7 detail.
 

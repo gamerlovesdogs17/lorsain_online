@@ -16,15 +16,17 @@ import { isTerenaCountryId } from "@/lib/countries/ter/countryScope";
 import { readTerenaCommittees } from "@/lib/countries/ter/legislature/committees/read";
 import {
   answerCommitteeOversightQuestion,
-  appointCommitteeMember,
   askCommitteeOversightQuestion,
   castCommitteeChairBallot,
-  declineCommitteeAssignmentRequest,
   nominateForCommitteeChair,
-  removeCommitteeMember,
-  requestCommitteeAssignment,
   submitCommitteeBillReview,
 } from "@/lib/countries/ter/legislature/committees/host";
+import {
+  appointCommitteeMember,
+  declineCommitteeAssignmentRequest,
+  removeCommitteeMember,
+  requestCommitteeAssignment,
+} from "@/lib/countries/ter/legislature/committees/assignments";
 
 const recommendationSchema = z.enum([
   "recommend_pass",

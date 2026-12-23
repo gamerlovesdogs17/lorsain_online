@@ -5,6 +5,8 @@ Branch: `rebase/ahd-integration`
 Checkpoint base: `a67d5b053786844c77e27bdf2ad2ab8f81f2589b`
 Implementation head: `6b090a3d599f43199c5aebe276051086f30364cb` (final endorsement-custody, testing and documentation pass; later commits are documentation/evidence only)
 
+> **Later continuation (2026-12-23):** see [FINAL_DEVELOPMENT_STATUS.md](FINAL_DEVELOPMENT_STATUS.md) for commits after `0bbe0550f`: election routing, native Terena maps, currency labels, special presidential elections, Floor Leader committee assignment authority, readable record cleanup and the Chronicle default route. Those changes have focused checks, a clean typecheck and 0 blocking architecture findings. The fresh five-year, upgrade, multiplayer and browser results below were measured before that continuation and do not cover the new institutional code.
+
 ## Status
 
 **Qualified subset only. This is not a complete private-beta release candidate for the full Stage 7–8 development scope.**
