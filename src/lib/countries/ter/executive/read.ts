@@ -2,6 +2,7 @@ import type { ObjectId } from "mongodb";
 import type { Db } from "mongodb";
 import { cabinetMembersCollection } from "@/lib/db/repositories/cabinetMembers";
 import { nppsCollection } from "@/lib/db/repositories/npps";
+import { politicalPartiesCollection } from "@/lib/db/repositories/politicalParties";
 import { TER_CABINET_POSITIONS } from "../cabinet/positions";
 import { loadTerenaAssemblyRoster } from "./censure/shared";
 import { findSeatedTerenaPresident } from "./shared";
@@ -76,7 +77,7 @@ export async function readTerenaExecutivePage(
 ): Promise<TerenaExecutivePageRead> {
   const viewerId = input.viewerCharacterId ?? null;
   const viewerIdentity = viewerId ? `player:${viewerId.toHexString()}` : null;
-  const [state, members, npps, roster, president] = await Promise.all([
+  const [state, members, npps, roster, president, parties] = await Promise.all([
     readTerenaExecutiveState(db),
     cabinetMembersCollection(db)
       .find(
@@ -100,7 +101,15 @@ export async function readTerenaExecutivePage(
       .toArray(),
     loadTerenaAssemblyRoster(db),
     findSeatedTerenaPresident(db),
+    politicalPartiesCollection(db)
+      .find({ countryId: "TER" }, { projection: { sequentialId: 1, name: 1 } })
+      .toArray(),
   ]);
+  const partyNames = new Map(parties.map((row) => [String(row.sequentialId), row.name]));
+  const partyLabel = (raw: string | null | undefined): string | null => {
+    if (!raw) return null;
+    return partyNames.get(raw) ?? (/^\d+$/.test(raw) ? "Independent" : raw);
+  };
   const presidentIdentity = president
     ? president.isNPP && president.nppId
       ? `npp:${president.nppId.toHexString()}`
@@ -120,7 +129,7 @@ export async function readTerenaExecutivePage(
         positionName: position.name,
         holderName: holder?.characterName ?? null,
         holderKind: holder ? (holder.isNPP ? "npp" : "character") : null,
-        party: holder?.party ?? null,
+        party: partyLabel(holder?.party),
       };
     });
   const viewerKey = viewerIdentity;
@@ -175,7 +184,7 @@ export async function readTerenaExecutivePage(
     candidates: npps.map((npp) => ({
       id: npp._id.toHexString(),
       name: npp.name ?? "Citizen",
-      party: npp.party ?? "independent",
+      party: partyLabel(npp.party) ?? "Independent",
     })),
     regulations,
     treaties,
