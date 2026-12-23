@@ -49,7 +49,7 @@ The ten-year extension of `s7d7` then exposed one genuine long-horizon defect at
 - Five-year evidence: `evidence/terena-stage7-horizon-s7d7-5y.summary.json` (qualified). Historical failures preserved: `evidence/terena-stage7-horizon-s7d3-5y-failed.summary.json`, `evidence/terena-stage7-horizon-s7d4-5y-failed.summary.json`, and `evidence/terena-stage7-horizon-s7d7-10y.summary.json` (9.06 years, T514 stale-endorsement failure).
 - Changelog entries: `content/changelog/unreleased/stage7-living-world.md` and `content/changelog/unreleased/stage8-release-candidate.md`.
 
-## Completed in Stage 8 release qualification
+## Completed in Stage 8 qualification (qualified subset only; see STAGE_8_RELEASE_CANDIDATE.md for missing institutions)
 
 - Replacement-Speaker procedure and timetable implemented and qualified over the five-year horizon.
 - Stale NPC nomination-support refresh repaired; fresh Stage 8 worlds qualify the release configuration.
@@ -58,6 +58,7 @@ The ten-year extension of `s7d7` then exposed one genuine long-horizon defect at
 
 ## Remaining operational/policy items
 
+- Core requested institutions remain unimplemented: Assembly Floor Leaders and Whips, 21 provincial governors, Assembly committees, ministerial censure, presidential recall, impeachment, emergency authority, working NPC/human executive and ministerial powers, NPC campaign/party/legislative toolkits, NPC–NPC relationships and political communications.
 - Human Terena Assembly ballot command/UI does not exist; human characters are not sampled in the NPP-only autonomous count.
 - Production backup (`mongodump`/`mongorestore`) drill, private R2 retention bucket, monitoring and any actual service purchase/deployment require operator authorization.
 - Broad NPP autonomy, private banking, NPP economic management/corporate strategy and the five Stage 5 policy proposals remain disabled/policy-gated.

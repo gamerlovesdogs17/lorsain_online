@@ -1,12 +1,13 @@
 ---
 date: 2026-12-23
-title: Stage 8 private-beta release candidate — Terena political autonomy, optimization, multiplayer and onboarding
+title: Stage 8 qualified subset — Terena political autonomy, optimization, multiplayer and onboarding
 summary: >-
   Adds a bounded Terena NPC political-autonomy lane for organic campaign
   endorsements and native bill sponsorship while broad autonomy stays off,
   hardens image uploads, optimizes runtime assets, adds derived-telemetry
-  retention, and qualifies multiplayer, upgrade and release-candidate
-  operations.
+  retention, and qualifies the implemented subset of multiplayer, upgrade and
+  release operations. Core requested institutions remain unimplemented; see
+  docs/rebase/STAGE_8_RELEASE_CANDIDATE.md.
 tags: [terena, elections, autonomy, optimization, multiplayer, onboarding]
 badges: [minor]
 areas: [backend, frontend, engine]
@@ -21,3 +22,4 @@ areas: [backend, frontend, engine]
 - Compressed 84 runtime raster assets in place (33,919,512 → 28,124,049 bytes, -17.1%) and added archive-before-delete 720-turn downsample retention for `economicVitalSigns` and `gameHealthSnapshots`.
 - Added a server-rendered onboarding "Getting Started" card on the player dashboard using the canonical checklist, made the checklist the default new-player card, added accessible progress semantics and added "Suggested actions" to the player dashboard.
 - Extended persistent-world upgrade acceptance to 27 checks covering the autonomy flag, NPC-authored endorsements and retention dry-run; added real-MongoDB multiplayer/security acceptance and documented the resource, deployment, onboarding, parity and balancing reviews.
+- This is a qualified subset, not a complete private-beta release candidate: Assembly Floor Leaders and Whips, 21 provincial governors, Assembly committees, ministerial censure, presidential recall, impeachment, emergency authority, active NPC executive/ministerial powers, NPC campaign/party/legislative toolkits and a human Assembly ballot are not implemented yet.

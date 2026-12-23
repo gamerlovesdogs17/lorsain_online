@@ -48,6 +48,10 @@ Largest collections by allocated data storage:
 
 **Important measurement limit:** the horizon script sets `CRON_OWNER=none`, so background pruners and daily retention do not run during simulation qualification. The five-year baseline therefore includes rows that production cron would already retire. `moneyJournalPrune` and `producerReceiptPrune` require no R2 archive for their safe subsets; `RETENTION_POLICIES` refuse deletion unless the private R2 retention bucket is configured.
 
+### Why the preliminary Stage 8 five-year run looked much smaller
+
+A preliminary Stage 8 five-year run (`lorsain-2-dev-terena-processing-living-world-s8-20261223`, T79→T319) reported 361,268 documents, 168.0 MB allocated data and 87.9 MB indexes. **That result must not be attributed to optimization.** The clone was prepared but never migrated: it had no `migrationsRun` collection and no index-fund seed (1 fund and 8,652 index-fund transactions after 240 turns, versus 45 funds and 235,461 transactions in the properly migrated `s7d7` world). It also had far fewer ledger and financial transaction rows (`ledgerEntries` 69,819 vs 339,983; `financialTxLog` 25,601 vs 179,755; `actionAuditLog` 71,661 vs 108,115), 9 fewer collections, and a nominal GDP of 2.09tn versus 3.26tn TRN. The proper qualification procedure is clone, `prepare-living-world`, the standalone bond/corporation currency migrations, then `npm run migrate` before any turn processing. The `s8-20261223` record is preserved only as evidence of that setup defect; the valid baseline remains the migrated `s7d7` world until the fresh migrated `s8final` run completes.
+
 ## Changes made
 
 ### 1. Upload image validation and normalization (`src/lib/imageOptimize.ts`)

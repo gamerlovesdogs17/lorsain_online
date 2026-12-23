@@ -1,8 +1,10 @@
 # Current native economic continuation
 
-## Remaining work after Stage 7–8 release-candidate closure
+## Remaining work after Stage 7–8 qualified-subset closure (not a complete release candidate)
 
 Status and matrices: [STAGE_8_RELEASE_CANDIDATE.md](STAGE_8_RELEASE_CANDIDATE.md), [STAGE_7_LIVING_WORLD.md](STAGE_7_LIVING_WORLD.md), [STAGE_8_NPC_PLAYER_PARITY.md](STAGE_8_NPC_PLAYER_PARITY.md).
+
+**Not a complete release candidate:** the core requested institutions (Assembly Floor Leaders and Whips, 21 provincial governors, Assembly committees, ministerial censure, presidential recall, impeachment, emergency authority, working NPC/human executive and ministerial powers, NPC campaign/party/legislative toolkits and NPC–NPC relationships) are not implemented; see the release-candidate report's completeness matrices.
 
 1. **Final long-horizon qualification evidence.** `s7d7` qualified five years; the T514 stale-caucus-endorsement defect is fixed and fresh Stage 8 worlds carry the release configuration with `terenaPoliticalAutonomyEnabled` enabled and broad autonomy off. Record final 5/10/25-year measured results and resource projections in the release matrix as runs complete.
 2. **Human Assembly ballot path (gameplay gap).** The autonomous Assembly count now samples active NPP residents only and never casts ballots for human characters. There is no explicit player ballot command/UI for Terena Assembly elections yet; add one if private-beta playtests show demand.

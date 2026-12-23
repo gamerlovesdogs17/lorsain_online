@@ -1,6 +1,6 @@
 # Isolated runtime verification
 
-## Current checkpoint: Stage 7–8 release-candidate verification
+## Current checkpoint: Stage 7–8 qualified-subset verification (not a complete release candidate)
 
 All runtime checks used isolated clones; preserved worlds were not reset, advanced or mutated. Final matrices and limits are in [STAGE_8_RELEASE_CANDIDATE.md](STAGE_8_RELEASE_CANDIDATE.md); Stage 7 detail is in [STAGE_7_LIVING_WORLD.md](STAGE_7_LIVING_WORLD.md).
 

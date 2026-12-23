@@ -10,6 +10,7 @@ import type {
   NPPEndorsementWithdrawalReason,
 } from "@/lib/db/types/nppInfluence";
 import { nppEndorsementsCollection } from "@/lib/db/repositories/nppEndorsements";
+import { nppsCollection } from "@/lib/db/repositories/npps";
 
 export const NPP_ENDORSEMENT_REEVALUATION_TURNS = 4;
 export const NPP_ENDORSEMENT_DIRECT_FAVORABILITY_PER_ENDORSEMENT = 1.5;
@@ -206,6 +207,15 @@ export async function upsertNppEndorsement(
 
   const targetId = getEndorsementTargetId(input.candidate);
   const endorsementsCol = nppEndorsementsCollection(db);
+  const sessionOption = input.session ? { session: input.session } : undefined;
+  // Touch the NPP document inside the same transaction so a human-arranged
+  // request and the autonomous NPC pass conflict on one document, one retries,
+  // and they cannot both leave an active endorsement for the same race.
+  await nppsCollection(db).updateOne(
+    { _id: input.npp._id },
+    { $set: { updatedAt: input.now } },
+    sessionOption
+  );
   const existing = await endorsementsCol
     .find(
       {

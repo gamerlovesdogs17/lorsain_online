@@ -1,21 +1,17 @@
 /**
- * Bounded Terena NPC campaign endorsements.
+ * Bounded Terena NPC campaign endorsements: a narrow political-autonomy lane
+ * independent of the broad `nppAutonomyLevel` engine. NPCs use the same visible
+ * endorsement records, candidate rules and phase semantics as player-arranged
+ * endorsements, decided from ideology, party ties and home province. The pass
+ * never acts for a human character or edits candidacies or ballots.
  *
- * This is a narrow political-autonomy lane, independent of the broad
- * `nppAutonomyLevel` engine. NPCs use the same visible endorsement records,
- * candidate rules and phase semantics as player-arranged endorsements, but
- * decide from their own ideology, party ties and home province. The pass never
- * acts for a human character, never edits candidacies or ballots, and only
- * spends an NPP's existing action point after atomically claiming it.
+ * Action-point claims, profile updates, endorsement writes and stale
+ * withdrawals share one transaction, so a partial failure rolls back the whole
+ * batch and duplicate execution spends each action point once.
  */
 import { ObjectId, type AnyBulkWriteOperation, type Db } from "mongodb";
-import type {
-  Election,
-  ElectionCandidate,
-  NPP,
-  NPPEndorsement,
-  NppPoliticalProfile,
-} from "@/lib/db/types";
+import type { ElectionCandidate, NPP, NPPEndorsement, NppPoliticalProfile } from "@/lib/db/types";
+import { withSessionDb } from "@/lib/db/sessionDb";
 import { nppsCollection } from "@/lib/db/repositories/npps";
 import { charactersCollection } from "@/lib/db/repositories/characters";
 import { electionsCollection } from "@/lib/db/repositories/elections";
@@ -129,6 +125,21 @@ interface CandidateProfile {
   homeState?: string | null;
 }
 
+interface PlannedEndorsement {
+  npp: NPP;
+  profile: NppPoliticalProfile;
+  nextProfile: NppPoliticalProfile;
+  election: {
+    _id: ObjectId;
+    electionType: string;
+    state?: string | null;
+    primaryEndTurn?: number | null;
+  };
+  candidate: ElectionCandidate;
+  score: number;
+  candidateCountAtDecision: number;
+}
+
 /**
  * Run at most one new endorsement per eligible acting NPP per turn. Each NPP
  * still acts on its ordinary staggered cadence and spends one native action
@@ -139,438 +150,411 @@ export async function processTerenaCampaignActivity(
   now: Date,
   currentTurn: number
 ): Promise<TerenaCampaignActivityResult> {
-  const result: TerenaCampaignActivityResult = { evaluated: 0, created: 0, skipped: 0 };
   if (!Number.isFinite(now.getTime()) || !Number.isSafeInteger(currentTurn) || currentTurn < 1) {
     throw new Error("Invalid Terena campaign activity turn");
   }
-  if (!(await isTerenaPoliticalAutonomyEnabled(db))) return result;
 
-  const rawElections = await electionsCollection(db)
-    .find(
-      { countryId: "TER", status: "active" },
-      {
-        projection: {
-          _id: 1,
-          electionType: 1,
-          state: 1,
-          status: 1,
-          startTurn: 1,
-          primaryEndTurn: 1,
-          endTurn: 1,
-          terenaSpeakerElection: 1,
-        },
-      }
-    )
-    .toArray();
-  const elections = (
-    rawElections as Array<
-      Pick<
-        Election,
-        "_id" | "electionType" | "state" | "status" | "startTurn" | "primaryEndTurn" | "endTurn"
-      > & { terenaSpeakerElection?: unknown }
-    >
-  ).filter(
-    (election) =>
-      !election.terenaSpeakerElection && !/speaker/i.test(String(election.electionType ?? ""))
-  );
-  if (elections.length === 0) return result;
-  const electionById = new Map(elections.map((election) => [election._id.toString(), election]));
-  const electionIds = elections.map((election) => election._id);
+  return withSessionDb(db, async (tx) => {
+    const result: TerenaCampaignActivityResult = { evaluated: 0, created: 0, skipped: 0 };
+    if (!(await isTerenaPoliticalAutonomyEnabled(tx))) return result;
 
-  const [nationalLeadership, caucusLeadership, nppRows, candidateRows, activeEndorsementRows] =
-    await Promise.all([
-      nationalPartyElectionsCollection(db)
-        .find(
-          { countryId: "TER", position: "chair", status: "voting", endTurn: { $gte: currentTurn } },
-          { projection: { partyId: 1 } }
-        )
-        .toArray(),
-      caucusChairElectionsCollection(db)
-        .find(
-          { countryId: "TER", status: "voting", endTurn: { $gte: currentTurn } },
-          { projection: { partyId: 1 } }
-        )
-        .toArray(),
-      nppsCollection(db)
-        .find(
-          { countryId: "TER", retiredAt: null, isTechnocrat: { $ne: true } },
-          {
-            projection: {
-              name: 1,
-              party: 1,
-              homeState: 1,
-              policies: 1,
-              personality: 1,
-              currentOffice: 1,
-              factionId: 1,
-              actionPoints: 1,
-              politicalInfluence: 1,
-              politicalProfile: 1,
-              retiredAt: 1,
-            },
-          }
-        )
-        .limit(2000)
-        .toArray(),
-      electionCandidatesCollection(db)
-        .find(
-          { electionId: { $in: electionIds }, status: "active" },
-          {
-            projection: {
-              _id: 1,
-              electionId: 1,
-              characterId: 1,
-              characterName: 1,
-              party: 1,
-              status: 1,
-              isNPP: 1,
-              nppId: 1,
-            },
-          }
-        )
-        .limit(4000)
-        .toArray(),
-      nppEndorsementsCollection(db)
-        .find(
-          { electionId: { $in: electionIds }, isActive: true },
-          { projection: { _id: 1, nppId: 1, electionId: 1, candidateId: 1, source: 1 } }
-        )
-        .limit(10_000)
-        .toArray(),
-    ]);
-
-  if ((nppRows as unknown[]).length === 0 || (candidateRows as unknown[]).length === 0)
-    return result;
-
-  const npps = nppRows as unknown as Array<
-    Pick<
-      NPP,
-      | "_id"
-      | "name"
-      | "party"
-      | "homeState"
-      | "policies"
-      | "personality"
-      | "currentOffice"
-      | "factionId"
-      | "actionPoints"
-      | "politicalProfile"
-    >
-  >;
-  const candidates = candidateRows as unknown as ElectionCandidate[];
-  const nppById = new Map(npps.map((npp) => [npp._id.toString(), npp]));
-
-  const characterCandidateIds = [
-    ...new Set(
-      candidates
-        .filter((candidate) => !candidate.isNPP)
-        .map((candidate) => candidate.characterId.toString())
-    ),
-  ];
-  const characterRows = characterCandidateIds.length
-    ? await charactersCollection(db)
-        .find(
-          { _id: { $in: candidates.filter((c) => !c.isNPP).map((c) => c.characterId) } },
-          { projection: { policies: 1, party: 1, homeState: 1, name: 1, userId: 1 } }
-        )
-        .limit(4000)
-        .toArray()
-    : [];
-  const characterById = new Map(
-    (characterRows as Array<Record<string, unknown> & { _id: { toString(): string } }>).map(
-      (row) => [row._id.toString(), row]
-    )
-  );
-
-  const leadershipParties = new Set<string>();
-  for (const row of [...nationalLeadership, ...caucusLeadership] as Array<{ partyId?: string }>) {
-    if (row.partyId != null) leadershipParties.add(String(row.partyId));
-  }
-
-  const nppActiveCount = new Map<string, number>();
-  const nppElectionActive = new Set<string>();
-  const candidateCount = new Map<string, number>();
-  const electionCount = new Map<string, number>();
-  const activeByNppElection = new Map<string, Array<{ _id: ObjectId; candidateId: ObjectId }>>();
-  for (const row of activeEndorsementRows as Array<{
-    _id: ObjectId;
-    nppId: { toString(): string };
-    electionId: { toString(): string };
-    candidateId: ObjectId;
-  }>) {
-    const nppId = row.nppId.toString();
-    const electionId = row.electionId.toString();
-    const candidateId = row.candidateId.toString();
-    nppActiveCount.set(nppId, (nppActiveCount.get(nppId) ?? 0) + 1);
-    nppElectionActive.add(`${nppId}:${electionId}`);
-    candidateCount.set(
-      `${electionId}:${candidateId}`,
-      (candidateCount.get(`${electionId}:${candidateId}`) ?? 0) + 1
+    const rawElections = await electionsCollection(tx)
+      .find(
+        { countryId: "TER", status: "active" },
+        {
+          projection: {
+            _id: 1,
+            electionType: 1,
+            state: 1,
+            status: 1,
+            startTurn: 1,
+            primaryEndTurn: 1,
+            endTurn: 1,
+            terenaSpeakerElection: 1,
+          },
+        }
+      )
+      .toArray();
+    const elections = rawElections.filter(
+      (election) =>
+        !election.terenaSpeakerElection && !/speaker/i.test(String(election.electionType ?? ""))
     );
-    electionCount.set(electionId, (electionCount.get(electionId) ?? 0) + 1);
-    const key = `${nppId}:${electionId}`;
-    const list = activeByNppElection.get(key) ?? [];
-    list.push({ _id: row._id, candidateId: row.candidateId });
-    activeByNppElection.set(key, list);
-  }
+    if (elections.length === 0) return result;
+    const electionIds = elections.map((election) => election._id);
 
-  const candidatesByElection = new Map<string, ElectionCandidate[]>();
-  const candidateProfiles = new Map<string, CandidateProfile>();
-  for (const candidate of candidates) {
-    const key = candidate.electionId.toString();
-    const list = candidatesByElection.get(key) ?? [];
-    list.push(candidate);
-    candidatesByElection.set(key, list);
-    if (candidate.isNPP) {
-      const npp = nppById.get((candidate.nppId ?? candidate.characterId).toString());
-      candidateProfiles.set(candidate._id.toString(), {
-        policies: npp?.policies,
-        party: npp?.party ?? candidate.party,
-        homeState: npp?.homeState,
-      });
-    } else {
-      const character = characterById.get(candidate.characterId.toString());
-      candidateProfiles.set(candidate._id.toString(), {
-        policies: (character?.policies as PolicyVector | undefined) ?? null,
-        party: (character?.party as string | undefined) ?? candidate.party,
-        homeState: (character?.homeState as string | undefined) ?? null,
-      });
+    const [nationalLeadership, caucusLeadership, nppRows, candidateRows, activeEndorsementRows] =
+      await Promise.all([
+        nationalPartyElectionsCollection(tx)
+          .find(
+            {
+              countryId: "TER",
+              position: "chair",
+              status: "voting",
+              endTurn: { $gte: currentTurn },
+            },
+            { projection: { partyId: 1 } }
+          )
+          .toArray(),
+        caucusChairElectionsCollection(tx)
+          .find(
+            {
+              countryId: "TER",
+              status: "voting",
+              endTurn: { $gte: currentTurn },
+            },
+            { projection: { partyId: 1 } }
+          )
+          .toArray(),
+        nppsCollection(tx)
+          .find(
+            { countryId: "TER", retiredAt: null, isTechnocrat: { $ne: true } },
+            {
+              projection: {
+                name: 1,
+                party: 1,
+                homeState: 1,
+                policies: 1,
+                personality: 1,
+                currentOffice: 1,
+                factionId: 1,
+                actionPoints: 1,
+                politicalInfluence: 1,
+                politicalProfile: 1,
+                retiredAt: 1,
+              },
+            }
+          )
+          .limit(2000)
+          .toArray(),
+        electionCandidatesCollection(tx)
+          .find(
+            { electionId: { $in: electionIds }, status: "active" },
+            {
+              projection: {
+                _id: 1,
+                electionId: 1,
+                characterId: 1,
+                characterName: 1,
+                party: 1,
+                status: 1,
+                isNPP: 1,
+                nppId: 1,
+              },
+            }
+          )
+          .limit(4000)
+          .toArray(),
+        nppEndorsementsCollection(tx)
+          .find(
+            { electionId: { $in: electionIds }, isActive: true },
+            { projection: { _id: 1, nppId: 1, electionId: 1, candidateId: 1, source: 1 } }
+          )
+          .limit(10_000)
+          .toArray(),
+      ]);
+
+    if (nppRows.length === 0 || candidateRows.length === 0) return result;
+
+    const npps = nppRows;
+    const candidates = candidateRows;
+    const nppById = new Map(npps.map((npp) => [npp._id.toString(), npp]));
+
+    const characterCandidateIds = [
+      ...new Set(
+        candidates
+          .filter((candidate) => !candidate.isNPP)
+          .map((candidate) => candidate.characterId.toString())
+      ),
+    ];
+    const characterRows = characterCandidateIds.length
+      ? await charactersCollection(tx)
+          .find(
+            { _id: { $in: candidates.filter((c) => !c.isNPP).map((c) => c.characterId) } },
+            { projection: { policies: 1, party: 1, homeState: 1, name: 1, userId: 1 } }
+          )
+          .limit(4000)
+          .toArray()
+      : [];
+    const characterById = new Map(characterRows.map((row) => [row._id.toString(), row]));
+
+    const leadershipParties = new Set<string>();
+    for (const row of [...nationalLeadership, ...caucusLeadership]) {
+      if (row.partyId != null) leadershipParties.add(String(row.partyId));
     }
-  }
 
-  const sortedElections = [...elections].sort((a, b) => {
-    const aEnd = a.endTurn ?? Number.MAX_SAFE_INTEGER;
-    const bEnd = b.endTurn ?? Number.MAX_SAFE_INTEGER;
-    return aEnd - bEnd || a._id.toString().localeCompare(b._id.toString());
-  });
-
-  const actingNpps = npps
-    .filter((npp) => {
-      if (!nppActsThisTurn(npp._id, currentTurn)) return false;
-      if ((npp.actionPoints ?? 0) < 1) return false;
-      if (leadershipParties.has(npp.party)) return false;
-      return true;
-    })
-    .sort(
-      (a, b) =>
-        hash(`${a._id.toString()}:${currentTurn}`) - hash(`${b._id.toString()}:${currentTurn}`) ||
-        a._id.toString().localeCompare(b._id.toString())
-    );
-
-  interface PlannedEndorsement {
-    npp: (typeof actingNpps)[number];
-    profile: NppPoliticalProfile;
-    nextProfile: NppPoliticalProfile;
-    election: (typeof sortedElections)[number];
-    candidate: ElectionCandidate;
-    score: number;
-    candidateCountAtDecision: number;
-  }
-  const claimedElectionIds = new Set<string>();
-  const planned: PlannedEndorsement[] = [];
-  for (const npp of actingNpps) {
-    if (planned.length >= TERENA_CAMPAIGN_ENDORSEMENT_TURN_CAP) break;
-    const nppId = npp._id.toString();
-    const profile: NppPoliticalProfile = normalizeProfile(npp.politicalProfile, npp as NPP);
-    if (
-      profile.lastPoliticalActionTurn != null &&
-      currentTurn - profile.lastPoliticalActionTurn < TERENA_ENDORSEMENT_COOLDOWN_TURNS
-    ) {
-      result.skipped++;
-      continue;
-    }
-    if ((nppActiveCount.get(nppId) ?? 0) >= TERENA_MAX_ACTIVE_ENDORSEMENTS_PER_NPP) {
-      result.skipped++;
-      continue;
-    }
-    result.evaluated++;
-
-    let best: {
-      election: (typeof sortedElections)[number];
-      candidate: ElectionCandidate;
-      score: number;
-      candidateCountAtDecision: number;
-    } | null = null;
-    for (const election of sortedElections) {
-      if (claimedElectionIds.has(election._id.toString())) continue;
-      const electionId = election._id.toString();
-      if (nppElectionActive.has(`${nppId}:${electionId}`)) continue;
-      if ((electionCount.get(electionId) ?? 0) >= TERENA_MAX_ENDORSEMENTS_PER_ELECTION) continue;
-      const electionCandidates = (candidatesByElection.get(electionId) ?? []).filter(
-        (candidate) =>
-          !isSelfEndorsementCandidate(npp as NPP, candidate) &&
-          !(candidate.isNPP && candidate.nppId?.equals(npp._id))
+    const nppActiveCount = new Map<string, number>();
+    const nppElectionActive = new Set<string>();
+    const candidateCount = new Map<string, number>();
+    const electionCount = new Map<string, number>();
+    const activeByNppElection = new Map<string, Array<{ _id: ObjectId; candidateId: ObjectId }>>();
+    for (const row of activeEndorsementRows) {
+      const nppId = row.nppId.toString();
+      const electionId = row.electionId.toString();
+      const candidateId = row.candidateId.toString();
+      nppActiveCount.set(nppId, (nppActiveCount.get(nppId) ?? 0) + 1);
+      nppElectionActive.add(`${nppId}:${electionId}`);
+      candidateCount.set(
+        `${electionId}:${candidateId}`,
+        (candidateCount.get(`${electionId}:${candidateId}`) ?? 0) + 1
       );
-      for (const candidate of electionCandidates) {
-        const targetId = getEndorsementTargetId(candidate).toString();
-        const candidateKey = `${electionId}:${targetId}`;
-        const existingForCandidate = candidateCount.get(candidateKey) ?? 0;
-        if (existingForCandidate >= TERENA_MAX_ENDORSEMENTS_PER_CANDIDATE) continue;
-        const candidateProfile = candidateProfiles.get(candidate._id.toString());
-        const score = terenaEndorsementScore({
-          nppPolicies: npp.policies,
-          nppParty: npp.party,
-          nppHomeState: npp.homeState,
-          candidatePolicies: candidateProfile?.policies,
-          candidateParty: candidateProfile?.party ?? candidate.party,
-          candidateHomeState: candidateProfile?.homeState,
-          electionState: election.state,
-          existingEndorsementsForCandidate: existingForCandidate,
+      electionCount.set(electionId, (electionCount.get(electionId) ?? 0) + 1);
+      const key = `${nppId}:${electionId}`;
+      const list = activeByNppElection.get(key) ?? [];
+      list.push({ _id: row._id, candidateId: row.candidateId });
+      activeByNppElection.set(key, list);
+    }
+
+    const candidatesByElection = new Map<string, ElectionCandidate[]>();
+    const candidateProfiles = new Map<string, CandidateProfile>();
+    for (const candidate of candidates) {
+      const key = candidate.electionId.toString();
+      const list = candidatesByElection.get(key) ?? [];
+      list.push(candidate);
+      candidatesByElection.set(key, list);
+      if (candidate.isNPP) {
+        const npp = nppById.get((candidate.nppId ?? candidate.characterId).toString());
+        candidateProfiles.set(candidate._id.toString(), {
+          policies: npp?.policies,
+          party: npp?.party ?? candidate.party,
+          homeState: npp?.homeState,
         });
-        if (score == null) continue;
-        if (
-          best == null ||
-          score > best.score ||
-          (score === best.score && candidate._id.toString() < best.candidate._id.toString())
-        ) {
-          best = {
-            election,
-            candidate,
-            score,
-            candidateCountAtDecision: electionCandidates.length,
-          };
+      } else {
+        const character = characterById.get(candidate.characterId.toString());
+        candidateProfiles.set(candidate._id.toString(), {
+          policies: character?.policies ?? null,
+          party: character?.party ?? candidate.party,
+          homeState: character?.homeState ?? null,
+        });
+      }
+    }
+
+    const sortedElections = [...elections].sort((a, b) => {
+      const aEnd = a.endTurn ?? Number.MAX_SAFE_INTEGER;
+      const bEnd = b.endTurn ?? Number.MAX_SAFE_INTEGER;
+      return aEnd - bEnd || a._id.toString().localeCompare(b._id.toString());
+    });
+
+    const actingNpps = npps
+      .filter((npp) => {
+        if (!nppActsThisTurn(npp._id, currentTurn)) return false;
+        if ((npp.actionPoints ?? 0) < 1) return false;
+        if (leadershipParties.has(npp.party)) return false;
+        return true;
+      })
+      .sort(
+        (a, b) =>
+          hash(`${a._id.toString()}:${currentTurn}`) - hash(`${b._id.toString()}:${currentTurn}`) ||
+          a._id.toString().localeCompare(b._id.toString())
+      );
+
+    const planned: PlannedEndorsement[] = [];
+    for (const npp of actingNpps) {
+      if (planned.length >= TERENA_CAMPAIGN_ENDORSEMENT_TURN_CAP) break;
+      const nppId = npp._id.toString();
+      const profile: NppPoliticalProfile = normalizeProfile(npp.politicalProfile, npp);
+      if (
+        profile.lastPoliticalActionTurn != null &&
+        currentTurn - profile.lastPoliticalActionTurn < TERENA_ENDORSEMENT_COOLDOWN_TURNS
+      ) {
+        result.skipped++;
+        continue;
+      }
+      if ((nppActiveCount.get(nppId) ?? 0) >= TERENA_MAX_ACTIVE_ENDORSEMENTS_PER_NPP) {
+        result.skipped++;
+        continue;
+      }
+      result.evaluated++;
+
+      let best: {
+        election: (typeof sortedElections)[number];
+        candidate: ElectionCandidate;
+        score: number;
+        candidateCountAtDecision: number;
+      } | null = null;
+      for (const election of sortedElections) {
+        const electionId = election._id.toString();
+        if (nppElectionActive.has(`${nppId}:${electionId}`)) continue;
+        if ((electionCount.get(electionId) ?? 0) >= TERENA_MAX_ENDORSEMENTS_PER_ELECTION) continue;
+        const electionCandidates = (candidatesByElection.get(electionId) ?? []).filter(
+          (candidate) =>
+            !isSelfEndorsementCandidate(npp, candidate) &&
+            !(candidate.isNPP && candidate.nppId?.equals(npp._id))
+        );
+        for (const candidate of electionCandidates) {
+          const targetId = getEndorsementTargetId(candidate).toString();
+          const candidateKey = `${electionId}:${targetId}`;
+          const existingForCandidate = candidateCount.get(candidateKey) ?? 0;
+          if (existingForCandidate >= TERENA_MAX_ENDORSEMENTS_PER_CANDIDATE) continue;
+          const candidateProfile = candidateProfiles.get(candidate._id.toString());
+          const score = terenaEndorsementScore({
+            nppPolicies: npp.policies,
+            nppParty: npp.party,
+            nppHomeState: npp.homeState,
+            candidatePolicies: candidateProfile?.policies,
+            candidateParty: candidateProfile?.party ?? candidate.party,
+            candidateHomeState: candidateProfile?.homeState,
+            electionState: election.state,
+            existingEndorsementsForCandidate: existingForCandidate,
+          });
+          if (score == null) continue;
+          if (
+            best == null ||
+            score > best.score ||
+            (score === best.score && candidate._id.toString() < best.candidate._id.toString())
+          ) {
+            best = {
+              election,
+              candidate,
+              score,
+              candidateCountAtDecision: electionCandidates.length,
+            };
+          }
         }
       }
-    }
-    if (!best) {
-      result.skipped++;
-      continue;
-    }
+      if (!best) {
+        result.skipped++;
+        continue;
+      }
 
-    const targetId = getEndorsementTargetId(best.candidate);
-    const electionId = best.election._id.toString();
-    const nextProfile = remember(
-      profile,
-      {
-        turn: currentTurn,
-        kind: "campaign_endorsement",
-        summary: `Endorsed ${best.candidate.characterName} in the ${best.election.electionType} race (${best.election.state}).`,
-        candidateId: targetId.toString(),
-        electionId,
-      },
-      currentTurn
-    );
-
-    planned.push({
-      npp,
-      profile,
-      nextProfile,
-      election: best.election,
-      candidate: best.candidate,
-      score: best.score,
-      candidateCountAtDecision: best.candidateCountAtDecision,
-    });
-    claimedElectionIds.add(electionId);
-    nppActiveCount.set(nppId, (nppActiveCount.get(nppId) ?? 0) + 1);
-    nppElectionActive.add(`${nppId}:${electionId}`);
-    candidateCount.set(
-      `${electionId}:${targetId.toString()}`,
-      (candidateCount.get(`${electionId}:${targetId.toString()}`) ?? 0) + 1
-    );
-    electionCount.set(electionId, (electionCount.get(electionId) ?? 0) + 1);
-  }
-
-  if (planned.length === 0) return result;
-
-  // Claim all action points in one batch. A row whose action point was spent
-  // concurrently is skipped; its profile marker is not stamped this turn.
-  const claimResult = await nppsCollection(db).bulkWrite(
-    planned.map((plan) => ({
-      updateOne: {
-        filter: { _id: plan.npp._id, actionPoints: { $gte: 1 } },
-        update: {
-          $inc: { actionPoints: -1 },
-          $set: { politicalProfile: plan.nextProfile, updatedAt: now },
+      const targetId = getEndorsementTargetId(best.candidate);
+      const electionId = best.election._id.toString();
+      const nextProfile = remember(
+        profile,
+        {
+          turn: currentTurn,
+          kind: "campaign_endorsement",
+          summary: `Endorsed ${best.candidate.characterName} in the ${best.election.electionType} race (${best.election.state}).`,
+          candidateId: targetId.toString(),
+          electionId,
         },
-      },
-    })),
-    { ordered: false }
-  );
-  if (claimResult.matchedCount === 0) {
-    result.skipped += planned.length;
-    return result;
-  }
-  const claimedIds = planned.map((plan) => plan.npp._id);
-  const afterClaim = await nppsCollection(db)
-    .find({ _id: { $in: claimedIds } }, { projection: { politicalProfile: 1 } })
-    .toArray();
-  const claimedThisTurn = new Map(
-    afterClaim.map((row) => [
-      row._id.toString(),
-      row.politicalProfile?.lastPoliticalActionTurn === currentTurn,
-    ])
-  );
-  const claimedPlans = planned.filter((plan) => claimedThisTurn.get(plan.npp._id.toString()));
-  result.skipped += planned.length - claimedPlans.length;
-  if (claimedPlans.length === 0) return result;
+        currentTurn
+      );
 
-  const endorsementOps: AnyBulkWriteOperation<NPPEndorsement>[] = [];
-  const staleIds: ObjectId[] = [];
-  const seenStale = new Set<string>();
-  for (const plan of claimedPlans) {
-    const targetId = getEndorsementTargetId(plan.candidate);
-    const key = `${plan.npp._id.toString()}:${plan.election._id.toString()}`;
-    const existing = activeByNppElection.get(key) ?? [];
-    const matching = existing.find((row) => row.candidateId.equals(targetId));
-    const setFields = {
-      nppName: plan.npp.name,
-      candidateName: plan.candidate.characterName,
-      candidateIsNPP: Boolean(plan.candidate.isNPP),
-      source: "npc" as const,
-      score: plan.score,
-      candidateCountAtDecision: plan.candidateCountAtDecision,
-      electionPhaseAtDecision:
-        plan.election.primaryEndTurn != null && currentTurn <= plan.election.primaryEndTurn
-          ? ("primary" as const)
-          : ("general" as const),
-      lastEvaluatedTurn: currentTurn,
-      reevaluateAfterTurn: currentTurn + NPP_ENDORSEMENT_REEVALUATION_TURNS,
-    };
-    if (matching) {
-      endorsementOps.push({
+      planned.push({
+        npp,
+        profile,
+        nextProfile,
+        election: best.election,
+        candidate: best.candidate,
+        score: best.score,
+        candidateCountAtDecision: best.candidateCountAtDecision,
+      });
+      nppActiveCount.set(nppId, (nppActiveCount.get(nppId) ?? 0) + 1);
+      nppElectionActive.add(`${nppId}:${electionId}`);
+      candidateCount.set(
+        `${electionId}:${targetId.toString()}`,
+        (candidateCount.get(`${electionId}:${targetId.toString()}`) ?? 0) + 1
+      );
+      electionCount.set(electionId, (electionCount.get(electionId) ?? 0) + 1);
+    }
+
+    if (planned.length === 0) return result;
+
+    // Claim all action points in one batch. A row whose action point was spent
+    // concurrently or already acted this turn is skipped; its profile marker is
+    // not stamped this turn.
+    const claimResult = await nppsCollection(tx).bulkWrite(
+      planned.map((plan) => ({
         updateOne: {
-          filter: { _id: matching._id },
+          filter: {
+            _id: plan.npp._id,
+            actionPoints: { $gte: 1 },
+            retiredAt: null,
+            isTechnocrat: { $ne: true },
+            "politicalProfile.lastPoliticalActionTurn": { $ne: currentTurn },
+          },
           update: {
-            $set: setFields,
-            $unset: {
-              withdrawnAt: "",
-              withdrawnReason: "",
-              arrangedBy: "",
-              arrangedByParty: "",
+            $inc: { actionPoints: -1 },
+            $set: { politicalProfile: plan.nextProfile, updatedAt: now },
+          },
+        },
+      })),
+      { ordered: true }
+    );
+    if (claimResult.matchedCount === 0) {
+      result.skipped += planned.length;
+      return result;
+    }
+    const claimedIds = planned.map((plan) => plan.npp._id);
+    const afterClaim = await nppsCollection(tx)
+      .find({ _id: { $in: claimedIds } }, { projection: { politicalProfile: 1 } })
+      .toArray();
+    const claimedThisTurn = new Map(
+      afterClaim.map((row) => [
+        row._id.toString(),
+        row.politicalProfile?.lastPoliticalActionTurn === currentTurn,
+      ])
+    );
+    const claimedPlans = planned.filter((plan) => claimedThisTurn.get(plan.npp._id.toString()));
+    result.skipped += planned.length - claimedPlans.length;
+    if (claimedPlans.length === 0) return result;
+
+    const endorsementOps: AnyBulkWriteOperation<NPPEndorsement>[] = [];
+    const staleIds: ObjectId[] = [];
+    const seenStale = new Set<string>();
+    for (const plan of claimedPlans) {
+      const targetId = getEndorsementTargetId(plan.candidate);
+      const key = `${plan.npp._id.toString()}:${plan.election._id.toString()}`;
+      const existing = activeByNppElection.get(key) ?? [];
+      const matching = existing.find((row) => row.candidateId.equals(targetId));
+      const setFields = {
+        nppName: plan.npp.name,
+        candidateName: plan.candidate.characterName,
+        candidateIsNPP: Boolean(plan.candidate.isNPP),
+        source: "npc" as const,
+        score: plan.score,
+        candidateCountAtDecision: plan.candidateCountAtDecision,
+        electionPhaseAtDecision:
+          plan.election.primaryEndTurn != null && currentTurn <= plan.election.primaryEndTurn
+            ? ("primary" as const)
+            : ("general" as const),
+        lastEvaluatedTurn: currentTurn,
+        reevaluateAfterTurn: currentTurn + NPP_ENDORSEMENT_REEVALUATION_TURNS,
+      };
+      if (matching) {
+        endorsementOps.push({
+          updateOne: {
+            filter: { _id: matching._id },
+            update: {
+              $set: setFields,
+              $unset: {
+                withdrawnAt: "",
+                withdrawnReason: "",
+                arrangedBy: "",
+                arrangedByParty: "",
+              },
             },
           },
-        },
-      });
-    } else {
-      endorsementOps.push({
-        insertOne: {
-          document: {
-            _id: new ObjectId(),
-            nppId: plan.npp._id,
-            electionId: plan.election._id,
-            candidateId: targetId,
-            ...setFields,
-            isActive: true,
-            createdAt: now,
+        });
+      } else {
+        endorsementOps.push({
+          insertOne: {
+            document: {
+              _id: new ObjectId(),
+              nppId: plan.npp._id,
+              electionId: plan.election._id,
+              candidateId: targetId,
+              ...setFields,
+              isActive: true,
+              createdAt: now,
+            },
           },
-        },
-      });
+        });
+      }
+      for (const row of existing) {
+        if (matching ? row._id.equals(matching._id) : row.candidateId.equals(targetId)) continue;
+        const staleKey = row._id.toString();
+        if (seenStale.has(staleKey)) continue;
+        seenStale.add(staleKey);
+        staleIds.push(row._id);
+      }
     }
-    for (const row of existing) {
-      if (matching ? row._id.equals(matching._id) : row.candidateId.equals(targetId)) continue;
-      const staleKey = row._id.toString();
-      if (seenStale.has(staleKey)) continue;
-      seenStale.add(staleKey);
-      staleIds.push(row._id);
-    }
-  }
 
-  try {
     if (endorsementOps.length > 0) {
-      await nppEndorsementsCollection(db).bulkWrite(endorsementOps, { ordered: false });
+      await nppEndorsementsCollection(tx).bulkWrite(endorsementOps, { ordered: true });
     }
     if (staleIds.length > 0) {
-      await nppEndorsementsCollection(db).updateMany(
+      await nppEndorsementsCollection(tx).updateMany(
         { _id: { $in: staleIds }, isActive: true },
         {
           $set: {
@@ -581,21 +565,7 @@ export async function processTerenaCampaignActivity(
         }
       );
     }
-  } catch (error) {
-    await nppsCollection(db).bulkWrite(
-      claimedPlans.map((plan) => ({
-        updateOne: {
-          filter: { _id: plan.npp._id },
-          update: {
-            $inc: { actionPoints: 1 },
-            $set: { politicalProfile: plan.profile, updatedAt: now },
-          },
-        },
-      })),
-      { ordered: false }
-    );
-    throw error;
-  }
-  result.created += claimedPlans.length;
-  return result;
+    result.created += claimedPlans.length;
+    return result;
+  });
 }

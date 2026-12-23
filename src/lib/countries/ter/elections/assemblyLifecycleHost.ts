@@ -169,9 +169,10 @@ function countDigest(input: {
 /**
  * Cast native district ballots for a completed uncertified race from actual
  * resident Terenan political identities (player characters and NPPs whose
- * home province overlaps the district). Every voter ranks same-party
- * candidates first, then the remaining field by support. Ballots are merged
- * into the tally and counted by the existing authored PR-STV rule; this
+ * home province overlaps the district). Only active NPP residents are sampled;
+ * human-controlled characters are never included. Every sampled voter ranks
+ * same-party candidates first, then the remaining field by support. Ballots are
+ * merged into the tally and counted by the existing authored PR-STV rule; this
  * function never selects or seats a winner itself.
  */
 async function castTerenaAssemblyBallots(

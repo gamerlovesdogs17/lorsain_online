@@ -130,24 +130,29 @@ describe("nppEndorsements", () => {
     const existingId = new ObjectId();
     const updateOne = vi.fn().mockResolvedValue({ modifiedCount: 1 });
     const updateMany = vi.fn().mockResolvedValue({ modifiedCount: 0 });
+    const touchNpp = vi.fn().mockResolvedValue({ matchedCount: 1 });
 
     const db = {
-      collection: vi.fn(() => ({
-        find: vi.fn().mockReturnValue({
-          toArray: vi.fn().mockResolvedValue([
-            {
-              _id: existingId,
-              nppId: npp._id,
-              electionId,
-              candidateId: candidate.characterId,
-              isActive: true,
-            },
-          ]),
-        }),
-        updateOne,
-        insertOne: vi.fn(),
-        updateMany,
-      })),
+      collection: vi.fn((name: string) =>
+        name === "npps"
+          ? { updateOne: touchNpp }
+          : {
+              find: vi.fn().mockReturnValue({
+                toArray: vi.fn().mockResolvedValue([
+                  {
+                    _id: existingId,
+                    nppId: npp._id,
+                    electionId,
+                    candidateId: candidate.characterId,
+                    isActive: true,
+                  },
+                ]),
+              }),
+              updateOne,
+              insertOne: vi.fn(),
+              updateMany,
+            }
+      ),
     } as unknown as Db;
 
     await upsertNppEndorsement(db, {
@@ -171,6 +176,12 @@ describe("nppEndorsements", () => {
         arrangedBy: "",
         arrangedByParty: "",
       })
+    );
+    expect(touchNpp).toHaveBeenCalledTimes(1);
+    expect(touchNpp).toHaveBeenCalledWith(
+      { _id: npp._id },
+      { $set: { updatedAt: new Date("2026-05-01T00:00:00Z") } },
+      undefined
     );
   });
 
@@ -219,31 +230,36 @@ describe("nppEndorsements", () => {
     const duplicateId = new ObjectId();
     const updateOne = vi.fn().mockResolvedValue({ modifiedCount: 1 });
     const updateMany = vi.fn().mockResolvedValue({ modifiedCount: 1 });
+    const touchNpp = vi.fn().mockResolvedValue({ matchedCount: 1 });
 
     const db = {
-      collection: vi.fn(() => ({
-        find: vi.fn().mockReturnValue({
-          toArray: vi.fn().mockResolvedValue([
-            {
-              _id: keptId,
-              nppId: npp._id,
-              electionId,
-              candidateId: candidate.characterId,
-              isActive: true,
-            },
-            {
-              _id: duplicateId,
-              nppId: npp._id,
-              electionId,
-              candidateId: candidate.characterId,
-              isActive: true,
-            },
-          ]),
-        }),
-        updateOne,
-        insertOne: vi.fn(),
-        updateMany,
-      })),
+      collection: vi.fn((name: string) =>
+        name === "npps"
+          ? { updateOne: touchNpp }
+          : {
+              find: vi.fn().mockReturnValue({
+                toArray: vi.fn().mockResolvedValue([
+                  {
+                    _id: keptId,
+                    nppId: npp._id,
+                    electionId,
+                    candidateId: candidate.characterId,
+                    isActive: true,
+                  },
+                  {
+                    _id: duplicateId,
+                    nppId: npp._id,
+                    electionId,
+                    candidateId: candidate.characterId,
+                    isActive: true,
+                  },
+                ]),
+              }),
+              updateOne,
+              insertOne: vi.fn(),
+              updateMany,
+            }
+      ),
     } as unknown as Db;
 
     await upsertNppEndorsement(db, {
