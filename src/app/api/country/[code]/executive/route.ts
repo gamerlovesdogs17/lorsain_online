@@ -9,6 +9,10 @@ import {
   GET as accountabilityGet,
   POST as accountabilityPost,
 } from "@/lib/countries/ter/http/accountabilityRoute";
+import {
+  GET as executiveGet,
+  POST as executivePost,
+} from "@/lib/countries/ter/http/executiveRoute";
 
 type RouteContext = { params: Promise<{ code: string }> };
 
@@ -20,6 +24,7 @@ export async function GET(request: Request, context: RouteContext) {
   if (resource === "censure") return censureGet(request, context);
   if (resource === "governors") return governorsGet(request, context);
   if (resource === "accountability") return accountabilityGet(request, context);
+  if (resource === "executive") return executiveGet(request, context);
   return handleExecutiveOverview(request, context);
 }
 
@@ -30,5 +35,6 @@ export async function POST(request: Request, context: RouteContext) {
   if (resource === "censure") return censurePost(request, context);
   if (resource === "governors") return governorsPost(request, context);
   if (resource === "accountability") return accountabilityPost(request, context);
+  if (resource === "executive") return executivePost(request, context);
   return errorResponse(404, "Unknown executive resource.");
 }

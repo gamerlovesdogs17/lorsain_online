@@ -65,9 +65,9 @@ export async function readTerenaAccountability(
       canDeclareEmergency: isPresident && !openEmergency,
       canVoteAssembly: isAssemblyMember,
     },
-    recalls: state.recalls,
-    impeachments: state.impeachments,
-    emergencies: state.emergencies,
-    history: state.history,
+    recalls: state.recalls.slice(-40),
+    impeachments: state.impeachments.slice(-40),
+    emergencies: state.emergencies.slice(-30),
+    history: state.history.slice(-80),
   };
 }

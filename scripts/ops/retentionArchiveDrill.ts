@@ -16,7 +16,6 @@ import {
 } from "./retentionArchiveDrillLib";
 
 const DEFAULT_URI = "mongodb://127.0.0.1:27018/?replicaSet=rs0";
-const TURNS_PER_YEAR = 48;
 const CUTOFF = 2000 - 720;
 const WRITE_BATCH = 400;
 
@@ -230,7 +229,7 @@ async function main() {
   const keep = args.includes("--keep");
   const reportPath = argValue(args, "--report=");
   const explicitArchiveDir = argValue(args, "--archive-dir=");
-  const target = assertIsolatedDrillTarget(uri);
+  assertIsolatedDrillTarget(uri);
   const startedAt = new Date().toISOString();
   const suffix = `${Date.now().toString(36)}-${randomBytes(3).toString("hex")}`;
   const sourceDatabase = `lorsain-2-test-retention-drill-${suffix}`;

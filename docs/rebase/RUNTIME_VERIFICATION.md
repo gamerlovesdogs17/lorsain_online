@@ -1,5 +1,12 @@
 # Isolated runtime verification
 
+## Final-development continuation verification (2026-12-23)
+
+- **T501 repair:** targeted native clone replay of `s8final` on `lorsain-2-dev-terena-processing-living-world-s8fix-20261223`. Both new migrations applied; turns 502-505 completed; turns 504 and 505 passed health with 0 failures. Details: [terena-stage8-t501-fix-verification.md](evidence/terena-stage8-t501-fix-verification.md). The preserved `s8final` world remains at T501.
+- **Institution and parity checks:** 219 tests passed across 37 files for executive, accountability, NPC parity, elections, leadership, committees and governors; 26 accountability tests passed after API and page wiring. Typecheck passed all five partitions; architecture audit passed with 0 blocking findings; architecture contracts passed 316/316; focused data, comment, double-cast and build-surface ratchets passed.
+- **Resource archive drill:** `scripts/ops/retentionArchiveDrill.ts` passed against disposable loopback databases with 1,797 restored documents and a matching digest; data size fell from 4,517,848 to 2,605,984 bytes. Report: [terena-stage8-retention-archive-drill-20261223.json](evidence/terena-stage8-retention-archive-drill-20261223.json).
+- **Not yet verified:** fresh 5/10/25-year qualification on the expanded code, real-browser before/after checks for the currency and map fixes and the new pages, and production `mongodump`/`mongorestore`/R2 operations.
+
 ## Current checkpoint: Stage 7–8 qualified-subset verification (not a complete release candidate)
 
 All runtime checks used isolated clones; preserved worlds were not reset, advanced or mutated. Final matrices and limits are in [STAGE_8_RELEASE_CANDIDATE.md](STAGE_8_RELEASE_CANDIDATE.md); Stage 7 detail is in [STAGE_7_LIVING_WORLD.md](STAGE_7_LIVING_WORLD.md).

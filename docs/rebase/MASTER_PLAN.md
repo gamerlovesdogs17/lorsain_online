@@ -1,5 +1,9 @@
 # Lorsain 2.0 - AHD Foundation Rebase (master plan)
 
+## Final-development continuation (2026-12-23)
+
+The T501 Speaker candidacy guard is repaired and verified on an isolated clone of `s8final` (turns 502-505, health passing). The continuation implements and wires Assembly Floor Leaders/Whips, committees, the human Assembly ballot, 21 governors, ministerial censure, recall, impeachment, emergency authority, executive cabinet/regulations/treaties with human executive and governor pages, and bounded NPC campaign/party/whip/relationship/communications phases. Full architecture contracts pass 316/316, architecture audit has 0 blocking findings, typecheck passes and focused tests pass. This is still not a complete release candidate: fresh 5/10/25-year qualification, browser visual checks, broader NPC parity, production backup/R2 operations and the final production build remain open. See [STAGE_8_RELEASE_CANDIDATE.md](STAGE_8_RELEASE_CANDIDATE.md), [the governor proposal](STAGE_8_GOVERNOR_POLICY_PROPOSAL.md) and [the accountability proposal](STAGE_8_ACCOUNTABILITY_POLICY_PROPOSAL.md).
+
 ## Current checkpoint: Stage 8 qualified subset (not a complete private-beta release candidate; Stage 7 closure + NPC–player parity, optimization, multiplayer, deployment)
 
 Stages 7 and 8 are consolidated on `rebase/ahd-integration` from checkpoint `a67d5b053786844c77e27bdf2ad2ab8f81f2589b`. Preserved worlds were not reset, advanced or mutated; runtime evidence comes from isolated clones. Full Stage 7 status is in [STAGE_7_LIVING_WORLD.md](STAGE_7_LIVING_WORLD.md); final completion matrices and measured results are in [STAGE_8_RELEASE_CANDIDATE.md](STAGE_8_RELEASE_CANDIDATE.md).

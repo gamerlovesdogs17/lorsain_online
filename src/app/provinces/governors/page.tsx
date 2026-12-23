@@ -2,8 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { sitePageTitle } from "@/lib/siteBrand";
 import { getDb } from "@/lib/mongodb";
+import { getAuthUserWithCharacter } from "@/lib/auth";
 import { readTerenaGovernorDisplayData } from "@/lib/countries/ter/governorRead";
+import { isTerenaCountryId } from "@/lib/countries/ter/countryScope";
 import { formatLorsainNumber } from "@/lib/currency/lorsainCurrency";
+import { GovernorActions } from "./GovernorActions";
 
 export const dynamic = "force-dynamic";
 
@@ -15,6 +18,7 @@ export const metadata: Metadata = {
 
 export default async function GovernorsPage() {
   const db = await getDb();
+  const user = await getAuthUserWithCharacter().catch(() => null);
   let data = null;
   try {
     data = await readTerenaGovernorDisplayData(db);
@@ -34,6 +38,13 @@ export default async function GovernorsPage() {
     (row) =>
       row.election && (row.election.status === "upcoming" || row.election.status === "active")
   ).length;
+  const contestOptions = data.provinces.flatMap((row) =>
+    row.election && (row.election.filingOpen || row.election.votingOpen)
+      ? [{ provinceId: row.provinceId, provinceName: row.name, election: row.election }]
+      : []
+  );
+  const character = user?.character ?? null;
+  const isTerenaCharacter = Boolean(character && isTerenaCountryId(character.countryId));
 
   return (
     <div className="lr-page">
@@ -63,6 +74,12 @@ export default async function GovernorsPage() {
             </div>
           </div>
         </header>
+
+        <GovernorActions
+          signedIn={Boolean(isTerenaCharacter)}
+          homeProvinceId={isTerenaCharacter ? (character?.homeState ?? null) : null}
+          contests={contestOptions}
+        />
 
         <section className="lr-card lr-card-pad mt-6">
           <h2 className="lr-section-title">Provincial responsibilities</h2>

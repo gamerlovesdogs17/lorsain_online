@@ -1,5 +1,9 @@
 # Prepared issue #3 progress update
 
+## Final-development continuation (2026-12-23, uncommitted checklist update; issue #3 remains open and not posted)
+
+The T501 Speaker candidacy guard is repaired and verified on an isolated clone of `s8final` (turns 502-505, health passing). Native Terena institutions now include Assembly Floor Leaders and Whips, Assembly committees, the human Assembly ballot, 21 provincial governors with candidate filing and ranked voting UI, ministerial censure, presidential recall, impeachment, emergency authority, executive cabinet appointment/removal, regulations and treaty review with a working Assembly executive page, plus bounded NPC campaign/party/whip/relationship/communications phases. See [the T501 verification evidence](evidence/terena-stage8-t501-fix-verification.md), [the governor policy proposal](STAGE_8_GOVERNOR_POLICY_PROPOSAL.md), [the accountability policy proposal](STAGE_8_ACCOUNTABILITY_POLICY_PROPOSAL.md) and the updated release matrix. Still open: fresh 5/10/25-year qualification on this code, browser verification of the currency and map fixes and the new pages, broader NPC parity (minor-party/backbench sponsorship, amendments, oversight, slates and coalitions), extension of impeachment beyond the President and a special-election trigger after recall removal. The isolated retention archive/restore drill passed with a matching digest.
+
 ## Stage 8 qualified subset (not a complete release candidate; draft, issue #3 remains open and not posted)
 
 Stages 7 and 8 are consolidated on `rebase/ahd-integration` from `a67d5b053786844c77e27bdf2ad2ab8f81f2589b`. See [STAGE_8_RELEASE_CANDIDATE.md](STAGE_8_RELEASE_CANDIDATE.md), [STAGE_7_LIVING_WORLD.md](STAGE_7_LIVING_WORLD.md) and [STAGE_8_NPC_PLAYER_PARITY.md](STAGE_8_NPC_PLAYER_PARITY.md).

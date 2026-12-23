@@ -214,6 +214,9 @@ export function AssemblyClient({
               <Link href="/assembly/accountability" className="lr-btn lr-btn-sm">
                 Presidential accountability
               </Link>
+              <Link href="/government/executive" className="lr-btn lr-btn-sm">
+                Executive powers
+              </Link>
               <Link href="/provinces/governors" className="lr-btn lr-btn-sm">
                 Provincial Governors
               </Link>
