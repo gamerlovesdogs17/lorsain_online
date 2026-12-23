@@ -57,6 +57,9 @@ export const DEFAULT_GAME_STATE_FLAGS = {
   // Macro demand reads state GDP in anchor terms. Fresh worlds only: existing
   // worlds lack the field and keep the raw stored reading.
   stateGdpAnchoredDemand: true,
+  // Terena's bounded NPC political-autonomy lane (organic campaign endorsements
+  // and native NPP bill sponsorship); independent of the broad autonomy level.
+  terenaPoliticalAutonomyEnabled: true,
 } as const satisfies Partial<GameState>;
 
 export type DefaultGameStateFlagKey = keyof typeof DEFAULT_GAME_STATE_FLAGS;

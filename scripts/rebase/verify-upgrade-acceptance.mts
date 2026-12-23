@@ -14,7 +14,13 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { once } from "node:events";
 import { EJSON } from "bson";
-import { MongoClient, type CreateCollectionOptions, type Db, type Document } from "mongodb";
+import {
+  MongoClient,
+  ObjectId,
+  type CreateCollectionOptions,
+  type Db,
+  type Document,
+} from "mongodb";
 import { localMongoTarget, assertLocalReplicaPrimary } from "./check-local-runtime.mjs";
 
 /**
@@ -28,7 +34,7 @@ import { localMongoTarget, assertLocalReplicaPrimary } from "./check-local-runti
 const SOURCE_DB = "lorsain-2-dev-terena-processing-internal-alpha-stage6-20261222";
 const TARGET_DB = "lorsain-2-dev-terena-processing-living-world-upgrade-a1";
 const RESTORE_DB = "lorsain-2-test-stage7-upgrade-restore-20261222-a1";
-const REPORT_PATH = "docs/rebase/evidence/terena-stage7-upgrade-acceptance-20261222.json";
+const REPORT_PATH = "docs/rebase/evidence/terena-stage8-upgrade-acceptance-20261223.json";
 const ALLOWED_TARGETS = [
   /^lorsain-2-dev-terena-processing-living-world-upgrade-[a-z0-9-]+$/,
   /^lorsain-2-test-stage7-upgrade-restore-[a-z0-9-]+$/,
@@ -276,6 +282,7 @@ async function main() {
           nppPartyRenewalEnabled: true,
           nppAutonomyLevel: "off",
           nppAutonomyEnabled: false,
+          terenaPoliticalAutonomyEnabled: true,
           nppCorpStrategyEnabled: false,
           appropriationsEnabled: true,
           appropriationsStartTurn: 1,
@@ -294,6 +301,23 @@ async function main() {
         },
       }
     );
+    // Seed an NPC-authored endorsement to prove the new political-autonomy
+    // records survive backup, restore and migration. Its identifiers are
+    // synthetic and scoped to this isolated target clone.
+    const upgradeNpcEndorsementId = new ObjectId();
+    await targetDb.collection("nppEndorsements").insertOne({
+      _id: upgradeNpcEndorsementId,
+      nppId: new ObjectId(),
+      nppName: "Stage 8 upgrade marker",
+      electionId: new ObjectId(),
+      candidateId: new ObjectId(),
+      candidateName: "Stage 8 marker candidate",
+      candidateIsNPP: false,
+      source: "npc",
+      score: 0.75,
+      isActive: true,
+      createdAt: new Date(),
+    });
     const beforeState = await targetDb.collection("gameState").findOne({ _id: "current" as never });
     const baselineTurn = Number(beforeState?.currentTurn ?? 0);
     check("baseline world has processed turns", baselineTurn >= 82, { baselineTurn });
@@ -445,6 +469,64 @@ async function main() {
       preservation
     );
     check("current turn preserved through migration", preservation.currentTurnPreserved === true);
+    const upgradedEndorsement = await db
+      .collection("nppEndorsements")
+      .findOne({ _id: upgradeNpcEndorsementId });
+    check(
+      "NPC-authored endorsement record preserved through upgrade",
+      upgradedEndorsement?.source === "npc" &&
+        upgradedEndorsement?.candidateName === "Stage 8 marker candidate",
+      upgradedEndorsement
+    );
+    check(
+      "Terena political-autonomy flag preserved through upgrade",
+      stateAfterUpgrade?.terenaPoliticalAutonomyEnabled === true,
+      { terenaPoliticalAutonomyEnabled: stateAfterUpgrade?.terenaPoliticalAutonomyEnabled }
+    );
+
+    const { runRetention } = await import("../../src/lib/retention/retention");
+    const retentionPolicies = (await import("../../src/lib/retention/policy")).RETENTION_POLICIES;
+    const retentionCollections = ["economicVitalSigns", "gameHealthSnapshots"] as const;
+    check(
+      "new derived-telemetry retention policies are registered and archive before downsampling",
+      retentionCollections.every((name) => {
+        const policy = retentionPolicies.find((entry) => entry.collection === name);
+        return (
+          policy?.mode === "DOWNSAMPLE" && policy.keepEveryK === 12 && policy.windowTurns === 720
+        );
+      }),
+      retentionCollections.map((name) =>
+        retentionPolicies.find((entry) => entry.collection === name)
+      )
+    );
+    const retentionDryRun = await runRetention({
+      dryRun: true,
+      collections: [...retentionCollections],
+    });
+    const retentionStep = {
+      dryRun: true,
+      results: retentionDryRun.results.map((row) => ({
+        collection: row.collection,
+        mode: row.mode,
+        wouldDelete: row.wouldDelete,
+        archivedCount: row.archivedCount,
+        deletedCount: row.deletedCount,
+        error: row.error ?? null,
+      })),
+    };
+    steps.push({ step: "retention-dry-run", ...retentionStep });
+    check(
+      "retention dry-run evaluates new policies without deleting authoritative history",
+      retentionDryRun.results.length === 2 &&
+        retentionDryRun.results.every(
+          (row) =>
+            row.mode === "DOWNSAMPLE" &&
+            !row.error &&
+            (row.deletedCount ?? 0) === 0 &&
+            (row.archivedCount ?? 0) === 0
+        ),
+      retentionStep
+    );
 
     // 4. Re-run migrations and verify idempotency.
     const rerun = await runMigrations(db, {

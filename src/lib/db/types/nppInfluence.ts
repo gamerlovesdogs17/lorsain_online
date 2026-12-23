@@ -73,7 +73,7 @@ export interface NPPRelationship {
   updatedAt: Date;
 }
 
-export type NPPEndorsementSource = "organic" | "arranged";
+export type NPPEndorsementSource = "organic" | "arranged" | "npc";
 export type NPPEndorsementPhase = "primary" | "general";
 export type NPPEndorsementWithdrawalReason =
   | "switched"

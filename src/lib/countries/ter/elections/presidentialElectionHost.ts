@@ -473,6 +473,7 @@ async function prepareTerenaNpcNominationSupport(db: Db, now: Date, turn: number
       turn,
     });
     const existingSupport = Object.values(candidate.terenaNomination?.support ?? {});
+    const activeMemberIdentities = new Set(members.map((row) => row.identity));
     if (canonicalId === "PARTY_NU") {
       const memberIds = new Set(members.map((row) => row.person._id.toHexString()));
       const caucus = officials
@@ -509,7 +510,9 @@ async function prepareTerenaNpcNominationSupport(db: Db, now: Date, turn: number
         if (authority.identity === candidateIdentity) continue;
         if (
           existingSupport.some(
-            (row) => row.kind === "provincial" && row.identity === authority.identity
+            (row) =>
+              row.kind === "provincial" &&
+              (row.identity === authority.identity || row.provinceId === authority.provinceId)
           )
         )
           continue;
@@ -529,17 +532,30 @@ async function prepareTerenaNpcNominationSupport(db: Db, now: Date, turn: number
       }
     } else if (canonicalId === "PARTY_CR") {
       const registrations = Object.values(candidate.terenaNomination?.supporterRegistrations ?? {});
-      if (!registrations.length) {
+      const activeRegistrations = registrations.filter((registration) => {
+        const member = members.find((row) => row.identity === registration.identity);
+        return (
+          !!member &&
+          registration.identity !== candidateIdentity &&
+          provinceIds.includes(registration.provinceId) &&
+          member.person.homeState === registration.provinceId
+        );
+      });
+      if (!activeRegistrations.length) {
         const chairPerson = nppsByIdentity.get(nppIdentity(chairId));
-        const supporter =
+        const activeChair =
+          chairPerson &&
+          chairPerson.party === String(party.sequentialId) &&
           chairId.toHexString() !== candidate.nppId?.toHexString() &&
-          provinceIds.includes(chairPerson?.homeState ?? "")
+          provinceIds.includes(chairPerson.homeState ?? "")
             ? chairPerson
-            : members.find(
-                (row) =>
-                  row.identity !== candidateIdentity &&
-                  provinceIds.includes(row.person.homeState ?? "")
-              )?.person;
+            : undefined;
+        const supporter =
+          activeChair ??
+          members.find(
+            (row) =>
+              row.identity !== candidateIdentity && provinceIds.includes(row.person.homeState ?? "")
+          )?.person;
         if (supporter && provinceIds.includes(supporter.homeState ?? "")) {
           await registerTerenaCivicSupporter({
             db,
@@ -553,11 +569,22 @@ async function prepareTerenaNpcNominationSupport(db: Db, now: Date, turn: number
         }
       }
     } else {
-      if (!existingSupport.some((row) => row.kind === "member")) {
-        const supporter =
+      const hasActiveMemberSupport = existingSupport.some(
+        (row) =>
+          row.kind === "member" &&
+          row.identity !== candidateIdentity &&
+          activeMemberIdentities.has(row.identity)
+      );
+      if (!hasActiveMemberSupport) {
+        const chairPerson = nppsByIdentity.get(nppIdentity(chairId));
+        const activeChair =
+          chairPerson &&
+          chairPerson.party === String(party.sequentialId) &&
           chairId.toHexString() !== candidate.nppId?.toHexString()
-            ? nppsByIdentity.get(nppIdentity(chairId))
-            : members.find((row) => row.identity !== candidateIdentity)?.person;
+            ? chairPerson
+            : undefined;
+        const supporter =
+          activeChair ?? members.find((row) => row.identity !== candidateIdentity)?.person;
         if (supporter && supporter.party === String(party.sequentialId)) {
           await recordTerenaNominationSupport({
             db,
@@ -733,6 +760,9 @@ export async function processTerenaNpcNominationHost(now: Date, currentTurn?: nu
       (await prepareTerenaNpcNominationSupport(db, now, turn));
     return { filingActions, supportActions: 0, certificationActions: 0 };
   }
+  // Support was last refreshed on the filing-closed turn before
+  // primaryEndTurn, so any supporter who retired mid-window has already been
+  // replaced from current NPP membership before rolls freeze here.
   if (turn < pollTurn) {
     const certificationActions = await certifyTerenaNpcNominations(db, now, turn);
     return { filingActions: 0, supportActions: 0, certificationActions };

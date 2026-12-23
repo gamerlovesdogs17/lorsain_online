@@ -1,6 +1,7 @@
 import type { CountryElections } from "../contract";
 import { processTerenaPresidentialPhase } from "./elections/presidentialTransition";
 import { processTerenaPoliticalActivity } from "./politics/activity";
+import { processTerenaCampaignActivity } from "./politics/campaignEndorsements";
 import { processTerenaAssemblyLifecyclePhase } from "./elections/assemblyLifecycleHost";
 import { processTerenaJudiciaryPhase } from "./judicial";
 import { processTerenaProvincialAssemblyPhase } from "./provincialAssemblies";
@@ -30,7 +31,9 @@ export const TER_ELECTIONS: CountryElections = {
       fn: async (now, currentTurn) => {
         if (currentTurn == null) throw new Error("Terena political activity needs a turn");
         const db = await getDb();
-        return processTerenaPoliticalActivity(db, now, currentTurn);
+        const campaign = await processTerenaCampaignActivity(db, now, currentTurn);
+        const political = await processTerenaPoliticalActivity(db, now, currentTurn);
+        return { ...political, campaignEndorsements: campaign.created };
       },
     },
     {

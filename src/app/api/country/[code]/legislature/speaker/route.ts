@@ -19,6 +19,7 @@ import {
   withdrawTerenaSpeakerCandidacy,
 } from "@/lib/countries/ter/legislature/speakerElectionCommands";
 import { readTerenaSpeakerElection } from "@/lib/countries/ter/legislature/speakerElectionRead";
+import { isTerenaCountryCode, isTerenaCountryId } from "@/lib/countries/ter/countryScope";
 
 const speakerActionSchema = z.object({
   action: z.enum(["nominate", "withdraw", "vote"]),
@@ -28,7 +29,7 @@ const speakerActionSchema = z.object({
 export async function GET(_request: Request, { params }: { params: Promise<{ code: string }> }) {
   try {
     const { code } = await params;
-    if (code.toUpperCase() !== "TER")
+    if (!isTerenaCountryCode(code))
       return errorResponse(404, "No Speaker election for this country");
     const db = await getDb();
     const [authUser, gameState] = await Promise.all([
@@ -51,7 +52,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ cod
 export async function POST(request: Request, { params }: { params: Promise<{ code: string }> }) {
   try {
     const { code } = await params;
-    if (code.toUpperCase() !== "TER")
+    if (!isTerenaCountryCode(code))
       return errorResponse(404, "No Speaker election for this country");
     const auth = await requireBasicAuth();
     if (!auth.ok) return auth.response;
@@ -69,7 +70,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ cod
       getCharacterByUserId(db, auth.user.userId),
       getGameState(db),
     ]);
-    if (!character || character.countryId !== "TER")
+    if (!character || !isTerenaCountryId(character.countryId))
       return errorResponse(403, "Only a Terena character may take part in the Speaker election");
     const currentTurn = gameState?.currentTurn ?? 0;
     const now = new Date();

@@ -16,7 +16,14 @@ export function FirstCampaignPanel({ chain }: { chain: FirstCampaignChain }) {
         </div>
         <span className="tabular text-body-sm text-muted">{pct}%</span>
       </div>
-      <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-background">
+      <div
+        className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-background"
+        role="progressbar"
+        aria-label="First campaign progress"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={pct}
+      >
         <div className="h-full rounded-full bg-primary" style={{ width: `${pct}%` }} />
       </div>
       <ol className="mt-4 grid gap-2 md:grid-cols-2">
@@ -43,7 +50,11 @@ export function FirstCampaignPanel({ chain }: { chain: FirstCampaignChain }) {
               <p className="mt-1 text-body-sm text-muted">{step.body}</p>
             </div>
             {!step.done && (
-              <Link className="shrink-0 text-body-sm text-primary" href={step.href}>
+              <Link
+                className="shrink-0 text-body-sm text-primary"
+                href={step.href}
+                aria-label={`Open step: ${step.title}`}
+              >
                 Go
               </Link>
             )}

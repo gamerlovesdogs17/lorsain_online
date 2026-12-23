@@ -43,6 +43,7 @@ export interface NppPoliticalMemory {
     | "policy_advocacy"
     | "legislative_activity"
     | "commitment_offer"
+    | "campaign_endorsement"
     | "leadership_outcome";
   summary: string;
   actorId?: string;

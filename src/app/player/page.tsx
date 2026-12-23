@@ -15,6 +15,9 @@ import { gameStateCollection } from "@/lib/db/repositories/gameState";
 import { electionsCollection } from "@/lib/db/repositories/elections";
 import { getNewsFeed } from "@/lib/news/queries/newsQueries";
 import { loadTerenaCareerOpportunities } from "@/lib/countries/ter/politics/career";
+import { isOnboardingDismissed, loadOnboardingChecklist } from "@/lib/onboarding/checklist";
+import { isWithinOnboardingWindow } from "@/lib/onboarding/stepStamps";
+import { GettingStartedCard } from "@/components/onboarding/GettingStartedCard";
 import { fictionalMonthYear } from "@/lib/time/lorsainCalendar";
 import { getOfficeLabel } from "@/lib/utils/officeTitle";
 import {
@@ -111,6 +114,14 @@ export default async function PlayerDashboardPage() {
   ]);
 
   const careerOpportunities = await loadTerenaCareerOpportunities(db, character).catch(() => []);
+  const onboardingChecklist =
+    !isOnboardingDismissed(character) &&
+    character.onboarding?.rewardGrantedAt === undefined &&
+    isWithinOnboardingWindow(character)
+      ? await loadOnboardingChecklist(db, character).catch(() => null)
+      : null;
+  const gettingStarted =
+    onboardingChecklist && !onboardingChecklist.allComplete ? onboardingChecklist : null;
 
   const nppIds = relationshipRows.map((row) => row.nppId);
   const npps = nppIds.length
@@ -202,6 +213,16 @@ export default async function PlayerDashboardPage() {
           </div>
         </header>
 
+        {gettingStarted ? (
+          <div className="mt-5">
+            <GettingStartedCard
+              steps={gettingStarted.steps}
+              completedCount={gettingStarted.completedCount}
+              total={gettingStarted.total}
+            />
+          </div>
+        ) : null}
+
         <div className="lr-grid lr-grid-4">
           <div className="lr-stat">
             <p className="lr-label">Actions available</p>
@@ -247,6 +268,11 @@ export default async function PlayerDashboardPage() {
               </div>
               <ul className="mt-3 divide-y divide-[var(--lr-divider)]">
                 {[
+                  {
+                    href: "/actions/suggestions",
+                    label: "Suggested actions",
+                    detail: "Personalized next steps and the actions you can afford right now",
+                  },
                   {
                     href: "/actions",
                     label: "Actions",

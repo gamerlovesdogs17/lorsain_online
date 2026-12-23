@@ -56,7 +56,7 @@ export interface EnrichedCandidate {
     type: "npp" | "player";
     nppId?: string;
     nppName?: string;
-    source?: "organic" | "arranged";
+    source?: "organic" | "arranged" | "npc";
     characterId?: string;
     characterName?: string;
   }>;
@@ -201,7 +201,7 @@ export function enrichElectionCandidates(deps: EnrichmentDependencies): Enriched
       type: "npp" | "player";
       nppId?: string;
       nppName?: string;
-      source?: "organic" | "arranged";
+      source?: "organic" | "arranged" | "npc";
       characterId?: string;
       characterName?: string;
     }>

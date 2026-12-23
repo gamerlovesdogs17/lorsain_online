@@ -1,4 +1,7 @@
+import type { AnyBulkWriteOperation } from "mongodb";
 import { terenaOpeningId } from "../../countries/ter/openingIds";
+import { getNppsCollection } from "@/lib/db/collections/npps";
+import type { NPP } from "@/lib/db/types/npp";
 import type { Migration } from "../types";
 
 /**
@@ -14,7 +17,7 @@ export const migration: Migration = {
   async execute(db, ctx) {
     const { default: figures } =
       await import("../../countries/ter/data/terena_starting_figures.json");
-    const ops = figures.figures
+    const ops: AnyBulkWriteOperation<NPP>[] = figures.figures
       .filter((person): person is typeof person & { background: string } =>
         Boolean(person.background)
       )
@@ -31,7 +34,7 @@ export const migration: Migration = {
     if (ctx.dryRun || ops.length === 0) {
       return { documentsScanned: ops.length, documentsUpdated: 0 };
     }
-    const result = await db.collection("npps").bulkWrite(ops, { ordered: false });
+    const result = await (await getNppsCollection(db)).bulkWrite(ops, { ordered: false });
     return { documentsScanned: ops.length, documentsUpdated: result.modifiedCount };
   },
 };

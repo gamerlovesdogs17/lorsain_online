@@ -1,4 +1,4 @@
-import sharp from "sharp";
+import sharp, { type Metadata } from "sharp";
 
 import { badRequest } from "@/lib/api/errors";
 
@@ -11,9 +11,30 @@ interface OptimizeOptions {
   quality?: number;
 }
 
+/** Maximum decoded pixels accepted from any upload (decompression-bomb guard). */
+export const MAX_INPUT_PIXELS = 32 * 1024 * 1024;
+/** Maximum width or height accepted from any upload. */
+export const MAX_INPUT_EDGE = 8192;
+
+const MIME_FORMAT: Readonly<Record<string, string>> = {
+  "image/jpeg": "jpeg",
+  "image/png": "png",
+  "image/webp": "webp",
+  "image/gif": "gif",
+};
+
+function invalidImage(message: string): never {
+  throw badRequest(message);
+}
+
 /**
- * Optimize an uploaded image: resize to fit within max dimensions and
- * convert to WebP. GIFs are returned as-is to preserve animation.
+ * Optimize an uploaded image: validate the real raster content against its
+ * declared MIME type and source dimensions, resize to fit within max
+ * dimensions, strip metadata and convert to WebP. Animated GIFs are validated
+ * and returned unchanged to preserve animation.
+ *
+ * SVG is intentionally rejected: untrusted SVG can carry scripts and must only
+ * come from trusted, authored assets, never a user upload pipeline.
  *
  * Returns { buffer, ext } where ext is the file extension to use.
  */
@@ -22,12 +43,61 @@ export async function optimizeImage(
   mimeType: string,
   options: OptimizeOptions
 ): Promise<{ buffer: Buffer; ext: string }> {
-  // Preserve animated GIFs and SVGs as-is (sharp can't process these meaningfully)
-  if (mimeType === "image/gif") {
-    return { buffer: inputBuffer, ext: "gif" };
+  const expectedFormat = MIME_FORMAT[mimeType];
+  if (!expectedFormat) {
+    invalidImage("Only JPEG, PNG, WebP, and GIF images are allowed.");
   }
-  if (mimeType === "image/svg+xml") {
-    return { buffer: inputBuffer, ext: "svg" };
+
+  let metadata: Metadata;
+  try {
+    metadata = await sharp(inputBuffer, {
+      limitInputPixels: MAX_INPUT_PIXELS,
+      animated: false,
+      failOn: "error",
+    }).metadata();
+  } catch {
+    invalidImage("That image file is corrupt, incomplete, or too large to process.");
+  }
+
+  if (!metadata || metadata.format !== expectedFormat) {
+    invalidImage("The file content does not match the declared image type.");
+  }
+  const width = metadata.width ?? 0;
+  const height = metadata.height ?? 0;
+  if (
+    !Number.isInteger(width) ||
+    !Number.isInteger(height) ||
+    width < 1 ||
+    height < 1 ||
+    width > MAX_INPUT_EDGE ||
+    height > MAX_INPUT_EDGE ||
+    width * height > MAX_INPUT_PIXELS
+  ) {
+    invalidImage(
+      `Image dimensions are too large. Use an image up to ${MAX_INPUT_EDGE} pixels per side and ${Math.round(
+        MAX_INPUT_PIXELS / 1_000_000
+      )} megapixels.`
+    );
+  }
+
+  if (expectedFormat === "gif") {
+    // Validate the first frame fully so a truncated or malformed GIF is not
+    // stored as-is. `pages: 1` bounds decoding while the original animated
+    // buffer is preserved for storage.
+    try {
+      await sharp(inputBuffer, {
+        limitInputPixels: MAX_INPUT_PIXELS,
+        pages: 1,
+        failOn: "error",
+      })
+        .raw()
+        .toBuffer();
+    } catch {
+      invalidImage(
+        "That image file is corrupt or incomplete. Try re-saving it and uploading again."
+      );
+    }
+    return { buffer: inputBuffer, ext: "gif" };
   }
 
   const { maxWidth, maxHeight, quality = 80 } = options;
@@ -35,20 +105,23 @@ export async function optimizeImage(
   // A truncated or malformed upload makes libvips throw (e.g. "VipsJpeg:
   // premature end of JPEG image"). That is a bad request from the client, not
   // a server fault, so it becomes a 400 the user can act on instead of a 500
-  // captured as an error.
+  // captured as an error. `.rotate()` applies EXIF orientation before the
+  // resize, and sharp drops EXIF/XMP/IPTC metadata unless explicitly retained.
   let optimized: Buffer;
   try {
-    optimized = await sharp(inputBuffer)
+    optimized = await sharp(inputBuffer, {
+      limitInputPixels: MAX_INPUT_PIXELS,
+      failOn: "error",
+    })
+      .rotate()
       .resize(maxWidth, maxHeight, {
         fit: "inside",
         withoutEnlargement: true,
       })
-      .webp({ quality })
+      .webp({ quality, effort: 4 })
       .toBuffer();
   } catch {
-    throw badRequest(
-      "That image file is corrupt or incomplete. Try re-saving it and uploading again."
-    );
+    invalidImage("That image file is corrupt or incomplete. Try re-saving it and uploading again.");
   }
 
   return { buffer: optimized, ext: "webp" };

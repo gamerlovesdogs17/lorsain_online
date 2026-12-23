@@ -109,7 +109,7 @@ describe("nppEndorsements", () => {
         },
         { isActive: true },
         {
-          $or: [{ source: { $exists: false } }, { source: "arranged" }],
+          $or: [{ source: { $exists: false } }, { source: "arranged" }, { source: "npc" }],
         },
       ],
     });

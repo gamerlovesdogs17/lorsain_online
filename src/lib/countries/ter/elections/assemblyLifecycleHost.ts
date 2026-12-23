@@ -186,7 +186,7 @@ async function castTerenaAssemblyBallots(
   );
   if (pending.length === 0) return 0;
   const ids = pending.map((row) => row._id);
-  const [existingTallies, candidates, characters, npps] = await Promise.all([
+  const [existingTallies, candidates, npps] = await Promise.all([
     electionVoteTalliesCollection(tx)
       .find(
         { electionId: { $in: ids } },
@@ -196,9 +196,6 @@ async function castTerenaAssemblyBallots(
     electionCandidatesCollection(tx)
       .find({ electionId: { $in: ids }, status: "active" })
       .toArray(),
-    charactersCollection(tx)
-      .find({ countryId: "TER" }, { projection: { party: 1, homeState: 1 } })
-      .toArray(),
     nppsCollection(tx)
       .find({ countryId: "TER", retiredAt: null }, { projection: { party: 1, homeState: 1 } })
       .toArray(),
@@ -206,10 +203,14 @@ async function castTerenaAssemblyBallots(
   const tallyByElection = new Map(
     existingTallies.map((row) => [row.electionId.toHexString(), row])
   );
-  const voters = [
-    ...characters.map((row) => ({ party: row.party ?? "independent", homeState: row.homeState })),
-    ...npps.map((row) => ({ party: row.party ?? "independent", homeState: row.homeState })),
-  ].filter((row): row is { party: string; homeState: string } => typeof row.homeState === "string");
+  // Only autonomous NPP voters are synthesized here. Human-controlled
+  // characters are never sampled or represented by an NPC ballot; they vote
+  // only through an explicit human ballot command when one is available.
+  const voters = npps
+    .map((row) => ({ party: row.party ?? "independent", homeState: row.homeState }))
+    .filter(
+      (row): row is { party: string; homeState: string } => typeof row.homeState === "string"
+    );
   const tallyOps: AnyBulkWriteOperation<ElectionVoteTally>[] = [];
   for (const election of pending) {
     const existing = tallyByElection.get(election._id.toHexString());

@@ -1,10 +1,14 @@
 "use client";
 
-import { usePostHogVariant } from "@/lib/analytics/usePostHogVariant";
 import { NewPlayerBanner } from "./OnboardingCard";
 import { OnboardingChecklist, type OnboardingChecklistProps } from "./OnboardingChecklist";
 
-/** The existing banner is control; the checklist is the assigned treatment. */
+/**
+ * New-player onboarding card. The canonical checklist is shown by default for
+ * every new character; analytics consent or a feature-flag assignment must not
+ * hide the only in-product guide to joining a party, campaigning and filing.
+ * The compact banner remains the fallback when no checklist was derived.
+ */
 export function OnboardingFlaggedCard({
   checklist,
   bannerDismissed,
@@ -12,7 +16,6 @@ export function OnboardingFlaggedCard({
   checklist: OnboardingChecklistProps | null;
   bannerDismissed: boolean;
 }) {
-  const { variant } = usePostHogVariant("onboarding-checklist");
-  if (variant === "test" && checklist) return <OnboardingChecklist {...checklist} />;
+  if (checklist) return <OnboardingChecklist {...checklist} />;
   return bannerDismissed ? null : <NewPlayerBanner />;
 }

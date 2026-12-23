@@ -190,6 +190,26 @@ const policies = [
     batchLimit: BOUNDED_RETENTION_ROWS_PER_PASS,
     note: "Archive historical primary charts beyond the live wall-clock window.",
   },
+  // ── Oversized derived telemetry snapshots ────────────────────────────────
+  // Both collections store one large JSON snapshot per turn. Live readers use
+  // the latest row, a 48-turn economic coverage window, or a bounded health
+  // window; older granular rows are archived in full before being thinned.
+  {
+    collection: "economicVitalSigns",
+    timeKey: "turn",
+    windowTurns: 720,
+    mode: RetentionMode.DOWNSAMPLE,
+    keepEveryK: 12,
+    note: "Per-turn economic telemetry output. The 48-turn live window stays intact; old full-granularity rows are archived before downsampling.",
+  },
+  {
+    collection: "gameHealthSnapshots",
+    timeKey: "turn",
+    windowTurns: 720,
+    mode: RetentionMode.DOWNSAMPLE,
+    keepEveryK: 12,
+    note: "Per-turn health/telemetry diagnostics. Recent snapshots stay intact; old rows are archived before downsampling for the admin charts.",
+  },
 ] as const satisfies readonly (RetentionPolicyOptions & RetentionWindow)[];
 
 export type RetentionCollection = (typeof policies)[number]["collection"];

@@ -191,7 +191,10 @@ export function defaultTerenaPoliticalProfile(
   };
 }
 
-function normalizeProfile(profile: NppPoliticalProfile | undefined, npp: NPP): NppPoliticalProfile {
+export function normalizeProfile(
+  profile: NppPoliticalProfile | undefined,
+  npp: NPP
+): NppPoliticalProfile {
   if (profile?.version === 1) {
     return {
       ...profile,
@@ -210,7 +213,7 @@ function normalizeProfile(profile: NppPoliticalProfile | undefined, npp: NPP): N
   return defaultTerenaPoliticalProfile(npp);
 }
 
-function remember(
+export function remember(
   profile: NppPoliticalProfile,
   entry: NppPoliticalMemory,
   currentTurn: number,

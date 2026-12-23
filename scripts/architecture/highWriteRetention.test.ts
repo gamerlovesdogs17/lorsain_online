@@ -28,6 +28,7 @@ const highWriteCollections = [
   "corporationPortfolioHistory",
   "countryTurnTelemetry",
   "defenceBoardOffers",
+  "economicVitalSigns",
   "federalBudgetSnapshots",
   "financialTxLog",
   "fundFloatSettlements",

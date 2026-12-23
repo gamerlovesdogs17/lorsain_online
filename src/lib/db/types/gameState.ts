@@ -327,6 +327,12 @@ export interface GameState {
   nppAutonomyLevel?: NppAutonomyLevel;
   /** @deprecated Use `nppAutonomyLevel`. Kept in sync (level !== "off") for back-compat readers. */
   nppAutonomyEnabled?: boolean;
+  /**
+   * Terena-only bounded political autonomy: organic NPP campaign endorsements
+   * and political activity. Independent of the broad `nppAutonomyLevel` engine;
+   * absent means enabled for Terena worlds, false switches the lane off.
+   */
+  terenaPoliticalAutonomyEnabled?: boolean;
   nppAutonomyEnabledBy?: string;
   nppAutonomyEnabledAt?: string;
   /**

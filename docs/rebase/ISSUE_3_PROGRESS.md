@@ -1,13 +1,13 @@
 # Prepared issue #3 progress update
 
-## Stage 7 living-world continuation (draft; issue #3 remains open and not posted)
+## Stage 8 private-beta release candidate (draft; issue #3 remains open and not posted)
 
-Stage 7 continues on `rebase/ahd-integration` from `9eedcb7a4`. See [STAGE_7_LIVING_WORLD.md](STAGE_7_LIVING_WORLD.md) for the full completion matrix and evidence.
+Stages 7 and 8 are consolidated on `rebase/ahd-integration` from `a67d5b053786844c77e27bdf2ad2ab8f81f2589b`. See [STAGE_8_RELEASE_CANDIDATE.md](STAGE_8_RELEASE_CANDIDATE.md), [STAGE_7_LIVING_WORLD.md](STAGE_7_LIVING_WORLD.md) and [STAGE_8_NPC_PLAYER_PARITY.md](STAGE_8_NPC_PLAYER_PARITY.md).
 
-- Native presidential nominations, delegate lifecycle, NPP-only autonomous voting, partial-ballot resumption and nomination holds are implemented and covered by focused tests.
-- Assembly candidacy churn is fixed for new turns; fresh `s7d4` reached T183 with 420 filled seats, 0 active special elections and no new duplicate candidacies.
-- Browser acceptance (40 checks), wider visual review, upgrade-gate coordination hardening and horizon telemetry/qualification corrections are in place.
-- Five-year qualification remains blocked at T184 by the unresolved constitutional replacement-Speaker procedure; 10/25-year runs and major Stage 5 policy decisions remain open.
+- **Stage 7 closed:** architecture audit passes with 0 blocking findings; Speaker standing orders, replacement election and simulated-turn timetable implemented (`a76789363`); `s7d7` qualified five years (T79→T319, 240 turns, 0 failures, 14/14 invariants, 994,725 documents); T514 stale National Union nomination-support defect fixed; upgrade acceptance passes 27 checks.
+- **Stage 8 autonomy/parity:** `terenaPoliticalAutonomyEnabled` gates bounded organic NPC campaign endorsements and native NPP bill sponsorship while broad autonomy stays `"off"`; NPCs never decide for humans and the Assembly autonomous count is NPP-only. Parity matrix records genuine remaining gaps (human Assembly ballot path, amendments, campaign spending, executive/ministerial governance, coalitions, provincial chair contests, personal economy and policy-gated systems).
+- **Stage 8 optimization/security/ops:** raster assets 33.9 MB → 28.1 MB (-17.1%) with hardened uploads; downsample retention for derived telemetry; 6 real-Mongo multiplayer/security scenarios plus 27 staff/moderation and related tests pass; onboarding/UI review and ~$25/month deployment plan documented (no purchase/deploy).
+- **Open:** final fresh Stage 8 long-horizon results, production backup/restore drill, browser visual review, private R2 configuration, and all Stage 5 policy proposals/broad autonomy/private banking remain unapproved.
 
 ## Stage 2 identity, world and visual overhaul (local, not yet posted)
 

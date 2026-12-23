@@ -418,6 +418,7 @@ export async function terenaLivingWorldProcessingRefusal(
       state.nppAutonomyEnabled === false &&
       state.nppCorpStrategyEnabled === false &&
       config?.nppEconomyEnabled === false,
+    politicalAutonomyOn: state?.terenaPoliticalAutonomyEnabled !== false,
     turnoverOn: state?.nppTurnoverEnabled === true,
     partyRenewalOn: state?.nppPartyRenewalEnabled === true,
     privateBankingOff: config?.privateBankingEnabled === false,

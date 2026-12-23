@@ -11,7 +11,7 @@ import type {
 } from "@/lib/db/types/nppInfluence";
 import { nppEndorsementsCollection } from "@/lib/db/repositories/nppEndorsements";
 
-const NPP_ENDORSEMENT_REEVALUATION_TURNS = 4;
+export const NPP_ENDORSEMENT_REEVALUATION_TURNS = 4;
 export const NPP_ENDORSEMENT_DIRECT_FAVORABILITY_PER_ENDORSEMENT = 1.5;
 export const NPP_ENDORSEMENT_DIRECT_FAVORABILITY_CAP = 6;
 
@@ -158,7 +158,7 @@ export function buildActiveVisibleNppEndorsementFilter(
       baseFilter,
       { isActive: true },
       {
-        $or: [{ source: { $exists: false } }, { source: "arranged" }],
+        $or: [{ source: { $exists: false } }, { source: "arranged" }, { source: "npc" }],
       },
     ],
   };

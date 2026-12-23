@@ -190,6 +190,36 @@ describe("bounded execution safeguards", () => {
   });
 });
 
+describe("derived telemetry snapshot retention", () => {
+  it("downsamples old oversized snapshots only after archiving and keeps the recent window", async () => {
+    const { RETENTION_POLICIES } = await import("./policy");
+    for (const name of ["economicVitalSigns", "gameHealthSnapshots"] as const) {
+      const policy = RETENTION_POLICIES.find((p) => p.collection === name);
+      expect(policy?.mode).toBe(RetentionMode.DOWNSAMPLE);
+      expect(policy?.windowTurns).toBe(720);
+      expect(policy?.keepEveryK).toBe(12);
+    }
+    withCurrentTurn(2000);
+    const col = db.collection("economicVitalSigns");
+    col.countDocuments = vi.fn().mockResolvedValue(120);
+    col.deleteMany = vi.fn().mockResolvedValue({ deletedCount: 100 });
+    const summary = await runRetention({
+      dryRun: false,
+      collections: ["economicVitalSigns"],
+    });
+    expect(summary.results[0]).toMatchObject({
+      mode: RetentionMode.DOWNSAMPLE,
+      cutoff: 1280,
+      archivedCount: 9,
+      deletedCount: 100,
+    });
+    // The full old window is archived, not only the deleted subset.
+    expect(archiveDocs).toHaveBeenCalledWith(
+      expect.objectContaining({ collection: "economicVitalSigns", cutoff: 1280 })
+    );
+  });
+});
+
 describe("primary snapshot retention", () => {
   it.each([
     [undefined, 90],

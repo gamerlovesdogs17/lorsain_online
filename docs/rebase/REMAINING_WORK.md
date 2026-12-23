@@ -1,14 +1,15 @@
 # Current native economic continuation
 
-## Remaining work after Stage 7 continuation
+## Remaining work after Stage 7–8 release-candidate closure
 
-Stage 7 status and evidence: [STAGE_7_LIVING_WORLD.md](STAGE_7_LIVING_WORLD.md).
+Status and matrices: [STAGE_8_RELEASE_CANDIDATE.md](STAGE_8_RELEASE_CANDIDATE.md), [STAGE_7_LIVING_WORLD.md](STAGE_7_LIVING_WORLD.md), [STAGE_8_NPC_PLAYER_PARITY.md](STAGE_8_NPC_PLAYER_PARITY.md).
 
-1. **Replacement-Speaker procedure (policy-blocked).** The constitution defers the method for filling a mid-term Speaker vacancy to the legislature phase. After Speaker Daria Soren lost her C006 seat in the 2030 Assembly election, no replacement was seated; the T184 annual appropriations bill could not be scheduled and the fresh `s7d4` five-year run stopped at T184 (2.17 years) with `Previously enacted expenditure requires current legal authority`. Decide the native election/continuity rule, implement it, and rerun 5/10/25-year qualification.
-2. **Legacy duplicate candidacies.** The slate-cap fix prevents new duplicates (zero in `s7d4` after T79), but preserved `s55d` already contains duplicate C006 candidate rows for three Labour identities from pre-fix turns. Decide a non-destructive audit/repair migration or start qualified long runs from a clean world.
-3. **Upgrade qualification.** Existing acceptance clones the preserved Stage 6 world and runs current code. Still needed: a live old-binary/new-binary transition, full applicable registry idempotency, and production `mongodump`/`mongorestore` verification.
-4. **Long-term mechanics.** Political career progression, generational replacement, party renewal and provincial assemblies operate, but 10/25-year outcomes (economic development, civil society evolution, demographic change) are unqualified while T184 blocks the horizon. Autonomy and private banking remain deliberately off pending policy approval.
-5. **Pre-fix preserved worlds.** `a3` remains failed evidence (cycle 2 presidential completion with missing nomination certification, placeholder independents, T273-T319 warnings). Do not mutate it.
+1. **Final long-horizon qualification evidence.** `s7d7` qualified five years; the T514 stale-caucus-endorsement defect is fixed and fresh Stage 8 worlds carry the release configuration with `terenaPoliticalAutonomyEnabled` enabled and broad autonomy off. Record final 5/10/25-year measured results and resource projections in the release matrix as runs complete.
+2. **Human Assembly ballot path (gameplay gap).** The autonomous Assembly count now samples active NPP residents only and never casts ballots for human characters. There is no explicit player ballot command/UI for Terena Assembly elections yet; add one if private-beta playtests show demand.
+3. **Operational qualification.** Still needed: a live old/new application-version upgrade, production `mongodump`/`mongorestore` backup/restore drill, private R2 retention bucket configuration and monitoring, and operator authorization for any paid hosting or deployment. Upgrade acceptance (27 checks) covers the new autonomy flag, NPC endorsements and retention dry-run on an isolated clone.
+4. **Browser/visual acceptance.** Stage 8 onboarding/image/UI changes were not visually reviewed in a browser; verify light/dark, mobile, keyboard and empty/loading/error states during private-beta readiness.
+5. **Policy-gated systems.** Broad NPP autonomy, private banking, NPP economic management/corporate strategy, NPP personal business and the five Stage 5 policy proposals remain off; do not enable them without approval.
+6. **Preserved worlds.** Pre-fix duplicate candidacies in `s55d` and failed `a3` evidence remain untouched; new candidacy creation is protected. Do not mutate preserved checkpoints.
 
 ## Historical batch: Internal Alpha 1 player admission and playable journey
 

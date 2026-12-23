@@ -1,6 +1,10 @@
-# Persistent-world upgrade safety (Stage 7)
+# Persistent-world upgrade safety (Stage 7–8)
 
 Lorsain worlds are long-lived multiplayer databases. Code updates must preserve players, characters, institutions, finances, elections, history, the current turn and the paused/active state. This document describes the upgrade gate, the supported operator procedure, failure recovery, the evidence from the isolated acceptance scenario and the remaining limits.
+
+## Stage 8 upgrade acceptance
+
+`scripts/rebase/verify-upgrade-acceptance.mts` now runs 27 checks on isolated clones of the preserved Stage 6 world. Report: `docs/rebase/evidence/terena-stage8-upgrade-acceptance-20261223.json`. In addition to clone/backup/restore, index migrations, maintenance gate, failure and interruption recovery, and post-recovery turns, it verifies that the upgrade preserves `terenaPoliticalAutonomyEnabled`, an NPC-authored `nppEndorsements` record with `source: "npc"`, and that the new derived-telemetry retention policies (`economicVitalSigns`, `gameHealthSnapshots`: 720-turn window, 1-in-12 downsample, archive-before-delete) are registered and dry-run safely without deleting or archiving authoritative history. `runRetention` still refuses destructive archive/delete without the private R2 retention bucket; local acceptance is dry-run only.
 
 ## Existing foundations
 

@@ -57,6 +57,7 @@ import type { PoliticalMetricsCountryId } from "@/lib/politicalMetrics/types";
 import { proposeNppNationalBill } from "@/lib/nppAutonomy/proposeNppNationalBill";
 import { getGovernmentFormationsCollection } from "@/lib/db/collections/governmentFormation";
 import { isLegislationFrozen } from "@/lib/government/legislationFreeze";
+import { isTerenaCountryId } from "@/lib/countries/ter/countryScope";
 import { tallySeatsByParty } from "@/lib/turn/parliamentaryGovernment";
 import type { GoverningAgendaItem } from "@/lib/nppAutonomy/governingAgenda";
 import type { PersistedFiscalStance } from "@/lib/nppAutonomy/fiscalStance";
@@ -244,19 +245,13 @@ async function loadActiveProposalKeys(db: Db, countryId: CountryId): Promise<Set
  * `officials` should already be filtered to the country + lower-chamber office type.
  * Returns null if there are no officials or no party assignments.
  */
-function resolveMajorityParty(officials: ElectedOfficial[]): string | null {
-  if (officials.length === 0) return null;
-
-  const seatsByParty = new Map<string, number>();
-  for (const o of officials) {
-    if (!o.party) continue;
-    const seats = o.seatsHeld ?? 1;
-    seatsByParty.set(o.party, (seatsByParty.get(o.party) ?? 0) + seats);
-  }
-
+function resolveMajorityPartyFromSeats(
+  seatsByParty: Readonly<Record<string, number>>
+): string | null {
   let majorityParty: string | null = null;
   let maxSeats = 0;
-  for (const [party, seats] of seatsByParty) {
+  for (const [party, seats] of Object.entries(seatsByParty)) {
+    if (!Number.isFinite(seats) || seats <= 0) continue;
     // Tie-break: lower party string wins (deterministic)
     if (
       seats > maxSeats ||
@@ -267,6 +262,18 @@ function resolveMajorityParty(officials: ElectedOfficial[]): string | null {
     }
   }
   return majorityParty;
+}
+
+function resolveMajorityParty(officials: ElectedOfficial[]): string | null {
+  if (officials.length === 0) return null;
+
+  const seatsByParty: Record<string, number> = {};
+  for (const o of officials) {
+    if (!o.party) continue;
+    const seats = o.seatsHeld ?? 1;
+    seatsByParty[o.party] = (seatsByParty[o.party] ?? 0) + seats;
+  }
+  return resolveMajorityPartyFromSeats(seatsByParty);
 }
 
 /**
@@ -803,6 +810,7 @@ export async function processNppBillSponsorship(ctx: NPPContext): Promise<number
       {
         projection: {
           currentYear: 1,
+          terenaPoliticalAutonomyEnabled: 1,
           europeanIntegration: 1,
           eurozoneEnabled: 1,
           euroAdoptedCountries: 1,
@@ -812,6 +820,7 @@ export async function processNppBillSponsorship(ctx: NPPContext): Promise<number
     ),
   ]);
   const commandEconomyEnabled = cmdConfig?.commandEconomyEnabled === true;
+  const terenaPoliticalAutonomy = cmdGameState?.terenaPoliticalAutonomyEnabled !== false;
   const mediaRegulationEnabled =
     cmdConfig?.mediaRegulationEnabled === true &&
     marketAtLeast(await getMarketSystemMode(cmdConfig), "clearing");
@@ -892,10 +901,14 @@ export async function processNppBillSponsorship(ctx: NPPContext): Promise<number
       // player-country cap/cooldown below, because lifting the rail without the
       // throttle would just double the volume of bills a player has to sit through.
       const isPlayerCountry = await isCountryEnabledForPlayers(db, countryId);
+      // Terena's bounded political-autonomy lane permits native NPP bill
+      // sponsorship while the broad autonomy engine stays off. Other countries
+      // keep the original rail untouched.
+      const terenaPoliticalLane = isTerenaCountryId(countryId) && terenaPoliticalAutonomy;
       const active = nppAutonomyLevelAtLeast(autonomyLevel, "v4")
         ? await nppAutonomyAtLeast(db, countryId, "v4")
         : await isNppAutonomyActive(db, countryId);
-      if (!active) return 0;
+      if (!active && !terenaPoliticalLane) return 0;
 
       // Legislation freeze (S#17): while this country's government is still
       // forming, a player's proposal is rejected at the route by
@@ -930,7 +943,13 @@ export async function processNppBillSponsorship(ctx: NPPContext): Promise<number
         return 0;
       }
 
-      const majorityParty = resolveMajorityParty(lowerOfficials);
+      // Terena's political lane must include human-held lower-chamber seats
+      // when identifying the governing majority and the largest opposition
+      // party; NPPs may sponsor only through actual seated NPP officials.
+      const terenaSeatTally = terenaPoliticalLane ? await tallySeatsByParty(db, countryId) : null;
+      const majorityParty = terenaSeatTally
+        ? resolveMajorityPartyFromSeats(terenaSeatTally)
+        : resolveMajorityParty(lowerOfficials);
       if (!majorityParty) {
         logger.info("nppBillSponsorship", `${countryId}: could not determine majority party`);
         return 0;
@@ -1082,16 +1101,22 @@ export async function processNppBillSponsorship(ctx: NPPContext): Promise<number
 
       // Opposition rival bills (V1.7): the largest non-governing party sponsors
       // bills advancing its own counter-agenda, with an independent throttle so the
-      // government's cooldown never blocks it. Only for a formed NPP government at v1.
-      if (
-        directives.governingPartyId &&
-        directives.seatsByParty &&
-        (await nppAutonomyAtLeast(db, countryId, "v1"))
-      ) {
-        const opposition = identifyOppositionParty(
-          directives.seatsByParty,
-          directives.governingPartyId
-        );
+      // government's cooldown never blocks it. Only for a formed NPP government at v1,
+      // or for Terena's bounded political-autonomy lane where the lower-chamber
+      // seat tally supplies the same opposition identity.
+      const terenaSeatsByParty: Record<string, number> | null = terenaSeatTally;
+      const governingPartyForOpposition =
+        directives.governingPartyId ?? (terenaPoliticalLane ? majorityParty : null);
+      const seatsForOpposition = directives.seatsByParty ?? terenaSeatsByParty;
+      const oppositionEnabled = terenaPoliticalLane
+        ? true
+        : Boolean(
+            directives.governingPartyId &&
+            directives.seatsByParty &&
+            (await nppAutonomyAtLeast(db, countryId, "v1"))
+          );
+      if (oppositionEnabled && governingPartyForOpposition && seatsForOpposition) {
+        const opposition = identifyOppositionParty(seatsForOpposition, governingPartyForOpposition);
         if (opposition && opposition.partyId !== majorityParty) {
           const oppSponsor = pickSponsorOfficial(
             officials,

@@ -12,6 +12,7 @@ const livingWorld: LivingWorldProcessingFacts = {
   preset: "2028-default",
   countries: ["TER"],
   autonomyOff: true,
+  politicalAutonomyOn: true,
   turnoverOn: true,
   partyRenewalOn: true,
   privateBankingOff: true,
@@ -50,6 +51,9 @@ describe("Living World processing qualification", () => {
     expect(livingWorldProcessingGaps({ ...livingWorld, turnoverOn: false })).not.toEqual([]);
     expect(livingWorldProcessingGaps({ ...livingWorld, partyRenewalOn: false })).not.toEqual([]);
     expect(livingWorldProcessingGaps({ ...livingWorld, autonomyOff: false })).not.toEqual([]);
+    expect(livingWorldProcessingGaps({ ...livingWorld, politicalAutonomyOn: false })).not.toEqual(
+      []
+    );
     expect(livingWorldProcessingGaps({ ...livingWorld, privateBankingOff: false })).not.toEqual([]);
     expect(livingWorldProcessingGaps({ ...livingWorld, assembly: 419 })).not.toEqual([]);
     expect(livingWorldProcessingGaps({ ...livingWorld, companies: 10 })).toEqual([]);
