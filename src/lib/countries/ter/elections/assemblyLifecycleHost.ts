@@ -37,7 +37,12 @@ import {
   terenaConstitutionalOrder,
 } from "../rules/constitutionalAmendments";
 import { terenaAssemblyTermYears } from "../rules/constitutionalLaw";
-import { fileTerenaAssemblyNpcCandidates } from "./assemblyFiling";
+import {
+  closeTerenaCompletedAssemblyCandidacies,
+  fileTerenaAssemblyNpcCandidates,
+} from "./assemblyFiling";
+import { loadTerenaHumanAssemblyBallotsForCount } from "./humanAssemblyBallot";
+import { mergeTerenaAssemblyCountBallots } from "./humanAssemblyBallotRules";
 import { atTurn, ensureRegularAssemblyElection } from "./assemblyElectionSchedule";
 import {
   candidateIdentity,
@@ -187,7 +192,7 @@ async function castTerenaAssemblyBallots(
   );
   if (pending.length === 0) return 0;
   const ids = pending.map((row) => row._id);
-  const [existingTallies, candidates, npps] = await Promise.all([
+  const [existingTallies, candidates, npps, humanBallotsByElection] = await Promise.all([
     electionVoteTalliesCollection(tx)
       .find(
         { electionId: { $in: ids } },
@@ -200,6 +205,7 @@ async function castTerenaAssemblyBallots(
     nppsCollection(tx)
       .find({ countryId: "TER", retiredAt: null }, { projection: { party: 1, homeState: 1 } })
       .toArray(),
+    loadTerenaHumanAssemblyBallotsForCount(tx, ids),
   ]);
   const tallyByElection = new Map(
     existingTallies.map((row) => [row.electionId.toHexString(), row])
@@ -225,7 +231,8 @@ async function castTerenaAssemblyBallots(
     if (field.length === 0) continue;
     const provinces = new Set(district.province_population_shares.map((row) => row.province_id));
     const districtVoters = voters.filter((row) => provinces.has(row.homeState));
-    if (districtVoters.length === 0) continue;
+    const humanBallots = humanBallotsByElection.get(election._id.toHexString()) ?? [];
+    if (districtVoters.length === 0 && humanBallots.length === 0) continue;
     const supportOf = (row: ElectionCandidate) =>
       typeof row.support === "number" && Number.isFinite(row.support) ? row.support : 0;
     const ordered = [...field].sort(
@@ -241,12 +248,18 @@ async function castTerenaAssemblyBallots(
         weight: 1,
       };
     });
-    const merged = mergeRankedBallots([], ballots);
-    if (merged.length === 0) continue;
+    const mergedBallots = humanBallots.length
+      ? mergeTerenaAssemblyCountBallots(
+          ballots,
+          humanBallots,
+          ordered.map((row) => row._id.toHexString())
+        ).ballots
+      : mergeRankedBallots([], ballots);
+    if (mergedBallots.length === 0) continue;
     const totalVotes: Record<string, number> = Object.fromEntries(
       field.map((row) => [row._id.toHexString(), 0])
     );
-    for (const ballot of merged) {
+    for (const ballot of mergedBallots) {
       const first = ballot.preferences[0];
       if (first && first in totalVotes) totalVotes[first] += ballot.weight;
     }
@@ -256,7 +269,7 @@ async function castTerenaAssemblyBallots(
       electionId: election._id,
       state: district.id,
       countingMethod: "pr_stv",
-      rankedBallots: merged,
+      rankedBallots: mergedBallots,
       totalVotes,
       candidateNames: Object.fromEntries(
         field.map((row) => [row._id.toHexString(), row.characterName])
@@ -276,7 +289,7 @@ async function castTerenaAssemblyBallots(
                 $set: {
                   state: district.id,
                   countingMethod: "pr_stv",
-                  rankedBallots: merged,
+                  rankedBallots: mergedBallots,
                   totalVotes,
                   candidateNames: Object.fromEntries(
                     field.map((row) => [row._id.toHexString(), row.characterName])
@@ -634,6 +647,9 @@ export async function processTerenaAssemblyLifecycle(
         if (tallyWrite.matchedCount !== tallyOps.length)
           throw new Error("Assembly tally changed during certification");
       }
+      // Certified contests consume their ballot field; active candidacies on
+      // completed or cancelled races must not hold later nominations.
+      await closeTerenaCompletedAssemblyCandidacies(tx, now);
     }
 
     // Assumption. Regular successors wait for June 1; a special winner assumes

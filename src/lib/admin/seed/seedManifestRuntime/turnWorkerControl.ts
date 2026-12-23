@@ -491,4 +491,13 @@ export const RUNTIME_TURNWORKERCONTROL: CollectionEntry[] = [
   { name: "cabinetNominations", category: "runtime" },
 
   { name: "cabinetSettings", category: "runtime" },
+
+  // Terena Assembly institutions, censure and human ballots
+  { name: "terenaAssemblyBallots", category: "runtime" },
+  { name: "terenaAssemblyCommittees", category: "runtime" },
+  { name: "terenaAssemblyLeadershipElections", category: "runtime" },
+  { name: "terenaAssemblyLeadershipTerms", category: "runtime" },
+  { name: "terenaCensureMotions", category: "runtime" },
+  { name: "terenaFloorLeaderPriorities", category: "runtime" },
+  { name: "terenaWhipRecommendations", category: "runtime" },
 ];

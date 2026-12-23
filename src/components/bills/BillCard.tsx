@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { PositionBadges } from "@/components/PositionBadges";
 import type { BillDisplay } from "@/lib/legislature/dto/billDisplay";
+import { displayDomesticCurrencyText } from "@/lib/currency/lorsainCurrency";
 import { BillVoteIndicator } from "./BillVoteIndicator";
 import { BillProposalChip } from "./BillProposalChip";
 import {
@@ -199,10 +200,10 @@ export function BillCard({
             className="m-0 text-foreground transition-colors group-hover:text-primary"
             style={{ fontSize: 16, lineHeight: 1.15, fontWeight: 600, letterSpacing: "-0.005em" }}
           >
-            {bill.title}
+            {displayDomesticCurrencyText(bill.title, bill.countryId)}
           </h3>
           <p className="mt-2 line-clamp-2 max-w-[62ch] text-body leading-relaxed text-muted">
-            {bill.summary}
+            {displayDomesticCurrencyText(bill.summary, bill.countryId)}
           </p>
         </Link>
         {bill.supplyOutcome === "ineligible" && (

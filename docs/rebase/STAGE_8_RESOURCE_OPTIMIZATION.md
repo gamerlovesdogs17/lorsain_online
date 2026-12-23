@@ -149,9 +149,23 @@ These are unpruned upper-bound projections, not measured ten- or twenty-five-yea
 - Uploads remain in R2 (or local disk only where explicitly allowed); keep the public asset bucket and the private retention bucket separate, with the retention key limited to PUT/HEAD on the private bucket.
 - The existing Render web/worker topology plus a single persistent MongoDB replica-set service (local loopback in dev; managed or single-node replica set in production) fits a small private-beta community at the ~$25/month target only if paid add-ons are avoided; verify live memory/CPU under real player load separately. No services were purchased or deployed.
 
+## Isolated retention archive/restore drill (2026-12-23)
+
+`npx tsx scripts/ops/retentionArchiveDrill.ts --report=.cache/retention-drill.json` passed against a disposable loopback database and a temp archive directory. The report is preserved at [evidence/terena-stage8-retention-archive-drill-20261223.json](evidence/terena-stage8-retention-archive-drill-20261223.json).
+
+- Seeded `financialTxLog` (2,640 documents) and `economicVitalSigns` (1,320 documents).
+- Archived and deleted 1,198 old financial rows and 550 old vital-sign rows; 599 vital-sign rows were archived and downsampled to 770 retained rows.
+- Archive: 5 compressed parts, 172,943 bytes compressed from 2,362,865 bytes uncompressed (13.66x compression).
+- Restored 1,797 documents into a second disposable database; canonical digest matched and both disposable databases were dropped.
+- Database data size fell from 4,517,848 to 2,605,984 bytes. Mongo storage allocation stayed at 4 KiB pages because the drill data set is small, so disk savings need compaction or production-scale volume to show at the storage layer.
+
+## Remaining raster audit
+
+Runtime WebP assets are within the requested targets except the largest hero at 299,904 bytes, which is below the 300 KB hero target. Eight PNG files remain above 100 KB (guides and plant-guide screenshots, 108-149 KB each, about 1.0 MB total); they are candidate WebP conversions for a later pass with reference updates and visual spot checks. No additional image was converted in this pass and no visual browser review was done.
+
 ## Limits and follow-ups
 
-- No private R2 retention bucket was configured in this environment, so daily `runRetention` remains dry-run/refusal-to-delete; no production-like archive/restore exercise was run here.
+- No private R2 retention bucket was configured in this environment, so daily `runRetention` remains dry-run/refusal-to-delete. The isolated local archive/restore drill above verifies format, safety checks, deletion guard and restoration, not R2 IAM or network operations.
 - No ten/twenty-five-year pruned storage measurement was made by this resource pass; projections above are extrapolations from the five-year summary.
 - Image quality was validated by decode/dimension checks, not a visual browser review; spot-check the three resized guide screenshots in browser acceptance.
 - Asset backups exist only in `.cache/asset-backup-stage8/` (not committed); restore by copying a backup over its same relative path under `public/`.

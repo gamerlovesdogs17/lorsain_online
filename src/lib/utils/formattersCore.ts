@@ -51,7 +51,35 @@ const SYMBOL_TO_CURRENCY: Record<string, string> = {
  * @param currency - ISO 4217 currency code (defaults to "USD")
  * @returns Formatted currency string (e.g., "$1,000" or "£1,000")
  */
+function nonIsoCurrencySymbol(currency: string): string | null {
+  try {
+    const parts = new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency,
+      currencyDisplay: "narrowSymbol",
+    }).formatToParts(0);
+    const symbol = parts.find((part) => part.type === "currency")?.value;
+    if (symbol && symbol !== currency) return null;
+  } catch {
+    // Unknown currency codes fall through to the canonical symbol table.
+  }
+  return CURRENCY_SYMBOLS[currency as CurrencyCode] ?? null;
+}
+
+function formatNonIsoCurrency(amount: number, symbol: string, fractionDigits: number): string {
+  if (!Number.isFinite(amount)) return `${symbol}—`;
+  const rounded = Math.round(amount * 10 ** fractionDigits) / 10 ** fractionDigits;
+  const sign = rounded < 0 ? "-" : "";
+  const body = Math.abs(rounded).toLocaleString("en-US", {
+    minimumFractionDigits: fractionDigits,
+    maximumFractionDigits: fractionDigits,
+  });
+  return `${sign}${symbol}${body}`;
+}
+
 export function formatCurrency(amount: number, currency = "USD"): string {
+  const symbol = nonIsoCurrencySymbol(currency);
+  if (symbol) return formatNonIsoCurrency(amount, symbol, 0);
   return new Intl.NumberFormat("en-US", {
     style: "currency",
     currency,
@@ -82,6 +110,8 @@ export function formatPartyCountryMoney(amount: number, countryId: string): stri
 export function formatCurrencyPrecise(amount: number, currency = "USD"): string {
   const rounded = Math.round(amount * 100) / 100;
   const hasCents = Math.abs(rounded - Math.round(rounded)) >= 0.005;
+  const symbol = nonIsoCurrencySymbol(currency);
+  if (symbol) return formatNonIsoCurrency(rounded, symbol, hasCents ? 2 : 0);
 
   return new Intl.NumberFormat("en-US", {
     style: "currency",

@@ -16,6 +16,7 @@ import { type CountryId } from "@/lib/constants/countriesCore";
 import { getCountryClientConfig } from "@/lib/constants/countryClientConfig";
 import { countryHasFeature } from "@/lib/countries/rules/countryFeatures";
 import { isTerenaCountry } from "@/lib/countries/ter/countryId";
+import { displayDomesticCurrencyText } from "@/lib/currency/lorsainCurrency";
 import { useActivePreset } from "@/contexts/RegisteredCountriesContext";
 import { BillProvisionsSection } from "@/components/legislature/BillProvisionsSection";
 import type { BillDetail } from "../../../../lib/legislature/dto/billDetail";
@@ -719,7 +720,7 @@ function BillDetailContent({ initialBill }: { initialBill: BillDetail | null }) 
                   <span className="hidden text-body-sm text-muted group-open:inline">Hide</span>
                 </summary>
                 <pre className="mt-3 whitespace-pre-wrap font-sans text-body leading-relaxed text-muted">
-                  {bill.fullText}
+                  {displayDomesticCurrencyText(bill.fullText, resolvedCountryId)}
                 </pre>
               </details>
             )}

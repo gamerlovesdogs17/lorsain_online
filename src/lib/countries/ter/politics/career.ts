@@ -8,6 +8,8 @@ import { caucusesCollection } from "@/lib/db/repositories/caucuses";
 import { politicalPartiesCollection } from "@/lib/db/repositories/politicalParties";
 import { caucusChairElectionsCollection } from "@/lib/db/repositories/caucusChairElections";
 import { nationalPartyElectionsCollection } from "@/lib/db/repositories/nationalPartyElections";
+import { terenaAssemblyLeadershipElectionsCollection } from "@/lib/db/repositories/terenaAssemblyLeadershipElections";
+import { readTerenaGovernorDisplayData } from "@/lib/countries/ter/governorRead";
 
 export interface CareerOpportunity {
   id: string;
@@ -37,32 +39,40 @@ export async function loadTerenaCareerOpportunities(
   if (character.countryId !== "TER") return [];
   const opportunities: CareerOpportunity[] = [];
   const partyId = character.party && character.party !== "independent" ? character.party : null;
-  const [party, caucus, caucusElection, nationalElection] = await Promise.all([
-    partyId
-      ? politicalPartiesCollection(db).findOne({
-          countryId: "TER",
-          sequentialId: Number(partyId),
-        })
-      : Promise.resolve(null),
-    character.factionId
-      ? caucusesCollection(db).findOne({ _id: character.factionId, disbandedAt: null })
-      : Promise.resolve(null),
-    character.factionId
-      ? caucusChairElectionsCollection(db).findOne({
-          countryId: "TER",
-          caucusId: character.factionId,
-          status: "voting",
-        })
-      : Promise.resolve(null),
-    partyId
-      ? nationalPartyElectionsCollection(db).findOne({
-          countryId: "TER",
-          partyId,
-          position: "chair",
-          status: "voting",
-        })
-      : Promise.resolve(null),
-  ]);
+  const [party, caucus, caucusElection, nationalElection, assemblyLeadershipContest] =
+    await Promise.all([
+      partyId
+        ? politicalPartiesCollection(db).findOne({
+            countryId: "TER",
+            sequentialId: Number(partyId),
+          })
+        : Promise.resolve(null),
+      character.factionId
+        ? caucusesCollection(db).findOne({ _id: character.factionId, disbandedAt: null })
+        : Promise.resolve(null),
+      character.factionId
+        ? caucusChairElectionsCollection(db).findOne({
+            countryId: "TER",
+            caucusId: character.factionId,
+            status: "voting",
+          })
+        : Promise.resolve(null),
+      partyId
+        ? nationalPartyElectionsCollection(db).findOne({
+            countryId: "TER",
+            partyId,
+            position: "chair",
+            status: "voting",
+          })
+        : Promise.resolve(null),
+      partyId
+        ? terenaAssemblyLeadershipElectionsCollection(db).findOne({
+            countryId: "TER",
+            party: partyId,
+            status: { $in: ["nominating", "voting"] },
+          })
+        : Promise.resolve(null),
+    ]);
 
   if (!partyId) {
     opportunities.push({
@@ -222,6 +232,23 @@ export async function loadTerenaCareerOpportunities(
         "Your legislative record affects re-election, leadership support and party standing.",
       status: "open",
     });
+    opportunities.push({
+      id: assemblyLeadershipContest ? "assembly_leadership_contest" : "assembly_leadership",
+      title: assemblyLeadershipContest
+        ? `Stand for ${assemblyLeadershipContest.office === "whip" ? "party Whip" : "Floor Leader"}`
+        : "Seek a Floor Leader or Whip office",
+      detail:
+        "Each seated party delegation elects a Floor Leader and a Whip. Members may stand for either office and vote in delegation contests; challenges open after a leader has served six turns.",
+      actionLabel: assemblyLeadershipContest ? "Enter contest" : "View leadership",
+      href: "/assembly/leadership",
+      cost: "Seated Assembly mandate and delegation support",
+      deadline: assemblyLeadershipContest
+        ? `Turn ${assemblyLeadershipContest.status === "nominating" ? assemblyLeadershipContest.nominationEndsTurn : assemblyLeadershipContest.votingEndsTurn}`
+        : null,
+      consequence:
+        "Floor Leaders set legislative priorities and lead negotiations; Whips issue voting recommendations and assess support.",
+      status: partyId && partyId !== "independent" ? "open" : "waiting",
+    });
   }
   opportunities.push({
     id: "executive_appointment",
@@ -234,6 +261,36 @@ export async function loadTerenaCareerOpportunities(
     deadline: "Next presidential election",
     consequence: "Executive office follows native election and transition rules.",
     status: partyId ? "open" : "waiting",
+  });
+  const governorData = await readTerenaGovernorDisplayData(db).catch(() => null);
+  const homeProvince =
+    governorData?.provinces.find((row) => row.provinceId === character.homeState) ?? null;
+  const isIncumbentGovernor =
+    homeProvince?.governor?.holder.identity === `player:${character._id.toHexString()}`;
+  opportunities.push({
+    id: "provincial_governor",
+    title: isIncumbentGovernor
+      ? `Governor of ${homeProvince?.name}`
+      : homeProvince
+        ? `Run for Governor of ${homeProvince.name}`
+        : "Run for provincial governor",
+    detail:
+      "Each of Terena's 21 provinces elects a Governor who directs provincial administration, budget priorities and infrastructure within provincial competence and national law.",
+    actionLabel: "Open governors",
+    href: "/provinces/governors",
+    cost: "Province residency and native filing requirements",
+    deadline: homeProvince?.election?.filingOpen
+      ? `Filing closes turn ${homeProvince.election.primaryEndTurn}`
+      : homeProvince?.election
+        ? `Poll ${homeProvince.election.pollDate}`
+        : "Next regular provincial election",
+    consequence:
+      "A governorship carries provincial administrative responsibility, a public term record and a place in provincial policy.",
+    status: homeProvince?.election?.filingOpen
+      ? "open"
+      : homeProvince?.election
+        ? "waiting"
+        : "locked",
   });
   if (partyId && caucus && party) {
     opportunities.push({

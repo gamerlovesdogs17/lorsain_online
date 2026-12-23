@@ -691,6 +691,8 @@ export interface CountryGameState {
   >;
   /** Native Terena Constitutional Court nominations, cases and judicial history. */
   terenaJudicial?: import("@/lib/countries/ter/judicial").TerenaJudicialState;
+  /** Native Terena provincial governorships, elections and term history. */
+  terenaGovernors?: import("@/lib/countries/ter/governorTypes").TerenaGovernorState;
   billPoliticalEffectTurns?: Partial<Record<"popular" | "confidence" | "escalation", number>>;
   /** Country ID - acts as document _id */
   _id: CountryId;

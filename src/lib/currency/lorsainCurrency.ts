@@ -78,3 +78,23 @@ export function formatLorsainNumber(
     maximumFractionDigits: fractionDigits ?? 0,
   });
 }
+
+import { TERENA_LEGACY_CURRENCY_PATTERNS } from "@/lib/countries/ter/currencyDisplay";
+
+const DOMESTIC_CURRENCY_RULES = new Map<string, ReadonlyArray<[RegExp, string]>>([
+  ["ter", TERENA_LEGACY_CURRENCY_PATTERNS],
+]);
+
+/**
+ * Presentation-only cleanup for stored domestic legislative text that embeds
+ * an internal currency code. The stored record is never modified.
+ */
+export function displayDomesticCurrencyText(
+  text: string | null | undefined,
+  countryId?: string | null
+): string {
+  if (!text) return text ?? "";
+  const rules = DOMESTIC_CURRENCY_RULES.get((countryId ?? "").toLowerCase());
+  if (!rules) return text;
+  return rules.reduce((value, [pattern, replacement]) => value.replace(pattern, replacement), text);
+}

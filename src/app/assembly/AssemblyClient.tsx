@@ -199,6 +199,24 @@ export function AssemblyClient({
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
+              <Link href="/assembly/ballot" className="lr-btn lr-btn-sm">
+                Cast your ballot
+              </Link>
+              <Link href="/assembly/leadership" className="lr-btn lr-btn-sm">
+                Floor Leaders &amp; Whips
+              </Link>
+              <Link href="/assembly/committees" className="lr-btn lr-btn-sm">
+                Committees
+              </Link>
+              <Link href="/assembly/censure" className="lr-btn lr-btn-sm">
+                Ministerial censure
+              </Link>
+              <Link href="/assembly/accountability" className="lr-btn lr-btn-sm">
+                Presidential accountability
+              </Link>
+              <Link href="/provinces/governors" className="lr-btn lr-btn-sm">
+                Provincial Governors
+              </Link>
               <Link href="/country/ter/legislature" className="lr-btn lr-btn-sm">
                 Legislative record
               </Link>

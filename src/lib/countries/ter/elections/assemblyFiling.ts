@@ -193,9 +193,13 @@ export async function registerTerenaAssemblyFiling(input: {
     if (other) {
       const otherElection = await electionsCollection(tx).findOne(
         { _id: other.electionId },
-        { projection: { countryId: 1, electionType: 1 } }
+        { projection: { countryId: 1, electionType: 1, status: 1 } }
       );
-      if (otherElection && mustUseTerenaAssemblyLifecycle(otherElection))
+      if (
+        otherElection &&
+        (otherElection.status === "upcoming" || otherElection.status === "active") &&
+        mustUseTerenaAssemblyLifecycle(otherElection)
+      )
         return {
           allowed: false,
           message: "Withdraw from the other Assembly contest before filing in a second district.",
@@ -307,6 +311,29 @@ export async function repairTerenaUnboundAssemblyNpcCandidates(
   return result.modifiedCount;
 }
 
+/** Close active candidacies on certified or cancelled Assembly contests. */
+export async function closeTerenaCompletedAssemblyCandidacies(db: Db, now: Date): Promise<number> {
+  const closedElections = await electionsCollection(db)
+    .find(
+      {
+        countryId: "TER",
+        electionType: { $in: ["terAssembly", "special_terAssembly"] },
+        $or: [
+          { status: "completed", "terenaAssemblyMandate.certification": { $exists: true } },
+          { status: "cancelled" },
+        ],
+      },
+      { projection: { _id: 1 } }
+    )
+    .toArray();
+  if (closedElections.length === 0) return 0;
+  const result = await electionCandidatesCollection(db).updateMany(
+    { electionId: { $in: closedElections.map((row) => row._id) }, status: "active" },
+    { $set: { status: "withdrawn", withdrawnAt: now, updatedAt: now } }
+  );
+  return result.modifiedCount;
+}
+
 export async function fileTerenaAssemblyNpcCandidates(
   db: Db,
   input: { now: Date; currentTurn: number; elections: readonly AssemblyFilingElectionInput[] }
@@ -324,23 +351,28 @@ export async function fileTerenaAssemblyNpcCandidates(
     );
   });
   if (open.length === 0) return 0;
-  // Bind every active Assembly candidacy, including regular races when a
-  // special by-election is filed on its own, so an NPP is never nominated in
-  // two Assembly contests at once.
-  const assemblyElectionIds = (
+  await closeTerenaCompletedAssemblyCandidacies(db, input.now);
+  // Bind and read only live Assembly candidacies. Completed contests keep
+  // their history but never hold a nomination slot.
+  const liveElectionIds = (
     await electionsCollection(db)
       .find(
-        { countryId: "TER", electionType: { $in: ["terAssembly", "special_terAssembly"] } },
+        {
+          countryId: "TER",
+          electionType: { $in: ["terAssembly", "special_terAssembly"] },
+          status: { $in: ["upcoming", "active"] },
+        },
         { projection: { _id: 1 } }
       )
       .toArray()
   ).map((row) => row._id);
-  await repairTerenaUnboundAssemblyNpcCandidates(db, assemblyElectionIds);
+  if (liveElectionIds.length === 0) return 0;
+  await repairTerenaUnboundAssemblyNpcCandidates(db, liveElectionIds);
   const [candidates, npps, officials] = await Promise.all([
     electionCandidatesCollection(db)
       .find(
-        { electionId: { $in: assemblyElectionIds }, status: "active" },
-        { projection: { _id: 1, electionId: 1, nppId: 1, constituencyId: 1, party: 1 } }
+        { electionId: { $in: liveElectionIds }, status: "active" },
+        { projection: { _id: 1, electionId: 1, isNPP: 1, nppId: 1, constituencyId: 1, party: 1 } }
       )
       .toArray(),
     nppsCollection(db)
@@ -376,6 +408,23 @@ export async function fileTerenaAssemblyNpcCandidates(
   );
   const ops: AnyBulkWriteOperation<ElectionCandidate>[] = [];
   const nppById = new Map(npps.map((npp) => [npp._id.toHexString(), npp]));
+  const sourceElections = await electionsCollection(db)
+    .find(
+      { _id: { $in: candidates.map((row) => row.electionId) } },
+      {
+        projection: {
+          _id: 1,
+          countryId: 1,
+          electionType: 1,
+          status: 1,
+          startTurn: 1,
+          primaryEndTurn: 1,
+        },
+      }
+    )
+    .toArray();
+  const sourceById = new Map(sourceElections.map((row) => [row._id.toHexString(), row]));
+  const pendingNppIds = new Set<string>();
   const activeNpps = npps.filter(
     (npp) =>
       !ineligibleNppIds.has(npp._id.toHexString()) &&
@@ -431,6 +480,7 @@ export async function fileTerenaAssemblyNpcCandidates(
       const key = `${electionId.toHexString()}:${npp._id.toHexString()}`;
       existing.add(key);
       assignedNpp.add(npp._id.toHexString());
+      pendingNppIds.add(npp._id.toHexString());
       const candidate: ElectionCandidate = {
         _id: new ObjectId(),
         electionId,
@@ -461,9 +511,26 @@ export async function fileTerenaAssemblyNpcCandidates(
     if (isSpecial && present + chosen.length < needed) {
       const transferable = candidates
         .filter((row) => {
-          if (!row.nppId || row.electionId.equals(electionId)) return false;
+          if (!row.nppId || row.electionId.equals(electionId) || row.isNPP === false) return false;
           const nppId = row.nppId.toHexString();
-          return !incumbentDistrict.has(nppId) && !ineligibleNppIds.has(nppId);
+          if (pendingNppIds.has(nppId)) return false;
+          const source = sourceById.get(row.electionId.toHexString());
+          if (
+            !source ||
+            !mustUseTerenaAssemblyLifecycle(source) ||
+            source.electionType !== "terAssembly" ||
+            (source.status !== "upcoming" && source.status !== "active")
+          )
+            return false;
+          if (typeof source.startTurn === "number" && input.currentTurn < source.startTurn)
+            return false;
+          if (
+            typeof source.primaryEndTurn !== "number" ||
+            input.currentTurn >= source.primaryEndTurn
+          )
+            return false;
+          if (incumbentDistrict.has(nppId) || ineligibleNppIds.has(nppId)) return false;
+          return nppById.has(nppId);
         })
         .map((row) => {
           const npp = nppById.get(row.nppId!.toHexString());
@@ -474,36 +541,48 @@ export async function fileTerenaAssemblyNpcCandidates(
             b.priority - a.priority ||
             a.row.nppId!.toHexString().localeCompare(b.row.nppId!.toHexString())
         );
+      let transferred = 0;
       for (const entry of transferable) {
-        if (present + chosen.length >= needed) break;
+        if (present + chosen.length + transferred >= needed) break;
         const { row, npp } = entry;
-        const party = npp?.party ?? row.party ?? "independent";
+        if (!npp) continue;
+        const nppId = row.nppId!.toHexString();
+        if (pendingNppIds.has(nppId)) continue;
+        const party = npp.party ?? row.party ?? "independent";
         const partyCount = parties.get(party) ?? 0;
         if (partyCount >= Math.max(1, contestSeats)) continue;
         parties.set(party, partyCount + 1);
-        const previousElectionId = row.electionId;
-        row.electionId = electionId;
-        existing.add(`${electionId.toHexString()}:${row.nppId!.toHexString()}`);
+        pendingNppIds.add(nppId);
+        existing.add(`${electionId.toHexString()}:${nppId}`);
         ops.push({
           updateOne: {
-            filter: { _id: row._id, status: "active", electionId: previousElectionId },
-            update: {
-              $set: {
-                electionId,
-                constituencyId: district.id,
-                boundedNpcNomineeId: row.nppId,
-                enteredAt: input.now,
-                updatedAt: input.now,
-              },
-            },
+            filter: { _id: row._id, status: "active", electionId: row.electionId },
+            update: { $set: { status: "withdrawn", withdrawnAt: input.now, updatedAt: input.now } },
           },
         });
+        const candidate: ElectionCandidate = {
+          _id: new ObjectId(),
+          electionId,
+          countryId: "TER",
+          isNPP: true,
+          nppId: row.nppId!,
+          boundedNpcNomineeId: row.nppId!,
+          characterId: row.nppId!,
+          characterName: npp.name,
+          party,
+          constituencyId: district.id,
+          status: "active",
+          support: DEFAULT_CANDIDATE_SUPPORT,
+          enteredAt: input.now,
+        };
+        ops.push({ insertOne: { document: candidate } });
+        transferred += 1;
       }
     }
   }
   if (ops.length === 0) return 0;
   const result = await electionCandidatesCollection(db).bulkWrite(ops as never[]);
-  return result.upsertedCount;
+  return result.upsertedCount + result.insertedCount;
 }
 
 /** Export for tests and callers that need constituency metadata. */

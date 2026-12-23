@@ -34,7 +34,11 @@ import {
   EffectStrengthMeter,
   NationalMetricImpactPanel,
 } from "./BonusImpactPills";
-import { formatBudgetAmount, usesCompactBudgetScale } from "./supplyMoneyFormat";
+import {
+  formatBudgetAmount,
+  formatExactCurrency,
+  usesCompactBudgetScale,
+} from "./supplyMoneyFormat";
 
 interface OmnibusAmendmentPanelProps {
   billId: string;
@@ -78,12 +82,16 @@ function formatMoney(
 ): string {
   if (inMillions) return formatBudgetAmount(value, currencyCode, true);
   if (value === null || value === undefined || !Number.isFinite(value)) return unavailableLabel;
-  return new Intl.NumberFormat("en-US", {
+  const formatter = new Intl.NumberFormat("en-US", {
     style: "currency",
     currency: currencyCode,
     currencyDisplay: "narrowSymbol",
     maximumFractionDigits: 2,
-  }).format(value);
+  });
+  const symbol = formatter.formatToParts(0).find((part) => part.type === "currency")?.value;
+  return symbol === currencyCode
+    ? formatExactCurrency(value, currencyCode)
+    : formatter.format(value);
 }
 
 export function OmnibusAmendmentPanel({

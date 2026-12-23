@@ -4,6 +4,7 @@ import {
   formatSignedPercent,
   formatCompactNumber,
   formatCurrency,
+  formatCurrencyPrecise,
   formatPartyCountryMoney,
   formatCurrencyCompactChip,
   formatAccountingCost,
@@ -36,6 +37,14 @@ describe("formatCurrency", () => {
   it("formats whole numbers as USD", () => {
     expect(formatCurrency(1000)).toMatch(/\$1,000/);
     expect(formatCurrency(0)).toMatch(/\$0/);
+  });
+
+  it("uses the canonical Terenan symbol for the non-ISO TRN code", () => {
+    expect(formatCurrency(25_000, "TRN")).toBe("Ŧ25,000");
+    expect(formatCurrency(-1_250, "TRN")).toBe("-Ŧ1,250");
+    expect(formatCurrencyPrecise(1_234.5, "TRN")).toBe("Ŧ1,234.50");
+    expect(formatCurrencyPrecise(1_234, "TRN")).toBe("Ŧ1,234");
+    expect(formatPartyCountryMoney(1_234_567, "TER")).toBe("Ŧ1,234,567");
   });
 });
 

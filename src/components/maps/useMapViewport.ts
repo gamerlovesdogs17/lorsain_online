@@ -113,11 +113,6 @@ export function useMapViewport({
     (event: React.PointerEvent<SVGSVGElement>) => {
       if (!enabled) return;
       if (event.pointerType === "mouse" && event.button !== 0) return;
-      try {
-        event.currentTarget.setPointerCapture(event.pointerId);
-      } catch {
-        // Synthetic pointers in tests and older engines may not support capture.
-      }
       pointersRef.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
       if (pointersRef.current.size === 1) {
         suppressClickRef.current = false;
@@ -137,6 +132,14 @@ export function useMapViewport({
           midX: (a.x + b.x) / 2,
           midY: (a.y + b.y) / 2,
         };
+        // Capture only after a gesture starts so a plain click still reaches SVG shapes.
+        for (const pointerId of pointersRef.current.keys()) {
+          try {
+            event.currentTarget.setPointerCapture(pointerId);
+          } catch {
+            // Synthetic pointers in tests and older engines may not support capture.
+          }
+        }
         suppressClickRef.current = true;
         if (dragRef.current) dragRef.current.moved = true;
         setDragging(true);
@@ -187,6 +190,13 @@ export function useMapViewport({
         drag.moved = true;
         suppressClickRef.current = true;
         setDragging(true);
+        // Capture only once a drag is recognized; capturing on pointerdown
+        // retargets the click event away from the shape under the pointer.
+        try {
+          event.currentTarget.setPointerCapture(event.pointerId);
+        } catch {
+          // Synthetic pointers in tests and older engines may not support capture.
+        }
       }
       const delta = clientDeltaToViewBox(
         event.clientX - drag.lastX,

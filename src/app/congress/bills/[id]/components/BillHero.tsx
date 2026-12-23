@@ -3,6 +3,7 @@ import { WikiHelpLink } from "@/components/wiki/WikiHelpLink";
 import { BillProposalChip } from "@/components/bills/BillProposalChip";
 import { GameMonthTime } from "@/components/time/GameMonthTime";
 import type { BillDetail } from "../../../../../lib/legislature/dto/billDetail";
+import { displayDomesticCurrencyText } from "@/lib/currency/lorsainCurrency";
 import { chamberLabel } from "../billHelpers";
 import { StatusBadge } from "./StatusBadge";
 import { DeadlineCountdown } from "./DeadlineCountdown";
@@ -129,13 +130,13 @@ export function BillHero({
           <div className="min-w-0 space-y-3">
             <div className="flex items-start gap-3">
               <h1 className="text-heading font-semibold leading-tight tracking-tight sm:text-display lg:text-display">
-                {bill.title}
+                {displayDomesticCurrencyText(bill.title, bill.countryId)}
               </h1>
               <WikiHelpLink screen="bill" className="mt-2" />
             </div>
             {bill.summary && (
               <p className="max-w-3xl whitespace-pre-wrap break-words text-body leading-relaxed text-muted sm:text-body-lg">
-                {bill.summary}
+                {displayDomesticCurrencyText(bill.summary, bill.countryId)}
               </p>
             )}
             {/* Byline */}

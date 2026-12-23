@@ -81,6 +81,74 @@ describe.skipIf(!uri)("Bounded NPC candidacy guards on isolated Mongo", () => {
     await migrate(db);
     expect((await candidates.indexes()).some((index) => index.name === legacyName)).toBe(false);
   });
+  it("allows Terena speakership candidacies alongside public candidacies", async () => {
+    const db = client.db(databaseName);
+    await migrate(db);
+    const candidates = db.collection("electionCandidates");
+    const member = new ObjectId();
+    await candidates.insertOne({
+      characterId: member,
+      isNPP: true,
+      nppId: member,
+      status: "active",
+    });
+    await expect(
+      candidates.insertOne({
+        characterId: member,
+        isNPP: true,
+        nppId: member,
+        status: "active",
+        terenaSpeakerCandidacy: { party: "1" },
+      })
+    ).resolves.toBeTruthy();
+    await expect(
+      candidates.insertOne({ characterId: member, isNPP: true, status: "active" })
+    ).rejects.toMatchObject({ code: 11000 });
+    const human = new ObjectId();
+    await candidates.insertOne({ characterId: human, isNPP: false, status: "active" });
+    await expect(
+      candidates.insertOne({
+        characterId: human,
+        isNPP: false,
+        status: "active",
+        terenaSpeakerCandidacy: { party: "2" },
+      })
+    ).resolves.toBeTruthy();
+    await expect(
+      candidates.insertOne({ characterId: human, isNPP: false, status: "active" })
+    ).rejects.toMatchObject({ code: 11000 });
+  });
+  it("replaces the previous public guard with the speakership-aware guard", async () => {
+    const db = client.db(databaseName);
+    const candidates = db.collection("electionCandidates");
+    await candidates.dropIndex(legacyName);
+    await candidates.createIndex(
+      { characterId: 1 },
+      {
+        name: "unique_active_player_or_unbounded_npc_candidate",
+        unique: true,
+        partialFilterExpression: {
+          status: "active",
+          $or: [{ isNPP: { $in: [false, null] } }, { boundedNpcNomineeId: null }],
+        },
+      }
+    );
+    await migrate(db);
+    const guard = (await candidates.indexes()).find(
+      (index) => index.name === "unique_active_player_or_unbounded_npc_candidate"
+    );
+    expect(guard?.partialFilterExpression).toMatchObject({ terenaSpeakerCandidacy: null });
+    const member = new ObjectId();
+    await candidates.insertOne({ characterId: member, isNPP: true, status: "active" });
+    await expect(
+      candidates.insertOne({
+        characterId: member,
+        isNPP: true,
+        status: "active",
+        terenaSpeakerCandidacy: { party: "1" },
+      })
+    ).resolves.toBeTruthy();
+  });
   it("retains the legacy guard when duplicate virtual identities prevent replacement creation", async () => {
     const db = client.db(databaseName);
     const candidates = db.collection("electionCandidates");

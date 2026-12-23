@@ -294,7 +294,7 @@ export function LivingEconomyPanel({ countryId }: { countryId: string }) {
       </SectionCard>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <SectionCard title="Households" note="national aggregate, TRN">
+        <SectionCard title="Households" note="national aggregate, Ŧ">
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             <Metric label="Employed" value={count(households.employed)} />
             <Metric label="Annual wage bill" value={money(households.annualWageBillLocal)} />

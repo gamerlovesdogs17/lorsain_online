@@ -8,15 +8,22 @@ import type { IndexSpecTuple } from "./writeGuardSpecs";
 import { electionCandidatesCollection } from "@/lib/db/repositories/electionCandidates";
 import type { Document } from "mongodb";
 const legacyName = "unique_active_election_candidate_per_character";
+const UNBOUNDED_GUARD_NAME = "unique_active_player_or_unbounded_npc_candidate";
+const PREVIOUS_UNBOUNDED_FILTER = {
+  status: "active",
+  $or: [{ isNPP: { $in: [false, null] } }, { boundedNpcNomineeId: null }],
+};
 export const BOUNDED_NPC_CANDIDATE_GUARDS: IndexSpecTuple[] = [
   [
     "electionCandidates",
     { characterId: 1 },
     {
-      name: "unique_active_player_or_unbounded_npc_candidate",
+      name: UNBOUNDED_GUARD_NAME,
       unique: true,
       partialFilterExpression: {
         status: "active",
+        // Speakership candidacies are internal legislative-office contests.
+        terenaSpeakerCandidacy: null,
         $or: [{ isNPP: { $in: [false, null] } }, { boundedNpcNomineeId: null }],
       },
     },
@@ -48,6 +55,25 @@ export async function ensureBoundedNpcCandidateGuards(db: Db): Promise<void> {
   const collection = electionCandidatesCollection<Document>(db);
   // Do not use tolerant ensureIndex here: its same-key fallback does not
   // establish that a partial filter protects the intended population.
+  const before = await collection.indexes();
+  for (const [, key, options] of BOUNDED_NPC_CANDIDATE_GUARDS) {
+    const existing = before.find((row) => row.name === options.name);
+    if (!existing) continue;
+    const matches =
+      existing.unique === true &&
+      canonical(existing.key) === canonical(key) &&
+      canonical(existing.partialFilterExpression) === canonical(options.partialFilterExpression);
+    if (matches) continue;
+    const isPreviousUnbounded =
+      options.name === UNBOUNDED_GUARD_NAME &&
+      existing.unique === true &&
+      canonical(existing.key) === canonical(key) &&
+      canonical(existing.partialFilterExpression) === canonical(PREVIOUS_UNBOUNDED_FILTER);
+    if (!isPreviousUnbounded) {
+      throw new Error("Unexpected candidacy guard; refusing to replace it");
+    }
+    await collection.dropIndex(options.name!);
+  }
   for (const [, key, options] of BOUNDED_NPC_CANDIDATE_GUARDS) {
     await collection.createIndex(key, options);
   }

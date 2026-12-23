@@ -70,6 +70,16 @@ export const TER_CONFIG: CountryConfig = {
       partyStrengthWeight: 0.85,
     },
     {
+      key: "governor",
+      label: "Provincial Governor",
+      labelPlural: "Provincial Governors",
+      isExecutive: false,
+      isSubNational: true,
+      termYears: 4,
+      actionBonus: 2,
+      partyStrengthWeight: 1,
+    },
+    {
       key: "speaker",
       label: "Speaker of the National Assembly",
       labelPlural: "Assembly Speakers",

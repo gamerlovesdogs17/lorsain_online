@@ -1,5 +1,6 @@
 import type { CreateIndexesOptions, IndexSpecification } from "mongodb";
 import { BOUNDED_NPC_CANDIDATE_GUARDS } from "./boundedNpcCandidates";
+import { TERENA_ASSEMBLY_INSTITUTION_INDEXES } from "./terenaAssemblyInstitutions";
 import { JAPAN_SHUGIIN_FILING_INDEXES } from "@/lib/countries/jp/elections/shugiinFilingIndexes";
 
 /**
@@ -19,6 +20,7 @@ export type IndexSpecTuple = [string, IndexSpecification, CreateIndexesOptions];
 /** Election-entry and endorsement guards. */
 export const ELECTION_WRITE_GUARD_INDEXES: IndexSpecTuple[] = [
   ...BOUNDED_NPC_CANDIDATE_GUARDS,
+  ...TERENA_ASSEMBLY_INSTITUTION_INDEXES,
   ...JAPAN_SHUGIIN_FILING_INDEXES,
   [
     "manifestos",

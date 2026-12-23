@@ -4,6 +4,7 @@ import { COMMODITY_UNITS, EXTRACTABLE_RESOURCES } from "@/lib/constants/commodit
 import { type CountryId, isParliamentarySystem } from "@/lib/constants/countriesCore";
 import { COUNTRY_CLIENT_CONFIGS } from "@/lib/constants/countryClientConfig";
 import type { CurrencyCode } from "@/lib/constants/currencies";
+import { CURRENCY_SYMBOLS } from "@/lib/constants/currencyCodes";
 import type { State } from "@/lib/db/types/state";
 import type { PartySeed } from "@/lib/seeds/reference/politicalParties";
 import { politicalParties } from "@/lib/seeds/reference/politicalParties";
@@ -340,16 +341,27 @@ export function formatMoney(value: number): string {
 }
 
 export function formatCompactCurrency(value: number, currencyCode: CurrencyCode): string {
+  const maximumFractionDigits = Math.abs(value) >= 1_000_000_000_000 ? 1 : 0;
   const formatter = new Intl.NumberFormat("en-US", {
     style: "currency",
     currency: currencyCode,
     currencyDisplay: "narrowSymbol",
     notation: "compact",
-    maximumFractionDigits: Math.abs(value) >= 1_000_000_000_000 ? 1 : 0,
+    maximumFractionDigits,
   });
-  if (!Number.isFinite(value)) {
-    const symbol = formatter.formatToParts(0).find((part) => part.type === "currency")?.value;
-    return formatUiMoney(value, { symbol });
+  const narrowSymbol = formatter.formatToParts(0).find((part) => part.type === "currency")?.value;
+  const symbol =
+    narrowSymbol && narrowSymbol !== currencyCode
+      ? narrowSymbol
+      : (CURRENCY_SYMBOLS[currencyCode] ?? narrowSymbol);
+  if (!Number.isFinite(value)) return formatUiMoney(value, { symbol });
+  if (narrowSymbol === currencyCode) {
+    const sign = value < 0 ? "-" : "";
+    const compact = new Intl.NumberFormat("en-US", {
+      notation: "compact",
+      maximumFractionDigits,
+    }).format(Math.abs(value) < 0.5 ? 0 : Math.abs(value));
+    return `${sign}${symbol}${compact}`;
   }
   return formatter.format(Math.abs(value) < 0.5 ? 0 : value);
 }

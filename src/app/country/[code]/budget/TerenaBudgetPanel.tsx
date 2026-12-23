@@ -549,7 +549,7 @@ export function TerenaBudgetPanel({ countryId }: { countryId: string }) {
                 />
               </label>
               <label className="space-y-1 text-body-sm">
-                <span className="block font-semibold text-foreground">Amount (TRN)</span>
+                <span className="block font-semibold text-foreground">Amount (Ŧ)</span>
                 <input
                   className={`${unitClass} w-full`}
                   type="number"

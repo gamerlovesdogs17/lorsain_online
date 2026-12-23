@@ -1,0 +1,79 @@
+{
+  "startedAt": "2026-12-23T18:31:41.397Z",
+  "finishedAt": "2026-12-23T18:31:42.798Z",
+  "sourceDatabase": "lorsain-2-test-retention-drill-my0gyogm-8971e9",
+  "restoreDatabase": "lorsain-2-test-retention-drill-my0gyogm-8971e9-restore",
+  "archiveDirectory": "(removed temp directory)",
+  "cutoffTurn": 1280,
+  "currentTurn": 2000,
+  "beforeDatabase": {
+    "dataSize": 4517848,
+    "storageSize": 8192,
+    "indexSize": 69632
+  },
+  "afterDatabase": {
+    "dataSize": 2605984,
+    "storageSize": 8192,
+    "indexSize": 69632
+  },
+  "archive": {
+    "parts": 5,
+    "compressedBytes": 172943,
+    "uncompressedBytes": 2362865,
+    "compressionRatio": 13.66
+  },
+  "collections": [
+    {
+      "collection": "financialTxLog",
+      "policy": "ARCHIVE_DELETE",
+      "seeded": 2640,
+      "archived": 1198,
+      "deleted": 1198,
+      "keptAfter": 1442,
+      "before": {
+        "count": 2640,
+        "sizeBytes": 797389,
+        "storageBytes": 4096,
+        "indexBytes": 36864
+      },
+      "after": {
+        "count": 1442,
+        "sizeBytes": 435893,
+        "storageBytes": 4096,
+        "indexBytes": 36864
+      },
+      "compacted": false
+    },
+    {
+      "collection": "economicVitalSigns",
+      "policy": "DOWNSAMPLE",
+      "seeded": 1320,
+      "archived": 599,
+      "deleted": 550,
+      "keptAfter": 770,
+      "before": {
+        "count": 1320,
+        "sizeBytes": 3720459,
+        "storageBytes": 4096,
+        "indexBytes": 32768
+      },
+      "after": {
+        "count": 770,
+        "sizeBytes": 2170091,
+        "storageBytes": 4096,
+        "indexBytes": 32768
+      },
+      "compacted": false
+    }
+  ],
+  "restore": {
+    "collections": ["financialTxLog", "economicVitalSigns"],
+    "restoredDocuments": 1797,
+    "digestMatched": true,
+    "restoredIntoIsolatedDatabase": true
+  },
+  "safety": {
+    "loopbackOnly": true,
+    "disposableDatabasesDropped": true
+  }
+}

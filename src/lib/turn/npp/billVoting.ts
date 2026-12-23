@@ -86,6 +86,9 @@ import {
   npcRecommendationForce,
   type PolicyOptionLike,
 } from "@/lib/countries/ter/politics/rules";
+import { terenaWhipInfluence } from "@/lib/countries/ter/legislature/leadership/rules";
+import type { TerenaWhipRecommendationChoice } from "@/lib/countries/ter/legislature/leadership/types";
+import { terenaWhipRecommendationsCollection } from "@/lib/db/repositories/terenaWhipRecommendations";
 
 export async function processBillVoting(ctx: NPPContext, publicationAttempt = 0): Promise<number> {
   const {
@@ -120,6 +123,21 @@ export async function processBillVoting(ctx: NPPContext, publicationAttempt = 0)
         ).map((caucus) => [caucus._id.toString(), caucus.issuePositions ?? null])
       )
     : new Map<string, Record<string, number> | null>();
+  const terenaBillIds = activeBills
+    .filter((bill) => isTerenaCountry(bill.countryId))
+    .map((bill) => bill._id);
+  const terenaWhipRecommendations = terenaBillIds.length
+    ? new Map<string, TerenaWhipRecommendationChoice>(
+        (
+          await terenaWhipRecommendationsCollection(db)
+            .find(
+              { countryId: "TER", active: true, billId: { $in: terenaBillIds } },
+              { projection: { billId: 1, party: 1, recommendation: 1 } }
+            )
+            .toArray()
+        ).map((row) => [`${row.billId.toString()}:${row.party}`, row.recommendation] as const)
+      )
+    : new Map<string, TerenaWhipRecommendationChoice>();
   const legacyConsentIds = activeBills
     .filter(
       (b) =>
@@ -672,6 +690,28 @@ export async function processBillVoting(ctx: NPPContext, publicationAttempt = 0)
         });
         if (recommendation.force !== 0) {
           forces.whip = Math.max(-100, Math.min(100, forces.whip + recommendation.force));
+        }
+        const whipChoice = terenaWhipRecommendations.get(`${bill._id.toString()}:${npp.party}`);
+        if (whipChoice && whipChoice !== "abstain") {
+          const axis = terenaSignal.axis;
+          const ideologicalDistance = axis
+            ? Math.min(
+                10,
+                Math.abs((npp.policies?.economic ?? 0) - axis.economic) +
+                  Math.abs((npp.policies?.social ?? 0) - axis.social)
+              )
+            : 0;
+          const influence = terenaWhipInfluence({
+            recommendation: whipChoice,
+            loyalty: npp.personality?.loyalty ?? 50,
+            discipline: npp.politicalProfile?.institutionalLoyalty ?? 50,
+            ideologicalDistance,
+            relationship: 0,
+            politicalCircumstance: 0,
+          });
+          if (influence.supportScoreDelta !== 0) {
+            forces.whip = Math.max(-100, Math.min(100, forces.whip + influence.supportScoreDelta));
+          }
         }
       }
 

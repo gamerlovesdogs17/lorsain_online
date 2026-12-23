@@ -1,5 +1,7 @@
 /** New world collections need a bootstrap index plan or a reviewed primary-key policy. */
 export const PRIMARY_KEY_INDEX_POLICIES: Readonly<Record<string, string>> = {
+  terenaAssemblyCommittees:
+    "Six committee documents keyed by fixed committee _id; turn reads batch those ids and updates address one _id.",
   cppccChairElections: "One chair election singleton, read and updated by the current _id.",
   federationArchivedPoliticalRows:
     "Append-only political archives use application, source collection and original row in _id. There are no application readers.",

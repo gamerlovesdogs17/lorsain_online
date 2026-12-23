@@ -6,6 +6,20 @@ Scope: Terena release configuration in this working tree: `nppAutonomyLevel: "of
 
 This is a source-level parity inventory, not a claim that every item has long-horizon runtime qualification. Stage 8 horizon qualification is reported separately in the release matrix. Account management, moderation, staff privileges, admin overrides and other out-of-world human controls are **out of scope**: they are not NPC gameplay parity requirements, and administrator authority is distinct from ordinary political authority.
 
+## Final-development continuation (2026-12-23)
+
+The continuation adds bounded autonomous NPC lanes wired into `TER_ELECTIONS` through the `terenaNpcParity` phase:
+
+- **Campaign management** (`turn/npp/npcCampaignHost.ts`): bounded upgrades, outreach, polling preparation, reserve retention and strategic withdrawal using existing campaign data and action cooldowns.
+- **Party management** (`turn/npp/npcPartyHost.ts`): NPC chair platform adjustment toward leader ideology and a bounded lawful investment-budget update.
+- **Whip recommendations** (`turn/npp/npcLegislativeHost.ts`): NPC Assembly whips issue or supersede `terenaWhipRecommendations` based on party stance, loyalty and stubbornness; `billVoting.ts` applies their influence through loyalty, ideology and relationships.
+- **Political relationships** (`turn/npp/npcRelationshipHost.ts`): cadence-limited NPC-to-NPC alliances, commitments and rivalries persisted in existing bounded political-profile memories.
+- **Political communications** (`turn/npp/npcCommunicationsHost.ts`): rate-limited Chronicle posts for campaign, policy, announcement and response activity.
+
+Assembly leadership and Whip elections, committee membership and review, provincial governor elections, censure, accountability and the human Assembly ballot now have native rules/hosts and turn phases. Our dedicated test run passed 219 tests across 37 files, plus 26 accountability tests after route/UI wiring.
+
+Still incomplete in this continuation: minor-party and backbench bill sponsorship, co-sponsorship, amendments, committee oversight questions, broader party recruitment/slate/coalition tools, a fuller NPC-to-NPC relationship store, and real long-horizon qualification of the expanded lanes. NPC campaign and party decisions are bounded, deterministic and never target human-controlled characters.
+
 ## 1. Existing architecture and the compatible Terena lane
 
 The inherited AHD autonomy ladder is `off, v0, v1, v2, v3, v4, v5, v6` (`src/lib/nppAutonomy/levels.ts`), read through `getNppAutonomyLevel`, `nppAutonomyAtLeast`, `nppAutonomyLevelAtLeast` and per-phase `withNppAutonomySnapshot` (`src/lib/nppAutonomy/featureFlag.ts`). Its main mechanisms are:

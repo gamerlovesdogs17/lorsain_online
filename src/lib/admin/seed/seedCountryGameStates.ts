@@ -218,7 +218,13 @@ export async function seedCountryGameStates(
           createdAt: now,
         },
         ...(countryHasFeature("terSeeds", cid)
-          ? { $unset: { terenaConstitutional: "", terenaProvincialAssemblies: "" } }
+          ? {
+              $unset: {
+                terenaConstitutional: "",
+                terenaProvincialAssemblies: "",
+                terenaGovernors: "",
+              },
+            }
           : {}),
         ...(countryHasFeature("bgAdmin", cid)
           ? { $unset: { bgOrdinaryAssemblySinceTurn: "" } }

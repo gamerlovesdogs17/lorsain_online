@@ -1,8 +1,10 @@
 /**
- * Shared money formatter for appropriations statements: displays large values
- * at natural human scale ($T for trillions, $B for billions, $M for millions)
- * while keeping exact dollar figures for sub-$1M budgets and hover tooltips.
+ * Shared money formatter for appropriations statements. Large values use
+ * compact scale suffixes (T, B, M, K); exact formatting is kept for smaller
+ * budgets and tooltips. Currencies Intl cannot resolve (such as TRN) fall back
+ * to the canonical currency symbol table.
  */
+import { CURRENCY_SYMBOLS, type CurrencyCode } from "@/lib/constants/currencyCodes";
 
 export function usesCompactBudgetScale(referenceTotal: number | null | undefined): boolean {
   return (
@@ -12,17 +14,26 @@ export function usesCompactBudgetScale(referenceTotal: number | null | undefined
   );
 }
 
-export function currencySymbolFor(currencyCode: string): string {
+function intlNarrowSymbol(currencyCode: string): string | null {
   try {
     const parts = new Intl.NumberFormat("en-US", {
       style: "currency",
       currency: currencyCode,
       currencyDisplay: "narrowSymbol",
     }).formatToParts(0);
-    return parts.find((p) => p.type === "currency")?.value ?? "$";
+    const value = parts.find((p) => p.type === "currency")?.value;
+    return value && value !== currencyCode ? value : null;
   } catch {
-    return "$";
+    return null;
   }
+}
+
+function canonicalSymbol(currencyCode: string): string | null {
+  return CURRENCY_SYMBOLS[currencyCode as CurrencyCode] ?? null;
+}
+
+export function currencySymbolFor(currencyCode: string): string {
+  return intlNarrowSymbol(currencyCode) ?? canonicalSymbol(currencyCode) ?? "$";
 }
 
 export function formatExactCurrency(
@@ -31,11 +42,20 @@ export function formatExactCurrency(
 ): string {
   if (value === null || value === undefined || !Number.isFinite(value)) return "Unavailable";
   const roundedCents = Math.round(value * 100);
+  const fractionDigits = roundedCents % 100 === 0 ? 0 : 2;
+  const symbol = intlNarrowSymbol(currencyCode) ? null : canonicalSymbol(currencyCode);
+  if (symbol) {
+    const body = (Math.abs(roundedCents) / 100).toLocaleString("en-US", {
+      minimumFractionDigits: fractionDigits,
+      maximumFractionDigits: fractionDigits,
+    });
+    return `${roundedCents < 0 ? "-" : ""}${symbol}${body}`;
+  }
   return new Intl.NumberFormat("en-US", {
     style: "currency",
     currency: currencyCode,
-    minimumFractionDigits: roundedCents % 100 === 0 ? 0 : 2,
-    maximumFractionDigits: roundedCents % 100 === 0 ? 0 : 2,
+    minimumFractionDigits: fractionDigits,
+    maximumFractionDigits: fractionDigits,
   }).format(roundedCents / 100);
 }
 
