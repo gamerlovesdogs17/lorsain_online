@@ -48,9 +48,22 @@ Largest collections by allocated data storage:
 
 **Important measurement limit:** the horizon script sets `CRON_OWNER=none`, so background pruners and daily retention do not run during simulation qualification. The five-year baseline therefore includes rows that production cron would already retire. `moneyJournalPrune` and `producerReceiptPrune` require no R2 archive for their safe subsets; `RETENTION_POLICIES` refuse deletion unless the private R2 retention bucket is configured.
 
+### Fresh migrated Stage 8 five-year measurement (`s8final`, source revision `6b090a3d5`, T79→T319)
+
+Source: `docs/rebase/evidence/terena-stage8-horizon-s8final-5y.summary.json` (240 native turns, 0 failures, 0 unhealthy turns, 14/14 invariants).
+
+- Collections: 435
+- Documents: 952,408
+- Allocated collection storage: **208,474,112 bytes** (198.8 MiB)
+- Index storage: **186,179,584 bytes** (177.6 MiB)
+- Total allocated: **~376.4 MiB**; uncompressed BSON: 721,559,227 bytes (688.1 MiB)
+- The world recorded 115 NPC-authored endorsement records (`source:"npc"`) under the enabled `terenaPoliticalAutonomyEnabled` lane.
+
+This properly migrated Stage 8 world is 17.6 MiB (4.5%) smaller than the `s7d7` five-year baseline (394 MiB) and confirms that Stage 8 lands in the same storage range as Stage 7. No live retention ran during qualification (`CRON_OWNER=none`).
+
 ### Why the preliminary Stage 8 five-year run looked much smaller
 
-A preliminary Stage 8 five-year run (`lorsain-2-dev-terena-processing-living-world-s8-20261223`, T79→T319) reported 361,268 documents, 168.0 MB allocated data and 87.9 MB indexes. **That result must not be attributed to optimization.** The clone was prepared but never migrated: it had no `migrationsRun` collection and no index-fund seed (1 fund and 8,652 index-fund transactions after 240 turns, versus 45 funds and 235,461 transactions in the properly migrated `s7d7` world). It also had far fewer ledger and financial transaction rows (`ledgerEntries` 69,819 vs 339,983; `financialTxLog` 25,601 vs 179,755; `actionAuditLog` 71,661 vs 108,115), 9 fewer collections, and a nominal GDP of 2.09tn versus 3.26tn TRN. The proper qualification procedure is clone, `prepare-living-world`, the standalone bond/corporation currency migrations, then `npm run migrate` before any turn processing. The `s8-20261223` record is preserved only as evidence of that setup defect; the valid baseline remains the migrated `s7d7` world until the fresh migrated `s8final` run completes.
+A preliminary Stage 8 five-year run (`lorsain-2-dev-terena-processing-living-world-s8-20261223`, T79→T319) reported 361,268 documents, 168.0 MB allocated data and 87.9 MB indexes. **That result must not be attributed to optimization.** The clone was prepared but never migrated: it had no `migrationsRun` collection and no index-fund seed (1 fund and 8,652 index-fund transactions after 240 turns, versus 45 funds and 235,461 transactions in the properly migrated `s7d7` world). It also had far fewer ledger and financial transaction rows (`ledgerEntries` 69,819 vs 339,983; `financialTxLog` 25,601 vs 179,755; `actionAuditLog` 71,661 vs 108,115), 9 fewer collections, and a nominal GDP of 2.09tn versus 3.26tn TRN. The proper qualification procedure is clone, `prepare-living-world`, the standalone bond/corporation currency migrations, then `npm run migrate` before any turn processing. The `s8-20261223` record is preserved only as evidence of that setup defect; the fresh migrated `s8final` run has now qualified (see above) and is the Stage 8 storage reference.
 
 ## Changes made
 
@@ -118,13 +131,14 @@ Added regression coverage in `src/lib/retention/retention.test.ts` for policy mo
 
 ## Projected storage growth (unpruned extrapolation)
 
-Linear per-turn growth from the measured five-year trajectory (240 turns): ~0.85 MiB allocated collection storage and ~0.80 MiB indexes per turn (~1.65 MiB/turn total).
+Measured per-turn growth from the `s7d7` trajectory (240 turns, T79→T319): ~3,738 documents/turn, ~0.68 MiB allocated collection storage and ~0.66 MiB indexes per turn (~1.34 MiB/turn total, about 64 MiB/year) from the ~73 MiB T79 starting world. The fresh `s8final` T319 end state (376.4 MiB, 952,408 documents) is 4.5% below that baseline; its T79 allocated baseline was not re-measured, so the projections below stay anchored on the measured `s7d7` growth rate.
 
-| Horizon                  | Total turns from T79 | Projected documents | Projected allocated data | Projected indexes |     Total |
-| ------------------------ | -------------------: | ------------------: | -----------------------: | ----------------: | --------: |
-| 5 years (measured, T319) |                  240 |            ~994,725 |                  203 MiB |           191 MiB |  ~394 MiB |
-| 10 years (T559)          |                  480 |              ~1.99M |                 ~406 MiB |          ~382 MiB |  ~788 MiB |
-| 25 years (T1279)         |                1,200 |              ~4.97M |               ~1,015 MiB |          ~955 MiB | ~1.97 GiB |
+| Horizon                         | Total turns from T79 | Projected documents | Projected allocated data | Projected indexes |     Total |
+| ------------------------------- | -------------------: | ------------------: | -----------------------: | ----------------: | --------: |
+| 5 years (measured, `s7d7` T319) |                  240 |             994,725 |                  203 MiB |           191 MiB |  ~394 MiB |
+| 5 years (measured, `s8final`)   |                  240 |             952,408 |                  199 MiB |           178 MiB |  ~376 MiB |
+| 10 years (T559)                 |                  480 |              ~1.89M |                 ~366 MiB |          ~350 MiB |  ~716 MiB |
+| 25 years (T1279)                |                1,200 |              ~4.58M |                 ~856 MiB |          ~825 MiB | ~1.64 GiB |
 
 These are unpruned upper-bound projections, not measured ten- or twenty-five-year storage figures. With production cron enabled and the private R2 archive configured, `pruneProducerReceipts` caps full producer payloads to the latest 72 turns, `pruneMoneyJournals` starts retiring safe journal rows once the absolute turn exceeds 720, and archive policies bound the larger logs; archive storage then grows in R2 in exchange for a smaller live database. A retained long-horizon measurement with R2 configured is still required before claiming the reduced live-DB figure.
 
