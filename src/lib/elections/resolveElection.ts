@@ -91,8 +91,8 @@ export function isSeatId(id: string): boolean {
   if (isHexObjectIdString(id)) return false;
   const parts = id.split("-");
   if (parts.length < 2) return false;
-  // First segment must be a 2-letter country code
-  if (!/^[A-Z]{2}$/i.test(parts[0])) return false;
+  // First segment must be a country code (Terena uses the 3-letter TER).
+  if (!/^[A-Z]{2,3}$/i.test(parts[0])) return false;
   return true;
 }
 

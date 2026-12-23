@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import type { FactionDetail } from "@/lib/countries/ter/politics/factions";
 import { CANON_ISSUES } from "@/lib/countries/ter/politics/rules";
 import { PlatformEditor } from "@/components/politics/PlatformEditor";
-import { POLITICS_NAV, SectionNav } from "@/components/lorsain/SectionNav";
+import { FACTIONS_NAV, SectionNav } from "@/components/lorsain/SectionNav";
 import { useConfirmDialog } from "@/hooks/useConfirmDialog";
 import { LocalTime } from "@/components/time/LocalTime";
 import { formatPercent } from "@/lib/ui/numbers";
@@ -90,7 +90,7 @@ export function FactionDetailClient({ initial }: { initial: FactionDetail }) {
   return (
     <div className="lr-page">
       <div className="lr-container pb-10 pt-6 md:pt-8">
-        <SectionNav items={POLITICS_NAV} label="Politics sections" />
+        <SectionNav items={FACTIONS_NAV} label="Factions and parties" />
         <div className="mb-4">
           <Link href="/factions" className="lr-link text-sm font-semibold">
             Back to all factions

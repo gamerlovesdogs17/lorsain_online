@@ -3,6 +3,7 @@ import { regionUrl } from "@/lib/urls";
 
 import { InlineError } from "@/components/ui/InlineError";
 import { apiErrorText } from "@/lib/errors/catalog";
+import { displayDomesticCurrencyText } from "@/lib/currency/lorsainCurrency";
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -191,7 +192,9 @@ export function LegislationTab({
               <li key={b._id} className="rounded-lg border border-card-border p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0 flex-1">
-                    <h3 className="font-medium truncate">{b.title}</h3>
+                    <h3 className="font-medium truncate">
+                      {displayDomesticCurrencyText(b.title, "TER")}
+                    </h3>
                     <p className="text-body-sm text-muted mt-0.5">
                       Sponsored by{" "}
                       {b.sponsorId ? (

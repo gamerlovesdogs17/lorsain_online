@@ -14,6 +14,7 @@ import { whipIssuerRoleLabel } from "@/lib/partyWhips/issuerRole";
 import type { PlayerWhipMode } from "@/lib/db/types/billWhip";
 import type { WhipEndpointConfig } from "./WhipTabs";
 import { apiErrorText } from "@/lib/errors/catalog";
+import { displayDomesticCurrencyText } from "@/lib/currency/lorsainCurrency";
 
 interface PlayerWhipEntry {
   direction: string;
@@ -328,7 +329,7 @@ export function PlayerWhipPanel({
                                   href={`${legislatureUrl(effectiveCountryId)}?highlight=${item.bill.id}`}
                                   className="hover:text-primary transition-colors"
                                 >
-                                  {item.bill.title}
+                                  {displayDomesticCurrencyText(item.bill.title, effectiveCountryId)}
                                 </Link>
                               </h4>
                               <div className="flex items-center gap-2 mt-1">

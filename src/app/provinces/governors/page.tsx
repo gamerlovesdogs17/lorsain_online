@@ -6,6 +6,7 @@ import { getAuthUserWithCharacter } from "@/lib/auth";
 import { readTerenaGovernorDisplayData } from "@/lib/countries/ter/governorRead";
 import { isTerenaCountryId } from "@/lib/countries/ter/countryScope";
 import { formatLorsainNumber } from "@/lib/currency/lorsainCurrency";
+import { PROVINCES_NAV, SectionNav } from "@/components/lorsain/SectionNav";
 import { GovernorActions } from "./GovernorActions";
 
 export const dynamic = "force-dynamic";
@@ -49,6 +50,7 @@ export default async function GovernorsPage() {
   return (
     <div className="lr-page">
       <div className="lr-container pb-10 pt-6 md:pt-8">
+        <SectionNav items={PROVINCES_NAV} label="Provincial institutions" />
         <header className="lr-header">
           <div className="lr-header-row">
             <div>

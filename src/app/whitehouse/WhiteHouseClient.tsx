@@ -6,6 +6,7 @@ import { COUNTRY_CLIENT_CONFIGS } from "@/lib/constants/countryClientConfig";
 import { useHasSession } from "@/contexts/AuthDataContext";
 import { InlineError } from "@/components/ui/InlineError";
 import { apiErrorText } from "@/lib/errors/catalog";
+import { displayDomesticCurrencyText } from "@/lib/currency/lorsainCurrency";
 import { useState, useEffect, useCallback, useRef } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
@@ -914,10 +915,18 @@ export default function WhiteHouseClient({
                                 }
                                 className="font-medium text-foreground transition-colors hover:text-primary"
                               >
-                                {b.title}
+                                {displayDomesticCurrencyText(
+                                  b.title,
+                                  (b as { countryId?: string }).countryId ??
+                                    (chrome.isUs ? "US" : "TER")
+                                )}
                               </Link>
                               <p className="mt-0.5 line-clamp-1 text-body-sm text-muted">
-                                {b.summary}
+                                {displayDomesticCurrencyText(
+                                  b.summary,
+                                  (b as { countryId?: string }).countryId ??
+                                    (chrome.isUs ? "US" : "TER")
+                                )}
                               </p>
                             </td>
                             <td className="whitespace-nowrap px-3 py-2.5 text-body-sm font-medium text-warning">

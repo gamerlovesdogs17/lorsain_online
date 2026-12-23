@@ -20,6 +20,8 @@ import { buildGeneralColors } from "@/lib/utils/politics";
 import { states as referenceStates } from "@/lib/countries/us/data/usStates";
 import type { ElectionDetail } from "./ElectionDetailTypes";
 import { countryHasFeature } from "@/lib/countries/rules/countryFeatures";
+import { isTerenaCountry } from "@/lib/countries/ter/countryId";
+import { TerenaElectionMap } from "./TerenaElectionMap";
 
 /** Static US state-id → display-name map sourced from the reference seed.
  *  Built once at module load — pure data, no runtime cost per render. */
@@ -95,6 +97,7 @@ export function GeneralPhaseView({
   // by demographic reach (projected), while presidential / FPTP-per-seat
   // races show a running tally.
   const isUS = countryHasFeature("usUi", election.countryId);
+  const isTerena = isTerenaCountry(election.countryId);
   const isProjectedGeneral = !countryHasFeature("usUi", election.countryId);
 
   // The running-mate selector is offered for any president-with-VP-ticket
@@ -246,6 +249,14 @@ export function GeneralPhaseView({
           candidateTravelStates={Object.fromEntries(
             election.allCandidates.filter((c) => c.travelState).map((c) => [c.id, c.travelState!])
           )}
+        />
+      )}
+
+      {!tabbedDetail && isTerena && (
+        <TerenaElectionMap
+          electionType={election.electionType}
+          state={election.state}
+          regionName={election.regionName}
         />
       )}
 

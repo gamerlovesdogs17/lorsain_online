@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { useGameEvents } from "@/hooks/useGameEvents";
 import { formatCurrencyCompactChip } from "@/lib/utils/formattersCore";
+import { displayDomesticCurrencyText } from "@/lib/currency/lorsainCurrency";
 
 const money = (value: number) => formatCurrencyCompactChip(value, "Ŧ");
 
@@ -490,7 +491,7 @@ export function TerenaBudgetPanel({ countryId }: { countryId: string }) {
                 >
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <Link className="font-semibold text-foreground underline" href={bill.href}>
-                      {bill.title}
+                      {displayDomesticCurrencyText(bill.title, countryId)}
                     </Link>
                     <span className="text-muted-foreground">
                       {bill.awaitingSpeaker
@@ -615,7 +616,9 @@ export function TerenaBudgetPanel({ countryId }: { countryId: string }) {
                 {view.procurements.map((order) => (
                   <tr key={order.orderId} className="border-b border-border/60 last:border-b-0">
                     <td className="py-2 pr-3">
-                      <div className="font-semibold text-foreground">{order.title}</div>
+                      <div className="font-semibold text-foreground">
+                        {displayDomesticCurrencyText(order.title, countryId)}
+                      </div>
                       <div className="text-muted-foreground">
                         Authorized by {order.authorizedByName}, turn {order.authorizedTurn}
                       </div>

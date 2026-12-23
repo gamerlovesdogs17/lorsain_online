@@ -119,12 +119,15 @@ export function CampaignMap(props: CampaignMapProps) {
   const byRegion = useMemo(() => {
     const out = new Map<string, CmRace[]>();
     for (const r of filterRaces(races, { ...filter, regionId: "ALL", query: "" })) {
-      const list = out.get(r.regionId) ?? [];
-      list.push(r);
-      out.set(r.regionId, list);
+      const regionIds = geo?.unitToRegions?.[r.regionId] ?? [r.regionId];
+      for (const regionId of regionIds) {
+        const list = out.get(regionId) ?? [];
+        list.push(r);
+        out.set(regionId, list);
+      }
     }
     return out;
-  }, [races, filter]);
+  }, [races, filter, geo]);
 
   // Regions where the viewer's party has a candidate in a race of this view.
   const partyRegions = useMemo(() => {

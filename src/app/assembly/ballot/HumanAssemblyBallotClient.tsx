@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { ASSEMBLY_NAV, SectionNav } from "@/components/lorsain/SectionNav";
 
 export interface AssemblyBallotCandidateView {
   id: string;
@@ -112,6 +113,7 @@ export function HumanAssemblyBallotClient({ data }: { data: AssemblyBallotPageDa
 
   return (
     <main className="mx-auto max-w-4xl space-y-6 px-4 py-8">
+      <SectionNav items={ASSEMBLY_NAV} label="Assembly sections" />
       <header className="space-y-2">
         <p className="text-sm">
           <Link href="/assembly" className="lr-link">

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { displayDomesticCurrencyText } from "@/lib/currency/lorsainCurrency";
 import type {
   TerenaCommitteesReadModel,
   TerenaCommitteeView,
@@ -336,7 +337,7 @@ function CommitteeCard({
                   >
                     {openBills.map((bill) => (
                       <option key={bill.id} value={bill.id}>
-                        {bill.title}
+                        {displayDomesticCurrencyText(bill.title, "TER")}
                       </option>
                     ))}
                   </select>

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { formatLorsainNumber } from "@/lib/currency/lorsainCurrency";
+import { displayDomesticCurrencyText, formatLorsainNumber } from "@/lib/currency/lorsainCurrency";
 import { modeLabel, type ProfileAction, type ProfileResponse } from "./profileShared";
 
 export function MediaDeskPanel({
@@ -95,7 +95,7 @@ export function MediaDeskPanel({
                   <option value="">No specific bill</option>
                   {editorialBillOptions.map((bill) => (
                     <option key={bill.id} value={bill.id}>
-                      {bill.title}
+                      {displayDomesticCurrencyText(bill.title, "TER")}
                     </option>
                   ))}
                 </select>

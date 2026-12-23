@@ -1,6 +1,7 @@
 "use client";
 
 import { modeLabel, stanceLabel, type ProfileAction, type ProfileResponse } from "./profileShared";
+import { displayDomesticCurrencyText } from "@/lib/currency/lorsainCurrency";
 
 export function LegislativeAdvocacy({
   data,
@@ -29,7 +30,9 @@ export function LegislativeAdvocacy({
             <article key={bill.id} className="rounded border border-[var(--lr-divider)] p-3">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <p className="text-sm font-semibold">{bill.title}</p>
+                  <p className="text-sm font-semibold">
+                    {displayDomesticCurrencyText(bill.title, "TER")}
+                  </p>
                   <p className="mt-0.5 text-xs text-[var(--lr-muted)]">
                     {bill.sponsorName} · {modeLabel(bill.status)} ·{" "}
                     {bill.issues.join(", ") || "General legislation"}
@@ -44,7 +47,7 @@ export function LegislativeAdvocacy({
               </div>
               {bill.summary ? (
                 <p className="mt-1 text-xs leading-relaxed text-[var(--lr-muted)]">
-                  {bill.summary}
+                  {displayDomesticCurrencyText(bill.summary, "TER")}
                 </p>
               ) : null}
               <button
@@ -54,7 +57,7 @@ export function LegislativeAdvocacy({
                 onClick={() =>
                   void postAction(
                     { action: "bill_advocacy", billId: bill.id },
-                    `Advocacy recorded on "${bill.title}" as ${stanceLabel(bill.stance).toLowerCase()}.`
+                    `Advocacy recorded on "${displayDomesticCurrencyText(bill.title, "TER")}" as ${stanceLabel(bill.stance).toLowerCase()}.`
                   )
                 }
               >

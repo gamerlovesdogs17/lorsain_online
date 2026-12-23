@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { formatLorsainNumber } from "@/lib/currency/lorsainCurrency";
 import type { ProvincialDisplayData } from "@/lib/countries/ter/provincialAssemblyRead";
+import { PROVINCES_NAV, SectionNav } from "@/components/lorsain/SectionNav";
 
 function WeightBar({
   composition,
@@ -45,6 +46,7 @@ export function ProvincesDirectory({ data }: { data: ProvincialDisplayData }) {
   return (
     <div className="lr-page">
       <div className="lr-container pb-10 pt-6 md:pt-8">
+        <SectionNav items={PROVINCES_NAV} label="Provincial institutions" />
         <header className="lr-header">
           <div className="lr-header-row">
             <div>

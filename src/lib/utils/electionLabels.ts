@@ -168,6 +168,13 @@ const COUNTRY_ELECTION_TYPE_LABELS: Partial<Record<CountryId, Record<string, str
     regionalCouncil: "State House of Assembly",
     // senate override omitted — equals the canonical "Senate".
   },
+  TER: {
+    president: "Presidential Election",
+    special_president: "Special Presidential Election",
+    terAssembly: "National Assembly",
+    special_terAssembly: "Assembly By-Election",
+    governor: "Provincial Governor",
+  },
 };
 
 /**

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ConsentBillView, ConsentOutcome } from "@/lib/referendum/consentBillView";
 import type { ReferendumKind } from "@/lib/db/types/referendum";
+import { displayDomesticCurrencyText } from "@/lib/currency/lorsainCurrency";
 
 const OUTCOME_META: Record<ConsentOutcome, { label: string; cls: string }> = {
   passed: { label: "Passed", cls: "bg-success/15 text-success" },
@@ -56,7 +57,7 @@ export function ConsentBillStatus({
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-body font-medium text-foreground transition-colors group-hover:text-primary">
-                    {b.title}
+                    {displayDomesticCurrencyText(b.title, "TER")}
                   </p>
                   <p className="text-body-sm text-muted">
                     {b.countryName} · {b.votesFor}–{b.votesAgainst}

@@ -7,6 +7,7 @@ import { getDb } from "@/lib/mongodb";
 import type { StateBill } from "@/lib/db/types/stateBill";
 import { getSiteUrl } from "@/lib/siteMetadata";
 import { stateBillsCollection } from "@/lib/db/repositories/stateBills";
+import { displayDomesticCurrencyText } from "@/lib/currency/lorsainCurrency";
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -27,13 +28,15 @@ export async function generateMetadata({
   const db = await getDb();
   const bill = await stateBillsCollection(db).findOne(
     { _id: new ObjectId(billId) },
-    { projection: { title: 1, summary: 1, sponsorName: 1, status: 1 } }
+    { projection: { title: 1, summary: 1, sponsorName: 1, status: 1, countryId: 1 } }
   );
   if (!bill) return {};
 
-  const title = sitePageTitle(`${bill.title}`);
+  const countryId = bill.countryId ?? code.toUpperCase();
+  const title = sitePageTitle(displayDomesticCurrencyText(bill.title, countryId));
   const description =
-    truncate(bill.summary) || `Sponsored by ${bill.sponsorName}. Status: ${bill.status}.`;
+    truncate(displayDomesticCurrencyText(bill.summary, countryId)) ||
+    `Sponsored by ${bill.sponsorName}. Status: ${bill.status}.`;
   const url = `${getSiteUrl()}${regionUrl(code, id)}/legislature/bills/${billId}`;
 
   return {

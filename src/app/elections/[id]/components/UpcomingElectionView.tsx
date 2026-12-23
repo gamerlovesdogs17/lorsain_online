@@ -5,6 +5,8 @@ import Link from "next/link";
 import { PartySection } from "./ElectionDetailComponents";
 import type { ElectionDetail, PartyGroup } from "./ElectionDetailTypes";
 import { countryHasFeature } from "@/lib/countries/rules/countryFeatures";
+import { isTerenaCountry } from "@/lib/countries/ter/countryId";
+import { TerenaElectionMap } from "./TerenaElectionMap";
 
 interface UpcomingElectionViewProps {
   election: ElectionDetail;
@@ -43,6 +45,14 @@ export function UpcomingElectionView({
             View results →
           </Link>
         </div>
+      )}
+
+      {isTerenaCountry(election.countryId) && (
+        <TerenaElectionMap
+          electionType={election.electionType}
+          state={election.state}
+          regionName={election.regionName}
+        />
       )}
 
       {/* Declared candidates (if any entered early) */}

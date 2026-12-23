@@ -50,7 +50,8 @@ export function campaignManagerHref(p: CmLinkParams): string {
  * other race opens in Campaign Manager, selected.
  */
 export function raceHref(e: { id: string; electionType: string; seatId?: string | null }): string {
-  if (e.electionType === "president") return `/elections/${e.seatId ?? e.id}`;
+  if (e.electionType === "president" || e.electionType === "special_president")
+    return `/elections/${e.seatId ?? e.id}`;
   return campaignManagerHref({ race: e.id });
 }
 
@@ -61,7 +62,7 @@ export function raceHref(e: { id: string; electionType: string; seatId?: string 
 export function presidentialRedirect(
   e: { _id: { toString(): string } | string; electionType: string; seatId?: string | null } | null
 ): string | null {
-  if (!e || e.electionType !== "president") return null;
+  if (!e || (e.electionType !== "president" && e.electionType !== "special_president")) return null;
   return `/elections/${e.seatId ?? String(e._id)}`;
 }
 

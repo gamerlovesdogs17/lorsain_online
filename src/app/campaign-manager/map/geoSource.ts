@@ -46,6 +46,8 @@ export interface CampaignGeo {
   frame?: string;
   /** Smallest region box (width, height) that gets a label on the national map. */
   labelMin?: [number, number];
+  /** Race region ids that cover more than one map region (Terena constituencies span provinces). */
+  unitToRegions?: Record<string, string[]>;
 }
 
 const NEIGHBOUR_SLACK = 3;
@@ -109,6 +111,7 @@ const LOADERS: Record<
     load: () => loadStatic("/geo/campaign-manager/ca.json", "CA"),
     supportedPresets: ["2027-default"],
   },
+  TER: { load: () => loadStatic("/geo/campaign-manager/ter.json", "TER") },
 };
 
 export function campaignGeoUnsupportedPreset(countryId: string, preset?: string): boolean {

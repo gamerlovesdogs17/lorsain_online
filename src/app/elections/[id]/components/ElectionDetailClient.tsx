@@ -35,6 +35,7 @@ const PrimaryPhaseView = dynamic(
   { loading: PhaseFallback }
 );
 import { PrimaryMapPills } from "./PrimaryMapPills";
+import { isTerenaCountry } from "@/lib/countries/ter/countryId";
 import { ElectionDetailSkeleton } from "./ElectionDetailSkeleton";
 import type { ElectionDetail } from "./ElectionDetailTypes";
 import BackButton from "@/components/BackButton";
@@ -109,9 +110,8 @@ export function ElectionDetailClient({ id, initialElection }: ElectionDetailClie
   const [loading, setLoading] = useState(initialElection === null);
   const [error, setError] = useState("");
   const [adminOpen, setAdminOpen] = useState(false);
-  const fallbackCountry = countryHasFeature("ukUi", searchParams.get("country")?.toUpperCase())
-    ? "uk"
-    : "us";
+  const countryHint =
+    searchParams.get("country")?.toUpperCase() ?? /^([A-Za-z]{2,3})-/.exec(id)?.[1]?.toUpperCase();
 
   // Preset-aware cycle anchor (1991 vs 2019 starting-year). Read here so the
   // hook fires unconditionally on every render — it MUST sit above the
@@ -144,7 +144,10 @@ export function ElectionDetailClient({ id, initialElection }: ElectionDetailClie
         if (res.status === 404) {
           // Try to find the current active presidential election and redirect to it
           try {
-            const presRes = await fetch("/api/elections/active-president");
+            const activeUrl = countryHint
+              ? `/api/elections/active-president?country=${encodeURIComponent(countryHint)}`
+              : "/api/elections/active-president";
+            const presRes = await fetch(activeUrl);
             if (presRes.ok) {
               const presData = await presRes.json();
               if (presData.id && presData.id !== id) {
@@ -172,7 +175,7 @@ export function ElectionDetailClient({ id, initialElection }: ElectionDetailClie
     } finally {
       setLoading(false);
     }
-  }, [id, cycle, router]);
+  }, [id, cycle, router, countryHint]);
 
   // The server already rendered `initialElection`; refetching immediately would
   // double every page load for no new data. Later polls still run below.
@@ -197,9 +200,12 @@ export function ElectionDetailClient({ id, initialElection }: ElectionDetailClie
   // results coming in, for a signed-in reader. The feed is sign-in only, so a
   // signed-out visitor's request could only 401.
   const signedIn = useSignedIn();
+  const terenaPresidential =
+    election?.electionType === "president" && isTerenaCountry(election?.countryId);
   const wireWanted =
     signedIn &&
     election?.electionType === "president" &&
+    !terenaPresidential &&
     !countryHasFeature("ruUi", election.countryId) &&
     presidentialResultsLive(election);
   const fetchWire = React.useCallback(
@@ -240,6 +246,7 @@ export function ElectionDetailClient({ id, initialElection }: ElectionDetailClie
   const resultsId = election?.id ?? null;
   const needsResults =
     election?.isEnded === true &&
+    !terenaPresidential &&
     (election.electionType === "president" ||
       election.allCandidates.some((candidate) => candidate.isYou));
   useEffect(() => {
@@ -351,6 +358,7 @@ export function ElectionDetailClient({ id, initialElection }: ElectionDetailClie
   const raceMode = useRaceMode({
     enabled:
       election?.electionType === "president" &&
+      !terenaPresidential &&
       !countryHasFeature("ruUi", election.countryId) &&
       !election.isUpcoming,
     myCampaignId: election?.myCampaignId,
@@ -367,10 +375,7 @@ export function ElectionDetailClient({ id, initialElection }: ElectionDetailClie
           <div className="rounded-xl border border-error/30 bg-error/10 p-6 text-center">
             <p className="text-error">{error || "Election not found"}</p>
             <div className="mt-4">
-              <BackButton
-                fallbackLabel="Back to Elections"
-                fallbackHref={`/country/${fallbackCountry}/elections`}
-              />
+              <BackButton fallbackLabel="Back to Elections" fallbackHref="/elections" />
             </div>
           </div>
         </main>
@@ -493,6 +498,7 @@ export function ElectionDetailClient({ id, initialElection }: ElectionDetailClie
   // the schedule, a second results table) repeated the stage and is gone.
   const showRaceDetail =
     election.electionType === "president" &&
+    !terenaPresidential &&
     !countryHasFeature("ruUi", election.countryId) &&
     !localIsUpcoming &&
     !campaignMode;
@@ -556,7 +562,12 @@ export function ElectionDetailClient({ id, initialElection }: ElectionDetailClie
   ) {
     return <ElectionDetailSkeleton />;
   }
-  if (election.electionType === "president" && localIsEnded && currentResults) {
+  if (
+    election.electionType === "president" &&
+    !terenaPresidential &&
+    localIsEnded &&
+    currentResults
+  ) {
     return (
       <RaceModeProvider value={raceMode.slots}>
         <div className="min-h-screen" style={{ background: BLEND.page, color: BLEND.ink }}>
@@ -583,6 +594,7 @@ export function ElectionDetailClient({ id, initialElection }: ElectionDetailClie
   // EV bar, a state tile board and persuasion drivers. Down-ballot races have
   // no college, so they keep the existing view.
   if (
+    !terenaPresidential &&
     !countryHasFeature("ruUi", election.countryId) &&
     election.electionType === "president" &&
     isGeneralPhase &&
@@ -621,6 +633,7 @@ export function ElectionDetailClient({ id, initialElection }: ElectionDetailClie
   // across party fields. Down-ballot races have no delegate model, so they keep
   // the existing view.
   if (
+    !terenaPresidential &&
     !countryHasFeature("ruUi", election.countryId) &&
     election.electionType === "president" &&
     localInPrimary &&
@@ -707,7 +720,7 @@ export function ElectionDetailClient({ id, initialElection }: ElectionDetailClie
                 onSuccess={fetchElection}
               />
 
-              {(localInPrimary || localIsUpcoming) && (
+              {(localInPrimary || localIsUpcoming) && !terenaPresidential && (
                 <PrimaryMapPills election={election} activeParties={activeParties} />
               )}
             </div>

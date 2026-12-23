@@ -1,33 +1,27 @@
 import { sitePageTitle } from "@/lib/siteBrand";
-import { CDN_LOGO_URL } from "@/lib/images/staticCdnAssets";
 import type { Metadata } from "next";
 import { ObjectId } from "mongodb";
 import { getDb } from "@/lib/mongodb";
-import type { Election } from "@/lib/db/types/election";
 import { isSeatId } from "@/lib/elections/resolveElection";
 import { electionsCollection } from "@/lib/db/repositories/elections";
+import { formatElectionTypeLabel } from "@/lib/utils/electionLabels";
+import { getCountryDisplayName } from "@/lib/country/countryDisplayNames";
+import type { CountryId } from "@/lib/constants/countries";
 
 interface LayoutProps {
   children: React.ReactNode;
   params: Promise<{ id: string }>;
 }
 
-const ELECTION_TYPE_LABELS: Record<string, string> = {
-  president: "Presidential Election",
-  special_president: "Special Presidential Election",
-  senate: "Senate Election",
-  house: "House Election",
-  governor: "Governor Election",
-  stateSenate: "State Senate Election",
-  commons: "General Election",
-  primeMinister: "Prime Minister Election",
-  holyrood: "Holyrood Election",
-  senedd: "Senedd Election",
-  dail: "Dáil Éireann Election",
-  seanad: "Seanad Éireann Election",
-  uachtaran: "Uachtarán na hÉireann Election",
-  localCouncil: "Local Council Election",
-};
+const NATIONAL_TYPES = new Set([
+  "president",
+  "special_president",
+  "commons",
+  "primeMinister",
+  "uachtaran",
+  "terAssembly",
+  "special_terAssembly",
+]);
 
 export async function generateMetadata({
   params,
@@ -35,12 +29,15 @@ export async function generateMetadata({
   params: Promise<{ id: string }>;
 }): Promise<Metadata> {
   const { id } = await params;
-
   const db = await getDb();
-  const projection = { electionType: 1, state: 1, cycle: 1, status: 1, countryId: 1 } as const;
-  // Most links in the app use the seatId form ("US-house-OH"), not an
-  // ObjectId. The old ObjectId-only guard bailed on those, so the pages that
-  // players actually share shipped no title and no OG tags at all.
+  const projection = {
+    electionType: 1,
+    state: 1,
+    cycle: 1,
+    status: 1,
+    countryId: 1,
+    terenaAssemblyElection: 1,
+  } as const;
   const election = isSeatId(id)
     ? await electionsCollection(db)
         .find({ seatId: id }, { projection })
@@ -52,16 +49,12 @@ export async function generateMetadata({
       : null;
   if (!election) return {};
 
-  const typeLabel = ELECTION_TYPE_LABELS[election.electionType] ?? "Election";
-  const stateStr =
-    election.state &&
-    !["president", "special_president", "commons", "primeMinister", "uachtaran"].includes(
-      election.electionType
-    )
-      ? ` — ${election.state}`
-      : "";
-  const title = sitePageTitle(`${typeLabel}${stateStr}`);
-  const description = `Follow the ${typeLabel.toLowerCase()}${stateStr} in A House Divided, the real-time political simulation game.`;
+  const countryName = getCountryDisplayName(election.countryId as CountryId);
+  const typeLabel = formatElectionTypeLabel(election.electionType, election.countryId as CountryId);
+  const national =
+    NATIONAL_TYPES.has(election.electionType) || election.state === election.countryId;
+  const title = sitePageTitle(national ? typeLabel : `${typeLabel} in ${countryName}`);
+  const description = `Follow the ${typeLabel.toLowerCase()} with ${countryName} election dates, candidates and results on Lorsain.`;
 
   return {
     title,
@@ -70,14 +63,12 @@ export async function generateMetadata({
       title,
       description,
       type: "website",
-      url: `https://ahousedividedgame.com/elections/${id}`,
-      images: [{ url: CDN_LOGO_URL, width: 512, height: 512, alt: "A House Divided" }],
+      url: `/elections/${id}`,
     },
     twitter: {
       card: "summary",
       title,
       description,
-      images: [CDN_LOGO_URL],
     },
   };
 }

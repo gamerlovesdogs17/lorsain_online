@@ -5,6 +5,7 @@ import { getAuthUser } from "@/lib/auth";
 import { getCharacterByUserId } from "@/lib/db/characterLookup";
 import { getGameState } from "@/lib/gameState";
 import { readTerenaAccountability } from "@/lib/countries/ter/executive/accountability/read";
+import { ASSEMBLY_NAV, SectionNav } from "@/components/lorsain/SectionNav";
 import { AccountabilityClient } from "./AccountabilityClient";
 
 export const dynamic = "force-dynamic";
@@ -31,6 +32,7 @@ export default async function AccountabilityPage() {
   return (
     <div className="lr-page">
       <div className="lr-container pb-10 pt-6 md:pt-8">
+        <SectionNav items={ASSEMBLY_NAV} label="Assembly sections" />
         <AccountabilityClient initialModel={initialModel} />
       </div>
     </div>

@@ -97,7 +97,8 @@ export function electionPageTitle(e: ElectionDetail, electionYear: number | null
     e.electionType
   );
   if (national) return `${electionYear} ${electionTitle(e)}`;
-  return `${electionYear} ${US_STATE_NAMES[e.state] ?? e.regionName ?? e.state} ${electionTitle(e)}`;
+  const yearPrefix = electionYear != null ? `${electionYear} ` : "";
+  return `${yearPrefix}${US_STATE_NAMES[e.state] ?? e.regionName ?? "Regional"} ${electionTitle(e)}`;
 }
 
 export function scoreColor(score: number) {

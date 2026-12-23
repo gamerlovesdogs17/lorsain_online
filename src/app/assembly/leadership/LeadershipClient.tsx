@@ -99,7 +99,13 @@ function OfficeCard({
   );
 }
 
-export function LeadershipClient({ model }: { model: TerenaLeadershipReadModel }) {
+export function LeadershipClient({
+  model,
+  electionsOnly = false,
+}: {
+  model: TerenaLeadershipReadModel;
+  electionsOnly?: boolean;
+}) {
   const router = useRouter();
   const [busy, setBusy] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
@@ -148,11 +154,19 @@ export function LeadershipClient({ model }: { model: TerenaLeadershipReadModel }
         </p>
       ) : null}
 
-      {model.parties.length === 0 ? (
-        <p className="text-sm text-[var(--lr-muted)]">No seated parties are recorded.</p>
+      {(electionsOnly ? model.parties.filter((party) => party.contests.length > 0) : model.parties)
+        .length === 0 ? (
+        <p className="text-sm text-[var(--lr-muted)]">
+          {electionsOnly
+            ? "No Assembly leadership contests are open."
+            : "No seated parties are recorded."}
+        </p>
       ) : (
         <div className="grid gap-4 lg:grid-cols-2">
-          {model.parties.map((party) => (
+          {(electionsOnly
+            ? model.parties.filter((party) => party.contests.length > 0)
+            : model.parties
+          ).map((party) => (
             <section
               key={party.party}
               className="rounded-[var(--lr-radius)] border border-[var(--lr-card-border)] bg-[var(--lr-surface)] p-4"
@@ -170,10 +184,12 @@ export function LeadershipClient({ model }: { model: TerenaLeadershipReadModel }
                   {party.seats} {party.seats === 1 ? "seat" : "seats"}
                 </span>
               </header>
-              <div className="mt-3 flex flex-col gap-3 sm:flex-row">
-                <OfficeCard office="floorLeader" leader={party.floorLeader} />
-                <OfficeCard office="whip" leader={party.whip} />
-              </div>
+              {!electionsOnly ? (
+                <div className="mt-3 flex flex-col gap-3 sm:flex-row">
+                  <OfficeCard office="floorLeader" leader={party.floorLeader} />
+                  <OfficeCard office="whip" leader={party.whip} />
+                </div>
+              ) : null}
               {party.contests.length > 0 ? (
                 <div className="mt-3 space-y-2">
                   {party.contests.map((contest) => (
@@ -219,7 +235,7 @@ export function LeadershipClient({ model }: { model: TerenaLeadershipReadModel }
         </section>
       ) : null}
 
-      {model.history.length > 0 ? (
+      {!electionsOnly && model.history.length > 0 ? (
         <section>
           <h2 className="text-lg font-semibold">Historical officeholders</h2>
           <div className="mt-2 overflow-x-auto rounded-[var(--lr-radius)] border border-[var(--lr-card-border)]">

@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { formatLorsainCompact } from "@/lib/currency/lorsainCurrency";
-import { POLITICS_NAV, SectionNav } from "@/components/lorsain/SectionNav";
+import { PARTIES_NAV, SectionNav } from "@/components/lorsain/SectionNav";
 
 type Party = {
   id: string;
@@ -100,7 +100,7 @@ export function PartiesClient() {
   return (
     <div className="lr-page">
       <div className="lr-container pb-10 pt-6 md:pt-8">
-        <SectionNav items={POLITICS_NAV} label="Politics sections" />
+        <SectionNav items={PARTIES_NAV} label="Parties and people" />
         <header className="lr-header">
           <div className="lr-header-row">
             <div>

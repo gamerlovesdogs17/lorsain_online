@@ -25,15 +25,18 @@ describe("GET /api/elections/active-president", () => {
     expect(body).toEqual({ id: ngId.toString(), seatId: "NG-president" });
   });
 
-  it("defaults to US when no country param is given", async () => {
-    const usId = new ObjectId();
+  it("finds the world's active presidential race when no country param is given", async () => {
+    const terId = new ObjectId();
     db.collection("elections").findOne.mockImplementation(async (q: Record<string, unknown>) =>
-      q.state === "US" ? { _id: usId, seatId: "US-president" } : null
+      !("state" in q) ? { _id: terId, seatId: "TER-president" } : null
     );
     const { GET } = await import("./route");
     const res = await GET(new Request("http://t/api/elections/active-president"));
     const body = await res.json();
-    expect(body).toEqual({ id: usId.toString(), seatId: "US-president" });
+    expect(body).toEqual({ id: terId.toString(), seatId: "TER-president" });
+    const query = db.collection("elections").findOne.mock.calls[0][0] as Record<string, unknown>;
+    expect(query).not.toHaveProperty("state");
+    expect(query.electionType).toEqual({ $in: ["president", "special_president"] });
   });
 
   it("returns null id when the country has no active/upcoming presidential race", async () => {

@@ -32,9 +32,9 @@ export function buildSeatId(
   state: string,
   chamberClass?: 1 | 2 | 3
 ): string {
-  // President is national, no region component
-  if (electionType === "president") {
-    return `${countryId}-president`;
+  // Nationwide presidential races carry no region component.
+  if (electionType === "president" || electionType === "special_president") {
+    return `${countryId}-${electionType}`;
   }
 
   const localRegion = getLocalRegionId(state, countryId);
@@ -65,8 +65,8 @@ export function parseSeatId(seatId: string): {
   const countryId = parts[0] as CountryId;
   const electionType = parts[1];
 
-  // President has no region
-  if (electionType === "president") {
+  // Nationwide presidential races have no region.
+  if (electionType === "president" || electionType === "special_president") {
     return {
       countryId,
       electionType,

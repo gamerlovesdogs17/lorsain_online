@@ -8,6 +8,8 @@ import { PartySection } from "./ElectionDetailComponents";
 import { YourStandingCard } from "./YourStandingCard";
 import type { ElectionDetail, PartyGroup } from "./ElectionDetailTypes";
 import { countryHasFeature } from "@/lib/countries/rules/countryFeatures";
+import { isTerenaCountry } from "@/lib/countries/ter/countryId";
+import { TerenaElectionMap } from "./TerenaElectionMap";
 
 interface PrimaryPhaseViewProps {
   election: ElectionDetail;
@@ -116,6 +118,13 @@ export function PrimaryPhaseView({
   return (
     <div className="space-y-4">
       <YourStandingCard activeParties={activeParties} advancingCount={advancingCount} />
+      {isTerenaCountry(election.countryId) && (
+        <TerenaElectionMap
+          electionType={election.electionType}
+          state={election.state}
+          regionName={election.regionName}
+        />
+      )}
 
       {/* Party picker. Stacking every party as a full-width card made a
           multi-party primary a very long scroll where the viewer's own race

@@ -6,6 +6,7 @@ import { getAuthUser } from "@/lib/auth";
 import { getCharacterByUserId } from "@/lib/db/characterLookup";
 import { getGameState } from "@/lib/gameState";
 import { readTerenaAssemblyLeadership } from "@/lib/countries/ter/legislature/leadership/read";
+import { ASSEMBLY_NAV, SectionNav } from "@/components/lorsain/SectionNav";
 import { LeadershipClient } from "./LeadershipClient";
 
 export const dynamic = "force-dynamic";
@@ -32,6 +33,7 @@ export default async function AssemblyLeadershipPage() {
   return (
     <div className="lr-page">
       <div className="lr-container pb-10 pt-6 md:pt-8">
+        <SectionNav items={ASSEMBLY_NAV} label="Assembly sections" />
         <header className="lr-header">
           <div className="lr-header-row">
             <div>

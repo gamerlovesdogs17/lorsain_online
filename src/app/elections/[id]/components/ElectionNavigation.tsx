@@ -6,6 +6,8 @@ import BackButton from "@/components/BackButton";
 import { US_STATE_NAMES } from "./ElectionDetailHelpers";
 import type { ElectionDetail } from "./ElectionDetailTypes";
 import { countryHasFeature } from "@/lib/countries/rules/countryFeatures";
+import { getCountryDisplayName } from "@/lib/country/countryDisplayNames";
+import type { CountryId } from "@/lib/constants/countries";
 
 /**
  * Builds an election URL from an ID that may be:
@@ -31,12 +33,19 @@ interface ElectionNavigationProps {
 }
 
 export function ElectionNavigation({ election, showLiveLink }: ElectionNavigationProps) {
-  const fallbackElectionsHref = `/country/${(election.countryId ?? "US").toLowerCase()}/elections`;
-  // Breadcrumb shows the scope only. The full title lives in the <h1> below —
-  // rendering it twice, ~40px apart, was pure noise.
-  const scopeText = countryHasFeature("usUi", election.state)
-    ? "National"
-    : (US_STATE_NAMES[election.state] ?? election.state);
+  const national = ["president", "special_president", "commons", "uachtaran"].includes(
+    election.electionType
+  );
+  const countryName = getCountryDisplayName(election.countryId as CountryId);
+  const fallbackElectionsHref = national
+    ? "/elections"
+    : `/country/${(election.countryId ?? "US").toLowerCase()}/elections`;
+  // Breadcrumb shows the scope only. The full title lives in the <h1> below.
+  const scopeText = national
+    ? countryName
+    : countryHasFeature("usUi", election.state)
+      ? "National"
+      : (US_STATE_NAMES[election.state] ?? election.regionName ?? "Regional contest");
   const showLiveResults = election.status !== "upcoming" && showLiveLink !== false;
 
   return (

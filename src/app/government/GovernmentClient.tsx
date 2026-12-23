@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { POLITICS_NAV, SectionNav } from "@/components/lorsain/SectionNav";
+import { GOVERNMENT_NAV, SectionNav } from "@/components/lorsain/SectionNav";
 
 type Holder = {
   characterId?: string;
@@ -133,7 +133,7 @@ export function GovernmentClient() {
   return (
     <div className="lr-page">
       <div className="lr-container pb-10 pt-6 md:pt-8">
-        <SectionNav items={POLITICS_NAV} label="Politics sections" />
+        <SectionNav items={GOVERNMENT_NAV} label="Executive sections" />
         <header className="lr-header">
           <div className="lr-header-row">
             <div>

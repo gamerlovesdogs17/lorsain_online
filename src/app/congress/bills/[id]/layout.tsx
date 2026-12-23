@@ -5,6 +5,7 @@ import { ObjectId } from "mongodb";
 import { getDb } from "@/lib/mongodb";
 import type { Bill } from "@/lib/db/types/legislation";
 import { billsCollection } from "@/lib/db/repositories/bills";
+import { displayDomesticCurrencyText } from "@/lib/currency/lorsainCurrency";
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -22,13 +23,15 @@ export async function generateMetadata({
   const db = await getDb();
   const bill = await billsCollection(db).findOne(
     { _id: new ObjectId(id) },
-    { projection: { title: 1, summary: 1, sponsorName: 1, status: 1 } }
+    { projection: { title: 1, summary: 1, sponsorName: 1, status: 1, countryId: 1 } }
   );
   if (!bill) return {};
 
-  const title = sitePageTitle(`${bill.title}`);
-  const description = bill.summary
-    ? bill.summary.slice(0, 200)
+  const cleanTitle = displayDomesticCurrencyText(bill.title, bill.countryId);
+  const cleanSummary = displayDomesticCurrencyText(bill.summary, bill.countryId);
+  const title = sitePageTitle(cleanTitle);
+  const description = cleanSummary
+    ? cleanSummary.slice(0, 200)
     : `Sponsored by ${bill.sponsorName}. Status: ${bill.status}.`;
 
   return {

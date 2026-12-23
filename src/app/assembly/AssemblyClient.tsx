@@ -2,10 +2,12 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { displayDomesticCurrencyText } from "@/lib/currency/lorsainCurrency";
 import { SeatHemicycle, type HemicycleParty } from "@/components/lorsain/SeatHemicycle";
 import type { TerenaAssemblyReadModel } from "@/lib/countries/ter/assemblyRead";
 import { AssemblyDirectory } from "./AssemblyDirectory";
 import { SpeakerElectionPanel } from "./SpeakerElectionPanel";
+import { ASSEMBLY_NAV, SectionNav } from "@/components/lorsain/SectionNav";
 
 type Leader = {
   characterName?: string;
@@ -187,6 +189,7 @@ export function AssemblyClient({
   return (
     <div className="lr-page">
       <div className="lr-container pb-10 pt-6 md:pt-8">
+        <SectionNav items={ASSEMBLY_NAV} label="Assembly sections" />
         <header className="lr-header">
           <div className="lr-header-row">
             <div>
@@ -355,7 +358,7 @@ export function AssemblyClient({
                         <tr key={bill.id ?? index}>
                           <th scope="row">
                             <span className="block font-medium">
-                              {bill.title ?? "Untitled bill"}
+                              {displayDomesticCurrencyText(bill.title, "TER") ?? "Untitled bill"}
                             </span>
                             <span className="mt-0.5 block text-xs font-normal text-[var(--lr-muted)]">
                               {bill.shortCode ?? "Bill"}

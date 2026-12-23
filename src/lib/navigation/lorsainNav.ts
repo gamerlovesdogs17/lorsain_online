@@ -71,24 +71,58 @@ export const LORSAIN_NAV_GROUPS: LorsainNavGroup[] = [
     ],
     columns: [
       {
-        heading: "Institutions and legislation",
+        heading: "Legislative",
         links: [
           link("/assembly", "National Assembly", "420 seats, legislation and voting record", [
             "/assembly",
             "/congress",
             "/country/ter/legislature",
           ]),
-          link("/government", "Presidency and Cabinet", "President, cabinet and ministries", [
-            "/government",
-            "/whitehouse",
-            "/country/ter/executive",
-          ]),
+          link(
+            "/assembly/leadership",
+            "Assembly Leadership",
+            "Floor Leaders, Whips and delegation elections",
+            ["/assembly/leadership"]
+          ),
+          link(
+            "/assembly/committees",
+            "Assembly Committees",
+            "Members, chairs, bill reviews and oversight",
+            ["/assembly/committees"]
+          ),
           link(
             "/provinces",
             "Provincial Assemblies",
             "Delegates, motions and provincial priorities",
             ["/provinces", "/country/ter/provinces"]
           ),
+        ],
+      },
+      {
+        heading: "Executive",
+        links: [
+          link("/government", "Presidency", "The President, Cabinet and executive record", [
+            "/government",
+            "/whitehouse",
+            "/country/ter/executive",
+          ]),
+          link(
+            "/government/executive",
+            "Cabinet and Ministries",
+            "Ministers, regulations and treaties",
+            ["/government/executive"]
+          ),
+          link(
+            "/provinces/governors",
+            "Provincial Governors",
+            "The 21 governors, terms and contests",
+            ["/provinces/governors"]
+          ),
+        ],
+      },
+      {
+        heading: "Judicial",
+        links: [
           link("/court", "Constitutional Court", "Judges, cases and constitutional rulings"),
           link("/constitution", "Constitution", "Operative text and amendment procedure"),
         ],
@@ -96,8 +130,7 @@ export const LORSAIN_NAV_GROUPS: LorsainNavGroup[] = [
       {
         heading: "Parties and people",
         links: [
-          link("/politics", "Politics overview", "Institutions, parties and public records"),
-          link("/parties", "Parties", "Membership parties and headquarters"),
+          link("/parties", "Political Parties", "Membership parties and headquarters"),
           link("/factions", "Factions", "Blocs, caucuses and internal alliances"),
           link("/politicians", "Politicians", "Profiles of players and public figures"),
         ],

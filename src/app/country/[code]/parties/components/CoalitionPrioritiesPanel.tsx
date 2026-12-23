@@ -11,6 +11,7 @@ import type {
   CoalitionPriorityVote,
 } from "../../../../../lib/coalitions/types";
 import { apiErrorText } from "@/lib/errors/catalog";
+import { displayDomesticCurrencyText } from "@/lib/currency/lorsainCurrency";
 
 interface CoalitionPrioritiesPanelProps {
   effectiveCountry: string;
@@ -465,7 +466,8 @@ export function CoalitionPrioritiesPanel({
                   ) : (
                     data.options.bills.map((bill) => (
                       <option key={bill.id} value={bill.id}>
-                        {bill.title} • {bill.chamber} • {bill.status}
+                        {displayDomesticCurrencyText(bill.title, effectiveCountry)} • {bill.chamber}{" "}
+                        • {bill.status}
                       </option>
                     ))
                   )}

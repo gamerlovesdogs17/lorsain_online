@@ -7,6 +7,7 @@ import { CrossPressureForceBar } from "@/components/CrossPressureForceBar";
 import { billsCollection } from "@/lib/db/repositories/bills";
 import { stateBillsCollection } from "@/lib/db/repositories/stateBills";
 import { nppVotePredictionsCollection } from "@/lib/db/repositories/nppVotePredictions";
+import { displayDomesticCurrencyText } from "@/lib/currency/lorsainCurrency";
 
 /**
  * Server component — loads the most recent cross-pressure prediction this NPP
@@ -73,7 +74,12 @@ export async function NppForecastCard({ nppId }: { nppId: ObjectId }) {
         <div>
           <p className="lr-eyebrow">Voting outlook</p>
           <h2 className="lr-section-title mt-1">Cross-pressure forecast · most recent vote</h2>
-          <p className="mt-2 text-sm font-semibold text-[var(--foreground)]">{bill.title}</p>
+          <p className="mt-2 text-sm font-semibold text-[var(--foreground)]">
+            {displayDomesticCurrencyText(
+              bill.title,
+              (bill as { countryId?: string }).countryId ?? "TER"
+            )}
+          </p>
           <p className="text-xs text-[var(--muted)]">
             Snapshot from turn {prediction.computedAtTurn}
           </p>

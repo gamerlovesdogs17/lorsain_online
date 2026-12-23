@@ -3,7 +3,7 @@ import Link from "next/link";
 import { getDb } from "@/lib/mongodb";
 import { sitePageTitle } from "@/lib/siteBrand";
 import { loadTerenaFactions } from "@/lib/countries/ter/politics/factions";
-import { POLITICS_NAV, SectionNav } from "@/components/lorsain/SectionNav";
+import { FACTIONS_NAV, SectionNav } from "@/components/lorsain/SectionNav";
 
 export const dynamic = "force-dynamic";
 
@@ -28,7 +28,7 @@ export default async function FactionsPage() {
   return (
     <div className="lr-page">
       <div className="lr-container pb-10 pt-6 md:pt-8">
-        <SectionNav items={POLITICS_NAV} label="Politics sections" />
+        <SectionNav items={FACTIONS_NAV} label="Factions and parties" />
         <header className="lr-header">
           <div className="lr-header-row">
             <div>

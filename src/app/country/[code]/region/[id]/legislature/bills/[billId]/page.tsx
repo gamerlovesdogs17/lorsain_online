@@ -3,6 +3,7 @@
 import { SupplyBillTerms } from "@/components/budget/SupplyBillTerms";
 
 import { apiErrorText } from "@/lib/errors/catalog";
+import { displayDomesticCurrencyText } from "@/lib/currency/lorsainCurrency";
 import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -220,13 +221,13 @@ function StateBillDetailContent() {
                 )}
               </div>
               <h1 className="text-display font-semibold leading-tight tracking-tight">
-                {bill.title}
+                {displayDomesticCurrencyText(bill.title, bill.countryId ?? code.toUpperCase())}
               </h1>
             </div>
           </div>
 
           <p className="whitespace-pre-wrap break-words text-body text-muted leading-relaxed">
-            {bill.summary}
+            {displayDomesticCurrencyText(bill.summary, bill.countryId ?? code.toUpperCase())}
           </p>
 
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-body-sm text-muted pt-1 border-t border-card-border/40">
@@ -302,7 +303,7 @@ function StateBillDetailContent() {
 
         <VetoMessageModal
           open={vetoModalOpen}
-          billTitle={bill.title}
+          billTitle={displayDomesticCurrencyText(bill.title, bill.countryId ?? code.toUpperCase())}
           endpointUrl={`${apiBase}/${billId}/governor-action`}
           onClose={() => setVetoModalOpen(false)}
           onSuccess={() => {

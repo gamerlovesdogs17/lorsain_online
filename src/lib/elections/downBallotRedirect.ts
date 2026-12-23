@@ -35,7 +35,12 @@ export async function downBallotRedirectTarget(
     const resolved = await resolveElectionRouteParam(db, idParam);
     election = resolved.ok ? resolved.election : null;
   }
-  if (!election || election.electionType === "president") return null;
+  if (
+    !election ||
+    election.electionType === "president" ||
+    election.electionType === "special_president"
+  )
+    return null;
   return campaignManagerHref({ race: election._id.toHexString() });
 }
 
