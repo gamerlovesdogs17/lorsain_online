@@ -13,6 +13,7 @@ import {
   civilSocietyOrganizationsCollection,
 } from "@/lib/db/collections/civilSociety";
 import { gameStateCollection } from "@/lib/db/repositories/gameState";
+import { isTerenaCountry } from "@/lib/countries/ter/countryId";
 import { loadCivilSocietyConstitution, organizationAlignmentWithGovernment } from "../constitution";
 import {
   CIVIL_SOCIETY_EVENT_CAPACITY_COST,
@@ -215,7 +216,7 @@ export async function rsvpCivicEvent(
   character: Character,
   eventId: string
 ): Promise<CivilSocietyCommandResult> {
-  if (character.countryId !== "TER")
+  if (!isTerenaCountry(character.countryId))
     return fail(403, "Only Terena characters can attend Terena civic events.");
   if (!ObjectId.isValid(eventId)) return fail(400, "Invalid event.");
   const event = await civilSocietyCivicEventsCollection<CivilSocietyCivicEvent>(db).findOne({

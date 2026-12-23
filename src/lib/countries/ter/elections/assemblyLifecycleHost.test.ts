@@ -66,8 +66,15 @@ describe("native Terena Assembly lifecycle", () => {
     const f = fixture();
     const first = await processTerenaAssemblyLifecycle(f.db, f.now, 1);
     expect(first.regularElectionsScheduled).toBe(48);
-    const elections = await f.db.collection("elections").find({}).toArray();
+    const elections = await f.db
+      .collection("elections")
+      .find({ electionType: "terAssembly" })
+      .toArray();
     expect(elections).toHaveLength(48);
+    const speakerElection = await f.db
+      .collection("elections")
+      .findOne({ electionType: "terSpeaker" });
+    expect(speakerElection?.terenaSpeakerElection?.stage).toBe("nominating");
     const c001 = elections.find((row) => row.state === "C001")!;
     expect(c001.totalSeats).toBe(9);
     expect(c001.terenaAssemblyMandate).toMatchObject({

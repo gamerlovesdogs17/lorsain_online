@@ -36,7 +36,6 @@ import {
 import partiesData from "./data/terena_parties.json";
 import historyTimelineData from "./data/terena_history_timeline.json";
 import presidentialAdministrationsData from "./data/terena_presidential_administrations.json";
-import assembly2026Data from "./data/terena_election_assembly_2026.json";
 
 export type HistoryParty = { id: string; name: string; color: string };
 
@@ -284,16 +283,12 @@ function identityKey(kind: "npp" | "character", id: string | null | undefined): 
 
 function candidateIdentity(candidate: CandidateRow): string | null {
   return (
-    identityKey("npp", candidate.nppId) ??
-    identityKey("character", candidate.characterId) ??
-    null
+    identityKey("npp", candidate.nppId) ?? identityKey("character", candidate.characterId) ?? null
   );
 }
 
 function titleCase(value: string): string {
-  return value
-    .replace(/[_-]+/g, " ")
-    .replace(/\b\w/g, (letter) => letter.toUpperCase());
+  return value.replace(/[_-]+/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
 }
 
 export async function readTerenaHistory(db: Db): Promise<TerenaHistoryReadModel> {
@@ -374,10 +369,13 @@ export async function readTerenaHistory(db: Db): Promise<TerenaHistoryReadModel>
   );
   const resolvedIds = resolvedElections.map((row) => row._id);
   const resolvedStringIds = resolvedIds.map(String);
+  // electionCandidates.electionId is stored as an ObjectId; legacy rows may
+  // carry a string. Query both types so winners and candidate counts resolve.
+  const candidateLookupIds = [...resolvedIds, ...resolvedStringIds];
   const candidateDocs =
     resolvedIds.length > 0
       ? await electionCandidatesCollection<CandidateRow>(db)
-          .find({ electionId: { $in: resolvedStringIds } })
+          .find({ electionId: { $in: candidateLookupIds } })
           .toArray()
           .catch(() => [])
       : [];
@@ -393,7 +391,8 @@ export async function readTerenaHistory(db: Db): Promise<TerenaHistoryReadModel>
   for (const candidate of candidateDocs) {
     candidateById.set(String(candidate._id), candidate);
     const identity = candidateIdentity(candidate);
-    if (identity && !candidateByIdentity.has(identity)) candidateByIdentity.set(identity, candidate);
+    if (identity && !candidateByIdentity.has(identity))
+      candidateByIdentity.set(identity, candidate);
   }
   const findCandidate = (candidateId?: string, identity?: string): CandidateRow | null => {
     if (candidateId && candidateById.has(candidateId)) return candidateById.get(candidateId)!;
@@ -552,7 +551,9 @@ export async function readTerenaHistory(db: Db): Promise<TerenaHistoryReadModel>
         (row.status === "active" || row.status === "upcoming") &&
         row.terenaAssemblyMandate
     )
-    .sort((a, b) => (a.endTurn ?? Number.MAX_SAFE_INTEGER) - (b.endTurn ?? Number.MAX_SAFE_INTEGER))[0];
+    .sort(
+      (a, b) => (a.endTurn ?? Number.MAX_SAFE_INTEGER) - (b.endTurn ?? Number.MAX_SAFE_INTEGER)
+    )[0];
   const nextAssemblyElection = scheduledAssembly
     ? {
         pollDate: scheduledAssembly.terenaAssemblyMandate?.pollDate ?? null,
@@ -573,10 +574,14 @@ export async function readTerenaHistory(db: Db): Promise<TerenaHistoryReadModel>
     : null;
   if (sittingPresident && presidentOfficial) {
     const sim = electionRecords.find(
-      (row) => row.type === "president" && row.winners.some((winner) => winner.name === sittingPresident.name)
+      (row) =>
+        row.type === "president" &&
+        row.winners.some((winner) => winner.name === sittingPresident.name)
     );
     const matchedDoc = sim
-      ? resolvedElections.find((row) => row.electionType === "president" && groupKeyFor(row) === sim.key)
+      ? resolvedElections.find(
+          (row) => row.electionType === "president" && groupKeyFor(row) === sim.key
+        )
       : null;
     sittingPresident.since = matchedDoc?.terenaPresidentialMandate?.assumptionDate ?? null;
   }
@@ -585,20 +590,21 @@ export async function readTerenaHistory(db: Db): Promise<TerenaHistoryReadModel>
   }
 
   // Administrations: founding canon followed by simulated presidential elections.
-  const staticAdministrations = (
-    presidentialAdministrationsData as {
-      administrations?: Array<{
-        id: string;
-        president_name: string;
-        party_id?: string;
-        elected?: string;
-        term_start?: string;
-        term_end?: string;
-        status?: string;
-        notes?: string;
-      }>;
-    }
-  ).administrations ?? [];
+  const staticAdministrations =
+    (
+      presidentialAdministrationsData as {
+        administrations?: Array<{
+          id: string;
+          president_name: string;
+          party_id?: string;
+          elected?: string;
+          term_start?: string;
+          term_end?: string;
+          status?: string;
+          notes?: string;
+        }>;
+      }
+    ).administrations ?? [];
   const administrations: HistoryAdministration[] = staticAdministrations.map((row) => ({
     name: row.president_name,
     party: staticParty(row.party_id),
@@ -661,15 +667,18 @@ export async function readTerenaHistory(db: Db): Promise<TerenaHistoryReadModel>
         })),
       }
     : { totalSeats: 420, filledSeats: 0, vacantSeats: 420, composition: [] };
-  const foundingSeats = (assembly2026Data as { national_party_seats?: Record<string, number> })
-    .national_party_seats ?? {};
+  const assembly2026Data = (await import("./data/terena_election_assembly_2026.json")).default as {
+    national_party_seats?: Record<string, number>;
+    election_date?: string;
+  };
+  const foundingSeats = assembly2026Data.national_party_seats ?? {};
   const foundingComposition = Object.entries(foundingSeats)
     .map(([partyId, seats]) => ({ party: resolveParty(partyId), seats }))
     .sort((a, b) => b.seats - a.seats);
   const assemblyTerms: HistoryAssemblyTerm[] = [
     {
       year: 2026,
-      pollDate: (assembly2026Data as { election_date?: string }).election_date ?? null,
+      pollDate: assembly2026Data.election_date ?? null,
       assumptionDate: null,
       termEnd: nextAssemblyElection?.assumptionDate ?? "2030-06-01",
       cycle: 2026,
@@ -706,7 +715,10 @@ export async function readTerenaHistory(db: Db): Promise<TerenaHistoryReadModel>
       seatsFilled += mandate.certification?.seatsFilled ?? 0;
       vacancies += mandate.certification?.vacancies ?? 0;
       for (const winner of mandate.certification?.winners ?? []) {
-        partySeats.set(String(winner.party ?? "independent"), (partySeats.get(String(winner.party ?? "independent")) ?? 0) + 1);
+        partySeats.set(
+          String(winner.party ?? "independent"),
+          (partySeats.get(String(winner.party ?? "independent")) ?? 0) + 1
+        );
       }
     }
     assemblyTerms.push({
@@ -724,8 +736,14 @@ export async function readTerenaHistory(db: Db): Promise<TerenaHistoryReadModel>
     });
   }
   assemblyTerms.sort((a, b) => (a.pollDate ?? "").localeCompare(b.pollDate ?? ""));
-  const latestSimulationTerm = [...assemblyTerms].reverse().find((term) => term.source === "simulation");
-  const nextTermEnd = latestSimulationTerm?.termEnd ?? nextAssemblyElection?.assumptionDate ?? assemblyTerms[0]?.termEnd ?? null;
+  const latestSimulationTerm = [...assemblyTerms]
+    .reverse()
+    .find((term) => term.source === "simulation");
+  const nextTermEnd =
+    latestSimulationTerm?.termEnd ??
+    nextAssemblyElection?.assumptionDate ??
+    assemblyTerms[0]?.termEnd ??
+    null;
 
   // Constitution and amendments.
   const constitutional = (countryState as { terenaConstitutional?: ConstitutionalStateRow } | null)
@@ -770,7 +788,9 @@ export async function readTerenaHistory(db: Db): Promise<TerenaHistoryReadModel>
       const label = constitutionalLabel(row.subjectId, row.alternativeId);
       const detailParts: string[] = [];
       if (row.status === "assembly_voting") {
-        detailParts.push(`${row.assemblyForSeats ?? 0} for and ${row.assemblyAgainstSeats ?? 0} against in the Assembly`);
+        detailParts.push(
+          `${row.assemblyForSeats ?? 0} for and ${row.assemblyAgainstSeats ?? 0} against in the Assembly`
+        );
       } else if (row.status === "pending_provincial") {
         detailParts.push(
           `${row.provincialYes?.length ?? 0} provincial assemblies in favour, ${row.provincialNo?.length ?? 0} against, ${row.provincesRequired ?? 0} required`
@@ -947,7 +967,10 @@ export async function readTerenaHistory(db: Db): Promise<TerenaHistoryReadModel>
     sampled.push(last);
     yearlyPoints = sampled;
   }
-  if (allPoints.length > 0 && yearlyPoints[yearlyPoints.length - 1]?.turn !== allPoints[allPoints.length - 1]!.turn) {
+  if (
+    allPoints.length > 0 &&
+    yearlyPoints[yearlyPoints.length - 1]?.turn !== allPoints[allPoints.length - 1]!.turn
+  ) {
     yearlyPoints.push(allPoints[allPoints.length - 1]!);
   }
   const livePopulation = states.reduce((sum, row) => sum + (row.population ?? 0), 0);

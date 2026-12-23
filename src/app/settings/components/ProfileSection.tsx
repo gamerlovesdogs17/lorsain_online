@@ -251,28 +251,28 @@ export function ProfileSection({ character, onCharacterUpdate, profileHref }: Pr
           </div>
         </div>
         <div className="space-y-3">
-        <label htmlFor="bio" className="block text-body font-medium text-foreground mb-1.5">
-          {t("profile.publicBio")}
-        </label>
-        <div className="relative">
-          <textarea
-            id="bio"
-            value={bio}
-            onChange={(e) => setBio(e.target.value.slice(0, MAX_BIO))}
-            rows={4}
-            placeholder={t("profile.bioPlaceholder")}
-            className="w-full rounded-xl border border-card-border bg-background px-4 py-3 text-body focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/50 resize-none disabled:opacity-50 disabled:cursor-not-allowed"
-            disabled={bioSaving}
-          />
-          <span
-            className={`absolute bottom-3 right-3 text-body-sm ${bio.length >= MAX_BIO ? "text-error" : "text-muted"}`}
-          >
-            {bio.length}/{MAX_BIO}
-          </span>
-        </div>
-        {bioMsg && (
-          <MessageBanner ok={bioMsg.ok} text={bioMsg.text} onDismiss={() => setBioMsg(null)} />
-        )}
+          <label htmlFor="bio" className="block text-body font-medium text-foreground mb-1.5">
+            {t("profile.publicBio")}
+          </label>
+          <div className="relative">
+            <textarea
+              id="bio"
+              value={bio}
+              onChange={(e) => setBio(e.target.value.slice(0, MAX_BIO))}
+              rows={4}
+              placeholder={t("profile.bioPlaceholder")}
+              className="w-full rounded-xl border border-card-border bg-background px-4 py-3 text-body focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/50 resize-none disabled:opacity-50 disabled:cursor-not-allowed"
+              disabled={bioSaving}
+            />
+            <span
+              className={`absolute bottom-3 right-3 text-body-sm ${bio.length >= MAX_BIO ? "text-error" : "text-muted"}`}
+            >
+              {bio.length}/{MAX_BIO}
+            </span>
+          </div>
+          {bioMsg && (
+            <MessageBanner ok={bioMsg.ok} text={bioMsg.text} onDismiss={() => setBioMsg(null)} />
+          )}
         </div>
         <button
           type="submit"

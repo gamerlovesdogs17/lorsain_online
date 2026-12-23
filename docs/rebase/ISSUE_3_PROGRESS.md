@@ -1,5 +1,14 @@
 # Prepared issue #3 progress update
 
+## Stage 7 living-world continuation (draft; issue #3 remains open and not posted)
+
+Stage 7 continues on `rebase/ahd-integration` from `9eedcb7a4`. See [STAGE_7_LIVING_WORLD.md](STAGE_7_LIVING_WORLD.md) for the full completion matrix and evidence.
+
+- Native presidential nominations, delegate lifecycle, NPP-only autonomous voting, partial-ballot resumption and nomination holds are implemented and covered by focused tests.
+- Assembly candidacy churn is fixed for new turns; fresh `s7d4` reached T183 with 420 filled seats, 0 active special elections and no new duplicate candidacies.
+- Browser acceptance (40 checks), wider visual review, upgrade-gate coordination hardening and horizon telemetry/qualification corrections are in place.
+- Five-year qualification remains blocked at T184 by the unresolved constitutional replacement-Speaker procedure; 10/25-year runs and major Stage 5 policy decisions remain open.
+
 ## Stage 2 identity, world and visual overhaul (local, not yet posted)
 
 Status: partial, issue #3 open. Implemented on `rebase/ahd-integration` from base `915884122`: Terena-only active world, canonical archive atlas with 21 regions and 48 constituencies, `Ŧ` display formatting with internal `TRN` preserved, local username/password registration and login, concise private notices, navy/steel/gold design system and redesigned landing, onboarding, dashboard, Assembly, government, parties, constitution, chronicle, economy and player screens. Active telemetry, acquisition cookies, cookie consent, static landing rewrite and social sign-in UI are removed. Obsolete routes redirect to active screens, and fresh-world business-leader NPP seeds now use native policy positions.

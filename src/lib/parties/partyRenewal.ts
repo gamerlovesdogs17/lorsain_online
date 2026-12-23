@@ -19,6 +19,8 @@ import { COUNTRY_CONFIGS, type CountryId } from "@/lib/constants/countries";
 import { loadCountryTiers } from "@/lib/country/countryTier";
 import type { Election } from "@/lib/db/types/election";
 import type { PoliticalParty } from "@/lib/db/types/party";
+import type { NPP } from "@/lib/db/types/npp";
+import { isTerenaCountry } from "@/lib/countries/ter/countryId";
 
 import type { StatePartyOrg } from "@/lib/db/types/statePartyOrg";
 import type { PartyRenewalEvent, PartyRenewalState } from "@/lib/db/types/partyRenewal";
@@ -31,6 +33,10 @@ import {
 } from "@/lib/legislature/chamberOfficeType";
 import { officeKeyForElectionType } from "@/lib/utils/electionLabels";
 import { createNPP, type NPPGenerationContext } from "@/lib/npp/generator";
+import { backfillBirthYear } from "@/lib/npp/rules/mortality";
+import { attachTerenaNativeIdentity } from "@/lib/npp/terenaIdentity";
+import { NPP_TURNOVER_CONFIG } from "@/lib/npp/turnoverData";
+import { TURNS_PER_YEAR } from "@/lib/constants/calendar";
 import { ORG_BUILD_UNITS_PER_CLICK } from "@/lib/constants/partyOrg";
 import { createSystemNewsPost } from "@/lib/news";
 import { loadLegacyApprovalPoints } from "@/lib/government/leaderLegacy";
@@ -657,8 +663,31 @@ async function applyFounding(
   if (!base) return partyId;
   await statePartyOrgCollection(db).insertOne(baseOrgRow(countryId, base, partyId, currentTurn));
   const context: NPPGenerationContext = { existingNames: new Set(names.map((n) => n.name)) };
+  const gameYear = 2028 + Math.floor(Math.max(0, currentTurn - 1) / TURNS_PER_YEAR);
+  const nativeNppUpdates: AnyBulkWriteOperation<NPP>[] = [];
   for (let i = 0; i < FOUNDING_BENCH_SIZE; i++) {
-    await createNPP({ state: base, party: partyId, countryId }, context, db);
+    const npp = await createNPP({ state: base, party: partyId, countryId }, context, db);
+    if (isTerenaCountry(countryId)) {
+      npp.birthYear = backfillBirthYear(
+        npp._id.toHexString(),
+        gameYear,
+        NPP_TURNOVER_CONFIG.backfill
+      );
+      attachTerenaNativeIdentity(npp, { year: gameYear });
+      nativeNppUpdates.push({
+        updateOne: {
+          filter: { _id: npp._id },
+          update: {
+            $set: {
+              birthYear: npp.birthYear,
+              terenaBackground: npp.terenaBackground,
+              terenaPresidentialFacts: npp.terenaPresidentialFacts,
+            },
+          },
+        },
+      });
+    }
   }
+  if (nativeNppUpdates.length > 0) await nppsCollection(db).bulkWrite(nativeNppUpdates);
   return partyId;
 }

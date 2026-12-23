@@ -104,9 +104,8 @@ export function terenaAutomaticNominationFeasible(input: {
     if (!caucus.length) return false;
     const threshold = terenaCaucusEndorsementThreshold(caucus.length);
     return (
-      caucus.filter(
-        (identity) => identity !== input.candidateIdentity && members.has(identity)
-      ).length >= threshold
+      caucus.filter((identity) => identity !== input.candidateIdentity && members.has(identity))
+        .length >= threshold
     );
   }
   if (input.canonicalPartyId === "PARTY_CR" || input.canonicalPartyId === "PARTY_GRN")
@@ -140,14 +139,77 @@ export function terenaCaucusEndorsementThreshold(caucusSize: number) {
   return Math.ceil(caucusSize * fraction);
 }
 
-/** Actual roll voters cast ballots; a bounded deterministic sample keeps the turn round-trip budget. */
+/** Actual NPP voters cast ballots; human characters are never sampled or represented. */
+export function orderTerenaCurrentPresidentialCandidates<
+  T extends {
+    identity: string;
+    hasPublicService: boolean;
+    favorability?: number | null;
+    politicalInfluence?: number | null;
+    sequentialId?: number | null;
+  },
+>(rows: readonly T[]): T[] {
+  return [...rows].sort(
+    (a, b) =>
+      Number(b.hasPublicService) - Number(a.hasPublicService) ||
+      (b.favorability ?? 0) - (a.favorability ?? 0) ||
+      (b.politicalInfluence ?? 0) - (a.politicalInfluence ?? 0) ||
+      (a.sequentialId ?? Number.MAX_SAFE_INTEGER) - (b.sequentialId ?? Number.MAX_SAFE_INTEGER) ||
+      a.identity.localeCompare(b.identity)
+  );
+}
+
+export interface TerenaNominationCandidateProfile {
+  identity: string;
+  economic?: number | null;
+  social?: number | null;
+  favorability?: number | null;
+}
+
+/** Rank a voter's frozen nominees by policy proximity, then standing, deterministically. */
+export function rankTerenaNominationPreferences(input: {
+  candidates: readonly TerenaNominationCandidateProfile[];
+  voter: { identity: string; economic?: number | null; social?: number | null };
+}): string[] {
+  const distance = (candidate: TerenaNominationCandidateProfile): number | null => {
+    if (
+      typeof candidate.economic !== "number" ||
+      typeof candidate.social !== "number" ||
+      !Number.isFinite(candidate.economic) ||
+      !Number.isFinite(candidate.social) ||
+      typeof input.voter.economic !== "number" ||
+      typeof input.voter.social !== "number" ||
+      !Number.isFinite(input.voter.economic) ||
+      !Number.isFinite(input.voter.social)
+    )
+      return null;
+    return Math.hypot(
+      candidate.economic - input.voter.economic,
+      candidate.social - input.voter.social
+    );
+  };
+  return [...input.candidates]
+    .sort((a, b) => {
+      const da = distance(a);
+      const db = distance(b);
+      if (da != null && db != null && da !== db) return da - db;
+      if (da != null && db == null) return -1;
+      if (da == null && db != null) return 1;
+      return (b.favorability ?? 0) - (a.favorability ?? 0) || a.identity.localeCompare(b.identity);
+    })
+    .map((row) => row.identity);
+}
+
 export function selectTerenaNpcNominationVoters(
   voters: readonly TerenaNominationVoter[],
   limit = 16
 ): TerenaNominationVoter[] {
   if (!Number.isSafeInteger(limit) || limit < 1)
     throw new Error("Nomination voter sample requires a positive bound");
-  const sorted = [...voters].sort((a, b) => a.identity.localeCompare(b.identity));
+  const sorted = voters
+    .filter((row) => row.identity.startsWith("npp:"))
+    .sort((a, b) => a.identity.localeCompare(b.identity));
+  if (sorted.length === 0) return [];
   if (sorted.length <= limit) return sorted;
   const delegates = sorted.filter((row) => (row.unionWeight ?? 0) > 0);
   const others = sorted.filter((row) => !((row.unionWeight ?? 0) > 0));

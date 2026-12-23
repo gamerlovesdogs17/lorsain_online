@@ -1,15 +1,19 @@
 import { NextResponse } from "next/server";
 import type { Db } from "mongodb";
-import type { GameState } from "@/lib/db/types/gameState";
 import { isTurnProcessingNow } from "@/lib/turn/processingLock";
 import { errorResponse } from "@/lib/api/errors";
 import { gameStateCollection } from "@/lib/db/repositories/gameState";
+import { worldUpgradeTurnRefusal } from "@/lib/migrations/upgradeGate";
 
 /**
  * Reject a player mutation while a live turn lock is processing snapshots of
- * the same economy. Stale locks do not block play.
+ * the same economy or a migration holds the persistent-world upgrade gate.
+ * Stale locks do not block play.
  */
 export async function rejectDuringTurn(db: Db): Promise<NextResponse | null> {
+  const upgradeRefusal = await worldUpgradeTurnRefusal(db);
+  if (upgradeRefusal)
+    return errorResponse(409, upgradeRefusal, { code: "world_upgrade_in_progress" });
   const gameState = await gameStateCollection(db).findOne(
     { _id: "current" },
     {

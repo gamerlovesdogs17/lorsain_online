@@ -2,6 +2,10 @@ import type { ObjectId } from "mongodb";
 import type { SenateClass } from "./officials";
 import type { CountryId, ElectionMethod } from "@/lib/constants/countriesCoreTables";
 import type { TerenaPresidentialMandate } from "../../countries/ter/rules/presidentialElection";
+import type {
+  TerenaSpeakerCandidacyMetadata,
+  TerenaSpeakerElectionState,
+} from "../../countries/ter/rules/speakerElection";
 import type { TerenaNominationAuthorization } from "../../countries/ter/rules/nominationAuthorization";
 
 /**
@@ -33,6 +37,8 @@ export type ElectionStatus = "upcoming" | "active" | "completed" | "resolved" | 
 
 export interface Election {
   terenaPresidentialMandate?: TerenaPresidentialMandate;
+  /** Native Terena Assembly Speaker election and replacement custody. */
+  terenaSpeakerElection?: TerenaSpeakerElectionState;
   /** Terena Assembly regular or special remainder-term schedule metadata. */
   terenaAssemblyMandate?: {
     pollDate: string;
@@ -234,6 +240,8 @@ export interface Election {
 export type CandidateStatus = "active" | "withdrawn";
 
 export interface ElectionCandidate {
+  /** Terena Assembly Speaker candidacy metadata. */
+  terenaSpeakerCandidacy?: TerenaSpeakerCandidacyMetadata;
   terenaNomination?: {
     stage: "application";
     policy: "TER-DEV-NOMINATION-1";

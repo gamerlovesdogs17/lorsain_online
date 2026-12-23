@@ -172,9 +172,9 @@ export function MigrationsTab() {
       <div>
         <h2 className="text-heading font-semibold">Migrations and upgrades</h2>
         <p className="mt-1 text-body text-muted">
-          Persistent-world upgrade state. Turns are blocked while an upgrade is in progress, the last
-          migration failed, the world is in maintenance mode, or the world schema is newer than this
-          application.
+          Persistent-world upgrade state. Turns are blocked while an upgrade is in progress, the
+          last migration failed, the world is in maintenance mode, or the world schema is newer than
+          this application.
         </p>
       </div>
 
@@ -245,7 +245,8 @@ export function MigrationsTab() {
               <p className="mt-1 break-words">{state.lastFailure.error}</p>
               {state.failureClearedAt ? (
                 <p className="mt-1 text-muted">
-                  Cleared {state.failureClearedBy ?? "by an operator"} and recorded as manual recovery.
+                  Cleared {state.failureClearedBy ?? "by an operator"} and recorded as manual
+                  recovery.
                 </p>
               ) : null}
             </div>
@@ -268,7 +269,9 @@ export function MigrationsTab() {
             <div className="flex justify-between gap-3">
               <dt className="text-muted">Upgrade lease</dt>
               <dd className="text-right">
-                {status.lock ? `${status.lock.ownerId} until ${status.lock.expiresAt ?? "unknown"}` : "None"}
+                {status.lock
+                  ? `${status.lock.ownerId} until ${status.lock.expiresAt ?? "unknown"}`
+                  : "None"}
               </dd>
             </div>
             <div className="flex justify-between gap-3">
@@ -354,8 +357,8 @@ export function MigrationsTab() {
       <div className="rounded-lg border border-yellow-500/30 bg-yellow-500/10 p-4 text-body text-yellow-400">
         <p className="font-medium">Recovery procedure</p>
         <p className="mt-1">
-          Failed and interrupted upgrades block turn processing automatically. Fix the environment or
-          migration, then complete recovery from the command line before reopening turns:
+          Failed and interrupted upgrades block turn processing automatically. Fix the environment
+          or migration, then complete recovery from the command line before reopening turns:
         </p>
         <ul className="mt-2 list-disc space-y-1 pl-5 font-mono text-body-sm">
           <li>npm run migrate -- --status</li>

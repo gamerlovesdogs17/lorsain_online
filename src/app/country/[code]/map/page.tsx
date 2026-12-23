@@ -36,13 +36,16 @@ export default async function CountryMapPage({ params, searchParams }: Props) {
   const { code } = await params;
   const countryId = code.toUpperCase() as CountryId;
   if (!Object.hasOwn(COUNTRY_CONFIGS, countryId)) notFound();
-  const requestedLayer = (await searchParams)?.layer === "constituencies" ? "constituencies" : "provinces";
+  const requestedLayer =
+    (await searchParams)?.layer === "constituencies" ? "constituencies" : "provinces";
   if (isActiveLorsainCountry(countryId)) {
     redirect(`/atlas?layer=${requestedLayer}`);
   }
   const atlas = await loadReferenceAtlas(countryId);
   if (atlas) {
-    return <ReferenceCountryAtlas key={requestedLayer} atlas={atlas} initialLayer={requestedLayer} />;
+    return (
+      <ReferenceCountryAtlas key={requestedLayer} atlas={atlas} initialLayer={requestedLayer} />
+    );
   }
   const config = getCountryClientConfig(countryId);
   return (

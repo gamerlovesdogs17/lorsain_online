@@ -1,6 +1,14 @@
 # Lorsain 2.0 - AHD Foundation Rebase (master plan)
 
-## Current checkpoint: Stage 6 civil society closure (architecture, workout HTTP, constitutional restriction)
+## Current checkpoint: Stage 7 living-world continuation (presidential lifecycle, Assembly ballots, upgrade coordination)
+
+Stage 7 continues on `rebase/ahd-integration` from published checkpoint `9eedcb7a4`. Preserved worlds were not reset, advanced or mutated; runtime evidence comes from isolated clones. The full status matrix and evidence are in [STAGE_7_LIVING_WORLD.md](STAGE_7_LIVING_WORLD.md).
+
+- **Implemented and verified:** native Terena presidential candidate/delegate/voter records (opening-figure dependency removed, 530-NPP political-background migration), delegate replacement/stale-roll handling, human voting protection with partial-ballot resumption, presidential nomination hold instead of silent completion, provincial party officers restoring RL/PM participation, district-sized Assembly slate cap and constituency-aware incumbent matching, horizon telemetry/qualification split with compact summaries, production browser acceptance (40 checks), wider visual review (22 desktop pages plus light and mobile subsets), upgrade-gate drain/heartbeat/fencing/mutation guards, and history archive winner/candidate resolution.
+- **Policy-blocked:** the fresh five-year run (`s7d4`) ran 104 healthy turns to T183 (2.17 years) and then stopped before T184 because Speaker Daria Soren lost her seat in the T115 election and the constitution defers a replacement-Speaker procedure to the legislature phase. Without a seated Speaker the T184 appropriations renewal cannot be scheduled, so `corporationTurn` rejects prior expenditure (`Previously enacted expenditure requires current legal authority`). Qualification is correctly `false`. Ten- and twenty-five-year runs depend on that policy decision.
+- **Limits:** the preserved `s55d` clone still carries pre-fix duplicate candidacies (three C006 Labour identities); new duplicates are prevented but preserved worlds were not rewritten. Upgrade acceptance covers the preserved Stage 6 world with current code, not a live old/new binary pair; production backup tooling remains unverified. Stage 5 policy proposals remain unapproved.
+
+## Historical checkpoint: Stage 6 civil society closure (architecture, workout HTTP, constitutional restriction)
 
 Stage 6 closes on `rebase/ahd-integration` from published checkpoint `3ef1cc736` plus this closure pass. Preserved worlds were not reset or advanced; all closure runtime evidence comes from isolated clones. No architecture threshold or size-pin baseline was changed, and no unapproved policy proposal was enacted.
 

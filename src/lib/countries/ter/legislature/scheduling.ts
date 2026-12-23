@@ -3,6 +3,7 @@ import { withAtomicStatusResult } from "@/lib/api/withAtomicStatusResult";
 import { afterCommit, unboundDb } from "@/lib/db/sessionDb";
 import { billsCollection } from "@/lib/db/repositories/bills";
 import { electedOfficialsCollection } from "@/lib/db/repositories/electedOfficials";
+import { nppsCollection } from "@/lib/db/repositories/npps";
 import { floorOpeningFields } from "@/lib/congress/floorLeadership";
 import { notifyBillsVoteOpen } from "@/lib/turn/billLifecycle/lifecycleHelpers";
 import { isTerenaAgendaBill } from "../rules/legislativeAgenda";
@@ -14,10 +15,16 @@ export async function seatedTerenaSpeaker(db: Db, kind: "character" | "npp") {
     countryId: "TER",
     officeType: "speaker",
     [key]: { $ne: null },
+    vacatedAt: { $exists: false },
+    "terenaSpeakerTerm.status": { $ne: "ended" },
     ...(kind === "character" ? { isNPP: { $ne: true } } : { isNPP: true }),
   });
   const id = speaker?.[key];
   if (!id || hasSuspendedTerenaDuties(speaker!)) return null;
+  if (kind === "npp") {
+    const holder = await nppsCollection(db).findOne({ _id: id }, { projection: { retiredAt: 1 } });
+    if (holder && holder.retiredAt != null) return null;
+  }
   const mandate = await electedOfficialsCollection(db).findOne({
     countryId: "TER",
     officeType: "terAssembly",

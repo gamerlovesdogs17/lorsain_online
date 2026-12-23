@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { sitePageTitle } from "@/lib/siteBrand";
-import { POLITICS_NAV, SectionNav } from "@/components/lorsain/SectionNav";
 import { getDb } from "@/lib/mongodb";
 import { getAuthUser } from "@/lib/auth";
 import { getCharacterByUserId } from "@/lib/db/characterLookup";
@@ -61,17 +60,15 @@ export default async function ProvinceAssemblyPage({
   return (
     <div className="lr-page">
       <div className="lr-container pb-10 pt-6 md:pt-8">
-        <SectionNav items={POLITICS_NAV} label="Politics sections" />
         <header className="lr-header">
           <div className="lr-header-row">
             <div>
               <p className="lr-kicker">Provincial Assembly · Republic of Terena</p>
               <h1 className="lr-title mt-1">{province.name}</h1>
               <p className="lr-lede mt-2">
-                {province.seats} seated {province.seats === 1 ? "delegate" : "delegates"} ·
-                quorum {province.quorum} · total voting weight{" "}
-                {formatLorsainNumber(province.totalWeight)} · population{" "}
-                {formatLorsainNumber(province.population)}
+                {province.seats} seated {province.seats === 1 ? "delegate" : "delegates"} · quorum{" "}
+                {province.quorum} · total voting weight {formatLorsainNumber(province.totalWeight)}{" "}
+                · population {formatLorsainNumber(province.population)}
               </p>
               <p className="mt-2 text-xs text-[var(--lr-muted)]">
                 Turn {data?.turn} · {data?.date}
@@ -81,7 +78,10 @@ export default async function ProvinceAssemblyPage({
               <Link href="/provinces" className="lr-btn lr-btn-sm">
                 All provinces
               </Link>
-              <Link href={`/country/ter/region/${province.provinceId}`} className="lr-btn lr-btn-sm">
+              <Link
+                href={`/country/ter/region/${province.provinceId}`}
+                className="lr-btn lr-btn-sm"
+              >
                 Regional profile
               </Link>
               <Link href="/constitution" className="lr-btn lr-btn-sm">

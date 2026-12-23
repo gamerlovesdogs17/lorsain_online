@@ -1,0 +1,370 @@
+{
+  "database": "lorsain-2-dev-terena-processing-internal-alpha-browser-s7",
+  "baseUrl": "http://127.0.0.1:3022",
+  "startedAt": "2026-12-22T23:45:55.275Z",
+  "checks": [
+    {
+      "name": "review pages rendered without horizontal overflow on desktop dark and light themes",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "review pages rendered visible headings",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "mobile Stage 7 pages rendered without horizontal overflow in light theme",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "no console errors during visual review",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "no failed network requests during visual review",
+      "passed": true,
+      "detail": []
+    }
+  ],
+  "pages": [
+    {
+      "slug": "assembly",
+      "path": "/assembly",
+      "finalPath": "/assembly",
+      "h1": "The Chamber",
+      "bodyLength": 3308,
+      "overflow": 0,
+      "darkScreenshot": "docs\\rebase\\evidence\\stage7-screenshots\\review-assembly-dark.png",
+      "lightScreenshot": "docs\\rebase\\evidence\\stage7-screenshots\\review-assembly-light.png",
+      "lightOverflow": 0
+    },
+    {
+      "slug": "government",
+      "path": "/government",
+      "finalPath": "/government",
+      "h1": "The Government",
+      "bodyLength": 2985,
+      "overflow": 0,
+      "darkScreenshot": "docs\\rebase\\evidence\\stage7-screenshots\\review-government-dark.png",
+      "lightScreenshot": null
+    },
+    {
+      "slug": "court",
+      "path": "/court",
+      "finalPath": "/court",
+      "h1": "Constitutional Court",
+      "bodyLength": 2094,
+      "overflow": 0,
+      "darkScreenshot": "docs\\rebase\\evidence\\stage7-screenshots\\review-court-dark.png",
+      "lightScreenshot": "docs\\rebase\\evidence\\stage7-screenshots\\review-court-light.png",
+      "lightOverflow": 0
+    },
+    {
+      "slug": "constitution",
+      "path": "/constitution",
+      "finalPath": "/constitution",
+      "h1": "Constitution of the Republic of Terena",
+      "bodyLength": 2843,
+      "overflow": 0,
+      "darkScreenshot": "docs\\rebase\\evidence\\stage7-screenshots\\review-constitution-dark.png",
+      "lightScreenshot": null
+    },
+    {
+      "slug": "parties",
+      "path": "/parties",
+      "finalPath": "/parties",
+      "h1": "Political parties",
+      "bodyLength": 2979,
+      "overflow": 0,
+      "darkScreenshot": "docs\\rebase\\evidence\\stage7-screenshots\\review-parties-dark.png",
+      "lightScreenshot": null
+    },
+    {
+      "slug": "politicians",
+      "path": "/politicians",
+      "finalPath": "/country/ter/politicians",
+      "h1": "Politicians",
+      "bodyLength": 1703,
+      "overflow": 0,
+      "darkScreenshot": "docs\\rebase\\evidence\\stage7-screenshots\\review-politicians-dark.png",
+      "lightScreenshot": null
+    },
+    {
+      "slug": "actions",
+      "path": "/actions",
+      "finalPath": "/actions",
+      "h1": "Campaign operations2029",
+      "bodyLength": 5592,
+      "overflow": 0,
+      "darkScreenshot": "docs\\rebase\\evidence\\stage7-screenshots\\review-actions-dark.png",
+      "lightScreenshot": null
+    },
+    {
+      "slug": "budget",
+      "path": "/budget",
+      "finalPath": "/country/ter/budget",
+      "h1": "National Budget",
+      "bodyLength": 11395,
+      "overflow": 0,
+      "darkScreenshot": "docs\\rebase\\evidence\\stage7-screenshots\\review-budget-dark.png",
+      "lightScreenshot": "docs\\rebase\\evidence\\stage7-screenshots\\review-budget-light.png",
+      "lightOverflow": 0
+    },
+    {
+      "slug": "banking",
+      "path": "/banking",
+      "finalPath": "/banking",
+      "h1": "Banking & Credit",
+      "bodyLength": 1344,
+      "overflow": 0,
+      "darkScreenshot": "docs\\rebase\\evidence\\stage7-screenshots\\review-banking-dark.png",
+      "lightScreenshot": null
+    },
+    {
+      "slug": "economy",
+      "path": "/economy",
+      "finalPath": "/economy",
+      "h1": "The national economy",
+      "bodyLength": 2832,
+      "overflow": 0,
+      "darkScreenshot": "docs\\rebase\\evidence\\stage7-screenshots\\review-economy-dark.png",
+      "lightScreenshot": null
+    },
+    {
+      "slug": "corporations",
+      "path": "/corporations",
+      "finalPath": "/market?tab=stocks",
+      "h1": "The Market",
+      "bodyLength": 2448,
+      "overflow": 0,
+      "darkScreenshot": "docs\\rebase\\evidence\\stage7-screenshots\\review-corporations-dark.png",
+      "lightScreenshot": null
+    },
+    {
+      "slug": "unions",
+      "path": "/unions",
+      "finalPath": "/unions",
+      "h1": "Unions",
+      "bodyLength": 2632,
+      "overflow": 0,
+      "darkScreenshot": "docs\\rebase\\evidence\\stage7-screenshots\\review-unions-dark.png",
+      "lightScreenshot": null
+    },
+    {
+      "slug": "civil-society",
+      "path": "/civil-society",
+      "finalPath": "/civil-society",
+      "h1": "Civil society",
+      "bodyLength": 9373,
+      "overflow": 0,
+      "darkScreenshot": "docs\\rebase\\evidence\\stage7-screenshots\\review-civil-society-dark.png",
+      "lightScreenshot": "docs\\rebase\\evidence\\stage7-screenshots\\review-civil-society-light.png",
+      "lightOverflow": 0
+    },
+    {
+      "slug": "history",
+      "path": "/history",
+      "finalPath": "/history",
+      "h1": "HISTORY AND ARCHIVE",
+      "bodyLength": 6286,
+      "overflow": 0,
+      "darkScreenshot": "docs\\rebase\\evidence\\stage7-screenshots\\review-history-dark.png",
+      "lightScreenshot": "docs\\rebase\\evidence\\stage7-screenshots\\review-history-light.png",
+      "lightOverflow": 0
+    },
+    {
+      "slug": "elections",
+      "path": "/elections",
+      "finalPath": "/country/ter/elections",
+      "h1": "Republic of Terena Elections",
+      "bodyLength": 12223,
+      "overflow": 0,
+      "darkScreenshot": "docs\\rebase\\evidence\\stage7-screenshots\\review-elections-dark.png",
+      "lightScreenshot": null
+    },
+    {
+      "slug": "provinces",
+      "path": "/provinces",
+      "finalPath": "/provinces",
+      "h1": "Provincial Assemblies",
+      "bodyLength": 6872,
+      "overflow": 0,
+      "darkScreenshot": "docs\\rebase\\evidence\\stage7-screenshots\\review-provinces-dark.png",
+      "lightScreenshot": "docs\\rebase\\evidence\\stage7-screenshots\\review-provinces-light.png",
+      "lightOverflow": 0
+    },
+    {
+      "slug": "province-fdv",
+      "path": "/provinces/FDV",
+      "finalPath": "/provinces/FDV",
+      "h1": "Federal District of Valen",
+      "bodyLength": 6220,
+      "overflow": 0,
+      "darkScreenshot": "docs\\rebase\\evidence\\stage7-screenshots\\review-province-fdv-dark.png",
+      "lightScreenshot": "docs\\rebase\\evidence\\stage7-screenshots\\review-province-fdv-light.png",
+      "lightOverflow": 0
+    },
+    {
+      "slug": "profile",
+      "path": "/profile",
+      "finalPath": "/profile",
+      "h1": "Amara Voss",
+      "bodyLength": 3005,
+      "overflow": 0,
+      "darkScreenshot": "docs\\rebase\\evidence\\stage7-screenshots\\review-profile-dark.png",
+      "lightScreenshot": "docs\\rebase\\evidence\\stage7-screenshots\\review-profile-light.png",
+      "lightOverflow": 0
+    },
+    {
+      "slug": "settings-profile",
+      "path": "/settings?section=profile",
+      "finalPath": "/settings?section=profile",
+      "h1": "Control panel",
+      "bodyLength": 4682,
+      "overflow": 0,
+      "darkScreenshot": "docs\\rebase\\evidence\\stage7-screenshots\\review-settings-profile-dark.png",
+      "lightScreenshot": "docs\\rebase\\evidence\\stage7-screenshots\\review-settings-profile-light.png",
+      "lightOverflow": 0
+    },
+    {
+      "slug": "public-profile",
+      "path": "/character/1",
+      "finalPath": "/character/1",
+      "h1": "Amara Voss",
+      "bodyLength": 2948,
+      "overflow": 0,
+      "darkScreenshot": "docs\\rebase\\evidence\\stage7-screenshots\\review-public-profile-dark.png",
+      "lightScreenshot": null
+    },
+    {
+      "slug": "dashboard",
+      "path": "/dashboard",
+      "finalPath": "/dashboard",
+      "h1": "Welcome, Amara Voss.",
+      "bodyLength": 1794,
+      "overflow": 0,
+      "darkScreenshot": "docs\\rebase\\evidence\\stage7-screenshots\\review-dashboard-dark.png",
+      "lightScreenshot": null
+    },
+    {
+      "slug": "atlas",
+      "path": "/atlas",
+      "finalPath": "/atlas",
+      "h1": "The Republic of Terena",
+      "bodyLength": 4352,
+      "overflow": 0,
+      "darkScreenshot": "docs\\rebase\\evidence\\stage7-screenshots\\review-atlas-dark.png",
+      "lightScreenshot": null
+    }
+  ],
+  "mobilePages": [
+    {
+      "slug": "assembly",
+      "path": "/assembly",
+      "h1": "The Chamber",
+      "overflow": 0,
+      "screenshot": "docs\\rebase\\evidence\\stage7-screenshots\\review-assembly-mobile-light.png"
+    },
+    {
+      "slug": "civil-society",
+      "path": "/civil-society",
+      "h1": "Civil society",
+      "overflow": 0,
+      "screenshot": "docs\\rebase\\evidence\\stage7-screenshots\\review-civil-society-mobile-light.png"
+    },
+    {
+      "slug": "history",
+      "path": "/history",
+      "h1": "HISTORY AND ARCHIVE",
+      "overflow": 0,
+      "screenshot": "docs\\rebase\\evidence\\stage7-screenshots\\review-history-mobile-light.png"
+    },
+    {
+      "slug": "provinces",
+      "path": "/provinces",
+      "h1": "Provincial Assemblies",
+      "overflow": 0,
+      "screenshot": "docs\\rebase\\evidence\\stage7-screenshots\\review-provinces-mobile-light.png"
+    },
+    {
+      "slug": "profile",
+      "path": "/profile",
+      "h1": "Amara Voss",
+      "overflow": 0,
+      "screenshot": "docs\\rebase\\evidence\\stage7-screenshots\\review-profile-mobile-light.png"
+    },
+    {
+      "slug": "settings-profile",
+      "path": "/settings?section=profile",
+      "h1": "Control panel",
+      "overflow": 0,
+      "screenshot": "docs\\rebase\\evidence\\stage7-screenshots\\review-settings-profile-mobile-light.png"
+    }
+  ],
+  "consoleErrors": [],
+  "failedRequests": [],
+  "abortedRequests": [
+    "http://127.0.0.1:3022/api/maintenance",
+    "http://127.0.0.1:3022/api/poll-banner",
+    "http://127.0.0.1:3022/api/poll-banner",
+    "http://127.0.0.1:3022/api/maintenance",
+    "http://127.0.0.1:3022/api/poll-banner",
+    "http://127.0.0.1:3022/api/poll-banner",
+    "http://127.0.0.1:3022/api/poll-banner",
+    "http://127.0.0.1:3022/api/maintenance",
+    "http://127.0.0.1:3022/api/auth/character",
+    "http://127.0.0.1:3022/api/character/me",
+    "http://127.0.0.1:3022/api/auth/character",
+    "http://127.0.0.1:3022/api/character/me",
+    "http://127.0.0.1:3022/api/poll-banner",
+    "http://127.0.0.1:3022/api/maintenance",
+    "http://127.0.0.1:3022/api/poll-banner",
+    "http://127.0.0.1:3022/api/maintenance",
+    "http://127.0.0.1:3022/api/auth/character",
+    "http://127.0.0.1:3022/api/character/me"
+  ],
+  "screenshots": [
+    "docs\\rebase\\evidence\\stage7-screenshots\\review-assembly-dark.png",
+    "docs\\rebase\\evidence\\stage7-screenshots\\review-assembly-light.png",
+    "docs\\rebase\\evidence\\stage7-screenshots\\review-government-dark.png",
+    "docs\\rebase\\evidence\\stage7-screenshots\\review-court-dark.png",
+    "docs\\rebase\\evidence\\stage7-screenshots\\review-court-light.png",
+    "docs\\rebase\\evidence\\stage7-screenshots\\review-constitution-dark.png",
+    "docs\\rebase\\evidence\\stage7-screenshots\\review-parties-dark.png",
+    "docs\\rebase\\evidence\\stage7-screenshots\\review-politicians-dark.png",
+    "docs\\rebase\\evidence\\stage7-screenshots\\review-actions-dark.png",
+    "docs\\rebase\\evidence\\stage7-screenshots\\review-budget-dark.png",
+    "docs\\rebase\\evidence\\stage7-screenshots\\review-budget-light.png",
+    "docs\\rebase\\evidence\\stage7-screenshots\\review-banking-dark.png",
+    "docs\\rebase\\evidence\\stage7-screenshots\\review-economy-dark.png",
+    "docs\\rebase\\evidence\\stage7-screenshots\\review-corporations-dark.png",
+    "docs\\rebase\\evidence\\stage7-screenshots\\review-unions-dark.png",
+    "docs\\rebase\\evidence\\stage7-screenshots\\review-civil-society-dark.png",
+    "docs\\rebase\\evidence\\stage7-screenshots\\review-civil-society-light.png",
+    "docs\\rebase\\evidence\\stage7-screenshots\\review-history-dark.png",
+    "docs\\rebase\\evidence\\stage7-screenshots\\review-history-light.png",
+    "docs\\rebase\\evidence\\stage7-screenshots\\review-elections-dark.png",
+    "docs\\rebase\\evidence\\stage7-screenshots\\review-provinces-dark.png",
+    "docs\\rebase\\evidence\\stage7-screenshots\\review-provinces-light.png",
+    "docs\\rebase\\evidence\\stage7-screenshots\\review-province-fdv-dark.png",
+    "docs\\rebase\\evidence\\stage7-screenshots\\review-province-fdv-light.png",
+    "docs\\rebase\\evidence\\stage7-screenshots\\review-profile-dark.png",
+    "docs\\rebase\\evidence\\stage7-screenshots\\review-profile-light.png",
+    "docs\\rebase\\evidence\\stage7-screenshots\\review-settings-profile-dark.png",
+    "docs\\rebase\\evidence\\stage7-screenshots\\review-settings-profile-light.png",
+    "docs\\rebase\\evidence\\stage7-screenshots\\review-public-profile-dark.png",
+    "docs\\rebase\\evidence\\stage7-screenshots\\review-dashboard-dark.png",
+    "docs\\rebase\\evidence\\stage7-screenshots\\review-atlas-dark.png",
+    "docs\\rebase\\evidence\\stage7-screenshots\\review-assembly-mobile-light.png",
+    "docs\\rebase\\evidence\\stage7-screenshots\\review-civil-society-mobile-light.png",
+    "docs\\rebase\\evidence\\stage7-screenshots\\review-history-mobile-light.png",
+    "docs\\rebase\\evidence\\stage7-screenshots\\review-provinces-mobile-light.png",
+    "docs\\rebase\\evidence\\stage7-screenshots\\review-profile-mobile-light.png",
+    "docs\\rebase\\evidence\\stage7-screenshots\\review-settings-profile-mobile-light.png"
+  ],
+  "ok": true,
+  "finishedAt": "2026-12-22T23:48:36.563Z"
+}

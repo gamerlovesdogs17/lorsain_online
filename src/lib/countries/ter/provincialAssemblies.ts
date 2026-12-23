@@ -661,6 +661,7 @@ export async function processTerenaProvincialAssemblyPhase(now: Date, currentTur
   if (!state) return 0;
   const turn = currentTurn ?? state.currentTurn ?? 1;
   const date = terenaCivilDateAtTurn(turn, state.startingYear ?? 2028);
+  await ensureTerenaProvincialPartyOfficers(db, now).catch(() => 0);
   const ensured = await ensureTerenaProvincialInstitutions(db, now).catch(() => 0);
   const { assemblies, motions } = await readTerenaProvincialInstitutions(db);
   for (const motion of motions) {

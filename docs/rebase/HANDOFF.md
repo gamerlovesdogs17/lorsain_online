@@ -1,6 +1,17 @@
 # Lorsain 2.0 implementation handoff
 
-## Current checkpoint: Stage 6 civil society closure (architecture findings, workout HTTP, judicial relief)
+## Current checkpoint: Stage 7 living-world continuation
+
+Stage 7 continues from checkpoint `9eedcb7a4` on `rebase/ahd-integration`. Preserved worlds (`s55d`, `s55`, `s53b`, `s53d`, `a3`, Stage 6 worlds) were not reset or advanced. Read [STAGE_7_LIVING_WORLD.md](STAGE_7_LIVING_WORLD.md) for the completion matrix, exact evidence paths and limits.
+
+- Native presidential lifecycle repairs are implemented and tested: candidate and union-delegate selection uses current NPP/character/organization records, stale delegates are replaced through audited roll history, autonomous ballots are NPP-only and resume partial ballots without duplicates, nomination gaps hold the election active, and provincial party officers are restored through native state-party organizations.
+- Assembly candidate churn was fixed with a Terena district-seat slate cap and constituency-aware incumbent matching. Fresh `s7d4` had zero new duplicate candidacy groups after T79; T183 held 420 filled seats, 0 active special elections and a coherent party composition (Labour 120, NU 106, CR 71, Greens 42, RL 38, PM 36, Independent 7).
+- Browser acceptance passed 40 checks with 10 screenshots and zero hydration warnings, console errors or failed requests. The wider visual review script covers 22 desktop pages (dark), 9 light-theme pages and 6 mobile light-theme pages, and fixed navbar overlap, the Terena flag 404, Speaker party labels, court vacancy labels and historical archive winner resolution.
+- Horizon telemetry/qualification now distinguishes horizon reached, processing failures, invariants and full qualification, with compact summaries and mode-dependent exit codes.
+- **Open policy decision:** a fresh five-year run stops at T184 because no replacement Speaker procedure exists after the Speaker loses her seat. Neither a Speaker election method nor any Stage 5 policy proposal was invented.
+- **Next work:** approve and implement a constitutional replacement-Speaker procedure, then run 5/10/25-year qualification from a clean T79 clone; qualify a real old/new binary upgrade with production backup tooling; decide how legacy pre-fix duplicate candidacies in preserved worlds should be remediated.
+
+## Historical checkpoint: Stage 6 civil society closure (architecture findings, workout HTTP, judicial relief)
 
 Stage 6 closes on `rebase/ahd-integration` from published checkpoint `3ef1cc736` plus this closure pass. Preserved worlds, including `s55d` at T79, `s55` at T30 and `s53b` at T68, were not reset or advanced; all closure runtime checks ran on separate isolated clones.
 

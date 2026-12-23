@@ -1,5 +1,6 @@
 import geography from "@/lib/countries/ter/data/terena_geography.json";
 import { resolveTerenaConstituencyName } from "@/lib/countries/ter/constituencyNames";
+import { isTerenaCountry } from "@/lib/countries/ter/countryId";
 
 const TER_PROVINCE_NAMES = new Map(
   geography.provinces.map((province) => [province.id.toUpperCase(), province.name] as const)
@@ -30,9 +31,9 @@ export function electionRegionLabel(
   state: string | null | undefined,
   sharedNames: Record<string, string> = {}
 ): string {
-  if (!state) return countryId === "TER" ? "Terena" : "National";
+  if (!state) return isTerenaCountry(countryId) ? "Terena" : "National";
   const shared = sharedNames[state];
-  if (countryId !== "TER" && shared) return shared;
+  if (!isTerenaCountry(countryId) && shared) return shared;
   const terena = terenaElectionRegionName(state);
   if (terena) return terena;
   return shared ?? state;

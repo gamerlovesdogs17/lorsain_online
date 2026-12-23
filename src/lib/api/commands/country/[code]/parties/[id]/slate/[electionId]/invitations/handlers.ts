@@ -13,7 +13,7 @@ import { createNotification } from "@/lib/notifications";
 import { COUNTRY_CONFIGS, type CountryId } from "@/lib/constants/countries";
 import { formatElectionTypeLabel } from "@/lib/utils/electionLabels";
 import { computeSlateAssignmentScore, isNppSlateCompliant } from "@/lib/slateAssignments";
-import { countSlateAssignmentUsage } from "@/lib/slateAssignmentCap";
+import { countSlateAssignmentUsage, slateAssignmentCapForElection } from "@/lib/slateAssignmentCap";
 import type { Election } from "@/lib/db/types/election";
 import type { SlateCandidate } from "@/lib/db/types/recruitmentSlate";
 import { getSlateAcceptanceStatBonus, resolveSlateAuthority } from "@/lib/slateAuthority";
@@ -142,7 +142,8 @@ export async function POST(request: Request, { params }: RouteParams) {
           isNPP: candidacy.isNPP,
           nppId: candidacy.nppId,
           status: candidacy.status,
-        }))
+        })),
+      slateAssignmentCapForElection(election)
     );
     if (usage.remaining <= 0) {
       return errorResponse(

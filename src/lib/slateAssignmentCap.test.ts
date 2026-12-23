@@ -3,6 +3,7 @@ import {
   SLATE_ASSIGNMENT_CAP,
   countSlateAssignmentUsage,
   formatSlateCapNote,
+  slateAssignmentCapForElection,
   type SlateUsageCandidacy,
   type SlateUsageRow,
 } from "./slateAssignmentCap";
@@ -95,6 +96,40 @@ describe("countSlateAssignmentUsage", () => {
     );
     expect(usage.used).toBe(4);
     expect(usage.remaining).toBe(0);
+  });
+
+  it("uses the multi-member district seat count for a Terena Assembly race", () => {
+    expect(
+      slateAssignmentCapForElection({
+        countryId: "TER",
+        electionType: "terAssembly",
+        totalSeats: 9,
+      })
+    ).toBe(9);
+    expect(
+      countSlateAssignmentUsage(
+        [],
+        ["a", "b", "c", "d", "e"].map((id) => candidacy(id, true)),
+        slateAssignmentCapForElection({
+          countryId: "TER",
+          electionType: "terAssembly",
+          totalSeats: 9,
+        })
+      )
+    ).toEqual({ used: 5, cap: 9, remaining: 4 });
+  });
+
+  it("keeps the standard three-candidate cap for other and single-seat races", () => {
+    expect(slateAssignmentCapForElection({ countryId: "US", electionType: "house" })).toBe(
+      SLATE_ASSIGNMENT_CAP
+    );
+    expect(
+      slateAssignmentCapForElection({
+        countryId: "TER",
+        electionType: "special_terAssembly",
+        totalSeats: 1,
+      })
+    ).toBe(SLATE_ASSIGNMENT_CAP);
   });
 });
 

@@ -146,6 +146,49 @@ const approvedOpeningIdentities = new Set([
   "NPC029",
 ]);
 
+function identityHash(value: string) {
+  let hash = 2166136261;
+  for (let i = 0; i < value.length; i++) {
+    hash ^= value.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return hash >>> 0;
+}
+
+/**
+ * Create verified eligibility facts for a natively generated Terenan person.
+ * The exact birth date is derived deterministically from the native identity
+ * and recorded birth year, then attested at identity creation.
+ */
+export function terenaGeneratedPresidentialFacts(input: {
+  identity: string;
+  birthYear: number;
+  attestedAsOf: string;
+}): TerenaPresidentialFacts {
+  if (
+    !input.identity ||
+    !Number.isSafeInteger(input.birthYear) ||
+    input.birthYear < 1900 ||
+    input.birthYear > 2200 ||
+    !validDate(input.attestedAsOf) ||
+    Number(input.attestedAsOf.slice(0, 4)) < input.birthYear
+  )
+    throw new Error("Generated presidential facts require a native identity, birth year and date");
+  const hash = identityHash(input.identity);
+  const month = 1 + (hash % 12);
+  const daysInMonth = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][month - 1];
+  const day = 1 + (Math.floor(hash / 12) % daysInMonth);
+  const pad = (value: number) => String(value).padStart(2, "0");
+  return {
+    source: `TER-GENERATED-IDENTITY:${input.identity}`,
+    birthDate: `${input.birthYear}-${pad(month)}-${pad(day)}`,
+    citizenship: "TER",
+    residenceYearsLowerBound: 10,
+    attestedAsOf: input.attestedAsOf,
+    nationalOfficeDisqualifications: [],
+  };
+}
+
 export function terenaOpeningPresidentialFacts(person: {
   id: string;
   birth_date: string;

@@ -23,23 +23,46 @@ function parseArgs(argv: string[]) {
     argv.find((value) => value.startsWith("--max-turns="))?.split("=")[1] ?? "1300"
   );
   const reportPath = argv.find((value) => value.startsWith("--report="))?.split("=")[1];
-  const seed = argv.find((value) => value.startsWith("--seed="))?.split("=")[1] ?? "living-world-a1";
+  const seed =
+    argv.find((value) => value.startsWith("--seed="))?.split("=")[1] ?? "living-world-a1";
+  const summaryPath = argv.find((value) => value.startsWith("--summary="))?.split("=")[1];
+  const modeArg = argv.find((value) => value.startsWith("--mode="))?.split("=")[1];
+  const mode = modeArg === "diagnostic" || argv.includes("--diagnostic") ? "diagnostic" : "qualify";
   const known = argv.every(
     (value) =>
+      value === "--diagnostic" ||
       value.startsWith("--database=") ||
       value.startsWith("--through-turn=") ||
       value.startsWith("--max-turns=") ||
       value.startsWith("--report=") ||
-      value.startsWith("--seed=")
+      value.startsWith("--seed=") ||
+      value.startsWith("--mode=") ||
+      value.startsWith("--summary=")
   );
   assert.ok(known, "Unknown flag");
-  assert.match(database ?? "", LIVING, "Supply --database=lorsain-2-dev-terena-processing-living-world-<id>");
+  assert.ok(
+    !modeArg || modeArg === "qualify" || modeArg === "diagnostic",
+    "--mode must be qualify or diagnostic"
+  );
+  assert.match(
+    database ?? "",
+    LIVING,
+    "Supply --database=lorsain-2-dev-terena-processing-living-world-<id>"
+  );
   assert.ok(
     Number.isSafeInteger(throughTurn) && throughTurn >= 2 && throughTurn <= 2000,
     "Supply --through-turn=N"
   );
   assert.ok(Number.isSafeInteger(maxTurns) && maxTurns >= 1, "--max-turns must be positive");
-  return { database: database!, throughTurn, maxTurns, reportPath, seed };
+  return {
+    database: database!,
+    throughTurn,
+    maxTurns,
+    reportPath,
+    seed,
+    mode,
+    summaryPath,
+  } as const;
 }
 
 type Snapshot = Record<string, unknown>;
@@ -65,49 +88,183 @@ async function collectSnapshot(db: Db, turn: number, date: string): Promise<Snap
     demographics,
     bills,
     judicial,
+    heldPresidentialElections,
   ] = await Promise.all([
-    db.collection("gameState").findOne({ _id: "current" as never }, { projection: { currentTurn: 1, nppTurnoverEnabled: 1, nppPartyRenewalEnabled: 1, nppAutonomyLevel: 1, isActive: 1 } }),
-    db.collection("states").find({ countryId: "TER" }, { projection: { population: 1, gdp: 1 } }).toArray(),
-    db.collection("governmentApprovals").findOne({ _id: "TER" as never }, { projection: { approvalRating: 1, activeNationalModifiers: 1 } }),
-    db.collection("elections").aggregate([
-      { $match: { countryId: "TER" } },
-      { $group: { _id: { type: "$electionType", status: "$status" }, n: { $sum: 1 } } },
-    ]).toArray(),
-    db.collection("electedOfficials").find({ countryId: "TER" }, { projection: { officeType: 1, seatId: 1, party: 1, seatsHeld: 1, characterName: 1, nppId: 1, characterId: 1, state: 1, heldSinceTurn: 1, electedAt: 1 } }).toArray(),
-    db.collection("npps").find({ countryId: "TER" }, { projection: { retiredAt: 1, birthYear: 1, currentOffice: 1, sequentialId: 1 } }).toArray(),
-    db.collection("politicalParties").find({ countryId: "TER" }, { projection: { name: 1, sequentialId: 1, color: 1, dissolvedAt: 1 } }).toArray(),
-    db.collection("civilSocietyOrganizations").find({ countryId: "TER" }, { projection: { treasury: 1, capacity: 1, status: 1, leadership: 1 } }).toArray(),
-    db.collection("civilSocietyCivicEvents").aggregate([
-      { $match: { countryId: "TER" } },
-      { $group: { _id: "$status", n: { $sum: 1 } } },
-    ]).toArray(),
+    db.collection("gameState").findOne(
+      { _id: "current" as never },
+      {
+        projection: {
+          currentTurn: 1,
+          nppTurnoverEnabled: 1,
+          nppPartyRenewalEnabled: 1,
+          nppAutonomyLevel: 1,
+          isActive: 1,
+        },
+      }
+    ),
+    db
+      .collection("states")
+      .find({ countryId: "TER" }, { projection: { population: 1, gdp: 1 } })
+      .toArray(),
+    db
+      .collection("governmentApprovals")
+      .findOne(
+        { _id: "TER" as never },
+        { projection: { approvalRating: 1, activeNationalModifiers: 1 } }
+      ),
+    db
+      .collection("elections")
+      .aggregate([
+        { $match: { countryId: "TER" } },
+        {
+          $group: {
+            _id: {
+              type: "$electionType",
+              status: "$status",
+              special: {
+                $or: [
+                  { $eq: ["$electionType", "special_terAssembly"] },
+                  { $ne: [{ $ifNull: ["$terenaAssemblyVacancy", null] }, null] },
+                ],
+              },
+            },
+            n: { $sum: 1 },
+          },
+        },
+      ])
+      .toArray(),
+    db
+      .collection("electedOfficials")
+      .find(
+        { countryId: "TER" },
+        {
+          projection: {
+            officeType: 1,
+            seatId: 1,
+            party: 1,
+            seatsHeld: 1,
+            characterName: 1,
+            nppId: 1,
+            characterId: 1,
+            state: 1,
+            heldSinceTurn: 1,
+            electedAt: 1,
+            terenaAssemblyVacancy: 1,
+          },
+        }
+      )
+      .toArray(),
+    db
+      .collection("npps")
+      .find(
+        { countryId: "TER" },
+        { projection: { retiredAt: 1, birthYear: 1, currentOffice: 1, sequentialId: 1 } }
+      )
+      .toArray(),
+    db
+      .collection("politicalParties")
+      .find(
+        { countryId: "TER" },
+        { projection: { name: 1, sequentialId: 1, color: 1, dissolvedAt: 1 } }
+      )
+      .toArray(),
+    db
+      .collection("civilSocietyOrganizations")
+      .find(
+        { countryId: "TER" },
+        {
+          projection: {
+            treasury: 1,
+            capacity: 1,
+            status: 1,
+            leadership: 1,
+            baseConstituents: 1,
+            explicitMemberCount: 1,
+            category: 1,
+          },
+        }
+      )
+      .toArray(),
+    db
+      .collection("civilSocietyCivicEvents")
+      .aggregate([{ $match: { countryId: "TER" } }, { $group: { _id: "$status", n: { $sum: 1 } } }])
+      .toArray(),
     db.collection("civilSocietyAdvocacy").countDocuments({ countryId: "TER" }),
     db.collection("newsPosts").countDocuments({}),
-    db.collection("civilSocietyOpinionSnapshots").find({ _id: { $regex: /^TER:/ } } as never).sort({ _id: -1 }).limit(1).toArray(),
-    db.collection("federalBudget").findOne({ _id: "TER" as never }, { projection: { fiscalYear: 1, currencyCode: 1 } }),
-    db.collection("centralBanks").findOne({ _id: "TER" as never }, { projection: { externalBroadMoney: 1, policyRate: 1, baseRate: 1 } }),
+    db
+      .collection("civilSocietyOpinionSnapshots")
+      .find({ _id: { $regex: /^TER:/ } } as never)
+      .sort({ _id: -1 })
+      .limit(1)
+      .toArray(),
+    db
+      .collection("federalBudget")
+      .findOne({ _id: "TER" as never }, { projection: { fiscalYear: 1, currencyCode: 1 } }),
+    db.collection("centralBanks").findOne(
+      { _id: "TER" as never },
+      {
+        projection: {
+          externalBroadMoney: 1,
+          primeRate: 1,
+          policyRate: 1,
+          baseRate: 1,
+          inflationHistory: { $slice: -2 },
+          gdpGrowthHistory: { $slice: -2 },
+          interestRateHistory: { $slice: -2 },
+        } as never,
+      }
+    ),
     db.stats(),
     db.collection("turnLogs").countDocuments({}),
-    db.collection("regionDemographics").aggregate([
-      { $match: { countryId: "TER" } },
-      { $group: { _id: null, total: { $sum: "$totalPopulation" }, vectors: { $sum: 1 } } },
-    ]).toArray(),
-    db.collection("bills").aggregate([
-      { $match: { countryId: "TER" } },
-      { $group: { _id: "$status", n: { $sum: 1 } } },
-    ]).toArray(),
-    db.collection("countryGameStates").findOne({ _id: "TER" as never }, { projection: { terenaJudicial: 1 } }),
+    db
+      .collection("regionDemographics")
+      .aggregate([
+        { $match: { countryId: "TER" } },
+        {
+          $group: {
+            _id: null,
+            vectors: { $sum: 1 },
+            male: { $sum: { $sum: "$ages.male" } },
+            female: { $sum: { $sum: "$ages.female" } },
+            populationFieldTotal: { $sum: "$totalPopulation" },
+          },
+        },
+      ])
+      .toArray(),
+    db
+      .collection("bills")
+      .aggregate([{ $match: { countryId: "TER" } }, { $group: { _id: "$status", n: { $sum: 1 } } }])
+      .toArray(),
+    db
+      .collection("countryGameStates")
+      .findOne({ _id: "TER" as never }, { projection: { terenaJudicial: 1 } }),
+    db.collection("elections").countDocuments({
+      countryId: "TER",
+      electionType: "president",
+      status: "active",
+      "terenaPresidentialMandate.ballotHold": { $exists: true },
+    }),
   ]);
 
   const stateRows = states as Array<{ population?: number; gdp?: number }>;
   const population = stateRows.reduce((sum, row) => sum + (row.population ?? 0), 0);
-  const gdp = stateRows.reduce((sum, row) => sum + (row.gdp ?? 0), 0);
+  // Native states.gdp is stored in millions of the country's currency.
+  const gdpMillions = stateRows.reduce((sum, row) => sum + (row.gdp ?? 0), 0);
+  const currencyCode = (budget as { currencyCode?: string } | null)?.currencyCode ?? null;
+  const currentYear = /^\d{4}-/.test(date) ? Number(date.slice(0, 4)) : null;
   const electedByType = new Map<string, number>();
   const assemblySeatsByParty = new Map<string, number>();
   let occupiedTerAssemblySeats = 0;
+  let vacantPlaceholderRows = 0;
   let president: Record<string, unknown> | null = null;
   for (const row of officials) {
     const type = String(row.officeType ?? "unknown");
+    const isVacantPlaceholder =
+      row.characterName === "Vacant" && row.nppId == null && row.characterId == null;
+    if (isVacantPlaceholder) {
+      if (type === "terAssembly") vacantPlaceholderRows += Number(row.seatsHeld ?? 1);
+      continue;
+    }
     electedByType.set(type, (electedByType.get(type) ?? 0) + 1);
     if (type === "terAssembly") {
       const held = Number(row.seatsHeld ?? 1);
@@ -123,27 +280,82 @@ async function collectSnapshot(db: Db, turn: number, date: string): Promise<Snap
       };
     }
   }
-  const partyNameById = new Map(parties.map((party) => [String(party.sequentialId), String(party.name ?? "Unaffiliated")]));
+  const partyNameById = new Map(
+    parties.map((party) => [String(party.sequentialId), String(party.name ?? "Unaffiliated")])
+  );
   const assemblyComposition = [...assemblySeatsByParty.entries()]
-    .map(([id, seats]) => ({ id, name: partyNameById.get(id) ?? id, seats }))
-    .sort((a, b) => b.seats - a.seats);
+    .map(([id, seats]) => ({
+      id,
+      name: partyNameById.get(id) ?? (id === "independent" ? "Independent" : id),
+      seats,
+    }))
+    .sort((a, b) => b.seats - a.seats || a.name.localeCompare(b.name));
   const retiredNpps = npps.filter((row) => row.retiredAt != null).length;
-  const maxNppSequential = npps.reduce((max: number, row) => Math.max(max, Number(row.sequentialId ?? 0)), 0);
+  const maxNppSequential = npps.reduce(
+    (max: number, row) => Math.max(max, Number(row.sequentialId ?? 0)),
+    0
+  );
   const opinionRow = opinion[0] as Record<string, any> | undefined;
+  const electionsByKind = elections.map((row: any) => ({
+    type: row._id?.type,
+    status: row._id?.status,
+    special: Boolean(row._id?.special),
+    count: row.n,
+  }));
+  const specialElectionsActive = electionsByKind
+    .filter((row) => row.status === "active" && row.special)
+    .reduce((sum, row) => sum + Number(row.count ?? 0), 0);
+  const specialElectionsUpcoming = electionsByKind
+    .filter((row) => row.status === "upcoming" && row.special)
+    .reduce((sum, row) => sum + Number(row.count ?? 0), 0);
+  const demo = demographics[0] as Record<string, any> | undefined;
+  const demographicTotal =
+    demo && Number.isFinite(demo.male) && Number.isFinite(demo.female)
+      ? Math.round((Number(demo.male) + Number(demo.female)) * 100) / 100
+      : null;
+  const bankRow = bank as Record<string, any> | null;
+  const latestRate = (history: unknown) => {
+    if (!Array.isArray(history) || history.length === 0) return null;
+    const last = history[history.length - 1] as { rate?: number } | undefined;
+    return typeof last?.rate === "number" ? last.rate : null;
+  };
+  const orgRows = orgs as Array<Record<string, any>>;
+  const totalTreasury = orgRows.reduce((sum, org) => sum + Number(org.treasury ?? 0), 0);
+  const totalConstituents = orgRows.reduce(
+    (sum, org) => sum + Number(org.baseConstituents ?? 0) + Number(org.explicitMemberCount ?? 0),
+    0
+  );
 
   return {
     turn,
     date,
-    currentYear: state?.currentYear ?? null,
+    currentYear,
     population,
-    gdp: Math.round(gdp),
-    gdpPerCapita: population > 0 ? Math.round((gdp / population) * 100) / 100 : null,
+    currencyCode,
+    gdpNominalMillions: Math.round(gdpMillions * 100) / 100,
+    gdpNominal: Math.round(gdpMillions * 1_000_000 * 100) / 100,
+    gdpPerCapitaNominal:
+      population > 0 ? Math.round((gdpMillions * 1_000_000 * 100) / population) / 100 : null,
     approval: approvals?.approvalRating ?? null,
     president,
+    partyIds: parties.map((party) => String(party.sequentialId)),
     electedByType: Object.fromEntries(electedByType),
     assemblyFilledSeats: occupiedTerAssemblySeats,
     assemblyVacantSeats: Math.max(0, 420 - occupiedTerAssemblySeats),
+    assemblyVacantPlaceholderRows: vacantPlaceholderRows,
+    assemblySpecialElectionsActive: specialElectionsActive,
+    assemblySpecialElectionsUpcoming: specialElectionsUpcoming,
     assemblyComposition,
+    assembly: {
+      totalSeats: 420,
+      filledSeats: occupiedTerAssemblySeats,
+      vacantSeats: Math.max(0, 420 - occupiedTerAssemblySeats),
+      vacantPlaceholderRows,
+      specialElectionsActive,
+      specialElectionsUpcoming,
+      composition: assemblyComposition,
+    },
+    heldPresidentialElections,
     npps: {
       total: npps.length,
       retired: retiredNpps,
@@ -151,15 +363,18 @@ async function collectSnapshot(db: Db, turn: number, date: string): Promise<Snap
       maxSequentialId: maxNppSequential,
     },
     parties: parties.length,
-    elections: elections.map((row: any) => ({ type: row._id?.type, status: row._id?.status, count: row.n })),
+    elections: electionsByKind,
     civilSociety: {
-      organizations: orgs.length,
-      activeOrganizations: orgs.filter((org) => org.status !== "suspended").length,
-      treasury: Math.round(orgs.reduce((sum: number, org) => sum + Number(org.treasury ?? 0), 0)),
+      organizations: orgRows.length,
+      activeOrganizations: orgRows.filter((org) => org.status !== "suspended").length,
+      totalTreasury: Math.round(totalTreasury * 100) / 100,
+      organizationsWithTreasury: orgRows.filter((org) => Number(org.treasury ?? 0) > 0).length,
+      totalConstituents,
       averageCapacity:
-        orgs.length > 0
+        orgRows.length > 0
           ? Math.round(
-              (orgs.reduce((sum: number, org) => sum + Number(org.capacity ?? 0), 0) / orgs.length) * 100
+              (orgRows.reduce((sum, org) => sum + Number(org.capacity ?? 0), 0) / orgRows.length) *
+                100
             ) / 100
           : null,
       events: Object.fromEntries(events.map((row: any) => [row._id, row.n])),
@@ -174,14 +389,25 @@ async function collectSnapshot(db: Db, turn: number, date: string): Promise<Snap
         }
       : null,
     budget,
-    monetary: bank
+    monetary: bankRow
       ? {
-          externalBroadMoney: bank.externalBroadMoney ?? null,
-          policyRate: bank.policyRate ?? bank.baseRate ?? null,
+          currencyCode,
+          externalBroadMoney: bankRow.externalBroadMoney ?? null,
+          primeRate: bankRow.primeRate ?? null,
+          policyRate: bankRow.policyRate ?? bankRow.baseRate ?? bankRow.primeRate ?? null,
+          inflationRate: latestRate(bankRow.inflationHistory),
+          nominalGdpGrowthRate: latestRate(bankRow.gdpGrowthHistory),
+          policyInterestRate: latestRate(bankRow.interestRateHistory) ?? bankRow.primeRate ?? null,
         }
       : null,
-    demographics: demographics[0]
-      ? { total: demographics[0].total ?? null, vectors: demographics[0].vectors ?? null }
+    demographics: demo
+      ? {
+          vectors: demo.vectors ?? null,
+          total: demographicTotal,
+          male: Math.round(Number(demo.male ?? 0) * 100) / 100,
+          female: Math.round(Number(demo.female ?? 0) * 100) / 100,
+          populationFieldTotal: demo.populationFieldTotal ?? 0,
+        }
       : null,
     bills: Object.fromEntries(bills.map((row: any) => [row._id, row.n])),
     judicial: {
@@ -193,6 +419,8 @@ async function collectSnapshot(db: Db, turn: number, date: string): Promise<Snap
       objects: stats.objects,
       dataSize: stats.dataSize,
       storageSize: stats.storageSize,
+      indexSize: (stats as { indexSize?: number }).indexSize ?? null,
+      avgObjSize: (stats as { avgObjSize?: number }).avgObjSize ?? null,
     },
     turnLogs,
     flags: state
@@ -205,12 +433,99 @@ async function collectSnapshot(db: Db, turn: number, date: string): Promise<Snap
   };
 }
 
+async function collectStorageBreakdown(db: Db) {
+  const names = (await db.listCollections({}, { nameOnly: true }).toArray())
+    .map((row) => row.name)
+    .filter((name) => !name.startsWith("system."));
+  const rows: Array<Record<string, unknown>> = [];
+  for (const name of names) {
+    try {
+      const stats = await db.command({ collStats: name });
+      rows.push({
+        collection: name,
+        documents: stats.count ?? null,
+        dataSize: stats.size ?? null,
+        storageSize: stats.storageSize ?? null,
+        indexSize: stats.totalIndexSize ?? null,
+        indexes: stats.nindexes ?? null,
+      });
+    } catch {
+      /* Ignore a collection dropped during snapshot. */
+    }
+  }
+  rows.sort((a, b) => Number(b.storageSize ?? 0) - Number(a.storageSize ?? 0));
+  return {
+    collections: rows.length,
+    totalDataSize: rows.reduce((sum, row) => sum + Number(row.dataSize ?? 0), 0),
+    totalStorageSize: rows.reduce((sum, row) => sum + Number(row.storageSize ?? 0), 0),
+    totalIndexSize: rows.reduce((sum, row) => sum + Number(row.indexSize ?? 0), 0),
+    top: rows.slice(0, 25),
+  };
+}
+
+function compactSummary(report: Record<string, unknown>) {
+  const snapshots = (report.snapshots as Snapshot[] | undefined) ?? [];
+  const turns = (report.turns as Array<Record<string, any>> | undefined) ?? [];
+  const final = snapshots.length ? snapshots[snapshots.length - 1] : null;
+  return {
+    database: report.database,
+    mode: report.mode,
+    sourceRevision: report.sourceRevision,
+    seed: report.seed,
+    startedAt: report.startedAt,
+    finishedAt: report.finishedAt,
+    startTurn: report.startTurn,
+    throughTurn: report.throughTurn,
+    horizonYearsTarget: report.horizonYearsTarget,
+    targetCivilDate: report.targetCivilDate,
+    horizon: report.horizon,
+    processing: report.processing,
+    invariants: report.invariants,
+    qualification: report.qualification,
+    recovery: report.recovery,
+    firstSignificantFailure: report.firstSignificantFailure,
+    failureEvents: report.failureEvents,
+    completed: report.completed,
+    qualified: report.qualified,
+    turnsProcessed: report.turnsProcessed,
+    turnCount: turns.length,
+    failure: report.failure,
+    finalState: report.finalState,
+    finalCivilDate: report.finalCivilDate,
+    finalMetrics: final
+      ? {
+          turn: final.turn,
+          date: final.date,
+          currentYear: final.currentYear,
+          population: final.population,
+          currencyCode: final.currencyCode,
+          gdpNominalMillions: final.gdpNominalMillions,
+          gdpNominal: final.gdpNominal,
+          gdpPerCapitaNominal: final.gdpPerCapitaNominal,
+          approval: final.approval,
+          president: final.president,
+          assembly: final.assembly,
+          heldPresidentialElections: final.heldPresidentialElections,
+          npps: final.npps,
+          civilSociety: final.civilSociety,
+          opinion: final.opinion,
+          monetary: final.monetary,
+          demographics: final.demographics,
+          storage: final.storage,
+          flags: final.flags,
+        }
+      : null,
+    storageByCollection: report.storageByCollection,
+  };
+}
+
 async function main() {
   const args = parseArgs(process.argv.slice(2));
-  const { database, throughTurn, maxTurns, seed } = args;
+  const { database, throughTurn, maxTurns, seed, mode } = args;
   const reportPath =
     args.reportPath ??
     `docs/rebase/evidence/terena-living-world-${database.replace("lorsain-2-dev-terena-processing-", "")}-t${throughTurn}.json`;
+  const summaryPath = args.summaryPath ?? reportPath.replace(/\.json$/, ".summary.json");
 
   process.env.MONGODB_URI = localMongoTarget(database);
   process.env.MONGODB_DB = database;
@@ -223,8 +538,10 @@ async function main() {
   const client = new MongoClient(localMongoTarget(database), { serverSelectionTimeoutMS: 5000 });
   const turns: Array<Record<string, unknown>> = [];
   const snapshots: Snapshot[] = [];
+  const failureEvents: Array<Record<string, unknown>> = [];
   const report: Record<string, unknown> = {
     database,
+    mode,
     scope:
       "Stage 7 Living World native long-horizon simulation on an isolated clone with NPP turnover and party renewal enabled",
     sourceRevision: execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim(),
@@ -234,6 +551,15 @@ async function main() {
     turns,
     snapshots,
     failure: null,
+    firstSignificantFailure: null,
+    failureEvents,
+    horizon: null,
+    processing: null,
+    invariants: null,
+    qualification: null,
+    recovery: null,
+    completed: false,
+    qualified: false,
   };
   let stop: (() => Promise<unknown>) | undefined;
   let manifestRunId: string | null = null;
@@ -256,7 +582,8 @@ async function main() {
     const { getDb } = await import("../../src/lib/mongodb");
     const db = await getDb();
     const { gameStateCollection } = await import("../../src/lib/db/repositories/gameState");
-    const { startTurnSystem, stopTurnSystem, processTurn } = await import("../../src/lib/turnSystem");
+    const { startTurnSystem, stopTurnSystem, processTurn } =
+      await import("../../src/lib/turnSystem");
     const { terenaLivingWorldProcessingRefusal } =
       await import("../../src/lib/countries/ter/processingQualification");
     const { drainDeferredTurnWork, pendingDeferredTurnWork, deferredTurnWorkOutcome } =
@@ -303,7 +630,11 @@ async function main() {
       const deadline = Date.now() + 90_000;
       while ((globalThis as any)._ahdPostTurnScansRunning && Date.now() < deadline)
         await new Promise((resolve) => setTimeout(resolve, 100));
-      assert.notEqual((globalThis as any)._ahdPostTurnScansRunning, true, "Post-turn scans did not finish");
+      assert.notEqual(
+        (globalThis as any)._ahdPostTurnScansRunning,
+        true,
+        "Post-turn scans did not finish"
+      );
     };
 
     let processed = 0;
@@ -335,9 +666,16 @@ async function main() {
       };
       turns.push(row);
       processed += 1;
+      const turnHealth =
+        (result.health as { qualification?: string } | undefined)?.qualification ?? null;
+      const turnWarnings = result.warnings ?? [];
       if (!result.success || result.turn !== expected) {
         const post = await gameStateCollection(db).findOne({ _id: "current" });
-        const date = terenaCivilDateAtTurn(Math.max(1, post?.currentTurn ?? expected), startingYear, clock);
+        const date = terenaCivilDateAtTurn(
+          Math.max(1, post?.currentTurn ?? expected),
+          startingYear,
+          clock
+        );
         report.failure = {
           expectedTurn: expected,
           turn: result.turn,
@@ -357,40 +695,73 @@ async function main() {
         } catch {
           /* Failure evidence is already captured in report.failure. */
         }
+        const fatalEvent = {
+          expectedTurn: expected,
+          kind: "turn-failure",
+          turn: result.turn,
+          message: result.message,
+          warnings: turnWarnings,
+          health: result.health,
+        };
+        failureEvents.push(fatalEvent);
+        if (!report.firstSignificantFailure) report.firstSignificantFailure = fatalEvent;
+        report.failure = fatalEvent;
         console.log(`[living-world] FAILED at expected turn ${expected}: ${result.message}`);
         break;
       }
-      const post = await gameStateCollection(db).findOne({ _id: "current" });
       const date = terenaCivilDateAtTurn(result.turn, startingYear, clock);
       const snapshot = await collectSnapshot(db, result.turn, date);
       snapshots.push(snapshot);
       const deferredFailed = deferredTurnWorkOutcome().failed !== deferredBefore.failed;
-      if (deferredFailed) {
-        report.failure = {
+      const deferredPending = pendingDeferredTurnWork() !== 0;
+      if (turnWarnings.length > 0 || (turnHealth && turnHealth !== "passing")) {
+        const warningEvent = {
           expectedTurn: expected,
+          kind: "turn-health",
+          turn: result.turn,
+          message: result.message,
+          warnings: turnWarnings,
+          health: result.health,
+        };
+        failureEvents.push(warningEvent);
+        if (!report.firstSignificantFailure) report.firstSignificantFailure = warningEvent;
+        if (!report.failure && mode === "qualify") report.failure = warningEvent;
+      }
+      if (deferredFailed) {
+        const event = {
+          expectedTurn: expected,
+          kind: "deferred-failure",
           turn: result.turn,
           message: "Deferred post-turn work reported a failure",
-          warnings: result.warnings ?? [],
         };
+        failureEvents.push(event);
+        if (!report.firstSignificantFailure) report.firstSignificantFailure = event;
+        if (!report.failure && mode === "qualify") report.failure = event;
       }
-      if (pendingDeferredTurnWork() !== 0) {
-        report.failure = {
+      if (deferredPending) {
+        const event = {
           expectedTurn: expected,
+          kind: "deferred-pending",
           turn: result.turn,
           message: "Deferred post-turn work still pending",
-          warnings: result.warnings ?? [],
         };
+        failureEvents.push(event);
+        if (!report.firstSignificantFailure) report.firstSignificantFailure = event;
+        if (!report.failure && mode === "qualify") report.failure = event;
       }
-      if (result.warnings?.length) {
-        console.log(`[living-world] turn ${result.turn} warnings: ${JSON.stringify(result.warnings)}`);
+      if (turnWarnings.length) {
+        console.log(`[living-world] turn ${result.turn} warnings: ${JSON.stringify(turnWarnings)}`);
       }
       console.log(
-        `[living-world] turn ${result.turn} ${date} ok ${durationMs}ms gdp=${snapshot.gdp} pop=${snapshot.population} approval=${snapshot.approval} npps=${(snapshot.npps as any).active}/${(snapshot.npps as any).retired} retired parties=${snapshot.parties} storage=${Math.round((snapshot.storage as any).storageSize / 1048576)}MB`
+        `[living-world] turn ${result.turn} ${date} ok ${durationMs}ms gdpMillions=${snapshot.gdpNominalMillions} pop=${snapshot.population} approval=${snapshot.approval} npps=${(snapshot.npps as any).active}/${(snapshot.npps as any).retired} retired parties=${snapshot.parties} storage=${Math.round((snapshot.storage as any).storageSize / 1048576)}MB health=${turnHealth ?? "unknown"}`
       );
       if (report.failure) break;
     }
 
     const finalState = await gameStateCollection(db).findOne({ _id: "current" });
+    const finalCivilDate = finalState
+      ? terenaCivilDateAtTurn(finalState.currentTurn ?? 1, startingYear, clock)
+      : null;
     report.finalState = finalState
       ? {
           currentTurn: finalState.currentTurn,
@@ -399,25 +770,212 @@ async function main() {
           nppPartyRenewalEnabled: finalState.nppPartyRenewalEnabled ?? null,
         }
       : null;
-    report.finalCivilDate = finalState
-      ? terenaCivilDateAtTurn(finalState.currentTurn ?? 1, startingYear, clock)
-      : null;
-    report.turnsProcessed = turns.filter((row) => row.success).length;
-    report.horizonYearsReached =
+    report.finalCivilDate = finalCivilDate;
+    report.turnsProcessed = turns.filter((row) => row.success === true).length;
+    const horizonReached = (finalState?.currentTurn ?? 0) >= throughTurn;
+    const horizonYearsReached =
       finalState && startTurn
         ? Math.round(((finalState.currentTurn ?? startTurn) - startTurn) / (TURNS_PER_YEAR / 100)) /
           100
         : 0;
-    report.completed = !report.failure && (finalState?.currentTurn ?? 0) >= throughTurn;
+    report.horizonYearsReached = horizonYearsReached;
+    report.horizon = {
+      requestedThroughTurn: throughTurn,
+      reachedTurn: finalState?.currentTurn ?? null,
+      targetCivilDate: targetDate,
+      finalCivilDate,
+      reached: horizonReached,
+      yearsReached: horizonYearsReached,
+    };
+
+    let finalSnapshot = (snapshots[snapshots.length - 1] as Snapshot | undefined) ?? null;
+    if (!finalSnapshot || finalSnapshot.turn !== (finalState?.currentTurn ?? startTurn)) {
+      try {
+        finalSnapshot = await collectSnapshot(
+          db,
+          finalState?.currentTurn ?? startTurn,
+          finalCivilDate ?? String(report.startingYearAtTurn)
+        );
+      } catch {
+        /* Keep the last captured snapshot when the final read fails. */
+      }
+    }
+    const snap = (finalSnapshot ?? {}) as Record<string, any>;
+    const unhealthyTurns = turns.filter((row) => {
+      const value = row as Record<string, any>;
+      return (
+        value.success !== true ||
+        value.turn !== value.expected ||
+        (value.warnings?.length ?? 0) > 0 ||
+        (value.health?.qualification && value.health.qualification !== "passing")
+      );
+    });
+    const lastTurn = turns[turns.length - 1] as Record<string, any> | undefined;
+    const lastTurnHealthy =
+      !lastTurn ||
+      (lastTurn.success === true &&
+        (lastTurn.warnings?.length ?? 0) === 0 &&
+        (!lastTurn.health?.qualification || lastTurn.health.qualification === "passing"));
+    const checks: Array<{ name: string; passed: boolean; detail?: unknown }> = [];
+    const check = (name: string, passed: boolean, detail?: unknown) => {
+      checks.push(detail === undefined ? { name, passed } : { name, passed, detail });
+    };
+    const assembly = snap.assembly ?? {};
+    const demo = snap.demographics ?? null;
+    const monetary = snap.monetary ?? null;
+    const presidentParty = snap.president?.party ?? null;
+    const partyIds: string[] = Array.isArray(snap.partyIds) ? snap.partyIds.map(String) : [];
+    const presidentPartyValid =
+      presidentParty == null ||
+      presidentParty === "independent" ||
+      partyIds.includes(String(presidentParty));
+    check("horizon reached", horizonReached, {
+      reachedTurn: finalState?.currentTurn ?? null,
+      requestedThroughTurn: throughTurn,
+    });
+    check(
+      "no fatal processing failures",
+      turns.every((row) => {
+        const value = row as Record<string, any>;
+        return value.success === true && value.turn === value.expected;
+      })
+    );
+    check("turn health passing", unhealthyTurns.length === 0, {
+      unhealthyTurns: unhealthyTurns.length,
+    });
+    check("president present", snap.president != null);
+    check("president party valid", presidentPartyValid, { party: presidentParty });
+    check("no held presidential election", Number(snap.heldPresidentialElections ?? 0) === 0, {
+      heldPresidentialElections: snap.heldPresidentialElections ?? null,
+    });
+    check(
+      "assembly seats accounted",
+      Number(assembly.filledSeats ?? 0) + Number(assembly.vacantPlaceholderRows ?? 0) === 420,
+      {
+        filledSeats: assembly.filledSeats ?? null,
+        vacantPlaceholderRows: assembly.vacantPlaceholderRows ?? null,
+      }
+    );
+    check(
+      "assembly composition excludes vacant placeholders",
+      !(assembly.composition ?? []).some(
+        (row: { id?: string; name?: string }) => row.id === "Vacant" || row.name === "Vacant"
+      )
+    );
+    check(
+      "active special elections bounded by vacancies",
+      Number(assembly.specialElectionsActive ?? 0) <= Number(assembly.vacantSeats ?? 0) &&
+        (Number(assembly.vacantSeats ?? 0) > 0 ||
+          Number(assembly.specialElectionsActive ?? 0) === 0),
+      {
+        active: assembly.specialElectionsActive ?? null,
+        vacantSeats: assembly.vacantSeats ?? null,
+      }
+    );
+    check(
+      "demographic cohorts match population",
+      demo != null &&
+        typeof demo.total === "number" &&
+        Math.abs(demo.total - Number(snap.population ?? 0)) <=
+          Math.max(100, Number(snap.population ?? 0) * 0.001),
+      { demographicTotal: demo?.total ?? null, population: snap.population ?? null }
+    );
+    check(
+      "gdp and per-capita output positive",
+      Number(snap.gdpNominalMillions ?? 0) > 0 && Number(snap.gdpPerCapitaNominal ?? 0) > 0,
+      {
+        gdpNominalMillions: snap.gdpNominalMillions ?? null,
+        gdpPerCapitaNominal: snap.gdpPerCapitaNominal ?? null,
+      }
+    );
+    check(
+      "monetary prime rate present",
+      monetary != null &&
+        typeof monetary.primeRate === "number" &&
+        Number.isFinite(monetary.primeRate),
+      { primeRate: monetary?.primeRate ?? null }
+    );
+    check("active NPP population", Number(snap.npps?.active ?? 0) > 0, {
+      active: snap.npps?.active ?? null,
+    });
+    check(
+      "civil society organizations active",
+      Number(snap.civilSociety?.activeOrganizations ?? 0) > 0,
+      { activeOrganizations: snap.civilSociety?.activeOrganizations ?? null }
+    );
+    const invariantsPassed = checks.every((row) => row.passed);
+    const passedFullQualification =
+      horizonReached &&
+      failureEvents.length === 0 &&
+      unhealthyTurns.length === 0 &&
+      invariantsPassed;
+    const terminalStateChecks = checks.filter(
+      (row) => row.name !== "turn health passing" && row.name !== "no fatal processing failures"
+    );
+    const recovered =
+      failureEvents.length > 0 && lastTurnHealthy && terminalStateChecks.every((row) => row.passed);
+    report.processing = {
+      turnsAttempted: turns.length,
+      turnsSucceeded: turns.filter((row) => row.success === true).length,
+      unhealthyTurns: unhealthyTurns.length,
+      failureEventCount: failureEvents.length,
+      deferredFailureCount: failureEvents.filter((event) =>
+        String(event.kind).startsWith("deferred-")
+      ).length,
+    };
+    report.invariants = { passed: invariantsPassed, checks };
+    report.recovery = {
+      hadFailures: failureEvents.length > 0,
+      firstFailureTurn: (report.firstSignificantFailure as { turn?: number } | null)?.turn ?? null,
+      lastFailureTurn:
+        failureEvents.length > 0
+          ? ((failureEvents[failureEvents.length - 1] as { turn?: number }).turn ?? null)
+          : null,
+      finalTurnHealthy: lastTurnHealthy,
+      recovered,
+    };
+    const reasons: string[] = [];
+    if (!horizonReached) {
+      reasons.push(`Horizon not reached: turn ${finalState?.currentTurn ?? null} < ${throughTurn}`);
+    }
+    if (failureEvents.length > 0) {
+      reasons.push(`${failureEvents.length} processing failure event(s) recorded`);
+    }
+    if (unhealthyTurns.length > 0) {
+      reasons.push(`${unhealthyTurns.length} turn(s) had non-passing health or warnings`);
+    }
+    for (const row of checks) {
+      if (!row.passed) reasons.push(`Invariant failed: ${row.name}`);
+    }
+    report.qualification = {
+      mode,
+      passedFullQualification,
+      horizonReached,
+      invariantsPassed,
+      processingFailureCount: failureEvents.length,
+      unhealthyTurnCount: unhealthyTurns.length,
+      reasons,
+    };
+    report.completed = horizonReached;
+    report.qualified = passedFullQualification;
+    try {
+      report.storageByCollection = await collectStorageBreakdown(db);
+    } catch {
+      report.storageByCollection = null;
+    }
     await rawDb.collection("simRuns").updateOne(
       { _id: manifestId as never },
       {
         $set: {
           status: report.completed ? "completed" : "failed",
+          qualified: report.qualified,
           finishedAt: new Date(),
           finalTurn: finalState?.currentTurn ?? null,
         },
       }
+    );
+    console.log(
+      `[living-world] qualification mode=${mode} horizonReached=${horizonReached} qualified=${passedFullQualification} failures=${failureEvents.length} unhealthyTurns=${unhealthyTurns.length}`
     );
   } catch (error) {
     report.failure = {
@@ -434,7 +992,13 @@ async function main() {
           .collection("simRuns")
           .updateOne(
             { _id: manifestRunId as never },
-            { $set: { status: report.completed ? "completed" : "failed", finishedAt: new Date() } }
+            {
+              $set: {
+                status: report.completed ? "completed" : "failed",
+                qualified: report.qualified ?? false,
+                finishedAt: new Date(),
+              },
+            }
           );
       }
     } catch {
@@ -442,11 +1006,26 @@ async function main() {
     }
     mkdirSync(dirname(reportPath), { recursive: true });
     writeFileSync(reportPath, `${JSON.stringify(report, null, 2)}\n`);
+    mkdirSync(dirname(summaryPath), { recursive: true });
+    writeFileSync(summaryPath, `${JSON.stringify(compactSummary(report), null, 2)}\n`);
     console.log(`[living-world] report written to ${reportPath}`);
+    console.log(`[living-world] compact summary written to ${summaryPath}`);
     if (stop) await stop().catch(() => {});
     await client.close().catch(() => {});
   }
-  if (!report.completed && !report.failure) process.exitCode = 1;
+  const outcomeQualification = report.qualification as {
+    passedFullQualification?: boolean;
+  } | null;
+  const horizonReachedOutcome = report.completed === true;
+  const qualifiedOutcome = outcomeQualification?.passedFullQualification === true;
+  process.exitCode =
+    (report.mode ?? mode) === "diagnostic"
+      ? horizonReachedOutcome
+        ? 0
+        : 1
+      : qualifiedOutcome
+        ? 0
+        : 1;
 }
 
 await main();

@@ -135,7 +135,10 @@ export async function registerTerenaPresidentialFiling(input: {
         electedTerms: getExecutiveTermsServed(person, "TER"),
         activeDuties: person.currentOffice ? [person.currentOffice.type] : [],
         priorPublicService: terenaHasPriorPublicService(
-          person as { careerHistory?: readonly { type?: string; office?: unknown }[]; currentOffice?: unknown }
+          person as {
+            careerHistory?: readonly { type?: string; office?: unknown }[];
+            currentOffice?: unknown;
+          }
         ),
       },
       order

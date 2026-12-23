@@ -68,7 +68,12 @@ describe("evaluateWorldUpgradeGate", () => {
   it("blocks turns during explicit maintenance mode", () => {
     const gate = evaluateWorldUpgradeGate({
       state: state(),
-      maintenance: { _id: "__maintenance__", kind: "maintenance", enabled: true, reason: "schema cutover" },
+      maintenance: {
+        _id: "__maintenance__",
+        kind: "maintenance",
+        enabled: true,
+        reason: "schema cutover",
+      },
       now,
     });
     expect(gate.blocked).toBe(true);

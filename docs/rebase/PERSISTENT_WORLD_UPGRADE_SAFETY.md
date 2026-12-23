@@ -5,7 +5,7 @@ Lorsain worlds are long-lived multiplayer databases. Code updates must preserve 
 ## Existing foundations
 
 - `src/lib/migrations/registry.ts` lists versioned migrations. Each entry has a stable id, description and idempotent `run(db, { dryRun })` implementation. Migration markers live in `migrationsRun`.
-- `src/lib/migrations/startupMigrations.ts` runs only the explicit startup allowlist during instrumentation startup (`2026-12-22-terena-history-read-indexes` adds the Stage 7 read indexes using idempotent index creation). It never runs the full registry.
+- `src/lib/migrations/startupMigrations.ts` runs only the explicit startup allowlist during instrumentation startup (`2026-12-22-terena-history-read-indexes` adds the Stage 7 read indexes using idempotent index creation, and `2026-12-22-terena-npp-native-political-records` backfills native Terena political backgrounds on opening NPP records). It never runs the full registry.
 - Fresh-world initialization (reset-and-seed, bootstrap and admin world creation) is separate from upgrades. Upgrade code never resets a world and never rewrites live default records.
 - Existing backup verification remains in place. Production should use `mongodump`/`mongorestore`; in this local environment those binaries are not installed, so the isolated acceptance scenario used the application-level full EJSON NDJSON snapshot restore (`src/lib/backup/*`).
 
@@ -13,11 +13,11 @@ Lorsain worlds are long-lived multiplayer databases. Code updates must preserve 
 
 `src/lib/migrations/upgradeGate.ts` stores coordination documents in `migrationsRun` under reserved ids that can never be mistaken for migration markers:
 
-| Id | Purpose |
-| --- | --- |
-| `__upgrade_lock__` | One migration runner lease with owner id, timestamps, expiry and optional migration ids, app version, revision, host and pid. |
+| Id                  | Purpose                                                                                                                                   |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `__upgrade_lock__`  | One migration runner lease with owner id, timestamps, expiry and optional migration ids, app version, revision, host and pid.             |
 | `__upgrade_state__` | Running, failed or completed upgrade journal with active migration id, last run ids, failure detail and the stamped world schema version. |
-| `__maintenance__` | Explicit operator maintenance switch with reason, actor and timestamps. |
+| `__maintenance__`   | Explicit operator maintenance switch with reason, actor and timestamps.                                                                   |
 
 Rules enforced by the gate:
 
@@ -27,7 +27,10 @@ Rules enforced by the gate:
 - A failed migration records failure in the upgrade journal, writes no success marker and blocks turns (`upgrade_failed`).
 - Maintenance mode blocks turns (`maintenance`) without advancing the world until it is ended.
 - `worldUpgradeTurnRefusal` fails closed: if the journal cannot be read, turns are refused rather than risking mutation.
-- `src/lib/turnSystem.ts` calls the gate before taking the turn lock, so the existing stale-worker, turn-lock and crash-recovery protections continue to apply after the gate opens.
+- `src/lib/turnSystem.ts` calls the gate before taking the turn lock **and rechecks it after acquiring the lock**. If a migration takes the lease in between, the turn releases its lock cleanly and refuses instead of writing alongside the migration.
+- The migration runner waits for any active native turn lock to drain before journaling or executing a migration (`waitForActiveTurnDrain`), closing the opposite race where a migration begins while a turn is still processing.
+- The runner heartbeats its upgrade lease during long migrations and checks lease ownership before executing and before writing each success marker. A stale runner that loses its lease aborts without committing a marker, which fences it against a newer recovery runner.
+- Player mutation routes that use `rejectDuringTurn` and `/api/actions/execute` also consult the upgrade gate, so maintenance, a failed upgrade or an active migration blocks ordinary gameplay mutations as well as turns.
 
 ## Runner and operator controls
 
@@ -61,20 +64,21 @@ npx tsx scripts/run-migrations.ts --clear-failure --reason="manual repair verifi
 ## Failure and interruption recovery
 
 - **Failed migration.** Turns stay blocked. Read the error in `--status` or the admin panel. Repair the cause or restore the backup. For a retryable failure, use `--only=<id> --recover-failed` or `--clear-failure --reason="..."` only after manual verification, then re-run the migration and confirm one native turn.
-- **Interrupted runner.** Once the dead runner's lease expires, the gate reports `upgrade_interrupted`. Inspect the world and journal, then use `--only=<id> --recover-interrupted` to take over and complete the migration. Turns remain blocked until recovery succeeds.
+- **Interrupted runner.** Once the dead runner's lease expires, the gate reports `upgrade_interrupted`. Inspect the world and journal, then use `--only=<id> --recover-interrupted` to take over and complete the migration. Turns remain blocked until recovery succeeds. A runner whose lease was lost aborts before writing a marker, so it cannot commit stale work after takeover.
 - **Partial deployment / version mismatch.** Because the gate is stored in the world database, an old process cannot process turns against a failed, interrupted or newer-schema world. Keep a single migration runner and wait for its lease before starting another.
-- **Turn interruption.** Existing turn-lock ownership and phase journals recover or refuse turns as before; the upgrade gate runs before that lock.
+- **Turn interruption.** Existing turn-lock ownership and phase journals recover or refuse turns as before; the upgrade gate runs before the lock and is rechecked after lock acquisition. The runner waits for an active turn lock to drain, and the turn heartbeat/lease heartbeat prevent a healthy long-running operation from being mistaken for a stale holder.
 
 ## Verification
 
 - **Upgrade acceptance scenario (23 checks, passed).** `scripts/rebase/verify-upgrade-acceptance.mts` ran against an isolated clone of preserved stage6 world `lorsain-2-dev-terena-processing-internal-alpha-stage6-20261222` (`lorsain-2-dev-terena-processing-living-world-upgrade-a1`, 3 native turns), with evidence in [terena-stage7-upgrade-acceptance-20261222.json](evidence/terena-stage7-upgrade-acceptance-20261222.json). It covers: isolated clone and full-document baseline; pre-existing players and characters; full EJSON backup and restore over every collection and document; dropping and rebuilding the restored copy; applying the history-index migration and checking all three new indexes (`elections_history_country_status_endTurn`, `civilSocietyCivicEvents_history_country_status_endTurn`, `civilSocietyOrganizations_country_status`); turns allowed and schema stamped after upgrade; preservation of players, characters, parties, elections, officials, organizations and history; current turn preservation; idempotent re-run; turn-system restart; maintenance mode refusing turns without advancing the world and lifting cleanly; subsequent native turn success; a failed migration recording failure, writing no marker and blocking turns; a fixed migration clearing failure and restoring processing; interrupted-upgrade blocking and explicit recovery; healthy turns after recovery; and stable user and character identities through upgrade and recovery.
 - **Focused tests.** Migration runner and upgrade-gate suites passed earlier (31 tests) along with startup-migration tests (8 tests). The history-index migration is covered by the acceptance run above.
-- **Interactive browser check.** The Stage 7 Playwright acceptance exercises the guarded staff API: ordinary player access refused, staff status read, audited maintenance-on and maintenance-off and the `/control/diagnostics/migrations` panel.
+- **Interactive browser check.** The Stage 7 Playwright acceptance exercises the guarded staff API: ordinary player access refused, staff status read, audited maintenance-on and maintenance-off and the `/control/diagnostics/migrations` panel. Targeted runner/gate/route tests additionally cover the post-lock and maintenance refusal paths.
 
 ## Remaining limits
 
 - Local verification used the application-level EJSON snapshot restore instead of `mongodump`/`mongorestore`; production must verify its own backup/restore tooling.
 - Startup migrations remain an explicit allowlist. New schema changes must be added deliberately to the allowlist or applied through the operator migration procedure.
-- The gate protects world mutation; it is not a blue/green deployment orchestrator. Operators still have to coordinate web and worker restarts and should use maintenance mode during cutover.
+- The gate protects world mutation; it is not a blue/green deployment orchestrator. Operators still have to coordinate web and worker restarts and should use maintenance mode during cutover. Application code that predates the upgrade gate cannot be forced to respect the lease, so stop old web and worker processes before applying migrations.
+- Routes that do not use the shared turn guard or action endpoint must still be reviewed before release; maintenance is not a network-level write freeze for arbitrary future routes. Startup migrations remain outside the upgrade lease and run only the idempotent startup allowlist.
 - Rolling back to older code against an upgraded schema is intentionally blocked; reverse migrations or a verified restore are required.
 - World schema versioning is at v1. There is no multi-version forward migration catalogue yet beyond the registered entries.

@@ -7,6 +7,7 @@ import { politicalPartiesCollection } from "@/lib/db/repositories/politicalParti
 import { nppsCollection } from "@/lib/db/repositories/npps";
 import { electionCandidatesCollection } from "@/lib/db/repositories/electionCandidates";
 import { electedOfficialsCollection } from "@/lib/db/repositories/electedOfficials";
+import { charactersCollection } from "@/lib/db/repositories/characters";
 import { statePartyOrgCollection } from "@/lib/db/repositories/statePartyOrg";
 import { MS_PER_TURN } from "@/lib/constants/turnTime";
 import { getSeatIdFromElection } from "@/lib/seats/seatId";
@@ -14,21 +15,27 @@ import { partyChairAuthority } from "@/lib/parties/rules/chairAuthority";
 import { assertTerenaConstitutionalTarget } from "../constitutionalTarget";
 import canonicalParties from "../data/terena_parties.json";
 import geography from "../data/terena_geography.json";
-import { terenaOpeningId } from "../openingIds";
 import { buildTerenaPresidentialMandate, terenaCivilDateTurn } from "../rules/presidentialElection";
+import { terenaHasPriorPublicService } from "../rules/constitutionalLaw";
 import {
   terenaNextRegularPresidentialPoll,
   terenaPresidentialElectionTimeline,
 } from "../rules/electionCalendar";
 import {
   TERENA_AUTOMATIC_CONTEST_PARTIES,
-  orderTerenaCanonicalFigures,
+  type TerenaAutomaticContestParty,
+  orderTerenaCurrentPresidentialCandidates,
+  rankTerenaNominationPreferences,
   selectTerenaNpcNominationVoters,
   selectTerenaProvincialAuthorities,
   terenaAutomaticNominationFeasible,
   terenaCaucusEndorsementThreshold,
 } from "../rules/automaticNomination";
-import { terenaNominationAuthorizationCovers } from "../rules/nominationAuthorization";
+import {
+  terenaNominationAuthorizationCovers,
+  terenaNominationDelegateRollNeedsReplacement,
+  type TerenaNominationAuthorization,
+} from "../rules/nominationAuthorization";
 import {
   authorizeTerenaNominationContest,
   appointTerenaNominationDelegates,
@@ -46,75 +53,97 @@ import {
 const HOST_OPTIONS = (turn: number) => ({ turn, allowProcessing: true }) as const;
 
 async function loadHostSnapshot(tx: Db) {
-  const [state, election, parties, candidates, npps, officials, organizations] = await Promise.all([
-    gameStateCollection(tx).findOne({ _id: "current" }),
-    electionsCollection(tx).findOne(
-      {
-        countryId: "TER",
-        electionType: "president",
-        status: { $in: ["upcoming", "active"] },
-      },
-      { sort: { cycle: -1 } }
-    ),
-    politicalPartiesCollection(tx)
-      .find(
-        { countryId: "TER", regimeStatus: { $ne: "banned" } },
+  const [state, election, parties, candidates, npps, characters, officials, organizations] =
+    await Promise.all([
+      gameStateCollection(tx).findOne({ _id: "current" }),
+      electionsCollection(tx).findOne(
         {
-          projection: {
-            name: 1,
-            sequentialId: 1,
-            chairId: 1,
-            chairNppId: 1,
-            viceChairId: 1,
-          },
-        }
-      )
-      .toArray(),
-    electionCandidatesCollection(tx)
-      .find(
-        { countryId: "TER", status: "active" },
-        {
-          projection: {
-            electionId: 1,
-            nppId: 1,
-            characterId: 1,
-            isNPP: 1,
-            characterName: 1,
-            party: 1,
-            terenaNomination: 1,
-          },
-        }
-      )
-      .toArray(),
-    nppsCollection(tx)
-      .find(
-        { countryId: "TER", retiredAt: null },
-        {
-          projection: {
-            name: 1,
-            party: 1,
-            homeState: 1,
-            currentOffice: 1,
-            executiveTermsServed: 1,
-            terenaPresidentialFacts: 1,
-          },
-        }
-      )
-      .toArray(),
-    electedOfficialsCollection(tx)
-      .find(
-        { countryId: "TER", officeType: "terAssembly" },
-        { projection: { party: 1, isNPP: 1, nppId: 1, characterId: 1 } }
-      )
-      .toArray(),
-    statePartyOrgCollection(tx)
-      .find(
-        { countryId: "TER" },
-        { projection: { stateId: 1, partyId: 1, chairId: 1, viceChairId: 1, registration: 1 } }
-      )
-      .toArray(),
-  ]);
-  return { state, election, parties, candidates, npps, officials, organizations };
+          countryId: "TER",
+          electionType: "president",
+          status: { $in: ["upcoming", "active"] },
+        },
+        { sort: { cycle: -1 } }
+      ),
+      politicalPartiesCollection(tx)
+        .find(
+          { countryId: "TER", regimeStatus: { $ne: "banned" } },
+          {
+            projection: {
+              name: 1,
+              sequentialId: 1,
+              chairId: 1,
+              chairNppId: 1,
+              viceChairId: 1,
+            },
+          }
+        )
+        .toArray(),
+      electionCandidatesCollection(tx)
+        .find(
+          { countryId: "TER", status: "active" },
+          {
+            projection: {
+              electionId: 1,
+              nppId: 1,
+              characterId: 1,
+              isNPP: 1,
+              characterName: 1,
+              party: 1,
+              terenaNomination: 1,
+            },
+          }
+        )
+        .toArray(),
+      nppsCollection(tx)
+        .find(
+          { countryId: "TER", retiredAt: null },
+          {
+            projection: {
+              name: 1,
+              party: 1,
+              homeState: 1,
+              currentOffice: 1,
+              executiveTermsServed: 1,
+              terenaPresidentialFacts: 1,
+              terenaBackground: 1,
+              sequentialId: 1,
+              favorability: 1,
+              politicalInfluence: 1,
+              "policies.economic": 1,
+              "policies.social": 1,
+            },
+          }
+        )
+        .toArray(),
+      charactersCollection(tx)
+        .find(
+          { countryId: "TER" },
+          {
+            projection: {
+              name: 1,
+              party: 1,
+              homeState: 1,
+              "policies.economic": 1,
+              "policies.social": 1,
+              favorability: 1,
+            },
+          }
+        )
+        .toArray(),
+      electedOfficialsCollection(tx)
+        .find(
+          { countryId: "TER", officeType: "terAssembly" },
+          { projection: { party: 1, isNPP: 1, nppId: 1, characterId: 1 } }
+        )
+        .toArray(),
+      statePartyOrgCollection(tx)
+        .find(
+          { countryId: "TER" },
+          { projection: { stateId: 1, partyId: 1, chairId: 1, viceChairId: 1, registration: 1 } }
+        )
+        .toArray(),
+    ]);
+  return { state, election, parties, candidates, npps, characters, officials, organizations };
 }
 
 export async function ensureTerenaPresidentialElection(now: Date, currentTurn?: number) {
@@ -196,13 +225,9 @@ async function fileTerenaNpcCandidates(db: Db, now: Date, turn: number) {
   const { state, election, parties, candidates, npps, officials, organizations } = snapshot;
   if (state?.preset !== "2028-default" || state.startingYear !== 2028 || !election) return 0;
   if (election.terenaPresidentialMandate?.certification) return 0;
-  const startingFigures = (await import("../data/terena_starting_figures.json")).default;
   const nppIdentity = (id: ObjectId) => `npp:${id.toHexString()}`;
   const nppsByIdentity = new Map(npps.map((row) => [nppIdentity(row._id), row] as const));
   const provinceIds = geography.provinces.map((row) => row.id);
-  const unionDelegateIdentities = startingFigures.figures
-    .filter((row) => row.party_id === "PARTY_LAB" && row.background === "unions")
-    .map((row) => nppIdentity(terenaOpeningId("npp", row.id)));
   const caucusIdentities = officials
     .filter((row) => row.isNPP && row.nppId)
     .map((row) => `npp:${row.nppId}`);
@@ -256,13 +281,20 @@ async function fileTerenaNpcCandidates(db: Db, now: Date, turn: number) {
     if (existing) continue;
     const members = memberIdentities(party);
     const authorities = provincialAuthorities(party, members);
-    const figures = orderTerenaCanonicalFigures(startingFigures.figures, canonicalId);
-    for (const figure of figures) {
-      const personId = terenaOpeningId("npp", figure.id);
-      const person = nppsByIdentity.get(nppIdentity(personId));
-      if (!person || person.party !== String(party.sequentialId) || !person.terenaPresidentialFacts)
-        continue;
-      const candidateIdentity = nppIdentity(personId);
+    const partyMembers = npps.filter((row) => row.party === String(party.sequentialId));
+    const unionDelegateIdentities = partyMembers
+      .filter((row) => row.terenaBackground === "unions")
+      .map((row) => nppIdentity(row._id));
+    const presidentialCandidates = orderTerenaCurrentPresidentialCandidates(
+      partyMembers
+        .filter((row) => row.terenaPresidentialFacts)
+        .map((person) => ({
+          identity: nppIdentity(person._id),
+          person,
+          hasPublicService: terenaHasPriorPublicService(person),
+        }))
+    );
+    for (const { identity: candidateIdentity, person } of presidentialCandidates) {
       if (
         !terenaAutomaticNominationFeasible({
           canonicalPartyId: canonicalId,
@@ -292,7 +324,7 @@ async function fileTerenaNpcCandidates(db: Db, now: Date, turn: number) {
       const filing = await registerTerenaPresidentialFiling({
         db,
         electionId: election._id,
-        actor: { kind: "npp", id: personId },
+        actor: { kind: "npp", id: person._id },
         now,
         options: HOST_OPTIONS(turn),
       });
@@ -305,12 +337,80 @@ async function fileTerenaNpcCandidates(db: Db, now: Date, turn: number) {
   return applied;
 }
 
+async function ensureTerenaNpcDelegates(
+  db: Db,
+  snapshot: Awaited<ReturnType<typeof loadHostSnapshot>>,
+  input: {
+    election: NonNullable<typeof snapshot.election>;
+    party: (typeof snapshot.parties)[number];
+    canonicalId: TerenaAutomaticContestParty;
+    chairId: ObjectId;
+    authorization: TerenaNominationAuthorization;
+    now: Date;
+    turn: number;
+  }
+): Promise<number> {
+  if (!["PARTY_LAB", "PARTY_GRN", "PARTY_RL"].includes(input.canonicalId)) return 0;
+  const nppIdentity = (id: ObjectId) => `npp:${id.toHexString()}`;
+  const partySeq = String(input.party.sequentialId);
+  const members = snapshot.npps.filter((row) => row.party === partySeq);
+  const activeMemberIdentities = members.map((row) => nppIdentity(row._id));
+  const unionBackgroundIdentities = members
+    .filter((row) => row.terenaBackground === "unions")
+    .map((row) => nppIdentity(row._id));
+  let delegateIdentities: string[];
+  if (input.canonicalId === "PARTY_LAB") delegateIdentities = unionBackgroundIdentities;
+  else if (input.canonicalId === "PARTY_GRN") delegateIdentities = activeMemberIdentities;
+  else {
+    const provinceIds = geography.provinces.map((row) => row.id);
+    const active = new Set(activeMemberIdentities);
+    delegateIdentities = [
+      ...new Set(
+        selectTerenaProvincialAuthorities({
+          organizations: snapshot.organizations
+            .filter((row) => row.partyId === partySeq)
+            .map((row) => ({
+              provinceId: row.stateId,
+              chairIdentity: row.chairId ? nppIdentity(row.chairId) : null,
+              viceChairIdentity: row.viceChairId ? nppIdentity(row.viceChairId) : null,
+            })),
+          eligibleMemberIdentities: activeMemberIdentities,
+          provinceIds,
+        })
+          .map((row) => row.identity)
+          .filter((identity) => active.has(identity))
+      ),
+    ];
+  }
+  const current = terenaNominationDelegateRollNeedsReplacement({
+    roll: input.authorization.delegateRoll,
+    activeMemberIdentities,
+    unionBackgroundIdentities,
+  });
+  if (!current.needsReplacement || delegateIdentities.length === 0) return 0;
+  await appointTerenaNominationDelegates(
+    db,
+    {
+      electionId: input.election._id,
+      partyId: input.party._id,
+      receiptId: new ObjectId(),
+      actor: { kind: "npp", id: input.chairId },
+      delegates: delegateIdentities.map((identity) => ({
+        kind: "npp" as const,
+        id: new ObjectId(identity.slice("npp:".length)),
+      })),
+    },
+    input.now,
+    HOST_OPTIONS(input.turn)
+  );
+  return 1;
+}
+
 async function prepareTerenaNpcNominationSupport(db: Db, now: Date, turn: number) {
   assertTerenaConstitutionalTarget(db);
   const snapshot = await withSessionDb(db, loadHostSnapshot);
   const { state, election, parties, candidates, npps, officials, organizations } = snapshot;
   if (state?.preset !== "2028-default" || state.startingYear !== 2028 || !election) return 0;
-  const startingFigures = (await import("../data/terena_starting_figures.json")).default;
   const nppIdentity = (id: ObjectId) => `npp:${id.toHexString()}`;
   const nppsByIdentity = new Map(npps.map((row) => [nppIdentity(row._id), row] as const));
   const provinceIds = geography.provinces.map((row) => row.id);
@@ -363,60 +463,15 @@ async function prepareTerenaNpcNominationSupport(db: Db, now: Date, turn: number
       eligibleMemberIdentities: members.map((row) => row.identity),
       provinceIds,
     });
-    if (canonicalId === "PARTY_RL" && !authorization!.delegateRoll) {
-      const delegateIds = [
-        ...new Map(
-          authorities.map(
-            (row) => [row.identity, new ObjectId(row.identity.slice("npp:".length))] as const
-          )
-        ).values(),
-      ];
-      if (delegateIds.length) {
-        await appointTerenaNominationDelegates(
-          db,
-          {
-            electionId: election._id,
-            partyId: party._id,
-            receiptId: new ObjectId(),
-            actor: { kind: "npp", id: chairId },
-            delegates: delegateIds.map((id) => ({ kind: "npp" as const, id })),
-          },
-          now,
-          HOST_OPTIONS(turn)
-        );
-        applied++;
-      }
-    }
-    if (
-      (canonicalId === "PARTY_LAB" || canonicalId === "PARTY_GRN") &&
-      !authorization!.delegateRoll
-    ) {
-      const unionIds = new Set(
-        startingFigures.figures
-          .filter((row) => row.party_id === "PARTY_LAB" && row.background === "unions")
-          .map((row) => nppIdentity(terenaOpeningId("npp", row.id)))
-      );
-      const delegates =
-        canonicalId === "PARTY_LAB" ? members.filter((row) => unionIds.has(row.identity)) : members;
-      if (delegates.length) {
-        await appointTerenaNominationDelegates(
-          db,
-          {
-            electionId: election._id,
-            partyId: party._id,
-            receiptId: new ObjectId(),
-            actor: { kind: "npp", id: chairId },
-            delegates: delegates.map((row) => ({
-              kind: "npp" as const,
-              id: row.person._id,
-            })),
-          },
-          now,
-          HOST_OPTIONS(turn)
-        );
-        applied++;
-      }
-    }
+    applied += await ensureTerenaNpcDelegates(db, snapshot, {
+      election,
+      party,
+      canonicalId,
+      chairId,
+      authorization: authorization!,
+      now,
+      turn,
+    });
     const existingSupport = Object.values(candidate.terenaNomination?.support ?? {});
     if (canonicalId === "PARTY_NU") {
       const memberIds = new Set(members.map((row) => row.person._id.toHexString()));
@@ -550,6 +605,22 @@ async function certifyTerenaNpcNominations(db: Db, now: Date, turn: number) {
         row.terenaNomination.authorityReceiptId === authorization!.receiptId
     );
     if (!candidate) continue;
+    const chair = partyChairAuthority({
+      chairId: party.chairId?.toHexString() ?? null,
+      chairNppId: party.chairNppId?.toHexString(),
+      viceChairId: party.viceChairId?.toHexString() ?? null,
+    });
+    if (chair?.kind === "npp") {
+      applied += await ensureTerenaNpcDelegates(db, snapshot, {
+        election,
+        party,
+        canonicalId,
+        chairId: new ObjectId(chair.id),
+        authorization: authorization!,
+        now,
+        turn,
+      });
+    }
     let roll = authorization!.frozenRoll;
     if (!roll) {
       const frozen = await freezeTerenaNominationRoll({
@@ -563,24 +634,48 @@ async function certifyTerenaNpcNominations(db: Db, now: Date, turn: number) {
       roll = frozen.frozenRoll;
       applied++;
     }
-    const existingBallots = Object.keys(authorization!.ballots ?? {});
-    if (!existingBallots.length) {
-      const preferences = [...roll.candidates];
-      for (const voter of selectTerenaNpcNominationVoters(roll.voters)) {
-        const [kind, id] = voter.identity.split(":");
-        await castTerenaNominationBallot({
-          db,
-          electionId: election._id,
-          partyId: party._id,
-          actor: { kind: kind as "npp" | "player", id: new ObjectId(id) },
-          receiptId: new ObjectId(),
-          preferences,
-          now,
-          options: HOST_OPTIONS(turn),
-        });
-      }
-      applied++;
+    const existingBallots = authorization!.ballots ?? {};
+    const nppByIdentity = new Map<string, (typeof snapshot.npps)[number]>(
+      snapshot.npps.map((row) => [`npp:${row._id}`, row])
+    );
+    const playerByIdentity = new Map<string, (typeof snapshot.characters)[number]>(
+      snapshot.characters.map((row) => [`player:${row._id}`, row])
+    );
+    const profile = (identity: string) => {
+      const person = (nppByIdentity.get(identity) ?? playerByIdentity.get(identity)) as
+        | {
+            policies?: { economic?: number; social?: number };
+            favorability?: number;
+          }
+        | undefined;
+      return {
+        identity,
+        economic: person?.policies?.economic ?? null,
+        social: person?.policies?.social ?? null,
+        favorability: person?.favorability ?? null,
+      };
+    };
+    const candidateProfiles = roll.candidates.map(profile);
+    let cast = 0;
+    for (const voter of selectTerenaNpcNominationVoters(roll.voters)) {
+      if (existingBallots[voter.identity]) continue;
+      const preferences = rankTerenaNominationPreferences({
+        candidates: candidateProfiles,
+        voter: profile(voter.identity),
+      });
+      await castTerenaNominationBallot({
+        db,
+        electionId: election._id,
+        partyId: party._id,
+        actor: { kind: "npp", id: new ObjectId(voter.identity.slice("npp:".length)) },
+        receiptId: new ObjectId(),
+        preferences,
+        now,
+        options: HOST_OPTIONS(turn),
+      });
+      cast++;
     }
+    if (cast > 0) applied++;
     await certifyTerenaNomination({
       db,
       electionId: election._id,

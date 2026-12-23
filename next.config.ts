@@ -387,6 +387,38 @@ const nextConfig: NextConfig = {
         permanent: false,
       },
       {
+        // The legacy world map and crisis routes were retired in favour of the
+        // Terena atlas and the player action board. Keep incoming links working.
+        source: "/world/crises/:id",
+        destination: "/actions",
+        permanent: false,
+      },
+      {
+        source: "/world/crises",
+        destination: "/actions",
+        permanent: false,
+      },
+      {
+        source: "/world/conflicts/:path*",
+        destination: "/atlas",
+        permanent: false,
+      },
+      {
+        source: "/world/conflicts",
+        destination: "/atlas",
+        permanent: false,
+      },
+      {
+        source: "/world",
+        destination: "/atlas",
+        permanent: false,
+      },
+      {
+        source: "/world/legacy",
+        destination: "/atlas",
+        permanent: false,
+      },
+      {
         source: "/central-bank/:code",
         destination: "/country/:code/central-bank",
         permanent: true,

@@ -1,7 +1,7 @@
 {
   "scope": "Stage 7 persistent-world upgrade acceptance on an isolated Living World clone copied from the preserved Stage 6 checkpoint",
-  "startedAt": "2026-12-22T20:40:34.853Z",
-  "sourceRevision": "27cc4e9d7564ec0f18efe12e45a50bcbea841f83",
+  "startedAt": "2026-12-23T01:49:51.380Z",
+  "sourceRevision": "9eedcb7a4c1992927dd701afc626c6d05985ccba",
   "sourceDatabase": "lorsain-2-dev-terena-processing-internal-alpha-stage6-20261222",
   "targetDatabase": "lorsain-2-dev-terena-processing-living-world-upgrade-a1",
   "baselineNote": "The pre-Stage-7 application binary is not retained in the workspace; the preserved Stage 6 checkpoint world built by that code is cloned read-only as the pre-update world, and current HEAD code is the new application version.",
@@ -15,7 +15,7 @@
       "step": "backup-and-restore",
       "collections": 426,
       "documents": 101383,
-      "backupDurationMs": 41369,
+      "backupDurationMs": 135516,
       "restoreMismatches": [],
       "postRestoreHashMismatches": [],
       "restoredDatabaseDropped": true
@@ -72,6 +72,7 @@
         "crisis-fade-descriptions",
         "2026-12-01-funded-price-pace-decouple",
         "2026-12-14-unify-reset-treasury-cash",
+        "2026-12-22-terena-npp-native-political-records",
         "2026-12-01-cabinet-directives-index",
         "2026-12-01-npp-public-positions-index",
         "2026-10-26-turn-growth-indexes",
@@ -98,11 +99,9 @@
     {
       "step": "rerun-idempotency",
       "rerunRan": [],
-      "rerunSkipped": [
-        "2026-12-22-terena-history-read-indexes"
-      ],
-      "totalDocumentsBefore": 101447,
-      "totalDocumentsAfter": 101447,
+      "rerunSkipped": ["2026-12-22-terena-history-read-indexes"],
+      "totalDocumentsBefore": 101448,
+      "totalDocumentsAfter": 101448,
       "markerRecorded": true
     },
     {
@@ -121,15 +120,13 @@
       "previousTurn": 82,
       "nextTurn": 83,
       "message": "Turn 83 processed successfully. 3 characters received action points.",
-      "durationMs": 7248
+      "durationMs": 7826
     },
     {
       "step": "migration-failure-recovery",
       "failureMessage": "acceptance induced migration failure",
       "blockedGate": "World upgrade failed while applying 2099-01-01-stage7-acceptance-failing-migration: acceptance induced migration failure. Turns are blocked until the migration is fixed and the upgrade completes.",
-      "recoveryRan": [
-        "2099-01-01-stage7-acceptance-failing-migration"
-      ],
+      "recoveryRan": ["2099-01-01-stage7-acceptance-failing-migration"],
       "gateAfterRecovery": {
         "blocked": false,
         "state": {
@@ -137,27 +134,25 @@
           "kind": "upgrade_state",
           "markerVersion": 1,
           "status": "completed",
-          "ownerId": "migrator-808c5ecb-9f22-4096-94ec-b21aeb335034",
+          "ownerId": "migrator-78ef677c-54c2-4d42-95ad-b74ce0030e2b",
           "activeMigrationId": null,
-          "startedAt": "2026-12-22T20:42:13.249Z",
-          "updatedAt": "2026-12-22T20:42:13.288Z",
-          "completedAt": "2026-12-22T20:42:13.288Z",
+          "startedAt": "2026-12-23T01:53:52.158Z",
+          "updatedAt": "2026-12-23T01:53:52.245Z",
+          "completedAt": "2026-12-23T01:53:52.245Z",
           "failedAt": null,
           "error": null,
           "appVersion": "1.21.0",
           "codeRevision": null,
           "worldSchemaVersion": 1,
-          "lastRunRanIds": [
-            "2099-01-01-stage7-acceptance-failing-migration"
-          ],
-          "lastRunAt": "2026-12-22T20:42:13.288Z",
+          "lastRunRanIds": ["2099-01-01-stage7-acceptance-failing-migration"],
+          "lastRunAt": "2026-12-23T01:53:52.245Z",
           "lastFailure": {
             "migrationId": "2099-01-01-stage7-acceptance-failing-migration",
             "error": "acceptance induced migration failure",
-            "failedAt": "2026-12-22T20:42:13.228Z"
+            "failedAt": "2026-12-23T01:53:52.120Z"
           },
-          "failureClearedAt": "2026-12-22T20:42:13.288Z",
-          "failureClearedBy": "migrator-808c5ecb-9f22-4096-94ec-b21aeb335034",
+          "failureClearedAt": "2026-12-23T01:53:52.245Z",
+          "failureClearedBy": "migrator-78ef677c-54c2-4d42-95ad-b74ce0030e2b",
           "failureClearReason": "Migration succeeded on retry"
         },
         "lock": null,
@@ -166,10 +161,10 @@
           "kind": "maintenance",
           "enabled": false,
           "reason": "Stage 7 acceptance check complete",
-          "since": "2026-12-22T20:42:05.927Z",
+          "since": "2026-12-23T01:53:44.212Z",
           "actor": "acceptance",
-          "updatedAt": "2026-12-22T20:42:05.944Z",
-          "endedAt": "2026-12-22T20:42:05.944Z"
+          "updatedAt": "2026-12-23T01:53:44.223Z",
+          "endedAt": "2026-12-23T01:53:44.223Z"
         },
         "supportedSchemaVersion": 1
       },
@@ -179,16 +174,14 @@
         "previousTurn": 83,
         "nextTurn": 84,
         "message": "Turn 84 processed successfully. 3 characters received action points.",
-        "durationMs": 8112
+        "durationMs": 7046
       }
     },
     {
       "step": "interrupted-upgrade-recovery",
       "interruptedGate": "The previous world upgrade was interrupted while applying 2099-01-01-stage7-acceptance-recovery-migration. Turns are blocked until an operator completes recovery.",
       "interruptedRefusal": "The previous upgrade was interrupted in another process while applying 2099-01-01-stage7-acceptance-recovery-migration. Inspect the world with --status, then rerun with --recover-interrupted to take over.",
-      "recoveredRan": [
-        "2099-01-01-stage7-acceptance-recovery-migration"
-      ],
+      "recoveredRan": ["2099-01-01-stage7-acceptance-recovery-migration"],
       "gateAfterInterruptedRecovery": {
         "blocked": false,
         "state": {
@@ -196,20 +189,18 @@
           "kind": "upgrade_state",
           "markerVersion": 1,
           "status": "completed",
-          "ownerId": "migrator-f1014c90-bb18-4fe4-b9f5-a61d232cf8aa",
+          "ownerId": "migrator-da673ff1-53ef-4a5f-a80e-cfaee03f46e8",
           "activeMigrationId": null,
-          "startedAt": "2026-12-22T20:42:21.422Z",
-          "updatedAt": "2026-12-22T20:42:21.475Z",
-          "completedAt": "2026-12-22T20:42:21.475Z",
+          "startedAt": "2026-12-23T01:53:59.330Z",
+          "updatedAt": "2026-12-23T01:53:59.445Z",
+          "completedAt": "2026-12-23T01:53:59.445Z",
           "failedAt": null,
           "error": null,
           "appVersion": "1.21.0",
           "codeRevision": null,
           "worldSchemaVersion": 1,
-          "lastRunRanIds": [
-            "2099-01-01-stage7-acceptance-recovery-migration"
-          ],
-          "lastRunAt": "2026-12-22T20:42:21.475Z",
+          "lastRunRanIds": ["2099-01-01-stage7-acceptance-recovery-migration"],
+          "lastRunAt": "2026-12-23T01:53:59.445Z",
           "lastFailure": null,
           "failureClearedAt": null,
           "failureClearedBy": null,
@@ -221,10 +212,10 @@
           "kind": "maintenance",
           "enabled": false,
           "reason": "Stage 7 acceptance check complete",
-          "since": "2026-12-22T20:42:05.927Z",
+          "since": "2026-12-23T01:53:44.212Z",
           "actor": "acceptance",
-          "updatedAt": "2026-12-22T20:42:05.944Z",
-          "endedAt": "2026-12-22T20:42:05.944Z"
+          "updatedAt": "2026-12-23T01:53:44.223Z",
+          "endedAt": "2026-12-23T01:53:44.223Z"
         },
         "supportedSchemaVersion": 1
       }
@@ -236,7 +227,7 @@
       "previousTurn": 84,
       "nextTurn": 85,
       "message": "Turn 85 processed successfully. 3 characters received action points.",
-      "durationMs": 6362
+      "durationMs": 6767
     },
     {
       "step": "identity-after-recovery",
@@ -277,7 +268,7 @@
       "detail": {
         "collections": 426,
         "documents": 101383,
-        "backupDurationMs": 41369,
+        "backupDurationMs": 135516,
         "restoreMismatches": [],
         "postRestoreHashMismatches": [],
         "restoredDatabaseDropped": true
@@ -339,6 +330,7 @@
         "crisis-fade-descriptions",
         "2026-12-01-funded-price-pace-decouple",
         "2026-12-14-unify-reset-treasury-cash",
+        "2026-12-22-terena-npp-native-political-records",
         "2026-12-01-cabinet-directives-index",
         "2026-12-01-npp-public-positions-index",
         "2026-10-26-turn-growth-indexes",
@@ -383,11 +375,11 @@
           "kind": "upgrade_state",
           "markerVersion": 1,
           "status": "completed",
-          "ownerId": "migrator-b6d58add-7c5c-4a09-b3e0-79d30539d5f9",
+          "ownerId": "migrator-9d0795ff-b3ab-4f9e-9be6-18519c64593b",
           "activeMigrationId": null,
-          "startedAt": "2026-12-22T20:41:51.795Z",
-          "updatedAt": "2026-12-22T20:41:56.274Z",
-          "completedAt": "2026-12-22T20:41:56.274Z",
+          "startedAt": "2026-12-23T01:53:33.511Z",
+          "updatedAt": "2026-12-23T01:53:36.323Z",
+          "completedAt": "2026-12-23T01:53:36.323Z",
           "failedAt": null,
           "error": null,
           "appVersion": "1.21.0",
@@ -420,10 +412,11 @@
             "2026-11-11-crisis-v2-population-order-indexes",
             "2026-11-10-financial-tx-log-turn-order-index",
             "2026-12-22-terena-history-read-indexes",
+            "2026-12-22-terena-npp-native-political-records",
             "2026-12-07-appropriations-period-indexes",
             "2026-12-07-federal-appropriations-sponsors"
           ],
-          "lastRunAt": "2026-12-22T20:41:56.274Z",
+          "lastRunAt": "2026-12-23T01:53:36.323Z",
           "lastFailure": null,
           "failureClearedAt": null,
           "failureClearedBy": null,
@@ -441,11 +434,11 @@
         "kind": "upgrade_state",
         "markerVersion": 1,
         "status": "completed",
-        "ownerId": "migrator-b6d58add-7c5c-4a09-b3e0-79d30539d5f9",
+        "ownerId": "migrator-9d0795ff-b3ab-4f9e-9be6-18519c64593b",
         "activeMigrationId": null,
-        "startedAt": "2026-12-22T20:41:51.795Z",
-        "updatedAt": "2026-12-22T20:41:56.274Z",
-        "completedAt": "2026-12-22T20:41:56.274Z",
+        "startedAt": "2026-12-23T01:53:33.511Z",
+        "updatedAt": "2026-12-23T01:53:36.323Z",
+        "completedAt": "2026-12-23T01:53:36.323Z",
         "failedAt": null,
         "error": null,
         "appVersion": "1.21.0",
@@ -478,10 +471,11 @@
           "2026-11-11-crisis-v2-population-order-indexes",
           "2026-11-10-financial-tx-log-turn-order-index",
           "2026-12-22-terena-history-read-indexes",
+          "2026-12-22-terena-npp-native-political-records",
           "2026-12-07-appropriations-period-indexes",
           "2026-12-07-federal-appropriations-sponsors"
         ],
-        "lastRunAt": "2026-12-22T20:41:56.274Z",
+        "lastRunAt": "2026-12-23T01:53:36.323Z",
         "lastFailure": null,
         "failureClearedAt": null,
         "failureClearedBy": null,
@@ -506,11 +500,9 @@
       "name": "re-running the new migration is a marker-gated no-op",
       "detail": {
         "rerunRan": [],
-        "rerunSkipped": [
-          "2026-12-22-terena-history-read-indexes"
-        ],
-        "totalDocumentsBefore": 101447,
-        "totalDocumentsAfter": 101447,
+        "rerunSkipped": ["2026-12-22-terena-history-read-indexes"],
+        "totalDocumentsBefore": 101448,
+        "totalDocumentsAfter": 101448,
         "markerRecorded": true
       }
     },
@@ -518,7 +510,7 @@
       "name": "turn system restarted",
       "detail": {
         "success": true,
-        "message": "Turn system started. Next turn at 3:00:00 PM."
+        "message": "Turn system started. Next turn at 8:00:00 PM."
       }
     },
     {
@@ -540,7 +532,7 @@
         "previousTurn": 82,
         "nextTurn": 83,
         "message": "Turn 83 processed successfully. 3 characters received action points.",
-        "durationMs": 7248
+        "durationMs": 7826
       }
     },
     {
@@ -561,27 +553,25 @@
             "kind": "upgrade_state",
             "markerVersion": 1,
             "status": "completed",
-            "ownerId": "migrator-808c5ecb-9f22-4096-94ec-b21aeb335034",
+            "ownerId": "migrator-78ef677c-54c2-4d42-95ad-b74ce0030e2b",
             "activeMigrationId": null,
-            "startedAt": "2026-12-22T20:42:13.249Z",
-            "updatedAt": "2026-12-22T20:42:13.288Z",
-            "completedAt": "2026-12-22T20:42:13.288Z",
+            "startedAt": "2026-12-23T01:53:52.158Z",
+            "updatedAt": "2026-12-23T01:53:52.245Z",
+            "completedAt": "2026-12-23T01:53:52.245Z",
             "failedAt": null,
             "error": null,
             "appVersion": "1.21.0",
             "codeRevision": null,
             "worldSchemaVersion": 1,
-            "lastRunRanIds": [
-              "2099-01-01-stage7-acceptance-failing-migration"
-            ],
-            "lastRunAt": "2026-12-22T20:42:13.288Z",
+            "lastRunRanIds": ["2099-01-01-stage7-acceptance-failing-migration"],
+            "lastRunAt": "2026-12-23T01:53:52.245Z",
             "lastFailure": {
               "migrationId": "2099-01-01-stage7-acceptance-failing-migration",
               "error": "acceptance induced migration failure",
-              "failedAt": "2026-12-22T20:42:13.228Z"
+              "failedAt": "2026-12-23T01:53:52.120Z"
             },
-            "failureClearedAt": "2026-12-22T20:42:13.288Z",
-            "failureClearedBy": "migrator-808c5ecb-9f22-4096-94ec-b21aeb335034",
+            "failureClearedAt": "2026-12-23T01:53:52.245Z",
+            "failureClearedBy": "migrator-78ef677c-54c2-4d42-95ad-b74ce0030e2b",
             "failureClearReason": "Migration succeeded on retry"
           },
           "lock": null,
@@ -590,10 +580,10 @@
             "kind": "maintenance",
             "enabled": false,
             "reason": "Stage 7 acceptance check complete",
-            "since": "2026-12-22T20:42:05.927Z",
+            "since": "2026-12-23T01:53:44.212Z",
             "actor": "acceptance",
-            "updatedAt": "2026-12-22T20:42:05.944Z",
-            "endedAt": "2026-12-22T20:42:05.944Z"
+            "updatedAt": "2026-12-23T01:53:44.223Z",
+            "endedAt": "2026-12-23T01:53:44.223Z"
           },
           "supportedSchemaVersion": 1
         },
@@ -603,7 +593,7 @@
           "previousTurn": 83,
           "nextTurn": 84,
           "message": "Turn 84 processed successfully. 3 characters received action points.",
-          "durationMs": 8112
+          "durationMs": 7046
         }
       }
     },
@@ -619,20 +609,18 @@
             "kind": "upgrade_state",
             "markerVersion": 1,
             "status": "completed",
-            "ownerId": "migrator-f1014c90-bb18-4fe4-b9f5-a61d232cf8aa",
+            "ownerId": "migrator-da673ff1-53ef-4a5f-a80e-cfaee03f46e8",
             "activeMigrationId": null,
-            "startedAt": "2026-12-22T20:42:21.422Z",
-            "updatedAt": "2026-12-22T20:42:21.475Z",
-            "completedAt": "2026-12-22T20:42:21.475Z",
+            "startedAt": "2026-12-23T01:53:59.330Z",
+            "updatedAt": "2026-12-23T01:53:59.445Z",
+            "completedAt": "2026-12-23T01:53:59.445Z",
             "failedAt": null,
             "error": null,
             "appVersion": "1.21.0",
             "codeRevision": null,
             "worldSchemaVersion": 1,
-            "lastRunRanIds": [
-              "2099-01-01-stage7-acceptance-recovery-migration"
-            ],
-            "lastRunAt": "2026-12-22T20:42:21.475Z",
+            "lastRunRanIds": ["2099-01-01-stage7-acceptance-recovery-migration"],
+            "lastRunAt": "2026-12-23T01:53:59.445Z",
             "lastFailure": null,
             "failureClearedAt": null,
             "failureClearedBy": null,
@@ -644,10 +632,10 @@
             "kind": "maintenance",
             "enabled": false,
             "reason": "Stage 7 acceptance check complete",
-            "since": "2026-12-22T20:42:05.927Z",
+            "since": "2026-12-23T01:53:44.212Z",
             "actor": "acceptance",
-            "updatedAt": "2026-12-22T20:42:05.944Z",
-            "endedAt": "2026-12-22T20:42:05.944Z"
+            "updatedAt": "2026-12-23T01:53:44.223Z",
+            "endedAt": "2026-12-23T01:53:44.223Z"
           },
           "supportedSchemaVersion": 1
         }
@@ -661,7 +649,7 @@
         "previousTurn": 84,
         "nextTurn": 85,
         "message": "Turn 85 processed successfully. 3 characters received action points.",
-        "durationMs": 6362
+        "durationMs": 6767
       }
     },
     {
@@ -729,11 +717,11 @@
       },
       "gameState": {
         "count": 1,
-        "sha256": "0276b2b8130207925c3b01020e565627b9ac72814d3ce6cf3aa06a01bec695c2"
+        "sha256": "a4870bdc2e4d0e69974beac39032fd06ade9e1f93343d81f74a72a8db86b685d"
       }
     }
   },
-  "finishedAt": "2026-12-22T20:42:27.866Z",
+  "finishedAt": "2026-12-23T01:54:06.250Z",
   "completed": true,
   "turnsProcessed": 3,
   "result": "passed",

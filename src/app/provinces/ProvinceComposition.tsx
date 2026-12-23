@@ -54,7 +54,9 @@ function DelegateCard({ delegate }: { delegate: ResolvedProvincialDelegate }) {
         {delegate.name}
       </Link>
     ) : (
-      <span className={`font-medium leading-snug ${delegate.seated ? "" : "text-[var(--lr-muted)]"}`}>
+      <span
+        className={`font-medium leading-snug ${delegate.seated ? "" : "text-[var(--lr-muted)]"}`}
+      >
         {delegate.name}
       </span>
     );
@@ -134,15 +136,14 @@ export function ProvinceComposition({ province }: { province: ProvinceAssemblyVi
               ))}
             </div>
           ) : (
-            <div className="lr-empty">No seated delegates currently hold voting weight in this assembly.</div>
+            <div className="lr-empty">
+              No seated delegates currently hold voting weight in this assembly.
+            </div>
           )}
           {province.composition.length > 0 ? (
             <ul className="mt-3 grid gap-x-6 gap-y-1.5 sm:grid-cols-2">
               {province.composition.map((party) => (
-                <li
-                  key={party.partyId}
-                  className="flex items-center justify-between gap-3 text-sm"
-                >
+                <li key={party.partyId} className="flex items-center justify-between gap-3 text-sm">
                   <span className="flex min-w-0 items-center gap-2">
                     <span
                       aria-hidden="true"
@@ -153,7 +154,9 @@ export function ProvinceComposition({ province }: { province: ProvinceAssemblyVi
                   </span>
                   <span className="shrink-0 text-xs tabular-nums text-[var(--lr-muted)]">
                     {formatLorsainNumber(party.weight)} weight ·{" "}
-                    {totalWeight > 0 ? `${((party.weight / totalWeight) * 100).toFixed(1)}%` : "0%"}{" "}
+                    {totalWeight > 0
+                      ? `${formatLorsainNumber((party.weight / totalWeight) * 100, 1)}%`
+                      : "0%"}{" "}
                     · {party.delegates} {party.delegates === 1 ? "delegate" : "delegates"}
                   </span>
                 </li>
@@ -216,8 +219,14 @@ export function ProvinceComposition({ province }: { province: ProvinceAssemblyVi
           <ul className="mt-3 space-y-1.5 text-sm leading-relaxed text-[var(--lr-ink-muted)]">
             <li>Adopt a provincial priority that guides the assembly&apos;s public business.</li>
             <li>Voice petitions on matters within provincial competence.</li>
-            <li>Send intergovernmental requests to national institutions where the constitutional order permits.</li>
-            <li>Adopt constitutional memorials and ratify constitutional amendments province by province.</li>
+            <li>
+              Send intergovernmental requests to national institutions where the constitutional
+              order permits.
+            </li>
+            <li>
+              Adopt constitutional memorials and ratify constitutional amendments province by
+              province.
+            </li>
             <li>Elect a presiding officer from among the seated delegates.</li>
           </ul>
           <p className="mt-3 text-xs text-[var(--lr-muted)]">

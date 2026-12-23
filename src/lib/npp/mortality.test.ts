@@ -166,18 +166,20 @@ describe("processNppMortality", () => {
     expect(result).toMatchObject({ deaths: 1, retirements: 0, replacements: 1 });
     const npps = db.collectionMocks["npps"];
     expect(npps.insertOne).toHaveBeenCalledTimes(1);
-    expect(npps.updateOne).toHaveBeenCalledWith(
-      { _id: dead._id },
-      expect.objectContaining({ $set: expect.objectContaining({ currentOffice: null }) })
+    const retireOp = npps.bulkWrite.mock.calls
+      .flatMap((call) => call[0])
+      .find((op) => op.updateOne?.filter?._id === dead._id);
+    expect(retireOp?.updateOne.update.$set).toEqual(
+      expect.objectContaining({ currentOffice: null })
     );
-    const retiredSet = npps.updateOne.mock.calls[0][1].$set;
+    const retiredSet = retireOp.updateOne.update.$set;
     expect(retiredSet.retiredAt).toBeInstanceOf(Date);
     const officials = db.collectionMocks["electedOfficials"];
-    expect(officials.updateMany).toHaveBeenCalledWith(
-      { nppId: dead._id },
-      expect.objectContaining({
-        $set: expect.objectContaining({ characterName: "Replacement Person" }),
-      })
+    const officialOp = officials.bulkWrite.mock.calls
+      .flatMap((call) => call[0])
+      .find((op) => op.updateMany?.filter?.nppId === dead._id);
+    expect(officialOp?.updateMany.update.$set).toEqual(
+      expect.objectContaining({ characterName: "Replacement Person" })
     );
     const inserted = npps.insertOne.mock.calls[0][0];
     expect(inserted.birthYear).toBe(1975);
@@ -202,6 +204,59 @@ describe("processNppMortality", () => {
     );
   });
 
+  it("repoints provincial and national party chairs to the successor", async () => {
+    vi.mocked(nppAutonomyAtLeast).mockResolvedValue(true);
+    const dead = npp({ countryId: "TER", birthYear: 1900, terenaBackground: "unions" });
+    db.collection("statePartyOrg");
+    db.collection("politicalParties");
+    seedNpps([dead]);
+
+    await processNppMortality(db as unknown as Db, {
+      now: new Date("2019-01-01T00:00:00Z"),
+      year: 2019,
+      rng: () => 0,
+      mintReplacement: mintStub,
+    });
+
+    const replacementId = db.collectionMocks["npps"].insertOne.mock.calls[0][0]._id;
+    const orgOps = db.collectionMocks["statePartyOrg"].bulkWrite.mock.calls.flatMap(
+      (call) => call[0]
+    );
+    expect(orgOps).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          updateMany: expect.objectContaining({
+            filter: { countryId: "TER", chairId: dead._id },
+            update: expect.objectContaining({
+              $set: expect.objectContaining({ chairId: replacementId }),
+            }),
+          }),
+        }),
+        expect.objectContaining({
+          updateMany: expect.objectContaining({
+            filter: { countryId: "TER", viceChairId: dead._id },
+            update: expect.objectContaining({
+              $set: expect.objectContaining({ viceChairId: replacementId }),
+            }),
+          }),
+        }),
+      ])
+    );
+    const partyOps = db.collectionMocks["politicalParties"].bulkWrite.mock.calls.flatMap(
+      (call) => call[0]
+    );
+    expect(partyOps).toEqual([
+      expect.objectContaining({
+        updateMany: expect.objectContaining({
+          filter: { countryId: "TER", chairNppId: dead._id },
+          update: expect.objectContaining({
+            $set: expect.objectContaining({ chairNppId: replacementId }),
+          }),
+        }),
+      }),
+    ]);
+  });
+
   it("repoints head-of-government formation ids to the successor", async () => {
     vi.mocked(nppAutonomyAtLeast).mockResolvedValue(true);
     const dead = npp({ birthYear: 1900 });
@@ -216,19 +271,18 @@ describe("processNppMortality", () => {
     });
 
     const formations = db.collectionMocks["governmentFormations"];
-    expect(formations.updateMany).toHaveBeenCalledTimes(3);
+    const formationOps = formations.bulkWrite.mock.calls.flatMap((call) => call[0]);
+    expect(formationOps).toHaveLength(3);
     for (const [field, nameField] of [
       ["pmNppId", "pmName"],
       ["presidentNppId", "presidentName"],
       ["hosNppId", "hosName"],
     ]) {
-      expect(formations.updateMany).toHaveBeenCalledWith(
-        { [field]: dead._id },
+      const op = formationOps.find((entry) => entry.updateMany?.filter?.[field] === dead._id);
+      expect(op?.updateMany.update.$set).toEqual(
         expect.objectContaining({
-          $set: expect.objectContaining({
-            [field]: expect.any(ObjectId),
-            [nameField]: "Replacement Person",
-          }),
+          [field]: expect.any(ObjectId),
+          [nameField]: "Replacement Person",
         })
       );
     }
@@ -306,7 +360,7 @@ describe("processNppMortality", () => {
     });
 
     expect(db.collectionMocks["electionCandidates"]!.updateMany).toHaveBeenCalledWith(
-      { nppId: dead._id, status: "active" },
+      { nppId: { $in: [dead._id] }, status: "active" },
       { $set: { status: "withdrawn", withdrawnAt: expect.any(Date) } }
     );
   });
@@ -463,15 +517,23 @@ describe("processNppMortality", () => {
 
       expect(result).toMatchObject({ deaths: 0, retirements: 1, replacements: 1 });
       expect(mint).toHaveBeenCalledTimes(1);
-      expect(db.collectionMocks["npps"].updateOne).toHaveBeenCalledWith(
-        { _id: old._id },
-        {
-          $set: expect.objectContaining({ retiredAt: expect.any(Date), currentOffice: null }),
-        }
+      const retiredOp = db.collectionMocks["npps"].bulkWrite.mock.calls
+        .flatMap((call) => call[0])
+        .find((op) => op.updateOne?.filter?._id === old._id);
+      expect(retiredOp?.updateOne.update.$set).toEqual(
+        expect.objectContaining({ retiredAt: expect.any(Date), currentOffice: null })
       );
-      expect(db.collectionMocks["electedOfficials"]!.updateMany).toHaveBeenCalledWith(
-        { nppId: old._id },
-        expect.anything()
+      const officialOps = db.collectionMocks["electedOfficials"]!.bulkWrite.mock.calls.flatMap(
+        (call) => call[0]
+      );
+      expect(officialOps).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            updateMany: expect.objectContaining({
+              filter: expect.objectContaining({ nppId: old._id }),
+            }),
+          }),
+        ])
       );
     });
 

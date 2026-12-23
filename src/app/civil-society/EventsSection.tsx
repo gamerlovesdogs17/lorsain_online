@@ -66,10 +66,7 @@ export function EventsSection({ initialData }: { initialData: DirectoryResponse 
       </div>
 
       {notice ? (
-        <div
-          className={`lr-alert ${notice.kind === "ok" ? "" : "lr-alert-error"}`}
-          role="status"
-        >
+        <div className={`lr-alert ${notice.kind === "ok" ? "" : "lr-alert-error"}`} role="status">
           {notice.text}
         </div>
       ) : null}
@@ -159,7 +156,10 @@ export function EventsSection({ initialData }: { initialData: DirectoryResponse 
                   </button>
                 ) : null}
                 {event.orgSlug ? (
-                  <Link href={`/civil-society/${event.orgSlug}`} className="lr-btn lr-btn-ghost lr-btn-sm">
+                  <Link
+                    href={`/civil-society/${event.orgSlug}`}
+                    className="lr-btn lr-btn-ghost lr-btn-sm"
+                  >
                     Sponsor profile
                   </Link>
                 ) : null}

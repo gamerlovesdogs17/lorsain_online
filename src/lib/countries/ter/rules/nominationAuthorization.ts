@@ -15,6 +15,7 @@ export interface TerenaNominationAuthorization {
   authorizedTurn: number;
   authorizedAt: string;
   delegateRoll?: TerenaNominationDelegateRoll;
+  delegateRollHistory?: TerenaNominationDelegateRoll[];
   frozenRoll?: TerenaNominationFrozenRoll;
   ballots?: Record<string, TerenaNominationBallot>;
   certification?: TerenaNominationCertification;
@@ -28,6 +29,49 @@ export interface TerenaNominationDelegateRoll {
   authorizedTurn: number;
   authorizedAt: string;
   delegates: { identity: string; provinceId: string }[];
+}
+
+export function terenaNominationDelegateRollNeedsReplacement(input: {
+  roll?: TerenaNominationDelegateRoll;
+  activeMemberIdentities: readonly string[];
+  unionBackgroundIdentities?: readonly string[];
+}): { needsReplacement: boolean; staleIdentities: string[] } {
+  if (!input.roll) return { needsReplacement: true, staleIdentities: [] };
+  const members = new Set(input.activeMemberIdentities);
+  const unionMembers = new Set(input.unionBackgroundIdentities ?? []);
+  const staleIdentities = input.roll.delegates
+    .map((row) => row.identity)
+    .filter(
+      (identity) =>
+        !members.has(identity) || (input.roll!.kind === "union" && !unionMembers.has(identity))
+    );
+  return { needsReplacement: staleIdentities.length > 0, staleIdentities };
+}
+
+/** Active party candidates must hold an actual certified nomination before the poll completes. */
+export function terenaPresidentialBallotNomineeGaps(input: {
+  candidates: readonly {
+    id: string;
+    party?: string | null;
+    canonicalPartyId?: string | null;
+    certifiedNomineeCandidateId?: string | null;
+  }[];
+}): string[] {
+  if (!input.candidates.length) return ["The presidential ballot has no active candidates"];
+  const gaps: string[] = [];
+  for (const candidate of input.candidates) {
+    if (!candidate.party || candidate.party === "independent") continue;
+    if (!candidate.canonicalPartyId) {
+      gaps.push(`Candidate ${candidate.id} has no certified party nomination`);
+      continue;
+    }
+    if (candidate.certifiedNomineeCandidateId !== candidate.id) {
+      gaps.push(
+        `Party ${candidate.canonicalPartyId} has not certified candidate ${candidate.id} as its nominee`
+      );
+    }
+  }
+  return gaps;
 }
 
 export function buildTerenaNominationDelegateRoll(input: {

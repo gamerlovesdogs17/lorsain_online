@@ -674,6 +674,8 @@
         "corp_bond_repaid": "Corporation bond repaid",
         "corp_bond_auto_refinanced": "Corporation bond auto refinanced",
         "corp_bond_auto_restructured": "Corporation bond auto restructured",
+        "corp_restructured": "Corporation restructured",
+        "corp_liquidated": "Corporation liquidated",
         "cb_auction_shortfall": "Central bank auction shortfall",
         "corp_inactive_ceo_share_release_warning": "Inactive CEO share release warning",
         "wire_received": "Wire received",

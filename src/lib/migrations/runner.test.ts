@@ -395,7 +395,9 @@ describe("runMigrations", () => {
       },
     });
     const { db, markers } = makeMockDb();
-    await expect(runMigrations(db, { migrations: [failing], dryRun: false })).rejects.toThrow(/boom/);
+    await expect(runMigrations(db, { migrations: [failing], dryRun: false })).rejects.toThrow(
+      /boom/
+    );
     expect(markers.get("__upgrade_state__")).toMatchObject({ status: "failed" });
 
     const fixed = makeMigration("b", { idempotent: true });
@@ -416,7 +418,9 @@ describe("runMigrations", () => {
       },
     });
     const { db, markers } = makeMockDb();
-    await expect(runMigrations(db, { migrations: [failing], dryRun: false })).rejects.toThrow(/boom/);
+    await expect(runMigrations(db, { migrations: [failing], dryRun: false })).rejects.toThrow(
+      /boom/
+    );
     const retry = makeMigration("b", { idempotent: false });
     await expect(runMigrations(db, { migrations: [retry], dryRun: false })).rejects.toThrow(
       /--recover-failed/

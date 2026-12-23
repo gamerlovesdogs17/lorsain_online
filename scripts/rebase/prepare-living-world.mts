@@ -18,7 +18,11 @@ const PROTECTED = new Set([
 async function main() {
   const args = process.argv.slice(2);
   const database = args.find((value) => value.startsWith("--database="))?.split("=")[1];
-  assert.match(database ?? "", LIVING, "Supply --database=lorsain-2-dev-terena-processing-living-world-<id>");
+  assert.match(
+    database ?? "",
+    LIVING,
+    "Supply --database=lorsain-2-dev-terena-processing-living-world-<id>"
+  );
   assert.ok(!PROTECTED.has(database!), "Refusing a preserved world");
 
   const client = new MongoClient(localMongoTarget(database!), { serverSelectionTimeoutMS: 5000 });

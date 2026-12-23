@@ -73,29 +73,23 @@ export const LORSAIN_NAV_GROUPS: LorsainNavGroup[] = [
       {
         heading: "Institutions and legislation",
         links: [
-          link(
+          link("/assembly", "National Assembly", "420 seats, legislation and voting record", [
             "/assembly",
-            "National Assembly",
-            "420 seats, legislation and voting record",
-            ["/assembly", "/congress", "/country/ter/legislature"]
-          ),
-          link(
+            "/congress",
+            "/country/ter/legislature",
+          ]),
+          link("/government", "Presidency and Cabinet", "President, cabinet and ministries", [
             "/government",
-            "Presidency and Cabinet",
-            "President, cabinet and ministries",
-            ["/government", "/whitehouse", "/country/ter/executive"]
-          ),
+            "/whitehouse",
+            "/country/ter/executive",
+          ]),
           link(
             "/provinces",
             "Provincial Assemblies",
             "Delegates, motions and provincial priorities",
             ["/provinces", "/country/ter/provinces"]
           ),
-          link(
-            "/court",
-            "Constitutional Court",
-            "Judges, cases and constitutional rulings"
-          ),
+          link("/court", "Constitutional Court", "Judges, cases and constitutional rulings"),
           link("/constitution", "Constitution", "Operative text and amendment procedure"),
         ],
       },
@@ -156,12 +150,10 @@ export const LORSAIN_NAV_GROUPS: LorsainNavGroup[] = [
             ["/history"]
           ),
           link("/politicians", "Political careers", "Players and public figures in office"),
-          link(
+          link("/assembly", "Assembly terms", "Current composition and legislative record", [
             "/assembly",
-            "Assembly terms",
-            "Current composition and legislative record",
-            ["/assembly", "/congress"]
-          ),
+            "/congress",
+          ]),
         ],
       },
     ],
@@ -197,12 +189,10 @@ export const LORSAIN_NAV_GROUPS: LorsainNavGroup[] = [
         heading: "National economy",
         links: [
           link("/economy", "Economy overview", "Output, households and national market"),
-          link(
+          link("/country/ter/economy", "National accounts", "GDP, labour and regional conditions", [
             "/country/ter/economy",
-            "National accounts",
-            "GDP, labour and regional conditions",
-            ["/country/ter/economy", "/country/ter/metrics"]
-          ),
+            "/country/ter/metrics",
+          ]),
           link("/sectors", "Industries and sectors", "Sector output, employment and conditions"),
           link("/budget", "Government finances", "Revenue, spending and treasury position", [
             "/budget",
@@ -245,12 +235,10 @@ export const LORSAIN_NAV_GROUPS: LorsainNavGroup[] = [
       {
         heading: "Organizations",
         links: [
-          link(
+          link("/civil-society", "Organizations", "Associations, advocacy groups and employers", [
             "/civil-society",
-            "Organizations",
-            "Associations, advocacy groups and employers",
-            ["/civil-society", "/civil-society/advocacy"]
-          ),
+            "/civil-society/advocacy",
+          ]),
           link("/unions", "Labour unions", "Industry unions and the labour confederation", [
             "/unions",
             "/civil-society/labour",
@@ -266,18 +254,12 @@ export const LORSAIN_NAV_GROUPS: LorsainNavGroup[] = [
             "Issue salience, mood and advocacy standing",
             ["/civil-society/opinion"]
           ),
-          link(
+          link("/civil-society/events", "Civic events", "Rallies, hearings and public campaigns", [
             "/civil-society/events",
-            "Civic events",
-            "Rallies, hearings and public campaigns",
-            ["/civil-society/events"]
-          ),
-          link(
+          ]),
+          link("/civil-society/media", "Media", "Outlets, credibility and press coverage", [
             "/civil-society/media",
-            "Media",
-            "Outlets, credibility and press coverage",
-            ["/civil-society/media"]
-          ),
+          ]),
         ],
       },
     ],
@@ -314,12 +296,9 @@ export const LORSAIN_NAV_GROUPS: LorsainNavGroup[] = [
             "Elections, governments, terms and civic milestones",
             ["/history"]
           ),
-          link(
-            "/history#elections",
-            "Elections archive",
-            "Past results and transitions",
-            ["/history"]
-          ),
+          link("/history#elections", "Elections archive", "Past results and transitions", [
+            "/history",
+          ]),
           link("/constitution", "Constitutional record", "Amendments and operative text"),
         ],
       },

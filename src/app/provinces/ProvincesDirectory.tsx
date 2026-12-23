@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { POLITICS_NAV, SectionNav } from "@/components/lorsain/SectionNav";
 import { formatLorsainNumber } from "@/lib/currency/lorsainCurrency";
 import type { ProvincialDisplayData } from "@/lib/countries/ter/provincialAssemblyRead";
 
@@ -11,7 +10,9 @@ function WeightBar({
   totalWeight: number;
 }) {
   if (totalWeight <= 0) {
-    return <div className="h-2.5 w-full rounded-full bg-[var(--lr-surface-muted)]" aria-hidden="true" />;
+    return (
+      <div className="h-2.5 w-full rounded-full bg-[var(--lr-surface-muted)]" aria-hidden="true" />
+    );
   }
   return (
     <div
@@ -44,7 +45,6 @@ export function ProvincesDirectory({ data }: { data: ProvincialDisplayData }) {
   return (
     <div className="lr-page">
       <div className="lr-container pb-10 pt-6 md:pt-8">
-        <SectionNav items={POLITICS_NAV} label="Politics sections" />
         <header className="lr-header">
           <div className="lr-header-row">
             <div>
@@ -57,8 +57,7 @@ export function ProvincesDirectory({ data }: { data: ProvincialDisplayData }) {
                 amendments.
               </p>
               <p className="mt-2 text-xs text-[var(--lr-muted)]">
-                Turn {data.turn} · {data.date} · {data.provinces.length} provincial assemblies ·
-                {" "}
+                Turn {data.turn} · {data.date} · {data.provinces.length} provincial assemblies ·{" "}
                 {totalSeats} seated delegates · {formatLorsainNumber(totalWeight)} total voting
                 weight · {openMotions} open motions
               </p>
@@ -80,8 +79,8 @@ export function ProvincesDirectory({ data }: { data: ProvincialDisplayData }) {
         {playerProvince ? (
           <div className="lr-alert mt-4 flex flex-wrap items-center justify-between gap-2">
             <span>
-              You are a seated delegate for {playerProvince.name}. You may sponsor motions, vote
-              and stand for presiding officer in that assembly.
+              You are a seated delegate for {playerProvince.name}. You may sponsor motions, vote and
+              stand for presiding officer in that assembly.
             </span>
             <Link
               href={`/provinces/${playerProvince.provinceId}`}

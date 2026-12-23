@@ -14,6 +14,7 @@ import {
 } from "@/lib/db/collections/civilSociety";
 import { corporationsCollection } from "@/lib/db/repositories/corporations";
 import { gameStateCollection } from "@/lib/db/repositories/gameState";
+import { isTerenaCountry } from "@/lib/countries/ter/countryId";
 import { withSessionDb } from "@/lib/db/sessionDb";
 import { clamp, round1 } from "../rules";
 import {
@@ -51,7 +52,7 @@ export async function foundCivilSocietyOrganization(
     regionIds?: string[];
   }
 ): Promise<CivilSocietyCommandResult> {
-  if (character.countryId !== "TER")
+  if (!isTerenaCountry(character.countryId))
     return fail(403, "Only Terena characters can found a Terena organization.");
   const name = cleanTitle(input.name, 80);
   if (name.length < 4) return fail(400, "Organization name must be at least 4 characters.");
@@ -199,7 +200,7 @@ export async function joinCivilSocietyOrganization(
   character: Character,
   slug: string
 ): Promise<CivilSocietyCommandResult> {
-  if (character.countryId !== "TER")
+  if (!isTerenaCountry(character.countryId))
     return fail(403, "Only Terena characters can join Terena organizations.");
   const org = await resolveOrganizationBySlug(db, slug);
   if (!org) return fail(404, "Organization not found.");
@@ -308,7 +309,7 @@ export async function contributeToOrganization(
   slug: string,
   amount: number
 ): Promise<CivilSocietyCommandResult> {
-  if (character.countryId !== "TER")
+  if (!isTerenaCountry(character.countryId))
     return fail(403, "Only Terena characters can contribute to Terena organizations.");
   const org = await resolveOrganizationBySlug(db, slug);
   if (!org) return fail(404, "Organization not found.");

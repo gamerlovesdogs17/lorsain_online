@@ -1,5 +1,6 @@
 import { migration as unifyResetTreasuryCash } from "./entries/2026-12-14-unify-reset-treasury-cash";
 import { migration as terenaHistoryReadIndexes } from "./entries/2026-12-22-terena-history-read-indexes";
+import { migration as terenaNppNativePoliticalRecords } from "./entries/2026-12-22-terena-npp-native-political-records";
 import { migration as federalAppropriationsSponsors } from "./entries/2026-12-07-federal-appropriations-sponsors";
 import { migration as appropriationsPeriodIndexes } from "./entries/2026-12-07-appropriations-period-indexes";
 import { migration as cabinetDirectivesIndex } from "./entries/2026-12-01-cabinet-directives-index";
@@ -153,6 +154,7 @@ export const REQUIRED_STARTUP_MIGRATIONS: readonly Migration[] = [
   crisisFadeDescriptions,
   fundedPricePaceDecouple,
   unifyResetTreasuryCash,
+  terenaNppNativePoliticalRecords,
 ];
 
 /** Index metadata can disappear on reset even when migration markers survive. */
@@ -187,6 +189,7 @@ export const REQUIRED_STARTUP_INDEX_MIGRATIONS: readonly Migration[] = [
   financialTxLogTurnOrderIndex,
   // History and archive reads: resolved elections and civil society milestones.
   terenaHistoryReadIndexes,
+  terenaNppNativePoliticalRecords,
 ];
 
 export async function ensureAppropriationsIndexes(db: Db): Promise<RunSummary> {

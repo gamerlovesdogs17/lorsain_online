@@ -35,9 +35,7 @@ function BannedContent() {
           {/* Title */}
           <div className="space-y-2">
             <h1 className="text-display font-bold text-error">Account banned</h1>
-            <p className="text-body text-muted">
-              Your account has been banned from Lorsain.
-            </p>
+            <p className="text-body text-muted">Your account has been banned from Lorsain.</p>
           </div>
 
           {/* Reason box */}

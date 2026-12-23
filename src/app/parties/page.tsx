@@ -6,7 +6,8 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: sitePageTitle("Political parties"),
-  description: "Party leadership, membership, Assembly strength, regional organizations and finances in the Republic of Terena.",
+  description:
+    "Party leadership, membership, Assembly strength, regional organizations and finances in the Republic of Terena.",
 };
 
 export default function PartiesPage() {

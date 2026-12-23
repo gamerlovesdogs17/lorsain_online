@@ -12,11 +12,9 @@ export async function loadCivilSocietyPageData(): Promise<{
   try {
     const db = await getDb();
     const auth = await getAuthUser().catch(() => null);
-    const character = auth
-      ? await getCharacterByUserId(db, auth.userId).catch(() => null)
-      : null;
+    const character = auth ? await getCharacterByUserId(db, auth.userId).catch(() => null) : null;
     const view = await loadCivilSocietyDirectory(db, character);
-    return { data: view as unknown as DirectoryResponse, error: null };
+    return { data: view as DirectoryResponse, error: null };
   } catch (error) {
     return {
       data: null,

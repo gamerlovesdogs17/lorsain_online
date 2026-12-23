@@ -99,9 +99,7 @@
       "seats": {
         "npp:ed600739023a573235350719": 1
       },
-      "elected": [
-        "npp:ed600739023a573235350719"
-      ],
+      "elected": ["npp:ed600739023a573235350719"],
       "rounds": [
         {
           "count": 1,
@@ -109,9 +107,7 @@
             "npp:ed600739023a573235350719": 0.84831370506
           },
           "action": "elect_remaining",
-          "candidates": [
-            "npp:ed600739023a573235350719"
-          ],
+          "candidates": ["npp:ed600739023a573235350719"],
           "transferValue": 0,
           "exhausted": 0,
           "retained": 0.84831370506,
@@ -137,9 +133,7 @@
       "seats": {
         "npp:2edc505c84d9f96a6fd6658f": 1
       },
-      "elected": [
-        "npp:2edc505c84d9f96a6fd6658f"
-      ],
+      "elected": ["npp:2edc505c84d9f96a6fd6658f"],
       "rounds": [
         {
           "count": 1,
@@ -147,9 +141,7 @@
             "npp:2edc505c84d9f96a6fd6658f": 16
           },
           "action": "elect_remaining",
-          "candidates": [
-            "npp:2edc505c84d9f96a6fd6658f"
-          ],
+          "candidates": ["npp:2edc505c84d9f96a6fd6658f"],
           "transferValue": 0,
           "exhausted": 0,
           "retained": 16,
@@ -163,12 +155,5 @@
       "abstentions": 35
     }
   },
-  "certifiedParties": [
-    "PARTY_LAB",
-    "PARTY_NU",
-    "PARTY_CR",
-    "PARTY_GRN",
-    "PARTY_RL",
-    "PARTY_PM"
-  ]
+  "certifiedParties": ["PARTY_LAB", "PARTY_NU", "PARTY_CR", "PARTY_GRN", "PARTY_RL", "PARTY_PM"]
 }

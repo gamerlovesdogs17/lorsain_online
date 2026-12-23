@@ -15,10 +15,10 @@ import {
   buildTerenaNominationAuthorization,
   buildTerenaNominationDelegateRoll,
   terenaNominationAuthorizationCovers,
+  terenaNominationDelegateRollNeedsReplacement,
 } from "../rules/nominationAuthorization";
 import canonicalParties from "../data/terena_parties.json";
 import geography from "../data/terena_geography.json";
-import { terenaOpeningId } from "../openingIds";
 import { partyChairAuthority } from "@/lib/parties/rules/chairAuthority";
 
 export async function loadTerenaNominationAuthorization(
@@ -122,7 +122,7 @@ export async function appointTerenaNominationDelegates(
     const contest = election.terenaNominationAuthorizations?.[key];
     if (!contest || !terenaNominationAuthorizationCovers(contest, chairDecision))
       throw new Error("Delegate appointment requires an explicitly authorized native contest");
-    const [npps, players, organizations, unionPeople] = await Promise.all([
+    const [npps, players, organizations, memberNpps, memberPlayers] = await Promise.all([
       nppsCollection(tx)
         .find(
           {
@@ -131,7 +131,7 @@ export async function appointTerenaNominationDelegates(
             party: String(party.sequentialId),
             retiredAt: null,
           },
-          { projection: { homeState: 1 } }
+          { projection: { homeState: 1, terenaBackground: 1 } }
         )
         .toArray(),
       charactersCollection(tx)
@@ -154,13 +154,18 @@ export async function appointTerenaNominationDelegates(
             )
             .toArray()
         : Promise.resolve([]),
-      contest.canonicalPartyId === "PARTY_LAB"
-        ? import("../data/terena_starting_figures.json").then(({ default: pack }) =>
-            pack.figures
-              .filter((person) => person.party_id === "PARTY_LAB" && person.background === "unions")
-              .map((person) => terenaOpeningId("npp", person.id).toHexString())
-          )
-        : Promise.resolve([]),
+      nppsCollection(tx)
+        .find(
+          { countryId: "TER", party: String(party.sequentialId), retiredAt: null },
+          { projection: { _id: 1, homeState: 1, terenaBackground: 1 } }
+        )
+        .toArray(),
+      charactersCollection(tx)
+        .find(
+          { countryId: "TER", party: String(party.sequentialId) },
+          { projection: { _id: 1, homeState: 1 } }
+        )
+        .toArray(),
     ]);
     const roll = buildTerenaNominationDelegateRoll({
       contest,
@@ -170,7 +175,7 @@ export async function appointTerenaNominationDelegates(
         ...npps.map((person) => ({
           identity: `npp:${person._id}`,
           provinceId: person.homeState,
-          canonicalUnionBackground: unionPeople.includes(person._id.toHexString()),
+          canonicalUnionBackground: person.terenaBackground === "unions",
         })),
         ...players.map((person) => ({
           identity: `player:${person._id}`,
@@ -181,14 +186,33 @@ export async function appointTerenaNominationDelegates(
       provinces: geography.provinces.map((row) => row.id),
       organizedProvinces: organizations.map((row) => row.stateId),
     });
-    if (contest.delegateRoll) {
+    const existing = contest.delegateRoll;
+    if (existing) {
+      const current = terenaNominationDelegateRollNeedsReplacement({
+        roll: existing,
+        activeMemberIdentities: [
+          ...memberNpps.map((row) => `npp:${row._id}`),
+          ...memberPlayers.map((row) => `player:${row._id}`),
+        ],
+        unionBackgroundIdentities: memberNpps
+          .filter((row) => row.terenaBackground === "unions")
+          .map((row) => `npp:${row._id}`),
+      });
+      if (!current.needsReplacement) {
+        if (
+          existing.receiptId !== roll.receiptId ||
+          existing.authorizedBy !== roll.authorizedBy ||
+          JSON.stringify(existing.delegates) !== JSON.stringify(roll.delegates)
+        )
+          throw new Error("The native contest already has a different delegate appointment");
+        return { applied: false, delegateRoll: existing };
+      }
       if (
-        contest.delegateRoll.receiptId !== roll.receiptId ||
-        contest.delegateRoll.authorizedBy !== roll.authorizedBy ||
-        JSON.stringify(contest.delegateRoll.delegates) !== JSON.stringify(roll.delegates)
+        contest.frozenRoll ||
+        contest.certification ||
+        Object.keys(contest.ballots ?? {}).length > 0
       )
-        throw new Error("The native contest already has a different delegate appointment");
-      return { applied: false, delegateRoll: contest.delegateRoll };
+        throw new Error("A frozen native contest cannot replace its delegate appointment");
     }
     const chairFilter =
       input.actor.kind === "npp"
@@ -206,12 +230,26 @@ export async function appointTerenaNominationDelegates(
         _id: election._id,
         status: election.status,
         [`terenaNominationAuthorizations.${key}.receiptId`]: contest.receiptId,
-        [`terenaNominationAuthorizations.${key}.delegateRoll`]: { $exists: false },
+        ...(existing
+          ? {
+              [`terenaNominationAuthorizations.${key}.delegateRoll.receiptId`]: existing.receiptId,
+              [`terenaNominationAuthorizations.${key}.frozenRoll`]: { $exists: false },
+            }
+          : { [`terenaNominationAuthorizations.${key}.delegateRoll`]: { $exists: false } }),
       },
-      { $set: { [`terenaNominationAuthorizations.${key}.delegateRoll`]: roll, updatedAt: now } }
+      {
+        $set: { [`terenaNominationAuthorizations.${key}.delegateRoll`]: roll, updatedAt: now },
+        ...(existing
+          ? {
+              $push: {
+                [`terenaNominationAuthorizations.${key}.delegateRollHistory`]: existing,
+              },
+            }
+          : {}),
+      }
     );
     if (saved.matchedCount !== 1) throw new Error("Native delegate appointment custody changed");
-    return { applied: true, delegateRoll: roll };
+    return { applied: true, delegateRoll: roll, replaced: Boolean(existing) };
   });
 }
 

@@ -1,5 +1,5 @@
 "use client";
-import { displayCanadianRegionCode } from "@/lib/countries/ca/regionCodes";
+import { displayCanadianRegionCode, isCanadianCountry } from "@/lib/countries/ca/regionCodes";
 
 import { useGameEvents } from "@/hooks/useGameEvents";
 
@@ -310,10 +310,14 @@ export default function ElectionsClient({ code, initialElections }: ElectionsCli
                 <ManifestoFlavorBar countryCode={code} electionId={election.id} data={manifestos} />
                 <CommonsCarveUpPanel
                   regionName={
-                    code === "CA"
+                    isCanadianCountry(code)
                       ? (ELECTION_STATE_NAMES[election.state] ??
                         displayCanadianRegionCode(election.state))
-                      : electionRegionLabel(election.countryId, election.state, ELECTION_STATE_NAMES)
+                      : electionRegionLabel(
+                          election.countryId,
+                          election.state,
+                          ELECTION_STATE_NAMES
+                        )
                   }
                   regionId={election.state}
                   slices={carveUp.slices}

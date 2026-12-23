@@ -5,8 +5,7 @@ import { localMongoTarget, assertLocalReplicaPrimary } from "./check-local-runti
  * Clones an isolated Terena world into a new Living World processing target.
  * The source is read only; preserved worlds are never modified or reset.
  */
-const NAMES =
-  /^lorsain-2-dev-terena-processing-(internal-alpha|living-world)-[a-z0-9-]+$/;
+const NAMES = /^lorsain-2-dev-terena-processing-(internal-alpha|living-world)-[a-z0-9-]+$/;
 const LIVING_TARGET = /^lorsain-2-dev-terena-processing-living-world-[a-z0-9-]+$/;
 const PROTECTED = new Set([
   "lorsain-2-dev-terena-processing-internal-alpha-20261220-s21",

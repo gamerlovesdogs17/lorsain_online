@@ -75,6 +75,12 @@ export {
   strategyPriceScore,
 } from "@/lib/turn/npp/strategyRetooling";
 import { ceoArchetypeModifiers } from "@/lib/npp/ceoArchetype";
+
+export function ceoDecisionModifiers(
+  temperament: Parameters<typeof ceoArchetypeModifiers>[0]
+): ReturnType<typeof ceoArchetypeModifiers> {
+  return ceoArchetypeModifiers(temperament);
+}
 import {
   buildNppCorporationDecisionIndexes,
   nppDecisionCohortIds,

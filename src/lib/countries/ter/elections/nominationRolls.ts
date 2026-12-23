@@ -13,6 +13,7 @@ import {
   terenaCivilDateTurn,
 } from "../rules/presidentialElection";
 import { loadTerenaNominationAuthorization } from "./nominationAuthorization";
+import { terenaNominationDelegateRollNeedsReplacement } from "../rules/nominationAuthorization";
 import { inspectTerenaNominationApplicationInTransaction } from "./nominationApplication";
 import {
   assertTerenaNominationFrozenRoll,
@@ -141,7 +142,7 @@ export async function freezeTerenaNominationRoll(input: {
       nppsCollection(tx)
         .find(
           { countryId: "TER", party: String(party.sequentialId), retiredAt: null },
-          { projection: { _id: 1, homeState: 1 } }
+          { projection: { _id: 1, homeState: 1, terenaBackground: 1 } }
         )
         .toArray(),
       charactersCollection(tx)
@@ -162,10 +163,19 @@ export async function freezeTerenaNominationRoll(input: {
       })),
     ];
     const delegates = authorization.delegateRoll?.delegates ?? [];
-    if (expectedDelegateKind === "convention") {
-      const memberIdentities = new Set(members.map((row) => row.identity));
-      if (delegates.some((row) => !memberIdentities.has(row.identity)))
-        throw new Error("Convention delegates must be active native party members");
+    if (expectedDelegateKind) {
+      const memberIdentities = members.map((row) => row.identity);
+      const current = terenaNominationDelegateRollNeedsReplacement({
+        roll: authorization.delegateRoll,
+        activeMemberIdentities: memberIdentities,
+        unionBackgroundIdentities: memberNpps
+          .filter((row) => row.terenaBackground === "unions")
+          .map((row) => `npp:${row._id}`),
+      });
+      if (current.needsReplacement)
+        throw new Error(
+          "Nomination delegates are no longer current party members; appoint replacements before freezing the roll"
+        );
     }
     let provinces: { provinceId: string; voteStrength: number }[] = [];
     if (kind === "provincial") {

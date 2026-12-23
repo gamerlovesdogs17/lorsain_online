@@ -243,8 +243,9 @@ async function processTurnImpl(
       }
       const internalAlphaTarget =
         /^lorsain-2-dev-terena-processing-internal-alpha-[a-z0-9-]+$/.test(db.databaseName);
-      const livingWorldTarget =
-        /^lorsain-2-dev-terena-processing-living-world-[a-z0-9-]+$/.test(db.databaseName);
+      const livingWorldTarget = /^lorsain-2-dev-terena-processing-living-world-[a-z0-9-]+$/.test(
+        db.databaseName
+      );
       const developmentRefusal =
         preLockState?.preset === "2028-default" && options.developmentTarget
           ? await (
@@ -449,6 +450,46 @@ async function processTurnImpl(
     setTurnLockFence(TURN_HOLDER_ID, lockResult);
 
     const gameState = lockResult;
+    // A migration may have taken the world upgrade lease after the pre-lock
+    // gate check. Recheck under the turn lock; if blocked, release cleanly so
+    // no turn writes overlap the migration.
+    const postLockUpgradeRefusal = await (
+      await import("@/lib/migrations/upgradeGate")
+    ).worldUpgradeTurnRefusal(db);
+    if (postLockUpgradeRefusal) {
+      await (
+        await getGameStateCollection(db)
+      ).updateOne(
+        { _id: "current", isProcessing: true, ...turnLockFenceFilter() },
+        {
+          $set: {
+            isProcessing: false,
+            processingKind: null,
+            processingStartedAt: null,
+            processingTargetTurn: null,
+            processingHeartbeatAt: null,
+            processingPhase: null,
+            processingPhaseStatuses: null,
+            processingPhaseResults: null,
+            processingEngine: null,
+            processingEngineVersion: null,
+            processingAbandonedAt: null,
+            updatedAt: new Date(),
+          },
+        }
+      );
+      localTurnLock.held = false;
+      invalidateGameStateCache();
+      invalidateGameTimeCache();
+      logger.error("Turn System", `Refused turn after lock: ${postLockUpgradeRefusal}`);
+      return {
+        success: false,
+        turn: gameState.currentTurn ?? 0,
+        message: postLockUpgradeRefusal,
+        warnings,
+        health: null,
+      };
+    }
     activeIteration = gameState.iteration ? { ...gameState.iteration } : undefined;
 
     // Crash recovery RESUMES the interrupted turn instead of consuming it.

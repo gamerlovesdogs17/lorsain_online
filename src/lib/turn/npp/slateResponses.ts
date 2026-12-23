@@ -36,7 +36,11 @@ import {
 } from "@/lib/elections/rules/commonsByElectionChambers";
 import { removeWithdrawnCandidateFromTally } from "@/lib/elections/engine/tallyCleaner";
 import { COUNTRY_CONFIGS, type CountryId } from "@/lib/constants/countries";
-import { SLATE_ASSIGNMENT_CAP, isLiveSlateStatus } from "@/lib/slateAssignmentCap";
+import {
+  SLATE_ASSIGNMENT_CAP,
+  isLiveSlateStatus,
+  slateAssignmentCapForElection,
+} from "@/lib/slateAssignmentCap";
 import {
   canFieldExecutiveCandidate,
   canFieldLegislativeCandidate,
@@ -322,7 +326,11 @@ function officeMatchesElection(officeType: string, electionType: string): boolea
 function isIncumbentForElection(ctx: NPPContext, candidateId: string, election: Election): boolean {
   const offices = ctx.officialsByNPP.get(candidateId) ?? [];
   return offices.some((office) => {
-    const stateMatch = office.state ? office.state === election.state : true;
+    const stateMatch = office.constituencyId
+      ? office.constituencyId === election.state
+      : office.state
+        ? office.state === election.state
+        : true;
     return stateMatch && officeMatchesElection(office.officeType, election.electionType);
   });
 }
@@ -447,7 +455,7 @@ export async function trimOverCapSlates(ctx: NPPContext): Promise<SlateTrimSumma
       const raceKey = `${electionKey}_${partyId}`;
       const liveRows = liveRowsByRace.get(raceKey) ?? [];
       const ordered = orderPartyHolders(ctx, election, partyId, liveRows);
-      let overCap = ordered.length - SLATE_ASSIGNMENT_CAP;
+      let overCap = ordered.length - slateAssignmentCapForElection(election);
       if (overCap <= 0) continue;
 
       let trimmedHere = 0;
@@ -601,7 +609,7 @@ export async function fileAcceptedSlateRows(ctx: NPPContext): Promise<SlateFilin
         election,
         partyId,
         liveRowsByRace.get(`${election._id.toString()}_${partyId}`) ?? []
-      ).slice(0, SLATE_ASSIGNMENT_CAP)
+      ).slice(0, slateAssignmentCapForElection(election))
     );
 
   let filed = 0;

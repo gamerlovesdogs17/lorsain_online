@@ -21,6 +21,7 @@ export interface TerenaPresidentialMandate {
     turn: number;
     at: Date;
   };
+  ballotHold?: { turn: number; at: string; reason: string };
 }
 
 export interface TerenaPresidentialVacancy {

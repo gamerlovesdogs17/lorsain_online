@@ -151,7 +151,10 @@ async function eligibleField(
             facts: p.terenaPresidentialFacts,
             activeDuties: p.currentOffice ? [p.currentOffice.type] : [],
             priorPublicService: terenaHasPriorPublicService(
-              p as { careerHistory?: readonly { type?: string; office?: unknown }[]; currentOffice?: unknown }
+              p as {
+                careerHistory?: readonly { type?: string; office?: unknown }[];
+                currentOffice?: unknown;
+              }
             ),
             currentElectionCounted: p.lastExecutiveTermElectionId === election._id.toHexString(),
           },
@@ -292,7 +295,21 @@ export async function processTerenaPresidentialTransition(
       },
       { sort: { electionYear: 1, cycle: 1, _id: 1 } }
     );
-    if (!election) return { certified: 0, assumed: 0 };
+    if (!election) {
+      const held = await electionsCollection(tx).findOne({
+        countryId: "TER",
+        electionType: "president",
+        status: "active",
+        "terenaPresidentialMandate.ballotHold": { $exists: true },
+      });
+      if (held) {
+        const reason = held.terenaPresidentialMandate?.ballotHold?.reason ?? "unknown reason";
+        throw new Error(
+          `Terena presidential election cycle ${held.cycle} is on constitutional hold: ${reason}`
+        );
+      }
+      return { certified: 0, assumed: 0 };
+    }
     if (election.electionType !== "president")
       throw new Error(
         "Terena special presidential ballots require the constitutional succession and remainder-term host"

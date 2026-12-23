@@ -21,7 +21,7 @@ import { buildElectionPhaseStatusSummary } from "@/lib/elections/electionPhaseSt
 import { resolveElection } from "@/lib/elections/resolveElection";
 import { mapElectionResponseToDisplay } from "@/lib/elections/mapElectionResponseToDisplay";
 import { getSlateAssignerRoleLabel, resolveSlateAuthority } from "@/lib/slateAuthority";
-import { countSlateAssignmentUsage } from "@/lib/slateAssignmentCap";
+import { countSlateAssignmentUsage, slateAssignmentCapForElection } from "@/lib/slateAssignmentCap";
 import { electionsCollection } from "@/lib/db/repositories/elections";
 import { electionCandidatesCollection } from "@/lib/db/repositories/electionCandidates";
 import { recruitmentSlatesCollection } from "@/lib/db/repositories/recruitmentSlates";
@@ -128,7 +128,11 @@ export async function GET(_request: Request, { params }: RouteParams) {
         },
         electionDisplay,
         stateAssignedCandidateIds,
-        assignment: countSlateAssignmentUsage([], activeCandidacies),
+        assignment: countSlateAssignmentUsage(
+          [],
+          activeCandidacies,
+          slateAssignmentCapForElection(election)
+        ),
       });
     }
 
@@ -138,7 +142,8 @@ export async function GET(_request: Request, { params }: RouteParams) {
     // the two filters agree without depending on each other.
     const assignment = countSlateAssignmentUsage(
       slateRows.map((row) => ({ candidateId: row.candidateId.toString(), status: row.status })),
-      activeCandidacies
+      activeCandidacies,
+      slateAssignmentCapForElection(election)
     );
     const candidates = slateRows.filter(isSlateRowVisibleToChair);
     return NextResponse.json({

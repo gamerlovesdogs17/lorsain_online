@@ -14,13 +14,16 @@ import { randomUUID } from "node:crypto";
 import type { Db } from "mongodb";
 import type { Migration, MigrationMarker, MigrationResult } from "./types";
 import { migrationsRunCollection } from "@/lib/db/repositories/migrationsRun";
+import { runtimeConfig } from "@/lib/config/runtime";
 import {
   acquireUpgradeLock,
+  DEFAULT_TURN_DRAIN_WAIT_MS,
   DEFAULT_UPGRADE_LOCK_LEASE_MS,
   DEFAULT_UPGRADE_LOCK_WAIT_MS,
   readUpgradeState,
-  refreshUpgradeLock,
   releaseUpgradeLock,
+  startUpgradeLeaseHeartbeat,
+  waitForActiveTurnDrain,
   WORLD_SCHEMA_VERSION,
   writeUpgradeState,
   type WorldUpgradeFailureRecord,
@@ -45,6 +48,8 @@ export interface RunOpts {
   codeRevision?: string | null;
   lockLeaseMs?: number;
   lockWaitMs?: number;
+  /** How long to wait for an in-flight turn to release its lock before starting. */
+  turnDrainWaitMs?: number;
   /** Allow taking over an upgrade whose previous holder left it running. */
   recoverInterrupted?: boolean;
   /** Allow retrying a non-idempotent migration after it failed. */
@@ -131,12 +136,12 @@ export async function runMigrations(db: Db, opts: RunOpts): Promise<RunSummary> 
   }
 
   const ownerId = opts.ownerId ?? `migrator-${randomUUID()}`;
-  const appVersion = opts.appVersion ?? process.env.npm_package_version ?? null;
-  const codeRevision = opts.codeRevision ?? process.env.LOHSAIN_CODE_REVISION ?? null;
+  const appVersion = opts.appVersion ?? runtimeConfig.npmPackageVersion() ?? null;
+  const codeRevision = opts.codeRevision ?? runtimeConfig.codeRevision() ?? null;
   const leaseMs = opts.lockLeaseMs ?? DEFAULT_UPGRADE_LOCK_LEASE_MS;
   const startedAt = new Date();
 
-  const lock = await acquireUpgradeLock(db, {
+  await acquireUpgradeLock(db, {
     ownerId,
     migrationIds: ordered.map((migration) => migration.id),
     leaseMs,
@@ -145,7 +150,12 @@ export async function runMigrations(db: Db, opts: RunOpts): Promise<RunSummary> 
     codeRevision,
   });
 
+  let leaseHeartbeat: ReturnType<typeof startUpgradeLeaseHeartbeat> | null = null;
   try {
+    await waitForActiveTurnDrain(db, {
+      waitMs: opts.turnDrainWaitMs ?? DEFAULT_TURN_DRAIN_WAIT_MS,
+    });
+    leaseHeartbeat = startUpgradeLeaseHeartbeat(db, ownerId, leaseMs);
     const priorState = await readUpgradeState(db);
     if (
       priorState &&
@@ -188,10 +198,7 @@ export async function runMigrations(db: Db, opts: RunOpts): Promise<RunSummary> 
         continue;
       }
 
-      const refreshed = await refreshUpgradeLock(db, ownerId, leaseMs);
-      if (!refreshed) {
-        throw new Error("Lost the world upgrade lease before applying the next migration.");
-      }
+      await leaseHeartbeat.assertHeld();
       const migrationStartedAt = new Date();
       const runningState = buildRunningState(priorState, {
         ownerId,
@@ -206,6 +213,7 @@ export async function runMigrations(db: Db, opts: RunOpts): Promise<RunSummary> 
       let result: MigrationResult;
       try {
         result = await migration.execute(db, { dryRun: false });
+        await leaseHeartbeat.assertHeld();
       } catch (error) {
         const failedAt = new Date();
         const message = errorMessage(error);
@@ -274,7 +282,9 @@ export async function runMigrations(db: Db, opts: RunOpts): Promise<RunSummary> 
         ownerId,
         activeMigrationId: null,
         startedAt:
-          priorState?.status === "running" && priorState.startedAt ? priorState.startedAt : startedAt,
+          priorState?.status === "running" && priorState.startedAt
+            ? priorState.startedAt
+            : startedAt,
         updatedAt: now,
         completedAt: now,
         failedAt: null,
@@ -287,14 +297,13 @@ export async function runMigrations(db: Db, opts: RunOpts): Promise<RunSummary> 
         ),
         lastRunRanIds: summary.ranIds,
         lastRunAt: now,
-        lastFailure:
-          failureOutstanding
-            ? (failureOutstanding.lastFailure ?? {
-                migrationId: failedMigrationId,
-                error: failureOutstanding.error ?? "Migration failed",
-                failedAt: failureOutstanding.failedAt ?? null,
-              })
-            : (priorState?.lastFailure ?? null),
+        lastFailure: failureOutstanding
+          ? (failureOutstanding.lastFailure ?? {
+              migrationId: failedMigrationId,
+              error: failureOutstanding.error ?? "Migration failed",
+              failedAt: failureOutstanding.failedAt ?? null,
+            })
+          : (priorState?.lastFailure ?? null),
         failureClearedAt: failureOutstanding ? now : (priorState?.failureClearedAt ?? null),
         failureClearedBy: failureOutstanding ? ownerId : (priorState?.failureClearedBy ?? null),
         failureClearReason: failureOutstanding
@@ -304,6 +313,7 @@ export async function runMigrations(db: Db, opts: RunOpts): Promise<RunSummary> 
       await writeUpgradeState(db, completedState);
     }
   } finally {
+    leaseHeartbeat?.stop();
     await releaseUpgradeLock(db, ownerId);
   }
 

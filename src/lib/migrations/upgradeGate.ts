@@ -1,19 +1,17 @@
 /**
  * Persistent-world upgrade gate and maintenance state.
  *
- * Upgrade coordination documents live in the preserved `migrationsRun`
- * collection under reserved ids so they survive world resets and never look
- * like migration markers:
- *   - `__upgrade_lock__`    short-lived lease held by one migration runner
- *   - `__upgrade_state__`   running / failed / completed upgrade journal
- *   - `__maintenance__`     explicit operator maintenance switch
- *
- * Turn processing consults the gate before taking the turn lock, so a world
- * with a failed or interrupted upgrade, an active maintenance window, or a
- * schema newer than this application cannot mutate game state.
+ * Coordination documents live in `migrationsRun` under reserved ids that
+ * survive resets and never look like migration markers: `__upgrade_lock__`
+ * (runner lease), `__upgrade_state__` (upgrade journal), and `__maintenance__`
+ * (operator switch). Turns consult the gate before taking the turn lock, so a
+ * failed upgrade, maintenance window, or newer schema blocks game mutation.
  */
 import type { Db } from "mongodb";
 import { migrationsRunCollection } from "@/lib/db/repositories/migrationsRun";
+import { getGameStateCollection } from "@/lib/db/collections/gameState";
+import { runtimeConfig } from "@/lib/config/runtime";
+import { isTurnProcessingNow } from "@/lib/turn/processingLock";
 
 type SpecialDoc = Record<string, unknown> & { _id: string };
 
@@ -24,6 +22,7 @@ export const MAINTENANCE_STATE_ID = "__maintenance__";
 export const WORLD_SCHEMA_VERSION = 1;
 export const DEFAULT_UPGRADE_LOCK_LEASE_MS = 15 * 60_000;
 export const DEFAULT_UPGRADE_LOCK_WAIT_MS = 30_000;
+export const DEFAULT_TURN_DRAIN_WAIT_MS = 20 * 60_000;
 
 export interface WorldUpgradeLockDocument {
   _id: string;
@@ -142,7 +141,8 @@ export function evaluateWorldUpgradeGate(input: {
   }
 
   if (state?.status === "failed") {
-    const migration = state.activeMigrationId ?? state.lastFailure?.migrationId ?? "an earlier migration";
+    const migration =
+      state.activeMigrationId ?? state.lastFailure?.migrationId ?? "an earlier migration";
     const detail = state.error ? `: ${truncate(state.error)}` : "";
     return {
       blocked: true,
@@ -228,9 +228,13 @@ export async function readMaintenanceState(db: Db): Promise<MaintenanceStateDocu
 }
 
 export async function writeUpgradeState(db: Db, state: WorldUpgradeStateDocument): Promise<void> {
-  await specialDocs(db).replaceOne({ _id: UPGRADE_STATE_ID }, state as unknown as SpecialDoc, {
-    upsert: true,
-  });
+  await specialDocs(db).replaceOne(
+    { _id: UPGRADE_STATE_ID },
+    { ...state },
+    {
+      upsert: true,
+    }
+  );
 }
 
 export class UpgradeLockUnavailableError extends Error {
@@ -251,11 +255,50 @@ function isDuplicateKeyError(error: unknown): boolean {
   );
 }
 
+async function attemptUpgradeLockAcquire(
+  db: Db,
+  input: {
+    now: Date;
+    ownerId: string;
+    expiresAt: Date;
+    migrationIds: string[];
+    appVersion: string | null;
+    codeRevision: string | null;
+  }
+): Promise<WorldUpgradeLockDocument | null> {
+  const setFields: Omit<WorldUpgradeLockDocument, "_id"> = {
+    kind: "upgrade_lock",
+    ownerId: input.ownerId,
+    acquiredAt: input.now,
+    expiresAt: input.expiresAt,
+    migrationIds: input.migrationIds,
+    appVersion: input.appVersion,
+    codeRevision: input.codeRevision,
+    host: runtimeConfig.hostname() ?? null,
+    pid: process.pid,
+  };
+  try {
+    const acquired = await migrationsRunCollection<WorldUpgradeLockDocument>(db).findOneAndUpdate(
+      {
+        _id: UPGRADE_LOCK_ID,
+        $or: [{ expiresAt: { $lt: input.now } }, { ownerId: input.ownerId }],
+      },
+      { $set: setFields },
+      { upsert: true, returnDocument: "after" }
+    );
+    return acquired ?? null;
+  } catch (error) {
+    if (!isDuplicateKeyError(error)) throw error;
+    return null;
+  }
+}
+
 function describeLock(lock: WorldUpgradeLockDocument | null): string {
   if (!lock) return "another process";
   const host = lock.host ? ` on ${lock.host}` : "";
   const pid = lock.pid ? ` (pid ${lock.pid})` : "";
-  const expires = lock.expiresAt instanceof Date ? lock.expiresAt.toISOString() : String(lock.expiresAt);
+  const expires =
+    lock.expiresAt instanceof Date ? lock.expiresAt.toISOString() : String(lock.expiresAt);
   return `owner ${lock.ownerId}${host}${pid}, lease until ${expires}`;
 }
 
@@ -282,36 +325,18 @@ export async function acquireUpgradeLock(
   const nowFn = opts.now ?? (() => new Date());
   const sleep = opts.sleep ?? ((ms: number) => new Promise((resolve) => setTimeout(resolve, ms)));
   const deadline = nowFn().getTime() + Math.max(0, waitMs);
-  const collection = migrationsRunCollection<SpecialDoc>(db);
 
   for (;;) {
     const now = nowFn();
-    const setFields: Record<string, unknown> = {
-      kind: "upgrade_lock",
+    const acquired = await attemptUpgradeLockAcquire(db, {
+      now,
       ownerId: opts.ownerId,
-      acquiredAt: now,
       expiresAt: new Date(now.getTime() + leaseMs),
       migrationIds: opts.migrationIds,
       appVersion: opts.appVersion ?? null,
       codeRevision: opts.codeRevision ?? null,
-      host: process.env.HOSTNAME ?? null,
-      pid: process.pid,
-    };
-    let acquired: SpecialDoc | null = null;
-    try {
-      acquired = await collection.findOneAndUpdate(
-        {
-          _id: UPGRADE_LOCK_ID,
-          $or: [{ expiresAt: { $lt: now } }, { ownerId: opts.ownerId }],
-        },
-        { $set: setFields },
-        { upsert: true, returnDocument: "after" }
-      );
-    } catch (error) {
-      if (!isDuplicateKeyError(error)) throw error;
-      acquired = null;
-    }
-    if (acquired) return acquired as unknown as WorldUpgradeLockDocument;
+    });
+    if (acquired) return acquired;
 
     const existing = await readUpgradeLock(db);
     if (existing && existing.ownerId === opts.ownerId) return existing;
@@ -345,6 +370,119 @@ export async function releaseUpgradeLock(db: Db, ownerId: string): Promise<boole
   return result.deletedCount === 1;
 }
 
+/**
+ * Keep an upgrade lease alive during a lengthy migration. The runner checks the
+ * lease before executing and before writing a success marker, so a runner that
+ * lost its lease cannot commit a stale result after another runner took over.
+ */
+export function startUpgradeLeaseHeartbeat(
+  db: Db,
+  ownerId: string,
+  leaseMs = DEFAULT_UPGRADE_LOCK_LEASE_MS
+): { assertHeld: () => Promise<void>; stop: () => void } {
+  let stopped = false;
+  let lost = false;
+  let lastError: unknown = null;
+  let inFlight: Promise<void> | null = null;
+  const tick = async () => {
+    if (stopped || lost || inFlight) return;
+    inFlight = (async () => {
+      try {
+        const held = await refreshUpgradeLock(db, ownerId, leaseMs);
+        if (!held) lost = true;
+      } catch (error) {
+        lastError = error;
+        lost = true;
+      } finally {
+        inFlight = null;
+      }
+    })();
+    await inFlight;
+  };
+  const interval = setInterval(
+    () => void tick().catch(() => {}),
+    Math.max(1_000, Math.floor(leaseMs / 3))
+  );
+  interval.unref?.();
+  return {
+    async assertHeld() {
+      if (stopped) throw new Error("World upgrade lease heartbeat has stopped");
+      if (inFlight) await inFlight;
+      if (lost) {
+        throw new Error(
+          `Lost the world upgrade lease${lastError instanceof Error ? `: ${lastError.message}` : ""}. Another runner may have taken over; refusing to commit.`
+        );
+      }
+      const held = await refreshUpgradeLock(db, ownerId, leaseMs);
+      if (!held) {
+        lost = true;
+        throw new Error(
+          "Lost the world upgrade lease. Another runner may have taken over; refusing to commit."
+        );
+      }
+    },
+    stop() {
+      stopped = true;
+      clearInterval(interval);
+    },
+  };
+}
+
+async function readTurnDrainState(db: Db) {
+  return (await getGameStateCollection(db)).findOne(
+    { _id: "current" as never },
+    {
+      projection: {
+        isProcessing: 1,
+        processingKind: 1,
+        processingHeartbeatAt: 1,
+        processingStartedAt: 1,
+        updatedAt: 1,
+        processingAbandonedAt: 1,
+        processingPhase: 1,
+      },
+    }
+  );
+}
+
+/**
+ * Wait for an already-running native turn to finish before a migration starts.
+ * Combined with the turn system's post-lock gateway recheck, this makes an
+ * in-flight turn and a migration mutually exclusive even if the turn passed
+ * the pre-lock gateway check just before the upgrade lease was taken.
+ */
+export async function waitForActiveTurnDrain(
+  db: Db,
+  opts: {
+    waitMs?: number;
+    pollMs?: number;
+    now?: () => Date;
+    sleep?: (ms: number) => Promise<void>;
+  } = {}
+): Promise<{ waitedMs: number }> {
+  const waitMs = opts.waitMs ?? DEFAULT_TURN_DRAIN_WAIT_MS;
+  const pollMs = opts.pollMs ?? 250;
+  const nowFn = opts.now ?? (() => new Date());
+  const sleep = opts.sleep ?? ((ms: number) => new Promise((resolve) => setTimeout(resolve, ms)));
+  const startedAt = nowFn().getTime();
+  const deadline = startedAt + Math.max(0, waitMs);
+  for (;;) {
+    const state = await readTurnDrainState(db);
+    if (!state || !isTurnProcessingNow(state as never, nowFn())) {
+      return { waitedMs: nowFn().getTime() - startedAt };
+    }
+    if (state.processingKind === "stockTaxMigration" || state.processingKind === "economyReset") {
+      return { waitedMs: nowFn().getTime() - startedAt };
+    }
+    if (nowFn().getTime() >= deadline) {
+      throw new Error(
+        `An active turn is still processing (phase ${String((state as { processingPhase?: unknown }).processingPhase ?? "unknown")}). Wait for it to finish or mark maintenance before running migrations.`
+      );
+    }
+    await sleep(pollMs);
+  }
+}
+
 /** Explicit operator action for an abandoned lease. */
 export async function forceReleaseUpgradeLock(
   db: Db,
@@ -373,14 +511,22 @@ export async function setWorldMaintenanceMode(
     kind: "maintenance",
     enabled: input.enabled,
     reason: input.reason ?? existing?.reason ?? null,
-    since: input.enabled ? (existing?.enabled ? (existing.since ?? now) : now) : (existing?.since ?? null),
+    since: input.enabled
+      ? existing?.enabled
+        ? (existing.since ?? now)
+        : now
+      : (existing?.since ?? null),
     actor: input.actor ?? existing?.actor ?? null,
     updatedAt: now,
     endedAt: input.enabled ? null : now,
   };
-  await specialDocs(db).replaceOne({ _id: MAINTENANCE_STATE_ID }, doc as unknown as SpecialDoc, {
-    upsert: true,
-  });
+  await specialDocs(db).replaceOne(
+    { _id: MAINTENANCE_STATE_ID },
+    { ...doc },
+    {
+      upsert: true,
+    }
+  );
   return doc;
 }
 
@@ -392,12 +538,11 @@ export async function clearUpgradeFailure(
   const now = input.now ?? new Date();
   const state = await readUpgradeState(db);
   if (!state || state.status !== "failed") return { cleared: false, state };
-  const lastFailure =
-    state.lastFailure ?? {
-      migrationId: state.activeMigrationId ?? null,
-      error: state.error ?? "Migration failed",
-      failedAt: state.failedAt ?? null,
-    };
+  const lastFailure = state.lastFailure ?? {
+    migrationId: state.activeMigrationId ?? null,
+    error: state.error ?? "Migration failed",
+    failedAt: state.failedAt ?? null,
+  };
   const cleared: WorldUpgradeStateDocument = {
     ...state,
     status: "completed",

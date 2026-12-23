@@ -367,7 +367,9 @@ export function LorsainNavbar() {
               <Link
                 href="/player"
                 aria-current={
-                  isNavPathActive(pathname, ["/player", "/profile", "/actions"]) ? "page" : undefined
+                  isNavPathActive(pathname, ["/player", "/profile", "/actions"])
+                    ? "page"
+                    : undefined
                 }
               >
                 My character

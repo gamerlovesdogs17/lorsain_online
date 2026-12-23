@@ -438,7 +438,5 @@ export async function terenaLivingWorldProcessingRefusal(
     transport,
     integrityEveryTurn: healthConfig?.integrityCheckCadenceTurns === 1,
   });
-  return gaps.length
-    ? `Terena Living World processing is not qualified: ${gaps.join("; ")}`
-    : null;
+  return gaps.length ? `Terena Living World processing is not qualified: ${gaps.join("; ")}` : null;
 }

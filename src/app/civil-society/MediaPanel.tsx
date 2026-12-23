@@ -91,10 +91,7 @@ export function MediaPanel({ data }: { data: DirectoryResponse }) {
                   </span>
                   <span className="text-xs font-semibold">
                     {post.organizationSlug ? (
-                      <Link
-                        href={`/civil-society/${post.organizationSlug}`}
-                        className="lr-link"
-                      >
+                      <Link href={`/civil-society/${post.organizationSlug}`} className="lr-link">
                         {post.organizationName ?? post.authorName}
                       </Link>
                     ) : (

@@ -16,9 +16,25 @@
  * Slots count per candidate: a filed row and its candidacy are one slot.
  */
 import type { SlateCandidateStatus } from "@/lib/db/types/recruitmentSlate";
+import { isTerenaCountry } from "@/lib/countries/ter/countryId";
 
 /** Maximum candidates one party may have assigned to a single race. */
 export const SLATE_ASSIGNMENT_CAP = 3;
+
+/** Multi-member Terena Assembly districts need a party cap equal to the seat count. */
+export function slateAssignmentCapForElection(election: {
+  countryId?: string | null;
+  electionType?: string | null;
+  totalSeats?: number | null;
+}): number {
+  if (isTerenaCountry(election.countryId) && election.electionType === "terAssembly") {
+    const seats = election.totalSeats;
+    if (typeof seats === "number" && Number.isSafeInteger(seats) && seats > 0) {
+      return Math.max(SLATE_ASSIGNMENT_CAP, Math.min(seats, 30));
+    }
+  }
+  return SLATE_ASSIGNMENT_CAP;
+}
 
 /** Slate row statuses that hold a slot. */
 const LIVE_SLATE_STATUSES: ReadonlySet<SlateCandidateStatus> = new Set<SlateCandidateStatus>([
@@ -91,7 +107,8 @@ export function formatSlateCapNote(usage: SlateAssignmentUsage): string {
  */
 export function countSlateAssignmentUsage(
   rows: readonly SlateUsageRow[],
-  candidacies: readonly SlateUsageCandidacy[]
+  candidacies: readonly SlateUsageCandidacy[],
+  cap = SLATE_ASSIGNMENT_CAP
 ): SlateAssignmentUsage {
   const holders = new Set<string>();
   for (const row of rows) {
@@ -108,7 +125,7 @@ export function countSlateAssignmentUsage(
   const used = holders.size;
   return {
     used,
-    cap: SLATE_ASSIGNMENT_CAP,
-    remaining: Math.max(0, SLATE_ASSIGNMENT_CAP - used),
+    cap,
+    remaining: Math.max(0, cap - used),
   };
 }

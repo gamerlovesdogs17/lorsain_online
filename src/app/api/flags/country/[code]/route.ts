@@ -27,7 +27,11 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   // The preset is in the URL, so the 1-day cache stays correct per era.
   const era = request.nextUrl.searchParams.get("era") ?? undefined;
 
-  return NextResponse.redirect(getCountryFlagUrlForEra(countryCode, era), {
+  const flagUrl = getCountryFlagUrlForEra(countryCode, era);
+  const destination = flagUrl.startsWith("/")
+    ? new URL(flagUrl, request.nextUrl).toString()
+    : flagUrl;
+  return NextResponse.redirect(destination, {
     status: 307,
     headers: {
       "Cache-Control": "public, max-age=86400, no-transform",

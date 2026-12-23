@@ -40,10 +40,7 @@ describe("Terena Assembly election rules", () => {
 
   it("advances every filed Terena Assembly candidate past the primary into PR-STV", () => {
     expect(
-      terenaAssemblyPrimaryAdvanceLimit(
-        { countryId: "TER", electionType: "terAssembly" },
-        13
-      )
+      terenaAssemblyPrimaryAdvanceLimit({ countryId: "TER", electionType: "terAssembly" }, 13)
     ).toBe(13);
     expect(
       terenaAssemblyPrimaryAdvanceLimit(
@@ -52,16 +49,10 @@ describe("Terena Assembly election rules", () => {
       )
     ).toBe(4);
     expect(
-      terenaAssemblyPrimaryAdvanceLimit(
-        { countryId: "TER", electionType: "president" },
-        4
-      )
+      terenaAssemblyPrimaryAdvanceLimit({ countryId: "TER", electionType: "president" }, 4)
     ).toBeNull();
     expect(
-      terenaAssemblyPrimaryAdvanceLimit(
-        { countryId: "US", electionType: "house" },
-        4
-      )
+      terenaAssemblyPrimaryAdvanceLimit({ countryId: "US", electionType: "house" }, 4)
     ).toBeNull();
   });
 

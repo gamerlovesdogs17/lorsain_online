@@ -218,7 +218,9 @@ export function OrganizationsSection({ initialData }: { initialData: DirectoryRe
                 </div>
                 <div className="lr-kv">
                   <dt>Constituency</dt>
-                  <dd>{formatLorsainNumber(org.baseConstituents + org.explicitMemberCount)} people</dd>
+                  <dd>
+                    {formatLorsainNumber(org.baseConstituents + org.explicitMemberCount)} people
+                  </dd>
                 </div>
                 {org.mediaProfile ? (
                   <div className="lr-kv">
@@ -228,7 +230,10 @@ export function OrganizationsSection({ initialData }: { initialData: DirectoryRe
                 ) : null}
               </dl>
               <div className="mt-4 flex flex-wrap gap-2">
-                <Link href={`/civil-society/${org.slug}`} className="lr-btn lr-btn-primary lr-btn-sm">
+                <Link
+                  href={`/civil-society/${org.slug}`}
+                  className="lr-btn lr-btn-primary lr-btn-sm"
+                >
                   Open profile
                 </Link>
                 {org.nativeUnionCount > 0 ? (

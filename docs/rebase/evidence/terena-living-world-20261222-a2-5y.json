@@ -183,9 +183,7 @@
       "durationMs": 3457,
       "success": true,
       "message": "Turn 89 processed with 1 warning(s). 3 characters received action points.",
-      "warnings": [
-        "nppBehavior: No NPP name pool for country TER"
-      ],
+      "warnings": ["nppBehavior: No NPP name pool for country TER"],
       "health": {
         "severity": "error",
         "warningCount": 1,
@@ -1173,9 +1171,7 @@
       "durationMs": 5717,
       "success": true,
       "message": "Turn 141 processed with 1 warning(s). 3 characters received action points.",
-      "warnings": [
-        "nppBehavior: No NPP name pool for country TER"
-      ],
+      "warnings": ["nppBehavior: No NPP name pool for country TER"],
       "health": {
         "severity": "error",
         "warningCount": 1,

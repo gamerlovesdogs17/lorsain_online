@@ -1,4 +1,8 @@
 /** Canadian public region codes omit the storage namespace; other identifiers stay unchanged. */
+export function isCanadianCountry(code: string | null | undefined): boolean {
+  return typeof code === "string" && code.toUpperCase() === "CA";
+}
+
 export function displayCanadianRegionCode(value: string | null | undefined): string {
   return typeof value === "string"
     ? value.replace(/^CA_(AB|BC|MB|NB|NL|NS|NT|NU|ON|PE|QC|SK|YT)$/i, (_match, code: string) =>

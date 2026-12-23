@@ -51,4 +51,7 @@ describe("getCountryFlagUrl", () => {
     expect(getCountryFlagUrl("SCO")).toBe("https://flagcdn.com/w640/gb-sct.png");
     expect(getCountryFlagUrl("WAL")).toBe("https://flagcdn.com/w640/gb-wls.png");
   });
+  it("uses the local seal for Terena instead of a missing flagcdn code", () => {
+    expect(getCountryFlagUrl("TER")).toBe("/brand/terena-seal.svg");
+  });
 });

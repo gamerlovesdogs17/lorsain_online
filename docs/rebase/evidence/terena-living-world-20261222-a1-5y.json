@@ -221,9 +221,7 @@
       "durationMs": 7770,
       "success": true,
       "message": "Turn 93 processed with 1 warning(s). 3 characters received action points.",
-      "warnings": [
-        "nppBehavior: No NPP name pool for country TER"
-      ],
+      "warnings": ["nppBehavior: No NPP name pool for country TER"],
       "health": {
         "severity": "error",
         "warningCount": 1,
@@ -242,9 +240,7 @@
       "durationMs": 7439,
       "success": true,
       "message": "Turn 94 processed with 1 warning(s). 3 characters received action points.",
-      "warnings": [
-        "nppBehavior: No NPP name pool for country TER"
-      ],
+      "warnings": ["nppBehavior: No NPP name pool for country TER"],
       "health": {
         "severity": "error",
         "warningCount": 1,
@@ -282,9 +278,7 @@
       "durationMs": 9157,
       "success": true,
       "message": "Turn 96 processed with 1 warning(s). 3 characters received action points.",
-      "warnings": [
-        "nppBehavior: No NPP name pool for country TER"
-      ],
+      "warnings": ["nppBehavior: No NPP name pool for country TER"],
       "health": {
         "severity": "error",
         "warningCount": 1,
@@ -303,9 +297,7 @@
       "durationMs": 8915,
       "success": true,
       "message": "Turn 97 processed with 1 warning(s). 3 characters received action points.",
-      "warnings": [
-        "nppBehavior: No NPP name pool for country TER"
-      ],
+      "warnings": ["nppBehavior: No NPP name pool for country TER"],
       "health": {
         "severity": "error",
         "warningCount": 1,
@@ -438,9 +430,7 @@
       "durationMs": 12957,
       "success": true,
       "message": "Turn 104 processed with 1 warning(s). 3 characters received action points.",
-      "warnings": [
-        "nppBehavior: No NPP name pool for country TER"
-      ],
+      "warnings": ["nppBehavior: No NPP name pool for country TER"],
       "health": {
         "severity": "error",
         "warningCount": 1,
@@ -1029,9 +1019,7 @@
       "durationMs": 8321,
       "success": true,
       "message": "Turn 135 processed with 1 warning(s). 3 characters received action points.",
-      "warnings": [
-        "nppBehavior: No NPP name pool for country TER"
-      ],
+      "warnings": ["nppBehavior: No NPP name pool for country TER"],
       "health": {
         "severity": "error",
         "warningCount": 1,
@@ -1278,9 +1266,7 @@
       "durationMs": 8417,
       "success": true,
       "message": "Turn 148 processed with 1 warning(s). 3 characters received action points.",
-      "warnings": [
-        "nppBehavior: No NPP name pool for country TER"
-      ],
+      "warnings": ["nppBehavior: No NPP name pool for country TER"],
       "health": {
         "severity": "error",
         "warningCount": 1,
@@ -1394,9 +1380,7 @@
       "durationMs": 7180,
       "success": true,
       "message": "Turn 154 processed with 1 warning(s). 3 characters received action points.",
-      "warnings": [
-        "nppBehavior: No NPP name pool for country TER"
-      ],
+      "warnings": ["nppBehavior: No NPP name pool for country TER"],
       "health": {
         "severity": "error",
         "warningCount": 1,
@@ -1681,9 +1665,7 @@
       "durationMs": 9601,
       "success": true,
       "message": "Turn 169 processed with 1 warning(s). 3 characters received action points.",
-      "warnings": [
-        "nppBehavior: No NPP name pool for country TER"
-      ],
+      "warnings": ["nppBehavior: No NPP name pool for country TER"],
       "health": {
         "severity": "error",
         "warningCount": 1,
@@ -1740,9 +1722,7 @@
       "durationMs": 6977,
       "success": true,
       "message": "Turn 172 processed with 1 warning(s). 3 characters received action points.",
-      "warnings": [
-        "nppBehavior: No NPP name pool for country TER"
-      ],
+      "warnings": ["nppBehavior: No NPP name pool for country TER"],
       "health": {
         "severity": "error",
         "warningCount": 1,
@@ -1837,9 +1817,7 @@
       "durationMs": 7731,
       "success": true,
       "message": "Turn 177 processed with 1 warning(s). 3 characters received action points.",
-      "warnings": [
-        "nppBehavior: No NPP name pool for country TER"
-      ],
+      "warnings": ["nppBehavior: No NPP name pool for country TER"],
       "health": {
         "severity": "error",
         "warningCount": 1,
@@ -1972,9 +1950,7 @@
       "durationMs": 8368,
       "success": true,
       "message": "Turn 184 processed with 1 warning(s). 3 characters received action points.",
-      "warnings": [
-        "nppBehavior: No NPP name pool for country TER"
-      ],
+      "warnings": ["nppBehavior: No NPP name pool for country TER"],
       "health": {
         "severity": "error",
         "warningCount": 1,
@@ -2525,9 +2501,7 @@
       "durationMs": 5828,
       "success": true,
       "message": "Turn 213 processed with 1 warning(s). 3 characters received action points.",
-      "warnings": [
-        "nppBehavior: No NPP name pool for country TER"
-      ],
+      "warnings": ["nppBehavior: No NPP name pool for country TER"],
       "health": {
         "severity": "error",
         "warningCount": 1,
@@ -2888,9 +2862,7 @@
       "durationMs": 5438,
       "success": true,
       "message": "Turn 232 processed with 1 warning(s). 3 characters received action points.",
-      "warnings": [
-        "nppBehavior: No NPP name pool for country TER"
-      ],
+      "warnings": ["nppBehavior: No NPP name pool for country TER"],
       "health": {
         "severity": "error",
         "warningCount": 1,
@@ -2947,9 +2919,7 @@
       "durationMs": 6358,
       "success": true,
       "message": "Turn 235 processed with 1 warning(s). 3 characters received action points.",
-      "warnings": [
-        "nppBehavior: No NPP name pool for country TER"
-      ],
+      "warnings": ["nppBehavior: No NPP name pool for country TER"],
       "health": {
         "severity": "error",
         "warningCount": 1,
@@ -3101,9 +3071,7 @@
       "durationMs": 4806,
       "success": true,
       "message": "Turn 243 processed with 1 warning(s). 3 characters received action points.",
-      "warnings": [
-        "nppBehavior: No NPP name pool for country TER"
-      ],
+      "warnings": ["nppBehavior: No NPP name pool for country TER"],
       "health": {
         "severity": "error",
         "warningCount": 1,
@@ -3160,9 +3128,7 @@
       "durationMs": 5313,
       "success": true,
       "message": "Turn 246 processed with 1 warning(s). 3 characters received action points.",
-      "warnings": [
-        "nppBehavior: No NPP name pool for country TER"
-      ],
+      "warnings": ["nppBehavior: No NPP name pool for country TER"],
       "health": {
         "severity": "error",
         "warningCount": 1,
@@ -3352,9 +3318,7 @@
       "durationMs": 6062,
       "success": true,
       "message": "Turn 256 processed with 1 warning(s). 3 characters received action points.",
-      "warnings": [
-        "nppBehavior: No NPP name pool for country TER"
-      ],
+      "warnings": ["nppBehavior: No NPP name pool for country TER"],
       "health": {
         "severity": "error",
         "warningCount": 1,
@@ -3411,9 +3375,7 @@
       "durationMs": 8178,
       "success": true,
       "message": "Turn 259 processed with 1 warning(s). 3 characters received action points.",
-      "warnings": [
-        "nppBehavior: No NPP name pool for country TER"
-      ],
+      "warnings": ["nppBehavior: No NPP name pool for country TER"],
       "health": {
         "severity": "error",
         "warningCount": 1,
@@ -3603,9 +3565,7 @@
       "durationMs": 5055,
       "success": true,
       "message": "Turn 269 processed with 1 warning(s). 3 characters received action points.",
-      "warnings": [
-        "nppBehavior: No NPP name pool for country TER"
-      ],
+      "warnings": ["nppBehavior: No NPP name pool for country TER"],
       "health": {
         "severity": "error",
         "warningCount": 1,

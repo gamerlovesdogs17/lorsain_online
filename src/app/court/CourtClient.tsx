@@ -226,8 +226,11 @@ export function CourtClient({
                       </dl>
                     ) : (
                       <p className="mt-2 text-xs text-[var(--lr-ink-muted)]">
-                        {seat.vacancyReason ??
-                          "Awaiting a presidential nomination and Assembly confirmation."}
+                        {seat.vacancyReason
+                          ? seat.vacancyReason
+                              .replace(/_/g, " ")
+                              .replace(/^./, (letter) => letter.toUpperCase())
+                          : "Awaiting a presidential nomination and Assembly confirmation."}
                       </p>
                     )}
                   </article>

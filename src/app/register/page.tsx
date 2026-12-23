@@ -58,13 +58,10 @@ export default async function RegisterPage() {
         body={
           intake.registration.reason === "maintenance" ? (
             <p>
-              New accounts are paused during a short maintenance window. Check back when it
-              ends.
+              New accounts are paused during a short maintenance window. Check back when it ends.
             </p>
           ) : (
-            <p>
-              We are not taking new accounts right now. Existing players can still sign in.
-            </p>
+            <p>We are not taking new accounts right now. Existing players can still sign in.</p>
           )
         }
         actions={

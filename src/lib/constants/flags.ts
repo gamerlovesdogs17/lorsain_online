@@ -26,6 +26,9 @@ export function resolveCountryFlagCode(value: string): string {
  * Soviet flag.
  */
 const HISTORICAL_FLAG_URLS: Record<string, string> = {
+  // Terena is a fictional republic and has no ISO flag at flagcdn. Use the
+  // local institutional seal so Terena badges never request a 404.
+  TER: "/brand/terena-seal.svg",
   SU: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/Flag_of_the_Soviet_Union.svg/500px-Flag_of_the_Soviet_Union.svg.png",
   BAL: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/Flag_of_the_Soviet_Union.svg/500px-Flag_of_the_Soviet_Union.svg.png",
   DD: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a1/Flag_of_East_Germany.svg/500px-Flag_of_East_Germany.svg.png",

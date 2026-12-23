@@ -1,32 +1,356 @@
 {
   "database": "lorsain-2-dev-terena-processing-internal-alpha-browser-s7",
   "baseUrl": "http://127.0.0.1:3022",
-  "startedAt": "2026-12-22T21:19:55.822Z",
+  "startedAt": "2026-12-23T01:04:28.628Z",
   "turnBefore": 82,
-  "checks": [],
+  "checks": [
+    {
+      "name": "signed in as ordinary player Amara Voss",
+      "detail": {
+        "url": "http://127.0.0.1:3022/profile"
+      }
+    },
+    {
+      "name": "personal character workspace links to public profile and profile customization",
+      "detail": {
+        "excerpt": "Skip to main content LORSAIN REPUBLIC OF TERENA Home Politics Elections Economy Civil Society World The Chronicle 129 actions 8 Amara Voss MY CHARACTER · JULY 2030 · TURN 82 · PAUSED Amara Voss Independent · Federal District of Valen · Mini"
+      }
+    },
+    {
+      "name": "Politics dropdown exposes Assembly, Cabinet, Provinces, Court, Constitution, Parties and people",
+      "detail": {
+        "excerpt": "INSTITUTIONS AND LEGISLATION National Assembly 420 seats, legislation and voting record Presidency and Cabinet President, cabinet and ministries Provincial Assemblies Delegates, motions and provincial priorities Constitutional Court Judges, cases and constitutional rulings Constitution Operative tex"
+      }
+    },
+    {
+      "name": "Escape closes the desktop dropdown",
+      "detail": true
+    },
+    {
+      "name": "Elections dropdown groups its destinations",
+      "detail": {
+        "excerpt": "VOTING AND CAMPAIGNS Upcoming and active races Schedules, deadlines, candidates and live contests Campaign manager Organize your campaign, party support and field work Campaign actions Campaign on the trail and spend political capital Political operations Party and political operations outside election season THE RECOR"
+      }
+    },
+    {
+      "name": "Economy dropdown groups its destinations",
+      "detail": {
+        "excerpt": "NATIONAL ECONOMY Economy overview Output, households and national market National accounts GDP, labour and regional conditions Industries and sectors Sector output, employment and conditions Government finances Revenue, spending and treasury position MONEY AND MARKETS Central bank and banking Rates, credit and the Bank"
+      }
+    },
+    {
+      "name": "Civil Society dropdown groups its destinations",
+      "detail": {
+        "excerpt": "ORGANIZATIONS Organizations Associations, advocacy groups and employers Labour unions Industry unions and the labour confederation PUBLIC LIFE Public opinion Issue salience, mood and advocacy standing Civic events Rallies, hearings and public campaigns Media Outlets, credibility and press coverage CIVIL SOCIETY Organiz"
+      }
+    },
+    {
+      "name": "World dropdown groups its destinations",
+      "detail": {
+        "excerpt": "TERENA Atlas and geography Map, provinces and regional profiles National overview The Republic at a glance The Chronicle News and developments from the simulation HISTORY AND RECORD History and archive Elections, governments, terms and civic milestones Elections archive Past results and transitions Constitutional recor"
+      }
+    },
+    {
+      "name": "provincial directory lists weighted assemblies without internal identifiers",
+      "detail": {
+        "excerpt": "Skip to main content LORSAIN REPUBLIC OF TERENA Home Politics Elections Economy Civil Society World The Chronicle 129 actions 8 Amara Voss POLITICS · PROVINCIAL INSTITUTIONS Provincial Assemblies Terena's provinces each seat one delegate per registered provincial party organization. Delegates vote with the weight of their organization's u"
+      }
+    },
+    {
+      "name": "provincial directory shows 21 assemblies and links directly to province pages",
+      "detail": {
+        "cards": 21,
+        "excerpt": "Skip to main content LORSAIN REPUBLIC OF TERENA Home Politics Elections Economy Civil Society World The Chronicle 129 actions 8 Amara Voss POLITICS · PROVINCIAL INSTITUTIONS Provincial Assemblies Terena's provinces each seat one delegate per registered provincial party organization. Delegates vote with the weight of their organization's units, voice prioriti"
+      }
+    },
+    {
+      "name": "Politics parent category is active on a provincial route",
+      "detail": {}
+    },
+    {
+      "name": "province page presents weighted composition, presiding officer, priorities, motions and voting record",
+      "detail": {
+        "excerpt": "Skip to main content LORSAIN REPUBLIC OF TERENA Home Politics Elections Economy Civil Society World The Chronicle 129 actions 8 Amara Voss PROVINCIAL ASSEMBLY · REPUBLIC OF TERENA Federal District of Valen 5 seated delegates · quorum 3 · total voting weight 1,360 · population 1,072,532 Turn 82 · 2029-09-08 All provinces Regional profile Constitution Weighted voting composition Each party organization's provincial uni"
+      }
+    },
+    {
+      "name": "browser back returns to the provincial directory",
+      "detail": {
+        "url": "http://127.0.0.1:3022/provinces"
+      }
+    },
+    {
+      "name": "history archive exposes elections, presidents, assembly terms, constitution, civil society and economy",
+      "detail": {
+        "excerpt": "Skip to main content LORSAIN REPUBLIC OF TERENA Home Politics Elections Economy Civil Society World The Chronicle 129 actions 8 Amara Voss REPUBLIC OF TERENA HISTORY AND ARCHIVE The record of Terena's institutions, elections, laws and people. Founding history sits beside the living record written by the simulation, so every change can be traced to the turn and decision that produced it. 8 September 2029 · Turn 82 Atl"
+      }
+    },
+    {
+      "name": "history deep link keeps its elections anchor",
+      "detail": {
+        "url": "http://127.0.0.1:3022/history#elections"
+      }
+    },
+    {
+      "name": "civil society landing page is a directory with direct destinations instead of one giant tab page",
+      "detail": {
+        "excerpt": "Skip to main content LORSAIN REPUBLIC OF TERENA Home Politics Elections Economy Civil Society World The Chronicle 129 actions 8 Amara Voss Organizations Labour unions Public opinion Civic events Media CIVIL SOCIETY · ORGANIZATIONS Civil society Unions, employer associations, professional bodies, advocacy organizations and the public they answer to. Organizations act on their ow"
+      }
+    },
+    {
+      "name": "public opinion has a directly accessible route",
+      "detail": {
+        "excerpt": "Skip to main content LORSAIN REPUBLIC OF TERENA Home Politics Elections Economy Civil Society World The Chronicle 129 actions 8 Amara Voss Organizations Labour unions Public opinion Civic events Media CIVIL SOCIETY · PUBLIC OPINION Public opinion Approval, trust in institutions, "
+      }
+    },
+    {
+      "name": "civic events have a directly accessible route",
+      "detail": {
+        "excerpt": "Skip to main content LORSAIN REPUBLIC OF TERENA Home Politics Elections Economy Civil Society World The Chronicle 129 actions 8 Amara Voss Organizations Labour unions Public opinion Civic events Media CIVIL SOCIETY · CIVIC EVENTS Civic events Rallies, petitions, public meetings a"
+      }
+    },
+    {
+      "name": "media has a directly accessible route",
+      "detail": {
+        "excerpt": "Skip to main content LORSAIN REPUBLIC OF TERENA Home Politics Elections Economy Civil Society World The Chronicle 129 actions 8 Amara Voss Organizations Labour unions Public opinion Civic events Media CIVIL SOCIETY · MEDIA Media desks Outlets, newsrooms and the public record they"
+      }
+    },
+    {
+      "name": "legacy civil-society tab link redirects to its direct destination",
+      "detail": {
+        "url": "http://127.0.0.1:3022/civil-society/events"
+      }
+    },
+    {
+      "name": "/map redirects to /atlas",
+      "detail": {
+        "url": "http://127.0.0.1:3022/atlas"
+      }
+    },
+    {
+      "name": "/congress redirects to /assembly",
+      "detail": {
+        "url": "http://127.0.0.1:3022/assembly"
+      }
+    },
+    {
+      "name": "/whitehouse redirects to /government",
+      "detail": {
+        "url": "http://127.0.0.1:3022/government"
+      }
+    },
+    {
+      "name": "/contests redirects to /elections",
+      "detail": {
+        "url": "http://127.0.0.1:3022/elections"
+      }
+    },
+    {
+      "name": "Assembly displays Speaker officeholder, constitutional procedure and historical election record",
+      "detail": {
+        "status": 200,
+        "currentSpeaker": "Daria Soren",
+        "excerpt": "Speaker of the National Assembly Article IV, Section 2: the seated Assembly elects its Speaker by a majority of votes cast, with a quorum of a majority of seats and a runoff if no candidate reaches a majority. Daria Soren · Labour Party · term to 2030-06-01 No Speaker election is underway. Following a regular Assembly election, the newly seated Assembly elec"
+      }
+    },
+    {
+      "name": "elections page renders Terena contests for a signed-in player",
+      "detail": {
+        "path": "/country/ter/elections",
+        "excerpt": "Skip to main content LORSAIN REPUBLIC OF TERENA Home Politics Elections Economy Civil Society World The Chronicle 129 actions 8 Amara Voss Active crises Crisis board Cultural Breakout Moment Bilateral Trade Deal Offer Public discontent Energy shortage Your first campaign 0 of 5 steps done. This panel disappears when the chain is complete. 0% File for a race Pick a race in your home region and enter it. Everything els"
+      }
+    },
+    {
+      "name": "player can save a public profile tagline and bio",
+      "detail": {
+        "status": 200,
+        "tagline": "For a fairer Republic."
+      }
+    },
+    {
+      "name": "profile editing cannot fabricate offices, party affiliation or staff roles",
+      "detail": {
+        "status": 200,
+        "party": "independent"
+      }
+    },
+    {
+      "name": "public character profile displays the player's tagline with authoritative simulation facts",
+      "detail": {
+        "excerpt": "Skip to main content LORSAIN REPUBLIC OF TERENA Home Politics Elections Economy Civil Society World The Chronicle 129 actions 8 Amara Voss Public profile / Amara Voss A Amara Voss Minister of Finance For a fairer Republic. View wiki profile → Independent Federal District of Valen, Republic of Terena Member since December 21, 2026 or earlier * Amara Voss has organised across Valen and the provinces"
+      }
+    },
+    {
+      "name": "own profile customization is one click away and opens the profile panel directly",
+      "detail": {
+        "href": "/settings?section=profile"
+      }
+    },
+    {
+      "name": "ordinary player navigation hides administrative controls",
+      "detail": {
+        "excerpt": "LORSAIN REPUBLIC OF TERENA Home Politics Elections Economy Civil Society World The Chronicle 129 actions 8 Amara Voss"
+      }
+    },
+    {
+      "name": "ordinary player cannot read administrative world upgrade status",
+      "detail": {
+        "status": 403
+      }
+    },
+    {
+      "name": "mobile navigation at 360px hides redundant compact controls and keeps destinations, account and sign-out in the menu without clipping",
+      "detail": {
+        "width": 360,
+        "mobileOverflow": 0,
+        "menuOverflow": 0,
+        "layout": {
+          "overflow": 0,
+          "brandClipped": false,
+          "actionsClipped": false,
+          "overlap": false,
+          "toggleVisible": true,
+          "notificationsVisible": true,
+          "actionsHidden": true,
+          "settingsHidden": true,
+          "playerHidden": true,
+          "signOutHidden": true
+        },
+        "excerpt": "THE REPUBLIC Home My character The Chronicle POLITICS INSTITUTIONS AND LEGISLATION National Assembly Presidency and Cabinet Provincial Assemblies Constitutional Court Constitution PARTIES AND PEOPLE Politics overview Parties Factions Politicians ELECTIONS VOTING AND CAMPAIGNS Upcoming and active races Campaign manager "
+      }
+    },
+    {
+      "name": "mobile navigation at 390px hides redundant compact controls and keeps destinations, account and sign-out in the menu without clipping",
+      "detail": {
+        "width": 390,
+        "mobileOverflow": 0,
+        "menuOverflow": 0,
+        "layout": {
+          "overflow": 0,
+          "brandClipped": false,
+          "actionsClipped": false,
+          "overlap": false,
+          "toggleVisible": true,
+          "notificationsVisible": true,
+          "actionsHidden": true,
+          "settingsHidden": true,
+          "playerHidden": true,
+          "signOutHidden": true
+        },
+        "excerpt": "THE REPUBLIC Home My character The Chronicle POLITICS INSTITUTIONS AND LEGISLATION National Assembly Presidency and Cabinet Provincial Assemblies Constitutional Court Constitution PARTIES AND PEOPLE Politics overview Parties Factions Politicians ELECTIONS VOTING AND CAMPAIGNS Upcoming and active races Campaign manager "
+      }
+    },
+    {
+      "name": "mobile navigation at 430px hides redundant compact controls and keeps destinations, account and sign-out in the menu without clipping",
+      "detail": {
+        "width": 430,
+        "mobileOverflow": 0,
+        "menuOverflow": 0,
+        "layout": {
+          "overflow": 0,
+          "brandClipped": false,
+          "actionsClipped": false,
+          "overlap": false,
+          "toggleVisible": true,
+          "notificationsVisible": true,
+          "actionsHidden": true,
+          "settingsHidden": true,
+          "playerHidden": true,
+          "signOutHidden": true
+        },
+        "excerpt": "THE REPUBLIC Home My character The Chronicle POLITICS INSTITUTIONS AND LEGISLATION National Assembly Presidency and Cabinet Provincial Assemblies Constitutional Court Constitution PARTIES AND PEOPLE Politics overview Parties Factions Politicians ELECTIONS VOTING AND CAMPAIGNS Upcoming and active races Campaign manager "
+      }
+    },
+    {
+      "name": "staff account receives the administrative control entry",
+      "detail": {
+        "url": "http://127.0.0.1:3022/dashboard"
+      }
+    },
+    {
+      "name": "staff world upgrade status reports the live upgrade gate and registry",
+      "detail": {
+        "status": 200,
+        "registered": 146,
+        "applied": 3
+      }
+    },
+    {
+      "name": "staff can place the world in maintenance mode through the audited admin API",
+      "detail": {
+        "status": 200,
+        "code": "maintenance"
+      }
+    },
+    {
+      "name": "staff can end maintenance mode and the gate reopens",
+      "detail": {
+        "status": 200,
+        "code": null
+      }
+    },
+    {
+      "name": "maintenance changes are written to the admin audit log",
+      "detail": {
+        "auditRows": 12
+      }
+    },
+    {
+      "name": "migrations panel shows real upgrade gate, registry progress and recovery controls",
+      "detail": {
+        "excerpt": "Skip to main content LORSAIN REPUBLIC OF TERENA Home Politics Elections Economy Civil Society World The Chronicle admin_s55d Menu LORSAIN ADMINISTRATION Control room Admin admin_s55d View as Admin Moderator Junior dev Jump to tool Ctrl K OVERVIEW Priority queue Dashboard Tasks PLAYERS Users Grant resources Achievements Characters Dossier Watchlist SAFETY AND ACCESS Activity log Suspicious activity Alt detection Foren"
+      }
+    },
+    {
+      "name": "no failed network requests on the tested Stage 7 screens",
+      "detail": []
+    },
+    {
+      "name": "no console errors on the tested Stage 7 screens",
+      "detail": []
+    }
+  ],
   "consoleErrors": [],
   "hydrationWarnings": [],
   "failedRequests": [],
   "abortedRequests": [
     {
-      "url": "http://127.0.0.1:3022/api/game/turn/status",
+      "url": "http://127.0.0.1:3022/api/maintenance",
       "error": "net::ERR_ABORTED"
     },
     {
-      "url": "http://127.0.0.1:3022/api/game/turn/status",
+      "url": "http://127.0.0.1:3022/api/auth/character",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://127.0.0.1:3022/api/character/me",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://127.0.0.1:3022/api/poll-banner",
       "error": "net::ERR_ABORTED"
     },
     {
       "url": "http://127.0.0.1:3022/api/maintenance",
       "error": "net::ERR_ABORTED"
-    },
-    {
-      "url": "http://127.0.0.1:3022/api/game/turn/status",
-      "error": "net::ERR_ABORTED"
     }
   ],
-  "screenshots": [],
-  "ok": false,
-  "error": "page.waitForResponse: Timeout 20000ms exceeded while waiting for event \"response\"",
-  "finishedAt": "2026-12-22T21:20:47.129Z"
+  "screenshots": [
+    "docs\\rebase\\evidence\\stage7-screenshots\\stage7-nav-politics-dark.png",
+    "docs\\rebase\\evidence\\stage7-screenshots\\stage7-provinces-directory-dark.png",
+    "docs\\rebase\\evidence\\stage7-screenshots\\stage7-province-fdv-dark.png",
+    "docs\\rebase\\evidence\\stage7-screenshots\\stage7-history-dark.png",
+    "docs\\rebase\\evidence\\stage7-screenshots\\stage7-civil-society-directory-dark.png",
+    "docs\\rebase\\evidence\\stage7-screenshots\\stage7-assembly-speaker-panel.png",
+    "docs\\rebase\\evidence\\stage7-screenshots\\stage7-elections-dark.png",
+    "docs\\rebase\\evidence\\stage7-screenshots\\stage7-public-profile-dark.png",
+    "docs\\rebase\\evidence\\stage7-screenshots\\stage7-mobile-nav-360-light.png",
+    "docs\\rebase\\evidence\\stage7-screenshots\\stage7-provinces-mobile-light.png",
+    "docs\\rebase\\evidence\\stage7-screenshots\\stage7-mobile-nav-390-light.png",
+    "docs\\rebase\\evidence\\stage7-screenshots\\stage7-mobile-menu-bottom-light.png",
+    "docs\\rebase\\evidence\\stage7-screenshots\\stage7-mobile-nav-430-light.png",
+    "docs\\rebase\\evidence\\stage7-screenshots\\stage7-admin-migrations-dark.png"
+  ],
+  "ok": true,
+  "finishedAt": "2026-12-23T01:05:20.189Z"
 }

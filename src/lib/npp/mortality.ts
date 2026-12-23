@@ -11,12 +11,6 @@ import type { Db, ObjectId } from "mongodb";
 import { MS_PER_TURN, TURNS_PER_YEAR } from "@/lib/constants/turnTime";
 import { COUNTRY_CONFIGS, type CountryId } from "@/lib/constants/countries";
 import type { NPP } from "@/lib/db/types/npp";
-import type { ElectedOfficial } from "@/lib/db/types/officials";
-import type { ElectionCandidate } from "@/lib/db/types/election";
-import type { GovernmentFormation } from "@/lib/db/types/governmentFormation";
-import type { CabinetMember } from "@/lib/db/types/cabinet";
-import type { CountryLeaderState } from "@/lib/db/types/countryLeaderState";
-import type { GameState } from "@/lib/db/types/gameState";
 import { closeCeoTenure, openCeoTenure } from "@/lib/corporations/ceoHistory";
 import { nppAutonomyAtLeast } from "@/lib/nppAutonomy/featureFlag";
 import { generateNPP } from "@/lib/npp/generator";
@@ -41,6 +35,10 @@ import { electionCandidatesCollection } from "@/lib/db/repositories/electionCand
 import { governmentFormationsCollection } from "@/lib/db/repositories/governmentFormations";
 import { cabinetMembersCollection } from "@/lib/db/repositories/cabinetMembers";
 import { countryLeaderStatesCollection } from "@/lib/db/repositories/countryLeaderStates";
+import { politicalPartiesCollection } from "@/lib/db/repositories/politicalParties";
+import { statePartyOrgCollection } from "@/lib/db/repositories/statePartyOrg";
+import { attachTerenaNativeIdentity } from "./terenaIdentity";
+import { isTerenaCountry } from "@/lib/countries/ter/countryId";
 
 export {
   annualDeathProbability,
@@ -166,6 +164,10 @@ async function mintRandomSuccessor(
   });
   replacement.sequentialId = await getNextSequentialId(db, "npp");
   replacement.birthYear = randomReplacementBirthYear(year, rng, CONFIG.replacement);
+  attachTerenaNativeIdentity(replacement, {
+    year,
+    predecessorBackground: dead.terenaBackground ?? null,
+  });
   return replacement;
 }
 
@@ -222,6 +224,7 @@ export async function processNppMortality(
       party: 1,
       currentOffice: 1,
       birthYear: 1,
+      terenaBackground: 1,
       isTechnocrat: 1,
       retiredAt: 1,
     })
@@ -267,6 +270,13 @@ export async function processNppMortality(
   let replacements = 0;
   const deadIds: ObjectId[] = [];
   const successions: Array<{ deadId: ObjectId; successor: NPP }> = [];
+  const retiredRecords: Array<{
+    nppId: ObjectId;
+    replacementId: ObjectId;
+    replacementName: string;
+    countryId: CountryId;
+    dies: boolean;
+  }> = [];
 
   for (const npp of candidates) {
     // Belt-and-braces with the query filter above. The pure eligibility rule
@@ -311,23 +321,82 @@ export async function processNppMortality(
     replacement.updatedAt = now;
     await nppsCollection(db).insertOne(replacement);
 
-    await nppsCollection(db).updateOne(
-      { _id: npp._id },
-      { $set: { retiredAt: now, currentOffice: null, updatedAt: now } }
-    );
-    await electedOfficialsCollection(db).updateMany(
-      { nppId: npp._id },
-      {
-        $set: {
-          nppId: replacement._id as ObjectId,
-          characterName: replacement.name,
-          updatedAt: now,
-        },
-      }
-    );
+    retiredRecords.push({
+      nppId: npp._id as ObjectId,
+      replacementId: replacement._id as ObjectId,
+      replacementName: replacement.name,
+      countryId,
+      dies,
+    });
 
+    successions.push({ deadId: npp._id as ObjectId, successor: replacement });
+    deadIds.push(npp._id as ObjectId);
+    if (dies) deaths += 1;
+    else retirements += 1;
+    replacements += 1;
+  }
+
+  if (retiredRecords.length > 0) {
+    const retiredIds = retiredRecords.map((row) => row.nppId);
+    await nppsCollection(db).bulkWrite(
+      retiredRecords.map((row) => ({
+        updateOne: {
+          filter: { _id: row.nppId },
+          update: {
+            $set: {
+              retiredAt: now,
+              currentOffice: null,
+              ...(isTerenaCountry(row.countryId)
+                ? { terenaDepartureKind: row.dies ? "death" : "retirement" }
+                : {}),
+              updatedAt: now,
+            },
+          },
+        },
+      }))
+    );
+    // A Terena Speaker's office is not inherited by the seat successor: the
+    // Assembly must elect a replacement under Article IV, Section 2.
+    await electedOfficialsCollection(db).bulkWrite(
+      retiredRecords.map((row) => ({
+        updateMany: {
+          filter: { nppId: row.nppId, $nor: [{ countryId: "TER", officeType: "speaker" }] },
+          update: {
+            $set: {
+              nppId: row.replacementId,
+              characterName: row.replacementName,
+              updatedAt: now,
+            },
+          },
+        },
+      }))
+    );
+    await statePartyOrgCollection(db).bulkWrite(
+      retiredRecords.flatMap((row) => [
+        {
+          updateMany: {
+            filter: { countryId: row.countryId, chairId: row.nppId },
+            update: { $set: { chairId: row.replacementId, updatedAt: now } },
+          },
+        },
+        {
+          updateMany: {
+            filter: { countryId: row.countryId, viceChairId: row.nppId },
+            update: { $set: { viceChairId: row.replacementId, updatedAt: now } },
+          },
+        },
+      ])
+    );
+    await politicalPartiesCollection(db).bulkWrite(
+      retiredRecords.map((row) => ({
+        updateMany: {
+          filter: { countryId: row.countryId, chairNppId: row.nppId },
+          update: { $set: { chairNppId: row.replacementId, updatedAt: now } },
+        },
+      }))
+    );
     await electionCandidatesCollection(db).updateMany(
-      { nppId: npp._id, status: "active" },
+      { nppId: { $in: retiredIds }, status: "active" },
       { $set: { status: "withdrawn", withdrawnAt: now } }
     );
 
@@ -340,22 +409,22 @@ export async function processNppMortality(
       ["presidentNppId", "presidentName"],
       ["hosNppId", "hosName"],
     ] as const;
-    for (const [idField, nameField] of successionFields) {
-      const nameUpdates =
-        idField === "presidentNppId"
-          ? { presidentName: replacement.name, pmName: replacement.name }
-          : { [nameField]: replacement.name };
-      await governmentFormationsCollection(db).updateMany(
-        { [idField]: npp._id },
-        { $set: { ...succession, ...nameUpdates, [idField]: replacement._id } }
-      );
-    }
-
-    successions.push({ deadId: npp._id as ObjectId, successor: replacement });
-    deadIds.push(npp._id as ObjectId);
-    if (dies) deaths += 1;
-    else retirements += 1;
-    replacements += 1;
+    await governmentFormationsCollection(db).bulkWrite(
+      retiredRecords.flatMap((row) =>
+        successionFields.map(([idField, nameField]) => {
+          const nameUpdates =
+            idField === "presidentNppId"
+              ? { presidentName: row.replacementName, pmName: row.replacementName }
+              : { [nameField]: row.replacementName };
+          return {
+            updateMany: {
+              filter: { [idField]: row.nppId },
+              update: { $set: { ...succession, ...nameUpdates, [idField]: row.replacementId } },
+            },
+          };
+        })
+      )
+    );
   }
 
   if (successions.length > 0) await seatSuccessors(db, successions, now, opts.turn);

@@ -83,6 +83,7 @@ function runCases(makeDb: () => Promise<Db>) {
       countryId: "TER",
       party: "1",
       homeState: figure.home_province_id,
+      terenaBackground: figure.background,
       retiredAt: null,
     });
     return {
@@ -382,6 +383,45 @@ function runCases(makeDb: () => Promise<Db>) {
     await expect(authorizeTerenaNominationContest(db, input, now)).rejects.toThrow(
       "prospective native custody"
     );
+  });
+  it("records pre-freeze delegate replacement history after a delegate retires", async () => {
+    const db = await makeDb(),
+      f = await delegates(db);
+    await authorizeTerenaNominationContest(db, f.input, now);
+    const first = await appointTerenaNominationDelegates(db, f.appointment, now);
+    const replacement = new ObjectId();
+    await db.collection("npps").insertOne({
+      _id: replacement,
+      countryId: "TER",
+      party: "1",
+      homeState: f.provinceId,
+      terenaBackground: "unions",
+      retiredAt: null,
+    });
+    await db
+      .collection("npps")
+      .updateOne({ _id: f.appointment.delegates[0]!.id }, { $set: { retiredAt: now } });
+    const second = await appointTerenaNominationDelegates(
+      db,
+      {
+        ...f.appointment,
+        receiptId: new ObjectId(),
+        delegates: [{ kind: "npp", id: replacement }],
+      },
+      now
+    );
+    expect(second.applied).toBe(true);
+    expect(second.replaced).toBe(true);
+    expect(second.delegateRoll.delegates).toEqual([
+      { identity: `npp:${replacement}`, provinceId: f.provinceId },
+    ]);
+    const loaded = await loadTerenaNominationAuthorization(db, {
+      electionId: f.input.electionId,
+      nativePartyId: f.input.partyId,
+      canonicalPartyId: "PARTY_LAB",
+    });
+    expect(loaded?.delegateRollHistory?.[0]).toEqual(first.delegateRoll);
+    expect(loaded?.delegateRoll).toEqual(second.delegateRoll);
   });
 }
 

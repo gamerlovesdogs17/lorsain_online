@@ -90,13 +90,19 @@ function SectionHeading({
   return (
     <div className="mb-3 flex flex-wrap items-end justify-between gap-2 border-b border-[var(--lr-divider)] pb-2">
       <div>
-        <h2 id={id} className="scroll-mt-24 text-xl font-bold tracking-tight text-[var(--lr-ink-soft)]">
+        <h2
+          id={id}
+          className="scroll-mt-24 text-xl font-bold tracking-tight text-[var(--lr-ink-soft)]"
+        >
           {title}
         </h2>
         {description ? <p className="mt-1 text-sm text-[var(--lr-muted)]">{description}</p> : null}
       </div>
       {action ? (
-        <Link href={action.href} className="text-sm font-semibold text-[var(--lr-accent-ink)] hover:underline">
+        <Link
+          href={action.href}
+          className="text-sm font-semibold text-[var(--lr-accent-ink)] hover:underline"
+        >
           {action.label}
         </Link>
       ) : null}
@@ -107,7 +113,9 @@ function SectionHeading({
 function StatCard({ label, value, detail }: { label: string; value: string; detail?: string }) {
   return (
     <div className="lr-card p-4">
-      <p className="text-[0.72rem] font-semibold uppercase tracking-[0.08em] text-[var(--lr-muted)]">{label}</p>
+      <p className="text-[0.72rem] font-semibold uppercase tracking-[0.08em] text-[var(--lr-muted)]">
+        {label}
+      </p>
       <p className="mt-1 text-lg font-bold leading-snug text-[var(--lr-ink-soft)]">{value}</p>
       {detail ? <p className="mt-1 text-xs text-[var(--lr-muted)]">{detail}</p> : null}
     </div>
@@ -138,9 +146,9 @@ export default async function HistoryPage() {
           <p className="lr-eyebrow">Republic of Terena</p>
           <h1 className="mt-1">History and archive</h1>
           <p className="mt-2 max-w-3xl text-sm leading-relaxed text-[var(--lr-muted)]">
-            The record of Terena&apos;s institutions, elections, laws and people. Founding history sits beside
-            the living record written by the simulation, so every change can be traced to the turn and
-            decision that produced it.
+            The record of Terena&apos;s institutions, elections, laws and people. Founding history
+            sits beside the living record written by the simulation, so every change can be traced
+            to the turn and decision that produced it.
           </p>
           <div className="lr-edition-line mt-2">
             <span>{formatCivilDate(history.civilDate)}</span>
@@ -217,8 +225,8 @@ export default async function HistoryPage() {
           />
           {history.elections.length === 0 ? (
             <p className="lr-empty">
-              No elections have been resolved in this world yet. Upcoming and active contests are listed on the
-              elections page.
+              No elections have been resolved in this world yet. Upcoming and active contests are
+              listed on the elections page.
             </p>
           ) : (
             <div className="lr-table-wrap overflow-x-auto">
@@ -233,15 +241,22 @@ export default async function HistoryPage() {
                 <tbody>
                   {history.elections.map((election) => (
                     <tr key={election.key}>
-                      <td className="whitespace-nowrap align-top">{formatCivilDate(election.pollDate)}</td>
+                      <td className="whitespace-nowrap align-top">
+                        {formatCivilDate(election.pollDate)}
+                      </td>
                       <td className="align-top">
-                        <span className="font-semibold text-[var(--lr-ink-soft)]">{election.typeLabel}</span>
+                        <span className="font-semibold text-[var(--lr-ink-soft)]">
+                          {election.typeLabel}
+                        </span>
                         {election.constituency ? (
-                          <span className="block text-xs text-[var(--lr-muted)]">{election.constituency}</span>
+                          <span className="block text-xs text-[var(--lr-muted)]">
+                            {election.constituency}
+                          </span>
                         ) : null}
                         {election.candidateCount > 0 ? (
                           <span className="block text-xs text-[var(--lr-muted)]">
-                            {election.candidateCount} {election.candidateCount === 1 ? "candidate" : "candidates"}
+                            {election.candidateCount}{" "}
+                            {election.candidateCount === 1 ? "candidate" : "candidates"}
                           </span>
                         ) : null}
                       </td>
@@ -250,7 +265,10 @@ export default async function HistoryPage() {
                           <div className="space-y-2">
                             <div className="flex flex-wrap gap-x-3 gap-y-1 text-sm">
                               {election.seatTotals.map((row) => (
-                                <span key={row.party.id} className="inline-flex items-center gap-1.5">
+                                <span
+                                  key={row.party.id}
+                                  className="inline-flex items-center gap-1.5"
+                                >
                                   <span
                                     aria-hidden="true"
                                     className="inline-block h-2.5 w-2.5 rounded-full"
@@ -271,7 +289,9 @@ export default async function HistoryPage() {
                           <div className="space-y-1 text-sm">
                             {election.winners.map((winner, index) => (
                               <p key={`${election.key}-${index}`}>
-                                <span className="font-semibold text-[var(--lr-ink-soft)]">{winner.name}</span>
+                                <span className="font-semibold text-[var(--lr-ink-soft)]">
+                                  {winner.name}
+                                </span>
                                 <span className="text-[var(--lr-muted)]">, </span>
                                 <PartyTag party={winner.party} />
                               </p>
@@ -315,16 +335,22 @@ export default async function HistoryPage() {
                     <td className="align-top">
                       <span className="font-semibold text-[var(--lr-ink-soft)]">{row.name}</span>
                       {row.current ? (
-                        <span className="lr-status lr-status-accent ml-2 align-middle">Incumbent</span>
+                        <span className="lr-status lr-status-accent ml-2 align-middle">
+                          Incumbent
+                        </span>
                       ) : null}
                       {row.source === "founding" ? (
-                        <span className="block text-xs text-[var(--lr-muted)]">Founding record</span>
+                        <span className="block text-xs text-[var(--lr-muted)]">
+                          Founding record
+                        </span>
                       ) : null}
                     </td>
                     <td className="align-top">
                       <PartyTag party={row.party} />
                     </td>
-                    <td className="whitespace-nowrap align-top">{formatCivilDate(row.electedDate)}</td>
+                    <td className="whitespace-nowrap align-top">
+                      {formatCivilDate(row.electedDate)}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -343,8 +369,11 @@ export default async function HistoryPage() {
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h3 className="text-base font-bold text-[var(--lr-ink-soft)]">Sitting Assembly</h3>
               <p className="text-xs text-[var(--lr-muted)]">
-                {history.sittingAssembly.filledSeats} of {history.sittingAssembly.totalSeats} seats filled
-                {history.nextTermEnd ? ` · Current term ends ${formatCivilDate(history.nextTermEnd)}` : ""}
+                {history.sittingAssembly.filledSeats} of {history.sittingAssembly.totalSeats} seats
+                filled
+                {history.nextTermEnd
+                  ? ` · Current term ends ${formatCivilDate(history.nextTermEnd)}`
+                  : ""}
               </p>
             </div>
             <div className="mt-3">
@@ -365,11 +394,14 @@ export default async function HistoryPage() {
                 ))}
               </div>
             ) : (
-              <p className="mt-3 text-sm text-[var(--lr-muted)]">No sitting members are recorded.</p>
+              <p className="mt-3 text-sm text-[var(--lr-muted)]">
+                No sitting members are recorded.
+              </p>
             )}
             {history.nextAssemblyElection ? (
               <p className="mt-3 border-t border-[var(--lr-divider)] pt-2 text-sm text-[var(--lr-muted)]">
-                Next regular election: polling {formatCivilDate(history.nextAssemblyElection.pollDate)}
+                Next regular election: polling{" "}
+                {formatCivilDate(history.nextAssemblyElection.pollDate)}
                 {history.nextAssemblyElection.assumptionDate
                   ? `, with the new term beginning ${formatCivilDate(history.nextAssemblyElection.assumptionDate)}`
                   : ""}
@@ -398,7 +430,9 @@ export default async function HistoryPage() {
                           {term.year ?? "Undated"} election
                         </span>
                         <span className="block text-xs text-[var(--lr-muted)]">
-                          {term.source === "founding" ? "Founding record" : "Certified in simulation"}
+                          {term.source === "founding"
+                            ? "Founding record"
+                            : "Certified in simulation"}
                         </span>
                       </td>
                       <td className="whitespace-nowrap align-top text-sm">
@@ -482,12 +516,16 @@ export default async function HistoryPage() {
                     {[row.subject, row.alternative].filter(Boolean).join(": ")}
                     {row.date ? ` · ${formatCivilDate(row.date)}` : ""}
                   </p>
-                  {row.detail ? <p className="mt-2 text-sm text-[var(--lr-muted)]">{row.detail}</p> : null}
+                  {row.detail ? (
+                    <p className="mt-2 text-sm text-[var(--lr-muted)]">{row.detail}</p>
+                  ) : null}
                 </article>
               ))}
             </div>
           ) : history.constitution.ratified.length === 0 ? (
-            <p className="lr-empty">No constitutional amendments have been proposed in this world.</p>
+            <p className="lr-empty">
+              No constitutional amendments have been proposed in this world.
+            </p>
           ) : null}
         </section>
 
@@ -511,9 +549,13 @@ export default async function HistoryPage() {
                   >
                     <div className="flex flex-wrap items-baseline justify-between gap-2">
                       <h4 className="font-semibold text-[var(--lr-ink-soft)]">{row.title}</h4>
-                      <span className="text-xs text-[var(--lr-muted)]">{formatCivilDate(row.date)}</span>
+                      <span className="text-xs text-[var(--lr-muted)]">
+                        {formatCivilDate(row.date)}
+                      </span>
                     </div>
-                    {row.detail ? <p className="mt-1 text-sm text-[var(--lr-muted)]">{row.detail}</p> : null}
+                    {row.detail ? (
+                      <p className="mt-1 text-sm text-[var(--lr-muted)]">{row.detail}</p>
+                    ) : null}
                   </article>
                 ))}
               </div>
@@ -558,10 +600,13 @@ export default async function HistoryPage() {
                 >
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <h3 className="font-semibold text-[var(--lr-ink-soft)]">{event.title}</h3>
-                    <span className="text-xs text-[var(--lr-muted)]">{formatCivilDate(event.date)}</span>
+                    <span className="text-xs text-[var(--lr-muted)]">
+                      {formatCivilDate(event.date)}
+                    </span>
                   </div>
                   <p className="mt-1 text-xs text-[var(--lr-muted)]">
-                    {event.organization} · {event.kindLabel} · {formatPopulation(event.participants)} participants
+                    {event.organization} · {event.kindLabel} ·{" "}
+                    {formatPopulation(event.participants)} participants
                   </p>
                   {event.outcome ? <p className="mt-2 text-sm">{event.outcome}</p> : null}
                 </article>
@@ -596,7 +641,9 @@ export default async function HistoryPage() {
                       </td>
                       <td>{formatPopulation(point.population)}</td>
                       <td>{formatLorsainMillions(point.gdpMillions)}</td>
-                      <td>{point.approval != null ? formatLorsainPercent(point.approval) : "No data"}</td>
+                      <td>
+                        {point.approval != null ? formatLorsainPercent(point.approval) : "No data"}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -606,8 +653,12 @@ export default async function HistoryPage() {
             <div className="lr-card lr-card-pad">
               <div className="grid gap-3 sm:grid-cols-3">
                 <div>
-                  <p className="text-xs uppercase tracking-[0.06em] text-[var(--lr-muted)]">Population</p>
-                  <p className="mt-1 text-lg font-bold">{formatPopulation(history.economy.current?.population)}</p>
+                  <p className="text-xs uppercase tracking-[0.06em] text-[var(--lr-muted)]">
+                    Population
+                  </p>
+                  <p className="mt-1 text-lg font-bold">
+                    {formatPopulation(history.economy.current?.population)}
+                  </p>
                 </div>
                 <div>
                   <p className="text-xs uppercase tracking-[0.06em] text-[var(--lr-muted)]">GDP</p>
@@ -616,7 +667,9 @@ export default async function HistoryPage() {
                   </p>
                 </div>
                 <div>
-                  <p className="text-xs uppercase tracking-[0.06em] text-[var(--lr-muted)]">Government approval</p>
+                  <p className="text-xs uppercase tracking-[0.06em] text-[var(--lr-muted)]">
+                    Government approval
+                  </p>
                   <p className="mt-1 text-lg font-bold">
                     {history.economy.currentApproval != null
                       ? formatLorsainPercent(history.economy.currentApproval)
@@ -625,8 +678,8 @@ export default async function HistoryPage() {
                 </div>
               </div>
               <p className="mt-3 text-sm text-[var(--lr-muted)]">
-                Long-run annual records appear here as the simulation records turns. Current values come from
-                the live national accounts.
+                Long-run annual records appear here as the simulation records turns. Current values
+                come from the live national accounts.
               </p>
             </div>
           )}

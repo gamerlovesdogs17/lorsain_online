@@ -171,7 +171,7 @@ export default function RegisterPageClient({
         throw new Error(t("errors.accountCreatedLoginFailed"));
       }
 
-      window.location.assign("/create-character");
+      window.location.assign(new URL("/create-character", window.location.origin).href);
       return;
     } catch (err) {
       setError(err instanceof Error ? err.message : t("errors.generic"));

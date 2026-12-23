@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   orderTerenaCanonicalFigures,
+  orderTerenaCurrentPresidentialCandidates,
+  rankTerenaNominationPreferences,
   selectTerenaNpcNominationVoters,
   selectTerenaProvincialAuthorities,
   terenaAutomaticNominationFeasible,
@@ -117,5 +119,52 @@ describe("automatic nominated contest rules", () => {
     expect(selectTerenaNpcNominationVoters(voters, 8).map((row) => row.identity)).toEqual(
       selected.map((row) => row.identity)
     );
+  });
+
+  it("never samples human-controlled characters for autonomous NPP ballots", () => {
+    const id = (prefix: string, n: number) => `${prefix}:${String(n).padStart(24, "0")}`;
+    const voters = [
+      {
+        identity: id("player", 1),
+        provinceId: "P01",
+        memberWeight: 1,
+        unionWeight: 1,
+        weight: 1,
+        exactWeight: { numerator: "1", denominator: "1" },
+      },
+      {
+        identity: id("npp", 2),
+        provinceId: "P01",
+        memberWeight: 1,
+        unionWeight: 0,
+        weight: 1,
+        exactWeight: { numerator: "1", denominator: "1" },
+      },
+    ];
+    expect(selectTerenaNpcNominationVoters(voters, 8).map((row) => row.identity)).toEqual([
+      id("npp", 2),
+    ]);
+  });
+
+  it("orders native presidential candidates by service, standing and stable identity", () => {
+    const ordered = orderTerenaCurrentPresidentialCandidates([
+      { identity: "npp:01", hasPublicService: false, favorability: 90 },
+      { identity: "npp:02", hasPublicService: true, favorability: 40, sequentialId: 9 },
+      { identity: "npp:03", hasPublicService: true, favorability: 60, sequentialId: 8 },
+      { identity: "npp:04", hasPublicService: true, favorability: 60, sequentialId: 4 },
+    ]);
+    expect(ordered.map((row) => row.identity)).toEqual(["npp:04", "npp:03", "npp:02", "npp:01"]);
+  });
+
+  it("ranks nominees by voter policy proximity before standing", () => {
+    const preferences = rankTerenaNominationPreferences({
+      voter: { identity: "npp:voter", economic: 0, social: 0 },
+      candidates: [
+        { identity: "npp:far", economic: 10, social: 10, favorability: 99 },
+        { identity: "npp:near", economic: 1, social: 0, favorability: 20 },
+        { identity: "npp:closer", economic: 0, social: 1, favorability: 40 },
+      ],
+    });
+    expect(preferences).toEqual(["npp:closer", "npp:near", "npp:far"]);
   });
 });

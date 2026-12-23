@@ -6,7 +6,10 @@ import { navGroupLinks, type LorsainNavLink } from "@/lib/navigation/lorsainNav"
 
 export type SectionNavItem = { href: string; label: string; match?: string[] };
 
-function fromGroup(groupId: string, options?: { overviewHref?: string; omit?: string[] }): SectionNavItem[] {
+function fromGroup(
+  groupId: string,
+  options?: { overviewHref?: string; omit?: string[] }
+): SectionNavItem[] {
   const links = navGroupLinks(groupId);
   const seen = new Set<string>();
   const items: SectionNavItem[] = [];

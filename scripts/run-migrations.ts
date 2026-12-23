@@ -129,13 +129,18 @@ async function printStatus(db: Awaited<ReturnType<typeof connectDb>>) {
     readWorldUpgradeGate(db),
     readUpgradeState(db),
     readUpgradeLock(db),
-    migrationsRunCollection<MigrationMarker>(db).find({}).project({ _id: 1, completedAt: 1 }).toArray(),
+    migrationsRunCollection<MigrationMarker>(db)
+      .find({})
+      .project({ _id: 1, completedAt: 1 })
+      .toArray(),
   ]);
   const special = new Set([UPGRADE_LOCK_ID, UPGRADE_STATE_ID, MAINTENANCE_STATE_ID]);
   const applied = new Set(
     markers.map((row) => row._id).filter((id) => typeof id === "string" && !special.has(id))
   );
-  const pending = MIGRATIONS.filter((migration) => !applied.has(migration.id)).map((migration) => migration.id);
+  const pending = MIGRATIONS.filter((migration) => !applied.has(migration.id)).map(
+    (migration) => migration.id
+  );
   const output = {
     database: db.databaseName,
     gate,

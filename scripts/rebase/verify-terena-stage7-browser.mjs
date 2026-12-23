@@ -1,8 +1,9 @@
 import { copyFileSync, existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import bcrypt from "bcryptjs";
+import { EJSON } from "bson";
 import mongodb from "mongodb";
-const { EJSON, MongoClient } = mongodb;
+const { MongoClient } = mongodb;
 import { chromium } from "playwright";
 
 const args = Object.fromEntries(
@@ -15,10 +16,11 @@ const args = Object.fromEntries(
     })
 );
 const base = String(args.base ?? "http://127.0.0.1:3022");
-const database = String(args.database ?? "lorsain-2-dev-terena-processing-internal-alpha-browser-s7");
+const database = String(
+  args.database ?? "lorsain-2-dev-terena-processing-internal-alpha-browser-s7"
+);
 const reportPath =
-  String(args.report ?? "") ||
-  `docs/rebase/evidence/terena-stage7-browser-${database}.json`;
+  String(args.report ?? "") || `docs/rebase/evidence/terena-stage7-browser-${database}.json`;
 const shotsDir = String(args.shots ?? "docs/rebase/evidence/stage7-screenshots");
 const mongoBase = "mongodb://127.0.0.1:27018/?directConnection=true&replicaSet=rs0";
 if (database !== "lorsain-2-dev-terena-processing-internal-alpha-browser-s7") {
@@ -40,14 +42,18 @@ await client.connect();
 const db = client.db(database);
 const playerPassword = "Stage7Browser!2026";
 const adminPassword = "Stage7Admin!2026";
-await db.collection("users").updateOne(
-  { username: "amara_s55" },
-  { $set: { password: await bcrypt.hash(playerPassword, 12), updatedAt: new Date() } }
-);
-await db.collection("users").updateOne(
-  { username: "admin_s55d" },
-  { $set: { password: await bcrypt.hash(adminPassword, 12), updatedAt: new Date() } }
-);
+await db
+  .collection("users")
+  .updateOne(
+    { username: "amara_s55" },
+    { $set: { password: await bcrypt.hash(playerPassword, 12), updatedAt: new Date() } }
+  );
+await db
+  .collection("users")
+  .updateOne(
+    { username: "admin_s55d" },
+    { $set: { password: await bcrypt.hash(adminPassword, 12), updatedAt: new Date() } }
+  );
 const amara = await db.collection("characters").findOne({ name: "Amara Voss" });
 if (!amara) throw new Error("Amara Voss is missing from the browser clone");
 await db
@@ -143,9 +149,16 @@ try {
   const politicsMenuText = (await politicsMenu.innerText()).replace(/\s+/g, " ").trim();
   check(
     "Politics dropdown exposes Assembly, Cabinet, Provinces, Court, Constitution, Parties and people",
-    ["National Assembly", "Presidency and Cabinet", "Provincial Assemblies", "Constitutional Court", "Constitution", "Parties", "Politicians"].every(
-      (label) => politicsMenuText.includes(label)
-    ) && (await politicsMenu.getByRole("link", { name: /Provincial Assemblies/ }).count()) === 1,
+    [
+      "National Assembly",
+      "Presidency and Cabinet",
+      "Provincial Assemblies",
+      "Constitutional Court",
+      "Constitution",
+      "Parties",
+      "Politicians",
+    ].every((label) => politicsMenuText.includes(label)) &&
+      (await politicsMenu.getByRole("link", { name: /Provincial Assemblies/ }).count()) === 1,
     { excerpt: politicsMenuText.slice(0, 300) }
   );
   await shot("stage7-nav-politics-dark.png");
@@ -153,7 +166,8 @@ try {
   check(
     "Escape closes the desktop dropdown",
     (await page.locator("#lr-nav-mega").count()) === 0 &&
-      (await primaryNav.getByRole("button", { name: "Politics" }).getAttribute("aria-expanded")) === "false"
+      (await primaryNav.getByRole("button", { name: "Politics" }).getAttribute("aria-expanded")) ===
+        "false"
   );
   for (const [label, expected] of [
     ["Elections", "Campaign manager"],
@@ -173,7 +187,9 @@ try {
 
   // Provincial assemblies directory and direct province page.
   await gotoStable(`${base}/provinces`);
-  await page.getByRole("heading", { level: 1, name: "Provincial Assemblies" }).waitFor({ timeout: 30000 });
+  await page
+    .getByRole("heading", { level: 1, name: "Provincial Assemblies" })
+    .waitFor({ timeout: 30000 });
   const provincesText = await textOf();
   const provinceCards = await page.locator("main article, article.lr-card, article").count();
   check(
@@ -242,9 +258,15 @@ try {
   check(
     "civil society landing page is a directory with direct destinations instead of one giant tab page",
     csText.includes("Civil society") &&
-      (await page.locator('nav[aria-label="Civil society sections"] a[href="/civil-society/opinion"]').count()) === 1 &&
-      (await page.locator('nav[aria-label="Civil society sections"] a[href="/civil-society/events"]').count()) === 1 &&
-      (await page.locator('nav[aria-label="Civil society sections"] a[href="/civil-society/media"]').count()) === 1 &&
+      (await page
+        .locator('nav[aria-label="Civil society sections"] a[href="/civil-society/opinion"]')
+        .count()) === 1 &&
+      (await page
+        .locator('nav[aria-label="Civil society sections"] a[href="/civil-society/events"]')
+        .count()) === 1 &&
+      (await page
+        .locator('nav[aria-label="Civil society sections"] a[href="/civil-society/media"]')
+        .count()) === 1 &&
       noInternalIds(csText),
     { excerpt: csText.slice(0, 380) }
   );
@@ -291,17 +313,50 @@ try {
     });
   }
 
+  // Speaker election and officeholder panel on the Assembly page.
+  await gotoStable(`${base}/assembly`);
+  const speakerPanel = page.getByRole("region", {
+    name: "Speaker election and officeholder history",
+  });
+  await speakerPanel.waitFor({ timeout: 30000 });
+  await page.waitForTimeout(400);
+  const speakerPanelText = (await speakerPanel.innerText()).replace(/\s+/g, " ").trim();
+  const speakerApiRes = await context.request.get(`${base}/api/country/TER/legislature/speaker`);
+  const speakerApi = await speakerApiRes.json().catch(() => ({}));
+  check(
+    "Assembly displays Speaker officeholder, constitutional procedure and historical election record",
+    speakerApiRes.status() === 200 &&
+      speakerPanelText.includes("Speaker of the National Assembly") &&
+      speakerPanelText.includes("Article IV, Section 2") &&
+      speakerPanelText.includes("Historical Speakers and election record") &&
+      (speakerApi.currentSpeaker?.characterName
+        ? speakerPanelText.includes(speakerApi.currentSpeaker.characterName)
+        : /chair is vacant/i.test(speakerPanelText)),
+    {
+      status: speakerApiRes.status(),
+      currentSpeaker: speakerApi.currentSpeaker?.characterName ?? null,
+      excerpt: speakerPanelText.slice(0, 360),
+    }
+  );
+  await speakerPanel.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(200);
+  const speakerPanelScreenshot = path.join(shotsDir, "stage7-assembly-speaker-panel.png");
+  await speakerPanel.screenshot({ path: speakerPanelScreenshot });
+  report.screenshots.push(speakerPanelScreenshot);
+
   // Elections page works for signed-in Terena player and is not the US default.
   await gotoStable(`${base}/elections`);
   await page.waitForTimeout(800);
   const electionsText = await textOf();
+  const electionsPath = new URL(page.url()).pathname;
   check(
     "elections page renders Terena contests for a signed-in player",
-    new URL(page.url()).pathname === "/elections" &&
+    (electionsPath === "/elections" || electionsPath === "/country/ter/elections") &&
       !/\bUnited States Senate\b|\bUS House\b/i.test(electionsText) &&
-      electionsText.includes("Terena") &&
+      /\bterena\b/i.test(electionsText) &&
+      /National Assembly|Presidents/.test(electionsText) &&
       /election|ballot|president|assembly/i.test(electionsText),
-    { excerpt: electionsText.slice(0, 420) }
+    { path: electionsPath, excerpt: electionsText.slice(0, 420) }
   );
   await shot("stage7-elections-dark.png");
 
@@ -323,9 +378,7 @@ try {
   const afterSave = await db.collection("characters").findOne({ _id: amara._id });
   check(
     "player can save a public profile tagline and bio",
-    patched.status() === 200 &&
-      afterSave?.profileTagline === tagline &&
-      afterSave?.bio === bio,
+    patched.status() === 200 && afterSave?.profileTagline === tagline && afterSave?.bio === bio,
     { status: patched.status(), tagline: afterSave?.profileTagline ?? null }
   );
   const attempted = await context.request.patch(`${base}/api/profile/bio`, {
@@ -352,12 +405,16 @@ try {
   const publicText = await textOf();
   check(
     "public character profile displays the player's tagline with authoritative simulation facts",
-    publicText.includes(tagline) && /Party|Independent|Civic Reform|Labour|National Union/i.test(publicText),
+    publicText.includes(tagline) &&
+      /Party|Independent|Civic Reform|Labour|National Union/i.test(publicText),
     { excerpt: publicText.slice(0, 400) }
   );
   await shot("stage7-public-profile-dark.png");
   await gotoStable(`${base}/profile`);
-  const editHref = await page.getByRole("link", { name: /Edit profile/i }).first().getAttribute("href");
+  const editHref = await page
+    .getByRole("link", { name: /Edit profile/i })
+    .first()
+    .getAttribute("href");
   check(
     "own profile customization is one click away and opens the profile panel directly",
     editHref === "/settings?section=profile",
@@ -368,7 +425,8 @@ try {
   const ordinaryNavText = (await page.locator("header").first().innerText()).replace(/\s+/g, " ");
   check(
     "ordinary player navigation hides administrative controls",
-    (await page.locator('a[href="/control"]').count()) === 0 && !ordinaryNavText.includes("Control panel"),
+    (await page.locator('a[href="/control"]').count()) === 0 &&
+      !ordinaryNavText.includes("Control panel"),
     { excerpt: ordinaryNavText.slice(0, 200) }
   );
   const ordinaryStatus = await context.request.get(`${base}/api/admin/migrations/world-status`);
@@ -377,33 +435,99 @@ try {
     [401, 403].includes(ordinaryStatus.status()),
     { status: ordinaryStatus.status() }
   );
-
-  // Mobile light theme.
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.evaluate(() => window.localStorage.setItem("ahd-theme", "light"));
-  await gotoStable(`${base}/provinces`);
-  await page.getByRole("heading", { level: 1, name: "Provincial Assemblies" }).waitFor({ timeout: 30000 });
-  const mobileOverflow = await page.evaluate(
-    () => document.documentElement.scrollWidth - window.innerWidth
-  );
-  await shot("stage7-provinces-mobile-light.png");
-  await page.getByRole("button", { name: "Open menu" }).click();
-  const mobileMenu = page.locator("#lr-mobile-menu");
-  await mobileMenu.waitFor({ timeout: 10000 });
-  const mobileMenuText = (await mobileMenu.innerText()).replace(/\s+/g, " ");
+  const legacyAdminDenied = await Promise.all([
+    context.request.get(`${base}/api/admin/migrations/status`),
+    context.request.post(`${base}/api/admin/migrations/create-indexes`, { data: {} }),
+    context.request.get(`${base}/api/admin/migrations/create-indexes/diagnose`),
+    context.request.get(`${base}/api/admin/heal/npp-names`),
+    context.request.get(`${base}/api/admin/heal/npp-portraits`),
+  ]);
   check(
-    "mobile navigation exposes every grouped destination without horizontal overflow",
-    mobileMenuText.includes("Politics") &&
-      mobileMenuText.includes("Elections") &&
-      mobileMenuText.includes("Economy") &&
-      mobileMenuText.includes("Civil Society") &&
-      mobileMenuText.includes("World") &&
-      mobileMenuText.includes("Provincial Assemblies") &&
-      mobileOverflow <= 1,
-    { mobileOverflow, excerpt: mobileMenuText.slice(0, 320) }
+    "ordinary player cannot call legacy manual maintenance admin routes",
+    legacyAdminDenied.every((response) => [401, 403].includes(response.status())),
+    { statuses: legacyAdminDenied.map((response) => response.status()) }
   );
-  await shot("stage7-mobile-nav-light.png");
-  await page.getByRole("button", { name: "Close menu" }).click();
+
+  // Mobile light theme across compact and wide phone widths.
+  for (const width of [360, 390, 430]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.evaluate(() => window.localStorage.setItem("ahd-theme", "light"));
+    await gotoStable(`${base}/provinces`);
+    await page
+      .getByRole("heading", { level: 1, name: "Provincial Assemblies" })
+      .waitFor({ timeout: 30000 });
+    const layout = await page.evaluate(() => {
+      const brand = document.querySelector(".lr-nav-brand");
+      const actions = document.querySelector(".lr-nav-actions");
+      const toggle = document.querySelector(".lr-nav-toggle");
+      const notifications = document.querySelector('.lr-nav-actions > a[href="/notifications"]');
+      const hidden = (selector) => {
+        const el = document.querySelector(selector);
+        if (!el) return true;
+        const style = getComputedStyle(el);
+        return style.display === "none" || style.visibility === "hidden";
+      };
+      const br = brand?.getBoundingClientRect() ?? null;
+      const ar = actions?.getBoundingClientRect() ?? null;
+      return {
+        overflow: document.documentElement.scrollWidth - window.innerWidth,
+        brandClipped: !br || br.left < 0 || br.right > window.innerWidth,
+        actionsClipped: !ar || ar.right > window.innerWidth + 1,
+        overlap: !br || !ar ? true : br.right > ar.left + 0.5,
+        toggleVisible: !!toggle && getComputedStyle(toggle).display !== "none",
+        notificationsVisible: !!notifications && getComputedStyle(notifications).display !== "none",
+        actionsHidden: hidden('.lr-nav-actions > a[href="/actions"]'),
+        settingsHidden: hidden('.lr-nav-actions > a[href="/settings"]'),
+        playerHidden: hidden('.lr-nav-actions > a[href="/player"]'),
+        signOutHidden: hidden('.lr-nav-actions > button[aria-label="Sign out"]'),
+      };
+    });
+    const mobileOverflow = layout.overflow;
+    if (width === 390) await shot("stage7-provinces-mobile-light.png");
+    await page.getByRole("button", { name: "Open menu" }).click();
+    const mobileMenu = page.locator("#lr-mobile-menu");
+    await mobileMenu.waitFor({ timeout: 10000 });
+    const mobileMenuText = (await mobileMenu.innerText()).replace(/\s+/g, " ");
+    const mobileMenuLower = mobileMenuText.toLowerCase();
+    const menuOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth
+    );
+    check(
+      `mobile navigation at ${width}px hides redundant compact controls and keeps destinations, account and sign-out in the menu without clipping`,
+      mobileOverflow <= 1 &&
+        menuOverflow <= 1 &&
+        layout.toggleVisible &&
+        layout.notificationsVisible &&
+        layout.actionsHidden &&
+        layout.settingsHidden &&
+        layout.playerHidden &&
+        layout.signOutHidden &&
+        !layout.brandClipped &&
+        !layout.actionsClipped &&
+        !layout.overlap &&
+        mobileMenuLower.includes("politics") &&
+        mobileMenuLower.includes("elections") &&
+        mobileMenuLower.includes("economy") &&
+        mobileMenuLower.includes("civil society") &&
+        mobileMenuLower.includes("world") &&
+        mobileMenuLower.includes("provincial assemblies") &&
+        mobileMenuLower.includes("actions") &&
+        mobileMenuLower.includes("settings") &&
+        mobileMenuLower.includes("notifications") &&
+        mobileMenuLower.includes("sign out") &&
+        mobileMenuLower.includes("amara voss"),
+      { width, mobileOverflow, menuOverflow, layout, excerpt: mobileMenuText.slice(0, 320) }
+    );
+    await shot(`stage7-mobile-nav-${width}-light.png`);
+    if (width === 390) {
+      await mobileMenu.evaluate((element) => {
+        element.scrollTop = element.scrollHeight;
+      });
+      await page.waitForTimeout(200);
+      await shot("stage7-mobile-menu-bottom-light.png");
+    }
+    await page.getByRole("button", { name: "Close menu" }).click();
+  }
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.evaluate(() => window.localStorage.setItem("ahd-theme", "default"));
 
@@ -467,9 +591,9 @@ try {
       gateOffBody?.maintenance?.enabled !== true,
     { status: gateOff.status(), code: gateOffBody?.gate?.code ?? null }
   );
-  const auditRows = await db
-    .collection("adminLogs")
-    .countDocuments({ action: { $in: ["world_maintenance_enabled", "world_maintenance_disabled"] } });
+  const auditRows = await db.collection("adminLogs").countDocuments({
+    action: { $in: ["world_maintenance_enabled", "world_maintenance_disabled"] },
+  });
   check("maintenance changes are written to the admin audit log", auditRows >= 2, {
     auditRows,
   });

@@ -46,8 +46,7 @@ export function OpinionPanel({ opinion }: { opinion: OpinionView | null }) {
               {formatLorsainNumber(opinion.national.governmentApproval, 1)}
             </p>
             <p className="mt-2 text-xs text-[var(--lr-muted)]">
-              Change from previous snapshot:{" "}
-              {opinion.prevDelta.governmentApproval >= 0 ? "+" : ""}
+              Change from previous snapshot: {opinion.prevDelta.governmentApproval >= 0 ? "+" : ""}
               {formatLorsainNumber(opinion.prevDelta.governmentApproval, 2)}
             </p>
             <p className="mt-1 text-xs text-[var(--lr-muted)]">
@@ -129,7 +128,9 @@ export function OpinionPanel({ opinion }: { opinion: OpinionView | null }) {
                     {formatLorsainNumber(region.institutionalTrust.assembly, 1)}
                   </td>
                   <td className="tabular-nums">{formatLorsainNumber(region.confidence, 1)}</td>
-                  <td>{region.topIssues.map((issue) => issue.name).join(", ") || "No clear issue"}</td>
+                  <td>
+                    {region.topIssues.map((issue) => issue.name).join(", ") || "No clear issue"}
+                  </td>
                 </tr>
               ))}
             </tbody>

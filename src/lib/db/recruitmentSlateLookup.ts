@@ -10,7 +10,7 @@ import type {
 } from "@/lib/db/types/recruitmentSlate";
 import type { CountryId } from "@/lib/constants/countries";
 import { computeSlateAssignmentScore, isNppSlateCompliant } from "@/lib/slateAssignments";
-import { SLATE_ASSIGNMENT_CAP } from "@/lib/slateAssignmentCap";
+import { slateAssignmentCapForElection } from "@/lib/slateAssignmentCap";
 import { getSlateAcceptanceStatBonus } from "@/lib/slateAuthority";
 import { charactersCollection } from "@/lib/db/repositories/characters";
 import { nppsCollection } from "@/lib/db/repositories/npps";
@@ -391,7 +391,7 @@ export async function materializeSlateAssignmentsFromTemplate({
     // A carried board may not exceed what a chair could assign by hand. Without
     // this the cap compounded: every cycle re-materialized the whole previous
     // board, and anything the filing pass had added on top came with it.
-    if (carriedRows.length >= SLATE_ASSIGNMENT_CAP) break;
+    if (carriedRows.length >= slateAssignmentCapForElection(election)) break;
     if (row.candidateType === "npp") {
       const npp = nppById.get(row.candidateId.toString());
       if (!npp || npp.retiredAt) continue;

@@ -298,7 +298,5 @@ export async function renewUnopposedSupply(
       );
   }
   const tabled = await tableBaselineBills(db, proposals, turn, preset);
-  return (
-    groups.reduce((total, group) => total + group.updates.length, tabled) + terenaFiled
-  );
+  return groups.reduce((total, group) => total + group.updates.length, tabled) + terenaFiled;
 }

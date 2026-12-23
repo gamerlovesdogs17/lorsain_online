@@ -10,6 +10,7 @@ import { archiveCampaignsForCandidates } from "@/lib/campaigns/archiveWithdrawnC
 import { CURRENT_PRESIDENTIAL_RULESET_VERSION } from "@/lib/elections/presidentialRuleset";
 import { US_STATE_FILTER } from "@/lib/utils/electionLabels";
 import { isTerenaCountry } from "@/lib/countries/ter/countryId";
+import { terenaPresidentialBallotNomineeGaps } from "@/lib/countries/ter/rules/nominationAuthorization";
 import { MS_PER_TURN, STARTING_YEAR } from "@/lib/constants/turnTime";
 import { SENATE_CLASSES } from "@/lib/constants";
 import { getHouseSeats, isUsElectoralState } from "@/lib/constants/states";
@@ -262,13 +263,73 @@ export async function advanceElectionTimers(
     updateOne: { filter: { _id: ObjectId }; update: { $set: Record<string, unknown> } };
   }[] = [];
 
+  const endingTerenaPresidentIds = elections
+    .filter(
+      (election) =>
+        isTerenaCountry(election.countryId) &&
+        election.electionType === "president" &&
+        isElectionEnded(election, currentTurn, gameTime)
+    )
+    .map((election) => election._id);
+  const terenaBallotHolds = new Map<string, string>();
+  if (endingTerenaPresidentIds.length > 0) {
+    const activeCandidates = await electionCandidatesCollection<Document>(db)
+      .find(
+        { electionId: { $in: endingTerenaPresidentIds }, status: "active" },
+        { projection: { electionId: 1, party: 1, terenaNomination: 1 } }
+      )
+      .toArray();
+    for (const election of elections) {
+      if (!endingTerenaPresidentIds.some((id) => id.equals(election._id))) continue;
+      const authorizations = Object.values(election.terenaNominationAuthorizations ?? {});
+      const gaps = terenaPresidentialBallotNomineeGaps({
+        candidates: activeCandidates
+          .filter((row) => row.electionId.equals(election._id))
+          .map((row) => {
+            const nomination = row.terenaNomination as
+              { canonicalPartyId?: string; authorityReceiptId?: string } | undefined;
+            const authorization = authorizations.find(
+              (entry) =>
+                entry.canonicalPartyId === nomination?.canonicalPartyId &&
+                entry.receiptId === nomination?.authorityReceiptId
+            );
+            return {
+              id: String(row._id),
+              party: row.party ?? null,
+              canonicalPartyId: nomination?.canonicalPartyId ?? null,
+              certifiedNomineeCandidateId: authorization?.certification?.nomineeCandidateId ?? null,
+            };
+          }),
+      });
+      if (gaps.length > 0) terenaBallotHolds.set(String(election._id), gaps.join("; "));
+    }
+  }
+
   for (const election of elections) {
-    const updates: Record<string, Date | string> = { updatedAt: now };
+    // Terena Speaker elections run on the Assembly's own turn-based ballot
+    // clock in the Speaker lifecycle host. The generic timer would complete
+    // them before the host can tally the ballot.
+    if (election.electionType === "terSpeaker") continue;
+    const updates: Record<string, unknown> = { updatedAt: now };
 
     if (election.status === "upcoming") {
       if (hasElectionStarted(election, currentTurn, gameTime)) updates.status = "active";
     }
-    if (isElectionEnded(election, currentTurn, gameTime)) updates.status = "completed";
+    if (isElectionEnded(election, currentTurn, gameTime)) {
+      const holdReason = terenaBallotHolds.get(String(election._id));
+      if (holdReason) {
+        updates["terenaPresidentialMandate.ballotHold"] = {
+          turn: currentTurn,
+          at: now.toISOString(),
+          reason: holdReason,
+        };
+        logger.warn("Turn", `Terena presidential ballot held: ${holdReason}`, {
+          electionId: String(election._id),
+        });
+      } else {
+        updates.status = "completed";
+      }
+    }
 
     ops.push({
       updateOne: {
@@ -956,6 +1017,7 @@ export async function cleanupStaleElectionCandidates(now: Date): Promise<void> {
     .toArray()) as CompletedSweepRow[];
   const completedElectionIds = completedElections
     .filter((row) => !heldBgIds.has(row._id.toHexString()))
+    .filter((row) => row.electionType !== "terSpeaker")
     .filter((row) => {
       if (!isTerenaCountry(row.countryId)) return true;
       if (row.electionType !== "terAssembly" && row.electionType !== "special_terAssembly")

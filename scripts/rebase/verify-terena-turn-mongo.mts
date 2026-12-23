@@ -410,11 +410,7 @@ async function main() {
           .toArray();
         assert.deepEqual(
           fiscalBills.map((bill) => bill.supplyPlan.periodStart),
-          [
-            1,
-            ...(annualRenewal ? [40] : []),
-            ...(annualRenewal && filingTurn >= 40 ? [88] : []),
-          ]
+          [1, ...(annualRenewal ? [40] : []), ...(annualRenewal && filingTurn >= 40 ? [88] : [])]
         );
         for (const bill of fiscalBills) {
           const hostOwnedAssent =

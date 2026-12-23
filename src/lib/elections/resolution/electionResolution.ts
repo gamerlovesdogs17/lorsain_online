@@ -119,6 +119,9 @@ export async function resolveGeneralElections(
       .find({
         ...(onlyElectionIds ? { _id: { $in: onlyElectionIds } } : {}),
         status: "completed",
+        // Terena Speaker elections are certified by the native Speaker host;
+        // the general resolver must not process them.
+        electionType: { $ne: "terSpeaker" },
       })
       .toArray()
   ).sort((a, b) => {

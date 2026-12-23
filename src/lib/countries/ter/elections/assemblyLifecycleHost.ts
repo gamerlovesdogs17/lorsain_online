@@ -49,6 +49,8 @@ import {
 } from "./assemblyElectionShared";
 import { hasSuspendedTerenaDuties } from "../actingDuties";
 import { mergeRankedBallots, type RankedBallot } from "@/lib/elections/rules/prStv";
+import { getLiveLowerChamberSeats } from "@/lib/legislature/lowerChamberSeats";
+import { processTerenaSpeakerLifecycle } from "../legislature/speakerElectionHost";
 
 const DISTRICTS = geography.constituencies as readonly {
   id: string;
@@ -114,6 +116,11 @@ export interface TerenaAssemblyLifecycleResult {
   certifications: number;
   assumptions: number;
   candidatesFiled: number;
+  speakerVacancies: number;
+  speakerElectionsOpened: number;
+  speakerElectionsCompleted: number;
+  speakerElectionsTerminated: number;
+  speakersSeated: number;
 }
 
 function zero(): TerenaAssemblyLifecycleResult {
@@ -127,6 +134,11 @@ function zero(): TerenaAssemblyLifecycleResult {
     certifications: 0,
     assumptions: 0,
     candidatesFiled: 0,
+    speakerVacancies: 0,
+    speakerElectionsOpened: 0,
+    speakerElectionsCompleted: 0,
+    speakerElectionsTerminated: 0,
+    speakersSeated: 0,
   };
 }
 
@@ -1278,7 +1290,27 @@ export async function processTerenaAssemblyLifecycle(
       await electedOfficialsCollection(tx).bulkWrite(officialOps);
     }
 
-    if (result.certifications > 0 || result.assumptions > 0) {
+    const totalSeats = await getLiveLowerChamberSeats(tx, "TER");
+    const speakerLifecycle = await processTerenaSpeakerLifecycle(tx, {
+      now,
+      currentTurn,
+      civilDate,
+      totalSeats,
+    });
+    result.speakerVacancies += speakerLifecycle.vacancies;
+    result.speakerElectionsOpened += speakerLifecycle.opened;
+    result.speakerElectionsCompleted += speakerLifecycle.completed;
+    result.speakerElectionsTerminated += speakerLifecycle.terminated;
+    result.speakersSeated += speakerLifecycle.completed;
+    const speakerEvents = speakerLifecycle.events;
+
+    if (
+      result.certifications > 0 ||
+      result.assumptions > 0 ||
+      speakerLifecycle.opened > 0 ||
+      speakerLifecycle.completed > 0 ||
+      speakerLifecycle.terminated > 0
+    ) {
       const message = [
         result.certifications > 0
           ? `${result.certifications} Assembly district counts certified.`
@@ -1286,6 +1318,7 @@ export async function processTerenaAssemblyLifecycle(
         result.assumptions > 0
           ? `${result.assumptions} Assembly mandates taken up under the constitutional transition.`
           : null,
+        ...speakerEvents,
       ]
         .filter(Boolean)
         .join(" ");

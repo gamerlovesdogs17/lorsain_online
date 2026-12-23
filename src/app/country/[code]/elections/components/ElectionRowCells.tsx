@@ -28,11 +28,7 @@ const CLASS_ROMAN: Record<number, string> = { 1: "I", 2: "II", 3: "III" };
  * so it is tagged to tell the two rows apart.
  */
 export function RegionCell({ election }: { election: ElectionDisplay }) {
-  const regionName = electionRegionLabel(
-    election.countryId,
-    election.state,
-    ELECTION_STATE_NAMES
-  );
+  const regionName = electionRegionLabel(election.countryId, election.state, ELECTION_STATE_NAMES);
   const cls = election.senateClass ?? election.chamberClass ?? null;
   const seats = election.totalSeats && election.totalSeats > 1 ? election.totalSeats : null;
 

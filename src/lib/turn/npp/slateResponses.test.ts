@@ -1884,6 +1884,75 @@ describe("trimOverCapSlates", () => {
     expect(candidacies[2]!.status).toBe("withdrawn"); // last non-incumbent
   });
 
+  it("keeps every party candidate in a multi-member Terena Assembly district", async () => {
+    const terenaElection = {
+      ...trimElection(),
+      countryId: "TER",
+      electionType: "terAssembly",
+      state: "C006",
+      totalSeats: 9,
+    } as Election;
+    const npps = ["One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight"].map((name) =>
+      makeNPP({ name, homeState: "P09", countryId: "TER", party: "1" })
+    );
+    const candidacies = npps.map((n, i) => trimCandidacy(n._id, n.name, true, day(i + 1)));
+    const rows = npps.map((n, i) => trimRow(n._id, n.name, day(i + 1)));
+    const db = buildDb({
+      recruitmentSlates: [],
+      slateCandidates: rows,
+      nppRelationships: [],
+      elections: [terenaElection],
+      electionCandidates: [...candidacies],
+    });
+
+    const summary = await trimOverCapSlates(
+      makeCtx(db, npps, {
+        openPrimaries: [terenaElection],
+        candidatesByElection: new Map([[electionId.toString(), candidacies]]),
+      })
+    );
+
+    expect(summary.withdrawn).toBe(0);
+    expect(candidacies.every((c) => c.status === "active")).toBe(true);
+  });
+
+  it("recognizes an incumbent by constituency when the office state differs", async () => {
+    const incumbent = trimNpp("Sitting Member");
+    const others = [trimNpp("One"), trimNpp("Two"), trimNpp("Three")];
+    const rows = [
+      trimRow(incumbent._id, incumbent.name, day(9)),
+      ...others.map((n, i) => trimRow(n._id, n.name, day(i + 1))),
+    ];
+    const candidacies = [
+      trimCandidacy(incumbent._id, incumbent.name, true, day(9)),
+      ...others.map((n, i) => trimCandidacy(n._id, n.name, true, day(i + 1))),
+    ];
+    const db = buildDb({
+      recruitmentSlates: [],
+      slateCandidates: rows,
+      nppRelationships: [],
+      elections: [trimElection()],
+      electionCandidates: [...candidacies],
+    });
+
+    const summary = await trimOverCapSlates(
+      makeCtx(db, [...others, incumbent], {
+        openPrimaries: [trimElection()],
+        candidatesByElection: new Map([[electionId.toString(), candidacies]]),
+        officialsByNPP: new Map([
+          [
+            incumbent._id.toString(),
+            [{ officeType: "commons", state: "P09", constituencyId: "NEE" }],
+          ],
+        ]) as never,
+      })
+    );
+
+    expect(summary.withdrawn).toBe(1);
+    expect(candidacies[0]!.status).toBe("active");
+    expect(candidacies[3]!.status).toBe("withdrawn");
+  });
+
   it("leaves a race alone once its primary has closed", async () => {
     // The general ballot is settled. Withdrawing someone from it to satisfy a
     // cap would change a contest already under way.

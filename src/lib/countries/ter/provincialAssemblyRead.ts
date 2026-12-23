@@ -154,7 +154,8 @@ export async function readProvincialDisplayData(
     for (const delegate of assembly.delegates) {
       if (delegate.identity) identityStrings.add(delegate.identity);
     }
-    if (assembly.presidingOfficer?.identity) identityStrings.add(assembly.presidingOfficer.identity);
+    if (assembly.presidingOfficer?.identity)
+      identityStrings.add(assembly.presidingOfficer.identity);
   }
   for (const motion of institutions.motions) {
     if (motion.sponsorIdentity) identityStrings.add(motion.sponsorIdentity);
@@ -401,7 +402,9 @@ export async function readProvincialDisplayData(
   if (viewerCharacterId) {
     const identity = `player:${viewerCharacterId}`;
     for (const assembly of institutions.assemblies) {
-      const delegate = assembly.delegates.find((row: TerenaProvincialDelegate) => row.identity === identity);
+      const delegate = assembly.delegates.find(
+        (row: TerenaProvincialDelegate) => row.identity === identity
+      );
       if (delegate) {
         playerDelegate = {
           provinceId: assembly.provinceId,

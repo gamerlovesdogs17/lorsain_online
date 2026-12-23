@@ -117,11 +117,7 @@ import {
   FI_FIRST_NAMES_MALE,
   FI_FIRST_NAMES_FEMALE,
 } from "./nameLists5";
-import {
-  TER_FIRST_NAMES_MALE,
-  TER_FIRST_NAMES_FEMALE,
-  TER_SURNAMES,
-} from "./nameListsTer";
+import { TER_FIRST_NAMES_MALE, TER_FIRST_NAMES_FEMALE, TER_SURNAMES } from "./nameListsTer";
 
 // Name suffixes (rare but add variety)
 const SUFFIXES = ["Jr.", "Sr.", "III", "IV"];

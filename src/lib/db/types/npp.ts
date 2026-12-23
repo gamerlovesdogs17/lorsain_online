@@ -157,6 +157,8 @@ export interface NPP {
    */
   executiveTermsServed?: Partial<Record<CountryId, number>>;
   terenaPresidentialFacts?: TerenaPresidentialFacts;
+  /** Native professional background used by Terena nomination rolls. */
+  terenaBackground?: string;
   /** Persistent, bounded political preferences for autonomous Terena NPP activity. */
   politicalProfile?: NppPoliticalProfile;
   /** Election whose win last incremented `executiveTermsServed` (replay guard). */
@@ -164,6 +166,8 @@ export interface NPP {
   personality: NPPPersonality;
   generatedAt: Date;
   retiredAt: Date | null;
+  /** Terena turnover cause for a midterm Speaker vacancy. */
+  terenaDepartureKind?: "death" | "retirement";
   influenceState?: {
     lastInfluencedTurn?: number;
     totalTimesInfluenced: number;

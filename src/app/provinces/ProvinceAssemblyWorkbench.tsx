@@ -26,13 +26,33 @@ const VOTE_LABELS: Record<string, string> = {
 function TallyBar({ motion }: { motion: ProvincialMotionView }) {
   const total = motion.totals.yesWeight + motion.totals.noWeight + motion.totals.abstainWeight;
   if (total <= 0) {
-    return <div className="h-2 w-full rounded-full bg-[var(--lr-surface-muted)]" aria-hidden="true" />;
+    return (
+      <div className="h-2 w-full rounded-full bg-[var(--lr-surface-muted)]" aria-hidden="true" />
+    );
   }
   return (
-    <div className="flex h-2 w-full overflow-hidden rounded-full bg-[var(--lr-surface-muted)]" aria-hidden="true">
-      <span style={{ width: `${(motion.totals.yesWeight / total) * 100}%`, background: "var(--lr-positive)" }} />
-      <span style={{ width: `${(motion.totals.noWeight / total) * 100}%`, background: "var(--lr-negative)" }} />
-      <span style={{ width: `${(motion.totals.abstainWeight / total) * 100}%`, background: "var(--lr-muted)" }} />
+    <div
+      className="flex h-2 w-full overflow-hidden rounded-full bg-[var(--lr-surface-muted)]"
+      aria-hidden="true"
+    >
+      <span
+        style={{
+          width: `${(motion.totals.yesWeight / total) * 100}%`,
+          background: "var(--lr-positive)",
+        }}
+      />
+      <span
+        style={{
+          width: `${(motion.totals.noWeight / total) * 100}%`,
+          background: "var(--lr-negative)",
+        }}
+      />
+      <span
+        style={{
+          width: `${(motion.totals.abstainWeight / total) * 100}%`,
+          background: "var(--lr-muted)",
+        }}
+      />
     </div>
   );
 }
@@ -108,7 +128,12 @@ export function ProvinceAssemblyWorkbench({
   const seatedDelegates = delegates.filter((row) => row.seated && row.identity);
   const isDelegateHere = playerDelegate?.provinceId === provinceId;
 
-  async function post(key: string, body: Record<string, unknown>, success: string, reset?: () => void) {
+  async function post(
+    key: string,
+    body: Record<string, unknown>,
+    success: string,
+    reset?: () => void
+  ) {
     setBusy(key);
     setNotice(null);
     try {
@@ -272,8 +297,8 @@ export function ProvinceAssemblyWorkbench({
         ) : !isDelegateHere ? (
           <p className="mt-2 text-sm text-[var(--lr-muted)]">
             Only a seated delegate of {provinceName} may sponsor a motion here. A resident party
-            member of a provincial party organization is seated as that organization&apos;s
-            delegate when the assembly is composed.
+            member of a provincial party organization is seated as that organization&apos;s delegate
+            when the assembly is composed.
           </p>
         ) : (
           <form
@@ -397,7 +422,9 @@ export function ProvinceAssemblyWorkbench({
                   For {formatLorsainNumber(motion.outcome?.yesWeight ?? motion.totals.yesWeight)} ·
                   Against {formatLorsainNumber(motion.outcome?.noWeight ?? motion.totals.noWeight)}{" "}
                   · Abstain{" "}
-                  {formatLorsainNumber(motion.outcome?.abstainWeight ?? motion.totals.abstainWeight)}
+                  {formatLorsainNumber(
+                    motion.outcome?.abstainWeight ?? motion.totals.abstainWeight
+                  )}
                   {motion.outcome
                     ? motion.outcome.quorumMet
                       ? " · Quorum met"

@@ -1,0 +1,730 @@
+{
+  "scope": "Stage 7 persistent-world upgrade acceptance on an isolated Living World clone copied from the preserved Stage 6 checkpoint",
+  "startedAt": "2026-12-22T23:38:14.291Z",
+  "sourceRevision": "9eedcb7a4c1992927dd701afc626c6d05985ccba",
+  "sourceDatabase": "lorsain-2-dev-terena-processing-internal-alpha-stage6-20261222",
+  "targetDatabase": "lorsain-2-dev-terena-processing-living-world-upgrade-a1",
+  "baselineNote": "The pre-Stage-7 application binary is not retained in the workspace; the preserved Stage 6 checkpoint world built by that code is cloned read-only as the pre-update world, and current HEAD code is the new application version.",
+  "steps": [
+    {
+      "step": "clone-existing-world",
+      "collections": 426,
+      "documents": 101383
+    },
+    {
+      "step": "backup-and-restore",
+      "collections": 426,
+      "documents": 101383,
+      "backupDurationMs": 46477,
+      "restoreMismatches": [],
+      "postRestoreHashMismatches": [],
+      "restoredDatabaseDropped": true
+    },
+    {
+      "step": "apply-new-application-migrations",
+      "ranIds": [
+        "2026-11-16-nationalization-site-identity",
+        "2026-10-21-backfill-mechanical-law-types",
+        "2026-11-09-successor-tax-types",
+        "2026-10-14-contest-account-history",
+        "2026-10-14-government-contract-bidding",
+        "2026-10-15-income-tax-policy-parity",
+        "2026-10-16-income-tax-tiers",
+        "2026-09-03-equity-market-pools",
+        "2026-09-03-repair-orphan-index-fund-state",
+        "2026-09-10-provider-identity-indexes",
+        "2026-09-11-central-bank-pricing-phase-in",
+        "2026-09-30-long-horizon-telemetry-indexes",
+        "2026-09-30-apple-provider-identity-index",
+        "2026-09-17-uk-dual-ministry-role-slot",
+        "2026-10-04-political-media-order-indexes",
+        "2026-10-04-bank-treasury-trade-indexes",
+        "2026-10-04-bank-prop-forex-fee-index",
+        "2026-10-04-bank-failure-politics-index",
+        "2026-10-04-construction-service-lease-index",
+        "2026-10-04-media-product-projects-v1-index",
+        "2026-10-04-manufacturing-product-projects-v2-index",
+        "2026-10-04-underwriting-recovery-indexes",
+        "2026-10-05-advertising-agreement-indexes",
+        "2026-10-08-product-venture-indexes",
+        "2026-10-09-campaign-field-office-indexes",
+        "2026-11-30-party-funds-vote-index",
+        "2026-10-09-market-cap-tick-indexes",
+        "2026-10-10-supply-agreement-status-index",
+        "2026-11-10-navair-basing-index",
+        "2026-10-09-corporate-fund-positions",
+        "2026-10-09-subhour-wiki-cadence",
+        "2026-10-15-live-world-npp-autonomy-v6",
+        "2026-10-16-scotus-career-achievements",
+        "2026-10-23-bank-money-move-unprojected-index",
+        "2026-11-26-supply-agreement-plan-index",
+        "2026-11-26-cn-wiki-purge-availability",
+        "2026-10-23-drop-log-text-indexes",
+        "2026-11-09-jp-law-lean-effects",
+        "2026-11-11-bucket-approvals-rename",
+        "2026-11-11-region-group-drift-to-buckets",
+        "2026-11-16-split-renewables-power-method",
+        "2026-11-17-move-fracking-to-extraction",
+        "2026-11-17-linear-build-delivery",
+        "2026-11-20-corporations-wiki-margins",
+        "2026-11-21-faq-party-leadership",
+        "wartime-crisis-description",
+        "crisis-fade-descriptions",
+        "2026-12-01-funded-price-pace-decouple",
+        "2026-12-14-unify-reset-treasury-cash",
+        "2026-12-22-terena-npp-native-political-records",
+        "2026-12-01-cabinet-directives-index",
+        "2026-12-01-npp-public-positions-index",
+        "2026-10-26-turn-growth-indexes",
+        "2026-10-27-player-read-indexes",
+        "2026-11-08-crisis-v2-indexes",
+        "2026-11-09-crisis-v2-lever-indexes",
+        "2026-11-10-crisis-v2-consequence-indexes",
+        "2026-11-11-crisis-v2-population-order-indexes",
+        "2026-11-10-financial-tx-log-turn-order-index",
+        "2026-12-22-terena-history-read-indexes",
+        "2026-12-07-appropriations-period-indexes",
+        "2026-12-07-federal-appropriations-sponsors"
+      ],
+      "skippedCount": 0
+    },
+    {
+      "step": "preservation-after-migrations",
+      "changedCoreCollections": [],
+      "changedCollectionCounts": [],
+      "baselineTurn": 82,
+      "currentTurnAfterUpgrade": 82,
+      "currentTurnPreserved": true
+    },
+    {
+      "step": "rerun-idempotency",
+      "rerunRan": [],
+      "rerunSkipped": ["2026-12-22-terena-history-read-indexes"],
+      "totalDocumentsBefore": 101448,
+      "totalDocumentsAfter": 101448,
+      "markerRecorded": true
+    },
+    {
+      "step": "maintenance-gate",
+      "refusal": "The world is in maintenance mode: Stage 7 acceptance maintenance check. Turns are blocked until maintenance is ended.",
+      "processTurnResult": {
+        "success": false,
+        "message": "The world is in maintenance mode: Stage 7 acceptance maintenance check. Turns are blocked until maintenance is ended."
+      },
+      "turnPreserved": true
+    },
+    {
+      "step": "native-turn-after-upgrade",
+      "success": true,
+      "turn": 83,
+      "previousTurn": 82,
+      "nextTurn": 83,
+      "message": "Turn 83 processed successfully. 3 characters received action points.",
+      "durationMs": 7056
+    },
+    {
+      "step": "migration-failure-recovery",
+      "failureMessage": "acceptance induced migration failure",
+      "blockedGate": "World upgrade failed while applying 2099-01-01-stage7-acceptance-failing-migration: acceptance induced migration failure. Turns are blocked until the migration is fixed and the upgrade completes.",
+      "recoveryRan": ["2099-01-01-stage7-acceptance-failing-migration"],
+      "gateAfterRecovery": {
+        "blocked": false,
+        "state": {
+          "_id": "__upgrade_state__",
+          "kind": "upgrade_state",
+          "markerVersion": 1,
+          "status": "completed",
+          "ownerId": "migrator-36489c7b-5aa6-4f0c-96d7-c34788c1b870",
+          "activeMigrationId": null,
+          "startedAt": "2026-12-22T23:40:37.184Z",
+          "updatedAt": "2026-12-22T23:40:37.228Z",
+          "completedAt": "2026-12-22T23:40:37.228Z",
+          "failedAt": null,
+          "error": null,
+          "appVersion": "1.21.0",
+          "codeRevision": null,
+          "worldSchemaVersion": 1,
+          "lastRunRanIds": ["2099-01-01-stage7-acceptance-failing-migration"],
+          "lastRunAt": "2026-12-22T23:40:37.228Z",
+          "lastFailure": {
+            "migrationId": "2099-01-01-stage7-acceptance-failing-migration",
+            "error": "acceptance induced migration failure",
+            "failedAt": "2026-12-22T23:40:37.156Z"
+          },
+          "failureClearedAt": "2026-12-22T23:40:37.228Z",
+          "failureClearedBy": "migrator-36489c7b-5aa6-4f0c-96d7-c34788c1b870",
+          "failureClearReason": "Migration succeeded on retry"
+        },
+        "lock": null,
+        "maintenance": {
+          "_id": "__maintenance__",
+          "kind": "maintenance",
+          "enabled": false,
+          "reason": "Stage 7 acceptance check complete",
+          "since": "2026-12-22T23:40:29.981Z",
+          "actor": "acceptance",
+          "updatedAt": "2026-12-22T23:40:29.993Z",
+          "endedAt": "2026-12-22T23:40:29.993Z"
+        },
+        "supportedSchemaVersion": 1
+      },
+      "secondTurn": {
+        "success": true,
+        "turn": 84,
+        "previousTurn": 83,
+        "nextTurn": 84,
+        "message": "Turn 84 processed successfully. 3 characters received action points.",
+        "durationMs": 6538
+      }
+    },
+    {
+      "step": "interrupted-upgrade-recovery",
+      "interruptedGate": "The previous world upgrade was interrupted while applying 2099-01-01-stage7-acceptance-recovery-migration. Turns are blocked until an operator completes recovery.",
+      "interruptedRefusal": "The previous upgrade was interrupted in another process while applying 2099-01-01-stage7-acceptance-recovery-migration. Inspect the world with --status, then rerun with --recover-interrupted to take over.",
+      "recoveredRan": ["2099-01-01-stage7-acceptance-recovery-migration"],
+      "gateAfterInterruptedRecovery": {
+        "blocked": false,
+        "state": {
+          "_id": "__upgrade_state__",
+          "kind": "upgrade_state",
+          "markerVersion": 1,
+          "status": "completed",
+          "ownerId": "migrator-57616d40-70f1-47ba-a7bb-408dfa0569fe",
+          "activeMigrationId": null,
+          "startedAt": "2026-12-22T23:40:43.789Z",
+          "updatedAt": "2026-12-22T23:40:43.881Z",
+          "completedAt": "2026-12-22T23:40:43.881Z",
+          "failedAt": null,
+          "error": null,
+          "appVersion": "1.21.0",
+          "codeRevision": null,
+          "worldSchemaVersion": 1,
+          "lastRunRanIds": ["2099-01-01-stage7-acceptance-recovery-migration"],
+          "lastRunAt": "2026-12-22T23:40:43.881Z",
+          "lastFailure": null,
+          "failureClearedAt": null,
+          "failureClearedBy": null,
+          "failureClearReason": null
+        },
+        "lock": null,
+        "maintenance": {
+          "_id": "__maintenance__",
+          "kind": "maintenance",
+          "enabled": false,
+          "reason": "Stage 7 acceptance check complete",
+          "since": "2026-12-22T23:40:29.981Z",
+          "actor": "acceptance",
+          "updatedAt": "2026-12-22T23:40:29.993Z",
+          "endedAt": "2026-12-22T23:40:29.993Z"
+        },
+        "supportedSchemaVersion": 1
+      }
+    },
+    {
+      "step": "native-turn-after-recovery",
+      "success": true,
+      "turn": 85,
+      "previousTurn": 84,
+      "nextTurn": 85,
+      "message": "Turn 85 processed successfully. 3 characters received action points.",
+      "durationMs": 5441
+    },
+    {
+      "step": "identity-after-recovery",
+      "identityBefore": {
+        "sha256": "16c23d086a1bebb8ab025f336d9879de8b40183b2a08da5f4e14eedeb444f606",
+        "users": 4,
+        "characters": 3
+      },
+      "identityAfter": {
+        "sha256": "16c23d086a1bebb8ab025f336d9879de8b40183b2a08da5f4e14eedeb444f606",
+        "users": 4,
+        "characters": 3
+      },
+      "fullUserDocumentChangedByTurns": false,
+      "fullCharacterDocumentChangedByTurns": true
+    }
+  ],
+  "checks": [
+    {
+      "name": "isolated target cloned with full documents",
+      "detail": {
+        "collections": 426,
+        "documents": 101383
+      }
+    },
+    {
+      "name": "baseline world has processed turns",
+      "detail": {
+        "baselineTurn": 82
+      }
+    },
+    {
+      "name": "baseline has players and characters",
+      "detail": true
+    },
+    {
+      "name": "backup restored every collection and document",
+      "detail": {
+        "collections": 426,
+        "documents": 101383,
+        "backupDurationMs": 46477,
+        "restoreMismatches": [],
+        "postRestoreHashMismatches": [],
+        "restoredDatabaseDropped": true
+      }
+    },
+    {
+      "name": "restored isolated database was dropped",
+      "detail": true
+    },
+    {
+      "name": "new history index migration ran",
+      "detail": [
+        "2026-11-16-nationalization-site-identity",
+        "2026-10-21-backfill-mechanical-law-types",
+        "2026-11-09-successor-tax-types",
+        "2026-10-14-contest-account-history",
+        "2026-10-14-government-contract-bidding",
+        "2026-10-15-income-tax-policy-parity",
+        "2026-10-16-income-tax-tiers",
+        "2026-09-03-equity-market-pools",
+        "2026-09-03-repair-orphan-index-fund-state",
+        "2026-09-10-provider-identity-indexes",
+        "2026-09-11-central-bank-pricing-phase-in",
+        "2026-09-30-long-horizon-telemetry-indexes",
+        "2026-09-30-apple-provider-identity-index",
+        "2026-09-17-uk-dual-ministry-role-slot",
+        "2026-10-04-political-media-order-indexes",
+        "2026-10-04-bank-treasury-trade-indexes",
+        "2026-10-04-bank-prop-forex-fee-index",
+        "2026-10-04-bank-failure-politics-index",
+        "2026-10-04-construction-service-lease-index",
+        "2026-10-04-media-product-projects-v1-index",
+        "2026-10-04-manufacturing-product-projects-v2-index",
+        "2026-10-04-underwriting-recovery-indexes",
+        "2026-10-05-advertising-agreement-indexes",
+        "2026-10-08-product-venture-indexes",
+        "2026-10-09-campaign-field-office-indexes",
+        "2026-11-30-party-funds-vote-index",
+        "2026-10-09-market-cap-tick-indexes",
+        "2026-10-10-supply-agreement-status-index",
+        "2026-11-10-navair-basing-index",
+        "2026-10-09-corporate-fund-positions",
+        "2026-10-09-subhour-wiki-cadence",
+        "2026-10-15-live-world-npp-autonomy-v6",
+        "2026-10-16-scotus-career-achievements",
+        "2026-10-23-bank-money-move-unprojected-index",
+        "2026-11-26-supply-agreement-plan-index",
+        "2026-11-26-cn-wiki-purge-availability",
+        "2026-10-23-drop-log-text-indexes",
+        "2026-11-09-jp-law-lean-effects",
+        "2026-11-11-bucket-approvals-rename",
+        "2026-11-11-region-group-drift-to-buckets",
+        "2026-11-16-split-renewables-power-method",
+        "2026-11-17-move-fracking-to-extraction",
+        "2026-11-17-linear-build-delivery",
+        "2026-11-20-corporations-wiki-margins",
+        "2026-11-21-faq-party-leadership",
+        "wartime-crisis-description",
+        "crisis-fade-descriptions",
+        "2026-12-01-funded-price-pace-decouple",
+        "2026-12-14-unify-reset-treasury-cash",
+        "2026-12-22-terena-npp-native-political-records",
+        "2026-12-01-cabinet-directives-index",
+        "2026-12-01-npp-public-positions-index",
+        "2026-10-26-turn-growth-indexes",
+        "2026-10-27-player-read-indexes",
+        "2026-11-08-crisis-v2-indexes",
+        "2026-11-09-crisis-v2-lever-indexes",
+        "2026-11-10-crisis-v2-consequence-indexes",
+        "2026-11-11-crisis-v2-population-order-indexes",
+        "2026-11-10-financial-tx-log-turn-order-index",
+        "2026-12-22-terena-history-read-indexes",
+        "2026-12-07-appropriations-period-indexes",
+        "2026-12-07-federal-appropriations-sponsors"
+      ]
+    },
+    {
+      "name": "new index elections_history_country_status_endTurn exists",
+      "detail": {
+        "collection": "elections",
+        "indexName": "elections_history_country_status_endTurn"
+      }
+    },
+    {
+      "name": "new index civilSocietyCivicEvents_history_country_status_endTurn exists",
+      "detail": {
+        "collection": "civilSocietyCivicEvents",
+        "indexName": "civilSocietyCivicEvents_history_country_status_endTurn"
+      }
+    },
+    {
+      "name": "new index civilSocietyOrganizations_country_status exists",
+      "detail": {
+        "collection": "civilSocietyOrganizations",
+        "indexName": "civilSocietyOrganizations_country_status"
+      }
+    },
+    {
+      "name": "turns allowed after successful upgrade",
+      "detail": {
+        "blocked": false,
+        "state": {
+          "_id": "__upgrade_state__",
+          "kind": "upgrade_state",
+          "markerVersion": 1,
+          "status": "completed",
+          "ownerId": "migrator-91cc5bfe-9ba0-428a-9920-9b2ff7310d47",
+          "activeMigrationId": null,
+          "startedAt": "2026-12-22T23:40:17.807Z",
+          "updatedAt": "2026-12-22T23:40:20.382Z",
+          "completedAt": "2026-12-22T23:40:20.382Z",
+          "failedAt": null,
+          "error": null,
+          "appVersion": "1.21.0",
+          "codeRevision": null,
+          "worldSchemaVersion": 1,
+          "lastRunRanIds": [
+            "2026-12-01-cabinet-directives-index",
+            "2026-12-01-npp-public-positions-index",
+            "2026-10-04-political-media-order-indexes",
+            "2026-10-04-bank-treasury-trade-indexes",
+            "2026-10-04-bank-prop-forex-fee-index",
+            "2026-10-04-bank-failure-politics-index",
+            "2026-10-04-construction-service-lease-index",
+            "2026-10-04-media-product-projects-v1-index",
+            "2026-10-04-manufacturing-product-projects-v2-index",
+            "2026-10-04-underwriting-recovery-indexes",
+            "2026-10-08-product-venture-indexes",
+            "2026-10-09-campaign-field-office-indexes",
+            "2026-11-30-party-funds-vote-index",
+            "2026-10-09-market-cap-tick-indexes",
+            "2026-10-10-supply-agreement-status-index",
+            "2026-10-09-corporate-fund-positions",
+            "2026-10-23-bank-money-move-unprojected-index",
+            "2026-11-26-supply-agreement-plan-index",
+            "2026-10-26-turn-growth-indexes",
+            "2026-10-27-player-read-indexes",
+            "2026-11-08-crisis-v2-indexes",
+            "2026-11-09-crisis-v2-lever-indexes",
+            "2026-11-10-crisis-v2-consequence-indexes",
+            "2026-11-11-crisis-v2-population-order-indexes",
+            "2026-11-10-financial-tx-log-turn-order-index",
+            "2026-12-22-terena-history-read-indexes",
+            "2026-12-22-terena-npp-native-political-records",
+            "2026-12-07-appropriations-period-indexes",
+            "2026-12-07-federal-appropriations-sponsors"
+          ],
+          "lastRunAt": "2026-12-22T23:40:20.382Z",
+          "lastFailure": null,
+          "failureClearedAt": null,
+          "failureClearedBy": null,
+          "failureClearReason": null
+        },
+        "lock": null,
+        "maintenance": null,
+        "supportedSchemaVersion": 1
+      }
+    },
+    {
+      "name": "world schema version stamped",
+      "detail": {
+        "_id": "__upgrade_state__",
+        "kind": "upgrade_state",
+        "markerVersion": 1,
+        "status": "completed",
+        "ownerId": "migrator-91cc5bfe-9ba0-428a-9920-9b2ff7310d47",
+        "activeMigrationId": null,
+        "startedAt": "2026-12-22T23:40:17.807Z",
+        "updatedAt": "2026-12-22T23:40:20.382Z",
+        "completedAt": "2026-12-22T23:40:20.382Z",
+        "failedAt": null,
+        "error": null,
+        "appVersion": "1.21.0",
+        "codeRevision": null,
+        "worldSchemaVersion": 1,
+        "lastRunRanIds": [
+          "2026-12-01-cabinet-directives-index",
+          "2026-12-01-npp-public-positions-index",
+          "2026-10-04-political-media-order-indexes",
+          "2026-10-04-bank-treasury-trade-indexes",
+          "2026-10-04-bank-prop-forex-fee-index",
+          "2026-10-04-bank-failure-politics-index",
+          "2026-10-04-construction-service-lease-index",
+          "2026-10-04-media-product-projects-v1-index",
+          "2026-10-04-manufacturing-product-projects-v2-index",
+          "2026-10-04-underwriting-recovery-indexes",
+          "2026-10-08-product-venture-indexes",
+          "2026-10-09-campaign-field-office-indexes",
+          "2026-11-30-party-funds-vote-index",
+          "2026-10-09-market-cap-tick-indexes",
+          "2026-10-10-supply-agreement-status-index",
+          "2026-10-09-corporate-fund-positions",
+          "2026-10-23-bank-money-move-unprojected-index",
+          "2026-11-26-supply-agreement-plan-index",
+          "2026-10-26-turn-growth-indexes",
+          "2026-10-27-player-read-indexes",
+          "2026-11-08-crisis-v2-indexes",
+          "2026-11-09-crisis-v2-lever-indexes",
+          "2026-11-10-crisis-v2-consequence-indexes",
+          "2026-11-11-crisis-v2-population-order-indexes",
+          "2026-11-10-financial-tx-log-turn-order-index",
+          "2026-12-22-terena-history-read-indexes",
+          "2026-12-22-terena-npp-native-political-records",
+          "2026-12-07-appropriations-period-indexes",
+          "2026-12-07-federal-appropriations-sponsors"
+        ],
+        "lastRunAt": "2026-12-22T23:40:20.382Z",
+        "lastFailure": null,
+        "failureClearedAt": null,
+        "failureClearedBy": null,
+        "failureClearReason": null
+      }
+    },
+    {
+      "name": "players, characters, parties, elections, officials, organizations and history preserved",
+      "detail": {
+        "changedCoreCollections": [],
+        "changedCollectionCounts": [],
+        "baselineTurn": 82,
+        "currentTurnAfterUpgrade": 82,
+        "currentTurnPreserved": true
+      }
+    },
+    {
+      "name": "current turn preserved through migration",
+      "detail": true
+    },
+    {
+      "name": "re-running the new migration is a marker-gated no-op",
+      "detail": {
+        "rerunRan": [],
+        "rerunSkipped": ["2026-12-22-terena-history-read-indexes"],
+        "totalDocumentsBefore": 101448,
+        "totalDocumentsAfter": 101448,
+        "markerRecorded": true
+      }
+    },
+    {
+      "name": "turn system restarted",
+      "detail": {
+        "success": true,
+        "message": "Turn system started. Next turn at 6:00:00 PM."
+      }
+    },
+    {
+      "name": "maintenance mode refuses turns without advancing the world",
+      "detail": {
+        "maintenanceRefusal": "The world is in maintenance mode: Stage 7 acceptance maintenance check. Turns are blocked until maintenance is ended.",
+        "message": "The world is in maintenance mode: Stage 7 acceptance maintenance check. Turns are blocked until maintenance is ended."
+      }
+    },
+    {
+      "name": "maintenance mode lifted",
+      "detail": true
+    },
+    {
+      "name": "subsequent native turn processed",
+      "detail": {
+        "success": true,
+        "turn": 83,
+        "previousTurn": 82,
+        "nextTurn": 83,
+        "message": "Turn 83 processed successfully. 3 characters received action points.",
+        "durationMs": 7056
+      }
+    },
+    {
+      "name": "failed migration records failure, writes no success marker and blocks turns",
+      "detail": {
+        "failureMessage": "acceptance induced migration failure",
+        "blockedGate": "World upgrade failed while applying 2099-01-01-stage7-acceptance-failing-migration: acceptance induced migration failure. Turns are blocked until the migration is fixed and the upgrade completes.",
+        "turnMessage": "World upgrade failed while applying 2099-01-01-stage7-acceptance-failing-migration: acceptance induced migration failure. Turns are blocked until the migration is fixed and the upgrade completes."
+      }
+    },
+    {
+      "name": "fixed migration clears the failure and turns process again",
+      "detail": {
+        "gateAfterRecovery": {
+          "blocked": false,
+          "state": {
+            "_id": "__upgrade_state__",
+            "kind": "upgrade_state",
+            "markerVersion": 1,
+            "status": "completed",
+            "ownerId": "migrator-36489c7b-5aa6-4f0c-96d7-c34788c1b870",
+            "activeMigrationId": null,
+            "startedAt": "2026-12-22T23:40:37.184Z",
+            "updatedAt": "2026-12-22T23:40:37.228Z",
+            "completedAt": "2026-12-22T23:40:37.228Z",
+            "failedAt": null,
+            "error": null,
+            "appVersion": "1.21.0",
+            "codeRevision": null,
+            "worldSchemaVersion": 1,
+            "lastRunRanIds": ["2099-01-01-stage7-acceptance-failing-migration"],
+            "lastRunAt": "2026-12-22T23:40:37.228Z",
+            "lastFailure": {
+              "migrationId": "2099-01-01-stage7-acceptance-failing-migration",
+              "error": "acceptance induced migration failure",
+              "failedAt": "2026-12-22T23:40:37.156Z"
+            },
+            "failureClearedAt": "2026-12-22T23:40:37.228Z",
+            "failureClearedBy": "migrator-36489c7b-5aa6-4f0c-96d7-c34788c1b870",
+            "failureClearReason": "Migration succeeded on retry"
+          },
+          "lock": null,
+          "maintenance": {
+            "_id": "__maintenance__",
+            "kind": "maintenance",
+            "enabled": false,
+            "reason": "Stage 7 acceptance check complete",
+            "since": "2026-12-22T23:40:29.981Z",
+            "actor": "acceptance",
+            "updatedAt": "2026-12-22T23:40:29.993Z",
+            "endedAt": "2026-12-22T23:40:29.993Z"
+          },
+          "supportedSchemaVersion": 1
+        },
+        "secondTurn": {
+          "success": true,
+          "turn": 84,
+          "previousTurn": 83,
+          "nextTurn": 84,
+          "message": "Turn 84 processed successfully. 3 characters received action points.",
+          "durationMs": 6538
+        }
+      }
+    },
+    {
+      "name": "interrupted upgrade blocks turns until explicit recovery completes",
+      "detail": {
+        "interruptedGate": "The previous world upgrade was interrupted while applying 2099-01-01-stage7-acceptance-recovery-migration. Turns are blocked until an operator completes recovery.",
+        "interruptedRefusal": "The previous upgrade was interrupted in another process while applying 2099-01-01-stage7-acceptance-recovery-migration. Inspect the world with --status, then rerun with --recover-interrupted to take over.",
+        "gateAfterInterruptedRecovery": {
+          "blocked": false,
+          "state": {
+            "_id": "__upgrade_state__",
+            "kind": "upgrade_state",
+            "markerVersion": 1,
+            "status": "completed",
+            "ownerId": "migrator-57616d40-70f1-47ba-a7bb-408dfa0569fe",
+            "activeMigrationId": null,
+            "startedAt": "2026-12-22T23:40:43.789Z",
+            "updatedAt": "2026-12-22T23:40:43.881Z",
+            "completedAt": "2026-12-22T23:40:43.881Z",
+            "failedAt": null,
+            "error": null,
+            "appVersion": "1.21.0",
+            "codeRevision": null,
+            "worldSchemaVersion": 1,
+            "lastRunRanIds": ["2099-01-01-stage7-acceptance-recovery-migration"],
+            "lastRunAt": "2026-12-22T23:40:43.881Z",
+            "lastFailure": null,
+            "failureClearedAt": null,
+            "failureClearedBy": null,
+            "failureClearReason": null
+          },
+          "lock": null,
+          "maintenance": {
+            "_id": "__maintenance__",
+            "kind": "maintenance",
+            "enabled": false,
+            "reason": "Stage 7 acceptance check complete",
+            "since": "2026-12-22T23:40:29.981Z",
+            "actor": "acceptance",
+            "updatedAt": "2026-12-22T23:40:29.993Z",
+            "endedAt": "2026-12-22T23:40:29.993Z"
+          },
+          "supportedSchemaVersion": 1
+        }
+      }
+    },
+    {
+      "name": "turn processing remains healthy after recovery",
+      "detail": {
+        "success": true,
+        "turn": 85,
+        "previousTurn": 84,
+        "nextTurn": 85,
+        "message": "Turn 85 processed successfully. 3 characters received action points.",
+        "durationMs": 5441
+      }
+    },
+    {
+      "name": "user and character identities remain stable through upgrade and recovery",
+      "detail": {
+        "users": 4,
+        "characters": 3
+      }
+    }
+  ],
+  "limitations": [],
+  "baseline": {
+    "currentTurn": 82,
+    "collections": 426,
+    "documents": 101383,
+    "users": 4,
+    "characters": 3,
+    "elections": 51,
+    "civilSocietyOrganizations": 18,
+    "macroTelemetry": 3564,
+    "coreFingerprints": {
+      "users": {
+        "count": 4,
+        "sha256": "2074510ee55d1ac4ed6ba6890dae47e92c0ee24b957de1439aa411362b14c535"
+      },
+      "characters": {
+        "count": 3,
+        "sha256": "5285005fefd264a2881ef8d5849e390fa354201af3a29feb8f1957704ab4e919"
+      },
+      "politicalParties": {
+        "count": 6,
+        "sha256": "510b26556fe79bf261b0c874eeb512319b26ba90749c5f27ef80d329fa2ecb6a"
+      },
+      "elections": {
+        "count": 51,
+        "sha256": "565c4f05539b79d4e382b380a73d12599a3e22b2afbfa008637109ab77ea7c82"
+      },
+      "electedOfficials": {
+        "count": 431,
+        "sha256": "d8a793527da247ca652eb48b8516f62a0dd55f72c1026a681a8ec88e0c5240c8"
+      },
+      "civilSocietyOrganizations": {
+        "count": 18,
+        "sha256": "9150446b8c4bcc9e9f45eefb21490aab206f8a341b3798a591df7bec772f4d21"
+      },
+      "civilSocietyCivicEvents": {
+        "count": 10,
+        "sha256": "06ea3e5a38286c8b23263c29a5cc5fb67c6bc84bcafc06fa7046919ba1813e04"
+      },
+      "bills": {
+        "count": 7,
+        "sha256": "07a285db317394f6115d68b697d17b70f3085dfb28caf5c7a3b92418f07d31af"
+      },
+      "unions": {
+        "count": 15,
+        "sha256": "d25de5460b4f00d407a82db06cd54495ce08cfe2aa6d341992c6195c4df2513a"
+      },
+      "banks": {
+        "count": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "countryGameStates": {
+        "count": 26,
+        "sha256": "9d2f001bd28edc6261f762fc5056f170befafc48113827f5cab428088130452c"
+      },
+      "gameState": {
+        "count": 1,
+        "sha256": "c2e817d2007d8b95243c96b7dc8469285b92171253c2a9d4cacf2b56a0e74166"
+      }
+    }
+  },
+  "finishedAt": "2026-12-22T23:40:49.354Z",
+  "completed": true,
+  "turnsProcessed": 3,
+  "result": "passed",
+  "tempDirectoryRemoved": true,
+  "backupDirectoryEntriesAtExit": 0
+}

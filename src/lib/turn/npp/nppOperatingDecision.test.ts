@@ -2,10 +2,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ObjectId, type Db } from "mongodb";
 import { getDb } from "@/lib/mongodb";
 import { createInMemoryDb } from "@/lib/test-utils/inMemoryDb";
-import { processNppCorporationDecisions } from "@/lib/turn/nppCorporationBehavior";
+import {
+  ceoDecisionModifiers,
+  processNppCorporationDecisions,
+} from "@/lib/turn/nppCorporationBehavior";
 import type { Corporation, CorporateSector } from "@/lib/db/types";
 import { CAPACITY_ANCHOR_YEAR } from "@/lib/constants/capacityEconomy";
-import { ceoArchetypeModifiers } from "@/lib/npp/ceoArchetype";
 import { makeNppCorpDecision } from "./makeCorpDecision";
 import {
   candidatesByCountry,
@@ -104,7 +106,7 @@ function decide(input: Parameters<typeof decisionFixture>[0], shortageRatio = 1.
       sectors: [sector],
       turn: 25,
       now: new Date("2026-01-01"),
-      modifiers: ceoArchetypeModifiers("cautious"),
+      modifiers: ceoDecisionModifiers("cautious"),
       strategyLoopEnabled: false,
     },
     candidatesByCountry([candidate({ stateId: "NY", sectorType: "manufacturing" })]),

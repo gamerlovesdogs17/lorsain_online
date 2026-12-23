@@ -13,6 +13,7 @@ export interface CanonFigure {
   traits: { ambition: number; partyLoyalty: number };
   roles: { type: string; constituency_id?: string; portfolio?: string }[];
   presidential_status?: string;
+  background?: string;
 }
 export interface CertifiedDistrict {
   constituency_id: string;

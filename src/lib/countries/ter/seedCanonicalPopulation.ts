@@ -177,6 +177,7 @@ export async function seedTERCanonicalPopulation(
       ...(portraits.has(person.id) ? { avatarUrl: portraits.get(person.id) } : {}),
       birthYear: person.birthYear,
       ...(presidentialFacts ? { terenaPresidentialFacts: presidentialFacts } : {}),
+      ...(person.background ? { terenaBackground: person.background } : {}),
       gender: person.sex === "F" ? "female" : "male",
       homeState: person.home_province_id,
       policies: person.nativePolicies,

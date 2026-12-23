@@ -1,6 +1,16 @@
 # Current native economic continuation
 
-## Current batch: Internal Alpha 1 player admission and playable journey
+## Remaining work after Stage 7 continuation
+
+Stage 7 status and evidence: [STAGE_7_LIVING_WORLD.md](STAGE_7_LIVING_WORLD.md).
+
+1. **Replacement-Speaker procedure (policy-blocked).** The constitution defers the method for filling a mid-term Speaker vacancy to the legislature phase. After Speaker Daria Soren lost her C006 seat in the 2030 Assembly election, no replacement was seated; the T184 annual appropriations bill could not be scheduled and the fresh `s7d4` five-year run stopped at T184 (2.17 years) with `Previously enacted expenditure requires current legal authority`. Decide the native election/continuity rule, implement it, and rerun 5/10/25-year qualification.
+2. **Legacy duplicate candidacies.** The slate-cap fix prevents new duplicates (zero in `s7d4` after T79), but preserved `s55d` already contains duplicate C006 candidate rows for three Labour identities from pre-fix turns. Decide a non-destructive audit/repair migration or start qualified long runs from a clean world.
+3. **Upgrade qualification.** Existing acceptance clones the preserved Stage 6 world and runs current code. Still needed: a live old-binary/new-binary transition, full applicable registry idempotency, and production `mongodump`/`mongorestore` verification.
+4. **Long-term mechanics.** Political career progression, generational replacement, party renewal and provincial assemblies operate, but 10/25-year outcomes (economic development, civil society evolution, demographic change) are unqualified while T184 blocks the horizon. Autonomy and private banking remain deliberately off pending policy approval.
+5. **Pre-fix preserved worlds.** `a3` remains failed evidence (cycle 2 presidential completion with missing nomination certification, placeholder independents, T273-T319 warnings). Do not mutate it.
+
+## Historical batch: Internal Alpha 1 player admission and playable journey
 
 Explicit non-shipping Internal Alpha qualification and isolated processing are implemented and exercised on isolated K1, cloned from paused G8 T49. A normal non-admin browser account registered, created Alina Voss in Terena (Labour, Federal District of Valen), campaigned, met NPP Daria Soren, accepted a proactive campaign-support offer, and offered a meeting follow-up accepted by the NPP. One native turn T49 to T50 ran with the player present and persisted all state after reload. G8 and preserved checkpoints remain unchanged.
 

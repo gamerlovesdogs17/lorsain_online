@@ -541,8 +541,7 @@ export function terenaPresidentialEligibilityWithOrder(
     asOfDate: input.asOfDate,
     electedTerms: input.electedTerms,
     activeDuties: input.activeDuties,
-    electedTermLimit:
-      input.enforceTermLimit === false ? 0 : terenaPresidentialTermLimit(order),
+    electedTermLimit: input.enforceTermLimit === false ? 0 : terenaPresidentialTermLimit(order),
     citizenshipGuard: order.citizenshipGuard,
     priorPublicService: input.priorPublicService,
   });

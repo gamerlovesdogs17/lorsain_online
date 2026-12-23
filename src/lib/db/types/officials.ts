@@ -10,6 +10,18 @@ export type SenateClass = 1 | 2 | 3;
 
 export interface ElectedOfficial {
   terenaDutySuspension?: TerenaDutySuspension;
+  /** Terena Assembly Speaker term and replacement custody. */
+  terenaSpeakerTerm?: {
+    electionId?: string;
+    startDate?: string;
+    startTurn?: number;
+    termEnd?: string;
+    cycle?: number;
+    status: "sitting" | "ended";
+    endedAt?: Date;
+    endedReason?: string;
+    replacementElectionId?: string;
+  };
   terenaActingService?: TerenaActingService;
   terenaPresidentialVacancy?: TerenaPresidentialVacancy;
   /** Terena Constitutional Court seat metadata. */

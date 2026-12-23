@@ -1,4 +1,5 @@
 import { ObjectId, type AnyBulkWriteOperation, type Db } from "mongodb";
+import { logger } from "@/lib/observability/logger";
 import type { BankLoan } from "@/lib/db/types/bank";
 import type { Bond } from "@/lib/db/types/bond";
 import type { Corporation, CorporateSector } from "@/lib/db/types/corporation";
@@ -569,7 +570,7 @@ export async function processCorporateWorkouts(
       if (result.ok && action === "restructure") restructured += 1;
       if (result.ok && action === "liquidate" && result.exited) liquidated += 1;
     } catch (error) {
-      console.error(`[corporateWorkouts] ${action} failed for ${corp._id}`, error);
+      logger.error("corporateWorkouts", `${action} failed for ${corp._id}`, error);
     }
   }
   return { reviewed: corps.length, restructured, liquidated, recovered: recoveredCount };

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { SeatHemicycle, type HemicycleParty } from "@/components/lorsain/SeatHemicycle";
 import type { TerenaAssemblyReadModel } from "@/lib/countries/ter/assemblyRead";
 import { AssemblyDirectory } from "./AssemblyDirectory";
+import { SpeakerElectionPanel } from "./SpeakerElectionPanel";
 
 type Leader = {
   characterName?: string;
@@ -274,6 +275,15 @@ export function AssemblyClient({
               )}
             </section>
 
+            <SpeakerElectionPanel
+              onSpeakerUpdated={() => {
+                setLeaders({ status: "loading" });
+                getJson<LeadersResponse>("/api/country/ter/legislature/leaders")
+                  .then((data) => setLeaders({ status: "ready", data }))
+                  .catch(() => setLeaders({ status: "error" }));
+              }}
+            />
+
             <section className="lr-card lr-card-pad" aria-label="Current parliamentary business">
               <div className="lr-row">
                 <h2 className="lr-section-title">Legislation and voting record</h2>
@@ -426,7 +436,7 @@ export function AssemblyClient({
                   <LeaderRow
                     office="Speaker"
                     holder={leadersData?.speaker}
-                    fallback="No Speaker is recorded for this session"
+                    fallback="Vacant — the Assembly must elect a Speaker"
                   />
                 )}
               </dl>

@@ -98,6 +98,11 @@ export async function POST(request: Request) {
     }
 
     const db = await getDb();
+    const { worldUpgradeTurnRefusal } = await import("@/lib/migrations/upgradeGate");
+    const upgradeRefusal = await worldUpgradeTurnRefusal(db);
+    if (upgradeRefusal) {
+      return finish(errorResponse(409, upgradeRefusal, { code: "world_upgrade_in_progress" }));
+    }
 
     // Resolve active character (admin accounts may have multiple characters)
     stageStartedAt = Date.now();

@@ -28,8 +28,7 @@ import { localMongoTarget, assertLocalReplicaPrimary } from "./check-local-runti
 const SOURCE_DB = "lorsain-2-dev-terena-processing-internal-alpha-stage6-20261222";
 const TARGET_DB = "lorsain-2-dev-terena-processing-living-world-upgrade-a1";
 const RESTORE_DB = "lorsain-2-test-stage7-upgrade-restore-20261222-a1";
-const REPORT_PATH =
-  "docs/rebase/evidence/terena-stage7-upgrade-acceptance-20261222.json";
+const REPORT_PATH = "docs/rebase/evidence/terena-stage7-upgrade-acceptance-20261222.json";
 const ALLOWED_TARGETS = [
   /^lorsain-2-dev-terena-processing-living-world-upgrade-[a-z0-9-]+$/,
   /^lorsain-2-test-stage7-upgrade-restore-[a-z0-9-]+$/,
@@ -67,7 +66,10 @@ async function listUserCollections(db: Db): Promise<string[]> {
     .sort();
 }
 
-async function copyDatabase(source: Db, target: Db): Promise<{ collections: number; documents: number }> {
+async function copyDatabase(
+  source: Db,
+  target: Db
+): Promise<{ collections: number; documents: number }> {
   const names = await listUserCollections(source);
   const existing = await listUserCollections(target);
   if (existing.length > 0) throw new Error("Acceptance target must be empty");
@@ -94,7 +96,11 @@ async function copyDatabase(source: Db, target: Db): Promise<{ collections: numb
     if (options.validationAction) createOptions.validationAction = options.validationAction;
     if (options.collation) createOptions.collation = options.collation;
     await target.createCollection(name, createOptions);
-    const indexes = await source.collection(name).listIndexes().toArray().catch(() => []);
+    const indexes = await source
+      .collection(name)
+      .listIndexes()
+      .toArray()
+      .catch(() => []);
     for (const index of indexes as Document[]) {
       if (index.name === "_id_") continue;
       const { key, name: indexName, v: _v, ns: _ns, ...rest } = index;
@@ -158,7 +164,12 @@ async function createBackup(source: Db, dir: string) {
     database: string;
     collections: Array<{ name: string; count: number; sha256: string; fileName: string }>;
     documents: number;
-  } = { createdAt: new Date().toISOString(), database: source.databaseName, collections: [], documents: 0 };
+  } = {
+    createdAt: new Date().toISOString(),
+    database: source.databaseName,
+    collections: [],
+    documents: 0,
+  };
 
   for (const name of names) {
     const fileName = `${encodeURIComponent(name)}.ndjson`;
@@ -228,7 +239,10 @@ async function main() {
   const steps = report.steps as Array<Record<string, unknown>>;
   const checks = report.checks as Array<Record<string, unknown>>;
   const check = (name: string, condition: unknown, detail?: unknown) => {
-    if (!condition) throw new Error(`CHECK FAILED: ${name}${detail === undefined ? "" : ` :: ${JSON.stringify(detail)}`}`);
+    if (!condition)
+      throw new Error(
+        `CHECK FAILED: ${name}${detail === undefined ? "" : ` :: ${JSON.stringify(detail)}`}`
+      );
     checks.push({ name, detail: detail ?? true });
   };
 
@@ -247,7 +261,11 @@ async function main() {
     // 1. Isolated clone of the existing pre-update world.
     const copied = await copyDatabase(sourceDb, targetDb);
     steps.push({ step: "clone-existing-world", ...copied });
-    check("isolated target cloned with full documents", copied.collections > 400 && copied.documents > 50000, copied);
+    check(
+      "isolated target cloned with full documents",
+      copied.collections > 400 && copied.documents > 50000,
+      copied
+    );
 
     // Living World processed flags are the configured target profile.
     await targetDb.collection("gameState").updateOne(
@@ -279,11 +297,17 @@ async function main() {
     const beforeState = await targetDb.collection("gameState").findOne({ _id: "current" as never });
     const baselineTurn = Number(beforeState?.currentTurn ?? 0);
     check("baseline world has processed turns", baselineTurn >= 82, { baselineTurn });
-    check("baseline has players and characters", (await targetDb.collection("users").countDocuments()) > 0 && (await targetDb.collection("characters").countDocuments()) > 0);
+    check(
+      "baseline has players and characters",
+      (await targetDb.collection("users").countDocuments()) > 0 &&
+        (await targetDb.collection("characters").countDocuments()) > 0
+    );
 
     const countsBefore = Object.fromEntries(
       await Promise.all(
-        (await listUserCollections(targetDb)).map(async (name) => [name, await targetDb.collection(name).countDocuments()] as const)
+        (await listUserCollections(targetDb)).map(
+          async (name) => [name, await targetDb.collection(name).countDocuments()] as const
+        )
       )
     );
     const coreBefore = await fingerprint(targetDb, CORE_COLLECTIONS);
@@ -306,8 +330,16 @@ async function main() {
     const restore = await restoreBackup(client, RESTORE_DB, tempDir);
     const restoreDb = client.db(RESTORE_DB);
     const backupDelta = diffFingerprints(
-      Object.fromEntries(manifest.collections.map((entry) => [entry.name, { count: entry.count, sha256: entry.sha256 }])),
-      await fingerprint(restoreDb, manifest.collections.map((entry) => entry.name))
+      Object.fromEntries(
+        manifest.collections.map((entry) => [
+          entry.name,
+          { count: entry.count, sha256: entry.sha256 },
+        ])
+      ),
+      await fingerprint(
+        restoreDb,
+        manifest.collections.map((entry) => entry.name)
+      )
     );
     await client.db(RESTORE_DB).dropDatabase();
     const backupResult = {
@@ -319,7 +351,13 @@ async function main() {
       restoredDatabaseDropped: !(await listUserCollections(restoreDb)).length,
     };
     steps.push({ step: "backup-and-restore", ...backupResult });
-    check("backup restored every collection and document", restore.mismatches.length === 0 && restore.documents === manifest.documents && backupDelta.length === 0, backupResult);
+    check(
+      "backup restored every collection and document",
+      restore.mismatches.length === 0 &&
+        restore.documents === manifest.documents &&
+        backupDelta.length === 0,
+      backupResult
+    );
     check("restored isolated database was dropped", backupResult.restoredDatabaseDropped === true);
 
     // 3. Apply the new application's required startup migrations.
@@ -333,11 +371,11 @@ async function main() {
 
     const { getDb } = await import("../../src/lib/mongodb");
     const db = await getDb();
-    const { runRequiredStartupMigrations } = await import("../../src/lib/migrations/startupMigrations");
+    const { runRequiredStartupMigrations } =
+      await import("../../src/lib/migrations/startupMigrations");
     const { runMigrations } = await import("../../src/lib/migrations/runner");
-    const { migration: historyIndexMigration } = await import(
-      "../../src/lib/migrations/entries/2026-12-22-terena-history-read-indexes"
-    );
+    const { migration: historyIndexMigration } =
+      await import("../../src/lib/migrations/entries/2026-12-22-terena-history-read-indexes");
     const { migrationsRunCollection } = await import("../../src/lib/db/repositories/migrationsRun");
     const {
       readWorldUpgradeGate,
@@ -353,22 +391,45 @@ async function main() {
       ranIds: upgradeSummary.ranIds,
       skippedCount: upgradeSummary.skippedIds.length,
     });
-    check("new history index migration ran", upgradeSummary.ranIds.includes(historyIndexMigration.id), upgradeSummary.ranIds);
+    check(
+      "new history index migration ran",
+      upgradeSummary.ranIds.includes(historyIndexMigration.id),
+      upgradeSummary.ranIds
+    );
     for (const [collection, indexName] of Object.entries(HISTORY_INDEX_NAMES)) {
       const indexes = await targetDb.collection(collection).listIndexes().toArray();
-      check(`new index ${indexName} exists`, indexes.some((index) => index.name === indexName), { collection, indexName });
+      check(
+        `new index ${indexName} exists`,
+        indexes.some((index) => index.name === indexName),
+        { collection, indexName }
+      );
     }
     const gateAfterUpgrade = await readWorldUpgradeGate(db);
-    check("turns allowed after successful upgrade", gateAfterUpgrade.blocked === false, gateAfterUpgrade);
-    check("world schema version stamped", gateAfterUpgrade.state?.worldSchemaVersion === 1, gateAfterUpgrade.state);
+    check(
+      "turns allowed after successful upgrade",
+      gateAfterUpgrade.blocked === false,
+      gateAfterUpgrade
+    );
+    check(
+      "world schema version stamped",
+      gateAfterUpgrade.state?.worldSchemaVersion === 1,
+      gateAfterUpgrade.state
+    );
 
     const countsAfterUpgrade = Object.fromEntries(
       await Promise.all(
-        (await listUserCollections(db)).map(async (name) => [name, await db.collection(name).countDocuments()] as const)
+        (await listUserCollections(db)).map(
+          async (name) => [name, await db.collection(name).countDocuments()] as const
+        )
       )
     );
-    const changedByMigration = diffFingerprints(coreBefore, await fingerprint(db, CORE_COLLECTIONS));
-    const countDelta = Object.keys(countsBefore).filter((name) => countsBefore[name] !== countsAfterUpgrade[name]);
+    const changedByMigration = diffFingerprints(
+      coreBefore,
+      await fingerprint(db, CORE_COLLECTIONS)
+    );
+    const countDelta = Object.keys(countsBefore).filter(
+      (name) => countsBefore[name] !== countsAfterUpgrade[name]
+    );
     const stateAfterUpgrade = await db.collection("gameState").findOne({ _id: "current" as never });
     const preservation = {
       changedCoreCollections: changedByMigration,
@@ -378,7 +439,11 @@ async function main() {
       currentTurnPreserved: stateAfterUpgrade?.currentTurn === baselineTurn,
     };
     steps.push({ step: "preservation-after-migrations", ...preservation });
-    check("players, characters, parties, elections, officials, organizations and history preserved", changedByMigration.length === 0 && countDelta.length === 0, preservation);
+    check(
+      "players, characters, parties, elections, officials, organizations and history preserved",
+      changedByMigration.length === 0 && countDelta.length === 0,
+      preservation
+    );
     check("current turn preserved through migration", preservation.currentTurnPreserved === true);
 
     // 4. Re-run migrations and verify idempotency.
@@ -390,19 +455,34 @@ async function main() {
     const countsAfterRerun = Object.values(
       Object.fromEntries(
         await Promise.all(
-          (await listUserCollections(db)).map(async (name) => [name, await db.collection(name).countDocuments()] as const)
+          (await listUserCollections(db)).map(
+            async (name) => [name, await db.collection(name).countDocuments()] as const
+          )
         )
       )
     ).reduce((sum, count) => sum + count, 0);
     const idempotency = {
       rerunRan: rerun.ranIds,
       rerunSkipped: rerun.skippedIds,
-      totalDocumentsBefore: Object.values(countsAfterUpgrade).reduce((sum, count) => sum + count, 0),
+      totalDocumentsBefore: Object.values(countsAfterUpgrade).reduce(
+        (sum, count) => sum + count,
+        0
+      ),
       totalDocumentsAfter: countsAfterRerun,
-      markerRecorded: (await migrationsRunCollection<{ _id: string }>(db).findOne({ _id: historyIndexMigration.id })) != null,
+      markerRecorded:
+        (await migrationsRunCollection<{ _id: string }>(db).findOne({
+          _id: historyIndexMigration.id,
+        })) != null,
     };
     steps.push({ step: "rerun-idempotency", ...idempotency });
-    check("re-running the new migration is a marker-gated no-op", rerun.ranIds.length === 0 && rerun.skippedIds.includes(historyIndexMigration.id) && idempotency.markerRecorded && idempotency.totalDocumentsBefore === idempotency.totalDocumentsAfter, idempotency);
+    check(
+      "re-running the new migration is a marker-gated no-op",
+      rerun.ranIds.length === 0 &&
+        rerun.skippedIds.includes(historyIndexMigration.id) &&
+        idempotency.markerRecorded &&
+        idempotency.totalDocumentsBefore === idempotency.totalDocumentsAfter,
+      idempotency
+    );
 
     const identityDigest = async () => {
       const hash = createHash("sha256");
@@ -413,7 +493,10 @@ async function main() {
         .toArray();
       const characters = await db
         .collection("characters")
-        .find({}, { projection: { _id: 1, userId: 1, name: 1, countryId: 1, startingCountryId: 1 } })
+        .find(
+          {},
+          { projection: { _id: 1, userId: 1, name: 1, countryId: 1, startingCountryId: 1 } }
+        )
         .sort({ _id: 1 })
         .toArray();
       hash.update(EJSON.stringify({ users, characters }, { relaxed: false }));
@@ -422,10 +505,12 @@ async function main() {
     const identityBefore = await identityDigest();
 
     // 5. Restart the processing environment and exercise the real turn gate.
-    const { startTurnSystem, stopTurnSystem, processTurn } = await import("../../src/lib/turnSystem");
+    const { startTurnSystem, stopTurnSystem, processTurn } =
+      await import("../../src/lib/turnSystem");
     const { drainDeferredTurnWork } = await import("../../src/lib/turn/deferredTurnWork");
     const { gameStateCollection } = await import("../../src/lib/db/repositories/gameState");
-    const { terenaLivingWorldProcessingRefusal } = await import("../../src/lib/countries/ter/processingQualification");
+    const { terenaLivingWorldProcessingRefusal } =
+      await import("../../src/lib/countries/ter/processingQualification");
     const started = await startTurnSystem();
     check("turn system restarted", started.success === true, started);
     turnSystemStarted = true;
@@ -442,7 +527,10 @@ async function main() {
       const result = await processTurn();
       await drainDeferredTurnWork();
       const deadline = Date.now() + 90_000;
-      while ((globalThis as { _ahdPostTurnScansRunning?: boolean })._ahdPostTurnScansRunning && Date.now() < deadline)
+      while (
+        (globalThis as { _ahdPostTurnScansRunning?: boolean })._ahdPostTurnScansRunning &&
+        Date.now() < deadline
+      )
         await new Promise((resolve) => setTimeout(resolve, 100));
       const after = await gameStateCollection(db).findOne({ _id: "current" });
       return {
@@ -456,11 +544,19 @@ async function main() {
     };
 
     // Maintenance mode must block turns through the real turn-processing path.
-    await setWorldMaintenanceMode(db, { enabled: true, reason: "Stage 7 acceptance maintenance check", actor: "acceptance" });
+    await setWorldMaintenanceMode(db, {
+      enabled: true,
+      reason: "Stage 7 acceptance maintenance check",
+      actor: "acceptance",
+    });
     const maintenanceRefusal = await worldUpgradeTurnRefusal(db);
     const maintenanceTurn = await processTurn();
     const stateDuringMaintenance = await gameStateCollection(db).findOne({ _id: "current" });
-    await setWorldMaintenanceMode(db, { enabled: false, reason: "Stage 7 acceptance check complete", actor: "acceptance" });
+    await setWorldMaintenanceMode(db, {
+      enabled: false,
+      reason: "Stage 7 acceptance check complete",
+      actor: "acceptance",
+    });
     steps.push({
       step: "maintenance-gate",
       refusal: maintenanceRefusal,
@@ -480,7 +576,11 @@ async function main() {
     // First native turn after the upgrade.
     const firstTurn = await runNativeTurn();
     steps.push({ step: "native-turn-after-upgrade", ...firstTurn });
-    check("subsequent native turn processed", firstTurn.success === true && firstTurn.nextTurn === baselineTurn + 1, firstTurn);
+    check(
+      "subsequent native turn processed",
+      firstTurn.success === true && firstTurn.nextTurn === baselineTurn + 1,
+      firstTurn
+    );
 
     // 6. Failed migration recovery scenario on the same isolated world.
     const failingId = "2099-01-01-stage7-acceptance-failing-migration";
@@ -502,7 +602,9 @@ async function main() {
     const blockedGate = await worldUpgradeTurnRefusal(db);
     const blockedTurn = await processTurn();
     const turnAfterBlocked = await gameStateCollection(db).findOne({ _id: "current" });
-    const failedMarker = await migrationsRunCollection<{ _id: string }>(db).findOne({ _id: failingId });
+    const failedMarker = await migrationsRunCollection<{ _id: string }>(db).findOne({
+      _id: failingId,
+    });
     check(
       "failed migration records failure, writes no success marker and blocks turns",
       failureMessage.includes("acceptance induced migration failure") &&
@@ -605,7 +707,11 @@ async function main() {
     // Final turn after all recovery scenarios.
     const thirdTurn = await runNativeTurn();
     steps.push({ step: "native-turn-after-recovery", ...thirdTurn });
-    check("turn processing remains healthy after recovery", thirdTurn.success === true && thirdTurn.nextTurn === baselineTurn + 3, thirdTurn);
+    check(
+      "turn processing remains healthy after recovery",
+      thirdTurn.success === true && thirdTurn.nextTurn === baselineTurn + 3,
+      thirdTurn
+    );
 
     // Final surviving identity check: accounts and characters keep the same
     // identifiers and immutable identity fields; turn processing may legitimately
@@ -632,7 +738,9 @@ async function main() {
     report.completed = true;
     report.turnsProcessed = 3;
     report.result = "passed";
-    console.log(JSON.stringify({ status: "passed", checks: checks.length, steps: steps.map((s) => s.step) }));
+    console.log(
+      JSON.stringify({ status: "passed", checks: checks.length, steps: steps.map((s) => s.step) })
+    );
   } catch (error) {
     report.completed = false;
     report.result = "failed";
