@@ -1,13 +1,21 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { Search } from "lucide-react";
 import { BillsList } from "@/components/bills/BillsList";
-import { ProposeLegislationModal } from "@/components/legislation/ProposeLegislationModal";
 import { ASSEMBLY_NAV } from "@/components/lorsain/sectionNavItems";
 import { InstitutionalHeader } from "@/components/lorsain/InstitutionalHeader";
 import { useLegislatureData } from "@/components/legislature/useLegislatureData";
+
+const ProposeLegislationModal = dynamic(
+  () =>
+    import("@/components/legislation/ProposeLegislationModal").then(
+      (module) => module.ProposeLegislationModal
+    ),
+  { ssr: false }
+);
 
 export function AssemblyLegislationClient() {
   const { members, bills, loading, error, refetch } = useLegislatureData("TER", "terAssembly");

@@ -328,37 +328,22 @@ export async function getAuthUserFromToken(token: string): Promise<AuthUser | nu
   return mapUserToAuthUser(user, payload);
 }
 
+interface ResolvedAuthSession {
+  db: Db;
+  user: User;
+  authUser: AuthUser;
+}
+
 /**
- * Get authenticated user from JWT token
- * Returns null if not authenticated or user no longer exists in database
- *
- * Wrapped in React `cache()` so repeated calls within a single server render
- * (a page that resolves the viewer in several components) share one resolution.
+ * One token verification and one account read per server request, shared by
+ * `getAuthUser` and `getAuthUserWithCharacter` (for example the route template
+ * and a page that resolves the viewer with their character).
  */
-export const getAuthUser = cache(async (): Promise<AuthUser | null> => {
+const resolveAuthSession = cache(async (): Promise<ResolvedAuthSession | null> => {
   const payload = await verifyAuth();
   if (!payload) return null;
 
   // Verify user still exists in database (handles case where user was deleted)
-  const user = await resolveUserDoc(await getDb(), payload.userId, payload);
-
-  if (!user) return null;
-  if (user.isBanned === true) return null;
-  if (isAuthMigrationFenced(user)) return null;
-  if (isAuthTokenRevoked(user, payload)) return null;
-
-  return mapUserToAuthUser(user, payload);
-});
-
-/**
- * Get authenticated user and check if they have a character
- * Returns null if not authenticated
- */
-export const getAuthUserWithCharacter = cache(async (): Promise<AuthUserWithCharacter | null> => {
-  const payload = await verifyAuth();
-  if (!payload) return null;
-
-  // Single DB handle for user + character lookups (avoids nested getAuthUser -> getDb + getDb).
   const db = await getDb();
   const user = await resolveUserDoc(db, payload.userId, payload);
 
@@ -367,7 +352,30 @@ export const getAuthUserWithCharacter = cache(async (): Promise<AuthUserWithChar
   if (isAuthMigrationFenced(user)) return null;
   if (isAuthTokenRevoked(user, payload)) return null;
 
-  const authUser = mapUserToAuthUser(user, payload);
+  return { db, user, authUser: mapUserToAuthUser(user, payload) };
+});
+
+/**
+ * Get authenticated user from JWT token
+ * Returns null if not authenticated or user no longer exists in database
+ *
+ * Wrapped in React `cache()` so repeated calls within a single server render
+ * (a page that resolves the viewer in several components) share one resolution.
+ */
+export const getAuthUser = cache(async (): Promise<AuthUser | null> => {
+  const session = await resolveAuthSession();
+  return session?.authUser ?? null;
+});
+
+/**
+ * Get authenticated user and check if they have a character
+ * Returns null if not authenticated
+ */
+export const getAuthUserWithCharacter = cache(async (): Promise<AuthUserWithCharacter | null> => {
+  const session = await resolveAuthSession();
+  if (!session) return null;
+
+  const { db, user, authUser } = session;
   const characters = await getCharactersCollection(db);
   // Resolve active character by activeCharacterId if set (multi-character support for admins),
   // falling back to userId lookup for regular players. The userId check in the activeCharacterId
