@@ -14,12 +14,13 @@ import { getGameState } from "@/lib/gameState";
 import { getBankId } from "@/lib/centralBank/helpers";
 import { centralBanksCollection } from "@/lib/db/repositories/centralBanks";
 import { charactersCollection } from "@/lib/db/repositories/characters";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const schema = z.object({
   characterId: schemas.objectId.nullable(),
 });
 
-export async function POST(request: Request, { params }: { params: Promise<{ code: string }> }) {
+async function handlePOST(request: Request, { params }: { params: Promise<{ code: string }> }) {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -165,3 +166,5 @@ export async function POST(request: Request, { params }: { params: Promise<{ cod
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

@@ -37,8 +37,9 @@ import {
 import { buildMembershipBill } from "@/lib/internationalOrganizations/commands/buildMembershipBill";
 import { loadAlignmentTopology } from "@/lib/alignment/topology";
 import { gameStateCollection } from "@/lib/db/repositories/gameState";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
-export async function POST(
+async function handlePOST(
   request: Request,
   { params }: { params: Promise<{ code: string; orgId: string }> }
 ) {
@@ -236,3 +237,5 @@ export async function POST(
     return handleRouteError(err);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

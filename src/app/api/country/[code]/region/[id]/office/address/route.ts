@@ -20,11 +20,12 @@ import type { GameState } from "@/lib/db/types/gameState";
 import { gameStateCollection } from "@/lib/db/repositories/gameState";
 import { governorAddressesCollection } from "@/lib/db/repositories/governorAddresses";
 import type { Document } from "mongodb";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // POST /api/country/[code]/region/[id]/office/address — Deliver a State of the State address.
 // Auth: requireHumanSessionWithCharacter; must be the office-holder.
 // Errors: 400, 401, 403
-export async function POST(
+async function handlePOST(
   request: Request,
   { params }: { params: Promise<{ code: string; id: string }> }
 ) {
@@ -129,3 +130,5 @@ export async function GET(
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

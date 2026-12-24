@@ -4,6 +4,7 @@ import { requireModerator } from "@/lib/api/requireModerator";
 import { parseJsonBody } from "@/lib/api/validate";
 import { handleRouteError, errorResponse } from "@/lib/api/errors";
 import { createModAuditLog } from "@/lib/modAuditLog";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const modViewSchema = z.object({
   targetType: z.enum(["corporation", "party"]),
@@ -15,7 +16,7 @@ const modViewSchema = z.object({
 // POST /api/moderator/mod-view - Audit a moderator unlocking restricted page views.
 // Auth: requireModerator
 // Errors: 400, 403
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireModerator();
     if (!auth.ok) return auth.response;
@@ -52,3 +53,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

@@ -9,6 +9,7 @@ import { COUNTRY_CONFIGS, type CountryId } from "@/lib/constants/countries";
 import { checkRateLimit, rateLimitResponse } from "@/lib/api/rateLimit";
 import { isWhippableChamber } from "@/lib/partyWhips/constraints";
 import { caucusWhipSchema, issueCaucusWhip } from "@/lib/partyWhips/commands/issueCaucusWhip";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ code: string; id: string; slug: string }>;
@@ -17,7 +18,7 @@ interface RouteParams {
 // POST /api/country/[code]/parties/[id]/caucuses/[slug]/whip — Issue a caucus-only whip directive for bills and leadership votes
 // Auth: requireAuthWithCharacter
 // Errors: 400, 401, 403, 404, 429
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const { code, id: partyId, slug } = await params;
     const countryId = code.toUpperCase() as CountryId;
@@ -70,3 +71,5 @@ export async function POST(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

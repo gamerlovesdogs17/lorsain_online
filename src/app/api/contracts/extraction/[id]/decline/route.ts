@@ -15,8 +15,9 @@ import { isContractIssuanceEnabled } from "@/lib/extraction/featureFlag";
 import { getExtractionContractsCollection } from "@/lib/db/collections/extractionContracts";
 import { declineContractOffer } from "@/lib/extraction/commands/declineContractOffer";
 import { recordAudit } from "@/lib/audit/recordAudit";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
-export async function POST(_request: Request, { params }: { params: Promise<{ id: string }> }) {
+async function handlePOST(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const auth = await requireBasicAuth();
     if (!auth.ok) return auth.response;
@@ -78,3 +79,5 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

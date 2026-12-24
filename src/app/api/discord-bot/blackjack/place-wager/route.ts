@@ -17,6 +17,7 @@ import { casinoFailure, guardCasinoPlayer, guardCasinoRequest } from "@/lib/casi
 import { charactersCollection } from "@/lib/db/repositories/characters";
 import { blackjackPendingWagersCollection } from "@/lib/db/repositories/blackjackPendingWagers";
 import type { Document } from "mongodb";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const placeWagerSchema = z.object({
   discordId: z.string().min(1, "discordId is required").max(100),
@@ -27,7 +28,7 @@ const placeWagerSchema = z.object({
 // POST /api/discord-bot/blackjack/place-wager — Takes the stake from the player's home-currency
 // wallet when the hand is dealt. The hand settles through /resolve against the casino house.
 // Auth: X-Bot-Token. Errors: 400 (invalid or over the table limit), 402 (insufficient funds), 403, 404.
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const denied = guardCasinoRequest(request);
     if (denied) return denied;
@@ -96,3 +97,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

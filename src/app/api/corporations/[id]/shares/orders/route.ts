@@ -1,5 +1,6 @@
 import { placeShareOrder } from "@/lib/corporations/commands/shareTrading/placeShareOrder";
 import { getShareOrdersView } from "@/lib/corporations/queries/shareOrders";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -15,6 +16,8 @@ export async function GET(request: Request, { params }: RouteParams) {
 // POST /api/corporations/[id]/shares/orders — Place a limit buy or sell order.
 // Auth: requireBasicAuth
 // Errors: 400, 403, 404, 409
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   return placeShareOrder(request, { params });
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

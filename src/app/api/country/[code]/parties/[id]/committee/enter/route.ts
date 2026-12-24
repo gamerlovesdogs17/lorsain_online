@@ -31,6 +31,7 @@ import { nationalPartyElectionsCollection } from "@/lib/db/repositories/national
 import { nationalPartyCandidatesCollection } from "@/lib/db/repositories/nationalPartyCandidates";
 import { nationalCommitteeCandidatesCollection } from "@/lib/db/repositories/nationalCommitteeCandidates";
 import { nationalCommitteeElectionsCollection } from "@/lib/db/repositories/nationalCommitteeElections";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ code: string; id: string }>;
@@ -45,7 +46,7 @@ interface RouteParams {
  * Enter or withdraw from the National Committee election.
  * body: { withdraw?: boolean }
  */
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const { code, id: partyId } = await params;
     const countryId = code.toUpperCase() as CountryId;
@@ -226,3 +227,5 @@ export async function POST(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

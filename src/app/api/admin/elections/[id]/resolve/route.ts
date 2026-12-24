@@ -18,6 +18,7 @@ import type { ElectionVoteTally } from "@/lib/db/types/voteTally";
 import { electionsCollection } from "@/lib/db/repositories/elections";
 import { electionCandidatesCollection } from "@/lib/db/repositories/electionCandidates";
 import { electionVoteTalliesCollection } from "@/lib/db/repositories/electionVoteTallies";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -26,7 +27,7 @@ interface RouteParams {
 // POST /api/admin/elections/[id]/resolve — Force-resolves a single election that is past its primary phase, marking it completed and running resolution logic.
 // Auth: requireAdmin
 // Errors: 400, 403, 404
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -103,3 +104,5 @@ export async function POST(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

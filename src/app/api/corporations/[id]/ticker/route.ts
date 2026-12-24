@@ -7,6 +7,7 @@ import { parseJsonBody } from "@/lib/api/validate";
 import { getDb } from "@/lib/mongodb";
 import { resolveCorporation, requireCeo } from "@/lib/api/corporations/resolveQuery";
 import { corporationsCollection } from "@/lib/db/repositories/corporations";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const TickerSchema = z.object({
   newTicker: z
@@ -20,7 +21,7 @@ interface RouteParams {
   params: Promise<{ id: string }>;
 }
 
-export async function PATCH(request: Request, { params }: RouteParams) {
+async function handlePATCH(request: Request, { params }: RouteParams) {
   try {
     const auth = await requireBasicAuth();
     if (!auth.ok) return auth.response;
@@ -73,3 +74,5 @@ export async function PATCH(request: Request, { params }: RouteParams) {
     return handleRouteError(e);
   }
 }
+
+export const PATCH = withWorldMutationRoute(handlePATCH);

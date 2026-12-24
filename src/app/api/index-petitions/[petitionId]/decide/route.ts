@@ -10,6 +10,7 @@ import { resolveMergerAuthority } from "@/lib/corporations/mergerReview/authorit
 import { decideListingPetition } from "@/lib/indexFunds/petitions/service";
 import type { IndexListingPetition } from "@/lib/db/types/indexListingPetition";
 import { indexListingPetitionsCollection } from "@/lib/db/repositories/indexListingPetitions";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 /**
  * The committee rules on a petition.
@@ -28,7 +29,7 @@ interface RouteParams {
   params: Promise<{ petitionId: string }>;
 }
 
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const auth = await requireAuthWithCharacter();
     if (!auth.ok) return auth.response;
@@ -75,3 +76,5 @@ export async function POST(request: Request, { params }: RouteParams) {
     return handleRouteError(e);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

@@ -19,6 +19,10 @@ import { processNpcPoliticalCommunications } from "@/lib/turn/npp/npcCommunicati
 import { processNpcPresidentialBillDecisions } from "@/lib/turn/npp/npcExecutiveHost";
 import { processNpcBillCoalitions } from "@/lib/turn/npp/npcCoalitionHost";
 import { processNpcCommitteeAmendments } from "@/lib/turn/npp/npcCommitteeAmendmentHost";
+import { processNpcJudicialAgency } from "@/lib/turn/npp/npcJudicialHost";
+import { processNpcPartyOrganization } from "@/lib/turn/npp/npcPartyOrganizationHost";
+import { processNpcProvincialLeadership } from "@/lib/turn/npp/npcProvincialHost";
+import { processNpcAssemblySlates } from "@/lib/turn/npp/npcSlateHost";
 import { getDb } from "@/lib/mongodb";
 import {
   ensureTerenaPresidentialElection,
@@ -61,6 +65,9 @@ export const TER_ELECTIONS: CountryElections = {
         if (currentTurn == null) throw new Error("Terena NPC parity needs a turn");
         const db = tx ?? (await getDb());
         const scope = ["TER"] as const;
+        const organization = await processNpcPartyOrganization(db, { now, currentTurn });
+        const slates = await processNpcAssemblySlates(db, { now, currentTurn });
+        const provincial = await processNpcProvincialLeadership(db, { now, currentTurn });
         const campaign = await processNpcCampaignManagement(db, {
           now,
           currentTurn,
@@ -90,6 +97,9 @@ export const TER_ELECTIONS: CountryElections = {
         const amendments = await processNpcCommitteeAmendments(db, { now, currentTurn });
         const portraits = await reconcileTerenaLeadershipPortraits(db, { now });
         return {
+          organization,
+          slates,
+          provincial,
           campaign,
           party,
           legislative,
@@ -164,7 +174,10 @@ export const TER_ELECTIONS: CountryElections = {
       transactional: true,
       fn: async (now, currentTurn, tx) => {
         if (currentTurn == null) throw new Error("Terena judiciary needs a turn");
-        return processTerenaJudiciaryPhase(now, currentTurn, tx);
+        const db = tx ?? (await getDb());
+        const agency = await processNpcJudicialAgency(db, { now, currentTurn });
+        const phase = await processTerenaJudiciaryPhase(now, currentTurn, tx);
+        return { ...phase, agency };
       },
     },
     {

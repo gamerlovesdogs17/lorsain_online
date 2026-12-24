@@ -12,6 +12,7 @@ import { getDb } from "@/lib/mongodb";
 import { parseJsonBody, schemas } from "@/lib/api/validate";
 import { getImfCorporation } from "@/lib/imf/resolveImfCorporation";
 import { SeedImfInstitutionError, seedImfInstitution } from "@/lib/imf/seedImfInstitution";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const postSchema = z
   .object({
@@ -50,7 +51,7 @@ export async function GET() {
   }
 }
 
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -75,3 +76,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

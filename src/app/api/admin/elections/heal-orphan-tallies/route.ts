@@ -5,6 +5,7 @@ import { handleRouteError } from "@/lib/api/errors";
 import type { Election, ElectionCandidate } from "@/lib/db/types/election";
 import { electionsCollection } from "@/lib/db/repositories/elections";
 import { electionCandidatesCollection } from "@/lib/db/repositories/electionCandidates";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 export async function GET() {
   try {
@@ -48,7 +49,7 @@ export async function GET() {
   }
 }
 
-export async function POST() {
+async function handlePOST() {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -77,3 +78,5 @@ export async function POST() {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

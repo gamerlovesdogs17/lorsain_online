@@ -10,6 +10,7 @@ import type { User } from "@/lib/db/types/user";
 import type { NotificationType, NotificationSnoozedEntry } from "@/lib/db/types/notifications";
 import { ObjectId } from "mongodb";
 import { usersCollection } from "@/lib/db/repositories/users";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // GET /api/notifications/preferences — Returns the authenticated user's notification mute and snooze preferences, expiring stale snoozes
 // Auth: requireBasicAuth
@@ -55,7 +56,7 @@ export const GET = withNoStore(async () => {
 // PUT /api/notifications/preferences — Updates the authenticated user's notification mute or snooze preference for a given type
 // Auth: requireBasicAuth
 // Errors: 400, 401, 404, 429
-export async function PUT(request: Request) {
+async function handlePUT(request: Request) {
   try {
     const auth = await requireBasicAuth();
     if (!auth.ok) return auth.response;
@@ -132,3 +133,5 @@ export async function PUT(request: Request) {
     return handleRouteError(err, { request, route: "/api/notifications/preferences PUT" });
   }
 }
+
+export const PUT = withWorldMutationRoute(handlePUT);

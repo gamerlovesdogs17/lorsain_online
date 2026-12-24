@@ -14,6 +14,7 @@ import type { NPP } from "@/lib/db/types/npp";
 import { charactersCollection } from "@/lib/db/repositories/characters";
 import { nppsCollection } from "@/lib/db/repositories/npps";
 import { congressionalDistrictsCollection } from "@/lib/db/repositories/congressionalDistricts";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 /**
  * Find districts whose holderCharacterId does not resolve to a `characters`
@@ -77,7 +78,7 @@ export async function GET() {
   }
 }
 
-export async function POST() {
+async function handlePOST() {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -107,3 +108,5 @@ export async function POST() {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

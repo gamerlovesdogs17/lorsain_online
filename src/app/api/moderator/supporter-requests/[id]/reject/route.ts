@@ -10,6 +10,7 @@ import { getSupporterRequestsCollection } from "@/lib/db/collections/supporterRe
 import type { User } from "@/lib/db/types/user";
 import { notifySubmitterOfSupporterDecision } from "@/lib/supporter/reviewNotifications";
 import { usersCollection } from "@/lib/db/repositories/users";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 type RouteContext = { params: Promise<{ id: string }> };
 
@@ -21,7 +22,7 @@ const bodySchema = z.object({
 // supporter request with an optional reason.
 // Auth: requireModerator
 // Errors: 400, 403, 404, 409
-export async function POST(request: Request, { params }: RouteContext) {
+async function handlePOST(request: Request, { params }: RouteContext) {
   try {
     const auth = await requireModerator();
     if (!auth.ok) return auth.response;
@@ -99,3 +100,5 @@ export async function POST(request: Request, { params }: RouteContext) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

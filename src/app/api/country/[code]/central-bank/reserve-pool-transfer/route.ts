@@ -23,6 +23,7 @@ import { getGameState } from "@/lib/gameState";
 import type { Character } from "@/lib/db/types/character";
 import type { GameState } from "@/lib/db/types/gameState";
 import { centralBanksCollection } from "@/lib/db/repositories/centralBanks";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteContext {
   params: Promise<{ code: string }>;
@@ -37,7 +38,7 @@ const schema = z.object({
   amount: z.number().finite().positive().max(1_000_000_000_000_000),
 });
 
-export async function POST(request: Request, context: RouteContext) {
+async function handlePOST(request: Request, context: RouteContext) {
   try {
     const auth = await requireAuth();
     if (!auth.ok) return auth.response;
@@ -102,3 +103,5 @@ export async function POST(request: Request, context: RouteContext) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

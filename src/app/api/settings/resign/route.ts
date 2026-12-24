@@ -7,11 +7,12 @@ import { requireAuthWithCharacter } from "@/lib/api/requireAuth";
 import { checkRateLimit, rateLimitResponse } from "@/lib/api/rateLimit";
 import { parseJsonBody } from "@/lib/api/validate";
 import { resignPosition } from "@/lib/settings/resignations";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const resignSchema = z.object({ positionId: z.string().min(1).max(200) }).strict();
 
 // POST /api/settings/resign — Resigns the authenticated character from one position.
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const authResult = await requireAuthWithCharacter();
     if (!authResult.ok) return authResult.response;
@@ -41,3 +42,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

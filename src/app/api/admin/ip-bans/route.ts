@@ -11,6 +11,7 @@ import type { BannedIp } from "@/lib/db/types/bannedIp";
 import type { User } from "@/lib/db/types/user";
 import { usersCollection } from "@/lib/db/repositories/users";
 import { bannedIpsCollection } from "@/lib/db/repositories/bannedIps";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const postSchema = z.union([
   z.object({
@@ -56,7 +57,7 @@ export async function GET() {
 // POST /api/admin/ip-bans — create a ban or allowance row
 // Auth: requireAdmin
 // Errors: 400, 403, 409
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -113,3 +114,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

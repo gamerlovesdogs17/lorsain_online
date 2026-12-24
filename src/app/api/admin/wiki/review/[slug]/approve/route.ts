@@ -14,6 +14,7 @@ import { usersCollection } from "@/lib/db/repositories/users";
 import { wikiPagesCollection } from "@/lib/db/repositories/wikiPages";
 import { hasOpenPendingEdit, mergeApproval } from "@/lib/wiki/rules/editFlow";
 import { ensureBaselineRevision, pageFieldsOf, recordWikiRevision } from "@/lib/wiki/revisions";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteContext {
   params: Promise<{ slug: string }>;
@@ -22,7 +23,7 @@ interface RouteContext {
 // POST /api/admin/wiki/review/[slug]/approve — Approves a pending wiki page submission, optionally applying editorial edits before publishing.
 // Auth: requireModerator (admin or moderator)
 // Errors: 400, 403, 404
-export async function POST(request: Request, context: RouteContext) {
+async function handlePOST(request: Request, context: RouteContext) {
   try {
     const auth = await requireModerator();
     if (!auth.ok) return auth.response;
@@ -150,3 +151,5 @@ export async function POST(request: Request, context: RouteContext) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

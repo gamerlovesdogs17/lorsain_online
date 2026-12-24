@@ -7,6 +7,7 @@ import { ObjectId } from "mongodb";
 import { z } from "zod";
 import { checkRateLimit, rateLimitResponse } from "@/lib/api/rateLimit";
 import { setRallyTourActive } from "@/lib/campaigns/commands/campaignCommands";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const rallyTourSchema = z.object({
   active: z.boolean(),
@@ -22,7 +23,7 @@ interface RouteParams {
 // as one-shot). Stopping leaves the trailing accrual intact.
 // Auth: requireAuthWithCharacter (must be campaign manager or nominee)
 // Errors: 400, 401, 403, 404, 429
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const { id: campaignId } = await params;
 
@@ -58,3 +59,5 @@ export async function POST(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

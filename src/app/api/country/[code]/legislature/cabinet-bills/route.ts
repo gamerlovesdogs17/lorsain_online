@@ -12,6 +12,7 @@ import {
   proposeCabinetBill,
   proposeCabinetBillSchema,
 } from "@/lib/cabinet/cabinetBills";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 /**
  * GET — fetch current/recent cabinet bills for the Cabinet tab.
@@ -33,7 +34,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ cod
 /**
  * POST — propose a cabinet bill.
  */
-export async function POST(request: Request, { params }: { params: Promise<{ code: string }> }) {
+async function handlePOST(request: Request, { params }: { params: Promise<{ code: string }> }) {
   try {
     const { code } = await params;
     const countryId = code.toUpperCase() as CountryId;
@@ -72,3 +73,5 @@ export async function POST(request: Request, { params }: { params: Promise<{ cod
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

@@ -8,6 +8,7 @@ import { withAtomicEconomicCommand } from "@/lib/api/withAtomicEconomicCommand";
 import { corporationsCollection } from "@/lib/db/repositories/corporations";
 import { shareOrdersCollection } from "@/lib/db/repositories/shareOrders";
 import { shareListingsCollection } from "@/lib/db/repositories/shareListings";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 /**
  * POST /api/admin/heal/corporation-shares
@@ -15,7 +16,7 @@ import { shareListingsCollection } from "@/lib/db/repositories/shareListings";
  *   sum(shareholder shares) + publicFloat + shares reserved in open sell orders.
  * Fixes any mismatches caused by race conditions or past bugs.
  */
-export async function POST() {
+async function handlePOST() {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -90,3 +91,5 @@ export async function POST() {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

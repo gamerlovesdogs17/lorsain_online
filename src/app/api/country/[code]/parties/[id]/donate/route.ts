@@ -31,6 +31,7 @@ import {
 } from "@/lib/db/nonAtomicMoneyFlow";
 import { charactersCollection } from "@/lib/db/repositories/characters";
 import { politicalPartiesCollection } from "@/lib/db/repositories/politicalParties";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ code: string; id: string }>;
@@ -39,7 +40,7 @@ interface RouteParams {
 // POST /api/country/[code]/parties/[id]/donate — Donate personal funds to the national party treasury
 // Auth: requireAuthWithCharacter
 // Errors: 400, 401, 403, 404, 429
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const { code, id: partyId } = await params;
     const countryId = code.toUpperCase() as CountryId;
@@ -242,3 +243,5 @@ export async function POST(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

@@ -19,7 +19,7 @@ import { TER_CABINET_POSITIONS } from "../cabinet/positions";
 import { readTerenaConstitutionalOrder } from "../constitutionalAmendments";
 import { loadTerenaAssemblyRoster } from "./censure/shared";
 import { isTerenaAgendaBill, mayDesignateTerenaPriority } from "../rules/legislativeAgenda";
-import { buildTerenaCabinetMember, pushTerenaCabinetHistory } from "./cabinet";
+import { applyTerenaCabinetAppointment, pushTerenaCabinetHistory } from "./cabinet";
 import { pruneTerenaRegulations } from "./regulations";
 import { pruneTerenaTreaties } from "./treaties";
 import {
@@ -45,6 +45,7 @@ import {
   rankTerenaNpcMinisterCandidates,
   shouldDesignateTerenaNpcPriority,
   tallyTerenaChamberVotes,
+  terenaCabinetFormationAllowsAppointment,
   terenaCabinetVacancyReady,
   terenaRegulationNpcChoice,
   terenaRegulationReviewEndsTurn,
@@ -96,7 +97,7 @@ export async function processTerenaExecutiveLifecycle(
   }
   return withTerenaExecutiveTransaction(db, async (tx) => {
     const result = zeroResult();
-    const state = await readTerenaExecutiveState(tx);
+    let state = await readTerenaExecutiveState(tx);
     const order = await readTerenaConstitutionalOrder(tx);
     const [membersInitial, president, roster, approvalRating, gameState] = await Promise.all([
       cabinetMembersCollection(tx).find({ countryId: "TER" }).toArray(),
@@ -119,7 +120,6 @@ export async function processTerenaExecutiveLifecycle(
     const notices: ExecutiveNotice[] = [];
     let stateDirty = false;
     const cabinetOps: AnyBulkWriteOperation<CabinetMember>[] = [];
-    const nppOfficeOps: AnyBulkWriteOperation<Record<string, unknown>>[] = [];
 
     const holderNppIds = new Map<string, ObjectId>();
     const holderCharacterIds = new Map<string, ObjectId>();
@@ -190,6 +190,11 @@ export async function processTerenaExecutiveLifecycle(
       }
     }
 
+    if (cabinetOps.length > 0) {
+      await cabinetMembersCollection(tx).bulkWrite(cabinetOps);
+      cabinetOps.length = 0;
+    }
+
     const filledPositions = new Set(activeMembers.map((member) => member.positionId));
     const vacantPositions = TER_CABINET_POSITIONS.filter(
       (position) => !filledPositions.has(position.id)
@@ -200,8 +205,9 @@ export async function processTerenaExecutiveLifecycle(
         stateDirty = true;
       }
     }
+    const appointmentRule = terenaCabinetFormationAllowsAppointment(order);
     const eligibleVacancy =
-      president?.isNPP === true && president.nppId
+      appointmentRule.allowed && president?.isNPP === true && president.nppId
         ? (vacantPositions.find((position) => {
             const since = state.vacancySince[position.id];
             return terenaCabinetVacancyReady({
@@ -262,53 +268,36 @@ export async function processTerenaExecutiveLifecycle(
       });
       const chosen = ranked[0];
       if (chosen) {
-        const member = buildTerenaCabinetMember({
-          positionId: eligibleVacancy.id,
-          holderKind: "npp",
-          holderId: new ObjectId(chosen.id),
-          holderName: chosen.name,
-          party: chosen.party,
-          actorId: president.nppId,
-          now,
-        });
-        cabinetOps.push({ insertOne: { document: member } });
-        activeMembers.push(member);
-        nppOfficeOps.push({
-          updateOne: {
-            filter: { _id: member.nppId, countryId: "TER" },
-            update: {
-              $set: {
-                currentOffice: { type: "parliamentaryCabinet", positionId: eligibleVacancy.id },
-                updatedAt: now,
-              },
-            },
+        const outcome = await applyTerenaCabinetAppointment(
+          tx,
+          {
+            actorId: president.nppId,
+            actorKind: "npp",
+            positionId: eligibleVacancy.id,
+            appointeeKind: "npp",
+            appointeeId: new ObjectId(chosen.id),
+            now,
+            currentTurn,
           },
-        });
-        delete state.vacancySince[eligibleVacancy.id];
-        pushTerenaCabinetHistory(state, {
-          type: "vacancy-filled",
-          positionId: eligibleVacancy.id,
-          holderKind: "npp",
-          holderId: member.nppId ?? null,
-          holderName: chosen.name,
-          actorKind: "npp",
-          actorId: president.nppId,
-          actorName: president.characterName ?? "President",
-          reason: "Autonomous cabinet vacancy appointment",
-          turn: currentTurn,
-          at: now,
-        });
-        result.vacanciesFilled += 1;
-        stateDirty = true;
-        notices.push({
-          title: "Cabinet vacancy filled",
-          content: `${chosen.name} was appointed ${eligibleVacancy.name} by President ${president.characterName ?? "the President"} after the seat became vacant.`,
-        });
+          {
+            state,
+            persistState: false,
+            historyType: "vacancy-filled",
+            historyReason: "Autonomous cabinet vacancy appointment",
+          }
+        );
+        if (outcome.state) state = outcome.state;
+        const member = outcome.member;
+        if (member && outcome.result.status >= 200 && outcome.result.status < 300) {
+          activeMembers.push(member);
+          result.vacanciesFilled += 1;
+          stateDirty = true;
+          notices.push({
+            title: "Cabinet vacancy filled",
+            content: `${chosen.name} was appointed ${eligibleVacancy.name} by President ${president.characterName ?? "the President"} after the seat became vacant.`,
+          });
+        }
       }
-    }
-    if (cabinetOps.length > 0) await cabinetMembersCollection(tx).bulkWrite(cabinetOps);
-    if (nppOfficeOps.length > 0) {
-      await nppsCollection<Record<string, unknown>>(tx).bulkWrite(nppOfficeOps);
     }
 
     const nppStanceRows = await loadNppStances(
@@ -433,10 +422,17 @@ export async function processTerenaExecutiveLifecycle(
     }
 
     const ministerPoolOps: AnyBulkWriteOperation<CabinetMember>[] = [];
+    const minorRegulationAllowed = terenaRegulationReviewRule(order, "minor_regulation").allowed;
     for (const member of activeMembers) {
       if (member.isNPP !== true || !member.nppId) continue;
       const position = terenaExecutivePosition(member.positionId);
       if (!position) continue;
+      const pool = member as CabinetMember & { ministerialActions?: number };
+      const availableActions =
+        typeof pool.ministerialActions === "number"
+          ? pool.ministerialActions
+          : MINISTERIAL_ACTION_CAP;
+      if (availableActions < 1) continue;
       const key = `cabinet:${member._id.toHexString()}`;
       const prior: TerenaNpcExecutiveActionState | undefined = state.npcActions[key];
       const activeDirectives = state.regulations.filter(
@@ -451,10 +447,12 @@ export async function processTerenaExecutiveLifecycle(
         approvalRating,
         activeDirectives,
         cycle: currentTurn,
+        minorRegulationAllowed,
       });
       if (!action) continue;
       const reviewRule = terenaRegulationReviewRule(order, action.kind);
-      const requiresReview = reviewRule.allowed && reviewRule.requiresAssemblyReview;
+      if (!reviewRule.allowed) continue;
+      const requiresReview = reviewRule.requiresAssemblyReview;
       const stanceRow = nppStanceRows.get(member.nppId.toHexString());
       const regulation: TerenaExecutiveRegulation = {
         _id: new ObjectId(),
@@ -489,17 +487,12 @@ export async function processTerenaExecutiveLifecycle(
         lastKind: `minister:${action.kind}`,
         count: (prior?.count ?? 0) + 1,
       };
-      const pool = member as CabinetMember & { ministerialActions?: number };
-      const currentActions =
-        typeof pool.ministerialActions === "number"
-          ? pool.ministerialActions
-          : MINISTERIAL_ACTION_CAP;
       ministerPoolOps.push({
         updateOne: {
           filter: { _id: member._id, countryId: "TER", positionId: member.positionId },
           update: {
             $set: {
-              ministerialActions: Math.max(0, currentActions - 1),
+              ministerialActions: Math.max(0, availableActions - 1),
               updatedAt: now,
             },
           },

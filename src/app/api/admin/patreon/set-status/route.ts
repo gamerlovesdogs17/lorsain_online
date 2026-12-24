@@ -12,6 +12,7 @@ import type { User } from "@/lib/db/types/user";
 import { applyPatreonStatus } from "@/lib/patreon/service";
 import { charactersCollection } from "@/lib/db/repositories/characters";
 import { usersCollection } from "@/lib/db/repositories/users";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const bodySchema = z.object({
   userId: z.string().refine((value) => ObjectId.isValid(value), "Invalid user ID"),
@@ -21,7 +22,7 @@ const bodySchema = z.object({
   patreonUserId: z.string().trim().min(1).max(100).optional(),
 });
 
-export const POST = withAdminRoute(async (auth, request: Request) => {
+const handlePOST = withAdminRoute(async (auth, request: Request) => {
   const parsed = await parseJsonBody(request, bodySchema);
   if (!parsed.success) {
     return errorResponse(parsed.status, parsed.error);
@@ -84,3 +85,5 @@ export const POST = withAdminRoute(async (auth, request: Request) => {
     patreonUserId: patreonUserId ?? user.patreonUserId ?? null,
   });
 });
+
+export const POST = withWorldMutationRoute(handlePOST);

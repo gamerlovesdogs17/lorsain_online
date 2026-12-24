@@ -1,75 +1,263 @@
-import { migration as unifyResetTreasuryCash } from "./entries/2026-12-14-unify-reset-treasury-cash";
-import { migration as terenaHistoryReadIndexes } from "./entries/2026-12-22-terena-history-read-indexes";
-import { migration as terenaNppNativePoliticalRecords } from "./entries/2026-12-22-terena-npp-native-political-records";
-import { migration as terenaLawCodeBaseline } from "./entries/2026-12-23-terena-law-code-baseline";
-import { migration as terenaLawCodeReconcile } from "./entries/2026-12-24-terena-law-code-reconcile";
-import { migration as terenaOpeningInstitutions } from "./entries/2026-12-24-terena-opening-institutions";
-import { migration as storageIndexHygiene } from "./entries/2026-12-24-storage-index-hygiene";
-import { migration as federalAppropriationsSponsors } from "./entries/2026-12-07-federal-appropriations-sponsors";
-import { migration as appropriationsPeriodIndexes } from "./entries/2026-12-07-appropriations-period-indexes";
-import { migration as cabinetDirectivesIndex } from "./entries/2026-12-01-cabinet-directives-index";
-import { migration as fundedPricePaceDecouple } from "./entries/2026-12-01-funded-price-pace-decouple";
-import { migration as nppPublicPositionsIndex } from "./entries/2026-12-01-npp-public-positions-index";
-import { migration as partyFundsVoteIndex } from "./entries/2026-11-30-party-funds-vote-index";
-import { migration as cnWikiPurgeAvailability } from "./entries/2026-11-26-cn-wiki-purge-availability";
-import { migration as supplyAgreementPlanIndex } from "./entries/2026-11-26-supply-agreement-plan-index";
-import { migration as wartimeCrisisDescription } from "./entries/wartime-crisis-description";
-import { migration as crisisFadeDescriptions } from "./entries/crisis-fade-descriptions";
-import { migration as corporationsWikiMargins } from "./entries/2026-11-20-corporations-wiki-margins";
-import { migration as nationalizationSiteIdentity } from "./entries/2026-11-16-nationalization-site-identity";
-import { migration as moveFrackingToExtraction } from "./entries/2026-11-17-move-fracking-to-extraction";
-import { migration as linearBuildDelivery } from "./entries/2026-11-17-linear-build-delivery";
-import { migration as splitRenewablesPowerMethod } from "./entries/2026-11-16-split-renewables-power-method";
-import { migration as successorTaxTypes } from "./entries/2026-11-09-successor-tax-types";
-import { migration as incomeTaxTiers } from "./entries/2026-10-16-income-tax-tiers";
-import { migration as backfillMechanicalLawTypes } from "./entries/2026-10-21-backfill-mechanical-law-types";
-import { migration as crisisV2Indexes } from "./entries/2026-11-08-crisis-v2-indexes";
-import { migration as crisisV2LeverIndexes } from "./entries/2026-11-09-crisis-v2-lever-indexes";
-import { migration as crisisV2ConsequenceIndexes } from "./entries/2026-11-10-crisis-v2-consequence-indexes";
-import { migration as crisisV2PopulationOrderIndexes } from "./entries/2026-11-11-crisis-v2-population-order-indexes";
-import { migration as bankMoneyMoveUnprojectedIndex } from "./entries/2026-10-23-bank-money-move-unprojected-index";
-import { migration as turnGrowthIndexes } from "./entries/2026-10-26-turn-growth-indexes";
-import { migration as playerReadIndexes } from "./entries/2026-10-27-player-read-indexes";
-import { migration as dropLogTextIndexes } from "./entries/2026-10-23-drop-log-text-indexes";
-import { migration as incomeTaxPolicyParity } from "./entries/2026-10-15-income-tax-policy-parity";
-import { migration as governmentContractBidding } from "./entries/2026-10-14-government-contract-bidding";
-import { migration as contestAccountHistory } from "./entries/2026-10-14-contest-account-history";
-import { migration as liveWorldNppAutonomyV6 } from "./entries/2026-10-15-live-world-npp-autonomy-v6";
-import { migration as corporateFundPositions } from "./entries/2026-10-09-corporate-fund-positions";
-import { migration as bankFailurePoliticsIndex } from "./entries/2026-10-04-bank-failure-politics-index";
 import type { Db } from "mongodb";
-import { migration as bankPropForexFeeIndex } from "./entries/2026-10-04-bank-prop-forex-fee-index";
-import { migration as repairOrphanIndexFundState } from "./entries/2026-09-03-repair-orphan-index-fund-state";
-import { migration as equityMarketPools } from "./entries/2026-09-03-equity-market-pools";
-import { migration as bondMarketPools } from "./entries/2026-09-03-bond-market-pools";
-import { migration as providerIdentityIndexes } from "./entries/2026-09-10-provider-identity-indexes";
-import { migration as centralBankPricingPhaseIn } from "./entries/2026-09-11-central-bank-pricing-phase-in";
-import { migration as longHorizonTelemetryIndexes } from "./entries/2026-09-30-long-horizon-telemetry-indexes";
-import { migration as appleProviderIdentityIndex } from "./entries/2026-09-30-apple-provider-identity-index";
-import { migration as ukDualMinistryRoleSlot } from "./entries/2026-09-17-uk-dual-ministry-role-slot";
-import { migration as politicalMediaOrderIndexes } from "./entries/2026-10-04-political-media-order-indexes";
-import { migration as bankTreasuryTradeIndexes } from "./entries/2026-10-04-bank-treasury-trade-indexes";
-import { migration as constructionServiceLeaseIndex } from "./entries/2026-10-04-construction-service-lease-index";
-import { migration as mediaProductProjectsV1Index } from "./entries/2026-10-04-media-product-projects-v1-index";
-import { migration as manufacturingProductProjectsV2Index } from "./entries/2026-10-04-manufacturing-product-projects-v2-index";
-import { migration as underwritingRecoveryIndexes } from "./entries/2026-10-04-underwriting-recovery-indexes";
-import { migration as advertisingAgreementIndexes } from "./entries/2026-10-05-advertising-agreement-indexes";
-import { migration as productVentureIndexes } from "./entries/2026-10-08-product-venture-indexes";
-import { migration as campaignFieldOfficeIndexes } from "./entries/2026-10-09-campaign-field-office-indexes";
-import { migration as marketCapTickIndexes } from "./entries/2026-10-09-market-cap-tick-indexes";
-import { migration as supplyAgreementStatusIndex } from "./entries/2026-10-10-supply-agreement-status-index";
-import { migration as navairBasingIndex } from "./entries/2026-11-10-navair-basing-index";
-import { migration as subhourWikiCadence } from "./entries/2026-10-09-subhour-wiki-cadence";
-import { migration as faqPartyLeadership } from "./entries/2026-11-21-faq-party-leadership";
+import type { Migration, MigrationContext, MigrationResult } from "./types";
 import { runMigrations, type RunSummary } from "./runner";
-import { migration as jpLawLeanEffects } from "./entries/2026-11-09-jp-law-lean-effects";
-import { migration as financialTxLogTurnOrderIndex } from "./entries/2026-11-10-financial-tx-log-turn-order-index";
-import { migration as bucketApprovalsRename } from "./entries/2026-11-11-bucket-approvals-rename";
-import { migration as regionGroupDriftToBuckets } from "./entries/2026-11-11-region-group-drift-to-buckets";
-import { migration as scotusCareerAchievements } from "./entries/2026-10-16-scotus-career-achievements";
-import type { Migration } from "./types";
 import { resolveAppropriationsStartTurn } from "@/lib/appropriations/runtimeFlag";
 import { gameStateCollection } from "@/lib/db/repositories/gameState";
+
+type EntryModule = { migration: Migration };
+
+/**
+ * Entry modules load only when the runner reaches them. Applied data repairs
+ * stay out of the web process heap; forced index migrations still execute
+ * every boot.
+ */
+const STARTUP_MIGRATION_LOADERS: Record<string, () => Promise<EntryModule>> = {
+  "2026-12-14-unify-reset-treasury-cash": () =>
+    import("./entries/2026-12-14-unify-reset-treasury-cash"),
+  "2026-12-22-terena-history-read-indexes": () =>
+    import("./entries/2026-12-22-terena-history-read-indexes"),
+  "2026-12-22-terena-npp-native-political-records": () =>
+    import("./entries/2026-12-22-terena-npp-native-political-records"),
+  "2026-12-23-terena-law-code-baseline": () =>
+    import("./entries/2026-12-23-terena-law-code-baseline"),
+  "2026-12-24-terena-law-code-reconcile": () =>
+    import("./entries/2026-12-24-terena-law-code-reconcile"),
+  "2026-12-24-terena-opening-institutions": () =>
+    import("./entries/2026-12-24-terena-opening-institutions"),
+  "2026-12-24-storage-index-hygiene": () => import("./entries/2026-12-24-storage-index-hygiene"),
+  "2026-12-07-federal-appropriations-sponsors": () =>
+    import("./entries/2026-12-07-federal-appropriations-sponsors"),
+  "2026-12-07-appropriations-period-indexes": () =>
+    import("./entries/2026-12-07-appropriations-period-indexes"),
+  "2026-12-01-cabinet-directives-index": () =>
+    import("./entries/2026-12-01-cabinet-directives-index"),
+  "2026-12-01-funded-price-pace-decouple": () =>
+    import("./entries/2026-12-01-funded-price-pace-decouple"),
+  "2026-12-01-npp-public-positions-index": () =>
+    import("./entries/2026-12-01-npp-public-positions-index"),
+  "2026-11-30-party-funds-vote-index": () => import("./entries/2026-11-30-party-funds-vote-index"),
+  "2026-11-26-cn-wiki-purge-availability": () =>
+    import("./entries/2026-11-26-cn-wiki-purge-availability"),
+  "2026-11-26-supply-agreement-plan-index": () =>
+    import("./entries/2026-11-26-supply-agreement-plan-index"),
+  "wartime-crisis-description": () => import("./entries/wartime-crisis-description"),
+  "crisis-fade-descriptions": () => import("./entries/crisis-fade-descriptions"),
+  "2026-11-20-corporations-wiki-margins": () =>
+    import("./entries/2026-11-20-corporations-wiki-margins"),
+  "2026-11-16-nationalization-site-identity": () =>
+    import("./entries/2026-11-16-nationalization-site-identity"),
+  "2026-11-17-move-fracking-to-extraction": () =>
+    import("./entries/2026-11-17-move-fracking-to-extraction"),
+  "2026-11-17-linear-build-delivery": () => import("./entries/2026-11-17-linear-build-delivery"),
+  "2026-11-16-split-renewables-power-method": () =>
+    import("./entries/2026-11-16-split-renewables-power-method"),
+  "2026-11-09-successor-tax-types": () => import("./entries/2026-11-09-successor-tax-types"),
+  "2026-10-16-income-tax-tiers": () => import("./entries/2026-10-16-income-tax-tiers"),
+  "2026-10-21-backfill-mechanical-law-types": () =>
+    import("./entries/2026-10-21-backfill-mechanical-law-types"),
+  "2026-11-08-crisis-v2-indexes": () => import("./entries/2026-11-08-crisis-v2-indexes"),
+  "2026-11-09-crisis-v2-lever-indexes": () =>
+    import("./entries/2026-11-09-crisis-v2-lever-indexes"),
+  "2026-11-10-crisis-v2-consequence-indexes": () =>
+    import("./entries/2026-11-10-crisis-v2-consequence-indexes"),
+  "2026-11-11-crisis-v2-population-order-indexes": () =>
+    import("./entries/2026-11-11-crisis-v2-population-order-indexes"),
+  "2026-10-23-bank-money-move-unprojected-index": () =>
+    import("./entries/2026-10-23-bank-money-move-unprojected-index"),
+  "2026-10-26-turn-growth-indexes": () => import("./entries/2026-10-26-turn-growth-indexes"),
+  "2026-10-27-player-read-indexes": () => import("./entries/2026-10-27-player-read-indexes"),
+  "2026-10-23-drop-log-text-indexes": () => import("./entries/2026-10-23-drop-log-text-indexes"),
+  "2026-10-15-income-tax-policy-parity": () =>
+    import("./entries/2026-10-15-income-tax-policy-parity"),
+  "2026-10-14-government-contract-bidding": () =>
+    import("./entries/2026-10-14-government-contract-bidding"),
+  "2026-10-14-contest-account-history": () =>
+    import("./entries/2026-10-14-contest-account-history"),
+  "2026-10-15-live-world-npp-autonomy-v6": () =>
+    import("./entries/2026-10-15-live-world-npp-autonomy-v6"),
+  "2026-10-09-corporate-fund-positions": () =>
+    import("./entries/2026-10-09-corporate-fund-positions"),
+  "2026-10-04-bank-failure-politics-index": () =>
+    import("./entries/2026-10-04-bank-failure-politics-index"),
+  "2026-10-04-bank-prop-forex-fee-index": () =>
+    import("./entries/2026-10-04-bank-prop-forex-fee-index"),
+  "2026-09-03-repair-orphan-index-fund-state": () =>
+    import("./entries/2026-09-03-repair-orphan-index-fund-state"),
+  "2026-09-03-equity-market-pools": () => import("./entries/2026-09-03-equity-market-pools"),
+  "2026-09-03-bond-market-pools": () => import("./entries/2026-09-03-bond-market-pools"),
+  "2026-09-10-provider-identity-indexes": () =>
+    import("./entries/2026-09-10-provider-identity-indexes"),
+  "2026-09-11-central-bank-pricing-phase-in": () =>
+    import("./entries/2026-09-11-central-bank-pricing-phase-in"),
+  "2026-09-30-long-horizon-telemetry-indexes": () =>
+    import("./entries/2026-09-30-long-horizon-telemetry-indexes"),
+  "2026-09-30-apple-provider-identity-index": () =>
+    import("./entries/2026-09-30-apple-provider-identity-index"),
+  "2026-09-17-uk-dual-ministry-role-slot": () =>
+    import("./entries/2026-09-17-uk-dual-ministry-role-slot"),
+  "2026-10-04-political-media-order-indexes": () =>
+    import("./entries/2026-10-04-political-media-order-indexes"),
+  "2026-10-04-bank-treasury-trade-indexes": () =>
+    import("./entries/2026-10-04-bank-treasury-trade-indexes"),
+  "2026-10-04-construction-service-lease-index": () =>
+    import("./entries/2026-10-04-construction-service-lease-index"),
+  "2026-10-04-media-product-projects-v1-index": () =>
+    import("./entries/2026-10-04-media-product-projects-v1-index"),
+  "2026-10-04-manufacturing-product-projects-v2-index": () =>
+    import("./entries/2026-10-04-manufacturing-product-projects-v2-index"),
+  "2026-10-04-underwriting-recovery-indexes": () =>
+    import("./entries/2026-10-04-underwriting-recovery-indexes"),
+  "2026-10-05-advertising-agreement-indexes": () =>
+    import("./entries/2026-10-05-advertising-agreement-indexes"),
+  "2026-10-08-product-venture-indexes": () =>
+    import("./entries/2026-10-08-product-venture-indexes"),
+  "2026-10-09-campaign-field-office-indexes": () =>
+    import("./entries/2026-10-09-campaign-field-office-indexes"),
+  "2026-10-09-market-cap-tick-indexes": () =>
+    import("./entries/2026-10-09-market-cap-tick-indexes"),
+  "2026-10-10-supply-agreement-status-index": () =>
+    import("./entries/2026-10-10-supply-agreement-status-index"),
+  "2026-11-10-navair-basing-index": () => import("./entries/2026-11-10-navair-basing-index"),
+  "2026-10-09-subhour-wiki-cadence": () => import("./entries/2026-10-09-subhour-wiki-cadence"),
+  "2026-11-21-faq-party-leadership": () => import("./entries/2026-11-21-faq-party-leadership"),
+  "2026-11-09-jp-law-lean-effects": () => import("./entries/2026-11-09-jp-law-lean-effects"),
+  "2026-11-10-financial-tx-log-turn-order-index": () =>
+    import("./entries/2026-11-10-financial-tx-log-turn-order-index"),
+  "2026-11-11-bucket-approvals-rename": () =>
+    import("./entries/2026-11-11-bucket-approvals-rename"),
+  "2026-11-11-region-group-drift-to-buckets": () =>
+    import("./entries/2026-11-11-region-group-drift-to-buckets"),
+  "2026-10-16-scotus-career-achievements": () =>
+    import("./entries/2026-10-16-scotus-career-achievements"),
+};
+
+const lazyMigrations = new Map<string, Migration>();
+
+function lazyMigration(id: string, idempotent: boolean): Migration {
+  const existing = lazyMigrations.get(id);
+  if (existing) return existing;
+  const loader = STARTUP_MIGRATION_LOADERS[id];
+  if (!loader) throw new Error(`Missing startup migration loader: ${id}`);
+  let loaded: Promise<Migration> | null = null;
+  const load = (): Promise<Migration> => {
+    loaded ??= loader().then(({ migration }) => {
+      if (migration.id !== id) {
+        throw new Error(`Startup migration loader ${id} resolved ${migration.id}`);
+      }
+      if (migration.idempotent !== idempotent) {
+        throw new Error(`Startup migration ${id} idempotency does not match its descriptor`);
+      }
+      return migration;
+    });
+    return loaded;
+  };
+  const migration: Migration = {
+    id,
+    description: `Startup migration ${id}`,
+    idempotent,
+    execute: async (db: Db, ctx: MigrationContext): Promise<MigrationResult> => {
+      const delegate = await load();
+      return delegate.execute(db, ctx);
+    },
+  };
+  lazyMigrations.set(id, migration);
+  return migration;
+}
+
+const unifyResetTreasuryCash = lazyMigration("2026-12-14-unify-reset-treasury-cash", true);
+const terenaHistoryReadIndexes = lazyMigration("2026-12-22-terena-history-read-indexes", true);
+const terenaNppNativePoliticalRecords = lazyMigration(
+  "2026-12-22-terena-npp-native-political-records",
+  true
+);
+const terenaLawCodeBaseline = lazyMigration("2026-12-23-terena-law-code-baseline", true);
+const terenaLawCodeReconcile = lazyMigration("2026-12-24-terena-law-code-reconcile", true);
+const terenaOpeningInstitutions = lazyMigration("2026-12-24-terena-opening-institutions", true);
+const storageIndexHygiene = lazyMigration("2026-12-24-storage-index-hygiene", true);
+const federalAppropriationsSponsors = lazyMigration(
+  "2026-12-07-federal-appropriations-sponsors",
+  true
+);
+const appropriationsPeriodIndexes = lazyMigration("2026-12-07-appropriations-period-indexes", true);
+const cabinetDirectivesIndex = lazyMigration("2026-12-01-cabinet-directives-index", true);
+const fundedPricePaceDecouple = lazyMigration("2026-12-01-funded-price-pace-decouple", true);
+const nppPublicPositionsIndex = lazyMigration("2026-12-01-npp-public-positions-index", true);
+const partyFundsVoteIndex = lazyMigration("2026-11-30-party-funds-vote-index", true);
+const cnWikiPurgeAvailability = lazyMigration("2026-11-26-cn-wiki-purge-availability", true);
+const supplyAgreementPlanIndex = lazyMigration("2026-11-26-supply-agreement-plan-index", true);
+const wartimeCrisisDescription = lazyMigration("wartime-crisis-description", true);
+const crisisFadeDescriptions = lazyMigration("crisis-fade-descriptions", true);
+const corporationsWikiMargins = lazyMigration("2026-11-20-corporations-wiki-margins", true);
+const nationalizationSiteIdentity = lazyMigration("2026-11-16-nationalization-site-identity", true);
+const moveFrackingToExtraction = lazyMigration("2026-11-17-move-fracking-to-extraction", true);
+const linearBuildDelivery = lazyMigration("2026-11-17-linear-build-delivery", true);
+const splitRenewablesPowerMethod = lazyMigration("2026-11-16-split-renewables-power-method", true);
+const successorTaxTypes = lazyMigration("2026-11-09-successor-tax-types", true);
+const incomeTaxTiers = lazyMigration("2026-10-16-income-tax-tiers", true);
+const backfillMechanicalLawTypes = lazyMigration("2026-10-21-backfill-mechanical-law-types", true);
+const crisisV2Indexes = lazyMigration("2026-11-08-crisis-v2-indexes", true);
+const crisisV2LeverIndexes = lazyMigration("2026-11-09-crisis-v2-lever-indexes", true);
+const crisisV2ConsequenceIndexes = lazyMigration("2026-11-10-crisis-v2-consequence-indexes", true);
+const crisisV2PopulationOrderIndexes = lazyMigration(
+  "2026-11-11-crisis-v2-population-order-indexes",
+  true
+);
+const bankMoneyMoveUnprojectedIndex = lazyMigration(
+  "2026-10-23-bank-money-move-unprojected-index",
+  true
+);
+const turnGrowthIndexes = lazyMigration("2026-10-26-turn-growth-indexes", true);
+const playerReadIndexes = lazyMigration("2026-10-27-player-read-indexes", true);
+const dropLogTextIndexes = lazyMigration("2026-10-23-drop-log-text-indexes", true);
+const incomeTaxPolicyParity = lazyMigration("2026-10-15-income-tax-policy-parity", true);
+const governmentContractBidding = lazyMigration("2026-10-14-government-contract-bidding", true);
+const contestAccountHistory = lazyMigration("2026-10-14-contest-account-history", true);
+const liveWorldNppAutonomyV6 = lazyMigration("2026-10-15-live-world-npp-autonomy-v6", true);
+const corporateFundPositions = lazyMigration("2026-10-09-corporate-fund-positions", true);
+const bankFailurePoliticsIndex = lazyMigration("2026-10-04-bank-failure-politics-index", true);
+const bankPropForexFeeIndex = lazyMigration("2026-10-04-bank-prop-forex-fee-index", true);
+const repairOrphanIndexFundState = lazyMigration("2026-09-03-repair-orphan-index-fund-state", true);
+const equityMarketPools = lazyMigration("2026-09-03-equity-market-pools", true);
+const bondMarketPools = lazyMigration("2026-09-03-bond-market-pools", true);
+const providerIdentityIndexes = lazyMigration("2026-09-10-provider-identity-indexes", true);
+const centralBankPricingPhaseIn = lazyMigration("2026-09-11-central-bank-pricing-phase-in", true);
+const longHorizonTelemetryIndexes = lazyMigration(
+  "2026-09-30-long-horizon-telemetry-indexes",
+  true
+);
+const appleProviderIdentityIndex = lazyMigration("2026-09-30-apple-provider-identity-index", true);
+const ukDualMinistryRoleSlot = lazyMigration("2026-09-17-uk-dual-ministry-role-slot", true);
+const politicalMediaOrderIndexes = lazyMigration("2026-10-04-political-media-order-indexes", true);
+const bankTreasuryTradeIndexes = lazyMigration("2026-10-04-bank-treasury-trade-indexes", true);
+const constructionServiceLeaseIndex = lazyMigration(
+  "2026-10-04-construction-service-lease-index",
+  true
+);
+const mediaProductProjectsV1Index = lazyMigration(
+  "2026-10-04-media-product-projects-v1-index",
+  true
+);
+const manufacturingProductProjectsV2Index = lazyMigration(
+  "2026-10-04-manufacturing-product-projects-v2-index",
+  true
+);
+const underwritingRecoveryIndexes = lazyMigration("2026-10-04-underwriting-recovery-indexes", true);
+const advertisingAgreementIndexes = lazyMigration("2026-10-05-advertising-agreement-indexes", true);
+const productVentureIndexes = lazyMigration("2026-10-08-product-venture-indexes", true);
+const campaignFieldOfficeIndexes = lazyMigration("2026-10-09-campaign-field-office-indexes", true);
+const marketCapTickIndexes = lazyMigration("2026-10-09-market-cap-tick-indexes", true);
+const supplyAgreementStatusIndex = lazyMigration("2026-10-10-supply-agreement-status-index", true);
+const navairBasingIndex = lazyMigration("2026-11-10-navair-basing-index", true);
+const subhourWikiCadence = lazyMigration("2026-10-09-subhour-wiki-cadence", true);
+const faqPartyLeadership = lazyMigration("2026-11-21-faq-party-leadership", true);
+const jpLawLeanEffects = lazyMigration("2026-11-09-jp-law-lean-effects", true);
+const financialTxLogTurnOrderIndex = lazyMigration(
+  "2026-11-10-financial-tx-log-turn-order-index",
+  true
+);
+const bucketApprovalsRename = lazyMigration("2026-11-11-bucket-approvals-rename", true);
+const regionGroupDriftToBuckets = lazyMigration("2026-11-11-region-group-drift-to-buckets", true);
+const scotusCareerAchievements = lazyMigration("2026-10-16-scotus-career-achievements", true);
 
 /**
  * Small, audited allowlist of migrations that must accompany application boot.

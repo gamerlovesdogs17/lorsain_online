@@ -16,6 +16,7 @@ import { INTERNAL_REPRESSION_RANGE, clampRange } from "@/lib/constants/commandEc
 import { canSetRepression } from "@/lib/economy/commandEconomyAuth";
 import { resolveWriteContext } from "@/lib/economy/queries/commandEconomyWriteContext";
 import { federalBudgetCollection } from "@/lib/db/repositories/federalBudget";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteContext {
   params: Promise<{ code: string }>;
@@ -25,7 +26,7 @@ const schema = z.object({
   level: z.number().min(0).max(1),
 });
 
-export async function POST(request: Request, context: RouteContext) {
+async function handlePOST(request: Request, context: RouteContext) {
   try {
     const { code } = await context.params;
     const setup = await resolveWriteContext(code);
@@ -72,3 +73,5 @@ export async function POST(request: Request, context: RouteContext) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

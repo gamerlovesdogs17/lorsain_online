@@ -806,6 +806,7 @@ export function createTurnPhaseRuntime(input: {
           if (persistErr instanceof TurnLockLostError) throw persistErr;
           throw new TurnPhaseCompletionPersistError(name, persistErr);
         }
+        maybeTerminateForRecoveryDrill(name, "completed");
         return result;
       }
       const completedWrite = setPhaseStatus(name, "completed", {
@@ -825,6 +826,7 @@ export function createTurnPhaseRuntime(input: {
         });
       });
       if (checkpoint || turnLockFenceActive()) await completedWrite;
+      maybeTerminateForRecoveryDrill(name, "completed");
       return result;
     }
 

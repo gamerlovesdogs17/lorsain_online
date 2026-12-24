@@ -24,6 +24,7 @@ import type { Election } from "@/lib/db/types/election";
 import { DEFAULT_DURATIONS } from "@/lib/elections/scheduling";
 import { getGameTime } from "@/lib/time/gameTime";
 import { electionsCollection } from "@/lib/db/repositories/elections";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -40,7 +41,7 @@ const resetTimersSchema = z.object({
 // POST /api/admin/elections/[id]/reset-timers — Resets a presidential election's primary and general timers from the current wall-clock time.
 // Auth: requireAdmin
 // Errors: 400, 403, 404
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -109,3 +110,5 @@ export async function POST(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

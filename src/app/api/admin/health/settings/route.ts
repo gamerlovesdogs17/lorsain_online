@@ -6,6 +6,7 @@ import { handleRouteError, errorResponse } from "@/lib/api/errors";
 import { z } from "zod";
 import type { SystemSettings } from "@/lib/db/types/systemSettings";
 import { systemSettingsCollection } from "@/lib/db/repositories/systemSettings";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const patchSchema = z.object({
   integrityCheckCadenceTurns: z.number().int().min(1).max(48),
@@ -32,7 +33,7 @@ export async function GET() {
   }
 }
 
-export async function PATCH(request: Request) {
+async function handlePATCH(request: Request) {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -63,3 +64,5 @@ export async function PATCH(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const PATCH = withWorldMutationRoute(handlePATCH);

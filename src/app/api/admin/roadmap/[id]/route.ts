@@ -7,6 +7,7 @@ import { handleRouteError, badRequest, notFound } from "@/lib/api/errors";
 import { parseJsonBody } from "@/lib/api/validate";
 import { roadmapItemsCollection } from "@/lib/db/repositories/roadmapItems";
 import type { Document } from "mongodb";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const updateRoadmapItemSchema = z.object({
   title: z.string().optional(),
@@ -20,7 +21,7 @@ const updateRoadmapItemSchema = z.object({
 // PATCH /api/admin/roadmap/[id] — Updates a roadmap item's title, description, status, sort order, or category.
 // Auth: requireAdmin
 // Errors: 400, 403, 404
-export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
+async function handlePATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -96,7 +97,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
 // DELETE /api/admin/roadmap/[id] — Permanently deletes a roadmap item by ID.
 // Auth: requireAdmin
 // Errors: 400, 403, 404
-export async function DELETE(request: Request, { params }: { params: Promise<{ id: string }> }) {
+async function handleDELETE(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -118,3 +119,6 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ i
     return handleRouteError(err);
   }
 }
+
+export const PATCH = withWorldMutationRoute(handlePATCH);
+export const DELETE = withWorldMutationRoute(handleDELETE);

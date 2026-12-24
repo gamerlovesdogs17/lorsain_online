@@ -12,6 +12,7 @@ import { checkRateLimit, rateLimitResponse } from "@/lib/api/rateLimit";
 import { recordApiRequestTimingSafely } from "@/lib/observability/requestTimings";
 import { charactersCollection } from "@/lib/db/repositories/characters";
 import { usersCollection } from "@/lib/db/repositories/users";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // POST /api/actions/execute — Executes a political action (optionally in batch) and applies its effects to the character
 // Auth: requireHumanSession (bot tokens rejected)
@@ -21,7 +22,7 @@ import { usersCollection } from "@/lib/db/repositories/users";
 // resolution, response shaping) live here; the action's effects + persistence
 // are owned by the shared `executeCharacterAction` core so the autonomous NPP
 // brain drives the same implementation.
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   const startedAt = Date.now();
   const timings = { authMs: 0, validationMs: 0, characterReadMs: 0, coreMs: 0 };
   let actionType: ActionType | undefined;
@@ -164,3 +165,5 @@ export async function POST(request: Request) {
     return finish(handleRouteError(error));
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

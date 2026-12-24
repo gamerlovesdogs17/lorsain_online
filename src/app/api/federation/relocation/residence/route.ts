@@ -7,6 +7,7 @@ import { parseJsonBody } from "@/lib/api/validate";
 import { handleRouteError, errorResponse } from "@/lib/api/errors";
 import { getDb, getMongoClient } from "@/lib/mongodb";
 import { chooseFederationResidentHome } from "@/lib/world/succession/chooseResidentHome";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const bodySchema = z.object({
   applicationId: z.string().min(1),
@@ -15,7 +16,7 @@ const bodySchema = z.object({
 });
 
 /** Explicit, no-fee playable residence choice after a federation split. */
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireAuthWithCharacter();
     if (!auth.ok) return auth.response;
@@ -59,3 +60,5 @@ export async function POST(request: Request) {
     return handleRouteError(error, { route: "POST /api/federation/relocation/residence" });
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

@@ -8,6 +8,7 @@ import { getClientIp } from "@/lib/utils/network";
 import { classifyDevice, isLikelyBotUserAgent } from "@/lib/analytics/siteTraffic";
 import { captureIntakeEvent } from "@/lib/analytics/intakeEvents";
 import { isSingleplayer } from "@/lib/singleplayer";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 /** Events a browser may report. Completions are server-side only. */
 const CLIENT_EVENTS = [
@@ -35,7 +36,7 @@ const bodySchema = z.object({
 // POST /api/analytics/intake — Records one anonymous intake funnel event (no account, no person profile).
 // Auth: public
 // Errors: 400, 429
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     if (isSingleplayer()) return new NextResponse(null, { status: 204 });
     const clientIp = await getClientIp();
@@ -59,3 +60,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

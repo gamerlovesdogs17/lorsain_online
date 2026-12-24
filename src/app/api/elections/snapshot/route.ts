@@ -14,11 +14,12 @@ import { requireCron } from "@/lib/api/requireCron";
 import { recordPrimarySnapshots } from "@/lib/turn/primaryResolution";
 import { getGameTime } from "@/lib/time/gameTime";
 import { handleRouteError } from "@/lib/api/errors";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // POST /api/elections/snapshot — Records hourly primary standings snapshots for all elections currently in primary phase.
 // Auth: requireCron (falls back to requireAdmin)
 // Errors: 403
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     // Allow both admin-authenticated calls and cron (Bearer) calls
     if (!requireCron(request)) {
@@ -37,3 +38,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

@@ -8,12 +8,13 @@ import { type ManufacturingProductProject } from "@/lib/products/manufacturingPr
 import { marketAtLeast, getMarketSystemMode } from "@/lib/market/featureFlag";
 import { gameConfigCollection } from "@/lib/db/repositories/gameConfig";
 import { manufacturingProductProjectsV2Collection } from "@/lib/db/repositories/manufacturingProductProjectsV2";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ id: string; projectId: string }>;
 }
 
-export async function POST(_request: Request, { params }: RouteParams) {
+async function handlePOST(_request: Request, { params }: RouteParams) {
   try {
     const auth = await requireBasicAuth();
     if (!auth.ok) return auth.response;
@@ -61,3 +62,5 @@ export async function POST(_request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

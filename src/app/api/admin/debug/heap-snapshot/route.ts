@@ -6,6 +6,7 @@ import * as path from "path";
 import { requireAdmin } from "@/lib/api/requireAdmin";
 import { handleRouteError, errorResponse } from "@/lib/api/errors";
 import { parseHeapSnapshotJson } from "@/lib/observability/heapWatchdog";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 /*
  * POST /api/admin/debug/heap-snapshot
@@ -32,7 +33,7 @@ interface HeapSnapshotResponse {
   topNFormatted: string;
 }
 
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -76,3 +77,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

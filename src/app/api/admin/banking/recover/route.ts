@@ -4,12 +4,13 @@ import { requireAdmin } from "@/lib/api/requireAdmin";
 import { handleRouteError } from "@/lib/api/errors";
 import { getCurrentTurn } from "@/lib/currentTurn";
 import { recoverBankingSettlements } from "@/lib/banking/recovery";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // POST /api/admin/banking/recover - finish settlements and estate resolutions
 // that earlier turns left unfinished. The same pass the banking turn runs
 // first; here on demand, for an operator looking at the health report.
 // Auth: requireAdmin only.
-export async function POST() {
+async function handlePOST() {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -24,3 +25,5 @@ export async function POST() {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

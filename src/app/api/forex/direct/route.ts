@@ -30,6 +30,7 @@ import { charactersCollection } from "@/lib/db/repositories/characters";
 import { currencyOrdersCollection } from "@/lib/db/repositories/currencyOrders";
 import { gameConfigCollection } from "@/lib/db/repositories/gameConfig";
 import { playerMailCollection } from "@/lib/db/repositories/playerMail";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const directTradeSchema = z
   .object({
@@ -44,7 +45,7 @@ const directTradeSchema = z
     message: "Cannot trade a currency for itself",
   });
 
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const forexActive = await isForexEnabled();
     if (!forexActive) throw forbidden("Currency exchange is not yet enabled");
@@ -194,3 +195,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

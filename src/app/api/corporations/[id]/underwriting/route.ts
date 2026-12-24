@@ -15,6 +15,7 @@ import { getDb } from "@/lib/mongodb";
 import type { Corporation } from "@/lib/db/types/corporation";
 import { getGameState } from "@/lib/gameState";
 import { corporationsCollection } from "@/lib/db/repositories/corporations";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -58,7 +59,7 @@ export async function GET(_request: Request, { params }: RouteParams) {
 }
 
 /** Replace or clear the CEO-selected primary underwriting mandate. */
-export async function PUT(request: Request, { params }: RouteParams) {
+async function handlePUT(request: Request, { params }: RouteParams) {
   try {
     const auth = await requireBasicAuth();
     if (!auth.ok) return auth.response;
@@ -178,3 +179,5 @@ export async function PUT(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const PUT = withWorldMutationRoute(handlePUT);

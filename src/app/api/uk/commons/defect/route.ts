@@ -6,6 +6,7 @@ import { requireAuthWithCharacter } from "@/lib/api/requireAuth";
 import { checkRateLimit, rateLimitResponse } from "@/lib/api/rateLimit";
 import { parseJsonBody } from "@/lib/api/validate";
 import { defectCommonsSeat } from "@/lib/countries/uk/elections/commonsSeatCommands";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const NO_STORE = { "Cache-Control": "no-store, no-transform" };
 
@@ -14,7 +15,7 @@ const defectSchema = z.object({ toParty: z.string().min(1).max(120) }).strict();
 // POST /api/uk/commons/defect — cross the floor: the caller keeps playing
 // under a new party and the Commons seat behind them goes to by-election.
 // Auth: requireAuthWithCharacter. Errors: 400, 401, 404, 409, 429.
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireAuthWithCharacter();
     if (!auth.ok) return auth.response;
@@ -48,3 +49,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

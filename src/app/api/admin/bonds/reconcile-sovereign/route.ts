@@ -32,6 +32,7 @@ import { reconcileSovereignDebt } from "@/lib/bonds/sovereignDebtReconcile";
 import { countryIdSchema } from "@/lib/api/schemas/country";
 import { SOVEREIGN_BOND_MATURITY_ADMIN_OPTIONS } from "@/lib/db/types/bond";
 import type { BondMaturityTurns } from "@/lib/db/types/bond";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const distributionSchema = z
   .record(z.string(), z.number().min(0).max(1))
@@ -56,7 +57,7 @@ const schema = z.object({
   distribution: distributionSchema,
 });
 
-export const POST = withAdminAuth(async (_auth, request: Request) => {
+const handlePOST = withAdminAuth(async (_auth, request: Request) => {
   try {
     const parsed = await parseJsonBody(request, schema);
     if (!parsed.success) {
@@ -128,3 +129,5 @@ export const POST = withAdminAuth(async (_auth, request: Request) => {
     return handleRouteError(error);
   }
 });
+
+export const POST = withWorldMutationRoute(handlePOST);

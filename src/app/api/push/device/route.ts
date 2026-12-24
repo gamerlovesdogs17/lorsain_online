@@ -11,6 +11,7 @@ import { parseJsonBody } from "@/lib/api/validate";
 import { withNoStore } from "@/lib/api/withNoStore";
 import { providerConfigured } from "@/lib/nativePush/providers";
 import { registerDevice, revokeDevice } from "@/lib/nativePush/devices";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const installation = z.string().regex(/^[a-f0-9]{64}$/);
 const registration = z
@@ -28,7 +29,7 @@ const registration = z
   .refine((value) => value.provider !== "apns" || /^[a-f0-9]{64,200}$/.test(value.token));
 
 // Authenticated registration; credentials and provider errors never enter telemetry.
-export const POST = withNoStore(async (request: Request) => {
+const handlePOST = withNoStore(async (request: Request) => {
   const originError = assertSameOrigin(request);
   if (originError) return originError;
   const auth = await requireBasicAuth();
@@ -51,7 +52,7 @@ export const POST = withNoStore(async (request: Request) => {
 
 // Possession of the installation secret authorizes revocation after sign-out.
 // It cannot read registrations or subscribe to another account.
-export const DELETE = withNoStore(async (request: Request) => {
+const handleDELETE = withNoStore(async (request: Request) => {
   const originError = assertSameOrigin(request);
   if (originError) return originError;
   const parsed = await parseJsonBody(request, z.object({ installation }).strict(), {
@@ -65,3 +66,6 @@ export const DELETE = withNoStore(async (request: Request) => {
     return errorResponse(503, "Could not revoke this device");
   }
 });
+
+export const POST = withWorldMutationRoute(handlePOST);
+export const DELETE = withWorldMutationRoute(handleDELETE);

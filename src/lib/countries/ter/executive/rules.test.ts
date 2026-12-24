@@ -320,6 +320,17 @@ describe("Terena executive pure rules", () => {
     });
     expect(regulation?.kind).toBe("minor_regulation");
     expect(regulation?.text).toContain("existing appropriations");
+    const fallbackDirective = decideTerenaNpcMinisterAction({
+      positionId: "minister_of_finance",
+      positionName: "Minister of Finance",
+      turn: 8,
+      lastActionTurn: 1,
+      approvalRating: 60,
+      activeDirectives: 0,
+      cycle: 8,
+      minorRegulationAllowed: false,
+    });
+    expect(fallbackDirective?.kind).toBe("directive");
 
     expect(
       shouldDesignateTerenaNpcPriority({ turn: 2, lastPriorityTurn: 1, usedThisYear: 0 })

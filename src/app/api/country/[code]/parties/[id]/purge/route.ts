@@ -20,6 +20,7 @@ import {
   resolvePartyPurgeEnabled,
 } from "@/lib/parties/rules/memberExpulsion";
 import { executePartyMemberExpulsion, revokePartyMemberBan } from "@/lib/parties/expelMember";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // POST /api/country/[code]/parties/[id]/purge — Chair expels a regular member from the party.
 // DELETE /api/country/[code]/parties/[id]/purge — Chair lifts an expulsion ban for a character.
@@ -35,7 +36,7 @@ const unbanBodySchema = z.object({
   characterId: schemas.objectId,
 });
 
-export async function POST(
+async function handlePOST(
   request: Request,
   { params }: { params: Promise<{ code: string; id: string }> }
 ) {
@@ -189,7 +190,7 @@ export async function POST(
   }
 }
 
-export async function DELETE(
+async function handleDELETE(
   request: Request,
   { params }: { params: Promise<{ code: string; id: string }> }
 ) {
@@ -262,3 +263,6 @@ export async function DELETE(
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);
+export const DELETE = withWorldMutationRoute(handleDELETE);

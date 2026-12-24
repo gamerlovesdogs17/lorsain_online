@@ -7,6 +7,7 @@ import { parseJsonBody } from "@/lib/api/validate";
 import type { DemographicConfigOverride } from "@/lib/db/types/demographicConfigOverride";
 import { SEED_ERA_IDS, type EraId } from "@/lib/seeds/presetSelector";
 import { demographicConfigOverridesCollection } from "@/lib/db/repositories/demographicConfigOverrides";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const ERAS = SEED_ERA_IDS;
 const COUNTRIES = ["US", "UK", "DE", "JP", "IE", "BR", "CN"] as const;
@@ -25,7 +26,7 @@ const bodySchema = z.object({
 
 // POST /api/admin/position-editor/apply — persist authored global Layer-1 positions for a country+era.
 // Auth: requireAdmin
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -59,3 +60,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

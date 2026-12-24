@@ -10,6 +10,7 @@ import { COUNTRY_CONFIGS, type CountryId } from "@/lib/constants/countries";
 import type { PartyDiscussionPost } from "@/lib/db/types/partyDiscussionPost";
 import { charactersCollection } from "@/lib/db/repositories/characters";
 import { partyDiscussionPostsCollection } from "@/lib/db/repositories/partyDiscussionPosts";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // GET /api/country/[code]/parties/[id]/discussion
 // POST /api/country/[code]/parties/[id]/discussion
@@ -86,7 +87,7 @@ export async function GET(request: Request, { params }: RouteParams) {
   }
 }
 
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const { code, id: partyId } = await params;
     const countryId = code.toUpperCase() as CountryId;
@@ -160,3 +161,5 @@ export async function POST(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

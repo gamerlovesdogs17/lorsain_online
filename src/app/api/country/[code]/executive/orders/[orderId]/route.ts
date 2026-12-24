@@ -6,12 +6,13 @@ import { COUNTRY_CONFIGS, type CountryId } from "@/lib/constants/countries";
 import { getNationalStateId } from "@/lib/policy/nationalStateId";
 import { rescindOrder } from "@/lib/governorOffice/orders/rescindOrder";
 import { isSittingLeader } from "@/lib/governorOffice/isSittingLeader";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // DELETE /api/country/[code]/executive/orders/[orderId] — Sitting leader
 // (President / PM / Chancellor) rescinds a national order.
 // Auth: requireHumanSessionWithCharacter; must be the seated head of government.
 // Errors: 400, 401, 403, 404
-export async function DELETE(
+async function handleDELETE(
   request: Request,
   { params }: { params: Promise<{ code: string; orderId: string }> }
 ) {
@@ -45,3 +46,5 @@ export async function DELETE(
     return handleRouteError(error);
   }
 }
+
+export const DELETE = withWorldMutationRoute(handleDELETE);

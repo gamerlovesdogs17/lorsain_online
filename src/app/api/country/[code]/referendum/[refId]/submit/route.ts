@@ -7,13 +7,14 @@ import { getDb } from "@/lib/mongodb";
 import { COUNTRY_CONFIGS, type CountryId } from "@/lib/constants/countries";
 import { canDecideReferendum } from "@/lib/referendum/pmAccess";
 import { grantReferendum } from "@/lib/referendum/grantReferendum";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // POST /api/country/[code]/referendum/[refId]/submit
 // Auth: requireHumanSessionWithCharacter; must be the country's sitting Prime
 //   Minister (or an admin via adminOverride). The PM grants or declines a
 //   requested referendum; the consent bill comes later, at conversion.
 // Errors: 400, 401, 403, 404
-export async function POST(
+async function handlePOST(
   request: Request,
   { params }: { params: Promise<{ code: string; refId: string }> }
 ) {
@@ -58,3 +59,5 @@ export async function POST(
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

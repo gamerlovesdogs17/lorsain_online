@@ -8,6 +8,7 @@ import { checkRateLimit, rateLimitResponse, BOT_READ_LIMITS } from "@/lib/api/ra
 import { parseJsonBody } from "@/lib/api/validate";
 import { type BroadcastDmDoc } from "@/lib/broadcastDms";
 import { broadcastDmsCollection } from "@/lib/db/repositories/broadcastDms";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // GET /api/discord-bot/broadcast-dms - Returns queued, unsent broadcast DMs for the bot to deliver.
 // Auth: requireBotToken (private key only)
@@ -64,7 +65,7 @@ const markSchema = z
 // POST /api/discord-bot/broadcast-dms - Marks queued broadcast DMs as delivered or failed.
 // Auth: requireBotToken (private key only)
 // Errors: 400, 401, 429
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     if (!requireBotToken(request, false)) {
       return errorResponse(401, "Unauthorized");
@@ -110,3 +111,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

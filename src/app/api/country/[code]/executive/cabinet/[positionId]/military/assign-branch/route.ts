@@ -23,6 +23,7 @@ import {
   DEFENSE_POSITION_BY_COUNTRY,
   MILITARY_BRANCHES_BY_COUNTRY,
 } from "@/lib/constants/military";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const assignBranchSchema = z.object({
   branchId: z.string().min(1),
@@ -33,7 +34,7 @@ interface RouteParams {
   params: Promise<{ code: string; positionId: string }>;
 }
 
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const auth = await requireAuth();
     if (!auth.ok) return auth.response;
@@ -113,3 +114,5 @@ export async function POST(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

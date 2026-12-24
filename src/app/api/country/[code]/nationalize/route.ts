@@ -31,12 +31,13 @@ import { isWithinRenationalizeCooldown } from "@/lib/nationalization/privatizati
 import { generateStockExchangeSnapshots } from "@/lib/turn/stockExchangeSnapshot";
 import { corporationsCollection } from "@/lib/db/repositories/corporations";
 import { corporateSectorsCollection } from "@/lib/db/repositories/corporateSectors";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ code: string }>;
 }
 
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const auth = await requireHumanSession(request);
     if (!auth.ok) return auth.response;
@@ -243,3 +244,5 @@ export async function POST(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

@@ -12,8 +12,9 @@ import { getCurrentTurn } from "@/lib/currentTurn";
 import { loadProspectingSettings } from "@/lib/extraction/featureFlag";
 import { launchGovernmentProspect } from "@/lib/extraction/commands/launchGovernmentProspect";
 import { governmentProspectSchema } from "@/lib/api/schemas/prospecting";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireAuth();
     if (!auth.ok) return auth.response;
@@ -58,3 +59,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

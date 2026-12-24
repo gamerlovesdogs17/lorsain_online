@@ -15,6 +15,7 @@ import { isForexEnabled } from "@/lib/currency/featureFlag";
 import type { CorporationPrivatizationVote } from "@/lib/db/types/corporationPrivatizationVote";
 import { charactersCollection } from "@/lib/db/repositories/characters";
 import { corporationPrivatizationVotesCollection } from "@/lib/db/repositories/corporationPrivatizationVotes";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ id: string; voteId: string }>;
@@ -26,7 +27,7 @@ interface RouteParams {
  * character holding shares in this corp at the moment of casting. Re-casting
  * overwrites the previous vote.
  */
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const auth = await requireBasicAuth();
     if (!auth.ok) return auth.response;
@@ -115,3 +116,5 @@ export async function POST(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

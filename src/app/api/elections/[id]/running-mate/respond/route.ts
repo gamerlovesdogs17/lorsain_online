@@ -14,6 +14,7 @@ import { checkRateLimit, rateLimitResponse } from "@/lib/api/rateLimit";
 import { isHexObjectIdString } from "@/lib/utils/objectIdHex";
 import { electionsCollection } from "@/lib/db/repositories/elections";
 import { respondToRunningMateInvitation } from "@/lib/elections/runningMateInvitations";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -22,7 +23,7 @@ interface RouteParams {
 // POST /api/elections/[id]/running-mate/respond — Accept or decline a running-mate invitation.
 // Auth: requireAuthWithCharacter
 // Errors: 400, 401, 404, 409, 429
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const auth = await requireAuthWithCharacter();
     if (!auth.ok) return auth.response;
@@ -73,3 +74,5 @@ export async function POST(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

@@ -8,6 +8,8 @@ export interface NpcWhipRecommendationInput {
   institutionalLoyalty: number;
   stubbornness: number;
   existing?: NpcWhipChoice | null;
+  partyId?: string | null;
+  coalitionPartners?: readonly string[];
 }
 
 export interface NpcWhipRecommendationPlan {
@@ -29,6 +31,15 @@ function finite(value: unknown, fallback = 0): number {
 export function planNpcWhipRecommendation(
   input: NpcWhipRecommendationInput
 ): NpcWhipRecommendationPlan {
+  if (input.partyId && input.coalitionPartners?.includes(input.partyId)) {
+    return {
+      recommendation: "support",
+      changed: (input.existing ?? null) !== "support",
+      alignment: 1,
+      strength: 1,
+      reason: "Coalition partner on the bill",
+    };
+  }
   if (!input.signal) {
     return {
       recommendation: "abstain",

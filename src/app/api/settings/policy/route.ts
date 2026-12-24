@@ -8,11 +8,12 @@ import { parseJsonBody } from "@/lib/api/validate";
 import { policyShiftSchema } from "@/lib/api/schemas/settings";
 import { resolvePolicyShiftPayment } from "@/lib/positionUpdateVouchers/rules";
 import { charactersCollection } from "@/lib/db/repositories/characters";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // POST /api/settings/policy — Shifts the authenticated character's economic or social policy position by one step
 // Auth: requireAuthWithCharacter
 // Errors: 400, 401, 429
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireAuthWithCharacter();
     if (!auth.ok) return auth.response;
@@ -114,3 +115,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

@@ -13,6 +13,7 @@ import { holdsAnyBondsInCorp } from "@/lib/bonds/ceoBondConflict";
 import { characterCeoResidencyFailure } from "@/lib/corporations/ceoEligibilityRules";
 import { corporationsCollection } from "@/lib/db/repositories/corporations";
 import { statesCollection } from "@/lib/db/repositories/states";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -23,7 +24,7 @@ interface RouteParams {
  * Accept the offered CEO position. User must be the pending CEO candidate.
  * User may only be CEO of one corporation at a time.
  */
-export async function POST(_request: Request, { params }: RouteParams) {
+async function handlePOST(_request: Request, { params }: RouteParams) {
   try {
     const auth = await requireAuthWithCharacter();
     if (!auth.ok) return auth.response;
@@ -162,3 +163,5 @@ export async function POST(_request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

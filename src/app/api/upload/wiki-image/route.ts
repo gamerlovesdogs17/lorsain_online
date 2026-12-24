@@ -19,11 +19,12 @@ import { optimizeImage, IMAGE_PRESETS } from "@/lib/imageOptimize";
 import { isR2Enabled, uploadFile } from "@/lib/r2";
 import { assertLocalUploadsAllowed } from "@/lib/config/localUploads";
 import { checkWikiDisabled } from "@/lib/api/wikiGuard";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const ALLOWED_TYPES = new Set(["image/png", "image/jpeg", "image/webp", "image/gif"]);
 const MAX_SIZE = 8 * 1024 * 1024;
 
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const blocked = await checkWikiDisabled();
     if (blocked) return blocked;
@@ -80,3 +81,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

@@ -7,6 +7,7 @@ import type { User } from "@/lib/db/types/user";
 import { stripPartyMembershipForBannedUser } from "@/lib/account/stripPartyMembershipForBannedUser";
 import { charactersCollection } from "@/lib/db/repositories/characters";
 import { usersCollection } from "@/lib/db/repositories/users";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 /**
  * GET /api/admin/heal/banned-party-membership
@@ -55,7 +56,7 @@ export async function GET() {
  * POST /api/admin/heal/banned-party-membership
  * Strip party membership for every banned user (idempotent for already-independent characters).
  */
-export async function POST() {
+async function handlePOST() {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -82,3 +83,5 @@ export async function POST() {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

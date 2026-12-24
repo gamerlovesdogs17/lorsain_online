@@ -28,6 +28,7 @@ import type { Document } from "mongodb";
 import { billsCollection } from "@/lib/db/repositories/bills";
 import { federationRatificationsCollection } from "@/lib/db/repositories/federationRatifications";
 import { federationPoliticalProposalsCollection } from "@/lib/db/repositories/federationPoliticalProposals";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const bodySchema = z.object({
   negotiatedCustodians: z.record(z.string(), z.string()).default({}),
@@ -117,7 +118,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ cod
 }
 
 // POST opens a normal bill for a seated federal legislator or administrator.
-export async function POST(request: Request, { params }: { params: Promise<{ code: string }> }) {
+async function handlePOST(request: Request, { params }: { params: Promise<{ code: string }> }) {
   try {
     const sourceCountryId = sourceForCode((await params).code);
     if (!sourceCountryId) return errorResponse(404, "No federation decision here");
@@ -199,3 +200,5 @@ export async function POST(request: Request, { params }: { params: Promise<{ cod
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

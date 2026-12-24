@@ -7,6 +7,7 @@ import { parseJsonBody } from "@/lib/api/validate";
 import { handleRouteError, errorResponse } from "@/lib/api/errors";
 import type { PlayerContentReport } from "@/lib/db/types/playerMail";
 import { playerContentReportsCollection } from "@/lib/db/repositories/playerContentReports";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const reviewSchema = z.object({
   status: z.enum(["dismissed", "actioned"]),
@@ -18,7 +19,7 @@ const reviewSchema = z.object({
 // Errors: 400, 401, 403, 404
 // Enforcement (editing a bio, warning, banning) happens with the existing
 // moderator tools; this records the outcome on the report.
-export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
+async function handlePATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const auth = await requireModerator();
     if (!auth.ok) return auth.response;
@@ -53,3 +54,5 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     return handleRouteError(err);
   }
 }
+
+export const PATCH = withWorldMutationRoute(handlePATCH);

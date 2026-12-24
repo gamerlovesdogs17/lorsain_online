@@ -13,6 +13,7 @@ import { getBillDiscussionsForViewer } from "@/lib/legislature/discussions/discu
 import type { BillDiscussionScope } from "@/lib/legislature/discussions/types";
 import type { Bill } from "@/lib/db/types/legislation";
 import { billsCollection } from "@/lib/db/repositories/bills";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const createSchema = z.object({ content: z.string().min(1).max(1000).trim() });
 
@@ -48,7 +49,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
 // POST /api/congress/bills/[id]/discussions — Post a discussion (legislators only).
 // Auth: requireAuthWithCharacter
 // Errors: 400, 401, 403, 404, 429
-export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
+async function handlePOST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const auth = await requireAuthWithCharacter();
     if (!auth.ok) return auth.response;
@@ -79,3 +80,5 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

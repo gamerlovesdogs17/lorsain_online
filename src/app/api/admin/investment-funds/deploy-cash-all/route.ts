@@ -19,6 +19,7 @@ import {
 } from "@/lib/indexFunds/fundValuation";
 import { indexFundsCollection } from "@/lib/db/repositories/indexFunds";
 import type { Document } from "mongodb";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const schema = z.object({
   /** Flat anchor-currency cash amount to inject into every active fund as deployable buying power. */
@@ -30,7 +31,7 @@ const schema = z.object({
 // Unlike inject-capital-all (which tops funds to a target backing ratio), this
 // unconditionally adds buying power to every active fund. NAV and backing ratio
 // are recomputed and persisted after injection.
-export const POST = withAdminRoute(async (auth, request: Request) => {
+const handlePOST = withAdminRoute(async (auth, request: Request) => {
   const parsed = await parseJsonBody(request, schema);
   if (!parsed.success) {
     return errorResponse(parsed.status, parsed.error);
@@ -139,3 +140,5 @@ export const POST = withAdminRoute(async (auth, request: Request) => {
     results,
   });
 });
+
+export const POST = withWorldMutationRoute(handlePOST);

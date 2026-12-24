@@ -7,12 +7,13 @@ import type { GameConfig } from "@/lib/db/types/gameConfig";
 import type { User } from "@/lib/db/types/user";
 import { usersCollection } from "@/lib/db/repositories/users";
 import { gameConfigCollection } from "@/lib/db/repositories/gameConfig";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // POST /api/admin/ip-backfill — Backfill IP details for users missing them.
 // Auth: requireAdmin
 // Body: { limit?: number } (default 10, max 50)
 // Errors: 403, 503
-export const POST = withAdminAuth(async (_auth) => {
+const handlePOST = withAdminAuth(async (_auth) => {
   try {
     const db = await getDb();
 
@@ -71,3 +72,5 @@ export const POST = withAdminAuth(async (_auth) => {
     return handleRouteError(error);
   }
 });
+
+export const POST = withWorldMutationRoute(handlePOST);

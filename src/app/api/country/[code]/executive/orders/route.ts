@@ -16,6 +16,7 @@ import { governorExecutiveOrdersCollection } from "@/lib/db/repositories/governo
 import type { WithId } from "mongodb";
 import type { GovernorExecutiveOrder } from "@/lib/db/types/governorExecutiveOrder";
 import { governorOfficeStateCollection } from "@/lib/db/repositories/governorOfficeState";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 /**
  * Federal Executive Orders — head-of-government equivalent of Governor's
@@ -32,7 +33,7 @@ import { governorOfficeStateCollection } from "@/lib/db/repositories/governorOff
 // parliamentary countries).
 // Auth: requireHumanSessionWithCharacter; must be the seated leader.
 // Errors: 400, 401, 403, 409
-export async function POST(request: Request, { params }: { params: Promise<{ code: string }> }) {
+async function handlePOST(request: Request, { params }: { params: Promise<{ code: string }> }) {
   try {
     const { code } = await params;
     const countryId = code.toUpperCase() as CountryId;
@@ -180,3 +181,5 @@ export async function GET(request: Request, { params }: { params: Promise<{ code
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

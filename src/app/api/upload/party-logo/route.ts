@@ -18,11 +18,12 @@ import {
   PARTY_LOGO_MAX_SIZE,
 } from "@/lib/partyLogoStorage";
 import { politicalPartiesCollection } from "@/lib/db/repositories/politicalParties";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // POST /api/upload/party-logo — Uploads a party logo image; only the party Chair is authorized to upload.
 // Auth: requireAuthWithCharacter
 // Errors: 400, 401, 403, 404, 429
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireAuthWithCharacter();
     if (!auth.ok) return auth.response;
@@ -137,3 +138,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

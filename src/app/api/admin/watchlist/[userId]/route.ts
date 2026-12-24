@@ -9,6 +9,7 @@ import { getDb } from "@/lib/mongodb";
 import { requireModerator } from "@/lib/api/requireModerator";
 import { handleRouteError, errorResponse } from "@/lib/api/errors";
 import { getWatchlistCollection } from "@/lib/db/collections";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ userId: string }>;
@@ -16,7 +17,7 @@ interface RouteParams {
 
 const OBJECT_ID_RE = /^[0-9a-f]{24}$/i;
 
-export async function DELETE(_request: Request, { params }: RouteParams) {
+async function handleDELETE(_request: Request, { params }: RouteParams) {
   try {
     const auth = await requireModerator();
     if (!auth.ok) return auth.response;
@@ -38,3 +39,5 @@ export async function DELETE(_request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const DELETE = withWorldMutationRoute(handleDELETE);

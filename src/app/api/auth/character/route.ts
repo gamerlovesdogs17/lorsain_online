@@ -15,11 +15,12 @@ import { usersCollection } from "@/lib/db/repositories/users";
 import type { Document } from "mongodb";
 import { ACCOUNT_CHANGED_MESSAGE } from "@/lib/auth/rules/providerLinkSession";
 import { recordAudit } from "@/lib/audit/recordAudit";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // POST /api/auth/character — Creates a new character for the authenticated user with starting stats and referral bonuses.
 // Auth: requireBasicAuth
 // Errors: 400, 401, 409, 429
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireBasicAuth();
     if (!auth.ok) return auth.response;
@@ -114,3 +115,5 @@ async function handleGET(request: Request) {
 }
 
 export const GET = withNoStore(handleGET);
+
+export const POST = withWorldMutationRoute(handlePOST);

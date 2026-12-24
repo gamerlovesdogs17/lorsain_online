@@ -9,6 +9,7 @@ import type { StateDemographics } from "@/lib/db/types/demographics";
 import { stateDemographicsCollection } from "@/lib/db/repositories/stateDemographics";
 import { adminLogsCollection } from "@/lib/db/repositories/adminLogs";
 import { demographicDefaultsCollection } from "@/lib/db/repositories/demographicDefaults";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // GET /api/admin/demographics — Returns one state's stored demographics (state query param).
 // Auth: requireAdmin
@@ -43,7 +44,7 @@ export async function GET(request: Request) {
 // POST /api/admin/demographics — Overwrites the demographic defaults collection with the current live state demographics.
 // Auth: requireAdmin
 // Errors: 400, 403
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -94,3 +95,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

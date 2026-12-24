@@ -41,6 +41,18 @@ export type GameHealthSeverity = "ok" | "warning" | "error";
 
 export type GameHealthQualification = "passing" | "non-passing" | "unverified";
 
+export type GameHealthRecoveryStatus = "reconciled" | "unresolved";
+
+/** A crash-resumed turn is reported separately from an ordinary passing turn. */
+export interface TurnRecoverySummary {
+  resumed: true;
+  status: GameHealthRecoveryStatus;
+  /** Durable deferred tasks reconciled during this attempt. */
+  reconciledDeferredTasks: number;
+  /** Recovery warnings kept visible in the warning channel. */
+  resumeWarningCount: number;
+}
+
 export interface GameHealthSummary {
   severity: GameHealthSeverity;
   warningCount: number;
@@ -51,6 +63,8 @@ export interface GameHealthSummary {
   integrityErrorCount: number;
   integrityChecked: boolean;
   qualification: GameHealthQualification;
+  /** Present only for crash-resumed turns. */
+  recoveryStatus?: GameHealthRecoveryStatus;
 }
 
 export interface PopulationStats {
@@ -114,6 +128,8 @@ export interface GameHealthSnapshot {
     warnings: TurnWarning[];
     errors: TurnError[];
     phaseStatuses: TurnPhaseTelemetryMap;
+    /** Present only for crash-resumed turns. */
+    recovery?: TurnRecoverySummary;
   };
 
   dataIntegrity: DataIntegrityResult | null;

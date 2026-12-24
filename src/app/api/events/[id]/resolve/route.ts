@@ -20,6 +20,7 @@ import { getGameState } from "@/lib/gameState";
 import type { CountryId } from "@/lib/constants/countries";
 import type { EventEffect } from "@/lib/db/types/events";
 import { gameConfigCollection } from "@/lib/db/repositories/gameConfig";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -31,7 +32,7 @@ const bodySchema = z.object({ optionId: z.string().min(1).max(64) });
 // Auth: requireHumanSessionWithCharacter (character scope: instance owner only; country scope: the
 //   character currently holding the country's national executive office)
 // Errors: 400, 401, 403, 404, 429
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const { id } = await params;
     if (!ObjectId.isValid(id)) {
@@ -154,3 +155,5 @@ export async function POST(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

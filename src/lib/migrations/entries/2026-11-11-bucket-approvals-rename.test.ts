@@ -47,7 +47,7 @@ describe("legacyApprovalIncrements", () => {
 
 describe("2026-11-11-bucket-approvals-rename", () => {
   it("runs at boot so the first 1.20 turn reads moved approvals", () => {
-    expect(REQUIRED_STARTUP_MIGRATIONS).toContain(migration);
+    expect(REQUIRED_STARTUP_MIGRATIONS.some((row) => row.id === migration.id)).toBe(true);
     expect(migration.idempotent).toBe(true);
   });
 

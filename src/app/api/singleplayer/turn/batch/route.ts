@@ -11,6 +11,7 @@ import {
   startSingleplayerBatch,
 } from "@/lib/singleplayerBatch";
 import { maybeAutosave } from "@/lib/singleplayer/saves";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 export const dynamic = "force-dynamic";
 
@@ -28,7 +29,7 @@ const bodySchema = z.object({
  * Start playing several normal turns in the background. Answers at once; the
  * client polls GET for progress, the stop reason and the digest.
  */
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   const denied = requireSingleplayer(request);
   if (denied) return denied;
   try {
@@ -60,10 +61,13 @@ export async function GET(request: Request) {
 }
 
 /** Stop after the turn that is running now. */
-export async function DELETE(request: Request) {
+async function handleDELETE(request: Request) {
   const denied = requireSingleplayer(request);
   if (denied) return denied;
   const job = requestSingleplayerBatchStop();
   if (!job) return errorResponse(409, "No multi-turn advance is running.");
   return NextResponse.json({ success: true, batch: job }, { headers: NO_STORE });
 }
+
+export const POST = withWorldMutationRoute(handlePOST);
+export const DELETE = withWorldMutationRoute(handleDELETE);

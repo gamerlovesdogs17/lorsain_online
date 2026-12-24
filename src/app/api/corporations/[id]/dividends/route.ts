@@ -12,6 +12,7 @@ import { logWireEvent, wireHeadlineDividend } from "@/lib/wireEvent";
 import { checkRateLimit, rateLimitResponse } from "@/lib/api/rateLimit";
 import { recordAudit } from "@/lib/audit/recordAudit";
 import { corporationsCollection } from "@/lib/db/repositories/corporations";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -23,7 +24,7 @@ const DIVIDEND_COOLDOWN_MS = 24 * 60 * 60 * 1000; // 24 hours
  * POST /api/corporations/[id]/dividends
  * Set the dividend payout rate (0–100%). CEO only. Limited to once per 24 hours.
  */
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const auth = await requireBasicAuth();
     if (!auth.ok) return auth.response;
@@ -139,3 +140,5 @@ export async function POST(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

@@ -46,7 +46,7 @@ function fakeDb(subsidies: Array<Record<string, unknown>>, counts: Record<string
 describe("2026-11-16-split-renewables-power-method", () => {
   it("runs at boot, is registered, and is safe to repeat", () => {
     expect(MIGRATIONS).toContain(migration);
-    expect(REQUIRED_STARTUP_MIGRATIONS).toContain(migration);
+    expect(REQUIRED_STARTUP_MIGRATIONS.some((row) => row.id === migration.id)).toBe(true);
     expect(migration.idempotent).toBe(true);
   });
 

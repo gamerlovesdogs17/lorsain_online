@@ -23,8 +23,9 @@ import {
   VIETNAM_FROM_YEAR,
   VIETNAM_UNTIL_YEAR,
 } from "@/lib/crises/vietnamEscalation";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
-export async function POST() {
+async function handlePOST() {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -53,3 +54,5 @@ export async function POST() {
     return handleRouteError(err, { route: "POST /api/admin/crises/vietnam-start" });
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

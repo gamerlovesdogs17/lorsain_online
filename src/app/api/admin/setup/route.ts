@@ -63,6 +63,7 @@ import { stateDemographicsCollection } from "@/lib/db/repositories/stateDemograp
 import { seatsCollection } from "@/lib/db/repositories/seats";
 import { partyBudgetCollection } from "@/lib/db/repositories/partyBudget";
 import { policiesCollection } from "@/lib/db/repositories/policies";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 export async function GET() {
   try {
@@ -139,7 +140,7 @@ export async function GET() {
   }
 }
 
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -266,3 +267,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

@@ -15,8 +15,9 @@ import { electedOfficialsCollection } from "@/lib/db/repositories/electedOfficia
 import type { Document } from "mongodb";
 import { nppsCollection } from "@/lib/db/repositories/npps";
 import { electionCandidatesCollection } from "@/lib/db/repositories/electionCandidates";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
-export async function DELETE(_request: Request, { params }: { params: Promise<{ id: string }> }) {
+async function handleDELETE(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -44,3 +45,5 @@ export async function DELETE(_request: Request, { params }: { params: Promise<{ 
     return handleRouteError(error);
   }
 }
+
+export const DELETE = withWorldMutationRoute(handleDELETE);

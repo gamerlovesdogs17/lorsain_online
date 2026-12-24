@@ -9,6 +9,7 @@ import type { Achievement } from "@/lib/db/types/achievement";
 import { listAchievementsWithEarnedCounts } from "@/lib/achievements/earnedCounts";
 import { invalidateDefinitionsCache } from "@/lib/achievements/cache";
 import { achievementsCollection } from "@/lib/db/repositories/achievements";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const createSchema = z.object({
   slug: z
@@ -38,7 +39,7 @@ export const GET = withAdminAuth(async () => {
 // POST /api/admin/achievements — Creates a new manual-only achievement definition.
 // Auth: requireAdmin
 // Errors: 400, 403, 409
-export const POST = withAdminAuth(async (_auth, request: Request) => {
+const handlePOST = withAdminAuth(async (_auth, request: Request) => {
   try {
     const parsed = await parseJsonBody(request, createSchema);
     if (!parsed.success) {
@@ -83,3 +84,5 @@ export const POST = withAdminAuth(async (_auth, request: Request) => {
     return handleRouteError(error);
   }
 });
+
+export const POST = withWorldMutationRoute(handlePOST);

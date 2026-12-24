@@ -33,6 +33,7 @@ import {
 import { resolveTerenaProvincialRatification } from "@/lib/countries/ter/provincialAssemblies";
 import { terenaCivilDateAtTurn } from "@/lib/countries/ter/rules/presidentialElection";
 import type { Document } from "mongodb";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 const bodySchema = z
   .object({
     kind: z.enum([
@@ -154,7 +155,7 @@ export async function GET(_request: Request, { params }: RouteContext) {
     return handleRouteError(error);
   }
 }
-export async function POST(request: Request, { params }: RouteContext) {
+async function handlePOST(request: Request, { params }: RouteContext) {
   try {
     const code = (await params).code.toUpperCase();
     if (!countryHasFeature("ruApi", code) && !countryHasFeature("terApi", code))
@@ -216,3 +217,5 @@ export async function POST(request: Request, { params }: RouteContext) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

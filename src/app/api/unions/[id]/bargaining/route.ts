@@ -8,6 +8,7 @@ import { getCharacterByUserId } from "@/lib/db/characterLookup";
 import { getDb } from "@/lib/mongodb";
 import { getCurrentTurn } from "@/lib/turn/currentTurn";
 import { proposeBargainingCampaign } from "@/lib/unions/commands/bargaining";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const proposalSchema = z.object({
   employerCorporationId: z.string().min(1),
@@ -23,7 +24,7 @@ interface RouteParams {
   params: Promise<{ id: string }>;
 }
 
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const auth = await requireBasicAuth();
     if (!auth.ok) return auth.response;
@@ -51,3 +52,5 @@ export async function POST(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

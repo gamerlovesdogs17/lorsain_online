@@ -9,6 +9,7 @@ import { createAdminLog } from "@/lib/adminLog";
 import { usersCollection } from "@/lib/db/repositories/users";
 import { invalidateCachedUser } from "@/lib/auth/userDocCache";
 import type { Document } from "mongodb";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const schema = z.object({ userId: z.string().length(24), whitelisted: z.boolean() });
 
@@ -17,7 +18,7 @@ const schema = z.object({ userId: z.string().length(24), whitelisted: z.boolean(
  * normally while connected through a VPN. VPN use still counts toward alt
  * scoring either way.
  */
-export const PATCH = withAdminRoute(async (auth, request: Request) => {
+const handlePATCH = withAdminRoute(async (auth, request: Request) => {
   const parsed = await parseJsonBody(request, schema);
   if (!parsed.success) return errorResponse(parsed.status, parsed.error);
 
@@ -55,3 +56,5 @@ export const PATCH = withAdminRoute(async (auth, request: Request) => {
   });
   return NextResponse.json({ success: true, whitelisted });
 });
+
+export const PATCH = withWorldMutationRoute(handlePATCH);

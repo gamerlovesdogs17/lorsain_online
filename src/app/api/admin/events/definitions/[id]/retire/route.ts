@@ -4,8 +4,9 @@ import { getDb } from "@/lib/mongodb";
 import { requireAdmin } from "@/lib/api/requireAdmin";
 import { handleRouteError, notFound, errorResponse } from "@/lib/api/errors";
 import { getEventDefinitionsCollection } from "@/lib/db/collections/eventDefinitions";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
-export async function POST(_request: Request, { params }: { params: Promise<{ id: string }> }) {
+async function handlePOST(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -32,3 +33,5 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

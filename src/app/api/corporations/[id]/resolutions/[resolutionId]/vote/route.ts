@@ -14,12 +14,13 @@ import { checkRateLimit, rateLimitResponse } from "@/lib/api/rateLimit";
 import { corporationsCollection } from "@/lib/db/repositories/corporations";
 import { corporationQueryFromParamId } from "@/lib/api/corporations/resolveQuery";
 import { isResolutionOpen, tallyResolution } from "@/lib/corporations/resolutions/rules";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const voteSchema = z.object({ vote: z.enum(["yes", "no"]) });
 
 type Params = { params: Promise<{ id: string; resolutionId: string }> };
 
-export async function POST(request: Request, { params }: Params) {
+async function handlePOST(request: Request, { params }: Params) {
   try {
     const { id, resolutionId } = await params;
     const query = corporationQueryFromParamId(id);
@@ -98,3 +99,5 @@ export async function POST(request: Request, { params }: Params) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

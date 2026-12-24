@@ -11,6 +11,7 @@ import { getUkRecallPetitionsCollection } from "@/lib/countries/uk/db/ukByElecti
 import { addRecallSignature } from "@/lib/countries/uk/elections/recallPetitionShell";
 import { getCurrentTurn } from "@/lib/turn/currentTurn";
 import { RECALL_SIGNATURES_REQUIRED } from "@/lib/countries/uk/elections/commonsRecallRules";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const NO_STORE = { "Cache-Control": "no-store, no-transform" };
 
@@ -20,7 +21,7 @@ const signSchema = z.object({ petitionId: z.string().min(1).max(64) }).strict();
 // signature per character; re-signing is a no-op success so retries converge.
 // Only UK characters may sign. Auth: requireAuthWithCharacter.
 // Errors: 400, 401, 403, 404, 409, 429.
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireAuthWithCharacter();
     if (!auth.ok) return auth.response;
@@ -87,3 +88,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

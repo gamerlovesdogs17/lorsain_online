@@ -14,6 +14,7 @@ import {
 } from "@/lib/indexFunds/petitions/service";
 import { requiredContributionAnchor } from "@/lib/indexFunds/petitions/rules";
 import { marketCapInAnchor, measurePetitioner } from "@/lib/indexFunds/petitions/service";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 /**
  * A7 part 2: the issuer's side of the index committee.
@@ -119,7 +120,7 @@ export async function GET(_request: Request, { params }: RouteParams) {
   }
 }
 
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const auth = await requireAuthWithCharacter();
     if (!auth.ok) return auth.response;
@@ -162,3 +163,5 @@ export async function POST(request: Request, { params }: RouteParams) {
     return handleRouteError(e);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

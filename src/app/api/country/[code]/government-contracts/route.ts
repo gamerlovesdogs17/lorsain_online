@@ -10,6 +10,7 @@ import { normalizePage } from "@/lib/governmentContracts/rules";
 import { listGovernmentTenders } from "@/lib/governmentContracts/queries";
 import { loadCountryRequirements } from "@/lib/governmentContracts/requirements";
 import type { TenderTab, ContractType } from "@/lib/governmentContracts/types";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 type Context = { params: Promise<{ code: string }> };
 export async function GET(request: Request, { params }: Context) {
   try {
@@ -50,7 +51,7 @@ export async function GET(request: Request, { params }: Context) {
     return contractRouteError(e, request);
   }
 }
-export async function POST(request: Request, { params }: Context) {
+async function handlePOST(request: Request, { params }: Context) {
   try {
     const auth = await requireAuth();
     if (!auth.ok) return auth.response;
@@ -66,3 +67,5 @@ export async function POST(request: Request, { params }: Context) {
     return contractRouteError(e, request);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

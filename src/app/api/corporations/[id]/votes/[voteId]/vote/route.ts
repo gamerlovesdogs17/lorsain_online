@@ -17,6 +17,7 @@ import { shareholderVotingPower, totalVotingPower } from "@/lib/corporations/sup
 import type { Corporation } from "@/lib/db/types/corporation";
 import { corporationsCollection } from "@/lib/db/repositories/corporations";
 import { corporationVotesCollection } from "@/lib/db/repositories/corporationVotes";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const CastSchema = z.object({
   vote: z.enum(["yes", "no"]),
@@ -28,7 +29,7 @@ interface RouteParams {
   params: Promise<{ id: string; voteId: string }>;
 }
 
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const auth = await requireAuthWithCharacter();
     if (!auth.ok) return auth.response;
@@ -159,3 +160,5 @@ export async function POST(request: Request, { params }: RouteParams) {
     return handleRouteError(e);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

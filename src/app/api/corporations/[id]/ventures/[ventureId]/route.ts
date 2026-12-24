@@ -13,6 +13,7 @@ import { settleCancelledVentureReceipt } from "@/lib/products/venture/refund";
 import { ventureDocument } from "@/lib/products/venture/store";
 import type { ProductVenture } from "@/lib/products/venture/types";
 import { productVenturesCollection } from "@/lib/db/repositories/productVentures";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ id: string; ventureId: string }>;
@@ -32,7 +33,7 @@ const patchSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("cancel") }),
 ]);
 
-export async function PATCH(request: Request, { params }: RouteParams) {
+async function handlePATCH(request: Request, { params }: RouteParams) {
   try {
     const auth = await requireBasicAuth();
     if (!auth.ok) return auth.response;
@@ -116,3 +117,5 @@ export async function PATCH(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const PATCH = withWorldMutationRoute(handlePATCH);

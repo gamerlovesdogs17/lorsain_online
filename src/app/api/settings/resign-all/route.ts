@@ -5,11 +5,12 @@ import { getDb } from "@/lib/mongodb";
 import { requireAuthWithCharacter } from "@/lib/api/requireAuth";
 import { checkRateLimit, rateLimitResponse } from "@/lib/api/rateLimit";
 import { resignAllPositions } from "@/lib/settings/resignations";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // POST /api/settings/resign-all — Resigns the authenticated character from all held offices, candidacies, and leadership positions
 // Auth: requireAuthWithCharacter
 // Errors: 401, 429
-export async function POST() {
+async function handlePOST() {
   try {
     const authResult = await requireAuthWithCharacter();
     if (!authResult.ok) return authResult.response;
@@ -29,3 +30,5 @@ export async function POST() {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

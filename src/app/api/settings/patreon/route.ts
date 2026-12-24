@@ -9,6 +9,7 @@ import { PATREON_BORDER_OPTIONS, type ProfileBorderKey } from "@/lib/db/types/pa
 import type { User } from "@/lib/db/types/user";
 import { isPatreonActive, isPlusOrBetter } from "@/lib/db/types/patreon";
 import { usersCollection } from "@/lib/db/repositories/users";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const borderKeys = PATREON_BORDER_OPTIONS.map((option) => option.key) as [
   ProfileBorderKey,
@@ -34,7 +35,7 @@ const patchSchema = z.object({
   patreonProfileBorder: z.enum(borderKeys).nullable().optional(),
 });
 
-export async function PATCH(request: Request) {
+async function handlePATCH(request: Request) {
   try {
     const auth = await requireBasicAuth();
     if (!auth.ok) return auth.response;
@@ -130,3 +131,5 @@ export async function PATCH(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const PATCH = withWorldMutationRoute(handlePATCH);

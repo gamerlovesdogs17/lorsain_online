@@ -9,6 +9,7 @@ import type { WikiPage } from "@/lib/db/types/wikiPage";
 import { ObjectId } from "mongodb";
 import { wikiPagesCollection } from "@/lib/db/repositories/wikiPages";
 import { ensureBaselineRevision, pageFieldsOf, recordWikiRevision } from "@/lib/wiki/revisions";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteContext {
   params: Promise<{ slug: string }>;
@@ -17,7 +18,7 @@ interface RouteContext {
 // PATCH /api/admin/wiki/[slug] — Updates fields on an existing wiki page by slug.
 // Auth: requireModerator (admins and moderators may edit any page)
 // Errors: 400, 403, 404
-export async function PATCH(request: Request, context: RouteContext) {
+async function handlePATCH(request: Request, context: RouteContext) {
   try {
     const auth = await requireModerator();
     if (!auth.ok) return auth.response;
@@ -74,7 +75,7 @@ export async function PATCH(request: Request, context: RouteContext) {
 // DELETE /api/admin/wiki/[slug] — Archives a wiki page by slug (soft delete, sets status to archived).
 // Auth: requireModerator (admins and moderators may archive pages)
 // Errors: 403, 404
-export async function DELETE(request: Request, context: RouteContext) {
+async function handleDELETE(request: Request, context: RouteContext) {
   try {
     const auth = await requireModerator();
     if (!auth.ok) return auth.response;
@@ -115,3 +116,6 @@ export async function DELETE(request: Request, context: RouteContext) {
     return handleRouteError(error);
   }
 }
+
+export const PATCH = withWorldMutationRoute(handlePATCH);
+export const DELETE = withWorldMutationRoute(handleDELETE);

@@ -10,12 +10,13 @@ import { handleRouteError, errorResponse } from "@/lib/api/errors";
 import { checkRateLimit, CONGRESS_LIMITS, rateLimitResponse } from "@/lib/api/rateLimit";
 import { getParliamentaryCountryId } from "@/lib/government/parliamentaryCountry";
 import { castPmAppointmentVote } from "@/lib/government/commands/parliamentaryGovernment";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const voteSchema = z.object({
   vote: z.enum(["aye", "nay"]),
 });
 
-export async function POST(
+async function handlePOST(
   request: Request,
   { params }: { params: Promise<{ code: string; voteId: string }> }
 ) {
@@ -46,3 +47,5 @@ export async function POST(
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

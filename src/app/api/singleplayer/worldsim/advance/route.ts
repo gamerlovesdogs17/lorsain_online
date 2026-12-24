@@ -9,6 +9,7 @@ import { getSingleplayerWorldAvailability } from "@/lib/singleplayerOperator";
 import { getSingleplayerConfig } from "@/lib/singleplayerServer";
 import { maybeAutosave } from "@/lib/singleplayer/saves";
 import { charactersCollection } from "@/lib/db/repositories/characters";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 600;
@@ -18,7 +19,7 @@ const bodySchema = z.object({
 });
 
 /** Advance the local world through the authoritative turn engine. */
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   const denied = requireSingleplayer(request);
   if (denied) return denied;
   try {
@@ -48,3 +49,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

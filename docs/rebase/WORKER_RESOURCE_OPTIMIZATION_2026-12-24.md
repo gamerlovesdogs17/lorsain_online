@@ -69,3 +69,123 @@ Changes:
 - Memory growth on the compiled worker over a full 5/10/25-year horizon is not yet measured end to end. The 1.6M-document ten-year clone was made but not run because its database name did not satisfy the Living World qualification guard.
 - Heap peaks still attributed to `staleCandidateCleanup`, `generateChallengers` and `brettonWoodsTurn` need a compiled-worker heap profile; do not treat a lower `--max-old-space-size` as a fix before that profile exists.
 - Web server memory contributors and the 1.56 MiB legislation JavaScript bundle were not part of this pass.
+
+## Round 2: compiled mature-world benchmark, election bottleneck and retention (2026-12-24)
+
+Scope: compiled horizon worker on a disposable clone of the preserved ten-year world (`lorsain-2-dev-terena-processing-living-world-final-10y-20261224`, Turn 559, 1,593,843 documents, 442 collections, 934 indexes). The source world was read-only; the clone was dropped after the run. Evidence: `docs/rebase/evidence/worker-bench-10y-{before,after}-20261224.json` and `docs/rebase/evidence/worker-timeout-retention-20261224.json`.
+
+### Root cause found and fixed
+
+1. **Slow-family timing included transaction-lane queue time.** `runCountryElectionEntries` serializes transactional families, and the timer started before `inTransactionLane`, so every family queued behind a slow family looked slow. The timer now starts inside the lane, immediately before the family work, and records actual family execution time in the warning.
+2. **`terenaProvincialInstitutions` rewrote the full `countryGameStates` document per ballot and per resolution.** The shared TER record had grown to 7.37 MB because `terenaProvincialMotions` kept 1,974 historical motions (2.80 MB). On each cycle the provincial phase cast up to 126 delegate ballots and resolved 21 motions by calling `castTerenaProvincialMotionBallot` and `resolveTerenaProvincialMotion` one at a time, and each call read and rewrote the whole document. Measured family time: 3,556 ms on Turn 564 and 20,816 ms on Turn 565 (before the fix).
+   - `processTerenaProvincialAssemblyPhase` now reads the state once, applies all delegate ballots, outcomes, presiding-officer changes and priorities in memory, and writes once per turn.
+   - Decided motions are bounded to the newest 12 per province. Older decisions move to `provincial-motion-archive:<motionId>` records in the same `countryGameStates` collection, so history is retained without growing the main document. Open motions always stay inline.
+   - After the fix on Turn 566: inline motions fell from 1,974 (2.80 MB) to 252 (359 KB), with 1,722 archive records. Provincial family time stayed below the 500 ms warning threshold on every measured turn.
+3. **Worker memory sampling.** The horizon runner now samples RSS and heap every 250 ms during the turn, records per-turn peak and after-turn memory, adds `workerMemory.turnPeakRssMb` and `turnPeakHeapUsedMb` summaries, and samples during retention too.
+
+### Before and after (compiled worker, same mature clone world)
+
+Baseline on the existing clone (Turns 562 to 566) and post-change on a fresh clone (Turns 560 to 566), diagnostic mode with retention deferred so the benchmark measures turns only:
+
+| Turn |       Before total |  After total | Before `terenaProvincialInstitutions` / warnings       | After warnings                        |
+| ---- | -----------------: | -----------: | ------------------------------------------------------ | ------------------------------------- |
+| 560  | not sampled report |    12,520 ms | earlier unbatched run: 23,010 ms                       | none                                  |
+| 561  | not sampled report |    10,798 ms | earlier unbatched run: 11,676 ms                       | `terenaPoliticalActivity` 501 ms only |
+| 562  |          11,637 ms |    10,266 ms | none above 500 ms                                      | none                                  |
+| 563  |           9,727 ms |    11,211 ms | none above 500 ms                                      | none                                  |
+| 564  |          15,199 ms |    10,568 ms | provincial 3,556 ms; executive 564 ms; activity 529 ms | `terenaPoliticalActivity` 616 ms only |
+| 565  |      **32,269 ms** | **7,765 ms** | **provincial 20,816 ms**; activity 575 ms              | none                                  |
+| 566  |          12,480 ms |     7,362 ms | none above 500 ms                                      | none                                  |
+
+Turn 565 is 4.2 times faster and Turn 566 is 1.7 times faster. Turn 566 world outputs match on GDP, population and approval at Turn 566 (3,790,339.41 million, 78,615,874, 28.2). Retired NPP counts differ slightly because sibling NPC workstream edits were present in the post-change bundle; no political or financial invariant warning occurred.
+
+### Worker memory measured
+
+| Measure                       | Baseline (Turns 562 to 566) | Post-change (Turns 560 to 566) |
+| ----------------------------- | --------------------------: | -----------------------------: |
+| Import time / RSS / heap      |    455 ms / 273 MB / 101 MB |       371 ms / 274 MB / 101 MB |
+| Peak turn RSS (median / max)  |            798.3 / 817.9 MB |               937.3 / 973.5 MB |
+| Peak turn heap (median / max) |            410.0 / 496.2 MB |               385.8 / 609.0 MB |
+| RSS after turns range         |           622.9 to 787.7 MB |              662.6 to 945.4 MB |
+
+Post-change peak RSS and heap are higher than baseline in this run. The post-change bundle included concurrent sibling changes and the heap high point occurred on Turn 563, a non-election turn, so it is garbage-collection timing plus wider code, not the provincial batching. Sustained worker RSS remains roughly 660 to 945 MB after warm-up on a ten-year world, well above the old one-turn smoke figure.
+
+**Remaining document growth risk found during the profile:** `countryGameStates.terenaExecutive.regulations` is now 5.25 MB for 80 regulations. Each regulation stores about 420 per-member vote records (about 65 KB), so the shared document grows about 65 KB per new regulation and is already 6.22 MB total. At the current rate the 16 MB BSON limit becomes a risk inside a 25-year horizon. This field belongs to the executive workstream and was not changed here. Compacting or capping decided regulation vote maps is the next required storage fix.
+
+### Turn 108 timeout investigation (controlled single compiled worker)
+
+The earlier Turn 108 warnings (`impeachmentLifecycle: operation exceeded time limit`, `settlement: operation exceeded time limit`) happened in the 25-year run with three competing tsx workers. Under one compiled worker:
+
+- Mature `s7d2` clone, Turns 103 to 110: Turn 104 resumed a pre-existing crashed source turn with its recovery warning; Turns 105 to 110 all passed with zero warnings. Turn 108 took 7,711 ms and health was `passing`.
+- Preserved 25-year clone, Turn 108 to 116 (disposable copy): Turns 109 to 116 all passed with zero warnings in 5.7 to 11.4 seconds each. `impeachments`, `settlementCrises` and `settlementPlays` are empty, so the idle early returns in `processImpeachmentLifecycle` and `processSettlementTurn` skip the snapshot transactions that previously failed under contention.
+
+The exact Turn 108 state was already committed in the preserved 25-year world and was not replayed. The adjacent-turn controlled run did not reproduce a timeout. Competing long-horizon workers remain the condition to avoid.
+
+### Production-equivalent retention in qualification
+
+`scripts/rebase/terena-living-world-horizon.mts` now calls `drainRetentionBacklog(db)` after every successful turn and waits for it before the next turn. The report records per-turn `retention` and `retentionDurationMs`, an aggregate `retention` block (`turnsDrained`, `drainedTurns`, `skippedTurns`, `failedTurns`, `ledgerEntries`, `bankMoneyMoves`, `compactedMoneyMoves`, `receiptPasses`, `prunedTurns`, `deletedChunks`, reasons and failures), and raises `retention-failure` or `retention-incomplete` failure events when the drain throws or leaves a backlog. Turn `durationMs` still measures only the turn and deferred work. A diagnostic-only `--retention=off` flag exists for isolated turn benchmarks; qualification mode cannot disable retention.
+
+Observed on the disposable 25-year clone with the compiled worker and retention enabled: Turn 113 drained one pass with 23 money batches, 527 compacted money-move receipts, 3 receipt passes, 39 pruned receipt turns and 202 deleted chunks in 427 ms. Sustained Turns 114 to 116 each drained in 197 to 224 ms, compacting 7 receipts, pruning 1 receipt turn and deleting 5 to 6 chunks, with zero warnings. Focused retention and cadence tests: `maintenance.test.ts` (3), `moneyJournalPrune.test.ts` (9), `producerReceiptPrune.test.ts` (4) and `nppInvesting.test.ts` (32, including the 12-turn cohort interval and budget multiplier) all passed, 48 tests total.
+
+### Commands and cleanup
+
+- Build: `node scripts/rebase/build-living-world-worker.mjs`.
+- Baseline: `.cache/living-world-worker/terena-living-world-horizon.mjs --database=lorsain-2-dev-terena-processing-living-world-bench-10y-1224a --through-turn=566 --horizon-start-turn=559 --max-turns=5 --mode=diagnostic --report=.cache/bench-10y-before-566-report.json --summary=.cache/bench-10y-before-566-summary.json` (clone already at Turn 561).
+- Post-change: same binary on `lorsain-2-dev-terena-processing-living-world-b10y-aft2-1224`, `--through-turn=566 --max-turns=7 --retention=off`.
+- Timeout and retention evidence: `s7d2-to-1224` (Turns 104 to 110), `s25y-to-1224` (Turns 109 to 116, retention off then on).
+- Disposable databases dropped after evidence capture: `bench-10y-1224a`, `b10y-aft2-1224`, `s7d2-to-1224`, `s25y-to-1224`. No preserved world, owner-test database, port or build directory was changed.
+
+### Checks run
+
+- `npx vitest run src/lib/countries/ter/provincialAssemblies.test.ts src/lib/turn/countryElectionPhase.test.ts`: 10 tests passed (including new batched provincial phase and archive test).
+- `npx vitest run src/lib/retention/maintenance.test.ts src/lib/retention/moneyJournalPrune.test.ts src/lib/retention/producerReceiptPrune.test.ts src/lib/indexFunds/nppInvesting.test.ts`: 48 tests passed.
+- ESLint and Prettier on changed files passed.
+
+### Remaining gaps
+
+- `terenaExecutive.regulations` vote records need compaction or capping; the shared document is 6.22 MB and grows about 65 KB per regulation.
+- `terenaPoliticalActivity` takes 500 to 660 ms on many turns; it is now the only election family above the warning threshold and has not been optimized.
+- Full 5/10/25-year qualification with retention enabled is still required on the final integrated tree.
+
+## Round 3: compiled worker memory and 512 MB hosting fit (2026-12-24)
+
+Scope: compiled horizon worker on three disposable clones of the preserved ten-year world (`lorsain-2-dev-terena-processing-living-world-final-10y-20261224`, Turn 559, read-only), with production-equivalent retention enabled after every turn. Host: Windows, Node v24.14.0, local MongoDB 7 rs0. Docker and WSL are not installed on this machine, so a Linux container limit test was not available. Evidence: `docs/rebase/evidence/worker-memory-round3-20261224.json`.
+
+### Changes
+
+- `scripts/rebase/build-living-world-worker.mjs` now builds the worker with `minify: true`, `treeShaking: true` and `legalComments: "none"`. Bundle size fell from 30.7 MiB to 15.8 MiB (uncompressed disk bytes; 16.6 MB measured on the first minified build). The build message prints the Node memory flags.
+- `scripts/rebase/terena-living-world-horizon.mts` now records peak `heapTotal`, `external` and `arrayBuffers` per turn, after-turn breakdown, and import-time breakdown in `workerMemory` (`heapTotalMbAfterImport`, `externalMbAfterImport`, `arrayBuffersMbAfterImport`). Qualification, health, recovery and retention behavior are unchanged.
+
+### Measurements (Turns 560 to 566, retention on)
+
+| Configuration                                   | Bundle   | Node CLI flags                                                          | Import RSS / heap used                                     |   Peak RSS | Peak heap used | Peak heap total | Peak external | Turn time range | Warnings / health | Retention               |
+| ----------------------------------------------- | -------- | ----------------------------------------------------------------------- | ---------------------------------------------------------- | ---------: | -------------: | --------------: | ------------: | --------------- | ----------------- | ----------------------- |
+| Baseline, Turns 560 to 564                      | 30.7 MiB | none                                                                    | 273 / 101 MB                                               | **867 MB** |         531 MB |          628 MB |        176 MB | 10.2 to 13.2 s  | 0 / passing       | 5 of 5 drained          |
+| Minified + optimize + ceiling, Turns 560 to 566 | 15.8 MiB | `--optimize-for-size --max-old-space-size=400 --max-semi-space-size=32` | 181 / 82 MB (heap total 85, external 70, array buffers 35) | **301 MB** |         161 MB |          167 MB |         89 MB | 13.0 to 15.5 s  | 0 / passing       | 5 of 5 + 2 of 2 drained |
+| Minified + optimize only, Turns 560 to 564      | 15.8 MiB | `--optimize-for-size`                                                   | 183 / 82 MB                                                | **325 MB** |         186 MB |          191 MB |         90 MB | 12.3 to 15.7 s  | 0 / passing       | 5 of 5 drained          |
+| Strict smoke, Turns 565 to 566                  | 15.8 MiB | `--optimize-for-size --max-old-space-size=320 --max-semi-space-size=16` | 181 / 82 MB                                                | **277 MB** |         148 MB |          152 MB |         87 MB | 16.5 to 17.6 s  | 0 / passing       | 2 of 2 drained          |
+
+The five-turn segments on the fresh clones ended at `--max-turns=5` before Turn 566 (diagnostic run, `completed=false`, exit 1, no failure). The continuation on the same clone reached Turn 566 with `completed=true`, `qualified=true`, exit 0 and zero warnings. All four configurations produced the same retention totals over the first five turns: 432,211 ledger entries processed, 8,563 compacted money moves, 38 receipt passes, 490 pruned turns and 2,465 deleted chunks. The Turn 564 election turn was the memory high point in both baseline and candidates.
+
+### Result and recommendation
+
+`--optimize-for-size` is the main memory control. With the minified bundle it kept peak heap used to 148 to 186 MB instead of 531 MB, and peak RSS to 277 to 325 MB instead of 867 MB. Turn time increased by about 15 to 30 percent (12 to 16 seconds against 10 to 13 seconds on the same mature turns), with no timeout warnings, failed turns or retention differences. The 400 MB old-space ceiling did not bind; it remains a safety cap. The 320 MB ceiling lowers peak RSS to 277 MB but adds roughly two seconds per turn.
+
+Recommended worker command on a 512 MB plan:
+
+```bash
+node --optimize-for-size --max-old-space-size=400 --env-file=.env.local \
+  .cache/living-world-worker/terena-living-world-horizon.mjs \
+  --database=lorsain-2-dev-terena-processing-living-world-<id> \
+  --through-turn=<T> --horizon-start-turn=<turn>
+```
+
+`--optimize-for-size` is rejected inside `NODE_OPTIONS` on Node 24 and must be passed directly to `node`. The minified worker peaked at 301 MB RSS, leaving about 211 MB of headroom on a 512 MB Render Starter worker. That makes the Render-only budget architecture feasible: web Starter ($7) + worker Starter ($7) + MongoDB Atlas Flex base ($8) = **$22 per month**, with an optional 5 GB Render disk for backup archives at $1.25 per month ($23.25 total). The web process profile after the rebuilt server measured 305.7 MiB at boot and 285.3 MiB settled, with a 527.7 MiB peak during visit rounds; the boot lazy-load work and Linux 512 MB check still need to confirm the web side.
+
+### Commands and cleanup
+
+- Build: `node scripts/rebase/build-living-world-worker.mjs`.
+- Baseline: `.cache/wmem-baseline.mjs` (saved from the unminified build) on `wmem-1224`.
+- Candidates: `.cache/wmem-min.mjs` and the rewritten `.cache/living-world-worker/terena-living-world-horizon.mjs` on `wmem2-1224` and `wmem3-1224`.
+- Disposable databases dropped after evidence capture: `lorsain-2-dev-terena-processing-living-world-wmem-1224`, `lorsain-2-dev-terena-processing-living-world-wmem2-1224`, `lorsain-2-dev-terena-processing-living-world-wmem3-1224`. The preserved ten-year source was not written.
+- Remaining handoff: rerun the recommended command in a Linux 512 MB container before deploying; a Render background worker has no health check, so monitor the report and worker exit status.

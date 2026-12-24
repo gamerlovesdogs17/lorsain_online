@@ -25,6 +25,7 @@ import { emitBankingAuditEvent } from "@/lib/banking/auditEvents";
 import { loadBankingPolicy } from "@/lib/banking/policy";
 import { runSavingsCommand } from "@/lib/savings/accountsShell";
 import { charactersCollection } from "@/lib/db/repositories/characters";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const withdrawSchema = z.object({
   currency: z.enum(ZOD_ACTIVE_CURRENCY_ENUM),
@@ -35,7 +36,7 @@ const withdrawSchema = z.object({
 // POST /api/character/savings/withdraw — Move funds from savings back to liquid cash
 // Auth: requireBasicAuth
 // Errors: 400, 401, 429
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireBasicAuth();
     if (!auth.ok) return auth.response;
@@ -182,3 +183,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

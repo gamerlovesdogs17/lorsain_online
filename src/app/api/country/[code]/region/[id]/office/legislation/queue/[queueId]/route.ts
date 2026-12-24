@@ -7,9 +7,10 @@ import { canManageOffice } from "@/lib/governorOffice/access";
 import { cancelQueue } from "@/lib/governorOffice/legislation/cancelQueue";
 import type { GovernorQueuedBill } from "@/lib/db/types/governorQueuedBill";
 import { governorLegislationQueueCollection } from "@/lib/db/repositories/governorLegislationQueue";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // DELETE /api/country/[code]/region/[id]/office/legislation/queue/[queueId]
-export async function DELETE(
+async function handleDELETE(
   request: Request,
   { params }: { params: Promise<{ code: string; id: string; queueId: string }> }
 ) {
@@ -45,3 +46,5 @@ export async function DELETE(
     return handleRouteError(error);
   }
 }
+
+export const DELETE = withWorldMutationRoute(handleDELETE);

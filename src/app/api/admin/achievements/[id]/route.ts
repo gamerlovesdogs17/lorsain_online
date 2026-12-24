@@ -8,6 +8,7 @@ import { z } from "zod";
 import type { Achievement } from "@/lib/db/types/achievement";
 import { invalidateDefinitionsCache } from "@/lib/achievements/cache";
 import { achievementsCollection } from "@/lib/db/repositories/achievements";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const patchSchema = z.object({
   name: z.string().min(1).max(100).optional(),
@@ -23,7 +24,7 @@ interface RouteParams {
 // PATCH /api/admin/achievements/[id] — Updates an achievement's name, description, icon, or sort order.
 // Auth: requireAdmin
 // Errors: 400, 403, 404
-export async function PATCH(request: Request, { params }: RouteParams) {
+async function handlePATCH(request: Request, { params }: RouteParams) {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -57,3 +58,5 @@ export async function PATCH(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const PATCH = withWorldMutationRoute(handlePATCH);

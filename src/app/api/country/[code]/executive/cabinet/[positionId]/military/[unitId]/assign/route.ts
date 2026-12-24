@@ -20,6 +20,7 @@ import {
 import { getMilitaryFormations } from "@/lib/db/collections/militaryFormations";
 import { assignmentSet } from "@/lib/military/assignmentSet";
 import { DEFENSE_POSITION_BY_COUNTRY } from "@/lib/constants/military";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const assignSchema = z.object({ assignedGeneralId: z.string().nullable() });
 
@@ -27,7 +28,7 @@ interface RouteParams {
   params: Promise<{ code: string; positionId: string; unitId: string }>;
 }
 
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const auth = await requireAuth();
     if (!auth.ok) return auth.response;
@@ -94,3 +95,5 @@ export async function POST(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

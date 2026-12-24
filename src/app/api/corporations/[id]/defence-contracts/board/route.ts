@@ -16,6 +16,7 @@ import { getGameState } from "@/lib/gameState";
 import { resolveGameYear } from "@/lib/era/era";
 import { getStartingYearForPreset, TURNS_PER_YEAR } from "@/lib/constants/turnTime";
 import { DEFAULT_SEED_PRESET } from "@/lib/constants/seedPreset";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const bodySchema = z.object({
   offerId: z.string().min(1),
@@ -26,7 +27,7 @@ interface RouteParams {
   params: Promise<{ id: string }>;
 }
 
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const { id } = await params;
     const auth = await requireAuth();
@@ -69,3 +70,5 @@ export async function POST(request: Request, { params }: RouteParams) {
     });
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

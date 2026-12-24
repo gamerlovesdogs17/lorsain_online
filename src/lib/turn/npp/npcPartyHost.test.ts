@@ -94,6 +94,7 @@ describe("NPC party management host", () => {
             ISS_POLICING: 0,
           },
           platformRevision: 2,
+          chairId: null,
           chairNppId: chairId,
           isDefunct: false,
         },
@@ -140,6 +141,7 @@ describe("NPC party management host", () => {
           politicalStrengthCap: 100,
           psInvestmentBudget: 0,
           issuePositions: { ISS_LABOR: 0 },
+          chairId: null,
           chairNppId: chairId,
           isDefunct: false,
         },
@@ -152,6 +154,41 @@ describe("NPC party management host", () => {
     });
     expect(result.processed).toBe(0);
     expect(result.skipped).toBe(1);
+    expect(writes).toHaveLength(0);
+  });
+
+  it("leaves a player-chaired party alone when a stale NPC chair id remains", async () => {
+    const chairId = new ObjectId();
+    const { db, writes } = fakeDb({
+      politicalParties: [
+        {
+          _id: new ObjectId(),
+          countryId: "TER",
+          sequentialId: 1,
+          treasury: 400_000,
+          politicalStrength: 10,
+          politicalStrengthCap: 100,
+          psInvestmentBudget: 0,
+          issuePositions: { ISS_LABOR: 0 },
+          chairId: new ObjectId(),
+          chairNppId: chairId,
+          isDefunct: false,
+        },
+      ],
+      npps: [
+        {
+          _id: chairId,
+          retiredAt: null,
+          policies: { economic: -3, social: -2 },
+          personality: { ambition: 70 },
+        },
+      ],
+    });
+    const result = await processNpcPartyManagement(db, {
+      now: new Date("2026-12-23T12:00:00Z"),
+      currentTurn: 100,
+    });
+    expect(result.processed).toBe(0);
     expect(writes).toHaveLength(0);
   });
 });

@@ -18,6 +18,7 @@ import { isStateOwned } from "@/lib/nationalization/nationalCorporation";
 import { corporationQueryFromParamId } from "@/lib/api/corporations/resolveQuery";
 import { requireSeatedCeo } from "@/lib/nationalization/ceoRouteGuard";
 import { corporationsCollection } from "@/lib/db/repositories/corporations";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // `amount` is the per-turn R&D budget to set (0 disables recurring spend).
 const schema = z.object({ kind: z.literal("rd"), amount: z.number().min(0) });
@@ -26,7 +27,7 @@ interface RouteParams {
   params: Promise<{ code: string; id: string }>;
 }
 
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const auth = await requireAuthWithCharacter();
     if (!auth.ok) return auth.response;
@@ -76,3 +77,5 @@ export async function POST(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

@@ -20,6 +20,7 @@ import { COUNTRY_CONFIGS, type CountryId } from "@/lib/constants/countries";
 import { statePartyOrgCollection } from "@/lib/db/repositories/statePartyOrg";
 import { adminLogsCollection } from "@/lib/db/repositories/adminLogs";
 import type { Document } from "mongodb";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ code: string; id: string }>;
@@ -91,7 +92,7 @@ const bulkOrgBodySchema = z.object({
 // state-party org setting to the same value across every state chapter of the party.
 // Auth: requireAuthWithCharacter + national-chair authority (canActAsChair)
 // Errors: 400, 401, 403, 404, 429
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const { code, id: partyId } = await params;
     const countryId = code.toUpperCase() as CountryId;
@@ -204,3 +205,5 @@ export async function POST(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

@@ -17,6 +17,7 @@ import { getTheaterStateCollection } from "@/lib/db/collections/theaterState";
 import { DEFENSE_POSITION_BY_COUNTRY } from "@/lib/constants/military";
 import { listActiveConflicts } from "@/lib/db/collections/conflicts";
 import { theaterPool } from "@/lib/military/theaterPool";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const bodySchema = z.object({
   cohesion: z.number(),
@@ -27,7 +28,7 @@ interface RouteParams {
   params: Promise<{ code: string; positionId: string }>;
 }
 
-export async function PUT(request: Request, { params }: RouteParams) {
+async function handlePUT(request: Request, { params }: RouteParams) {
   try {
     const auth = await requireAuth();
     if (!auth.ok) return auth.response;
@@ -88,3 +89,5 @@ export async function PUT(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const PUT = withWorldMutationRoute(handlePUT);

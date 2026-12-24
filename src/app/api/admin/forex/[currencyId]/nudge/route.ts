@@ -14,10 +14,11 @@ import { withAtomicEconomicCommand } from "@/lib/api/withAtomicEconomicCommand";
 import { invalidateCorpFxRateCache } from "@/lib/currency/corporationCapital";
 import { afterCommit } from "@/lib/db/sessionDb";
 import { exchangeRatesCollection } from "@/lib/db/repositories/exchangeRates";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const schema = z.object({ rate: z.number().positive() });
 
-export async function POST(
+async function handlePOST(
   request: Request,
   { params }: { params: Promise<{ currencyId: string }> }
 ) {
@@ -44,3 +45,5 @@ export async function POST(
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

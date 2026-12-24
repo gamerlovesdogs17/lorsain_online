@@ -10,12 +10,13 @@ import { withAtomicEconomicCommand } from "@/lib/api/withAtomicEconomicCommand";
 import { SETTLED_KEYS_FIELD } from "@/lib/banking/moneyMove";
 import { charactersCollection } from "@/lib/db/repositories/characters";
 import { currencyOrdersCollection } from "@/lib/db/repositories/currencyOrders";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ orderId: string }>;
 }
 
-export async function DELETE(request: Request, { params }: RouteParams) {
+async function handleDELETE(request: Request, { params }: RouteParams) {
   try {
     const forexActive = await isForexEnabled();
     if (!forexActive) throw forbidden("Currency exchange is not yet enabled");
@@ -104,3 +105,5 @@ export async function DELETE(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const DELETE = withWorldMutationRoute(handleDELETE);

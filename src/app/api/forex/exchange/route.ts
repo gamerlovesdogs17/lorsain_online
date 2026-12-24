@@ -35,6 +35,7 @@ import { imperialCharactersCollection } from "@/lib/db/repositories/imperialChar
 import { exchangeRatesCollection } from "@/lib/db/repositories/exchangeRates";
 import { usersCollection } from "@/lib/db/repositories/users";
 import { gameConfigCollection } from "@/lib/db/repositories/gameConfig";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const marketOrderSchema = z
   .object({
@@ -143,7 +144,7 @@ export async function GET() {
   }
 }
 
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const forexActive = await isForexEnabled();
     if (!forexActive) {
@@ -269,3 +270,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

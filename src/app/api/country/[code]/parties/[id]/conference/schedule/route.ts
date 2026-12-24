@@ -10,6 +10,7 @@ import { findPartyBySequentialId } from "@/lib/db/partyLookup";
 import { isSameCountry } from "@/lib/api/sameCountry";
 import { getGameTime } from "@/lib/time/gameTime";
 import { scheduleConference } from "@/lib/countries/uk/conference/conferenceCommands";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ code: string; id: string }>;
@@ -71,4 +72,6 @@ async function postHandler(_request: Request, { params }: RouteParams) {
   }
 }
 
-export const POST = withNoStore(postHandler);
+const handlePOST = withNoStore(postHandler);
+
+export const POST = withWorldMutationRoute(handlePOST);

@@ -53,7 +53,7 @@ describe("fracking moved from energy to extraction", () => {
 
   it("runs at boot and is registered", () => {
     expect(MIGRATIONS).toContain(migration);
-    expect(REQUIRED_STARTUP_MIGRATIONS).toContain(migration);
+    expect(REQUIRED_STARTUP_MIGRATIONS.some((row) => row.id === migration.id)).toBe(true);
     expect(migration.idempotent).toBe(true);
   });
 

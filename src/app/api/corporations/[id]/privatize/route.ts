@@ -20,6 +20,7 @@ import {
   quotePrivatizationBuyout,
 } from "@/lib/corporations/commands/privatization/privatizationQuote";
 import { getHomeCurrency, getPersonalBalance } from "@/lib/currency/characterFunds";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -30,7 +31,7 @@ interface RouteParams {
  * Open a 24-turn privatization buyout vote. CEO only, requires >75% ownership,
  * reserves worst-case payout from CEO personal funds at vote-open time.
  */
-export async function POST(_request: Request, { params }: RouteParams) {
+async function handlePOST(_request: Request, { params }: RouteParams) {
   try {
     const auth = await requireBasicAuth();
     if (!auth.ok) return auth.response;
@@ -160,3 +161,5 @@ export async function GET(_request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

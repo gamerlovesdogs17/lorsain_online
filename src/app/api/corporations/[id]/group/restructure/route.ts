@@ -34,6 +34,7 @@ import {
   GROUP_MERGE_BASE_TURNS,
   GROUP_MERGE_MIN_TURNS,
 } from "@/lib/corporations/subsidiaries/rules/restructuring";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const objectIdStr = z.string().regex(/^[a-f0-9]{24}$/i);
 const sectorTypeEnum = z.enum(OPERATING_SECTOR_TYPES);
@@ -117,7 +118,7 @@ function auditGroupAction(action: string, subjectId: string, meta?: Record<strin
   });
 }
 
-export async function POST(request: Request, { params }: Context) {
+async function handlePOST(request: Request, { params }: Context) {
   try {
     const origin = assertSameOrigin(request);
     if (origin) return origin;
@@ -300,3 +301,5 @@ export async function POST(request: Request, { params }: Context) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

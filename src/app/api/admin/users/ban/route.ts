@@ -20,11 +20,12 @@ import type { Document } from "mongodb";
 import { userApiKeysCollection } from "@/lib/db/repositories/userApiKeys";
 import { bannedDevicesCollection } from "@/lib/db/repositories/bannedDevices";
 import { banProviderSubjects, unbanProviderSubjects } from "@/lib/auth/providerLinkHistory";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // POST /api/admin/users/ban — Ban or unban a user by userId.
 // Auth: requireAdmin
 // Errors: 400, 403, 404
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -189,3 +190,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

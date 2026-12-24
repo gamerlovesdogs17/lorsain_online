@@ -19,6 +19,7 @@ import {
 import { loadEuroMonetaryUnion, syncEuroMonetaryPolicy } from "@/lib/currency/euro/service";
 import { PRIME_RATE_CEILING } from "@/lib/db/types/centralBank";
 import { centralBanksCollection } from "@/lib/db/repositories/centralBanks";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const corridorSchema = z.object({
   minOffset: z.number().finite(),
@@ -50,7 +51,7 @@ const schema = z.discriminatedUnion("action", [
   }),
 ]);
 
-export async function POST(request: Request, context: { params: Promise<{ code: string }> }) {
+async function handlePOST(request: Request, context: { params: Promise<{ code: string }> }) {
   try {
     const auth = await requireAuth();
     if (!auth.ok) return auth.response;
@@ -219,3 +220,5 @@ export async function POST(request: Request, context: { params: Promise<{ code: 
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

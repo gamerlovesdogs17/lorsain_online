@@ -23,6 +23,7 @@ import { caucusChairVotesCollection } from "@/lib/db/repositories/caucusChairVot
 import { caucusMembershipsCollection } from "@/lib/db/repositories/caucusMemberships";
 import { caucusChairElectionsCollection } from "@/lib/db/repositories/caucusChairElections";
 import { caucusChairCandidatesCollection } from "@/lib/db/repositories/caucusChairCandidates";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const bodySchema = z
   .object({
@@ -40,7 +41,7 @@ const bodySchema = z
 // POST /api/country/[code]/parties/[id]/caucuses/[slug]/election/vote — Cast or change a vote in the caucus chair election
 // Auth: requireAuthWithCharacter
 // Errors: 400, 401, 403, 404
-export async function POST(
+async function handlePOST(
   request: Request,
   { params }: { params: Promise<{ code: string; id: string; slug: string }> }
 ) {
@@ -179,3 +180,5 @@ export async function POST(
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

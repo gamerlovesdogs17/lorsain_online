@@ -7,13 +7,14 @@ import { getDb } from "@/lib/mongodb";
 import { COUNTRY_CONFIGS, type CountryId } from "@/lib/constants/countries";
 import { canManageOffice } from "@/lib/governorOffice/access";
 import { changeDevolutionPolicy } from "@/lib/governorOffice/devolution/changeDevolutionPolicy";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // POST /api/country/[code]/region/[id]/office/devolution-policy
 // Auth: requireHumanSessionWithCharacter; must be the office-holder (FM), an
 //   authorized party officer of an NPP-held office, for SCO/WAL/NIR. Admins may
 //   set policy via adminOverride.
 // Errors: 400, 401, 403
-export async function POST(
+async function handlePOST(
   request: Request,
   { params }: { params: Promise<{ code: string; id: string }> }
 ) {
@@ -62,3 +63,5 @@ export async function POST(
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

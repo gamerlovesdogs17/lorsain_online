@@ -12,6 +12,7 @@ import {
   MAX_SAVE_NAME_LENGTH,
 } from "@/lib/singleplayer/saves";
 import { saveRouteError } from "@/lib/singleplayer/saveRoutes";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 600;
@@ -50,7 +51,7 @@ const bodySchema = z.object({
 });
 
 /** Save the world now under a name. Long-running on a big world: it copies the whole database. */
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   const denied = requireSingleplayer(request);
   if (denied) return denied;
   try {
@@ -62,3 +63,5 @@ export async function POST(request: Request) {
     return saveRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

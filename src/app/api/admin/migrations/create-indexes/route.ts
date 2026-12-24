@@ -11,6 +11,7 @@ import { ALL_WRITE_GUARD_INDEXES } from "@/lib/admin/seed/indexes/writeGuardSpec
 import { politicalPartiesCollection } from "@/lib/db/repositories/politicalParties";
 import type { Document } from "mongodb";
 import { migrationsCollection } from "@/lib/db/repositories/migrations";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const MIGRATION_ID = "create-indexes-v3";
 
@@ -110,7 +111,7 @@ export function indexName(key: IndexSpecification): string {
     .join("_");
 }
 
-export async function POST() {
+async function handlePOST() {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -200,3 +201,5 @@ export async function POST() {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

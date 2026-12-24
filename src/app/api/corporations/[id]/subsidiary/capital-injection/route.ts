@@ -10,6 +10,7 @@ import { checkRateLimit, rateLimitResponse } from "@/lib/api/rateLimit";
 import { resolveCorporation } from "@/lib/api/corporations/resolveQuery";
 import { getCurrentTurn } from "@/lib/turn/currentTurn";
 import { capitalInjection } from "@/lib/corporations/subsidiaries/commands/capitalInjection";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const bodySchema = z.object({ amount: z.number().positive() });
 
@@ -22,7 +23,7 @@ interface RouteParams {
  * Parent CEO injects capital into the subsidiary (amount in parent local
  * currency). Auth: derived parent control. Feature-gated.
  */
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const auth = await requireBasicAuth();
     if (!auth.ok) return auth.response;
@@ -61,3 +62,5 @@ export async function POST(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

@@ -8,6 +8,7 @@ import type { NPP } from "@/lib/db/types/npp";
 import { nppsCollection } from "@/lib/db/repositories/npps";
 import { electionsCollection } from "@/lib/db/repositories/elections";
 import { electionCandidatesCollection } from "@/lib/db/repositories/electionCandidates";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 /**
  * GET /api/admin/candidates/heal-cross-country
@@ -81,7 +82,7 @@ export async function GET() {
  * POST /api/admin/candidates/heal-cross-country
  * Withdraws NPP candidates from elections in different countries.
  */
-export async function POST() {
+async function handlePOST() {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -156,3 +157,5 @@ export async function POST() {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

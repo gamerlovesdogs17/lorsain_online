@@ -10,6 +10,7 @@ import { checkRateLimit, rateLimitResponse } from "@/lib/api/rateLimit";
 import { resolveCorporation } from "@/lib/api/corporations/resolveQuery";
 import { getCurrentTurn } from "@/lib/turn/currentTurn";
 import { releaseSubsidiary } from "@/lib/corporations/subsidiaries/commands/releaseSubsidiary";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const bodySchema = z.object({ dismissCaretaker: z.boolean().optional() });
 
@@ -22,7 +23,7 @@ interface RouteParams {
  * Parent CEO stops managing the subsidiary (clears the formalization marker +
  * dividend floor). Auth: derived parent control. Feature-gated.
  */
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const auth = await requireBasicAuth();
     if (!auth.ok) return auth.response;
@@ -57,3 +58,5 @@ export async function POST(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

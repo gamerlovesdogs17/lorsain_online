@@ -23,6 +23,7 @@ import { createCrisisFromTemplate } from "@/lib/crises/createCrisisFromTemplate"
 import { warEmergencyTemplateForEventKind } from "@/lib/crises/warEmergencyCrises";
 import { charactersCollection } from "@/lib/db/repositories/characters";
 import { crisesCollection } from "@/lib/db/repositories/crises";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const TriggerSchema = z.object({
   countryId: z.string().min(1),
@@ -36,7 +37,7 @@ const TriggerSchema = z.object({
 // there is no scheduler yet, so this is the only producer of country-scope offers).
 // Auth: requireAdmin
 // Errors: 400, 403, 404, 409
-export const POST = withAdminRoute(async (_auth, request: Request) => {
+const handlePOST = withAdminRoute(async (_auth, request: Request) => {
   const parsed = await parseJsonBody(request, TriggerSchema);
   if (!parsed.success) {
     return errorResponse(parsed.status, parsed.error);
@@ -158,3 +159,5 @@ export const POST = withAdminRoute(async (_auth, request: Request) => {
     },
   });
 });
+
+export const POST = withWorldMutationRoute(handlePOST);

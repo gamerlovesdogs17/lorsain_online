@@ -22,6 +22,7 @@ import { electionsCollection } from "@/lib/db/repositories/elections";
 import { electionCandidatesCollection } from "@/lib/db/repositories/electionCandidates";
 import { electionVoteTalliesCollection } from "@/lib/db/repositories/electionVoteTallies";
 import { campaignsCollection } from "@/lib/db/repositories/campaigns";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const placeCandidateSchema = z
   .object({
@@ -40,7 +41,7 @@ interface RouteParams {
 // POST /api/admin/elections/[id]/place-candidate — Places a character or NPP as a candidate in a presidential election, transferring votes from withdrawn same-party candidates.
 // Auth: requireAdmin
 // Errors: 400, 403, 404
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -271,3 +272,5 @@ export async function POST(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

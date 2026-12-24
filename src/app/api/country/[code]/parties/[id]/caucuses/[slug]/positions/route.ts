@@ -11,6 +11,7 @@ import { COUNTRY_CONFIGS, type CountryId } from "@/lib/constants/countries";
 import type { CaucusPolicyPosition } from "@/lib/db/types/caucus";
 import { isSameCountry } from "@/lib/api/sameCountry";
 import { caucusPolicyPositionsCollection } from "@/lib/db/repositories/caucusPolicyPositions";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const createSchema = z.object({
   topic: z.string().trim().min(2).max(80),
@@ -22,7 +23,7 @@ const createSchema = z.object({
 // POST /api/country/[code]/parties/[id]/caucuses/[slug]/positions — Add a policy position
 // Auth: requireAuthWithCharacter (must be the chair)
 // Errors: 400, 401, 403, 404
-export async function POST(
+async function handlePOST(
   request: Request,
   { params }: { params: Promise<{ code: string; id: string; slug: string }> }
 ) {
@@ -97,3 +98,5 @@ export async function POST(
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

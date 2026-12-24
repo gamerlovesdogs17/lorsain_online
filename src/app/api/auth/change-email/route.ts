@@ -19,6 +19,7 @@ import { sendEmail } from "@/lib/email";
 import { renderBrandedEmail } from "@/lib/emailTemplate";
 import { usersCollection } from "@/lib/db/repositories/users";
 import { runtimeConfig } from "@/lib/config/runtime";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 /** Per-account mail limit: 3 links per hour, so the route cannot be used to spam an inbox. */
 const SEND_LIMITS = { maxRequests: 3, windowMs: 60 * 60 * 1000 };
@@ -39,7 +40,7 @@ function confirmEmailContent(url: string, baseUrl: string): { html: string; text
 // POST /api/auth/change-email — Mails a confirmation link to a new address. The account email changes only when the link is used.
 // Auth: requireBasicAuth (plus current password when the account has one)
 // Errors: 400, 401, 404, 409, 429, 503
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const accountFieldsBlock = accountFieldsRefusal("email");
     if (accountFieldsBlock) return accountFieldsBlock;
@@ -129,3 +130,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

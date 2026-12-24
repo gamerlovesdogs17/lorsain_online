@@ -12,6 +12,7 @@ import { type MediaProductProject } from "@/lib/products/mediaProduct";
 import { corporateSectorsCollection } from "@/lib/db/repositories/corporateSectors";
 import { gameConfigCollection } from "@/lib/db/repositories/gameConfig";
 import { mediaProductProjectsV1Collection } from "@/lib/db/repositories/mediaProductProjectsV1";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -147,9 +148,11 @@ export async function GET(_request: Request, { params }: RouteParams) {
  * New product projects are started in the product studio (`/ventures`).
  * Projects already in flight keep running and can still be read and retired.
  */
-export async function POST() {
+async function handlePOST() {
   return errorResponse(
     410,
     "Starting products here has moved to the product studio. Use the ventures endpoint."
   );
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

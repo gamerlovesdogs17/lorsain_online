@@ -5,12 +5,13 @@ import { getDb } from "@/lib/mongodb";
 import { COUNTRY_CONFIGS, type CountryId } from "@/lib/constants/countries";
 import { canManageOffice } from "@/lib/governorOffice/access";
 import { rescindOrder } from "@/lib/governorOffice/orders/rescindOrder";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // DELETE /api/country/[code]/region/[id]/office/orders/[orderId] — Rescind an active order.
 // Auth: requireHumanSessionWithCharacter; must be the office-holder or an
 //   authorized party officer of an NPP-held office.
 // Errors: 400, 401, 403, 404
-export async function DELETE(
+async function handleDELETE(
   request: Request,
   { params }: { params: Promise<{ code: string; id: string; orderId: string }> }
 ) {
@@ -43,3 +44,5 @@ export async function DELETE(
     return handleRouteError(error);
   }
 }
+
+export const DELETE = withWorldMutationRoute(handleDELETE);

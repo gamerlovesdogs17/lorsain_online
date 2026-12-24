@@ -6,6 +6,7 @@ import { parseJsonBody } from "@/lib/api/validate";
 import { handleRouteError, errorResponse } from "@/lib/api/errors";
 import { checkRateLimit, rateLimitResponse } from "@/lib/api/rateLimit";
 import { commitSettlementPlay } from "@/lib/settlement/commands/commitPlay";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const schema = z.object({
   actor: z.enum(["seat", "personal"]),
@@ -37,7 +38,7 @@ const schema = z.object({
 // `requireHumanSessionWithCharacter` rather than `requireAuthWithCharacter`:
 // this route spends a NATIONAL TREASURY, so it needs the same-origin assertion
 // and the bot-token rejection.
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireHumanSessionWithCharacter(request);
     if (!auth.ok) return auth.response;
@@ -82,3 +83,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

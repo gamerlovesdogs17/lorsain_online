@@ -11,6 +11,7 @@ import { getGameTime } from "@/lib/time/gameTime";
 import { castProposalVoteSchema } from "@/lib/api/schemas/parties";
 import { castVote, getEligibleVoterSet, withdrawVote } from "@/lib/parties/proposals";
 import { committeeProposalsCollection } from "@/lib/db/repositories/committeeProposals";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ code: string; id: string; proposalId: string }>;
@@ -118,7 +119,7 @@ async function loadVoteContext(params: RouteParams["params"]): Promise<VoteConte
 
 // POST /api/country/[code]/parties/[id]/committee/proposals/[proposalId]/vote
 // Auth: requireAuthWithCharacter. Casts or changes the caller's vote.
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const ctx = await loadVoteContext(params);
     if (!ctx.ok) return ctx.response;
@@ -155,7 +156,7 @@ export async function POST(request: Request, { params }: RouteParams) {
 
 // DELETE /api/country/[code]/parties/[id]/committee/proposals/[proposalId]/vote
 // Auth: requireAuthWithCharacter. Withdraws the caller's vote while the proposal is open.
-export async function DELETE(_request: Request, { params }: RouteParams) {
+async function handleDELETE(_request: Request, { params }: RouteParams) {
   try {
     const ctx = await loadVoteContext(params);
     if (!ctx.ok) return ctx.response;
@@ -169,3 +170,6 @@ export async function DELETE(_request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);
+export const DELETE = withWorldMutationRoute(handleDELETE);

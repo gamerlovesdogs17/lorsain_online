@@ -19,6 +19,7 @@ import { performNationalBillAction } from "@/lib/legislature/commands/nationalBi
 import type { Bill } from "@/lib/db/types/legislation";
 import { charactersCollection } from "@/lib/db/repositories/characters";
 import { billsCollection } from "@/lib/db/repositories/bills";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // GET /api/congress/bills/[id] — Returns full detail for a single bill including vote breakdowns.
 // Auth: public
@@ -45,7 +46,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
 // POST /api/congress/bills/[id] — Perform a national bill action.
 // Auth: requireBasicAuth
 // Errors: 400, 401, 403, 404, 409, 429
-export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
+async function handlePOST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const start = Date.now();
     const path = new URL(request.url).pathname;
@@ -121,3 +122,5 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

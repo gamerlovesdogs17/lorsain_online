@@ -9,6 +9,7 @@ import { checkRateLimit, rateLimitResponse } from "@/lib/api/rateLimit";
 import { getSuggestionsCollection } from "@/lib/db/collections/suggestions";
 import { getSuggestionReactionsCollection } from "@/lib/db/collections/suggestionReactions";
 import type { SuggestionReaction } from "@/lib/db/types/suggestion";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const reactSchema = z.object({
   reaction: z.enum(["like", "dislike"]),
@@ -17,7 +18,7 @@ const reactSchema = z.object({
 // POST /api/suggestions/public/[issueNumber]/react — Add, change, or toggle a like/dislike.
 // Auth: requireBasicAuth
 // Errors: 400, 401, 404, 429
-export async function POST(
+async function handlePOST(
   request: Request,
   { params }: { params: Promise<{ issueNumber: string }> }
 ) {
@@ -107,3 +108,5 @@ export async function POST(
     return handleRouteError(err);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

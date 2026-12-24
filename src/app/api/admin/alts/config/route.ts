@@ -22,6 +22,7 @@ import { createAdminLog } from "@/lib/adminLog";
 import { resolveAltScoringConfig } from "@/lib/altDetection/config";
 import type { GameConfig } from "@/lib/db/types/gameConfig";
 import { gameConfigCollection } from "@/lib/db/repositories/gameConfig";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // GET /api/admin/alts/config
 export async function GET() {
@@ -54,7 +55,7 @@ const putSchema = z.object({
 
 // PUT /api/admin/alts/config — admin only (plan §4.6: editing scoring
 // weights/thresholds is an admin-only capability; moderators read-only).
-export const PUT = withAdminRoute(async (auth, request: Request) => {
+const handlePUT = withAdminRoute(async (auth, request: Request) => {
   const parsed = await parseJsonBody(request, putSchema);
   if (!parsed.success) {
     return errorResponse(parsed.status, parsed.error);
@@ -93,3 +94,5 @@ export const PUT = withAdminRoute(async (auth, request: Request) => {
 
   return NextResponse.json({ success: true, ...resolved });
 });
+
+export const PUT = withWorldMutationRoute(handlePUT);

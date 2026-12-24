@@ -1,5 +1,8 @@
 import { POST as handlePOST } from "@/lib/api/commands/country/[code]/region/[id]/party/[partyId]/build-org/handlers";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
-export function POST(...args: Parameters<typeof handlePOST>) {
+function routePOST(...args: Parameters<typeof handlePOST>) {
   return handlePOST(...args);
 }
+
+export const POST = withWorldMutationRoute(routePOST);

@@ -49,6 +49,7 @@ import {
 } from "@/lib/countries/us/politicalHome";
 import { countryHasFeature } from "@/lib/countries/rules/countryFeatures";
 import { statesCollection } from "@/lib/db/repositories/states";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const relocateBodySchema = z.object({
   targetStateId: z.string().min(1, "Target state/region ID required"),
@@ -62,7 +63,7 @@ const relocateBodySchema = z.object({
 // POST /api/character/relocate — Run the relocation pipeline for the authenticated character.
 // Auth: requireAuthWithCharacter
 // Errors: 400, 401, 403, 429
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const authResult = await requireAuthWithCharacter();
     if (!authResult.ok) return authResult.response;
@@ -298,3 +299,5 @@ async function handleGET() {
 }
 
 export const GET = withNoStore(handleGET);
+
+export const POST = withWorldMutationRoute(handlePOST);

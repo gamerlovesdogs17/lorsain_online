@@ -19,10 +19,11 @@ import { acceptPeace } from "@/lib/military/acceptPeace";
 import { flushServerPosthog } from "@/lib/analytics/serverPosthog";
 import { getCountryState } from "@/lib/countryState";
 import { federalBudgetCollection } from "@/lib/db/repositories/federalBudget";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const bodySchema = z.object({ action: z.enum(["accept", "reject", "withdraw"]) });
 
-export async function POST(
+async function handlePOST(
   request: Request,
   { params }: { params: Promise<{ code: string; offerId: string }> }
 ) {
@@ -178,3 +179,5 @@ export async function POST(
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

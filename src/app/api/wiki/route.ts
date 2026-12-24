@@ -17,6 +17,7 @@ import type { WikiPage } from "@/lib/db/types/wikiPage";
 import { ObjectId } from "mongodb";
 import { usersCollection } from "@/lib/db/repositories/users";
 import { wikiPagesCollection } from "@/lib/db/repositories/wikiPages";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // GET /api/wiki — Returns a list of all wiki pages with metadata (no content body).
 // Auth: public (private pages hidden from non-admins); blocked when wiki is disabled
@@ -71,7 +72,7 @@ export async function GET() {
 // POST /api/wiki — Submits a new wiki page for admin review.
 // Auth: requireAuthWithCharacter; blocked when wiki is disabled
 // Errors: 400, 401, 403, 429
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const blocked = await checkWikiDisabled();
     if (blocked) return blocked;
@@ -172,3 +173,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

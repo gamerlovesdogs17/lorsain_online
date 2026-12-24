@@ -12,6 +12,7 @@ import {
   AllocationProfileBusyError,
   DEFAULT_SAMPLING_INTERVAL_BYTES,
 } from "@/lib/observability/allocationProfile";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 /*
  * Async leak-diagnostic endpoint.
@@ -73,7 +74,7 @@ interface ResultResponse {
   lastError?: { message: string; at: string };
 }
 
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -177,3 +178,5 @@ export async function GET(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

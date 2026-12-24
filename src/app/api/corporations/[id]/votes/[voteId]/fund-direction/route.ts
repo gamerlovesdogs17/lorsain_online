@@ -15,6 +15,7 @@ import type { Db } from "mongodb";
 import type { Corporation } from "@/lib/db/types/corporation";
 
 import { corporationVotesCollection } from "@/lib/db/repositories/corporationVotes";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 /**
  * Fund stewardship: a holder controlling half a fund's units directs how it
@@ -87,7 +88,7 @@ export async function GET(_request: Request, { params }: RouteParams) {
   }
 }
 
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const auth = await requireAuthWithCharacter();
     if (!auth.ok) return auth.response;
@@ -151,7 +152,7 @@ export async function POST(request: Request, { params }: RouteParams) {
   }
 }
 
-export async function DELETE(request: Request, { params }: RouteParams) {
+async function handleDELETE(request: Request, { params }: RouteParams) {
   try {
     const auth = await requireAuthWithCharacter();
     if (!auth.ok) return auth.response;
@@ -224,3 +225,6 @@ async function resolveIfReady(db: Db, voteId: ObjectId, corporation: Corporation
     notificationType: outcome === "passed" ? "corp_vote_passed" : "corp_vote_failed",
   });
 }
+
+export const POST = withWorldMutationRoute(handlePOST);
+export const DELETE = withWorldMutationRoute(handleDELETE);

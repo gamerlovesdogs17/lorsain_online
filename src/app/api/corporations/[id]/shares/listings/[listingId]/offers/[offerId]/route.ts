@@ -23,6 +23,7 @@ import { getCurrentTurn } from "@/lib/turn/currentTurn";
 import { corporationsCollection } from "@/lib/db/repositories/corporations";
 import { charactersCollection } from "@/lib/db/repositories/characters";
 import { shareOffersCollection } from "@/lib/db/repositories/shareOffers";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ id: string; listingId: string; offerId: string }>;
@@ -41,7 +42,7 @@ async function restoreOfferToPending(db: Awaited<ReturnType<typeof getDb>>, offe
  * Auth: requireBasicAuth — offer owner only
  * Errors: 400 (not pending), 403 (not your offer), 404 (not found)
  */
-export async function DELETE(_request: Request, { params }: RouteParams) {
+async function handleDELETE(_request: Request, { params }: RouteParams) {
   try {
     const auth = await requireBasicAuth();
     if (!auth.ok) return auth.response;
@@ -222,3 +223,5 @@ export async function DELETE(_request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const DELETE = withWorldMutationRoute(handleDELETE);

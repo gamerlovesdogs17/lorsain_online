@@ -15,6 +15,7 @@ import type { CurrencyCode } from "@/lib/constants/currencies";
 import { insertLocLedgerEntry } from "@/lib/lineOfCredit/ledger";
 import { getGameState } from "@/lib/gameState";
 import { charactersCollection } from "@/lib/db/repositories/characters";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const bodySchema = z.object({
   characterId: z.string().min(1),
@@ -22,7 +23,7 @@ const bodySchema = z.object({
   action: z.enum(["forgive_arrears", "unfreeze"]),
 });
 
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -146,3 +147,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

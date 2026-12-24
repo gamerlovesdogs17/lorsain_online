@@ -6,9 +6,10 @@ import { getDb } from "@/lib/mongodb";
 import { errorResponse, statusResponse } from "@/lib/api/errors";
 import { parseJsonBody } from "@/lib/api/validate";
 import { setConstructionFinanceEnabled } from "@/lib/banking/constructionAdmission";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 /** Finance disable must leave no cash receipt or site pledge behind. */
-export const PATCH = withAdminRoute(async (auth, request: Request) => {
+const handlePATCH = withAdminRoute(async (auth, request: Request) => {
   const body = await parseJsonBody(request, z.object({ enabled: z.boolean() }).strict());
   if (!body.success) return errorResponse(body.status, body.error);
   const result = await setConstructionFinanceEnabled(await getDb(), body.data.enabled);
@@ -26,3 +27,5 @@ export const PATCH = withAdminRoute(async (auth, request: Request) => {
     { headers: { "Cache-Control": "no-store" } }
   );
 });
+
+export const PATCH = withWorldMutationRoute(handlePATCH);

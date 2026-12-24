@@ -34,9 +34,9 @@ export const LEGACY_DYNAMIC_COLLECTION_SITES: readonly LegacyDynamicCollectionSi
   },
   {
     file: "src/app/api/admin/migrations/create-indexes/route.ts",
-    owner: "POST",
+    owner: "handlePOST",
     argument: "collection",
-    scopeHash: "d59a859449ea90946113115524f485d6dcb1588a7288e4e0381bdf59b7d0f9c5",
+    scopeHash: "1211523a649ca06752328d33c701bf4610d6caf7f9377481980ef69c7d596a29",
     count: 1,
     reason: "The admin route selects from the repository-owned election or index configuration.",
   },

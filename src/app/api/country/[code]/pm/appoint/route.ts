@@ -12,6 +12,7 @@ import { checkRateLimit, ELECTION_LIMITS, rateLimitResponse } from "@/lib/api/ra
 import { getParliamentaryCountryId } from "@/lib/government/parliamentaryCountry";
 import { getPmAppointmentCandidates } from "@/lib/government/queries/parliamentaryGovernment";
 import { proposePmAppointment } from "@/lib/government/commands/parliamentaryGovernment";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const appointSchema = z.object({
   nomineeCharacterId: schemas.objectId,
@@ -34,7 +35,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ cod
   }
 }
 
-export async function POST(request: Request, { params }: { params: Promise<{ code: string }> }) {
+async function handlePOST(request: Request, { params }: { params: Promise<{ code: string }> }) {
   try {
     const { code } = await params;
     const countryId = getParliamentaryCountryId(code);
@@ -62,3 +63,5 @@ export async function POST(request: Request, { params }: { params: Promise<{ cod
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

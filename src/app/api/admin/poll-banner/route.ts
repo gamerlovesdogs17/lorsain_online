@@ -15,6 +15,7 @@ import {
 } from "@/lib/pollBanner";
 import type { GameConfig } from "@/lib/db/types/gameConfig";
 import { gameConfigCollection } from "@/lib/db/repositories/gameConfig";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 /**
  * The url is checked twice on purpose. The `.refine` below runs on ANY
@@ -96,7 +97,7 @@ export const GET = withAdminRoute(async (_auth) => {
 // Auth: requireAdmin
 // Errors: 400, 403
 /** PATCH — save the banner and flip it on or off */
-export const PATCH = withAdminRoute(async (auth, request: Request) => {
+const handlePATCH = withAdminRoute(async (auth, request: Request) => {
   const parsed = await parseJsonBody(request, patchSchema);
   if (!parsed.success) return errorResponse(parsed.status, parsed.error);
 
@@ -136,3 +137,5 @@ export const PATCH = withAdminRoute(async (auth, request: Request) => {
 
   return NextResponse.json({ success: true, enabled });
 });
+
+export const PATCH = withWorldMutationRoute(handlePATCH);

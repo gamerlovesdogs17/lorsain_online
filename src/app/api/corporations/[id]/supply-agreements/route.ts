@@ -34,6 +34,7 @@ import { corporateSectorsCollection } from "@/lib/db/repositories/corporateSecto
 import { gameConfigCollection } from "@/lib/db/repositories/gameConfig";
 import { consumerEconomyShare } from "@/lib/market/producerMarket/consumerEconomyRules";
 import { supplyAgreementsCollection } from "@/lib/db/repositories/supplyAgreements";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -272,7 +273,9 @@ export async function GET(request: Request, { params }: RouteParams) {
 }
 
 /** POST: open a new supply-agreement negotiation. */
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   const { id } = await params;
   return proposeSupplyAgreement(request, id);
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

@@ -14,11 +14,12 @@ import { parseJsonBody } from "@/lib/api/validate";
 import { adminResetPasswordSchema } from "@/lib/api/schemas/admin";
 import { charactersCollection } from "@/lib/db/repositories/characters";
 import { usersCollection } from "@/lib/db/repositories/users";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // POST /api/admin/users/reset-password — Reset a user's password to a new value.
 // Auth: requireAdmin
 // Errors: 400, 403, 404, 409, 503
-export const POST = withNoStore(async (request: Request) => {
+const handlePOST = withNoStore(async (request: Request) => {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -123,3 +124,5 @@ export const POST = withNoStore(async (request: Request) => {
     return handleRouteError(error);
   }
 });
+
+export const POST = withWorldMutationRoute(handlePOST);

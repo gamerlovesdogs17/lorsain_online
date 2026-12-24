@@ -7,6 +7,7 @@ import { z } from "zod";
 import { corporationsCollection } from "@/lib/db/repositories/corporations";
 import { adminLogsCollection } from "@/lib/db/repositories/adminLogs";
 import type { Document } from "mongodb";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const setCashSchema = z.object({
   liquidCapital: z.number().min(0).max(1_000_000_000),
@@ -43,7 +44,7 @@ export async function GET() {
  * POST /api/admin/heal/corporation-cash
  * Sets liquidCapital to a specified amount for ALL corporations.
  */
-export async function POST(request: NextRequest) {
+async function handlePOST(request: NextRequest) {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -74,3 +75,5 @@ export async function POST(request: NextRequest) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

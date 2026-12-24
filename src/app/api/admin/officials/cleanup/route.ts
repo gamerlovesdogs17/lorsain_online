@@ -7,11 +7,12 @@ import { ObjectId } from "mongodb";
 import { charactersCollection } from "@/lib/db/repositories/characters";
 import { electedOfficialsCollection } from "@/lib/db/repositories/electedOfficials";
 import type { Document } from "mongodb";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // POST /api/admin/officials/cleanup — Removes vacant and duplicate house/stateSenate official records and clears stale currentOffice on affected characters.
 // Auth: requireAdmin
 // Errors: 403
-export async function POST() {
+async function handlePOST() {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -104,3 +105,5 @@ export async function POST() {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

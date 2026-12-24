@@ -12,6 +12,7 @@ import type { CaucusPolicyPosition } from "@/lib/db/types/caucus";
 import type { Character } from "@/lib/db/types/character";
 import { isSameCountry } from "@/lib/api/sameCountry";
 import { caucusPolicyPositionsCollection } from "@/lib/db/repositories/caucusPolicyPositions";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const updateSchema = z.object({
   topic: z.string().trim().min(2).max(80).optional(),
@@ -64,7 +65,7 @@ async function loadChairContext(
 // PATCH /api/country/[code]/parties/[id]/caucuses/[slug]/positions/[positionId] — Edit a position
 // Auth: requireAuthWithCharacter (must be the chair)
 // Errors: 400, 401, 403, 404
-export async function PATCH(request: Request, { params }: RouteParams) {
+async function handlePATCH(request: Request, { params }: RouteParams) {
   try {
     const { code, id, slug, positionId } = await params;
     if (!ObjectId.isValid(positionId)) {
@@ -107,7 +108,7 @@ export async function PATCH(request: Request, { params }: RouteParams) {
 // DELETE /api/country/[code]/parties/[id]/caucuses/[slug]/positions/[positionId] — Remove a position
 // Auth: requireAuthWithCharacter (must be the chair)
 // Errors: 400, 401, 403, 404
-export async function DELETE(_request: Request, { params }: RouteParams) {
+async function handleDELETE(_request: Request, { params }: RouteParams) {
   try {
     const { code, id, slug, positionId } = await params;
     if (!ObjectId.isValid(positionId)) {
@@ -133,3 +134,6 @@ export async function DELETE(_request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const PATCH = withWorldMutationRoute(handlePATCH);
+export const DELETE = withWorldMutationRoute(handleDELETE);

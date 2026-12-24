@@ -11,8 +11,9 @@ import {
   getParliamentaryCountryId,
 } from "@/lib/government/parliamentaryCountry";
 import { proposeNoConfidence } from "@/lib/government/commands/parliamentaryGovernment";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
-export async function POST(_request: Request, { params }: { params: Promise<{ code: string }> }) {
+async function handlePOST(_request: Request, { params }: { params: Promise<{ code: string }> }) {
   try {
     const { code } = await params;
     const countryId = getParliamentaryCountryId(code);
@@ -39,3 +40,5 @@ export async function POST(_request: Request, { params }: { params: Promise<{ co
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

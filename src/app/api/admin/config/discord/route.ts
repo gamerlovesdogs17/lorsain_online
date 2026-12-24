@@ -8,6 +8,7 @@ import { getCountryWebhookDescriptors } from "@/lib/discord/countryWebhooks";
 import { deploymentServiceSlug } from "@/lib/deploymentIdentity";
 import type { GameConfig } from "@/lib/db/types/gameConfig";
 import { gameConfigCollection } from "@/lib/db/repositories/gameConfig";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 /** Top-level (non country-scoped) webhooks, keyed by their gameConfig field. */
 const GENERAL_FIELDS = {
@@ -40,7 +41,7 @@ const schema = z.object({
   claimWebhooks: z.boolean().optional(),
 });
 
-export const PATCH = withAdminRoute(async (_auth, request: Request) => {
+const handlePATCH = withAdminRoute(async (_auth, request: Request) => {
   const parsed = await parseJsonBody(request, schema);
   if (!parsed.success) return errorResponse(parsed.status, parsed.error);
 
@@ -137,3 +138,5 @@ export const GET = withAdminRoute(async (_auth) => {
     countries: await getCountryWebhookDescriptors(db),
   });
 });
+
+export const PATCH = withWorldMutationRoute(handlePATCH);

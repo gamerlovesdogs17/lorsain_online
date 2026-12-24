@@ -7,6 +7,7 @@ import { checkRateLimit, rateLimitResponse } from "@/lib/api/rateLimit";
 import { parseJsonBody } from "@/lib/api/validate";
 import { createNewsReply } from "@/lib/news/commands/newsCommands";
 import { getNewsReplies } from "@/lib/news/queries/newsQueries";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const replySchema = z.object({
   content: z.string().min(1).max(500).trim(),
@@ -28,7 +29,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
 // POST /api/news/[id]/replies — Post a reply to a news post, requiring an active character.
 // Auth: requireBasicAuth
 // Errors: 400, 401, 403, 404, 429
-export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
+async function handlePOST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const auth = await requireBasicAuth();
     if (!auth.ok) return auth.response;
@@ -54,3 +55,5 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

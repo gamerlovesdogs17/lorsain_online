@@ -12,6 +12,7 @@ import {
 } from "@/lib/casino/highlowSessions";
 import { casinoFailure, guardCasinoPlayer, guardCasinoRequest } from "@/lib/casino/routeSupport";
 import { maybeSweepCasino } from "@/lib/casino/sweep";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const highLowSchema = z.discriminatedUnion("action", [
   z.object({
@@ -30,7 +31,7 @@ const highLowSchema = z.discriminatedUnion("action", [
 // POST /api/discord-bot/casino/highlow — Start a high-low hand, call higher or lower, or cash out.
 // The server holds the hand and draws every card. Idle hands are cashed out after ten minutes.
 // Auth: X-Bot-Token. Errors: 400, 402, 403, 404, 409 (hand already open or already moved), 503.
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const denied = guardCasinoRequest(request);
     if (denied) return denied;
@@ -61,3 +62,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

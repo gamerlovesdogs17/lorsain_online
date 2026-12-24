@@ -7,6 +7,7 @@ import { ObjectId } from "mongodb";
 import { z } from "zod";
 import { checkRateLimit, rateLimitResponse } from "@/lib/api/rateLimit";
 import { donateToCampaign } from "@/lib/campaigns/commands/campaignCommands";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const donateSchema = z.object({
   amount: z.number().int().min(1),
@@ -20,7 +21,7 @@ interface RouteParams {
 // POST /api/campaigns/[id]/donate — Donates funds to a campaign from a character or party treasury.
 // Auth: requireAuthWithCharacter
 // Errors: 400, 401, 403, 404, 429
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const { id: campaignId } = await params;
 
@@ -48,3 +49,5 @@ export async function POST(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

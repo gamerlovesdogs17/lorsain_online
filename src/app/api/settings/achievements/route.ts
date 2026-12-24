@@ -9,6 +9,7 @@ import { checkRateLimit, rateLimitResponse } from "@/lib/api/rateLimit";
 import { charactersCollection } from "@/lib/db/repositories/characters";
 import { characterAchievementsCollection } from "@/lib/db/repositories/characterAchievements";
 import type { Document } from "mongodb";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const patchSchema = z.object({
   highlightedAchievementIds: z
@@ -20,7 +21,7 @@ const patchSchema = z.object({
 // PATCH /api/settings/achievements — Updates the authenticated character's highlighted achievement IDs (max 5, must be earned)
 // Auth: requireAuthWithCharacter
 // Errors: 400, 401, 403, 429
-export async function PATCH(request: Request) {
+async function handlePATCH(request: Request) {
   try {
     const auth = await requireAuthWithCharacter();
     if (!auth.ok) return auth.response;
@@ -82,3 +83,5 @@ export async function PATCH(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const PATCH = withWorldMutationRoute(handlePATCH);

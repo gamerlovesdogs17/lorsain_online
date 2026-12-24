@@ -16,6 +16,7 @@ import { countryHasFeature } from "@/lib/countries/rules/countryFeatures";
 import { charactersCollection } from "@/lib/db/repositories/characters";
 import { electedOfficialsCollection } from "@/lib/db/repositories/electedOfficials";
 import { cabinetNominationsCollection } from "@/lib/db/repositories/cabinetNominations";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const VOTING_DURATION_HOURS = 24;
 const VOTING_DURATION_MS = VOTING_DURATION_HOURS * 60 * 60 * 1000;
@@ -28,7 +29,7 @@ const nominateVpSchema = z.object({
 // Opens a 24-hour Senate confirmation vote (25th Amendment §2).
 // Auth: requireBasicAuth
 // Errors: 400, 401, 403, 404, 409, 429
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireBasicAuth();
     if (!auth.ok) return auth.response;
@@ -187,3 +188,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

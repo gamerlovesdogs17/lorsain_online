@@ -45,6 +45,7 @@ import { charactersCollection } from "@/lib/db/repositories/characters";
 import { electedOfficialsCollection } from "@/lib/db/repositories/electedOfficials";
 import { ngChamberLeadershipNominationsCollection } from "@/lib/db/repositories/ngChamberLeadershipNominations";
 import { ngChamberLeadershipElectionsCollection } from "@/lib/db/repositories/ngChamberLeadershipElections";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const actionSchema = z.object({
   role: z.enum(["speaker_ng_reps", "president_ng_senate"]),
@@ -194,7 +195,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ cod
   }
 }
 
-export async function POST(request: Request, { params }: { params: Promise<{ code: string }> }) {
+async function handlePOST(request: Request, { params }: { params: Promise<{ code: string }> }) {
   try {
     const { code } = await params;
     if (!isNgRequest(code)) {
@@ -240,3 +241,5 @@ export async function POST(request: Request, { params }: { params: Promise<{ cod
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

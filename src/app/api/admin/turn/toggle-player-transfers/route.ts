@@ -3,11 +3,12 @@ import { NextResponse } from "next/server";
 import { errorResponse } from "@/lib/api/errors";
 import { getDb } from "@/lib/mongodb";
 import { getGameStateCollection } from "@/lib/db/collections";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // POST /api/admin/turn/toggle-player-transfers - Toggles player-to-player transfer blocking on/off.
 // Auth: requireAdmin
 // Errors: 403, 404
-export const POST = withAdminRoute(async (_auth) => {
+const handlePOST = withAdminRoute(async (_auth) => {
   const db = await getDb();
   const col = await getGameStateCollection(db);
   const gameState = await col.findOne({ _id: "current" });
@@ -31,3 +32,5 @@ export const POST = withAdminRoute(async (_auth) => {
       : "Player-to-player transfers resumed - direct character and party transfers will run normally",
   });
 });
+
+export const POST = withWorldMutationRoute(handlePOST);

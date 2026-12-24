@@ -11,10 +11,11 @@ import { parseJsonBody } from "@/lib/api/validate";
 import { handleRouteError, notFound, errorResponse } from "@/lib/api/errors";
 import type { ExchangeRate } from "@/lib/db/types/exchangeRate";
 import { exchangeRatesCollection } from "@/lib/db/repositories/exchangeRates";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const schema = z.object({ rate: z.number().positive() });
 
-export async function POST(
+async function handlePOST(
   request: Request,
   { params }: { params: Promise<{ currencyId: string }> }
 ) {
@@ -39,7 +40,7 @@ export async function POST(
   }
 }
 
-export async function DELETE(
+async function handleDELETE(
   _request: Request,
   { params }: { params: Promise<{ currencyId: string }> }
 ) {
@@ -60,3 +61,6 @@ export async function DELETE(
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);
+export const DELETE = withWorldMutationRoute(handleDELETE);

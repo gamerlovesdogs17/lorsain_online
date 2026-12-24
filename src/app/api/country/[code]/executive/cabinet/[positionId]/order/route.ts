@@ -21,6 +21,7 @@ import {
 } from "@/lib/cabinet/ministerialOrderLifecycle";
 import { ObjectId } from "mongodb";
 import { z } from "zod";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const orderSchema = z.object({
   orderId: z.string(),
@@ -35,7 +36,7 @@ interface RouteParams {
   params: Promise<{ code: string; positionId: string }>;
 }
 
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const auth = await requireAuth();
     if (!auth.ok) return auth.response;
@@ -167,3 +168,5 @@ export async function POST(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

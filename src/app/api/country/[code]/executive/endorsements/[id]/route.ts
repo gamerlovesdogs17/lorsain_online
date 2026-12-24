@@ -5,10 +5,11 @@ import { getDb } from "@/lib/mongodb";
 import { COUNTRY_CONFIGS, type CountryId } from "@/lib/constants/countries";
 import { isSittingLeader } from "@/lib/governorOffice/isSittingLeader";
 import { withdrawExecutiveEndorsement } from "@/lib/governorOffice/endorsements/withdrawExecutiveEndorsement";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // DELETE /api/country/[code]/executive/endorsements/[id] — sitting leader
 // withdraws an active executive endorsement they previously issued.
-export async function DELETE(
+async function handleDELETE(
   request: Request,
   { params }: { params: Promise<{ code: string; id: string }> }
 ) {
@@ -36,3 +37,5 @@ export async function DELETE(
     return handleRouteError(error);
   }
 }
+
+export const DELETE = withWorldMutationRoute(handleDELETE);

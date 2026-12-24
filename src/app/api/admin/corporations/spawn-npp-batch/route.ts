@@ -13,6 +13,7 @@ import { handleRouteError, errorResponse } from "@/lib/api/errors";
 import { batchSpawnNppCorporations } from "@/lib/admin/spawnNppCorporation";
 import type { CountryId } from "@/lib/constants/countries";
 import { OPERATING_SECTOR_TYPES } from "@/lib/constants/corporations";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const batchSpawnSchema = z.object({
   countryId: z.string().min(1).max(5),
@@ -21,7 +22,7 @@ const batchSpawnSchema = z.object({
   sectorTypes: z.array(z.enum(OPERATING_SECTOR_TYPES)).optional(),
 });
 
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -59,3 +60,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

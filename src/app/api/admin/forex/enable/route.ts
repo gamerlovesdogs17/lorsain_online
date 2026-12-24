@@ -18,10 +18,11 @@ import {
 } from "@/lib/currency/migration";
 import { getGameStatePresetOrDefault } from "@/lib/db/collections/gameState";
 import { gameStateCollection } from "@/lib/db/repositories/gameState";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const FOREX_MIGRATION_HEARTBEAT_MS = 30_000;
 
-export const POST = withAdminRoute(async (_auth) => {
+const handlePOST = withAdminRoute(async (_auth) => {
   const db = await getDb();
   const gameStateCol = gameStateCollection(db);
   const gameState = await gameStateCol.findOne({ _id: "current" });
@@ -180,3 +181,5 @@ export const POST = withAdminRoute(async (_auth) => {
     clearInterval(heartbeatTimer);
   }
 });
+
+export const POST = withWorldMutationRoute(handlePOST);

@@ -24,6 +24,7 @@ import {
 } from "@/lib/coalitions/priorityApi";
 import { coalitionsCollection } from "@/lib/db/repositories/coalitions";
 import type { Document } from "mongodb";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const objectIdString = z.string().regex(/^[0-9a-fA-F]{24}$/);
 
@@ -110,7 +111,7 @@ export async function GET(
 // POST /api/country/[code]/coalitions/[id]/priorities â€” Coalition chair proposes a new coalition priority.
 // Auth: requireAuthWithCharacter
 // Errors: 400, 401, 403, 404
-export async function POST(
+async function handlePOST(
   request: Request,
   { params }: { params: Promise<{ code: string; id: string }> }
 ) {
@@ -246,3 +247,5 @@ export async function POST(
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

@@ -1,9 +1,9 @@
 import type { Db } from "mongodb";
-import { getDb } from "@/lib/mongodb";
 import { errorResponse } from "./errors";
 import { isWorldWriteMethod } from "@/lib/admin/worldWriteAdmission";
 import {
-  withWorldMutationCustody,
+  admitWorldMutation,
+  runAdmittedWorldMutation,
   WorldMaintenanceBusyError,
 } from "@/lib/admin/worldMaintenanceCustody";
 
@@ -20,40 +20,47 @@ function isMutatingArgs(args: readonly unknown[]): boolean {
 export interface WorldMutationRouteOptions {
   owner?: string;
   ttlMs?: number;
-  /** Database resolver for harnesses and tests; defaults to the app database. */
+  /** Pre-admit an explicit database for harnesses and tests; live routes admit through getDb. */
   resolveDb?: () => Promise<Db>;
 }
 
 /**
- * Run a route handler inside a durable mutation registration. Handlers without
- * a Request argument keep their direct-call behaviour; Next.js always passes
- * the request, so live mutations are registered.
+ * Run a route handler inside a lazy durable mutation admission scope. The
+ * first real database handle acquired by the handler registers durable
+ * custody; validation refusals that never reach the database stay read-only.
+ * Handlers without a Request argument keep their direct-call behaviour;
+ * Next.js always passes the request, so live mutations are registered.
  */
-export function withWorldMutationRoute<Args extends unknown[]>(
-  handler: (...args: Args) => Promise<Response> | Response,
+export function withWorldMutationRoute<Args extends unknown[], R>(
+  handler: (...args: Args) => R | Promise<R>,
   options: WorldMutationRouteOptions = {}
-): (...args: Args) => Promise<Response> {
-  return async (...args: Args): Promise<Response> => {
-    if (!isMutatingArgs(args)) return handler(...args);
-    const db = options.resolveDb ? await options.resolveDb() : await getDb();
-    try {
-      return await withWorldMutationCustody(db, async () => handler(...args), {
+): (...args: Args) => Promise<R | Response> {
+  return async (...args: Args): Promise<R | Response> => {
+    if (!isMutatingArgs(args)) return (await handler(...args)) as R;
+    const outcome = await runAdmittedWorldMutation<R>(
+      async (): Promise<R> => {
+        if (options.resolveDb) await admitWorldMutation(await options.resolveDb());
+        return (await handler(...args)) as R;
+      },
+      {
         owner: options.owner ?? "route-mutation",
         ...(options.ttlMs != null ? { ttlMs: options.ttlMs } : {}),
-      });
-    } catch (error) {
-      if (error instanceof WorldMaintenanceBusyError) {
-        return errorResponse(409, error.message, { code: "world_reset_in_progress" });
       }
-      throw error;
+    );
+    if (!outcome.ok) {
+      if (outcome.refusal) {
+        return errorResponse(409, outcome.refusal.message, { code: "world_reset_in_progress" });
+      }
+      throw outcome.error;
     }
+    return outcome.value;
   };
 }
 
 /** Wrap a handler that serves both reads and writes, registering only writes. */
-export function withWorldMutationMethod<Args extends unknown[]>(
-  handler: (...args: Args) => Promise<Response> | Response,
+export function withWorldMutationMethod<Args extends unknown[], R>(
+  handler: (...args: Args) => R | Promise<R>,
   options: WorldMutationRouteOptions = {}
-): (...args: Args) => Promise<Response> {
+): (...args: Args) => Promise<R | Response> {
   return withWorldMutationRoute(handler, options);
 }

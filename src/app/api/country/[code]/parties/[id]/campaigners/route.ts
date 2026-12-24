@@ -24,6 +24,7 @@ import { politicalPartiesCollection } from "@/lib/db/repositories/politicalParti
 import { adminLogsCollection } from "@/lib/db/repositories/adminLogs";
 import type { Document } from "mongodb";
 import { committeeProposalsCollection } from "@/lib/db/repositories/committeeProposals";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ code: string; id: string }>;
@@ -122,7 +123,7 @@ const campaignersSchema = z.object({
  * not already nominated, and fit the cap counting pending nominations. Chair or
  * acting VC only; admins bypass the committee.
  */
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const { code, id: partyId } = await params;
     const countryId = code.toUpperCase() as CountryId;
@@ -275,3 +276,5 @@ export async function POST(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

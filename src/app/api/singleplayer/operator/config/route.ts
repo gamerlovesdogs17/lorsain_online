@@ -11,6 +11,7 @@ import {
   type SingleplayerFeatureFlagKey,
 } from "@/lib/singleplayerFeatureFlags";
 import { getSingleplayerConfig, setSingleplayerConfig } from "@/lib/singleplayerServer";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // Known local boolean gates only: strict objects reject unknown keys, and
 // z.boolean rejects non-booleans, both before any write happens.
@@ -35,7 +36,7 @@ const schema = z
     (value) => value.difficulty != null || value.autonomyLevel != null || value.featureFlags != null
   );
 
-export async function PATCH(request: Request) {
+async function handlePATCH(request: Request) {
   const denied = requireSingleplayer(request);
   if (denied) return denied;
   if (!canOperateSingleplayerWorld())
@@ -63,3 +64,5 @@ export async function PATCH(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const PATCH = withWorldMutationRoute(handlePATCH);

@@ -17,12 +17,13 @@ import type { Crisis } from "@/lib/db/types/crisis";
 import { gameStateCollection } from "@/lib/db/repositories/gameState";
 import type { Document } from "mongodb";
 import { crisesCollection } from "@/lib/db/repositories/crises";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const PatchSchema = z.object({
   action: z.literal("resolve"),
 });
 
-export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
+async function handlePATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -60,7 +61,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   }
 }
 
-export async function DELETE(_request: Request, { params }: { params: Promise<{ id: string }> }) {
+async function handleDELETE(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -77,3 +78,6 @@ export async function DELETE(_request: Request, { params }: { params: Promise<{ 
     return handleRouteError(error);
   }
 }
+
+export const PATCH = withWorldMutationRoute(handlePATCH);
+export const DELETE = withWorldMutationRoute(handleDELETE);

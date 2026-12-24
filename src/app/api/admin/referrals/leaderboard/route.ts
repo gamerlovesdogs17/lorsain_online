@@ -12,6 +12,7 @@ import { awardIterationReferralsNow } from "@/lib/contests/engine";
 import { usersCollection } from "@/lib/db/repositories/users";
 import type { Document } from "mongodb";
 import { gameConfigCollection } from "@/lib/db/repositories/gameConfig";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const TOP_N = 100;
 
@@ -102,7 +103,7 @@ export const GET = withAdminRoute(async (_auth) => {
 // PATCH /api/admin/referrals/leaderboard — Start, reset, or award and restart the referral contest
 // Auth: requireAdmin
 // Errors: 400, 403
-export const PATCH = withAdminRoute(async (auth, request: Request) => {
+const handlePATCH = withAdminRoute(async (auth, request: Request) => {
   const parsed = await parseJsonBody(request, patchSchema);
   if (!parsed.success) {
     return errorResponse(parsed.status, parsed.error);
@@ -195,3 +196,5 @@ export const PATCH = withAdminRoute(async (auth, request: Request) => {
     contestStartedAt: null,
   });
 });
+
+export const PATCH = withWorldMutationRoute(handlePATCH);

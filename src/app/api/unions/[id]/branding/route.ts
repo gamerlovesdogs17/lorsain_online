@@ -13,6 +13,7 @@ import { resolveOwnedUnion } from "@/lib/unions/commands/unionActions";
 import { unionsCollection } from "@/lib/db/repositories/unions";
 import { optimizeImage, IMAGE_PRESETS } from "@/lib/imageOptimize";
 import { isR2Enabled, uploadFile, deleteFileByUrl } from "@/lib/r2";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const nameSchema = z.object({
   name: z
@@ -43,7 +44,7 @@ async function authorize(params: Params["params"]) {
   return { ok: true as const, db, union: result.union, character: auth.user.character };
 }
 
-export async function PATCH(request: Request, { params }: Params) {
+async function handlePATCH(request: Request, { params }: Params) {
   try {
     const auth = await authorize(params);
     if (!auth.ok) return auth.response;
@@ -79,7 +80,7 @@ export async function PATCH(request: Request, { params }: Params) {
   }
 }
 
-export async function POST(request: Request, { params }: Params) {
+async function handlePOST(request: Request, { params }: Params) {
   try {
     const auth = await authorize(params);
     if (!auth.ok) return auth.response;
@@ -124,3 +125,6 @@ export async function POST(request: Request, { params }: Params) {
     return handleRouteError(error);
   }
 }
+
+export const PATCH = withWorldMutationRoute(handlePATCH);
+export const POST = withWorldMutationRoute(handlePOST);

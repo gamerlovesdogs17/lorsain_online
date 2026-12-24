@@ -7,6 +7,7 @@ import { parseJsonBody } from "@/lib/api/validate";
 import { withNoStore } from "@/lib/api/withNoStore";
 import { invalidateCachedUser } from "@/lib/auth/userDocCache";
 import { listBlockedPlayers, unblockPlayer } from "@/lib/safety/playerSafety";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const unblockSchema = z.object({ userId: z.string().regex(/^[0-9a-f]{24}$/) });
 
@@ -27,7 +28,7 @@ export const GET = withNoStore(async function GET() {
 // DELETE /api/settings/blocked-players — Unblock a player from the Settings list
 // Auth: requireBasicAuth
 // Errors: 400, 401
-export const DELETE = withNoStore(async function DELETE(request: Request) {
+const handleDELETE = withNoStore(async function DELETE(request: Request) {
   try {
     const auth = await requireBasicAuth();
     if (!auth.ok) return auth.response;
@@ -41,3 +42,5 @@ export const DELETE = withNoStore(async function DELETE(request: Request) {
     return handleRouteError(err);
   }
 });
+
+export const DELETE = withWorldMutationRoute(handleDELETE);

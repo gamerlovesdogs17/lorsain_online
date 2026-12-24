@@ -1,0 +1,714 @@
+{
+  "startedAt": "2026-12-24T20:34:59.732Z",
+  "source": "lorsain-2-dev-terena-owner-test-20261224-v2",
+  "databases": {
+    "reference": "lorsain-2-dev-terena-processing-living-world-recovery-ref-1224a",
+    "graceful": "lorsain-2-dev-terena-processing-living-world-recovery-grc-1224a",
+    "elections": "lorsain-2-dev-terena-processing-living-world-recovery-ele-1224a",
+    "organizations": "lorsain-2-dev-terena-processing-living-world-recovery-org-1224a",
+    "treasury": "lorsain-2-dev-terena-processing-living-world-recovery-try-1224a",
+    "bond": "lorsain-2-dev-terena-processing-living-world-recovery-bnd-1224a"
+  },
+  "hostedConfiguration": {
+    "gameConfigSimSandbox": false,
+    "databaseTurnResilienceStage": null,
+    "envAHD_TURN_RESILIENCE_STAGE": "2"
+  },
+  "drills": {
+    "gracefulStop": {
+      "baseTurn": 5,
+      "targetTurn": 6,
+      "worker": {
+        "turn": 6,
+        "success": true,
+        "message": "Turn 6 processed successfully. 9 characters received action points.",
+        "warnings": [],
+        "health": {
+          "severity": "ok",
+          "warningCount": 0,
+          "errorCount": 0,
+          "processingWarningCount": 0,
+          "processingErrorCount": 0,
+          "integrityWarningCount": 0,
+          "integrityErrorCount": 0,
+          "integrityChecked": true,
+          "qualification": "passing"
+        }
+      },
+      "done": {
+        "processed": 1,
+        "stopped": true,
+        "stopReason": "drill-stop-after",
+        "currentTurn": 6,
+        "isActive": true,
+        "isProcessing": false,
+        "processingPhase": null,
+        "processingTargetTurn": null,
+        "lastResult": {
+          "turn": 6,
+          "success": true,
+          "message": "Turn 6 processed successfully. 9 characters received action points.",
+          "warnings": [],
+          "health": {
+            "severity": "ok",
+            "warningCount": 0,
+            "errorCount": 0,
+            "processingWarningCount": 0,
+            "processingErrorCount": 0,
+            "integrityWarningCount": 0,
+            "integrityErrorCount": 0,
+            "integrityChecked": true,
+            "qualification": "passing"
+          }
+        }
+      },
+      "durationMs": 18782,
+      "lockAfter": {
+        "currentTurn": 6,
+        "isProcessing": false,
+        "processingTargetTurn": null,
+        "processingPhase": null,
+        "processingPhaseStatus": null,
+        "phaseStatuses": {}
+      },
+      "summaryMatchesReference": true,
+      "summary": {
+        "currentTurn": 6,
+        "isProcessing": false,
+        "durableDeferredTasks": 0,
+        "counts": {
+          "npps": 539,
+          "electedOfficials": 452,
+          "cabinetMembers": 12,
+          "elections": 49,
+          "electionCandidates": 0,
+          "bills": 5,
+          "enactedLaws": 104,
+          "statePolicies": 104,
+          "politicalParties": 6,
+          "terenaAssemblyCommittees": 6,
+          "terenaAssemblyLeadershipTerms": 12,
+          "terenaAssemblyLeadershipElections": 22,
+          "organizationMemberships": 0,
+          "organizationLegislation": 0,
+          "organizationLeadership": 0,
+          "organizationLeadershipElections": 0,
+          "organizationFunds": 0,
+          "federalBudget": 1,
+          "bankMoneyMoves": 393,
+          "bondHistory": 64,
+          "ledgerEntries": 700,
+          "financialTxLog": 224
+        },
+        "receiptPhases": {
+          "actor-stat-refresh": 5,
+          "bond-financial-log": 5,
+          "bond-input-bonds": 5,
+          "bond-input-corporations": 5,
+          "bond-input-rates": 5,
+          "bond-paid-coupons": 1,
+          "bond-turn-complete": 5,
+          "campaign-field-office-upkeep": 5,
+          "campaign-spend-rollover": 5,
+          "central-bank-chair": 5,
+          "central-bank-history": 5,
+          "central-bank-rate-smoothing": 5,
+          "command-economy-credit": 5,
+          "corporate-group-synergies": 5,
+          "corporate-labour-indices": 5,
+          "country-elections": 36,
+          "crisis-scar-healing": 5,
+          "defence-refit": 4,
+          "deferred-financial-log": 3,
+          "era-checkpoint-demographics": 5,
+          "independence-desire-drift": 3,
+          "inflation-recalculation": 5,
+          "infrastructure-effects": 5,
+          "intelligence-upkeep": 5,
+          "international-organizations": 24,
+          "labour-relations": 5,
+          "legacy-policy-metrics": 5,
+          "legislative-demographics": 3,
+          "lottery-annuity": 5,
+          "macro-metric-engine": 5,
+          "military-reinforcement": 5,
+          "npp-fund-generation": 5,
+          "npp-fund-investments": 5,
+          "npp-fund-redemptions": 5,
+          "party-organization-decay": 5,
+          "party-registration-drift": 2,
+          "party-renewal": 1,
+          "party-strength-generation": 5,
+          "party-strength-pressure-decay": 5,
+          "party-turnout-spending": 5,
+          "player-fund-generation": 5,
+          "player-party-influence": 5,
+          "prospecting-resolution": 5,
+          "queued-share-order-fill": 5,
+          "savings-interest": 5,
+          "soe-backing-remittance": 5,
+          "sovereign-payment-distress": 3,
+          "state-arms-production": 4,
+          "supply-agreement-cash": 2,
+          "supply-agreement-plan-chunk": 2,
+          "supply-agreement-projection": 2
+        },
+        "budgets": {
+          "TER": {
+            "treasuryCashLocal": 42827010205.31235,
+            "treasuryBalance": -2120884687748
+          }
+        },
+        "organizationFunds": {},
+        "moneyMoveKinds": {
+          "bank_charter_capital": 1,
+          "conversion_spread_distribution": 5,
+          "corporate_tax_priority": 45,
+          "producer-economy": 5,
+          "producer_background_funding": 5,
+          "producer_background_return": 5,
+          "producer_household_bank_deposit": 4,
+          "producer_household_new_income": 5,
+          "producer_household_opening": 9,
+          "producer_household_spending_power_transfer": 5,
+          "producer_household_transfer": 5,
+          "producer_investment_funding": 4,
+          "producer_investment_return": 4,
+          "producer_public_funding": 5,
+          "producer_public_return": 5,
+          "sovereign_coupon_funded_batch_payout": 5,
+          "treasury_funded_expense": 1
+        },
+        "countryReceipts": [
+          {
+            "sourceKey": "terPresidentialLifecycle:5",
+            "createdAt": "2026-12-24T20:35:39.646Z",
+            "status": "applied"
+          },
+          {
+            "sourceKey": "terenaAccountability:5",
+            "createdAt": "2026-12-24T20:35:40.171Z",
+            "status": "applied"
+          },
+          {
+            "sourceKey": "terenaAssemblyCommittees:5",
+            "createdAt": "2026-12-24T20:35:40.016Z",
+            "status": "applied"
+          },
+          {
+            "sourceKey": "terenaAssemblyLeadership:5",
+            "createdAt": "2026-12-24T20:35:39.945Z",
+            "status": "applied"
+          },
+          {
+            "sourceKey": "terenaAssemblyLifecycle:5",
+            "createdAt": "2026-12-24T20:35:39.902Z",
+            "status": "applied"
+          },
+          {
+            "sourceKey": "terenaExecutiveAccountability:5",
+            "createdAt": "2026-12-24T20:35:40.092Z",
+            "status": "applied"
+          },
+          {
+            "sourceKey": "terenaExecutiveLifecycle:5",
+            "createdAt": "2026-12-24T20:35:40.127Z",
+            "status": "applied"
+          },
+          {
+            "sourceKey": "terenaGovernors:5",
+            "createdAt": "2026-12-24T20:35:40.069Z",
+            "status": "applied"
+          },
+          {
+            "sourceKey": "terenaJudiciary:5",
+            "createdAt": "2026-12-24T20:35:40.149Z",
+            "status": "applied"
+          },
+          {
+            "sourceKey": "terenaNpcParity:5",
+            "createdAt": "2026-12-24T20:35:39.835Z",
+            "status": "applied"
+          },
+          {
+            "sourceKey": "terenaPoliticalActivity:5",
+            "createdAt": "2026-12-24T20:35:39.721Z",
+            "status": "applied"
+          },
+          {
+            "sourceKey": "terenaProvincialInstitutions:5",
+            "createdAt": "2026-12-24T20:35:40.040Z",
+            "status": "applied"
+          }
+        ],
+        "organizationReceipts": [
+          {
+            "sourceKey": "autonomous-votes:5",
+            "createdAt": "2026-12-24T20:35:39.623Z",
+            "status": "applied"
+          },
+          {
+            "sourceKey": "background-votes:5",
+            "createdAt": "2026-12-24T20:35:39.622Z",
+            "status": "applied"
+          },
+          {
+            "sourceKey": "leadership-elections:5",
+            "createdAt": "2026-12-24T20:35:39.694Z",
+            "status": "applied"
+          },
+          {
+            "sourceKey": "legislation-expiry:5",
+            "createdAt": "2026-12-24T20:35:39.695Z",
+            "status": "applied"
+          },
+          {
+            "sourceKey": "legislation:5",
+            "createdAt": "2026-12-24T20:35:39.655Z",
+            "status": "applied"
+          },
+          {
+            "sourceKey": "opening:5",
+            "createdAt": "2026-12-24T20:35:39.611Z",
+            "status": "applied"
+          },
+          {
+            "sourceKey": "proposals:5",
+            "createdAt": "2026-12-24T20:35:39.640Z",
+            "status": "applied"
+          },
+          {
+            "sourceKey": "war-entry-bills:5",
+            "createdAt": "2026-12-24T20:35:39.675Z",
+            "status": "applied"
+          }
+        ]
+      }
+    }
+  },
+  "warmup": {
+    "baseTurn": 3,
+    "turns": [
+      {
+        "turn": 4,
+        "success": true,
+        "message": "Turn 4 processed successfully. 9 characters received action points.",
+        "warnings": [],
+        "health": {
+          "severity": "ok",
+          "warningCount": 0,
+          "errorCount": 0,
+          "processingWarningCount": 0,
+          "processingErrorCount": 0,
+          "integrityWarningCount": 0,
+          "integrityErrorCount": 0,
+          "integrityChecked": true,
+          "qualification": "passing"
+        }
+      },
+      {
+        "turn": 5,
+        "success": true,
+        "message": "Turn 5 processed successfully. 9 characters received action points.",
+        "warnings": [],
+        "health": {
+          "severity": "ok",
+          "warningCount": 0,
+          "errorCount": 0,
+          "processingWarningCount": 0,
+          "processingErrorCount": 0,
+          "integrityWarningCount": 0,
+          "integrityErrorCount": 0,
+          "integrityChecked": true,
+          "qualification": "passing"
+        }
+      }
+    ],
+    "durationMs": 24295
+  },
+  "baseTurn": 5,
+  "reference": {
+    "baseTurn": 5,
+    "targetTurn": 6,
+    "worker": {
+      "turn": 6,
+      "success": true,
+      "message": "Turn 6 processed successfully. 9 characters received action points.",
+      "warnings": [],
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      }
+    },
+    "durationMs": 18624,
+    "summary": {
+      "currentTurn": 6,
+      "isProcessing": false,
+      "durableDeferredTasks": 0,
+      "counts": {
+        "npps": 539,
+        "electedOfficials": 452,
+        "cabinetMembers": 12,
+        "elections": 49,
+        "electionCandidates": 0,
+        "bills": 5,
+        "enactedLaws": 104,
+        "statePolicies": 104,
+        "politicalParties": 6,
+        "terenaAssemblyCommittees": 6,
+        "terenaAssemblyLeadershipTerms": 12,
+        "terenaAssemblyLeadershipElections": 22,
+        "organizationMemberships": 0,
+        "organizationLegislation": 0,
+        "organizationLeadership": 0,
+        "organizationLeadershipElections": 0,
+        "organizationFunds": 0,
+        "federalBudget": 1,
+        "bankMoneyMoves": 393,
+        "bondHistory": 64,
+        "ledgerEntries": 700,
+        "financialTxLog": 224
+      },
+      "receiptPhases": {
+        "actor-stat-refresh": 5,
+        "bond-financial-log": 5,
+        "bond-input-bonds": 5,
+        "bond-input-corporations": 5,
+        "bond-input-rates": 5,
+        "bond-paid-coupons": 1,
+        "bond-turn-complete": 5,
+        "campaign-field-office-upkeep": 5,
+        "campaign-spend-rollover": 5,
+        "central-bank-chair": 5,
+        "central-bank-history": 5,
+        "central-bank-rate-smoothing": 5,
+        "command-economy-credit": 5,
+        "corporate-group-synergies": 5,
+        "corporate-labour-indices": 5,
+        "country-elections": 36,
+        "crisis-scar-healing": 5,
+        "defence-refit": 4,
+        "deferred-financial-log": 3,
+        "era-checkpoint-demographics": 5,
+        "independence-desire-drift": 3,
+        "inflation-recalculation": 5,
+        "infrastructure-effects": 5,
+        "intelligence-upkeep": 5,
+        "international-organizations": 24,
+        "labour-relations": 5,
+        "legacy-policy-metrics": 5,
+        "legislative-demographics": 3,
+        "lottery-annuity": 5,
+        "macro-metric-engine": 5,
+        "military-reinforcement": 5,
+        "npp-fund-generation": 5,
+        "npp-fund-investments": 5,
+        "npp-fund-redemptions": 5,
+        "party-organization-decay": 5,
+        "party-registration-drift": 2,
+        "party-renewal": 1,
+        "party-strength-generation": 5,
+        "party-strength-pressure-decay": 5,
+        "party-turnout-spending": 5,
+        "player-fund-generation": 5,
+        "player-party-influence": 5,
+        "prospecting-resolution": 5,
+        "queued-share-order-fill": 5,
+        "savings-interest": 5,
+        "soe-backing-remittance": 5,
+        "sovereign-payment-distress": 3,
+        "state-arms-production": 4,
+        "supply-agreement-cash": 2,
+        "supply-agreement-plan-chunk": 2,
+        "supply-agreement-projection": 2
+      },
+      "budgets": {
+        "TER": {
+          "treasuryCashLocal": 42827010205.31235,
+          "treasuryBalance": -2120884687748
+        }
+      },
+      "organizationFunds": {},
+      "moneyMoveKinds": {
+        "bank_charter_capital": 1,
+        "conversion_spread_distribution": 5,
+        "corporate_tax_priority": 45,
+        "producer-economy": 5,
+        "producer_background_funding": 5,
+        "producer_background_return": 5,
+        "producer_household_bank_deposit": 4,
+        "producer_household_new_income": 5,
+        "producer_household_opening": 9,
+        "producer_household_spending_power_transfer": 5,
+        "producer_household_transfer": 5,
+        "producer_investment_funding": 4,
+        "producer_investment_return": 4,
+        "producer_public_funding": 5,
+        "producer_public_return": 5,
+        "sovereign_coupon_funded_batch_payout": 5,
+        "treasury_funded_expense": 1
+      },
+      "countryReceipts": [
+        {
+          "sourceKey": "terPresidentialLifecycle:5",
+          "createdAt": "2026-12-24T20:35:39.646Z",
+          "status": "applied"
+        },
+        {
+          "sourceKey": "terenaAccountability:5",
+          "createdAt": "2026-12-24T20:35:40.171Z",
+          "status": "applied"
+        },
+        {
+          "sourceKey": "terenaAssemblyCommittees:5",
+          "createdAt": "2026-12-24T20:35:40.016Z",
+          "status": "applied"
+        },
+        {
+          "sourceKey": "terenaAssemblyLeadership:5",
+          "createdAt": "2026-12-24T20:35:39.945Z",
+          "status": "applied"
+        },
+        {
+          "sourceKey": "terenaAssemblyLifecycle:5",
+          "createdAt": "2026-12-24T20:35:39.902Z",
+          "status": "applied"
+        },
+        {
+          "sourceKey": "terenaExecutiveAccountability:5",
+          "createdAt": "2026-12-24T20:35:40.092Z",
+          "status": "applied"
+        },
+        {
+          "sourceKey": "terenaExecutiveLifecycle:5",
+          "createdAt": "2026-12-24T20:35:40.127Z",
+          "status": "applied"
+        },
+        {
+          "sourceKey": "terenaGovernors:5",
+          "createdAt": "2026-12-24T20:35:40.069Z",
+          "status": "applied"
+        },
+        {
+          "sourceKey": "terenaJudiciary:5",
+          "createdAt": "2026-12-24T20:35:40.149Z",
+          "status": "applied"
+        },
+        {
+          "sourceKey": "terenaNpcParity:5",
+          "createdAt": "2026-12-24T20:35:39.835Z",
+          "status": "applied"
+        },
+        {
+          "sourceKey": "terenaPoliticalActivity:5",
+          "createdAt": "2026-12-24T20:35:39.721Z",
+          "status": "applied"
+        },
+        {
+          "sourceKey": "terenaProvincialInstitutions:5",
+          "createdAt": "2026-12-24T20:35:40.040Z",
+          "status": "applied"
+        }
+      ],
+      "organizationReceipts": [
+        {
+          "sourceKey": "autonomous-votes:5",
+          "createdAt": "2026-12-24T20:35:39.623Z",
+          "status": "applied"
+        },
+        {
+          "sourceKey": "background-votes:5",
+          "createdAt": "2026-12-24T20:35:39.622Z",
+          "status": "applied"
+        },
+        {
+          "sourceKey": "leadership-elections:5",
+          "createdAt": "2026-12-24T20:35:39.694Z",
+          "status": "applied"
+        },
+        {
+          "sourceKey": "legislation-expiry:5",
+          "createdAt": "2026-12-24T20:35:39.695Z",
+          "status": "applied"
+        },
+        {
+          "sourceKey": "legislation:5",
+          "createdAt": "2026-12-24T20:35:39.655Z",
+          "status": "applied"
+        },
+        {
+          "sourceKey": "opening:5",
+          "createdAt": "2026-12-24T20:35:39.611Z",
+          "status": "applied"
+        },
+        {
+          "sourceKey": "proposals:5",
+          "createdAt": "2026-12-24T20:35:39.640Z",
+          "status": "applied"
+        },
+        {
+          "sourceKey": "war-entry-bills:5",
+          "createdAt": "2026-12-24T20:35:39.675Z",
+          "status": "applied"
+        }
+      ]
+    },
+    "health": {
+      "severity": "ok",
+      "warningCount": 0,
+      "errorCount": 0,
+      "processingWarningCount": 0,
+      "processingErrorCount": 0,
+      "integrityWarningCount": 0,
+      "integrityErrorCount": 0,
+      "integrityChecked": true,
+      "qualification": "passing"
+    },
+    "bondHistoryRows": 0
+  },
+  "lastKill": {
+    "killPoint": "leadershipPartyEligibility:start",
+    "afterKill": {
+      "currentTurn": 5,
+      "isProcessing": true,
+      "processingTargetTurn": 6,
+      "processingPhase": "countryElections",
+      "processingPhaseStatus": "running",
+      "phaseStatuses": {
+        "bannedShareholderRelease": "completed",
+        "inactiveShareholderShareRelease": "completed",
+        "legislativeSupply": "completed",
+        "incomeTaxBases": "completed",
+        "actionRefresh": "completed",
+        "extractionAutoStrategy": "completed",
+        "coldWarTension": "completed",
+        "autoDisasterTurn": "completed",
+        "autoCrisisTurn": "completed",
+        "fundGeneration": "completed",
+        "corporationTurn": "completed",
+        "nppCorporateAttacks": "completed",
+        "offTypeHandover": "completed",
+        "partyInfluenceTurn": "completed",
+        "treasuryTurn": "completed",
+        "departmentProgramSettlement": "completed",
+        "savingsInterestTurn": "completed",
+        "npcBankPolicyTurn": "completed",
+        "unionsTurn": "completed",
+        "nppUnionBehavior": "completed",
+        "caucusTax": "completed",
+        "nppFundGeneration": "completed",
+        "civilSocietyTurn": "completed",
+        "turnoutDecay": "completed",
+        "partyGOTV": "completed",
+        "partyOrgTurn": "completed",
+        "regDriftDecay": "skipped",
+        "priorityRegionDecay": "completed",
+        "campaignBoostDecay": "completed",
+        "supportDecay": "completed",
+        "pressureDecay": "completed",
+        "partyTierTurn": "completed",
+        "supportAccrual": "completed",
+        "statePartyElections": "completed",
+        "partyActionGeneration": "completed",
+        "nationalPartyElections": "completed",
+        "decolonization": "completed",
+        "nationalCommitteeElections": "completed",
+        "bankingTurn": "completed",
+        "macroCountryTurn": "completed",
+        "prospectingResolution": "completed",
+        "sphereSponsorTurn": "completed",
+        "savingsShadowTurn": "completed",
+        "pensionTurn": "completed",
+        "expireCharters": "completed",
+        "bondTurn": "completed",
+        "commodityPrices": "completed",
+        "emptyPartyCleanup": "completed",
+        "coalitionDisbandVotes": "completed",
+        "nppRelationshipMaintenance": "completed",
+        "governorLegislationQueue": "completed",
+        "nppBillSponsorship": "completed",
+        "generateChallengers": "completed",
+        "lineOfCreditTurn": "completed",
+        "federationFacilityCompensation": "completed",
+        "defenceWindfallRecovery": "completed",
+        "nppBehavior": "completed",
+        "contractSettlement": "completed",
+        "governmentContractExpiry": "completed",
+        "governmentContractMaximaRefresh": "completed",
+        "recomputeSharePrices": "completed",
+        "boardTurnResolution": "completed",
+        "bankSolvencyTurn": "completed",
+        "bankSupervision": "completed",
+        "nppPartyRenewal": "completed",
+        "cabinetNominations": "completed",
+        "fomcNominations": "completed",
+        "scotusTurn": "completed",
+        "stateBillTimers": "completed",
+        "ukJrSurpriseTurn": "completed",
+        "ukLeadershipChallenges": "completed",
+        "ukPartyConferences": "completed",
+        "billLifecycle": "completed",
+        "countryBillLifecycle": "completed",
+        "officeStateSeed": "completed",
+        "campaignTurn": "completed",
+        "activityLogging": "completed",
+        "campaignFieldOffices": "completed",
+        "resetLawEnactmentReconciliation": "completed",
+        "executiveEndorsements": "completed",
+        "governorAPRegen": "completed",
+        "governorAddressExpiry": "completed",
+        "governorEndorsements": "completed",
+        "playerEndorsementPartySweep": "completed",
+        "socialAxisDrift": "completed",
+        "worldEventsMaintenance": "completed",
+        "governorExecutiveOrders": "completed",
+        "playerRandomEvents": "completed",
+        "nppActionProcessing": "completed",
+        "worldEventsScheduler": "completed",
+        "withdrawInactiveCandidates": "completed",
+        "candidatePartySweep": "completed",
+        "primaryResolution": "completed",
+        "voteAccumulation": "completed",
+        "campaignSpendReset": "completed",
+        "electionTimers": "completed",
+        "primarySnapshots": "completed",
+        "electionResolution": "completed",
+        "clearResolvedSupport": "completed",
+        "leadershipVacate": "completed",
+        "parliamentaryGovernmentFormation": "completed",
+        "parliamentaryGovernmentPhases": "completed",
+        "parliamentaryGovernmentConfidence": "completed",
+        "parliamentaryVacancyWatcher": "completed",
+        "postConversionElections": "completed",
+        "nppGovernmentPhases": "completed",
+        "perpetualElections": "skipped",
+        "jpRegionalBudgetProcessing": "skipped",
+        "deRegionalBudgetProcessing": "skipped",
+        "regionalBudgetProcessing": "skipped",
+        "ruRegionalBudgetProcessing": "skipped",
+        "metricDecay": "completed",
+        "frontierRaces": "completed",
+        "justiceActionReset": "completed",
+        "nppStanceDrift": "running",
+        "internationalOrganizations": "running",
+        "detectPreIterationComplete": "completed",
+        "cnPresidentSync": "completed",
+        "demographicEffects": "running",
+        "cnRegionalBudgetProcessing": "skipped",
+        "leadershipPartyEligibility": "running",
+        "countryElections": "running"
+      }
+    },
+    "resume": null
+  },
+  "status": "failed",
+  "error": "ASSERT: Replay-safe resume did not succeed: [{\"turn\":0,\"success\":false,\"message\":\"Failed to process turn: Turn 6 held for repair: nppStanceDrift was interrupted mid-step and may have moved money. Nothing was skipped or rerun.\",\"warnings\":[\"turnSystem: Turn 6 held for repair: nppStanceDrift was interrupted mid-step and may have moved money. Nothing was skipped or rerun.\"],\"health\":null}] stderr=dlo\\OneDrive\\Desktop\\lorsain_online\\src\\lib\\analytics\\serverPosthog.ts:51:14)\n    at async <anonymous> (C:\\Users\\zydlo\\OneDrive\\Desktop\\lorsain_online\\scripts\\rebase\\terena-recovery-drill-worker.mts:76:20) {\n  turn: 6,\n  phases: [ 'nppStanceDrift' ],\n  details: { nppStanceDrift: 'process died' }\n} \n",
+  "finishedAt": "2026-12-24T20:37:31.789Z"
+}

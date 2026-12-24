@@ -84,6 +84,53 @@ describe("game health summary", () => {
     });
   });
 
+  it("reports a recovered reconciled turn separately while keeping its warning visible", () => {
+    const recovered = summarizeGameHealth({
+      turnSuccess: true,
+      processingWarningCount: 1,
+      processingErrorCount: 0,
+      integrityChecked: true,
+      integrityIssues: [],
+      recoveryStatus: "reconciled",
+    });
+    expect(recovered).toMatchObject({
+      severity: "warning",
+      warningCount: 1,
+      processingWarningCount: 1,
+      qualification: "passing",
+      recoveryStatus: "reconciled",
+    });
+    const unresolved = summarizeGameHealth({
+      turnSuccess: false,
+      processingWarningCount: 1,
+      processingErrorCount: 0,
+      integrityChecked: true,
+      integrityIssues: [],
+      recoveryStatus: "unresolved",
+    });
+    expect(unresolved).toMatchObject({
+      severity: "error",
+      qualification: "non-passing",
+      recoveryStatus: "unresolved",
+    });
+    const aggregate = aggregateGameHealth([
+      gameHealthRunSummary({
+        turnProcessing: {
+          success: true,
+          warningCount: 1,
+          errorCount: 0,
+          recovery: { status: "reconciled" },
+        },
+        dataIntegrity: { issues: [] },
+      }),
+      gameHealthRunSummary({
+        turnProcessing: { success: true, warningCount: 0, errorCount: 0 },
+        dataIntegrity: { issues: [] },
+      }),
+    ]);
+    expect(aggregate).toMatchObject({ qualification: "passing", recoveryStatus: "reconciled" });
+  });
+
   it("keeps a failed turn at error severity even without a recorded error message", () => {
     const aggregate = aggregateGameHealth([
       gameHealthRunSummary({

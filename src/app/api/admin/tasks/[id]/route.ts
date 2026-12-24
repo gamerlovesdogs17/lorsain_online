@@ -6,6 +6,7 @@ import { handleRouteError, notFound, errorResponse } from "@/lib/api/errors";
 import { parseJsonBody, schemas } from "@/lib/api/validate";
 import { getTasksCollection } from "@/lib/db/collections/tasks";
 import { z } from "zod";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const updateTaskSchema = z.object({
   title: z.string().min(1).max(200).optional(),
@@ -27,7 +28,7 @@ const updateTaskSchema = z.object({
  * PATCH /api/admin/tasks/[id]
  * Update existing task
  */
-export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
+async function handlePATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const auth = await requireAdminOrApiKey(request);
     if (!auth.ok) return auth.response;
@@ -87,7 +88,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
  * DELETE /api/admin/tasks/[id]
  * Delete task (hard delete)
  */
-export async function DELETE(request: Request, { params }: { params: Promise<{ id: string }> }) {
+async function handleDELETE(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const auth = await requireAdminOrApiKey(request);
     if (!auth.ok) return auth.response;
@@ -111,3 +112,6 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ i
     return handleRouteError(error);
   }
 }
+
+export const PATCH = withWorldMutationRoute(handlePATCH);
+export const DELETE = withWorldMutationRoute(handleDELETE);

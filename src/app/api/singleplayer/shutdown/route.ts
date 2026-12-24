@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { requireSingleplayer } from "@/lib/api/requireSingleplayer";
 import { getMongoClient } from "@/lib/mongodb";
 import { errorResponse } from "@/lib/api/errors";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 export const dynamic = "force-dynamic";
 
@@ -18,7 +19,7 @@ export const dynamic = "force-dynamic";
  * Only exists in singleplayer, only on loopback (requireSingleplayer). On a
  * hosted copy the route is a 404 before anything runs.
  */
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   const denied = requireSingleplayer(request);
   if (denied) return denied;
   try {
@@ -46,3 +47,5 @@ export function isConnectionDrop(error: unknown): boolean {
     /connection .*closed|ECONNRESET|socket hang up|shutdown in progress/i.test(error.message)
   );
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

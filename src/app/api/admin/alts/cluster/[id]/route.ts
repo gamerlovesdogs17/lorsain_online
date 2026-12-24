@@ -23,6 +23,7 @@ import type {
 } from "@/lib/db/types/altDetection";
 import { emptyAltMember, hydrateAltMembers } from "@/lib/altDetection/hydrateMembers";
 import { memberRole, redactEvidenceForRole } from "../../_shared";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -142,7 +143,7 @@ const patchBodySchema = z.object({
   note: z.string().optional(),
 });
 
-export async function PATCH(request: Request, { params }: RouteParams) {
+async function handlePATCH(request: Request, { params }: RouteParams) {
   try {
     const auth = await requireModerator();
     if (!auth.ok) return auth.response;
@@ -200,3 +201,5 @@ export async function PATCH(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const PATCH = withWorldMutationRoute(handlePATCH);

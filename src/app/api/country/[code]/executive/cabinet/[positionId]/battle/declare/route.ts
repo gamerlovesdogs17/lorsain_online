@@ -21,6 +21,7 @@ import { canEnterTheatre } from "@/lib/military/rosterGate";
 import { sideOf } from "@/lib/military/occupation";
 import { loadMilitaryBlocs } from "@/lib/military/blocLookup";
 import { getConflict } from "@/lib/db/collections/conflicts";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const declareSchema = z.object({ theaterId: z.string(), targetCountry: z.string() });
 
@@ -28,7 +29,7 @@ interface RouteParams {
   params: Promise<{ code: string; positionId: string }>;
 }
 
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const ctx = await authorizeBattleAction(params);
     if (ctx.error) return ctx.error;
@@ -119,7 +120,7 @@ export async function POST(request: Request, { params }: RouteParams) {
   }
 }
 
-export async function DELETE(request: Request, { params }: RouteParams) {
+async function handleDELETE(request: Request, { params }: RouteParams) {
   try {
     const ctx = await authorizeBattleAction(params);
     if (ctx.error) return ctx.error;
@@ -146,3 +147,6 @@ export async function DELETE(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);
+export const DELETE = withWorldMutationRoute(handleDELETE);

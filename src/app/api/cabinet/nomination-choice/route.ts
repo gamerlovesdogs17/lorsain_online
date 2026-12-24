@@ -13,6 +13,7 @@ import {
   findPendingCabinetNominationChoice,
   resolveCabinetNominationChoice,
 } from "@/lib/cabinetNominationChoice";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 /**
  * GET /api/cabinet/nomination-choice — the seat offer waiting on this player.
@@ -50,7 +51,7 @@ const choiceSchema = z.object({
   decision: z.enum(["accept", "remain"]),
 });
 
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const authResult = await requireAuthWithCharacter();
     if (!authResult.ok) return authResult.response;
@@ -85,3 +86,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

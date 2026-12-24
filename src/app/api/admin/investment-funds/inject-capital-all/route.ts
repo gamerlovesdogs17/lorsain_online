@@ -22,6 +22,7 @@ import {
 } from "@/lib/indexFunds/fundValuation";
 import { indexFundsCollection } from "@/lib/db/repositories/indexFunds";
 import type { Document } from "mongodb";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const schema = z.object({
   /** Target backing ratio to top each fund up to. Default 1.0 (100%). */
@@ -32,7 +33,7 @@ const schema = z.object({
 // Tops every fund up to the target backing ratio (default 100%) by injecting
 // anchor-currency cash without minting units. Funds already at/above target are
 // skipped. Each fund's NAV and backing ratio are recomputed and persisted.
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -187,3 +188,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

@@ -24,6 +24,7 @@ import { getGameState } from "@/lib/gameState";
 import { getCentralBankScope } from "@/lib/centralBank/helpers";
 import { centralBanksCollection } from "@/lib/db/repositories/centralBanks";
 import { charactersCollection } from "@/lib/db/repositories/characters";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteContext {
   params: Promise<{ code: string }>;
@@ -34,7 +35,7 @@ const schema = z.object({
   amount: z.number().int().min(CENTRAL_BANK_LOBBY_MIN_AMOUNT),
 });
 
-export async function POST(request: Request, context: RouteContext) {
+async function handlePOST(request: Request, context: RouteContext) {
   try {
     const authResult = await requireAuthWithCharacter();
     if (!authResult.ok) return authResult.response;
@@ -232,3 +233,5 @@ export async function POST(request: Request, context: RouteContext) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

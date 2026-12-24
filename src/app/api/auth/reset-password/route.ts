@@ -15,11 +15,12 @@ import { recordAudit } from "@/lib/audit/recordAudit";
 import { consumePasswordReset } from "@/lib/passwordReset";
 import { invalidateCachedUser } from "@/lib/auth/userDocCache";
 import { usersCollection } from "@/lib/db/repositories/users";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // POST /api/auth/reset-password - Sets a new password using a single-use reset token from forgot-password.
 // Auth: public (token-bearing)
 // Errors: 400, 429
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const accountFieldsBlock = accountFieldsRefusal("reset");
     if (accountFieldsBlock) return accountFieldsBlock;
@@ -122,3 +123,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

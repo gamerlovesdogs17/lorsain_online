@@ -9,15 +9,13 @@ import { z } from "zod";
 import { EXTRACTABLE_RESOURCES } from "@/lib/constants/commodities";
 import type { StateResourceCapacity } from "@/lib/db/types/stateResourceCapacity";
 import { stateResourceCapacityCollection } from "@/lib/db/repositories/stateResourceCapacity";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const schema = z.object({
   resources: z.record(z.enum(EXTRACTABLE_RESOURCES), z.number().min(0)),
 });
 
-export async function PATCH(
-  request: Request,
-  { params }: { params: Promise<{ stateId: string }> }
-) {
+async function handlePATCH(request: Request, { params }: { params: Promise<{ stateId: string }> }) {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -38,3 +36,5 @@ export async function PATCH(
     return handleRouteError(error);
   }
 }
+
+export const PATCH = withWorldMutationRoute(handlePATCH);

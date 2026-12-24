@@ -17,6 +17,7 @@ import { canAppointSoeDirector } from "@/lib/economy/commandEconomyAuth";
 import { resolveWriteContext } from "@/lib/economy/queries/commandEconomyWriteContext";
 import { corporationsCollection } from "@/lib/db/repositories/corporations";
 import { charactersCollection } from "@/lib/db/repositories/characters";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteContext {
   params: Promise<{ code: string; corpId: string }>;
@@ -27,7 +28,7 @@ const schema = z.object({
   characterId: z.string().nullable().optional(),
 });
 
-export async function POST(request: Request, context: RouteContext) {
+async function handlePOST(request: Request, context: RouteContext) {
   try {
     const { code, corpId } = await context.params;
     const setup = await resolveWriteContext(code);
@@ -120,3 +121,5 @@ export async function POST(request: Request, context: RouteContext) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

@@ -6,8 +6,9 @@ import { handleRouteError, errorResponse } from "@/lib/api/errors";
 import { withRecordedEconomicCommand } from "@/lib/api/withRecordedEconomicCommand";
 import { getCurrentTurn } from "@/lib/currentTurn";
 import { settleForcedDividend } from "@/lib/corporations/commands/forcedDividend";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
-export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
+async function handlePOST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -30,3 +31,5 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

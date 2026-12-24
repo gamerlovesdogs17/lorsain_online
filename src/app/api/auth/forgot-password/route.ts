@@ -18,6 +18,7 @@ import { isPlaceholderEmail } from "@/lib/auth/placeholderEmail";
 import { usersCollection } from "@/lib/db/repositories/users";
 import { passwordResetsCollection } from "@/lib/db/repositories/passwordResets";
 import { runtimeConfig } from "@/lib/config/runtime";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 /** Per-identifier limit: 3 requests per 15 minutes. Deliberately tighter than
  * the per-IP AUTH_LIMITS so one target account cannot be spammed with links. */
@@ -42,7 +43,7 @@ function resetEmailContent(url: string, baseUrl: string): { html: string; text: 
 // POST /api/auth/forgot-password - Requests a password reset link by email or username. Always returns a generic 200.
 // Auth: public
 // Errors: 400, 429
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const accountFieldsBlock = accountFieldsRefusal("reset");
     if (accountFieldsBlock) return accountFieldsBlock;
@@ -168,3 +169,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

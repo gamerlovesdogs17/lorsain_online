@@ -3,11 +3,12 @@ import { requireAdmin } from "@/lib/api/requireAdmin";
 import { handleRouteError } from "@/lib/api/errors";
 import { loadNPPContext } from "@/lib/turn/npp/context";
 import { processElectionEntry } from "@/lib/turn/npp/electionEntry";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // POST /api/admin/npps/reenter-primaries — Forces NPPs to re-enter primaries based on current eligibility rules
 // Auth: requireAdmin
 // Errors: 403
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -34,3 +35,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

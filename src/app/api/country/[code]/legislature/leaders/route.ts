@@ -6,7 +6,10 @@
  */
 import { NextResponse } from "next/server";
 import { getDb } from "@/lib/mongodb";
-import { loadCountryLegislatureLeadership } from "@/lib/countries/legislatureLeadership";
+import {
+  loadCountryAssemblySpeaker,
+  loadCountryLegislatureLeadership,
+} from "@/lib/countries/legislatureLeadership";
 import { handleRouteError, errorResponse } from "@/lib/api/errors";
 import { COUNTRY_CONFIGS, isParliamentarySystem, type CountryId } from "@/lib/constants/countries";
 import { getGovernmentFormationsCollection } from "@/lib/db/collections/governmentFormation";
@@ -14,7 +17,6 @@ import type { ParliamentaryGovernment } from "@/lib/db/types/parliamentaryGovern
 import type { PoliticalParty } from "@/lib/db/types/party";
 import { resolveGoverningPartyIdsFromDocuments } from "@/lib/turn/parliamentaryGovernment";
 import { resolveOppositionLeader } from "@/lib/turn/parliamentary/oppositionLeader";
-import { loadTerenaAssemblySpeaker } from "@/lib/countries/ter/legislature/speakerView";
 import { nppsCollection } from "@/lib/db/repositories/npps";
 import { charactersCollection } from "@/lib/db/repositories/characters";
 import { politicalPartiesCollection } from "@/lib/db/repositories/politicalParties";
@@ -187,7 +189,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ cod
       }
     }
 
-    const speaker = countryId === "TER" ? await loadTerenaAssemblySpeaker(db) : null;
+    const speaker = await loadCountryAssemblySpeaker(db, countryId);
 
     return NextResponse.json({
       primeMinister,

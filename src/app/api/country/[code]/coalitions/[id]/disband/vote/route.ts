@@ -13,13 +13,14 @@ import { canActAsChair, PARTY_CHAIR_AUTHORITY_PROJECTION } from "@/lib/parties/a
 import { politicalPartiesCollection } from "@/lib/db/repositories/politicalParties";
 import { coalitionsCollection } from "@/lib/db/repositories/coalitions";
 import type { Document } from "mongodb";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const voteSchema = z.object({
   vote: z.enum(["yes", "no"]),
 });
 
 // POST /api/coalitions/[id]/disband/vote — Cast or change a disband vote
-export async function POST(
+async function handlePOST(
   request: Request,
   { params }: { params: Promise<{ code: string; id: string }> }
 ) {
@@ -130,3 +131,5 @@ export async function POST(
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

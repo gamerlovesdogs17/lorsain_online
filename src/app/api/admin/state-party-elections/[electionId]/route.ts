@@ -14,12 +14,13 @@ import type { StatePartyElection } from "@/lib/db/types/statePartyElection";
 import { nationalPartyElectionsCollection } from "@/lib/db/repositories/nationalPartyElections";
 import { statePartyElectionsCollection } from "@/lib/db/repositories/statePartyElections";
 import { nationalCommitteeElectionsCollection } from "@/lib/db/repositories/nationalCommitteeElections";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ electionId: string }>;
 }
 
-export async function DELETE(_request: Request, { params }: RouteParams) {
+async function handleDELETE(_request: Request, { params }: RouteParams) {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -92,3 +93,5 @@ export async function DELETE(_request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const DELETE = withWorldMutationRoute(handleDELETE);

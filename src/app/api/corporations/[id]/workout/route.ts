@@ -16,6 +16,7 @@ import {
   loadCorporateWorkoutView,
   restructureCorporation,
 } from "@/lib/corporations/insolvency/host";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -53,7 +54,7 @@ export async function GET(_request: Request, { params }: RouteParams) {
 // POST /api/corporations/[id]/workout — CEO requests a creditor restructuring or enforcement liquidation.
 // Auth: requireBasicAuth
 // Errors: 400, 401, 403, 404, 409, 429
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const auth = await requireBasicAuth();
     if (!auth.ok) return auth.response;
@@ -110,3 +111,5 @@ export async function POST(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

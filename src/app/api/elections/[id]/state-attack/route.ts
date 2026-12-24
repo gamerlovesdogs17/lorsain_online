@@ -39,6 +39,7 @@ import { statesCollection } from "@/lib/db/repositories/states";
 import { electionCandidatesCollection } from "@/lib/db/repositories/electionCandidates";
 import { campaignsCollection } from "@/lib/db/repositories/campaigns";
 import { primaryStateActionsCollection } from "@/lib/db/repositories/primaryStateActions";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 /**
  * What each kind costs and does, so the gate, the debit and the stored row all
@@ -80,7 +81,7 @@ interface RouteParams {
 // the campaign's funds.
 // Auth: requireAuthWithCharacter (must be an active candidate in the primary)
 // Errors: 400, 401, 403, 404, 409, 429
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const auth = await requireAuthWithCharacter();
     if (!auth.ok) return auth.response;
@@ -279,3 +280,5 @@ export async function POST(request: Request, { params }: RouteParams) {
     return handleRouteError(error, { request, route: "/api/elections/[id]/state-attack" });
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

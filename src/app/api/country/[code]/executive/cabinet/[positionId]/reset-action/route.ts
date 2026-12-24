@@ -24,13 +24,14 @@ import { federalBudgetCollection } from "@/lib/db/repositories/federalBudget";
 import { gameStateCollection } from "@/lib/db/repositories/gameState";
 import { resetDepartmentAccountsCollection } from "@/lib/db/repositories/resetDepartmentAccounts";
 import { resetCabinetActionStatesCollection } from "@/lib/db/repositories/resetCabinetActionStates";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const bodySchema = z.object({ actionId: z.string().min(1).max(120) }).strict();
 interface RouteParams {
   params: Promise<{ code: string; positionId: string }>;
 }
 
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const auth = await requireAuth();
     if (!auth.ok) return auth.response;
@@ -245,3 +246,5 @@ export async function POST(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

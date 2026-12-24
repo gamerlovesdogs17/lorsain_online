@@ -6,6 +6,7 @@ import { parseJsonBody } from "@/lib/api/validate";
 import { computeDerivedComposition } from "@/lib/positionEditor/preview";
 import { SEED_ERA_IDS } from "@/lib/seeds/presetSelector";
 import type { EditorStateConfig } from "@/lib/positionEditor/types";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const MAX_CONFIGS = 80;
 
@@ -36,7 +37,7 @@ const bodySchema = z.object({ configs: z.array(configSchema).min(1).max(MAX_CONF
 
 // POST /api/admin/position-editor/preview — census preview of edited editor configs.
 // Auth: requireAdmin
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -52,3 +53,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

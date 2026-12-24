@@ -10,6 +10,7 @@ import { errorResponse, handleRouteError } from "@/lib/api/errors";
 import { parseJsonBody } from "@/lib/api/validate";
 import type { NewsPost } from "@/lib/db/types";
 import { newsPostsCollection } from "@/lib/db/repositories/newsPosts";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const decisionSchema = z.object({
   status: z.enum(["approved", "rejected"]),
@@ -18,7 +19,7 @@ const decisionSchema = z.object({
 
 type Params = { params: Promise<{ id: string }> };
 
-export async function PATCH(request: Request, { params }: Params) {
+async function handlePATCH(request: Request, { params }: Params) {
   try {
     const { id } = await params;
     if (!ObjectId.isValid(id)) return errorResponse(400, "Invalid op-ed id");
@@ -50,3 +51,5 @@ export async function PATCH(request: Request, { params }: Params) {
     return handleRouteError(error);
   }
 }
+
+export const PATCH = withWorldMutationRoute(handlePATCH);

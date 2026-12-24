@@ -6,11 +6,12 @@ import { checkRateLimit, rateLimitResponse } from "@/lib/api/rateLimit";
 import { getGameState } from "@/lib/gameState";
 import { loadOnboardingChecklist } from "@/lib/onboarding/checklist";
 import { grantOnboardingReward } from "@/lib/onboarding/reward";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // POST /api/onboarding/claim - Claims the one-time onboarding checklist completion reward.
 // Auth: requireAuthWithCharacter
 // Errors: 400, 401, 404, 429
-export async function POST() {
+async function handlePOST() {
   try {
     const auth = await requireAuthWithCharacter();
     if (!auth.ok) return auth.response;
@@ -49,3 +50,5 @@ export async function POST() {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

@@ -6,6 +6,7 @@ import { checkRateLimit, rateLimitResponse } from "@/lib/api/rateLimit";
 import { parseJsonBody } from "@/lib/api/validate";
 import { pollCommissionSchema } from "@/lib/api/schemas/poll";
 import { buildPollOverview, commissionPoll } from "@/lib/actions/pollCommission";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // GET /api/actions/poll — Returns poll eligibility, stored poll results, and demographic context for the authenticated character's home state
 // Auth: requireBasicAuth
@@ -27,7 +28,7 @@ export const GET = withNoStore(handleGET);
 // POST /api/actions/poll — Commissions a quick or full demographic poll, deducts funds and actions, and persists the results
 // Auth: requireHumanSession (bot tokens rejected)
 // Errors: 400, 401, 403, 404, 429
-export async function POST(request: NextRequest) {
+async function handlePOST(request: NextRequest) {
   try {
     const auth = await requireHumanSession(request);
     if (!auth.ok) return auth.response;
@@ -45,3 +46,5 @@ export async function POST(request: NextRequest) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

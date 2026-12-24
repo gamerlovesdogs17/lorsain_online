@@ -23,12 +23,13 @@ import {
   DEBT_OP_COOLDOWN_TURNS,
   DEBT_OP_CONFIDENCE_BOOST_PER_TURN,
 } from "@/lib/constants/cabinetMonetary";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ code: string; positionId: string }>;
 }
 
-export async function POST(_request: Request, { params }: RouteParams) {
+async function handlePOST(_request: Request, { params }: RouteParams) {
   try {
     const auth = await requireAuth();
     if (!auth.ok) return auth.response;
@@ -115,3 +116,5 @@ export async function POST(_request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

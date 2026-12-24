@@ -11,6 +11,7 @@ import { resolveElectionRouteParam } from "@/lib/elections/electionParamResoluti
 import { electionCandidatesCollection } from "@/lib/db/repositories/electionCandidates";
 import type { Document } from "mongodb";
 import { campaignsCollection } from "@/lib/db/repositories/campaigns";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -19,7 +20,7 @@ interface RouteParams {
 // POST /api/elections/[id]/withdraw — Withdraws the authenticated character from an active election and removes their vote tally.
 // Auth: requireAuthWithCharacter
 // Errors: 400, 401, 404, 429
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   const start = Date.now();
   const path = new URL(request.url).pathname;
   try {
@@ -147,3 +148,5 @@ export async function POST(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

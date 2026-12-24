@@ -4,6 +4,7 @@ import { requireAdmin } from "@/lib/api/requireAdmin";
 import { handleRouteError } from "@/lib/api/errors";
 import { corporationsCollection } from "@/lib/db/repositories/corporations";
 import { corporationCeoVotesCollection } from "@/lib/db/repositories/corporationCeoVotes";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface CeoVote {
   corporationId: unknown;
@@ -62,7 +63,7 @@ export async function GET() {
  * POST /api/admin/heal/ceo-votes
  * Clear all CEO votes and pendingCeoCharacterId for corporations with ceoVacant=true.
  */
-export async function POST() {
+async function handlePOST() {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -115,3 +116,5 @@ export async function POST() {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

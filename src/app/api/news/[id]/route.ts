@@ -6,6 +6,7 @@ import { checkRateLimit, rateLimitResponse } from "@/lib/api/rateLimit";
 import { parseJsonBody } from "@/lib/api/validate";
 import { handleRouteError, errorResponse } from "@/lib/api/errors";
 import { editNewsPost } from "@/lib/news/commands/newsCommands";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const editPostSchema = z.object({
   title: z.string().max(100).trim().optional(),
@@ -16,7 +17,7 @@ const editPostSchema = z.object({
 // PATCH /api/news/[id] — Edit your own top-level post (title, content, imageUrl); stamps `editedAt`.
 // Auth: requireBasicAuth (author-only, enforced in editNewsPost)
 // Errors: 400, 401, 403, 404, 429
-export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
+async function handlePATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const auth = await requireBasicAuth();
     if (!auth.ok) return auth.response;
@@ -42,3 +43,5 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     return handleRouteError(error);
   }
 }
+
+export const PATCH = withWorldMutationRoute(handlePATCH);

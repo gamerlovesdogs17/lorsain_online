@@ -43,7 +43,7 @@ vi.mock("@/lib/api/errors", async (importOriginal) => ({
   handleRouteError: () => new Response(null, { status: 500 }),
 }));
 
-import { DELETE as selfDelete } from "./delete-account/route";
+import { DELETE as deleteAccountRoute } from "./delete-account/route";
 import { POST as adminDelete } from "../admin/users/delete/route";
 
 const userId = new ObjectId("000000000000000000000001");
@@ -62,6 +62,10 @@ const request = () =>
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ userId: userId.toHexString() }),
   });
+const selfDelete = () =>
+  deleteAccountRoute(
+    new Request("https://game.example.invalid/api/auth/delete-account", { method: "DELETE" })
+  );
 
 function expectNoDeletion() {
   for (const fn of [

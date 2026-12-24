@@ -20,6 +20,7 @@ import { caucusChairElectionsCollection } from "@/lib/db/repositories/caucusChai
 import { caucusChairCandidatesCollection } from "@/lib/db/repositories/caucusChairCandidates";
 import { caucusesCollection } from "@/lib/db/repositories/caucuses";
 import { terenaFactionChairCandidacyEligibility } from "@/lib/countries/ter/politics/chairEligibility";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const bodySchema = z.object({
   withdraw: z.boolean().optional(),
@@ -28,7 +29,7 @@ const bodySchema = z.object({
 // POST /api/country/[code]/parties/[id]/caucuses/[slug]/election/enter — Enter or withdraw from the caucus chair election
 // Auth: requireAuthWithCharacter
 // Errors: 400, 401, 403, 404, 409
-export async function POST(
+async function handlePOST(
   request: Request,
   { params }: { params: Promise<{ code: string; id: string; slug: string }> }
 ) {
@@ -171,3 +172,5 @@ export async function POST(
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

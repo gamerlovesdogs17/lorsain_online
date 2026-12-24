@@ -24,6 +24,7 @@ import { countryHasFeature } from "@/lib/countries/rules/countryFeatures";
 import { charactersCollection } from "@/lib/db/repositories/characters";
 import { cabinetMembersCollection } from "@/lib/db/repositories/cabinetMembers";
 import { cabinetNominationsCollection } from "@/lib/db/repositories/cabinetNominations";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const actionSchema = z.object({
   nominationId: z.string().length(24),
@@ -95,7 +96,7 @@ export const GET = withAdminRoute(
   }
 );
 
-export async function POST(request: Request, { params }: { params: Promise<{ code: string }> }) {
+async function handlePOST(request: Request, { params }: { params: Promise<{ code: string }> }) {
   const auth = await requireAdmin();
   if (!auth.ok) return auth.response;
 
@@ -261,3 +262,5 @@ export async function POST(request: Request, { params }: { params: Promise<{ cod
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

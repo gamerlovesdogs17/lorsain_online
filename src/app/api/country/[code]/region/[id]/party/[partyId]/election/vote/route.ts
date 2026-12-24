@@ -17,6 +17,7 @@ import { usersCollection } from "@/lib/db/repositories/users";
 import type { Document } from "mongodb";
 import { statePartyCandidatesCollection } from "@/lib/db/repositories/statePartyCandidates";
 import { statePartyVotesCollection } from "@/lib/db/repositories/statePartyVotes";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ code: string; id: string; partyId: string }>;
@@ -25,7 +26,7 @@ interface RouteParams {
 // POST /api/country/[code]/region/[id]/party/[partyId]/election/vote — Cast a vote in a state party leadership election
 // Auth: requireAuthWithCharacter (via validateStatePartyElectionAccess)
 // Errors: 400, 401, 403, 404, 429
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   const start = Date.now();
   const path = new URL(request.url).pathname;
   try {
@@ -145,3 +146,5 @@ export async function POST(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

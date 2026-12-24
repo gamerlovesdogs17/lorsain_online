@@ -14,6 +14,7 @@ import { canActOnCorporationAsParent } from "@/lib/corporations/subsidiaries/aut
 import { listSubsidiaryNppCandidates } from "@/lib/corporations/subsidiaries/nppCandidates";
 import { corporationLane } from "@/lib/corporations/caretakerCeo";
 import { effectiveSubsidiaryGovernanceGrade } from "@/lib/corporations/rules/subsidiaryGovernance";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const bodySchema = z.object({
   ceoType: z.enum(["character", "npp"]),
@@ -73,7 +74,7 @@ export async function GET(_request: Request, { params }: RouteParams) {
  * Parent CEO reseats the subsidiary's CEO (human character or NPP caretaker).
  * Auth: derived parent control. Feature-gated.
  */
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const auth = await requireBasicAuth();
     if (!auth.ok) return auth.response;
@@ -117,3 +118,5 @@ export async function POST(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

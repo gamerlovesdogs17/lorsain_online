@@ -16,11 +16,12 @@ import { syncSuspiciousFlagsForBanState } from "@/lib/account/syncSuspiciousFlag
 import { invalidateCachedUser } from "@/lib/auth/userDocCache";
 import { usersCollection } from "@/lib/db/repositories/users";
 import { moderatorAccountActionDecision } from "@/lib/staff/moderatorAuthority";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // POST /api/moderator/users/ban — Ban or unban a user.
 // Auth: requireModerator
 // Errors: 400, 403, 404
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireModerator();
     if (!auth.ok) return auth.response;
@@ -94,3 +95,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

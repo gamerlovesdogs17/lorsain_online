@@ -22,12 +22,13 @@ import {
 } from "@/lib/db/collections/characterGenerals";
 import { severFromChainOfCommand } from "@/lib/military/severFromChainOfCommand";
 import { DEFENSE_POSITION_BY_COUNTRY } from "@/lib/constants/military";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ code: string; positionId: string; characterId: string }>;
 }
 
-export async function DELETE(request: Request, { params }: RouteParams) {
+async function handleDELETE(request: Request, { params }: RouteParams) {
   try {
     const auth = await requireAuth();
     if (!auth.ok) return auth.response;
@@ -101,3 +102,5 @@ export async function DELETE(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const DELETE = withWorldMutationRoute(handleDELETE);

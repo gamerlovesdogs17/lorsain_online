@@ -35,6 +35,7 @@ import { statesCollection } from "@/lib/db/repositories/states";
 import { corporateSectorsCollection } from "@/lib/db/repositories/corporateSectors";
 import { imperialCharactersCollection } from "@/lib/db/repositories/imperialCharacters";
 import { usersCollection } from "@/lib/db/repositories/users";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const attackSectorSchema = z.object({ sectorId: z.string().length(24) });
 
@@ -46,7 +47,7 @@ function auditableRandomRoll(): number {
   return randomInt(0, 1_000_000_000) / 1_000_000_000;
 }
 
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const auth = await requireHumanSession(request);
     if (!auth.ok) return auth.response;
@@ -310,3 +311,5 @@ export async function POST(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

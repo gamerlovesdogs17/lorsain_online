@@ -8,6 +8,7 @@ import { checkRateLimit, rateLimitResponse } from "@/lib/api/rateLimit";
 import { getDb } from "@/lib/mongodb";
 import { targetKey, purchaseSchema, quoteCountSchema } from "@/lib/campaignTargeting/schema";
 import { quoteStandingAds, purchaseStandingAds } from "@/lib/campaignTargeting/standingCommands";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // Auth: requireAuthWithCharacter. A standing action requires no active race.
 export async function GET(request: NextRequest) {
@@ -37,7 +38,7 @@ export async function GET(request: NextRequest) {
 }
 
 // Auth: requireAuthWithCharacter. Atomic personal spend and standing exposure write.
-export async function POST(request: NextRequest) {
+async function handlePOST(request: NextRequest) {
   try {
     const auth = await requireAuthWithCharacter();
     if (!auth.ok) return auth.response;
@@ -64,3 +65,5 @@ export async function POST(request: NextRequest) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

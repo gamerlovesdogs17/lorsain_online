@@ -11,6 +11,7 @@ import { COUNTRY_CONFIGS, type CountryId } from "@/lib/constants/countries";
 import { getCabinetMembersCollection } from "@/lib/db/collections/cabinetMembers";
 import { getCabinetEstatesCollection } from "@/lib/db/collections/cabinetEstates";
 import { resolveEstatePortfolio } from "@/lib/cabinet/rules/estates";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const fundSchema = z.object({
   fundingLevel: z.enum(["reduced", "standard", "enhanced"]),
@@ -20,7 +21,7 @@ interface RouteParams {
   params: Promise<{ code: string; positionId: string; estateId: string }>;
 }
 
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const auth = await requireAuth();
     if (!auth.ok) return auth.response;
@@ -65,3 +66,5 @@ export async function POST(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

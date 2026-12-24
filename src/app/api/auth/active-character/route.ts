@@ -16,6 +16,7 @@ import { createHash } from "crypto";
 import { charactersCollection } from "@/lib/db/repositories/characters";
 import { usersCollection } from "@/lib/db/repositories/users";
 import type { Document } from "mongodb";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const schema = z.object({
   characterId: schemas.objectId,
@@ -111,7 +112,7 @@ async function handleGET(request: Request) {
 
 export const GET = withNoStore(handleGET);
 
-export async function PATCH(request: Request) {
+async function handlePATCH(request: Request) {
   try {
     const admin = await requireAdmin();
     if (!admin.ok) return admin.response;
@@ -164,3 +165,5 @@ export async function PATCH(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const PATCH = withWorldMutationRoute(handlePATCH);

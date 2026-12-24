@@ -6,6 +6,7 @@ import { handleRouteError } from "@/lib/api/errors";
 import { getEventDefinitionsCollection } from "@/lib/db/collections/eventDefinitions";
 import { getEventHandler } from "@/lib/events/substrate/registry";
 import "@/lib/events/pree/index";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 /**
  * Bulk-approve every draft definition whose options match a registered
@@ -13,7 +14,7 @@ import "@/lib/events/pree/index";
  * drifted from the handler, are skipped and reported — approving them would
  * render buttons the resolve route rejects.
  */
-export async function POST() {
+async function handlePOST() {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -56,3 +57,5 @@ export async function POST() {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

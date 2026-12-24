@@ -47,7 +47,8 @@ export const postLockReportingSteps: readonly PostLockReportingStep[] = [
     key: "turnHealth",
     phases: ["gameHealthSnapshot"],
     async execute(context, runtime) {
-      const { db, newTurn, currentYear, warnings, phaseStatuses } = context;
+      const { db, newTurn, currentYear, warnings, phaseStatuses, healthTurnSuccess, turnRecovery } =
+        context;
       try {
         const { reconcileFundsVoteSettlements } =
           await import("@/lib/parties/reconcileFundsVoteSettlements");
@@ -61,9 +62,10 @@ export const postLockReportingSteps: readonly PostLockReportingStep[] = [
           newTurn,
           currentYear,
           context.committedDurationMs,
-          warnings.length === 0,
+          healthTurnSuccess ?? warnings.length === 0,
           [...warnings],
-          phaseStatuses
+          phaseStatuses,
+          turnRecovery
         )
       );
       if (healthResult) context.phaseResults.gameHealthSnapshot = healthResult;

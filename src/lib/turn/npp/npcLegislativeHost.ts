@@ -115,6 +115,9 @@ export async function processNpcWhipRecommendations(
             legislationTypeId: 1,
             status: 1,
             votingEndsOnTurn: 1,
+            sponsorParty: 1,
+            npcCoSponsors: 1,
+            npcBargains: 1,
           },
         }
       )
@@ -163,6 +166,23 @@ export async function processNpcWhipRecommendations(
     ])
   );
 
+  const coalitionPartnersByBill = new Map<string, string[]>();
+  for (const bill of bills) {
+    const parties = new Set<string>();
+    if (typeof bill.sponsorParty === "string" && bill.sponsorParty) parties.add(bill.sponsorParty);
+    if (Array.isArray(bill.npcCoSponsors)) {
+      for (const row of bill.npcCoSponsors as Array<{ party?: unknown }>) {
+        if (typeof row?.party === "string" && row.party) parties.add(row.party);
+      }
+    }
+    if (Array.isArray(bill.npcBargains)) {
+      for (const row of bill.npcBargains as Array<{ party?: unknown }>) {
+        if (typeof row?.party === "string" && row.party) parties.add(row.party);
+      }
+    }
+    coalitionPartnersByBill.set((bill._id as ObjectId).toHexString(), [...parties]);
+  }
+
   const ops: AnyBulkWriteOperation<Document>[] = [];
   for (const term of terms) {
     const nppId = toObjectId(term.nppId);
@@ -196,6 +216,8 @@ export async function processNpcWhipRecommendations(
         institutionalLoyalty: finite(profile.institutionalLoyalty, 50),
         stubbornness: finite(personality.stubbornness, 50),
         existing: existingByKey.get(key) ?? null,
+        partyId,
+        coalitionPartners: coalitionPartnersByBill.get(billId.toHexString()) ?? [],
       });
       considered++;
       result.billsConsidered++;

@@ -18,6 +18,7 @@ import { checkRateLimit, rateLimitResponse } from "@/lib/api/rateLimit";
 import { getCurrentTurn } from "@/lib/turn/currentTurn";
 import { validateAutopilotToggle, type AutopilotToggleError } from "@/lib/corporations/autopilot";
 import { corporationsCollection } from "@/lib/db/repositories/corporations";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -96,7 +97,7 @@ async function toggle(request: Request, { params }: RouteParams, enable: boolean
   return NextResponse.json({ success: true, autopilot: enable });
 }
 
-export async function POST(request: Request, context: RouteParams) {
+async function handlePOST(request: Request, context: RouteParams) {
   try {
     return await toggle(request, context, true);
   } catch (error) {
@@ -104,10 +105,13 @@ export async function POST(request: Request, context: RouteParams) {
   }
 }
 
-export async function DELETE(request: Request, context: RouteParams) {
+async function handleDELETE(request: Request, context: RouteParams) {
   try {
     return await toggle(request, context, false);
   } catch (error) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);
+export const DELETE = withWorldMutationRoute(handleDELETE);

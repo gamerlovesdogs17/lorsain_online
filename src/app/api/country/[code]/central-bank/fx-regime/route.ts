@@ -27,6 +27,7 @@ import { createSystemNewsPost } from "@/lib/news";
 import { describeTrinity, resolveTrinity, type FxRegime } from "@/lib/currency/exchangeRateRegime";
 import { centralBanksCollection } from "@/lib/db/repositories/centralBanks";
 import { exchangeRatesCollection } from "@/lib/db/repositories/exchangeRates";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteContext {
   params: Promise<{ code: string }>;
@@ -73,7 +74,7 @@ export const GET = withNoStore(async function GET(_request: Request, context: Ro
   }
 });
 
-export async function POST(request: Request, context: RouteContext) {
+async function handlePOST(request: Request, context: RouteContext) {
   try {
     const auth = await requireAuthWithCharacter();
     if (!auth.ok) return auth.response;
@@ -210,3 +211,5 @@ export async function POST(request: Request, context: RouteContext) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

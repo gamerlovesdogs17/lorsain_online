@@ -101,6 +101,42 @@ export function planNpcPartyPlatform(input: NpcPartyPlatformInput): NpcPartyPlat
   };
 }
 
+export interface NpcChairCandidateFacts {
+  id: string;
+  isAssemblyMember?: boolean;
+  isCaucusMember?: boolean;
+  politicalInfluence?: number;
+  favorability?: number;
+  ambition?: number;
+}
+
+function npcChairScore(candidate: NpcChairCandidateFacts): number {
+  return (
+    (candidate.isAssemblyMember ? 50 : 0) +
+    (candidate.isCaucusMember ? 12 : 0) +
+    clamp(finite(candidate.politicalInfluence), 0, 100) * 0.25 +
+    clamp(finite(candidate.favorability, 50), 0, 100) * 0.15 +
+    clamp(finite(candidate.ambition, 50), 0, 100) * 0.1
+  );
+}
+
+/** Choose a party chair from active party members, preferring seated legislators. */
+export function selectNpcPartyChair<T extends NpcChairCandidateFacts>(
+  candidates: readonly T[]
+): T | null {
+  if (candidates.length === 0) return null;
+  return [...candidates].sort(
+    (a, b) => npcChairScore(b) - npcChairScore(a) || a.id.localeCompare(b.id)
+  )[0]!;
+}
+
+/** Choose a faction chair, preferring current faction members and seated legislators. */
+export function selectNpcCaucusChair<T extends NpcChairCandidateFacts>(
+  candidates: readonly T[]
+): T | null {
+  return selectNpcPartyChair(candidates);
+}
+
 export function planNpcPartyInvestment(input: NpcPartyInvestmentInput): NpcPartyInvestmentPlan {
   const treasury = Math.max(0, finite(input.treasury));
   const strength = Math.max(0, finite(input.politicalStrength));

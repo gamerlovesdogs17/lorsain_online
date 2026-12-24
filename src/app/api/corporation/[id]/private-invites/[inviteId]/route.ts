@@ -35,6 +35,7 @@ import { getCurrentTurn } from "@/lib/turn/currentTurn";
 import { charactersCollection } from "@/lib/db/repositories/characters";
 import { usersCollection } from "@/lib/db/repositories/users";
 import { corporationShareInvitesCollection } from "@/lib/db/repositories/corporationShareInvites";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const actionSchema = z.object({
   action: z.enum(["accept", "decline", "cancel"]),
@@ -44,7 +45,7 @@ interface RouteParams {
   params: Promise<{ id: string; inviteId: string }>;
 }
 
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const { id, inviteId } = await params;
     const auth = await requireBasicAuth();
@@ -316,3 +317,5 @@ export async function POST(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

@@ -45,6 +45,7 @@ import { electedOfficialsCollection } from "@/lib/db/repositories/electedOfficia
 import { congressLeadersCollection } from "@/lib/db/repositories/congressLeaders";
 import { cppccChairNominationsCollection } from "@/lib/db/repositories/cppccChairNominations";
 import { cppccChairElectionsCollection } from "@/lib/db/repositories/cppccChairElections";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const cppccChairActionSchema = z.object({
   action: z.enum(["declare", "withdraw", "vote", "start_election", "force_end"]),
@@ -161,7 +162,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ cod
 
 // POST — declare | withdraw | vote | start_election | force_end
 // Auth: requireBasicAuth
-export async function POST(request: Request, { params }: { params: Promise<{ code: string }> }) {
+async function handlePOST(request: Request, { params }: { params: Promise<{ code: string }> }) {
   try {
     const { code } = await params;
     const countryId = code.toUpperCase();
@@ -209,3 +210,5 @@ export async function POST(request: Request, { params }: { params: Promise<{ cod
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

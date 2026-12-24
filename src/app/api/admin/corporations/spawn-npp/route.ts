@@ -13,6 +13,7 @@ import { handleRouteError, errorResponse } from "@/lib/api/errors";
 import { spawnNppCorporation } from "@/lib/admin/spawnNppCorporation";
 import { OPERATING_SECTOR_TYPES } from "@/lib/constants/corporations";
 import type { CountryId } from "@/lib/constants/countries";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const spawnSchema = z.object({
   name: z.string().min(1).max(100),
@@ -28,7 +29,7 @@ const spawnSchema = z.object({
     .optional(),
 });
 
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -56,3 +57,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

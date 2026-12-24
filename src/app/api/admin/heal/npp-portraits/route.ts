@@ -12,6 +12,7 @@ import { weightedRandomEthnicity, selectPoliticianImage } from "@/lib/npp/genera
 import { getEraContext } from "@/lib/era/context";
 import type { CountryId } from "@/lib/constants/countries";
 import { nppsCollection } from "@/lib/db/repositories/npps";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 /**
  * GET /api/admin/heal/npp-portraits
@@ -71,7 +72,7 @@ export async function GET() {
  * Backfill gender, ethnicity, and avatarUrl on NPPs that are missing any of them.
  * Existing values are preserved — only absent fields are filled in.
  */
-export async function POST() {
+async function handlePOST() {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -152,3 +153,5 @@ export async function POST() {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

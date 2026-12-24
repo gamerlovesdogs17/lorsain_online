@@ -17,6 +17,7 @@ import { usersCollection } from "@/lib/db/repositories/users";
 import { wikiPagesCollection } from "@/lib/db/repositories/wikiPages";
 import { planAuthorEdit } from "@/lib/wiki/rules/editFlow";
 import { pageFieldsOf } from "@/lib/wiki/revisions";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 function definedOnly<T extends object>(obj: T): Partial<T> {
   return Object.fromEntries(Object.entries(obj).filter(([, v]) => v !== undefined)) as Partial<T>;
@@ -94,7 +95,7 @@ export const GET = withNoStore(handleGET);
 // send it back to `pending_review`. Admins use /api/admin/wiki/[slug] instead.
 // Auth: requireAuthWithCharacter; blocked when wiki is disabled
 // Errors: 400, 401, 403, 404, 429
-export async function PATCH(request: Request, context: RouteContext) {
+async function handlePATCH(request: Request, context: RouteContext) {
   try {
     const blocked = await checkWikiDisabled();
     if (blocked) return blocked;
@@ -207,3 +208,5 @@ export async function PATCH(request: Request, context: RouteContext) {
     return handleRouteError(error);
   }
 }
+
+export const PATCH = withWorldMutationRoute(handlePATCH);

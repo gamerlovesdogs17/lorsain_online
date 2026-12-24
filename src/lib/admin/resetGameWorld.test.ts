@@ -577,7 +577,11 @@ describe("resetGameWorld", () => {
     // ensureDefaultParties hand out a colliding seqId for a newly-added
     // preset-specific party (e.g. UUP when switching to 1991-default).
     expect(db.collectionMocks.counters?.deleteMany).toHaveBeenCalledWith({
-      _id: { $not: { $regex: /^party_/ } },
+      $and: [
+        { _id: { $not: { $regex: /^party_/ } } },
+        { _id: { $ne: "worldMaintenanceLease" } },
+        { kind: { $ne: "worldMutationTicket" } },
+      ],
     });
   });
 
@@ -799,7 +803,11 @@ describe("resetGameWorld", () => {
 
     // counters: partial delete that spares party_<country> counters.
     expect(db.collectionMocks.counters?.deleteMany).toHaveBeenCalledWith({
-      _id: { $not: { $regex: /^party_/ } },
+      $and: [
+        { _id: { $not: { $regex: /^party_/ } } },
+        { _id: { $ne: "worldMaintenanceLease" } },
+        { kind: { $ne: "worldMutationTicket" } },
+      ],
     });
 
     // gameState: `current` is re-initialized in place, never blanket-deleted.

@@ -13,6 +13,7 @@ import { handleRouteError, errorResponse } from "@/lib/api/errors";
 import { runSeedDiagnostic } from "@/lib/admin/seedDiagnostic";
 import { seedDiagnosticsCollection } from "@/lib/db/repositories/seedDiagnostics";
 import type { Document } from "mongodb";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const postSchema = z.object({
   mode: z.enum(["conformance", "drift"]).default("conformance"),
@@ -46,7 +47,7 @@ export async function GET(request: Request) {
 // POST /api/admin/seed-diagnostic — Run a seed diagnostic and persist the report.
 // Auth: requireAdminOrApiKey
 // Errors: 400, 401, 403, 500
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireAdminOrApiKey(request);
     if (!auth.ok) return auth.response;
@@ -80,3 +81,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

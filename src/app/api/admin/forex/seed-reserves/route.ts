@@ -18,6 +18,7 @@ import type { CountryId } from "@/lib/constants/countries";
 import { getBankId } from "@/lib/centralBank/helpers";
 import { centralBanksCollection } from "@/lib/db/repositories/centralBanks";
 import { tradeHistoryCollection } from "@/lib/db/repositories/tradeHistory";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 /** Flat fallback reserves when the country has insufficient trade/LOC history to derive an estimate.
  *  Values are in home-currency face units — same unit as reserveBalance. */
@@ -32,7 +33,7 @@ const FALLBACK_RESERVE_SEED: Partial<Record<CountryId, number>> = {
   NG: 2_000_000_000_000,
 };
 
-export async function POST() {
+async function handlePOST() {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -125,3 +126,5 @@ export async function POST() {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

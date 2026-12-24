@@ -8,6 +8,7 @@ import { getGameState } from "@/lib/gameState";
 import { issueAdminSovereignBondSeries } from "@/lib/bonds/sovereign";
 import { SOVEREIGN_BOND_MATURITY_ADMIN_OPTIONS } from "@/lib/db/types/bond";
 import { countryIdSchema } from "@/lib/api/schemas/country";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const schema = z.object({
   countryId: countryIdSchema,
@@ -22,7 +23,7 @@ const schema = z.object({
     .optional(),
 });
 
-export const POST = withAdminAuth(async (_auth, request: Request) => {
+const handlePOST = withAdminAuth(async (_auth, request: Request) => {
   try {
     const parsed = await parseJsonBody(request, schema);
     if (!parsed.success) {
@@ -66,3 +67,5 @@ export const POST = withAdminAuth(async (_auth, request: Request) => {
     return handleRouteError(error);
   }
 });
+
+export const POST = withWorldMutationRoute(handlePOST);

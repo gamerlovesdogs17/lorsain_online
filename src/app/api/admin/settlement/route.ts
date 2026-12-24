@@ -12,6 +12,7 @@ import type { SettlementCrisisDoc } from "@/lib/db/types/settlementCrisis";
 import { describeQualifyingWar, warFreezeNotice } from "@/lib/settlement/attachToWar";
 import { openSettlementCrisis } from "@/lib/settlement/openCrisis";
 import { closeSettlementCrisis } from "@/lib/settlement/closeCrisis";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 /**
  * Admin control for the German Question. The turn phase only advances a crisis
@@ -43,7 +44,7 @@ export const GET = withAdminRoute(async () => {
 });
 
 /** POST /api/admin/settlement: open or close the German Question. */
-export const POST = withAdminRoute(async (auth, request: Request) => {
+const handlePOST = withAdminRoute(async (auth, request: Request) => {
   const parsed = await parseJsonBody(request, bodySchema);
   if (!parsed.success) return errorResponse(parsed.status, parsed.error);
 
@@ -85,3 +86,5 @@ export const POST = withAdminRoute(async (auth, request: Request) => {
       : undefined,
   });
 });
+
+export const POST = withWorldMutationRoute(handlePOST);

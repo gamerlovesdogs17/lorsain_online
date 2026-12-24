@@ -6,13 +6,14 @@ import { handleRouteError, errorResponse } from "@/lib/api/errors";
 import { checkRateLimit, rateLimitResponse } from "@/lib/api/rateLimit";
 import { parseJsonBody } from "@/lib/api/validate";
 import { reactToBillDiscussion } from "@/lib/legislature/discussions/discussionCommands";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const reactSchema = z.object({ reaction: z.enum(["agree", "disagree"]) });
 
 // POST …/discussions/[postId]/react — Toggle a reaction.
 // Auth: requireAuthWithCharacter
 // Errors: 400, 401, 404, 429
-export async function POST(
+async function handlePOST(
   request: Request,
   { params }: { params: Promise<{ code: string; id: string; billId: string; postId: string }> }
 ) {
@@ -43,3 +44,5 @@ export async function POST(
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

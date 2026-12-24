@@ -19,6 +19,7 @@ import {
 import { canOperateGosbank } from "@/lib/economy/commandEconomyAuth";
 import { resolveWriteContext } from "@/lib/economy/queries/commandEconomyWriteContext";
 import { federalBudgetCollection } from "@/lib/db/repositories/federalBudget";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteContext {
   params: Promise<{ code: string }>;
@@ -31,7 +32,7 @@ const schema = z.object({
   sectorCredit: z.record(z.string(), z.number().min(0).max(1_000_000)).optional(),
 });
 
-export async function POST(request: Request, context: RouteContext) {
+async function handlePOST(request: Request, context: RouteContext) {
   try {
     const { code } = await context.params;
     const setup = await resolveWriteContext(code);
@@ -109,3 +110,5 @@ export async function POST(request: Request, context: RouteContext) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

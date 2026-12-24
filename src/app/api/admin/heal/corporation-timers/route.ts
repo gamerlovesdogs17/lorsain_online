@@ -7,6 +7,7 @@ import { getGameState } from "@/lib/gameState";
 import { TYPE_SWITCH_PENALTY_TURNS } from "@/lib/constants/corporations";
 import { parseJsonBody } from "@/lib/api/validate";
 import { corporationsCollection } from "@/lib/db/repositories/corporations";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const healTimersSchema = z.object({
   forceAll: z.boolean().optional(),
@@ -62,7 +63,7 @@ export async function GET() {
  * Only removes timers where the cooldown has already passed.
  * To force-clear all timers regardless of expiry, pass { forceAll: true }.
  */
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -119,3 +120,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

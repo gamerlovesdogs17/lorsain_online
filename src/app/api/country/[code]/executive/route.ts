@@ -13,6 +13,7 @@ import {
   GET as executiveGet,
   POST as executivePost,
 } from "@/lib/countries/ter/http/executiveRoute";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 type RouteContext = { params: Promise<{ code: string }> };
 
@@ -30,7 +31,7 @@ export async function GET(request: Request, context: RouteContext) {
 
 // POST /api/country/[code]/executive?resource=censure|governors|accountability — Terena actions.
 // Auth: required by each resource handler.
-export async function POST(request: Request, context: RouteContext) {
+async function handlePOST(request: Request, context: RouteContext) {
   const resource = new URL(request.url).searchParams.get("resource");
   if (resource === "censure") return censurePost(request, context);
   if (resource === "governors") return governorsPost(request, context);
@@ -38,3 +39,5 @@ export async function POST(request: Request, context: RouteContext) {
   if (resource === "executive") return executivePost(request, context);
   return errorResponse(404, "Unknown executive resource.");
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

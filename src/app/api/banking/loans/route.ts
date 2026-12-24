@@ -12,6 +12,7 @@ import {
 import { checkRateLimit, rateLimitResponse } from "@/lib/api/rateLimit";
 import { isPrivateBankingEnabled } from "@/lib/banking/featureFlag";
 import { originateLoan } from "@/lib/banking/lending";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const loanSchema = z
   .object({
@@ -34,7 +35,7 @@ const loanSchema = z
 // POST /api/banking/loans - Apply for a private-bank loan (self or CEO corp).
 // Auth: requireAuthWithCharacter
 // Errors: 400, 401, 403, 404
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireAuthWithCharacter();
     if (!auth.ok) return auth.response;
@@ -95,3 +96,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

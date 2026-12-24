@@ -133,6 +133,11 @@ async function readJudicialState(db: Db): Promise<TerenaJudicialState> {
   };
 }
 
+/** Read-only access for the bounded NPC judicial host. */
+export async function readTerenaJudicialState(db: Db): Promise<TerenaJudicialState> {
+  return readJudicialState(db);
+}
+
 async function writeJudicialState(db: Db, state: TerenaJudicialState, now: Date) {
   await countryGameStatesCollection(db).updateOne(
     { _id: "TER" },
@@ -575,6 +580,86 @@ export async function castTerenaJusticeConfirmationBallot(
     };
     await writeJudicialState(tx, state, input.now ?? new Date());
     return { ok: true as const, nomination: next };
+  });
+}
+
+export interface TerenaJusticeConfirmationBallotInput {
+  voterKey: string;
+  vote: "for" | "against" | "abstain";
+}
+
+/**
+ * Record confirmation ballots for several sitting members in one state write.
+ * Used by bounded NPC Assembly voting, where an identity may hold several
+ * seats and all ballots must land together with the nomination state.
+ */
+export async function castTerenaJusticeConfirmationBallotsBatch(
+  db: Db,
+  input: {
+    nominationId: string;
+    ballots: readonly TerenaJusticeConfirmationBallotInput[];
+    turn: number;
+    now?: Date;
+  }
+): Promise<
+  | { ok: true; added: number; skipped: number; nomination: TerenaJusticeNomination }
+  | { ok: false; error: string }
+> {
+  assertTerenaConstitutionalTarget(db);
+  if (!Number.isSafeInteger(input.turn) || input.turn < 1)
+    return { ok: false as const, error: "Invalid turn" };
+  if (input.ballots.length === 0)
+    return { ok: false as const, error: "No confirmation ballots were supplied" };
+  if (input.ballots.some((ballot) => !["for", "against", "abstain"].includes(ballot.vote)))
+    return { ok: false as const, error: "Invalid confirmation vote" };
+  return withSessionDb(db, async (tx) => {
+    const judicial = await readJudicialState(tx);
+    const nomination = judicial.nominations.find((row) => row.id === input.nominationId);
+    if (!nomination || nomination.status !== "pending_confirmation")
+      return { ok: false as const, error: "Nomination is not awaiting Assembly confirmation" };
+    if (input.turn > nomination.closesTurn)
+      return { ok: false as const, error: "Assembly confirmation ballot has closed" };
+    const officials = await electedOfficialsCollection(tx)
+      .find(
+        { countryId: "TER", officeType: "terAssembly", seatsHeld: { $gt: 0 } },
+        { projection: { nppId: 1, characterId: 1, seatsHeld: 1, terenaDutySuspension: 1 } }
+      )
+      .toArray();
+    const seatsByIdentity = new Map<string, number>();
+    for (const row of officials) {
+      if (hasSuspendedTerenaDuties(row)) continue;
+      const key = holderIdentity(row);
+      const seats = row.seatsHeld ?? 1;
+      if (!key || !Number.isSafeInteger(seats) || seats < 1) continue;
+      seatsByIdentity.set(key, (seatsByIdentity.get(key) ?? 0) + seats);
+    }
+    const nextBallots = { ...nomination.ballots };
+    let added = 0;
+    let skipped = 0;
+    for (const ballot of input.ballots) {
+      if (nextBallots[ballot.voterKey]) {
+        skipped++;
+        continue;
+      }
+      const seats = seatsByIdentity.get(ballot.voterKey);
+      if (!seats) {
+        skipped++;
+        continue;
+      }
+      nextBallots[ballot.voterKey] = { vote: ballot.vote, seats, castTurn: input.turn };
+      added++;
+    }
+    if (added === 0) return { ok: true as const, added: 0, skipped, nomination };
+    const next: TerenaJusticeNomination = { ...nomination, ballots: nextBallots };
+    await writeJudicialState(
+      tx,
+      {
+        ...judicial,
+        nominations: judicial.nominations.map((row) => (row.id === nomination.id ? next : row)),
+      },
+      input.now ?? new Date()
+    );
+    return { ok: true as const, added, skipped, nomination: next };
   });
 }
 

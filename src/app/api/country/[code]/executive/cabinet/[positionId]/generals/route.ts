@@ -20,6 +20,7 @@ import { isCommissioned } from "@/lib/db/types/characterGeneral";
 import { newGeneral } from "@/lib/military/generalsTree";
 import { DEFENSE_POSITION_BY_COUNTRY } from "@/lib/constants/military";
 import { charactersCollection } from "@/lib/db/repositories/characters";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const bodySchema = z.object({ characterId: z.string().min(1) });
 
@@ -32,7 +33,7 @@ interface RouteParams {
   params: Promise<{ code: string; positionId: string }>;
 }
 
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const auth = await requireAuth();
     if (!auth.ok) return auth.response;
@@ -114,3 +115,5 @@ export async function POST(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

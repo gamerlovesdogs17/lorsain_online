@@ -8,6 +8,7 @@ import { parseJsonBody } from "@/lib/api/validate";
 import { checkRateLimit, rateLimitResponse } from "@/lib/api/rateLimit";
 import { submitDebateStrategies } from "@/lib/debate/debateSessionLifecycle";
 import { DEBATE_STRATEGIES } from "@/lib/debate/debateScoring";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -21,7 +22,7 @@ const bodySchema = z.object({
 // POST /api/debates/[id]/strategies — submit the caller's debate strategy picks.
 // Resolves immediately if both sides are now ready. Auth: human + character.
 // Errors: 400, 401, 403, 404, 409, 429
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const { id } = await params;
     if (!ObjectId.isValid(id)) throw badRequest("Invalid debate id");
@@ -59,3 +60,5 @@ export async function POST(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

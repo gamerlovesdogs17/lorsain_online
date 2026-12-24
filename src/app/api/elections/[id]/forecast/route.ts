@@ -28,6 +28,7 @@ import {
   normalizeForecast,
   winnerFromCandidates,
 } from "@/lib/elections/forecast/rules";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const submitSchema = z.object({
   probabilities: z.record(z.string(), z.number().min(0).max(1)),
@@ -164,7 +165,7 @@ export async function GET(request: Request, { params }: Params) {
   }
 }
 
-export async function POST(request: Request, { params }: Params) {
+async function handlePOST(request: Request, { params }: Params) {
   try {
     const { id } = await params;
     if (!ObjectId.isValid(id)) return errorResponse(400, "Invalid election id");
@@ -237,3 +238,5 @@ export async function POST(request: Request, { params }: Params) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

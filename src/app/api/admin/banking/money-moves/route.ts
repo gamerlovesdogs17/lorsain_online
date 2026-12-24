@@ -6,6 +6,7 @@ import { parseJsonBody } from "@/lib/api/validate";
 import { handleRouteError, errorResponse } from "@/lib/api/errors";
 import { checkRateLimit, rateLimitResponse } from "@/lib/api/rateLimit";
 import { closeMoneyMove, listUnfinishedMoneyMoves } from "@/lib/banking/moneyMove";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 /**
  * The repair queue for banking money movements.
@@ -43,7 +44,7 @@ const closeSchema = z.object({
 
 // POST /api/admin/banking/money-moves - mark a repaired move done.
 // Errors: 400, 403, 404
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -70,3 +71,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

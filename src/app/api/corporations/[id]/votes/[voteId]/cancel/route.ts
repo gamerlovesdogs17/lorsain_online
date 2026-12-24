@@ -8,12 +8,13 @@ import { cancelCorporationVote } from "@/lib/corporations/votes/voteService";
 import { notifyVoteEvent } from "@/lib/corporations/votes/voteNotifications";
 import type { CorporationVote } from "@/lib/db/types/corporationVote";
 import { corporationVotesCollection } from "@/lib/db/repositories/corporationVotes";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ id: string; voteId: string }>;
 }
 
-export async function POST(_request: Request, { params }: RouteParams) {
+async function handlePOST(_request: Request, { params }: RouteParams) {
   try {
     const auth = await requireBasicAuth();
     if (!auth.ok) return auth.response;
@@ -49,3 +50,5 @@ export async function POST(_request: Request, { params }: RouteParams) {
     return handleRouteError(e);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

@@ -5,11 +5,12 @@ import { handleRouteError, errorResponse } from "@/lib/api/errors";
 import type { LegislationType } from "@/lib/db/types/legislation";
 import { writeAdminSeedFile, ADMIN_SEED_FILE } from "@/lib/admin/seedFileGenerator";
 import { legislationTypesCollection } from "@/lib/db/repositories/legislationTypes";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // POST /api/admin/law-types/[id]/remove-permanent — Removes permanent status from a law type and regenerates the admin seed file.
 // Auth: requireAdmin
 // Errors: 403, 404
-export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
+async function handlePOST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -47,3 +48,5 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

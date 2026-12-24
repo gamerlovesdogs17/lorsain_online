@@ -19,7 +19,7 @@ describe("2026-10-15-live-world-npp-autonomy-v6", () => {
   it("is an idempotent registry migration that runs at startup", () => {
     expect(migration.idempotent).toBe(true);
     expect(MIGRATIONS).toContain(migration);
-    expect(REQUIRED_STARTUP_MIGRATIONS).toContain(migration);
+    expect(REQUIRED_STARTUP_MIGRATIONS.some((row) => row.id === migration.id)).toBe(true);
   });
 
   it.each(["v4", "v5"])("raises a hosted %s world to v6", async (level) => {

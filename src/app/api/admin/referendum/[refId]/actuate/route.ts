@@ -5,13 +5,14 @@ import { handleRouteError, errorResponse, statusResponse } from "@/lib/api/error
 import { parseJsonBody } from "@/lib/api/validate";
 import { getCurrentTurn } from "@/lib/turn/currentTurn";
 import { actuateReferendumTransfer } from "@/lib/referendum/transfer/actuateReferendum";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // POST /api/admin/referendum/[refId]/actuate
 // Admin-only conversion-window action on a passed referendum:
 //   action "resolve" → run the transfer now (NI → Ireland) + mark completed.
 //   action "block"   → cancel the conversion; the region does not transfer.
 // Errors: 400, 403, 404
-export async function POST(request: Request, { params }: { params: Promise<{ refId: string }> }) {
+async function handlePOST(request: Request, { params }: { params: Promise<{ refId: string }> }) {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -38,3 +39,5 @@ export async function POST(request: Request, { params }: { params: Promise<{ ref
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

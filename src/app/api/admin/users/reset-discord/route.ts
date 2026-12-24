@@ -14,6 +14,7 @@ import { z } from "zod";
 import type { User } from "@/lib/db/types/user";
 import { charactersCollection } from "@/lib/db/repositories/characters";
 import { usersCollection } from "@/lib/db/repositories/users";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const resetDiscordSchema = z.object({
   userId: schemas.objectId,
@@ -24,7 +25,7 @@ const fenceConflictMessage =
 
 // POST /api/admin/users/reset-discord: Clear the Discord link from a single
 // target account. Auth: requireAdmin. Errors: 400, 403, 404, 409, 503
-export const POST = withNoStore(async (request: Request) => {
+const handlePOST = withNoStore(async (request: Request) => {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -188,3 +189,5 @@ export const POST = withNoStore(async (request: Request) => {
     return handleRouteError(error);
   }
 });
+
+export const POST = withWorldMutationRoute(handlePOST);

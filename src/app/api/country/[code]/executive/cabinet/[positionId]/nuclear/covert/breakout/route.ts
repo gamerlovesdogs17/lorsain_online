@@ -25,8 +25,9 @@ import {
   COVERT_CAPABLE,
 } from "@/lib/military/covertNuclear";
 import { loadGameStateSlice, requireDefenceHolder, type NuclearRouteParams } from "../../shared";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
-export async function POST(request: Request, { params }: NuclearRouteParams) {
+async function handlePOST(request: Request, { params }: NuclearRouteParams) {
   try {
     const { code, positionId } = await params;
     const guard = await requireDefenceHolder(code, positionId);
@@ -90,3 +91,5 @@ export async function POST(request: Request, { params }: NuclearRouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

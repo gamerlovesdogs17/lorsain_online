@@ -24,6 +24,7 @@ import { charactersCollection } from "@/lib/db/repositories/characters";
 import { gameStateCollection } from "@/lib/db/repositories/gameState";
 import { governorAddressesCollection } from "@/lib/db/repositories/governorAddresses";
 import { governorOfficeStateCollection } from "@/lib/db/repositories/governorOfficeState";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 /**
  * National (head-of-government) addresses — country leader's equivalent of
@@ -34,7 +35,7 @@ import { governorOfficeStateCollection } from "@/lib/db/repositories/governorOff
 // POST /api/country/[code]/executive/address — deliver a national address.
 // Auth: requireHumanSessionWithCharacter; must be the sitting leader or admin.
 // Errors: 400, 401, 403
-export async function POST(request: Request, { params }: { params: Promise<{ code: string }> }) {
+async function handlePOST(request: Request, { params }: { params: Promise<{ code: string }> }) {
   try {
     const { code } = await params;
     const countryId = code.toUpperCase() as CountryId;
@@ -170,3 +171,5 @@ export async function GET(_request: Request, { params }: { params: Promise<{ cod
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

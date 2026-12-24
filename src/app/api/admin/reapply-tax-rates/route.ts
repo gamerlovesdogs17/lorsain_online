@@ -18,8 +18,9 @@ import { calculateFederalRevenue, normalizeFederalTaxRates } from "@/lib/budget/
 import { federalBudgetCollection } from "@/lib/db/repositories/federalBudget";
 import { billsCollection } from "@/lib/db/repositories/bills";
 import { legislationTypesCollection } from "@/lib/db/repositories/legislationTypes";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
-export async function POST() {
+async function handlePOST() {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -120,3 +121,5 @@ export async function POST() {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

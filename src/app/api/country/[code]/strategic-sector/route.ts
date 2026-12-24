@@ -20,6 +20,7 @@ import {
 } from "@/lib/nationalization/strategicSectors";
 import { MAX_STRATEGIC_SECTOR_DESIGNATIONS } from "@/lib/nationalization/constants";
 import { designateStrategicSectorSchema } from "@/lib/api/schemas/nationalization";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ code: string }>;
@@ -55,7 +56,7 @@ async function authorize(request: Request, code: string): Promise<Gate> {
   return { ok: true, db, countryId };
 }
 
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const { code } = await params;
     const gate = await authorize(request, code);
@@ -85,7 +86,7 @@ export async function POST(request: Request, { params }: RouteParams) {
   }
 }
 
-export async function DELETE(request: Request, { params }: RouteParams) {
+async function handleDELETE(request: Request, { params }: RouteParams) {
   try {
     const { code } = await params;
     const gate = await authorize(request, code);
@@ -102,3 +103,6 @@ export async function DELETE(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);
+export const DELETE = withWorldMutationRoute(handleDELETE);

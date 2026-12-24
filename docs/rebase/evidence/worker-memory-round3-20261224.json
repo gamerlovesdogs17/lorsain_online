@@ -1,0 +1,761 @@
+{
+  "measuredAt": "2026-12-24T20:10:37.654Z",
+  "host": {
+    "platform": "win32",
+    "release": "node",
+    "version": "v24.14.0"
+  },
+  "sourceRevision": "fbe8f99cef6d296bcfe6d92485acd35a7d116093(+uncommitted round3 tree)",
+  "preservedSource": "lorsain-2-dev-terena-processing-living-world-final-10y-20261224 (Turn 559, read-only)",
+  "disposableDatabases": [
+    "lorsain-2-dev-terena-processing-living-world-wmem-1224",
+    "lorsain-2-dev-terena-processing-living-world-wmem2-1224",
+    "lorsain-2-dev-terena-processing-living-world-wmem3-1224"
+  ],
+  "baseline": {
+    "label": "unminified bundle, no memory flags, retention on",
+    "command": "node --env-file=.env.local .cache/wmem-baseline.mjs --database=lorsain-2-dev-terena-processing-living-world-wmem-1224 --through-turn=566 --horizon-start-turn=559 --max-turns=5 --mode=diagnostic --report=.cache/wmem-base-report.json",
+    "mode": "diagnostic",
+    "startTurn": 559,
+    "throughTurn": 566,
+    "completed": false,
+    "qualified": false,
+    "horizon": {
+      "requestedThroughTurn": 566,
+      "horizonStartTurn": 559,
+      "horizonStartCivilDate": "2039-08-16",
+      "reachedTurn": 564,
+      "targetCivilDate": "2039-10-08",
+      "finalCivilDate": "2039-09-23",
+      "reached": false,
+      "yearsReached": 0.1
+    },
+    "workerMemory": {
+      "importMs": 384,
+      "rssMbAfterImport": 273,
+      "heapUsedMbAfterImport": 101,
+      "peakRssMb": 867,
+      "peakHeapUsedMb": 531,
+      "sampleIntervalMs": 250,
+      "turnPeakRssMb": {
+        "min": 668.4,
+        "median": 728.1,
+        "max": 866.9
+      },
+      "turnPeakHeapUsedMb": {
+        "min": 338.2,
+        "median": 367,
+        "max": 530.7
+      }
+    },
+    "retention": {
+      "turnsDrained": 5,
+      "drainedTurns": 5,
+      "skippedTurns": 0,
+      "failedTurns": 0,
+      "ledgerEntries": 432211,
+      "bankMoneyMoves": 0,
+      "compactedMoneyMoves": 8563,
+      "receiptPasses": 38,
+      "prunedTurns": 490,
+      "deletedChunks": 2465,
+      "skipped": {},
+      "failures": []
+    },
+    "turns": [
+      {
+        "turn": 560,
+        "durationMs": 13183,
+        "success": true,
+        "warnings": 0,
+        "health": "passing",
+        "memory": {
+          "peakRssMbDuringTurn": 668.4,
+          "peakHeapUsedMbDuringTurn": 360.4,
+          "peakHeapTotalMbDuringTurn": 457.5,
+          "peakExternalMbDuringTurn": 162,
+          "peakArrayBuffersMbDuringTurn": 94.9,
+          "rssMbAfterTurn": 320,
+          "heapUsedMbAfterTurn": 116.2,
+          "heapTotalMbAfterTurn": 146.5,
+          "externalMbAfterTurn": 127.2,
+          "arrayBuffersMbAfterTurn": 60.1
+        },
+        "retention": {
+          "drained": true,
+          "ledgerEntries": 428431,
+          "compactedMoneyMoves": 8495,
+          "receiptPasses": 30,
+          "prunedTurns": 486,
+          "deletedChunks": 2445
+        },
+        "retentionDurationMs": 44493
+      },
+      {
+        "turn": 561,
+        "durationMs": 11491,
+        "success": true,
+        "warnings": 0,
+        "health": "passing",
+        "memory": {
+          "peakRssMbDuringTurn": 698.4,
+          "peakHeapUsedMbDuringTurn": 381.1,
+          "peakHeapTotalMbDuringTurn": 452.9,
+          "peakExternalMbDuringTurn": 171.3,
+          "peakArrayBuffersMbDuringTurn": 104.3,
+          "rssMbAfterTurn": 679.8,
+          "heapUsedMbAfterTurn": 128.7,
+          "heapTotalMbAfterTurn": 342.4,
+          "externalMbAfterTurn": 127,
+          "arrayBuffersMbAfterTurn": 60
+        },
+        "retention": {
+          "drained": true,
+          "ledgerEntries": 791,
+          "compactedMoneyMoves": 17,
+          "receiptPasses": 2,
+          "prunedTurns": 1,
+          "deletedChunks": 5
+        },
+        "retentionDurationMs": 270
+      },
+      {
+        "turn": 562,
+        "durationMs": 10951,
+        "success": true,
+        "warnings": 0,
+        "health": "passing",
+        "memory": {
+          "peakRssMbDuringTurn": 728.1,
+          "peakHeapUsedMbDuringTurn": 367,
+          "peakHeapTotalMbDuringTurn": 464.2,
+          "peakExternalMbDuringTurn": 173.6,
+          "peakArrayBuffersMbDuringTurn": 106.6,
+          "rssMbAfterTurn": 728.1,
+          "heapUsedMbAfterTurn": 318.8,
+          "heapTotalMbAfterTurn": 427.1,
+          "externalMbAfterTurn": 173.6,
+          "arrayBuffersMbAfterTurn": 106.6
+        },
+        "retention": {
+          "drained": true,
+          "ledgerEntries": 959,
+          "compactedMoneyMoves": 17,
+          "receiptPasses": 2,
+          "prunedTurns": 1,
+          "deletedChunks": 5
+        },
+        "retentionDurationMs": 301
+      },
+      {
+        "turn": 563,
+        "durationMs": 10178,
+        "success": true,
+        "warnings": 0,
+        "health": "passing",
+        "memory": {
+          "peakRssMbDuringTurn": 728.8,
+          "peakHeapUsedMbDuringTurn": 338.2,
+          "peakHeapTotalMbDuringTurn": 439.6,
+          "peakExternalMbDuringTurn": 180.9,
+          "peakArrayBuffersMbDuringTurn": 107.6,
+          "rssMbAfterTurn": 692.8,
+          "heapUsedMbAfterTurn": 141.8,
+          "heapTotalMbAfterTurn": 364.9,
+          "externalMbAfterTurn": 134.1,
+          "arrayBuffersMbAfterTurn": 67.1
+        },
+        "retention": {
+          "drained": true,
+          "ledgerEntries": 960,
+          "compactedMoneyMoves": 17,
+          "receiptPasses": 2,
+          "prunedTurns": 1,
+          "deletedChunks": 5
+        },
+        "retentionDurationMs": 345
+      },
+      {
+        "turn": 564,
+        "durationMs": 12718,
+        "success": true,
+        "warnings": 0,
+        "health": "passing",
+        "memory": {
+          "peakRssMbDuringTurn": 866.9,
+          "peakHeapUsedMbDuringTurn": 530.7,
+          "peakHeapTotalMbDuringTurn": 628.3,
+          "peakExternalMbDuringTurn": 176.2,
+          "peakArrayBuffersMbDuringTurn": 109.2,
+          "rssMbAfterTurn": 846.8,
+          "heapUsedMbAfterTurn": 143.2,
+          "heapTotalMbAfterTurn": 348.1,
+          "externalMbAfterTurn": 133.9,
+          "arrayBuffersMbAfterTurn": 66.9
+        },
+        "retention": {
+          "drained": true,
+          "ledgerEntries": 1070,
+          "compactedMoneyMoves": 17,
+          "receiptPasses": 2,
+          "prunedTurns": 1,
+          "deletedChunks": 5
+        },
+        "retentionDurationMs": 281
+      }
+    ],
+    "failure": null
+  },
+  "candidateMinifiedOptCeiling": {
+    "label": "minified bundle, node --optimize-for-size --max-old-space-size=400 --max-semi-space-size=32, retention on (turns 560-566 combined from two invocations on same clone)",
+    "command": "node --optimize-for-size --max-old-space-size=400 --max-semi-space-size=32 --env-file=.env.local <worker> --database=lorsain-2-dev-terena-processing-living-world-wmem2-1224 --through-turn=566 --horizon-start-turn=559 --max-turns=5 (then --max-turns=2 continuation) --mode=diagnostic",
+    "workerMemory": {
+      "importMs": 384,
+      "rssMbAfterImport": 181,
+      "heapUsedMbAfterImport": 82,
+      "heapTotalMbAfterImport": 85,
+      "externalMbAfterImport": 70,
+      "arrayBuffersMbAfterImport": 35,
+      "peakRssMb": 301,
+      "peakHeapUsedMb": 161,
+      "sampleIntervalMs": 250,
+      "turnPeakRssMb": {
+        "min": 267.9,
+        "median": 295.3,
+        "max": 300.9
+      },
+      "turnPeakHeapUsedMb": {
+        "min": 136.6,
+        "median": 155.4,
+        "max": 161.3
+      }
+    },
+    "turns": [
+      {
+        "turn": 560,
+        "durationMs": 14927,
+        "success": true,
+        "warnings": 0,
+        "health": "passing",
+        "memory": {
+          "peakRssMbDuringTurn": 267.9,
+          "peakHeapUsedMbDuringTurn": 136.6,
+          "peakHeapTotalMbDuringTurn": 141,
+          "peakExternalMbDuringTurn": 88.5,
+          "peakArrayBuffersMbDuringTurn": 51.1,
+          "rssMbAfterTurn": 236.7,
+          "heapUsedMbAfterTurn": 99.4,
+          "heapTotalMbAfterTurn": 106.2,
+          "externalMbAfterTurn": 79.1,
+          "arrayBuffersMbAfterTurn": 41.7
+        },
+        "retention": {
+          "drained": true,
+          "ledgerEntries": 428431,
+          "compactedMoneyMoves": 8495,
+          "receiptPasses": 30,
+          "prunedTurns": 486,
+          "deletedChunks": 2445
+        },
+        "retentionDurationMs": 39619
+      },
+      {
+        "turn": 561,
+        "durationMs": 12991,
+        "success": true,
+        "warnings": 0,
+        "health": "passing",
+        "memory": {
+          "peakRssMbDuringTurn": 289.8,
+          "peakHeapUsedMbDuringTurn": 153.8,
+          "peakHeapTotalMbDuringTurn": 158.5,
+          "peakExternalMbDuringTurn": 85.1,
+          "peakArrayBuffersMbDuringTurn": 47.7,
+          "rssMbAfterTurn": 253.6,
+          "heapUsedMbAfterTurn": 110.1,
+          "heapTotalMbAfterTurn": 117,
+          "externalMbAfterTurn": 85.1,
+          "arrayBuffersMbAfterTurn": 47.7
+        },
+        "retention": {
+          "drained": true,
+          "ledgerEntries": 791,
+          "compactedMoneyMoves": 17,
+          "receiptPasses": 2,
+          "prunedTurns": 1,
+          "deletedChunks": 5
+        },
+        "retentionDurationMs": 307
+      },
+      {
+        "turn": 562,
+        "durationMs": 13147,
+        "success": true,
+        "warnings": 0,
+        "health": "passing",
+        "memory": {
+          "peakRssMbDuringTurn": 295.3,
+          "peakHeapUsedMbDuringTurn": 158.4,
+          "peakHeapTotalMbDuringTurn": 163.2,
+          "peakExternalMbDuringTurn": 87,
+          "peakArrayBuffersMbDuringTurn": 49.3,
+          "rssMbAfterTurn": 270,
+          "heapUsedMbAfterTurn": 116.1,
+          "heapTotalMbAfterTurn": 129.4,
+          "externalMbAfterTurn": 87,
+          "arrayBuffersMbAfterTurn": 49.3
+        },
+        "retention": {
+          "drained": true,
+          "ledgerEntries": 959,
+          "compactedMoneyMoves": 17,
+          "receiptPasses": 2,
+          "prunedTurns": 1,
+          "deletedChunks": 5
+        },
+        "retentionDurationMs": 336
+      },
+      {
+        "turn": 563,
+        "durationMs": 14175,
+        "success": true,
+        "warnings": 0,
+        "health": "passing",
+        "memory": {
+          "peakRssMbDuringTurn": 292.5,
+          "peakHeapUsedMbDuringTurn": 155.4,
+          "peakHeapTotalMbDuringTurn": 160.5,
+          "peakExternalMbDuringTurn": 89.2,
+          "peakArrayBuffersMbDuringTurn": 51.2,
+          "rssMbAfterTurn": 272.6,
+          "heapUsedMbAfterTurn": 118.7,
+          "heapTotalMbAfterTurn": 128.9,
+          "externalMbAfterTurn": 89.2,
+          "arrayBuffersMbAfterTurn": 51.2
+        },
+        "retention": {
+          "drained": true,
+          "ledgerEntries": 960,
+          "compactedMoneyMoves": 17,
+          "receiptPasses": 2,
+          "prunedTurns": 1,
+          "deletedChunks": 5
+        },
+        "retentionDurationMs": 328
+      },
+      {
+        "turn": 564,
+        "durationMs": 15548,
+        "success": true,
+        "warnings": 0,
+        "health": "passing",
+        "memory": {
+          "peakRssMbDuringTurn": 300.9,
+          "peakHeapUsedMbDuringTurn": 161.3,
+          "peakHeapTotalMbDuringTurn": 166.7,
+          "peakExternalMbDuringTurn": 87.9,
+          "peakArrayBuffersMbDuringTurn": 50.4,
+          "rssMbAfterTurn": 264.1,
+          "heapUsedMbAfterTurn": 115.5,
+          "heapTotalMbAfterTurn": 122.5,
+          "externalMbAfterTurn": 87.9,
+          "arrayBuffersMbAfterTurn": 50.4
+        },
+        "retention": {
+          "drained": true,
+          "ledgerEntries": 1070,
+          "compactedMoneyMoves": 17,
+          "receiptPasses": 2,
+          "prunedTurns": 1,
+          "deletedChunks": 5
+        },
+        "retentionDurationMs": 312
+      },
+      {
+        "turn": 565,
+        "durationMs": 14160,
+        "success": true,
+        "warnings": 0,
+        "health": "passing",
+        "memory": {
+          "peakRssMbDuringTurn": 278.6,
+          "peakHeapUsedMbDuringTurn": 150.8,
+          "peakHeapTotalMbDuringTurn": 154.2,
+          "peakExternalMbDuringTurn": 82.6,
+          "peakArrayBuffersMbDuringTurn": 45.3,
+          "rssMbAfterTurn": 230.3,
+          "heapUsedMbAfterTurn": 99.5,
+          "heapTotalMbAfterTurn": 105,
+          "externalMbAfterTurn": 79.9,
+          "arrayBuffersMbAfterTurn": 42.5
+        },
+        "retention": {
+          "drained": true,
+          "ledgerEntries": 795,
+          "compactedMoneyMoves": 17,
+          "receiptPasses": 2,
+          "prunedTurns": 1,
+          "deletedChunks": 5
+        },
+        "retentionDurationMs": 408
+      },
+      {
+        "turn": 566,
+        "durationMs": 14191,
+        "success": true,
+        "warnings": 0,
+        "health": "passing",
+        "memory": {
+          "peakRssMbDuringTurn": 288.3,
+          "peakHeapUsedMbDuringTurn": 156.1,
+          "peakHeapTotalMbDuringTurn": 160.5,
+          "peakExternalMbDuringTurn": 88.6,
+          "peakArrayBuffersMbDuringTurn": 51.3,
+          "rssMbAfterTurn": 257.8,
+          "heapUsedMbAfterTurn": 113.1,
+          "heapTotalMbAfterTurn": 119.8,
+          "externalMbAfterTurn": 88.6,
+          "arrayBuffersMbAfterTurn": 51.3
+        },
+        "retention": {
+          "drained": true,
+          "ledgerEntries": 1024,
+          "compactedMoneyMoves": 17,
+          "receiptPasses": 2,
+          "prunedTurns": 1,
+          "deletedChunks": 5
+        },
+        "retentionDurationMs": 317
+      }
+    ],
+    "qualified": true,
+    "completed": true,
+    "horizon": {
+      "requestedThroughTurn": 566,
+      "horizonStartTurn": 559,
+      "horizonStartCivilDate": "2039-08-16",
+      "reachedTurn": 566,
+      "targetCivilDate": "2039-10-08",
+      "finalCivilDate": "2039-10-08",
+      "reached": true,
+      "yearsReached": 0.15
+    },
+    "retention": {
+      "turnsDrained": 5,
+      "drainedTurns": 5,
+      "skippedTurns": 0,
+      "failedTurns": 0,
+      "ledgerEntries": 432211,
+      "bankMoneyMoves": 0,
+      "compactedMoneyMoves": 8563,
+      "receiptPasses": 38,
+      "prunedTurns": 490,
+      "deletedChunks": 2465,
+      "skipped": {},
+      "failures": []
+    },
+    "failure": null
+  },
+  "candidateMinifiedOptOnly": {
+    "label": "minified bundle, node --optimize-for-size only, retention on",
+    "mode": "diagnostic",
+    "startTurn": 559,
+    "throughTurn": 566,
+    "completed": false,
+    "qualified": false,
+    "horizon": {
+      "requestedThroughTurn": 566,
+      "horizonStartTurn": 559,
+      "horizonStartCivilDate": "2039-08-16",
+      "reachedTurn": 564,
+      "targetCivilDate": "2039-10-08",
+      "finalCivilDate": "2039-09-23",
+      "reached": false,
+      "yearsReached": 0.1
+    },
+    "workerMemory": {
+      "importMs": 419,
+      "rssMbAfterImport": 183,
+      "heapUsedMbAfterImport": 82,
+      "peakRssMb": 325,
+      "peakHeapUsedMb": 186,
+      "sampleIntervalMs": 250,
+      "turnPeakRssMb": {
+        "min": 266.7,
+        "median": 294.7,
+        "max": 324.9
+      },
+      "turnPeakHeapUsedMb": {
+        "min": 139.8,
+        "median": 158.5,
+        "max": 185.5
+      }
+    },
+    "retention": {
+      "turnsDrained": 5,
+      "drainedTurns": 5,
+      "skippedTurns": 0,
+      "failedTurns": 0,
+      "ledgerEntries": 432211,
+      "bankMoneyMoves": 0,
+      "compactedMoneyMoves": 8563,
+      "receiptPasses": 38,
+      "prunedTurns": 490,
+      "deletedChunks": 2465,
+      "skipped": {},
+      "failures": []
+    },
+    "turns": [
+      {
+        "turn": 560,
+        "durationMs": 15660,
+        "success": true,
+        "warnings": 0,
+        "health": "passing",
+        "memory": {
+          "peakRssMbDuringTurn": 266.7,
+          "peakHeapUsedMbDuringTurn": 139.8,
+          "peakHeapTotalMbDuringTurn": 145,
+          "peakExternalMbDuringTurn": 89.5,
+          "peakArrayBuffersMbDuringTurn": 52.2,
+          "rssMbAfterTurn": 230.6,
+          "heapUsedMbAfterTurn": 100.5,
+          "heapTotalMbAfterTurn": 110.6,
+          "externalMbAfterTurn": 74.6,
+          "arrayBuffersMbAfterTurn": 37.1
+        },
+        "retention": {
+          "drained": true,
+          "ledgerEntries": 428431,
+          "compactedMoneyMoves": 8495,
+          "receiptPasses": 30,
+          "prunedTurns": 486,
+          "deletedChunks": 2445
+        },
+        "retentionDurationMs": 39634
+      },
+      {
+        "turn": 561,
+        "durationMs": 12928,
+        "success": true,
+        "warnings": 0,
+        "health": "passing",
+        "memory": {
+          "peakRssMbDuringTurn": 281.2,
+          "peakHeapUsedMbDuringTurn": 145.6,
+          "peakHeapTotalMbDuringTurn": 151.5,
+          "peakExternalMbDuringTurn": 88.3,
+          "peakArrayBuffersMbDuringTurn": 50,
+          "rssMbAfterTurn": 269.3,
+          "heapUsedMbAfterTurn": 115.2,
+          "heapTotalMbAfterTurn": 125.8,
+          "externalMbAfterTurn": 87.3,
+          "arrayBuffersMbAfterTurn": 50
+        },
+        "retention": {
+          "drained": true,
+          "ledgerEntries": 791,
+          "compactedMoneyMoves": 17,
+          "receiptPasses": 2,
+          "prunedTurns": 1,
+          "deletedChunks": 5
+        },
+        "retentionDurationMs": 300
+      },
+      {
+        "turn": 562,
+        "durationMs": 12796,
+        "success": true,
+        "warnings": 0,
+        "health": "passing",
+        "memory": {
+          "peakRssMbDuringTurn": 313.9,
+          "peakHeapUsedMbDuringTurn": 173.8,
+          "peakHeapTotalMbDuringTurn": 179,
+          "peakExternalMbDuringTurn": 86.5,
+          "peakArrayBuffersMbDuringTurn": 49.1,
+          "rssMbAfterTurn": 264.7,
+          "heapUsedMbAfterTurn": 112.3,
+          "heapTotalMbAfterTurn": 121.8,
+          "externalMbAfterTurn": 86.5,
+          "arrayBuffersMbAfterTurn": 49.1
+        },
+        "retention": {
+          "drained": true,
+          "ledgerEntries": 959,
+          "compactedMoneyMoves": 17,
+          "receiptPasses": 2,
+          "prunedTurns": 1,
+          "deletedChunks": 5
+        },
+        "retentionDurationMs": 289
+      },
+      {
+        "turn": 563,
+        "durationMs": 12339,
+        "success": true,
+        "warnings": 0,
+        "health": "passing",
+        "memory": {
+          "peakRssMbDuringTurn": 294.7,
+          "peakHeapUsedMbDuringTurn": 158.5,
+          "peakHeapTotalMbDuringTurn": 163.7,
+          "peakExternalMbDuringTurn": 89.2,
+          "peakArrayBuffersMbDuringTurn": 51.8,
+          "rssMbAfterTurn": 275.7,
+          "heapUsedMbAfterTurn": 119.2,
+          "heapTotalMbAfterTurn": 130.2,
+          "externalMbAfterTurn": 89.2,
+          "arrayBuffersMbAfterTurn": 51.2
+        },
+        "retention": {
+          "drained": true,
+          "ledgerEntries": 960,
+          "compactedMoneyMoves": 17,
+          "receiptPasses": 2,
+          "prunedTurns": 1,
+          "deletedChunks": 5
+        },
+        "retentionDurationMs": 315
+      },
+      {
+        "turn": 564,
+        "durationMs": 13862,
+        "success": true,
+        "warnings": 0,
+        "health": "passing",
+        "memory": {
+          "peakRssMbDuringTurn": 324.9,
+          "peakHeapUsedMbDuringTurn": 185.5,
+          "peakHeapTotalMbDuringTurn": 191.2,
+          "peakExternalMbDuringTurn": 84.6,
+          "peakArrayBuffersMbDuringTurn": 47.3,
+          "rssMbAfterTurn": 252.2,
+          "heapUsedMbAfterTurn": 111.9,
+          "heapTotalMbAfterTurn": 119.6,
+          "externalMbAfterTurn": 80.2,
+          "arrayBuffersMbAfterTurn": 42.1
+        },
+        "retention": {
+          "drained": true,
+          "ledgerEntries": 1070,
+          "compactedMoneyMoves": 17,
+          "receiptPasses": 2,
+          "prunedTurns": 1,
+          "deletedChunks": 5
+        },
+        "retentionDurationMs": 265
+      }
+    ],
+    "failure": null
+  },
+  "candidateMinifiedOpt320Smoke": {
+    "label": "minified bundle, node --optimize-for-size --max-old-space-size=320 --max-semi-space-size=16, turns 565-566 continuation, retention on",
+    "mode": "diagnostic",
+    "startTurn": 564,
+    "throughTurn": 566,
+    "completed": true,
+    "qualified": true,
+    "horizon": {
+      "requestedThroughTurn": 566,
+      "horizonStartTurn": 559,
+      "horizonStartCivilDate": "2039-08-16",
+      "reachedTurn": 566,
+      "targetCivilDate": "2039-10-08",
+      "finalCivilDate": "2039-10-08",
+      "reached": true,
+      "yearsReached": 0.15
+    },
+    "workerMemory": {
+      "importMs": 448,
+      "rssMbAfterImport": 181,
+      "heapUsedMbAfterImport": 82,
+      "peakRssMb": 277,
+      "peakHeapUsedMb": 148,
+      "sampleIntervalMs": 250,
+      "turnPeakRssMb": {
+        "min": 276.3,
+        "median": 276.6,
+        "max": 276.9
+      },
+      "turnPeakHeapUsedMb": {
+        "min": 145.4,
+        "median": 146.5,
+        "max": 147.6
+      }
+    },
+    "retention": {
+      "turnsDrained": 2,
+      "drainedTurns": 2,
+      "skippedTurns": 0,
+      "failedTurns": 0,
+      "ledgerEntries": 1819,
+      "bankMoneyMoves": 0,
+      "compactedMoneyMoves": 34,
+      "receiptPasses": 4,
+      "prunedTurns": 2,
+      "deletedChunks": 10,
+      "skipped": {},
+      "failures": []
+    },
+    "turns": [
+      {
+        "turn": 565,
+        "durationMs": 16539,
+        "success": true,
+        "warnings": 0,
+        "health": "passing",
+        "memory": {
+          "peakRssMbDuringTurn": 276.3,
+          "peakHeapUsedMbDuringTurn": 147.6,
+          "peakHeapTotalMbDuringTurn": 151.7,
+          "peakExternalMbDuringTurn": 87.2,
+          "peakArrayBuffersMbDuringTurn": 49.9,
+          "rssMbAfterTurn": 252.2,
+          "heapUsedMbAfterTurn": 109.5,
+          "heapTotalMbAfterTurn": 118.7,
+          "externalMbAfterTurn": 87.2,
+          "arrayBuffersMbAfterTurn": 49.9
+        },
+        "retention": {
+          "drained": true,
+          "ledgerEntries": 795,
+          "compactedMoneyMoves": 17,
+          "receiptPasses": 2,
+          "prunedTurns": 1,
+          "deletedChunks": 5
+        },
+        "retentionDurationMs": 380
+      },
+      {
+        "turn": 566,
+        "durationMs": 17615,
+        "success": true,
+        "warnings": 0,
+        "health": "passing",
+        "memory": {
+          "peakRssMbDuringTurn": 276.9,
+          "peakHeapUsedMbDuringTurn": 145.4,
+          "peakHeapTotalMbDuringTurn": 150.5,
+          "peakExternalMbDuringTurn": 85,
+          "peakArrayBuffersMbDuringTurn": 47.6,
+          "rssMbAfterTurn": 231.2,
+          "heapUsedMbAfterTurn": 102.3,
+          "heapTotalMbAfterTurn": 108,
+          "externalMbAfterTurn": 80.3,
+          "arrayBuffersMbAfterTurn": 42.4
+        },
+        "retention": {
+          "drained": true,
+          "ledgerEntries": 1024,
+          "compactedMoneyMoves": 17,
+          "receiptPasses": 2,
+          "prunedTurns": 1,
+          "deletedChunks": 5
+        },
+        "retentionDurationMs": 444
+      }
+    ],
+    "failure": null
+  }
+}

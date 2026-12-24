@@ -5,6 +5,7 @@ import { getPartyBudgetCollection } from "@/lib/db/collections";
 import { ObjectId } from "mongodb";
 import { errorResponse } from "@/lib/api/errors";
 import { parseJsonBody, schemas } from "@/lib/api/validate";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const postSchema = z.object({
   budgetId: schemas.objectId.optional(),
@@ -43,7 +44,7 @@ export const GET = withAdminRoute(async (_auth, req: NextRequest) => {
  * politicalParties.treasury (national) / statePartyOrg.treasury (state).
  * Any `treasury` field on the body is ignored.
  */
-export const POST = withAdminRoute(async (_auth, req: NextRequest) => {
+const handlePOST = withAdminRoute(async (_auth, req: NextRequest) => {
   const parsed = await parseJsonBody(req, postSchema);
   if (!parsed.success) {
     return errorResponse(parsed.status, parsed.error);
@@ -81,3 +82,5 @@ export const POST = withAdminRoute(async (_auth, req: NextRequest) => {
     message: "Party budget updated successfully",
   });
 });
+
+export const POST = withWorldMutationRoute(handlePOST);

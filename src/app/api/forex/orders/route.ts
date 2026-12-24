@@ -27,6 +27,7 @@ import { charactersCollection } from "@/lib/db/repositories/characters";
 import { gameStateCollection } from "@/lib/db/repositories/gameState";
 import { currencyOrdersCollection } from "@/lib/db/repositories/currencyOrders";
 import { gameConfigCollection } from "@/lib/db/repositories/gameConfig";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const limitOrderSchema = z
   .object({
@@ -95,7 +96,7 @@ async function handleGET(request: Request) {
 
 export const GET = withNoStore(handleGET);
 
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const forexActive = await isForexEnabled();
     if (!forexActive) throw forbidden("Currency exchange is not yet enabled");
@@ -215,3 +216,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

@@ -9,6 +9,7 @@ import { getEventDefinitionsCollection } from "@/lib/db/collections/eventDefinit
 import type { EventDefinition } from "@/lib/db/types/events";
 import { getEventHandler } from "@/lib/events/substrate/registry";
 import "@/lib/events/pree/index";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const createSchema = z.object({
   kind: z.string().min(1),
@@ -62,7 +63,7 @@ export async function GET() {
   }
 }
 
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -104,3 +105,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

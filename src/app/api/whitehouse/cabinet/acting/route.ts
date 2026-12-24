@@ -7,7 +7,10 @@
  * method-fragile.
  */
 import { appointActingCabinetMember } from "@/lib/cabinet/appointActing";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   return appointActingCabinetMember(request, "US");
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

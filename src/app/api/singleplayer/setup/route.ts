@@ -19,6 +19,7 @@ import {
   noteSingleplayerSetupWork,
   setSingleplayerSetupProgress,
 } from "@/lib/singleplayer/setupProgress";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 600;
@@ -45,7 +46,7 @@ const bodySchema = z.object({
 });
 
 /** Create a fresh local world and persist its setup mode before play begins. */
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   const denied = requireSingleplayer(request);
   if (denied) return denied;
 
@@ -131,3 +132,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

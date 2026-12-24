@@ -7,13 +7,14 @@ import { parseJsonBody, schemas } from "@/lib/api/validate";
 import { handleRouteError, errorResponse } from "@/lib/api/errors";
 import type { RetiredCharacter } from "@/lib/db/types/retiredCharacter";
 import { retiredCharactersCollection } from "@/lib/db/repositories/retiredCharacters";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const schema = z.object({ recapId: schemas.objectId });
 
 // POST /api/recap/seen - Marks a Season Recap ("Wrapped") as viewed (one-time).
 // Auth: requireHumanSession
 // Errors: 400, 401, 403
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireHumanSession(request);
     if (!auth.ok) return auth.response;
@@ -39,3 +40,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

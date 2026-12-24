@@ -14,6 +14,7 @@ import { getMilitaryUnitsCollection } from "@/lib/db/collections/militaryUnits";
 import { isMissionValidFor, missionNeedsTarget } from "@/lib/navair/missions";
 import { region as regionOf, isWaterAccessible, isNavigable } from "@/lib/navair/map";
 import type { CountryId } from "@/lib/constants/countries";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ code: string; positionId: string }>;
@@ -39,7 +40,7 @@ const missionSchema = z
     message: "An order must set a mission, a station, or both.",
   });
 
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const ctx = await authorizeBattleAction(params);
     if (ctx.error) return ctx.error;
@@ -134,3 +135,5 @@ export async function POST(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

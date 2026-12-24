@@ -5,7 +5,8 @@ import { errorResponse } from "@/lib/api/errors";
 import { contractContext, contractRouteError, privateJson } from "@/lib/governmentContracts/api";
 import { cancelSchema } from "@/lib/governmentContracts/schemas";
 import { cancelTender } from "@/lib/governmentContracts/commands";
-export async function POST(
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
+async function handlePOST(
   request: Request,
   { params }: { params: Promise<{ code: string; id: string }> }
 ) {
@@ -24,3 +25,5 @@ export async function POST(
     return contractRouteError(e, request);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

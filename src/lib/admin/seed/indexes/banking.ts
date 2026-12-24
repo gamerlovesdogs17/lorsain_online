@@ -7,12 +7,9 @@ import { MONEY_MOVE_COLLECTION } from "@/lib/banking/moneyMove";
 import { SOVEREIGN_COUPON_CLAIMS_COLLECTION } from "@/lib/banking/fundedSovereignCoupons";
 import { POLITICAL_MEDIA_ORDER_INDEXES } from "@/lib/politicalMedia/indexes";
 import { BANK_MONEY_MOVE_OPEN_INDEX } from "@/lib/banking/bankMoneyMoveIndexes";
+import { BANK_TREASURY_TRADES_INDEX } from "./bankingTreasuryTrade";
 
-export const BANK_TREASURY_TRADES_INDEX = {
-  collection: "bankTreasuryTrades",
-  keys: { status: 1, createdAt: 1, _id: 1 },
-  options: { name: "bankTreasuryTrades_status_createdAt_id", background: true },
-} as const;
+export { BANK_TREASURY_TRADES_INDEX };
 
 /**
  * Indexes for the banking money-movement claim records.

@@ -32,6 +32,7 @@ import type { CorporationShareInvite } from "@/lib/db/types/corporationShareInvi
 import { charactersCollection } from "@/lib/db/repositories/characters";
 import { usersCollection } from "@/lib/db/repositories/users";
 import { corporationShareInvitesCollection } from "@/lib/db/repositories/corporationShareInvites";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const INVITE_EXPIRY_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
 
@@ -107,7 +108,7 @@ async function handleGET(_request: Request, { params }: RouteParams) {
 
 export const GET = withNoStore(handleGET);
 
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const { id } = await params;
     const auth = await requireBasicAuth();
@@ -283,3 +284,5 @@ export async function POST(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

@@ -4,6 +4,7 @@ import { requireBotToken } from "@/lib/api/requireBotToken";
 import { parseJsonBody } from "@/lib/api/validate";
 import { errorResponse, handleRouteError } from "@/lib/api/errors";
 import { getNextTicketNumber } from "@/lib/ticketCounter";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const schema = z.object({
   discordFloor: z
@@ -14,7 +15,7 @@ const schema = z.object({
 });
 
 /** Both Discord and staff-created tickets reserve before creating a channel. */
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   if (!requireBotToken(request, false)) return errorResponse(401, "Unauthorized");
   const parsed = await parseJsonBody(request, schema);
   if (!parsed.success) return errorResponse(parsed.status, parsed.error);
@@ -24,3 +25,5 @@ export async function POST(request: Request) {
     return handleRouteError(error, { request, route: "/api/discord-bot/tickets/reserve" });
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

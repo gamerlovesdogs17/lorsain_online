@@ -28,6 +28,7 @@ import { isMoneySupplyEnabledFromConfig } from "@/lib/moneySupply/featureFlag";
 import { federalBudgetCollection } from "@/lib/db/repositories/federalBudget";
 import { centralBanksCollection } from "@/lib/db/repositories/centralBanks";
 import { gameConfigCollection } from "@/lib/db/repositories/gameConfig";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const schema = z.object({
   type: z.enum(["qe", "qt", "treasury_advance", "liquidity_injection"]),
@@ -42,7 +43,7 @@ const schema = z.object({
     .optional(),
 });
 
-export async function POST(request: Request, context: { params: Promise<{ code: string }> }) {
+async function handlePOST(request: Request, context: { params: Promise<{ code: string }> }) {
   try {
     const auth = await requireAuth();
     if (!auth.ok) return auth.response;
@@ -134,3 +135,5 @@ export async function POST(request: Request, context: { params: Promise<{ code: 
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

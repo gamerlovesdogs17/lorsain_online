@@ -15,6 +15,7 @@ import { checkRateLimit, rateLimitResponse } from "@/lib/api/rateLimit";
 import { resolveJurisdiction } from "@/lib/monetaryGovernance/jurisdiction";
 import { getGameState } from "@/lib/gameState";
 import { setFomcMotion } from "@/lib/turn/fomcMeetingTurn";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteContext {
   params: Promise<{ code: string }>;
@@ -25,7 +26,7 @@ const schema = z.object({
   delta: z.number().finite().optional(),
 });
 
-export async function POST(request: Request, context: RouteContext) {
+async function handlePOST(request: Request, context: RouteContext) {
   try {
     const authResult = await requireAuthWithCharacter();
     if (!authResult.ok) return authResult.response;
@@ -72,3 +73,5 @@ export async function POST(request: Request, context: RouteContext) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

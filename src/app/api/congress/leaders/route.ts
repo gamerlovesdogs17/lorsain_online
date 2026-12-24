@@ -26,6 +26,7 @@ import { electedOfficialsCollection } from "@/lib/db/repositories/electedOfficia
 import type { Document } from "mongodb";
 import { nppsCollection } from "@/lib/db/repositories/npps";
 import { congressLeadersCollection } from "@/lib/db/repositories/congressLeaders";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 export interface LeaderDisplay {
   role: LeadershipRole;
@@ -149,7 +150,7 @@ export async function GET() {
 // POST /api/congress/leaders — Admin-only: assigns or clears a Congress leadership role.
 // Auth: requireBasicAuth
 // Errors: 400, 401, 403, 404, 429
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireBasicAuth();
     if (!auth.ok) return auth.response;
@@ -246,3 +247,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

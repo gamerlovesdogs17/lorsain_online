@@ -5,6 +5,7 @@ import { getDb } from "@/lib/mongodb";
 import { isSaveId, requestLoad } from "@/lib/singleplayer/saves";
 import { saveRouteError } from "@/lib/singleplayer/saveRoutes";
 import { gameStateCollection } from "@/lib/db/repositories/gameState";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 export const dynamic = "force-dynamic";
 
@@ -14,7 +15,7 @@ export const dynamic = "force-dynamic";
  * in (see applyPendingRestore). Refused mid-turn, because stopping the world
  * there would cut the turn short.
  */
-export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
+async function handlePOST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const denied = requireSingleplayer(request);
   if (denied) return denied;
   try {
@@ -34,3 +35,5 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     return saveRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

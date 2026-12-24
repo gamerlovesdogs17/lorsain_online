@@ -7,6 +7,7 @@ import { parseJsonBody } from "@/lib/api/validate";
 import { getDb } from "@/lib/mongodb";
 import { getCurrentTurn } from "@/lib/turn/currentTurn";
 import { actOnBargainingCampaignAsEmployer } from "@/lib/unions/commands/bargaining";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const actionSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("accept") }),
@@ -29,7 +30,7 @@ interface RouteParams {
   params: Promise<{ id: string; campaignId: string }>;
 }
 
-export async function PATCH(request: Request, { params }: RouteParams) {
+async function handlePATCH(request: Request, { params }: RouteParams) {
   try {
     const auth = await requireBasicAuth();
     if (!auth.ok) return auth.response;
@@ -61,3 +62,5 @@ export async function PATCH(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const PATCH = withWorldMutationRoute(handlePATCH);

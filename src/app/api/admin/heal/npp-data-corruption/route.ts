@@ -10,6 +10,7 @@ import type { NPP } from "@/lib/db/types/npp";
 import type { StatePartyOrg } from "@/lib/db/types/statePartyOrg";
 import { nppsCollection } from "@/lib/db/repositories/npps";
 import { statePartyOrgCollection } from "@/lib/db/repositories/statePartyOrg";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface DiagnosticResult {
   ukSpoWithNaNOrg: number;
@@ -96,7 +97,7 @@ export async function GET() {
  * POST /api/admin/heal/npp-data-corruption
  * Fix NaN values on UK StatePartyOrg.organization and on NPP stats.
  */
-export async function POST() {
+async function handlePOST() {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -155,3 +156,5 @@ export async function POST() {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

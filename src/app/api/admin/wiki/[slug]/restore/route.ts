@@ -10,6 +10,7 @@ import { getWikiRevisionsCollection } from "@/lib/db/collections";
 import { wikiPagesCollection } from "@/lib/db/repositories/wikiPages";
 import { createModAuditLog } from "@/lib/modAuditLog";
 import { ensureBaselineRevision, recordWikiRevision } from "@/lib/wiki/revisions";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteContext {
   params: Promise<{ slug: string }>;
@@ -18,7 +19,7 @@ interface RouteContext {
 // POST /api/admin/wiki/[slug]/restore: puts an earlier version back live and records it as a new version.
 // Auth: requireModerator (admin or moderator)
 // Errors: 400, 403, 404
-export async function POST(request: Request, context: RouteContext) {
+async function handlePOST(request: Request, context: RouteContext) {
   try {
     const auth = await requireModerator();
     if (!auth.ok) return auth.response;
@@ -98,3 +99,5 @@ export async function POST(request: Request, context: RouteContext) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

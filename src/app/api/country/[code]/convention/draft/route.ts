@@ -25,6 +25,7 @@ import { COUNTRY_CONFIGS, type CountryId } from "@/lib/constants/countries";
 import { isSittingLeader } from "@/lib/governorOffice/isSittingLeader";
 import { getCurrentTurn } from "@/lib/turn/currentTurn";
 import { submitConventionDraft } from "@/lib/onePartyState/constitutionalConvention";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // targetSystem deliberately omits `onePartyState` — a convention is
 // the *exit* path from a one-party state, not a way to re-enter one.
@@ -40,7 +41,7 @@ interface RouteParams {
   params: Promise<{ code: string }>;
 }
 
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const { code } = await params;
     const countryId = code.toUpperCase() as CountryId;
@@ -82,3 +83,5 @@ export async function POST(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

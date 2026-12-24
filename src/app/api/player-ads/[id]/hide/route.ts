@@ -7,8 +7,9 @@ import { checkRateLimit, rateLimitResponse } from "@/lib/api/rateLimit";
 import { withNoStore } from "@/lib/api/withNoStore";
 import { usersCollection } from "@/lib/db/repositories/users";
 import { getPlayerBannerAdsCollection } from "@/lib/db/collections/playerBannerAds";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
-export const POST = withNoStore(async function POST(
+const handlePOST = withNoStore(async function POST(
   _request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
@@ -35,3 +36,5 @@ export const POST = withNoStore(async function POST(
     return handleRouteError(error);
   }
 });
+
+export const POST = withWorldMutationRoute(handlePOST);

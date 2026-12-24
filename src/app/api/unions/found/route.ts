@@ -19,6 +19,7 @@ import {
   MAX_UNION_NAME_LENGTH,
   MIN_UNION_NAME_LENGTH,
 } from "@/lib/unions/commands/foundUnion";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const foundUnionSchema = z.object({
   countryId: countryIdSchema,
@@ -33,7 +34,7 @@ const foundUnionSchema = z.object({
     }),
 });
 
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireBasicAuth();
     if (!auth.ok) return auth.response;
@@ -66,3 +67,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

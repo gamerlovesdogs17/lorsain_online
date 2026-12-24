@@ -17,6 +17,7 @@ import {
 import { getBankId } from "@/lib/centralBank/helpers";
 import { centralBanksCollection } from "@/lib/db/repositories/centralBanks";
 import { logger } from "@/lib/observability/logger";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const schema = z.object({
   locked: z.boolean(),
@@ -26,7 +27,7 @@ interface RouteContext {
   params: Promise<{ code: string }>;
 }
 
-export async function POST(request: Request, context: RouteContext) {
+async function handlePOST(request: Request, context: RouteContext) {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -88,3 +89,5 @@ export async function POST(request: Request, context: RouteContext) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

@@ -10,6 +10,7 @@ import { getSuggestionsCollection } from "@/lib/db/collections/suggestions";
 import { getSuggestionCommentsCollection } from "@/lib/db/collections/suggestionComments";
 import { getCharacterByUserId } from "@/lib/db/characterLookup";
 import { PLAYER_REPORT_REASONS, reportPlayer } from "@/lib/safety/playerSafety";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const reportSchema = z.object({
   reason: z.enum(PLAYER_REPORT_REASONS as [string, ...string[]]),
@@ -22,7 +23,7 @@ const reportSchema = z.object({
 // to moderators. Lands in the player content report queue with context "suggestion".
 // Auth: requireBasicAuth
 // Errors: 400, 401, 404, 409, 429
-export async function POST(
+async function handlePOST(
   request: Request,
   { params }: { params: Promise<{ issueNumber: string }> }
 ) {
@@ -80,3 +81,5 @@ export async function POST(
     return handleRouteError(err);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

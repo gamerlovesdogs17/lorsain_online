@@ -19,6 +19,7 @@ import {
 } from "@/lib/coalitions/priorityApi";
 import { coalitionsCollection } from "@/lib/db/repositories/coalitions";
 import type { Document } from "mongodb";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const voteSchema = z.object({
   vote: z.enum(["support", "oppose", "abstain"]),
@@ -27,7 +28,7 @@ const voteSchema = z.object({
 // POST /api/country/[code]/coalitions/[id]/priorities/[priorityId]/vote â€” Member party chairs cast or update their coalition priority vote.
 // Auth: requireAuthWithCharacter
 // Errors: 400, 401, 403, 404
-export async function POST(
+async function handlePOST(
   request: Request,
   { params }: { params: Promise<{ code: string; id: string; priorityId: string }> }
 ) {
@@ -125,3 +126,5 @@ export async function POST(
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

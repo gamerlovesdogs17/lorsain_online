@@ -380,6 +380,24 @@ const repoPath = (root: string, file: string) => relative(root, file).replace(/\
 /** Route key used by the allowlist: repo-relative file and method. */
 export const routeKey = (route: string, method: string) => `${route} ${method}`;
 
+/** Look through a shared custody wrapper to the handler it protects. */
+function unwrapCustodyHandler(info: ModuleInfo, node: ts.Node | undefined): ts.Node | undefined {
+  let current = node;
+  while (current && ts.isCallExpression(current)) {
+    const callee = ts.isIdentifier(current.expression) ? current.expression.text : null;
+    if (
+      (callee === "withWorldMutationRoute" || callee === "withWorldMutationMethod") &&
+      current.arguments[0]
+    ) {
+      current = current.arguments[0];
+      continue;
+    }
+    break;
+  }
+  if (current && ts.isIdentifier(current)) return info.locals.get(current.text) ?? current;
+  return current;
+}
+
 export function findMutationHandlers(
   root: string,
   allowlist: Record<string, string>
@@ -399,7 +417,11 @@ export function findMutationHandlers(
           .find((t) => t && resolver.module(t)?.exports.has(method));
         if (!target) continue;
       }
-      if (isInert(info.locals.get(info.exports.get(method)?.local ?? method))) {
+      if (
+        isInert(
+          unwrapCustodyHandler(info, info.locals.get(info.exports.get(method)?.local ?? method))
+        )
+      ) {
         handlers.push({ route, method, resolution: "inert" });
         continue;
       }

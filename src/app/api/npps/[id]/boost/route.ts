@@ -8,6 +8,7 @@ import { characterInfluenceActionSchema } from "@/lib/api/schemas/influence";
 import { getSimpleInfluenceInfo, executeSimpleInfluence } from "@/lib/influence/simpleInfluence";
 import { getCharacterByUserId } from "@/lib/db/characterLookup";
 import { isForexEnabled } from "@/lib/currency/featureFlag";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -51,7 +52,7 @@ export async function GET(request: Request, { params }: RouteParams) {
 // POST /api/npps/[id]/boost — Executes a boost influence action from the authenticated character against a target NPP
 // Auth: requireBasicAuth
 // Errors: 400, 401, 429
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const auth = await requireBasicAuth();
     if (!auth.ok) return auth.response;
@@ -93,3 +94,5 @@ export async function POST(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

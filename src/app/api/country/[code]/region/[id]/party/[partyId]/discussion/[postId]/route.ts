@@ -6,6 +6,7 @@ import { getDb } from "@/lib/mongodb";
 import { COUNTRY_CONFIGS, type CountryId } from "@/lib/constants/countries";
 import type { PartyDiscussionPost } from "@/lib/db/types/partyDiscussionPost";
 import { partyDiscussionPostsCollection } from "@/lib/db/repositories/partyDiscussionPosts";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // DELETE /api/country/[code]/region/[id]/party/[partyId]/discussion/[postId]
 // Auth: mod or admin only
@@ -15,7 +16,7 @@ interface RouteParams {
   params: Promise<{ code: string; id: string; partyId: string; postId: string }>;
 }
 
-export async function DELETE(_request: Request, { params }: RouteParams) {
+async function handleDELETE(_request: Request, { params }: RouteParams) {
   try {
     const { code, partyId, postId } = await params;
     const countryId = code.toUpperCase() as CountryId;
@@ -50,3 +51,5 @@ export async function DELETE(_request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const DELETE = withWorldMutationRoute(handleDELETE);

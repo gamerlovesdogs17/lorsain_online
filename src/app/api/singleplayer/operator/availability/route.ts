@@ -8,6 +8,7 @@ import {
   getSingleplayerWorldAvailability,
   setSingleplayerWorldAvailability,
 } from "@/lib/singleplayerOperator";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const bodySchema = z.object({ availability: z.enum(["open", "sealed"]) }).strict();
 
@@ -22,7 +23,7 @@ export async function GET(request: Request) {
   }
 }
 
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   const denied = requireSingleplayer(request);
   if (denied) return denied;
   try {
@@ -34,3 +35,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

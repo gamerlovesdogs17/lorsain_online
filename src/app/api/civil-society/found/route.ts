@@ -9,6 +9,7 @@ import { getCharacterByUserId } from "@/lib/db/characterLookup";
 import { foundCivilSocietyOrganization } from "@/lib/civilSociety/commands";
 import { CIVIL_SOCIETY_CATEGORIES } from "@/lib/db/types/civilSociety";
 import { CANONICAL_ISSUE_IDS } from "@/lib/civilSociety/canonical";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const foundSchema = z.object({
   name: z.string().trim().min(4).max(80),
@@ -22,7 +23,7 @@ const foundSchema = z.object({
   regionIds: z.array(z.string().trim().min(1).max(12)).max(8).optional(),
 });
 
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireBasicAuth();
     if (!auth.ok) return auth.response;
@@ -41,3 +42,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

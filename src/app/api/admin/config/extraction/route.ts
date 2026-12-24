@@ -12,6 +12,7 @@ import { createAdminLog } from "@/lib/adminLog";
 import type { GameConfig } from "@/lib/db/types/gameConfig";
 import { adminExtractionConfigSchema } from "@/lib/api/schemas/prospecting";
 import { gameConfigCollection } from "@/lib/db/repositories/gameConfig";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 export async function GET() {
   try {
@@ -46,7 +47,7 @@ export async function GET() {
   }
 }
 
-export async function PATCH(request: Request) {
+async function handlePATCH(request: Request) {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -105,3 +106,5 @@ export async function PATCH(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const PATCH = withWorldMutationRoute(handlePATCH);

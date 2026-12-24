@@ -9,6 +9,7 @@ import type { CorporateSector } from "@/lib/db/types/corporation";
 import { ObjectId } from "mongodb";
 import { corporationsCollection } from "@/lib/db/repositories/corporations";
 import { corporateSectorsCollection } from "@/lib/db/repositories/corporateSectors";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const healCooldownSchema = z.object({
   forceAll: z.boolean().optional(),
@@ -81,7 +82,7 @@ export async function GET() {
  * By default only clears expired cooldowns.
  * Pass { forceAll: true } to clear active cooldowns too.
  */
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -156,3 +157,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

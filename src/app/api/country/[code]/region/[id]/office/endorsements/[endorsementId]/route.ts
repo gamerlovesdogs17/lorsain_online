@@ -7,10 +7,11 @@ import { getOfficeHolderRow } from "@/lib/governorOffice/queries";
 import { withdrawEndorsement } from "@/lib/governorOffice/endorsements/withdrawEndorsement";
 import type { GovernorEndorsement } from "@/lib/db/types/governorEndorsement";
 import { governorEndorsementsCollection } from "@/lib/db/repositories/governorEndorsements";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // DELETE /api/country/[code]/region/[id]/office/endorsements/[endorsementId] — Withdraw.
 // Auth: requireHumanSessionWithCharacter; must be the original endorser.
-export async function DELETE(
+async function handleDELETE(
   request: Request,
   { params }: { params: Promise<{ code: string; id: string; endorsementId: string }> }
 ) {
@@ -45,3 +46,5 @@ export async function DELETE(
     return handleRouteError(error);
   }
 }
+
+export const DELETE = withWorldMutationRoute(handleDELETE);

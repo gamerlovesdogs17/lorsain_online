@@ -32,6 +32,7 @@ import type { Character } from "@/lib/db/types/character";
 import type { GameState } from "@/lib/db/types/gameState";
 import { centralBanksCollection } from "@/lib/db/repositories/centralBanks";
 import { exchangeRatesCollection } from "@/lib/db/repositories/exchangeRates";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteContext {
   params: Promise<{ code: string }>;
@@ -41,7 +42,7 @@ const schema = z.object({
   strength: z.number().finite().min(FOREX_SPREAD_STRENGTH_MIN).max(FOREX_SPREAD_STRENGTH_MAX),
 });
 
-export async function POST(request: Request, context: RouteContext) {
+async function handlePOST(request: Request, context: RouteContext) {
   try {
     const auth = await requireAuth();
     if (!auth.ok) return auth.response;
@@ -145,3 +146,5 @@ export async function POST(request: Request, context: RouteContext) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

@@ -40,6 +40,7 @@ import {
   reduceVoteMultipliersAction,
   type ReformActionContext,
 } from "@/lib/onePartyState/reformActions";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const REFORM_ACTIONS = [
   "legalizeParty",
@@ -56,7 +57,7 @@ interface RouteParams {
   params: Promise<{ code: string; action: string }>;
 }
 
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const { code, action } = await params;
 
@@ -125,3 +126,5 @@ export async function POST(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

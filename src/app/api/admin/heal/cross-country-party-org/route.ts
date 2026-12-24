@@ -11,6 +11,7 @@ import type { StatePartyOrg } from "@/lib/db/types/statePartyOrg";
 import { statesCollection } from "@/lib/db/repositories/states";
 import { politicalPartiesCollection } from "@/lib/db/repositories/politicalParties";
 import { statePartyOrgCollection } from "@/lib/db/repositories/statePartyOrg";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface MismatchedRecord {
   _id: string;
@@ -97,7 +98,7 @@ export async function GET() {
  * POST /api/admin/heal/cross-country-party-org
  * Delete statePartyOrg records where party country doesn't match state country
  */
-export async function POST() {
+async function handlePOST() {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -164,3 +165,5 @@ export async function POST() {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

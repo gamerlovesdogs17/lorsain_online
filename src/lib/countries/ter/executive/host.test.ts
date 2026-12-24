@@ -548,3 +548,70 @@ describe("Terena autonomous executive activity", () => {
     expect(state.regulations.filter((row) => row.status === "effective")).toHaveLength(2);
   });
 });
+
+describe("Terena NPC cabinet safeguards", () => {
+  it("does not appoint ministers when the constitutional order uses a party slate", async () => {
+    const f = fixture({ includeFinance: false, fillOtherMinistersWithHumans: false });
+    await f.db.collection("countryGameStates").updateOne(
+      { _id: "TER" as never },
+      {
+        $set: {
+          terenaConstitutional: {
+            proposals: [],
+            ratified: [
+              {
+                proposalId: "test-party-slate",
+                subjectId: "art6_cabinet_formation",
+                articleId: "ARTICLE_VI",
+                targetClauseId: "ART_VI_S1_C1",
+                alternativeId: "party_slate",
+                title: "Ministerial slate determined by governing party",
+                clauseText: "The Council of Ministers is constituted by the governing party slate.",
+                priorClauseText: "The President appoints Ministers.",
+                ratifiedTurn: 1,
+                ratifiedDate: "2028-02-01",
+                orderPatch: { cabinetFormation: "party_slate" },
+              },
+            ],
+          },
+        },
+      }
+    );
+    const result = await processTerenaExecutiveLifecycle(
+      f.db,
+      new Date(NOW.getTime() + 2 * 86_400_000),
+      3
+    );
+    expect(result.vacanciesFilled).toBe(0);
+    expect(await f.db.collection("cabinetMembers").countDocuments({ countryId: "TER" })).toBe(0);
+  });
+
+  it("does not spend ministerial actions when the action pool is exhausted", async () => {
+    const f = fixture();
+    await f.db
+      .collection("cabinetMembers")
+      .updateOne({ _id: f.ids.financeMember }, { $set: { ministerialActions: 0 } });
+    const first = await processTerenaExecutiveLifecycle(f.db, NOW, 1);
+    expect(first.npcMinisterActions).toBe(0);
+    expect((await stateOf(f.db)).regulations).toHaveLength(0);
+
+    await f.db
+      .collection("cabinetMembers")
+      .updateOne({ _id: f.ids.financeMember }, { $set: { ministerialActions: 1 } });
+    const second = await processTerenaExecutiveLifecycle(
+      f.db,
+      new Date(NOW.getTime() + 86_400_000),
+      2
+    );
+    expect(second.npcMinisterActions).toBe(1);
+    const finance = await f.db.collection("cabinetMembers").findOne({ _id: f.ids.financeMember });
+    expect(finance?.ministerialActions).toBe(0);
+    const third = await processTerenaExecutiveLifecycle(
+      f.db,
+      new Date(NOW.getTime() + 5 * 86_400_000),
+      6
+    );
+    expect(third.npcMinisterActions).toBe(0);
+    expect((await stateOf(f.db)).regulations).toHaveLength(1);
+  });
+});

@@ -8,6 +8,7 @@ import type { GameState } from "@/lib/db/types/gameState";
 import { getDb } from "@/lib/mongodb";
 import { loadSingleplayerGuide } from "@/lib/singleplayerGuideServer";
 import { gameStateCollection } from "@/lib/db/repositories/gameState";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 export const dynamic = "force-dynamic";
 
@@ -38,7 +39,7 @@ export const GET = withNoStore(handleGET);
  * visit rather than game state. Both only write to a world that offers the
  * guide, so a stray call cannot add a guide to an older save.
  */
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   const denied = requireSingleplayer(request);
   if (denied) return denied;
   try {
@@ -64,3 +65,5 @@ export async function POST(request: Request) {
     return handleRouteError(error, { request, route: "/api/singleplayer/guide POST" });
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

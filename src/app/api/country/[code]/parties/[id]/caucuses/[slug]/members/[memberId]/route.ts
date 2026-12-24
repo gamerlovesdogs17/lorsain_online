@@ -11,11 +11,12 @@ import type { CaucusMembership } from "@/lib/db/types/caucus";
 import { caucusMembershipsCollection } from "@/lib/db/repositories/caucusMemberships";
 import { refreshTerenaCaucusInfluence } from "@/lib/countries/ter/politics/influence";
 import { isTerenaCountry } from "@/lib/countries/ter/countryId";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // DELETE /api/country/[code]/parties/[id]/caucuses/[slug]/members/[memberId] — Remove a member
 // Auth: requireAuthWithCharacter (member can leave themselves; chair can kick anyone but themselves)
 // Errors: 400, 401, 403, 404
-export async function DELETE(
+async function handleDELETE(
   _request: Request,
   { params }: { params: Promise<{ code: string; id: string; slug: string; memberId: string }> }
 ) {
@@ -113,3 +114,5 @@ export async function DELETE(
     return handleRouteError(error);
   }
 }
+
+export const DELETE = withWorldMutationRoute(handleDELETE);

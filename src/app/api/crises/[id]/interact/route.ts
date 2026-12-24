@@ -19,6 +19,7 @@ import type { CountryId } from "@/lib/constants/countries";
 
 import { ObjectId } from "mongodb";
 import { crisesCollection } from "@/lib/db/repositories/crises";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const interactSchema = z.object({
   optionId: z.string().optional(),
@@ -26,7 +27,7 @@ const interactSchema = z.object({
   pctGdp: z.number().positive().optional(),
 });
 
-export async function POST(_req: Request, { params }: { params: Promise<{ id: string }> }) {
+async function handlePOST(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
     const auth = await requireAuthWithCharacter();
@@ -161,3 +162,5 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
     return handleRouteError(err);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

@@ -13,6 +13,7 @@ import { getBillDiscussionsForViewer } from "@/lib/legislature/discussions/discu
 import type { BillDiscussionScope } from "@/lib/legislature/discussions/types";
 import type { StateBill } from "@/lib/db/types/stateBill";
 import { stateBillsCollection } from "@/lib/db/repositories/stateBills";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const createSchema = z.object({ content: z.string().min(1).max(1000).trim() });
 
@@ -66,7 +67,7 @@ export async function GET(
 // POST …/discussions — Post a discussion (regional legislators only).
 // Auth: requireAuthWithCharacter
 // Errors: 400, 401, 403, 404, 429
-export async function POST(
+async function handlePOST(
   request: Request,
   { params }: { params: Promise<{ code: string; id: string; billId: string }> }
 ) {
@@ -102,3 +103,5 @@ export async function POST(
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

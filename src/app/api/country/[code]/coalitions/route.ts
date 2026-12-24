@@ -2,11 +2,14 @@ import {
   POST as handlePOST,
   GET as handleGET,
 } from "@/lib/api/commands/country/[code]/coalitions/handlers";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
-export function POST(...args: Parameters<typeof handlePOST>) {
+function routePOST(...args: Parameters<typeof handlePOST>) {
   return handlePOST(...args);
 }
 
 export function GET(...args: Parameters<typeof handleGET>) {
   return handleGET(...args);
 }
+
+export const POST = withWorldMutationRoute(routePOST);

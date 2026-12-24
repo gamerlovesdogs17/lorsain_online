@@ -33,6 +33,7 @@ import {
   getEffectivePlayerPayoutCap,
 } from "@/lib/treasury/payoutCapValues";
 import { charactersCollection } from "@/lib/db/repositories/characters";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ code: string; id: string }>;
@@ -48,7 +49,7 @@ interface RouteParams {
 // `/treasury/pending/[txnId]/approve` endpoint, which then executes the
 // underlying transfer. Admin actions always bypass the workflow (immediate
 // execute).
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const { code, id: partyId } = await params;
     const countryId = code.toUpperCase() as CountryId;
@@ -253,3 +254,5 @@ export async function POST(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

@@ -13,6 +13,7 @@ import { resolveCorporation } from "@/lib/api/corporations/resolveQuery";
 import { getCurrentTurn } from "@/lib/turn/currentTurn";
 import { isOperatingSectorType } from "@/lib/constants/corporations";
 import { spinOff } from "@/lib/corporations/subsidiaries/commands/spinOff";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const bodySchema = z.object({
   destinationCorporationId: schemas.objectId.optional(),
@@ -36,7 +37,7 @@ interface RouteParams {
  * Parent CEO spins off one of the parent's sector types into a new, wholly
  * parent-owned private corporation. Feature-gated.
  */
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const auth = await requireBasicAuth();
     if (!auth.ok) return auth.response;
@@ -119,3 +120,5 @@ export async function POST(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

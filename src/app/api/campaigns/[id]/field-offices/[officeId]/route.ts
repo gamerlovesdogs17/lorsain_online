@@ -5,6 +5,7 @@ import { requireAuthWithCharacter } from "@/lib/api/requireAuth";
 import { handleRouteError, errorResponse } from "@/lib/api/errors";
 import { checkRateLimit, rateLimitResponse } from "@/lib/api/rateLimit";
 import { closeFieldOffice } from "@/lib/campaigns/fieldOffices/commands";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ id: string; officeId: string }>;
@@ -13,7 +14,7 @@ interface RouteParams {
 // DELETE /api/campaigns/[id]/field-offices/[officeId] - Close a field office. No refund.
 // Auth: requireAuthWithCharacter (campaign manager or nominee)
 // Errors: 400, 401, 403, 404, 429
-export async function DELETE(_request: Request, { params }: RouteParams) {
+async function handleDELETE(_request: Request, { params }: RouteParams) {
   try {
     const { id, officeId } = await params;
     if (!ObjectId.isValid(id) || !ObjectId.isValid(officeId)) {
@@ -40,3 +41,5 @@ export async function DELETE(_request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const DELETE = withWorldMutationRoute(handleDELETE);

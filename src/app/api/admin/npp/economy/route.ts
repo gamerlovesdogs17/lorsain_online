@@ -10,6 +10,7 @@ import type { NPP } from "@/lib/db/types/npp";
 import { gameStateCollection } from "@/lib/db/repositories/gameState";
 import { nppsCollection } from "@/lib/db/repositories/npps";
 import { gameConfigCollection } from "@/lib/db/repositories/gameConfig";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 /** GET — return NPP economy enabled status and aggregate stats */
 export async function GET() {
@@ -67,7 +68,7 @@ const toggleSchema = z.object({
 });
 
 /** POST — toggle NPP economy enabled/disabled */
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -95,3 +96,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

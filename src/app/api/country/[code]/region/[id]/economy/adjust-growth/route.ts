@@ -24,6 +24,7 @@ import { getMarketSystemModeForDb, marketAtLeast } from "@/lib/market/featureFla
 import { centralBanksCollection } from "@/lib/db/repositories/centralBanks";
 import { corporationsCollection } from "@/lib/db/repositories/corporations";
 import { corporateSectorsCollection } from "@/lib/db/repositories/corporateSectors";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const adjustGrowthSchema = z.object({
   sectorId: z.string().min(1, "Sector ID is required"),
@@ -43,7 +44,7 @@ interface RouteParams {
  * Expand costs capital; downsize returns capital.
  * Cost per 1% = sector.revenue × GROWTH_ADJUST_COST_PER_PERCENT.
  */
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const auth = await requireAuth();
     if (!auth.ok) return auth.response;
@@ -246,3 +247,5 @@ export async function POST(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

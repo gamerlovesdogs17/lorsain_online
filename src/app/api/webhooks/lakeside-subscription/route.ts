@@ -12,6 +12,7 @@ import {
 } from "@/lib/patreon/service";
 import { SUPPORTER_TIERS } from "@/lib/db/types/patreon";
 import { usersCollection } from "@/lib/db/repositories/users";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // POST /api/webhooks/lakeside-subscription
 // Lakeside portal pushes Stripe subscription changes here so AHD grants
@@ -38,7 +39,7 @@ const schema = z.object({
   currentPeriodEnd: z.string().datetime().nullable(),
 });
 
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     if (!requireLakesideToken(request)) {
       return errorResponse(401, "Unauthorized");
@@ -82,3 +83,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

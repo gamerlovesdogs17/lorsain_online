@@ -1,5 +1,5 @@
 import type { ObjectId } from "mongodb";
-import type { GameHealthSummary } from "./gameHealthSnapshot";
+import type { GameHealthSummary, TurnRecoverySummary } from "./gameHealthSnapshot";
 import type { TurnOutcome, TurnPhaseTelemetryMap } from "./turnPhaseTelemetry";
 import type { GameIteration } from "./gameState";
 import type { TurnBuild, TurnMemoryPeak } from "./turnShapeMirrors";
@@ -38,6 +38,8 @@ export interface TurnLog {
   memory?: TurnMemoryPeak;
   warnings: string[];
   health?: GameHealthSummary | null;
+  /** Present only when this turn resumed after a crash. */
+  recovery?: TurnRecoverySummary;
   phaseStatuses?: TurnPhaseTelemetryMap;
   /** Deployed source the turn ran on; absent outside a hosted deployment. */
   build?: TurnBuild;

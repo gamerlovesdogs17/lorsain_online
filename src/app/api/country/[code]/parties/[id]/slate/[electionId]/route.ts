@@ -25,6 +25,7 @@ import { countSlateAssignmentUsage, slateAssignmentCapForElection } from "@/lib/
 import { electionsCollection } from "@/lib/db/repositories/elections";
 import { electionCandidatesCollection } from "@/lib/db/repositories/electionCandidates";
 import { recruitmentSlatesCollection } from "@/lib/db/repositories/recruitmentSlates";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ code: string; id: string; electionId: string }>;
@@ -203,7 +204,7 @@ const patchSchema = z.object({
 // PATCH /api/country/[code]/parties/[id]/slate/[electionId] — Party leadership edits priority/notes (creates the slate if missing)
 // Auth: requireAuthWithCharacter (must be the national or state chair / vice chair for this race)
 // Errors: 400, 401, 403, 404
-export async function PATCH(request: Request, { params }: RouteParams) {
+async function handlePATCH(request: Request, { params }: RouteParams) {
   try {
     const { code, id, electionId } = await params;
     const countryId = code.toUpperCase() as CountryId;
@@ -264,3 +265,5 @@ export async function PATCH(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const PATCH = withWorldMutationRoute(handlePATCH);

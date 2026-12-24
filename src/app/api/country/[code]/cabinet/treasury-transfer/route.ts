@@ -16,6 +16,7 @@ import {
 } from "@/lib/budget/treasuryReserveTransfer";
 import { getCabinetMembersCollection } from "@/lib/db/collections/cabinetMembers";
 import { getGameState } from "@/lib/gameState";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteContext {
   params: Promise<{ code: string }>;
@@ -32,7 +33,7 @@ const schema = z.object({
   justification: z.string().max(200).optional(),
 });
 
-export async function POST(request: Request, context: RouteContext) {
+async function handlePOST(request: Request, context: RouteContext) {
   try {
     const auth = await requireAuth();
     if (!auth.ok) return auth.response;
@@ -89,3 +90,5 @@ export async function POST(request: Request, context: RouteContext) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

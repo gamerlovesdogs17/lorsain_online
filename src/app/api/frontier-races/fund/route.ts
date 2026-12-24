@@ -8,6 +8,7 @@ import { canFundForCountry, isCeoOf } from "@/lib/frontierRaces/access";
 import { fundFrontierRace } from "@/lib/frontierRaces/service";
 import { getGameState } from "@/lib/gameState";
 import { getDb } from "@/lib/mongodb";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const fundSchema = z.discriminatedUnion("kind", [
   z.object({
@@ -29,7 +30,7 @@ const fundSchema = z.discriminatedUnion("kind", [
  * corporation CEO funds one from research points.
  * Auth: requireAuthWithCharacter
  */
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireAuthWithCharacter();
     if (!auth.ok) return auth.response;
@@ -75,3 +76,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

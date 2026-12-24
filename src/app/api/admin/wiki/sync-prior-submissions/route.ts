@@ -15,8 +15,9 @@ import { getDb } from "@/lib/mongodb";
 import { requireModerator } from "@/lib/api/requireModerator";
 import { handleRouteError } from "@/lib/api/errors";
 import { syncPriorWikiSubmissions } from "@/lib/wiki/syncPriorSubmissions";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
-export async function POST() {
+async function handlePOST() {
   try {
     const auth = await requireModerator();
     if (!auth.ok) return auth.response;
@@ -30,3 +31,5 @@ export async function POST() {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

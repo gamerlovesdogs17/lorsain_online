@@ -17,6 +17,7 @@ import {
   MAINTENANCE_STATE_ID,
   WORLD_SCHEMA_VERSION,
 } from "@/lib/migrations/upgradeGate";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const SPECIAL_IDS = new Set([UPGRADE_LOCK_ID, UPGRADE_STATE_ID, MAINTENANCE_STATE_ID]);
 
@@ -77,7 +78,7 @@ export const GET = withAdminRoute(async () => {
 
 // POST /api/admin/migrations/world-status — maintenance window and failure-journal recovery.
 // Auth: requireAdmin (write denied for junior_dev)
-export const POST = withAdminRoute(async (auth, request: Request) => {
+const handlePOST = withAdminRoute(async (auth, request: Request) => {
   const parsed = await parseJsonBody(request, actionSchema);
   if (!parsed.success) return errorResponse(parsed.status, parsed.error);
   const { action, reason } = parsed.data;
@@ -112,3 +113,5 @@ export const POST = withAdminRoute(async (auth, request: Request) => {
 
   return NextResponse.json({ success: true, ...(await worldStatus(db)) });
 });
+
+export const POST = withWorldMutationRoute(handlePOST);

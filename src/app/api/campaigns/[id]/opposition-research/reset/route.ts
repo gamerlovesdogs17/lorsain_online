@@ -5,13 +5,14 @@ import { handleRouteError, errorResponse } from "@/lib/api/errors";
 import { ObjectId } from "mongodb";
 import { checkRateLimit, rateLimitResponse } from "@/lib/api/rateLimit";
 import { resetOppositionResearch } from "@/lib/campaigns/commands/campaignCommands";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
 }
 
 // POST /api/campaigns/[id]/opposition-research/reset - Resets opposition research level to 0, clears target and retarget cooldown. Spent funds/actions are not refunded. Auth: admin OR campaign manager OR candidate owner.
-export async function POST(_request: Request, { params }: RouteParams) {
+async function handlePOST(_request: Request, { params }: RouteParams) {
   try {
     const { id: campaignId } = await params;
 
@@ -41,3 +42,5 @@ export async function POST(_request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

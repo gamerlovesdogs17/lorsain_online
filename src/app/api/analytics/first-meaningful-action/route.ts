@@ -7,13 +7,14 @@ import { getDb } from "@/lib/mongodb";
 import { claimCharacterActivation } from "@/lib/analytics/characterActivation";
 import { handleRouteError, errorResponse } from "@/lib/api/errors";
 import { charactersCollection } from "@/lib/db/repositories/characters";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const schema = z.object({
   characterId: z.string().regex(/^[a-f0-9]{24}$/i),
   consent: z.literal(true),
 });
 
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireBasicAuth();
     if (!auth.ok) return auth.response;
@@ -32,3 +33,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

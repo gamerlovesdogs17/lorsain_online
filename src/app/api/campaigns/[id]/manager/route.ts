@@ -7,6 +7,7 @@ import { parseJsonBody, schemas } from "@/lib/api/validate";
 import { handleRouteError, errorResponse } from "@/lib/api/errors";
 import { checkRateLimit, rateLimitResponse } from "@/lib/api/rateLimit";
 import { appointCampaignManager } from "@/lib/campaigns/commands/campaignCommands";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const schema = z.object({
   /** Character ObjectId to appoint as manager; null clears the appointment. */
@@ -20,7 +21,7 @@ interface RouteParams {
 // POST /api/campaigns/[id]/manager — Appoint or clear the campaign manager. The appointed character's owning user becomes campaign manager (managerId). Nominee or admin only.
 // Auth: requireAuthWithCharacter
 // Errors: 400, 401, 403, 404, 429
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const { id } = await params;
     if (!ObjectId.isValid(id)) {
@@ -54,3 +55,5 @@ export async function POST(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

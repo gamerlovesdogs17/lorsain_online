@@ -16,6 +16,7 @@ import {
 import { charactersCollection } from "@/lib/db/repositories/characters";
 import { statesCollection } from "@/lib/db/repositories/states";
 import { nppsCollection } from "@/lib/db/repositories/npps";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -82,7 +83,7 @@ export async function GET(request: NextRequest, { params }: Params) {
 
 // POST /api/campaigns/[id]/targeted-ads: buy an immediate regional bonus.
 // Auth: requireAuthWithCharacter; errors: 400, 401, 403, 404, 409, 429.
-export async function POST(request: NextRequest, { params }: Params) {
+async function handlePOST(request: NextRequest, { params }: Params) {
   try {
     const auth = await requireAuthWithCharacter();
     if (!auth.ok) return auth.response;
@@ -103,3 +104,5 @@ export async function POST(request: NextRequest, { params }: Params) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

@@ -25,6 +25,7 @@ import {
 } from "@/lib/parties/partyRoleLabels";
 import { COMMITTEE_SIZE } from "@/lib/elections/party/nationalCommitteeElections";
 import { politicalPartiesCollection } from "@/lib/db/repositories/politicalParties";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const committeeTitle = z.string().trim().max(MAX_PARTY_LEADERSHIP_TITLE_LENGTH);
 
@@ -60,7 +61,7 @@ const updateSchema = z.object({
     .optional(),
 });
 
-export async function PATCH(
+async function handlePATCH(
   request: Request,
   { params }: { params: Promise<{ code: string; id: string }> }
 ) {
@@ -193,3 +194,5 @@ export async function PATCH(
     return handleRouteError(error);
   }
 }
+
+export const PATCH = withWorldMutationRoute(handlePATCH);

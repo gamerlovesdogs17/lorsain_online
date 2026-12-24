@@ -16,6 +16,7 @@ import { charactersCollection } from "@/lib/db/repositories/characters";
 import { statesCollection } from "@/lib/db/repositories/states";
 import { usersCollection } from "@/lib/db/repositories/users";
 import type { Document } from "mongodb";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const updateStateSchema = z.object({
   username: z.string().min(1, "username is required"),
@@ -41,7 +42,7 @@ const updateStateSchema = z.object({
 // PATCH /api/admin/characters/update-state — Change a character's homeState via the full relocation pipeline.
 // Auth: requireAdmin
 // Errors: 400, 403, 404
-export const PATCH = withAdminRoute(async (_auth, request: Request) => {
+const handlePATCH = withAdminRoute(async (_auth, request: Request) => {
   const parsed = await parseJsonBody(request, updateStateSchema);
   if (!parsed.success) {
     return errorResponse(parsed.status, parsed.error);
@@ -94,3 +95,5 @@ export const PATCH = withAdminRoute(async (_auth, request: Request) => {
     outcome,
   });
 });
+
+export const PATCH = withWorldMutationRoute(handlePATCH);

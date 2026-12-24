@@ -9,6 +9,7 @@ import { executeCorporationBondRestructure } from "@/lib/bonds/executeCorporatio
 import { checkRateLimit, rateLimitResponse } from "@/lib/api/rateLimit";
 import { withCorporationSettlementLock } from "@/lib/corporations/settlementLock";
 import { getGameState } from "@/lib/gameState";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -21,7 +22,7 @@ interface RouteParams {
  * Fails (400) when even liquidating every sector cannot cover the debt — the
  * CEO must then dissolve & settle instead.
  */
-export async function POST(_request: Request, { params }: RouteParams) {
+async function handlePOST(_request: Request, { params }: RouteParams) {
   try {
     const auth = await requireBasicAuth();
     if (!auth.ok) return auth.response;
@@ -85,3 +86,5 @@ export async function POST(_request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

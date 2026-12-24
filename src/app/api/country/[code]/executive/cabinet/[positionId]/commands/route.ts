@@ -19,6 +19,7 @@ import { listCountryGenerals } from "@/lib/db/collections/characterGenerals";
 import type { MilitaryCommand } from "@/lib/military/types";
 import { createNotifications, type NotificationInput } from "@/lib/notifications";
 import { charactersCollection } from "@/lib/db/repositories/characters";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // Light shape validation — the command org is client-authoritative (no resources spent);
 // the server guards ownership + referential integrity below.
@@ -53,7 +54,7 @@ interface RouteParams {
   params: Promise<{ code: string; positionId: string }>;
 }
 
-export async function PUT(request: Request, { params }: RouteParams) {
+async function handlePUT(request: Request, { params }: RouteParams) {
   try {
     const auth = await requireAuth();
     if (!auth.ok) return auth.response;
@@ -195,3 +196,5 @@ export async function PUT(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const PUT = withWorldMutationRoute(handlePUT);

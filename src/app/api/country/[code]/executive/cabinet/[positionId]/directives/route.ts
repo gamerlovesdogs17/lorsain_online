@@ -15,6 +15,7 @@ import { getDb } from "@/lib/mongodb";
 import { cabinetDirectives } from "@/lib/cabinet/directives/store";
 import { fenceDirectiveHead } from "@/lib/cabinet/directives/headFence";
 import { isDirectiveActionEffective, validDirectiveAction } from "@/lib/cabinet/directives/rules";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const actionSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("tier"), value: z.string().min(1) }),
@@ -69,7 +70,7 @@ export async function GET(_request: Request, { params }: Params) {
   }
 }
 
-export async function POST(request: Request, { params }: Params) {
+async function handlePOST(request: Request, { params }: Params) {
   try {
     const auth = await requireAuth();
     if (!auth.ok) return auth.response;
@@ -212,3 +213,5 @@ export async function POST(request: Request, { params }: Params) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

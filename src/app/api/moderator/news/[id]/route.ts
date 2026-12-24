@@ -12,11 +12,12 @@ import { newsPostsCollection } from "@/lib/db/repositories/newsPosts";
 import { newsReactionsCollection } from "@/lib/db/repositories/newsReactions";
 import type { Document } from "mongodb";
 import { moderatorAccountActionDecision } from "@/lib/staff/moderatorAuthority";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // DELETE /api/moderator/news/[id] — Delete a player news post and all its replies and reactions.
 // Auth: requireModerator
 // Errors: 403, 404
-export async function DELETE(_request: Request, { params }: { params: Promise<{ id: string }> }) {
+async function handleDELETE(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const auth = await requireModerator();
     if (!auth.ok) return auth.response;
@@ -79,3 +80,5 @@ export async function DELETE(_request: Request, { params }: { params: Promise<{ 
     return handleRouteError(error);
   }
 }
+
+export const DELETE = withWorldMutationRoute(handleDELETE);

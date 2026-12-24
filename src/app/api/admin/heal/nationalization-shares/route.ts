@@ -10,6 +10,7 @@ import { parseJsonBody } from "@/lib/api/validate";
 import { loadFxRatesByCurrency } from "@/lib/currency/corporationCapital";
 
 import { corporationsCollection } from "@/lib/db/repositories/corporations";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const schema = z.object({
   dryRun: z.boolean().default(true),
@@ -24,7 +25,7 @@ const schema = z.object({
  * Auth: requireAdmin
  * Errors: 400, 403
  */
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -214,3 +215,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

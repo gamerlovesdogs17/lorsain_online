@@ -19,7 +19,7 @@ interface PhaseReceipt<T> {
   createdAt: Date;
 }
 
-async function loadSettlementWorldId(db: Db): Promise<string> {
+export async function loadTurnValueWorldId(db: Db): Promise<string> {
   const state = await gameStateCollection(db).findOne(
     { _id: "current" },
     { projection: { resetWorldId: 1, worldEpochId: 1 } }
@@ -41,7 +41,7 @@ export async function withTurnValueSettlement<T>(
   identity?: { sourceKey: string; expectedWorldId?: string }
 ): Promise<T> {
   assertTurnValueSettlementIdentity(phase, turn);
-  const worldId = identity?.expectedWorldId ?? (await loadSettlementWorldId(db));
+  const worldId = identity?.expectedWorldId ?? (await loadTurnValueWorldId(db));
   if (identity && (!identity.sourceKey || identity.sourceKey.length > 500))
     throw new Error("Invalid source settlement identity");
   const key = identity
@@ -55,7 +55,7 @@ export async function withTurnValueSettlement<T>(
     receipt.status === "applied";
   try {
     return await withSessionDb(db, async (db) => {
-      if ((await loadSettlementWorldId(db)) !== worldId)
+      if ((await loadTurnValueWorldId(db)) !== worldId)
         throw new Error("World changed before turn value settlement");
       const receipts = bankMoneyMovesCollection<PhaseReceipt<T>>(db),
         previous = await receipts.findOne({ _id: key });
@@ -97,7 +97,7 @@ export async function readTurnValueSettlement<T>(
   expectedWorldId?: string
 ): Promise<{ worldId: string; result?: T; applied: boolean }> {
   assertTurnValueSettlementIdentity(phase, turn);
-  const worldId = expectedWorldId ?? (await loadSettlementWorldId(db));
+  const worldId = expectedWorldId ?? (await loadTurnValueWorldId(db));
   const receipt = await bankMoneyMovesCollection<PhaseReceipt<T>>(db).findOne({
     _id: `source-value:${worldId}:${phase}:${turn}`,
   });
@@ -111,7 +111,7 @@ export async function readTurnValueSettlement<T>(
     receipt.status !== "applied"
   )
     throw new Error("Turn completion proof requires reconciliation");
-  if (expectedWorldId !== undefined && (await loadSettlementWorldId(db)) !== worldId)
+  if (expectedWorldId !== undefined && (await loadTurnValueWorldId(db)) !== worldId)
     throw new Error("World changed before frozen value settlement");
   return { worldId, applied: true, result: receipt.result };
 }

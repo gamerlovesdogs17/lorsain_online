@@ -18,6 +18,7 @@ import type { Bill, BillStatus } from "@/lib/db/types";
 import { billsCollection } from "@/lib/db/repositories/bills";
 import { charactersCollection } from "@/lib/db/repositories/characters";
 import { brokenPledges, tallyPledges } from "@/lib/congress/pledges";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const pledgeSchema = z.object({
   stance: z.enum(["for", "against", "undecided"]),
@@ -70,7 +71,7 @@ export async function GET(_request: Request, { params }: Params) {
   }
 }
 
-export async function POST(request: Request, { params }: Params) {
+async function handlePOST(request: Request, { params }: Params) {
   try {
     const { id } = await params;
     const user = await getAuthUser().catch(() => null);
@@ -102,3 +103,5 @@ export async function POST(request: Request, { params }: Params) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

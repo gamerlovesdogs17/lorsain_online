@@ -9,11 +9,12 @@ import { getGameStamp } from "@/lib/wiki/gameConfig";
 import { revalidatePath } from "next/cache";
 import { ObjectId, type OptionalId } from "mongodb";
 import { wikiPagesCollection } from "@/lib/db/repositories/wikiPages";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // POST /api/admin/wiki — Creates and immediately publishes a new wiki page, bypassing the review queue.
 // Auth: requireModerator (admins and moderators may publish directly)
 // Errors: 400, 403
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireModerator();
     if (!auth.ok) return auth.response;
@@ -63,3 +64,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

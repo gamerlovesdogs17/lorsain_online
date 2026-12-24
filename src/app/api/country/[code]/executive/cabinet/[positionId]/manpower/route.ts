@@ -15,6 +15,7 @@ import { getCabinetMembersCollection } from "@/lib/db/collections/cabinetMembers
 import { setNationalManpower } from "@/lib/db/collections/nationalManpower";
 import { DEFENSE_POSITION_BY_COUNTRY } from "@/lib/constants/military";
 import { resolveConscriptionStanceFor } from "@/lib/military/conscriptionLaw";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const bodySchema = z.object({ mode: z.enum(["off", "trained", "conscript"]) });
 
@@ -22,7 +23,7 @@ interface RouteParams {
   params: Promise<{ code: string; positionId: string }>;
 }
 
-export async function PUT(request: Request, { params }: RouteParams) {
+async function handlePUT(request: Request, { params }: RouteParams) {
   try {
     const auth = await requireAuth();
     if (!auth.ok) return auth.response;
@@ -66,3 +67,5 @@ export async function PUT(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const PUT = withWorldMutationRoute(handlePUT);

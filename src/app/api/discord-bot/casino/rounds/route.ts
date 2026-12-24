@@ -13,6 +13,7 @@ import {
 } from "@/lib/casino/rounds";
 import { casinoFailure, guardCasinoPlayer, guardCasinoRequest } from "@/lib/casino/routeSupport";
 import { maybeSweepCasino } from "@/lib/casino/sweep";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const createSchema = z.discriminatedUnion("game", [
   z.object({
@@ -66,7 +67,7 @@ export async function GET(request: Request) {
   }
 }
 
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const denied = guardCasinoRequest(request);
     if (denied) return denied;
@@ -111,3 +112,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

@@ -1,8 +1,9 @@
 import { errorResponse } from "@/lib/api/errors";
 import { COUNTRY_CONFIGS, type CountryId, isParliamentarySystem } from "@/lib/constants/countries";
 import { reshuffleCabinetHandler } from "@/lib/countries/uk/cabinetApi";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
-export async function POST(request: Request, { params }: { params: Promise<{ code: string }> }) {
+async function handlePOST(request: Request, { params }: { params: Promise<{ code: string }> }) {
   const { code } = await params;
   const countryId = code.toUpperCase() as CountryId;
   const config = COUNTRY_CONFIGS[countryId];
@@ -13,3 +14,5 @@ export async function POST(request: Request, { params }: { params: Promise<{ cod
 
   return reshuffleCabinetHandler(request, countryId);
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

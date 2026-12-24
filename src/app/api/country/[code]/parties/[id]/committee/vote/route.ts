@@ -25,6 +25,7 @@ import type { Document } from "mongodb";
 import { nationalCommitteeCandidatesCollection } from "@/lib/db/repositories/nationalCommitteeCandidates";
 import { nationalCommitteeVotesCollection } from "@/lib/db/repositories/nationalCommitteeVotes";
 import { nationalCommitteeElectionsCollection } from "@/lib/db/repositories/nationalCommitteeElections";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ code: string; id: string }>;
@@ -39,7 +40,7 @@ interface RouteParams {
  * Vote for candidates in the National Committee election.
  * body: { candidateIds: string[] } - Array of character IDs to vote for (max 6)
  */
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const { code, id: partyId } = await params;
     const countryId = code.toUpperCase() as CountryId;
@@ -192,3 +193,5 @@ export async function POST(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

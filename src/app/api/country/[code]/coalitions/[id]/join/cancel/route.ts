@@ -9,9 +9,10 @@ import { checkRateLimit, rateLimitResponse } from "@/lib/api/rateLimit";
 import { canActAsChair, PARTY_CHAIR_AUTHORITY_PROJECTION } from "@/lib/parties/actingChair";
 import { politicalPartiesCollection } from "@/lib/db/repositories/politicalParties";
 import { coalitionsCollection } from "@/lib/db/repositories/coalitions";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // POST /api/coalitions/[id]/join/cancel — Cancel a pending join request
-export async function POST(
+async function handlePOST(
   request: Request,
   { params }: { params: Promise<{ code: string; id: string }> }
 ) {
@@ -88,3 +89,5 @@ export async function POST(
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

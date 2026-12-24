@@ -23,6 +23,7 @@ const DBS = {
   elections: `${BASE}-ele-${SUFFIX}`,
   organizations: `${BASE}-org-${SUFFIX}`,
   treasury: `${BASE}-try-${SUFFIX}`,
+  bond: `${BASE}-bnd-${SUFFIX}`,
 } as const;
 const TARGETS = Object.values(DBS);
 const DRILL_PATTERN = /^lorsain-2-dev-terena-processing-living-world-recovery-[a-z0-9-]+$/;
@@ -293,6 +294,7 @@ async function summarize(db: Db) {
     "organizationFunds",
     "federalBudget",
     "bankMoneyMoves",
+    "bondHistory",
     "ledgerEntries",
     "financialTxLog",
     "treasuryAccrualReceipts",
@@ -328,9 +330,13 @@ async function summarize(db: Db) {
     ])
     .toArray();
   const state = await gameStateCollection(db).findOne({ _id: "current" });
+  const durableDeferredTasks = existing.has("bankMoneyMoves")
+    ? await db.collection("bankMoneyMoves").countDocuments({ kind: "durable-deferred-turn-task" })
+    : 0;
   return {
     currentTurn: state?.currentTurn ?? null,
     isProcessing: state?.isProcessing ?? false,
+    durableDeferredTasks,
     counts,
     receiptPhases: Object.fromEntries(
       receiptPhases.map((row) => [String(row._id), Number(row.count)])
@@ -370,21 +376,41 @@ try {
   assert((await src.listCollections().toArray()).length > 100, "Source world present");
   console.log(`[recovery-drills] source ${SOURCE}, targets ${TARGETS.join(", ")}`);
 
-  await Promise.all(
-    TARGETS.map(async (name) => {
-      await client.db(name).dropDatabase();
-      const started = Date.now();
-      await cloneDb(src, client.db(name));
-      console.log(`[recovery-drills] cloned ${name} in ${Date.now() - started}ms`);
-    })
-  );
   const db = {
     reference: client.db(DBS.reference),
     graceful: client.db(DBS.graceful),
     elections: client.db(DBS.elections),
     organizations: client.db(DBS.organizations),
     treasury: client.db(DBS.treasury),
+    bond: client.db(DBS.bond),
   };
+  await db.reference.dropDatabase();
+  const cloneStarted = Date.now();
+  await cloneDb(src, db.reference);
+  console.log(`[recovery-drills] cloned ${DBS.reference} in ${Date.now() - cloneStarted}ms`);
+  const warmupBase = await prepareDrillDb(db.reference);
+  const warmup = await runWorker(DBS.reference, { maxTurns: 3 });
+  assert(warmup.code === 0, `Warmup worker failed: ${warmup.stderr.slice(-500)}`);
+  assert(
+    warmup.turns.length === 3 && warmup.turns.every((turn) => turn.success === true),
+    `Warmup turns did not all succeed: ${JSON.stringify(warmup.turns)}`
+  );
+  evidence.warmup = {
+    baseTurn: warmupBase,
+    turns: warmup.turns,
+    durationMs: warmup.durationMs,
+  };
+  console.log(
+    `[recovery-drills] warmed reference clone ${warmupBase} -> ${warmupBase + 3} in ${warmup.durationMs}ms`
+  );
+  await Promise.all(
+    TARGETS.filter((name) => name !== DBS.reference).map(async (name) => {
+      await client.db(name).dropDatabase();
+      const started = Date.now();
+      await cloneDb(db.reference, client.db(name));
+      console.log(`[recovery-drills] cloned ${name} in ${Date.now() - started}ms`);
+    })
+  );
   const baseTurns: Record<string, number> = {};
   for (const [role, handle] of Object.entries(db)) baseTurns[role] = await prepareDrillDb(handle);
   assert(new Set(Object.values(baseTurns)).size === 1, "All clones must start at the same turn");
@@ -406,12 +432,36 @@ try {
     "Reference turn unexpectedly incomplete"
   );
   const referenceSummary = await summarize(db.reference);
+  const referenceHealth = refRun.turns[0]?.health as
+    { qualification?: string; warningCount?: number } | undefined;
+  assert(
+    (referenceSummary.counts.bondHistory ?? 0) > 0,
+    "Reference turn did not write bond history"
+  );
+  assert(
+    (referenceSummary.receiptPhases["bond-paid-coupons"] ?? 0) === 1,
+    "Reference turn did not write the bond-paid-coupons receipt"
+  );
+  assert(
+    referenceSummary.durableDeferredTasks === 0,
+    "Reference turn left durable deferred work staged"
+  );
+  const referenceBondHistory = await db.reference
+    .collection("bondHistory")
+    .find(
+      { turn: targetTurn },
+      { projection: { _id: 1, bondId: 1, turn: 1, marketPrice: 1, totalInterestPaid: 1 } }
+    )
+    .sort({ _id: 1 })
+    .toArray();
   evidence.reference = {
     baseTurn,
     targetTurn,
     worker: refRun.turns[0],
     durationMs: refRun.durationMs,
     summary: referenceSummary,
+    health: referenceHealth ?? null,
+    bondHistoryRows: referenceBondHistory.length,
   };
 
   function comparable(summary: Awaited<ReturnType<typeof summarize>>) {
@@ -429,6 +479,20 @@ try {
   }
   function sameSummary(other: Awaited<ReturnType<typeof summarize>>) {
     return JSON.stringify(comparable(other)) === JSON.stringify(comparable(referenceSummary));
+  }
+
+  function assertRecoveredHealth(
+    health: unknown,
+    reference: { qualification?: string } | undefined
+  ) {
+    const value = health as
+      { qualification?: string; recoveryStatus?: string; warningCount?: number } | null | undefined;
+    assert(value?.recoveryStatus === "reconciled", "Recovered turn was not reconciled");
+    assert(
+      value?.qualification === (reference?.qualification ?? "passing"),
+      `Recovered turn qualification ${value?.qualification} differs from reference ${reference?.qualification}`
+    );
+    assert((value?.warningCount ?? 0) >= 1, "Recovered turn lost its visible recovery warning");
   }
 
   async function completionWarnings(run: WorkerRun) {
@@ -465,7 +529,7 @@ try {
     console.log("[recovery-drills] graceful stop passed");
   }
 
-  // 2. Unexpected termination at the start of the replay-safe frontierRaces phase.
+  // 2. Unexpected termination at the start of the replay-safe leadershipPartyEligibility phase.
   {
     const killPoint = process.env.RECOVERY_REPLAY_KILL ?? "leadershipPartyEligibility:start";
     const [killPhase] = killPoint.split(":");
@@ -498,6 +562,7 @@ try {
     const afterResume = await lockEvidence(db.treasury);
     assert(afterResume.isProcessing === false, "Replay-safe resume left the lock held");
     assert(afterResume.currentTurn === targetTurn, "Replay-safe resume advanced the wrong turn");
+    assertRecoveredHealth(runResume.turns[0]?.health, referenceHealth);
     const summary = await summarize(db.treasury);
     evidence.drills = {
       ...(evidence.drills as Record<string, unknown>),
@@ -583,6 +648,7 @@ try {
     const afterResume = await lockEvidence(db.elections);
     assert(afterResume.isProcessing === false, "Election resume left the lock held");
     assert(afterResume.currentTurn === targetTurn, "Election resume advanced the wrong turn");
+    assertRecoveredHealth(resume.turns[0]?.health, referenceHealth);
     const finalReceipts = await receipts(db.elections, "country-elections", targetTurn);
     assert(
       finalReceipts.length === 12,
@@ -664,6 +730,7 @@ try {
     const afterResume = await lockEvidence(db.organizations);
     assert(afterResume.isProcessing === false, "Organization resume left the lock held");
     assert(afterResume.currentTurn === targetTurn, "Organization resume advanced the wrong turn");
+    assertRecoveredHealth(runResume.turns[0]?.health, referenceHealth);
     const receiptsAfter = await receipts(
       db.organizations,
       "international-organizations",
@@ -695,6 +762,143 @@ try {
     console.log(`[recovery-drills] org kill/8 receipts/resume matched=${sameSummary(summary)}`);
   }
 
+  // 5. Deferred bond history survives interruption after bondTurn and repeated kills.
+  {
+    const bondDb = db.bond;
+    const pendingDurableTasks = () =>
+      bondDb.collection("bankMoneyMoves").countDocuments({ kind: "durable-deferred-turn-task" });
+    const historyCount = () =>
+      bondDb.collection("bondHistory").countDocuments({ turn: targetTurn });
+
+    const first = await runWorker(DBS.bond, { kill: "turn:phases-complete" });
+    const afterFirst = await lockEvidence(bondDb);
+    assert(afterFirst.isProcessing === true, "Bond kill 1 did not leave the lock held");
+    assert(afterFirst.currentTurn === baseTurn, "Bond kill 1 advanced the turn");
+    assert(
+      afterFirst.phaseStatuses.bondTurn === "completed",
+      `bondTurn was not completed before kill 1: ${JSON.stringify(afterFirst.phaseStatuses)}`
+    );
+    assert((await pendingDurableTasks()) === 1, "Bond kill 1 did not stage one durable task");
+    const receiptsAfterFirst = await receipts(bondDb, "bond-paid-coupons", targetTurn);
+    assert(receiptsAfterFirst.length === 0, "Bond kill 1 already settled coupons");
+    assert((await historyCount()) === 0, "Bond kill 1 already wrote bond history");
+    const taken1 = await ageAndTakeOverDeadLock(bondDb);
+
+    const second = await runWorker(DBS.bond, { kill: "bondTurnHistory:after-receipt" });
+    const afterSecond = await lockEvidence(bondDb);
+    assert(afterSecond.isProcessing === true, "Bond kill 2 did not leave the lock held");
+    assert(afterSecond.currentTurn === baseTurn, "Bond kill 2 advanced the turn");
+    const receiptsAfterSecond = await receipts(bondDb, "bond-paid-coupons", targetTurn);
+    assert(
+      receiptsAfterSecond.length === 1,
+      `Expected one bond-paid-coupons receipt after kill 2, got ${receiptsAfterSecond.length}`
+    );
+    const receiptCreatedAt = receiptsAfterSecond[0]!.createdAt;
+    assert((await historyCount()) === 0, "Bond kill 2 wrote history before its receipt kill point");
+    assert((await pendingDurableTasks()) === 1, "Bond kill 2 dropped its durable task");
+    const taken2 = await ageAndTakeOverDeadLock(bondDb);
+
+    const third = await runWorker(DBS.bond, { kill: "bondTurnHistory:after-history" });
+    const afterThird = await lockEvidence(bondDb);
+    assert(afterThird.isProcessing === true, "Bond kill 3 did not leave the lock held");
+    assert(afterThird.currentTurn === baseTurn, "Bond kill 3 advanced the turn");
+    const receiptsAfterThird = await receipts(bondDb, "bond-paid-coupons", targetTurn);
+    assert(receiptsAfterThird.length === 1, "Bond coupon receipt duplicated after kill 3");
+    assert(
+      receiptsAfterThird[0]?.createdAt === receiptCreatedAt,
+      "Bond coupon receipt was replaced after kill 3"
+    );
+    assert(
+      (await historyCount()) === referenceBondHistory.length,
+      `Bond history count after kill 3 was ${await historyCount()}, expected ${referenceBondHistory.length}`
+    );
+    assert(
+      (await pendingDurableTasks()) === 1,
+      "Bond kill 3 removed its durable task before cleanup"
+    );
+    const taken3 = await ageAndTakeOverDeadLock(bondDb);
+
+    const resume = await runWorker(DBS.bond);
+    assert(resume.code === 0, `Bond resume failed: ${resume.stderr.slice(-500)}`);
+    assert(
+      resume.turns.length === 1 && resume.turns[0]?.success === true,
+      `Bond resume did not succeed: ${JSON.stringify(resume.turns)} stderr=${resume.stderr.slice(-300)}`
+    );
+    assert(resume.turns[0]?.turn === targetTurn, "Bond resume did not complete the target turn");
+    const warnings = await completionWarnings(resume);
+    assert(!JSON.stringify(warnings).includes("INCOMPLETE"), `Bond resume incomplete: ${warnings}`);
+    assert(
+      warnings.some((warning) => String(warning).startsWith("Resuming crashed turn ")),
+      "Bond resume lost its recovery warning"
+    );
+    assertRecoveredHealth(resume.turns[0]?.health, referenceHealth);
+    const afterResume = await lockEvidence(bondDb);
+    assert(afterResume.isProcessing === false, "Bond resume left the lock held");
+    assert(afterResume.currentTurn === targetTurn, "Bond resume advanced the wrong turn");
+    const finalReceipts = await receipts(bondDb, "bond-paid-coupons", targetTurn);
+    assert(finalReceipts.length === 1, `Final bond coupon receipts: ${finalReceipts.length}`);
+    assert(
+      finalReceipts[0]?.createdAt === receiptCreatedAt,
+      "Final bond coupon receipt was created again instead of replayed"
+    );
+    assert((await pendingDurableTasks()) === 0, "Bond resume left a durable task queued");
+    const finalBondHistory = await bondDb
+      .collection("bondHistory")
+      .find(
+        { turn: targetTurn },
+        { projection: { _id: 1, bondId: 1, turn: 1, marketPrice: 1, totalInterestPaid: 1 } }
+      )
+      .sort({ _id: 1 })
+      .toArray();
+    assert(
+      JSON.stringify(finalBondHistory) === JSON.stringify(referenceBondHistory),
+      "Bond history rows differ from the uninterrupted reference"
+    );
+    const summary = await summarize(bondDb);
+    assert(sameSummary(summary), "Bond recovery summary differs from the reference");
+    evidence.drills = {
+      ...(evidence.drills as Record<string, unknown>),
+      bondTurnDeferredHistoryRepeatedKill: {
+        firstKill: {
+          killPoint: "turn:phases-complete",
+          exit: { code: first.code, signal: first.signal },
+          afterKill: afterFirst,
+          durableTasks: 1,
+          fastTakeoverApplied: taken1,
+        },
+        secondKill: {
+          killPoint: "bondTurnHistory:after-receipt",
+          exit: { code: second.code, signal: second.signal },
+          afterKill: afterSecond,
+          receipts: receiptsAfterSecond,
+          durableTasks: 1,
+          fastTakeoverApplied: taken2,
+        },
+        thirdKill: {
+          killPoint: "bondTurnHistory:after-history",
+          exit: { code: third.code, signal: third.signal },
+          afterKill: afterThird,
+          receipts: receiptsAfterThird,
+          historyRows: await historyCount(),
+          durableTasks: 1,
+          fastTakeoverApplied: taken3,
+        },
+        resumeWorker: resume.turns[0],
+        resumeWarnings: warnings,
+        recoveredHealth: resume.turns[0]?.health ?? null,
+        afterResume,
+        finalReceipts,
+        finalBondHistoryRows: finalBondHistory.length,
+        finalDurableTasks: await pendingDurableTasks(),
+        summaryMatchesReference: sameSummary(summary),
+        summary,
+      },
+    };
+    console.log(
+      `[recovery-drills] bond history repeated kill/recovered=${(resume.turns[0]?.health as { recoveryStatus?: string } | undefined)?.recoveryStatus}/summary matched=${sameSummary(summary)}`
+    );
+  }
+
   evidence.finishedAt = new Date().toISOString();
   const drillValues = Object.values(
     evidence.drills as Record<string, { summaryMatchesReference?: boolean }>
@@ -703,7 +907,7 @@ try {
   const knownGaps: string[] = [];
   if (!allMatch) {
     knownGaps.push(
-      "Resumed turns run all rerun-safe phases and match budgets, funds, non-receipt move kinds and counts, but the deferred after-turn bondTurn.bondHistory job does not rerun when bondTurn completed before the crash, so the bond-paid-coupons settlement receipt and the bond history snapshot for that turn are absent in the interrupted worlds."
+      "One or more resumed drills differed from the uninterrupted reference turn; inspect drills and failed assertions for the remaining difference."
     );
   }
   evidence.knownGaps = knownGaps;

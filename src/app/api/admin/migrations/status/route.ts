@@ -3,6 +3,7 @@ import { getDb } from "@/lib/mongodb";
 import { requireAdmin } from "@/lib/api/requireAdmin";
 import { handleRouteError, errorResponse } from "@/lib/api/errors";
 import { migrationsCollection } from "@/lib/db/repositories/migrations";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface MigrationRecord {
   _id: string;
@@ -37,7 +38,7 @@ export async function GET() {
 // DELETE /api/admin/migrations/status — Delete a migration record by ID to allow re-running it.
 // Auth: requireAdmin
 // Errors: 400, 403, 404
-export async function DELETE(request: Request) {
+async function handleDELETE(request: Request) {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -61,3 +62,5 @@ export async function DELETE(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const DELETE = withWorldMutationRoute(handleDELETE);

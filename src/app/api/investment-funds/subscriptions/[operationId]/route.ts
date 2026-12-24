@@ -3,8 +3,9 @@ import { getDb } from "@/lib/mongodb";
 import { getAuthUserWithCharacter } from "@/lib/auth";
 import { errorResponse, handleRouteError } from "@/lib/api/errors";
 import { cancelBankFundSubscription } from "@/lib/indexFunds/subscriptions";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
-export async function DELETE(
+async function handleDELETE(
   _request: Request,
   { params }: { params: Promise<{ operationId: string }> }
 ) {
@@ -19,3 +20,5 @@ export async function DELETE(
     return handleRouteError(error);
   }
 }
+
+export const DELETE = withWorldMutationRoute(handleDELETE);

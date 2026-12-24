@@ -4,6 +4,7 @@ import { getDb } from "@/lib/mongodb";
 import { errorResponse } from "@/lib/api/errors";
 import type { GameState } from "@/lib/db/types/gameState";
 import { gameStateCollection } from "@/lib/db/repositories/gameState";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // GET /api/admin/conflicts/cold-war/toggle - Read the Cold War subsystem flag.
 // Auth: requireAdmin
@@ -30,9 +31,11 @@ export const GET = withAdminRoute(async (_auth) => {
 // POST /api/admin/conflicts/cold-war/toggle - Refused: this legacy flag is retired.
 // Auth: requireAdmin
 // Errors: 403, 409
-export const POST = withAdminRoute(async (_auth) => {
+const handlePOST = withAdminRoute(async (_auth) => {
   return errorResponse(
     409,
     "The legacy coldWarEnabled flag is retired. The live conflict system is always on."
   );
 });
+
+export const POST = withWorldMutationRoute(handlePOST);

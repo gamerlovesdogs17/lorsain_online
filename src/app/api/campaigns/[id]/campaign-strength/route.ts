@@ -7,6 +7,7 @@ import { handleRouteError, errorResponse } from "@/lib/api/errors";
 import { checkRateLimit, rateLimitResponse } from "@/lib/api/rateLimit";
 import { contributeCampaignStrength } from "@/lib/campaigns/commands/campaignCommands";
 import { CAMPAIGN_STRENGTH_MAX_BATCH_CLICKS } from "@/lib/campaigns/campaignStrength";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -57,7 +58,7 @@ async function parseClicks(
 // Body (optional): { clicks?: 1..100 | "max" }: bundle N single contributions into one charge. Defaults to 1.
 // Auth: requireAuthWithCharacter
 // Errors: 400, 401, 403, 404, 429
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const { id: campaignId } = await params;
 
@@ -93,3 +94,5 @@ export async function POST(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

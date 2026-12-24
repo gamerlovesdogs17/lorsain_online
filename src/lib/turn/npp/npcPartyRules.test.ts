@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { planNpcPartyInvestment, planNpcPartyPlatform } from "./npcPartyRules";
+import {
+  planNpcPartyInvestment,
+  planNpcPartyPlatform,
+  selectNpcCaucusChair,
+  selectNpcPartyChair,
+} from "./npcPartyRules";
 
 describe("NPC party rules", () => {
   it("moves a left leader's platform toward labour and welfare priorities", () => {
@@ -80,5 +85,19 @@ describe("NPC party rules", () => {
         electionSoon: false,
       }).changed
     ).toBe(false);
+  });
+
+  it("prefers seated legislators for party and faction chair vacancies", () => {
+    const chosen = selectNpcPartyChair([
+      { id: "b", isAssemblyMember: false, politicalInfluence: 95, favorability: 90 },
+      { id: "a", isAssemblyMember: true, politicalInfluence: 10, favorability: 55 },
+    ]);
+    expect(chosen?.id).toBe("a");
+    const faction = selectNpcCaucusChair([
+      { id: "c", isCaucusMember: false, isAssemblyMember: true, politicalInfluence: 30 },
+      { id: "d", isCaucusMember: true, isAssemblyMember: false, politicalInfluence: 30 },
+    ]);
+    expect(faction?.id).toBe("c");
+    expect(selectNpcPartyChair([])).toBeNull();
   });
 });

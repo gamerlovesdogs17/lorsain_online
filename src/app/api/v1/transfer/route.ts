@@ -22,6 +22,7 @@ import {
 import { charactersCollection } from "@/lib/db/repositories/characters";
 import { usersCollection } from "@/lib/db/repositories/users";
 import type { Document } from "mongodb";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const apiTransferSchema = z.object({
   targetCharacterId: schemas.objectId,
@@ -35,7 +36,7 @@ const apiTransferSchema = z.object({
 // POST /api/v1/transfer — Transfer campaign funds from the API key owner's active character
 // to another character. Auth: X-API-Key with "private" scope.
 // Mirrors all restrictions from the session-based /api/characters/[id]/transfer.
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const apiAuth = await requireUserApiKey(request, "private");
     if (!apiAuth.ok) {
@@ -242,3 +243,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

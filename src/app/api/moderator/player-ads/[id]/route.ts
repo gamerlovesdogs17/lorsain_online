@@ -10,13 +10,14 @@ import { z } from "zod";
 import type { User } from "@/lib/db/types/user";
 import { isR2Enabled, deleteFileByUrl } from "@/lib/r2";
 import { usersCollection } from "@/lib/db/repositories/users";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 type RouteContext = { params: Promise<{ id: string }> };
 
 // DELETE /api/moderator/player-ads/[id] — permanently remove a player banner ad.
 // Auth: requireModerator
 // Errors: 400, 403, 404
-export async function DELETE(_request: Request, { params }: RouteContext) {
+async function handleDELETE(_request: Request, { params }: RouteContext) {
   try {
     const auth = await requireModerator();
     if (!auth.ok) return auth.response;
@@ -72,7 +73,7 @@ const patchSchema = z.object({
   isActive: z.boolean(),
 });
 
-export async function PATCH(request: Request, { params }: RouteContext) {
+async function handlePATCH(request: Request, { params }: RouteContext) {
   try {
     const auth = await requireModerator();
     if (!auth.ok) return auth.response;
@@ -120,3 +121,6 @@ export async function PATCH(request: Request, { params }: RouteContext) {
     return handleRouteError(error);
   }
 }
+
+export const DELETE = withWorldMutationRoute(handleDELETE);
+export const PATCH = withWorldMutationRoute(handlePATCH);

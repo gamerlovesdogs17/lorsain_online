@@ -3,7 +3,10 @@ import {
   readFeatureGates,
   changeFeatureGate,
 } from "@/lib/api/commands/admin/feature-gates/handlers";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 export const GET = withAdminRoute(async () => readFeatureGates());
-export const POST = withAdminRoute(async (auth, request: Request) =>
+const handlePOST = withAdminRoute(async (auth, request: Request) =>
   changeFeatureGate(request, auth.admin.username)
 );
+
+export const POST = withWorldMutationRoute(handlePOST);

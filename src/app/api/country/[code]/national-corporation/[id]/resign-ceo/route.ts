@@ -17,12 +17,13 @@ import { isStateOwned } from "@/lib/nationalization/nationalCorporation";
 import { corporationsCollection } from "@/lib/db/repositories/corporations";
 import { corporationCeoVotesCollection } from "@/lib/db/repositories/corporationCeoVotes";
 import type { Document } from "mongodb";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ code: string; id: string }>;
 }
 
-export async function POST(_request: Request, { params }: RouteParams) {
+async function handlePOST(_request: Request, { params }: RouteParams) {
   try {
     const auth = await requireAuthWithCharacter();
     if (!auth.ok) return auth.response;
@@ -103,3 +104,5 @@ export async function POST(_request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

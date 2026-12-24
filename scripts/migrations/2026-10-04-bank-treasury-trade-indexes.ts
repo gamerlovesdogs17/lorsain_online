@@ -1,6 +1,6 @@
 import type { Db } from "mongodb";
 import type { MigrationResult } from "../../src/lib/migrations/types";
-import { BANK_TREASURY_TRADES_INDEX } from "../../src/lib/admin/seed/indexes/banking";
+import { BANK_TREASURY_TRADES_INDEX } from "../../src/lib/admin/seed/indexes/bankingTreasuryTrade";
 import { closeDb, connectDb } from "../utils/db";
 
 export async function runBankTreasuryTradeIndexes(

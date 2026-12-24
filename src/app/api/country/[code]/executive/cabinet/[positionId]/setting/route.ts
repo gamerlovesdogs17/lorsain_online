@@ -25,6 +25,7 @@ import { fenceDirectiveHead } from "@/lib/cabinet/directives/headFence";
 import { getHeadOfGovernmentCharacterId } from "@/lib/api/headOfGovernment";
 import { statesCollection } from "@/lib/db/repositories/states";
 import { directiveActionChanged } from "@/lib/cabinet/directives/rules";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const settingSchema = z.object({
   tierSetting: z.string().nullable().optional(),
@@ -40,7 +41,7 @@ interface RouteParams {
   params: Promise<{ code: string; positionId: string }>;
 }
 
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const auth = await requireAuth();
     if (!auth.ok) return auth.response;
@@ -225,3 +226,5 @@ export async function POST(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

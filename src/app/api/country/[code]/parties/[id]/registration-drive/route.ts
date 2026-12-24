@@ -15,6 +15,7 @@ import {
 } from "@/lib/partyBudgetGuards";
 import { adminLogsCollection } from "@/lib/db/repositories/adminLogs";
 import type { Document } from "mongodb";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ code: string; id: string }>;
@@ -22,7 +23,7 @@ interface RouteParams {
 
 // POST - Set national voter-registration drive budget percentage (player
 // suggestion #81). Mirrors the GOTV budget route (chair / VC / treasurer / admin).
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const { code, id: partyId } = await params;
     const countryId = code.toUpperCase() as CountryId;
@@ -106,3 +107,5 @@ export async function POST(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

@@ -14,12 +14,13 @@ import { getCurrentTurn } from "@/lib/turn/currentTurn";
 import { placeAuctionBid } from "@/lib/nationalization/privatizationAuction";
 import { auctionBidSchema } from "@/lib/api/schemas/nationalization";
 import { nationalizationAuctionsCollection } from "@/lib/db/repositories/nationalizationAuctions";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
 }
 
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const auth = await requireAuthWithCharacter();
     if (!auth.ok) return auth.response;
@@ -80,3 +81,5 @@ export async function POST(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

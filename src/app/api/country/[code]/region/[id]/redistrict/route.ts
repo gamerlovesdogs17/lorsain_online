@@ -16,6 +16,7 @@ import type { CountryId } from "@/lib/constants/countries";
 import { COUNTRY_CONFIGS } from "@/lib/constants/countries";
 import { congressionalDistrictsCollection } from "@/lib/db/repositories/congressionalDistricts";
 import { redistrictLedgerCollection } from "@/lib/db/repositories/redistrictLedger";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const BodySchema = z.object({
   districts: z
@@ -29,7 +30,7 @@ const BodySchema = z.object({
     .min(1),
 });
 
-export async function POST(
+async function handlePOST(
   req: Request,
   { params }: { params: Promise<{ code: string; id: string }> }
 ) {
@@ -240,3 +241,5 @@ export async function GET(
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

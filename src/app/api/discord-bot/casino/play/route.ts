@@ -16,12 +16,13 @@ import { drawInstantGame, instantPlaySchema } from "@/lib/casino/instantGames";
 import { cryptoRng } from "@/lib/casino/rng";
 import { casinoFailure, guardCasinoPlayer, guardCasinoRequest } from "@/lib/casino/routeSupport";
 import { maybeSweepCasino } from "@/lib/casino/sweep";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // POST /api/discord-bot/casino/play — Slots, roulette, crash or craps in one request.
 // The stake is taken from the player's home-currency wallet, the server draws the
 // result and the house settles it. Amounts are in the player's home currency.
 // Auth: X-Bot-Token. Errors: 400 (invalid or over the table limit), 402, 403, 404, 503.
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const denied = guardCasinoRequest(request);
     if (denied) return denied;
@@ -78,3 +79,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

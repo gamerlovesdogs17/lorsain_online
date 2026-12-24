@@ -12,6 +12,7 @@ import { indexFundTransactionsCollection } from "@/lib/db/repositories/indexFund
 import { indexFundRedemptionQueueCollection } from "@/lib/db/repositories/indexFundRedemptionQueue";
 import { indexFundSnapshotsCollection } from "@/lib/db/repositories/indexFundSnapshots";
 import { migrationsRunCollection } from "@/lib/db/repositories/migrationsRun";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 async function releaseFundHeldShares(db: Awaited<ReturnType<typeof getDb>>): Promise<{
   corporations: number;
@@ -85,7 +86,7 @@ async function releaseFundHeldBonds(db: Awaited<ReturnType<typeof getDb>>): Prom
 
 // DELETE /api/admin/investment-funds/clear — Delete all index fund data
 // Also removes migration markers so re-enabling re-seeds fresh.
-export async function DELETE() {
+async function handleDELETE() {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -133,3 +134,5 @@ export async function DELETE() {
     return handleRouteError(error);
   }
 }
+
+export const DELETE = withWorldMutationRoute(handleDELETE);

@@ -9,11 +9,12 @@ import { createNotification } from "@/lib/notifications";
 import type { Suggestion } from "@/lib/db/types/suggestion";
 import { getSuggestionsCollection } from "@/lib/db/collections/suggestions";
 import { getSuggestionCommentsCollection } from "@/lib/db/collections/suggestionComments";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // POST /api/admin/suggestions/merge — Merge multiple suggestions into one.
 // Auth: requireAdmin
 // Errors: 400, 403, 404
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -114,3 +115,5 @@ export async function POST(request: Request) {
     return handleRouteError(err);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

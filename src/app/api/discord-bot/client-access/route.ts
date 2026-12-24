@@ -9,6 +9,7 @@ import { createAdminLog } from "@/lib/adminLog";
 import type { User } from "@/lib/db/types/user";
 import { charactersCollection } from "@/lib/db/repositories/characters";
 import { usersCollection } from "@/lib/db/repositories/users";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 export const DEFAULT_TEMP_SP_ACCESS_DAYS = 30;
 export const MAX_TEMP_SP_ACCESS_DAYS = 90;
@@ -27,7 +28,7 @@ function requestedExpiry(days: number, now: Date): Date {
 // POST /api/discord-bot/client-access — Grant time-limited singleplayer access.
 // Body: { discordId: string, days?: number, grantedBy?: string }
 // Auth: requireBotToken (private key only)
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     if (!requireBotToken(request, false)) {
       return errorResponse(401, "Unauthorized");
@@ -119,3 +120,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

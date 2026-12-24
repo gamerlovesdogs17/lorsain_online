@@ -3,15 +3,19 @@ import {
   PATCH as handlePATCH,
   DELETE as handleDELETE,
 } from "@/lib/api/commands/notifications/handlers";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 export function GET(...args: Parameters<typeof handleGET>) {
   return handleGET(...args);
 }
 
-export function PATCH(...args: Parameters<typeof handlePATCH>) {
+function routePATCH(...args: Parameters<typeof handlePATCH>) {
   return handlePATCH(...args);
 }
 
-export function DELETE(...args: Parameters<typeof handleDELETE>) {
+function routeDELETE(...args: Parameters<typeof handleDELETE>) {
   return handleDELETE(...args);
 }
+
+export const PATCH = withWorldMutationRoute(routePATCH);
+export const DELETE = withWorldMutationRoute(routeDELETE);

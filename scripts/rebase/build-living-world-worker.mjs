@@ -3,8 +3,9 @@
  * Bundle the Living World horizon worker into plain JavaScript so a worker
  * process does not retain a TypeScript transform cache and source maps.
  * Output: .cache/living-world-worker/terena-living-world-horizon.mjs
- * Usage: run this script, then execute the output with node --env-file=.env.local
- * and --database=<name> --through-turn=<turn> --horizon-start-turn=<turn>.
+ * Usage: run this script, then execute the output with node --optimize-for-size
+ * --max-old-space-size=400 --env-file=.env.local and --database=<name>
+ * --through-turn=<turn> --horizon-start-turn=<turn>.
  */
 import { build } from "esbuild";
 import { mkdirSync } from "node:fs";
@@ -20,6 +21,9 @@ const result = await build({
   platform: "node",
   format: "esm",
   target: "node22",
+  minify: true,
+  legalComments: "none",
+  treeShaking: true,
   packages: "external",
   alias: {
     "@": "./src",
@@ -36,6 +40,6 @@ const bytes = Object.values(result.metafile.outputs).reduce(
 );
 console.log(`[worker-build] wrote ${outfile} (${(bytes / 1048576).toFixed(1)} MiB)`);
 console.log(
-  "[worker-build] run with: node --env-file=.env.local " +
+  "[worker-build] run with: node --optimize-for-size --max-old-space-size=400 --env-file=.env.local " +
     `${outfile} --database=lorsain-2-dev-terena-processing-living-world-<id> --through-turn=<T> --horizon-start-turn=79`
 );

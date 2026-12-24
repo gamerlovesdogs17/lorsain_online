@@ -6,13 +6,14 @@ import { checkRateLimit, rateLimitResponse } from "@/lib/api/rateLimit";
 import { errorResponse, handleRouteError } from "@/lib/api/errors";
 import { parseJsonBody } from "@/lib/api/validate";
 import { careForKeir } from "@/lib/sidebarWidgets/keirPet";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const bodySchema = z.object({ action: z.enum(["tea", "pat"]) });
 
 // POST /api/sidebar-widgets/keir-pet: give the Keir pet tea or a pat
 // Auth: requireBasicAuth; experimental features must be on
 // Errors: 400, 401, 403, 409 (still on cooldown), 429
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireBasicAuth();
     if (!auth.ok) return auth.response;
@@ -32,3 +33,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

@@ -17,12 +17,13 @@ import { recordAudit } from "@/lib/audit/recordAudit";
 import { getGameState } from "@/lib/gameState";
 import { DISMISSAL_SCRUTINY, scrutinyAfterDismissal } from "@/lib/centralBank/independence";
 import { centralBanksCollection } from "@/lib/db/repositories/centralBanks";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteContext {
   params: Promise<{ code: string }>;
 }
 
-export async function POST(_request: Request, context: RouteContext) {
+async function handlePOST(_request: Request, context: RouteContext) {
   try {
     const authResult = await requireAuthWithCharacter();
     if (!authResult.ok) return authResult.response;
@@ -144,3 +145,5 @@ export async function POST(_request: Request, context: RouteContext) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

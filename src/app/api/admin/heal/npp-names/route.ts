@@ -7,6 +7,7 @@ import { requireAdmin } from "@/lib/api/requireAdmin";
 import { handleRouteError, errorResponse } from "@/lib/api/errors";
 import { getDb } from "@/lib/mongodb";
 import { planNppNameHeal, applyNppNameHeal } from "@/lib/npp/healNames";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 /**
  * GET /api/admin/heal/npp-names
@@ -53,7 +54,7 @@ export async function GET(request: Request) {
  * Rename the affected NPPs. Accepts an optional `countryId` to heal one
  * country at a time, and `limit` to cap how many are renamed in one call.
  */
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -98,3 +99,5 @@ export async function POST(request: Request) {
     return handleRouteError(error, { request, route: "/api/admin/heal/npp-names" });
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

@@ -16,6 +16,7 @@ import { electedOfficialsCollection } from "@/lib/db/repositories/electedOfficia
 import { electionsCollection } from "@/lib/db/repositories/elections";
 import { electionCandidatesCollection } from "@/lib/db/repositories/electionCandidates";
 import { electionVoteTalliesCollection } from "@/lib/db/repositories/electionVoteTallies";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RegionDiagnostic {
   region: string;
@@ -130,7 +131,7 @@ export async function GET() {
  * POST /api/admin/heal/uk-commons-seats
  * Recreates UK Commons electedOfficials from the most recent resolved elections
  */
-export async function POST() {
+async function handlePOST() {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -267,3 +268,5 @@ export async function POST() {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

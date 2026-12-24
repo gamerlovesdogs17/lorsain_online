@@ -7,6 +7,7 @@ import { parseJsonBody } from "@/lib/api/validate";
 import { createAdminLog } from "@/lib/adminLog";
 import { clampKaitzRatio, MIN_WAGE_KAITZ_MAX } from "@/lib/labour/laborCost";
 import { federalBudgetCollection } from "@/lib/db/repositories/federalBudget";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const patchSchema = z.object({
   countryId: z.string().min(1).max(8),
@@ -50,7 +51,7 @@ export async function GET() {
 // docs/plans/2026-06-30-labour-system.md (Phase 3). With minimumWageLawStage
 // on, a set ratio overrides the national minimum wage law (any value, 0
 // included) and a cleared one hands the country back to the law.
-export async function PATCH(request: Request) {
+async function handlePATCH(request: Request) {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -94,3 +95,5 @@ export async function PATCH(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const PATCH = withWorldMutationRoute(handlePATCH);

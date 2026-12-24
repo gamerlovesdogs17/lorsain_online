@@ -7,6 +7,7 @@ import { parseJsonBody } from "@/lib/api/validate";
 import { getTasksCollection } from "@/lib/db/collections/tasks";
 import { z } from "zod";
 import type { Task, TaskType, TaskPriority, TaskStatus } from "@/lib/db/types/task";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // GET /api/admin/tasks — Return all tasks with optional filtering by type, status, and priority.
 // Auth: requireAdminOrApiKey
@@ -74,7 +75,7 @@ const createTaskSchema = z.object({
  * POST /api/admin/tasks
  * Create new task
  */
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireAdminOrApiKey(request);
     if (!auth.ok) return auth.response;
@@ -109,3 +110,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

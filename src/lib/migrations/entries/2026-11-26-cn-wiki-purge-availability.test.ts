@@ -11,8 +11,8 @@ const legacy =
   "### Purges\n\nPurges are internal CPC disciplinary actions. They remove disloyal officials but cost confidence:\n\n- Time purges carefully. Never purge when confidence is already below 60.\n- Process purges quickly. The -2/turn backlog compounds fast.";
 it("seeds and deploys the unavailable-action correction without treating it as index repair", async () => {
   expect(MIGRATIONS).toContain(migration);
-  expect(REQUIRED_STARTUP_MIGRATIONS).toContain(migration);
-  expect(REQUIRED_STARTUP_INDEX_MIGRATIONS).not.toContain(migration);
+  expect(REQUIRED_STARTUP_MIGRATIONS.some((row) => row.id === migration.id)).toBe(true);
+  expect(REQUIRED_STARTUP_INDEX_MIGRATIONS.some((row) => row.id === migration.id)).toBe(false);
   const db = createInMemoryDb();
   await seedCNWiki(db as never);
   const confidence = db

@@ -7,7 +7,8 @@ import { proposeBillSchema } from "@/lib/api/schemas/congress";
 import { checkRateLimit, CONGRESS_LIMITS, rateLimitResponse } from "@/lib/api/rateLimit";
 import { getDb } from "@/lib/mongodb";
 import { sponsorPresidentialRequest } from "@/lib/congress/presidentialRequests/service";
-export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
+async function handlePOST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const auth = await requireBasicAuth();
     if (!auth.ok) return auth.response;
@@ -39,3 +40,5 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

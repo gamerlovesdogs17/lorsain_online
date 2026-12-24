@@ -11,11 +11,12 @@ import type { StatePartyOrg } from "@/lib/db/types/statePartyOrg";
 import { statePartyOrgCollection } from "@/lib/db/repositories/statePartyOrg";
 import { statePartyElectionsCollection } from "@/lib/db/repositories/statePartyElections";
 import { partyBudgetCollection } from "@/lib/db/repositories/partyBudget";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // POST /api/admin/state-party/[stateId]/[partyId]/delete — Deletes a state party organization along with its budget and election records.
 // Auth: requireAdmin
 // Errors: 403, 404
-export async function POST(
+async function handlePOST(
   _request: Request,
   { params }: { params: Promise<{ stateId: string; partyId: string }> }
 ) {
@@ -59,3 +60,5 @@ export async function POST(
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

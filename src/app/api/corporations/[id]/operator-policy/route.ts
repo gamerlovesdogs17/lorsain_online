@@ -22,6 +22,7 @@ import { buildOperatorPolicy, operatorPolicyInputSchema } from "@/lib/corporatio
 import { operatorPermissionsFor } from "@/lib/turn/npp/operatorPermissions";
 import type { Corporation } from "@/lib/db/types/corporation";
 import { corporationsCollection } from "@/lib/db/repositories/corporations";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -89,7 +90,7 @@ export async function GET(_request: Request, { params }: RouteParams): Promise<N
   }
 }
 
-export async function PUT(request: Request, { params }: RouteParams): Promise<NextResponse> {
+async function handlePUT(request: Request, { params }: RouteParams): Promise<NextResponse> {
   try {
     const loaded = await load(params);
     if (loaded.response) return loaded.response;
@@ -119,7 +120,7 @@ export async function PUT(request: Request, { params }: RouteParams): Promise<Ne
   }
 }
 
-export async function DELETE(_request: Request, { params }: RouteParams): Promise<NextResponse> {
+async function handleDELETE(_request: Request, { params }: RouteParams): Promise<NextResponse> {
   try {
     const loaded = await load(params);
     if (loaded.response) return loaded.response;
@@ -146,3 +147,6 @@ export async function DELETE(_request: Request, { params }: RouteParams): Promis
     return handleRouteError(error);
   }
 }
+
+export const PUT = withWorldMutationRoute(handlePUT);
+export const DELETE = withWorldMutationRoute(handleDELETE);

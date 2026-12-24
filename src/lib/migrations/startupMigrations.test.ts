@@ -122,6 +122,27 @@ describe("runRequiredStartupMigrations", () => {
     }
   );
 
+  it("lazy migration descriptors match the entry modules they execute", async () => {
+    for (const entry of [...REQUIRED_STARTUP_MIGRATIONS, ...REQUIRED_STARTUP_INDEX_MIGRATIONS]) {
+      const { migration } = await import(`./entries/${entry.id}`);
+      expect(migration.id).toBe(entry.id);
+      expect(migration.idempotent).toBe(entry.idempotent);
+      expect(typeof entry.execute).toBe("function");
+    }
+  });
+
+  it("executes a forced index migration through its lazy entry module", async () => {
+    const createIndex = vi.fn().mockResolvedValue("ok");
+    const indexDb = { collection: vi.fn(() => ({ createIndex })) } as unknown as Db;
+    const entry = REQUIRED_STARTUP_INDEX_MIGRATIONS.find(
+      (migration) => migration.id === "2026-11-08-crisis-v2-indexes"
+    );
+    expect(entry).toBeDefined();
+    const result = await entry!.execute(indexDb, { dryRun: false });
+    expect(createIndex).toHaveBeenCalled();
+    expect(result.documentsUpdated).toBeGreaterThan(0);
+  });
+
   it("recreates the ledger turn-order index on every boot, past its marker", async () => {
     await runRequiredStartupMigrations(db);
 

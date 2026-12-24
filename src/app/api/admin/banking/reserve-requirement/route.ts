@@ -10,6 +10,7 @@ import type { CurrencyCode } from "@/lib/constants/currencies";
 import { isPrivateBankingEnabled } from "@/lib/banking/featureFlag";
 import { isChairOfCurrencyBank } from "@/lib/banking/charter";
 import { setReserveRequirement } from "@/lib/banking/reserves";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const reserveSchema = z.object({
   currency: z.enum(ZOD_CURRENCY_ENUM),
@@ -19,7 +20,7 @@ const reserveSchema = z.object({
 // PUT /api/admin/banking/reserve-requirement - Set CB reserve ratio for a currency.
 // Auth: requireAuth (admin or CB chair of that currency)
 // Errors: 400, 401, 403, 404
-export async function PUT(request: Request) {
+async function handlePUT(request: Request) {
   try {
     const auth = await requireAuth();
     if (!auth.ok) return auth.response;
@@ -71,3 +72,5 @@ export async function PUT(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const PUT = withWorldMutationRoute(handlePUT);

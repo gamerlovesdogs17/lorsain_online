@@ -18,6 +18,7 @@ import { isSameCountry } from "@/lib/api/sameCountry";
 import { getCurrentTurn } from "@/lib/turn/currentTurn";
 import { charactersCollection } from "@/lib/db/repositories/characters";
 import { politicalPartiesCollection } from "@/lib/db/repositories/politicalParties";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const bodySchema = z.object({
   action: z.enum(["accept", "decline"]),
@@ -28,7 +29,7 @@ const bodySchema = z.object({
 // pending join request on an approval-gated party (suggestion #72).
 // Auth: requireAuthWithCharacter, must be party chair (or acting vice-chair).
 // Errors: 400, 401, 403, 404, 429
-export async function POST(
+async function handlePOST(
   request: Request,
   { params }: { params: Promise<{ code: string; id: string }> }
 ) {
@@ -178,3 +179,5 @@ export async function POST(
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

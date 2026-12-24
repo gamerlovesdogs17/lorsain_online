@@ -11,6 +11,7 @@ import { parseJsonBody } from "@/lib/api/validate";
 import { withNoStore } from "@/lib/api/withNoStore";
 import { installationHash, pushDevices } from "@/lib/nativePush/devices";
 import { sendNativePush } from "@/lib/nativePush/providers";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const body = z.object({ installation: z.string().regex(/^[a-f0-9]{64}$/) }).strict();
 
@@ -19,7 +20,7 @@ const body = z.object({ installation: z.string().regex(/^[a-f0-9]{64}$/) }).stri
  * alerts reach them. Only the installation that registered under the signed-in
  * account can ask, and it leaves the inbox and the delivery cursor alone.
  */
-export const POST = withNoStore(async (request: Request) => {
+const handlePOST = withNoStore(async (request: Request) => {
   const originError = assertSameOrigin(request);
   if (originError) return originError;
   const auth = await requireBasicAuth();
@@ -53,3 +54,5 @@ export const POST = withNoStore(async (request: Request) => {
     return errorResponse(503, "Could not send a test alert");
   }
 });
+
+export const POST = withWorldMutationRoute(handlePOST);

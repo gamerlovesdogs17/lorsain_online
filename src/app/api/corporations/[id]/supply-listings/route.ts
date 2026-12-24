@@ -34,6 +34,7 @@ import { corporateSectorsCollection } from "@/lib/db/repositories/corporateSecto
 import { gameConfigCollection } from "@/lib/db/repositories/gameConfig";
 import { consumerEconomyShare } from "@/lib/market/producerMarket/consumerEconomyRules";
 import { supplyListingsCollection } from "@/lib/db/repositories/supplyListings";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 type Context = { params: Promise<{ id: string }> };
 const privateHeaders = { "Cache-Control": "private, no-store" };
@@ -145,7 +146,7 @@ export async function GET(request: Request, context: Context) {
 }
 
 /** Publish or withdraw a bounded advertisement; neither action creates a contract. */
-export async function POST(request: Request, context: Context) {
+async function handlePOST(request: Request, context: Context) {
   try {
     const a = await access(context);
     if (!a.ok) return a.response;
@@ -203,3 +204,5 @@ export async function POST(request: Request, context: Context) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

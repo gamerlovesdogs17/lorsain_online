@@ -3,13 +3,14 @@ import { NextResponse } from "next/server";
 import { errorResponse } from "@/lib/api/errors";
 import { getDb } from "@/lib/mongodb";
 import { getGameStateCollection } from "@/lib/db/collections";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // POST /api/admin/turn/toggle-free-party-moves - Toggles the one-free-party-move launch window.
 // When open, each player may make a single cooldown-free party switch (see the party join route).
 // Flip on while staging a launch so players can settle into a party during the pause, off at go-live.
 // Auth: requireAdmin
 // Errors: 403, 404
-export const POST = withAdminRoute(async (_auth) => {
+const handlePOST = withAdminRoute(async (_auth) => {
   const db = await getDb();
   const col = await getGameStateCollection(db);
   const gameState = await col.findOne({ _id: "current" });
@@ -33,3 +34,5 @@ export const POST = withAdminRoute(async (_auth) => {
       : "Free party moves closed - the 24h party-switch cooldown applies normally",
   });
 });
+
+export const POST = withWorldMutationRoute(handlePOST);

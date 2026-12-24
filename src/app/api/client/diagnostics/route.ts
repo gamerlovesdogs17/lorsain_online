@@ -8,6 +8,7 @@ import {
 } from "@/lib/clientDiagnostics";
 import { clientDiagnosticsCollection } from "@/lib/db/repositories/clientDiagnostics";
 import type { Document } from "mongodb";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 export const dynamic = "force-dynamic";
 let windowStartedAt = 0;
@@ -22,7 +23,7 @@ function acceptWithinGlobalBudget(now: number): boolean {
   return receivedInWindow <= 120;
 }
 
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   if (!acceptWithinGlobalBudget(Date.now())) return errorResponse(429, "Try again later");
   if (request.headers.get("content-type")?.split(";")[0]?.trim() !== "application/json")
     return errorResponse(415, "Unsupported content type");
@@ -48,3 +49,5 @@ export async function POST(request: Request) {
   }
   return NextResponse.json({ ok: true }, { status: 202, headers: { "Cache-Control": "no-store" } });
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

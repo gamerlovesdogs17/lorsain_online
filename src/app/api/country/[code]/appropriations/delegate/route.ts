@@ -11,6 +11,7 @@ import { usesNationalOmnibus } from "@/lib/appropriations/rules/countryBudgetPro
 import { COUNTRY_CONFIGS, type CountryId } from "@/lib/constants/countries";
 import { getGameState } from "@/lib/gameState";
 import { getDb } from "@/lib/mongodb";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const delegateBodySchema = z.strictObject({
   delegateCharacterId: z.string().min(1).nullable(),
@@ -45,7 +46,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ code
   }
 }
 
-export async function POST(request: Request, { params }: { params: Promise<{ code: string }> }) {
+async function handlePOST(request: Request, { params }: { params: Promise<{ code: string }> }) {
   try {
     if ((await resolveAppropriationsStartTurn()) === null)
       return errorResponse(404, "Docket unavailable");
@@ -76,3 +77,5 @@ export async function POST(request: Request, { params }: { params: Promise<{ cod
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

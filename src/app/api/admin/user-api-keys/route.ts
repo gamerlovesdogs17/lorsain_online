@@ -8,6 +8,7 @@ import { charactersCollection } from "@/lib/db/repositories/characters";
 import { usersCollection } from "@/lib/db/repositories/users";
 import type { Document } from "mongodb";
 import { userApiKeysCollection } from "@/lib/db/repositories/userApiKeys";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface UserApiKeyRow {
   _id: string;
@@ -108,7 +109,7 @@ export const GET = withAdminAuth(async (_auth, request: Request) => {
 });
 
 // DELETE /api/admin/user-api-keys — Admin-revoke any user API key by ID.
-export const DELETE = withAdminAuth(async (_auth, request: Request) => {
+const handleDELETE = withAdminAuth(async (_auth, request: Request) => {
   try {
     const { searchParams } = new URL(request.url);
     const keyId = searchParams.get("keyId");
@@ -131,3 +132,5 @@ export const DELETE = withAdminAuth(async (_auth, request: Request) => {
     return handleRouteError(error);
   }
 });
+
+export const DELETE = withWorldMutationRoute(handleDELETE);

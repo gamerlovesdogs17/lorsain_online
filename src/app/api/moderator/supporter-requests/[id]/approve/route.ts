@@ -12,6 +12,7 @@ import { escapeRegex } from "@/lib/utils/escapeRegex";
 import { syncDenormalizedNppName } from "@/lib/npp/syncDenormalizedName";
 import { nppsCollection } from "@/lib/db/repositories/npps";
 import { usersCollection } from "@/lib/db/repositories/users";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 type RouteContext = { params: Promise<{ id: string }> };
 
@@ -19,7 +20,7 @@ type RouteContext = { params: Promise<{ id: string }> };
 // supporter request and apply its effect (wall name or NPP rename).
 // Auth: requireModerator
 // Errors: 400, 403, 404, 409
-export async function POST(_request: Request, { params }: RouteContext) {
+async function handlePOST(_request: Request, { params }: RouteContext) {
   try {
     const auth = await requireModerator();
     if (!auth.ok) return auth.response;
@@ -137,3 +138,5 @@ export async function POST(_request: Request, { params }: RouteContext) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

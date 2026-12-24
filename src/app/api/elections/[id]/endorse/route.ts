@@ -2,11 +2,15 @@ import {
   POST as handlePOST,
   DELETE as handleDELETE,
 } from "@/lib/api/commands/elections/[id]/endorse/handlers";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
-export function POST(...args: Parameters<typeof handlePOST>) {
+function routePOST(...args: Parameters<typeof handlePOST>) {
   return handlePOST(...args);
 }
 
-export function DELETE(...args: Parameters<typeof handleDELETE>) {
+function routeDELETE(...args: Parameters<typeof handleDELETE>) {
   return handleDELETE(...args);
 }
+
+export const POST = withWorldMutationRoute(routePOST);
+export const DELETE = withWorldMutationRoute(routeDELETE);

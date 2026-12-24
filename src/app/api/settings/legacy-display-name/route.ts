@@ -10,13 +10,14 @@ import { charactersCollection } from "@/lib/db/repositories/characters";
 import { usersCollection } from "@/lib/db/repositories/users";
 import type { Document } from "mongodb";
 import { retiredCharactersCollection } from "@/lib/db/repositories/retiredCharacters";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const schema = z.object({ characterId: z.string().nullable() });
 
 // PATCH /api/settings/legacy-display-name - Sets which life's name shows on the Hall of Fame leaderboard.
 // Auth: requireAuth
 // Errors: 400, 401
-export async function PATCH(request: Request) {
+async function handlePATCH(request: Request) {
   try {
     const auth = await requireAuth();
     if (!auth.ok) return auth.response;
@@ -55,3 +56,5 @@ export async function PATCH(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const PATCH = withWorldMutationRoute(handlePATCH);

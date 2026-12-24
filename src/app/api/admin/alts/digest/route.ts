@@ -13,8 +13,9 @@ import { withAdminRoute } from "@/lib/api/withAdminAuth";
 import { NextResponse } from "next/server";
 import { getDb } from "@/lib/mongodb";
 import { runAltDigest } from "@/lib/altDetection/digest";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
-export const POST = withAdminRoute(async (_auth, request: Request) => {
+const handlePOST = withAdminRoute(async (_auth, request: Request) => {
   const db = await getDb();
   // Deep link to the Alt detection tool in the control panel. Best-effort — an invalid
   // `request.url` (shouldn't happen in a real Next.js request) just omits
@@ -29,3 +30,5 @@ export const POST = withAdminRoute(async (_auth, request: Request) => {
   const result = await runAltDigest(db, { adminUrl });
   return NextResponse.json(result);
 });
+
+export const POST = withWorldMutationRoute(handlePOST);

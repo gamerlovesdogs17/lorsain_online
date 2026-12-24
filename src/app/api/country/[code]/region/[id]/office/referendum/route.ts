@@ -7,13 +7,14 @@ import { getDb } from "@/lib/mongodb";
 import { COUNTRY_CONFIGS, type CountryId } from "@/lib/constants/countries";
 import { canManageOffice } from "@/lib/governorOffice/access";
 import { requestReferendum } from "@/lib/referendum/requestReferendum";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // POST /api/country/[code]/region/[id]/office/referendum
 // Auth: requireHumanSessionWithCharacter; must be the office-holder (FM) or an
 //   authorized party officer of an NPP-held office, for a sovereignty region. Admins may
 //   request via adminOverride.
 // Errors: 400, 401, 403
-export async function POST(
+async function handlePOST(
   request: Request,
   { params }: { params: Promise<{ code: string; id: string }> }
 ) {
@@ -54,3 +55,5 @@ export async function POST(
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

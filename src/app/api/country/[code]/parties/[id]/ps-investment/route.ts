@@ -12,6 +12,7 @@ import {
 } from "@/lib/politicalStrength/strengthConstants";
 import type { PoliticalParty } from "@/lib/db/types/party";
 import { politicalPartiesCollection } from "@/lib/db/repositories/politicalParties";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ code: string; id: string }>;
@@ -50,7 +51,7 @@ function buildPsInvestmentSchema(countryId: CountryId) {
  *
  * Auth: chair / vice-chair / treasurer / admin.
  */
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   const { code, id: partyId } = await params;
   const countryId = code.toUpperCase() as CountryId;
   if (!COUNTRY_CONFIGS[countryId]) {
@@ -96,3 +97,5 @@ export async function POST(request: Request, { params }: RouteParams) {
     ),
   });
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

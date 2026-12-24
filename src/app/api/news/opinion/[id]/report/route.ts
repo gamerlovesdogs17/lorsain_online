@@ -11,10 +11,11 @@ import { checkRateLimit, rateLimitResponse } from "@/lib/api/rateLimit";
 import type { NewsPost } from "@/lib/db/types";
 import { newsPostsCollection } from "@/lib/db/repositories/newsPosts";
 import { OPINION_AUTO_HIDE_REPORTS } from "@/lib/news/opinion/rules";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 type Params = { params: Promise<{ id: string }> };
 
-export async function POST(_request: Request, { params }: Params) {
+async function handlePOST(_request: Request, { params }: Params) {
   try {
     const { id } = await params;
     if (!ObjectId.isValid(id)) return errorResponse(400, "Invalid op-ed id");
@@ -48,3 +49,5 @@ export async function POST(_request: Request, { params }: Params) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

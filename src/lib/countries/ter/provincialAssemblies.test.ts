@@ -4,6 +4,7 @@ import { createTransactionalMemoryDb } from "@/lib/test-utils/transactionalMemor
 import {
   openTerenaProvincialMotion,
   castTerenaProvincialMotionBallot,
+  processTerenaProvincialAssemblyPhase,
   readTerenaProvincialInstitutions,
   resolveTerenaProvincialMotion,
 } from "./provincialAssemblies";
@@ -151,5 +152,70 @@ describe("native Terena provincial institutions", () => {
       basis: "elected",
     });
     expect(model.motions).toHaveLength(2);
+  });
+
+  it("batches turn ballots, resolves closed motions, and archives old decisions", async () => {
+    const f = fixture();
+    f.memory.collection("countryGameStates").docs.length = 0;
+    f.memory.seed("gameState", [{ _id: "current", currentTurn: 50, startingYear: 2028 }]);
+    const history = Array.from({ length: 20 }, (_, index) => ({
+      id: `old-motion-${String(index + 1).padStart(2, "0")}`,
+      provinceId: "P01",
+      title: "Old priority",
+      subject: "Old subject",
+      kind: "priority",
+      sponsorIdentity: `npp:${f.first.toHexString()}`,
+      status: "rejected",
+      openedTurn: index * 2 + 1,
+      openedDate: "2028-01-01",
+      closesTurn: index * 2 + 2,
+      ballots: {},
+      resolvedTurn: index * 2 + 2,
+      resolvedDate: "2028-01-02",
+      outcome: {
+        quorumMet: true,
+        yesWeight: 0,
+        noWeight: 30,
+        abstainWeight: 0,
+        approved: false,
+      },
+    }));
+    f.memory.seed("countryGameStates", [
+      {
+        _id: "TER",
+        countryId: "TER",
+        terenaProvincialMotions: [
+          ...history,
+          {
+            id: "new-closed-motion",
+            provinceId: "P01",
+            title: "Current priority",
+            subject: "Current subject",
+            kind: "priority",
+            sponsorIdentity: `npp:${f.first.toHexString()}`,
+            status: "open",
+            openedTurn: 49,
+            openedDate: "2028-03-27",
+            closesTurn: 50,
+            ballots: {},
+          },
+        ],
+      },
+    ]);
+
+    const ensured = await processTerenaProvincialAssemblyPhase(f.now, 50, f.db);
+    expect(ensured).toBeGreaterThan(0);
+    const row = await f.db.collection("countryGameStates").findOne({ _id: "TER" as never });
+    const inline = row?.terenaProvincialMotions as Array<Record<string, any>>;
+    expect(inline.filter((motion) => motion.status !== "open")).toHaveLength(12);
+    const resolved = inline.find((motion) => motion.id === "new-closed-motion");
+    expect(resolved?.resolvedTurn).toBe(50);
+    expect(Object.keys(resolved?.ballots ?? {})).toHaveLength(2);
+    const archived = await f.db
+      .collection("countryGameStates")
+      .find({ kind: "provincial-motion-archive" } as never)
+      .toArray();
+    expect(archived).toHaveLength(9);
+    expect(archived.map((doc) => doc.motion?.id)).not.toContain("new-closed-motion");
   });
 });

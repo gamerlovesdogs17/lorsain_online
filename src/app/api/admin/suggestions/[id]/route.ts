@@ -27,6 +27,7 @@ import { usersCollection } from "@/lib/db/repositories/users";
 import { suggestionReadsCollection } from "@/lib/db/repositories/suggestionReads";
 import type { Document } from "mongodb";
 import { suggestionCommentsCollection } from "@/lib/db/repositories/suggestionComments";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 async function findSuggestionByAdminId(db: Db, id: string): Promise<Suggestion | null> {
   const coll = getSuggestionsCollection(db);
@@ -110,7 +111,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
 // PATCH /api/admin/suggestions/[id] — Update suggestion status / admin notes (player forum).
 // Auth: requireAdmin
 // Errors: 400, 403, 404
-export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
+async function handlePATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -240,7 +241,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
 // DELETE /api/admin/suggestions/[id] — Delete a single suggestion and cascade.
 // Auth: requireAdmin
 // Errors: 403, 404
-export async function DELETE(_request: Request, { params }: { params: Promise<{ id: string }> }) {
+async function handleDELETE(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -288,3 +289,6 @@ export async function DELETE(_request: Request, { params }: { params: Promise<{ 
     return handleRouteError(err);
   }
 }
+
+export const PATCH = withWorldMutationRoute(handlePATCH);
+export const DELETE = withWorldMutationRoute(handleDELETE);

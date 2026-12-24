@@ -15,6 +15,7 @@ import {
   MIN_BRANCH_CAPACITY_SHARE,
   setBranchCapacityShare,
 } from "@/lib/banking/capacityAllocation";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -31,7 +32,7 @@ const capacitySchema = z.object({
 // PUT /api/corporations/[id]/bank/capacity — Set branch capacity share (CEO).
 // Auth: requireAuth (CEO)
 // Errors: 400, 401, 403, 404
-export async function PUT(request: Request, { params }: RouteParams) {
+async function handlePUT(request: Request, { params }: RouteParams) {
   try {
     const auth = await requireAuth();
     if (!auth.ok) return auth.response;
@@ -79,3 +80,5 @@ export async function PUT(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const PUT = withWorldMutationRoute(handlePUT);

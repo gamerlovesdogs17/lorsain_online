@@ -9,6 +9,7 @@ import { withAuditedGrant } from "@/lib/audit/grants/recordGrant";
 import { createAdminLog } from "@/lib/adminLog";
 import { usersCollection } from "@/lib/db/repositories/users";
 import type { Document } from "mongodb";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const schema = z.object({ userId: z.string().length(24), granted: z.boolean() });
 
@@ -17,7 +18,7 @@ const schema = z.object({ userId: z.string().length(24), granted: z.boolean() })
  * sandbox grant fields, never any supporter field, so a tester gets the
  * sandbox link and no supporter perk.
  */
-export const PATCH = withAdminRoute(async (auth, request: Request) => {
+const handlePATCH = withAdminRoute(async (auth, request: Request) => {
   const parsed = await parseJsonBody(request, schema);
   if (!parsed.success) return errorResponse(parsed.status, parsed.error);
 
@@ -70,3 +71,5 @@ export const PATCH = withAdminRoute(async (auth, request: Request) => {
   });
   return NextResponse.json({ success: true, granted });
 });
+
+export const PATCH = withWorldMutationRoute(handlePATCH);

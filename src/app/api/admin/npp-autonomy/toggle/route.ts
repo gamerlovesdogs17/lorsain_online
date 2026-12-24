@@ -6,6 +6,7 @@ import { errorResponse } from "@/lib/api/errors";
 import { parseJsonBody } from "@/lib/api/validate";
 import type { GameState } from "@/lib/db/types/gameState";
 import { gameStateCollection } from "@/lib/db/repositories/gameState";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const bodySchema = z.object({ enabled: z.boolean() });
 
@@ -29,7 +30,7 @@ export const GET = withAdminRoute(async (_auth) => {
  * activate ONLY in disabled/econ-only countries (gated by isNppAutonomyActive).
  * Auth: requireAdmin
  */
-export const POST = withAdminRoute(async (auth, request: Request) => {
+const handlePOST = withAdminRoute(async (auth, request: Request) => {
   const parsed = await parseJsonBody(request, bodySchema);
   if (!parsed.success) {
     return errorResponse(parsed.status, parsed.error);
@@ -58,3 +59,5 @@ export const POST = withAdminRoute(async (auth, request: Request) => {
 
   return NextResponse.json({ success: true, nppAutonomyEnabled: parsed.data.enabled });
 });
+
+export const POST = withWorldMutationRoute(handlePOST);

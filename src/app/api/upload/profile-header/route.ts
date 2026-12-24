@@ -11,6 +11,7 @@ import { parseFormData } from "@/lib/api/validate";
 import { charactersCollection } from "@/lib/db/repositories/characters";
 import { imperialCharactersCollection } from "@/lib/db/repositories/imperialCharacters";
 import { usersCollection } from "@/lib/db/repositories/users";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const ALLOWED_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/gif"]);
 const MAX_SIZE = 4 * 1024 * 1024; // 4 MB (wider hero assets)
@@ -18,7 +19,7 @@ const MAX_SIZE = 4 * 1024 * 1024; // 4 MB (wider hero assets)
 // POST /api/upload/profile-header — Uploads a character profile banner image (max 4 MB) and stores it in Cloudflare R2 or local disk.
 // Auth: requireBasicAuth
 // Errors: 400, 401, 429
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireBasicAuth();
     if (!auth.ok) return auth.response;
@@ -134,3 +135,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

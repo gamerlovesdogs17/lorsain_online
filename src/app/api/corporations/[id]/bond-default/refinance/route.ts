@@ -12,6 +12,7 @@ import { getGameState } from "@/lib/gameState";
 import { executeCorporationBondRefinance } from "@/lib/bonds/executeCorporationBondRefinance";
 import { MAX_BOND_DEFAULT_REFINANCES } from "@/lib/constants/bonds";
 import { checkRateLimit, rateLimitResponse } from "@/lib/api/rateLimit";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -22,7 +23,7 @@ interface RouteParams {
  * Issue a new bond for the full amount of defaulted principal, migrate holders, mature old bonds.
  * Bypasses issuance cooldown; still enforces 2× equity and minimum issuance size.
  */
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const auth = await requireBasicAuth();
     if (!auth.ok) return auth.response;
@@ -122,3 +123,5 @@ export async function POST(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

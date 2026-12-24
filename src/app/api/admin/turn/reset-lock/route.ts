@@ -8,6 +8,7 @@ import { createAdminLog } from "@/lib/adminLog";
 import { getProcessingLockState } from "@/lib/turn/processingLock";
 import { hasAppliedNextTurnEvidence } from "@/simulation/engine/turnResumeBootstrap";
 import { gameStateCollection } from "@/lib/db/repositories/gameState";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 function formatRetryDelay(retryAfterMs: number): string {
   const totalSeconds = Math.max(1, Math.ceil(retryAfterMs / 1000));
@@ -22,7 +23,7 @@ function formatRetryDelay(retryAfterMs: number): string {
 // POST /api/admin/turn/reset-lock - Clears a stale isProcessing lock so the next cron can run.
 // Auth: requireAdmin
 // Errors: 403, 404, 409
-export const POST = withAdminRoute(async (auth) => {
+const handlePOST = withAdminRoute(async (auth) => {
   const db = await getDb();
   const gameState = await gameStateCollection(db).findOne(
     { _id: "current" },
@@ -153,3 +154,5 @@ export const POST = withAdminRoute(async (auth) => {
         : "No change - lock was already cleared.",
   });
 });
+
+export const POST = withWorldMutationRoute(handlePOST);

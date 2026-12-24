@@ -16,13 +16,14 @@ import type { CommodityPrice } from "@/lib/db/types/commodityPrice";
 import type { State } from "@/lib/db/types/state";
 import { statesCollection } from "@/lib/db/repositories/states";
 import { commodityPricesCollection } from "@/lib/db/repositories/commodityPrices";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const schema = z.object({
   countryId: countryIdSchema,
   price: z.number().positive(),
 });
 
-export async function POST(request: Request, { params }: { params: Promise<{ type: string }> }) {
+async function handlePOST(request: Request, { params }: { params: Promise<{ type: string }> }) {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -60,3 +61,5 @@ export async function POST(request: Request, { params }: { params: Promise<{ typ
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

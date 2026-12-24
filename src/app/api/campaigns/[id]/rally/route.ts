@@ -5,6 +5,7 @@ import { handleRouteError, errorResponse } from "@/lib/api/errors";
 import { ObjectId } from "mongodb";
 import { checkRateLimit, rateLimitResponse } from "@/lib/api/rateLimit";
 import { fireRallyOneShot } from "@/lib/campaigns/commands/campaignCommands";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -15,7 +16,7 @@ interface RouteParams {
 // remaining 40% queues as a 4-turn drip via supportAccrual.
 // Auth: requireAuthWithCharacter (must be campaign manager or nominee)
 // Errors: 400, 401, 403, 404, 409, 429
-export async function POST(_request: Request, { params }: RouteParams) {
+async function handlePOST(_request: Request, { params }: RouteParams) {
   try {
     const { id: campaignId } = await params;
 
@@ -43,3 +44,5 @@ export async function POST(_request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

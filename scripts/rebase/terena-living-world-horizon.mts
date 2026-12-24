@@ -13,6 +13,7 @@ import { localMongoTarget, assertLocalReplicaPrimary } from "./check-local-runti
  */
 const LIVING = /^lorsain-2-dev-terena-processing-living-world-[a-z0-9-]+$/;
 const TURNS_PER_YEAR = 48;
+const MEMORY_SAMPLE_MS = 250;
 
 function parseArgs(argv: string[]) {
   const database = argv.find((value) => value.startsWith("--database="))?.split("=")[1];
@@ -32,9 +33,11 @@ function parseArgs(argv: string[]) {
   const summaryPath = argv.find((value) => value.startsWith("--summary="))?.split("=")[1];
   const modeArg = argv.find((value) => value.startsWith("--mode="))?.split("=")[1];
   const mode = modeArg === "diagnostic" || argv.includes("--diagnostic") ? "diagnostic" : "qualify";
+  const retentionDisabled = argv.includes("--retention=off");
   const known = argv.every(
     (value) =>
       value === "--diagnostic" ||
+      value === "--retention=off" ||
       value.startsWith("--database=") ||
       value.startsWith("--through-turn=") ||
       value.startsWith("--horizon-start-turn=") ||
@@ -49,6 +52,7 @@ function parseArgs(argv: string[]) {
     !modeArg || modeArg === "qualify" || modeArg === "diagnostic",
     "--mode must be qualify or diagnostic"
   );
+  assert.ok(!retentionDisabled || mode === "diagnostic", "--retention=off is diagnostic-only");
   assert.match(
     database ?? "",
     LIVING,
@@ -74,6 +78,7 @@ function parseArgs(argv: string[]) {
     reportPath,
     seed,
     mode,
+    retentionDisabled,
     summaryPath,
   } as const;
 }
@@ -498,6 +503,7 @@ function compactSummary(report: Record<string, unknown>) {
     invariants: report.invariants,
     qualification: report.qualification,
     recovery: report.recovery,
+    retention: report.retention,
     workerMemory: report.workerMemory,
     firstSignificantFailure: report.firstSignificantFailure,
     failureEvents: report.failureEvents,
@@ -537,7 +543,15 @@ function compactSummary(report: Record<string, unknown>) {
 
 async function main() {
   const args = parseArgs(process.argv.slice(2));
-  const { database, throughTurn, horizonStartTurn: horizonStartArg, maxTurns, seed, mode } = args;
+  const {
+    database,
+    throughTurn,
+    horizonStartTurn: horizonStartArg,
+    maxTurns,
+    seed,
+    mode,
+    retentionDisabled,
+  } = args;
   const reportPath =
     args.reportPath ??
     `docs/rebase/evidence/terena-living-world-${database.replace("lorsain-2-dev-terena-processing-", "")}-t${throughTurn}.json`;
@@ -575,6 +589,7 @@ async function main() {
     invariants: null,
     qualification: null,
     recovery: null,
+    retention: null,
     workerMemory: null,
     completed: false,
     qualified: false,
@@ -584,6 +599,23 @@ async function main() {
   let importMs = 0;
   let rssAfterImportBytes = 0;
   let heapAfterImportBytes = 0;
+  let heapTotalAfterImportBytes = 0;
+  let externalAfterImportBytes = 0;
+  let arrayBuffersAfterImportBytes = 0;
+  const retentionSummary = {
+    turnsDrained: 0,
+    drainedTurns: 0,
+    skippedTurns: 0,
+    failedTurns: 0,
+    ledgerEntries: 0,
+    bankMoneyMoves: 0,
+    compactedMoneyMoves: 0,
+    receiptPasses: 0,
+    prunedTurns: 0,
+    deletedChunks: 0,
+    skipped: {} as Record<string, number>,
+    failures: [] as Array<{ turn: number; message: string }>,
+  };
   const bootMemory = process.memoryUsage();
   let peakRssBytes = bootMemory.rss;
   let peakHeapUsedBytes = bootMemory.heapUsed;
@@ -617,6 +649,7 @@ async function main() {
       await import("../../src/lib/countries/ter/processingQualification");
     const { drainDeferredTurnWork, pendingDeferredTurnWork, deferredTurnWorkOutcome } =
       await import("../../src/lib/turn/deferredTurnWork");
+    const { drainRetentionBacklog } = await import("../../src/lib/retention/maintenance");
     const { installTurnWorkerStopHandlers, isTurnLoopStopRequested, turnLoopStopReason } =
       await import("../../src/lib/turn/turnLoopStop");
     installTurnWorkerStopHandlers();
@@ -626,6 +659,9 @@ async function main() {
     const afterImport = process.memoryUsage();
     rssAfterImportBytes = afterImport.rss;
     heapAfterImportBytes = afterImport.heapUsed;
+    heapTotalAfterImportBytes = afterImport.heapTotal;
+    externalAfterImportBytes = afterImport.external;
+    arrayBuffersAfterImportBytes = afterImport.arrayBuffers;
     peakRssBytes = Math.max(peakRssBytes, afterImport.rss);
     peakHeapUsedBytes = Math.max(peakHeapUsedBytes, afterImport.heapUsed);
 
@@ -697,10 +733,65 @@ async function main() {
       if (refusal) throw new Error(`Processing refused before turn ${expected}: ${refusal}`);
       const deferredBefore = deferredTurnWorkOutcome();
       const startedAt = Date.now();
-      const result = await processTurn();
-      await until();
-      const durationMs = Date.now() - startedAt;
+      let rssMbPeakDuringTurn = process.memoryUsage().rss;
+      let heapUsedMbPeakDuringTurn = process.memoryUsage().heapUsed;
+      let heapTotalMbPeakDuringTurn = process.memoryUsage().heapTotal;
+      let externalMbPeakDuringTurn = process.memoryUsage().external;
+      let arrayBuffersMbPeakDuringTurn = process.memoryUsage().arrayBuffers;
+      const memorySampler = setInterval(() => {
+        const sample = process.memoryUsage();
+        rssMbPeakDuringTurn = Math.max(rssMbPeakDuringTurn, sample.rss);
+        heapUsedMbPeakDuringTurn = Math.max(heapUsedMbPeakDuringTurn, sample.heapUsed);
+        heapTotalMbPeakDuringTurn = Math.max(heapTotalMbPeakDuringTurn, sample.heapTotal);
+        externalMbPeakDuringTurn = Math.max(externalMbPeakDuringTurn, sample.external);
+        arrayBuffersMbPeakDuringTurn = Math.max(arrayBuffersMbPeakDuringTurn, sample.arrayBuffers);
+        peakRssBytes = Math.max(peakRssBytes, sample.rss);
+        peakHeapUsedBytes = Math.max(peakHeapUsedBytes, sample.heapUsed);
+      }, MEMORY_SAMPLE_MS);
+      let result: Awaited<ReturnType<typeof processTurn>>;
+      let turnDurationMs: number | null = null;
+      let retentionDurationMs: number | null = null;
+      let retentionResult: Awaited<ReturnType<typeof drainRetentionBacklog>> | null = null;
+      let retentionError: string | null = null;
+      try {
+        result = await processTurn();
+        await until();
+        turnDurationMs = Date.now() - startedAt;
+        if (result.success && !retentionDisabled) {
+          const retentionStartedAt = Date.now();
+          try {
+            retentionResult = await drainRetentionBacklog(db);
+            retentionSummary.turnsDrained += 1;
+            retentionSummary.ledgerEntries += retentionResult.ledgerEntries;
+            retentionSummary.bankMoneyMoves += retentionResult.bankMoneyMoves;
+            retentionSummary.compactedMoneyMoves += retentionResult.compactedMoneyMoves;
+            retentionSummary.receiptPasses += retentionResult.receiptPasses;
+            retentionSummary.prunedTurns += retentionResult.prunedTurns;
+            retentionSummary.deletedChunks += retentionResult.deletedChunks;
+            if (retentionResult.drained) {
+              retentionSummary.drainedTurns += 1;
+            } else {
+              retentionSummary.skippedTurns += 1;
+              const reason = retentionResult.skipped ?? "pass-cap";
+              retentionSummary.skipped[reason] = (retentionSummary.skipped[reason] ?? 0) + 1;
+            }
+          } catch (error) {
+            retentionSummary.failedTurns += 1;
+            retentionError = error instanceof Error ? error.message : String(error);
+            retentionSummary.failures.push({ turn: result.turn, message: retentionError });
+          }
+          retentionDurationMs = Date.now() - retentionStartedAt;
+        }
+      } finally {
+        clearInterval(memorySampler);
+      }
+      const durationMs = turnDurationMs ?? Date.now() - startedAt;
       const afterTurn = process.memoryUsage();
+      rssMbPeakDuringTurn = Math.max(rssMbPeakDuringTurn, afterTurn.rss);
+      heapUsedMbPeakDuringTurn = Math.max(heapUsedMbPeakDuringTurn, afterTurn.heapUsed);
+      heapTotalMbPeakDuringTurn = Math.max(heapTotalMbPeakDuringTurn, afterTurn.heapTotal);
+      externalMbPeakDuringTurn = Math.max(externalMbPeakDuringTurn, afterTurn.external);
+      arrayBuffersMbPeakDuringTurn = Math.max(arrayBuffersMbPeakDuringTurn, afterTurn.arrayBuffers);
       peakRssBytes = Math.max(peakRssBytes, afterTurn.rss);
       peakHeapUsedBytes = Math.max(peakHeapUsedBytes, afterTurn.heapUsed);
       const row = {
@@ -711,6 +802,22 @@ async function main() {
         message: result.message,
         warnings: result.warnings ?? [],
         health: result.health,
+        memory: {
+          peakRssMbDuringTurn: Math.round((rssMbPeakDuringTurn / 1048576) * 10) / 10,
+          peakHeapUsedMbDuringTurn: Math.round((heapUsedMbPeakDuringTurn / 1048576) * 10) / 10,
+          peakHeapTotalMbDuringTurn: Math.round((heapTotalMbPeakDuringTurn / 1048576) * 10) / 10,
+          peakExternalMbDuringTurn: Math.round((externalMbPeakDuringTurn / 1048576) * 10) / 10,
+          peakArrayBuffersMbDuringTurn:
+            Math.round((arrayBuffersMbPeakDuringTurn / 1048576) * 10) / 10,
+          rssMbAfterTurn: Math.round((afterTurn.rss / 1048576) * 10) / 10,
+          heapUsedMbAfterTurn: Math.round((afterTurn.heapUsed / 1048576) * 10) / 10,
+          heapTotalMbAfterTurn: Math.round((afterTurn.heapTotal / 1048576) * 10) / 10,
+          externalMbAfterTurn: Math.round((afterTurn.external / 1048576) * 10) / 10,
+          arrayBuffersMbAfterTurn: Math.round((afterTurn.arrayBuffers / 1048576) * 10) / 10,
+        },
+        ...(retentionResult ? { retention: retentionResult } : {}),
+        ...(retentionError ? { retentionError } : {}),
+        ...(retentionDurationMs != null ? { retentionDurationMs } : {}),
       };
       turns.push(row);
       processed += 1;
@@ -796,6 +903,26 @@ async function main() {
         failureEvents.push(event);
         if (!report.firstSignificantFailure) report.firstSignificantFailure = event;
         if (!report.failure && mode === "qualify") report.failure = event;
+      }
+      const retentionEvent = retentionError
+        ? {
+            expectedTurn: expected,
+            kind: "retention-failure",
+            turn: result.turn,
+            message: retentionError,
+          }
+        : retentionResult && !retentionResult.drained
+          ? {
+              expectedTurn: expected,
+              kind: "retention-incomplete",
+              turn: result.turn,
+              message: `Retention backlog remains (${retentionResult.skipped ?? "pass cap"})`,
+            }
+          : null;
+      if (retentionEvent) {
+        failureEvents.push(retentionEvent);
+        if (!report.firstSignificantFailure) report.firstSignificantFailure = retentionEvent;
+        if (!report.failure && mode === "qualify") report.failure = retentionEvent;
       }
       if (turnWarnings.length) {
         console.log(`[living-world] turn ${result.turn} warnings: ${JSON.stringify(turnWarnings)}`);
@@ -972,7 +1099,11 @@ async function main() {
       deferredFailureCount: failureEvents.filter((event) =>
         String(event.kind).startsWith("deferred-")
       ).length,
+      retentionFailureCount: failureEvents.filter((event) =>
+        String(event.kind).startsWith("retention-")
+      ).length,
     };
+    report.retention = retentionSummary;
     report.invariants = { passed: invariantsPassed, checks };
     report.recovery = {
       hadFailures: failureEvents.length > 0,
@@ -1035,12 +1166,51 @@ async function main() {
     console.error("[living-world] aborted:", error instanceof Error ? error.message : error);
   } finally {
     report.finishedAt = new Date().toISOString();
+    report.retention = retentionSummary;
+    const turnPeakRss = turns
+      .map(
+        (row) => (row as { memory?: { peakRssMbDuringTurn?: number } }).memory?.peakRssMbDuringTurn
+      )
+      .filter((value): value is number => typeof value === "number");
+    const turnPeakHeap = turns
+      .map(
+        (row) =>
+          (row as { memory?: { peakHeapUsedMbDuringTurn?: number } }).memory
+            ?.peakHeapUsedMbDuringTurn
+      )
+      .filter((value): value is number => typeof value === "number");
+    const median = (values: number[]) => {
+      if (values.length === 0) return null;
+      const sorted = [...values].sort((a, b) => a - b);
+      const middle = Math.floor(sorted.length / 2);
+      return sorted.length % 2 === 0
+        ? Math.round(((sorted[middle - 1] + sorted[middle]) / 2) * 10) / 10
+        : sorted[middle];
+    };
     report.workerMemory = {
       importMs: Math.round(importMs),
       rssMbAfterImport: Math.round(rssAfterImportBytes / 1048576),
       heapUsedMbAfterImport: Math.round(heapAfterImportBytes / 1048576),
+      heapTotalMbAfterImport: Math.round(heapTotalAfterImportBytes / 1048576),
+      externalMbAfterImport: Math.round(externalAfterImportBytes / 1048576),
+      arrayBuffersMbAfterImport: Math.round(arrayBuffersAfterImportBytes / 1048576),
       peakRssMb: Math.round(peakRssBytes / 1048576),
       peakHeapUsedMb: Math.round(peakHeapUsedBytes / 1048576),
+      sampleIntervalMs: MEMORY_SAMPLE_MS,
+      turnPeakRssMb: turnPeakRss.length
+        ? {
+            min: Math.min(...turnPeakRss),
+            median: median(turnPeakRss),
+            max: Math.max(...turnPeakRss),
+          }
+        : null,
+      turnPeakHeapUsedMb: turnPeakHeap.length
+        ? {
+            min: Math.min(...turnPeakHeap),
+            median: median(turnPeakHeap),
+            max: Math.max(...turnPeakHeap),
+          }
+        : null,
     };
     try {
       if (manifestRunId) {

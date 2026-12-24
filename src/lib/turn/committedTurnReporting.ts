@@ -1,6 +1,6 @@
 import type { ObjectId } from "mongodb";
 import * as Sentry from "@sentry/nextjs";
-import type { GameHealthSummary, TurnLog } from "@/lib/db/types";
+import type { GameHealthSummary, TurnLog, TurnRecoverySummary } from "@/lib/db/types";
 import { postLockTurnLogUpdate, runPostLockReporting } from "@/simulation/engine/postLockReporting";
 import type {
   CompletedTurnPhaseObservation,
@@ -24,6 +24,8 @@ export interface CommittedTurnReporting {
 export async function runCommittedTurnReporting(input: {
   context: TurnExecutionContext;
   committedDurationMs: number;
+  healthTurnSuccess?: boolean;
+  turnRecovery?: TurnRecoverySummary;
   shouldRunPhase?: (phaseName: string) => boolean;
   onPhaseCompleted?: (phase: CompletedTurnPhaseObservation) => Promise<void>;
   /** The turn's log, when one was written (never in singleplayer). */
@@ -34,6 +36,10 @@ export async function runCommittedTurnReporting(input: {
     const outcome = await runPostLockReporting({
       context,
       committedDurationMs: input.committedDurationMs,
+      ...(input.healthTurnSuccess !== undefined
+        ? { healthTurnSuccess: input.healthTurnSuccess }
+        : {}),
+      ...(input.turnRecovery ? { turnRecovery: input.turnRecovery } : {}),
       steps: postLockReportingSteps,
       shouldRunPhase: input.shouldRunPhase,
       onPhaseCompleted: input.onPhaseCompleted,

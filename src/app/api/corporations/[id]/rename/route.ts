@@ -26,6 +26,7 @@ import {
 import { logWireEvent } from "@/lib/wireEvent";
 import { formatFundsCompact } from "@/lib/utils/formatters";
 import { corporationsCollection } from "@/lib/db/repositories/corporations";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -37,7 +38,7 @@ interface RouteParams {
  * Cost: $500,000 (₳) from liquid capital + 25% of current marketing strength.
  * 48-turn cooldown between renames. Name must be unique (case-insensitive).
  */
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const auth = await requireBasicAuth();
     if (!auth.ok) return auth.response;
@@ -202,3 +203,5 @@ function wireHeadlineCorpRenamed(oldName: string, newName: string, cost: number)
   const tpl = CORP_RENAMED_TEMPLATES[Math.floor(Math.random() * CORP_RENAMED_TEMPLATES.length)];
   return tpl(oldName, newName, costLabel);
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

@@ -16,6 +16,7 @@ import { handleRouteError, errorResponse } from "@/lib/api/errors";
 import { DE_WAHLKREIS_SEATS } from "@/lib/constants/states";
 import type { ElectedOfficial } from "@/lib/db/types/officials";
 import { electedOfficialsCollection } from "@/lib/db/repositories/electedOfficials";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface LandDiagnostic {
   land: string;
@@ -134,10 +135,12 @@ export async function GET() {
   }
 }
 
-export async function POST() {
+async function handlePOST() {
   return errorResponse(
     405,
     "POST not supported for DE Bundestag. Seat allocation requires the full AMS resolver. " +
       "Use admin election tools or re-seed instead."
   );
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

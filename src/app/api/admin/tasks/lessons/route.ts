@@ -8,6 +8,7 @@ import { getTaskLessonsCollection } from "@/lib/db/collections/taskLessons";
 import { getTasksCollection } from "@/lib/db/collections/tasks";
 import { z } from "zod";
 import type { TaskLesson } from "@/lib/db/types/taskLesson";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // GET /api/admin/tasks/lessons — Return all lessons learned with task titles joined in.
 // Auth: requireAdminOrApiKey
@@ -66,7 +67,7 @@ const createLessonSchema = z.object({
  * POST /api/admin/tasks/lessons
  * Log a lesson learned. Called programmatically by Claude — no UI form.
  */
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireAdminOrApiKey(request);
     if (!auth.ok) return auth.response;
@@ -93,3 +94,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

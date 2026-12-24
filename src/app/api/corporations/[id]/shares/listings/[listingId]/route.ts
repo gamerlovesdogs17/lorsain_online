@@ -10,6 +10,7 @@ import { cancelShareListingAndRefund } from "@/lib/corporations/cancelShareListi
 import type { ShareListing } from "@/lib/db/types/shareListings";
 import { rejectDuringTurn } from "@/lib/api/rejectDuringTurn";
 import { shareListingsCollection } from "@/lib/db/repositories/shareListings";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ id: string; listingId: string }>;
@@ -21,7 +22,7 @@ interface RouteParams {
  * Auth: requireBasicAuth — seller only
  * Errors: 400 (not open), 403 (not seller), 404 (not found), 429 (rate limited), 503 (FX unavailable)
  */
-export async function DELETE(_request: Request, { params }: RouteParams) {
+async function handleDELETE(_request: Request, { params }: RouteParams) {
   try {
     const auth = await requireBasicAuth();
     if (!auth.ok) return auth.response;
@@ -75,3 +76,5 @@ export async function DELETE(_request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const DELETE = withWorldMutationRoute(handleDELETE);

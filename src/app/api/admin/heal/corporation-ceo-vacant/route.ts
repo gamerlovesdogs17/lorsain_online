@@ -5,6 +5,7 @@ import { requireAdmin } from "@/lib/api/requireAdmin";
 import { handleRouteError } from "@/lib/api/errors";
 import { corporationsCollection } from "@/lib/db/repositories/corporations";
 import { corporationCeoVotesCollection } from "@/lib/db/repositories/corporationCeoVotes";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface CeoVote {
   corporationId: unknown;
@@ -76,7 +77,7 @@ export async function GET() {
  * 1. Set ceoVacant: false
  * 2. Upsert a CEO vote from the current CEO for themselves (weighted by their shares)
  */
-export async function POST() {
+async function handlePOST() {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -146,3 +147,5 @@ export async function POST() {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

@@ -10,6 +10,7 @@ import { parseJsonBody } from "@/lib/api/validate";
 import { getUkRecallPetitionsCollection } from "@/lib/countries/uk/db/ukByElection";
 import { addRecallDeclaration } from "@/lib/countries/uk/elections/recallPetitionShell";
 import { getCurrentTurn } from "@/lib/turn/currentTurn";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const NO_STORE = { "Cache-Control": "no-store, no-transform" };
 
@@ -22,7 +23,7 @@ const declareSchema = z
 // sides instead of stacking, and repeating the same side is a no-op success.
 // Only UK characters may declare. Auth: requireAuthWithCharacter.
 // Errors: 400, 401, 403, 404, 409, 429.
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireAuthWithCharacter();
     if (!auth.ok) return auth.response;
@@ -95,3 +96,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

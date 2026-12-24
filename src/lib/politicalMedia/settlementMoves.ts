@@ -1,7 +1,8 @@
 import { ObjectId } from "mongodb";
 import { MONEY_MOVE_COLLECTION, type MoneyMove, type MoneyMoveLeg } from "@/lib/banking/moneyMove";
+import { POLITICAL_MEDIA_ORDER_KIND } from "./kinds";
 
-export const POLITICAL_MEDIA_ORDER_KIND = "political-media-order";
+export { POLITICAL_MEDIA_ORDER_KIND };
 
 export const POLITICAL_MEDIA_ESCROW_CURRENCY = "AHD";
 

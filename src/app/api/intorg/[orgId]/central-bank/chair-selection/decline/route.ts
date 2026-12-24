@@ -4,9 +4,12 @@ import {
   resolveIntorgCentralBankCountry,
   type IntorgRouteContext,
 } from "../../_helpers";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
-export async function POST(request: Request, context: IntorgRouteContext) {
+async function handlePOST(request: Request, context: IntorgRouteContext) {
   const resolved = await resolveIntorgCentralBankCountry(context);
   if ("response" in resolved) return resolved.response;
   return countryPost(request, countryCentralBankContext(resolved.countryId));
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

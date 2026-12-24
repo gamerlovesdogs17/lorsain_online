@@ -11,6 +11,7 @@ import { generateUserApiToken, type UserApiScope } from "@/lib/api/userApiAuth";
 import { getDb } from "@/lib/mongodb";
 import { userApiKeysCollection } from "@/lib/db/repositories/userApiKeys";
 import type { Document } from "mongodb";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const createUserApiKeySchema = z.object({
   name: z.string().trim().min(1, "Name is required").max(80, "Name must be at most 80 characters"),
@@ -43,7 +44,7 @@ async function handleGET() {
 export const GET = withNoStore(handleGET);
 
 // POST /api/settings/user-api-keys — Create a new API key for the authenticated user.
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireBasicAuth();
     if (!auth.ok) return auth.response;
@@ -95,7 +96,7 @@ export async function POST(request: Request) {
 }
 
 // DELETE /api/settings/user-api-keys — Revoke an API key owned by the authenticated user.
-export async function DELETE(request: Request) {
+async function handleDELETE(request: Request) {
   try {
     const auth = await requireBasicAuth();
     if (!auth.ok) return auth.response;
@@ -123,3 +124,6 @@ export async function DELETE(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);
+export const DELETE = withWorldMutationRoute(handleDELETE);

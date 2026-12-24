@@ -14,12 +14,13 @@ import { declarePartyPosition, withdrawPartyPosition } from "@/lib/referendum/pa
 import { getCurrentTurn } from "@/lib/turn/currentTurn";
 import { politicalPartiesCollection } from "@/lib/db/repositories/politicalParties";
 import { statePartyOrgCollection } from "@/lib/db/repositories/statePartyOrg";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // POST /api/country/[code]/referendum/[refId]/position
 // Auth: requireHumanSessionWithCharacter; must be the acting party's regional or
 //   national Chair/Vice (canDeclarePartyPosition). Declares/withdraws the party's
 //   public stance during the campaign. UK-only. Errors: 400, 401, 403, 404.
-export async function POST(
+async function handlePOST(
   request: Request,
   { params }: { params: Promise<{ code: string; refId: string }> }
 ) {
@@ -100,3 +101,5 @@ export async function POST(
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

@@ -4,11 +4,12 @@ import { requireAuthWithCharacter } from "@/lib/api/requireAuth";
 import { handleRouteError } from "@/lib/api/errors";
 import { checkRateLimit, rateLimitResponse } from "@/lib/api/rateLimit";
 import { deleteSentMail } from "@/lib/mail/commands/playerMail";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // DELETE /api/mail/sent/[id] — Soft-deletes a sent message from the sender's sent box
 // Auth: requireAuthWithCharacter
 // Errors: 401, 404, 429
-export async function DELETE(_request: Request, { params }: { params: Promise<{ id: string }> }) {
+async function handleDELETE(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const auth = await requireAuthWithCharacter();
     if (!auth.ok) return auth.response;
@@ -25,3 +26,5 @@ export async function DELETE(_request: Request, { params }: { params: Promise<{ 
     return handleRouteError(err);
   }
 }
+
+export const DELETE = withWorldMutationRoute(handleDELETE);

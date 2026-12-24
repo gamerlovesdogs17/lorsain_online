@@ -4,11 +4,12 @@ import { requireAuthWithCharacter } from "@/lib/api/requireAuth";
 import { handleRouteError } from "@/lib/api/errors";
 import { checkRateLimit, rateLimitResponse } from "@/lib/api/rateLimit";
 import { reportReceivedMail } from "@/lib/mail/commands/playerMail";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // POST /api/mail/[id]/report — Reports a received mail to admins (recipient only, one report per mail)
 // Auth: requireAuthWithCharacter
 // Errors: 401, 403, 409, 429
-export async function POST(_request: Request, { params }: { params: Promise<{ id: string }> }) {
+async function handlePOST(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const auth = await requireAuthWithCharacter();
     if (!auth.ok) return auth.response;
@@ -25,3 +26,5 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
     return handleRouteError(err);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

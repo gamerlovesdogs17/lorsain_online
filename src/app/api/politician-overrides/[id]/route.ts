@@ -7,6 +7,7 @@ import { z } from "zod";
 import type { PoliticianOverride } from "@/lib/db/types/politicianOverride";
 import { checkRateLimit, rateLimitResponse } from "@/lib/api/rateLimit";
 import { politicianOverridesCollection } from "@/lib/db/repositories/politicianOverrides";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const overrideSchema = z.object({
   customBio: z.string().optional(),
@@ -34,7 +35,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
 // PUT /api/politician-overrides/[id] — Creates or updates a politician profile override (admin only)
 // Auth: requireBasicAuth
 // Errors: 400, 401, 403, 429
-export async function PUT(request: Request, { params }: { params: Promise<{ id: string }> }) {
+async function handlePUT(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const auth = await requireBasicAuth();
     if (!auth.ok) return auth.response;
@@ -88,7 +89,7 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
 // DELETE /api/politician-overrides/[id] — Deletes a politician profile override (admin only)
 // Auth: requireBasicAuth
 // Errors: 401, 403, 404, 429
-export async function DELETE(_request: Request, { params }: { params: Promise<{ id: string }> }) {
+async function handleDELETE(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const auth = await requireBasicAuth();
     if (!auth.ok) return auth.response;
@@ -114,3 +115,6 @@ export async function DELETE(_request: Request, { params }: { params: Promise<{ 
     return handleRouteError(error);
   }
 }
+
+export const PUT = withWorldMutationRoute(handlePUT);
+export const DELETE = withWorldMutationRoute(handleDELETE);

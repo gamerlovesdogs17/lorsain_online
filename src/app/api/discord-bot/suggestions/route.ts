@@ -18,6 +18,7 @@ import type { SuggestionCategory, SuggestionGameSystem } from "@/lib/db/types/su
 import { servicesConfig } from "@/lib/config/services";
 import { usersCollection } from "@/lib/db/repositories/users";
 import { runtimeConfig } from "@/lib/config/runtime";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const schema = z.object({
   title: z.string().min(1).max(200),
@@ -75,7 +76,7 @@ const schema = z.object({
 // Works for both linked players and unregistered Discord users, and for game accounts
 // (userId) when Ask Keir files for a player without a Discord link.
 // Errors: 400, 401, 404, 429
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     if (!requireBotToken(request, false)) {
       return errorResponse(401, "Unauthorized");
@@ -274,3 +275,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

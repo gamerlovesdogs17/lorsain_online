@@ -11,10 +11,11 @@ import { parseJsonBody } from "@/lib/api/validate";
 import { handleRouteError, errorResponse } from "@/lib/api/errors";
 import type { CommodityPrice } from "@/lib/db/types/commodityPrice";
 import { commodityPricesCollection } from "@/lib/db/repositories/commodityPrices";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const schema = z.object({ price: z.number().positive() });
 
-export async function POST(request: Request, { params }: { params: Promise<{ type: string }> }) {
+async function handlePOST(request: Request, { params }: { params: Promise<{ type: string }> }) {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -43,7 +44,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ typ
   }
 }
 
-export async function DELETE(_request: Request, { params }: { params: Promise<{ type: string }> }) {
+async function handleDELETE(_request: Request, { params }: { params: Promise<{ type: string }> }) {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -65,3 +66,6 @@ export async function DELETE(_request: Request, { params }: { params: Promise<{ 
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);
+export const DELETE = withWorldMutationRoute(handleDELETE);

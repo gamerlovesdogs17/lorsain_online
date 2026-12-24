@@ -8,8 +8,9 @@ import { getDb } from "@/lib/mongodb";
 import { withAdminAuth } from "@/lib/api/withAdminAuth";
 import { handleRouteError } from "@/lib/api/errors";
 import { corporationsCollection } from "@/lib/db/repositories/corporations";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
-export const POST = withAdminAuth(async () => {
+const handlePOST = withAdminAuth(async () => {
   try {
     const db = await getDb();
     const { modifiedCount } = await corporationsCollection(db).updateMany(
@@ -22,3 +23,5 @@ export const POST = withAdminAuth(async () => {
     return handleRouteError(error);
   }
 });
+
+export const POST = withWorldMutationRoute(handlePOST);

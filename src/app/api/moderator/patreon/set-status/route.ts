@@ -12,6 +12,7 @@ import type { User } from "@/lib/db/types/user";
 import { applyPatreonStatus } from "@/lib/patreon/service";
 import { usersCollection } from "@/lib/db/repositories/users";
 import { moderatorAccountActionDecision } from "@/lib/staff/moderatorAuthority";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const bodySchema = z.object({
   userId: z.string().refine((value) => ObjectId.isValid(value), "Invalid user ID"),
@@ -24,7 +25,7 @@ const bodySchema = z.object({
 // POST /api/moderator/patreon/set-status — Set a user's Patreon tier.
 // Auth: requireModerator
 // Errors: 400, 403, 404
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireModerator();
     if (!auth.ok) return auth.response;
@@ -96,3 +97,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

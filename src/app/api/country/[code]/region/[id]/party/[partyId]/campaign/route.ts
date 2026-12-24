@@ -23,6 +23,7 @@ import { electionsCollection } from "@/lib/db/repositories/elections";
 import { electionCandidatesCollection } from "@/lib/db/repositories/electionCandidates";
 import { statePartyOrgCollection } from "@/lib/db/repositories/statePartyOrg";
 import { congressionalDistrictsCollection } from "@/lib/db/repositories/congressionalDistricts";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const BodySchema = z.object({
   districtIndex: z.number().int().min(1),
@@ -31,7 +32,7 @@ const BodySchema = z.object({
   planVersion: z.string().max(16).optional(),
 });
 
-export async function POST(
+async function handlePOST(
   req: Request,
   { params }: { params: Promise<{ code: string; id: string; partyId: string }> }
 ) {
@@ -155,3 +156,5 @@ export async function POST(
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

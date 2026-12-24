@@ -17,10 +17,11 @@ import type { GovernorEndorsement } from "@/lib/db/types/governorEndorsement";
 import { electionsCollection } from "@/lib/db/repositories/elections";
 import { electionCandidatesCollection } from "@/lib/db/repositories/electionCandidates";
 import { governorEndorsementsCollection } from "@/lib/db/repositories/governorEndorsements";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // POST /api/country/[code]/region/[id]/office/endorsements — Endorse a candidate.
 // Auth: requireHumanSessionWithCharacter; must be the office-holder.
-export async function POST(
+async function handlePOST(
   request: Request,
   { params }: { params: Promise<{ code: string; id: string }> }
 ) {
@@ -129,3 +130,5 @@ export async function GET(
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

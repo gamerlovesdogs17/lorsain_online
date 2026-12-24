@@ -16,6 +16,7 @@ import {
 import { countryHasFeature } from "@/lib/countries/rules/countryFeatures";
 import { electedOfficialsCollection } from "@/lib/db/repositories/electedOfficials";
 import type { Document } from "mongodb";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const bodySchema = z.object({ kind: z.literal("parliament1992") }).strict();
 type Context = { params: Promise<{ code: string }> };
@@ -39,7 +40,7 @@ export async function GET(_request: Request, { params }: Context) {
   }
 }
 
-export async function POST(request: Request, { params }: Context) {
+async function handlePOST(request: Request, { params }: Context) {
   try {
     if (!countryHasFeature("roApi", (await params).code.toUpperCase()))
       return errorResponse(404, "No Romanian electoral decision here");
@@ -90,3 +91,5 @@ export async function POST(request: Request, { params }: Context) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

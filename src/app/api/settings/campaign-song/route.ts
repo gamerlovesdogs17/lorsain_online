@@ -8,6 +8,7 @@ import { parseJsonBody } from "@/lib/api/validate";
 import { campaignSongSchema } from "@/lib/api/schemas/settings";
 import type { Character } from "@/lib/db/types/character";
 import { charactersCollection } from "@/lib/db/repositories/characters";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // Extract YouTube video ID from various URL formats
 function extractYouTubeId(input: string): string | null {
@@ -38,7 +39,7 @@ function extractYouTubeId(input: string): string | null {
 // PATCH /api/settings/campaign-song — Updates the authenticated character's campaign song YouTube URL and autoplay preference
 // Auth: requireBasicAuth
 // Errors: 400, 401, 404, 429
-export async function PATCH(request: Request) {
+async function handlePATCH(request: Request) {
   try {
     const auth = await requireBasicAuth();
     if (!auth.ok) return auth.response;
@@ -90,3 +91,5 @@ export async function PATCH(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const PATCH = withWorldMutationRoute(handlePATCH);

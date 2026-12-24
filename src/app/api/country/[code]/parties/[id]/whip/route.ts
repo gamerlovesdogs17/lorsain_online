@@ -12,6 +12,7 @@ import {
   issueNationalPartyWhip,
   nationalPartyWhipSchema,
 } from "@/lib/partyWhips/commands/issueNationalPartyWhip";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ code: string; id: string }>;
@@ -24,7 +25,7 @@ interface RouteParams {
  * POST /api/parties/[id]/whip
  * Create a whip directive for federal bills or leadership elections
  */
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const { code, id: partyId } = await params;
     const countryId = code.toUpperCase() as CountryId;
@@ -74,3 +75,5 @@ export async function POST(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

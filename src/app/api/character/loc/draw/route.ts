@@ -26,6 +26,7 @@ import { loadLocSettlement, settleLocPlan } from "@/lib/lineOfCredit/settlement"
 import { getCountryIdForCurrency, ZOD_ACTIVE_CURRENCY_ENUM } from "@/lib/constants/currencies";
 import type { CurrencyCode } from "@/lib/constants/currencies";
 import { charactersCollection } from "@/lib/db/repositories/characters";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const drawSchema = z.object({
   currency: z.enum(ZOD_ACTIVE_CURRENCY_ENUM),
@@ -61,7 +62,7 @@ function buildLocDrawLimitMessage(
     : "Exceeds your credit limit - borrowing is capped by your average recurring income over the last 48 turns.";
 }
 
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireBasicAuth();
     if (!auth.ok) return auth.response;
@@ -255,3 +256,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

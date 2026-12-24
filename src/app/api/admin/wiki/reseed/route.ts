@@ -7,6 +7,7 @@ import { requireAdmin } from "@/lib/api/requireAdmin";
 import { parseJsonBody } from "@/lib/api/validate";
 import { handleRouteError, errorResponse } from "@/lib/api/errors";
 import { seedWikiPages } from "@/lib/seeds/wiki/seeder";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const reseedSchema = z.object({
   force: z.boolean().optional(),
@@ -20,7 +21,7 @@ const reseedSchema = z.object({
 // Force allows overwriting past edits on pages created by the seeder.
 // Auth: requireAdmin
 // Errors: 400, 403
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -45,3 +46,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

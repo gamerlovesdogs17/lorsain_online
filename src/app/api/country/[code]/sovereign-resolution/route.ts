@@ -23,6 +23,7 @@ import { MONETIZE_GATE_INFLATION } from "@/lib/sovereignDefault/constants";
 import type { SovereignCrisisDecision } from "@/lib/db/types/sovereignCrisisDecision";
 import { federalBudgetCollection } from "@/lib/db/repositories/federalBudget";
 import { sovereignCrisisDecisionsCollection } from "@/lib/db/repositories/sovereignCrisisDecisions";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const VALID_CHOICES = ["bailout", "repudiate", "restructure", "monetize"] as const;
 
@@ -34,7 +35,7 @@ interface RouteParams {
   params: Promise<{ code: string }>;
 }
 
-export async function POST(req: Request, { params }: RouteParams) {
+async function handlePOST(req: Request, { params }: RouteParams) {
   const auth = await requireAuthWithCharacter();
   if (!auth.ok) return auth.response;
 
@@ -130,3 +131,5 @@ export async function POST(req: Request, { params }: RouteParams) {
     chamberKey: phases[0].chamberKey,
   });
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

@@ -11,6 +11,7 @@ import { EARNED_AS_NAME_MAX_LENGTH } from "@/lib/achievements/earnedAs";
 import { charactersCollection } from "@/lib/db/repositories/characters";
 import { achievementsCollection } from "@/lib/db/repositories/achievements";
 import type { Document } from "mongodb";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const grantSchema = z.object({
   characterId: z.string().refine((s) => ObjectId.isValid(s), "Invalid character ID"),
@@ -22,7 +23,7 @@ const grantSchema = z.object({
 // POST /api/moderator/achievements/grant — Grant achievement to a character.
 // Auth: requireModerator
 // Errors: 400, 403, 404
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireModerator();
     if (!auth.ok) return auth.response;
@@ -85,3 +86,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

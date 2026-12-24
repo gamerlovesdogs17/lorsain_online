@@ -15,6 +15,7 @@ import { getTheaterStateCollection } from "@/lib/db/collections/theaterState";
 import { sideOf } from "@/lib/military/occupation";
 import { loadMilitaryBlocs } from "@/lib/military/blocLookup";
 import type { CountryId } from "@/lib/constants/countries";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const bodySchema = z.object({ theaterId: z.string(), enabled: z.boolean() });
 
@@ -22,7 +23,7 @@ interface RouteParams {
   params: Promise<{ code: string; positionId: string }>;
 }
 
-export async function PUT(request: Request, { params }: RouteParams) {
+async function handlePUT(request: Request, { params }: RouteParams) {
   try {
     const ctx = await authorizeBattleAction(params);
     if (ctx.error) return ctx.error;
@@ -71,3 +72,5 @@ export async function PUT(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const PUT = withWorldMutationRoute(handlePUT);

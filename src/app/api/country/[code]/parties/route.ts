@@ -24,6 +24,7 @@ import {
 import { usersCollection } from "@/lib/db/repositories/users";
 import { loadPartyOrganizationByRegion } from "@/lib/registration/partyOrganization";
 import { loadNationalNppChairs } from "@/lib/parties/queries/nppChairs";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // GET /api/country/[code]/parties — Return all political parties in the country with member counts and leadership
 // Auth: public
@@ -257,7 +258,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ code
 //
 // Auth: requireAuthWithCharacter
 // Errors: 400, 401, 429
-export async function POST(request: Request, { params }: { params: Promise<{ code: string }> }) {
+async function handlePOST(request: Request, { params }: { params: Promise<{ code: string }> }) {
   try {
     const { code } = await params;
     const countryId = code.toUpperCase() as CountryId;
@@ -335,3 +336,5 @@ export async function POST(request: Request, { params }: { params: Promise<{ cod
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

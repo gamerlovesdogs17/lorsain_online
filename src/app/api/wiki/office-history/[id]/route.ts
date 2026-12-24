@@ -13,6 +13,7 @@ import {
   assertTenureFields,
 } from "@/lib/wiki/officeHistoryValidation";
 import { manualOfficeHistoryCollection } from "@/lib/db/repositories/manualOfficeHistory";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 type RouteContext = { params: Promise<{ id: string }> };
 
@@ -38,7 +39,7 @@ const patchSchema = z.object({
 // PATCH /api/wiki/office-history/[id] - Update a curated manual office-history entry.
 // Auth: requireAdmin
 // Errors: 400, 403, 404
-export async function PATCH(request: Request, { params }: RouteContext) {
+async function handlePATCH(request: Request, { params }: RouteContext) {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -94,7 +95,7 @@ export async function PATCH(request: Request, { params }: RouteContext) {
 // DELETE /api/wiki/office-history/[id] - Delete a curated manual office-history entry.
 // Auth: requireAdmin
 // Errors: 400, 403, 404
-export async function DELETE(_request: Request, { params }: RouteContext) {
+async function handleDELETE(_request: Request, { params }: RouteContext) {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -114,3 +115,6 @@ export async function DELETE(_request: Request, { params }: RouteContext) {
     return handleRouteError(error);
   }
 }
+
+export const PATCH = withWorldMutationRoute(handlePATCH);
+export const DELETE = withWorldMutationRoute(handleDELETE);

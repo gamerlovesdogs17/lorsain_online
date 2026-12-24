@@ -23,6 +23,7 @@ import { applyPeaceTerm } from "@/lib/military/applyPeaceTerm";
 import { resolveConflict } from "@/lib/military/resolveConflict";
 import { flushServerPosthog } from "@/lib/analytics/serverPosthog";
 import { federalBudgetCollection } from "@/lib/db/repositories/federalBudget";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const bodySchema = z.object({
   // The same discriminated union the offer route takes, and `parliamentaryMonarchy`
@@ -54,7 +55,7 @@ const bodySchema = z.object({
   ]),
 });
 
-export async function POST(
+async function handlePOST(
   request: Request,
   { params }: { params: Promise<{ code: string; conflictId: string }> }
 ) {
@@ -226,3 +227,5 @@ function normaliseTerm(term: z.infer<typeof bodySchema>["term"]): PeaceTerm {
     ? { kind: "indemnity", payer: term.payer.toUpperCase() as CountryId, amount: term.amount }
     : term;
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

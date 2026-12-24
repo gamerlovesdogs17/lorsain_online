@@ -13,6 +13,7 @@ import {
   assertTenureFields,
 } from "@/lib/wiki/officeHistoryValidation";
 import { manualOfficeHistoryCollection } from "@/lib/db/repositories/manualOfficeHistory";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 export const officeHistoryBodySchema = z.object({
   countryId: z.string(),
@@ -40,7 +41,7 @@ export const officeHistoryBodySchema = z.object({
 // POST /api/wiki/office-history - Create a curated manual office-history entry.
 // Auth: requireAdmin
 // Errors: 400, 403
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -85,3 +86,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

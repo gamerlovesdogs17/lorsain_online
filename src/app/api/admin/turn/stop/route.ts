@@ -3,11 +3,12 @@ import { requireAdmin } from "@/lib/api/requireAdmin";
 import { handleRouteError, errorResponse } from "@/lib/api/errors";
 import { stopTurnSystem } from "@/lib/turnSystem";
 import { createAdminLog } from "@/lib/adminLog";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // POST /api/admin/turn/stop — Pauses the turn system so no new turns are processed until restarted.
 // Auth: requireAdmin
 // Errors: 403
-export async function POST() {
+async function handlePOST() {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -34,3 +35,5 @@ export async function POST() {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

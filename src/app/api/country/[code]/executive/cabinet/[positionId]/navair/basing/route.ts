@@ -8,6 +8,7 @@ import { getConflictsCollection } from "@/lib/db/collections/conflicts";
 import { getNavairBasingCollection } from "@/lib/db/collections/navairBasing";
 import { FIGHTING_CONFLICT_STATUSES } from "@/lib/military/conflictLifecycle";
 import { agreementId, agreementTransition } from "@/lib/navair/rules/supply";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const schema = z.object({
   host: z.string().refine((s) => Object.hasOwn(COUNTRY_CONFIGS, s), "Unknown host country."),
@@ -16,7 +17,7 @@ const schema = z.object({
   action: z.enum(["offer", "accept", "revoke"]),
 });
 
-export async function POST(
+async function handlePOST(
   request: Request,
   {
     params,
@@ -80,3 +81,5 @@ export async function POST(
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

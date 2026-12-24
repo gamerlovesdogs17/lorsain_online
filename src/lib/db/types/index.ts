@@ -322,6 +322,8 @@ export type {
   GameHealthSummary,
   GameHealthSeverity,
   GameHealthQualification,
+  GameHealthRecoveryStatus,
+  TurnRecoverySummary,
   TurnWarning,
   TurnError,
   IntegrityIssue,

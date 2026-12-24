@@ -23,6 +23,7 @@ import { charactersCollection } from "@/lib/db/repositories/characters";
 import { electedOfficialsCollection } from "@/lib/db/repositories/electedOfficials";
 import { nppsCollection } from "@/lib/db/repositories/npps";
 import { cabinetNominationsCollection } from "@/lib/db/repositories/cabinetNominations";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const VOTING_DURATION_HOURS = 24;
 const VOTING_DURATION_MS = VOTING_DURATION_HOURS * 60 * 60 * 1000;
@@ -42,7 +43,7 @@ const proposeNominationSchema = z
 // POST /api/whitehouse/cabinet/nominations — President proposes a cabinet nomination and opens a 24-hour Senate confirmation vote.
 // Auth: requireBasicAuth
 // Errors: 400, 401, 403, 404, 429
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireBasicAuth();
     if (!auth.ok) return auth.response;
@@ -274,3 +275,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

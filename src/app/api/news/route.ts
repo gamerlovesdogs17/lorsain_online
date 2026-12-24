@@ -10,6 +10,7 @@ import { handleRouteError, errorResponse } from "@/lib/api/errors";
 import { createNewsPost } from "@/lib/news/commands/newsCommands";
 import { getNewsFeed } from "@/lib/news/queries/newsQueries";
 import { isWireNewsCategory } from "@/lib/news/types";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const createPostSchema = z.object({
   title: z.string().max(100).trim().optional(),
@@ -57,7 +58,7 @@ export const GET = withNoStore(handleGET);
 // POST /api/news — Create a player post: free `article` (6h cooldown) or paid `advertisement` (5 AP, $100k personal cash, 30m cooldown).
 // Auth: requireBasicAuth
 // Errors: 400, 401, 403, 429
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireBasicAuth();
     if (!auth.ok) return auth.response;
@@ -81,3 +82,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

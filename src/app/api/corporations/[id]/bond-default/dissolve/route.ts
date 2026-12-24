@@ -15,6 +15,7 @@ import {
   corporationDissolutionAgeBlock,
   dissolutionAgeBlockedMessage,
 } from "@/lib/corporations/dissolutionAgeGuard";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -26,7 +27,7 @@ interface RouteParams {
  * then distribute remaining assets to shareholders pro-rata by shares.
  * Body: { "confirm": true }
  */
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const auth = await requireBasicAuth();
     if (!auth.ok) return auth.response;
@@ -93,3 +94,5 @@ export async function POST(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

@@ -17,6 +17,7 @@ import { getGameStatePresetOrDefault } from "@/lib/db/collections/gameState";
 import { isValidPartyTurnoutTarget } from "@/lib/demographics/partyTurnoutTargetResolver";
 import { adminLogsCollection } from "@/lib/db/repositories/adminLogs";
 import type { Document } from "mongodb";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ code: string; id: string }>;
@@ -25,7 +26,7 @@ interface RouteParams {
 // POST /api/country/[code]/parties/[id]/suppression — Set the national voter suppression budget percentage and targeting
 // Auth: requireAuthWithCharacter
 // Errors: 400, 401, 403, 404, 429
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const { code, id: partyId } = await params;
     const countryId = code.toUpperCase() as CountryId;
@@ -135,3 +136,5 @@ export async function POST(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

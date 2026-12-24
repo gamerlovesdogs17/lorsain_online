@@ -12,6 +12,7 @@ import { isR2Enabled, uploadFile, deleteFileByUrl } from "@/lib/r2";
 import { assertLocalUploadsAllowed } from "@/lib/config/localUploads";
 import { parseFormData } from "@/lib/api/validate";
 import { corporationsCollection } from "@/lib/db/repositories/corporations";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const ALLOWED_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/gif"]);
 const MAX_SIZE = 4 * 1024 * 1024; // 4 MB (banner assets)
@@ -39,7 +40,7 @@ async function removeStoredHeader(url: string | undefined, corporationId: Object
 // POST /api/upload/corporation-header — Uploads a corporation hero banner image; the requester must be the active CEO of the corporation.
 // Auth: requireBasicAuth
 // Errors: 400, 401, 403, 429
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireBasicAuth();
     if (!auth.ok) return auth.response;
@@ -183,3 +184,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

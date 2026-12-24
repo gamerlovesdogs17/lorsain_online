@@ -9,12 +9,13 @@ import {
   preview1991BootstrapRecovery,
   recover1991Bootstrap,
 } from "@/lib/admin/recover1991Bootstrap";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const schema = z
   .object({ runId: z.string().regex(/^[a-f\d]{24}$/i), apply: z.boolean().default(false) })
   .strict();
 
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -66,3 +67,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

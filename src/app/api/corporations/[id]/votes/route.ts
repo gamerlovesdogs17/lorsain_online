@@ -26,6 +26,7 @@ import {
 import { corporationsCollection } from "@/lib/db/repositories/corporations";
 import { charactersCollection } from "@/lib/db/repositories/characters";
 import { corporationVotesCollection } from "@/lib/db/repositories/corporationVotes";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const OpenVoteSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("governance_change"), newLegalStructure: z.string() }),
@@ -88,7 +89,7 @@ export async function GET(request: Request, { params }: RouteParams) {
   }
 }
 
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const auth = await requireBasicAuth();
     if (!auth.ok) return auth.response;
@@ -214,3 +215,5 @@ export async function POST(request: Request, { params }: RouteParams) {
     return handleRouteError(e);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

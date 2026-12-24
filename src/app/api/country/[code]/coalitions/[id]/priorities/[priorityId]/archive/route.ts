@@ -11,11 +11,12 @@ import {
 } from "@/lib/coalitions/priorityApi";
 import { coalitionsCollection } from "@/lib/db/repositories/coalitions";
 import type { Document } from "mongodb";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // POST /api/country/[code]/coalitions/[id]/priorities/[priorityId]/archive â€” Coalition chair archives an active or proposed priority.
 // Auth: requireAuthWithCharacter
 // Errors: 400, 401, 403, 404
-export async function POST(
+async function handlePOST(
   _request: Request,
   { params }: { params: Promise<{ code: string; id: string; priorityId: string }> }
 ) {
@@ -85,3 +86,5 @@ export async function POST(
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

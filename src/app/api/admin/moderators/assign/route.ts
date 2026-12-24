@@ -10,6 +10,7 @@ import type { User } from "@/lib/db/types/user";
 import { GRANTABLE_STAFF_ROLES } from "@/lib/staff/rules";
 import { planGrant, staffRoleLabel } from "@/lib/staff/grantRules";
 import { usersCollection } from "@/lib/db/repositories/users";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const assignSchema = z.object({
   userId: z.string().length(24),
@@ -20,7 +21,7 @@ const assignSchema = z.object({
 // POST /api/admin/moderators/assign — Grant the moderator or junior dev role to a user.
 // Auth: requireAdmin, and admins only: junior devs and moderators cannot call it.
 // Errors: 400, 403, 404
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -77,3 +78,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

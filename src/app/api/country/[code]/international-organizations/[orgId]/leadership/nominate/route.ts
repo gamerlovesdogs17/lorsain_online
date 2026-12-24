@@ -35,6 +35,7 @@ import {
 } from "@/lib/internationalOrganizations/diplomaticActions";
 import { isPendingOrganizationLeadershipElectionDuplicateKey } from "@/lib/elections/duplicateKey";
 import { charactersCollection } from "@/lib/db/repositories/characters";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const nominateSchema = z.object({
   candidateCharacterId: z
@@ -42,7 +43,7 @@ const nominateSchema = z.object({
     .refine((s: string) => ObjectId.isValid(s), "Invalid character id"),
 });
 
-export async function POST(
+async function handlePOST(
   request: Request,
   { params }: { params: Promise<{ code: string; orgId: string }> }
 ) {
@@ -217,3 +218,5 @@ export async function POST(
     return handleRouteError(err);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

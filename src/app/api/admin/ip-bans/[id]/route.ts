@@ -8,6 +8,7 @@ import { parseJsonBody } from "@/lib/api/validate";
 import { createAdminLog } from "@/lib/adminLog";
 import type { BannedIp } from "@/lib/db/types/bannedIp";
 import { bannedIpsCollection } from "@/lib/db/repositories/bannedIps";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const patchSchema = z.object({
   note: z.string().min(1).max(500).optional(),
@@ -19,7 +20,7 @@ type RouteParams = { params: Promise<{ id: string }> };
 // DELETE /api/admin/ip-bans/[id] — remove a row (ban or allowance)
 // Auth: requireAdmin
 // Errors: 400, 403, 404
-export async function DELETE(_request: Request, { params }: RouteParams) {
+async function handleDELETE(_request: Request, { params }: RouteParams) {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -48,7 +49,7 @@ export async function DELETE(_request: Request, { params }: RouteParams) {
 // PATCH /api/admin/ip-bans/[id] — edit note or maxAccounts
 // Auth: requireAdmin
 // Errors: 400, 403, 404
-export async function PATCH(request: Request, { params }: RouteParams) {
+async function handlePATCH(request: Request, { params }: RouteParams) {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -85,3 +86,6 @@ export async function PATCH(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const DELETE = withWorldMutationRoute(handleDELETE);
+export const PATCH = withWorldMutationRoute(handlePATCH);

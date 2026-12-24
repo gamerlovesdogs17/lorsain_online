@@ -6,6 +6,7 @@ import { parseJsonBody } from "@/lib/api/validate";
 import { getTaskLessonsCollection } from "@/lib/db/collections/taskLessons";
 import { getDb } from "@/lib/mongodb";
 import { z } from "zod";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const patchLessonSchema = z.object({
   tags: z
@@ -23,7 +24,7 @@ const patchLessonSchema = z.object({
  * PATCH /api/admin/tasks/lessons/[id]
  * Update tags and/or category on a lesson.
  */
-export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
+async function handlePATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const auth = await requireAdminOrApiKey(request);
     if (!auth.ok) return auth.response;
@@ -56,3 +57,5 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     return handleRouteError(error);
   }
 }
+
+export const PATCH = withWorldMutationRoute(handlePATCH);

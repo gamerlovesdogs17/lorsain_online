@@ -12,6 +12,7 @@ import {
   mapPatreonTierId,
   startPatreonGracePeriod,
 } from "@/lib/patreon/service";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const ACTIVE_EVENTS = new Set([
   "pledge:create",
@@ -21,7 +22,7 @@ const ACTIVE_EVENTS = new Set([
 ]);
 const CANCEL_EVENTS = new Set(["pledge:delete", "members:delete"]);
 
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const { eventType, payload } = await parseAndVerifyPatreonWebhook(request);
     const patreonUserId = getPatreonUserIdFromPayload(payload);
@@ -58,3 +59,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

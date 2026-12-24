@@ -13,6 +13,7 @@ import { getCharacterByUserId } from "@/lib/db/characterLookup";
 import { getDb } from "@/lib/mongodb";
 import { getCurrentTurn } from "@/lib/turn/currentTurn";
 import { castRatificationBallot } from "@/lib/unions/commands/ratifySettlement";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const ballotSchema = z.object({ vote: z.enum(["ratify", "reject"]) });
 
@@ -20,7 +21,7 @@ interface RouteParams {
   params: Promise<{ id: string; campaignId: string }>;
 }
 
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const auth = await requireBasicAuth();
     if (!auth.ok) return auth.response;
@@ -52,3 +53,5 @@ export async function POST(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

@@ -24,6 +24,7 @@ import { leaderStateIdentity, decisionLeaderReference } from "@/lib/government/l
 import { getHeadOfGovernmentReference } from "@/lib/api/headOfGovernmentReference";
 import { adjustLeaderConfidence } from "@/lib/turn/rulingPartyConfidence";
 import { adjustPopularLegitimacy } from "@/lib/turn/popularLegitimacy";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const bodySchema = z.object({
   scalar: z.enum(["popularLegitimacy", "partyConfidence"]),
@@ -34,7 +35,7 @@ interface RouteParams {
   params: Promise<{ code: string }>;
 }
 
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const { code } = await params;
     const countryId = code.toUpperCase() as CountryId;
@@ -99,3 +100,5 @@ export async function POST(request: Request, { params }: RouteParams) {
     return handleRouteError(err);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

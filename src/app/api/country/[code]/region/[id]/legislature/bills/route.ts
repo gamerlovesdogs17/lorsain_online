@@ -16,6 +16,7 @@ import {
   supplyPlanSchema,
 } from "@/lib/api/schemas/congress";
 import { checkRateLimit, rateLimitResponse } from "@/lib/api/rateLimit";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // GET /api/country/[code]/region/[id]/legislature/bills — Return state bills for a region.
 // Auth: public
@@ -47,7 +48,7 @@ export async function GET(
 // POST /api/country/[code]/region/[id]/legislature/bills — Propose a state bill.
 // Auth: requireAuth
 // Errors: 400, 401, 403, 409, 429
-export async function POST(
+async function handlePOST(
   request: Request,
   { params }: { params: Promise<{ code: string; id: string }> }
 ) {
@@ -93,3 +94,5 @@ export async function POST(
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

@@ -20,6 +20,7 @@ import {
   loadPriorityDefaults,
   priorityOverrideId,
 } from "@/lib/demographics/legislativePriorities/overrides";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // Auth: requireAdmin for every method, including the law-option picker.
 export const GET = withAdminRoute(async (_auth, request: Request) => {
@@ -33,7 +34,7 @@ export const GET = withAdminRoute(async (_auth, request: Request) => {
   return NextResponse.json(await getPriorityEditorData(await getDb(), target));
 });
 
-export const PUT = withAdminRoute(async (auth, request: Request) => {
+const handlePUT = withAdminRoute(async (auth, request: Request) => {
   const parsed = await parseJsonBody(request, priorityUpdateSchema);
   if (!parsed.success) return errorResponse(parsed.status, parsed.error);
   const { priorities, ...target } = parsed.data;
@@ -71,7 +72,7 @@ export const PUT = withAdminRoute(async (auth, request: Request) => {
   return NextResponse.json({ priorities: resolved, isOverride: true });
 });
 
-export const DELETE = withAdminRoute(async (auth, request: Request) => {
+const handleDELETE = withAdminRoute(async (auth, request: Request) => {
   const parsed = await parseJsonBody(request, priorityTargetSchema);
   if (!parsed.success) return errorResponse(parsed.status, parsed.error);
   const target = parsed.data;
@@ -96,3 +97,6 @@ export const DELETE = withAdminRoute(async (auth, request: Request) => {
     isOverride: false,
   });
 });
+
+export const PUT = withWorldMutationRoute(handlePUT);
+export const DELETE = withWorldMutationRoute(handleDELETE);

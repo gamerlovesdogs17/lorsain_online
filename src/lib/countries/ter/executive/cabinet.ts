@@ -121,112 +121,148 @@ function historyEntry(
   };
 }
 
-export async function appointTerenaMinister(
-  db: Db,
-  input: {
-    actorId: ObjectId;
-    actorKind: TerenaExecutiveActorKind;
-    positionId: string;
-    appointeeKind: TerenaExecutiveActorKind;
-    appointeeId: ObjectId;
-    now: Date;
-    currentTurn: number;
-  }
-): Promise<TerenaExecutiveCommandResult> {
+export interface TerenaCabinetAppointmentInput {
+  actorId: ObjectId;
+  actorKind: TerenaExecutiveActorKind;
+  positionId: string;
+  appointeeKind: TerenaExecutiveActorKind;
+  appointeeId: ObjectId;
+  now: Date;
+  currentTurn: number;
+}
+
+export interface TerenaCabinetAppointmentOutcome {
+  result: TerenaExecutiveCommandResult;
+  state: TerenaExecutiveState | null;
+  member: CabinetMember | null;
+  previous: CabinetMember | null;
+}
+
+/**
+ * Shared appointment core for the human route and bounded NPC lifecycle. The
+ * caller owns the transaction; pass an in-memory state when batching a
+ * lifecycle write, and let the command path persist it directly.
+ */
+export async function applyTerenaCabinetAppointment(
+  tx: Db,
+  input: TerenaCabinetAppointmentInput,
+  options: {
+    state?: TerenaExecutiveState;
+    persistState?: boolean;
+    historyType?: TerenaCabinetEventType;
+    historyReason?: string;
+  } = {}
+): Promise<TerenaCabinetAppointmentOutcome> {
+  const refused = (result: TerenaExecutiveCommandResult): TerenaCabinetAppointmentOutcome => ({
+    result,
+    state: options.state ?? null,
+    member: null,
+    previous: null,
+  });
   if (!validTime(input.now, input.currentTurn)) {
-    return { status: 400, body: { error: "Invalid appointment time." } };
+    return refused({ status: 400, body: { error: "Invalid appointment time." } });
   }
   if (!terenaExecutivePositionExists(input.positionId)) {
-    return { status: 400, body: { error: "Unknown ministerial office." } };
+    return refused({ status: 400, body: { error: "Unknown ministerial office." } });
   }
-  return withAtomicStatusResult(db, async (tx) => {
-    const order = await readTerenaConstitutionalOrder(tx);
-    const formation = terenaCabinetFormationAllowsAppointment(order);
-    if (!formation.allowed) {
-      return { status: 409, body: { error: formation.reason ?? "Appointment is not allowed." } };
-    }
-    const president = await findSeatedTerenaPresident(tx, {
-      id: input.actorId,
-      kind: input.actorKind,
+  const order = await readTerenaConstitutionalOrder(tx);
+  const formation = terenaCabinetFormationAllowsAppointment(order);
+  if (!formation.allowed) {
+    return refused({
+      status: 409,
+      body: { error: formation.reason ?? "Appointment is not allowed." },
     });
-    if (!president) {
-      return { status: 403, body: { error: "Only the seated President may appoint ministers." } };
-    }
-    let holderName: string;
-    let party: string | null = null;
-    if (input.appointeeKind === "npp") {
-      const npp = await nppsCollection(tx).findOne(
-        { _id: input.appointeeId, countryId: "TER" },
-        { projection: { name: 1, party: 1, retiredAt: 1 } }
-      );
-      if (!npp) return { status: 404, body: { error: "Nominee not found." } };
-      if (npp.retiredAt) {
-        return { status: 409, body: { error: "A retired NPC cannot enter the cabinet." } };
-      }
-      holderName = npp.name;
-      party = npp.party ?? null;
-    } else {
-      const character = await charactersCollection(tx).findOne(
-        { _id: input.appointeeId, countryId: "TER" },
-        { projection: { name: 1, party: 1 } }
-      );
-      if (!character) return { status: 404, body: { error: "Nominee not found." } };
-      holderName = character.name;
-      party = character.party ?? null;
-    }
-    const holder = { kind: input.appointeeKind, id: input.appointeeId };
-    const otherSeat = await holdTerenaCabinetSeat(tx, holder, input.positionId);
-    if (otherSeat) {
-      return {
+  }
+  const president = await findSeatedTerenaPresident(tx, {
+    id: input.actorId,
+    kind: input.actorKind,
+  });
+  if (!president) {
+    return refused({
+      status: 403,
+      body: { error: "Only the seated President may appoint ministers." },
+    });
+  }
+  let holderName: string;
+  let party: string | null = null;
+  if (input.appointeeKind === "npp") {
+    const npp = await nppsCollection(tx).findOne(
+      { _id: input.appointeeId, countryId: "TER" },
+      { projection: { name: 1, party: 1, retiredAt: 1 } }
+    );
+    if (!npp) return refused({ status: 404, body: { error: "Nominee not found." } });
+    if (npp.retiredAt) {
+      return refused({
         status: 409,
-        body: { error: "This nominee already holds another cabinet office." },
-      };
+        body: { error: "A retired NPC cannot enter the cabinet." },
+      });
     }
-    const state = await readTerenaExecutiveState(tx);
-    const existing = await cabinetMembersCollection(tx).findOne({
+    holderName = npp.name;
+    party = npp.party ?? null;
+  } else {
+    const character = await charactersCollection(tx).findOne(
+      { _id: input.appointeeId, countryId: "TER" },
+      { projection: { name: 1, party: 1 } }
+    );
+    if (!character) return refused({ status: 404, body: { error: "Nominee not found." } });
+    holderName = character.name;
+    party = character.party ?? null;
+  }
+  const holder = { kind: input.appointeeKind, id: input.appointeeId };
+  const otherSeat = await holdTerenaCabinetSeat(tx, holder, input.positionId);
+  if (otherSeat) {
+    return refused({
+      status: 409,
+      body: { error: "This nominee already holds another cabinet office." },
+    });
+  }
+  const state = options.state ?? (await readTerenaExecutiveState(tx));
+  const existing = await cabinetMembersCollection(tx).findOne({
+    countryId: "TER",
+    positionId: input.positionId,
+  });
+  if (existing) {
+    const removed = await cabinetMembersCollection(tx).deleteOne({
+      _id: existing._id,
       countryId: "TER",
       positionId: input.positionId,
     });
-    if (existing) {
-      const removed = await cabinetMembersCollection(tx).deleteOne({
-        _id: existing._id,
-        countryId: "TER",
-        positionId: input.positionId,
-      });
-      if (removed.deletedCount !== 1) {
-        return { status: 409, body: { error: "The cabinet changed. Please refresh." } };
-      }
-      await restoreTerenaCabinetOffices(tx, [existing], input.now);
+    if (removed.deletedCount !== 1) {
+      return refused({ status: 409, body: { error: "The cabinet changed. Please refresh." } });
     }
-    const member = buildTerenaCabinetMember({
+    await restoreTerenaCabinetOffices(tx, [existing], input.now);
+  }
+  const member = buildTerenaCabinetMember({
+    positionId: input.positionId,
+    holderKind: input.appointeeKind,
+    holderId: input.appointeeId,
+    holderName,
+    party,
+    actorId: input.actorKind === "npp" && president.nppId ? president.nppId : input.actorId,
+    now: input.now,
+  });
+  await cabinetMembersCollection(tx).insertOne(member);
+  await setTerenaCabinetOfficeForHolder(tx, holder, input.positionId, input.now);
+  pushTerenaCabinetHistory(
+    state,
+    historyEntry(options.historyType ?? (existing ? "replaced" : "appointed"), {
       positionId: input.positionId,
-      holderKind: input.appointeeKind,
-      holderId: input.appointeeId,
-      holderName,
-      party,
-      actorId: input.actorKind === "npp" && president.nppId ? president.nppId : input.actorId,
-      now: input.now,
-    });
-    await cabinetMembersCollection(tx).insertOne(member);
-    await setTerenaCabinetOfficeForHolder(tx, holder, input.positionId, input.now);
-    pushTerenaCabinetHistory(
-      state,
-      historyEntry(existing ? "replaced" : "appointed", {
-        positionId: input.positionId,
-        member,
-        actorKind: input.actorKind,
-        actorId: input.actorId,
-        actorName: president.characterName ?? "President",
-        previous: existing,
-        turn: input.currentTurn,
-        at: input.now,
-      })
-    );
-    delete state.vacancySince[input.positionId];
-    state.revision += 1;
-    await writeTerenaExecutiveState(tx, state, input.now);
-    const positionName = terenaExecutivePositionName(input.positionId);
-    return {
+      member,
+      actorKind: input.actorKind,
+      actorId: input.actorId,
+      actorName: president.characterName ?? "President",
+      previous: existing,
+      ...(options.historyReason ? { reason: options.historyReason } : {}),
+      turn: input.currentTurn,
+      at: input.now,
+    })
+  );
+  delete state.vacancySince[input.positionId];
+  state.revision += 1;
+  if (options.persistState !== false) await writeTerenaExecutiveState(tx, state, input.now);
+  const positionName = terenaExecutivePositionName(input.positionId);
+  return {
+    result: {
       status: existing ? 200 : 201,
       body: {
         message: `${holderName} appointed as ${positionName}.`,
@@ -235,7 +271,26 @@ export async function appointTerenaMinister(
         positionName,
         replaced: existing ? existing.characterName : null,
       },
-    };
+    },
+    state,
+    member,
+    previous: existing,
+  };
+}
+
+export async function appointTerenaMinister(
+  db: Db,
+  input: TerenaCabinetAppointmentInput
+): Promise<TerenaExecutiveCommandResult> {
+  if (!validTime(input.now, input.currentTurn)) {
+    return { status: 400, body: { error: "Invalid appointment time." } };
+  }
+  if (!terenaExecutivePositionExists(input.positionId)) {
+    return { status: 400, body: { error: "Unknown ministerial office." } };
+  }
+  return withAtomicStatusResult(db, async (tx) => {
+    const outcome = await applyTerenaCabinetAppointment(tx, input);
+    return outcome.result;
   });
 }
 

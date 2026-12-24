@@ -9,6 +9,7 @@ import {
   writeSaveSettings,
 } from "@/lib/singleplayer/saves";
 import { saveRouteError } from "@/lib/singleplayer/saveRoutes";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 export const dynamic = "force-dynamic";
 
@@ -29,7 +30,7 @@ const bodySchema = z.object({
 });
 
 /** Autosave after every Nth turn; 0 turns it off. Kept with the world, so it survives loading a save. */
-export async function PUT(request: Request) {
+async function handlePUT(request: Request) {
   const denied = requireSingleplayer(request);
   if (denied) return denied;
   try {
@@ -40,3 +41,5 @@ export async function PUT(request: Request) {
     return saveRouteError(error);
   }
 }
+
+export const PUT = withWorldMutationRoute(handlePUT);

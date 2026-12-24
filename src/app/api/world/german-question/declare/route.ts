@@ -4,6 +4,7 @@ import { requireHumanSessionWithCharacter } from "@/lib/api/requireAuth";
 import { handleRouteError, errorResponse } from "@/lib/api/errors";
 import { checkRateLimit, rateLimitResponse } from "@/lib/api/rateLimit";
 import { declareSettlementWar } from "@/lib/settlement/commands/declareWar";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // POST /api/world/german-question/declare - Open the NATO-Warsaw Pact war.
 // Auth: requireHumanSessionWithCharacter
@@ -12,7 +13,7 @@ import { declareSettlementWar } from "@/lib/settlement/commands/declareWar";
 // The most consequential button in the feature: it freezes the influence
 // contest and puts a war on the board whose winner takes Germany. Same guard as
 // the other two mutating routes — same-origin asserted, bot tokens rejected.
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireHumanSessionWithCharacter(request);
     if (!auth.ok) return auth.response;
@@ -34,3 +35,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

@@ -19,6 +19,7 @@ import { COUNTRY_CONFIGS, type CountryId } from "@/lib/constants/countries";
 
 import { billsCollection } from "@/lib/db/repositories/bills";
 import { legislationTypesCollection } from "@/lib/db/repositories/legislationTypes";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const PRESIDENT_ACTION_MS = 10 * 60 * 60 * 1000;
 const VOTING_DURATION_HOURS = 24;
@@ -108,7 +109,7 @@ export const GET = withAdminRoute(
   }
 );
 
-export const POST = withAdminRoute(
+const handlePOST = withAdminRoute(
   async (_auth, request: Request, { params }: { params: Promise<{ code: string }> }) => {
     // Consume the path param (not used for POST but required by Next.js)
     await params;
@@ -244,3 +245,5 @@ export const POST = withAdminRoute(
     return errorResponse(400, "Invalid action.");
   }
 );
+
+export const POST = withWorldMutationRoute(handlePOST);

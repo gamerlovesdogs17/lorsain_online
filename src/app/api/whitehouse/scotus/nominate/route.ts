@@ -17,6 +17,7 @@ import { CONGRESS_LIMITS, checkRateLimit, rateLimitResponse } from "@/lib/api/ra
 import { createJusticeNomination } from "@/lib/scotus/nominateJustice";
 import { charactersCollection } from "@/lib/db/repositories/characters";
 import { electedOfficialsCollection } from "@/lib/db/repositories/electedOfficials";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const nominateSchema = z.object({
   seatNumber: z.number().int().min(1).max(9),
@@ -27,7 +28,7 @@ const nominateSchema = z.object({
 // POST /api/whitehouse/scotus/nominate — President nominates a player character or a generated NPP legal scholar for a vacant Court seat.
 // Auth: requireBasicAuth
 // Errors: 400, 401, 403, 404, 409, 429
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireBasicAuth();
     if (!auth.ok) return auth.response;
@@ -114,3 +115,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

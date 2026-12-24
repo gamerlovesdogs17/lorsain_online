@@ -6,13 +6,14 @@ import { checkRateLimit, rateLimitResponse } from "@/lib/api/rateLimit";
 import { withNoStore } from "@/lib/api/withNoStore";
 import { invalidateCachedUser } from "@/lib/auth/userDocCache";
 import { blockPlayer, unblockPlayer } from "@/lib/safety/playerSafety";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 type Params = { params: Promise<{ characterId: string }> };
 
 // POST /api/players/[characterId]/block — Block the player who owns this character
 // Auth: requireBasicAuth
 // Errors: 400, 401, 404, 429
-export const POST = withNoStore(async function POST(_request: Request, { params }: Params) {
+const handlePOST = withNoStore(async function POST(_request: Request, { params }: Params) {
   try {
     const auth = await requireBasicAuth();
     if (!auth.ok) return auth.response;
@@ -32,7 +33,7 @@ export const POST = withNoStore(async function POST(_request: Request, { params 
 // DELETE /api/players/[characterId]/block — Unblock the player who owns this character
 // Auth: requireBasicAuth
 // Errors: 400, 401, 404, 429
-export const DELETE = withNoStore(async function DELETE(_request: Request, { params }: Params) {
+const handleDELETE = withNoStore(async function DELETE(_request: Request, { params }: Params) {
   try {
     const auth = await requireBasicAuth();
     if (!auth.ok) return auth.response;
@@ -48,3 +49,6 @@ export const DELETE = withNoStore(async function DELETE(_request: Request, { par
     return handleRouteError(err);
   }
 });
+
+export const POST = withWorldMutationRoute(handlePOST);
+export const DELETE = withWorldMutationRoute(handleDELETE);

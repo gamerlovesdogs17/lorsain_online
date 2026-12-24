@@ -8,6 +8,7 @@ import { checkRateLimit, rateLimitResponse, BOT_READ_LIMITS } from "@/lib/api/ra
 import { parseJsonBody } from "@/lib/api/validate";
 import { type PasswordResetDoc } from "@/lib/passwordReset";
 import { passwordResetsCollection } from "@/lib/db/repositories/passwordResets";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // GET /api/discord-bot/password-resets - Returns queued, undelivered, still-valid password reset links for the bot to DM.
 // Auth: requireBotToken (private key only)
@@ -61,7 +62,7 @@ const markDeliveredSchema = z.object({
 // POST /api/discord-bot/password-resets - Marks queued reset links as DM-delivered.
 // Auth: requireBotToken (private key only)
 // Errors: 400, 401, 429
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     if (!requireBotToken(request, false)) {
       return errorResponse(401, "Unauthorized");
@@ -93,3 +94,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

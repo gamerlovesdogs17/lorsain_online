@@ -13,6 +13,7 @@ import {
   castTerenaHumanAssemblyBallot,
   readTerenaHumanAssemblyBallot,
 } from "@/lib/countries/ter/elections/humanAssemblyBallot";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const castBallotSchema = z.object({
   electionId: z.string().regex(HEX_OBJECT_ID_REGEX, "Invalid election identifier."),
@@ -99,4 +100,6 @@ async function postHandler(request: Request) {
 }
 
 export const GET = withNoStore(getHandler);
-export const POST = withNoStore(postHandler);
+const handlePOST = withNoStore(postHandler);
+
+export const POST = withWorldMutationRoute(handlePOST);

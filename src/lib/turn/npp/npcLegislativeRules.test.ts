@@ -80,4 +80,27 @@ describe("NPC legislative whip rules", () => {
     });
     expect(stubborn.recommendation).toBe("abstain");
   });
+
+  it("coordinates a coalition partner to support its bargained bill", () => {
+    const coalition = planNpcWhipRecommendation({
+      platform: LEFT_PLATFORM,
+      signal: { axis: { economic: 1, social: 0.5 } },
+      institutionalLoyalty: 70,
+      stubbornness: 30,
+      partyId: "1",
+      coalitionPartners: ["2", "1"],
+    });
+    expect(coalition.recommendation).toBe("support");
+    expect(coalition.reason).toBe("Coalition partner on the bill");
+    expect(coalition.changed).toBe(true);
+    const withoutAgreement = planNpcWhipRecommendation({
+      platform: LEFT_PLATFORM,
+      signal: { axis: { economic: 1, social: 0.5 } },
+      institutionalLoyalty: 70,
+      stubbornness: 30,
+      partyId: "3",
+      coalitionPartners: ["2", "1"],
+    });
+    expect(withoutAgreement.recommendation).toBe("oppose");
+  });
 });

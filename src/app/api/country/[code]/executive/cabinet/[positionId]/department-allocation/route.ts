@@ -18,6 +18,7 @@ import { isResetV2Country, resetSystemVersionsForCountry } from "@/lib/resetVers
 import type { ResetCountry } from "@/lib/resetLegislation/fundingOwner";
 import { setResetDepartmentAllocations } from "@/lib/resetCabinet/setDepartmentAllocations";
 import { federalBudgetCollection } from "@/lib/db/repositories/federalBudget";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const schema = z.object({
   departmentId: z.string().min(1),
@@ -28,7 +29,7 @@ interface RouteParams {
   params: Promise<{ code: string; positionId: string }>;
 }
 
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const auth = await requireAuth();
     if (!auth.ok) return auth.response;
@@ -150,3 +151,5 @@ export async function POST(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

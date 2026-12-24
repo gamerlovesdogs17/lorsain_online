@@ -3,11 +3,12 @@ import { requireAdmin } from "@/lib/api/requireAdmin";
 import { handleRouteError, errorResponse } from "@/lib/api/errors";
 import { startTurnSystem } from "@/lib/turnSystem";
 import { createAdminLog } from "@/lib/adminLog";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // POST /api/admin/turn/start — Starts the turn system so it processes turns on the hourly cron schedule.
 // Auth: requireAdmin
 // Errors: 403
-export async function POST() {
+async function handlePOST() {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -34,3 +35,5 @@ export async function POST() {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

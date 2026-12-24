@@ -15,6 +15,7 @@ import { loadBankingPolicy } from "@/lib/banking/policy";
 import { getCurrentTurn } from "@/lib/currentTurn";
 import { tradeBankTreasuryBill } from "@/lib/banking/bankTreasury";
 import { corporationsCollection } from "@/lib/db/repositories/corporations";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -41,7 +42,7 @@ const schema = z.discriminatedUnion("action", [
   }),
 ]);
 
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const auth = await requireAuth();
     if (!auth.ok) return auth.response;
@@ -113,3 +114,5 @@ export async function POST(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

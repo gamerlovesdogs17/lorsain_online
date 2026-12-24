@@ -1,4 +1,5 @@
 import { buildCapacity } from "@/lib/corporations/commands/sectorOperations/buildCapacity";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ id: string; sectorId: string }>;
@@ -8,6 +9,8 @@ interface RouteParams {
 // or reactivate a sector's productive capacity (plants tier only).
 // Auth: requireBasicAuth (CEO only)
 // Errors: 400, 403, 404
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   return buildCapacity(request, { params });
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

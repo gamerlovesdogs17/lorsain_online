@@ -8,6 +8,7 @@ import { queueAdminTurns } from "@/lib/turn/queueAdminTurns";
 import { parseJsonBody } from "@/lib/api/validate";
 import { adminTurnProcessSchema } from "@/lib/api/schemas/admin";
 import { serverEnv } from "@/lib/config/read";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // POST /api/admin/turn/process — Runs a single game turn now. When the turn worker
 // owns turns (CRON_OWNER=worker) it queues `count` turns (default 1, max 20) for the
@@ -15,7 +16,7 @@ import { serverEnv } from "@/lib/config/read";
 // player request until it finished.
 // Auth: requireAdmin
 // Errors: 403, 409 (a request is already open), 503 (turn worker offline)
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     // Verify admin authentication
     const auth = await requireAdmin();
@@ -54,3 +55,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

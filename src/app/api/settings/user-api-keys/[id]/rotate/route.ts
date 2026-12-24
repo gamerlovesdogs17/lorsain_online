@@ -7,6 +7,7 @@ import { generateUserApiToken, type UserApiScope } from "@/lib/api/userApiAuth";
 import { getDb } from "@/lib/mongodb";
 import { userApiKeysCollection } from "@/lib/db/repositories/userApiKeys";
 import type { Document } from "mongodb";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 /** Old key stays valid for this long after rotation, so callers can swap over. */
 const ROTATION_GRACE_MS = 24 * 60 * 60 * 1000;
@@ -14,7 +15,7 @@ const ROTATION_GRACE_MS = 24 * 60 * 60 * 1000;
 // POST /api/settings/user-api-keys/[id]/rotate
 // Issues a fresh token for the same scope/name and schedules the old key to be
 // revoked after a grace window. The new token is returned once and never again.
-export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
+async function handlePOST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const auth = await requireBasicAuth();
     if (!auth.ok) return auth.response;
@@ -81,3 +82,5 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

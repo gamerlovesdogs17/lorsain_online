@@ -6,6 +6,7 @@ import { handleRouteError, errorResponse } from "@/lib/api/errors";
 import { logRequest } from "@/lib/api/requestLog";
 import { logger } from "@/lib/observability/logger";
 import { PatreonReconcileLockBusyError, runPatreonReconcile } from "@/lib/patreon/reconcile";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 export { runReconcile } from "@/lib/patreon/reconcile";
 
@@ -73,6 +74,8 @@ export async function GET(req: Request) {
   return handle(req);
 }
 
-export async function POST(req: Request) {
+async function handlePOST(req: Request) {
   return handle(req);
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

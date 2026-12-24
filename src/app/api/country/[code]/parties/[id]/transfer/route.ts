@@ -26,6 +26,7 @@ import {
 } from "@/lib/parties/leadershipElectionFreeze";
 import { getGameTime } from "@/lib/time/gameTime";
 import { statesCollection } from "@/lib/db/repositories/states";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ code: string; id: string }>;
@@ -38,7 +39,7 @@ interface RouteParams {
 // Same approval-mode branching as `/send`: writes a pending row in
 // "double" mode, executes immediately in "single" mode or for admin
 // callers. See 2026-05-22 treasury-two-person-approval scope doc.
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const { code, id: partyId } = await params;
     const countryId = code.toUpperCase() as CountryId;
@@ -185,3 +186,5 @@ export async function POST(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

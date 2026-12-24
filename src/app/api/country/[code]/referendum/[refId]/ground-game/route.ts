@@ -17,6 +17,7 @@ import { canSpendOnStateParty } from "@/lib/parties/access";
 import { spendGroundGame } from "@/lib/referendum/groundGame";
 import { politicalPartiesCollection } from "@/lib/db/repositories/politicalParties";
 import { statePartyOrgCollection } from "@/lib/db/repositories/statePartyOrg";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // POST /api/country/[code]/referendum/[refId]/ground-game
 // Auth: requireHumanSessionWithCharacter; nation-gated (the acting character must
@@ -24,7 +25,7 @@ import { statePartyOrgCollection } from "@/lib/db/repositories/statePartyOrg";
 //   party Chair/Vice/Campaigner (canSpendOnStateParty) and debits Political
 //   Strength; volunteer mode debits the player's Actions + Campaign Funds.
 //   Any country that hosts sovereignty referendums. Errors: 400, 401, 403, 404.
-export async function POST(
+async function handlePOST(
   request: Request,
   { params }: { params: Promise<{ code: string; refId: string }> }
 ) {
@@ -124,3 +125,5 @@ export async function POST(
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

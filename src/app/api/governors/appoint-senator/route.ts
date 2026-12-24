@@ -6,6 +6,7 @@ import { parseJsonBody } from "@/lib/api/validate";
 import { handleRouteError, errorResponse } from "@/lib/api/errors";
 import { checkRateLimit, rateLimitResponse } from "@/lib/api/rateLimit";
 import { appointSenator } from "@/lib/government/commands/appointments";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const schema = z
   .object({
@@ -22,7 +23,7 @@ const schema = z
 // POST /api/governors/appoint-senator - Allows a governor to appoint a player or NPP to a vacant Senate seat in their state.
 // Auth: requireBasicAuth
 // Errors: 400, 401, 404, 429
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireBasicAuth();
     if (!auth.ok) return auth.response;
@@ -45,3 +46,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

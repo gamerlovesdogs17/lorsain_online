@@ -7,6 +7,7 @@ import { parseJsonBody } from "@/lib/api/validate";
 import { z } from "zod";
 import type { User, ModNote } from "@/lib/db/types/user";
 import { usersCollection } from "@/lib/db/repositories/users";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const addNoteSchema = z.object({
   userId: z.string().length(24),
@@ -16,7 +17,7 @@ const addNoteSchema = z.object({
 // POST /api/admin/users/mod-notes — Add a structured mod note as admin.
 // Auth: requireAdmin
 // Errors: 400, 403, 404
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -72,3 +73,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

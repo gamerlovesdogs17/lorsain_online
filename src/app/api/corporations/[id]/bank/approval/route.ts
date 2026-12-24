@@ -11,6 +11,7 @@ import {
 import { checkRateLimit, rateLimitResponse } from "@/lib/api/rateLimit";
 import { isPrivateBankingEnabled } from "@/lib/banking/featureFlag";
 import { setLoanApprovalRequired } from "@/lib/banking/loanApproval";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -23,7 +24,7 @@ const approvalSchema = z.object({
 // PUT /api/corporations/[id]/bank/approval — Toggle opt-in loan approval (CEO only).
 // Auth: requireAuth (CEO)
 // Errors: 400, 401, 403, 404
-export async function PUT(request: Request, { params }: RouteParams) {
+async function handlePUT(request: Request, { params }: RouteParams) {
   try {
     const auth = await requireAuth();
     if (!auth.ok) return auth.response;
@@ -63,3 +64,5 @@ export async function PUT(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const PUT = withWorldMutationRoute(handlePUT);

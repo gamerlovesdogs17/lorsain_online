@@ -3,10 +3,11 @@ import { requireSingleplayer } from "@/lib/api/requireSingleplayer";
 import { errorResponse } from "@/lib/api/errors";
 import { deleteSave, isSaveId } from "@/lib/singleplayer/saves";
 import { saveRouteError } from "@/lib/singleplayer/saveRoutes";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 export const dynamic = "force-dynamic";
 
-export async function DELETE(request: Request, { params }: { params: Promise<{ id: string }> }) {
+async function handleDELETE(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const denied = requireSingleplayer(request);
   if (denied) return denied;
   try {
@@ -18,3 +19,5 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ i
     return saveRouteError(error);
   }
 }
+
+export const DELETE = withWorldMutationRoute(handleDELETE);

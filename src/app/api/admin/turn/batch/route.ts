@@ -8,13 +8,14 @@ import { getDb } from "@/lib/mongodb";
 import { turnsOwnedByWorker } from "@/lib/turn/turnWorkerHandoff";
 import { queueAdminTurns } from "@/lib/turn/queueAdminTurns";
 import { serverEnv } from "@/lib/config/read";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // POST /api/admin/turn/batch — Processes multiple game turns in sequence and returns per-turn results.
 // When the turn worker owns turns (CRON_OWNER=worker) it queues them for the worker
 // and returns 202 instead of running them inside this server.
 // Auth: requireAdmin
 // Errors: 400, 403, 409 (a request is already open), 503 (turn worker offline)
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -61,3 +62,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

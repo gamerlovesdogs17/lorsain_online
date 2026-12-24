@@ -4,10 +4,11 @@ import { requireAdmin } from "@/lib/api/requireAdmin";
 import { getDb } from "@/lib/mongodb";
 import { resolveStaffRole } from "@/lib/staff/rules";
 import { createTerenaResetBackup } from "@/lib/admin/terenaNativeReset";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // POST /api/admin/terena-world/backup — create and verify a full pre-reset backup.
 // Auth: requireAdmin, administrators only.
-export async function POST() {
+async function handlePOST() {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -19,3 +20,5 @@ export async function POST() {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

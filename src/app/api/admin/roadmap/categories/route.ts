@@ -6,6 +6,7 @@ import { handleRouteError, badRequest } from "@/lib/api/errors";
 import { parseJsonBody } from "@/lib/api/validate";
 import { roadmapCategoriesCollection } from "@/lib/db/repositories/roadmapCategories";
 import type { Document } from "mongodb";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const createCategorySchema = z.object({
   name: z.string().min(1, "Name is required"),
@@ -35,7 +36,7 @@ export async function GET() {
 // POST /api/admin/roadmap/categories — Creates a new roadmap category.
 // Auth: requireAdmin
 // Errors: 400, 403
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -72,3 +73,5 @@ export async function POST(request: Request) {
     return handleRouteError(err);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

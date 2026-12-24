@@ -13,6 +13,7 @@ import { requireCorporationActionsEnabled } from "@/lib/api/requireCorporationAc
 import { getCurrentTurn } from "@/lib/turn/currentTurn";
 import { respondSubsidiarySectorTransfer } from "@/lib/corporations/subsidiaries/commands/transferToSubsidiary";
 import { corporationsCollection } from "@/lib/db/repositories/corporations";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 type RouteContext = { params: Promise<{ id: string }> };
 const noStore = { "Cache-Control": "private, no-store" };
@@ -65,7 +66,7 @@ export async function GET(_request: Request, { params }: RouteContext) {
   }
 }
 const schema = z.object({ offerId: schemas.objectId, accept: z.boolean() });
-export async function POST(request: Request, { params }: RouteContext) {
+async function handlePOST(request: Request, { params }: RouteContext) {
   try {
     const auth = await requireBasicAuth();
     if (!auth.ok) return auth.response;
@@ -94,3 +95,5 @@ export async function POST(request: Request, { params }: RouteContext) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

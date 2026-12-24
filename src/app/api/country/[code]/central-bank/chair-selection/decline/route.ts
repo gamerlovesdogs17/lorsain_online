@@ -4,6 +4,7 @@ import { NextResponse } from "next/server";
 import { handleRouteError } from "@/lib/api/errors";
 import { declineCentralBankChairSelection } from "@/lib/turn/centralBankChairSelection";
 import { chairSelectionError, loadChairSelectionContext } from "../_shared";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteContext {
   params: Promise<{ code: string }>;
@@ -13,7 +14,7 @@ interface RouteContext {
 // Auth: requireAuthWithCharacter
 // Errors: 400, 401, 403, 404, 429
 
-export async function POST(_request: Request, context: RouteContext) {
+async function handlePOST(_request: Request, context: RouteContext) {
   try {
     const ctx = await loadChairSelectionContext("decline", context.params);
     if (!ctx.ok) return ctx.response;
@@ -40,3 +41,5 @@ export async function POST(_request: Request, context: RouteContext) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

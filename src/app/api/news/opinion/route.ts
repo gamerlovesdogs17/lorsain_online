@@ -15,6 +15,7 @@ import { newsPostsCollection } from "@/lib/db/repositories/newsPosts";
 import { usersCollection } from "@/lib/db/repositories/users";
 import { createNotifications } from "@/lib/notifications";
 import { validateOpinionDraft } from "@/lib/news/opinion/rules";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const submitSchema = z.object({
   title: z.string(),
@@ -73,7 +74,7 @@ export async function GET(request: Request) {
 
 // POST /api/news/opinion — submit for review.
 // Auth: requireBasicAuth
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const user = await getAuthUser().catch(() => null);
     if (!user) return errorResponse(401, "Sign in to submit an op-ed");
@@ -143,3 +144,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

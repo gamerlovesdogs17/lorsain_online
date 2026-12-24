@@ -23,10 +23,11 @@ import {
 } from "@/lib/db/collections/defenseAppropriation";
 import { nuclearNode, nuclearNodeStatus } from "@/lib/military/nuclearProgram";
 import { requireDefenceHolder, requireEligible, type NuclearRouteParams } from "../shared";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const adoptSchema = z.object({ nodeKey: z.string().min(1) });
 
-export async function POST(request: Request, { params }: NuclearRouteParams) {
+async function handlePOST(request: Request, { params }: NuclearRouteParams) {
   try {
     const { code, positionId } = await params;
     const guard = await requireDefenceHolder(code, positionId);
@@ -86,3 +87,5 @@ export async function POST(request: Request, { params }: NuclearRouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

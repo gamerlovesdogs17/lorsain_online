@@ -19,6 +19,7 @@ import { usersCollection } from "@/lib/db/repositories/users";
 import type { Document } from "mongodb";
 import { playerMailCollection } from "@/lib/db/repositories/playerMail";
 import { playerMailReportsCollection } from "@/lib/db/repositories/playerMailReports";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const mailReportActionSchema = z.object({
   action: z.enum(["dismiss", "delete_mail", "warn", "ban"]),
@@ -51,7 +52,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
 
 // PATCH /api/admin/mail-reports/[id] — Take action on a report
 // Auth: requireModerator (admins and moderators)
-export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
+async function handlePATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const auth = await requireModerator();
     if (!auth.ok) return auth.response;
@@ -163,3 +164,5 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     return handleRouteError(err);
   }
 }
+
+export const PATCH = withWorldMutationRoute(handlePATCH);

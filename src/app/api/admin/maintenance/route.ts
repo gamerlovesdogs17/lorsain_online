@@ -8,6 +8,7 @@ import { createAdminLog } from "@/lib/adminLog";
 import { invalidateMaintenanceCache, normalizeMaintenanceMode } from "@/lib/maintenanceStatus";
 import type { GameConfig } from "@/lib/db/types/gameConfig";
 import { gameConfigCollection } from "@/lib/db/repositories/gameConfig";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const patchSchema = z.object({
   mode: z.enum(["off", "partial", "full"]),
@@ -49,7 +50,7 @@ export const GET = withAdminRoute(async (_auth) => {
 // Auth: requireAdmin
 // Errors: 400, 403
 /** PATCH — set the tri-state maintenance mode */
-export const PATCH = withAdminRoute(async (auth, request: Request) => {
+const handlePATCH = withAdminRoute(async (auth, request: Request) => {
   const parsed = await parseJsonBody(request, patchSchema);
   if (!parsed.success) return errorResponse(parsed.status, parsed.error);
 
@@ -105,3 +106,5 @@ export const PATCH = withAdminRoute(async (auth, request: Request) => {
 
   return NextResponse.json({ success: true, mode, enabled: mode !== "off" });
 });
+
+export const PATCH = withWorldMutationRoute(handlePATCH);

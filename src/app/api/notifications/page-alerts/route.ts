@@ -13,6 +13,7 @@ import {
   deletePageAlert,
   loadPageAlerts,
 } from "@/lib/notifications/loadPageAlerts";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 export const GET = withNoStore(async () => {
   try {
@@ -53,9 +54,12 @@ function pageAlertMutation<T>(
   });
 }
 
-export const PATCH = pageAlertMutation(clearSchema, (db, userId, { page, ids }) =>
+const handlePATCH = pageAlertMutation(clearSchema, (db, userId, { page, ids }) =>
   clearPageAlerts(db, userId, page, ids)
 );
-export const DELETE = pageAlertMutation(deleteSchema, (db, userId, { page, id }) =>
+const handleDELETE = pageAlertMutation(deleteSchema, (db, userId, { page, id }) =>
   deletePageAlert(db, userId, page, id)
 );
+
+export const PATCH = withWorldMutationRoute(handlePATCH);
+export const DELETE = withWorldMutationRoute(handleDELETE);

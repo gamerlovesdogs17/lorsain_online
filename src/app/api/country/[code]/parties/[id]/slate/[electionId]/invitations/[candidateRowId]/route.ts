@@ -15,6 +15,7 @@ import { electionCandidatesCollection } from "@/lib/db/repositories/electionCand
 import { campaignsCollection } from "@/lib/db/repositories/campaigns";
 import type { Document } from "mongodb";
 import { slateCandidatesCollection } from "@/lib/db/repositories/slateCandidates";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{
@@ -30,7 +31,7 @@ interface RouteParams {
 // If the slate row is already filed, this also withdraws the live candidate
 // from the election (mirrors /api/elections/[id]/withdraw cleanup).
 // Errors: 400, 401, 403, 404, 409
-export async function DELETE(_request: Request, { params }: RouteParams) {
+async function handleDELETE(_request: Request, { params }: RouteParams) {
   try {
     const { code, id, electionId, candidateRowId } = await params;
     const countryId = code.toUpperCase() as CountryId;
@@ -135,3 +136,5 @@ export async function DELETE(_request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const DELETE = withWorldMutationRoute(handleDELETE);

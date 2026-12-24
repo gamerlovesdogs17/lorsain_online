@@ -10,11 +10,12 @@ import { ObjectId } from "mongodb";
 import { achievementsCollection } from "@/lib/db/repositories/achievements";
 import type { Document } from "mongodb";
 import { characterAchievementsCollection } from "@/lib/db/repositories/characterAchievements";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // POST /api/admin/achievements/seed — Seeds achievement definitions from static seed data if the collection is empty.
 // Auth: requireAdmin
 // Errors: 403
-export const POST = withAdminAuth(async () => {
+const handlePOST = withAdminAuth(async () => {
   try {
     const db = await getDb();
     const achievementCount = await achievementsCollection<Document>(db).countDocuments();
@@ -72,7 +73,7 @@ export const POST = withAdminAuth(async () => {
 // PATCH /api/admin/achievements/seed — Syncs achievement names, descriptions, and icons from seed data to existing DB records.
 // Auth: requireAdmin
 // Errors: 403
-export const PATCH = withAdminAuth(async () => {
+const handlePATCH = withAdminAuth(async () => {
   try {
     const db = await getDb();
     const col = achievementsCollection<Document>(db);
@@ -119,3 +120,6 @@ export const PATCH = withAdminAuth(async () => {
     return handleRouteError(error);
   }
 });
+
+export const POST = withWorldMutationRoute(handlePOST);
+export const PATCH = withWorldMutationRoute(handlePATCH);

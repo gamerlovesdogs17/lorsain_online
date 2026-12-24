@@ -1,4 +1,5 @@
 import { renameSector } from "@/lib/corporations/commands/sectorOperations/renameSector";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ id: string; sectorId: string }>;
@@ -7,6 +8,8 @@ interface RouteParams {
 // POST /api/corporations/[id]/sectors/[sectorId]/name — Rename a sector's display name.
 // Auth: requireBasicAuth
 // Errors: 400, 403, 404
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   return renameSector(request, { params });
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

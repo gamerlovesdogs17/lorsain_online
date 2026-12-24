@@ -406,7 +406,9 @@ describe("DELETE /api/auth/delete-account", () => {
     } as never);
 
     const { DELETE } = await import("./delete-account/route");
-    const res = await DELETE();
+    const res = await DELETE(
+      new Request("http://localhost/api/auth/delete-account", { method: "DELETE" })
+    );
 
     expect(res.status).toBe(401);
     expect(cookieStore.set).toHaveBeenCalledWith(

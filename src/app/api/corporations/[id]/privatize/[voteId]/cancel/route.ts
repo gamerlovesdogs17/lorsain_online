@@ -10,6 +10,7 @@ import { logWireEvent, wireHeadlineCorpPrivatizationVoteCancelled } from "@/lib/
 import { notifyVoteEventRaw } from "@/lib/corporations/votes/voteNotifications";
 import type { CorporationPrivatizationVote } from "@/lib/db/types/corporationPrivatizationVote";
 import { corporationPrivatizationVotesCollection } from "@/lib/db/repositories/corporationPrivatizationVotes";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ id: string; voteId: string }>;
@@ -20,7 +21,7 @@ interface RouteParams {
  * CEO cancels their own open privatization vote. Refunds reserved cash.
  * Does NOT apply the failed-vote cooldown.
  */
-export async function POST(_request: Request, { params }: RouteParams) {
+async function handlePOST(_request: Request, { params }: RouteParams) {
   try {
     const auth = await requireBasicAuth();
     if (!auth.ok) return auth.response;
@@ -61,3 +62,5 @@ export async function POST(_request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

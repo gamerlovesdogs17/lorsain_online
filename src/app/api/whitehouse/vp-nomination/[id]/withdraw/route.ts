@@ -12,11 +12,12 @@ import { createNotification } from "@/lib/notifications";
 import { charactersCollection } from "@/lib/db/repositories/characters";
 import { electedOfficialsCollection } from "@/lib/db/repositories/electedOfficials";
 import { cabinetNominationsCollection } from "@/lib/db/repositories/cabinetNominations";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // POST /api/whitehouse/vp-nomination/[id]/withdraw — President withdraws a pending VP nomination.
 // Auth: requireBasicAuth
 // Errors: 400, 401, 403, 404, 429
-export async function POST(_request: Request, { params }: { params: Promise<{ id: string }> }) {
+async function handlePOST(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
     const nominationOid = parseObjectId(id);
@@ -90,3 +91,5 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

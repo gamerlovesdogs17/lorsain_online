@@ -9,6 +9,7 @@ import { z } from "zod";
 import { charactersCollection } from "@/lib/db/repositories/characters";
 import { usersCollection } from "@/lib/db/repositories/users";
 import type { Document } from "mongodb";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const positionValue = z.number().int().min(-5).max(5);
 
@@ -21,7 +22,7 @@ const updatePositionsSchema = z.object({
 // PATCH /api/admin/characters/update-positions — Update a character's economic and/or social policy positions.
 // Auth: requireAdmin
 // Errors: 400, 403, 404
-export const PATCH = withAdminRoute(async (auth, request: Request) => {
+const handlePATCH = withAdminRoute(async (auth, request: Request) => {
   const { admin } = auth;
 
   const parsed = await parseJsonBody(request, updatePositionsSchema);
@@ -90,3 +91,5 @@ export const PATCH = withAdminRoute(async (auth, request: Request) => {
     },
   });
 });
+
+export const PATCH = withWorldMutationRoute(handlePATCH);

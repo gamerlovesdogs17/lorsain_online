@@ -170,21 +170,37 @@ try {
     );
   }
 
-  // 2. Mutating requests drain before backup; new writes refuse while custody is held.
+  // 2. Mutating route requests drain before backup; new writes refuse while custody is held.
   let backupId = "";
   {
     const entered = deferred();
     const release = deferred();
-    const mutation = withWorldMutationCustody(
-      workDb,
-      async () => {
-        entered.resolve();
-        await release.promise;
-        await workDb
-          .collection("custodyItems")
-          .insertOne({ _id: "in-flight-doc" as never, by: "mutation" });
-      },
-      { owner: "in-flight-economic-command" }
+    const routeOwners = [
+      ["route:account", "in-flight-account"],
+      ["route:political", "in-flight-political"],
+      ["route:admin", "in-flight-admin"],
+    ] as const;
+    let enteredCount = 0;
+    const routeRequests = routeOwners.map(([owner, id]) =>
+      withWorldMutationRoute(
+        async (_request: Request) => {
+          enteredCount++;
+          if (enteredCount === routeOwners.length) entered.resolve();
+          await release.promise;
+          await workDb.collection("custodyItems").insertOne({ _id: id as never, by: owner });
+          return NextResponse.json({ ok: true });
+        },
+        { owner, resolveDb: async () => workDb }
+      )
+    );
+    const mutation = Promise.all(
+      routeRequests.map((handler, index) =>
+        handler(
+          new Request(`http://localhost/api/custody/${routeOwners[index]![0]}`, {
+            method: "POST",
+          })
+        )
+      )
     );
     await entered.promise;
     let backupDone = false;
@@ -229,7 +245,10 @@ try {
     const backup = await backupPromise;
     backupId = backup.manifest.backupId;
     const manifestCounters = backup.manifest.collections.find((row) => row.name === "custodyItems");
-    assert((manifestCounters?.documents ?? 0) === 3001, "backup includes the drained mutation");
+    assert(
+      (manifestCounters?.documents ?? 0) === 3000 + routeOwners.length,
+      "backup includes every drained route mutation"
+    );
     const state = await workDb.collection("gameState").findOne({ _id: "current" as never });
     assert(state?.resetAdmissionId == null, "backup admission released");
     assert(state?.isActive === true, "backup did not toggle isActive");
@@ -239,6 +258,7 @@ try {
       JSON.stringify({
         docs: backup.manifest.totalDocuments,
         collections: backup.manifest.collections.length,
+        drainedRoutes: routeOwners.map(([owner]) => owner),
       })
     );
   }

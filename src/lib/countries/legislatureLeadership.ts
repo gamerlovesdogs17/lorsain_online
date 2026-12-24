@@ -11,6 +11,13 @@ const loaders = {
   },
 };
 
+export async function loadCountryAssemblySpeaker(db: Db, countryId: string) {
+  const loader = (loaders as Partial<Record<string, (db: Db) => ReturnType<typeof loaders.TER>>>)[
+    countryId
+  ];
+  return loader ? (await loader(db)).speaker : null;
+}
+
 export async function loadCountryLegislatureLeadership(db: Db, countryId: string) {
   const loader = (loaders as Partial<Record<string, (db: Db) => ReturnType<typeof loaders.TER>>>)[
     countryId

@@ -19,6 +19,7 @@ import { validateAssignments } from "@/lib/military/assignments";
 import { reconcileUnitTheaters } from "@/lib/military/reconcileTheaters";
 import { verifyPosting } from "@/lib/military/rosterGate";
 import { listCountryGenerals } from "@/lib/db/collections/characterGenerals";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // The retired `formations` array (with its fabricable `general: z.any()`) is gone.
 // A general is now a characterId validated against the country's real roster, and
@@ -40,7 +41,7 @@ interface RouteParams {
   params: Promise<{ code: string; positionId: string }>;
 }
 
-export async function PUT(request: Request, { params }: RouteParams) {
+async function handlePUT(request: Request, { params }: RouteParams) {
   try {
     const auth = await requireAuth();
     if (!auth.ok) return auth.response;
@@ -136,3 +137,5 @@ export async function PUT(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const PUT = withWorldMutationRoute(handlePUT);

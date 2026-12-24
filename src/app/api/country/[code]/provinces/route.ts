@@ -16,6 +16,7 @@ import {
 } from "@/lib/countries/ter/provincialAssemblies";
 import { terenaCivilDateAtTurn } from "@/lib/countries/ter/rules/presidentialElection";
 import geography from "@/lib/countries/ter/data/terena_geography.json";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const bodySchema = z.discriminatedUnion("action", [
   z.object({
@@ -68,7 +69,7 @@ export async function GET(_request: Request, { params }: RouteContext) {
   }
 }
 
-export async function POST(request: Request, { params }: RouteContext) {
+async function handlePOST(request: Request, { params }: RouteContext) {
   try {
     const code = (await params).code.toUpperCase();
     if (!countryHasFeature("terApi", code)) return errorResponse(404, "No Terena provinces here");
@@ -135,3 +136,5 @@ export async function POST(request: Request, { params }: RouteContext) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

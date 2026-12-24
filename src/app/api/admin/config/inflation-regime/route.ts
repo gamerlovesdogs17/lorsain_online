@@ -6,6 +6,7 @@ import { errorResponse } from "@/lib/api/errors";
 import { parseJsonBody } from "@/lib/api/validate";
 import { createAdminLog } from "@/lib/adminLog";
 import { gameConfigCollection } from "@/lib/db/repositories/gameConfig";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const patchSchema = z
   .object({
@@ -35,7 +36,7 @@ export const GET = withAdminRoute(async (_auth) => {
 // PATCH /api/admin/config/inflation-regime - Toggle Inflation V2 and/or Consumer Expectations
 // Auth: requireAdmin
 // Errors: 400, 403
-export const PATCH = withAdminRoute(async (auth, request: Request) => {
+const handlePATCH = withAdminRoute(async (auth, request: Request) => {
   const parsed = await parseJsonBody(request, patchSchema);
   if (!parsed.success) {
     return errorResponse(parsed.status, parsed.error);
@@ -92,3 +93,5 @@ export const PATCH = withAdminRoute(async (auth, request: Request) => {
       consumerExpectationsEnabled ?? fresh?.consumerInflationExpectationsEnabled === true,
   });
 });
+
+export const PATCH = withWorldMutationRoute(handlePATCH);

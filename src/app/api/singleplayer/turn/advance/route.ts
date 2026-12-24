@@ -5,12 +5,13 @@ import { getDb } from "@/lib/mongodb";
 import { advanceSingleplayerTurn } from "@/lib/singleplayerTurn";
 import { getActiveSingleplayerBatch } from "@/lib/singleplayerBatch";
 import { maybeAutosave } from "@/lib/singleplayer/saves";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 600;
 
 /** Advance one normal local-world turn without granting any staff capability. */
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   const denied = requireSingleplayer(request);
   if (denied) return denied;
   try {
@@ -35,3 +36,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

@@ -9,6 +9,7 @@ import { getDb } from "@/lib/mongodb";
 import { resolveCorporation } from "@/lib/api/corporations/resolveQuery";
 import { groupManagementSchema } from "@/lib/corporations/groups/managementSchema";
 import { groupManagementView, updateGroupManagement } from "@/lib/corporations/groups/management";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 type Context = { params: Promise<{ id: string }> };
 export async function GET(_request: Request, { params }: Context) {
   try {
@@ -30,7 +31,7 @@ export async function GET(_request: Request, { params }: Context) {
     return handleRouteError(error);
   }
 }
-export async function PATCH(request: Request, { params }: Context) {
+async function handlePATCH(request: Request, { params }: Context) {
   try {
     const origin = assertSameOrigin(request);
     if (origin) return origin;
@@ -58,3 +59,5 @@ export async function PATCH(request: Request, { params }: Context) {
     return handleRouteError(error);
   }
 }
+
+export const PATCH = withWorldMutationRoute(handlePATCH);

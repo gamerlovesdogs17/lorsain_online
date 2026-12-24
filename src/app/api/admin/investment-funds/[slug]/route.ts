@@ -7,6 +7,7 @@ import { parseJsonBody } from "@/lib/api/validate";
 import { resolveFundBySlugOrId, setFundStatus } from "@/lib/indexFunds/fundQueries";
 import { createAdminLog } from "@/lib/adminLog";
 import type { IndexFund } from "@/lib/db/types/indexFund";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const pauseSchema = z.object({
   status: z.enum(["active", "paused", "delisted"]),
@@ -32,7 +33,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
 }
 
 // PATCH /api/admin/investment-funds/[slug] — Admin pause/resume/retire a fund
-export async function PATCH(request: Request, { params }: { params: Promise<{ slug: string }> }) {
+async function handlePATCH(request: Request, { params }: { params: Promise<{ slug: string }> }) {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -75,3 +76,5 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ sl
     return handleRouteError(error);
   }
 }
+
+export const PATCH = withWorldMutationRoute(handlePATCH);

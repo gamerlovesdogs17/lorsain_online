@@ -29,6 +29,7 @@ import {
 } from "@/lib/elections/engine/constants";
 import { charactersCollection } from "@/lib/db/repositories/characters";
 import { electionCandidatesCollection } from "@/lib/db/repositories/electionCandidates";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -46,7 +47,7 @@ interface RouteParams {
 // clearing it at the end of the cycle is what ends the boost.
 // Auth: requireAuthWithCharacter (must be an active presidential primary candidate)
 // Errors: 400, 401, 403, 404, 409, 429
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const auth = await requireAuthWithCharacter();
     if (!auth.ok) return auth.response;
@@ -242,3 +243,5 @@ export async function POST(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

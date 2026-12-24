@@ -10,6 +10,7 @@ import type { UserSubscription } from "@/lib/db/types/userSubscription";
 import { getCharacterByUserId } from "@/lib/db/characterLookup";
 import { charactersCollection } from "@/lib/db/repositories/characters";
 import { userSubscriptionsCollection } from "@/lib/db/repositories/userSubscriptions";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // GET /api/characters/[id]/subscribe — Returns the authenticated user's subscription status and subscriber count for a character
 // Auth: public
@@ -53,7 +54,7 @@ export const GET = withNoStore(handleGET);
 // POST /api/characters/[id]/subscribe — Subscribes the authenticated character to the target character
 // Auth: requireBasicAuth
 // Errors: 400, 401, 403, 404, 429
-export async function POST(_request: Request, { params }: { params: Promise<{ id: string }> }) {
+async function handlePOST(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const auth = await requireBasicAuth();
     if (!auth.ok) return auth.response;
@@ -135,7 +136,7 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
 // DELETE /api/characters/[id]/subscribe — Unsubscribes the authenticated character from the target character
 // Auth: requireBasicAuth
 // Errors: 400, 401, 403, 429
-export async function DELETE(_request: Request, { params }: { params: Promise<{ id: string }> }) {
+async function handleDELETE(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const auth = await requireBasicAuth();
     if (!auth.ok) return auth.response;
@@ -172,3 +173,6 @@ export async function DELETE(_request: Request, { params }: { params: Promise<{ 
     return handleRouteError(err);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);
+export const DELETE = withWorldMutationRoute(handleDELETE);

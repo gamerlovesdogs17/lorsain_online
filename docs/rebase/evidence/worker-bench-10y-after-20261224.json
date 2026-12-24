@@ -1,0 +1,211 @@
+{
+  "database": "lorsain-2-dev-terena-processing-living-world-b10y-aft2-1224",
+  "sourceRevision": "fbe8f99cef6d296bcfe6d92485acd35a7d116093",
+  "startTurn": 559,
+  "throughTurn": 566,
+  "turns": [
+    {
+      "turn": 560,
+      "durationMs": 12520,
+      "memory": {
+        "peakRssMbDuringTurn": 685.4,
+        "peakHeapUsedMbDuringTurn": 357.6,
+        "rssMbAfterTurn": 662.6,
+        "heapUsedMbAfterTurn": 267.8
+      },
+      "warnings": [],
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      }
+    },
+    {
+      "turn": 561,
+      "durationMs": 10798,
+      "memory": {
+        "peakRssMbDuringTurn": 692,
+        "peakHeapUsedMbDuringTurn": 352.7,
+        "rssMbAfterTurn": 684.6,
+        "heapUsedMbAfterTurn": 323.4
+      },
+      "warnings": [],
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      }
+    },
+    {
+      "turn": 562,
+      "durationMs": 10266,
+      "memory": {
+        "peakRssMbDuringTurn": 710.1,
+        "peakHeapUsedMbDuringTurn": 390.5,
+        "rssMbAfterTurn": 710.1,
+        "heapUsedMbAfterTurn": 381.7
+      },
+      "warnings": [],
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      }
+    },
+    {
+      "turn": 563,
+      "durationMs": 11211,
+      "memory": {
+        "peakRssMbDuringTurn": 937.3,
+        "peakHeapUsedMbDuringTurn": 609,
+        "rssMbAfterTurn": 922.6,
+        "heapUsedMbAfterTurn": 241.4
+      },
+      "warnings": [],
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      }
+    },
+    {
+      "turn": 564,
+      "durationMs": 10568,
+      "memory": {
+        "peakRssMbDuringTurn": 957.8,
+        "peakHeapUsedMbDuringTurn": 350.1,
+        "rssMbAfterTurn": 916.3,
+        "heapUsedMbAfterTurn": 220.9
+      },
+      "warnings": [],
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      }
+    },
+    {
+      "turn": 565,
+      "durationMs": 7765,
+      "memory": {
+        "peakRssMbDuringTurn": 973.5,
+        "peakHeapUsedMbDuringTurn": 385.8,
+        "rssMbAfterTurn": 933.8,
+        "heapUsedMbAfterTurn": 282.3
+      },
+      "warnings": [],
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      }
+    },
+    {
+      "turn": 566,
+      "durationMs": 7362,
+      "memory": {
+        "peakRssMbDuringTurn": 957.2,
+        "peakHeapUsedMbDuringTurn": 402.2,
+        "rssMbAfterTurn": 945.4,
+        "heapUsedMbAfterTurn": 321.4
+      },
+      "warnings": [],
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      }
+    }
+  ],
+  "workerMemory": {
+    "importMs": 371,
+    "rssMbAfterImport": 274,
+    "heapUsedMbAfterImport": 101,
+    "peakRssMb": 974,
+    "peakHeapUsedMb": 609,
+    "sampleIntervalMs": 250,
+    "turnPeakRssMb": {
+      "min": 685.4,
+      "median": 937.3,
+      "max": 973.5
+    },
+    "turnPeakHeapUsedMb": {
+      "min": 350.1,
+      "median": 385.8,
+      "max": 609
+    }
+  },
+  "slowFamilies": [
+    {
+      "family": "terenaPoliticalActivity",
+      "durationMs": 501,
+      "turn": 561
+    },
+    {
+      "family": "terenaPoliticalActivity",
+      "durationMs": 661,
+      "turn": 563
+    },
+    {
+      "family": "terenaPoliticalActivity",
+      "durationMs": 616,
+      "turn": 564
+    }
+  ],
+  "retention": {
+    "turnsDrained": 0,
+    "drainedTurns": 0,
+    "skippedTurns": 0,
+    "failedTurns": 0,
+    "ledgerEntries": 0,
+    "bankMoneyMoves": 0,
+    "compactedMoneyMoves": 0,
+    "receiptPasses": 0,
+    "prunedTurns": 0,
+    "deletedChunks": 0,
+    "skipped": {},
+    "failures": []
+  }
+}

@@ -14,6 +14,7 @@ import { getBaseUrl } from "@/lib/utils/network";
 import { charactersCollection } from "@/lib/db/repositories/characters";
 import { imperialCharactersCollection } from "@/lib/db/repositories/imperialCharacters";
 import { usersCollection } from "@/lib/db/repositories/users";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const ALLOWED_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/gif"]);
 const MAX_SIZE = 2 * 1024 * 1024; // 2 MB
@@ -21,7 +22,7 @@ const MAX_SIZE = 2 * 1024 * 1024; // 2 MB
 // POST /api/upload/avatar — Uploads a character avatar image (JPEG/PNG/WebP/GIF, max 2 MB) and stores it in Cloudflare R2 or local disk.
 // Auth: requireBasicAuth
 // Errors: 400, 401, 429
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireBasicAuth();
     if (!auth.ok) return auth.response;
@@ -154,3 +155,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

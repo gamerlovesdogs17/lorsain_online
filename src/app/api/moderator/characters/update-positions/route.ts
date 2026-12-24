@@ -10,6 +10,7 @@ import { charactersCollection } from "@/lib/db/repositories/characters";
 import { usersCollection } from "@/lib/db/repositories/users";
 import type { Document } from "mongodb";
 import { moderatorAccountActionDecision } from "@/lib/staff/moderatorAuthority";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const positionValue = z.number().int().min(-5).max(5);
 
@@ -22,7 +23,7 @@ const updatePositionsSchema = z.object({
 // PATCH /api/moderator/characters/update-positions — Update a character's economic and social policy positions.
 // Auth: requireModerator
 // Errors: 400, 403, 404
-export async function PATCH(request: Request) {
+async function handlePATCH(request: Request) {
   try {
     const auth = await requireModerator();
     if (!auth.ok) return auth.response;
@@ -108,3 +109,5 @@ export async function PATCH(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const PATCH = withWorldMutationRoute(handlePATCH);

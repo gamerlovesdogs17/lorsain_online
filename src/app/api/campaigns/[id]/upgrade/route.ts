@@ -7,6 +7,7 @@ import { ObjectId } from "mongodb";
 import { z } from "zod";
 import { checkRateLimit, rateLimitResponse } from "@/lib/api/rateLimit";
 import { upgradeCampaign } from "@/lib/campaigns/commands/campaignCommands";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const upgradeSchema = z.object({
   category: z.enum(["fundraising", "oppositionResearch", "groundGame", "mediaSpending"]),
@@ -23,7 +24,7 @@ interface RouteParams {
 // POST /api/campaigns/[id]/upgrade — Upgrades a campaign capability (fundraising, oppositionResearch, groundGame, mediaSpending).
 // Auth: requireAuthWithCharacter
 // Errors: 400, 401, 403, 404, 409, 429
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const { id: campaignId } = await params;
 
@@ -65,3 +66,5 @@ export async function POST(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

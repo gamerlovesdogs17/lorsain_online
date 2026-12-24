@@ -8,6 +8,7 @@ import type { LegislationType } from "@/lib/db/types/legislation";
 import { legislationTypes as seedLegislationTypes } from "@/lib/seeds/reference/legislationTypes";
 import type { LegislationTypePosition } from "@/lib/db/types/legislation";
 import { legislationTypesCollection } from "@/lib/db/repositories/legislationTypes";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // GET /api/admin/law-types — Lists all legislation types, merging seed definitions with admin-created overrides.
 // Auth: requireAdmin
@@ -49,7 +50,7 @@ export async function GET() {
 // POST /api/admin/law-types — Creates a new admin-defined legislation type, optionally marking it permanent.
 // Auth: requireAdmin
 // Errors: 400, 403, 409
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -120,3 +121,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

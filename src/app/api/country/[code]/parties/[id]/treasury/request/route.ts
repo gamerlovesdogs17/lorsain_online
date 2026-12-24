@@ -26,6 +26,7 @@ import {
   createPendingTransaction,
   resolveTransactionApprovalMode,
 } from "@/lib/parties/pendingTreasuryTransactions";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ code: string; id: string }>;
@@ -44,7 +45,7 @@ interface RouteParams {
 // The requester NEVER auto-fills any slot, even holding an officer seat.
 // `approvalModeAtPropose` records the mode so the row finishes under the rules
 // in force at propose time even if the mode changes mid-flight.
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const { code, id: partyId } = await params;
     const countryId = code.toUpperCase() as CountryId;
@@ -170,3 +171,5 @@ export async function POST(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

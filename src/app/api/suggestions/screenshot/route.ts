@@ -5,11 +5,12 @@
 import { requireBasicAuth } from "@/lib/api/requireAuth";
 import { checkRateLimit, rateLimitResponse } from "@/lib/api/rateLimit";
 import { storeScreenshotUpload } from "@/lib/feedback/screenshotUpload";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // POST /api/suggestions/screenshot — Upload screenshot for forum suggestion submission.
 // Auth: requireBasicAuth
 // Errors: 400, 401, 429
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   const auth = await requireBasicAuth();
   if (!auth.ok) return auth.response;
   const user = auth.user;
@@ -23,3 +24,5 @@ export async function POST(request: Request) {
 
   return storeScreenshotUpload(request, user.userId, "player-suggestion-screenshots");
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

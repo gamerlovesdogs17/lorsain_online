@@ -1,3 +1,4 @@
+import { AsyncLocalStorage } from "node:async_hooks";
 import { randomUUID } from "node:crypto";
 import type { Collection, Db } from "mongodb";
 import { countersCollection } from "@/lib/db/repositories/counters";
@@ -194,15 +195,105 @@ export async function endWorldMutation(db: Db, ticket: WorldMutationTicket): Pro
     .catch(() => {});
 }
 
+/** Nested route and command wrappers in one request share one admission registration. */
+const mutationScopes = new AsyncLocalStorage<Map<string, ScopedMutationTicket>>();
+
+interface ScopedMutationTicket {
+  db: Db;
+  ticket: WorldMutationTicket;
+}
+
+interface PendingMutationAdmission {
+  options: { owner?: string; ttlMs?: number };
+  acquired: Map<string, ScopedMutationTicket>;
+  pending: Map<string, Promise<void>>;
+  refusal: WorldMaintenanceBusyError | null;
+}
+
+const pendingAdmissions = new AsyncLocalStorage<PendingMutationAdmission>();
+
+/**
+ * Admit the first database handle a mutating route touches. Route validation
+ * and auth refusals that never reach the database stay off the custody path.
+ */
+export async function admitWorldMutation(db: Db): Promise<void> {
+  const admission = pendingAdmissions.getStore();
+  if (!admission) return;
+  if (admission.refusal) throw admission.refusal;
+  const key = db.databaseName;
+  if (admission.acquired.has(key) || mutationScopes.getStore()?.has(key)) return;
+  const inFlight = admission.pending.get(key);
+  if (inFlight) return inFlight;
+  const acquire = (async () => {
+    try {
+      const ticket = await beginWorldMutation(db, admission.options);
+      admission.acquired.set(key, { db, ticket });
+    } catch (error) {
+      if (error instanceof WorldMaintenanceBusyError) admission.refusal = error;
+      throw error;
+    }
+  })();
+  admission.pending.set(key, acquire);
+  try {
+    await acquire;
+  } finally {
+    admission.pending.delete(key);
+  }
+}
+
+export type AdmittedMutationOutcome<T> =
+  { ok: true; value: T } | { ok: false; error: unknown; refusal: WorldMaintenanceBusyError | null };
+
+/** Run one route request inside a lazy admission scope and release its tickets. */
+export async function runAdmittedWorldMutation<T>(
+  work: () => Promise<T>,
+  options: { owner?: string; ttlMs?: number } = {}
+): Promise<AdmittedMutationOutcome<T>> {
+  const admission: PendingMutationAdmission = {
+    options,
+    acquired: new Map(),
+    pending: new Map(),
+    refusal: null,
+  };
+  let value: T | undefined;
+  let failure: unknown;
+  let failed = false;
+  try {
+    value = await pendingAdmissions.run(admission, work);
+  } catch (error) {
+    failed = true;
+    failure = error;
+  }
+  for (const { db, ticket } of admission.acquired.values()) await endWorldMutation(db, ticket);
+  admission.acquired.clear();
+  if (admission.refusal) return { ok: false, error: admission.refusal, refusal: admission.refusal };
+  if (failed)
+    return {
+      ok: false,
+      error: failure,
+      refusal: failure instanceof WorldMaintenanceBusyError ? failure : null,
+    };
+  return { ok: true, value: value as T };
+}
+
 /** Run a world mutation inside a durable admission registration. */
 export async function withWorldMutationCustody<T>(
   db: Db,
   work: () => Promise<T>,
   options: { owner?: string; ttlMs?: number } = {}
 ): Promise<T> {
+  const admission = pendingAdmissions.getStore();
+  if (admission) {
+    await admitWorldMutation(db);
+    return work();
+  }
+  const key = db.databaseName;
+  if (mutationScopes.getStore()?.has(key)) return work();
   const ticket = await beginWorldMutation(db, options);
+  const scope = new Map(mutationScopes.getStore() ?? []);
+  scope.set(key, { db, ticket });
   try {
-    return await work();
+    return await mutationScopes.run(scope, work);
   } finally {
     await endWorldMutation(db, ticket);
   }

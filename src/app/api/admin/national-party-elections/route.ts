@@ -16,13 +16,14 @@ import {
   NATIONAL_ELECTION_DURATION_TURNS,
 } from "@/lib/elections/party/nationalPartyElections";
 import { getGameTime } from "@/lib/time/gameTime";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const batchSchema = z.object({
   action: z.enum(["batch-resolve", "batch-create"]),
   durationTurns: z.number().positive().optional(),
 });
 
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -62,3 +63,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

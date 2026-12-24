@@ -21,13 +21,14 @@ import type { Election } from "@/lib/db/types/election";
 import type { GameState } from "@/lib/db/types/gameState";
 import { gameStateCollection } from "@/lib/db/repositories/gameState";
 import { electionsCollection } from "@/lib/db/repositories/elections";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const TURN_MS = 60 * 60 * 1000; // turns fire every hour
 
 // POST /api/admin/elections/snap-timers — Re-anchors all active election timers to exact turn-fire boundaries to eliminate sub-turn drift.
 // Auth: requireAdmin
 // Errors: 403, 404
-export async function POST() {
+async function handlePOST() {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -113,3 +114,5 @@ export async function POST() {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

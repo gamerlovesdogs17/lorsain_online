@@ -36,6 +36,7 @@ export async function processNpcPartyManagement(
   };
   const maxParties = Math.max(1, Math.min(input.maxParties ?? 300, 1000));
   const filter: Record<string, unknown> = {
+    chairId: null,
     chairNppId: { $ne: null },
     isDefunct: { $ne: true },
   };
@@ -49,6 +50,7 @@ export async function processNpcPartyManagement(
         countryId: 1,
         sequentialId: 1,
         treasury: 1,
+        chairId: 1,
         politicalStrength: 1,
         politicalStrengthCap: 1,
         psInvestmentBudget: 1,
@@ -138,6 +140,7 @@ export async function processNpcPartyManagement(
       updateOne: {
         filter: {
           _id: party._id as ObjectId,
+          chairId: null,
           chairNppId: chairId,
           isDefunct: { $ne: true },
         },

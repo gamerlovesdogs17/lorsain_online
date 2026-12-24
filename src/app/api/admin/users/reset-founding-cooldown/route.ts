@@ -9,6 +9,7 @@ import type { User } from "@/lib/db/types/user";
 import { usersCollection } from "@/lib/db/repositories/users";
 import { adminLogsCollection } from "@/lib/db/repositories/adminLogs";
 import type { Document } from "mongodb";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const schema = z.object({
   userId: z.string().min(1),
@@ -26,7 +27,7 @@ const schema = z.object({
 // Grant sparingly on production: waiving it hands back the exact exploit the
 // cooldown exists to prevent. The common legitimate case is a freshly reset
 // sandbox, where the 168-turn cooldown outlives the test world.
-export const POST = withAdminRoute(async (auth, request: Request) => {
+const handlePOST = withAdminRoute(async (auth, request: Request) => {
   const parsed = await parseJsonBody(request, schema);
   if (!parsed.success) {
     return errorResponse(parsed.status, parsed.error);
@@ -67,3 +68,5 @@ export const POST = withAdminRoute(async (auth, request: Request) => {
     message: `Corporation-founding cooldown cleared for ${user.username}`,
   });
 });
+
+export const POST = withWorldMutationRoute(handlePOST);

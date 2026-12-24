@@ -8,6 +8,7 @@ import {
   type ClientSimulationStatisticsDoc,
 } from "@/lib/clientStatistics";
 import { clientSimulationStatisticsCollection } from "@/lib/db/repositories/clientSimulationStatistics";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 export const dynamic = "force-dynamic";
 // Bound anonymous ingress without keeping per-IP or account identifiers.
@@ -71,7 +72,7 @@ function noStore(response: NextResponse): NextResponse {
   return response;
 }
 
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   if (!acceptWithinGlobalBudget(Date.now())) return noStore(errorResponse(429, "Try again later"));
   const contentType = request.headers.get("content-type")?.split(";")[0]?.trim().toLowerCase();
   if (contentType !== "application/json") {
@@ -111,3 +112,5 @@ export async function POST(request: Request) {
 
   return noStore(NextResponse.json({ ok: true }, { status: 202 }));
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

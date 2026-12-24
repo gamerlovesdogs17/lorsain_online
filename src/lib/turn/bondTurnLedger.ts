@@ -412,14 +412,16 @@ export async function stageTurnFinancialLog(db: Db, log: TurnFinancialLog): Prom
 
 /** A failed drain leaves its durable queue rows for the next turn. */
 export function deferTurnFinancialLog(db: Db, source: TurnFinancialLog["source"], turn: number) {
-  deferAfterTurn(`${source}Turn.financialLog`, () => flushTurnFinancialLog(db, source, turn));
+  deferAfterTurn(`${source}Turn.financialLog`, async () => {
+    await flushTurnFinancialLog(db, source, turn);
+  });
 }
 
 export async function flushTurnFinancialLog(
   db: Db,
   source: TurnFinancialLog["source"],
   turn: number
-): Promise<void> {
+): Promise<number> {
   const pending = await bankMoneyMovesCollection<PendingFinancialLog>(db)
     .find({ kind: "deferred-turn-financial-log", status: "deferred", source, turn: { $lte: turn } })
     .sort({ turn: 1, _id: 1 })
@@ -431,6 +433,7 @@ export async function flushTurnFinancialLog(
     chunks.push(row);
     groups.set(group, chunks);
   }
+  let flushed = 0;
   for (const [sourceKey, chunks] of groups) {
     const [first] = chunks;
     const ids = chunks.map((row) => row._id);
@@ -463,5 +466,7 @@ export async function flushTurnFinancialLog(
       },
       { sourceKey }
     );
+    flushed++;
   }
+  return flushed;
 }

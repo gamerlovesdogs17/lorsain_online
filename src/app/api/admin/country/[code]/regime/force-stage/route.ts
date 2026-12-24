@@ -25,6 +25,7 @@ import type {
 import { offerDecision } from "@/lib/onePartyState/decisionQueue";
 import { fireFactionSplit } from "@/lib/onePartyState/factionSplit";
 import { getHeadOfGovernmentReference } from "@/lib/api/headOfGovernmentReference";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const STAGE_VALUES: readonly RegimeStage[] = [
   "stable",
@@ -42,7 +43,7 @@ interface RouteParams {
   params: Promise<{ code: string }>;
 }
 
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const { code } = await params;
     const countryId = code.toUpperCase() as CountryId;
@@ -157,3 +158,5 @@ function decisionKindForStage(stage: Exclude<RegimeStage, "stable">): DecisionKi
       return "stage4.faceCollapse";
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

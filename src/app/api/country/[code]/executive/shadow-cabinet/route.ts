@@ -4,6 +4,7 @@ import {
   appointShadowCabinetHandler,
   clearShadowCabinetHandler,
 } from "@/lib/parliament/shadowCabinetApi";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 /**
  * Shadow Cabinet appointments (player suggestion #52).
@@ -25,14 +26,17 @@ async function resolveParliamentaryCountry(
   return countryId;
 }
 
-export async function POST(request: Request, { params }: { params: Promise<{ code: string }> }) {
+async function handlePOST(request: Request, { params }: { params: Promise<{ code: string }> }) {
   const countryId = await resolveParliamentaryCountry(params);
   if (!countryId) return errorResponse(404, "Not found");
   return appointShadowCabinetHandler(request, countryId);
 }
 
-export async function DELETE(request: Request, { params }: { params: Promise<{ code: string }> }) {
+async function handleDELETE(request: Request, { params }: { params: Promise<{ code: string }> }) {
   const countryId = await resolveParliamentaryCountry(params);
   if (!countryId) return errorResponse(404, "Not found");
   return clearShadowCabinetHandler(request, countryId);
 }
+
+export const POST = withWorldMutationRoute(handlePOST);
+export const DELETE = withWorldMutationRoute(handleDELETE);

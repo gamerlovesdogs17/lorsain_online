@@ -11,6 +11,7 @@ import { resetAndBootstrapGameWorld } from "@/lib/admin/resetAndBootstrapGameWor
 import { isKnownPreset } from "@/lib/seeds/presetSelector";
 import { DEFAULT_SEED_PRESET } from "@/lib/constants/seedPreset";
 import { RESET_DATE_MAX_YEAR, RESET_DATE_MIN_YEAR } from "@/lib/admin/resetStartDate";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const resetSchema = z.object({
   bootstrap: z.boolean().optional(),
@@ -62,7 +63,7 @@ function resolvePreIterationOption(
   return query === "1" || query === "true";
 }
 
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   const { searchParams } = new URL(request.url);
 
   if (searchParams.get("stream") === "1") {
@@ -257,3 +258,5 @@ async function handleStreamingReset(
     },
   });
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

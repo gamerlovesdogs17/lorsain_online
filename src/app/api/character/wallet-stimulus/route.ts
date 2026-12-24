@@ -10,6 +10,7 @@ import {
   loadWalletStimulusStart,
   readWalletStimulus,
 } from "@/lib/walletStimulus/claims";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const headers = { "Cache-Control": "no-store" };
 const claimSchema = z.strictObject({
@@ -31,7 +32,7 @@ export async function GET() {
   }
 }
 
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireHumanSession(request);
     if (!auth.ok) return auth.response;
@@ -74,3 +75,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

@@ -31,6 +31,7 @@ import {
   resolutionQuarter,
   tallyResolution,
 } from "@/lib/corporations/resolutions/rules";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const proposeSchema = z.object({
   kind: z.enum(RESOLUTION_KINDS),
@@ -107,7 +108,7 @@ export async function GET(_request: Request, { params }: Params) {
   }
 }
 
-export async function POST(request: Request, { params }: Params) {
+async function handlePOST(request: Request, { params }: Params) {
   try {
     const { id } = await params;
     const query = corporationQueryFromParamId(id);
@@ -186,3 +187,5 @@ export async function POST(request: Request, { params }: Params) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

@@ -7,6 +7,7 @@ import { parseJsonBody } from "@/lib/api/validate";
 import { proposeEmergencyBill } from "@/lib/crises/levers/emergencyBill";
 import { pullLeverWithDecision } from "@/lib/crises/levers/legacyLever";
 import { getDb } from "@/lib/mongodb";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const leverSchema = z.object({
   leverId: z.string().min(1).max(80),
@@ -21,7 +22,7 @@ const leverSchema = z.object({
  * emergency bill instead of acting directly.
  * Auth: requireAuthWithCharacter
  */
-export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
+async function handlePOST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const auth = await requireAuthWithCharacter();
     if (!auth.ok) return auth.response;
@@ -65,3 +66,5 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

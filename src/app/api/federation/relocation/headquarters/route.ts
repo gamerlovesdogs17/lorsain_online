@@ -8,6 +8,7 @@ import { handleRouteError, errorResponse } from "@/lib/api/errors";
 import { getCountryAccess } from "@/lib/countryAccess";
 import { getDb } from "@/lib/mongodb";
 import { chooseFederationFirmHeadquarters } from "@/lib/world/succession/chooseFirmHeadquarters";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const bodySchema = z.object({
   applicationId: z.string().min(1),
@@ -19,7 +20,7 @@ const bodySchema = z.object({
 /** The owner selects a playable HQ for a firm protected by federation succession.
  * No relocation fee is charged: affected local facilities already became
  * compensation claims in the ratified settlement. */
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireAuthWithCharacter();
     if (!auth.ok) return auth.response;
@@ -59,3 +60,5 @@ export async function POST(request: Request) {
     return handleRouteError(error, { route: "POST /api/federation/relocation/headquarters" });
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

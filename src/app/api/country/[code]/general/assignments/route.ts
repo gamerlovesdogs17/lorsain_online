@@ -18,6 +18,7 @@ import {
 import { validateAssignments } from "@/lib/military/assignments";
 import { reconcileUnitTheaters } from "@/lib/military/reconcileTheaters";
 import { verifyPosting } from "@/lib/military/rosterGate";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const assignmentSchema = z.object({
   theaterId: z.string(),
@@ -30,7 +31,7 @@ interface RouteParams {
   params: Promise<{ code: string }>;
 }
 
-export async function PUT(request: Request, { params }: RouteParams) {
+async function handlePUT(request: Request, { params }: RouteParams) {
   try {
     const auth = await requireAuth();
     if (!auth.ok) return auth.response;
@@ -111,3 +112,5 @@ export async function PUT(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const PUT = withWorldMutationRoute(handlePUT);

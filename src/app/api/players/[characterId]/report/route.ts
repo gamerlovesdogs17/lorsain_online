@@ -10,6 +10,7 @@ import {
   PLAYER_REPORT_REASONS,
   reportPlayer,
 } from "@/lib/safety/playerSafety";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const reportSchema = z.object({
   reason: z.enum(PLAYER_REPORT_REASONS as [string, ...string[]]),
@@ -20,7 +21,7 @@ const reportSchema = z.object({
 // POST /api/players/[characterId]/report — Report a player's content to moderators
 // Auth: requireBasicAuth
 // Errors: 400, 401, 404, 409, 429
-export async function POST(
+async function handlePOST(
   request: Request,
   { params }: { params: Promise<{ characterId: string }> }
 ) {
@@ -46,3 +47,5 @@ export async function POST(
     return handleRouteError(err);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

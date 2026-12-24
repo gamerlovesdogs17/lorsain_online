@@ -9,6 +9,7 @@ import { checkRateLimit, rateLimitResponse } from "@/lib/api/rateLimit";
 import { validateStatAllocation } from "@/lib/stats/validateStatAllocation";
 import { charactersCollection } from "@/lib/db/repositories/characters";
 import { usersCollection } from "@/lib/db/repositories/users";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const reallocateStatsSchema = z.object({
   stats: z.record(z.string(), z.number()),
@@ -34,7 +35,7 @@ async function loadActiveCharacter(userId: string) {
 // reallocation. Full reset: rewrites the 28-point spread, clears earned growth
 // (statXp), and resets the Debate decay anchor. One per character, ever.
 // Auth: requireHumanSession. Errors: 400, 401, 404, 409, 429.
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireHumanSession(request);
     if (!auth.ok) return auth.response;
@@ -90,3 +91,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

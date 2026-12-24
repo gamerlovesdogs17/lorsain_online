@@ -1,5 +1,5 @@
 import type { CreateIndexesOptions, IndexSpecification } from "mongodb";
-import { POLITICAL_MEDIA_ORDER_KIND } from "./journal";
+import { POLITICAL_MEDIA_ORDER_KIND } from "./kinds";
 
 export interface PoliticalMediaIndexSpec {
   collection: string;

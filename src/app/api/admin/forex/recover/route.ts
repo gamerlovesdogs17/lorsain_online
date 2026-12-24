@@ -9,6 +9,7 @@ import {
 } from "@/lib/forex/fillRecovery";
 import type { CurrencyOrder } from "@/lib/db/types/currencyOrder";
 import { currencyOrdersCollection } from "@/lib/db/repositories/currencyOrders";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // GET /api/admin/forex/recover - list peer-fill intents stuck in `processing`.
 // Unresolvable intents stay `processing` by design; this listing is how they
@@ -47,7 +48,7 @@ export async function GET() {
 // Same pass the forex turn runs before filling; here on demand, for an
 // operator looking at the stuck list above.
 // Auth: requireAdmin only.
-export async function POST() {
+async function handlePOST() {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -58,3 +59,5 @@ export async function POST() {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

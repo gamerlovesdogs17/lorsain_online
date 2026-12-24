@@ -15,6 +15,7 @@ import { getGameState } from "@/lib/gameState";
 import { getDb } from "@/lib/mongodb";
 import { updatePrimeRate } from "@/lib/monetaryPolicy/commands/updatePrimeRate";
 import { PRIME_RATE_CEILING, PRIME_RATE_STEP } from "@/lib/db/types/centralBank";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteContext {
   params: Promise<{ code: string }>;
@@ -29,7 +30,7 @@ const schema = z.object({
   reason: z.string().max(200, "Reason must be at most 200 characters").optional(),
 });
 
-export async function POST(request: Request, context: RouteContext) {
+async function handlePOST(request: Request, context: RouteContext) {
   try {
     const auth = await requireAuth();
     if (!auth.ok) return auth.response;
@@ -99,3 +100,5 @@ export async function POST(request: Request, context: RouteContext) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

@@ -14,6 +14,7 @@ import {
   askServiceConfig,
   askUpstreamPath,
 } from "@/lib/askDrawer/askService";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // GET|POST /api/ask-drawer/<route> — The Ask drawer's connection to the Ask service
 // Auth: requireBasicAuth. Forwards to Ask /api/game-ask/<route> as the signed-in player,
@@ -96,4 +97,6 @@ async function forward(request: NextRequest, ctx: Ctx): Promise<Response> {
 }
 
 export const GET = withNoStore(forward);
-export const POST = withNoStore(forward);
+const handlePOST = withNoStore(forward);
+
+export const POST = withWorldMutationRoute(handlePOST);

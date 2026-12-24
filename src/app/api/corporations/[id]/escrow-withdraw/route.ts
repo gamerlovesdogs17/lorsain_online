@@ -17,6 +17,7 @@ import { buildEscrowWithdrawalTxEntry } from "@/lib/corporations/escrowTxLog";
 import { emitTx } from "@/lib/financialTxLog/emit";
 import type { CurrencyCode } from "@/lib/constants/currencies";
 import { corporationsCollection } from "@/lib/db/repositories/corporations";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const schema = z.object({
   /** Amount in the corporation's local (liquidCurrencyCode) units. */
@@ -38,7 +39,7 @@ interface RouteParams {
  * Auth: CEO only
  * Errors: 400, 401, 403, 404, 409
  */
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const auth = await requireBasicAuth();
     if (!auth.ok) return auth.response;
@@ -130,3 +131,5 @@ export async function POST(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

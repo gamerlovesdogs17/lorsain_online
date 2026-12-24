@@ -14,12 +14,13 @@ import { COUNTRY_CONFIGS, type CountryId } from "@/lib/constants/countries";
 import { checkRateLimit, rateLimitResponse } from "@/lib/api/rateLimit";
 import { loadOrganizationDef, isMember } from "@/lib/internationalOrganizations/service";
 import { buildMembershipBill } from "@/lib/internationalOrganizations/commands/buildMembershipBill";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const fundSchema = z.object({
   amountLocal: z.number().positive().max(1e15),
 });
 
-export async function POST(
+async function handlePOST(
   request: Request,
   { params }: { params: Promise<{ code: string; orgId: string }> }
 ) {
@@ -92,3 +93,5 @@ export async function POST(
     return handleRouteError(err);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

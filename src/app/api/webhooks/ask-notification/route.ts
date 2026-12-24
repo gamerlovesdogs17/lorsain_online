@@ -8,6 +8,7 @@ import { BOT_READ_LIMITS, checkRateLimit, rateLimitResponse } from "@/lib/api/ra
 import { parseJsonBody } from "@/lib/api/validate";
 import { createNotifications, type NotificationInput } from "@/lib/notifications";
 import { usersCollection } from "@/lib/db/repositories/users";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // POST /api/webhooks/ask-notification
 // The Ask service (ask.lakesidegames.net) pushes player notifications here:
@@ -54,7 +55,7 @@ function askNotificationHref(value: string | undefined): string {
   return ASK_ORIGIN;
 }
 
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     if (!requireAskToken(request)) {
       return errorResponse(401, "Unauthorized");
@@ -131,3 +132,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

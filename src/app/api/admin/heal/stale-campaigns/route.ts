@@ -11,6 +11,7 @@ import { electionCandidatesCollection } from "@/lib/db/repositories/electionCand
 import { campaignsCollection } from "@/lib/db/repositories/campaigns";
 import type { Document } from "mongodb";
 import { adminLogsCollection } from "@/lib/db/repositories/adminLogs";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 /**
  * GET /api/admin/heal/stale-campaigns
@@ -167,7 +168,7 @@ export async function GET() {
  * This fixes players who still see the campaign tab after leaving a race
  * or after the election has resolved.
  */
-export async function POST() {
+async function handlePOST() {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -263,3 +264,5 @@ export async function POST() {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

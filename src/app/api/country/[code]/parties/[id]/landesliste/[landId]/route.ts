@@ -13,6 +13,7 @@ import {
   reorderLandesliste,
 } from "@/lib/countries/de/elections/germanyLandesliste";
 import type { CountryId } from "@/lib/constants/countries";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ code: string; id: string; landId: string }>;
@@ -74,7 +75,7 @@ export async function GET(request: Request, { params }: RouteParams) {
 // PUT /api/country/[code]/parties/[id]/landesliste/[landId] — Reorder or replace a Landesliste (chair-only)
 // Auth: requireAuthWithCharacter (party chair or vice chair)
 // Errors: 400, 401, 403, 404
-export async function PUT(request: Request, { params }: RouteParams) {
+async function handlePUT(request: Request, { params }: RouteParams) {
   try {
     const auth = await requireAuthWithCharacter();
     if (!auth.ok) return auth.response;
@@ -135,3 +136,5 @@ export async function PUT(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const PUT = withWorldMutationRoute(handlePUT);

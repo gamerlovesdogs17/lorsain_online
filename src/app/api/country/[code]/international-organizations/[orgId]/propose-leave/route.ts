@@ -11,6 +11,7 @@ import { getCharacterByUserId } from "@/lib/db/characterLookup";
 import { loadOrganizationDef, isMember } from "@/lib/internationalOrganizations/service";
 import { checkLegislationFreeze } from "@/lib/api/parliamentaryFreeze";
 import { proposeInternationalOrganizationLeave } from "@/lib/internationalOrganizations/commands/proposeLeave";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const proposeLeaveSchema = z.discriminatedUnion("targetType", [
   z.object({
@@ -27,7 +28,7 @@ const proposeLeaveSchema = z.discriminatedUnion("targetType", [
 // POST /api/country/[code]/international-organizations/[orgId]/propose-leave - Foreign-affairs executive proposes a legislature-ratified withdrawal.
 // Auth: requireAuthWithCharacter + requireForeignMinister
 // Errors: 400, 401, 403, 404, 409, 429
-export async function POST(
+async function handlePOST(
   request: Request,
   { params }: { params: Promise<{ code: string; orgId: string }> }
 ) {
@@ -108,3 +109,5 @@ export async function POST(
     return handleRouteError(err);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

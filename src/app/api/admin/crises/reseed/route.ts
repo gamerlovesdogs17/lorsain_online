@@ -3,6 +3,7 @@ import { requireAdmin } from "@/lib/api/requireAdmin";
 import { handleRouteError } from "@/lib/api/errors";
 import { getDb } from "@/lib/mongodb";
 import { reseedCrisisHeroImages } from "@/lib/crises/reseedCrisisHeroImages";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 /**
  * POST /api/admin/crises/reseed
@@ -10,7 +11,7 @@ import { reseedCrisisHeroImages } from "@/lib/crises/reseedCrisisHeroImages";
  * Backfill hero images on existing crises from the current template catalog.
  * Matches by crisis name; manual crises with no template are skipped.
  */
-export async function POST() {
+async function handlePOST() {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -30,3 +31,5 @@ export async function POST() {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

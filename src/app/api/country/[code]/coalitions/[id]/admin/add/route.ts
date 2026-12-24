@@ -11,13 +11,14 @@ import { isBannedParty } from "@/lib/turn/onePartyConstraints";
 import { getCountryState } from "@/lib/countryState";
 import { politicalPartiesCollection } from "@/lib/db/repositories/politicalParties";
 import { coalitionsCollection } from "@/lib/db/repositories/coalitions";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const addPartySchema = z.object({
   partySequentialId: z.number().int().positive(),
 });
 
 // POST /api/coalitions/[id]/admin/add?country= — Admin: add a party to a coalition
-export async function POST(
+async function handlePOST(
   request: Request,
   { params }: { params: Promise<{ code: string; id: string }> }
 ) {
@@ -99,3 +100,5 @@ export async function POST(
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

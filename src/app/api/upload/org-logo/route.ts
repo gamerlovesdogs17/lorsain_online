@@ -6,6 +6,7 @@ import { optimizeImage, IMAGE_PRESETS } from "@/lib/imageOptimize";
 import { isR2Enabled, uploadFile } from "@/lib/r2";
 import { assertLocalUploadsAllowed } from "@/lib/config/localUploads";
 import { parseFormData } from "@/lib/api/validate";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // Raster only — SVGs are stored as-is by optimizeImage and served same-origin,
 // which would be a stored-XSS vector if a user visits the file URL directly.
@@ -27,7 +28,7 @@ function safeSlug(value: string): string {
 // ≤ 2 MB, downscales to a 256² square, stores in R2 or local disk, and returns { url }.
 // The URL is persisted on the org by the create route; this endpoint mutates nothing.
 // Auth: requireBasicAuth. Errors: 400, 401, 429.
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireBasicAuth();
     if (!auth.ok) return auth.response;
@@ -83,3 +84,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

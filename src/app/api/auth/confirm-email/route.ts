@@ -17,6 +17,7 @@ import { sendEmail } from "@/lib/email";
 import { EMAIL_DEFAULT_BASE_URL, renderBrandedEmail } from "@/lib/emailTemplate";
 import { usersCollection } from "@/lib/db/repositories/users";
 import { runtimeConfig } from "@/lib/config/runtime";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const NO_STORE = { headers: { "Cache-Control": "private, no-store" } };
 const INVALID_LINK =
@@ -29,7 +30,7 @@ function isDuplicateKey(error: unknown): boolean {
 // POST /api/auth/confirm-email — Burns a change-email token and moves the account to the confirmed address.
 // Auth: public (token-bearing)
 // Errors: 400, 409, 429
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const accountFieldsBlock = accountFieldsRefusal("email");
     if (accountFieldsBlock) return accountFieldsBlock;
@@ -124,3 +125,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

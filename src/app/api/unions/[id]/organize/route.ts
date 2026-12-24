@@ -14,12 +14,13 @@ import { getCharacterByUserId } from "@/lib/db/characterLookup";
 import type { Union } from "@/lib/db/types/union";
 import { organizeUnion } from "@/lib/unions/commands/organizeUnion";
 import { unionsCollection } from "@/lib/db/repositories/unions";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
 }
 
-export async function POST(_request: Request, { params }: RouteParams) {
+async function handlePOST(_request: Request, { params }: RouteParams) {
   try {
     const auth = await requireBasicAuth();
     if (!auth.ok) return auth.response;
@@ -59,3 +60,5 @@ export async function POST(_request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

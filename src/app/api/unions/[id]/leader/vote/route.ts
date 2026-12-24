@@ -40,6 +40,7 @@ import { charactersCollection } from "@/lib/db/repositories/characters";
 import { unionsCollection } from "@/lib/db/repositories/unions";
 import { unionLeaderVotesCollection } from "@/lib/db/repositories/unionLeaderVotes";
 import { unionOrganizersCollection } from "@/lib/db/repositories/unionOrganizers";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -229,7 +230,7 @@ async function handleGET(_request: Request, { params }: RouteParams) {
 
 export const GET = withNoStore(handleGET);
 
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const auth = await requireBasicAuth();
     if (!auth.ok) return auth.response;
@@ -276,3 +277,5 @@ export async function POST(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

@@ -1,0 +1,325 @@
+{
+  "s7d2": {
+    "database": "lorsain-2-dev-terena-processing-living-world-s7d2-to-1224",
+    "startTurn": 103,
+    "throughTurn": 110,
+    "turns": [
+      {
+        "turn": 104,
+        "durationMs": 5096,
+        "warnings": [
+          "Resuming crashed turn 104: skipping 119 phase(s) already applied by the previous holder, which died at phase \"staleCandidateCleanup\""
+        ],
+        "health": {
+          "severity": "warning",
+          "warningCount": 1,
+          "errorCount": 0,
+          "processingWarningCount": 1,
+          "processingErrorCount": 0,
+          "integrityWarningCount": 0,
+          "integrityErrorCount": 0,
+          "integrityChecked": true,
+          "qualification": "passing",
+          "recoveryStatus": "reconciled"
+        }
+      },
+      {
+        "turn": 105,
+        "durationMs": 7922,
+        "warnings": [],
+        "health": {
+          "severity": "ok",
+          "warningCount": 0,
+          "errorCount": 0,
+          "processingWarningCount": 0,
+          "processingErrorCount": 0,
+          "integrityWarningCount": 0,
+          "integrityErrorCount": 0,
+          "integrityChecked": true,
+          "qualification": "passing"
+        }
+      },
+      {
+        "turn": 106,
+        "durationMs": 7546,
+        "warnings": [],
+        "health": {
+          "severity": "ok",
+          "warningCount": 0,
+          "errorCount": 0,
+          "processingWarningCount": 0,
+          "processingErrorCount": 0,
+          "integrityWarningCount": 0,
+          "integrityErrorCount": 0,
+          "integrityChecked": true,
+          "qualification": "passing"
+        }
+      },
+      {
+        "turn": 107,
+        "durationMs": 7496,
+        "warnings": [],
+        "health": {
+          "severity": "ok",
+          "warningCount": 0,
+          "errorCount": 0,
+          "processingWarningCount": 0,
+          "processingErrorCount": 0,
+          "integrityWarningCount": 0,
+          "integrityErrorCount": 0,
+          "integrityChecked": true,
+          "qualification": "passing"
+        }
+      },
+      {
+        "turn": 108,
+        "durationMs": 7711,
+        "warnings": [],
+        "health": {
+          "severity": "ok",
+          "warningCount": 0,
+          "errorCount": 0,
+          "processingWarningCount": 0,
+          "processingErrorCount": 0,
+          "integrityWarningCount": 0,
+          "integrityErrorCount": 0,
+          "integrityChecked": true,
+          "qualification": "passing"
+        }
+      },
+      {
+        "turn": 109,
+        "durationMs": 6572,
+        "warnings": [],
+        "health": {
+          "severity": "ok",
+          "warningCount": 0,
+          "errorCount": 0,
+          "processingWarningCount": 0,
+          "processingErrorCount": 0,
+          "integrityWarningCount": 0,
+          "integrityErrorCount": 0,
+          "integrityChecked": true,
+          "qualification": "passing"
+        }
+      },
+      {
+        "turn": 110,
+        "durationMs": 6506,
+        "warnings": [],
+        "health": {
+          "severity": "ok",
+          "warningCount": 0,
+          "errorCount": 0,
+          "processingWarningCount": 0,
+          "processingErrorCount": 0,
+          "integrityWarningCount": 0,
+          "integrityErrorCount": 0,
+          "integrityChecked": true,
+          "qualification": "passing"
+        }
+      }
+    ],
+    "workerMemory": {
+      "importMs": 422,
+      "rssMbAfterImport": 273,
+      "heapUsedMbAfterImport": 103,
+      "peakRssMb": 658,
+      "peakHeapUsedMb": 355,
+      "sampleIntervalMs": 250,
+      "turnPeakRssMb": {
+        "min": 411.1,
+        "median": 630,
+        "max": 658.1
+      },
+      "turnPeakHeapUsedMb": {
+        "min": 180.1,
+        "median": 313.4,
+        "max": 355.1
+      }
+    }
+  },
+  "y25": {
+    "database": "lorsain-2-dev-terena-processing-living-world-s25y-to-1224",
+    "startTurn": 108,
+    "throughTurn": 112,
+    "turns": [
+      {
+        "turn": 109,
+        "durationMs": 11426,
+        "warnings": [],
+        "health": {
+          "severity": "ok",
+          "warningCount": 0,
+          "errorCount": 0,
+          "processingWarningCount": 0,
+          "processingErrorCount": 0,
+          "integrityWarningCount": 0,
+          "integrityErrorCount": 0,
+          "integrityChecked": true,
+          "qualification": "passing"
+        }
+      },
+      {
+        "turn": 110,
+        "durationMs": 9492,
+        "warnings": [],
+        "health": {
+          "severity": "ok",
+          "warningCount": 0,
+          "errorCount": 0,
+          "processingWarningCount": 0,
+          "processingErrorCount": 0,
+          "integrityWarningCount": 0,
+          "integrityErrorCount": 0,
+          "integrityChecked": true,
+          "qualification": "passing"
+        }
+      },
+      {
+        "turn": 111,
+        "durationMs": 9598,
+        "warnings": [],
+        "health": {
+          "severity": "ok",
+          "warningCount": 0,
+          "errorCount": 0,
+          "processingWarningCount": 0,
+          "processingErrorCount": 0,
+          "integrityWarningCount": 0,
+          "integrityErrorCount": 0,
+          "integrityChecked": true,
+          "qualification": "passing"
+        }
+      },
+      {
+        "turn": 112,
+        "durationMs": 10325,
+        "warnings": [],
+        "health": {
+          "severity": "ok",
+          "warningCount": 0,
+          "errorCount": 0,
+          "processingWarningCount": 0,
+          "processingErrorCount": 0,
+          "integrityWarningCount": 0,
+          "integrityErrorCount": 0,
+          "integrityChecked": true,
+          "qualification": "passing"
+        }
+      }
+    ],
+    "workerMemory": {
+      "importMs": 420,
+      "rssMbAfterImport": 272,
+      "heapUsedMbAfterImport": 101,
+      "peakRssMb": 641,
+      "peakHeapUsedMb": 334,
+      "sampleIntervalMs": 250,
+      "turnPeakRssMb": {
+        "min": 565.7,
+        "median": 599.5,
+        "max": 641
+      },
+      "turnPeakHeapUsedMb": {
+        "min": 265.2,
+        "median": 304,
+        "max": 334.5
+      }
+    }
+  },
+  "retention": {
+    "singleTurn": [
+      {
+        "turn": 113,
+        "durationMs": 6727,
+        "retentionDurationMs": 427,
+        "retention": {
+          "moneyPasses": 23,
+          "ledgerEntries": 0,
+          "bankMoneyMoves": 0,
+          "compactedMoneyMoves": 527,
+          "receiptPasses": 3,
+          "prunedTurns": 39,
+          "deletedChunks": 202,
+          "drained": true
+        }
+      }
+    ],
+    "aggregate": {
+      "turnsDrained": 1,
+      "drainedTurns": 1,
+      "skippedTurns": 0,
+      "failedTurns": 0,
+      "ledgerEntries": 0,
+      "bankMoneyMoves": 0,
+      "compactedMoneyMoves": 527,
+      "receiptPasses": 3,
+      "prunedTurns": 39,
+      "deletedChunks": 202,
+      "skipped": {},
+      "failures": []
+    },
+    "sustainedTurns": [
+      {
+        "turn": 114,
+        "durationMs": 7070,
+        "retentionDurationMs": 223,
+        "retention": {
+          "moneyPasses": 2,
+          "ledgerEntries": 0,
+          "bankMoneyMoves": 0,
+          "compactedMoneyMoves": 7,
+          "receiptPasses": 2,
+          "prunedTurns": 1,
+          "deletedChunks": 5,
+          "drained": true
+        }
+      },
+      {
+        "turn": 115,
+        "durationMs": 6297,
+        "retentionDurationMs": 197,
+        "retention": {
+          "moneyPasses": 2,
+          "ledgerEntries": 0,
+          "bankMoneyMoves": 0,
+          "compactedMoneyMoves": 7,
+          "receiptPasses": 2,
+          "prunedTurns": 1,
+          "deletedChunks": 6,
+          "drained": true
+        }
+      },
+      {
+        "turn": 116,
+        "durationMs": 5683,
+        "retentionDurationMs": 224,
+        "retention": {
+          "moneyPasses": 2,
+          "ledgerEntries": 0,
+          "bankMoneyMoves": 0,
+          "compactedMoneyMoves": 7,
+          "receiptPasses": 2,
+          "prunedTurns": 1,
+          "deletedChunks": 5,
+          "drained": true
+        }
+      }
+    ],
+    "sustainedAggregate": {
+      "turnsDrained": 3,
+      "drainedTurns": 3,
+      "skippedTurns": 0,
+      "failedTurns": 0,
+      "ledgerEntries": 0,
+      "bankMoneyMoves": 0,
+      "compactedMoneyMoves": 21,
+      "receiptPasses": 6,
+      "prunedTurns": 3,
+      "deletedChunks": 16,
+      "skipped": {},
+      "failures": []
+    }
+  }
+}

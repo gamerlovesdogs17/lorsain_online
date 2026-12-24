@@ -8,6 +8,7 @@ import { isR2Enabled, uploadFile, deleteByPrefix } from "@/lib/r2";
 import { getCabinetMembersCollection } from "@/lib/db/collections/cabinetMembers";
 import { COUNTRY_CONFIGS, type CountryId } from "@/lib/constants/countries";
 import { parseFormData } from "@/lib/api/validate";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const ALLOWED_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/gif"]);
 const MAX_SIZE = 4 * 1024 * 1024; // 4 MB
@@ -22,7 +23,7 @@ interface RouteParams {
 // collection) picks up the new banner.
 // Auth: requireAuth — requester must be the cabinet position holder or admin.
 // Errors: 400 (invalid country, no file, wrong type, too large), 401, 403, 429
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const auth = await requireAuth();
     if (!auth.ok) return auth.response;
@@ -125,3 +126,5 @@ export async function POST(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

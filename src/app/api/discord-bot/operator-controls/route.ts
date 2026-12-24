@@ -13,6 +13,7 @@ import {
   readMarketSettings,
   changeMarketSettings,
 } from "@/lib/api/commands/admin/config/market/handlers";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // Each surface uses the same validation, transitions and audit as the admin page.
 const surfaces = {
@@ -45,7 +46,7 @@ export async function GET(request: Request) {
   }
 }
 
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   if (!requireBotToken(request, "keir-controls")) return errorResponse(403, "Forbidden");
   const actor = request.headers.get("x-discord-operator") ?? "";
   const origin = request.headers.get("x-discord-request") ?? "";
@@ -68,3 +69,5 @@ export async function POST(request: Request) {
     return handleRouteError(error, { request, route });
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

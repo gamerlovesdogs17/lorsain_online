@@ -173,6 +173,24 @@ describe("NPC whip recommendation host", () => {
     expect(writes).toHaveLength(0);
   });
 
+  it("coordinates a whip with a recorded coalition bargain", async () => {
+    const { collections } = fixture();
+    collections.bills[0].provisions = [{ type: "policy", economic: 1, social: 0.5 }];
+    collections.bills[0].sponsorParty = "2";
+    collections.bills[0].npcBargains = [{ party: "1" }];
+    const { db, writes } = fakeDb(collections);
+    const result = await processNpcWhipRecommendations(db, {
+      now: new Date("2026-12-23T12:00:00Z"),
+      currentTurn: 100,
+    });
+    expect(result.issued).toBe(1);
+    const write = writes.find((entry) => entry.name === "terenaWhipRecommendations");
+    const insertOp = write?.ops.find((op) => "updateOne" in op) as
+      { updateOne: { update: { $setOnInsert: Document } } } | undefined;
+    expect(insertOp?.updateOne.update.$setOnInsert.recommendation).toBe("support");
+    expect(insertOp?.updateOne.update.$setOnInsert.note).toBe("Coalition partner on the bill");
+  });
+
   it("skips retired NPC whips", async () => {
     const { collections } = fixture();
     collections.npps[0].retiredAt = new Date();

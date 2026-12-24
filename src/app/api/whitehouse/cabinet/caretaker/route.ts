@@ -29,6 +29,7 @@ import type { CountryId } from "@/lib/constants/countries";
 import type { Db } from "mongodb";
 import { charactersCollection } from "@/lib/db/repositories/characters";
 import { electedOfficialsCollection } from "@/lib/db/repositories/electedOfficials";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const appointSchema = z.object({
   positionId: z.string().min(1, "positionId required"),
@@ -109,7 +110,7 @@ async function gate(
   return { ok: true, db, countryId, characterId: pres.characterId };
 }
 
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireBasicAuth();
     if (!auth.ok) return auth.response;
@@ -145,7 +146,7 @@ export async function POST(request: Request) {
   }
 }
 
-export async function DELETE(request: Request) {
+async function handleDELETE(request: Request) {
   try {
     const auth = await requireBasicAuth();
     if (!auth.ok) return auth.response;
@@ -176,3 +177,6 @@ export async function DELETE(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);
+export const DELETE = withWorldMutationRoute(handleDELETE);

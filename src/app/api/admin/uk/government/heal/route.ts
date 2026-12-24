@@ -14,6 +14,7 @@ import { COUNTRY_CONFIGS } from "@/lib/constants/countries";
 import type { ElectedOfficial } from "@/lib/db/types/officials";
 import { charactersCollection } from "@/lib/db/repositories/characters";
 import { electedOfficialsCollection } from "@/lib/db/repositories/electedOfficials";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const healActionSchema = z.object({
   action: z.enum(["retrigger_formation", "appoint_pm"]),
@@ -122,7 +123,7 @@ export async function GET(_request: Request) {
  * POST /api/admin/uk/government/heal
  * Body: { action: "retrigger_formation" | "appoint_pm", characterId?: string }
  */
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -181,3 +182,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

@@ -5,11 +5,12 @@ import { handleRouteError, errorResponse } from "@/lib/api/errors";
 import { requireBasicAuth } from "@/lib/api/requireAuth";
 import { getSuggestionCommentsCollection } from "@/lib/db/collections/suggestionComments";
 import { getSuggestionsCollection } from "@/lib/db/collections/suggestions";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // DELETE /api/suggestions/public/[issueNumber]/comments/[commentId] — Delete a comment.
 // Auth: requireBasicAuth (author or admin)
 // Errors: 400, 401, 403, 404
-export async function DELETE(
+async function handleDELETE(
   _request: Request,
   { params }: { params: Promise<{ issueNumber: string; commentId: string }> }
 ) {
@@ -59,3 +60,5 @@ export async function DELETE(
     return handleRouteError(err);
   }
 }
+
+export const DELETE = withWorldMutationRoute(handleDELETE);

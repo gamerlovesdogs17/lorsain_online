@@ -6,10 +6,11 @@ import { errorResponse, handleRouteError } from "@/lib/api/errors";
 import { requireLakesideToken } from "@/lib/api/requireLakesideToken";
 import { parseJsonBody } from "@/lib/api/validate";
 import { withNoStore } from "@/lib/api/withNoStore";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const schema = z.object({ ahdUserId: z.string().regex(/^[0-9a-f]{24}$/i) });
 
-export const POST = withNoStore(async (request: Request) => {
+const handlePOST = withNoStore(async (request: Request) => {
   try {
     if (!requireLakesideToken(request)) return errorResponse(401, "Unauthorized");
 
@@ -30,3 +31,5 @@ export const POST = withNoStore(async (request: Request) => {
     return handleRouteError(error);
   }
 });
+
+export const POST = withWorldMutationRoute(handlePOST);

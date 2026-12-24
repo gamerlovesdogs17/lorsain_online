@@ -13,12 +13,13 @@ import { parseJsonBody } from "@/lib/api/validate";
 import { COUNTRY_CONFIGS, type CountryId } from "@/lib/constants/countries";
 import { checkRateLimit, rateLimitResponse } from "@/lib/api/rateLimit";
 import { voteMembershipProposal } from "@/lib/internationalOrganizations/commands/voteMembershipProposal";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const voteSchema = z.object({
   vote: z.enum(["yes", "no", "abstain"]),
 });
 
-export async function POST(
+async function handlePOST(
   request: Request,
   { params }: { params: Promise<{ code: string; proposalId: string }> }
 ) {
@@ -73,3 +74,5 @@ export async function POST(
     return handleRouteError(err);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

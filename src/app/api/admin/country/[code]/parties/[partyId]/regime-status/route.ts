@@ -22,13 +22,14 @@ import type { PoliticalParty } from "@/lib/db/types/party";
 import { processBanPartyEffects, processUnbanPartyEffects } from "@/lib/onePartyState/banFlow";
 import { gameStateCollection } from "@/lib/db/repositories/gameState";
 import { politicalPartiesCollection } from "@/lib/db/repositories/politicalParties";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const BODY_SCHEMA = z.object({
   newStatus: z.union([z.literal("ruling"), z.literal("approved"), z.literal("banned"), z.null()]),
   reason: z.string().min(3),
 });
 
-export async function POST(
+async function handlePOST(
   request: Request,
   { params }: { params: Promise<{ code: string; partyId: string }> }
 ) {
@@ -148,3 +149,5 @@ export async function POST(
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

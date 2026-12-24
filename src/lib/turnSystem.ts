@@ -23,7 +23,7 @@ import { getGameStateCollection } from "@/lib/db/collections";
 import { bankMoneyMovesCollection } from "@/lib/db/repositories/bankMoneyMoves";
 
 import { invalidateGameStateCache } from "@/lib/gameState";
-import type { GameHealthSummary } from "@/lib/db/types/gameHealthSnapshot";
+import type { GameHealthSummary, TurnRecoverySummary } from "@/lib/db/types/gameHealthSnapshot";
 import type { GameIteration } from "@/lib/db/types/gameState";
 import type { TurnLog } from "@/lib/db/types/turnLog";
 import type { TurnPhaseTelemetryMap } from "@/lib/db/types/turnPhaseTelemetry";
@@ -61,7 +61,12 @@ import {
   turnLockFenceActive,
   turnLockFenceFilter,
 } from "@/lib/turn/turnLockHolder";
-import { armTurnFault, describeTurnError, parseTurnFaultSpec } from "@/lib/turn/faultInjection";
+import {
+  armTurnFault,
+  describeTurnError,
+  maybeTerminateForRecoveryDrill,
+  parseTurnFaultSpec,
+} from "@/lib/turn/faultInjection";
 import { createTurnPhaseRuntime } from "@/simulation/engine/turnPhaseRuntime";
 import {
   isResumeFailClosedError,
@@ -170,6 +175,8 @@ export type TurnProcessResult = {
   message: string;
   warnings: string[];
   health: GameHealthSummary | null;
+  /** Present only when this attempt resumed a crashed turn. */
+  recovery?: TurnRecoverySummary;
   /** Present when the turn stopped on an error; drives automatic retry. */
   failure?: TurnFailureInfo;
 };
@@ -741,6 +748,42 @@ async function processTurnImpl(
     // A timed-out phase can still be writing. Nothing after this line
     // may run, and the lock may not be released, until it has stopped.
     await runtime.drainTimedOutPhases?.();
+    maybeTerminateForRecoveryDrill("turn", "phases-complete");
+
+    // Durable post-turn work from a crashed holder or an earlier attempt must
+    // land before the turn is graded, even though its phase was skipped as
+    // already applied. A normal first attempt leaves its own current-turn task
+    // to the after-turn drain so the critical path stays short.
+    let durableReconciled = true;
+    let durableTasksReconciled = 0;
+    try {
+      const { reconcileBondTurnDeferredWork } = await import("@/lib/turn/bondTurnHistoryDeferred");
+      const reconciled = await reconcileBondTurnDeferredWork(db, {
+        throughTurn: context.newTurn,
+        includeCurrentTurn: resumedFromCrash != null,
+      });
+      durableTasksReconciled = reconciled.processed.length;
+      if (reconciled.failed.length > 0 || reconciled.remaining > 0) {
+        durableReconciled = false;
+        const failures = reconciled.failed
+          .map((item) => `${item.label}@${item.turn}: ${item.message}`)
+          .join("; ");
+        warnings.push(
+          `deferredTurnWork: deferred work for turn ${context.newTurn} is not reconciled` +
+            (failures ? `: ${failures}` : ` (${reconciled.remaining} task(s) still pending)`)
+        );
+      }
+    } catch (error) {
+      durableReconciled = false;
+      const message = error instanceof Error ? error.message : String(error);
+      warnings.push(
+        `deferredTurnWork: deferred work reconciliation failed for turn ${context.newTurn}: ${message}`
+      );
+      logger.warn("Turn", "Deferred turn work reconciliation failed", {
+        turn: context.newTurn,
+        error,
+      });
+    }
 
     // Reconciles, never throws. `federalBudget.surplus` and `debt.principal` are
     // caches of an expression, and both drift intra-year on the live world even
@@ -759,6 +802,25 @@ async function processTurnImpl(
       phaseStatuses,
       resumedFromCrash?.interruptedMoneyMoving ?? []
     );
+    const recoveryWarningPrefix = "Resuming crashed turn ";
+    const resumeWarnings = warnings.filter((warning) => warning.startsWith(recoveryWarningPrefix));
+    const nonRecoveryWarnings = warnings.filter(
+      (warning) => !warning.startsWith(recoveryWarningPrefix)
+    );
+    const turnRecovery: TurnRecoverySummary | undefined = resumedFromCrash
+      ? {
+          resumed: true,
+          status:
+            completion.incompleteSteps.length === 0 && durableReconciled
+              ? "reconciled"
+              : "unresolved",
+          reconciledDeferredTasks: durableTasksReconciled,
+          resumeWarningCount: resumeWarnings.length,
+        }
+      : undefined;
+    const healthTurnSuccess =
+      completion.success &&
+      (resumedFromCrash ? nonRecoveryWarnings.length === 0 : warnings.length === 0);
     const marketUpdateAt = completedMarketUpdateAt(phaseStatuses);
     const compactPhaseTimings = Object.entries(phaseStatuses)
       .flatMap(([phase, status]) => {
@@ -842,6 +904,7 @@ async function processTurnImpl(
       memory: readMemoryPeak(),
       warnings,
       health: lastHealth,
+      ...(turnRecovery ? { recovery: turnRecovery } : {}),
       phaseStatuses,
       phases: context.phaseResults,
       // Which engine produced this world, independent of which commit deployed it.
@@ -872,6 +935,8 @@ async function processTurnImpl(
     const reporting = await runCommittedTurnReporting({
       context,
       committedDurationMs: turnLog.durationMs,
+      healthTurnSuccess,
+      ...(turnRecovery ? { turnRecovery } : {}),
       shouldRunPhase: phasePredicate,
       onPhaseCompleted: options.onPhaseCompleted,
       turnLogId,
@@ -976,6 +1041,7 @@ async function processTurnImpl(
           : `Turn ${context.newTurn} processed with ${warnings.length} warning(s). ${context.characters.length} characters received action points.`,
       warnings,
       health: lastHealth,
+      ...(turnRecovery ? { recovery: turnRecovery } : {}),
     };
   } catch (error) {
     logger.fatal("turnSystem", "Critical error processing turn:", error);

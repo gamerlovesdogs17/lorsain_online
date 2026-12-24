@@ -4,11 +4,12 @@ import { requireAuthWithCharacter } from "@/lib/api/requireAuth";
 import { handleRouteError } from "@/lib/api/errors";
 import { checkRateLimit, rateLimitResponse } from "@/lib/api/rateLimit";
 import { deleteReceivedMail, markReceivedMailRead } from "@/lib/mail/commands/playerMail";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // PATCH /api/mail/[id] — Marks a received mail as read for the authenticated recipient
 // Auth: requireAuthWithCharacter
 // Errors: 401, 404, 429
-export async function PATCH(_request: Request, { params }: { params: Promise<{ id: string }> }) {
+async function handlePATCH(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const auth = await requireAuthWithCharacter();
     if (!auth.ok) return auth.response;
@@ -29,7 +30,7 @@ export async function PATCH(_request: Request, { params }: { params: Promise<{ i
 // DELETE /api/mail/[id] — Soft-deletes a received mail from the recipient's inbox
 // Auth: requireAuthWithCharacter
 // Errors: 401, 404, 429
-export async function DELETE(_request: Request, { params }: { params: Promise<{ id: string }> }) {
+async function handleDELETE(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const auth = await requireAuthWithCharacter();
     if (!auth.ok) return auth.response;
@@ -46,3 +47,6 @@ export async function DELETE(_request: Request, { params }: { params: Promise<{ 
     return handleRouteError(err);
   }
 }
+
+export const PATCH = withWorldMutationRoute(handlePATCH);
+export const DELETE = withWorldMutationRoute(handleDELETE);

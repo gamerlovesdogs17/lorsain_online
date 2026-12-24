@@ -24,6 +24,7 @@ import {
 import { getEnergyPlantsCollection } from "@/lib/db/collections/energyPlants";
 import { resolveEnergyPosition, getEnergySource } from "@/lib/constants/cabinetEnergy";
 import { statesCollection } from "@/lib/db/repositories/states";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const buildSchema = z.object({
   source: z.enum(["coal", "gas", "nuclear", "hydro", "wind", "solar"]),
@@ -35,7 +36,7 @@ interface RouteParams {
   params: Promise<{ code: string; positionId: string }>;
 }
 
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const auth = await requireAuth();
     if (!auth.ok) return auth.response;
@@ -128,3 +129,5 @@ export async function POST(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

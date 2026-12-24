@@ -70,13 +70,25 @@ export async function runCountryElectionEntries(
     }
   };
 
+  const recordDuration = (name: string, startedAt: number) => {
+    durationMs[name] = Date.now() - startedAt;
+    if (durationMs[name] >= SLOW_FAMILY_WARN_MS) {
+      logger.warn("Turn", `Country election family "${name}" took ${durationMs[name]}ms`, {
+        phase: "countryElections",
+        family: name,
+        durationMs: durationMs[name],
+        turn: currentTurn,
+      });
+    }
+  };
+
   await Promise.all(
     entries.map(async ({ name, fn, transactional }) => {
-      const startedAt = Date.now();
-      try {
-        if (db && transactional && db.client) {
-          await inTransactionLane(async () => {
-            const outcome = await withTurnValueSettlement(
+      const runFamily = async () => {
+        const startedAt = Date.now();
+        try {
+          if (db && transactional && db.client) {
+            await withTurnValueSettlement(
               db,
               COUNTRY_ELECTION_RECEIPT_PHASE,
               currentTurn,
@@ -87,30 +99,26 @@ export async function runCountryElectionEntries(
               { sourceKey: `${name}:${currentTurn}` }
             );
             maybeTerminateForRecoveryDrill("countryElections", `family:${name}`);
-            return outcome;
-          });
-        } else {
-          await fn(gameNow, currentTurn);
-          maybeTerminateForRecoveryDrill("countryElections", `family:${name}`);
-        }
-      } catch (error) {
-        failed.push(name);
-        firstError ??= error;
-        if (error instanceof TurnMustStopError) mustStop ??= error;
-        logger.error("Turn", `Country election family "${name}" failed`, error, {
-          phase: "countryElections",
-          family: name,
-        });
-      } finally {
-        durationMs[name] = Date.now() - startedAt;
-        if (durationMs[name] >= SLOW_FAMILY_WARN_MS) {
-          logger.warn("Turn", `Country election family "${name}" took ${durationMs[name]}ms`, {
+          } else {
+            await fn(gameNow, currentTurn);
+            maybeTerminateForRecoveryDrill("countryElections", `family:${name}`);
+          }
+        } catch (error) {
+          failed.push(name);
+          firstError ??= error;
+          if (error instanceof TurnMustStopError) mustStop ??= error;
+          logger.error("Turn", `Country election family "${name}" failed`, error, {
             phase: "countryElections",
             family: name,
-            durationMs: durationMs[name],
-            turn: currentTurn,
           });
+        } finally {
+          recordDuration(name, startedAt);
         }
+      };
+      if (db && transactional && db.client) {
+        await inTransactionLane(runFamily);
+      } else {
+        await runFamily();
       }
     })
   );

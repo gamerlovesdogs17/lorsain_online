@@ -16,6 +16,7 @@ import { floorCrisisDuration } from "@/lib/crises/crisisDuration";
 import { resolveCrisisLocationName, interpolateLocation } from "@/lib/crises/crisisLocation";
 import { ObjectId } from "mongodb";
 import { crisesCollection } from "@/lib/db/repositories/crises";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 /** Mirrors {@link CrisisEffect}; nullable fields default to null to match the stored shape. */
 const crisisEffectSchema = z.object({
@@ -117,7 +118,7 @@ export async function GET() {
  *   2. Form-based: { name, description, scope, countryIds, regionIds, durationTurns,
  *                    wireMessageOnStart, wireMessageOnEnd, effects }
  */
-export async function POST(req: Request) {
+async function handlePOST(req: Request) {
   try {
     const adminResult = await requireAdmin();
     if (!adminResult.ok) {
@@ -231,3 +232,5 @@ async function getCurrentTurn(
   const gameState = await getGameState(db);
   return gameState?.currentTurn ?? 1;
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

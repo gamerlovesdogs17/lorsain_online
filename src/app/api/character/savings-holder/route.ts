@@ -9,6 +9,7 @@ import { ZOD_CURRENCY_ENUM } from "@/lib/constants/currencies";
 import { isPrivateBankingEnabled } from "@/lib/banking/featureFlag";
 import { moveCharacterSavings } from "@/lib/banking/deposits";
 import type { SavingsHolder } from "@/lib/db/types/bank";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const holderSchema = z.object({
   currency: z.enum(ZOD_CURRENCY_ENUM),
@@ -18,7 +19,7 @@ const holderSchema = z.object({
 // PUT /api/character/savings-holder — Move the authed character's savings pointer.
 // Auth: requireAuthWithCharacter
 // Errors: 400, 401, 404
-export async function PUT(request: Request) {
+async function handlePUT(request: Request) {
   try {
     const auth = await requireAuthWithCharacter();
     if (!auth.ok) return auth.response;
@@ -60,3 +61,5 @@ export async function PUT(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const PUT = withWorldMutationRoute(handlePUT);

@@ -7,4 +7,4 @@
 # goes through eslint --fix and prettier --write.
 # Call the local CLI through node. Some Windows Git clients do not resolve
 # the npx bash shim, even when Node.js is on PATH.
-node node_modules/lint-staged/bin/lint-staged.js --relative
+node node_modules/lint-staged/bin/lint-staged.js --relative --max-arg-length 4000

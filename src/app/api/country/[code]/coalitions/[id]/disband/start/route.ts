@@ -11,12 +11,13 @@ import { getGameTime } from "@/lib/time/gameTime";
 import { charactersCollection } from "@/lib/db/repositories/characters";
 import { politicalPartiesCollection } from "@/lib/db/repositories/politicalParties";
 import { coalitionsCollection } from "@/lib/db/repositories/coalitions";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const DISBAND_VOTE_DURATION_HOURS = 24;
 const DISBAND_VOTE_DURATION_MS = DISBAND_VOTE_DURATION_HOURS * 60 * 60 * 1000;
 
 // POST /api/coalitions/[id]/disband/start — Initiate a disband vote (coalition chair only)
-export async function POST(
+async function handlePOST(
   request: Request,
   { params }: { params: Promise<{ code: string; id: string }> }
 ) {
@@ -118,3 +119,5 @@ export async function POST(
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

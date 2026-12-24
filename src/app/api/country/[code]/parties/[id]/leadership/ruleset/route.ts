@@ -11,6 +11,7 @@ import { findPartyBySequentialId } from "@/lib/db/partyLookup";
 import { isSameCountry } from "@/lib/api/sameCountry";
 import { getGameTime } from "@/lib/time/gameTime";
 import { amendLeadershipRules } from "@/lib/countries/uk/leadership/leadershipCommands";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ code: string; id: string }>;
@@ -79,4 +80,6 @@ async function patchHandler(request: Request, { params }: RouteParams) {
   }
 }
 
-export const PATCH = withNoStore(patchHandler);
+const handlePATCH = withNoStore(patchHandler);
+
+export const PATCH = withWorldMutationRoute(handlePATCH);

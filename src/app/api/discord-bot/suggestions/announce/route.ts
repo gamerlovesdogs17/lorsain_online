@@ -3,6 +3,7 @@ import { getDb } from "@/lib/mongodb";
 import { requireBotToken } from "@/lib/api/requireBotToken";
 import { handleRouteError, errorResponse } from "@/lib/api/errors";
 import { announcePendingSuggestionCompletions } from "@/lib/suggestions/completionAnnouncement";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // POST /api/discord-bot/suggestions/announce — Post every completed suggestion
 // that has not been announced yet. Support tooling calls this right after it
@@ -10,7 +11,7 @@ import { announcePendingSuggestionCompletions } from "@/lib/suggestions/completi
 // Idempotent: each suggestion is claimed once, so repeat calls post nothing new.
 // Auth: requireBotToken (private key only)
 // Errors: 401
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     if (!requireBotToken(request, false)) {
       return errorResponse(401, "Unauthorized");
@@ -22,3 +23,5 @@ export async function POST(request: Request) {
     return handleRouteError(err);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

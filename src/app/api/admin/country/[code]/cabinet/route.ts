@@ -45,6 +45,7 @@ import { charactersCollection } from "@/lib/db/repositories/characters";
 import { electedOfficialsCollection } from "@/lib/db/repositories/electedOfficials";
 import { cabinetNominationsCollection } from "@/lib/db/repositories/cabinetNominations";
 import type { Document } from "mongodb";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const actionSchema = z
   .object({
@@ -130,7 +131,7 @@ async function vacateSeat(
   return { characterId: member.characterId, characterName: member.characterName };
 }
 
-export const POST = withAdminRoute(
+const handlePOST = withAdminRoute(
   async (_auth, request: Request, { params }: { params: Promise<{ code: string }> }) => {
     const { code } = await params;
     const countryId = code.toUpperCase() as CountryId;
@@ -293,3 +294,5 @@ export const POST = withAdminRoute(
     });
   }
 );
+
+export const POST = withWorldMutationRoute(handlePOST);

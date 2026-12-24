@@ -6,11 +6,12 @@ import { z } from "zod";
 import { COUNTRY_CONFIGS, type CountryId } from "@/lib/constants/countries";
 import { castStateBillVote } from "@/lib/legislature/commands/stateBillActions";
 import { checkRateLimit, rateLimitResponse } from "@/lib/api/rateLimit";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // POST /api/country/[code]/region/[id]/legislature/bills/[billId]/vote — Cast a vote on an active state bill.
 // Auth: requireAuth
 // Errors: 400, 401, 403, 404, 409, 429
-export async function POST(
+async function handlePOST(
   request: Request,
   { params }: { params: Promise<{ code: string; id: string; billId: string }> }
 ) {
@@ -46,3 +47,5 @@ export async function POST(
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

@@ -13,12 +13,13 @@ import { NextResponse } from "next/server";
 import { errorResponse } from "@/lib/api/errors";
 import { SPAWN_ELECTIONS_REGISTRY } from "@/lib/elections/scheduling";
 import { COUNTRY_CONFIGS, type CountryId } from "@/lib/constants/countries";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ code: string }>;
 }
 
-export const POST = withAdminRoute(async (_auth, _request: Request, { params }: RouteParams) => {
+const handlePOST = withAdminRoute(async (_auth, _request: Request, { params }: RouteParams) => {
   const { code } = await params;
   const countryId = code.toUpperCase() as CountryId;
   if (!COUNTRY_CONFIGS[countryId]) {
@@ -40,3 +41,5 @@ export const POST = withAdminRoute(async (_auth, _request: Request, { params }: 
     ...result,
   });
 });
+
+export const POST = withWorldMutationRoute(handlePOST);

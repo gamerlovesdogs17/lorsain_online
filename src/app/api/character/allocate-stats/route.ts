@@ -13,6 +13,7 @@ import { suggestStatBuild, type SuggestBuildInput } from "@/lib/stats/suggestedB
 import { corporationsCollection } from "@/lib/db/repositories/corporations";
 import { charactersCollection } from "@/lib/db/repositories/characters";
 import { usersCollection } from "@/lib/db/repositories/users";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const allocateStatsSchema = z.object({
   stats: z.record(z.string(), z.number()),
@@ -94,7 +95,7 @@ export const GET = withNoStore(handleGET);
 // POST /api/character/allocate-stats — Commits a one-time 28-point stat allocation
 // for a grandfathered character.
 // Auth: requireHumanSession. Errors: 400, 401, 404, 409, 429.
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireHumanSession(request);
     if (!auth.ok) return auth.response;
@@ -142,3 +143,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

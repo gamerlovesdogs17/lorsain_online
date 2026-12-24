@@ -14,6 +14,7 @@ import { z } from "zod";
 import type { Character } from "@/lib/db/types/character";
 import type { GameConfig } from "@/lib/db/types/gameConfig";
 import type { NPP } from "@/lib/db/types/npp";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 /**
  * Either a general integration webhook, or any player-enabled country's game
@@ -76,7 +77,7 @@ function showcaseEmbeds(avatarUrl?: string): DiscordEmbed[] {
   ];
 }
 
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireAdminOrApiKey(request);
     if (!auth.ok) return auth.response;
@@ -181,3 +182,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

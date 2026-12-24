@@ -6,6 +6,7 @@ import { requireModerator } from "@/lib/api/requireModerator";
 import { errorResponse, handleRouteError } from "@/lib/api/errors";
 import { parseJsonBody } from "@/lib/api/validate";
 import { getWikiReportsCollection } from "@/lib/db/collections";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const resolveSchema = z.object({
   id: z.string().regex(/^[a-f0-9]{24}$/, "Invalid report id"),
@@ -47,7 +48,7 @@ export async function GET() {
 // PATCH /api/admin/wiki/reports: marks one report resolved or open again.
 // Auth: requireModerator (admin or moderator)
 // Errors: 400, 403, 404
-export async function PATCH(request: Request) {
+async function handlePATCH(request: Request) {
   try {
     const auth = await requireModerator();
     if (!auth.ok) return auth.response;
@@ -74,3 +75,5 @@ export async function PATCH(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const PATCH = withWorldMutationRoute(handlePATCH);

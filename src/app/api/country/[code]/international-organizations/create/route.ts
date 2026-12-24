@@ -21,6 +21,7 @@ import {
   isCustomAlignmentPoleToken,
   type CustomAlignmentPoleToken,
 } from "@/lib/constants/alignmentEras";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const createSchema = z
   .object({
@@ -51,7 +52,7 @@ const createSchema = z
     }
   });
 
-export async function POST(request: Request, { params }: { params: Promise<{ code: string }> }) {
+async function handlePOST(request: Request, { params }: { params: Promise<{ code: string }> }) {
   try {
     const { code } = await params;
     const countryId = code.toUpperCase() as CountryId;
@@ -98,3 +99,5 @@ export async function POST(request: Request, { params }: { params: Promise<{ cod
     return handleRouteError(err);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

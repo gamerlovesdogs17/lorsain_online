@@ -439,6 +439,8 @@ export function decideTerenaNpcMinisterAction(input: {
   approvalRating: number | null;
   activeDirectives: number;
   cycle?: number;
+  /** When false, the minister issues a directive instead of a regulation. */
+  minorRegulationAllowed?: boolean;
 }): TerenaNpcMinisterActionDraft | null {
   if (!Number.isSafeInteger(input.turn) || input.turn < 1) return null;
   if (
@@ -453,8 +455,12 @@ export function decideTerenaNpcMinisterAction(input: {
     Number.isFinite(input.approvalRating) &&
     input.approvalRating < 42;
   const cycle = Number.isFinite(input.cycle) ? (input.cycle as number) : input.turn;
-  const kind: "directive" | "minor_regulation" =
+  const scheduledKind: "directive" | "minor_regulation" =
     cycle > 0 && cycle % 4 === 0 ? "minor_regulation" : "directive";
+  const kind: "directive" | "minor_regulation" =
+    scheduledKind === "minor_regulation" && input.minorRegulationAllowed === false
+      ? "directive"
+      : scheduledKind;
   if (kind === "minor_regulation") {
     return {
       kind,

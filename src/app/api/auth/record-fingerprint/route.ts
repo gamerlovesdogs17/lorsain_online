@@ -13,6 +13,7 @@ import { getCfFingerprint, isEmptyCfFingerprint } from "@/lib/utils/cfFingerprin
 import { classifyDevice } from "@/lib/utils/userAgent";
 import { createHash } from "crypto";
 import { usersCollection } from "@/lib/db/repositories/users";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const bodySchema = z.object({
   fingerprint: z.string().max(128).optional(),
@@ -79,7 +80,7 @@ export function isWithinRegistrationBackfillWindow(
 // size-limited OAuth cookie). Never blocks; only backfills/updates component fields.
 // Auth: required
 // Errors: 400, 401
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const authUser = await getAuthUser();
     if (!authUser) return handleRouteError(unauthorized("Authentication required"));
@@ -194,3 +195,5 @@ export async function POST(request: Request) {
     );
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

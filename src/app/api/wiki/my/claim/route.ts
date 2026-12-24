@@ -35,13 +35,14 @@ import {
 import { corporationsCollection } from "@/lib/db/repositories/corporations";
 import { politicalPartiesCollection } from "@/lib/db/repositories/politicalParties";
 import { wikiPagesCollection } from "@/lib/db/repositories/wikiPages";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const claimSchema = z.object({
   target: z.enum(["player", "corporation", "party"]),
   corporationSequentialId: z.number().int().positive().optional(),
 });
 
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const blocked = await checkWikiDisabled();
     if (blocked) return blocked;
@@ -175,3 +176,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

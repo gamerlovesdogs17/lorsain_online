@@ -10,6 +10,7 @@ import { parseJsonBody } from "@/lib/api/validate";
 import { checkRateLimit, rateLimitResponse } from "@/lib/api/rateLimit";
 import { openFieldOffice } from "@/lib/campaigns/fieldOffices/commands";
 import { getFieldOfficeView } from "@/lib/campaigns/fieldOffices/queries";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -61,7 +62,7 @@ const openSchema = z.object({
 // the country maps counties).
 // Auth: requireAuthWithCharacter (campaign manager or nominee)
 // Errors: 400, 401, 403, 404, 409, 429
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const { id } = await params;
     if (!ObjectId.isValid(id)) return errorResponse(400, "Invalid campaign ID");
@@ -94,3 +95,5 @@ export async function POST(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

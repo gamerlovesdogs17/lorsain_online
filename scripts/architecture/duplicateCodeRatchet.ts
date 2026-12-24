@@ -144,7 +144,16 @@ export function normalizedLines(file: string, source: string): string[] {
     .join("")
     .split(/\r?\n/)
     .map((line) => line.trim().replace(/\s+/g, " "))
-    .filter(Boolean);
+    .filter(Boolean)
+    .filter(
+      (line) => !/^export const (?:GET|POST|PUT|PATCH|DELETE) = withWorldMutationRoute\(/.test(line)
+    )
+    .map((line) =>
+      line.replace(
+        /^async function handle(GET|POST|PUT|PATCH|DELETE)\(/,
+        "export async function $1("
+      )
+    );
 }
 
 interface CodeFile {

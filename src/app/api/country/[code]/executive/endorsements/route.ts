@@ -30,6 +30,7 @@ import { electionsCollection } from "@/lib/db/repositories/elections";
 import { electionCandidatesCollection } from "@/lib/db/repositories/electionCandidates";
 import { governorOfficeStateCollection } from "@/lib/db/repositories/governorOfficeState";
 import { executiveEndorsementsCollection } from "@/lib/db/repositories/executiveEndorsements";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // Re-uses electionLabels via the constants/countries re-export.
 // Import resolved inline above to keep this file self-contained.
@@ -37,7 +38,7 @@ import { executiveEndorsementsCollection } from "@/lib/db/repositories/executive
 // POST /api/country/[code]/executive/endorsements — sitting leader endorses
 // a sub-presidential candidate. Auth: requireHumanSessionWithCharacter; must
 // be the seated head of government.
-export async function POST(request: Request, { params }: { params: Promise<{ code: string }> }) {
+async function handlePOST(request: Request, { params }: { params: Promise<{ code: string }> }) {
   try {
     const { code } = await params;
     const countryId = code.toUpperCase() as CountryId;
@@ -252,3 +253,5 @@ export async function GET(request: Request, { params }: { params: Promise<{ code
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

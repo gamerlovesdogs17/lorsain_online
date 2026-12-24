@@ -10,12 +10,13 @@ import { getDb } from "@/lib/mongodb";
 import { isHexObjectIdString } from "@/lib/utils/objectIdHex";
 import type { GlobalAlert } from "@/lib/db/types/globalAlert";
 import { globalAlertsCollection } from "@/lib/db/repositories/globalAlerts";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
 }
 
-export async function POST(_req: Request, { params }: RouteParams) {
+async function handlePOST(_req: Request, { params }: RouteParams) {
   const auth = await requireAuth();
   if (!auth.ok) return auth.response;
 
@@ -35,3 +36,5 @@ export async function POST(_req: Request, { params }: RouteParams) {
   }
   return NextResponse.json({ ok: true });
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

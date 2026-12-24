@@ -15,6 +15,7 @@ import { fetchBordersByUserIds } from "@/lib/db/patreonBorders";
 import { createNotification } from "@/lib/notifications";
 import { charactersCollection } from "@/lib/db/repositories/characters";
 import { politicalPartiesCollection } from "@/lib/db/repositories/politicalParties";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // GET /api/suggestions/public/[issueNumber]/comments — List comments (newest first, or ?order=asc
 // for oldest first; paginated).
@@ -134,7 +135,7 @@ export async function GET(
 // POST /api/suggestions/public/[issueNumber]/comments — Add comment (requires character).
 // Auth: requireBasicAuth
 // Errors: 400, 401, 403, 404, 429
-export async function POST(
+async function handlePOST(
   request: Request,
   { params }: { params: Promise<{ issueNumber: string }> }
 ) {
@@ -260,3 +261,5 @@ export async function POST(
     return handleRouteError(err);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

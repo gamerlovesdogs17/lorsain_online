@@ -15,12 +15,13 @@ import {
 import { isPrivateBankingEnabled } from "@/lib/banking/featureFlag";
 import { bankLoansCollection } from "@/lib/db/repositories/bankLoans";
 import { cancelPendingLoan } from "@/lib/banking/loanRepayment";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ loanId: string }>;
 }
 
-export async function DELETE(_request: Request, { params }: RouteParams) {
+async function handleDELETE(_request: Request, { params }: RouteParams) {
   try {
     const auth = await requireAuthWithCharacter();
     if (!auth.ok) return auth.response;
@@ -66,3 +67,5 @@ export async function DELETE(_request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const DELETE = withWorldMutationRoute(handleDELETE);

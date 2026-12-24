@@ -23,11 +23,12 @@ import { characterAchievementsCollection } from "@/lib/db/repositories/character
 import { retiredCharactersCollection } from "@/lib/db/repositories/retiredCharacters";
 import { identityObservationsCollection } from "@/lib/db/repositories/identityObservations";
 import { providerLinkHistoryCollection } from "@/lib/db/repositories/providerLinkHistory";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // DELETE /api/auth/delete-account — Permanently deletes the authenticated user's account, character, and clears offices held.
 // Auth: requireBasicAuth
 // Errors: 400, 401, 404, 429
-export const DELETE = withNoStore(async () => {
+const handleDELETE = withNoStore(async (_request: Request) => {
   try {
     const auth = await requireBasicAuth();
     if (!auth.ok) return auth.response;
@@ -201,3 +202,5 @@ export const DELETE = withNoStore(async () => {
     return handleRouteError(error);
   }
 });
+
+export const DELETE = withWorldMutationRoute(handleDELETE);

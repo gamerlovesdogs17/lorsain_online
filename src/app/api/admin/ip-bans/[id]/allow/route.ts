@@ -8,6 +8,7 @@ import { parseJsonBody } from "@/lib/api/validate";
 import { createAdminLog } from "@/lib/adminLog";
 import type { BannedIp } from "@/lib/db/types/bannedIp";
 import { bannedIpsCollection } from "@/lib/db/repositories/bannedIps";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const patchSchema = z.union([
   z.object({
@@ -25,7 +26,7 @@ type RouteParams = { params: Promise<{ id: string }> };
 // PATCH /api/admin/ip-bans/[id]/allow — flip row between ban and allowance mode
 // Auth: requireAdmin
 // Errors: 400, 403, 404
-export async function PATCH(request: Request, { params }: RouteParams) {
+async function handlePATCH(request: Request, { params }: RouteParams) {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -81,3 +82,5 @@ export async function PATCH(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const PATCH = withWorldMutationRoute(handlePATCH);

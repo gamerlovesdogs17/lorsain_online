@@ -9,11 +9,12 @@ import { COUNTRY_CONFIGS, type CountryId } from "@/lib/constants/countries";
 import { takeStateBillGovernorAction } from "@/lib/legislature/commands/stateBillActions";
 import { checkRateLimit, rateLimitResponse } from "@/lib/api/rateLimit";
 import { VETO_MESSAGE_MIN_LENGTH, VETO_MESSAGE_MAX_LENGTH } from "@/lib/constants/governorOffice";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // POST /api/country/[code]/region/[id]/legislature/bills/[billId]/governor-action — Sign or veto a passed state bill.
 // Auth: requireAuth
 // Errors: 400, 401, 403, 404, 429
-export async function POST(
+async function handlePOST(
   request: Request,
   { params }: { params: Promise<{ code: string; id: string; billId: string }> }
 ) {
@@ -74,3 +75,5 @@ export async function POST(
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

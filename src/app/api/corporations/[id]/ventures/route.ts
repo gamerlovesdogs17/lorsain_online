@@ -16,6 +16,7 @@ import { sectorTurnRevenueAnchor } from "@/lib/products/venture/revenue";
 import { ventureSector } from "@/lib/products/venture/turn";
 import type { ProductVenture } from "@/lib/products/venture/types";
 import { productVenturesCollection } from "@/lib/db/repositories/productVentures";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -57,7 +58,7 @@ export async function GET(_request: Request, { params }: RouteParams) {
   }
 }
 
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const auth = await requireBasicAuth();
     if (!auth.ok) return auth.response;
@@ -135,3 +136,5 @@ export async function POST(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

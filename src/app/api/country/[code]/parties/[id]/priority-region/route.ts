@@ -22,6 +22,7 @@ import { PRIORITY_REGION_LOCKOUT_TURNS } from "@/lib/politicalStrength/strengthC
 import { statesCollection } from "@/lib/db/repositories/states";
 import { electedOfficialsCollection } from "@/lib/db/repositories/electedOfficials";
 import { politicalPartiesCollection } from "@/lib/db/repositories/politicalParties";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 /**
  * Returns the state IDs in this country where the given party holds the
@@ -111,7 +112,7 @@ export async function GET(_request: Request, { params }: RouteParams) {
  * state allowance when the party holds a state-level executive in
  * one of the picked states.
  */
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const { code, id: partyId } = await params;
     const countryId = code.toUpperCase() as CountryId;
@@ -241,3 +242,5 @@ export async function POST(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

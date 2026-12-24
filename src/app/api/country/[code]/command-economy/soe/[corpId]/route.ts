@@ -18,6 +18,7 @@ import {
 import { isSoeDirector } from "@/lib/economy/commandEconomyAuth";
 import { resolveWriteContext } from "@/lib/economy/queries/commandEconomyWriteContext";
 import { corporationsCollection } from "@/lib/db/repositories/corporations";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteContext {
   params: Promise<{ code: string; corpId: string }>;
@@ -29,7 +30,7 @@ const schema = z.object({
   investmentRequest: z.number().min(0).max(1e15).optional(),
 });
 
-export async function POST(request: Request, context: RouteContext) {
+async function handlePOST(request: Request, context: RouteContext) {
   try {
     const { code, corpId } = await context.params;
     const setup = await resolveWriteContext(code);
@@ -89,3 +90,5 @@ export async function POST(request: Request, context: RouteContext) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

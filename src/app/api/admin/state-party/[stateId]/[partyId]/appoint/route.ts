@@ -29,6 +29,7 @@ import { charactersCollection } from "@/lib/db/repositories/characters";
 import { statePartyOrgCollection } from "@/lib/db/repositories/statePartyOrg";
 import { adminLogsCollection } from "@/lib/db/repositories/adminLogs";
 import type { Document } from "mongodb";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ stateId: string; partyId: string }>;
@@ -46,7 +47,7 @@ const POSITION_FIELD: Record<
 // POST /api/admin/state-party/[stateId]/[partyId]/appoint — Appoints or vacates a state party leadership position (chair, viceChair, or treasurer).
 // Auth: requireAdmin
 // Errors: 400, 403, 404
-export const POST = withAdminRoute(async (auth, request: Request, { params }: RouteParams) => {
+const handlePOST = withAdminRoute(async (auth, request: Request, { params }: RouteParams) => {
   const { admin } = auth;
 
   const { stateId: rawState, partyId } = await params;
@@ -138,3 +139,5 @@ export const POST = withAdminRoute(async (auth, request: Request, { params }: Ro
       : `${label} of ${stateId} ${partyId} vacated`,
   });
 });
+
+export const POST = withWorldMutationRoute(handlePOST);

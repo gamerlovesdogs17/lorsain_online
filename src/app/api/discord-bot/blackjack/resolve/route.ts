@@ -13,6 +13,7 @@ import { casinoFailure, guardCasinoPlayer, guardCasinoRequest } from "@/lib/casi
 import { runtimeConfig } from "@/lib/config/runtime";
 import { charactersCollection } from "@/lib/db/repositories/characters";
 import { blackjackPendingWagersCollection } from "@/lib/db/repositories/blackjackPendingWagers";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const resolveSchema = z.object({
   discordId: z.string().min(1, "discordId is required").max(100),
@@ -42,7 +43,7 @@ function blackjackHouseEdge(): number {
 // A win returns the stake plus winnings less the house edge; a push returns the stake.
 // If the house cannot cover a win the stake is returned and the hand is void.
 // Auth: X-Bot-Token. Errors: 400, 401, 404 (no pending wager), 503 (house short).
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const denied = guardCasinoRequest(request);
     if (denied) return denied;
@@ -133,3 +134,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

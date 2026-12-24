@@ -10,6 +10,7 @@ import {
 } from "@/lib/api/rateLimit";
 import { durableRateLimit, mongoRateLimit } from "@/lib/api/rateLimit.mongo";
 import { clientIpFromRequest } from "@/lib/utils/network";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // POST /api/player-ads/[id]/view — records one counted impression of an ad.
 //
@@ -23,7 +24,7 @@ import { clientIpFromRequest } from "@/lib/utils/network";
 //
 // The viewer identity is the authenticated user when a session exists, else
 // the client IP. Authenticated viewers cannot reset the gates by rotating IPs.
-export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
+async function handlePOST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
     if (!ObjectId.isValid(id)) {
@@ -64,3 +65,5 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

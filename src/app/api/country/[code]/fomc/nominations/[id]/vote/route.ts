@@ -25,6 +25,7 @@ import type { ElectedOfficial } from "@/lib/db/types/officials";
 import { getCharacterByUserId } from "@/lib/db/characterLookup";
 import { electedOfficialsCollection } from "@/lib/db/repositories/electedOfficials";
 import { fomcNominationsCollection } from "@/lib/db/repositories/fomcNominations";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const voteSchema = z.object({
   vote: z.enum(["for", "against", "abstain"]),
@@ -32,7 +33,7 @@ const voteSchema = z.object({
 
 // POST /api/country/[code]/fomc/nominations/[id]/vote — Senator votes for/against/abstain.
 // Auth: requireBasicAuth. Errors: 400, 401, 403, 404, 409, 429
-export async function POST(
+async function handlePOST(
   request: Request,
   { params }: { params: Promise<{ code: string; id: string }> }
 ) {
@@ -127,3 +128,5 @@ export async function POST(
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

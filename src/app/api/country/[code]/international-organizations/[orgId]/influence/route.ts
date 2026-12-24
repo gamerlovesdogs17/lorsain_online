@@ -26,6 +26,7 @@ import {
 import { resolveGameYear } from "@/lib/era/era";
 import { getCurrentTurn } from "@/lib/turn/currentTurn";
 import { gameStateCollection } from "@/lib/db/repositories/gameState";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const influenceSchema = z.object({
   targetEntityId: z.string().min(1).max(8),
@@ -44,7 +45,7 @@ const FAILURE_MESSAGE: Record<CommitPlayFailure, string> = {
   "insufficient-funds": "The organization's fund does not hold that much.",
 };
 
-export async function POST(
+async function handlePOST(
   request: Request,
   { params }: { params: Promise<{ code: string; orgId: string }> }
 ) {
@@ -131,3 +132,5 @@ export async function POST(
     return handleRouteError(err);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

@@ -30,6 +30,7 @@ import { charactersCollection } from "@/lib/db/repositories/characters";
 import { statesCollection } from "@/lib/db/repositories/states";
 import { corporateSectorsCollection } from "@/lib/db/repositories/corporateSectors";
 import { usersCollection } from "@/lib/db/repositories/users";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const INACTIVE_CEO_THRESHOLD_MS = INACTIVE_CEO_TURN_THRESHOLD * 60 * 60 * 1000;
 
@@ -260,7 +261,7 @@ export async function GET(request: Request) {
  * POST /api/corporations
  * Found a new corporation. Costs 1M from character funds.
  */
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireAuth();
     if (!auth.ok) return auth.response;
@@ -303,3 +304,5 @@ export async function POST(request: Request) {
     return handleRouteError(error, { request, route: "/api/corporations POST" });
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

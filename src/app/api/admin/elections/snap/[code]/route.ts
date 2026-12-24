@@ -17,11 +17,12 @@ import { handleRouteError, badRequest } from "@/lib/api/errors";
 import { COUNTRY_CONFIGS, type CountryId } from "@/lib/constants/countries";
 import { triggerSnapElection, SnapElectionError } from "@/lib/elections/resolution/snapElection";
 import { getGameTime } from "@/lib/time/gameTime";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // POST /api/admin/elections/snap/[code] — Admin-forced snap election (UK, JP, DE).
 // Auth: requireAdmin
 // Errors: 400, 403
-export async function POST(_req: Request, { params }: { params: Promise<{ code: string }> }) {
+async function handlePOST(_req: Request, { params }: { params: Promise<{ code: string }> }) {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -57,3 +58,5 @@ export async function POST(_req: Request, { params }: { params: Promise<{ code: 
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

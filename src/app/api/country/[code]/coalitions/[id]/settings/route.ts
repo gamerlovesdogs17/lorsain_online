@@ -10,6 +10,7 @@ import { COUNTRY_CONFIGS, type CountryId } from "@/lib/constants/countries";
 import { checkRateLimit, rateLimitResponse } from "@/lib/api/rateLimit";
 import { normalizeDiscordInviteUrl } from "@/lib/discord/invite";
 import { coalitionsCollection } from "@/lib/db/repositories/coalitions";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const settingsSchema = z.object({
   name: z.string().trim().min(3).max(60).optional(),
@@ -22,7 +23,7 @@ const settingsSchema = z.object({
 });
 
 // PATCH /api/coalitions/[id]/settings?country= — Update coalition settings
-export async function PATCH(
+async function handlePATCH(
   request: Request,
   { params }: { params: Promise<{ code: string; id: string }> }
 ) {
@@ -110,3 +111,5 @@ export async function PATCH(
     return handleRouteError(error);
   }
 }
+
+export const PATCH = withWorldMutationRoute(handlePATCH);

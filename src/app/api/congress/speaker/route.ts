@@ -25,6 +25,7 @@ import { getGameTime } from "@/lib/time/gameTime";
 import { isLeadershipElectionClosed } from "@/lib/congress/leadershipElections";
 import type { SpeakerElection } from "@/lib/db/types/leadership";
 import { speakerElectionsCollection } from "@/lib/db/repositories/speakerElections";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // Re-export types for frontend
 export type {
@@ -73,7 +74,7 @@ export async function GET() {
 // POST /api/congress/speaker — Handles Speaker election actions: declare, withdraw, vote, or start_election (admin).
 // Auth: requireBasicAuth
 // Errors: 400, 401, 403, 404, 409, 429
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireBasicAuth();
     if (!auth.ok) return auth.response;
@@ -110,3 +111,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

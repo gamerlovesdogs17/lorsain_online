@@ -14,6 +14,7 @@ import { getPartyRoleLabel } from "@/lib/parties/partyRoleLabels";
 import { z } from "zod";
 import { charactersCollection } from "@/lib/db/repositories/characters";
 import { politicalPartiesCollection } from "@/lib/db/repositories/politicalParties";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const POSITION_FIELD = {
   chair: "chairId",
@@ -26,7 +27,7 @@ const appointSchema = z.object({
   characterId: z.union([z.string().length(24), z.null()]),
 });
 
-export const POST = withAdminRoute(
+const handlePOST = withAdminRoute(
   async (
     _auth,
     request: Request,
@@ -110,3 +111,5 @@ export const POST = withAdminRoute(
     });
   }
 );
+
+export const POST = withWorldMutationRoute(handlePOST);

@@ -37,6 +37,7 @@ import {
 import type { CurrencyCode } from "@/lib/constants/currencies";
 
 import { roundSavingsAmount } from "@/lib/currency/rules/savingsInterest";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const repaySchema = z.object({
   currency: z.enum(ZOD_ACTIVE_CURRENCY_ENUM),
@@ -44,7 +45,7 @@ const repaySchema = z.object({
   commandId: z.string().uuid(),
 });
 
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireBasicAuth();
     if (!auth.ok) return auth.response;
@@ -230,3 +231,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

@@ -12,12 +12,13 @@ import { getRegionalBillAssentTitleForState } from "@/lib/constants/countriesTab
 import { issueOrder } from "@/lib/governorOffice/orders/issueOrder";
 import { governorExecutiveOrdersCollection } from "@/lib/db/repositories/governorExecutiveOrders";
 import type { Document } from "mongodb";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // POST /api/country/[code]/region/[id]/office/orders — Issue an executive order
 // Auth: requireHumanSessionWithCharacter; must be the office-holder, an
 //   authorized party officer of an NPP-held office, or an admin (adminOverride).
 // Errors: 400, 401, 403, 409
-export async function POST(
+async function handlePOST(
   request: Request,
   { params }: { params: Promise<{ code: string; id: string }> }
 ) {
@@ -118,3 +119,5 @@ export async function GET(
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

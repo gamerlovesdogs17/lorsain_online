@@ -6,6 +6,7 @@ import { generateUserApiToken, type UserApiScope } from "@/lib/api/userApiAuth";
 import { getDb } from "@/lib/mongodb";
 import { userApiKeysCollection } from "@/lib/db/repositories/userApiKeys";
 import type { Document } from "mongodb";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 /** Old key stays valid for this long after rotation, so the integration can swap over. */
 const ROTATION_GRACE_MS = 24 * 60 * 60 * 1000;
@@ -15,7 +16,7 @@ const ROTATION_GRACE_MS = 24 * 60 * 60 * 1000;
 // same scope/name, and schedules the old key to revoke after a grace window.
 // The owner is preserved — the admin does not take ownership. The new secret is
 // returned to the admin once and must be delivered to the owner out-of-band.
-export const POST = withAdminAuth(
+const handlePOST = withAdminAuth(
   async (auth, _request: Request, ctx: { params: Promise<{ id: string }> }) => {
     try {
       const { id } = await ctx.params;
@@ -81,3 +82,5 @@ export const POST = withAdminAuth(
     }
   }
 );
+
+export const POST = withWorldMutationRoute(handlePOST);

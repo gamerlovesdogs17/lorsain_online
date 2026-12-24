@@ -12,6 +12,7 @@ import { getCabinetMembersCollection } from "@/lib/db/collections/cabinetMembers
 import { getCabinetSettingsCollection } from "@/lib/db/collections/cabinetSettings";
 import { getGameState } from "@/lib/gameState";
 import { z } from "zod";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const allocationRecordSchema = z.record(z.string(), z.number().min(0).max(100));
 const allocationSchema = z.union([
@@ -27,7 +28,7 @@ interface RouteParams {
   params: Promise<{ code: string; positionId: string }>;
 }
 
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const auth = await requireAuth();
     if (!auth.ok) return auth.response;
@@ -101,3 +102,5 @@ export async function POST(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

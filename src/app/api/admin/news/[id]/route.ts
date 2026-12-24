@@ -7,11 +7,12 @@ import type { NewsPost } from "@/lib/db/types/newsPost";
 import { newsPostsCollection } from "@/lib/db/repositories/newsPosts";
 import { newsReactionsCollection } from "@/lib/db/repositories/newsReactions";
 import type { Document } from "mongodb";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // DELETE /api/admin/news/[id] — Delete a news post and all its replies and reactions.
 // Auth: requireAdmin
 // Errors: 403, 404
-export async function DELETE(_request: Request, { params }: { params: Promise<{ id: string }> }) {
+async function handleDELETE(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -42,3 +43,5 @@ export async function DELETE(_request: Request, { params }: { params: Promise<{ 
     return handleRouteError(error);
   }
 }
+
+export const DELETE = withWorldMutationRoute(handleDELETE);

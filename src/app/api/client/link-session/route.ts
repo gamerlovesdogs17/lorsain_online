@@ -4,8 +4,9 @@ import { NextResponse } from "next/server";
 import { requireBasicAuth } from "@/lib/api/requireAuth";
 import { getDesktopLinkCookieOptions } from "@/lib/auth";
 import { AUTH_COOKIE_NAME } from "@/lib/authCookieName";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
-export async function POST() {
+async function handlePOST() {
   const auth = await requireBasicAuth();
   if (!auth.ok) return auth.response;
 
@@ -16,3 +17,5 @@ export async function POST() {
   response.cookies.set("auth-token", token, await getDesktopLinkCookieOptions());
   return response;
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

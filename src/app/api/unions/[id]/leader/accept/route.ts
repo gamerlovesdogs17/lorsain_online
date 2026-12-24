@@ -5,12 +5,13 @@ import { NextResponse } from "next/server";
 import { handleRouteError, errorResponse } from "@/lib/api/errors";
 import { acceptUnionLeadership } from "@/lib/unions/commands/acceptUnionLeadership";
 import { loadUnionLeaderOffer } from "../_shared";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
 }
 
-export async function POST(_request: Request, { params }: RouteParams) {
+async function handlePOST(_request: Request, { params }: RouteParams) {
   try {
     const ctx = await loadUnionLeaderOffer("accept", params);
     if (!ctx.ok) return ctx.response;
@@ -25,3 +26,5 @@ export async function POST(_request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

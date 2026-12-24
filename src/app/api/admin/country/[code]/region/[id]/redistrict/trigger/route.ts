@@ -9,12 +9,13 @@ import { regionRedistrictUrl } from "@/lib/urls";
 import { countryHasFeature } from "@/lib/countries/rules/countryFeatures";
 import { statesCollection } from "@/lib/db/repositories/states";
 import { gameStateCollection } from "@/lib/db/repositories/gameState";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // POST /api/admin/country/[code]/region/[id]/redistrict/trigger — reset a state's
 // district map to a neutral baseline and open it for manual redraw.
 // Auth: requireAdmin
 // Errors: 400, 403, 404
-export const POST = withAdminRoute(
+const handlePOST = withAdminRoute(
   async (
     auth,
     _request: Request,
@@ -63,3 +64,5 @@ export const POST = withAdminRoute(
     });
   }
 );
+
+export const POST = withWorldMutationRoute(handlePOST);

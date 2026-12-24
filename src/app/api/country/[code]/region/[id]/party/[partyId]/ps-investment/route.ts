@@ -16,6 +16,7 @@ import type { State } from "@/lib/db/types/state";
 import type { StatePartyOrg } from "@/lib/db/types/statePartyOrg";
 import { statesCollection } from "@/lib/db/repositories/states";
 import { statePartyOrgCollection } from "@/lib/db/repositories/statePartyOrg";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ code: string; id: string; partyId: string }>;
@@ -50,7 +51,7 @@ function buildPsInvestmentSchema(countryId: CountryId) {
  *
  * Auth: state chair / vice / treasurer / national chair / admin.
  */
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   const startedAt = Date.now();
   const timings = {
     authMs: 0,
@@ -170,3 +171,5 @@ export async function POST(request: Request, { params }: RouteParams) {
     return finish(handleRouteError(error));
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

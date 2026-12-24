@@ -6,6 +6,7 @@ import { isR2Enabled, deleteFileByUrl } from "@/lib/r2";
 import { parseJsonBody } from "@/lib/api/validate";
 import { getPlayerBannerAdsCollection } from "@/lib/db/collections/playerBannerAds";
 import { handleRouteError, errorResponse } from "@/lib/api/errors";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 type RouteContext = { params: Promise<{ id: string }> };
 
@@ -21,7 +22,7 @@ const toggleAdSchema = z
 // PATCH /api/admin/player-ads/[id] — Toggles active state and/or sets moderation status.
 // Auth: requireAdmin
 // Errors: 400, 403, 404
-export async function PATCH(request: Request, { params }: RouteContext) {
+async function handlePATCH(request: Request, { params }: RouteContext) {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -61,7 +62,7 @@ export async function PATCH(request: Request, { params }: RouteContext) {
 // DELETE /api/admin/player-ads/[id] — Permanently removes a player banner ad and blob asset.
 // Auth: requireAdmin
 // Errors: 400, 403, 404
-export async function DELETE(_req: Request, { params }: RouteContext) {
+async function handleDELETE(_req: Request, { params }: RouteContext) {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -89,3 +90,6 @@ export async function DELETE(_req: Request, { params }: RouteContext) {
     return handleRouteError(error);
   }
 }
+
+export const PATCH = withWorldMutationRoute(handlePATCH);
+export const DELETE = withWorldMutationRoute(handleDELETE);

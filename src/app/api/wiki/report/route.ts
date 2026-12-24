@@ -12,6 +12,7 @@ import { clientIpFromRequest } from "@/lib/utils/network";
 import { getWikiReportsCollection } from "@/lib/db/collections";
 import type { WikiReport } from "@/lib/db/types/wikiReport";
 import { servicesConfig } from "@/lib/config/services";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const RELAY_TIMEOUT_MS = 3000;
 
@@ -40,7 +41,7 @@ function relayWikiReport(payload: Record<string, unknown>): void {
 // POST /api/wiki/report: records a wiki page issue (stale / incorrect / update / other).
 // Auth: public (optional session); blocked when wiki is disabled
 // Errors: 400, 403, 429
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   const start = Date.now();
   const path = new URL(request.url).pathname;
   try {
@@ -99,3 +100,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

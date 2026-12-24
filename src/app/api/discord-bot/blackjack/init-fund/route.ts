@@ -6,12 +6,13 @@ import { requireBotToken } from "@/lib/api/requireBotToken";
 import { checkRateLimit, rateLimitResponse } from "@/lib/api/rateLimit";
 import type { DiscordBotFund } from "@/lib/db/types/discordBotFund";
 import { discordBotFundsCollection } from "@/lib/db/repositories/discordBotFunds";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // POST /api/discord-bot/blackjack/init-fund — Initializes the blackjack prize pool with $200M.
 // This is a one-time setup endpoint. Should only be called by admins.
 // Auth: requireAdminOrApiKey (via X-Bot-Token header)
 // Errors: 401 (unauthorized), 409 (already initialized)
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     if (!requireBotToken(request, false)) {
       return errorResponse(401, "Unauthorized");
@@ -75,3 +76,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

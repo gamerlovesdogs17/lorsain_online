@@ -9,6 +9,7 @@ import { COUNTRY_ORDER } from "@/lib/constants/countries";
 import type { CountryId } from "@/lib/constants/countries";
 import { gameStateCollection } from "@/lib/db/repositories/gameState";
 import type { Document } from "mongodb";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const bodySchema = z.object({
   templateKey: z.string().min(1),
@@ -21,7 +22,7 @@ const bodySchema = z.object({
  * bypassing cooldown and trigger conditions but still stamping the cooldown.
  * Auth: requireAdmin
  */
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -50,3 +51,5 @@ export async function POST(request: Request) {
     return handleRouteError(err);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

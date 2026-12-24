@@ -8,6 +8,7 @@ import { getDb } from "@/lib/mongodb";
 import { requireAdmin } from "@/lib/api/requireAdmin";
 import { handleRouteError } from "@/lib/api/errors";
 import { healCapturedMarkets } from "@/lib/nationalization/stateControlledBuckets";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 export async function GET() {
   try {
@@ -22,7 +23,7 @@ export async function GET() {
   }
 }
 
-export async function POST() {
+async function handlePOST() {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -36,3 +37,5 @@ export async function POST() {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

@@ -12,12 +12,13 @@ import { widgetLayout } from "@/lib/sidebarWidgets/widgetCatalog";
 import { widgetWatchlist } from "@/lib/sidebarWidgets/watchlist";
 import type { User } from "@/lib/db/types/user";
 import { usersCollection } from "@/lib/db/repositories/users";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // PATCH /api/settings/experimental-features: Opts the authenticated user in or out of
 // experimental features, and saves desktop and mobile navigation, drawer presentation and widget preferences
 // Auth: requireBasicAuth
 // Errors: 400, 401, 429
-export async function PATCH(request: Request) {
+async function handlePATCH(request: Request) {
   try {
     const auth = await requireBasicAuth();
     if (!auth.ok) return auth.response;
@@ -78,3 +79,5 @@ export async function PATCH(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const PATCH = withWorldMutationRoute(handlePATCH);

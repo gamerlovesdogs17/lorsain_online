@@ -15,6 +15,7 @@ import { COUNTRY_CONFIGS, type CountryId } from "@/lib/constants/countries";
 import { isOperatingSectorType, type OperatingSectorType } from "@/lib/constants/corporations";
 import { assertTreasuryAuthority } from "@/lib/nationalization/authority";
 import { splitOffSectorType } from "@/lib/nationalization/restructure";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const splitSchema = z.object({
   sectorType: z.string(),
@@ -25,7 +26,7 @@ interface RouteParams {
   params: Promise<{ code: string }>;
 }
 
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const auth = await requireAuthWithCharacter();
     if (!auth.ok) return auth.response;
@@ -86,3 +87,5 @@ export async function POST(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

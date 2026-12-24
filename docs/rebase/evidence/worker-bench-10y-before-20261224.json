@@ -1,0 +1,164 @@
+{
+  "database": "lorsain-2-dev-terena-processing-living-world-bench-10y-1224a",
+  "sourceRevision": "fbe8f99cef6d296bcfe6d92485acd35a7d116093",
+  "startTurn": 561,
+  "throughTurn": 566,
+  "turns": [
+    {
+      "turn": 562,
+      "durationMs": 11637,
+      "memory": {
+        "peakRssMbDuringTurn": 650.1,
+        "peakHeapUsedMbDuringTurn": 344.7,
+        "rssMbAfterTurn": 622.9,
+        "heapUsedMbAfterTurn": 240.3
+      },
+      "warnings": [],
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      }
+    },
+    {
+      "turn": 563,
+      "durationMs": 9727,
+      "memory": {
+        "peakRssMbDuringTurn": 742.2,
+        "peakHeapUsedMbDuringTurn": 410,
+        "rssMbAfterTurn": 742.2,
+        "heapUsedMbAfterTurn": 348.7
+      },
+      "warnings": [],
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      }
+    },
+    {
+      "turn": 564,
+      "durationMs": 15199,
+      "memory": {
+        "peakRssMbDuringTurn": 798.3,
+        "peakHeapUsedMbDuringTurn": 455.3,
+        "rssMbAfterTurn": 779.6,
+        "heapUsedMbAfterTurn": 296.3
+      },
+      "warnings": [],
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      }
+    },
+    {
+      "turn": 565,
+      "durationMs": 32269,
+      "memory": {
+        "peakRssMbDuringTurn": 811.9,
+        "peakHeapUsedMbDuringTurn": 342.4,
+        "rssMbAfterTurn": 741,
+        "heapUsedMbAfterTurn": 149
+      },
+      "warnings": [],
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      }
+    },
+    {
+      "turn": 566,
+      "durationMs": 12480,
+      "memory": {
+        "peakRssMbDuringTurn": 817.9,
+        "peakHeapUsedMbDuringTurn": 496.2,
+        "rssMbAfterTurn": 787.7,
+        "heapUsedMbAfterTurn": 208
+      },
+      "warnings": [],
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      }
+    }
+  ],
+  "workerMemory": {
+    "importMs": 455,
+    "rssMbAfterImport": 273,
+    "heapUsedMbAfterImport": 101,
+    "peakRssMb": 818,
+    "peakHeapUsedMb": 496,
+    "sampleIntervalMs": 250,
+    "turnPeakRssMb": {
+      "min": 650.1,
+      "median": 798.3,
+      "max": 817.9
+    },
+    "turnPeakHeapUsedMb": {
+      "min": 342.4,
+      "median": 410,
+      "max": 496.2
+    }
+  },
+  "slowFamilies": [
+    {
+      "family": "terenaPoliticalActivity",
+      "durationMs": 529,
+      "turn": 564
+    },
+    {
+      "family": "terenaProvincialInstitutions",
+      "durationMs": 3556,
+      "turn": 564
+    },
+    {
+      "family": "terenaExecutiveLifecycle",
+      "durationMs": 564,
+      "turn": 564
+    },
+    {
+      "family": "terenaProvincialInstitutions",
+      "durationMs": 20816,
+      "turn": 565
+    },
+    {
+      "family": "terenaPoliticalActivity",
+      "durationMs": 575,
+      "turn": 566
+    }
+  ],
+  "retention": null
+}

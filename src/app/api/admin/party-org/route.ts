@@ -12,6 +12,7 @@ import { politicalPartiesCollection } from "@/lib/db/repositories/politicalParti
 import { statePartyOrgCollection } from "@/lib/db/repositories/statePartyOrg";
 import { adminLogsCollection } from "@/lib/db/repositories/adminLogs";
 import type { Document } from "mongodb";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // GET - Fetch party org for a state or all states
 // Returns organization data for ALL parties, defaulting to 0 for parties without records
@@ -90,7 +91,7 @@ export async function GET(request: Request) {
 }
 
 // PATCH - Update party org for a specific state/party
-export async function PATCH(request: Request) {
+async function handlePATCH(request: Request) {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -190,3 +191,5 @@ export async function PATCH(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const PATCH = withWorldMutationRoute(handlePATCH);

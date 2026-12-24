@@ -46,6 +46,7 @@ import {
   nextBoardElectionTurn,
   openBoardSeats,
 } from "@/lib/corporations/queries/boardHolders";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const BoardActionSchema = z.discriminatedUnion("action", [
   z.object({
@@ -537,7 +538,7 @@ async function findVoterIdentities(
   return identities;
 }
 
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const auth = await requireAuthWithCharacter();
     if (!auth.ok) return auth.response;
@@ -1030,3 +1031,5 @@ export async function POST(request: Request, { params }: RouteParams) {
     return handleRouteError(e);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

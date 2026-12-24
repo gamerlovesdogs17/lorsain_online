@@ -48,7 +48,7 @@ const docs = () => ({
 
 describe("2026-11-11-region-group-drift-to-buckets", () => {
   it("runs at boot and is registered", () => {
-    expect(REQUIRED_STARTUP_MIGRATIONS).toContain(migration);
+    expect(REQUIRED_STARTUP_MIGRATIONS.some((row) => row.id === migration.id)).toBe(true);
     expect(MIGRATIONS).toContain(migration);
     expect(migration.idempotent).toBe(true);
   });

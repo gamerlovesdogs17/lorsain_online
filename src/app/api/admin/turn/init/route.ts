@@ -3,13 +3,14 @@ import { initializeCronJobs } from "@/lib/cron";
 import { initializeGameState } from "@/lib/turnSystem";
 import { handleRouteError } from "@/lib/api/errors";
 import { requireAdmin } from "@/lib/api/requireAdmin";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // POST /api/admin/turn/init — Initializes the game state and cron jobs for the turn system.
 // Auth: requireAdmin
 // Errors: 403
 // This endpoint initializes the cron jobs and game state
 // Call this when the server starts or from admin panel
-export async function POST() {
+async function handlePOST() {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -53,3 +54,5 @@ export async function GET() {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

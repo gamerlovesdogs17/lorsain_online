@@ -18,6 +18,7 @@ import {
   switchCharterType,
 } from "@/lib/banking/charter";
 import type { BankCharterType } from "@/lib/db/types/bank";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -39,7 +40,7 @@ const revokeSchema = z.object({
 // POST /api/corporations/[id]/bank/charter — Issue a bank charter (CEO only).
 // Auth: requireAuth (CEO)
 // Errors: 400, 401, 403, 404
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const auth = await requireAuth();
     if (!auth.ok) return auth.response;
@@ -101,7 +102,7 @@ export async function POST(request: Request, { params }: RouteParams) {
 // CEO changing what kind of bank they run, which had no route at all before —
 // the only way out of a retail charter was to get the central-bank chair to
 // revoke it and then charter again from scratch, paying the capital twice.
-export async function PATCH(request: Request, { params }: RouteParams) {
+async function handlePATCH(request: Request, { params }: RouteParams) {
   try {
     const auth = await requireAuth();
     if (!auth.ok) return auth.response;
@@ -154,7 +155,7 @@ export async function PATCH(request: Request, { params }: RouteParams) {
 // DELETE /api/corporations/[id]/bank/charter — Revoke a bank charter.
 // Auth: requireAuth (central-bank chair of charter currency, or admin). CEO may not self-revoke.
 // Errors: 400, 401, 403, 404
-export async function DELETE(request: Request, { params }: RouteParams) {
+async function handleDELETE(request: Request, { params }: RouteParams) {
   try {
     const auth = await requireAuth();
     if (!auth.ok) return auth.response;
@@ -221,3 +222,7 @@ export async function DELETE(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);
+export const PATCH = withWorldMutationRoute(handlePATCH);
+export const DELETE = withWorldMutationRoute(handleDELETE);

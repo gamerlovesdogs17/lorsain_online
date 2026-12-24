@@ -18,6 +18,7 @@ import { charactersCollection } from "@/lib/db/repositories/characters";
 import { usersCollection } from "@/lib/db/repositories/users";
 import type { Document } from "mongodb";
 import { retiredCharactersCollection } from "@/lib/db/repositories/retiredCharacters";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // GET /api/admin/users/retire-character?userId=xxx — Fetch retired characters for a user.
 // Auth: requireAdmin
@@ -62,7 +63,7 @@ const schema = z.object({
   userId: schemas.objectId,
 });
 
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const admin = await requireAdmin();
     if (!admin.ok) return admin.response;
@@ -90,3 +91,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

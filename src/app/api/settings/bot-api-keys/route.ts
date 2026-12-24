@@ -10,6 +10,7 @@ import { generateBotApiToken } from "@/lib/api/botApiAuth";
 import { getDb } from "@/lib/mongodb";
 import { botApiKeysCollection } from "@/lib/db/repositories/botApiKeys";
 import type { Document } from "mongodb";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const createBotApiKeySchema = z.object({
   name: z.string().trim().min(1, "Name is required").max(80, "Name must be at most 80 characters"),
@@ -45,7 +46,7 @@ export const GET = withNoStore(handleGET);
 // POST /api/settings/bot-api-keys - Creates a new bot API key for the authenticated user.
 // Auth: requireBasicAuth
 // Errors: 400, 401, 429
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireBasicAuth();
     if (!auth.ok) return auth.response;
@@ -81,7 +82,7 @@ export async function POST(request: Request) {
 // DELETE /api/settings/bot-api-keys - Revokes one bot API key owned by the authenticated user.
 // Auth: requireBasicAuth
 // Errors: 400, 401, 429
-export async function DELETE(request: Request) {
+async function handleDELETE(request: Request) {
   try {
     const auth = await requireBasicAuth();
     if (!auth.ok) return auth.response;
@@ -108,3 +109,6 @@ export async function DELETE(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);
+export const DELETE = withWorldMutationRoute(handleDELETE);

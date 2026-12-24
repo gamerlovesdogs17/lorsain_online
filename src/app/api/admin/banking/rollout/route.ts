@@ -18,6 +18,7 @@ import {
   type RolloutEvidence,
 } from "@/lib/banking/rules/rollout";
 import { gameConfigCollection } from "@/lib/db/repositories/gameConfig";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const changeSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("mode"), mode: z.enum(["off", "shadow", "authoritative"]) }),
@@ -92,7 +93,7 @@ export const GET = withAdminRoute(async (_auth) => {
 // refused with the rules' reasons; narrowing always applies.
 // Auth: requireAdmin only.
 // Errors: 400 (invalid body), 403, 409 (refused by the rules)
-export const POST = withAdminRoute(async (auth, request: Request) => {
+const handlePOST = withAdminRoute(async (auth, request: Request) => {
   const parsed = await parseJsonBody(request, changeSchema);
   if (!parsed.success) {
     return errorResponse(parsed.status, parsed.error);
@@ -150,3 +151,5 @@ function describeChange(change: RolloutChange): string {
       return `${change.currency} removed from the read cohort`;
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

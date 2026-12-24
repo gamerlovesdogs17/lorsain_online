@@ -12,6 +12,7 @@ import { errorResponse, handleRouteError } from "@/lib/api/errors";
 import { checkRateLimit, rateLimitResponse } from "@/lib/api/rateLimit";
 import { withSessionDb } from "@/lib/db/sessionDb";
 import { corporationsCollection } from "@/lib/db/repositories/corporations";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const schema = z
   .object({
@@ -58,7 +59,7 @@ export async function GET(request: Request, params: Params) {
   return response;
 }
 
-export async function POST(request: Request, { params }: Params) {
+async function handlePOST(request: Request, { params }: Params) {
   try {
     const auth = await requireBasicAuth();
     if (!auth.ok) return auth.response;
@@ -126,3 +127,5 @@ export async function POST(request: Request, { params }: Params) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

@@ -13,6 +13,7 @@ import { getDb } from "@/lib/mongodb";
 import { getCurrentTurn } from "@/lib/turn/currentTurn";
 import { COUNTRY_CONFIGS, getOfficeTypeConfig, type CountryId } from "@/lib/constants/countries";
 import { sovereignCrisisDecisionsCollection } from "@/lib/db/repositories/sovereignCrisisDecisions";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const bodySchema = z.object({
   vote: z.enum(["for", "against"]),
@@ -22,7 +23,7 @@ interface RouteParams {
   params: Promise<{ code: string }>;
 }
 
-export async function POST(req: Request, { params }: RouteParams) {
+async function handlePOST(req: Request, { params }: RouteParams) {
   const auth = await requireAuthWithCharacter();
   if (!auth.ok) return auth.response;
 
@@ -113,3 +114,5 @@ export async function POST(req: Request, { params }: RouteParams) {
 
   return NextResponse.json({ ok: true, vote, chamberKey: phase.chamberKey });
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

@@ -25,6 +25,7 @@ import {
 } from "@/lib/db/collections";
 import { buildWatchlistViews } from "@/lib/audit/watchlist";
 import type { WatchlistEntry } from "@/lib/db/types/watchlist";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const OBJECT_ID_RE = /^[0-9a-f]{24}$/i;
 const MAX_REASON_LENGTH = 500;
@@ -62,7 +63,7 @@ export async function GET() {
   }
 }
 
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireModerator();
     if (!auth.ok) return auth.response;
@@ -126,3 +127,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

@@ -8,6 +8,7 @@ import type { Coalition } from "@/lib/db/types/coalition";
 import { COUNTRY_CONFIGS, type CountryId } from "@/lib/constants/countries";
 import { checkRateLimit, rateLimitResponse } from "@/lib/api/rateLimit";
 import { coalitionsCollection } from "@/lib/db/repositories/coalitions";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const logoSchema = z.object({
   logoUrl: z
@@ -17,7 +18,7 @@ const logoSchema = z.object({
 });
 
 // POST /api/coalitions/[id]/logo?country= — Upload coalition logo
-export async function POST(
+async function handlePOST(
   request: Request,
   { params }: { params: Promise<{ code: string; id: string }> }
 ) {
@@ -73,3 +74,5 @@ export async function POST(
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

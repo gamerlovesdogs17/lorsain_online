@@ -18,6 +18,7 @@ import {
 } from "@/lib/character/wealthTierRepick";
 import { charactersCollection } from "@/lib/db/repositories/characters";
 import { usersCollection } from "@/lib/db/repositories/users";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const repickSchema = z.object({
   wealth: z.enum(["low", "middle", "high"]),
@@ -77,7 +78,7 @@ export const GET = withNoStore(handleGET);
 // re-pick. Personal cash moves by the difference between the new tier and the
 // old one, never below zero.
 // Auth: requireHumanSession. Errors: 400, 401, 404, 409, 429.
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireHumanSession(request);
     if (!auth.ok) return auth.response;
@@ -139,3 +140,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

@@ -13,6 +13,7 @@ import { COUNTRY_CONFIGS } from "@/lib/constants/countries";
 import type { PartyCharter, PartyCharterStatus } from "@/lib/db/types/partyCharter";
 import { charactersCollection } from "@/lib/db/repositories/characters";
 import { partyChartersCollection } from "@/lib/db/repositories/partyCharters";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 function draftCharterErrorMessage(reason: string): string {
   switch (reason) {
@@ -129,7 +130,7 @@ export const GET = withNoStore(handleGET);
  *
  * Auth: requireAuthWithCharacter
  */
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireAuthWithCharacter();
     if (!auth.ok) return auth.response;
@@ -177,3 +178,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

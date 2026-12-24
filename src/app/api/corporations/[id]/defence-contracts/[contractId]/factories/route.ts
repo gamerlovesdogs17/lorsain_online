@@ -28,6 +28,7 @@ import {
 } from "@/lib/military/defenceLotEconomics";
 import { corporateSectorsCollection } from "@/lib/db/repositories/corporateSectors";
 import { defenceContractsCollection } from "@/lib/db/repositories/defenceContracts";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const bodySchema = z.object({
   assignedFactories: z.number().int().min(1).max(DEFENCE_FACTORY_SLOTS_PER_PLANT),
@@ -37,7 +38,7 @@ interface RouteParams {
   params: Promise<{ id: string; contractId: string }>;
 }
 
-export async function PUT(request: Request, { params }: RouteParams) {
+async function handlePUT(request: Request, { params }: RouteParams) {
   try {
     const { id, contractId } = await params;
     const auth = await requireAuth();
@@ -130,3 +131,5 @@ export async function PUT(request: Request, { params }: RouteParams) {
     });
   }
 }
+
+export const PUT = withWorldMutationRoute(handlePUT);

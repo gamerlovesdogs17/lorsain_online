@@ -6,6 +6,7 @@ import { parseJsonBody } from "@/lib/api/validate";
 import { COUNTRY_CONFIGS, type CountryId } from "@/lib/constants/countries";
 import { getDb } from "@/lib/mongodb";
 import { canAnnounce, sendAnnouncement } from "@/lib/executive/announcements/send";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 async function context(request: Request, params: Promise<{ code: string }>) {
   const countryId = (await params).code.toUpperCase() as CountryId;
@@ -32,7 +33,7 @@ export async function GET(
   }
 }
 
-export async function POST(
+async function handlePOST(
   request: Request,
   { params }: { params: Promise<{ code: string }> }
 ): Promise<NextResponse> {
@@ -62,3 +63,5 @@ export async function POST(
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

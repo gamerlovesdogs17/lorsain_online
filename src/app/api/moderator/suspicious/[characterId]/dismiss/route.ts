@@ -12,6 +12,7 @@ import { createModAuditLog } from "@/lib/modAuditLog";
 import { z } from "zod";
 import type { SuspiciousCharacter, SuppressedFlag } from "@/lib/db/types/activityLog";
 import { suspiciousCharactersCollection } from "@/lib/db/repositories/suspiciousCharacters";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const schema = z.object({
   note: z.string().max(500).optional(),
@@ -21,7 +22,7 @@ const schema = z.object({
 
 const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
 
-export async function POST(
+async function handlePOST(
   request: Request,
   { params }: { params: Promise<{ characterId: string }> }
 ) {
@@ -115,3 +116,5 @@ export async function POST(
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

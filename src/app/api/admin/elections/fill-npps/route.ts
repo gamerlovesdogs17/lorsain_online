@@ -22,6 +22,7 @@ import { getCountryConfig } from "@/lib/constants/countries";
 import { nppsCollection } from "@/lib/db/repositories/npps";
 import { electionsCollection } from "@/lib/db/repositories/elections";
 import { electionCandidatesCollection } from "@/lib/db/repositories/electionCandidates";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 /** Minimum candidates per party per race. Races below this get filled. */
 const MIN_CANDIDATES_PER_PARTY = 1;
@@ -29,7 +30,7 @@ const MIN_CANDIDATES_PER_PARTY = 1;
 // POST /api/admin/elections/fill-npps — Deterministically fills vacant race slots with idle NPPs, bypassing normal probability limits.
 // Auth: requireAdmin
 // Errors: 403
-export async function POST() {
+async function handlePOST() {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -162,3 +163,5 @@ export async function POST() {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

@@ -7,6 +7,7 @@ import { parseJsonBody } from "@/lib/api/validate";
 import { handleRouteError, errorResponse } from "@/lib/api/errors";
 import { checkRateLimit, rateLimitResponse } from "@/lib/api/rateLimit";
 import { setCampaignColor } from "@/lib/campaigns/commands/campaignCommands";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const HEX_RE = /^#[0-9A-Fa-f]{6}$/;
 const schema = z.object({
@@ -23,7 +24,7 @@ interface RouteParams {
 // POST /api/campaigns/[id]/color — Set the campaign display color shown on primary maps and candidate tiles. Null clears to the party default.
 // Auth: requireAuthWithCharacter (candidate owns the character, campaign manager, or admin)
 // Errors: 400, 401, 403, 404, 429
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const { id } = await params;
     if (!ObjectId.isValid(id)) {
@@ -57,3 +58,5 @@ export async function POST(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

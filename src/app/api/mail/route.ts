@@ -11,6 +11,7 @@ import { markReceivedMailReadMany, sendPlayerMail } from "@/lib/mail/commands/pl
 import { BULK_READ_MAX_IDS } from "@/lib/inbox/bulkRead";
 import { loadActiveCharacterScope } from "@/lib/notifications/activeScope";
 import { getInboxMailPage } from "@/lib/mail/queries/playerMail";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const sendMailSchema = z.object({
   toCharacterId: schemas.objectId,
@@ -62,7 +63,7 @@ export const GET = withNoStore(async (request: Request) => {
 // POST /api/mail — Sends a mail message from the authenticated character to another character
 // Auth: requireAuthWithCharacter
 // Errors: 400, 401, 404, 429
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireAuthWithCharacter();
     if (!auth.ok) return auth.response;
@@ -93,7 +94,7 @@ export async function POST(request: Request) {
 // PATCH /api/mail — Marks a list of received mails as read for the authenticated recipient
 // Auth: requireAuthWithCharacter
 // Errors: 400, 401, 429
-export async function PATCH(request: Request) {
+async function handlePATCH(request: Request) {
   try {
     const auth = await requireAuthWithCharacter();
     if (!auth.ok) return auth.response;
@@ -112,3 +113,6 @@ export async function PATCH(request: Request) {
     return handleRouteError(err);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);
+export const PATCH = withWorldMutationRoute(handlePATCH);

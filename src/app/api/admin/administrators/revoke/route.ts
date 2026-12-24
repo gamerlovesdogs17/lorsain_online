@@ -6,6 +6,7 @@ import { requireAdmin } from "@/lib/api/requireAdmin";
 import { getDb } from "@/lib/mongodb";
 import { changeAdministrator } from "@/lib/staff/adminRoleManagement";
 import { resolveStaffRole } from "@/lib/staff/rules";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const revokeAdminSchema = z.object({
   userId: z.string().regex(/^[a-f0-9]{24}$/i),
@@ -16,7 +17,7 @@ const revokeAdminSchema = z.object({
 
 // POST /api/admin/administrators/revoke — Remove administrator access from an account.
 // Auth: requireAdmin, administrators only.
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -39,3 +40,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

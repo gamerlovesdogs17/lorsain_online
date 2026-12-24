@@ -39,6 +39,7 @@ import {
   requireRegisteredTarget,
   type IntelligenceRouteParams,
 } from "../shared";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const RECENT_LIMIT = 20;
 
@@ -47,7 +48,7 @@ const bodySchema = z.object({
   action: z.enum(["launch", "stand_down"]),
 });
 
-export async function POST(request: Request, { params }: IntelligenceRouteParams) {
+async function handlePOST(request: Request, { params }: IntelligenceRouteParams) {
   try {
     const { code, positionId } = await params;
     const guard = await requireIntelligenceHolder(code, positionId);
@@ -213,3 +214,5 @@ export async function GET(_request: Request, { params }: IntelligenceRouteParams
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

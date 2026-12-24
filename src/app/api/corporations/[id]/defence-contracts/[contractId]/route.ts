@@ -24,6 +24,7 @@ import { STARTING_YEAR, TURNS_PER_YEAR } from "@/lib/constants/turnTime";
 import { isProcurementBlocked } from "@/lib/military/procurementGate";
 import { corporateSectorsCollection } from "@/lib/db/repositories/corporateSectors";
 import { defenceContractsCollection } from "@/lib/db/repositories/defenceContracts";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const bodySchema = z.object({ action: z.enum(["accept", "decline"]) });
 
@@ -31,7 +32,7 @@ interface RouteParams {
   params: Promise<{ id: string; contractId: string }>;
 }
 
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const { id, contractId } = await params;
     const auth = await requireAuth();
@@ -129,3 +130,5 @@ export async function POST(request: Request, { params }: RouteParams) {
     });
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

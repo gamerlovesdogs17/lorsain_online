@@ -7,6 +7,7 @@ import { parseJsonBody } from "@/lib/api/validate";
 import { z } from "zod";
 import { usersCollection } from "@/lib/db/repositories/users";
 import type { Document } from "mongodb";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const modNoteSchema = z.object({
   userId: z.string().length(24),
@@ -16,7 +17,7 @@ const modNoteSchema = z.object({
 // PATCH /api/admin/users/mod-note — Set or clear a mod note on a user.
 // Auth: requireAdmin
 // Errors: 400, 403, 404
-export async function PATCH(request: Request) {
+async function handlePATCH(request: Request) {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -53,3 +54,5 @@ export async function PATCH(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const PATCH = withWorldMutationRoute(handlePATCH);

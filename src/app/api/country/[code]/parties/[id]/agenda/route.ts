@@ -10,6 +10,7 @@ import { getGameState } from "@/lib/gameState";
 import { setNationalAgenda } from "@/lib/parties/commands/setNationalAgenda";
 import { containsDiscordInvite } from "@/lib/parties/rules/agendaText";
 import { getCurrentAgenda } from "@/lib/parties/queries/currentAgenda";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ code: string; id: string }>;
@@ -63,7 +64,7 @@ export async function GET(_request: Request, { params }: RouteParams) {
 // POST /api/country/[code]/parties/[id]/agenda — chair-only set the National Agenda.
 // Auth: requireAuthWithCharacter; chair / vice-chair / admin only.
 // Errors: 400, 401, 403, 404
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   const { code, id: partyId } = await params;
   const countryId = code.toUpperCase() as CountryId;
   if (!COUNTRY_CONFIGS[countryId]) {
@@ -114,3 +115,5 @@ export async function POST(request: Request, { params }: RouteParams) {
 
   return NextResponse.json({ ok: true, agendaId: result.agendaId.toString() });
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

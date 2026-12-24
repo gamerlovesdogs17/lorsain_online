@@ -8,6 +8,7 @@ import { getTaskCommentsCollection } from "@/lib/db/collections/taskComments";
 import { getTasksCollection } from "@/lib/db/collections/tasks";
 import { z } from "zod";
 import type { TaskComment } from "@/lib/db/types/taskComment";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // GET /api/admin/tasks/[id]/comments — Return all comments for a task, sorted oldest first.
 // Auth: requireAdminOrApiKey
@@ -59,7 +60,7 @@ const createCommentSchema = z.object({
  * Add a comment, optionally updating task status.
  * Author is inferred from auth method: "claude" for API key, "user" for session.
  */
-export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
+async function handlePOST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const auth = await requireAdminOrApiKey(request);
     if (!auth.ok) return auth.response;
@@ -113,3 +114,5 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

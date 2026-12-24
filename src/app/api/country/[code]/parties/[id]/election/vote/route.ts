@@ -32,6 +32,7 @@ import {
   evaluateTerenaPlayerChairParticipation,
   terenaPlayerChairApplies,
 } from "@/lib/countries/ter/politics/playerLeadership";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ code: string; id: string }>;
@@ -40,7 +41,7 @@ interface RouteParams {
 // POST /api/country/[code]/parties/[id]/election/vote — Cast a vote in a national party leadership election
 // Auth: requireAuthWithCharacter
 // Errors: 400, 401, 403, 404, 429
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   const start = Date.now();
   const path = new URL(request.url).pathname;
   try {
@@ -243,3 +244,5 @@ export async function POST(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

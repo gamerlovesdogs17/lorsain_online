@@ -20,6 +20,7 @@ import type { ElectionVoteTally } from "@/lib/db/types/voteTally";
 import { politicalPartiesCollection } from "@/lib/db/repositories/politicalParties";
 import { electionVoteTalliesCollection } from "@/lib/db/repositories/electionVoteTallies";
 import { coalitionsCollection } from "@/lib/db/repositories/coalitions";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -38,7 +39,7 @@ const bodySchema = z.object({
 // POST /api/elections/[id]/contingent-vote/whip: A party chair whips their party's House members; a coalition chair whips every member party without its own whip.
 // Auth: requireHumanSessionWithCharacter; the caller must chair the party or coalition
 // Errors: 400, 401, 403, 404, 409, 429
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const auth = await requireHumanSessionWithCharacter(request);
     if (!auth.ok) return auth.response;
@@ -158,3 +159,5 @@ export async function POST(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

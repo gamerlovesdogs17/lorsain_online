@@ -9,11 +9,12 @@ import { withAuditedGrant } from "@/lib/audit/grants/recordGrant";
 import { createAdminLog } from "@/lib/adminLog";
 import { usersCollection } from "@/lib/db/repositories/users";
 import type { Document } from "mongodb";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const schema = z.object({ userId: z.string().length(24), entitled: z.boolean() });
 
 /** Grant or revoke official desktop singleplayer access for one account. */
-export const PATCH = withAdminRoute(async (auth, request: Request) => {
+const handlePATCH = withAdminRoute(async (auth, request: Request) => {
   const parsed = await parseJsonBody(request, schema);
   if (!parsed.success) return errorResponse(parsed.status, parsed.error);
 
@@ -66,3 +67,5 @@ export const PATCH = withAdminRoute(async (auth, request: Request) => {
   });
   return NextResponse.json({ success: true, entitled });
 });
+
+export const PATCH = withWorldMutationRoute(handlePATCH);

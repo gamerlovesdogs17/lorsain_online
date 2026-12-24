@@ -7,6 +7,7 @@ import { ObjectId } from "mongodb";
 import { z } from "zod";
 import { checkRateLimit, rateLimitResponse } from "@/lib/api/rateLimit";
 import { retargetOppositionResearch } from "@/lib/campaigns/commands/campaignCommands";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const retargetSchema = z.object({
   targetId: schemas.objectId,
@@ -19,7 +20,7 @@ interface RouteParams {
 // POST /api/campaigns/[id]/retarget — Sets a new opposition research target for a campaign, subject to cooldown.
 // Auth: requireAuthWithCharacter
 // Errors: 400, 401, 403, 404, 429
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const { id: campaignId } = await params;
 
@@ -55,3 +56,5 @@ export async function POST(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

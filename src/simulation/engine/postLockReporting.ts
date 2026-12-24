@@ -1,5 +1,5 @@
 import type { Db } from "mongodb";
-import type { TurnLog, TurnPhaseTelemetryMap } from "@/lib/db/types";
+import type { TurnLog, TurnPhaseTelemetryMap, TurnRecoverySummary } from "@/lib/db/types";
 import { createTurnPhaseRuntime } from "@/simulation/engine/turnPhaseRuntime";
 import type { TurnExecutionContext, TurnPhaseRuntime } from "@/simulation/engine/types";
 import { gameStateCollection } from "@/lib/db/repositories/gameState";
@@ -26,6 +26,10 @@ export interface PostLockReportingContext extends TurnExecutionContext {
   committedDurationMs: number;
   /** Audit findings and phase failures reported after commit. */
   reportingWarnings: string[];
+  /** Whether the committed turn counts as healthy after recovery accounting. */
+  healthTurnSuccess?: boolean;
+  /** Structured recovery state for a crash-resumed turn. */
+  turnRecovery?: TurnRecoverySummary;
 }
 
 export interface PostLockReportingStep {
@@ -66,6 +70,9 @@ export async function isWorldStillOnTurn(db: Pick<Db, "collection">, turn: numbe
 export async function runPostLockReporting(input: {
   context: TurnExecutionContext;
   committedDurationMs: number;
+  /** Defaults to no turn-level warnings for legacy callers. */
+  healthTurnSuccess?: boolean;
+  turnRecovery?: TurnRecoverySummary;
   steps: readonly PostLockReportingStep[];
   /** The turn's own phase eligibility (sim profiles, singleplayer, pauses). */
   shouldRunPhase?: (phaseName: string) => boolean;
@@ -101,6 +108,10 @@ export async function runPostLockReporting(input: {
     phaseResults,
     committedDurationMs: input.committedDurationMs,
     reportingWarnings: warnings,
+    ...(input.healthTurnSuccess !== undefined
+      ? { healthTurnSuccess: input.healthTurnSuccess }
+      : {}),
+    ...(input.turnRecovery ? { turnRecovery: input.turnRecovery } : {}),
   };
 
   const startedAt = now();

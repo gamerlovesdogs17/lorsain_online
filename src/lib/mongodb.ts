@@ -10,6 +10,7 @@ import { isTurnWorkerProcess } from "@/lib/turn/turnWorkerHandoff";
 import { runtimeConfig } from "@/lib/config/runtime";
 import { serverEnv } from "@/lib/config/read";
 import { databaseConfig } from "@/lib/config/database";
+import { admitWorldMutation } from "@/lib/admin/worldMaintenanceCustody";
 
 export const DEFAULT_MONGODB_DB_NAME = "a-house-divided";
 
@@ -118,21 +119,25 @@ function getClientPromise(): Promise<MongoClient> {
   return global._mongoClientPromise;
 }
 
-export async function getDb(): Promise<Db> {
-  const dbName =
-    process.env.NODE_ENV === "test"
-      ? resolveMongoDbName(serverEnv() as MongoDbNameEnv)
-      : resolveMongoDbName(getValidatedEnv());
+function resolvedDbName(): string {
+  return process.env.NODE_ENV === "test"
+    ? resolveMongoDbName(serverEnv() as MongoDbNameEnv)
+    : resolveMongoDbName(getValidatedEnv());
+}
 
+export async function getDb(): Promise<Db> {
+  const dbName = resolvedDbName();
+  let client: MongoClient;
   try {
-    const client = await getClientPromise();
-    return client.db(dbName);
+    client = await getClientPromise();
   } catch {
     // One immediate retry after clearing stale state (transient Atlas / cold connect).
     global._mongoClientPromise = undefined;
-    const client = await getClientPromise();
-    return client.db(dbName);
+    client = await getClientPromise();
   }
+  const db = client.db(dbName);
+  await admitWorldMutation(db);
+  return db;
 }
 
 /**
@@ -149,7 +154,9 @@ export async function getDb(): Promise<Db> {
  * correctness requirement).
  */
 export async function getMongoClient(): Promise<MongoClient> {
-  return getClientPromise();
+  const client = await getClientPromise();
+  await admitWorldMutation(client.db(resolvedDbName()));
+  return client;
 }
 
 /** Re-export for convenience; same as mongodb.Db. */

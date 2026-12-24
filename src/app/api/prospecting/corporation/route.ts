@@ -15,8 +15,9 @@ import { requireCorporationActionsEnabled } from "@/lib/api/requireCorporationAc
 import { isProspectingEnabled } from "@/lib/extraction/featureFlag";
 import { launchCorpProspect } from "@/lib/extraction/commands/launchCorpProspect";
 import { corpProspectSchema } from "@/lib/api/schemas/prospecting";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireBasicAuth();
     if (!auth.ok) return auth.response;
@@ -62,3 +63,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

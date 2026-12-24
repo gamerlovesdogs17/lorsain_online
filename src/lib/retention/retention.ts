@@ -1,6 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { BSON } from "mongodb";
 import { archivedDeletionFilter } from "./rules/archivedDeletionFilter";
+
+export { drainRetentionBacklog } from "./maintenance";
 /**
  * Retention orchestrator: archive old history rows to R2, then delete or
  * downsample them per {@link RETENTION_POLICIES}.

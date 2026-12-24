@@ -16,6 +16,7 @@ import type { ElectedOfficial } from "@/lib/db/types/officials";
 import { VETO_MESSAGE_MIN_LENGTH, VETO_MESSAGE_MAX_LENGTH } from "@/lib/constants/governorOffice";
 import { electedOfficialsCollection } from "@/lib/db/repositories/electedOfficials";
 import { billsCollection } from "@/lib/db/repositories/bills";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const actionSchema = z
   .object({
@@ -33,7 +34,7 @@ const actionSchema = z
 // POST /api/whitehouse/bills/[id]/action — President signs or vetoes an enrolled bill.
 // Auth: requireAuth
 // Errors: 400, 401, 403, 404, 409, 429
-export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
+async function handlePOST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
     const billOid = parseObjectId(id);
@@ -103,3 +104,5 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

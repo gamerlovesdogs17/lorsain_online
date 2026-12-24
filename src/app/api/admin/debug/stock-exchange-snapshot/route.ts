@@ -14,6 +14,7 @@ import { corporateSectorsCollection } from "@/lib/db/repositories/corporateSecto
 import type { Document } from "mongodb";
 import { stockExchangeSnapshotsCollection } from "@/lib/db/repositories/stockExchangeSnapshots";
 import { investorRankingSnapshotsCollection } from "@/lib/db/repositories/investorRankingSnapshots";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface DiagnosticResult {
   timestamps: {
@@ -137,7 +138,7 @@ export async function GET() {
  * POST /api/admin/debug/stock-exchange-snapshot
  * Manually trigger snapshot generation and return diagnostic data
  */
-export async function POST() {
+async function handlePOST() {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -228,3 +229,5 @@ export async function POST() {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

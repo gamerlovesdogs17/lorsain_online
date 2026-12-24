@@ -19,6 +19,7 @@ import type { User } from "@/lib/db/types/user";
 import { servicesConfig } from "@/lib/config/services";
 import { usersCollection } from "@/lib/db/repositories/users";
 import { feedbackCollection } from "@/lib/db/repositories/feedback";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 /**
  * POST /api/feedback
@@ -29,7 +30,7 @@ import { feedbackCollection } from "@/lib/db/repositories/feedback";
 // POST /api/feedback — Submit a bug report or suggestion, optionally attributed to the logged-in user.
 // Auth: public
 // Errors: 400, 429
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   const start = Date.now();
   const path = new URL(request.url).pathname;
   try {
@@ -190,3 +191,5 @@ export async function POST(request: Request) {
     return handleRouteError(err);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

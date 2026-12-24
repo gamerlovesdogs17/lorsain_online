@@ -4,8 +4,11 @@
 // Errors: 400, 401, 403, 404, 409, 429
 import { type CountryId } from "@/lib/constants/countries";
 import { appointActingCabinetMember } from "@/lib/cabinet/appointActing";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
-export async function POST(request: Request, { params }: { params: Promise<{ code: string }> }) {
+async function handlePOST(request: Request, { params }: { params: Promise<{ code: string }> }) {
   const { code } = await params;
   return appointActingCabinetMember(request, code.toUpperCase() as CountryId);
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

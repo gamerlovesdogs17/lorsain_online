@@ -9,6 +9,7 @@ import { revokeAchievement } from "@/lib/achievements";
 import { charactersCollection } from "@/lib/db/repositories/characters";
 import { achievementsCollection } from "@/lib/db/repositories/achievements";
 import type { Document } from "mongodb";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const revokeSchema = z.object({
   characterId: z.string().refine((s) => ObjectId.isValid(s), "Invalid character ID"),
@@ -18,7 +19,7 @@ const revokeSchema = z.object({
 // POST /api/admin/achievements/revoke — Revokes a specified achievement from a single character.
 // Auth: requireAdmin
 // Errors: 400, 403, 404
-export const POST = withAdminAuth(async (_auth, request: Request) => {
+const handlePOST = withAdminAuth(async (_auth, request: Request) => {
   try {
     const parsed = await parseJsonBody(request, revokeSchema);
     if (!parsed.success) {
@@ -54,3 +55,5 @@ export const POST = withAdminAuth(async (_auth, request: Request) => {
     return handleRouteError(error);
   }
 });
+
+export const POST = withWorldMutationRoute(handlePOST);

@@ -30,6 +30,7 @@ import { electionsCollection } from "@/lib/db/repositories/elections";
 import { electionCandidatesCollection } from "@/lib/db/repositories/electionCandidates";
 import { gameStateCollection } from "@/lib/db/repositories/gameState";
 import { statePartyOrgCollection } from "@/lib/db/repositories/statePartyOrg";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ code: string; id: string; partyId: string }>;
@@ -179,7 +180,7 @@ export async function GET(_request: Request, { params }: RouteParams) {
 // POST /api/country/[code]/region/[id]/party/[partyId]/influence - Execute state-party NPP management actions.
 // Auth: requireAuthWithCharacter
 // Errors: 400, 401, 403, 404, 429
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const { code, id: stateId, partyId } = await params;
     const countryId = code.toUpperCase() as CountryId;
@@ -271,3 +272,5 @@ export async function POST(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

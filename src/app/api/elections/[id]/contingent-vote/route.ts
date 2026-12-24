@@ -16,6 +16,7 @@ import type { ElectedOfficial } from "@/lib/db/types/officials";
 import type { ElectionVoteTally } from "@/lib/db/types/voteTally";
 import { electedOfficialsCollection } from "@/lib/db/repositories/electedOfficials";
 import { electionVoteTalliesCollection } from "@/lib/db/repositories/electionVoteTallies";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -62,7 +63,7 @@ export async function GET(_request: Request, { params }: RouteParams) {
 // POST /api/elections/[id]/contingent-vote: A sitting US House member backs one of the candidates in the open House vote, replacing any earlier choice.
 // Auth: requireHumanSessionWithCharacter (bot tokens rejected)
 // Errors: 400, 401, 403, 404, 409, 429
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const auth = await requireHumanSessionWithCharacter(request);
     if (!auth.ok) return auth.response;
@@ -155,3 +156,5 @@ export async function POST(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

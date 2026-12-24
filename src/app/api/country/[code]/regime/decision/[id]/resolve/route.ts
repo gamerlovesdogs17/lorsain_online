@@ -31,6 +31,7 @@ import { isSittingLeader } from "@/lib/governorOffice/isSittingLeader";
 import { getCurrentTurn } from "@/lib/turn/currentTurn";
 import { resolveActiveDecision } from "@/lib/onePartyState/decisionQueue";
 import { getRegimeEscalationCollection } from "@/lib/db/collections/regimeEscalation";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const bodySchema = z.object({
   optionId: z.string().min(1),
@@ -41,7 +42,7 @@ interface RouteParams {
   params: Promise<{ code: string; id: string }>;
 }
 
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const { code, id } = await params;
     const countryId = code.toUpperCase() as CountryId;
@@ -120,3 +121,5 @@ export async function POST(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

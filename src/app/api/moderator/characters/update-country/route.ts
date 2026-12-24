@@ -13,6 +13,7 @@ import { statesCollection } from "@/lib/db/repositories/states";
 import { usersCollection } from "@/lib/db/repositories/users";
 import type { Document } from "mongodb";
 import { moderatorAccountActionDecision } from "@/lib/staff/moderatorAuthority";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const updateCountrySchema = z.object({
   username: z.string().min(1, "Username is required"),
@@ -25,7 +26,7 @@ const updateCountrySchema = z.object({
 // PATCH /api/moderator/characters/update-country — Change countryId/homeState via the full relocation pipeline.
 // Auth: requireModerator
 // Errors: 400, 403, 404
-export async function PATCH(request: Request) {
+async function handlePATCH(request: Request) {
   try {
     const auth = await requireModerator();
     if (!auth.ok) return auth.response;
@@ -124,3 +125,5 @@ export async function PATCH(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const PATCH = withWorldMutationRoute(handlePATCH);

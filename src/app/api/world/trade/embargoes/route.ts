@@ -26,6 +26,7 @@ import { TRADE_MINISTER_POSITION_BY_COUNTRY } from "@/lib/constants/internationa
 import { TRADE_EMBARGO_MAX_DURATION_TURNS } from "@/lib/trade/constants";
 import { billsCollection } from "@/lib/db/repositories/bills";
 import { tradeEmbargoesCollection } from "@/lib/db/repositories/tradeEmbargoes";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const imposeSchema = z.object({
   sourceCountry: z.enum(ZOD_COUNTRY_ENUM),
@@ -40,7 +41,7 @@ const imposeSchema = z.object({
 // POST /api/world/trade/embargoes - Impose a temporary trade embargo.
 // Auth: requireAuthWithCharacter + requireTradeMinister(sourceCountry)
 // Errors: 400, 401, 403, 429
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireAuthWithCharacter();
     if (!auth.ok) return auth.response;
@@ -243,7 +244,7 @@ export async function GET(request: Request) {
 // DELETE /api/world/trade/embargoes?id=... - Lift a temporary embargo.
 // Auth: requireAuthWithCharacter + requireTradeMinister(embargo.sourceCountry)
 // Errors: 400, 401, 403, 404
-export async function DELETE(request: Request) {
+async function handleDELETE(request: Request) {
   try {
     const auth = await requireAuthWithCharacter();
     if (!auth.ok) return auth.response;
@@ -273,3 +274,6 @@ export async function DELETE(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);
+export const DELETE = withWorldMutationRoute(handleDELETE);

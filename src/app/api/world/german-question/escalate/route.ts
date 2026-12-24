@@ -4,6 +4,7 @@ import { requireHumanSessionWithCharacter } from "@/lib/api/requireAuth";
 import { handleRouteError, errorResponse } from "@/lib/api/errors";
 import { checkRateLimit, rateLimitResponse } from "@/lib/api/rateLimit";
 import { armSettlementLadder } from "@/lib/settlement/commands/armLadder";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // POST /api/world/german-question/escalate - Take the ladder to its top rung.
 // Auth: requireHumanSessionWithCharacter
@@ -13,7 +14,7 @@ import { armSettlementLadder } from "@/lib/settlement/commands/armLadder";
 // starts a per-turn levy on four national treasuries, so it needs the
 // same-origin assertion and the bot-token rejection, not just a session cookie.
 // No body — the act takes no parameters, and the seat comes from the session.
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireHumanSessionWithCharacter(request);
     if (!auth.ok) return auth.response;
@@ -33,3 +34,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

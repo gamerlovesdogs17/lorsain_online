@@ -17,6 +17,7 @@ import { statesCollection } from "@/lib/db/repositories/states";
 import { statePartyOrgCollection } from "@/lib/db/repositories/statePartyOrg";
 import { adminLogsCollection } from "@/lib/db/repositories/adminLogs";
 import type { Document } from "mongodb";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ code: string; id: string; partyId: string }>;
@@ -38,7 +39,7 @@ const stateCampaignerSchema = z.object({
  *
  * Vice-chair cannot reassign; chair (state OR national) / admin only.
  */
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const { code, id: stateId, partyId } = await params;
     const countryId = code.toUpperCase() as CountryId;
@@ -160,3 +161,5 @@ export async function POST(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

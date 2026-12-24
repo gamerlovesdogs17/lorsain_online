@@ -15,6 +15,7 @@ import { z } from "zod";
 import type { Tariff } from "@/lib/db/types/tariff";
 import { ZOD_COUNTRY_ENUM, type CountryId } from "@/lib/constants/countries";
 import { tariffsCollection } from "@/lib/db/repositories/tariffs";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const upsertSchema = z.object({
   countryId: z.enum(ZOD_COUNTRY_ENUM),
@@ -35,7 +36,7 @@ export const GET = withAdminRoute(async (_auth, request: Request) => {
   return NextResponse.json({ tariffs });
 });
 
-export const POST = withAdminRoute(async (_auth, request: Request) => {
+const handlePOST = withAdminRoute(async (_auth, request: Request) => {
   const parsed = await parseJsonBody(request, upsertSchema);
   if (!parsed.success) return errorResponse(parsed.status, parsed.error);
 
@@ -71,7 +72,7 @@ export const POST = withAdminRoute(async (_auth, request: Request) => {
   return NextResponse.json({ success: true });
 });
 
-export const DELETE = withAdminRoute(async (_auth, request: Request) => {
+const handleDELETE = withAdminRoute(async (_auth, request: Request) => {
   const { searchParams } = new URL(request.url);
   const id = searchParams.get("id");
   if (!id || id.length !== 24) throw badRequest("Valid tariff id required");
@@ -82,3 +83,6 @@ export const DELETE = withAdminRoute(async (_auth, request: Request) => {
 
   return NextResponse.json({ success: true });
 });
+
+export const POST = withWorldMutationRoute(handlePOST);
+export const DELETE = withWorldMutationRoute(handleDELETE);

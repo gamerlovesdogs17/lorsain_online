@@ -27,6 +27,7 @@ import {
 } from "@/lib/onePartyState/rulingPartyPriorities";
 import { gameStateCollection } from "@/lib/db/repositories/gameState";
 import { rulingPartyPurgeEventsCollection } from "@/lib/db/repositories/rulingPartyPurgeEvents";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const PURGE_BODY_SCHEMA = z.object({
   severity: z.enum(["minor", "regional", "senior", "faction", "extreme"]),
@@ -34,7 +35,7 @@ const PURGE_BODY_SCHEMA = z.object({
   targetCount: z.number().int().nonnegative().optional(),
 });
 
-export async function POST(request: Request, { params }: { params: Promise<{ code: string }> }) {
+async function handlePOST(request: Request, { params }: { params: Promise<{ code: string }> }) {
   const { code } = await params;
   const countryId = code.toUpperCase() as CountryId;
   const config = COUNTRY_CONFIGS[countryId];
@@ -84,3 +85,5 @@ export async function POST(request: Request, { params }: { params: Promise<{ cod
     },
   });
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

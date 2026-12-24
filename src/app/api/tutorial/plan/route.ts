@@ -14,6 +14,7 @@ import {
   resolveTutorialPlan,
 } from "@/lib/onboarding/tutorialPlan";
 import { charactersCollection } from "@/lib/db/repositories/characters";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 /**
  * The player's guided-tour plan and their place in it.
@@ -65,7 +66,7 @@ async function handleGET() {
 
 export const GET = withNoStore(handleGET);
 
-export async function PUT(request: Request) {
+async function handlePUT(request: Request) {
   try {
     const auth = await requireAuthWithCharacter();
     if (!auth.ok) return auth.response;
@@ -139,3 +140,5 @@ export async function PUT(request: Request) {
     return handleRouteError(error, { request, route: "/api/tutorial/plan PUT" });
   }
 }
+
+export const PUT = withWorldMutationRoute(handlePUT);

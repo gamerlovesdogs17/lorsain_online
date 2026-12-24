@@ -41,6 +41,7 @@ import { countryHasFeature } from "@/lib/countries/rules/countryFeatures";
 import { billsCollection } from "@/lib/db/repositories/bills";
 import { isAnnualAppropriationCountry } from "@/lib/budget/rules/annualAppropriations";
 import { readAnnualAppropriations, tableAnnualAppropriations } from "./annualAppropriations";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const CHANCELLOR_POSITION_ID = "chancellor";
 
@@ -200,7 +201,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ code
   }
 }
 
-export async function POST(request: Request, { params }: { params: Promise<{ code: string }> }) {
+async function handlePOST(request: Request, { params }: { params: Promise<{ code: string }> }) {
   try {
     const { code } = await params;
     const country = code.toUpperCase();
@@ -262,3 +263,5 @@ export async function POST(request: Request, { params }: { params: Promise<{ cod
     return handleRouteError(err);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

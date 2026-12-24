@@ -6,11 +6,12 @@ import { SENATE_CLASSES } from "@/lib/constants";
 import { electedOfficialsCollection } from "@/lib/db/repositories/electedOfficials";
 import type { Document } from "mongodb";
 import { electionsCollection } from "@/lib/db/repositories/elections";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // POST /api/admin/officials/heal-senate — Deletes senate official and election records with invalid senate classes for their state.
 // Auth: requireAdmin
 // Errors: 403
-export async function POST() {
+async function handlePOST() {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -123,3 +124,5 @@ export async function GET() {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

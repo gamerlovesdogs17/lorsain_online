@@ -14,10 +14,11 @@ import { handleRouteError, errorResponse } from "@/lib/api/errors";
 import { getNuclearProgram, putNuclearProgram } from "@/lib/db/collections/nuclearPrograms";
 import { productionCapFor } from "@/lib/military/nuclearProgram";
 import { requireDefenceHolder, requireEligible, type NuclearRouteParams } from "../shared";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const productionSchema = z.object({ rate: z.number().int().min(0) });
 
-export async function POST(request: Request, { params }: NuclearRouteParams) {
+async function handlePOST(request: Request, { params }: NuclearRouteParams) {
   try {
     const { code, positionId } = await params;
     const guard = await requireDefenceHolder(code, positionId);
@@ -42,3 +43,5 @@ export async function POST(request: Request, { params }: NuclearRouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

@@ -16,8 +16,6 @@ import {
   packBondSettlementComponents,
 } from "./rules/bondSettlementComponents";
 import { logger } from "@/lib/observability/logger";
-import { sovereignCouponClaimsCollection } from "@/lib/db/repositories/sovereignCouponClaims";
-import type { SovereignCouponClaimRecord } from "@/lib/banking/sovereignCouponPrefetch";
 import { frozenBondTurnInput, settleBondTurnBatches } from "./frozenBondTurnInput";
 import { hasNegativeBondIssuer } from "./bondTurnDefaultGate";
 import { withTurnValueSettlement, readTurnValueSettlement } from "./withTurnValueSettlement";
@@ -91,9 +89,16 @@ import {
   deferTurnFinancialLog,
   emitBondTurnLedger,
   prepareBondTurnLedger,
-  snapshotBondHistory,
   type PartialTxEntry,
 } from "./bondTurnLedger";
+import {
+  BOND_HISTORY_DEFERRED_LABEL,
+  buildBondHistoryDeferredPayload,
+  reconcileBondTurnDeferredWork,
+  runStagedBondHistoryTask,
+  type BondHistoryDeferredPayload,
+} from "./bondTurnHistoryDeferred";
+import { stageDurableDeferredTask } from "./durableDeferredTurnWork";
 import { autoResolveLingeringDefaults, loadLingeringDefaultIds } from "./bondTurnAutoResolve";
 import { loadBondPoolLedgerContext } from "@/lib/bonds/marketPoolLedger";
 import { creditBondPool } from "@/lib/bonds/marketPool";
@@ -144,22 +149,51 @@ export async function processBondTurn(
 ): Promise<BondTurnResult> {
   const db = await getDb();
   const previous = await readTurnValueSettlement<BondTurnResult>(db, "bond-turn-complete", turn);
+  const reconcileDeferred = async (): Promise<void> => {
+    await reconcileBondTurnDeferredWork(db, { throughTurn: turn, includeCurrentTurn: true });
+  };
   if (previous.applied) {
     deferTurnFinancialLog(db, "bond", turn);
+    deferAfterTurn(BOND_HISTORY_DEFERRED_LABEL, reconcileDeferred);
     return previous.result!;
   }
   try {
-    const result = await withSovereignPricingSnapshot(() =>
+    const { result, bondHistoryTask } = await withSovereignPricingSnapshot(() =>
       withSettlementReadSnapshot(() => processBondTurnInScope(db, turn, previous.worldId, config))
     );
+    let stagedTaskId: string | null = null;
     const completed = await withTurnValueSettlement(
       db,
       "bond-turn-complete",
       turn,
-      async () => result,
+      async (tx) => {
+        if (bondHistoryTask) {
+          stagedTaskId = await stageDurableDeferredTask(tx, {
+            label: BOND_HISTORY_DEFERRED_LABEL,
+            turn,
+            worldId: previous.worldId,
+            payload: bondHistoryTask,
+          });
+        }
+        return result;
+      },
       { sourceKey: String(turn), expectedWorldId: previous.worldId }
     );
     deferTurnFinancialLog(db, "bond", turn);
+    if (bondHistoryTask && stagedTaskId) {
+      const taskPayload = bondHistoryTask;
+      const taskId = stagedTaskId;
+      deferAfterTurn(BOND_HISTORY_DEFERRED_LABEL, () =>
+        runStagedBondHistoryTask(db, {
+          id: taskId,
+          turn,
+          worldId: previous.worldId,
+          payload: taskPayload,
+        })
+      );
+    } else {
+      deferAfterTurn(BOND_HISTORY_DEFERRED_LABEL, reconcileDeferred);
+    }
     deferAfterTurn("bondTurn.frozenInputCleanup", async () => {
       await bankMoneyMovesCollection(db).deleteMany({
         kind: "frozen-bond-turn-input",
@@ -185,65 +219,12 @@ type BondTurnConfig = Pick<
   captureSovereignCashProceeds?: boolean;
 };
 
-function deferBondHistory({
-  fundedCouponCash,
-  couponClaimsByBond,
-  ...snapshot
-}: Omit<Parameters<typeof snapshotBondHistory>[0], "activeBonds"> & {
-  activeBonds: Pick<Bond, "_id" | "marketPrice" | "issuedAtTurn">[];
-  fundedCouponCash: boolean;
-  couponClaimsByBond: ReadonlyMap<string, number>;
-}) {
-  const { db, turn } = snapshot;
-  deferAfterTurn("bondTurn.bondHistory", async () => {
-    const settledCouponClaims = await withTurnValueSettlement(
-      db,
-      "bond-paid-coupons",
-      turn,
-      async (tx) => {
-        const paid = new Map(couponClaimsByBond);
-        if (fundedCouponCash) {
-          const rows = await sovereignCouponClaimsCollection<SovereignCouponClaimRecord>(tx)
-            .find(
-              { settledTurn: turn },
-              {
-                projection: {
-                  "claim.bondId": 1,
-                  "claim.amountLocal": 1,
-                  "claim.anchorRate": 1,
-                  bondAmountsAnchor: 1,
-                },
-              }
-            )
-            .toArray();
-          for (const row of rows) {
-            const { claim } = row;
-            if (!Number.isFinite(claim.anchorRate) || claim.anchorRate <= 0)
-              throw new Error("Paid sovereign coupon valuation is invalid");
-            for (const part of row.bondAmountsAnchor ?? [
-              { bondId: claim.bondId, amountAnchor: claim.amountLocal / claim.anchorRate },
-            ])
-              paid.set(part.bondId, (paid.get(part.bondId) ?? 0) + part.amountAnchor);
-          }
-        }
-        return [...paid];
-      }
-    );
-
-    await snapshotBondHistory({
-      ...snapshot,
-      activeBonds: snapshot.activeBonds as Bond[],
-      paidInterestAnchorByBond: new Map(settledCouponClaims),
-    });
-  });
-}
-
 async function processBondTurnInScope(
   db: Awaited<ReturnType<typeof getDb>>,
   turn: number,
   worldId: string,
   config?: BondTurnConfig
-): Promise<BondTurnResult> {
+): Promise<{ result: BondTurnResult; bondHistoryTask: BondHistoryDeferredPayload | null }> {
   const steps = substepMarker();
   const now = new Date();
   const [forexEnabled, gameState] = await Promise.all([isForexEnabled(), getGameState(db)]);
@@ -374,31 +355,34 @@ async function processBondTurnInScope(
         })
       : null;
     return {
-      bondsProcessed: 0,
-      couponsPaid: 0,
-      bondsMatured: 0,
-      bondsDefaulted: 0,
-      totalCouponsPaid: 0,
-      bondHistorySnapshots: 0,
-      bondsAutoRestructured: 0,
-      bondsAutoRefinanced: 0,
-      ...(flows
-        ? {
-            sovereignCashProceedsByCountry: Object.fromEntries(
-              Object.entries(flows).map(([countryId, flow]) => [countryId, flow.cash])
-            ),
-            sovereignDebtFaceIssuedByCountry: Object.fromEntries(
-              Object.entries(flows).map(([countryId, flow]) => [countryId, flow.face])
-            ),
-            sovereignCouponPaidByCountry: {},
-            sovereignServiceAlreadyFunded: config?.treasuryCashLedgerEnabled === true,
-            sovereignMaturityCashPaidByCountry:
-              config?.treasuryCashLedgerEnabled === true
-                ? await readFundedBankMaturityCash(db, turn)
-                : {},
-            sovereignDebtFaceRetiredByCountry: {},
-          }
-        : {}),
+      result: {
+        bondsProcessed: 0,
+        couponsPaid: 0,
+        bondsMatured: 0,
+        bondsDefaulted: 0,
+        totalCouponsPaid: 0,
+        bondHistorySnapshots: 0,
+        bondsAutoRestructured: 0,
+        bondsAutoRefinanced: 0,
+        ...(flows
+          ? {
+              sovereignCashProceedsByCountry: Object.fromEntries(
+                Object.entries(flows).map(([countryId, flow]) => [countryId, flow.cash])
+              ),
+              sovereignDebtFaceIssuedByCountry: Object.fromEntries(
+                Object.entries(flows).map(([countryId, flow]) => [countryId, flow.face])
+              ),
+              sovereignCouponPaidByCountry: {},
+              sovereignServiceAlreadyFunded: config?.treasuryCashLedgerEnabled === true,
+              sovereignMaturityCashPaidByCountry:
+                config?.treasuryCashLedgerEnabled === true
+                  ? await readFundedBankMaturityCash(db, turn)
+                  : {},
+              sovereignDebtFaceRetiredByCountry: {},
+            }
+          : {}),
+      },
+      bondHistoryTask: null,
     };
   }
 
@@ -1223,6 +1207,7 @@ async function processBondTurnInScope(
     }
   }
   let bondHistorySnapshots = 0;
+  let bondHistoryTask: BondHistoryDeferredPayload | null = null;
   const reportSteps = [
     [
       "tail.bondHistory",
@@ -1244,16 +1229,15 @@ async function processBondTurnInScope(
           .filter(({ _id }) => !maturedIds.has(_id.toString()))
           .map(({ _id, marketPrice, issuedAtTurn }) => ({ _id, marketPrice, issuedAtTurn }));
         bondHistorySnapshots = snapshotBonds.length;
-        deferBondHistory({
-          db,
+        bondHistoryTask = buildBondHistoryDeferredPayload({
           activeBonds: snapshotBonds,
           priceByBondId,
           fxByCurrency,
+          couponClaimsByBond,
           turn,
           now,
           cadence,
           fundedCouponCash: config?.treasuryCashLedgerEnabled === true,
-          couponClaimsByBond,
         });
       },
     ],
@@ -1341,38 +1325,43 @@ async function processBondTurnInScope(
 
   steps.mark("snapshotsLedgerNotify");
   return {
-    bondsProcessed: activeBonds.length,
-    couponsPaid,
-    bondsMatured,
-    bondsDefaulted,
-    totalCouponsPaid: Math.round(totalCouponsPaid * 100) / 100,
-    bondHistorySnapshots,
-    bondsAutoRestructured,
-    bondsAutoRefinanced,
-    ...(sovereignFlows
-      ? {
-          sovereignCashProceedsByCountry: Object.fromEntries(
-            Object.entries(sovereignFlows).map(([countryId, flow]) => [countryId, flow.cash])
-          ),
-          sovereignDebtFaceIssuedByCountry: Object.fromEntries(
-            Object.entries(sovereignFlows).map(([countryId, flow]) => [countryId, flow.face])
-          ),
-          sovereignCouponPaidByCountry: Object.fromEntries(
-            [...govCouponByCountry].map(([countryId, row]) => [countryId, row.total])
-          ),
-          sovereignServiceAlreadyFunded: config?.treasuryCashLedgerEnabled === true,
-          ...(config?.treasuryCashLedgerEnabled === true && resetTreasuryTargets.size > 0
-            ? {
-                sovereignResetTreasuryCashSettledByCountry: Object.fromEntries(
-                  [...resetTreasuryTargets.keys()].map((countryId) => [countryId, 1])
-                ),
-              }
-            : {}),
-          sovereignMaturityCashPaidByCountry: Object.fromEntries(
-            sovereignMaturityCashPaidByCountry
-          ),
-          sovereignDebtFaceRetiredByCountry: Object.fromEntries(sovereignDebtFaceRetiredByCountry),
-        }
-      : {}),
+    result: {
+      bondsProcessed: activeBonds.length,
+      couponsPaid,
+      bondsMatured,
+      bondsDefaulted,
+      totalCouponsPaid: Math.round(totalCouponsPaid * 100) / 100,
+      bondHistorySnapshots,
+      bondsAutoRestructured,
+      bondsAutoRefinanced,
+      ...(sovereignFlows
+        ? {
+            sovereignCashProceedsByCountry: Object.fromEntries(
+              Object.entries(sovereignFlows).map(([countryId, flow]) => [countryId, flow.cash])
+            ),
+            sovereignDebtFaceIssuedByCountry: Object.fromEntries(
+              Object.entries(sovereignFlows).map(([countryId, flow]) => [countryId, flow.face])
+            ),
+            sovereignCouponPaidByCountry: Object.fromEntries(
+              [...govCouponByCountry].map(([countryId, row]) => [countryId, row.total])
+            ),
+            sovereignServiceAlreadyFunded: config?.treasuryCashLedgerEnabled === true,
+            ...(config?.treasuryCashLedgerEnabled === true && resetTreasuryTargets.size > 0
+              ? {
+                  sovereignResetTreasuryCashSettledByCountry: Object.fromEntries(
+                    [...resetTreasuryTargets.keys()].map((countryId) => [countryId, 1])
+                  ),
+                }
+              : {}),
+            sovereignMaturityCashPaidByCountry: Object.fromEntries(
+              sovereignMaturityCashPaidByCountry
+            ),
+            sovereignDebtFaceRetiredByCountry: Object.fromEntries(
+              sovereignDebtFaceRetiredByCountry
+            ),
+          }
+        : {}),
+    },
+    bondHistoryTask,
   };
 }

@@ -11,6 +11,7 @@ import { politicalPartiesCollection } from "@/lib/db/repositories/politicalParti
 import { loadPartyPolitics } from "@/lib/countries/ter/politics/partyPolitics";
 import { mergePlatformUpdate, platformAxisVector } from "@/lib/countries/ter/politics/rules";
 import { isTerenaCountry } from "@/lib/countries/ter/countryId";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const platformSchema = z.object({
   positions: z.record(z.string(), z.number().finite().min(-1).max(1)),
@@ -37,7 +38,7 @@ export async function GET(
   }
 }
 
-export async function PATCH(
+async function handlePATCH(
   request: Request,
   { params }: { params: Promise<{ code: string; id: string }> }
 ) {
@@ -103,3 +104,5 @@ export async function PATCH(
 }
 
 export const runtime = "nodejs";
+
+export const PATCH = withWorldMutationRoute(handlePATCH);

@@ -12,6 +12,7 @@ import type {
   PopulationStats,
   EconomyStats,
   TurnPhaseTelemetryMap,
+  TurnRecoverySummary,
   ElectedOfficial,
 } from "@/lib/db/types";
 import type { CountryId } from "@/lib/constants/countries";
@@ -92,7 +93,8 @@ export async function processGameHealthSnapshot(
   durationMs: number,
   success: boolean,
   warnings: string[],
-  phaseStatuses?: TurnPhaseTelemetryMap
+  phaseStatuses?: TurnPhaseTelemetryMap,
+  recovery?: TurnRecoverySummary
 ): Promise<{ snapshotWritten: boolean; integrityCheckRan: boolean; health: GameHealthSummary }> {
   const now = new Date();
   const failureMessages = new Map<string, string>();
@@ -167,6 +169,7 @@ export async function processGameHealthSnapshot(
     warnings: turnWarnings,
     errors: turnErrors,
     phaseStatuses: snapshotPhaseStatuses,
+    ...(recovery ? { recovery } : {}),
   };
 
   // Check integrity cadence setting
@@ -189,6 +192,7 @@ export async function processGameHealthSnapshot(
     processingErrorCount: turnProcessing.errorCount,
     integrityChecked: shouldRunIntegrity,
     integrityIssues: dataIntegrity?.issues ?? [],
+    ...(recovery ? { recoveryStatus: recovery.status } : {}),
   });
 
   // Write the snapshot

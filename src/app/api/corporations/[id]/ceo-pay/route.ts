@@ -21,6 +21,7 @@ import {
   ceoPayView,
   respondToCeoPayDemand,
 } from "@/lib/corporations/commands/ceoPay";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -54,7 +55,7 @@ export async function GET(_request: Request, { params }: RouteParams): Promise<N
   }
 }
 
-export async function POST(request: Request, { params }: RouteParams): Promise<NextResponse> {
+async function handlePOST(request: Request, { params }: RouteParams): Promise<NextResponse> {
   try {
     const loaded = await load(params);
     if (loaded.response) return loaded.response;
@@ -74,3 +75,5 @@ export async function POST(request: Request, { params }: RouteParams): Promise<N
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

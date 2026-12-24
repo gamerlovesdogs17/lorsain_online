@@ -38,6 +38,21 @@ vi.mock("@/lib/maintenanceStatus", () => ({
   enableMaintenanceMode: vi.fn(),
   normalizeMaintenanceMode: vi.fn(),
 }));
+vi.mock("@/lib/admin/worldMaintenanceCustody", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/admin/worldMaintenanceCustody")>();
+  return {
+    ...actual,
+    acquireWorldMaintenanceLease: vi.fn(async () => ({
+      leaseId: "test-lease",
+      kind: "reset",
+      owner: "test",
+      acquiredAt: new Date(),
+      expiresAt: new Date(Date.now() + 60_000),
+    })),
+    assertWorldMaintenanceLeaseHeld: vi.fn(async () => {}),
+    releaseWorldMaintenanceLease: vi.fn(async () => true),
+  };
+});
 vi.mock("@/lib/admin/seedDiagnostic", () => ({
   runSeedDiagnostic: vi.fn().mockResolvedValue({ summary: { critical: 0 } }),
   formatDiagnosticSummary: vi.fn().mockReturnValue("diagnostic ok"),

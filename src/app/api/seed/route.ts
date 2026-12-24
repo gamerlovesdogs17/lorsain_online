@@ -5,11 +5,12 @@ import { runSeed } from "@/lib/admin/seed";
 import { getGameStatePresetOrDefault } from "@/lib/db/collections/gameState";
 import { timingSafeCompare } from "@/lib/api/timingSafeCompare";
 import { servicesConfig } from "@/lib/config/services";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // POST /api/seed — Seeds the database from static seed data; protected by SEED_SECRET bearer token and idempotent unless ?reset=true.
 // Auth: SEED_SECRET bearer token
 // Errors: 401
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   const secret = servicesConfig.seedSecret();
   if (!secret) {
     return errorResponse(500, "SEED_SECRET environment variable is not set.");
@@ -40,3 +41,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

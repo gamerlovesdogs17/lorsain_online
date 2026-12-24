@@ -14,6 +14,7 @@ import { notifyModeratorsOfSupporterRequest } from "@/lib/supporter/reviewNotifi
 import { escapeRegex } from "@/lib/utils/escapeRegex";
 import { nppsCollection } from "@/lib/db/repositories/npps";
 import { usersCollection } from "@/lib/db/repositories/users";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const bodySchema = z.discriminatedUnion("kind", [
   z.object({
@@ -99,7 +100,7 @@ export const GET = withNoStore(handleGET);
 // request for moderator review.
 // Auth: requireBasicAuth (plus active supporter benefit)
 // Errors: 400, 401, 403, 404, 409
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireBasicAuth();
     if (!auth.ok) return auth.response;
@@ -232,3 +233,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

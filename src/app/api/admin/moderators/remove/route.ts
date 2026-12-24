@@ -10,6 +10,7 @@ import type { User } from "@/lib/db/types/user";
 import { GRANTABLE_STAFF_ROLES } from "@/lib/staff/rules";
 import { planRevoke, staffRoleLabel } from "@/lib/staff/grantRules";
 import { usersCollection } from "@/lib/db/repositories/users";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const removeSchema = z.object({
   userId: z.string().length(24),
@@ -20,7 +21,7 @@ const removeSchema = z.object({
 // POST /api/admin/moderators/remove — Remove the moderator or junior dev role from a user.
 // Auth: requireAdmin, and admins only.
 // Errors: 400, 403, 404
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -74,3 +75,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

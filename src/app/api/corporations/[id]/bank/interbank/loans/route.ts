@@ -12,6 +12,7 @@ import {
 import { checkRateLimit, rateLimitResponse } from "@/lib/api/rateLimit";
 import { isBankPropTradingEnabled } from "@/lib/banking/featureFlag";
 import { lendInterbank } from "@/lib/banking/interbank";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -26,7 +27,7 @@ const lendSchema = z.object({
 // POST /api/corporations/[id]/bank/interbank/loans — Originate interbank loan (CEO of lender).
 // Auth: requireAuth (CEO of lender corp)
 // Errors: 400, 401, 403, 404
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const auth = await requireAuth();
     if (!auth.ok) return auth.response;
@@ -80,3 +81,5 @@ export async function POST(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

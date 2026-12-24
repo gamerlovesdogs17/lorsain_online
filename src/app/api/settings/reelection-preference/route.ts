@@ -9,11 +9,12 @@ import { autoRunForReelectionSchema } from "@/lib/api/schemas/settings";
 import { charactersCollection } from "@/lib/db/repositories/characters";
 import { usersCollection } from "@/lib/db/repositories/users";
 import type { Document } from "mongodb";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // PATCH /api/settings/reelection-preference — Updates the authenticated character's auto-run-for-reelection preference
 // Auth: requireBasicAuth
 // Errors: 400, 401, 404, 429
-export async function PATCH(request: Request) {
+async function handlePATCH(request: Request) {
   try {
     const auth = await requireBasicAuth();
     if (!auth.ok) return auth.response;
@@ -60,3 +61,5 @@ export async function PATCH(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const PATCH = withWorldMutationRoute(handlePATCH);

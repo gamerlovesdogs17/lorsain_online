@@ -9,6 +9,7 @@ import { z } from "zod";
 import type { User, ModNote } from "@/lib/db/types/user";
 import { usersCollection } from "@/lib/db/repositories/users";
 import { moderatorAccountActionDecision } from "@/lib/staff/moderatorAuthority";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const addNoteSchema = z.object({
   userId: z.string().length(24),
@@ -18,7 +19,7 @@ const addNoteSchema = z.object({
 // POST /api/moderator/users/mod-notes — Add a structured mod note to a user.
 // Auth: requireModerator
 // Errors: 400, 403, 404
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireModerator();
     if (!auth.ok) return auth.response;
@@ -86,3 +87,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

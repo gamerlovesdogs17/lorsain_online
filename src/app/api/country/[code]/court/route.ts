@@ -20,6 +20,7 @@ import {
 } from "@/lib/countries/ter/judicial";
 import { terenaCivilDateAtTurn } from "@/lib/countries/ter/rules/presidentialElection";
 import { isTerenaCountry } from "@/lib/countries/ter/countryId";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const bodySchema = z.discriminatedUnion("action", [
   z.object({
@@ -77,7 +78,7 @@ export async function GET(_request: Request, { params }: RouteContext) {
   }
 }
 
-export async function POST(request: Request, { params }: RouteContext) {
+async function handlePOST(request: Request, { params }: RouteContext) {
   try {
     const code = (await params).code.toUpperCase();
     if (!countryHasFeature("terApi", code)) return errorResponse(404, "No Terena court here");
@@ -188,3 +189,5 @@ export async function POST(request: Request, { params }: RouteContext) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

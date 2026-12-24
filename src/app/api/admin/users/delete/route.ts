@@ -19,11 +19,12 @@ import { usersCollection } from "@/lib/db/repositories/users";
 import { stampActionHistoryDeleted } from "@/lib/db/repositories/actionHistory";
 import { identityObservationsCollection } from "@/lib/db/repositories/identityObservations";
 import { providerLinkHistoryCollection } from "@/lib/db/repositories/providerLinkHistory";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // POST /api/admin/users/delete — Permanently delete a user account and their character.
 // Auth: requireAdmin
 // Errors: 400, 403, 404
-export const POST = withNoStore(async (request: Request) => {
+const handlePOST = withNoStore(async (request: Request) => {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -182,3 +183,5 @@ export const POST = withNoStore(async (request: Request) => {
     return handleRouteError(error);
   }
 });
+
+export const POST = withWorldMutationRoute(handlePOST);

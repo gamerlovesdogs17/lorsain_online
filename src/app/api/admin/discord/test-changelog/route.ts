@@ -4,13 +4,14 @@ import { handleRouteError, errorResponse } from "@/lib/api/errors";
 import { parseJsonBody } from "@/lib/api/validate";
 import { postLatestChangelog, postChangelogUpdates } from "@/lib/discordChangelog";
 import { z } from "zod";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const schema = z.object({
   /** "latest" sends the most recent version in full; "updates" sends only new/changed content */
   mode: z.enum(["latest", "updates"]).default("latest"),
 });
 
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireAdminOrApiKey(request);
     if (!auth.ok) return auth.response;
@@ -37,3 +38,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

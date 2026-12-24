@@ -15,6 +15,7 @@ import {
   payTerenaProcurement,
 } from "@/lib/countries/ter/budgetGovernanceService";
 import type { TerenaSpendingPurpose } from "@/lib/countries/ter/rules/fiscalAuthority";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 export const dynamic = "force-dynamic";
 
@@ -97,7 +98,7 @@ export async function GET(_request: Request, { params }: RouteParams) {
   }
 }
 
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const { code } = await params;
     if (!isTerenaCountry(code.toUpperCase()))
@@ -142,3 +143,5 @@ export async function POST(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

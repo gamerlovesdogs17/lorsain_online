@@ -19,6 +19,7 @@ import {
   repairTerenaPortraits,
   replaceTerenaPortrait,
 } from "@/lib/countries/ter/portraits/service";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const portraitSchema = z.object({
   action: z.enum([
@@ -112,7 +113,7 @@ export async function GET(request: Request) {
 
 // POST /api/admin/portraits — preview or apply portrait reconciliation, repair and replacement.
 // Auth: requireAdmin, administrators only.
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -197,3 +198,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

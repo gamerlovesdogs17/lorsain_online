@@ -16,6 +16,7 @@ import {
   setSingleplayerConfig,
 } from "@/lib/singleplayerServer";
 import type { SingleplayerDifficulty, SingleplayerMode } from "@/lib/db/types/gameState";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 600;
@@ -52,7 +53,7 @@ const bodySchema = z.object({
  * Long-running: a full bootstrap is tens of seconds on a laptop. The
  * /singleplayer screen shows progress off the returned log lines.
  */
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   const denied = requireSingleplayer(request);
   if (denied) return denied;
 
@@ -98,3 +99,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

@@ -20,6 +20,7 @@ import { checkRateLimit, rateLimitResponse } from "@/lib/api/rateLimit";
 import { getCharacterByUserId } from "@/lib/db/characterLookup";
 import { organizeSector } from "@/lib/unions/commands/organizeSector";
 import { ORGANIZE_SECTORS_BATCH_MAX } from "@/lib/unions/organizeSectorEconomy";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -33,7 +34,7 @@ const organizeSectorsSchema = z.object({
     .refine((ids) => new Set(ids).size === ids.length, "Each sector can only be listed once."),
 });
 
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const auth = await requireBasicAuth();
     if (!auth.ok) return auth.response;
@@ -93,3 +94,5 @@ export async function POST(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

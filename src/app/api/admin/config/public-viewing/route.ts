@@ -8,6 +8,7 @@ import { createAdminLog } from "@/lib/adminLog";
 import { invalidatePublicViewingCache } from "@/lib/publicViewing";
 import type { GameConfig } from "@/lib/db/types/gameConfig";
 import { gameConfigCollection } from "@/lib/db/repositories/gameConfig";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const patchSchema = z.object({
   enabled: z.boolean(),
@@ -47,7 +48,7 @@ export async function GET() {
 // PATCH /api/admin/config/public-viewing — toggle anonymous API read access
 // Auth: requireAdmin
 // Errors: 400, 403
-export async function PATCH(request: Request) {
+async function handlePATCH(request: Request) {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -92,3 +93,5 @@ export async function PATCH(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const PATCH = withWorldMutationRoute(handlePATCH);

@@ -3,6 +3,7 @@ import {
   getRetailSiteConfig,
   updateRetailSiteConfig,
 } from "@/lib/corporations/commands/sectorOperations/retailSiteConfig";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ id: string; sectorId: string }>;
@@ -18,9 +19,11 @@ export async function GET(request: Request, { params }: RouteParams) {
 // POST /api/corporations/[id]/sectors/[sectorId]/pricing — Set sector pricing posture or retail site config.
 // Auth: requireBasicAuth (CEO)
 // Errors: 400, 403, 404
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   if (new URL(request.url).searchParams.get("scope") === "retail-config") {
     return updateRetailSiteConfig(request, { params });
   }
   return setSectorPricing(request, { params });
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

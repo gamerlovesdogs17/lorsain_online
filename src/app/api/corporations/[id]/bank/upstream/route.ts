@@ -26,6 +26,7 @@ import { getCurrentTurn } from "@/lib/turn/currentTurn";
 import { isPrivateBankingEnabled } from "@/lib/banking/featureFlag";
 import { getReserveRequirement } from "@/lib/banking/reserves";
 import { upstreamBankCash, setAutoUpstreamPercent } from "@/lib/banking/bankCash";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -34,7 +35,7 @@ interface RouteParams {
 const schema = z.object({ amount: z.number().positive() });
 const autoUpstreamSchema = z.object({ autoUpstreamPercent: z.number().min(0).max(100) });
 
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const auth = await requireBasicAuth();
     if (!auth.ok) return auth.response;
@@ -100,7 +101,7 @@ export async function POST(request: Request, { params }: RouteParams) {
 }
 
 // PUT /api/corporations/[id]/bank/upstream — configure optional automatic end-of-turn profit sweep (0..100%).
-export async function PUT(request: Request, { params }: RouteParams) {
+async function handlePUT(request: Request, { params }: RouteParams) {
   try {
     const auth = await requireBasicAuth();
     if (!auth.ok) return auth.response;
@@ -144,3 +145,6 @@ export async function PUT(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);
+export const PUT = withWorldMutationRoute(handlePUT);

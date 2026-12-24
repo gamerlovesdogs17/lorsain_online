@@ -31,8 +31,9 @@ import { withAuditedGrant } from "@/lib/audit/grants/recordGrant";
 import { resourceGrantInputs } from "@/lib/audit/grants/rules";
 import { adminLogsCollection } from "@/lib/db/repositories/adminLogs";
 import type { Document } from "mongodb";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
-export const POST = withAdminRoute(async (auth, request: Request) => {
+const handlePOST = withAdminRoute(async (auth, request: Request) => {
   const { admin } = auth;
 
   const parsed = await parseJsonBody(request, adminResourcesGrantSchema);
@@ -244,3 +245,5 @@ export const POST = withAdminRoute(async (auth, request: Request) => {
     affectedCount,
   });
 });
+
+export const POST = withWorldMutationRoute(handlePOST);

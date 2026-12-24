@@ -16,6 +16,7 @@ import { getCabinetPositions } from "@/lib/constants/cabinetMechanics";
 import { resolvePresidentialCountry } from "@/lib/executive/presidentialCountry";
 import { charactersCollection } from "@/lib/db/repositories/characters";
 import { cabinetMembersCollection } from "@/lib/db/repositories/cabinetMembers";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const resignSchema = z.object({
   // positionId validated against the resolved country's positions in the handler.
@@ -30,7 +31,7 @@ const CABINET_OFFICE_TYPES = ["usCabinet", "ukCabinet", "parliamentaryCabinet", 
 // POST /api/whitehouse/cabinet/resign — A sitting cabinet member leaves their own seat.
 // Auth: requireBasicAuth
 // Errors: 400, 401, 403, 409, 429
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireBasicAuth();
     if (!auth.ok) return auth.response;
@@ -100,3 +101,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

@@ -6,6 +6,7 @@ import { requireAdmin } from "@/lib/api/requireAdmin";
 import { getDb } from "@/lib/mongodb";
 import { resolveStaffRole } from "@/lib/staff/rules";
 import { resetTerenaNativeWorld } from "@/lib/admin/terenaNativeReset";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const nativeResetSchema = z.object({
   confirmation: z.string().trim().min(1).max(80),
@@ -15,7 +16,7 @@ const nativeResetSchema = z.object({
 
 // POST /api/admin/terena-world/reset — initialize the native Terena 2028 world.
 // Auth: requireAdmin, administrators only. Requires a verified backup and typed confirmation.
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -34,3 +35,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

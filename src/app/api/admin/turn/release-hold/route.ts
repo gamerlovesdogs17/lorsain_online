@@ -9,6 +9,7 @@ import { invalidateGameStateCache } from "@/lib/gameState";
 import { createAdminLog } from "@/lib/adminLog";
 import { planHoldRelease } from "@/lib/turn/rules/holdRelease";
 import { loadHeldState, previewHeldTurn } from "@/lib/turn/holdPreview";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // POST /api/admin/turn/release-hold - Releases a turn held after a mid-turn process death.
 // Body: { mode: "rerun" | "mark-done", acknowledge: string[], previewToken, confirmRepaired?: true } naming exactly
@@ -18,7 +19,7 @@ import { loadHeldState, previewHeldTurn } from "@/lib/turn/holdPreview";
 // as finished by an operator. The next turn tick then resumes the turn.
 // Auth: requireAdmin
 // Errors: 400, 403, 404, 409
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -64,3 +65,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

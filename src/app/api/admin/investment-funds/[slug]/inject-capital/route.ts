@@ -19,6 +19,7 @@ import {
 } from "@/lib/indexFunds/fundValuation";
 import { indexFundsCollection } from "@/lib/db/repositories/indexFunds";
 import type { Document } from "mongodb";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const injectCapitalSchema = z.object({
   amount: z.number().finite().positive("Amount must be positive"),
@@ -27,7 +28,7 @@ const injectCapitalSchema = z.object({
 // POST /api/admin/investment-funds/[slug]/inject-capital
 // Injects anchor-currency cash into an index fund without minting units.
 // Increases NAV and resets backing ratio toward 1.0.
-export const POST = withAdminRoute(
+const handlePOST = withAdminRoute(
   async (auth, request: Request, { params }: { params: Promise<{ slug: string }> }) => {
     const parsed = await parseJsonBody(request, injectCapitalSchema);
     if (!parsed.success) {
@@ -123,3 +124,5 @@ export const POST = withAdminRoute(
     });
   }
 );
+
+export const POST = withWorldMutationRoute(handlePOST);

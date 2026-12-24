@@ -9,6 +9,7 @@ import { legislationTypes as seedLegislationTypes } from "@/lib/seeds/reference/
 import type { LegislationTypePosition } from "@/lib/db/types/legislation";
 import { billsCollection } from "@/lib/db/repositories/bills";
 import { legislationTypesCollection } from "@/lib/db/repositories/legislationTypes";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // Partial schema for updates (all fields optional except we need at least one)
 const adminLawTypesUpdateSchema = adminLawTypesCreateSchema.omit({ _id: true }).partial();
@@ -19,7 +20,7 @@ const TERMINAL_STATUSES: BillStatus[] = ["signed", "failed", "vetoed", "withdraw
 // PUT /api/admin/law-types/[id] — Updates a law type, creating an admin override for seed-defined types.
 // Auth: requireAdmin
 // Errors: 400, 403, 404
-export async function PUT(request: Request, { params }: { params: Promise<{ id: string }> }) {
+async function handlePUT(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -115,7 +116,7 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
 // DELETE /api/admin/law-types/[id] — Deletes an admin-created law type; blocks deletion if active bills reference it.
 // Auth: requireAdmin
 // Errors: 403, 404, 409
-export async function DELETE(request: Request, { params }: { params: Promise<{ id: string }> }) {
+async function handleDELETE(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -170,3 +171,6 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ i
     return handleRouteError(error);
   }
 }
+
+export const PUT = withWorldMutationRoute(handlePUT);
+export const DELETE = withWorldMutationRoute(handleDELETE);

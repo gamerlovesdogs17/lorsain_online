@@ -19,12 +19,13 @@ import { isVotingMember } from "@/lib/internationalOrganizations/orgMembership";
 import { getCurrentTurn } from "@/lib/turn/currentTurn";
 import { checkRateLimit, rateLimitResponse } from "@/lib/api/rateLimit";
 import { upsertPendingOrganizationVote } from "@/lib/internationalOrganizations/voteWrite";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const voteSchema = z.object({
   vote: z.enum(["yes", "no", "abstain"]),
 });
 
-export async function POST(
+async function handlePOST(
   request: Request,
   { params }: { params: Promise<{ code: string; legislationId: string }> }
 ) {
@@ -117,3 +118,5 @@ export async function POST(
     return handleRouteError(err);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

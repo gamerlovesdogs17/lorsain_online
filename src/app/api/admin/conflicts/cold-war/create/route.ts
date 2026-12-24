@@ -22,6 +22,7 @@ import { createConflict } from "@/lib/military/createConflict";
 import { validateColdWarConflict } from "@/lib/military/validateCreateConflict";
 import { conflictExists } from "@/lib/db/collections/conflicts";
 import { gameStateCollection } from "@/lib/db/repositories/gameState";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const sideSchema = z.object({
   label: z.string().min(1).max(80),
@@ -52,7 +53,7 @@ function toSide(input: z.infer<typeof sideSchema>): ConflictSide {
   };
 }
 
-export const POST = withAdminRoute(async (_auth, request: Request) => {
+const handlePOST = withAdminRoute(async (_auth, request: Request) => {
   const db = await getDb();
   const gs = await gameStateCollection(db).findOne(
     { _id: "current" },
@@ -112,3 +113,5 @@ export const POST = withAdminRoute(async (_auth, request: Request) => {
     theaterId: conflict._id,
   });
 });
+
+export const POST = withWorldMutationRoute(handlePOST);

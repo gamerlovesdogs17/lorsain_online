@@ -6,6 +6,7 @@ import { charactersCollection } from "@/lib/db/repositories/characters";
 import { usersCollection } from "@/lib/db/repositories/users";
 import type { Document } from "mongodb";
 import { adminLogsCollection } from "@/lib/db/repositories/adminLogs";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 /**
  * One-time migration endpoint to fix account_created logs that are missing character names.
@@ -15,7 +16,7 @@ import { adminLogsCollection } from "@/lib/db/repositories/adminLogs";
 // POST /api/admin/logs/fix-character-names — Backfill missing character names on account_created admin logs.
 // Auth: requireAdmin
 // Errors: 403
-export async function POST() {
+async function handlePOST() {
   try {
     // Verify admin authentication
     const auth = await requireAdmin();
@@ -76,3 +77,5 @@ export async function POST() {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

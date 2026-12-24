@@ -4,6 +4,7 @@ import { getDb } from "@/lib/mongodb";
 import { requireAuthWithCharacter } from "@/lib/api/requireAuth";
 import { checkRateLimit, rateLimitResponse } from "@/lib/api/rateLimit";
 import { resignCommonsSeat } from "@/lib/countries/uk/elections/commonsSeatCommands";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const NO_STORE = { "Cache-Control": "no-store, no-transform" };
 
@@ -12,7 +13,7 @@ const NO_STORE = { "Cache-Control": "no-store, no-transform" };
 // vacancy per seat row); a retried request after the seat is already vacant
 // reports 404 with the live state so the client can refresh.
 // Auth: requireAuthWithCharacter. Errors: 400, 401, 404, 409, 429.
-export async function POST() {
+async function handlePOST() {
   try {
     const auth = await requireAuthWithCharacter();
     if (!auth.ok) return auth.response;
@@ -38,3 +39,5 @@ export async function POST() {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

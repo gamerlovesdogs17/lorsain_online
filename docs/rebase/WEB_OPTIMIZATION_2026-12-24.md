@@ -93,3 +93,38 @@ node scripts/rebase/measure-baseline.mjs --write
 Expected: boot heap falls by roughly the shutdown handler graph (about 300 MB), the skipped seed graph (about 90 MB) and unloaded route entries; the first requests after restart may be slightly slower while entries load. Do not treat these expected savings as measured until the after-build profile runs. With `CRON_OWNER=web`, importing `@/lib/cron` still loads the turn engine at cron start; the hosted recommendation remains a separate compiled worker with `CRON_OWNER=worker` (or `none` on the web service).
 
 Remaining gaps: `startupMigrations.ts` still retains its other migration imports (about 127 to 133 MB import heap); per-request growth during repeated visits must be re-measured after the rebuild; `/assembly` modern JS is 805.1 KiB and has not been trimmed below 800 KiB; the 110 KiB legacy polyfill is still emitted for nomodule clients.
+
+## Round 3: lazy startup migration loading (2026-12-24)
+
+Scope: remove the remaining eager startup migration module graph from the web process. No production build or port 3019 restart was performed here; the parent must rebuild and reprofile.
+
+### Root cause
+
+`src/lib/migrations/startupMigrations.ts` statically imported 67 migration entry modules. A Node/tsx probe measured **133.0 MB heap used** after importing the module (7.5 MB baseline, 281 MB RSS, 3,169 ms, 53 startup entries and 28 forced index entries). Two forced index entries accounted for most of the retained index graph:
+
+- `2026-10-04-political-media-order-indexes` pulled `@/lib/politicalMedia/indexes` into `journal.ts` and `settlementMoves.ts` to read one string constant: 33.5 MB heap.
+- `2026-10-04-bank-treasury-trade-indexes` imported `@/lib/admin/seed/indexes/banking.ts` for one three-line index specification: 31 MB heap.
+
+### Changes
+
+- `startupMigrations.ts` now builds stable lazy `Migration` descriptors (same ids, order and idempotency metadata) and loads an entry with a literal dynamic `import()` only when the runner reaches it. The loader validates that the entry's id and idempotency match the descriptor. Applied data migrations stay unloaded; forced index migrations and the conditional appropriations and fresh-world bond-pool entries still execute every time their rules require. The exported `REQUIRED_STARTUP_MIGRATIONS` and `REQUIRED_STARTUP_INDEX_MIGRATIONS` arrays remain available to tests and callers.
+- Moved `POLITICAL_MEDIA_ORDER_KIND` to `src/lib/politicalMedia/kinds.ts` and re-exported it from `settlementMoves.ts`; `politicalMedia/indexes.ts` imports the lightweight constant module.
+- Moved `BANK_TREASURY_TRADES_INDEX` to `src/lib/admin/seed/indexes/bankingTreasuryTrade.ts` and re-exported it from `banking.ts`; the index migration script imports the lightweight specification directly.
+- Updated the six entry tests that checked migration object identity to check the startup allowlist by id, and added tests that every lazy descriptor matches its loaded entry module and that a forced index migration executes through the lazy wrapper.
+
+### Measurements
+
+| Probe (Node/tsx, heap used)                           |   Before |   After |
+| ----------------------------------------------------- | -------: | ------: |
+| Import `startupMigrations.ts` (baseline 7.5 MB)       | 133.0 MB | 43.3 MB |
+| Module-import heap delta in fresh process             | 125.5 MB | 32.8 MB |
+| Import + forced index / appropriations / bond modules |  ~125 MB | 33.8 MB |
+
+Import time for the module fell from 3,169 ms to 718 ms and RSS in the same probe from 281 MB to 152 MB. The residual module-import delta includes the migration runner, upgrade gate, game-state and runtime-config graph that startup uses directly.
+
+### Checks
+
+- Vitest: 13 files, 85 tests passed, including `startupMigrations.test.ts`, runner, singleplayer migrations, both index-entry tests, the six entry membership tests, political media settlement equivalence and banking index seeding.
+- ESLint on touched files: exit 0; Prettier applied; typecheck `lib` and `app` partitions exit 0 (the test partition reported pre-existing errors in sibling-owned auth tests); architecture audit exit 0 with 0 blocking findings (82 warnings); comment ratchet passed.
+
+Remaining gaps: the rebuilt web process still needs a post-build profile to measure the production working-set/peak drop from this lazy graph; first boot on a fresh or unapplied world pays one-time dynamic import latency per migration it must run; startup runtime modules (`runner`, upgrade gate, game state) remain eagerly loaded.

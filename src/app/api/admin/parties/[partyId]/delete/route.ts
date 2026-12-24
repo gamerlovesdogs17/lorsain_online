@@ -30,8 +30,9 @@ import { statePartyOrgCollection } from "@/lib/db/repositories/statePartyOrg";
 import { nationalPartyElectionsCollection } from "@/lib/db/repositories/nationalPartyElections";
 import { statePartyElectionsCollection } from "@/lib/db/repositories/statePartyElections";
 import { partyBudgetCollection } from "@/lib/db/repositories/partyBudget";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
-export async function POST(request: Request, { params }: { params: Promise<{ partyId: string }> }) {
+async function handlePOST(request: Request, { params }: { params: Promise<{ partyId: string }> }) {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -185,3 +186,5 @@ export async function POST(request: Request, { params }: { params: Promise<{ par
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

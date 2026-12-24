@@ -11,6 +11,7 @@ import {
 import { checkRateLimit, rateLimitResponse } from "@/lib/api/rateLimit";
 import { isBankPropTradingEnabled } from "@/lib/banking/featureFlag";
 import { closePosition, openPosition, quoteForexPosition } from "@/lib/banking/propTrading";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -30,7 +31,7 @@ const closeSchema = positionSchema.extend({ quoteOnly: z.literal(false).optional
 // POST /api/corporations/[id]/bank/prop/positions — Open a prop-book position (CEO).
 // Auth: requireAuth (CEO)
 // Errors: 400, 401, 403, 404
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const auth = await requireAuth();
     if (!auth.ok) return auth.response;
@@ -86,7 +87,7 @@ export async function POST(request: Request, { params }: RouteParams) {
 // DELETE /api/corporations/[id]/bank/prop/positions — Close prop-book units (CEO).
 // Auth: requireAuth (CEO)
 // Errors: 400, 401, 403, 404
-export async function DELETE(request: Request, { params }: RouteParams) {
+async function handleDELETE(request: Request, { params }: RouteParams) {
   try {
     const auth = await requireAuth();
     if (!auth.ok) return auth.response;
@@ -133,3 +134,6 @@ export async function DELETE(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);
+export const DELETE = withWorldMutationRoute(handleDELETE);

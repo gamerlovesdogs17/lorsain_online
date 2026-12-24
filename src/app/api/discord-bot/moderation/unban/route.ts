@@ -9,6 +9,7 @@ import { usersCollection } from "@/lib/db/repositories/users";
 import { createModAuditLog } from "@/lib/modAuditLog";
 import { getDb } from "@/lib/mongodb";
 import { canCallTier, resolveStaffRole } from "@/lib/staff/rules";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const requestLifetimeMs = 5 * 60 * 1000;
 const snowflake = z
@@ -30,7 +31,7 @@ const unbanRequest = z
 // POST /api/discord-bot/moderation/unban — Lift bans requested by a linked moderator in Discord.
 // Auth: requireBotToken with the andy-unban scope and a current moderator account.
 // Errors: 400, 403
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     if (!requireBotToken(request, "andy-unban")) {
       return errorResponse(403, "Andy moderation authorization required");
@@ -130,3 +131,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

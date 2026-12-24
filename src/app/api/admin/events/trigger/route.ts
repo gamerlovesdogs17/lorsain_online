@@ -17,6 +17,7 @@ import {
 import { notifyPlayerEventOffered } from "@/lib/events/pree/notifications";
 import { getCurrentTurn } from "@/lib/turn/currentTurn";
 import { charactersCollection } from "@/lib/db/repositories/characters";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const TriggerSchema = z.object({
   characterId: z.string().refine((v) => ObjectId.isValid(v), "Invalid characterId"),
@@ -28,7 +29,7 @@ const TriggerSchema = z.object({
 // POST /api/admin/events/trigger - Manually offer a specific event to a character.
 // Auth: requireAdmin
 // Errors: 400, 403, 404, 409
-export const POST = withAdminRoute(async (_auth, request: Request) => {
+const handlePOST = withAdminRoute(async (_auth, request: Request) => {
   const parsed = await parseJsonBody(request, TriggerSchema);
   if (!parsed.success) {
     return errorResponse(parsed.status, parsed.error);
@@ -105,3 +106,5 @@ export const POST = withAdminRoute(async (_auth, request: Request) => {
     },
   });
 });
+
+export const POST = withWorldMutationRoute(handlePOST);

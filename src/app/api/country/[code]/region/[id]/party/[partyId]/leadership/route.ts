@@ -24,6 +24,7 @@ import { charactersCollection } from "@/lib/db/repositories/characters";
 import { statesCollection } from "@/lib/db/repositories/states";
 import { statePartyOrgCollection } from "@/lib/db/repositories/statePartyOrg";
 import { usersCollection } from "@/lib/db/repositories/users";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ code: string; id: string; partyId: string }>;
@@ -34,7 +35,7 @@ type LeadershipPosition = "chair" | "viceChair" | "treasurer";
 // POST /api/country/[code]/region/[id]/party/[partyId]/leadership — Appoint a character to a state party leadership position
 // Auth: requireAuth
 // Errors: 400, 401, 403, 404, 429
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const { code, id, partyId } = await params;
     const countryId = code.toUpperCase() as CountryId;
@@ -287,3 +288,5 @@ export async function POST(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

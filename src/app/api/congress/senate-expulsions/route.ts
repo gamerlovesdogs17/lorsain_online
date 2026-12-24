@@ -15,6 +15,7 @@ import {
   tallySenateExpulsion,
   type SenateExpulsion,
 } from "@/lib/congress/senateExpulsion/cases";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const bodySchema = z.discriminatedUnion("action", [
   z.object({
@@ -84,7 +85,7 @@ export async function GET() {
   }
 }
 
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireAuthWithCharacter();
     if (!auth.ok) return auth.response;
@@ -119,3 +120,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

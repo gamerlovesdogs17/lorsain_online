@@ -6,6 +6,7 @@ import type { ElectionVoteTally } from "@/lib/db/types/voteTally";
 import { electionsCollection } from "@/lib/db/repositories/elections";
 import { electionCandidatesCollection } from "@/lib/db/repositories/electionCandidates";
 import { electionVoteTalliesCollection } from "@/lib/db/repositories/electionVoteTallies";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 function staleCandidateIds(tally: ElectionVoteTally, activeIds: Set<string>): string[] {
   const tallyCandidateIds = new Set(Object.keys(tally.totalVotes));
@@ -94,7 +95,7 @@ export const GET = withAdminRoute(async (_auth) => {
 // POST /api/admin/elections/heal-withdrawn-tallies — Removes withdrawn candidates' data from all active election tallies and recalculates seat estimates.
 // Auth: requireAdmin
 // Errors: 403
-export const POST = withAdminRoute(async (_auth) => {
+const handlePOST = withAdminRoute(async (_auth) => {
   const db = await getDb();
 
   // Find all active elections
@@ -205,3 +206,5 @@ export const POST = withAdminRoute(async (_auth) => {
     message: `Healed ${healed} tally record(s), removed ${removedCandidates} withdrawn candidate entries.`,
   });
 });
+
+export const POST = withWorldMutationRoute(handlePOST);

@@ -27,6 +27,7 @@ import { charactersCollection } from "@/lib/db/repositories/characters";
 import { billsCollection } from "@/lib/db/repositories/bills";
 import { cabinetMembersCollection } from "@/lib/db/repositories/cabinetMembers";
 import type { Document } from "mongodb";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const bodySchema = z.object({
   targetCountry: z.string().min(2).max(3),
@@ -45,7 +46,7 @@ const VOTE_DURATION_MS = WAR_DECLARATION_VOTE_WINDOW_TURNS * MS_PER_TURN;
  * the ordinary bill-proposal path, which requires a seated legislator and would have
  * locked out every presidential executive.
  */
-export async function POST(request: Request, { params }: { params: Promise<{ code: string }> }) {
+async function handlePOST(request: Request, { params }: { params: Promise<{ code: string }> }) {
   try {
     const { code } = await params;
     const countryId = code.toUpperCase() as CountryId;
@@ -207,3 +208,5 @@ export async function POST(request: Request, { params }: { params: Promise<{ cod
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

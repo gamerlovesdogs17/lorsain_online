@@ -15,6 +15,7 @@ import { checkRateLimit, rateLimitResponse } from "@/lib/api/rateLimit";
 import { resolveJurisdiction } from "@/lib/monetaryGovernance/jurisdiction";
 import { getGameState } from "@/lib/gameState";
 import { castFomcBallot } from "@/lib/turn/fomcMeetingTurn";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteContext {
   params: Promise<{ code: string }>;
@@ -22,7 +23,7 @@ interface RouteContext {
 
 const schema = z.object({ vote: z.enum(["hike", "cut", "hold"]) });
 
-export async function POST(request: Request, context: RouteContext) {
+async function handlePOST(request: Request, context: RouteContext) {
   try {
     const authResult = await requireAuthWithCharacter();
     if (!authResult.ok) return authResult.response;
@@ -76,3 +77,5 @@ export async function POST(request: Request, context: RouteContext) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

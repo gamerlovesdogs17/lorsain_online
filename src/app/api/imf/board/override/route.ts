@@ -24,6 +24,7 @@ import { COUNTRY_CONFIGS, type CountryId } from "@/lib/constants/countries";
 import { getNationalBudgetId } from "@/lib/bonds/sovereign";
 import type { FederalBudget, ImfBoardOverrideKind } from "@/lib/db/types/budget";
 import { federalBudgetCollection } from "@/lib/db/repositories/federalBudget";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const VALID_ACTIONS = ["modify-terms", "endorse", "criticize", "no-action"] as const;
 
@@ -39,7 +40,7 @@ function clamp(value: number, bound: number): number {
   return Math.max(-bound, Math.min(bound, value));
 }
 
-export async function POST(req: Request) {
+async function handlePOST(req: Request) {
   const auth = await requireAuthWithCharacter();
   if (!auth.ok) return auth.response;
 
@@ -152,3 +153,5 @@ export async function POST(req: Request) {
 
   return NextResponse.json({ ok: true, applied: { action, kind } });
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

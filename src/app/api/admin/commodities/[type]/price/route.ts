@@ -14,10 +14,11 @@ import { handleRouteError, errorResponse } from "@/lib/api/errors";
 
 import { gameStateCollection } from "@/lib/db/repositories/gameState";
 import { commodityPricesCollection } from "@/lib/db/repositories/commodityPrices";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const schema = z.object({ price: z.number().positive() });
 
-export async function PATCH(request: Request, { params }: { params: Promise<{ type: string }> }) {
+async function handlePATCH(request: Request, { params }: { params: Promise<{ type: string }> }) {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -56,3 +57,5 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ ty
     return handleRouteError(error);
   }
 }
+
+export const PATCH = withWorldMutationRoute(handlePATCH);

@@ -25,6 +25,7 @@ import { electionCandidatesCollection } from "@/lib/db/repositories/electionCand
 import type { Document } from "mongodb";
 import { electionVoteTalliesCollection } from "@/lib/db/repositories/electionVoteTallies";
 import { campaignsCollection } from "@/lib/db/repositories/campaigns";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -47,7 +48,7 @@ function yearToCycle(year: number, startingYear: number): number {
 // POST /api/admin/elections/[id]/reinitialize — Fully resets a presidential election: deletes all candidates, tallies, and campaigns, then resets timers from now.
 // Auth: requireAdmin
 // Errors: 400, 403, 404
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -131,3 +132,5 @@ export async function POST(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

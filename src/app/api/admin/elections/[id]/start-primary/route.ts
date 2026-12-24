@@ -15,6 +15,7 @@ import type { Election } from "@/lib/db/types/election";
 import { DEFAULT_DURATIONS } from "@/lib/elections/scheduling";
 import { getGameTime } from "@/lib/time/gameTime";
 import { electionsCollection } from "@/lib/db/repositories/elections";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -26,7 +27,7 @@ const DEFAULT_GENERAL_HOURS = DEFAULT_DURATIONS.president.generalDurationHours;
 // POST /api/admin/elections/[id]/start-primary — Opens or re-opens the primary phase for a presidential election, resetting timers from now.
 // Auth: requireAdmin
 // Errors: 400, 403, 404
-export async function POST(request: Request, { params }: RouteParams) {
+async function handlePOST(request: Request, { params }: RouteParams) {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -96,3 +97,5 @@ export async function POST(request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

@@ -12,9 +12,10 @@ import { admitPartyToCoalition } from "@/lib/coalitions/admitParty";
 import { charactersCollection } from "@/lib/db/repositories/characters";
 import { politicalPartiesCollection } from "@/lib/db/repositories/politicalParties";
 import { coalitionsCollection } from "@/lib/db/repositories/coalitions";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 // POST /api/coalitions/[id]/invite/accept - Accept a coalition invite
-export async function POST(
+async function handlePOST(
   _request: Request,
   { params }: { params: Promise<{ code: string; id: string }> }
 ) {
@@ -157,3 +158,5 @@ export async function POST(
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

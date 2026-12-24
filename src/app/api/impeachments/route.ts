@@ -23,6 +23,7 @@ import {
 import { charactersCollection } from "@/lib/db/repositories/characters";
 import { electedOfficialsCollection } from "@/lib/db/repositories/electedOfficials";
 import { impeachmentsCollection } from "@/lib/db/repositories/impeachments";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 /** The all-seats bar a player needs to read a vote in progress. */
 export interface ImpeachmentChamberInfo {
@@ -180,7 +181,7 @@ export async function GET(request: Request) {
 }
 
 // POST /api/impeachments — file articles of impeachment against the sitting president.
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireBasicAuth();
     if (!auth.ok) return auth.response;
@@ -229,3 +230,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

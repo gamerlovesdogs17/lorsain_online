@@ -9,6 +9,7 @@ import { checkRateLimit, rateLimitResponse } from "@/lib/api/rateLimit";
 import { cancelPendingTransaction } from "@/lib/parties/pendingTreasuryTransactions";
 import type { PendingTreasuryTransaction } from "@/lib/db/types/pendingTreasuryTransaction";
 import { pendingTreasuryTransactionsCollection } from "@/lib/db/repositories/pendingTreasuryTransactions";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ code: string; id: string; txnId: string }>;
@@ -16,7 +17,7 @@ interface RouteParams {
 
 // POST /api/country/[code]/parties/[id]/treasury/pending/[txnId]/cancel
 // Cancels a pending row. Only the original proposer may cancel.
-export async function POST(_request: Request, { params }: RouteParams) {
+async function handlePOST(_request: Request, { params }: RouteParams) {
   try {
     const { code, id: partyId, txnId } = await params;
     const countryId = code.toUpperCase() as CountryId;
@@ -66,3 +67,5 @@ export async function POST(_request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

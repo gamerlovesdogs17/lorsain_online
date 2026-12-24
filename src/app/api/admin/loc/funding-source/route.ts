@@ -18,6 +18,7 @@ import type { CurrencyCode } from "@/lib/constants/currencies";
 import { isValidFundingSource } from "@/lib/lineOfCredit/fundingSource";
 import type { LoanFundingSource } from "@/lib/db/types/character";
 import { charactersCollection } from "@/lib/db/repositories/characters";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const bodySchema = z.object({
   characterId: z.string().min(1),
@@ -25,7 +26,7 @@ const bodySchema = z.object({
   source: z.enum(["deposits", "reserves", "both"]),
 });
 
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -67,3 +68,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

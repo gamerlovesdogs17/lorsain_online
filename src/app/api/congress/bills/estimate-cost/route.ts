@@ -20,6 +20,7 @@ import { validateBudgetImpact } from "@/lib/budget/validation";
 import { COUNTRY_CONFIGS, type CountryId } from "@/lib/constants/countries";
 import type { Bill } from "@/lib/db/types/legislation";
 import { federalBudgetCollection } from "@/lib/db/repositories/federalBudget";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const estimateSchema = z.object({
   countryId: z.string().min(1),
@@ -40,7 +41,7 @@ function federalBudgetId(countryId: CountryId): string {
   return countryId === COUNTRY_CONFIGS.US.id ? "federal" : countryId;
 }
 
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireBasicAuth();
     if (!auth.ok) return auth.response;
@@ -84,3 +85,5 @@ export async function POST(request: Request) {
     return handleRouteError(error, { request, route: "congress/bills/estimate-cost" });
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

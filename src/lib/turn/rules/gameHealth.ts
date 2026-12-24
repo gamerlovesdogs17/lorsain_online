@@ -1,5 +1,6 @@
 import type {
   GameHealthQualification,
+  GameHealthRecoveryStatus,
   GameHealthSeverity,
   GameHealthSummary,
   IntegrityIssue,
@@ -26,6 +27,7 @@ interface GameHealthSnapshotParts {
     warningCount?: number;
     errorCount?: number;
     phaseStatuses?: TurnPhaseTelemetryMap;
+    recovery?: { status?: GameHealthRecoveryStatus };
   };
   dataIntegrity?: {
     issues?: Pick<IntegrityIssue, "severity">[];
@@ -38,6 +40,7 @@ export function summarizeGameHealth(input: {
   processingErrorCount: number;
   integrityChecked: boolean;
   integrityIssues: readonly Pick<IntegrityIssue, "severity">[];
+  recoveryStatus?: GameHealthRecoveryStatus;
 }): GameHealthSummary {
   const processingWarningCount = nonNegativeInteger(input.processingWarningCount);
   const processingErrorCount = nonNegativeInteger(input.processingErrorCount);
@@ -67,6 +70,7 @@ export function summarizeGameHealth(input: {
     integrityErrorCount,
     integrityChecked: input.integrityChecked,
     qualification,
+    ...(input.recoveryStatus ? { recoveryStatus: input.recoveryStatus } : {}),
   };
 }
 
@@ -81,6 +85,9 @@ export function gameHealthRunSummary(snapshot: GameHealthSnapshotParts): GameHea
           processingErrorCount: gameHealthPhaseCounts(snapshot).errors,
           integrityChecked: snapshot.dataIntegrity != null,
           integrityIssues: snapshot.dataIntegrity?.issues ?? [],
+          ...(snapshot.turnProcessing?.recovery?.status
+            ? { recoveryStatus: snapshot.turnProcessing.recovery.status }
+            : {}),
         });
   return {
     ...summary,
@@ -113,6 +120,13 @@ export function aggregateGameHealth(
     : summaries.some((summary) => summary.qualification === "unverified") || completedTurns === 0
       ? "unverified"
       : "passing";
+  const recoveryStatus: GameHealthRecoveryStatus | undefined = summaries.some(
+    (summary) => summary.recoveryStatus === "unresolved"
+  )
+    ? "unresolved"
+    : summaries.some((summary) => summary.recoveryStatus === "reconciled")
+      ? "reconciled"
+      : undefined;
 
   return {
     severity,
@@ -125,6 +139,7 @@ export function aggregateGameHealth(
     integrityChecked:
       summaries.length > 0 && summaries.every((summary) => summary.integrityChecked),
     qualification,
+    ...(recoveryStatus ? { recoveryStatus } : {}),
     completedTurns,
     successfulTurns,
     completionRate: completedTurns === 0 ? 0 : successfulTurns / completedTurns,

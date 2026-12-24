@@ -14,6 +14,7 @@ import { usersCollection } from "@/lib/db/repositories/users";
 import { newsPostsCollection } from "@/lib/db/repositories/newsPosts";
 import type { Document } from "mongodb";
 import { newsReactionsCollection } from "@/lib/db/repositories/newsReactions";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const schema = z.object({
   discordUserId: z.string().min(1),
@@ -25,7 +26,7 @@ const schema = z.object({
 // POST /api/discord-bot/reactions — Record a Discord user's 👍/👎 reaction on a news or suggestion webhook post.
 // Auth: requireBotToken (private key only)
 // Errors: 401, 400, 404, 429
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     if (!requireBotToken(request, false)) {
       return errorResponse(401, "Unauthorized");
@@ -188,3 +189,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

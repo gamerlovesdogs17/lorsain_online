@@ -7,6 +7,7 @@ import { parseJsonBody } from "@/lib/api/validate";
 import { handleRouteError, badRequest, errorResponse } from "@/lib/api/errors";
 import { checkRateLimit, rateLimitResponse } from "@/lib/api/rateLimit";
 import { unwindBank } from "@/lib/banking/adminUnwind";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 const unwindSchema = z.object({
   corporationId: z.string().min(1),
@@ -16,7 +17,7 @@ const unwindSchema = z.object({
 // POST /api/admin/banking/unwind - Force-unwind a private bank (admin escape hatch).
 // Auth: requireAdmin only. Works even when privateBankingEnabled is false.
 // Errors: 400, 403, 404
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const auth = await requireAdmin();
     if (!auth.ok) return auth.response;
@@ -56,3 +57,5 @@ export async function POST(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

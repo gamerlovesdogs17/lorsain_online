@@ -11,12 +11,13 @@ import { getCabinetMembersCollection } from "@/lib/db/collections/cabinetMembers
 import { getMilitaryUnitsCollection } from "@/lib/db/collections/militaryUnits";
 import { DEFENSE_POSITION_BY_COUNTRY } from "@/lib/constants/military";
 import { returnManpower } from "@/lib/military/manpowerPool";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 
 interface RouteParams {
   params: Promise<{ code: string; positionId: string; unitId: string }>;
 }
 
-export async function DELETE(_request: Request, { params }: RouteParams) {
+async function handleDELETE(_request: Request, { params }: RouteParams) {
   try {
     const auth = await requireAuth();
     if (!auth.ok) return auth.response;
@@ -64,3 +65,5 @@ export async function DELETE(_request: Request, { params }: RouteParams) {
     return handleRouteError(error);
   }
 }
+
+export const DELETE = withWorldMutationRoute(handleDELETE);
