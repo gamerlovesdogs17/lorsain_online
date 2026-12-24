@@ -38,8 +38,9 @@ export interface CountryElectionsResult {
 }
 
 /**
- * Runs every spawner at once inside a single turn phase. One failing family
- * does not stop the others, and the phase fails after all have settled.
+ * Runs spawners inside one turn phase. Transactional families run sequentially
+ * with durable receipts so a replay skips completed families. One failing
+ * family does not stop the others; the phase fails after all have settled.
  */
 export async function runCountryElectionEntries(
   entries: readonly CountryElectionEntry[],

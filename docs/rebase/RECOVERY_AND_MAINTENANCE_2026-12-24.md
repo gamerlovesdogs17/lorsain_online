@@ -20,9 +20,9 @@ The engine already had the right shape: durable phase statuses, a resume gate th
 - Added `src/lib/turn/turnLoopStop.ts`: `installTurnWorkerStopHandlers()`, `requestTurnLoopStop()`, `isTurnLoopStopRequested()`, `turnLoopStopReason()` and `resetTurnLoopStop()`. A signal only sets a flag; the in-progress turn finishes and commits normally. `processTurnImpl` returns a skipped result when the flag is already set, so no new turn starts.
 - Worker script interface (not modified here because another workstream owns `scripts/rebase/terena-living-world-horizon.mts`): import `installTurnWorkerStopHandlers` and `isTurnLoopStopRequested` from `@/lib/turn/turnLoopStop`, call `installTurnWorkerStopHandlers()` once at worker start, check `isTurnLoopStopRequested()` in the loop before each `processTurn`, and keep `--max-turns` as a second committed-turn boundary. Set `AHD_TURN_RESILIENCE_STAGE=2` (and the equivalent Living World config) so the four replay-safe phases rerun after a mid-turn kill.
 
-## Still not replay-safe
+## Replay-safe election and organization phases (round 2 update)
 
-`countryElections` (contains Terena election, political activity and NPC parity entries with mixed guarded and additive writes) and `internationalOrganizations` (resolves proposals and charges dues and tribute) are intentionally not on the rerun-safe list. Interrupting either at stage 2 still leaves the turn held for repair, and at stage 0 marks the turn incomplete. Making those two phases replayable needs per-entry receipts or transactional wrapping of each entry, which was not attempted in this pass. No new automatic repair command was added; the existing consistent recovery path remains restore from a verified backup or native reset.
+This section originally recorded that `countryElections` and `internationalOrganizations` were not replay-safe. The round-2 recovery pass changed that: every Terena election family now runs in a guarded turn-value settlement receipt and the international organization steps use durable receipts, with both phases on the rerun-safe list. Evidence and the remaining `bondTurn` deferred-job gap are recorded in `docs/rebase/RECOVERY_DRILLS_2026-12-24.md`.
 
 ## Maintenance custody
 
@@ -38,7 +38,7 @@ Integration:
 - `withWorldResetAdmission` now also acquires the maintenance lease after the `resetAdmissionId` claim (kind `reset`, or `backup` when `touchState: false`), waits for in-flight tickets admitted before the claim, and releases the lease before clearing `resetAdmissionId` in `finally`. Nested calls that pass an existing reservation keep using the outer lease. New options: `custodyKind`, `drainTimeoutMs`, `leaseTtlMs`.
 - `loadWorldWriteSnapshot` (used by the proxy gate) now reports an active maintenance lease as `resetAdmissionId: "maintenance-lease:<kind>"`, so HTTP writes receive the existing 409 `world_reset_in_progress` response even if only an expiring lease remains. Reads, login and admin auth paths keep their previous behavior.
 - `withAtomicEconomicCommand` wraps its transaction in `withWorldMutationCustody` when not already inside a bound session, returning 409 with the custody message when maintenance is active. This covers the 49 economic routes that use the helper.
-- Direct scripts using `createTerenaResetBackup` or `resetTerenaNativeWorld` inherit lease and drain through `withWorldResetAdmission`. `restoreTerenaBackupDirectory` does not acquire the lease or drain; it relies on the verified backup and the refusal to restore into a non-empty target. Wrapping restore in maintenance custody is a remaining gap. Other scripts can call `withWorldMutationCustody(db, work)`; raw direct MongoDB writes that bypass both helpers are still not intercepted.
+- Direct scripts using `createTerenaResetBackup` or `resetTerenaNativeWorld` inherit lease and drain through `withWorldResetAdmission`. Restore custody was added in the second pass below. Other scripts can call `withWorldMutationCustody(db, work)`; raw direct MongoDB writes that bypass both helpers are still not intercepted.
 
 ## Checks run
 
@@ -50,9 +50,9 @@ Integration:
 
 ## Not verified / next steps
 
-- No real-Mongo concurrency run and no full kill-restart turn rehearsal were executed here; the new drain and lease tests use the transactional in-memory database. The parent should run the lifecycle script (`scripts/rebase/terena-lifecycle-qualification.mts`) and a disposable interrupted-turn drill before relying on the fencing in hosted operation.
-- `countryElections` and `internationalOrganizations` remain fail-closed gaps described above.
-- Only routes using `withAtomicEconomicCommand` carry mutation tickets; the remaining mutating routes still rely on the proxy pre-handler gate. Wrapping the remaining route families or moving admission into shared route helpers is the next step for full in-flight protection.
+- The second-pass real-Mongo custody harness, lifecycle rerun and recovery drills are recorded in this report and in `RECOVERY_DRILLS_2026-12-24.md`; the in-memory tests above were the first pass only.
+- `countryElections` and `internationalOrganizations` were made replay-safe in the round-2 pass; the `bondTurn` deferred-job gap remains.
+- Mutation registration now covers economic commands, paid political operations, backup, reset, restore and six representative routes; most other political, legislative, administrative and account routes still rely on the proxy pre-handler gate.
 
 ## Custody completion, renewal, restore and real-Mongo drills (2026-12-24, second pass)
 
