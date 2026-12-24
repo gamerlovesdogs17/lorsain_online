@@ -2,7 +2,7 @@ import { getDb } from "@/lib/mongodb";
 import type { AdminLogCategory, AdminLogAction } from "@/lib/db/types/adminLog";
 import { recordAudit } from "@/lib/audit/recordAudit";
 import { adminLogsCollection } from "@/lib/db/repositories/adminLogs";
-import type { Document } from "mongodb";
+import type { Db, Document } from "mongodb";
 
 interface CreateAdminLogParams {
   category: AdminLogCategory;
@@ -23,9 +23,9 @@ interface CreateAdminLogParams {
  * throws into the caller; `recordAudit` itself is flag-gated and
  * fire-and-forget.
  */
-export async function createAdminLog(params: CreateAdminLogParams): Promise<void> {
+export async function createAdminLog(params: CreateAdminLogParams, dbOverride?: Db): Promise<void> {
   try {
-    const db = await getDb();
+    const db = dbOverride ?? (await getDb());
     const result = await adminLogsCollection<Document>(db).insertOne({
       ...params,
       createdAt: new Date(),

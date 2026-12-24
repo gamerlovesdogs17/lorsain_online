@@ -88,6 +88,28 @@ describe("Terena pre-reset backup", () => {
     });
   });
 
+  it("excludes admission lock metadata and snapshots a pre-scan hook", async () => {
+    const { db, memory } = fixtureDb();
+    memory.collection("gameState").docs[0].resetAdmissionId = "claim-id";
+    const root = await mkdtemp(path.join(os.tmpdir(), "terena-backup-test-"));
+    tempDirs.push(root);
+    const created = await createTerenaWorldBackup(db, {
+      backupRoot: root,
+      beforeSnapshot: async ({ backupId }) => {
+        memory.seed("adminLogs", [{ _id: new ObjectId(), action: "backup", details: backupId }]);
+      },
+    });
+    const users = created.manifest.collections.find((entry) => entry.name === "adminLogs");
+    expect(users?.documents).toBe(1);
+    expect(created.manifest.worldDigest).toBe(await computeTerenaWorldDigest(db));
+    const gameStateFile = created.manifest.collections.find((entry) => entry.name === "gameState")!;
+    const file = await readFile(path.join(created.directory, gameStateFile.file), "utf8");
+    expect(file).not.toContain("resetAdmissionId");
+    expect(created.manifest.worldDigest).toBe(await computeTerenaWorldDigest(db));
+    delete memory.collection("gameState").docs[0].resetAdmissionId;
+    expect(await computeTerenaWorldDigest(db)).toBe(created.manifest.worldDigest);
+  });
+
   it("fails and removes the backup when the world changes during the backup", async () => {
     const { db, memory } = fixtureDb();
     const root = await mkdtemp(path.join(os.tmpdir(), "terena-backup-test-"));

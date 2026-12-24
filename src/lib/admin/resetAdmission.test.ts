@@ -92,6 +92,31 @@ it("releases only its own reservation after a lost claim acknowledgement", async
     "recovered"
   );
 });
+it("leaves isActive and updatedAt untouched when state-touching is disabled", async () => {
+  const { db, memory } = fixture();
+  const originalUpdatedAt = new Date("2026-12-24T00:00:00Z");
+  memory.collection("gameState").docs[0].updatedAt = originalUpdatedAt;
+  let claimedId: string | undefined;
+  await withWorldResetAdmission(
+    db,
+    async (reservation) => {
+      claimedId = reservation?.id;
+      const state = memory.collection("gameState").docs[0];
+      expect(state.isActive).toBe(true);
+      expect(state.updatedAt).toEqual(originalUpdatedAt);
+      expect(state.resetAdmissionId).toEqual(expect.any(String));
+    },
+    undefined,
+    undefined,
+    { touchState: false }
+  );
+  const released = memory.collection("gameState").docs[0];
+  expect(released.resetAdmissionId).toBeNull();
+  expect(released.isActive).toBe(true);
+  expect(released.updatedAt).toEqual(originalUpdatedAt);
+  expect(claimedId).toEqual(expect.any(String));
+});
+
 it("keeps failed bootstrap sealed while making an explicit retry possible", async () => {
   const { db, memory } = fixture();
   await expect(

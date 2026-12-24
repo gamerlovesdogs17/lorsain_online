@@ -12,6 +12,7 @@ import path from "node:path";
 import type { Db, Filter } from "mongodb";
 import type { User } from "@/lib/db/types/user";
 import { createAdminLog } from "@/lib/adminLog";
+import { flushRecordAudit } from "@/lib/audit/recordAudit";
 import { getValidatedEnv } from "@/lib/config/validatedEnv";
 import { readEnv } from "@/lib/config";
 import {
@@ -217,30 +218,50 @@ export async function inspectTerenaWorld(db: Db): Promise<TerenaWorldPreview> {
   };
 }
 
-/** Create and verify a backup, then record the privileged action. */
+/**
+ * Create and verify a backup under the same write admission used by reset.
+ * The audit record is written and flushed before the snapshot so the backup
+ * includes it and its digest stays valid for a later reset.
+ */
 export async function createTerenaResetBackup(
   db: Db,
   adminUsername: string,
   options: { backupRoot?: string } = {}
 ): Promise<TerenaBackupSummary> {
-  const created = await createTerenaWorldBackup(db, { backupRoot: options.backupRoot });
-  const manifest = created.manifest;
-  await createAdminLog({
-    category: "system",
-    action: "terena_reset_backup_created",
-    username: db.databaseName,
-    adminUsername,
-    details: `Verified backup ${manifest.backupId}: ${manifest.totalDocuments} documents across ${manifest.collections.length} collections`,
-  });
-  return {
-    backupId: manifest.backupId,
-    createdAt: manifest.createdAt,
-    databaseName: manifest.databaseName,
-    totalDocuments: manifest.totalDocuments,
-    totalBytes: manifest.totalBytes,
-    collections: manifest.collections.length,
-    verified: true,
-  };
+  return withWorldResetAdmission(
+    db,
+    async () => {
+      const created = await createTerenaWorldBackup(db, {
+        backupRoot: options.backupRoot,
+        beforeSnapshot: async (info) => {
+          await createAdminLog(
+            {
+              category: "system",
+              action: "terena_reset_backup_created",
+              username: db.databaseName,
+              adminUsername,
+              details: `Pre-reset backup ${info.backupId} snapshot for ${db.databaseName}`,
+            },
+            db
+          );
+          await flushRecordAudit(db);
+        },
+      });
+      const manifest = created.manifest;
+      return {
+        backupId: manifest.backupId,
+        createdAt: manifest.createdAt,
+        databaseName: manifest.databaseName,
+        totalDocuments: manifest.totalDocuments,
+        totalBytes: manifest.totalBytes,
+        collections: manifest.collections.length,
+        verified: true,
+      };
+    },
+    undefined,
+    undefined,
+    { touchState: false }
+  );
 }
 
 /**
@@ -330,35 +351,26 @@ export async function resetTerenaNativeWorld(
   };
   let backupId = options.backupId;
   try {
-    // Verify the backup and the unchanged world inside the admission boundary
-    // so no turn or competing reset can change the world between check and teardown.
-    return await withWorldResetAdmission(db, async (admission) => {
-      const verification = await verifyTerenaBackupDirectory(backupRoot, options.backupId);
-      if (!verification.ok || !verification.manifest) {
-        return {
-          status: 409,
-          body: {
-            error: "Create and verify a backup of this world before resetting.",
-            details: verification.failures,
-          },
-        };
-      }
-      if (verification.manifest.databaseName !== db.databaseName) {
-        return { status: 409, body: { error: "That backup belongs to a different database." } };
-      }
-      const currentFingerprint = await readTerenaWorldFingerprint(db);
-      if (JSON.stringify(currentFingerprint) !== JSON.stringify(verification.manifest.world)) {
-        return {
-          status: 409,
-          body: {
-            error:
-              "The world changed since that backup was made. Create a new backup before resetting.",
-          },
-        };
-      }
-      if (verification.manifest.worldDigest) {
-        const currentDigest = await computeTerenaWorldDigest(db);
-        if (currentDigest !== verification.manifest.worldDigest) {
+    // The claim only sets resetAdmissionId, so the digest and fingerprint still
+    // describe the world as it was before the claim.
+    return await withWorldResetAdmission(
+      db,
+      async (admission) => {
+        const verification = await verifyTerenaBackupDirectory(backupRoot, options.backupId);
+        if (!verification.ok || !verification.manifest) {
+          return {
+            status: 409,
+            body: {
+              error: "Create and verify a backup of this world before resetting.",
+              details: verification.failures,
+            },
+          };
+        }
+        if (verification.manifest.databaseName !== db.databaseName) {
+          return { status: 409, body: { error: "That backup belongs to a different database." } };
+        }
+        const currentFingerprint = await readTerenaWorldFingerprint(db);
+        if (JSON.stringify(currentFingerprint) !== JSON.stringify(verification.manifest.world)) {
           return {
             status: 409,
             body: {
@@ -367,166 +379,183 @@ export async function resetTerenaNativeWorld(
             },
           };
         }
-      }
-      backupId = verification.manifest.backupId;
-      await enableMaintenanceMode(db, {
-        reason:
-          "Native Terena reset in progress. The world reopens after an administrator verifies it.",
-        enabledBy: options.adminUsername,
-      });
-      await gameStateCollection(db).updateOne(
-        { _id: "current" },
-        { $set: { isActive: false, updatedAt: new Date() } }
-      );
-      log("World sealed: maintenance mode on and turn processing stopped");
-
-      const now = new Date();
-      const archived = await archiveOutgoingWorld(
-        db,
-        {
-          deleteProfiles: !options.retainPlayerAccounts,
-          preset: TERENA_NATIVE_PRESET,
-          now,
-        },
-        log
-      );
-      await charactersCollection(db).deleteMany({});
-      log(
-        options.retainPlayerAccounts
-          ? `Retired ${archived.profileCounts.charactersRetired ?? 0} character(s); player accounts kept`
-          : `Deleted ${archived.profileCounts.charactersDeleted ?? 0} character(s) and ${archived.profileCounts.usersDeleted ?? 0} player account(s); staff accounts kept`
-      );
-
-      await clearTerenaWorldCollections(db, log);
-
-      const initial = await initializeGameState(db);
-      const placeholder = await gameStateCollection(db).updateOne(
-        { _id: "current", worldEpochId: initial.worldEpochId, isActive: false },
-        {
-          $set: {
-            preset: TERENA_NATIVE_PRESET,
-            startingYear: 2028,
-            currentYear: 2028,
-            currentTurn: 0,
-            isActive: false,
-            isProcessing: false,
-            nextScheduledTurn: null,
-          },
-        }
-      );
-      if (placeholder.matchedCount !== 1) {
-        throw new Error("Fresh world clock custody changed before native initialization.");
-      }
-      // The native seed claims its own opening admission, so the teardown claim is released first.
-      if (admission) {
-        await gameStateCollection(db).updateOne(
-          { _id: "current", resetAdmissionId: admission.id },
-          { $set: { resetAdmissionId: null } }
-        );
-      }
-      invalidateGameStateCache();
-
-      const bootstrapOptions: BootstrapOptions = {
-        db,
-        preset: TERENA_NATIVE_PRESET,
-        qualification: "isolated-development",
-        developmentTarget: { databaseName: db.databaseName },
-        log,
-      };
-      await bootstrapGameWorld(bootstrapOptions);
-      log("Native Terena opening bootstrap complete");
-
-      const migrations = await runRequiredStartupMigrations(db);
-      log(
-        `Startup migrations complete: ran ${migrations.ranIds.length}, skipped ${migrations.skippedIds.length}`
-      );
-
-      await enableMaintenanceMode(db, {
-        reason:
-          "Native Terena reset complete. Review the fresh world, then turn maintenance off to open it.",
-        enabledBy: options.adminUsername,
-      });
-      invalidateGameStateCache();
-
-      const finalState = await gameStateCollection(db).findOne(
-        { _id: "current" },
-        {
-          projection: {
-            preset: 1,
-            currentTurn: 1,
-            currentYear: 1,
-            startingYear: 1,
-            isActive: 1,
-            nextScheduledTurn: 1,
-            developmentInitialization: 1,
-          },
-        }
-      );
-      const stateView: TerenaFinalStateView | null = finalState
-        ? {
-            preset: finalState.preset ?? null,
-            currentTurn: typeof finalState.currentTurn === "number" ? finalState.currentTurn : null,
-            currentYear: typeof finalState.currentYear === "number" ? finalState.currentYear : null,
-            startingYear:
-              typeof finalState.startingYear === "number" ? finalState.startingYear : null,
-            isActive: finalState.isActive === true,
-            nextScheduledTurn:
-              typeof finalState.nextScheduledTurn === "number"
-                ? finalState.nextScheduledTurn
-                : null,
-            developmentPreset: finalState.developmentInitialization?.preset ?? null,
+        if (verification.manifest.worldDigest) {
+          const currentDigest = await computeTerenaWorldDigest(db);
+          if (currentDigest !== verification.manifest.worldDigest) {
+            return {
+              status: 409,
+              body: {
+                error:
+                  "The world changed since that backup was made. Create a new backup before resetting.",
+              },
+            };
           }
-        : null;
-      const problems = terenaResetFinalStateProblems(stateView);
-      if (problems.length > 0) {
-        throw new Error(`Native reset verification failed: ${problems.join(" ")}`);
-      }
+        }
+        backupId = verification.manifest.backupId;
+        await enableMaintenanceMode(db, {
+          reason:
+            "Native Terena reset in progress. The world reopens after an administrator verifies it.",
+          enabledBy: options.adminUsername,
+        });
+        await gameStateCollection(db).updateOne(
+          { _id: "current" },
+          { $set: { isActive: false, updatedAt: new Date() } }
+        );
+        log("World sealed: maintenance mode on and turn processing stopped");
 
-      const [users, admins, characters, npps, officials, elections, bills, listed] =
-        await Promise.all([
-          usersCollection(db).countDocuments(),
-          usersCollection(db).countDocuments(USABLE_ADMIN_FILTER),
-          charactersCollection(db).countDocuments(),
-          nppsCollection(db).countDocuments(),
-          electedOfficialsCollection(db).countDocuments(),
-          electionsCollection(db).countDocuments(),
-          billsCollection(db).countDocuments(),
-          db.listCollections({}, { nameOnly: true }).toArray(),
-        ]);
-      const counts = {
-        collections: listed.filter((entry) => !entry.name.startsWith("system.")).length,
-        users,
-        usableAdministrators: admins,
-        characters,
-        npps,
-        electedOfficials: officials,
-        elections,
-        bills,
-      };
-      await createAdminLog({
-        category: "system",
-        action: "terena_native_reset",
-        username: db.databaseName,
-        adminUsername: options.adminUsername,
-        details: `Initialized native Terena 2028 world from verified backup ${backupId}. Retained player accounts: ${options.retainPlayerAccounts}. ${counts.npps} NPPs, ${counts.electedOfficials} officials, ${counts.elections} elections.`,
-      });
-      return {
-        status: 200,
-        body: {
-          success: true,
-          databaseName: db.databaseName,
+        const now = new Date();
+        const archived = await archiveOutgoingWorld(
+          db,
+          {
+            deleteProfiles: !options.retainPlayerAccounts,
+            preset: TERENA_NATIVE_PRESET,
+            now,
+          },
+          log
+        );
+        await charactersCollection(db).deleteMany({});
+        log(
+          options.retainPlayerAccounts
+            ? `Retired ${archived.profileCounts.charactersRetired ?? 0} character(s); player accounts kept`
+            : `Deleted ${archived.profileCounts.charactersDeleted ?? 0} character(s) and ${archived.profileCounts.usersDeleted ?? 0} player account(s); staff accounts kept`
+        );
+
+        await clearTerenaWorldCollections(db, log);
+
+        const initial = await initializeGameState(db);
+        const placeholder = await gameStateCollection(db).updateOne(
+          { _id: "current", worldEpochId: initial.worldEpochId, isActive: false },
+          {
+            $set: {
+              preset: TERENA_NATIVE_PRESET,
+              startingYear: 2028,
+              currentYear: 2028,
+              currentTurn: 0,
+              isActive: false,
+              isProcessing: false,
+              nextScheduledTurn: null,
+            },
+          }
+        );
+        if (placeholder.matchedCount !== 1) {
+          throw new Error("Fresh world clock custody changed before native initialization.");
+        }
+        // The native seed claims its own opening admission, so the teardown claim is released first.
+        if (admission) {
+          await gameStateCollection(db).updateOne(
+            { _id: "current", resetAdmissionId: admission.id },
+            { $set: { resetAdmissionId: null } }
+          );
+        }
+        invalidateGameStateCache();
+
+        const bootstrapOptions: BootstrapOptions = {
+          db,
           preset: TERENA_NATIVE_PRESET,
-          backupId,
-          retainedPlayerAccounts: options.retainPlayerAccounts,
-          counts,
-          gameState: { currentTurn: 1, currentYear: 2028, isActive: false },
-          migrationRuns: migrations.ranIds.length,
-          logs,
-          message:
-            "Native Terena world initialized at Turn 1, January 2028. The world is paused and maintenance remains on until you review it.",
-        },
-      };
-    });
+          qualification: "isolated-development",
+          developmentTarget: { databaseName: db.databaseName },
+          log,
+        };
+        await bootstrapGameWorld(bootstrapOptions);
+        log("Native Terena opening bootstrap complete");
+
+        const migrations = await runRequiredStartupMigrations(db);
+        log(
+          `Startup migrations complete: ran ${migrations.ranIds.length}, skipped ${migrations.skippedIds.length}`
+        );
+
+        await enableMaintenanceMode(db, {
+          reason:
+            "Native Terena reset complete. Review the fresh world, then turn maintenance off to open it.",
+          enabledBy: options.adminUsername,
+        });
+        invalidateGameStateCache();
+
+        const finalState = await gameStateCollection(db).findOne(
+          { _id: "current" },
+          {
+            projection: {
+              preset: 1,
+              currentTurn: 1,
+              currentYear: 1,
+              startingYear: 1,
+              isActive: 1,
+              nextScheduledTurn: 1,
+              developmentInitialization: 1,
+            },
+          }
+        );
+        const stateView: TerenaFinalStateView | null = finalState
+          ? {
+              preset: finalState.preset ?? null,
+              currentTurn:
+                typeof finalState.currentTurn === "number" ? finalState.currentTurn : null,
+              currentYear:
+                typeof finalState.currentYear === "number" ? finalState.currentYear : null,
+              startingYear:
+                typeof finalState.startingYear === "number" ? finalState.startingYear : null,
+              isActive: finalState.isActive === true,
+              nextScheduledTurn:
+                typeof finalState.nextScheduledTurn === "number"
+                  ? finalState.nextScheduledTurn
+                  : null,
+              developmentPreset: finalState.developmentInitialization?.preset ?? null,
+            }
+          : null;
+        const problems = terenaResetFinalStateProblems(stateView);
+        if (problems.length > 0) {
+          throw new Error(`Native reset verification failed: ${problems.join(" ")}`);
+        }
+
+        const [users, admins, characters, npps, officials, elections, bills, listed] =
+          await Promise.all([
+            usersCollection(db).countDocuments(),
+            usersCollection(db).countDocuments(USABLE_ADMIN_FILTER),
+            charactersCollection(db).countDocuments(),
+            nppsCollection(db).countDocuments(),
+            electedOfficialsCollection(db).countDocuments(),
+            electionsCollection(db).countDocuments(),
+            billsCollection(db).countDocuments(),
+            db.listCollections({}, { nameOnly: true }).toArray(),
+          ]);
+        const counts = {
+          collections: listed.filter((entry) => !entry.name.startsWith("system.")).length,
+          users,
+          usableAdministrators: admins,
+          characters,
+          npps,
+          electedOfficials: officials,
+          elections,
+          bills,
+        };
+        await createAdminLog({
+          category: "system",
+          action: "terena_native_reset",
+          username: db.databaseName,
+          adminUsername: options.adminUsername,
+          details: `Initialized native Terena 2028 world from verified backup ${backupId}. Retained player accounts: ${options.retainPlayerAccounts}. ${counts.npps} NPPs, ${counts.electedOfficials} officials, ${counts.elections} elections.`,
+        });
+        return {
+          status: 200,
+          body: {
+            success: true,
+            databaseName: db.databaseName,
+            preset: TERENA_NATIVE_PRESET,
+            backupId,
+            retainedPlayerAccounts: options.retainPlayerAccounts,
+            counts,
+            gameState: { currentTurn: 1, currentYear: 2028, isActive: false },
+            migrationRuns: migrations.ranIds.length,
+            logs,
+            message:
+              "Native Terena world initialized at Turn 1, January 2028. The world is paused and maintenance remains on until you review it.",
+          },
+        };
+      },
+      undefined,
+      undefined,
+      { touchState: false }
+    );
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     logs.push(`Reset failed: ${message}`);

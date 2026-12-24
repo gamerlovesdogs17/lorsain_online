@@ -10,7 +10,7 @@ import { createReadStream, createWriteStream } from "node:fs";
 import { createInterface } from "node:readline";
 import { mkdir, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { BSON, type Db } from "mongodb";
+import { BSON, type Db, type Document } from "mongodb";
 import { billsCollection } from "@/lib/db/repositories/bills";
 import { charactersCollection } from "@/lib/db/repositories/characters";
 import { electionsCollection } from "@/lib/db/repositories/elections";
@@ -193,6 +193,14 @@ function worldDigestFromEntries(
   return hash.digest("hex");
 }
 
+/** Admission lock metadata is not world content and must not enter a snapshot. */
+function canonicalWorldDocument(name: string, doc: Document): Document {
+  if (name !== "gameState" || doc._id !== "current" || !("resetAdmissionId" in doc)) return doc;
+  const canonical = { ...doc };
+  delete canonical.resetAdmissionId;
+  return canonical;
+}
+
 /** Digest every world collection in a stable document order. */
 export async function computeTerenaWorldDigest(db: Db): Promise<string> {
   const names = [...(await listWorldCollectionNames(db))].sort((a, b) => a.localeCompare(b));
@@ -201,7 +209,8 @@ export async function computeTerenaWorldDigest(db: Db): Promise<string> {
     const hash = createHash("sha256");
     let documents = 0;
     for await (const doc of rawWorldCollection(db, name).find({}).sort({ _id: 1 })) {
-      hash.update(Buffer.from(`${BSON.EJSON.stringify(doc, { relaxed: false })}\n`, "utf8"));
+      const canonical = canonicalWorldDocument(name, doc);
+      hash.update(Buffer.from(`${BSON.EJSON.stringify(canonical, { relaxed: false })}\n`, "utf8"));
       documents += 1;
     }
     entries.push({ name, sha256: hash.digest("hex"), documents });
@@ -212,7 +221,18 @@ export async function computeTerenaWorldDigest(db: Db): Promise<string> {
 /** Write and verify a complete backup of the connected database. */
 export async function createTerenaWorldBackup(
   db: Db,
-  options: { backupRoot?: string; now?: Date; log?: (message: string) => void } = {}
+  options: {
+    backupRoot?: string;
+    now?: Date;
+    log?: (message: string) => void;
+    /** Runs under the caller's fence before the snapshot is scanned. */
+    beforeSnapshot?: (info: {
+      backupId: string;
+      createdAt: string;
+      databaseName: string;
+      directory: string;
+    }) => Promise<void> | void;
+  } = {}
 ): Promise<{ manifest: TerenaBackupManifest; directory: string; verified: true }> {
   const root = path.resolve(options.backupRoot ?? defaultTerenaBackupRoot());
   const now = options.now ?? new Date();
@@ -221,6 +241,12 @@ export async function createTerenaWorldBackup(
   const dir = backupDirectory(root, backupId);
   await mkdir(dir, { recursive: true });
   try {
+    await options.beforeSnapshot?.({
+      backupId,
+      createdAt: now.toISOString(),
+      databaseName: db.databaseName,
+      directory: dir,
+    });
     const world = await readTerenaWorldFingerprint(db);
     const names = [...(await listWorldCollectionNames(db))].sort((a, b) => a.localeCompare(b));
     const collections: TerenaBackupCollection[] = [];
@@ -236,7 +262,8 @@ export async function createTerenaWorldBackup(
       try {
         const cursor = rawWorldCollection(db, name).find({}).sort({ _id: 1 });
         for await (const doc of cursor) {
-          const line = `${BSON.EJSON.stringify(doc, { relaxed: false })}\n`;
+          const canonical = canonicalWorldDocument(name, doc);
+          const line = `${BSON.EJSON.stringify(canonical, { relaxed: false })}\n`;
           const buffer = Buffer.from(line, "utf8");
           hash.update(buffer);
           bytes += buffer.length;

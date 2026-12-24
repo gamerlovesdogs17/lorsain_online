@@ -7,12 +7,22 @@ export interface WorldResetReservation {
   readonly id: string;
 }
 
+export interface WorldResetAdmissionOptions {
+  /**
+   * When false, the claim only sets resetAdmissionId and leaves isActive and
+   * updatedAt untouched. Snapshot comparisons then see the same world state
+   * before, during and after the claim.
+   */
+  touchState?: boolean;
+}
+
 /** Reserve an idle world before teardown; turn acquisition checks the same document. */
 export async function withWorldResetAdmission<T>(
   db: Db,
   work: (reservation?: WorldResetReservation) => Promise<T>,
   reservation?: WorldResetReservation,
-  admissionGuard?: Filter<GameState>
+  admissionGuard?: Filter<GameState>,
+  options: WorldResetAdmissionOptions = {}
 ): Promise<T> {
   if (reservation) {
     const owned = await gameStateCollection(db).findOne(
@@ -28,6 +38,7 @@ export async function withWorldResetAdmission<T>(
   );
   if (!current) return work();
   const id = randomUUID();
+  const touchState = options.touchState !== false;
   try {
     const claim = await gameStateCollection(db).updateOne(
       {
@@ -37,7 +48,11 @@ export async function withWorldResetAdmission<T>(
         processingKind: { $nin: ["economyReset", "stockTaxMigration"] },
         ...(admissionGuard ? { $and: [admissionGuard] } : {}),
       },
-      { $set: { isActive: false, resetAdmissionId: id, updatedAt: new Date() } }
+      {
+        $set: touchState
+          ? { isActive: false, resetAdmissionId: id, updatedAt: new Date() }
+          : { resetAdmissionId: id },
+      }
     );
     if (claim.matchedCount !== 1)
       throw new Error(
@@ -47,7 +62,11 @@ export async function withWorldResetAdmission<T>(
   } finally {
     await gameStateCollection(db).updateOne(
       { _id: "current", resetAdmissionId: id },
-      { $set: { resetAdmissionId: null, updatedAt: new Date() } }
+      {
+        $set: touchState
+          ? { resetAdmissionId: null, updatedAt: new Date() }
+          : { resetAdmissionId: null },
+      }
     );
   }
 }

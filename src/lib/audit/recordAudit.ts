@@ -1,6 +1,6 @@
 import * as Sentry from "@sentry/nextjs";
 import crypto from "crypto";
-import { ObjectId } from "mongodb";
+import { ObjectId, type Db } from "mongodb";
 import { getDb } from "@/lib/mongodb";
 import { getActionAuditLogCollection } from "@/lib/db/collections/actionAuditLog";
 import { isAuditLogEnabled } from "@/lib/audit/featureFlag";
@@ -165,7 +165,7 @@ export function prepareAuditRecord(
   };
 }
 
-async function flush(): Promise<void> {
+async function flush(dbOverride?: Db): Promise<void> {
   if (buffer.length === 0) return;
   const batch = buffer;
   buffer = [];
@@ -178,7 +178,7 @@ async function flush(): Promise<void> {
     const enabled = await isAuditLogEnabled();
     if (!enabled) return; // Flag off — drop the batch, this is a no-op by design.
 
-    const db = await getDb();
+    const db = dbOverride ?? (await getDb());
 
     let fallbackTurn: number | undefined;
     if (batch.some((entry) => entry.turn === undefined)) {
@@ -253,6 +253,11 @@ export function recordAuditBulk(entries: ActionAuditInput[]): void {
       extra: { phase: "recordAuditBulk.enqueue", count: entries.length },
     });
   }
+}
+
+/** Flush pending audit entries now, optionally into an explicit database. */
+export async function flushRecordAudit(dbOverride?: Db): Promise<void> {
+  await flush(dbOverride);
 }
 
 /**
