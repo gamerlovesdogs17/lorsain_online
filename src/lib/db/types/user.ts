@@ -49,6 +49,8 @@ export interface User {
   password: string;
   role: "admin" | "moderator" | "junior_dev" | "player";
   isAdmin?: boolean;
+  /** When the administrator role was granted through account management. */
+  adminSince?: Date;
   isBanned?: boolean;
   banReason?: string;
   bannedAt?: Date;

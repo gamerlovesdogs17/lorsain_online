@@ -9,6 +9,7 @@ import { z } from "zod";
 import { charactersCollection } from "@/lib/db/repositories/characters";
 import { usersCollection } from "@/lib/db/repositories/users";
 import type { Document } from "mongodb";
+import { moderatorAccountActionDecision } from "@/lib/staff/moderatorAuthority";
 
 const positionValue = z.number().int().min(-5).max(5);
 
@@ -52,8 +53,12 @@ export async function PATCH(request: Request) {
     const user = character.userId
       ? await usersCollection<Document>(db).findOne({ _id: character.userId })
       : null;
-    if (user?.role === "admin") {
-      return errorResponse(403, "Cannot perform actions on admin accounts");
+    if (user) {
+      const authority = moderatorAccountActionDecision(
+        moderator,
+        user as { role?: string | null; isAdmin?: boolean | null }
+      );
+      if (!authority.allowed) return errorResponse(403, authority.error);
     }
 
     const oldEconomic = character.policies.economic;

@@ -15,6 +15,7 @@ import { clearAccountBan } from "@/lib/account/clearAccountBan";
 import { syncSuspiciousFlagsForBanState } from "@/lib/account/syncSuspiciousFlagsForBanState";
 import { invalidateCachedUser } from "@/lib/auth/userDocCache";
 import { usersCollection } from "@/lib/db/repositories/users";
+import { moderatorAccountActionDecision } from "@/lib/staff/moderatorAuthority";
 
 // POST /api/moderator/users/ban — Ban or unban a user.
 // Auth: requireModerator
@@ -42,10 +43,8 @@ export async function POST(request: Request) {
       return errorResponse(404, "User not found");
     }
 
-    // Moderators cannot affect admin accounts
-    if (targetUser.role === "admin") {
-      return errorResponse(403, "Cannot perform actions on admin accounts");
-    }
+    const authority = moderatorAccountActionDecision(moderator, targetUser);
+    if (!authority.allowed) return errorResponse(403, authority.error);
 
     if (ban) {
       const { ceoCorpIds } = await loadUserCharacterAndCeoCorpIds(db, objectId);

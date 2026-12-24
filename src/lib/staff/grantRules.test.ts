@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { planGrant, planRevoke } from "./grantRules";
+import {
+  adminConfirmationMatches,
+  planAdminGrant,
+  planAdminRevoke,
+  planGrant,
+  planRevoke,
+} from "./grantRules";
 
 describe("planGrant", () => {
   it("allows a plain player to receive either role", () => {
@@ -24,5 +30,29 @@ describe("planRevoke", () => {
     expect(planRevoke({ role: "junior_dev" }, "junior_dev")).toEqual({ ok: true });
     expect(planRevoke({ role: "moderator" }, "junior_dev").ok).toBe(false);
     expect(planRevoke({ role: "player" }, "moderator").ok).toBe(false);
+  });
+});
+
+describe("administrator role rules", () => {
+  it("grants admin to non-admin accounts only", () => {
+    expect(planAdminGrant({ role: "player" })).toEqual({ ok: true });
+    expect(planAdminGrant({ role: "moderator" }).ok).toBe(true);
+    expect(planAdminGrant({ role: "admin" }).ok).toBe(false);
+    expect(planAdminGrant({ role: "player", isAdmin: true }).ok).toBe(false);
+  });
+
+  it("revokes admin while another usable admin remains", () => {
+    expect(planAdminRevoke({ role: "admin" }, 1)).toEqual({ ok: true });
+    expect(planAdminRevoke({ role: "player", isAdmin: true }, 2)).toEqual({ ok: true });
+    const lastAdmin = planAdminRevoke({ role: "admin" }, 0);
+    expect(lastAdmin.ok).toBe(false);
+    if (!lastAdmin.ok) expect(lastAdmin.status).toBe(409);
+    expect(planAdminRevoke({ role: "moderator" }, 3).ok).toBe(false);
+  });
+
+  it("requires the exact username as confirmation", () => {
+    expect(adminConfirmationMatches({ username: "target" }, " target ")).toBe(true);
+    expect(adminConfirmationMatches({ username: "target" }, "Target")).toBe(false);
+    expect(adminConfirmationMatches({ username: "target" }, "")).toBe(false);
   });
 });

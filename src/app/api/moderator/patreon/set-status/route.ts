@@ -11,6 +11,7 @@ import type { PatreonTier } from "@/lib/db/types/patreon";
 import type { User } from "@/lib/db/types/user";
 import { applyPatreonStatus } from "@/lib/patreon/service";
 import { usersCollection } from "@/lib/db/repositories/users";
+import { moderatorAccountActionDecision } from "@/lib/staff/moderatorAuthority";
 
 const bodySchema = z.object({
   userId: z.string().refine((value) => ObjectId.isValid(value), "Invalid user ID"),
@@ -43,9 +44,8 @@ export async function POST(request: Request) {
       return errorResponse(404, "User not found");
     }
 
-    if (user.role === "admin") {
-      return errorResponse(403, "Cannot perform actions on admin accounts");
-    }
+    const authority = moderatorAccountActionDecision(moderator, user);
+    if (!authority.allowed) return errorResponse(403, authority.error);
 
     const expiresAtDate = tier === null ? new Date() : expiresAt ? new Date(expiresAt) : null;
 

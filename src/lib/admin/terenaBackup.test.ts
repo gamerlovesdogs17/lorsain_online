@@ -1,0 +1,111 @@
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import { ObjectId, type Db } from "mongodb";
+import { afterEach, describe, expect, it } from "vitest";
+import { createInMemoryDb } from "@/lib/test-utils/inMemoryDb";
+import {
+  createTerenaWorldBackup,
+  listRecentTerenaBackups,
+  verifyTerenaBackupDirectory,
+} from "./terenaBackup";
+
+const tempDirs: string[] = [];
+
+afterEach(async () => {
+  await Promise.all(tempDirs.splice(0).map((dir) => rm(dir, { recursive: true, force: true })));
+});
+
+function fixtureDb() {
+  const memory = createInMemoryDb();
+  memory.seed("gameState", [
+    {
+      _id: "current",
+      preset: "2028-default",
+      currentTurn: 3,
+      isActive: false,
+      updatedAt: new Date("2026-12-23T12:00:00Z"),
+    },
+  ]);
+  memory.seed("characters", [{ _id: new ObjectId(), name: "Test Character" }]);
+  memory.seed("users", [
+    { _id: new ObjectId(), username: "admin", role: "admin", isAdmin: true },
+    { _id: new ObjectId(), username: "player", role: "player" },
+  ]);
+  memory.seed("npps", [{ _id: new ObjectId(), name: "Test NPP" }]);
+  memory.seed("bills", [
+    { _id: new ObjectId(), title: "Test Bill", at: new Date("2026-01-02T00:00:00Z") },
+    { _id: new ObjectId(), title: "Second Bill", nested: { amount: 12.5 } },
+  ]);
+  const db = Object.assign(memory, {
+    databaseName: "lorsain-2-dev-terena-backup-check",
+    listCollections: () => ({
+      toArray: async () =>
+        [...memory.collections.keys()].map((name) => ({ name, type: "collection" })),
+    }),
+  }) as unknown as Db;
+  return { db, memory };
+}
+
+describe("Terena pre-reset backup", () => {
+  it("writes every collection, counts documents and verifies the manifest", async () => {
+    const { db } = fixtureDb();
+    const root = await mkdtemp(path.join(os.tmpdir(), "terena-backup-test-"));
+    tempDirs.push(root);
+    const created = await createTerenaWorldBackup(db, {
+      backupRoot: root,
+      now: new Date("2026-12-23T13:00:00Z"),
+    });
+    expect(created.verified).toBe(true);
+    expect(created.manifest.databaseName).toBe("lorsain-2-dev-terena-backup-check");
+    expect(created.manifest.world).toMatchObject({
+      preset: "2028-default",
+      currentTurn: 3,
+      characters: 1,
+      users: 2,
+      npps: 1,
+      bills: 2,
+      elections: 0,
+    });
+    const byName = new Map(created.manifest.collections.map((entry) => [entry.name, entry]));
+    expect(byName.get("bills")?.documents).toBe(2);
+    expect(byName.get("users")?.documents).toBe(2);
+    expect(created.manifest.totalDocuments).toBe(7);
+    const verification = await verifyTerenaBackupDirectory(root, created.manifest.backupId);
+    expect(verification.ok).toBe(true);
+    expect(verification.failures).toEqual([]);
+    const backups = await listRecentTerenaBackups(root);
+    expect(backups).toHaveLength(1);
+    expect(backups[0]).toMatchObject({
+      backupId: created.manifest.backupId,
+      databaseName: "lorsain-2-dev-terena-backup-check",
+      totalDocuments: 7,
+    });
+  });
+
+  it("detects tampered files and missing backups during verification", async () => {
+    const { db } = fixtureDb();
+    const root = await mkdtemp(path.join(os.tmpdir(), "terena-backup-test-"));
+    tempDirs.push(root);
+    const created = await createTerenaWorldBackup(db, { backupRoot: root });
+    const backupId = created.manifest.backupId;
+    const bills = created.manifest.collections.find((entry) => entry.name === "bills")!;
+    const billsPath = path.join(created.directory, bills.file);
+    const original = await readFile(billsPath, "utf8");
+    await writeFile(billsPath, `${original}{"tampered":true}\n`, "utf8");
+    const tampered = await verifyTerenaBackupDirectory(root, backupId);
+    expect(tampered.ok).toBe(false);
+    expect(tampered.failures.join(" ")).toContain("bills");
+    const missing = await verifyTerenaBackupDirectory(root, "terena-does-not-exist");
+    expect(missing.ok).toBe(false);
+  });
+
+  it("rejects unsafe backup identifiers", async () => {
+    const root = await mkdtemp(path.join(os.tmpdir(), "terena-backup-test-"));
+    tempDirs.push(root);
+    const traversal = await verifyTerenaBackupDirectory(root, "../escape");
+    expect(traversal.ok).toBe(false);
+    expect(traversal.failures.length).toBeGreaterThan(0);
+    expect(await listRecentTerenaBackups(path.join(root, "missing"))).toEqual([]);
+  });
+});

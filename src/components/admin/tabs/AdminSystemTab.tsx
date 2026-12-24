@@ -38,6 +38,7 @@ import { HealDiscordUsers } from "@/components/admin/heal/HealDiscordUsers";
 import { GameHealthTab } from "@/components/admin/system/GameHealthTab";
 import { AdminObservabilityTab } from "./AdminObservabilityTab";
 import { SubTabBar } from "./SubTabBar";
+import { useActivePreset } from "@/contexts/RegisteredCountriesContext";
 
 export type SystemSubTab =
   | "seed"
@@ -76,6 +77,8 @@ export function AdminSystemTab({ activeSub }: AdminSystemTabProps) {
   const router = useRouter();
   const pathname = usePathname();
 
+  const activePreset = useActivePreset();
+  const showLegacyAngloHeals = activePreset !== "2028-default";
   const healCategory = getValidHealCategory(searchParams.get("heal"));
 
   const setHealCategory = (category: HealCategory) => {
@@ -152,10 +155,10 @@ export function AdminSystemTab({ activeSub }: AdminSystemTabProps) {
               <div className="space-y-4">
                 <HealStaleAdminAppointments />
                 <HealExecutiveDuplicates />
-                <HealSenateClasses />
-                <HealUKCommonsSeats />
+                {showLegacyAngloHeals && <HealSenateClasses />}
+                {showLegacyAngloHeals && <HealUKCommonsSeats />}
                 <HealConfidenceVotes />
-                <HealUKGovernment />
+                {showLegacyAngloHeals && <HealUKGovernment />}
               </div>
             )}
 

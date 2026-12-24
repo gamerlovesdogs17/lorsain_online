@@ -51,11 +51,22 @@ function canonical(value: unknown): string {
       .join(",")}}`;
   return JSON.stringify(value) ?? "undefined";
 }
+async function existingIndexes(
+  collection: ReturnType<typeof electionCandidatesCollection<Document>>
+) {
+  try {
+    return await collection.indexes();
+  } catch (error) {
+    if ((error as { code?: number }).code === 26) return [];
+    throw error;
+  }
+}
+
 export async function ensureBoundedNpcCandidateGuards(db: Db): Promise<void> {
   const collection = electionCandidatesCollection<Document>(db);
   // Do not use tolerant ensureIndex here: its same-key fallback does not
   // establish that a partial filter protects the intended population.
-  const before = await collection.indexes();
+  const before = await existingIndexes(collection);
   for (const [, key, options] of BOUNDED_NPC_CANDIDATE_GUARDS) {
     const existing = before.find((row) => row.name === options.name);
     if (!existing) continue;
@@ -77,7 +88,7 @@ export async function ensureBoundedNpcCandidateGuards(db: Db): Promise<void> {
   for (const [, key, options] of BOUNDED_NPC_CANDIDATE_GUARDS) {
     await collection.createIndex(key, options);
   }
-  const indexes = await collection.indexes();
+  const indexes = await existingIndexes(collection);
   for (const [, key, options] of BOUNDED_NPC_CANDIDATE_GUARDS) {
     const index = indexes.find((row) => row.name === options.name);
     if (

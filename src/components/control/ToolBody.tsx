@@ -87,6 +87,9 @@ const MailReportsTab = lazy(() =>
 const PlayerReportsTab = lazy(() =>
   import("@/components/admin/content/PlayerReportsTab").then((m) => m.PlayerReportsTab)
 );
+const TerenaWorldPanel = lazy<{ canWrite: boolean }>(() =>
+  import("@/components/admin/system/TerenaWorldPanel").then((m) => m.TerenaWorldPanel)
+);
 const FinancialLedgerAdminPanel = lazy(() =>
   import("@/components/admin/economy/FinancialLedgerAdminPanel").then(
     (m) => m.FinancialLedgerAdminPanel
@@ -140,6 +143,7 @@ const SHARED_IDS = new Set([
   "tasks",
   "grants",
   "position-editor",
+  "terena-world",
 ]);
 
 function SharedTool({ id, role }: { id: string; role: StaffRole }) {
@@ -160,6 +164,8 @@ function SharedTool({ id, role }: { id: string; role: StaffRole }) {
       return <TasksPageClient />;
     case "position-editor":
       return <PositionMapView />;
+    case "terena-world":
+      return <TerenaWorldPanel canWrite={role === "admin"} />;
     default:
       return null;
   }

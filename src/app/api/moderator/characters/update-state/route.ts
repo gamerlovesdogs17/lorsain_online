@@ -11,6 +11,7 @@ import { charactersCollection } from "@/lib/db/repositories/characters";
 import { statesCollection } from "@/lib/db/repositories/states";
 import { usersCollection } from "@/lib/db/repositories/users";
 import type { Document } from "mongodb";
+import { moderatorAccountActionDecision } from "@/lib/staff/moderatorAuthority";
 
 const updateStateSchema = z.object({
   username: z.string().min(1, "username is required"),
@@ -50,9 +51,11 @@ export async function PATCH(request: Request) {
     if (!user) {
       return errorResponse(404, `User '${username}' not found`);
     }
-    if (user.role === "admin") {
-      return errorResponse(403, "Cannot perform actions on admin accounts");
-    }
+    const authority = moderatorAccountActionDecision(
+      moderator,
+      user as { role?: string | null; isAdmin?: boolean | null }
+    );
+    if (!authority.allowed) return errorResponse(403, authority.error);
 
     const character = await charactersCollection(db).findOne(
       { userId: user._id },

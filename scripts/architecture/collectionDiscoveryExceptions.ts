@@ -586,6 +586,15 @@ export const LEGACY_DYNAMIC_COLLECTION_SITES: readonly LegacyDynamicCollectionSi
     reason:
       "Singleplayer saves copy every collection of the local world database by name, from the live database or from a save file of that world on the player's own machine. Loopback-only routes; no hosted path. Typed collection<Document> handle replaces double cast with unchanged selector.",
   },
+  {
+    file: "src/lib/db/repositories/rawCollections.ts",
+    owner: "rawWorldCollection",
+    argument: "name",
+    scopeHash: "c8c1ab91aa039ab59ad4ebef6f1c058288ad26341e7be489290c3ec903c1a461",
+    count: 1,
+    reason:
+      "The Terena pre-reset backup reads every non-system collection and the native reset drops every non-preserved collection. Both take names from the seed manifest preserved list; typed collection<Document> keeps one reviewed raw handle for those two lifecycle flows.",
+  },
 ];
 
 /** Reviewed transport forwarding, separate from frozen legacy collection debt.

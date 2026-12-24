@@ -5,7 +5,7 @@ export interface GrantTarget {
   isAdmin?: boolean | null;
 }
 
-export type GrantPlan = { ok: true } | { ok: false; status: 400; error: string };
+export type GrantPlan = { ok: true } | { ok: false; status: 400 | 409; error: string };
 
 const ROLE_LABEL: Record<GrantableStaffRole, string> = {
   moderator: "moderator",
@@ -40,4 +40,34 @@ export function planRevoke(target: GrantTarget, role: GrantableStaffRole): Grant
     return { ok: false, status: 400, error: `User is not a ${ROLE_LABEL[role]}` };
   }
   return { ok: true };
+}
+
+/** Can this account be made an administrator? Existing admins are refused. */
+export function planAdminGrant(target: GrantTarget): GrantPlan {
+  if (target.isAdmin === true || target.role === "admin") {
+    return { ok: false, status: 400, error: "Account is already an administrator" };
+  }
+  return { ok: true };
+}
+
+/**
+ * Can administrator access be revoked? `remainingUsableAdmins` counts other
+ * active administrators after this change, so the last one cannot be removed.
+ */
+export function planAdminRevoke(target: GrantTarget, remainingUsableAdmins: number): GrantPlan {
+  if (target.isAdmin !== true && target.role !== "admin") {
+    return { ok: false, status: 400, error: "Account is not an administrator" };
+  }
+  if (!Number.isSafeInteger(remainingUsableAdmins) || remainingUsableAdmins < 1) {
+    return { ok: false, status: 409, error: "Cannot remove the last usable administrator" };
+  }
+  return { ok: true };
+}
+
+/** Confirmation text must repeat the exact account username. */
+export function adminConfirmationMatches(
+  target: { username: string },
+  confirmation: string
+): boolean {
+  return confirmation.trim() === target.username;
 }

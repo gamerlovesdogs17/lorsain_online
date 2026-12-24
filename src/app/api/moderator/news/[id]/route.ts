@@ -11,6 +11,7 @@ import { usersCollection } from "@/lib/db/repositories/users";
 import { newsPostsCollection } from "@/lib/db/repositories/newsPosts";
 import { newsReactionsCollection } from "@/lib/db/repositories/newsReactions";
 import type { Document } from "mongodb";
+import { moderatorAccountActionDecision } from "@/lib/staff/moderatorAuthority";
 
 // DELETE /api/moderator/news/[id] — Delete a player news post and all its replies and reactions.
 // Auth: requireModerator
@@ -39,12 +40,20 @@ export async function DELETE(_request: Request, { params }: { params: Promise<{ 
     const authorUser = authorCharacter?.userId
       ? await usersCollection(db).findOne(
           { _id: authorCharacter.userId },
-          { projection: { username: 1, role: 1 } }
+          { projection: { username: 1, role: 1, isAdmin: 1 } }
         )
       : null;
 
-    if (authorUser?.role === "admin") {
-      return errorResponse(403, "Cannot perform actions on admin-authored posts");
+    if (authorUser) {
+      const authority = moderatorAccountActionDecision(moderator, authorUser);
+      if (!authority.allowed) {
+        return errorResponse(
+          403,
+          authority.reason === "admin_target"
+            ? "Cannot perform actions on admin-authored posts"
+            : "Moderators cannot perform actions on staff-authored posts"
+        );
+      }
     }
 
     const replies = await newsPostsCollection(db)

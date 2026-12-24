@@ -262,6 +262,13 @@ export const TOOLS: readonly ToolDef[] = [
     legacy: { admin: a("world", id) },
   })),
   { id: "position-editor", area: "world", label: "Position editor", tier: "admin" },
+  {
+    id: "terena-world",
+    area: "world",
+    label: "Terena world",
+    tier: "admin",
+    keywords: "terena native reset 2028 backup offices",
+  },
 
   // Economy
   ...(

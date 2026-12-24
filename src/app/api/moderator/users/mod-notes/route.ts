@@ -8,6 +8,7 @@ import { parseJsonBody } from "@/lib/api/validate";
 import { z } from "zod";
 import type { User, ModNote } from "@/lib/db/types/user";
 import { usersCollection } from "@/lib/db/repositories/users";
+import { moderatorAccountActionDecision } from "@/lib/staff/moderatorAuthority";
 
 const addNoteSchema = z.object({
   userId: z.string().length(24),
@@ -37,9 +38,8 @@ export async function POST(request: Request) {
       return errorResponse(404, "User not found");
     }
 
-    if (targetUser.role === "admin") {
-      return errorResponse(403, "Cannot perform actions on admin accounts");
-    }
+    const authority = moderatorAccountActionDecision(moderator, targetUser);
+    if (!authority.allowed) return errorResponse(403, authority.error);
 
     // Migrate legacy modNote string to structured modNotes array if present
     if (targetUser.modNote && (!targetUser.modNotes || targetUser.modNotes.length === 0)) {

@@ -8,6 +8,7 @@ import { LocalTime } from "@/components/time/LocalTime";
 import { staffRoleLabel } from "@/lib/staff/grantRules";
 import type { GrantableStaffRole } from "@/lib/staff/rules";
 import { pillClass } from "@/components/ui/selectedState";
+import { AdminAccountsPanel } from "./AdminAccountsPanel";
 
 interface StaffMember {
   userId: string;
@@ -22,9 +23,11 @@ const ROLE_BLURB: Record<GrantableStaffRole, string> = {
   junior_dev: "Read-only view of every admin tool, logs and diagnostics. Cannot change anything.",
 };
 
-/** Admin-only: grant and remove the moderator and junior dev roles. */
+type StaffTab = GrantableStaffRole | "admin";
+
+/** Admin-only: grant and remove moderator, junior dev and administrator roles. */
 export function StaffRolesTab() {
-  const [role, setRole] = useState<GrantableStaffRole>("moderator");
+  const [role, setRole] = useState<StaffTab>("moderator");
   const [members, setMembers] = useState<StaffMember[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -33,9 +36,10 @@ export function StaffRolesTab() {
     username: string;
   } | null>(null);
   const [assigning, setAssigning] = useState(false);
-  const label = staffRoleLabel(role);
+  const label = role === "admin" ? "administrator" : staffRoleLabel(role);
 
   const fetchMembers = useCallback(async () => {
+    if (role === "admin") return;
     setLoading(true);
     try {
       const res = await fetch(`/api/admin/moderators?role=${role}`);
@@ -55,6 +59,7 @@ export function StaffRolesTab() {
   }, [fetchMembers]);
 
   const post = async (path: "assign" | "remove", userId: string) => {
+    if (role === "admin") return false;
     const res = await fetch(`/api/admin/moderators/${path}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -70,7 +75,7 @@ export function StaffRolesTab() {
   };
 
   const handleAssign = async () => {
-    if (!selectedUser) return;
+    if (!selectedUser || role === "admin") return;
     setAssigning(true);
     try {
       if (await post("assign", selectedUser.userId)) {
@@ -96,7 +101,7 @@ export function StaffRolesTab() {
   return (
     <div className="space-y-6">
       <div className="flex gap-1 rounded-full bg-card-muted p-0.5" role="tablist">
-        {(["moderator", "junior_dev"] as const).map((r) => (
+        {(["moderator", "junior_dev", "admin"] as const).map((r) => (
           <button
             key={r}
             role="tab"
@@ -108,85 +113,94 @@ export function StaffRolesTab() {
             }}
             className={`flex-1 px-3 py-1.5 text-body-sm ${pillClass(role === r)}`}
           >
-            {staffRoleLabel(r)}s
+            {r === "admin" ? "administrators" : `${staffRoleLabel(r)}s`}
           </button>
         ))}
       </div>
 
-      <div className="rounded-lg border border-card-border bg-card p-4">
-        <h3 className="mb-1 text-body-lg font-semibold">Assign {label}</h3>
-        <p className="mb-3 text-body-sm text-muted">{ROLE_BLURB[role]} Changes are admin logged.</p>
-        <div className="flex gap-2">
-          {selectedUser ? (
-            <div className="flex flex-1 items-center gap-2">
-              <div className="flex-1 rounded-lg border border-success/40 bg-success/10 px-3 py-2.5 text-body">
-                <span className="font-medium">{selectedUser.username}</span>
-              </div>
-              <button
-                type="button"
-                onClick={() => setSelectedUser(null)}
-                className="rounded-md border border-card-border bg-card px-3 py-2 text-body-sm text-muted hover:text-foreground"
-              >
-                Clear
-              </button>
-              <button
-                onClick={handleAssign}
-                disabled={assigning}
-                className="rounded-lg bg-primary px-4 py-2 text-body font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:bg-card-border disabled:text-muted disabled:hover:bg-card-border"
-              >
-                {assigning ? "Assigning..." : "Assign"}
-              </button>
-            </div>
-          ) : (
-            <PlayerSelector
-              onSelect={(char) => {
-                setSelectedUser({ userId: char.userId ?? char.id, username: char.name });
-                setError("");
-              }}
-              placeholder="Search by username, character, or discord name..."
-              className="flex-1"
-            />
-          )}
-        </div>
-        <InlineError error={error} className="mt-2 text-body text-error" />
-      </div>
-
-      <div className="rounded-lg border border-card-border bg-card">
-        <div className="border-b border-card-border px-4 py-3">
-          <h3 className="text-body-lg font-semibold">
-            Current {label}s ({members.length})
-          </h3>
-        </div>
-        {loading ? (
-          <div className="flex items-center justify-center py-12">
-            <div className="h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-          </div>
-        ) : members.length === 0 ? (
-          <p className="px-4 py-8 text-center text-body text-muted">No {label}s assigned</p>
-        ) : (
-          <div className="divide-y divide-card-border">
-            {members.map((m) => (
-              <div key={m.userId} className="flex items-center justify-between px-4 py-3">
-                <div>
-                  <span className="font-medium">{m.username}</span>
-                  {m.characterName && (
-                    <span className="ml-2 text-body text-muted">({m.characterName})</span>
-                  )}
-                  <span className="ml-3 text-body-sm text-muted">
-                    Since <LocalTime value={m.moderatorSince} options={{ dateStyle: "medium" }} />
-                  </span>
+      {role === "admin" ? (
+        <AdminAccountsPanel />
+      ) : (
+        <>
+          <div className="rounded-lg border border-card-border bg-card p-4">
+            <h3 className="mb-1 text-body-lg font-semibold">Assign {label}</h3>
+            <p className="mb-3 text-body-sm text-muted">
+              {ROLE_BLURB[role]} Changes are admin logged.
+            </p>
+            <div className="flex gap-2">
+              {selectedUser ? (
+                <div className="flex flex-1 items-center gap-2">
+                  <div className="flex-1 rounded-lg border border-success/40 bg-success/10 px-3 py-2.5 text-body">
+                    <span className="font-medium">{selectedUser.username}</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedUser(null)}
+                    className="rounded-md border border-card-border bg-card px-3 py-2 text-body-sm text-muted hover:text-foreground"
+                  >
+                    Clear
+                  </button>
+                  <button
+                    onClick={handleAssign}
+                    disabled={assigning}
+                    className="rounded-lg bg-primary px-4 py-2 text-body font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:bg-card-border disabled:text-muted disabled:hover:bg-card-border"
+                  >
+                    {assigning ? "Assigning..." : "Assign"}
+                  </button>
                 </div>
-                <button
-                  onClick={() => handleRemove(m.userId, m.username)}
-                  className="rounded-lg bg-error/10 px-3 py-1.5 text-body-sm font-medium text-error transition-colors hover:bg-error/20"
-                >
-                  Remove
-                </button>
-              </div>
-            ))}
+              ) : (
+                <PlayerSelector
+                  onSelect={(char) => {
+                    setSelectedUser({ userId: char.userId ?? char.id, username: char.name });
+                    setError("");
+                  }}
+                  placeholder="Search by username, character, or discord name..."
+                  className="flex-1"
+                />
+              )}
+            </div>
+            <InlineError error={error} className="mt-2 text-body text-error" />
           </div>
-        )}
-      </div>
+
+          <div className="rounded-lg border border-card-border bg-card">
+            <div className="border-b border-card-border px-4 py-3">
+              <h3 className="text-body-lg font-semibold">
+                Current {label}s ({members.length})
+              </h3>
+            </div>
+            {loading ? (
+              <div className="flex items-center justify-center py-12">
+                <div className="h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+              </div>
+            ) : members.length === 0 ? (
+              <p className="px-4 py-8 text-center text-body text-muted">No {label}s assigned</p>
+            ) : (
+              <div className="divide-y divide-card-border">
+                {members.map((m) => (
+                  <div key={m.userId} className="flex items-center justify-between px-4 py-3">
+                    <div>
+                      <span className="font-medium">{m.username}</span>
+                      {m.characterName && (
+                        <span className="ml-2 text-body text-muted">({m.characterName})</span>
+                      )}
+                      <span className="ml-3 text-body-sm text-muted">
+                        Since{" "}
+                        <LocalTime value={m.moderatorSince} options={{ dateStyle: "medium" }} />
+                      </span>
+                    </div>
+                    <button
+                      onClick={() => handleRemove(m.userId, m.username)}
+                      className="rounded-lg bg-error/10 px-3 py-1.5 text-body-sm font-medium text-error transition-colors hover:bg-error/20"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </>
+      )}
     </div>
   );
 }

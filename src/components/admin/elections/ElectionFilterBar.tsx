@@ -5,6 +5,7 @@ import { UK_REGIONS } from "@/lib/countries/uk/data/ukRegionDirectory";
 import { JP_REGIONS } from "@/lib/countries/jp/data/jpRegionDirectory";
 import { ieRegions } from "@/lib/countries/ie/data/ieRegions";
 import { COUNTRY_CLIENT_CONFIGS } from "@/lib/constants/countryClientConfig";
+import terenaGeography from "@/lib/countries/ter/data/terena_geography.json";
 import { useRegisteredCountries } from "@/contexts/RegisteredCountriesContext";
 import type {
   ElectionsManageAction,
@@ -16,6 +17,9 @@ import { sortByRegionLabel } from "@/lib/regionOptions";
 const UK_REGION_IDS = UK_REGIONS.map((r) => r.id);
 const JP_REGION_IDS = JP_REGIONS.map((r) => r.id);
 const IE_REGION_IDS = ieRegions.map((r) => r._id);
+const TER_PROVINCES = (terenaGeography.provinces as Array<{ id: string; name: string }>).map(
+  (province) => ({ id: province.id, name: province.name })
+);
 
 interface ElectionFilterBarProps {
   filterCountry: CountryFilter;
@@ -85,34 +89,51 @@ export function ElectionFilterBar({
         className="rounded-lg border border-card-border bg-background px-3 py-2 text-body"
       >
         <option value="">All states/Regions</option>
-        <optgroup label="US">
-          {sortByRegionLabel(US_STATES, (s) => s).map((s) => (
-            <option key={s} value={s}>
-              {s}
-            </option>
-          ))}
-        </optgroup>
-        <optgroup label="UK">
-          {sortByRegionLabel(UK_REGION_IDS, (id) => id).map((id) => (
-            <option key={id} value={id}>
-              {id}
-            </option>
-          ))}
-        </optgroup>
-        <optgroup label="JP">
-          {sortByRegionLabel(JP_REGION_IDS, (id) => id).map((id) => (
-            <option key={id} value={id}>
-              {id}
-            </option>
-          ))}
-        </optgroup>
-        <optgroup label="IE">
-          {sortByRegionLabel(IE_REGION_IDS, (id) => id).map((id) => (
-            <option key={id} value={id}>
-              {id}
-            </option>
-          ))}
-        </optgroup>
+        {registered.includes("US") && (
+          <optgroup label="United States">
+            {sortByRegionLabel(US_STATES, (s) => s).map((s) => (
+              <option key={s} value={s}>
+                {s}
+              </option>
+            ))}
+          </optgroup>
+        )}
+        {registered.includes("UK") && (
+          <optgroup label="United Kingdom">
+            {sortByRegionLabel(UK_REGION_IDS, (id) => id).map((id) => (
+              <option key={id} value={id}>
+                {id}
+              </option>
+            ))}
+          </optgroup>
+        )}
+        {registered.includes("JP") && (
+          <optgroup label="Japan">
+            {sortByRegionLabel(JP_REGION_IDS, (id) => id).map((id) => (
+              <option key={id} value={id}>
+                {id}
+              </option>
+            ))}
+          </optgroup>
+        )}
+        {registered.includes("IE") && (
+          <optgroup label="Ireland">
+            {sortByRegionLabel(IE_REGION_IDS, (id) => id).map((id) => (
+              <option key={id} value={id}>
+                {id}
+              </option>
+            ))}
+          </optgroup>
+        )}
+        {registered.includes("TER") && (
+          <optgroup label="Terena">
+            {sortByRegionLabel(TER_PROVINCES, (province) => province.name).map((province) => (
+              <option key={province.id} value={province.id}>
+                {province.name}
+              </option>
+            ))}
+          </optgroup>
+        )}
       </select>
       <button
         onClick={onRefresh}
