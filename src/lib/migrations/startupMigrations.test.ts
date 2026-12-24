@@ -87,6 +87,7 @@ describe("runRequiredStartupMigrations", () => {
       "2026-12-22-terena-npp-native-political-records",
       "2026-12-23-terena-law-code-baseline",
       "2026-12-24-terena-law-code-reconcile",
+      "2026-12-24-terena-opening-institutions",
     ]);
     expect(REQUIRED_STARTUP_MIGRATIONS.every((migration) => migration.idempotent)).toBe(true);
     expect(runMigrationsMock).toHaveBeenNthCalledWith(1, db, {

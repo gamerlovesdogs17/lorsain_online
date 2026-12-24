@@ -81,6 +81,16 @@ export async function seedTER(
     log(
       `TER canonical factions inserted: ${factions.caucusesInserted}; memberships inserted: ${factions.membershipsInserted}; preserved: ${factions.caucusesPreserved}`
     );
+    const { initializeTerenaOpeningInstitutions } =
+      await import("@/lib/countries/ter/openingInstitutions");
+    const opening = await withSessionDb(db, (tx) =>
+      initializeTerenaOpeningInstitutions(tx, { now: new Date(), currentTurn: 1 })
+    );
+    log(
+      `TER opening institutions initialized: ${opening.courtSeated} court seats, ` +
+        `${opening.leadership?.canonicalTermsCreated ?? 0} canonical leadership terms, ` +
+        `${opening.leadership?.electionsOpened ?? 0} leadership elections opened`
+    );
   }
   const { seedTerenaRegionalOrganizations } =
     await import("@/lib/countries/ter/seedRegionalOrganizations");

@@ -3,6 +3,7 @@ import { migration as terenaHistoryReadIndexes } from "./entries/2026-12-22-tere
 import { migration as terenaNppNativePoliticalRecords } from "./entries/2026-12-22-terena-npp-native-political-records";
 import { migration as terenaLawCodeBaseline } from "./entries/2026-12-23-terena-law-code-baseline";
 import { migration as terenaLawCodeReconcile } from "./entries/2026-12-24-terena-law-code-reconcile";
+import { migration as terenaOpeningInstitutions } from "./entries/2026-12-24-terena-opening-institutions";
 import { migration as federalAppropriationsSponsors } from "./entries/2026-12-07-federal-appropriations-sponsors";
 import { migration as appropriationsPeriodIndexes } from "./entries/2026-12-07-appropriations-period-indexes";
 import { migration as cabinetDirectivesIndex } from "./entries/2026-12-01-cabinet-directives-index";
@@ -161,6 +162,8 @@ export const REQUIRED_STARTUP_MIGRATIONS: readonly Migration[] = [
   terenaLawCodeBaseline,
   // Worlds marked complete by the earlier skip-on-first-type run need missing records filled in.
   terenaLawCodeReconcile,
+  // Older Terena worlds need the court bench and opening Assembly leadership state.
+  terenaOpeningInstitutions,
 ];
 
 /** Index metadata can disappear on reset even when migration markers survive. */

@@ -3,6 +3,7 @@ import type { Db } from "mongodb";
 import { electedOfficialsCollection } from "@/lib/db/repositories/electedOfficials";
 import { terenaSpeakerRowActive } from "@/lib/countries/ter/legislature/speakerOffice";
 import { readTerenaAssemblyLeadership } from "@/lib/countries/ter/legislature/leadership/read";
+import { readTerenaAssembly } from "@/lib/countries/ter/assemblyRead";
 import { readTerenaCommittees } from "@/lib/countries/ter/legislature/committees/read";
 import { readTerenaExecutivePage } from "@/lib/countries/ter/executive/read";
 import { findSeatedTerenaPresident } from "@/lib/countries/ter/executive/shared";
@@ -34,25 +35,34 @@ export async function readTerenaOfficeSummary(
   db: Db,
   currentTurn: number
 ): Promise<TerenaOfficeSummary> {
-  const [president, speakerRows, leadership, committees, executive, governorState, court] =
-    await Promise.all([
-      findSeatedTerenaPresident(db).catch(() => null),
-      electedOfficialsCollection(db)
-        .find({ countryId: "TER", officeType: "speaker" })
-        .sort({ _id: -1 })
-        .limit(5)
-        .toArray()
-        .catch(() => []),
-      readTerenaAssemblyLeadership(db, { currentTurn, viewerCharacterId: null }).catch(() => null),
-      readTerenaCommittees(db, { currentTurn, viewerCharacterId: null }).catch(() => null),
-      readTerenaExecutivePage(db, { currentTurn, viewerCharacterId: null }).catch(() => null),
-      loadTerenaGovernorState(db).catch(() => null),
-      getTerenaCourtReadModel(db).catch(() => null),
-    ]);
+  const [
+    president,
+    speakerRows,
+    assembly,
+    leadership,
+    committees,
+    executive,
+    governorState,
+    court,
+  ] = await Promise.all([
+    findSeatedTerenaPresident(db).catch(() => null),
+    electedOfficialsCollection(db)
+      .find({ countryId: "TER", officeType: "speaker" })
+      .sort({ _id: -1 })
+      .limit(5)
+      .toArray()
+      .catch(() => []),
+    readTerenaAssembly(db).catch(() => null),
+    readTerenaAssemblyLeadership(db, { currentTurn, viewerCharacterId: null }).catch(() => null),
+    readTerenaCommittees(db, { currentTurn, viewerCharacterId: null }).catch(() => null),
+    readTerenaExecutivePage(db, { currentTurn, viewerCharacterId: null }).catch(() => null),
+    loadTerenaGovernorState(db).catch(() => null),
+    getTerenaCourtReadModel(db).catch(() => null),
+  ]);
   const speaker = speakerRows.find((row) => terenaSpeakerRowActive(row));
-  const seatsFilled = leadership
-    ? leadership.parties.reduce((total, party) => total + (party.seats ?? 0), 0)
-    : 0;
+  const seatsFilled =
+    assembly?.filledSeats ??
+    (leadership ? leadership.parties.reduce((total, party) => total + (party.seats ?? 0), 0) : 0);
   const floorLeaders = (leadership?.parties ?? [])
     .filter((party) => party.floorLeader)
     .map((party) => ({ partyName: party.partyName, name: party.floorLeader!.name }));

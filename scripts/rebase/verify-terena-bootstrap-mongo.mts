@@ -104,7 +104,7 @@ async function main() {
     assert(summary);
     assert.equal(summary.states, 21);
     assert.equal(summary.seats, 49);
-    assert.equal(summary.electedOfficials, 422);
+    assert.equal(summary.electedOfficials, 431);
     const { loadCountryTiers } = await import("../../src/lib/country/countryTier");
     const tiers = await loadCountryTiers(db);
     assert.deepEqual(tiers.registeredIds, ["TER"]);
@@ -136,6 +136,22 @@ async function main() {
     assert.equal(
       await db.collection("electedOfficials").countDocuments({ officeType: "terAssembly" }),
       420
+    );
+    assert.equal(
+      await db.collection("electedOfficials").countDocuments({
+        officeType: "constitutional_court_justice",
+      }),
+      9
+    );
+    assert.equal(
+      await db.collection("terenaAssemblyLeadershipTerms").countDocuments({ endedTurn: null }),
+      3
+    );
+    assert.equal(
+      await db.collection("terenaAssemblyLeadershipElections").countDocuments({
+        status: { $in: ["nominating", "voting"] },
+      }),
+      9
     );
     assert.equal(await db.collection("bonds").countDocuments(), 64);
     const budget = await db.collection("federalBudget").findOne({ countryId: "TER" });
