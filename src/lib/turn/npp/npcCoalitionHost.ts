@@ -5,13 +5,15 @@ import { nppsCollection } from "@/lib/db/repositories/npps";
 import { politicalPartiesCollection } from "@/lib/db/repositories/politicalParties";
 import { terenaAssemblyCommitteesCollection } from "@/lib/db/repositories/terenaAssemblyCommittees";
 import { TERENA_COMMITTEE_IDS } from "@/lib/countries/ter/legislature/committees/rules";
+import { terenaDutyIsSuspended } from "@/lib/countries/ter/rules/actingDuties";
 import {
   chooseNpcAmendmentConcern,
   planNpcCoSponsorship,
   proposeNpcCommitteeAmendment,
 } from "@/lib/countries/ter/rules/npcPoliticalStrategy";
 
-const OPEN_BILL_STATUSES = ["proposed", "active", "active_both", "active_other"];
+// The human co-sponsor command accepts only proposed or active bills.
+const OPEN_BILL_STATUSES = ["proposed", "active"];
 const NON_PARTY_IDS = new Set(["independent", "nonpartisan"]);
 
 export interface NpcBillCoalitionInput {
@@ -55,9 +57,9 @@ function partyPlatform(party: Document | undefined): Record<string, number> {
 
 /**
  * Bounded NPC bargaining: a partner party whose platform is close to the
- * sponsor joins a live bill as an NPC co-sponsor and records the committee
- * amendment it asks for in return. Each bill gets at most one new partner per
- * turn, and an existing partner is never duplicated.
+ * sponsor joins a live bill as a seated Assembly member co-sponsor and records
+ * the committee amendment it asks for in return. Each bill gets at most one new
+ * partner per turn, and an existing partner is never duplicated.
  */
 export async function processNpcBillCoalitions(
   db: Db,
@@ -75,7 +77,7 @@ export async function processNpcBillCoalitions(
     electedOfficialsCollection<Document>(db)
       .find(
         { countryId: "TER", officeType: "terAssembly" },
-        { projection: { party: 1, seatsHeld: 1, nppId: 1 } }
+        { projection: { party: 1, seatsHeld: 1, nppId: 1, terenaDutySuspension: 1 } }
       )
       .toArray(),
     politicalPartiesCollection<Document>(db)
@@ -93,12 +95,27 @@ export async function processNpcBillCoalitions(
       .toArray(),
   ]);
   const seatsByParty: Record<string, number> = {};
+  const seatedNppIdsByParty = new Map<string, Set<string>>();
   let totalSeats = 0;
   for (const official of officials) {
     const party = typeof official.party === "string" ? official.party : "";
     const seats = Math.max(0, finite(official.seatsHeld, 1));
     totalSeats += seats;
     if (party) seatsByParty[party] = (seatsByParty[party] ?? 0) + seats;
+    const nppId = toObjectId(official.nppId);
+    if (!party || !nppId || seats <= 0) continue;
+    if (
+      terenaDutyIsSuspended({
+        countryId: "TER",
+        holderIdentity: `npp:${nppId.toHexString()}`,
+        terenaDutySuspension: official.terenaDutySuspension as
+          { receiptId: string; holderIdentity: string } | undefined,
+      })
+    )
+      continue;
+    const seated = seatedNppIdsByParty.get(party) ?? new Set<string>();
+    seated.add(nppId.toHexString());
+    seatedNppIdsByParty.set(party, seated);
   }
   if (totalSeats <= 0) return result;
   const parties = new Map<string, NpcParty>();
@@ -189,13 +206,14 @@ export async function processNpcBillCoalitions(
       result.skipped++;
       continue;
     }
+    const seatedIds = seatedNppIdsByParty.get(chosen.party);
+    const seatedNpps = (nppByParty.get(chosen.party) ?? []).filter(
+      (row) => row._id instanceof ObjectId && seatedIds?.has(row._id.toHexString())
+    );
     const leaderNppId = chosen.partner.chairNppId;
     const leader =
-      (leaderNppId &&
-        (nppByParty.get(chosen.party) ?? []).find(
-          (row) => row._id instanceof ObjectId && row._id.equals(leaderNppId)
-        )) ||
-      (nppByParty.get(chosen.party) ?? [])[0];
+      (leaderNppId && seatedNpps.find((row) => (row._id as ObjectId).equals(leaderNppId))) ||
+      seatedNpps[0];
     if (!leader || !(leader._id instanceof ObjectId)) {
       result.skipped++;
       continue;

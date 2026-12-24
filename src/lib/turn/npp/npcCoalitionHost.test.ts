@@ -113,6 +113,8 @@ describe("processNpcBillCoalitions", () => {
           countryId: "TER",
           officeType: "terAssembly",
           party: "4",
+          nppId: partnerNppId,
+          isNPP: true,
           seatsHeld: 30,
         },
       ],
@@ -191,6 +193,8 @@ describe("processNpcBillCoalitions", () => {
           countryId: "TER",
           officeType: "terAssembly",
           party: "4",
+          nppId: partnerNppId,
+          isNPP: true,
           seatsHeld: 30,
         },
       ],
@@ -228,6 +232,152 @@ describe("processNpcBillCoalitions", () => {
           title: "Hospital Funding Act",
           sponsorParty: "1",
           npcCoSponsors: [{ party: "4" }],
+        },
+      ],
+    });
+    const result = await processNpcBillCoalitions(db, {
+      now: new Date("2026-12-24T00:00:00Z"),
+      currentTurn: 3,
+    });
+    expect(result.coSponsorships).toBe(0);
+    expect(writes).toHaveLength(0);
+  });
+
+  it("chooses a seated party member when the party chair holds no Assembly seat", async () => {
+    const billId = new ObjectId();
+    const chairNppId = new ObjectId();
+    const seatedNppId = new ObjectId();
+    const { db, writes } = fakeDb({
+      electedOfficials: [
+        {
+          _id: new ObjectId(),
+          countryId: "TER",
+          officeType: "terAssembly",
+          party: "1",
+          seatsHeld: 180,
+        },
+        {
+          _id: new ObjectId(),
+          countryId: "TER",
+          officeType: "terAssembly",
+          party: "4",
+          nppId: seatedNppId,
+          isNPP: true,
+          seatsHeld: 1,
+        },
+      ],
+      politicalParties: [
+        {
+          sequentialId: 1,
+          countryId: "TER",
+          name: "Labour Party",
+          issuePositions: LEFT,
+          chairNppId: null,
+        },
+        {
+          sequentialId: 4,
+          countryId: "TER",
+          name: "Green Party",
+          issuePositions: LEFT,
+          chairNppId,
+        },
+      ],
+      npps: [
+        {
+          _id: chairNppId,
+          countryId: "TER",
+          retiredAt: null,
+          name: "Party Chair",
+          party: "4",
+          sequentialId: 4,
+        },
+        {
+          _id: seatedNppId,
+          countryId: "TER",
+          retiredAt: null,
+          name: "Seated Member",
+          party: "4",
+          sequentialId: 5,
+        },
+      ],
+      bills: [
+        {
+          _id: billId,
+          countryId: "TER",
+          status: "active",
+          title: "Hospital Funding Act",
+          sponsorParty: "1",
+          proposedAt: new Date("2026-12-20T00:00:00Z"),
+        },
+      ],
+    });
+    const result = await processNpcBillCoalitions(db, {
+      now: new Date("2026-12-24T00:00:00Z"),
+      currentTurn: 3,
+    });
+    expect(result.coSponsorships).toBe(1);
+    const op = writes[0]!.ops[0] as { updateOne: { update: { $push: Document } } };
+    const sponsor = op.updateOne.update.$push.npcCoSponsors as Document;
+    expect(String(sponsor.nppId)).toBe(seatedNppId.toHexString());
+    expect(sponsor.name).toBe("Seated Member");
+  });
+
+  it("skips a partner party with no seated NPC Assembly member", async () => {
+    const billId = new ObjectId();
+    const chairNppId = new ObjectId();
+    const { db, writes } = fakeDb({
+      electedOfficials: [
+        {
+          _id: new ObjectId(),
+          countryId: "TER",
+          officeType: "terAssembly",
+          party: "1",
+          seatsHeld: 180,
+        },
+        {
+          _id: new ObjectId(),
+          countryId: "TER",
+          officeType: "terAssembly",
+          party: "4",
+          nppId: null,
+          isNPP: false,
+          seatsHeld: 30,
+        },
+      ],
+      politicalParties: [
+        {
+          sequentialId: 1,
+          countryId: "TER",
+          name: "Labour Party",
+          issuePositions: LEFT,
+          chairNppId: null,
+        },
+        {
+          sequentialId: 4,
+          countryId: "TER",
+          name: "Green Party",
+          issuePositions: LEFT,
+          chairNppId,
+        },
+      ],
+      npps: [
+        {
+          _id: chairNppId,
+          countryId: "TER",
+          retiredAt: null,
+          name: "Party Chair",
+          party: "4",
+          sequentialId: 4,
+        },
+      ],
+      bills: [
+        {
+          _id: billId,
+          countryId: "TER",
+          status: "active",
+          title: "Hospital Funding Act",
+          sponsorParty: "1",
+          proposedAt: new Date("2026-12-20T00:00:00Z"),
         },
       ],
     });
