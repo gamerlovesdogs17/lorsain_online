@@ -9,15 +9,14 @@ import { statesCollection } from "@/lib/db/repositories/states";
 import { seedTerenaLegislationBaseline } from "@/lib/countries/ter/legislation/seedBaseline";
 
 /**
- * Install the Terena law book in an existing Terena world. Worlds seeded
- * before the catalogue existed have the Assembly but no TER legislation types,
- * policy records or baseline enacted laws. Runs once; skips when any Terena
- * type is already present.
+ * Install or complete the Terena law book in an existing Terena world. Each
+ * step is idempotent: missing types, policies and baseline enacted laws are
+ * added, while player-enacted laws and changed policy levels are preserved.
  */
 export const migration: Migration = {
   id: "2026-12-23-terena-law-code-baseline",
   description:
-    "Seed Terena legislation types, baseline policies and enacted laws into existing Terena worlds.",
+    "Seed and reconcile Terena legislation types, baseline policies and enacted laws in existing Terena worlds.",
   idempotent: true,
   async execute(db: Db, ctx): Promise<MigrationResult> {
     const notes: string[] = [];
@@ -32,30 +31,30 @@ export const migration: Migration = {
     const catalogue = getCatalog("TER", 2028);
     const ids = catalogue.map((law) => law.id);
     const collection = legislationTypesCollection<LegislationType>(db);
-    const existing = await collection.countDocuments({ _id: { $in: ids } });
-    if (existing > 0) {
-      return {
-        documentsScanned: ids.length,
-        notes: [`Terena law book already present (${existing} types); skipped.`],
-      };
-    }
+    const projected = getProjectedPoliticalLegislationTypes().filter(
+      (type) => type.countryScope === "ter"
+    );
+    const projectedIds = [...new Set(projected.map((type) => type._id))];
+    const existing = await collection.countDocuments({ _id: { $in: projectedIds } });
+    const missingTypes = Math.max(0, projectedIds.length - existing);
 
     if (ctx.dryRun) {
       return {
         documentsScanned: ids.length,
-        notes: [`Would seed ${catalogue.length} Terena laws and their baseline records.`],
+        notes: [
+          `Would install or complete ${catalogue.length} Terena laws (${missingTypes} missing types) and their baseline records.`,
+        ],
       };
     }
 
-    const projected = getProjectedPoliticalLegislationTypes().filter(
-      (type) => type.countryScope === "ter"
-    );
-    if (projected.length > 0) {
-      await collection.bulkWrite(
+    let typesInserted = 0;
+    if (missingTypes > 0) {
+      const result = await collection.bulkWrite(
         projected.map((type) => ({
           updateOne: { filter: { _id: type._id }, update: { $setOnInsert: type }, upsert: true },
         }))
       );
+      typesInserted = result.upsertedCount;
     }
 
     const { year } = await getEraContext(db);
@@ -64,12 +63,15 @@ export const migration: Migration = {
       (message) => notes.push(message),
       Math.max(2028, year ?? 2028)
     );
+    const inserted = typesInserted + result.policiesInserted + result.enactedInserted;
     notes.push(
-      `Installed ${projected.length} Terena types, ${result.policies} policy records and ${result.enacted} baseline enacted laws.`
+      `Terena law book ${inserted > 0 ? "completed" : "already complete"}: ` +
+        `${typesInserted} new types, ${result.policiesInserted} new policy records, ` +
+        `${result.enactedInserted} new baseline enacted laws.`
     );
     return {
       documentsScanned: ids.length,
-      documentsInserted: projected.length + result.policies + result.enacted,
+      ...(inserted > 0 ? { documentsInserted: inserted } : {}),
       notes,
     };
   },

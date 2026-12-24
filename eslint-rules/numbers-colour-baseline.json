@@ -131,7 +131,7 @@
   "src/app/country/[code]/legislature/CNNpcPage.tsx",
   "src/app/country/[code]/legislature/FederationDecisionPanel.tsx",
   "src/app/country/[code]/legislature/NGAssemblyPage.tsx",
-  "src/app/country/[code]/legislature/ProposeLegislationModal.view.tsx",
+  "src/components/legislation/ProposeLegislationModal.view.tsx",
   "src/app/country/[code]/map/components/AtlasPanels.tsx",
   "src/app/country/[code]/map/components/EconOnlyMapPlaceholder.tsx",
   "src/app/country/[code]/map/components/MetricsMap.tsx",

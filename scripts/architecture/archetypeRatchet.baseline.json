@@ -160,7 +160,7 @@
     "src/lib/world/worldEntityManifest.ts": 25,
     "src/lib/world/tierOneMatrixAdjustments.ts": 8,
     "src/app/congress/components/ProposeBillModal.view.tsx": 1,
-    "src/app/country/[code]/legislature/ProposeLegislationModal.view.tsx": 1,
+    "src/components/legislation/ProposeLegislationModal.view.tsx": 1,
     "src/app/country/[code]/executive/cabinet/[positionId]/office/useCabinetOffice.ts": 2
   }
 }

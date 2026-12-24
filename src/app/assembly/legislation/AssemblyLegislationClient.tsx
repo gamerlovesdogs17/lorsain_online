@@ -4,10 +4,10 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { Search } from "lucide-react";
 import { BillsList } from "@/components/bills/BillsList";
-import { ProposeLegislationModal } from "@/app/country/[code]/legislature/ProposeLegislationModal";
+import { ProposeLegislationModal } from "@/components/legislation/ProposeLegislationModal";
 import { ASSEMBLY_NAV } from "@/components/lorsain/SectionNav";
 import { InstitutionalHeader } from "@/components/lorsain/InstitutionalHeader";
-import { useLegislatureData } from "@/app/country/[code]/legislature/components/shared/useLegislatureData";
+import { useLegislatureData } from "@/components/legislature/useLegislatureData";
 
 export function AssemblyLegislationClient() {
   const { members, bills, loading, error, refetch } = useLegislatureData("TER", "terAssembly");

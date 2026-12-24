@@ -3,6 +3,7 @@ import { migration as terenaHistoryReadIndexes } from "./entries/2026-12-22-tere
 import { migration as speakerCandidacyGuards } from "./entries/2026-12-23-speaker-candidacy-guards";
 import { migration as terenaAssemblyInstitutionIndexes } from "./entries/2026-12-23-terena-assembly-institution-indexes";
 import { migration as terenaLawCodeBaseline } from "./entries/2026-12-23-terena-law-code-baseline";
+import { migration as terenaLawCodeReconcile } from "./entries/2026-12-24-terena-law-code-reconcile";
 import { migration as terenaNppNativePoliticalRecords } from "./entries/2026-12-22-terena-npp-native-political-records";
 import { migration as primarySnapshotRetentionIndex } from "./entries/2026-12-10-primary-snapshot-retention-index";
 import { migration as removeTurnLogTtl } from "./entries/2026-12-08-remove-turn-log-ttl";
@@ -464,6 +465,7 @@ export const MIGRATIONS: Migration[] = [
   speakerCandidacyGuards,
   terenaAssemblyInstitutionIndexes,
   terenaLawCodeBaseline,
+  terenaLawCodeReconcile,
 ];
 
 // D13 rollback drill - registered but deliberately OUTSIDE the normal chain.

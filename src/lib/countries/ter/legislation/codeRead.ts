@@ -1,4 +1,4 @@
-import type { Db } from "mongodb";
+import type { Db, Filter } from "mongodb";
 import { ObjectId } from "mongodb";
 import { billsCollection } from "@/lib/db/repositories/bills";
 import { enactedLawsCollection } from "@/lib/db/repositories/enactedLaws";
@@ -151,7 +151,7 @@ export async function readTerenaCode(
   const laws = getCatalog("TER", year);
   const ids = laws.map((law) => law.id);
 
-  const [typeDocs, policyDocs, lawDocs, budget] = await Promise.all([
+  const [typeDocs, policyDocs, lawDocs, activeDocs, enactedCount, budget] = await Promise.all([
     legislationTypesCollection(db)
       .find({ _id: { $in: ids } })
       .toArray()
@@ -166,21 +166,51 @@ export async function readTerenaCode(
       .limit(500)
       .toArray()
       .catch(() => [] as EnactedLaw[]),
+    // Current law is read separately so an old active record outside the
+    // history window still decides the law in force.
+    enactedLawsCollection(db)
+      .find({
+        countryId: "TER",
+        legislationTypeId: { $in: ids },
+        $or: [{ repealedAt: { $exists: false } }, { repealedAt: null }],
+      } as Filter<EnactedLaw>)
+      .sort({ enactedYear: -1, enactedAt: -1 })
+      .toArray()
+      .catch(() => [] as EnactedLaw[]),
+    enactedLawsCollection(db)
+      .countDocuments({ countryId: "TER", legislationTypeId: { $in: ids } })
+      .catch(() => 0),
     federalBudgetCollection(db)
       .findOne({ _id: "TER" })
       .catch(() => null),
   ]);
 
   const typeById = new Map(typeDocs.map((doc) => [doc._id, doc] as const));
+  const activeById = new Map(
+    activeDocs.map((record) => [record.legislationTypeId, record] as const)
+  );
   const historyById = new Map<string, EnactedLaw[]>();
-  for (const record of lawDocs) {
+  const seenHistoryIds = new Set<string>();
+  const allHistoryDocs: EnactedLaw[] = [];
+  for (const record of [...lawDocs, ...activeDocs]) {
+    const recordId = String(record._id);
+    if (seenHistoryIds.has(recordId)) continue;
+    seenHistoryIds.add(recordId);
+    allHistoryDocs.push(record);
     const list = historyById.get(record.legislationTypeId) ?? [];
     list.push(record);
     historyById.set(record.legislationTypeId, list);
   }
+  for (const list of historyById.values()) {
+    list.sort((a, b) => {
+      const yearDelta = (b.enactedYear ?? 0) - (a.enactedYear ?? 0);
+      if (yearDelta !== 0) return yearDelta;
+      return (iso(b.enactedAt) ?? "").localeCompare(iso(a.enactedAt) ?? "");
+    });
+  }
 
   const billIds = [
-    ...new Set(lawDocs.map((record) => record.billId?.toHexString()).filter(Boolean)),
+    ...new Set(allHistoryDocs.map((record) => record.billId?.toHexString()).filter(Boolean)),
   ];
   const objectIds = toObjectIdList(billIds as string[]);
   const bills = objectIds.length
@@ -202,7 +232,7 @@ export async function readTerenaCode(
   };
   for (const doc of typeDocs) track((doc as { updatedAt?: unknown }).updatedAt);
   for (const doc of policyDocs) track((doc as { updatedAt?: unknown }).updatedAt);
-  for (const doc of lawDocs) track(doc.enactedAt);
+  for (const doc of allHistoryDocs) track(doc.enactedAt);
 
   const areaMap = new Map<PoliticalMetricCategoryId, TerenaCodeLaw[]>();
   let programLaws = 0;
@@ -215,9 +245,7 @@ export async function readTerenaCode(
     const optionsSource: LegislationPolicyOption[] =
       stored?.policyOptions?.length === 5 ? stored.policyOptions : (projected.policyOptions ?? []);
     const baselineLevel = baselineLevelFor(law, year);
-    const activeRecord = (historyById.get(law.id) ?? []).find(
-      (record) => (record as { repealedAt?: unknown }).repealedAt == null
-    );
+    const activeRecord = activeById.get(law.id);
     const currentOptionIndex =
       typeof activeRecord?.policyOptionIndex === "number"
         ? activeRecord.policyOptionIndex
@@ -256,24 +284,26 @@ export async function readTerenaCode(
       };
     });
 
-    const historyEntries: TerenaCodeHistoryEntry[] = (historyById.get(law.id) ?? [])
-      .slice(0, 6)
-      .map((record) => {
-        const index = record.policyOptionIndex;
-        const option = typeof index === "number" ? optionsSource[index] : undefined;
-        const billId = record.billId?.toHexString() ?? null;
-        return {
-          title: record.title,
-          enactedYear: typeof record.enactedYear === "number" ? record.enactedYear : null,
-          enactedAt: iso(record.enactedAt),
-          repealedAt: iso((record as { repealedAt?: unknown }).repealedAt),
-          optionName: option?.name ?? null,
-          billId,
-          billTitle: billId ? (billTitleById.get(billId) ?? null) : null,
-          billExists: billId ? billTitleById.has(billId) : false,
-          isActive: (record as { repealedAt?: unknown }).repealedAt == null,
-        };
-      });
+    const lawHistory = historyById.get(law.id) ?? [];
+    const orderedHistory = activeRecord
+      ? [activeRecord, ...lawHistory.filter((r) => String(r._id) !== String(activeRecord._id))]
+      : lawHistory;
+    const historyEntries: TerenaCodeHistoryEntry[] = orderedHistory.slice(0, 6).map((record) => {
+      const index = record.policyOptionIndex;
+      const option = typeof index === "number" ? optionsSource[index] : undefined;
+      const billId = record.billId?.toHexString() ?? null;
+      return {
+        title: record.title,
+        enactedYear: typeof record.enactedYear === "number" ? record.enactedYear : null,
+        enactedAt: iso(record.enactedAt),
+        repealedAt: iso((record as { repealedAt?: unknown }).repealedAt),
+        optionName: option?.name ?? null,
+        billId,
+        billTitle: billId ? (billTitleById.get(billId) ?? null) : null,
+        billExists: billId ? billTitleById.has(billId) : false,
+        isActive: (record as { repealedAt?: unknown }).repealedAt == null,
+      };
+    });
 
     const pointsBase = law.kind === "primary" ? PRIMARY_POINTS_PER_LEVEL : 5;
     const targets: TerenaCodeTarget[] = law.targets.map((target) => ({
@@ -335,7 +365,7 @@ export async function readTerenaCode(
     programLaws,
     taxLaws,
     changedLaws,
-    enactedRecords: lawDocs.length,
+    enactedRecords: enactedCount,
     seeded: typeDocs.length > 0,
     lastUpdatedAt: lastUpdated,
   };

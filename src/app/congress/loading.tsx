@@ -1,4 +1,4 @@
-import { LegislatureSkeleton } from "@/app/country/[code]/legislature/LegislatureSkeleton";
+import { LegislatureSkeleton } from "@/components/legislature/LegislatureSkeleton";
 
 /**
  * /congress server-redirects to country/[code]/legislature. Render the shared

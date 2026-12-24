@@ -113,6 +113,50 @@ describe("readTerenaCode", () => {
     expect(tax.changedFromBaseline).toBe(true);
   });
 
+  it("keeps the active law authoritative when older than the history window", async () => {
+    const { db } = await seededFixture();
+    await seedTerenaLegislationBaseline(db, vi.fn(), 2028);
+    const lawId = "ter.health.universalCare.primary";
+    await db.collection("enactedLaws").deleteMany({ legislationTypeId: lawId });
+    await db
+      .collection("enactedLaws")
+      .updateMany(
+        { legislationTypeId: { $ne: lawId } },
+        { $set: { repealedAt: new Date("2028-06-01T00:00:00Z") } }
+      );
+    await db.collection("enactedLaws").insertOne({
+      _id: new ObjectId(),
+      billId: new ObjectId(),
+      legislationTypeId: lawId,
+      title: "Old Health Coverage Act",
+      scope: "national",
+      countryId: "TER",
+      policyOptionIndex: 2,
+      enactedAt: new Date("2020-01-01T00:00:00Z"),
+      enactedYear: 2020,
+    } as never);
+    const repealed = Array.from({ length: 505 }, (_, index) => ({
+      _id: new ObjectId(),
+      billId: new ObjectId(),
+      legislationTypeId: lawId,
+      title: `Interim Health Act ${index}`,
+      scope: "national",
+      countryId: "TER",
+      policyOptionIndex: index % 5,
+      enactedAt: new Date("2028-05-01T00:00:00Z"),
+      enactedYear: 2028,
+      repealedAt: new Date("2028-05-02T00:00:00Z"),
+    }));
+    await db.collection("enactedLaws").insertMany(repealed as never[]);
+
+    const data = await readTerenaCode(db, { year: 2028 });
+    const law = data.areas.flatMap((area) => area.laws).find((row) => row.id === lawId)!;
+    expect(law.currentOptionIndex).toBe(2);
+    expect(law.options[2].isCurrent).toBe(true);
+    expect(law.history[0].title).toBe("Old Health Coverage Act");
+    expect(law.history[0].isActive).toBe(true);
+  });
+
   it("turns metric ids into readable labels", () => {
     expect(terenaMetricLabel("economy.workerSecurity")).toBe("Worker security");
     expect(terenaMetricLabel("health.lifeExpectancy")).toBe("Life expectancy");

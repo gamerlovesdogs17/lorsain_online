@@ -18,7 +18,7 @@ import { ELECTORAL_LAW_BILL_CATEGORIES } from "@shared/constants/legislation";
 
 const COMPOSERS = [
   "src/app/congress/components/ProposeBillModal.tsx",
-  "src/app/country/[code]/legislature/ProposeLegislationModal.tsx",
+  "src/components/legislation/ProposeLegislationModal.tsx",
 ];
 
 function composerSource(path: string): string {
@@ -58,7 +58,7 @@ describe("electoral law is reachable by a player", () => {
   });
 
   it("the country legislature composer surfaces the dated Japan reform decision", () => {
-    const source = composerSource("src/app/country/[code]/legislature/ProposeLegislationModal.tsx");
+    const source = composerSource("src/components/legislation/ProposeLegislationModal.tsx");
     expect(source).toContain("canProposeJapanShugiinReform");
     expect(source).toContain("japanShugiinReform: true");
     expect(source).toContain("worldFlags.currentYear ?? 0) >= 1994");

@@ -7,9 +7,7 @@ import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import type { CountryId } from "@/lib/constants/countriesCore";
 const Composer = dynamic(() =>
-  import("@/app/country/[code]/legislature/ProposeLegislationModal").then(
-    (m) => m.ProposeLegislationModal
-  )
+  import("@/components/legislation/ProposeLegislationModal").then((m) => m.ProposeLegislationModal)
 );
 export function NationalPartyBillActionClient({
   countryId,
