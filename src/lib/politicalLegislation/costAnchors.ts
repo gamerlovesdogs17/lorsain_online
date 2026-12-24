@@ -28,4 +28,7 @@ export const COST_INCOME_ANCHORS: Record<CostAnchorCountryId, number> = {
   JP: 350,
   // Half the 1953 display income anchor, the same relationship US and UK hold.
   CN: 40,
+  // Terena opening: about 70% of 2028 GDP per capita on the national basis
+  // (3.24 trillion TRN over 72 million residents), matching the other anchors.
+  TER: 31_500,
 };

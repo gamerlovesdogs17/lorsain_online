@@ -73,6 +73,7 @@ export const STATE_TAX_BASE_KEY: Record<string, keyof StateTaxBases> = {
 };
 
 import { POLITICAL_LEGISLATION_EXCLUDED_SCOPES as NEW_GENERATION_COUNTRIES } from "@/lib/politicalMetrics/pipelinePreset";
+import { LAW_COUNTRY_IDS } from "./types";
 import { federalBudgetCollection } from "@/lib/db/repositories/federalBudget";
 import { stateBudgetsCollection } from "@/lib/db/repositories/stateBudgets";
 
@@ -91,7 +92,10 @@ export async function attachPoliticalLegislationEstimates(
   includeLegacyExactTaxes = false
 ): Promise<Array<Record<string, unknown>>> {
   const cc = (country ?? "us").toLowerCase();
-  if (!NEW_GENERATION_COUNTRIES.has(cc) && !includeLegacyExactTaxes) return docs;
+  const hasNewGenerationBook =
+    NEW_GENERATION_COUNTRIES.has(cc) ||
+    (LAW_COUNTRY_IDS as readonly string[]).includes(cc.toUpperCase());
+  if (!hasNewGenerationBook && !includeLegacyExactTaxes) return docs;
   const countryId = cc.toUpperCase() as LawCountryId;
   const hasNewGeneration = docs.some((d) => isNewGenerationType(d));
   const hasLegacyExactTax =

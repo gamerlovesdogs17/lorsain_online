@@ -5,6 +5,7 @@ import {
   getExecutiveTermsServed,
   hasReachedExecutiveTermLimit,
   incrementExecutiveTermsServedUpdate,
+  terenaPresidentialTermLimitReached,
 } from "./executiveTermLimits";
 
 const legacyPresidentHistory: CareerEvent[] = [
@@ -93,6 +94,16 @@ describe("executiveTermLimits", () => {
   it("flags characters who have already reached the configured limit", () => {
     const character = { executiveTermsServed: { US: 2 } };
     expect(hasReachedExecutiveTermLimit(character, "US")).toBe(true);
+  });
+
+  it("applies Terena's operative constitutional limit to the native elected-term account", () => {
+    expect(terenaPresidentialTermLimitReached({ executiveTermsServed: { TER: 2 } }, 2)).toBe(true);
+    expect(terenaPresidentialTermLimitReached({ executiveTermsServed: { TER: 1 } }, 2)).toBe(false);
+    // A constitutional amendment can raise the limit; zero means unlimited.
+    expect(terenaPresidentialTermLimitReached({ executiveTermsServed: { TER: 2 } }, 3)).toBe(false);
+    expect(terenaPresidentialTermLimitReached({ executiveTermsServed: { TER: 12 } }, 0)).toBe(
+      false
+    );
   });
 
   it("builds the next-term update payload from the higher of stored or historical terms", () => {

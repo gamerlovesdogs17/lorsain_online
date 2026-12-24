@@ -73,6 +73,15 @@ export const SEED_TAX_RATES_1953: Record<LawCountryId, Record<SeedTaxType, numbe
     salesTax: 9,
     tariffs: 1,
   },
+  // Terena opening tax code (2028 provisional budget seed).
+  TER: {
+    incomeTax: 25,
+    domesticCorporateTax: 25,
+    foreignCorporateTax: 25,
+    payrollTax: 10,
+    salesTax: 18,
+    tariffs: 0,
+  },
   JP: {
     incomeTax: 33,
     domesticCorporateTax: 30,

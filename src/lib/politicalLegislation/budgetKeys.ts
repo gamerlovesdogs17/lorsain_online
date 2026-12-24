@@ -102,6 +102,19 @@ const BUDGET_KEY_BY_CATEGORY: Record<
     governance: "other",
     defense: "defense",
   },
+  // Terena's calibrated opening categories: health, education, social protection,
+  // defence, infrastructure, administration and other.
+  TER: {
+    economy: "other",
+    education: "education",
+    health: "healthcare",
+    infrastructure: "infrastructure",
+    order: "administration",
+    environment: "other",
+    society: "socialSecurity",
+    governance: "administration",
+    defense: "defense",
+  },
 };
 
 /** The effective budget key for a law: per-law override wins over the category table. */

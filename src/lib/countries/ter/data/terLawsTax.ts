@@ -1,0 +1,112 @@
+import type { PoliticalLaw } from "@/lib/politicalLegislation/types";
+import { buildTaxLaw, type TerTaxSpec } from "./terLawSpec";
+
+/** Terena's six national tax sliders. Baselines match the native opening tax code. */
+const TER_TAX_SPECS: readonly TerTaxSpec[] = [
+  {
+    slug: "incomeTax",
+    title: "Personal Income Tax Act",
+    description: "Sets the national tax on wages, salaries and other personal income.",
+    taxType: "incomeTax",
+    minRate: 0,
+    maxRate: 60,
+    step: 1,
+    baselineRate: 25,
+    waypoints: [
+      [0, "No income tax"],
+      [10, "Low rate"],
+      [25, "Standard rate"],
+      [40, "High rate"],
+      [50, "Very high rate"],
+      [60, "Top rate"],
+    ],
+  },
+  {
+    slug: "domesticCorporateTax",
+    title: "Domestic Corporate Tax Act",
+    description: "Sets the tax on profits earned by companies resident in Terena.",
+    taxType: "domesticCorporateTax",
+    minRate: 0,
+    maxRate: 60,
+    step: 1,
+    baselineRate: 25,
+    waypoints: [
+      [0, "No profits tax"],
+      [12, "Light rate"],
+      [25, "Standard rate"],
+      [40, "Heavy rate"],
+      [55, "Top rate"],
+    ],
+  },
+  {
+    slug: "foreignCorporateTax",
+    title: "Foreign Company Tax Act",
+    description: "Sets the tax on profits of foreign companies operating in Terena.",
+    taxType: "foreignCorporateTax",
+    minRate: 0,
+    maxRate: 65,
+    step: 1,
+    baselineRate: 25,
+    waypoints: [
+      [0, "Exempt foreign firms"],
+      [12, "Light rate"],
+      [25, "Standard rate"],
+      [40, "Heavy rate"],
+      [65, "Punitive rate"],
+    ],
+  },
+  {
+    slug: "payrollTax",
+    title: "Payroll Contribution Act",
+    description:
+      "Sets the employer contribution on the national wage bill that funds social insurance.",
+    taxType: "payrollTax",
+    minRate: 0,
+    maxRate: 40,
+    step: 1,
+    baselineRate: 10,
+    waypoints: [
+      [0, "No contribution"],
+      [5, "Low contribution"],
+      [10, "Standard contribution"],
+      [20, "High contribution"],
+      [40, "Maximum contribution"],
+    ],
+  },
+  {
+    slug: "salesTax",
+    title: "National Sales Tax Act",
+    description: "Sets the general consumption tax on goods and services sold in Terena.",
+    taxType: "salesTax",
+    minRate: 0,
+    maxRate: 40,
+    step: 1,
+    baselineRate: 18,
+    waypoints: [
+      [0, "No sales tax"],
+      [8, "Reduced rate"],
+      [18, "Standard rate"],
+      [28, "High rate"],
+      [40, "Top rate"],
+    ],
+  },
+  {
+    slug: "tariffs",
+    title: "Customs Tariff Act",
+    description: "Sets the general duty on imported goods at the national border.",
+    taxType: "tariffs",
+    minRate: 0,
+    maxRate: 40,
+    step: 1,
+    baselineRate: 0,
+    waypoints: [
+      [0, "Open border"],
+      [5, "Low tariff"],
+      [15, "Moderate tariff"],
+      [25, "High tariff"],
+      [40, "Protective tariff"],
+    ],
+  },
+];
+
+export const TER_TAX_LAWS: PoliticalLaw[] = TER_TAX_SPECS.map(buildTaxLaw);

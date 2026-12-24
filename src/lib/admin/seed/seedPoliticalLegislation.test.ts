@@ -6,6 +6,7 @@ import {
   getAllNewGenerationLawIds,
   getCatalog,
   getRegionalCatalog,
+  isLawActive,
 } from "@/lib/politicalLegislation/catalog";
 import { regionalDefaultLaws } from "@/lib/politicalLegislation/regionalDefaults";
 import { lawTargets } from "@/lib/politicalLegislation/dynamics";
@@ -159,6 +160,7 @@ describe("seedPoliticalLegislationBaseline", () => {
       CA: 1,
       JP: 1,
       CN: 1,
+      TER: 1,
     };
     const regionalDefaults = LAW_COUNTRY_IDS.reduce(
       (sum, cc) => sum + regionalDefaultLaws(cc, 1953).length * regionCount[cc],
@@ -173,7 +175,11 @@ describe("seedPoliticalLegislationBaseline", () => {
     const lawReplaces = bulkOps(db.collectionMocks.enactedLaws.bulkWrite);
     const expectedEnacted = LAW_COUNTRY_IDS.flatMap((cc) =>
       getCatalog(cc).filter(
-        (l) => l.kind !== "tax" && l.allowedScope !== "regional" && (l.baselineLevel ?? 0) > 0
+        (l) =>
+          l.kind !== "tax" &&
+          l.allowedScope !== "regional" &&
+          isLawActive(l, 1953) &&
+          (l.baselineLevel ?? 0) > 0
       )
     ).length;
     expect(lawReplaces.length).toBe(expectedEnacted);

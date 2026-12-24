@@ -33,6 +33,10 @@ import {
   regionalDefaultLaws,
 } from "@/lib/politicalLegislation/regionalDefaults";
 import { LAW_COUNTRY_IDS, type LawCountryId } from "@/lib/politicalLegislation/types";
+import { isTerenaCountry } from "@/lib/countries/ter/countryId";
+import { baselineEnactedLawId } from "@/lib/politicalLegislation/baselineIds";
+
+export { baselineEnactedLawId };
 import { DD_LAND_STATE_IDS } from "@/lib/countries/dd/data/ddLandLaws";
 import { refreshNationalBudgetRevenue } from "@/lib/budget/revenue";
 import { formulaGrantPool } from "@/lib/budget/rules/formulaGrants";
@@ -85,17 +89,8 @@ export function getProjectedPoliticalLegislationTypes(_year?: number): Legislati
 
 /**
  * Deterministic per-law ObjectId so baseline reseeding is idempotent (mirrors
- * the SEED_BILL_ID pattern in budgets.ts). 12-byte hex derived from the law id.
+ * baselineIds.ts). 12-byte hex derived from the law id.
  */
-export function baselineEnactedLawId(lawId: string): ObjectId {
-  let hash = 0;
-  for (let i = 0; i < lawId.length; i++) {
-    hash = (hash * 31 + lawId.charCodeAt(i)) >>> 0;
-  }
-  const hex = hash.toString(16).padStart(8, "0");
-  return new ObjectId(`60b15e11${hex}00000000`.slice(0, 24));
-}
-
 const BASELINE_BILL_ID = new ObjectId("60b15e110000000000000001");
 
 /**
@@ -135,6 +130,9 @@ export async function seedPoliticalLegislationBaseline(
   }
 
   for (const countryId of LAW_COUNTRY_IDS) {
+    // Terena's calibrated opening book is seeded by its own seeder below so the
+    // native category totals, scales and enacted records stay in one place.
+    if (isTerenaCountry(countryId)) continue;
     const base = await countryFiscalBase(db, countryId);
     for (const law of getCatalog(countryId, year)) {
       if (law.kind === "tax") continue;
@@ -258,6 +256,12 @@ export async function seedPoliticalLegislationBaseline(
 
   // Recalibrate from the new 1991 law book on every seed. A prior run's
   // non-law envelope must not be counted while measuring that book's cost.
+  if (year >= 2028) {
+    const { seedTerenaLegislationBaseline } =
+      await import("@/lib/countries/ter/legislation/seedBaseline");
+    await seedTerenaLegislationBaseline(db, log, year);
+  }
+
   if (year === 1991) {
     await federalBudgetCollection(db).updateOne(
       { _id: getNationalBudgetId("RU") },
@@ -272,7 +276,9 @@ export async function seedPoliticalLegislationBaseline(
   // the modern underweight ladder; surplus never flipped to Korean War deficit).
   await refreshNationalBudgetRevenue(
     db,
-    LAW_COUNTRY_IDS.map((cc) => getNationalBudgetId(cc as CountryId))
+    LAW_COUNTRY_IDS.filter((cc) => !isTerenaCountry(cc)).map((cc) =>
+      getNationalBudgetId(cc as CountryId)
+    )
   );
 
   const refitCountries = OPENING_COMPOSITION_REFIT[year];

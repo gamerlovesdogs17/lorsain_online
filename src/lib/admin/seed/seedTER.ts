@@ -118,6 +118,9 @@ export async function seedTER(
       `TER background economy opening inserted: ${result.inserted}; preserved: ${result.preserved}; sectors: ${result.sectors}; background employed: ${result.backgroundEmployed}; explicit workers excluded: ${result.explicitCorporateWorkers}`
     );
   }
+  const { seedTerenaLegislationBaseline } =
+    await import("@/lib/countries/ter/legislation/seedBaseline");
+  await seedTerenaLegislationBaseline(db, log, 2028);
   const { computeNationalMetrics } = await import("@/lib/nationalMetrics");
   await computeNationalMetrics(db);
 }

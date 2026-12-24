@@ -37,6 +37,7 @@ export const ANTITRUST_LAW_BY_COUNTRY: Partial<Record<CountryId, string>> = {
   DE: "de.economy.competition.primary",
   JP: "jp.economy.competition.primary",
   CN: "cn.economy.competition.primary",
+  TER: "ter.economy.competition.primary",
 };
 
 /**
@@ -61,6 +62,7 @@ export const MERGER_AUTHORITY_SEAT_BY_COUNTRY: Partial<Record<CountryId, string>
   // refereed by the trade, industry or economy portfolio.
   IE: "minister_for_enterprise",
   CN: "minister_of_commerce",
+  TER: "minister_of_economy",
   NG: "minister_of_trade_industry",
   FR: "minister_of_trade_industry",
   IT: "minister_of_trade_industry",

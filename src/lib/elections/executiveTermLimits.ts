@@ -76,6 +76,17 @@ export function hasReachedExecutiveTermLimit(
   return maxTerms !== null && getExecutiveTermsCountedTowardLimit(character, countryId) >= maxTerms;
 }
 
+/**
+ * Terena's elected-term check: the operative constitutional limit against the
+ * native elected-term account. A limit of zero means unlimited terms.
+ */
+export function terenaPresidentialTermLimitReached(
+  character: CharacterExecutiveTermSnapshot,
+  electedTermLimit: number
+): boolean {
+  return electedTermLimit > 0 && getExecutiveTermsServed(character, "TER") >= electedTermLimit;
+}
+
 export function incrementExecutiveTermsServedUpdate(
   character: CharacterExecutiveTermSnapshot,
   countryId: CountryId

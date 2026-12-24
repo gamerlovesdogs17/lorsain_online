@@ -21,6 +21,7 @@ import { RU_LAWS } from "../countries/ru/data/ruLaws";
 import { UK_LAWS } from "../countries/uk/data/ukLaws";
 import { US_LAWS } from "../countries/us/data/usLaws";
 import { US_STATE_TAX_LAWS } from "@/lib/countries/us/data/usStateTaxLaws";
+import { TER_LAWS } from "@/lib/countries/ter/data/terLaws";
 import {
   DD_MODERN_ERA_LAWS,
   RU_MODERN_ERA_LAWS,
@@ -42,6 +43,7 @@ const CORE_CATALOGS: Record<LawCountryId, PoliticalLaw[]> = {
   CA: CA_LAWS,
   JP: JP_LAWS,
   CN: CN_LAWS,
+  TER: TER_LAWS,
 };
 
 /** Regional-only sidecars (not part of the 109-law core). */
@@ -63,6 +65,8 @@ const ERA_SIDECARS: Partial<Record<LawCountryId, PoliticalLaw[]>> = {
   DE: DE_MODERN_ERA_LAWS,
   JP: JP_MODERN_ERA_LAWS,
   CN: CN_MODERN_ERA_LAWS,
+  // Terena's whole book opens with the country's 2028 world.
+  TER: TER_LAWS,
 };
 
 const CATALOGS: Record<LawCountryId, PoliticalLaw[]> = {
@@ -74,6 +78,7 @@ const CATALOGS: Record<LawCountryId, PoliticalLaw[]> = {
   CA: CORE_CATALOGS.CA,
   JP: [...CORE_CATALOGS.JP, ...JP_MODERN_ERA_LAWS],
   CN: [...CORE_CATALOGS.CN, ...CN_MODERN_ERA_LAWS],
+  TER: TER_LAWS,
 };
 
 // Explicit anchors for all program laws make era coverage inspectable.

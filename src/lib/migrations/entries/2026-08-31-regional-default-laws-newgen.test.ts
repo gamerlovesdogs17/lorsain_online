@@ -14,6 +14,8 @@ const REGIONS: Record<string, string[]> = {
   CN: ["BEJ", "SHA"],
   DD: ["BEO", "MV", "BB", "ST", "SN", "TH"],
   CA: ["CA_ON", "CA_QC"],
+  // Terena is a national-only book with no regional defaults.
+  TER: [],
 };
 
 function expectedPairs(): number {

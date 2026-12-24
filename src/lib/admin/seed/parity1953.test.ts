@@ -28,7 +28,9 @@ describe("1953 parity", () => {
   it("every law but the later-era sidecar is active at 1953 and seeds at its authored baseline level", () => {
     for (const countryId of LAW_COUNTRY_IDS) {
       const laterEra = new Set(getEraCatalog(countryId).map((l) => l.id));
-      const unfiltered = getCatalog(countryId).filter((l) => !laterEra.has(l.id));
+      const unfiltered = getCatalog(countryId).filter(
+        (l) => !laterEra.has(l.id) && (l.window == null || l.window.from <= 1953)
+      );
       const at1953 = getCatalog(countryId, 1953);
       expect(at1953.map((l) => l.id)).toEqual(unfiltered.map((l) => l.id));
       for (const law of at1953) {

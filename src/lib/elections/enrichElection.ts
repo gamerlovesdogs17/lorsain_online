@@ -13,6 +13,7 @@ import type { CongressionalDistrict } from "@/lib/db/types/congressionalDistrict
 import { oneRowPerTurn } from "@/lib/elections/rules/turnSlice";
 import { nativeAssemblyPrimaryAdvanceLimit } from "@/lib/elections/resolution/assemblyPrimaryProgression";
 import { usesLegacyPresidentialCampaign } from "@/lib/countries/ru/rules/presidentialCampaign";
+import { isTerenaCountry } from "@/lib/countries/ter/countryId";
 /**
  * Low-level enrichment function that accepts pre-fetched dependencies.
  * Exported with underscore prefix to signal that it is an internal helper
@@ -54,7 +55,13 @@ import type { State } from "@/lib/db/types/state";
 import type { StatePartyOrg } from "@/lib/db/types/statePartyOrg";
 import { getPrimaryWinnersForElection, type CountryId } from "@/lib/constants/countries";
 import { getCountryClientConfig } from "@/lib/constants/countryClientConfig";
-import { hasReachedExecutiveTermLimit } from "@/lib/elections/executiveTermLimits";
+import {
+  getExecutiveTermLimit,
+  hasReachedExecutiveTermLimit,
+  terenaPresidentialTermLimitReached,
+} from "@/lib/elections/executiveTermLimits";
+import { readTerenaConstitutionalOrder } from "@/lib/countries/ter/constitutionalAmendments";
+import { terenaPresidentialTermLimit } from "@/lib/countries/ter/rules/constitutionalLaw";
 
 import { getCharacterByUserId } from "@/lib/db/characterLookup";
 
@@ -938,13 +945,21 @@ export async function fetchDepsForElection(
     const holder = incumbentChar ?? incumbentNPP;
     if (holder) {
       const termLimitedOffice = getCountryClientConfig(countryId).executiveTermLimit?.officeKey;
+      let termLimited =
+        termLimitedOffice === election.electionType &&
+        hasReachedExecutiveTermLimit(holder, countryId as CountryId);
+      if (isTerenaCountry(countryId) && election.electionType === "president") {
+        // Terena's operative term limit and elected-term count come from the
+        // native constitutional order and the native presidential accounting.
+        const order = await readTerenaConstitutionalOrder(db).catch(() => null);
+        const limit = order ? terenaPresidentialTermLimit(order) : getExecutiveTermLimit("TER");
+        termLimited = limit != null && terenaPresidentialTermLimitReached(holder, limit);
+      }
       incumbent = {
         name: holder.name,
         partyId: holder.party,
         id: holder._id.toString(),
-        termLimited:
-          termLimitedOffice === election.electionType &&
-          hasReachedExecutiveTermLimit(holder, countryId as CountryId),
+        termLimited,
       };
     }
   }

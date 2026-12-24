@@ -32,12 +32,13 @@ describe("merger review wiring", () => {
     }
   });
 
-  it("maps every law country to a cabinet seat that exists in the 1953 era", () => {
+  it("maps every law country to a cabinet seat that exists in its book opening era", () => {
     for (const countryId of LAW_COUNTRY_IDS) {
       const seatId = MERGER_AUTHORITY_SEAT_BY_COUNTRY[countryId];
       const position = getCabinetPositions(countryId).find((p) => p.id === seatId);
       expect(position, `${countryId}: seat ${seatId} not in the roster`).toBeTruthy();
-      expect(isSeatActive(position!, 1953)).toBe(true);
+      // Terena's institutions and law book open with its own world, not 1953.
+      expect(isSeatActive(position!, countryId === "TER" ? 2028 : 1953)).toBe(true);
     }
   });
 });
