@@ -9,6 +9,8 @@ import { bypassNextImageOptimization } from "@/lib/images/bypassImageOptimizatio
 interface AvatarProps {
   url?: string | null;
   name: string;
+  /** Accessible image description; defaults to the person's name. */
+  alt?: string;
   /** Tailwind size class, default "h-8 w-8" */
   size?: string;
   className?: string;
@@ -27,6 +29,7 @@ interface AvatarProps {
 export function Avatar({
   url,
   name,
+  alt,
   size = "h-8 w-8",
   className = "",
   borderKey,
@@ -44,7 +47,7 @@ export function Avatar({
       {url && failedUrl !== url ? (
         <Image
           src={url}
-          alt={name}
+          alt={alt ?? name}
           fill
           className="object-cover"
           sizes="64px"

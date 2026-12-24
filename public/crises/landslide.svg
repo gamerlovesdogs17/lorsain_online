@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-label="landslide illustration">
+<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1d14"/><stop offset="1" stop-color="#7a5638"/></linearGradient></defs>
+<rect width="640" height="360" fill="url(#g)"/>
+<polygon points="0,360 140,233 280,320 410,203 640,300 640,360" fill="#7a5638" opacity="0.75"/><polygon points="102,340 126,264 150,340" fill="#7a5638" opacity="0.55"/><polygon points="208,340 232,192 256,340" fill="#d0a46f" opacity="0.5947058823529412"/><polygon points="328,340 352,198 376,340" fill="#7a5638" opacity="0.7170588235294117"/><polygon points="445,340 469,237 493,340" fill="#d0a46f" opacity="0.5605882352941177"/><polygon points="544,340 568,280 592,340" fill="#7a5638" opacity="0.7652941176470589"/><circle cx="501" cy="112" r="34" fill="#d0a46f" opacity="0.75"/>
+<rect x="0" y="0" width="640" height="360" fill="#2a1d14" opacity="0.12"/>
+</svg>

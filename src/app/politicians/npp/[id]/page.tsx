@@ -10,6 +10,7 @@ import { getDb } from "@/lib/mongodb";
 import { parseNppId } from "@/lib/utils/profileUrls";
 import { formatMoney } from "@/lib/ui/numbers";
 import { formatLorsainCompact } from "@/lib/currency/lorsainCurrency";
+import { PortraitNoticeLink } from "@/components/portraits/PortraitNoticeLink";
 import { isActiveLorsainCountry } from "@/lib/countries/ter/activeCountry";
 import { getCurrencyPrefix } from "@/lib/utils/budgetCalculations";
 import type { NPP } from "@/lib/db/types/npp";
@@ -320,7 +321,7 @@ export default async function NppProfilePage({ params }: PageProps) {
               {npp.avatarUrl ? (
                 <Image
                   src={npp.avatarUrl}
-                  alt={npp.name}
+                  alt={`Portrait of ${npp.name}`}
                   fill
                   className="object-cover"
                   unoptimized={bypassNextImageOptimization(npp.avatarUrl)}
@@ -400,6 +401,7 @@ export default async function NppProfilePage({ params }: PageProps) {
             </div>
           </div>
         </header>
+        {npp.avatarUrl ? <PortraitNoticeLink className="-mt-2" /> : null}
 
         {/* Cross-pressure forecast (Phase 4 prediction snapshot) */}
         <NppForecastCard nppId={npp._id} />

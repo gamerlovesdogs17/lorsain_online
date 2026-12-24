@@ -30,6 +30,8 @@ export const TERENA_PHOTO_MAX_BYTES = 120 * 1024;
 
 export interface TerenaPhotographicPortraitEntry {
   id: string;
+  /** Permanent source identity for this photograph; IDs never move between sources. */
+  sourceId: string;
   path: string;
   sha256: string;
   bytes: number;
@@ -93,6 +95,9 @@ export function validateTerenaPhotographicPortraitEntry(candidate: unknown): str
   if (!ENTRY_ID.test(id)) problems.push("id must match TER-P-0001 style.");
   if (typeof candidate.path !== "string" || candidate.path !== PATH_FOR_ID(id)) {
     problems.push("path must be /portraits/terena-photo/<id>.webp.");
+  }
+  if (typeof candidate.sourceId !== "string" || candidate.sourceId.trim().length < 2) {
+    problems.push("sourceId must name the permanent photograph source.");
   }
   if (typeof candidate.sha256 !== "string" || !SHA256.test(candidate.sha256)) {
     problems.push("sha256 must be 64 lowercase hex characters.");
@@ -221,6 +226,7 @@ export function validateTerenaPhotographicPortraitCatalogue(candidate: unknown):
     return problems;
   }
   const ids = new Set<string>();
+  const sourceIds = new Set<string>();
   const paths = new Set<string>();
   const hashes = new Set<string>();
   const subjects = new Set<string>();
@@ -232,6 +238,11 @@ export function validateTerenaPhotographicPortraitCatalogue(candidate: unknown):
     if (typeof entry.id === "string") {
       if (ids.has(entry.id)) problems.push(`Duplicate portrait id: ${entry.id}`);
       ids.add(entry.id);
+    }
+    if (typeof entry.sourceId === "string" && entry.sourceId.trim()) {
+      if (sourceIds.has(entry.sourceId))
+        problems.push(`Duplicate portrait sourceId: ${entry.sourceId}`);
+      sourceIds.add(entry.sourceId);
     }
     if (typeof entry.path === "string") {
       if (paths.has(entry.path)) problems.push(`Duplicate portrait path: ${entry.path}`);

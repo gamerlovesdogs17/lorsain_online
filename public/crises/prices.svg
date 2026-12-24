@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-label="prices illustration">
+<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1c1a"/><stop offset="1" stop-color="#4a5d3b"/></linearGradient></defs>
+<rect width="640" height="360" fill="url(#g)"/>
+<rect x="70" y="230" width="500" height="12" fill="#4a5d3b" opacity="0.8"/><rect x="100" y="183" width="52" height="47" fill="#4a5d3b" opacity="0.8"/><rect x="158" y="70" width="37" height="160" fill="#c7cf8a" opacity="0.8"/><rect x="216" y="161" width="51" height="69" fill="#4a5d3b" opacity="0.8"/><rect x="274" y="96" width="29" height="134" fill="#c7cf8a" opacity="0.8"/><rect x="332" y="87" width="24" height="143" fill="#4a5d3b" opacity="0.8"/><rect x="390" y="113" width="52" height="117" fill="#c7cf8a" opacity="0.8"/><rect x="448" y="126" width="29" height="104" fill="#4a5d3b" opacity="0.8"/><rect x="506" y="125" width="46" height="105" fill="#c7cf8a" opacity="0.8"/><polyline points="90,110 180,115 270,90 360,81 450,60 560,83" fill="none" stroke="#c7cf8a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>
+<rect x="0" y="0" width="640" height="360" fill="#1a1c1a" opacity="0.12"/>
+</svg>

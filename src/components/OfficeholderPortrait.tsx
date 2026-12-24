@@ -29,7 +29,6 @@ export function OfficeholderPortrait({
     : "grid justify-items-center gap-2 text-center";
   const portrait = (
     <div
-      aria-hidden="true"
       className={`max-w-full shrink-0 rounded-xl border p-1 ${
         holder
           ? "border-card-border bg-card-elevated shadow-sm ring-1 ring-inset ring-card-border"
@@ -39,6 +38,7 @@ export function OfficeholderPortrait({
       {holder ? (
         <Avatar
           name={holder.name}
+          alt={`Portrait of ${holder.name}`}
           url={holder.avatarUrl}
           size={aperture}
           borderKey={holder.borderKey}

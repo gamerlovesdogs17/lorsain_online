@@ -5,6 +5,8 @@ import Link from "next/link";
 import { formatLorsainCompact } from "@/lib/currency/lorsainCurrency";
 import { PARTIES_NAV } from "@/components/lorsain/sectionNavItems";
 import { InstitutionalHeader } from "@/components/lorsain/InstitutionalHeader";
+import { Avatar } from "@/components/Avatar";
+import { PortraitNoticeLink } from "@/components/portraits/PortraitNoticeLink";
 
 type Party = {
   id: string;
@@ -13,7 +15,7 @@ type Party = {
   color: string;
   economicPosition?: number;
   socialPosition?: number;
-  chair?: { name?: string } | null;
+  chair?: { name?: string; avatarUrl?: string | null } | null;
   treasury?: number;
   memberCount?: number;
   playerCount?: number;
@@ -122,6 +124,7 @@ export function PartiesClient() {
             },
           ]}
         />
+        <PortraitNoticeLink className="mt-2" />
 
         <section className="lr-card lr-card-pad" aria-labelledby="party-seats-heading">
           <div className="lr-row">
@@ -302,7 +305,23 @@ export function PartiesClient() {
                             <span className="text-xs text-[var(--lr-muted)]">Unavailable</span>
                           )}
                         </td>
-                        <td>{party.chair?.name ?? "Vacant"}</td>
+                        <td>
+                          {party.chair?.name ? (
+                            <span className="flex items-center gap-2">
+                              {party.chair.avatarUrl ? (
+                                <Avatar
+                                  url={party.chair.avatarUrl}
+                                  alt={`Portrait of ${party.chair.name}`}
+                                  name={party.chair.name}
+                                  size="h-7 w-7"
+                                />
+                              ) : null}
+                              <span>{party.chair.name}</span>
+                            </span>
+                          ) : (
+                            "Vacant"
+                          )}
+                        </td>
                         <td className="text-right tabular-nums">
                           {party.memberCount ?? 0}
                           <span className="block text-xs text-[var(--lr-muted)]">

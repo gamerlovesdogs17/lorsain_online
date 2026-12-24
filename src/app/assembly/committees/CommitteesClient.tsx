@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { Avatar } from "@/components/Avatar";
+import { PortraitNoticeLink } from "@/components/portraits/PortraitNoticeLink";
 import { displayDomesticCurrencyText } from "@/lib/currency/lorsainCurrency";
 import { resolveTerenaConstituencyName } from "@/lib/countries/ter/constituencyNames";
 import type {
@@ -116,13 +118,21 @@ function CommitteeCard({
             {committee.description}
           </p>
         </div>
-        <div className="text-right text-sm">
+        <div className="text-left text-sm">
           {committee.chair ? (
-            <>
-              <span className="lr-status">Chair</span>
-              <p className="mt-1 font-medium">{memberLabel(committee.chair)}</p>
-              <p className="lr-meta">{committee.chair.partyName}</p>
-            </>
+            <div className="flex items-center gap-3">
+              <Avatar
+                url={committee.chair.avatarUrl}
+                alt={`Portrait of ${committee.chair.name}`}
+                name={committee.chair.name}
+                size="h-10 w-10"
+              />
+              <div>
+                <span className="lr-status">Chair</span>
+                <p className="mt-1 font-medium">{memberLabel(committee.chair)}</p>
+                <p className="lr-meta">{committee.chair.partyName}</p>
+              </div>
+            </div>
           ) : election?.status === "open" ? (
             <span className="lr-status">Chair election open</span>
           ) : (
@@ -698,10 +708,13 @@ export function CommitteesClient({ initial }: { initial: TerenaCommitteesReadMod
                 Select a committee to open its members, bill reviews and oversight record.
               </p>
             </div>
-            <p className="lr-meta">
-              {model.committees.filter((committee) => committee.chair).length} of{" "}
-              {model.committees.length} chairs seated
-            </p>
+            <div className="text-right">
+              <p className="lr-meta">
+                {model.committees.filter((committee) => committee.chair).length} of{" "}
+                {model.committees.length} chairs seated
+              </p>
+              <PortraitNoticeLink className="mt-1" />
+            </div>
           </div>
         </div>
         <div className="overflow-x-auto">
@@ -745,10 +758,20 @@ export function CommitteesClient({ initial }: { initial: TerenaCommitteesReadMod
                     </th>
                     <td className="px-3 py-2">
                       {committee.chair ? (
-                        <>
-                          <span className="block">{committee.chair.name}</span>
-                          <span className="lr-meta block">{committee.chair.partyName}</span>
-                        </>
+                        <span className="flex items-center gap-2">
+                          {committee.chair.avatarUrl ? (
+                            <Avatar
+                              url={committee.chair.avatarUrl}
+                              alt={`Portrait of ${committee.chair.name}`}
+                              name={committee.chair.name}
+                              size="h-7 w-7"
+                            />
+                          ) : null}
+                          <span>
+                            <span className="block">{committee.chair.name}</span>
+                            <span className="lr-meta block">{committee.chair.partyName}</span>
+                          </span>
+                        </span>
                       ) : (
                         <span className="lr-meta">
                           {committee.chairElection?.status === "open" ? "Election open" : "Vacant"}

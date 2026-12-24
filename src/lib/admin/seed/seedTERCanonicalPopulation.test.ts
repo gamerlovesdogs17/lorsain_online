@@ -146,8 +146,19 @@ describe("canonical Terena population in native collections", () => {
       .collection("npps")
       .findOne({ _id: terenaOpeningId("npp", TER_STARTING_POPULATION.presidentId) });
     expect(president?.name).toBe("Mara Velic");
-    expect(president?.avatarUrl).toBe("/portraits/terena/NPC001.webp");
+    expect(president?.avatarUrl).toMatch(/^\/portraits\/terena-photo\/TER-P-\d{4}\.webp$/);
     expect(president?.executiveTermsServed).toEqual({ TER: 2 });
+    const ordinary = TER_STARTING_POPULATION.people.find(
+      (person) =>
+        person.roles.length === 1 &&
+        person.roles[0]?.type === "assembly_member" &&
+        person.id !== TER_STARTING_POPULATION.speakerId
+    );
+    expect(ordinary).toBeTruthy();
+    const ordinaryNpp = await db
+      .collection("npps")
+      .findOne({ _id: terenaOpeningId("npp", ordinary!.id) });
+    expect(ordinaryNpp?.avatarUrl).toBeUndefined();
     const speaker = await db
       .collection("npps")
       .findOne({ _id: terenaOpeningId("npp", TER_STARTING_POPULATION.speakerId) });

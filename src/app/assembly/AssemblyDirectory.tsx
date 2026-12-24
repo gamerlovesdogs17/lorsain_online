@@ -1,9 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
-import { bypassNextImageOptimization } from "@/lib/images/bypassImageOptimization";
 import type {
   TerenaAssemblyMember,
   TerenaAssemblyReadModel,
@@ -61,20 +59,8 @@ function groupByParty(members: TerenaAssemblyMember[]): PartyGroup[] {
     .sort((a, b) => b.seats - a.seats || a.partyName.localeCompare(b.partyName));
 }
 
-function MemberAvatar({ member }: { member: TerenaAssemblyMember }) {
-  if (member.avatarUrl) {
-    return (
-      <Image
-        src={member.avatarUrl}
-        alt=""
-        width={36}
-        height={36}
-        loading="lazy"
-        unoptimized={bypassNextImageOptimization(member.avatarUrl)}
-        className="h-9 w-9 shrink-0 rounded-full border border-[var(--lr-card-border)] object-cover"
-      />
-    );
-  }
+/** Dense Assembly rosters stay text-only; portraits belong on leadership surfaces. */
+export function MemberAvatar({ member }: { member: TerenaAssemblyMember }) {
   return (
     <span
       aria-hidden="true"

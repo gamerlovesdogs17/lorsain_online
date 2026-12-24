@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-label="avalanche illustration">
+<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1d14"/><stop offset="1" stop-color="#7a5638"/></linearGradient></defs>
+<rect width="640" height="360" fill="url(#g)"/>
+<polygon points="0,360 140,237 280,320 410,207 640,300 640,360" fill="#7a5638" opacity="0.75"/><polygon points="98,340 122,269 146,340" fill="#7a5638" opacity="0.8394117647058824"/><polygon points="209,340 233,253 257,340" fill="#d0a46f" opacity="0.7323529411764707"/><polygon points="329,340 353,216 377,340" fill="#7a5638" opacity="0.67"/><polygon points="448,340 472,204 496,340" fill="#d0a46f" opacity="0.6570588235294118"/><polygon points="553,340 577,188 601,340" fill="#7a5638" opacity="0.5535294117647059"/><circle cx="521" cy="93" r="34" fill="#d0a46f" opacity="0.75"/>
+<rect x="0" y="0" width="640" height="360" fill="#2a1d14" opacity="0.12"/>
+</svg>

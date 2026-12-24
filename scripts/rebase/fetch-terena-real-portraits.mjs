@@ -4,8 +4,9 @@
  * API for its licence, creator and source before the local WebP is written.
  * Outputs the catalogue, local assets and a public attribution notice.
  */
+import { pathToFileURL } from "node:url";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
 
@@ -118,12 +119,146 @@ function cleanWikiText(value) {
     .trim();
 }
 
-function commonsTitleFromUrl(url) {
+export function commonsTitleFromUrl(url) {
   const parts = new URL(url).pathname.split("/");
   const thumbIndex = parts.indexOf("thumb");
   const filePart = thumbIndex >= 0 ? parts[thumbIndex + 3] : parts[parts.length - 1];
   if (!filePart) return null;
-  return `File:${decodeURIComponent(filePart)}`;
+  const decoded = decodeURIComponent(filePart);
+  return decoded.startsWith("File:") ? decoded : `File:${decoded}`;
+}
+
+export function sourceIdForAhdRow(row) {
+  if (!row || typeof row.id !== "string" || !row.id.trim()) {
+    throw new Error("AHD row is missing its stable id.");
+  }
+  return `ahd:${row.id.trim()}`;
+}
+
+function existingEntryTitle(entry) {
+  const parts = new URL(entry.sourceUrl).pathname.split("/");
+  const file = decodeURIComponent(parts[parts.length - 1] ?? "");
+  if (!file) throw new Error(`Portrait ${entry.id} has no Commons file title.`);
+  return file.startsWith("File:") ? file : `File:${file}`;
+}
+
+/**
+ * Preserve existing portrait IDs and bind every unlabelled entry to the unique
+ * AHD row with the same Commons title. Existing entries never change id, path,
+ * digest or source URL here.
+ */
+export function resolveExistingSourceIds(existingEntries, ahdRows) {
+  const byTitle = new Map();
+  for (const row of ahdRows) {
+    if (!row || typeof row.id !== "string" || typeof row.url !== "string") continue;
+    let title;
+    try {
+      title = commonsTitleFromUrl(row.url);
+    } catch {
+      continue;
+    }
+    if (!title) continue;
+    if (!byTitle.has(title)) byTitle.set(title, []);
+    byTitle.get(title).push(row);
+  }
+  const seenSourceIds = new Set();
+  let repaired = 0;
+  const entries = existingEntries.map((entry) => {
+    if (typeof entry.id !== "string" || typeof entry.sourceUrl !== "string") {
+      throw new Error("Existing catalogue entry needs id and sourceUrl.");
+    }
+    let sourceId = typeof entry.sourceId === "string" ? entry.sourceId.trim() : "";
+    const title = existingEntryTitle(entry);
+    const matches = byTitle.get(title) ?? [];
+    if (!sourceId) {
+      if (matches.length !== 1) {
+        throw new Error(
+          `Cannot bind ${entry.id} to one AHD source for ${title} (found ${matches.length}).`
+        );
+      }
+      sourceId = sourceIdForAhdRow(matches[0]);
+      repaired += 1;
+    } else if (sourceId.startsWith("ahd:")) {
+      const row = ahdRows.find((candidate) => candidate?.id === sourceId.slice(4));
+      if (row) {
+        let rowTitle = null;
+        try {
+          rowTitle = commonsTitleFromUrl(row.url);
+        } catch {
+          rowTitle = null;
+        }
+        if (rowTitle && rowTitle !== title) {
+          throw new Error(`Portrait ${entry.id} sourceId does not match its source URL.`);
+        }
+      }
+    }
+    if (seenSourceIds.has(sourceId)) {
+      throw new Error(`Duplicate portrait sourceId ${sourceId}.`);
+    }
+    seenSourceIds.add(sourceId);
+    return { ...entry, sourceId };
+  });
+  return { entries, repaired };
+}
+
+/** Next id after the highest existing number; gaps and retired ids are never reused. */
+export function nextPortraitNumber(existingEntries) {
+  let highest = 0;
+  for (const entry of existingEntries) {
+    const match = /^TER-P-(\d+)$/.exec(String(entry?.id ?? ""));
+    if (match) highest = Math.max(highest, Number(match[1]));
+  }
+  return highest + 1;
+}
+
+export function allocatePortraitId(sequence) {
+  return `TER-P-${String(sequence).padStart(4, "0")}`;
+}
+
+/**
+ * Allocate ids only to successful new downloads, in deterministic source order.
+ * Failed downloads and reordered inputs never consume or move ids.
+ */
+export function assignNewPortraitIds(successfulItems, startNumber) {
+  let sequence = startNumber;
+  return successfulItems.map((item) => ({ ...item, id: allocatePortraitId(sequence++) }));
+}
+
+/**
+ * Commit new assets, the notice and the catalogue with existing files kept
+ * until the catalogue rename succeeds. Only new ids are written.
+ */
+export function commitPortraitUpdate(options) {
+  const { assetRoot, cataloguePath, noticePath, newEntries, catalogue, notice, pid } = options;
+  const tempSuffix = `.tmp-${pid}`;
+  mkdirSync(assetRoot, { recursive: true });
+  const writtenAssets = [];
+  const tempFiles = [];
+  const previousNotice = existsSync(noticePath) ? readFileSync(noticePath, "utf8") : null;
+  try {
+    for (const item of newEntries) {
+      const finalPath = path.join(assetRoot, `${item.entry.id}.webp`);
+      const tempPath = `${finalPath}${tempSuffix}`;
+      tempFiles.push(tempPath);
+      writeFileSync(tempPath, item.output);
+      renameSync(tempPath, finalPath);
+      writtenAssets.push(finalPath);
+    }
+    const tempNotice = `${noticePath}${tempSuffix}`;
+    tempFiles.push(tempNotice);
+    writeFileSync(tempNotice, notice, "utf8");
+    renameSync(tempNotice, noticePath);
+    const tempCatalogue = `${cataloguePath}${tempSuffix}`;
+    tempFiles.push(tempCatalogue);
+    writeFileSync(tempCatalogue, `${JSON.stringify(catalogue, null, 2)}\n`, "utf8");
+    renameSync(tempCatalogue, cataloguePath);
+  } catch (error) {
+    for (const temp of tempFiles) rmSync(temp, { force: true });
+    for (const file of writtenAssets) rmSync(file, { force: true });
+    if (previousNotice !== null) writeFileSync(noticePath, previousNotice, "utf8");
+    throw error;
+  }
+  return { writtenAssets };
 }
 
 function normaliseLicence(shortName, licenceCode, licenceUrl) {
@@ -308,20 +443,49 @@ async function mapWithConcurrency(items, concurrency, worker) {
   return results;
 }
 
-async function main() {
+export async function main() {
   const ahd = JSON.parse(readFileSync(AHD_CATALOGUE, "utf8"));
+  const existingCatalogue = existsSync(TERENA_CATALOGUE)
+    ? JSON.parse(readFileSync(TERENA_CATALOGUE, "utf8"))
+    : {
+        version: "empty",
+        status: "empty",
+        licensingPolicy: "docs/rebase/TERENA_PHOTOGRAPHIC_PORTRAITS.md",
+        entries: [],
+      };
+  const resolvedExisting = resolveExistingSourceIds(existingCatalogue.entries ?? [], ahd);
+  const existingEntries = resolvedExisting.entries;
+  const existingSourceIds = new Set(existingEntries.map((entry) => entry.sourceId));
+  const nextNumber = nextPortraitNumber(existingEntries);
   const report = {
     startedAt: new Date().toISOString(),
     scanned: 0,
     skippedBlocklist: 0,
+    existingPreserved: existingEntries.length,
+    existingSourceIdsBound: resolvedExisting.repaired,
+    nextIdStart: allocatePortraitId(nextNumber),
     rejected: {},
     accepted: 0,
+    newAccepted: 0,
     licences: {},
     assetsBytes: 0,
   };
+  const maxNew = Math.max(0, LIMIT - existingEntries.length);
   const candidates = [];
+  const titleCounts = new Map();
   for (const row of ahd) {
     if (!row || typeof row.id !== "string" || typeof row.url !== "string") continue;
+    let title;
+    try {
+      title = commonsTitleFromUrl(row.url);
+    } catch {
+      title = null;
+    }
+    if (title) titleCounts.set(title, (titleCounts.get(title) ?? 0) + 1);
+  }
+  for (const row of ahd) {
+    if (!row || typeof row.id !== "string" || typeof row.url !== "string") continue;
+    if (existingSourceIds.has(sourceIdForAhdRow(row))) continue;
     if (FAMOUS_NAME_BLOCKLIST.test(row.name ?? "") || FAMOUS_NAME_BLOCKLIST.test(row.id)) {
       report.skippedBlocklist += 1;
       continue;
@@ -332,14 +496,10 @@ async function main() {
     } catch {
       title = null;
     }
-    if (!title) continue;
+    if (!title || titleCounts.get(title) !== 1) continue;
     candidates.push({ row, title });
   }
-  candidates.sort(
-    (a, b) =>
-      stableHash(`20261224\\0${a.row.id}`) - stableHash(`20261224\\0${b.row.id}`) ||
-      a.row.id.localeCompare(b.row.id)
-  );
+  candidates.sort((a, b) => a.row.id.localeCompare(b.row.id) || a.title.localeCompare(b.title));
 
   const acceptedRows = [];
   const rejected = {};
@@ -347,11 +507,11 @@ async function main() {
     rejected[reason] = (rejected[reason] ?? 0) + 1;
   };
   const BATCH = 25;
-  for (let index = 0; index < candidates.length && acceptedRows.length < LIMIT; index += BATCH) {
+  for (let index = 0; index < candidates.length && acceptedRows.length < maxNew; index += BATCH) {
     const slice = candidates.slice(index, index + BATCH);
     const metadata = await loadMetadata(slice.map((item) => item.title));
     for (const item of slice) {
-      if (acceptedRows.length >= LIMIT) break;
+      if (acceptedRows.length >= maxNew) break;
       report.scanned += 1;
       const meta = metadata[item.title];
       if (!meta?.ok) {
@@ -393,75 +553,88 @@ async function main() {
       acceptedRows.push({ ...item, meta, creator });
       report.licences[meta.licence.licence] = (report.licences[meta.licence.licence] ?? 0) + 1;
     }
-    if (index + BATCH < candidates.length && acceptedRows.length < LIMIT) await sleep(400);
+    if (index + BATCH < candidates.length && acceptedRows.length < maxNew) await sleep(400);
   }
   acceptedRows.sort((a, b) => a.row.id.localeCompare(b.row.id));
   report.rejected = rejected;
 
-  const built = await mapWithConcurrency(acceptedRows, 3, async (item, index) => {
-    const id = `TER-P-${String(index + 1).padStart(4, "0")}`;
+  const built = await mapWithConcurrency(acceptedRows, 3, async (item) => {
     try {
       const source = await fetchBuffer(item.meta.thumbUrl);
-      const processed = await processImage(source, id);
-      if (!processed) return { ok: false, id, reason: "image too large after compression" };
+      const processed = await processImage(source, item.row.id);
+      if (!processed) return { ok: false, item, reason: "image too large after compression" };
       return {
         ok: true,
-        id,
+        item,
         output: processed.output,
         width: processed.meta.width ?? 0,
         height: processed.meta.height ?? 0,
-        entry: {
-          id,
-          path: `/portraits/terena-photo/${id}.webp`,
-          sha256: createHash("sha256").update(processed.output).digest("hex"),
-          bytes: processed.output.length,
-          width: processed.meta.width ?? 0,
-          height: processed.meta.height ?? 0,
-          gender:
-            item.row.gender === "female"
-              ? "female"
-              : item.row.gender === "male"
-                ? "male"
-                : item.row.gender === "other"
-                  ? "other"
-                  : "unknown",
-          ageBand: "adult",
-          licence: item.meta.licence.licence,
-          ...(item.meta.licence.licenceUrl ? { licenceUrl: item.meta.licence.licenceUrl } : {}),
-          creator: item.creator,
-          sourceUrl: item.meta.sourceUrl,
-          provenance:
-            item.meta.licence.licence === "public-domain"
-              ? "public-domain-archive"
-              : "licensed-photo",
-          subjectRelease: false,
-          realPoliticianLikeness: true,
-          subjectName: item.row.name,
-          attribution: `${item.creator} / ${item.meta.licenceShort || item.meta.licence.licence} / Wikimedia Commons`,
-          approved: true,
-          approvedBy: "closed-alpha development brief (Wikimedia Commons licence verification)",
-          approvedAt: "2026-12-24",
-          tags: ["real-photo", "wikimedia-commons", `country:${item.row.country}`],
-        },
       };
     } catch (error) {
       return {
         ok: false,
-        id,
+        item,
         reason: error instanceof Error ? error.message : String(error),
       };
     }
   });
 
-  const okRows = built.filter((row) => row.ok);
-  const failures = built.filter((row) => !row.ok);
-  if (okRows.length === 0) throw new Error("No portraits could be built.");
-  const entries = okRows.map((row) => row.entry);
+  const successful = built.filter((row) => row.ok);
+  const failures = built
+    .filter((row) => !row.ok)
+    .map((row) => ({ sourceId: sourceIdForAhdRow(row.item.row), reason: row.reason }));
+  const allocated = assignNewPortraitIds(successful, nextNumber);
+  const newItems = allocated.map(({ item, id, output, width, height }) => ({
+    output,
+    entry: {
+      id,
+      sourceId: sourceIdForAhdRow(item.row),
+      path: `/portraits/terena-photo/${id}.webp`,
+      sha256: createHash("sha256").update(output).digest("hex"),
+      bytes: output.length,
+      width,
+      height,
+      gender:
+        item.row.gender === "female"
+          ? "female"
+          : item.row.gender === "male"
+            ? "male"
+            : item.row.gender === "other"
+              ? "other"
+              : "unknown",
+      ageBand: "adult",
+      licence: item.meta.licence.licence,
+      ...(item.meta.licence.licenceUrl ? { licenceUrl: item.meta.licence.licenceUrl } : {}),
+      creator: item.creator,
+      sourceUrl: item.meta.sourceUrl,
+      provenance:
+        item.meta.licence.licence === "public-domain" ? "public-domain-archive" : "licensed-photo",
+      subjectRelease: false,
+      realPoliticianLikeness: true,
+      subjectName: item.row.name,
+      attribution: `${item.creator} / ${item.meta.licenceShort || item.meta.licence.licence} / Wikimedia Commons`,
+      approved: true,
+      approvedBy: "closed-alpha development brief (Wikimedia Commons licence verification)",
+      approvedAt: "2026-12-24",
+      tags: ["real-photo", "wikimedia-commons", `country:${item.row.country}`],
+    },
+  }));
+  const entries = [...existingEntries, ...newItems.map((item) => item.entry)].sort((a, b) =>
+    a.id.localeCompare(b.id)
+  );
+  if (new Set(entries.map((entry) => entry.sourceId)).size !== entries.length) {
+    throw new Error("Catalogue would contain duplicate source identities; refusing to write.");
+  }
   const catalogue = {
-    version: `2026-12-24-real-photos-${entries.length}`,
-    status: "approved",
-    licensingPolicy: "docs/rebase/TERENA_PHOTOGRAPHIC_PORTRAITS.md",
+    version:
+      newItems.length > 0 || existingCatalogue.status !== "approved"
+        ? `2026-12-24-real-photos-${entries.length}`
+        : existingCatalogue.version,
+    status: entries.every((entry) => entry.approved) ? "approved" : "provisional",
+    licensingPolicy:
+      existingCatalogue.licensingPolicy ?? "docs/rebase/TERENA_PHOTOGRAPHIC_PORTRAITS.md",
     illustrativeLikenessNotice:
+      existingCatalogue.illustrativeLikenessNotice ??
       "The photographs show real politicians and public officials as illustrative likenesses for fictional Terena characters. The people pictured do not hold Terena office, do not endorse any Terena policy or candidate and are not associated with the game. Licence and attribution details are recorded for each portrait and at /portraits/terena-photo/NOTICE.txt.",
     entries,
   };
@@ -469,29 +642,38 @@ async function main() {
   const licenceCounts = {};
   for (const entry of entries)
     licenceCounts[entry.licence] = (licenceCounts[entry.licence] ?? 0) + 1;
+  const newLicenceCounts = {};
+  for (const item of newItems)
+    newLicenceCounts[item.entry.licence] = (newLicenceCounts[item.entry.licence] ?? 0) + 1;
   report.accepted = entries.length;
-  report.licences = licenceCounts;
+  report.newAccepted = newItems.length;
+  report.newIds = newItems.map((item) => item.entry.id);
+  report.licences = newItems.length > 0 ? newLicenceCounts : licenceCounts;
   report.downloadFailures = failures;
   report.assetsBytes = entries.reduce((sum, entry) => sum + entry.bytes, 0);
   report.finishedAt = new Date().toISOString();
   if (DRY_RUN) {
     report.dryRun = true;
+    report.wouldWrite = newItems.length > 0;
     mkdirSync(path.dirname(REPORT_PATH), { recursive: true });
     writeFileSync(REPORT_PATH, `${JSON.stringify(report, null, 2)}\n`);
     console.log(JSON.stringify(report, null, 2));
     return;
   }
+  if (newItems.length === 0) {
+    report.unchanged = true;
+    mkdirSync(path.dirname(REPORT_PATH), { recursive: true });
+    writeFileSync(REPORT_PATH, `${JSON.stringify(report, null, 2)}\n`);
+    console.log(
+      `No new portraits; preserved ${entries.length} existing ids and assets. (${Object.entries(
+        licenceCounts
+      )
+        .map(([licence, count]) => `${licence}: ${count}`)
+        .join(", ")}).`
+    );
+    return;
+  }
 
-  mkdirSync(ASSET_ROOT, { recursive: true });
-  for (const name of readdirSync(ASSET_ROOT)) {
-    if (/^TER-P-\d+\.webp$/.test(name) || /\.tmp-\d+$/.test(name)) {
-      rmSync(path.join(ASSET_ROOT, name), { force: true });
-    }
-  }
-  for (const row of okRows) {
-    writeFileSync(path.join(ASSET_ROOT, `${row.id}.webp`), row.output);
-  }
-  writeFileSync(TERENA_CATALOGUE, `${JSON.stringify(catalogue, null, 2)}\n`, "utf8");
   const noticeLines = [
     "Terena photographic portraits: notice and attribution",
     "",
@@ -506,18 +688,33 @@ async function main() {
     ),
     "",
   ];
-  writeFileSync(NOTICE_PATH, noticeLines.join("\n"), "utf8");
+  commitPortraitUpdate({
+    assetRoot: ASSET_ROOT,
+    cataloguePath: TERENA_CATALOGUE,
+    noticePath: NOTICE_PATH,
+    newEntries: newItems,
+    catalogue,
+    notice: noticeLines.join("\n"),
+    pid: process.pid,
+  });
   mkdirSync(path.dirname(REPORT_PATH), { recursive: true });
   writeFileSync(REPORT_PATH, `${JSON.stringify(report, null, 2)}\n`);
   console.log(
-    `Built ${entries.length} real photographic portraits (${Object.entries(licenceCounts)
+    `Added ${newItems.length} real photographic portraits (${Object.entries(newLicenceCounts)
       .map(([licence, count]) => `${licence}: ${count}`)
-      .join(", ")}). Assets ${(report.assetsBytes / 1024).toFixed(1)} KiB.`
+      .join(
+        ", "
+      )}); preserved ${existingEntries.length} existing ids. Assets ${(report.assetsBytes / 1024).toFixed(1)} KiB.`
   );
   if (failures.length > 0) console.log(`Download/processing failures: ${failures.length}.`);
 }
 
-main().catch((error) => {
-  console.error(error instanceof Error ? error.message : String(error));
-  process.exitCode = 1;
-});
+const isDirectRun =
+  typeof process.argv[1] === "string" &&
+  import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href;
+if (isDirectRun) {
+  main().catch((error) => {
+    console.error(error instanceof Error ? error.message : String(error));
+    process.exitCode = 1;
+  });
+}

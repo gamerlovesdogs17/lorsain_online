@@ -8,6 +8,8 @@ import { CANON_ISSUES } from "@/lib/countries/ter/politics/rules";
 import { PlatformEditor } from "@/components/politics/PlatformEditor";
 import { FACTIONS_NAV } from "@/components/lorsain/sectionNavItems";
 import { InstitutionalHeader } from "@/components/lorsain/InstitutionalHeader";
+import { OfficeholderPortrait } from "@/components/OfficeholderPortrait";
+import { PortraitNoticeLink } from "@/components/portraits/PortraitNoticeLink";
 import { useConfirmDialog } from "@/hooks/useConfirmDialog";
 import { LocalTime } from "@/components/time/LocalTime";
 import { formatPercent } from "@/lib/ui/numbers";
@@ -183,6 +185,25 @@ export function FactionDetailClient({ initial }: { initial: FactionDetail }) {
             {error}
           </div>
         ) : null}
+
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-[var(--lr-radius)] border border-[var(--lr-card-border)] p-3">
+          <OfficeholderPortrait
+            compact
+            role="Faction chair"
+            holder={
+              detail.chair.name
+                ? {
+                    name: detail.chair.name,
+                    avatarUrl: detail.chair.avatarUrl,
+                    href: detail.chair.characterId
+                      ? `/character/${detail.chair.characterId}`
+                      : undefined,
+                  }
+                : null
+            }
+          />
+          <PortraitNoticeLink />
+        </div>
 
         <div className="lr-grid lr-grid-4 mt-5">
           <div className="lr-stat">

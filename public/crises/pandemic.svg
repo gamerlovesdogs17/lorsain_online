@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-label="pandemic illustration">
+<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#10262a"/><stop offset="1" stop-color="#1d6b70"/></linearGradient></defs>
+<rect width="640" height="360" fill="url(#g)"/>
+<rect x="70" y="230" width="500" height="12" fill="#1d6b70" opacity="0.8"/><rect x="100" y="159" width="42" height="71" fill="#1d6b70" opacity="0.8"/><rect x="158" y="145" width="31" height="85" fill="#8fd3ca" opacity="0.8"/><rect x="216" y="151" width="22" height="79" fill="#1d6b70" opacity="0.8"/><rect x="274" y="111" width="25" height="119" fill="#8fd3ca" opacity="0.8"/><rect x="332" y="96" width="30" height="134" fill="#1d6b70" opacity="0.8"/><rect x="390" y="180" width="33" height="50" fill="#8fd3ca" opacity="0.8"/><rect x="448" y="121" width="32" height="109" fill="#1d6b70" opacity="0.8"/><rect x="506" y="77" width="42" height="153" fill="#8fd3ca" opacity="0.8"/><polyline points="90,110 180,125 270,90 360,120 450,60 560,87" fill="none" stroke="#8fd3ca" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>
+<rect x="0" y="0" width="640" height="360" fill="#10262a" opacity="0.12"/>
+</svg>

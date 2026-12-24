@@ -33,12 +33,20 @@ export function SeverityTag({ band, score }: { band: CrisisSeverity; score?: num
   );
 }
 
-export function CrisisThumb({ src, className = "h-11 w-16" }: { src: string; className?: string }) {
+export function CrisisThumb({
+  src,
+  alt = "Crisis illustration",
+  className = "h-11 w-16",
+}: {
+  src: string;
+  alt?: string;
+  className?: string;
+}) {
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
       src={src}
-      alt=""
+      alt={alt}
       loading="lazy"
       decoding="async"
       className={`${className} shrink-0 rounded-md bg-card-elevated object-cover`}

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-label="earthquake illustration">
+<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1d14"/><stop offset="1" stop-color="#7a5638"/></linearGradient></defs>
+<rect width="640" height="360" fill="url(#g)"/>
+<polygon points="0,360 140,195 280,320 410,165 640,300 640,360" fill="#7a5638" opacity="0.75"/><polygon points="104,340 128,237 152,340" fill="#7a5638" opacity="0.7841176470588236"/><polygon points="206,340 230,217 254,340" fill="#d0a46f" opacity="0.6441176470588236"/><polygon points="315,340 339,197 363,340" fill="#7a5638" opacity="0.7429411764705883"/><polygon points="449,340 473,273 497,340" fill="#d0a46f" opacity="0.8370588235294119"/><polygon points="543,340 567,206 591,340" fill="#7a5638" opacity="0.6464705882352941"/><circle cx="497" cy="104" r="34" fill="#d0a46f" opacity="0.75"/>
+<rect x="0" y="0" width="640" height="360" fill="#2a1d14" opacity="0.12"/>
+</svg>

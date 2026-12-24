@@ -29,6 +29,7 @@ const portraitSchema = z.object({
     "replace",
   ]),
   replaceIllustrated: z.boolean().optional(),
+  includeOrdinary: z.boolean().optional(),
   nppId: z
     .string()
     .regex(/^[a-f0-9]{24}$/i)
@@ -170,6 +171,7 @@ export async function POST(request: Request) {
     const repaired = await repairTerenaPortraits(db, {
       dryRun,
       replaceIllustrated: data.replaceIllustrated === true,
+      includeOrdinary: data.includeOrdinary === true,
       catalogue,
     });
     if (!dryRun) {
@@ -182,6 +184,7 @@ export async function POST(request: Request) {
           details: JSON.stringify({
             action: "repair",
             replaceIllustrated: data.replaceIllustrated === true,
+            includeOrdinary: data.includeOrdinary === true,
             missingAssigned: repaired.missing.assigned,
             illustratedAssigned: repaired.illustrated.assigned,
           }),

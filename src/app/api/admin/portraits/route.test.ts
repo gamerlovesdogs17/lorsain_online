@@ -114,15 +114,29 @@ describe("admin portrait routes", () => {
     );
   });
 
-  it("previews repair without writing or auditing", async () => {
+  it("previews repair without writing or auditing and keeps ordinary NPCs excluded by default", async () => {
     mocks.requireAdmin.mockResolvedValue(admin);
     const response = await post({ action: "preview-repair", replaceIllustrated: true });
     expect(response.status).toBe(200);
     expect(mocks.repair).toHaveBeenCalledWith(
       {},
-      expect.objectContaining({ dryRun: true, replaceIllustrated: true })
+      expect.objectContaining({
+        dryRun: true,
+        replaceIllustrated: true,
+        includeOrdinary: false,
+      })
     );
     expect(mocks.createAdminLog).not.toHaveBeenCalled();
+    const explicit = await post({
+      action: "repair",
+      replaceIllustrated: false,
+      includeOrdinary: true,
+    });
+    expect(explicit.status).toBe(200);
+    expect(mocks.repair).toHaveBeenLastCalledWith(
+      {},
+      expect.objectContaining({ dryRun: false, includeOrdinary: true })
+    );
   });
 
   it("replaces one portrait and records the provenance action", async () => {

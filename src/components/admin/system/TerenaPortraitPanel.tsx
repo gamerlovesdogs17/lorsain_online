@@ -13,6 +13,10 @@ interface PortraitCoverage {
   catalogueProblems: string[];
   reservePool: number;
   missingBeforeReplacement: number;
+  qualifyingNpps?: number;
+  qualifyingMissing?: number;
+  portraitlessOrdinary?: number;
+  photographicOrdinary?: number;
 }
 
 interface LeadershipPreview {
@@ -48,6 +52,7 @@ function Stat({ label, value }: { label: string; value: string | number }) {
 export function TerenaPortraitPanel({ canWrite }: { canWrite: boolean }) {
   const [overview, setOverview] = useState<PortraitsOverview | null>(null);
   const [replaceIllustrated, setReplaceIllustrated] = useState(true);
+  const [includeOrdinary, setIncludeOrdinary] = useState(false);
   const [nppId, setNppId] = useState("");
   const [portraitId, setPortraitId] = useState("TER-P-0001");
   const [lookupNppId, setLookupNppId] = useState("");
@@ -116,7 +121,8 @@ export function TerenaPortraitPanel({ canWrite }: { canWrite: boolean }) {
       <div>
         <h2 className="text-lg font-semibold">Terena portraits</h2>
         <p className="text-body-sm text-muted">
-          Coverage diagnosis, leadership assignment and approved campaign-photo repair. Human
+          Selective portrait coverage, leadership assignment and approved campaign-photo repair.
+          Leaders and established figures get photographs; ordinary NPCs stay portraitless. Human
           character portraits are never changed.
         </p>
       </div>
@@ -129,11 +135,18 @@ export function TerenaPortraitPanel({ canWrite }: { canWrite: boolean }) {
         <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-4">
           <Stat label="Active NPCs" value={coverage.totalActiveNpps} />
           <Stat label="Photographic" value={coverage.photographic} />
-          <Stat label="Missing" value={coverage.missing} />
+          <Stat label="Qualifying officeholders" value={coverage.qualifyingNpps ?? 0} />
+          <Stat
+            label="Qualifying missing"
+            value={coverage.qualifyingMissing ?? coverage.missingBeforeReplacement}
+          />
+          <Stat
+            label="Portraitless ordinary"
+            value={coverage.portraitlessOrdinary ?? coverage.missing}
+          />
           <Stat label="Illustrated" value={coverage.legacyIllustrated} />
           <Stat label="Approved pool" value={coverage.approvedPool} />
           <Stat label="Catalogue" value={coverage.catalogueStatus} />
-          <Stat label="Needs repair" value={coverage.missingBeforeReplacement} />
           <Stat label="Reserve pool" value={coverage.reservePool} />
         </div>
       )}
@@ -186,11 +199,19 @@ export function TerenaPortraitPanel({ canWrite }: { canWrite: boolean }) {
               />
               Include illustrated NPC avatars
             </label>
+            <label className="flex items-center gap-2 text-body-sm">
+              <input
+                type="checkbox"
+                checked={includeOrdinary}
+                onChange={(event) => setIncludeOrdinary(event.target.checked)}
+              />
+              Include ordinary NPCs (not recommended)
+            </label>
             <button
               type="button"
               disabled={busy}
               className="rounded-md border border-card-border px-3 py-1.5 text-body-sm font-medium"
-              onClick={() => run({ action: "preview-repair", replaceIllustrated })}
+              onClick={() => run({ action: "preview-repair", replaceIllustrated, includeOrdinary })}
             >
               Preview repair
             </button>
@@ -198,7 +219,7 @@ export function TerenaPortraitPanel({ canWrite }: { canWrite: boolean }) {
               type="button"
               disabled={busy}
               className="rounded-md border border-card-border px-3 py-1.5 text-body-sm font-medium"
-              onClick={() => run({ action: "repair", replaceIllustrated })}
+              onClick={() => run({ action: "repair", replaceIllustrated, includeOrdinary })}
             >
               Run approved repair
             </button>

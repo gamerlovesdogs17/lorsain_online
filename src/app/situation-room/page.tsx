@@ -221,6 +221,7 @@ export default async function SituationRoomPage({
                                 },
                                 320
                               )}
+                              alt={`${crisis.name} illustration`}
                               className="hidden h-16 w-24 sm:block"
                             />
                             <div className="min-w-0 flex-1">

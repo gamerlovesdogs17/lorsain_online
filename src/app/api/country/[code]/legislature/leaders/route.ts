@@ -14,6 +14,7 @@ import type { ParliamentaryGovernment } from "@/lib/db/types/parliamentaryGovern
 import type { PoliticalParty } from "@/lib/db/types/party";
 import { resolveGoverningPartyIdsFromDocuments } from "@/lib/turn/parliamentaryGovernment";
 import { resolveOppositionLeader } from "@/lib/turn/parliamentary/oppositionLeader";
+import { loadTerenaAssemblySpeaker } from "@/lib/countries/ter/legislature/speakerView";
 import { nppsCollection } from "@/lib/db/repositories/npps";
 import { charactersCollection } from "@/lib/db/repositories/characters";
 import { politicalPartiesCollection } from "@/lib/db/repositories/politicalParties";
@@ -186,8 +187,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ cod
       }
     }
 
-    // Speaker is not yet implemented
-    const speaker = null;
+    const speaker = countryId === "TER" ? await loadTerenaAssemblySpeaker(db) : null;
 
     return NextResponse.json({
       primeMinister,

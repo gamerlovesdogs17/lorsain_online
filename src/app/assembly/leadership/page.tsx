@@ -8,6 +8,7 @@ import { getGameState } from "@/lib/gameState";
 import { readTerenaAssemblyLeadership } from "@/lib/countries/ter/legislature/leadership/read";
 import { ASSEMBLY_NAV } from "@/components/lorsain/sectionNavItems";
 import { InstitutionalHeader } from "@/components/lorsain/InstitutionalHeader";
+import { PortraitNoticeLink } from "@/components/portraits/PortraitNoticeLink";
 import { LeadershipClient } from "./LeadershipClient";
 
 export const dynamic = "force-dynamic";
@@ -53,6 +54,7 @@ export default async function AssemblyLeadershipPage() {
           recommendations that influence NPC legislators through loyalty, discipline, ideology and
           relationships. Recommendations never bind a player&apos;s vote.
         </p>
+        <PortraitNoticeLink className="mb-4" />
 
         <LeadershipClient model={model} />
       </div>

@@ -38,7 +38,7 @@ function Portrait({ person, size = "md" }: { person: LeaderView; size?: "sm" | "
   return person.avatarUrl ? (
     <Image
       src={person.avatarUrl}
-      alt=""
+      alt={`Portrait of ${person.name}`}
       width={size === "sm" ? 36 : 48}
       height={size === "sm" ? 36 : 48}
       unoptimized={bypassNextImageOptimization(person.avatarUrl)}

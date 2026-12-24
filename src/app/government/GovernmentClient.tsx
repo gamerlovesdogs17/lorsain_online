@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { GOVERNMENT_NAV } from "@/components/lorsain/sectionNavItems";
 import { InstitutionalHeader } from "@/components/lorsain/InstitutionalHeader";
+import { PortraitNoticeLink } from "@/components/portraits/PortraitNoticeLink";
 
 type Holder = {
   characterId?: string;
@@ -122,13 +123,15 @@ export function GovernmentClient() {
           </div>
         ) : null}
 
+        <PortraitNoticeLink className="mt-2" />
+
         <section className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
           <div className="lr-card lr-card-pad lr-card-rule">
             <div className="flex flex-wrap items-start gap-5">
               {president?.avatarUrl ? (
                 <Image
                   src={president.avatarUrl}
-                  alt=""
+                  alt={`Portrait of ${president.characterName ?? "the President"}`}
                   width={96}
                   height={96}
                   unoptimized
@@ -298,7 +301,7 @@ export function GovernmentClient() {
                             {position.member.avatarUrl ? (
                               <Image
                                 src={position.member.avatarUrl}
-                                alt=""
+                                alt={`Portrait of ${position.member.characterName ?? "the minister"}`}
                                 width={40}
                                 height={40}
                                 unoptimized

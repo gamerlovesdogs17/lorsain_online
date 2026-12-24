@@ -27,6 +27,7 @@ export interface FactionChairInfo {
   characterId: string | null;
   nppId: string | null;
   isNpp: boolean;
+  avatarUrl: string | null;
 }
 
 export interface FactionPartyInfo {
@@ -165,17 +166,25 @@ async function loadCore(db: Db) {
   const [chairChars, chairNpps] = await Promise.all([
     chairCharIds.length
       ? charactersCollection(db)
-          .find({ _id: { $in: chairCharIds } }, { projection: { name: 1, currentOffice: 1 } })
+          .find(
+            { _id: { $in: chairCharIds } },
+            { projection: { name: 1, currentOffice: 1, avatarUrl: 1 } }
+          )
           .toArray()
       : [],
     chairNppIds.length
       ? nppsCollection(db)
-          .find({ _id: { $in: chairNppIds } }, { projection: { name: 1, currentOffice: 1 } })
+          .find(
+            { _id: { $in: chairNppIds } },
+            { projection: { name: 1, currentOffice: 1, avatarUrl: 1 } }
+          )
           .toArray()
       : [],
   ]);
   const charNames = new Map(chairChars.map((row) => [row._id.toString(), row.name]));
   const nppNames = new Map(chairNpps.map((row) => [row._id.toString(), row.name]));
+  const charAvatars = new Map(chairChars.map((row) => [row._id.toString(), row.avatarUrl ?? null]));
+  const nppAvatars = new Map(chairNpps.map((row) => [row._id.toString(), row.avatarUrl ?? null]));
   const officeType = (office: unknown) => {
     if (!office) return null;
     if (typeof office === "string") return office;
@@ -220,6 +229,7 @@ async function loadCore(db: Db) {
           characterId: caucus.chairId.toString(),
           nppId: null,
           isNpp: false,
+          avatarUrl: charAvatars.get(caucus.chairId.toString()) ?? null,
         }
       : caucus.chairNppId
         ? {
@@ -227,8 +237,9 @@ async function loadCore(db: Db) {
             characterId: null,
             nppId: caucus.chairNppId.toString(),
             isNpp: true,
+            avatarUrl: nppAvatars.get(caucus.chairNppId.toString()) ?? null,
           }
-        : { name: null, characterId: null, nppId: null, isNpp: false };
+        : { name: null, characterId: null, nppId: null, isNpp: false, avatarUrl: null };
     const influence = computeOrganizationInfluence({
       memberCount: total,
       partyMemberCount: partyMemberTotal || total,
@@ -424,6 +435,7 @@ export async function loadTerenaFaction(
           characterId: caucusDoc.chairId.toString(),
           nppId: null,
           isNpp: false,
+          avatarUrl: faction.chair.avatarUrl ?? null,
         }
       : faction.chair,
     viewer: {

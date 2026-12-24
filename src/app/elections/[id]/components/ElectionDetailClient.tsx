@@ -10,6 +10,7 @@ import { useGameTurnStatus } from "@/hooks/useGameEvents";
 import { DEFAULT_CYCLE_ANCHOR_CONTEXT } from "@/lib/elections/cycleAnchorContext";
 import { ElectionNavigation } from "./ElectionNavigation";
 import { ElectionHeader } from "./ElectionHeader";
+import { PortraitNoticeLink } from "@/components/portraits/PortraitNoticeLink";
 import { AdminSection } from "./AdminSection";
 import { ElectionScheduleCard } from "./ElectionScheduleCard";
 import { PrimaryPhaseNote } from "./PrimaryPhaseNote";
@@ -693,6 +694,7 @@ export function ElectionDetailClient({ id, initialElection }: ElectionDetailClie
           onEnter={handleEnter}
           onWithdraw={handleWithdraw}
         />
+        <PortraitNoticeLink className="mt-2" />
 
         {/* Two columns from `lg` up. The old single `max-w-4xl` column left the
             right third of a desktop viewport empty on every state race. The

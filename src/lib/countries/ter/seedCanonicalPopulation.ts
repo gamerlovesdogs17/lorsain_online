@@ -17,8 +17,8 @@ import { NPP_ECONOMY_DEFAULTS } from "@/lib/npp/economyDefaults";
 import { generateDefaultPersonality } from "@/lib/npp/seedHistorical";
 import canonParties from "@/lib/countries/ter/data/terena_parties.json";
 import scenario from "@/lib/countries/ter/data/scenario_terena_2028.json";
-import portraitAtlas from "@/lib/countries/ter/data/portraitAtlas.json";
 import { resolveTerenaStartingPortrait } from "./portraits/service";
+import { qualifiesOpeningFigureForPortrait } from "./portraits/policy";
 import businessOpening from "./data/terena_corporate_opening_2028.json";
 import { terenaRegularElectionOnOrAfter, terenaAssumptionDate } from "./rules/constitution";
 import { terenaOpeningId } from "./openingIds";
@@ -148,10 +148,11 @@ export async function seedTERCanonicalPopulation(
   const now = options.now;
   const personality = options.makePersonality ?? generateDefaultPersonality;
   const portraits = new Map(
-    portraitAtlas.portraits.map((portrait) => [
-      portrait.id,
-      resolveTerenaStartingPortrait(portrait.id, portrait.path),
-    ])
+    plan.people.flatMap((person) => {
+      if (!qualifiesOpeningFigureForPortrait(person)) return [];
+      const path = resolveTerenaStartingPortrait(person.id, undefined);
+      return path ? [[terenaOpeningId("npp", person.id).toHexString(), path] as const] : [];
+    })
   );
   const docs: NPP[] = missing.map((person, index) => {
     const presidentialFacts = options.isolatedPresidentialFacts
@@ -178,7 +179,9 @@ export async function seedTERCanonicalPopulation(
       sequentialId: sequence[index],
       countryId: "TER",
       name: person.name,
-      ...(portraits.has(person.id) ? { avatarUrl: portraits.get(person.id) } : {}),
+      ...(portraits.has(terenaOpeningId("npp", person.id).toHexString())
+        ? { avatarUrl: portraits.get(terenaOpeningId("npp", person.id).toHexString()) }
+        : {}),
       birthYear: person.birthYear,
       ...(presidentialFacts ? { terenaPresidentialFacts: presidentialFacts } : {}),
       ...(person.background ? { terenaBackground: person.background } : {}),

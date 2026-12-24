@@ -17,6 +17,7 @@ function entry(
 ): TerenaPhotographicPortraitEntry {
   return {
     id,
+    sourceId: `test:${id}`,
     path: `/portraits/terena-photo/${id}.webp`,
     sha256: `${id.slice(-4).padStart(4, "0")}${"a".repeat(60)}`,
     bytes: 42_000,
@@ -150,6 +151,20 @@ describe("Terena photographic portrait catalogue rules", () => {
         entry("TER-P-0001", { approved: true, approvedBy: "" })
       ).join(" ")
     ).toContain("approvedBy");
+  });
+
+  it("requires a permanent sourceId and rejects duplicate sources", () => {
+    expect(
+      validateTerenaPhotographicPortraitEntry(entry("TER-P-0001", { sourceId: "" })).join(" ")
+    ).toContain("sourceId");
+    const first = entry("TER-P-0001");
+    const duplicateSource = entry("TER-P-0002", {
+      sourceId: first.sourceId,
+      sha256: "b".repeat(64),
+    });
+    expect(
+      validateTerenaPhotographicPortraitCatalogue(catalogue([first, duplicateSource])).join(" ")
+    ).toContain("Duplicate portrait sourceId");
   });
 
   it("flags duplicate ids, digests and approved subjects", () => {

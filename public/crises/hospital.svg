@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-label="hospital illustration">
+<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#10262a"/><stop offset="1" stop-color="#1d6b70"/></linearGradient></defs>
+<rect width="640" height="360" fill="url(#g)"/>
+<rect x="70" y="230" width="500" height="12" fill="#1d6b70" opacity="0.8"/><rect x="100" y="86" width="38" height="144" fill="#1d6b70" opacity="0.8"/><rect x="158" y="93" width="52" height="137" fill="#8fd3ca" opacity="0.8"/><rect x="216" y="71" width="29" height="159" fill="#1d6b70" opacity="0.8"/><rect x="274" y="74" width="37" height="156" fill="#8fd3ca" opacity="0.8"/><rect x="332" y="86" width="48" height="144" fill="#1d6b70" opacity="0.8"/><rect x="390" y="156" width="46" height="74" fill="#8fd3ca" opacity="0.8"/><rect x="448" y="148" width="52" height="82" fill="#1d6b70" opacity="0.8"/><rect x="506" y="133" width="51" height="97" fill="#8fd3ca" opacity="0.8"/><polyline points="90,110 180,90 270,90 360,111 450,60 560,75" fill="none" stroke="#8fd3ca" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>
+<rect x="0" y="0" width="640" height="360" fill="#10262a" opacity="0.12"/>
+</svg>

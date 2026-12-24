@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-label="tornado illustration">
+<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#171d2c"/><stop offset="1" stop-color="#3e4b70"/></linearGradient></defs>
+<rect width="640" height="360" fill="url(#g)"/>
+<path d="M0 178 C 120 150, 240 202, 360 178 S 560 158, 640 182 L640 360 L0 360 Z" fill="#a8b6d6" opacity="0.28"/><path d="M0 208 C 120 180, 240 232, 360 208 S 560 188, 640 212 L640 360 L0 360 Z" fill="#3e4b70" opacity="0.36000000000000004"/><path d="M0 238 C 120 210, 240 262, 360 238 S 560 218, 640 242 L640 360 L0 360 Z" fill="#a8b6d6" opacity="0.44000000000000006"/><path d="M0 268 C 120 240, 240 292, 360 268 S 560 248, 640 272 L640 360 L0 360 Z" fill="#3e4b70" opacity="0.52"/><path d="M0 298 C 120 270, 240 322, 360 298 S 560 278, 640 302 L640 360 L0 360 Z" fill="#a8b6d6" opacity="0.6000000000000001"/><path d="M0 328 C 120 300, 240 352, 360 328 S 560 308, 640 332 L640 360 L0 360 Z" fill="#3e4b70" opacity="0.68"/><circle cx="500" cy="104" r="52" fill="#a8b6d6" opacity="0.5"/><circle cx="500" cy="104" r="26" fill="#171d2c" opacity="0.55"/>
+<rect x="0" y="0" width="640" height="360" fill="#171d2c" opacity="0.12"/>
+</svg>

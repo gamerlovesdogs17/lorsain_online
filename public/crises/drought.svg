@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-label="drought illustration">
+<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1d14"/><stop offset="1" stop-color="#7a5638"/></linearGradient></defs>
+<rect width="640" height="360" fill="url(#g)"/>
+<polygon points="0,360 140,239 280,320 410,209 640,300 640,360" fill="#7a5638" opacity="0.75"/><polygon points="99,340 123,227 147,340" fill="#7a5638" opacity="0.5664705882352942"/><polygon points="211,340 235,185 259,340" fill="#d0a46f" opacity="0.7005882352941177"/><polygon points="330,340 354,198 378,340" fill="#7a5638" opacity="0.7570588235294118"/><polygon points="443,340 467,196 491,340" fill="#d0a46f" opacity="0.6664705882352941"/><polygon points="562,340 586,275 610,340" fill="#7a5638" opacity="0.6264705882352941"/><circle cx="545" cy="114" r="34" fill="#d0a46f" opacity="0.75"/>
+<rect x="0" y="0" width="640" height="360" fill="#2a1d14" opacity="0.12"/>
+</svg>

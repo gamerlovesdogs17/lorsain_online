@@ -9,6 +9,8 @@ import { AssemblyDirectory } from "./AssemblyDirectory";
 import { SpeakerElectionPanel } from "./SpeakerElectionPanel";
 import { ASSEMBLY_NAV } from "@/components/lorsain/sectionNavItems";
 import { InstitutionalHeader } from "@/components/lorsain/InstitutionalHeader";
+import { Avatar } from "@/components/Avatar";
+import { PortraitNoticeLink } from "@/components/portraits/PortraitNoticeLink";
 
 type Leader = {
   characterName?: string;
@@ -17,6 +19,7 @@ type Leader = {
   characterId?: string | null;
   isNPP?: boolean;
   since?: string | null;
+  avatarUrl?: string | null;
 };
 type LeadersResponse = {
   speaker?: Leader | null;
@@ -26,6 +29,7 @@ type President = {
   characterName?: string;
   partyName?: string | null;
   partyColor?: string | null;
+  avatarUrl?: string | null;
 };
 type Bill = {
   id?: string;
@@ -119,19 +123,26 @@ function LeaderRow({
     <div className="lr-kv !items-start">
       <dt>{office}</dt>
       <dd>
-        {name ? (
-          href ? (
-            <Link href={href} className="lr-link">
-              {name}
-            </Link>
-          ) : (
-            name
-          )
-        ) : (
-          <span className="font-normal text-[var(--lr-muted)]">Not recorded</span>
-        )}
-        <span className="mt-0.5 block text-xs font-normal text-[var(--lr-muted)]">
-          {name ? (holder?.party ?? "Independent") : fallback}
+        <span className="flex items-center gap-2.5">
+          {name && holder?.avatarUrl ? (
+            <Avatar url={holder.avatarUrl} name={name} alt={`Portrait of ${name}`} size="h-9 w-9" />
+          ) : null}
+          <span className="min-w-0">
+            {name ? (
+              href ? (
+                <Link href={href} className="lr-link">
+                  {name}
+                </Link>
+              ) : (
+                name
+              )
+            ) : (
+              <span className="font-normal text-[var(--lr-muted)]">Not recorded</span>
+            )}
+            <span className="mt-0.5 block text-xs font-normal text-[var(--lr-muted)]">
+              {name ? (holder?.party ?? "Independent") : fallback}
+            </span>
+          </span>
         </span>
       </dd>
     </div>
@@ -420,6 +431,7 @@ export function AssemblyClient({
                 The Speaker presides over the chamber, sets its business and refers bills to
                 committees. Each seated party also elects a Floor Leader and a Whip.
               </p>
+              <PortraitNoticeLink className="mt-2" />
               <div className="mt-4 grid gap-2">
                 <Link
                   href="/assembly/leadership"
@@ -449,21 +461,29 @@ export function AssemblyClient({
                     ) : president.status === "error" ? (
                       <span className="font-normal text-[var(--lr-muted)]">Unavailable</span>
                     ) : presidentData?.characterName ? (
-                      <>
-                        {presidentData.characterId ? (
-                          <Link
-                            href={`/character/${presidentData.characterId}`}
-                            className="lr-link"
-                          >
-                            {presidentData.characterName}
-                          </Link>
-                        ) : (
-                          presidentData.characterName
-                        )}
-                        <span className="mt-0.5 block text-xs font-normal text-[var(--lr-muted)]">
-                          {presidentData.partyName ?? "Independent"}
+                      <span className="flex items-center gap-2.5">
+                        <Avatar
+                          url={presidentData.avatarUrl}
+                          name={presidentData.characterName}
+                          alt={`Portrait of ${presidentData.characterName}`}
+                          size="h-9 w-9"
+                        />
+                        <span className="min-w-0">
+                          {presidentData.characterId ? (
+                            <Link
+                              href={`/character/${presidentData.characterId}`}
+                              className="lr-link"
+                            >
+                              {presidentData.characterName}
+                            </Link>
+                          ) : (
+                            presidentData.characterName
+                          )}
+                          <span className="mt-0.5 block text-xs font-normal text-[var(--lr-muted)]">
+                            {presidentData.partyName ?? "Independent"}
+                          </span>
                         </span>
-                      </>
+                      </span>
                     ) : (
                       <span className="font-normal text-[var(--lr-muted)]">Vacant</span>
                     )}

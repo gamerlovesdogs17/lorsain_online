@@ -98,6 +98,7 @@ export interface TerenaCommitteeView {
     party: string;
     partyName: string;
     sinceTurn: number;
+    avatarUrl: string | null;
   } | null;
   chairHistory: Array<{
     memberId: string;
@@ -279,6 +280,9 @@ function viewOfDocument(
           party: doc.chair.party,
           partyName: doc.chair.partyName,
           sinceTurn: doc.chair.sinceTurn,
+          avatarUrl:
+            doc.members.find((member) => member.memberId === doc.chair?.memberId)?.avatarUrl ??
+            null,
         }
       : null,
     chairHistory: doc.chairHistory

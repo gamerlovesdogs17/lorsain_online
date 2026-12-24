@@ -1,4 +1,3 @@
-import { pmMemberNominationSeat } from "@/lib/government/pmMemberNomination";
 import { formedGovernmentLabel } from "@/lib/country/rules/governmentStanding";
 import { getAuthUserWithCharacter } from "@/lib/auth";
 import { getDb } from "@/lib/mongodb";
@@ -13,14 +12,10 @@ import type {
   NoConfidenceVotePayload,
 } from "@/types/parliamentaryGovernment";
 import { UKGovernmentLayout } from "@/components/uk/UKGovernmentLayout";
-import { PartyChip } from "@/app/congress/components/CongressShared";
-import { SectionLabel } from "@/components/ui";
 import { OfficePlaques, type OfficePlaque } from "./components/OfficePlaques";
 import { getExecutiveIdentity } from "@/lib/constants/institutionIdentity";
 import type { Character } from "@/lib/db/types/character";
 import type { NPP } from "@/lib/db/types/npp";
-import type { ElectedOfficial } from "@/lib/db/types/officials";
-import type { ParliamentaryGovernment } from "@/lib/db/types/parliamentaryGovernment";
 import type { PoliticalParty } from "@/lib/db/types/party";
 import { getExecutiveOrderNamePlural } from "@/lib/constants/countryClientConfig";
 import { getExecutiveTermLimit } from "@/lib/elections/executiveTermLimits";
@@ -33,11 +28,8 @@ import { ParliamentaryGovernmentActions } from "./components/ParliamentaryGovern
 import { ReferendumConsentSection } from "@/components/uk/ReferendumConsentSection";
 import { ExecutiveTabsClient } from "./ExecutiveTabsClient";
 import { isCaretakerActive } from "@/lib/elections/rules/caretaker";
-import { formationTurnToLarpDate } from "@/lib/government/formationDate";
 import { fetchImperialPossessive } from "@/lib/imperial";
-import { checkAppointmentEligibility } from "@/lib/turn/parliamentary/appointmentEligibility";
 import { processParliamentaryGovernmentVotes } from "@/lib/turn/parliamentaryGovernment";
-import { resolveOppositionLeaderFromState } from "@/lib/parliament/oppositionLeader";
 import { computeParliamentaryGovernmentTally } from "@/lib/congress/governmentVoteBreakdown";
 import { getGameTime } from "@/lib/time/gameTime";
 import { getCabinetPositions } from "@/lib/constants/cabinetMechanics";
@@ -60,16 +52,20 @@ import { gameStateCollection } from "@/lib/db/repositories/gameState";
 import { electedOfficialsCollection } from "@/lib/db/repositories/electedOfficials";
 import { politicalPartiesCollection } from "@/lib/db/repositories/politicalParties";
 import { parliamentaryGovernmentsCollection } from "@/lib/db/repositories/parliamentaryGovernments";
+import { PortraitNoticeLink } from "@/components/portraits/PortraitNoticeLink";
+import { ExecutiveSeatsPanel, GovernmentRecordCard } from "./executiveSharedParts";
+import {
+  characterHref,
+  loadOppositionForHub,
+  loadViewerMayAppointForHub,
+  plaqueFor,
+} from "./parliamentaryExecutiveHelpers";
 
 type PartyRowMeta = {
   seqKey: string;
   seats: number;
   doc: PoliticalParty | null;
 };
-
-function characterHref(character: Character): string {
-  return `/character/${character.sequentialId ?? character._id.toString()}`;
-}
 
 /**
  * Shared executive hub for every multiparty parliamentary country
@@ -340,67 +336,20 @@ export async function ParliamentaryExecutiveHub({ countryId }: { countryId: Coun
     return politicalPartiesCollection(db).findOne({ countryId, sequentialId: seq });
   }
 
-  // Viewer appointment eligibility via shared function. Nominations run while
-  // pending, and in parallel with an active no-confidence vote on a formed
-  // government. This mirrors the proposePmAppointment gate, so an eligible
-  // chair always sees the CTA the server would accept.
-  const loadViewerMayAppoint = async (): Promise<boolean> => {
-    if (
-      !viewerCharacterId ||
-      !govFormation ||
-      !(
-        govFormation.status === "pending" ||
-        (govFormation.status === "formed" && activeNoConfidenceVote != null)
-      )
-    ) {
-      return false;
-    }
-    const eligibility = await checkAppointmentEligibility(
-      db,
-      countryId,
-      viewerCharacterId,
-      govFormation.majorityThreshold
-    );
-    return (
-      eligibility.eligible ||
-      !!(await pmMemberNominationSeat(db, countryId, viewerCharacterId, lowerChamberKey))
-    );
-  };
-
-  // Find Opposition Leader: chair of the largest party or coalition NOT in
-  // government. Shared with the shadow-cabinet route so appointment authority
-  // matches this displayed signal exactly (see @/lib/parliament/oppositionLeader).
-  const loadOpposition = async () => {
-    const result = await resolveOppositionLeaderFromState(
-      db,
-      countryId,
-      seatsByParty,
-      partyBySeq,
-      govFormation,
-      parlGov
-    );
-    if (!result) return { leader: null, npp: null, partyDoc: null };
-    const [leader, npp] = await Promise.all([
-      result.chairId
-        ? charactersCollection(db).findOne({ _id: result.chairId })
-        : Promise.resolve(null),
-      result.nppId
-        ? nppsCollection(db).findOne(
-            { _id: result.nppId, countryId, retiredAt: null },
-            { projection: { name: 1, party: 1, avatarUrl: 1 } }
-          )
-        : Promise.resolve(null),
-    ]);
-    return { leader, npp, partyDoc: result.partyDoc };
-  };
-
   const [governingPartyDoc, pmCharacterParty, deputyPartyDoc, viewerMayAppoint, opposition] =
     await Promise.all([
       !Number.isNaN(governingPartySeq) ? findPartyBySeq(govPartyId) : Promise.resolve(null),
       findPartyBySeq(pmCharacter?.party),
       findPartyBySeq(deputyCharacter?.party),
-      loadViewerMayAppoint(),
-      loadOpposition(),
+      loadViewerMayAppointForHub({
+        db,
+        countryId,
+        viewerCharacterId,
+        govFormation,
+        activeNoConfidenceVote,
+        lowerChamberKey,
+      }),
+      loadOppositionForHub({ db, countryId, seatsByParty, partyBySeq, govFormation, parlGov }),
     ]);
   const pmPartyDoc =
     pmCharacterParty ??
@@ -491,37 +440,6 @@ export async function ParliamentaryExecutiveHub({ countryId }: { countryId: Coun
   const viewerIsLeader = !!user?.character && !!pmCharId && pmCharId.equals(user.character._id);
   const viewerIsAdmin = !!user?.isAdmin;
 
-  function plaqueFor(
-    meta: { title: string; sealGlyph: string; vacancyNote: string },
-    character: Character | null,
-    partyDoc: PoliticalParty | null,
-    npp: NPP | null = null
-  ): OfficePlaque {
-    return {
-      title: meta.title,
-      sealGlyph: meta.sealGlyph,
-      holder: character
-        ? {
-            name: character.name,
-            href: characterHref(character),
-            avatarUrl: character.avatarUrl,
-            partyId: character.party,
-            partyName: partyDoc?.name,
-            partyColor: partyDoc?.color,
-          }
-        : npp
-          ? {
-              name: npp.name,
-              avatarUrl: npp.avatarUrl,
-              partyId: npp.party,
-              partyName: partyDoc?.name,
-              partyColor: partyDoc?.color,
-            }
-          : null,
-      vacancyNote: meta.vacancyNote,
-    };
-  }
-
   const leftPlaques: OfficePlaque[] = [
     plaqueFor(surface.headPlaque, pmCharacter, pmPartyDoc, pmNpp),
     ...(surface.deputyPlaque
@@ -555,6 +473,7 @@ export async function ParliamentaryExecutiveHub({ countryId }: { countryId: Coun
       <section className="mb-2">
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-body font-semibold text-muted">Executive leadership</h2>
+          <PortraitNoticeLink />
         </div>
       </section>
 
@@ -584,34 +503,13 @@ export async function ParliamentaryExecutiveHub({ countryId }: { countryId: Coun
             ]}
           />
 
-          <div className="rounded-2xl border border-card-border bg-card p-6 shadow-card">
-            <SectionLabel as="h3">Government record</SectionLabel>
-            {pmCharacter || pmNpp ? (
-              <div className="space-y-3 text-body-sm text-muted">
-                {(govFormation?.formedTurn ?? parlGov?.formedTurn) && (
-                  <p>
-                    Formed{" "}
-                    {formationTurnToLarpDate((govFormation?.formedTurn ?? parlGov!.formedTurn)!, {
-                      startingYear: executiveGameTime.startingYear,
-                      preIterationTurns: executiveGameTime.preIterationTurns,
-                    })}
-                  </p>
-                )}
-                {(govFormation?.status ?? parlGov?.status) && (
-                  <p className="capitalize">
-                    Status:{" "}
-                    <span className="font-medium text-foreground">
-                      {(govFormation?.status ?? parlGov!.status!).replace(/_/g, " ")}
-                    </span>
-                  </p>
-                )}
-              </div>
-            ) : (
-              <p className="text-body-sm text-muted">
-                Formation and confidence votes appear above when applicable.
-              </p>
-            )}
-          </div>
+          <GovernmentRecordCard
+            hasHead={Boolean(pmCharacter || pmNpp)}
+            formedTurn={govFormation?.formedTurn ?? parlGov?.formedTurn}
+            status={govFormation?.status ?? parlGov?.status}
+            startingYear={executiveGameTime.startingYear ?? 0}
+            preIterationTurns={executiveGameTime.preIterationTurns ?? 0}
+          />
         </div>
 
         <div className="space-y-6">
@@ -631,58 +529,14 @@ export async function ParliamentaryExecutiveHub({ countryId }: { countryId: Coun
             />
           )}
 
-          <div className="rounded-2xl border border-card-border bg-card p-6 shadow-card">
-            <SectionLabel as="h3">{surface.seatsPanel.title}</SectionLabel>
-            <p className="-mt-2 mb-4 text-body-sm text-muted">
-              {totalSeatsFilled} of {chamberSeats} seats filled · sorted by size
-            </p>
-            {partyRows.length > 0 ? (
-              <>
-                <div className="mb-5 flex h-5 w-full overflow-hidden rounded-full bg-card-muted ring-1 ring-card-border">
-                  {partyRows.map((row) => {
-                    const color = row.doc?.color ?? "#6b7280";
-                    return (
-                      <div
-                        key={row.seqKey}
-                        className="h-full min-w-0 transition-opacity hover:opacity-90"
-                        style={{ flex: row.seats, backgroundColor: color }}
-                        title={`${row.doc?.name ?? row.seqKey}: ${row.seats}`}
-                      />
-                    );
-                  })}
-                </div>
-                <ul className="space-y-2">
-                  {partyRows.map((row) => (
-                    <li
-                      key={row.seqKey}
-                      className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-card-elevated px-4 py-3"
-                    >
-                      <div className="flex min-w-0 items-center gap-2">
-                        <PartyChip
-                          partyName={row.doc?.name ?? "Independent"}
-                          partyColor={row.doc?.color ?? "#888888"}
-                          partyId={row.seqKey}
-                          countryId={countryId}
-                          logoUrl={row.doc?.logoUrl}
-                        />
-                      </div>
-                      <span className="shrink-0 text-body-lg font-bold tabular-nums text-foreground">
-                        {row.seats}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-                <div className="mt-4 flex items-center justify-between border-t border-card-border pt-3 text-body-sm">
-                  <span className="font-medium text-muted">Majority threshold</span>
-                  <span className="font-bold tabular-nums text-foreground">
-                    {majorityThreshold}
-                  </span>
-                </div>
-              </>
-            ) : (
-              <p className="text-muted">{surface.seatsPanel.emptyText}</p>
-            )}
-          </div>
+          <ExecutiveSeatsPanel
+            title={surface.seatsPanel.title}
+            description={`${totalSeatsFilled} of ${chamberSeats} seats filled · sorted by size`}
+            partyRows={partyRows}
+            majorityThreshold={majorityThreshold}
+            emptyText={surface.seatsPanel.emptyText}
+            countryId={countryId}
+          />
         </div>
       </div>
 

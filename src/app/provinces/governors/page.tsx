@@ -8,7 +8,9 @@ import { isTerenaCountryId } from "@/lib/countries/ter/countryScope";
 import { formatLorsainNumber } from "@/lib/currency/lorsainCurrency";
 import { PROVINCES_NAV } from "@/components/lorsain/sectionNavItems";
 import { InstitutionalHeader } from "@/components/lorsain/InstitutionalHeader";
+import { PortraitNoticeLink } from "@/components/portraits/PortraitNoticeLink";
 import { GovernorActions } from "./GovernorActions";
+import { GovernorIdentity } from "./GovernorIdentity";
 
 export const dynamic = "force-dynamic";
 
@@ -89,6 +91,7 @@ export default async function GovernorsPage() {
                 Officeholders, terms, vacancies and scheduled elections for all{" "}
                 {data.provinces.length} provinces.
               </p>
+              <PortraitNoticeLink className="mt-1" />
             </div>
             <div className="flex flex-wrap gap-2">
               <Link href="/provinces" className="lr-btn lr-btn-sm">
@@ -129,28 +132,7 @@ export default async function GovernorsPage() {
                     </th>
                     <td>
                       {province.governor ? (
-                        <>
-                          <span className="block">
-                            {province.governor.holder.href ? (
-                              <Link
-                                href={province.governor.holder.href}
-                                className="lr-link font-medium"
-                              >
-                                {province.governor.holder.name}
-                              </Link>
-                            ) : (
-                              province.governor.holder.name
-                            )}
-                          </span>
-                          <span className="mt-0.5 flex items-center gap-1.5 text-xs text-[var(--lr-muted)]">
-                            <span
-                              aria-hidden="true"
-                              className="h-2 w-2 shrink-0 rounded-full"
-                              style={{ background: province.governor.holder.partyColor }}
-                            />
-                            {province.governor.holder.partyName}
-                          </span>
-                        </>
+                        <GovernorIdentity holder={province.governor.holder} />
                       ) : (
                         <span className="text-[var(--lr-muted)]">Office vacant</span>
                       )}

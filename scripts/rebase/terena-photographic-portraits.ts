@@ -21,6 +21,7 @@ import {
   type TerenaPhotographicPortraitEntry,
 } from "@/lib/countries/ter/portraits/catalogue";
 import {
+  applySelectiveTerenaPortraitPolicy,
   assignMissingTerenaPortraits,
   assignTerenaPhotographicPortraits,
   bundledTerenaPhotographicCatalogue,
@@ -29,6 +30,9 @@ import {
   repairTerenaPortraits,
   replaceTerenaPortrait,
 } from "@/lib/countries/ter/portraits/service";
+import { qualifiesOpeningFigureForPortrait } from "@/lib/countries/ter/portraits/policy";
+import { loadTerenaStartingPopulation } from "@/lib/countries/ter/startingPopulation";
+import { terenaOpeningId } from "@/lib/countries/ter/openingIds";
 
 const ROOT = process.cwd();
 const CATALOGUE_PATH = path.join(
@@ -57,22 +61,13 @@ function writeCatalogue(catalogue: TerenaPhotographicPortraitCatalogue): void {
 }
 
 /** Remove temp files and unreferenced portrait assets left by an interrupted import. */
-function cleanupImportLeftovers(catalogue: TerenaPhotographicPortraitCatalogue): void {
-  const keep = new Set(catalogue.entries.map((entry) => path.basename(entry.path)));
+function cleanupImportLeftovers(_catalogue: TerenaPhotographicPortraitCatalogue): void {
   let removed = 0;
   for (const dir of [ASSET_ROOT, path.dirname(CATALOGUE_PATH)]) {
     if (!existsSync(dir)) continue;
     for (const name of readdirSync(dir)) {
       if (/\.tmp-\d+$/.test(name)) {
         rmSync(path.join(dir, name), { force: true });
-        removed += 1;
-      }
-    }
-  }
-  if (existsSync(ASSET_ROOT)) {
-    for (const name of readdirSync(ASSET_ROOT)) {
-      if (/^TER-P-\d+\.webp$/.test(name) && !keep.has(name)) {
-        rmSync(path.join(ASSET_ROOT, name), { force: true });
         removed += 1;
       }
     }
@@ -106,6 +101,7 @@ async function validateCatalogueOnDisk(): Promise<void> {
 
 interface ImportManifestRow {
   id: string;
+  sourceId: string;
   sourceFile: string;
   gender: TerenaPhotographicPortraitEntry["gender"];
   ageBand: TerenaPhotographicPortraitEntry["ageBand"];
@@ -148,11 +144,17 @@ async function importPortraits(): Promise<void> {
     existingIndex: number;
   }> = [];
   const seenIds = new Set<string>();
+  const manifestIds = new Set(rows.map((row) => String(row?.id ?? "")));
+  const seenSourceIds = new Set(
+    catalogue.entries.filter((entry) => !manifestIds.has(entry.id)).map((entry) => entry.sourceId)
+  );
 
   // Prepare and validate every entry before touching the asset folder.
   for (const row of rows) {
     if (!row || typeof row !== "object") throw new Error("Manifest row is not an object.");
     const id = String(row.id ?? "");
+    const sourceId = String(row.sourceId ?? "").trim();
+    if (!sourceId) throw new Error(`Manifest row ${id || "(no id)"} needs a stable sourceId.`);
     if (seenIds.has(id)) throw new Error(`Manifest has duplicate portrait id ${id}.`);
     seenIds.add(id);
     const targetPath = `/portraits/terena-photo/${id}.webp`;
@@ -160,12 +162,20 @@ async function importPortraits(): Promise<void> {
     if (existingIndex >= 0 && !replace) {
       throw new Error(`Portrait ${id} already exists. Pass --replace to update it.`);
     }
+    if (existingIndex >= 0 && catalogue.entries[existingIndex]!.sourceId !== sourceId) {
+      throw new Error(`Portrait ${id} is bound to another sourceId; allocate a new id instead.`);
+    }
+    if (seenSourceIds.has(sourceId)) {
+      throw new Error(`Source ${sourceId} already has a portrait id; existing ids never move.`);
+    }
+    seenSourceIds.add(sourceId);
     const source = path.join(path.resolve(sourceDir), path.basename(String(row.sourceFile ?? "")));
     if (!existsSync(source)) throw new Error(`Missing source image for ${id}: ${source}`);
     const output = await optimizePortrait(source, id);
     const meta = await sharp(output).metadata();
     const entry: TerenaPhotographicPortraitEntry = {
       id,
+      sourceId,
       path: targetPath,
       sha256: fileSha256(output),
       bytes: output.length,
@@ -286,6 +296,15 @@ async function withDatabase<T>(work: (db: import("mongodb").Db) => Promise<T>): 
   }
 }
 
+async function openingQualifyingIds(): Promise<Set<string>> {
+  const plan = await loadTerenaStartingPopulation();
+  return new Set(
+    plan.people
+      .filter((person) => qualifiesOpeningFigureForPortrait(person))
+      .map((person) => terenaOpeningId("npp", person.id).toHexString())
+  );
+}
+
 async function main(): Promise<void> {
   switch (command) {
     case "validate":
@@ -301,8 +320,11 @@ async function main(): Promise<void> {
       break;
     case "assign":
       await withDatabase(async (db) => {
+        const qualifyingOnly = args.get("include-ordinary") !== "true";
         const result = await assignMissingTerenaPortraits(db, {
           dryRun: args.get("apply") !== "true",
+          qualifyingOnly,
+          ...(qualifyingOnly ? { extraQualifyingIds: await openingQualifyingIds() } : {}),
           catalogue: bundledTerenaPhotographicCatalogue(),
         });
         console.log(JSON.stringify(result, null, 2));
@@ -318,11 +340,26 @@ async function main(): Promise<void> {
           ? modeArg
           : "missing-and-illustrated";
       await withDatabase(async (db) => {
+        const qualifyingOnly = args.get("include-ordinary") !== "true";
         const result = await assignTerenaPhotographicPortraits(db, {
           mode,
           dryRun: args.get("apply") !== "true",
           limit: args.get("limit") ? Number(args.get("limit")) : undefined,
           includeRetired: args.get("include-retired") === "true",
+          qualifyingOnly,
+          ...(qualifyingOnly ? { extraQualifyingIds: await openingQualifyingIds() } : {}),
+          catalogue: bundledTerenaPhotographicCatalogue(),
+        });
+        console.log(JSON.stringify(result, null, 2));
+      });
+      break;
+    }
+    case "apply-policy":
+    case "selective": {
+      await withDatabase(async (db) => {
+        const result = await applySelectiveTerenaPortraitPolicy(db, {
+          dryRun: args.get("apply") !== "true",
+          establishedNppIds: await openingQualifyingIds(),
           catalogue: bundledTerenaPhotographicCatalogue(),
         });
         console.log(JSON.stringify(result, null, 2));
@@ -344,6 +381,7 @@ async function main(): Promise<void> {
         const result = await repairTerenaPortraits(db, {
           replaceIllustrated: args.get("replace-illustrated") === "true",
           includeRetired: args.get("include-retired") === "true",
+          includeOrdinary: args.get("include-ordinary") === "true",
           dryRun: args.get("apply") !== "true",
           catalogue: bundledTerenaPhotographicCatalogue(),
         });
@@ -370,7 +408,7 @@ async function main(): Promise<void> {
     }
     default:
       throw new Error(
-        "Unknown command. Use validate, import, diagnose, assign, assign-existing, migrate, reconcile, repair or replace."
+        "Unknown command. Use validate, import, diagnose, assign, assign-existing, migrate, apply-policy, reconcile, repair or replace."
       );
   }
 }

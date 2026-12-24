@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-label="nuclear illustration">
+<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1b28"/><stop offset="1" stop-color="#4e4a86"/></linearGradient></defs>
+<rect width="640" height="360" fill="url(#g)"/>
+<polygon points="0,360 140,238 280,320 410,208 640,300 640,360" fill="#4e4a86" opacity="0.75"/><polygon points="94,340 118,267 142,340" fill="#4e4a86" opacity="0.5876470588235294"/><polygon points="197,340 221,192 245,340" fill="#b6a6f0" opacity="0.6582352941176471"/><polygon points="330,340 354,208 378,340" fill="#4e4a86" opacity="0.77"/><polygon points="431,340 455,207 479,340" fill="#b6a6f0" opacity="0.8052941176470588"/><polygon points="562,340 586,268 610,340" fill="#4e4a86" opacity="0.5547058823529413"/><circle cx="546" cy="112" r="34" fill="#b6a6f0" opacity="0.75"/>
+<rect x="0" y="0" width="640" height="360" fill="#1b1b28" opacity="0.12"/>
+</svg>

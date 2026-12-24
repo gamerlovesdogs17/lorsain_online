@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-label="wildfire illustration">
+<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a1510"/><stop offset="1" stop-color="#b83c1e"/></linearGradient></defs>
+<rect width="640" height="360" fill="url(#g)"/>
+<polygon points="0,360 140,217 280,320 410,187 640,300 640,360" fill="#b83c1e" opacity="0.75"/><polygon points="104,340 128,220 152,340" fill="#b83c1e" opacity="0.8264705882352941"/><polygon points="217,340 241,201 265,340" fill="#f3a23c" opacity="0.7582352941176471"/><polygon points="323,340 347,257 371,340" fill="#b83c1e" opacity="0.6547058823529412"/><polygon points="427,340 451,191 475,340" fill="#f3a23c" opacity="0.79"/><polygon points="549,340 573,192 597,340" fill="#b83c1e" opacity="0.6182352941176471"/><circle cx="513" cy="109" r="34" fill="#f3a23c" opacity="0.75"/>
+<rect x="0" y="0" width="640" height="360" fill="#3a1510" opacity="0.12"/>
+</svg>

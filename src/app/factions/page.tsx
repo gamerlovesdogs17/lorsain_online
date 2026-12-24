@@ -5,6 +5,8 @@ import { sitePageTitle } from "@/lib/siteBrand";
 import { loadTerenaFactions } from "@/lib/countries/ter/politics/factions";
 import { FACTIONS_NAV } from "@/components/lorsain/sectionNavItems";
 import { InstitutionalHeader } from "@/components/lorsain/InstitutionalHeader";
+import { Avatar } from "@/components/Avatar";
+import { PortraitNoticeLink } from "@/components/portraits/PortraitNoticeLink";
 
 export const dynamic = "force-dynamic";
 
@@ -67,13 +69,16 @@ export default async function FactionsPage() {
                 recorded per faction.
               </p>
             </div>
-            <div className="flex flex-wrap gap-2">
-              <Link href="/politics" className="lr-btn lr-btn-sm">
-                Politics overview
-              </Link>
-              <Link href="/parties" className="lr-btn lr-btn-sm">
-                Party headquarters
-              </Link>
+            <div className="text-right">
+              <div className="flex flex-wrap justify-end gap-2">
+                <Link href="/politics" className="lr-btn lr-btn-sm">
+                  Politics overview
+                </Link>
+                <Link href="/parties" className="lr-btn lr-btn-sm">
+                  Party headquarters
+                </Link>
+              </div>
+              <PortraitNoticeLink className="mt-2" />
             </div>
           </div>
 
@@ -140,10 +145,24 @@ export default async function FactionsPage() {
                           </span>
                         </td>
                         <td>
-                          {faction.chair.name ?? "Vacant"}
-                          {faction.chair.isNpp ? (
-                            <span className="block text-xs text-[var(--lr-muted)]">NPP chair</span>
-                          ) : null}
+                          <span className="flex items-center gap-2">
+                            {faction.chair.name && faction.chair.avatarUrl ? (
+                              <Avatar
+                                url={faction.chair.avatarUrl}
+                                alt={`Portrait of ${faction.chair.name}`}
+                                name={faction.chair.name}
+                                size="h-7 w-7"
+                              />
+                            ) : null}
+                            <span>
+                              {faction.chair.name ?? "Vacant"}
+                              {faction.chair.isNpp ? (
+                                <span className="block text-xs text-[var(--lr-muted)]">
+                                  NPP chair
+                                </span>
+                              ) : null}
+                            </span>
+                          </span>
                         </td>
                         <td className="text-right tabular-nums">{faction.members.total}</td>
                         <td className="text-right tabular-nums">

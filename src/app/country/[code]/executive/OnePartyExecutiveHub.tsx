@@ -18,7 +18,6 @@ import { getExecutiveIdentity } from "@/lib/constants/institutionIdentity";
 import { OfficeholderPortrait } from "@/components/OfficeholderPortrait";
 import type { Character } from "@/lib/db/types/character";
 import type { CongressLeader } from "@/lib/db/types/leadership";
-import type { ElectedOfficial } from "@/lib/db/types/officials";
 import type { PoliticalParty } from "@/lib/db/types/party";
 import {
   type CountryId,
@@ -32,7 +31,6 @@ import { ParliamentaryGovernmentActions } from "./components/ParliamentaryGovern
 import { ExecutiveTabsClient } from "./ExecutiveTabsClient";
 import { ExecutiveStatusBanner } from "@/app/whitehouse/ExecutiveStatusBanner";
 import { executiveStatusPayload } from "@/lib/elections/rules/successionFill";
-import { formationTurnToLarpDate } from "@/lib/government/formationDate";
 import { checkAppointmentEligibility } from "@/lib/turn/parliamentary/appointmentEligibility";
 import {
   processParliamentaryGovernmentVotes,
@@ -46,7 +44,7 @@ import {
   getLowerChamberOfficeType,
   getJointSittingOfficeTypes,
 } from "@/lib/legislature/chamberOfficeType";
-import { classifyConfidenceBand, MAX_CONFIDENCE } from "@/lib/onePartyState/rulingPartyConfidence";
+import { classifyConfidenceBand } from "@/lib/onePartyState/rulingPartyConfidence";
 import { getExecutiveOrderNamePlural } from "@/lib/constants/countryClientConfig";
 import { getExecutiveTermLimit } from "@/lib/elections/executiveTermLimits";
 import {
@@ -59,48 +57,16 @@ import { gameStateCollection } from "@/lib/db/repositories/gameState";
 import { electedOfficialsCollection } from "@/lib/db/repositories/electedOfficials";
 import { politicalPartiesCollection } from "@/lib/db/repositories/politicalParties";
 import { congressLeadersCollection } from "@/lib/db/repositories/congressLeaders";
+import { PortraitNoticeLink } from "@/components/portraits/PortraitNoticeLink";
+import { ExecutiveSeatsPanel, GovernmentRecordCard } from "./executiveSharedParts";
+import { ConfidencePanelCard } from "./onePartyExecutiveParts";
+import { buildOnePartyExecutivePlaques } from "./onePartyExecutivePlaques";
 
 type PartyRowMeta = {
   seqKey: string;
   seats: number;
   doc: PoliticalParty | null;
 };
-
-/** Badge color per confidence band. Matches the project's semantic palette. */
-function confidenceBandBadgeClasses(band: ReturnType<typeof classifyConfidenceBand>): string {
-  switch (band) {
-    case "secure":
-      return "bg-success/15 text-success";
-    case "stable":
-      return "bg-primary/15 text-primary";
-    case "watchful":
-      return "bg-card-muted text-foreground";
-    case "strained":
-      return "bg-warning/15 text-warning";
-    case "crisis":
-      return "bg-error/15 text-error";
-    case "critical":
-      return "bg-error/30 text-error";
-  }
-}
-
-/** Progress-bar fill color per confidence band. */
-function confidenceBandBarClasses(band: ReturnType<typeof classifyConfidenceBand>): string {
-  switch (band) {
-    case "secure":
-      return "bg-success";
-    case "stable":
-      return "bg-primary";
-    case "watchful":
-      return "bg-foreground/40";
-    case "strained":
-      return "bg-warning";
-    case "crisis":
-      return "bg-error";
-    case "critical":
-      return "bg-error";
-  }
-}
 
 /**
  * Shared executive hub for one-party states (governmentType onePartyState):
@@ -563,6 +529,19 @@ export async function OnePartyExecutiveHub({ countryId }: { countryId: CountryId
     governingPartyDoc?.leadershipTitles ?? presidentPartyDoc?.leadershipTitles
   );
   const fillRoleLabel = (text: string) => text.replace("{roleLabel}", chairRoleLabel);
+  const executivePlaques = buildOnePartyExecutivePlaques({
+    surface,
+    president,
+    presidentHref,
+    presidentParty: presidentOfficial?.party,
+    presidentPartyDoc,
+    legislatureChair,
+    advisoryChair,
+    premier,
+    premierHref,
+    premierPartyDoc,
+    fillRoleLabel,
+  });
 
   const overview = (
     <div className="space-y-8">
@@ -586,6 +565,7 @@ export async function OnePartyExecutiveHub({ countryId }: { countryId: CountryId
       <section className="mb-2">
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-body font-semibold text-muted">Executive leadership</h2>
+          <PortraitNoticeLink />
         </div>
       </section>
 
@@ -597,170 +577,23 @@ export async function OnePartyExecutiveHub({ countryId }: { countryId: CountryId
             countryId={countryId}
             identity={getExecutiveIdentity(countryId)}
             gridClassName="grid gap-3.5 sm:grid-cols-2"
-            plaques={[
-              {
-                title: surface.headOfStatePlaque.title,
-                sealGlyph: surface.headOfStatePlaque.sealGlyph,
-                holder: president
-                  ? {
-                      name: president.name,
-                      href: presidentHref ?? undefined,
-                      avatarUrl: president.avatarUrl,
-                      partyId: presidentOfficial?.party,
-                      partyName: presidentPartyDoc?.name,
-                      partyColor: presidentPartyDoc?.color,
-                    }
-                  : null,
-                vacancyNote: fillRoleLabel(surface.headOfStatePlaque.vacancyNote),
-                tenureLine:
-                  president && surface.headOfStatePlaque.tenureLine
-                    ? fillRoleLabel(surface.headOfStatePlaque.tenureLine)
-                    : undefined,
-              },
-              ...(surface.legislatureChairPlaque
-                ? [
-                    {
-                      title: surface.legislatureChairPlaque.title,
-                      sealGlyph: surface.legislatureChairPlaque.sealGlyph,
-                      holder: legislatureChair
-                        ? {
-                            name: legislatureChair.name,
-                            href: `/character/${legislatureChair.sequentialId ?? legislatureChair._id.toString()}`,
-                            avatarUrl: legislatureChair.avatarUrl,
-                          }
-                        : null,
-                      vacancyNote: surface.legislatureChairPlaque.vacancyNote,
-                      tenureLine: legislatureChair
-                        ? surface.legislatureChairPlaque.tenureLine
-                        : undefined,
-                    },
-                  ]
-                : []),
-              ...(surface.advisoryChairPlaque
-                ? [
-                    {
-                      title: surface.advisoryChairPlaque.title,
-                      sealGlyph: surface.advisoryChairPlaque.sealGlyph,
-                      holder: advisoryChair
-                        ? {
-                            name: advisoryChair.name,
-                            href: `/character/${advisoryChair.sequentialId ?? advisoryChair._id.toString()}`,
-                            avatarUrl: advisoryChair.avatarUrl,
-                          }
-                        : null,
-                      vacancyNote: surface.advisoryChairPlaque.vacancyNote,
-                      tenureLine: advisoryChair
-                        ? surface.advisoryChairPlaque.tenureLine
-                        : undefined,
-                    },
-                  ]
-                : []),
-              {
-                title: surface.premierPlaque.title,
-                sealGlyph: surface.premierPlaque.sealGlyph,
-                holder: premier
-                  ? {
-                      name: premier.name,
-                      href: premierHref ?? undefined,
-                      avatarUrl: premier.avatarUrl,
-                      partyId: premier.party,
-                      partyName: premierPartyDoc?.name,
-                      partyColor: premierPartyDoc?.color,
-                    }
-                  : null,
-                vacancyNote: surface.premierPlaque.vacancyNote,
-              },
-            ]}
+            plaques={executivePlaques}
           />
 
-          <div className="rounded-2xl border border-card-border bg-card p-6 shadow-card">
-            <SectionLabel as="h3">Government record</SectionLabel>
-            {premier ? (
-              <div className="space-y-3 text-body-sm text-muted">
-                {govFormation?.formedTurn && (
-                  <p>
-                    Formed{" "}
-                    {formationTurnToLarpDate(govFormation.formedTurn, {
-                      startingYear: executiveGameTime.startingYear,
-                      preIterationTurns: executiveGameTime.preIterationTurns,
-                    })}
-                  </p>
-                )}
-                {govFormation?.status && (
-                  <p className="capitalize">
-                    Status:{" "}
-                    <span className="font-medium text-foreground">
-                      {govFormation.status.replace(/_/g, " ")}
-                    </span>
-                  </p>
-                )}
-              </div>
-            ) : (
-              <p className="text-body-sm text-muted">
-                Formation and confidence votes appear above when applicable.
-              </p>
-            )}
-          </div>
+          <GovernmentRecordCard
+            hasHead={Boolean(premier)}
+            formedTurn={govFormation?.formedTurn}
+            status={govFormation?.status}
+            startingYear={executiveGameTime.startingYear ?? 0}
+            preIterationTurns={executiveGameTime.preIterationTurns ?? 0}
+          />
 
           {confidencePanel && (
-            <div className="rounded-2xl border border-card-border bg-card p-6 shadow-card">
-              <SectionLabel as="h3">{surface.confidencePanel.title}</SectionLabel>
-              <p className="-mt-2 mb-4 text-body-sm text-muted">
-                {surface.confidencePanel.description}
-              </p>
-
-              <div className="mb-4 flex items-end justify-between gap-3">
-                <div>
-                  <div className="text-display font-bold tabular-nums text-foreground">
-                    {confidencePanel.confidence}
-                    <span className="ml-1 text-body-sm font-normal text-muted">
-                      / {MAX_CONFIDENCE}
-                    </span>
-                  </div>
-                </div>
-                <span
-                  className={`inline-flex shrink-0 items-center rounded-full px-3 py-1 text-body-sm font-semibold uppercase tracking-wide ${confidenceBandBadgeClasses(confidencePanel.band)}`}
-                >
-                  {confidencePanel.band}
-                </span>
-              </div>
-
-              <div className="mb-4 h-2 w-full overflow-hidden rounded-full bg-card-muted ring-1 ring-card-border">
-                <div
-                  className={`h-full transition-all ${confidenceBandBarClasses(confidencePanel.band)}`}
-                  style={{
-                    width: `${Math.max(0, Math.min(100, (confidencePanel.confidence / MAX_CONFIDENCE) * 100))}%`,
-                  }}
-                  aria-label={`Confidence ${confidencePanel.confidence} of ${MAX_CONFIDENCE}`}
-                />
-              </div>
-
-              <p className="mb-4 text-body-sm text-muted leading-relaxed">
-                {confidencePanel.consequenceDescription}
-              </p>
-
-              {confidencePanel.history.length > 0 && (
-                <div className="border-t border-card-border pt-3">
-                  <p className="mb-2 text-body-sm font-medium text-muted">Recent drift</p>
-                  <ul className="space-y-1.5 text-body-sm">
-                    {confidencePanel.history.map((entry, idx) => (
-                      <li
-                        key={`${entry.turn}-${idx}`}
-                        className="flex items-baseline justify-between gap-3"
-                      >
-                        <span className="min-w-0 flex-1 truncate text-muted">{entry.reason}</span>
-                        <span
-                          className={`shrink-0 tabular-nums font-semibold ${entry.delta >= 0 ? "text-success" : "text-error"}`}
-                        >
-                          {entry.delta >= 0 ? "+" : ""}
-                          {entry.delta}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-            </div>
+            <ConfidencePanelCard
+              title={surface.confidencePanel.title}
+              description={surface.confidencePanel.description}
+              panel={confidencePanel}
+            />
           )}
         </div>
 
@@ -794,59 +627,14 @@ export async function OnePartyExecutiveHub({ countryId }: { countryId: CountryId
             </div>
           </div>
 
-          <div className="rounded-2xl border border-card-border bg-card p-6 shadow-card">
-            <SectionLabel as="h3">{surface.seatsPanel.title}</SectionLabel>
-            <p className="-mt-2 mb-4 text-body-sm text-muted">
-              {Object.values(seatsByParty).reduce((sum, n) => sum + n, 0)} of{" "}
-              {config.legislature.lowerChamber.seats} seats filled · sorted by size
-            </p>
-            {partyRows.length > 0 ? (
-              <>
-                <div className="mb-5 flex h-5 w-full overflow-hidden rounded-full bg-card-muted ring-1 ring-card-border">
-                  {partyRows.map((row) => {
-                    const color = row.doc?.color ?? "#6b7280";
-                    return (
-                      <div
-                        key={row.seqKey}
-                        className="h-full min-w-0 transition-opacity hover:opacity-90"
-                        style={{ flex: row.seats, backgroundColor: color }}
-                        title={`${row.doc?.name ?? row.seqKey}: ${row.seats}`}
-                      />
-                    );
-                  })}
-                </div>
-                <ul className="space-y-2">
-                  {partyRows.map((row) => (
-                    <li
-                      key={row.seqKey}
-                      className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-card-elevated px-4 py-3"
-                    >
-                      <div className="flex min-w-0 items-center gap-2">
-                        <PartyChip
-                          partyName={row.doc?.name ?? "Independent"}
-                          partyColor={row.doc?.color ?? "#888888"}
-                          partyId={row.seqKey}
-                          countryId={countryId}
-                          logoUrl={row.doc?.logoUrl}
-                        />
-                      </div>
-                      <span className="shrink-0 text-body-lg font-bold tabular-nums text-foreground">
-                        {row.seats}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-                <div className="mt-4 flex items-center justify-between border-t border-card-border pt-3 text-body-sm">
-                  <span className="font-medium text-muted">Majority threshold</span>
-                  <span className="font-bold tabular-nums text-foreground">
-                    {majorityThreshold}
-                  </span>
-                </div>
-              </>
-            ) : (
-              <p className="text-muted">{surface.seatsPanel.emptyText}</p>
-            )}
-          </div>
+          <ExecutiveSeatsPanel
+            title={surface.seatsPanel.title}
+            description={`${Object.values(seatsByParty).reduce((sum, n) => sum + n, 0)} of ${config.legislature.lowerChamber.seats} seats filled · sorted by size`}
+            partyRows={partyRows}
+            majorityThreshold={majorityThreshold}
+            emptyText={surface.seatsPanel.emptyText}
+            countryId={countryId}
+          />
         </div>
       </div>
 
