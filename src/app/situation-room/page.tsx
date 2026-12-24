@@ -67,7 +67,18 @@ function turnsLeftLabel(turnsLeft: number | null): string | null {
   return `${turnsLeft} ${turnsLeft === 1 ? "turn" : "turns"} left`;
 }
 
-export default async function SituationRoomPage() {
+export default async function SituationRoomPage({
+  searchParams,
+}: {
+  searchParams?: Promise<{ crisis?: string | string[] }>;
+} = {}) {
+  const params = searchParams ? await searchParams : {};
+  const focusedCrisisId =
+    typeof params.crisis === "string"
+      ? params.crisis
+      : Array.isArray(params.crisis)
+        ? (params.crisis[0] ?? null)
+        : null;
   const db = await getDb();
   const user = await getAuthUserWithCharacter().catch(() => null);
   const character = user?.hasCharacter && user.character ? user.character : null;
@@ -149,7 +160,16 @@ export default async function SituationRoomPage() {
                       </thead>
                       <tbody>
                         {rows.map((crisis) => (
-                          <tr key={crisis.id} id={`crisis-${crisis.id}`} className="scroll-mt-24">
+                          <tr
+                            key={crisis.id}
+                            id={`crisis-${crisis.id}`}
+                            data-focused={focusedCrisisId === crisis.id ? "true" : undefined}
+                            className={`scroll-mt-24 ${
+                              focusedCrisisId === crisis.id
+                                ? "bg-[var(--lr-surface-muted)] outline outline-2 -outline-offset-2 outline-[var(--lr-accent)]"
+                                : ""
+                            }`}
+                          >
                             <th scope="row">
                               <span className="block font-semibold">{crisis.name}</span>
                               {crisis.effects.length > 0 && (
@@ -179,11 +199,17 @@ export default async function SituationRoomPage() {
                     {rows.map((crisis) => {
                       const place = placeLabel(crisis, board.regionNames);
                       const remaining = turnsLeftLabel(crisis.turnsLeft);
+                      const focused = focusedCrisisId === crisis.id;
                       return (
                         <article
                           key={crisis.id}
                           id={`crisis-${crisis.id}`}
-                          className="lr-card lr-card-pad scroll-mt-24"
+                          data-focused={focused ? "true" : undefined}
+                          className={`lr-card lr-card-pad scroll-mt-24 ${
+                            focused
+                              ? "outline outline-2 -outline-offset-2 outline-[var(--lr-accent)]"
+                              : ""
+                          }`}
                         >
                           <div className="flex flex-wrap items-start gap-3">
                             <CrisisThumb
@@ -203,6 +229,9 @@ export default async function SituationRoomPage() {
                                 <span className="lr-pill">{scopeLabel(crisis.scope)}</span>
                                 {section === "warning" && (
                                   <span className="lr-pill">Early warning</span>
+                                )}
+                                {focused && (
+                                  <span className="lr-pill lr-pill-gold">Linked crisis</span>
                                 )}
                                 {crisis.viewerCanAct && (
                                   <span className="lr-pill lr-pill-gold">You can respond</span>

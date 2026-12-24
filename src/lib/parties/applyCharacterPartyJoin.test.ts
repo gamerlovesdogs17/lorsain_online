@@ -265,4 +265,15 @@ describe("applyCharacterPartyJoin — first-joiner auto-chair", () => {
     );
     expect(transferIndependentCandidaciesToParty).not.toHaveBeenCalled();
   });
+
+  it("refuses a party join for a serving Constitutional Court Justice", async () => {
+    const db = makeDb();
+    setMockCollection("electedOfficials", {
+      findOne: vi.fn().mockResolvedValue({ _id: new ObjectId() }),
+    });
+
+    await expect(applyCharacterPartyJoin(makeArgs(db))).rejects.toThrow(
+      /may not hold party membership/
+    );
+  });
 });

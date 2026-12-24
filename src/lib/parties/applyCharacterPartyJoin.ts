@@ -107,6 +107,22 @@ async function applyCharacterPartyJoinInTransaction(
         if (!eligibility.ok) throw new PartyTerritoryError(eligibility.error);
       }
       const partyIdStr = String(party.sequentialId);
+      if (partyIdStr !== "independent" && partyIdStr !== "nonpartisan") {
+        const courtSeat = await electedOfficialsCollection<Document>(db).findOne(
+          {
+            characterId: character._id,
+            officeType: "constitutional_court_justice",
+            seatsHeld: { $gt: 0 },
+          },
+          { projection: { _id: 1 } }
+        );
+        if (courtSeat) {
+          throw new ApiError(
+            403,
+            "A serving Constitutional Court Justice may not hold party membership. Leave the Court before joining a party."
+          );
+        }
+      }
       const oldParty = character.party;
 
       // Update character's party and reset party influence.

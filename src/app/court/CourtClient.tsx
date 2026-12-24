@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { InstitutionalHeader } from "@/components/lorsain/InstitutionalHeader";
+import { justiceNomineePartyLabel, justicePartyLabel } from "@/lib/countries/ter/judicialDisplay";
 
 type Seat = {
   seatIndex: number;
@@ -198,6 +199,10 @@ export function CourtClient({
           <div className="mt-6 grid gap-6">
             <section>
               <h2 className="text-lg font-semibold">The Bench</h2>
+              <p className="mt-1 text-sm text-[var(--lr-ink-muted)]">
+                The Constitution bars serving Justices from holding party membership. A party
+                recorded for a Justice is shown as former affiliation.
+              </p>
               <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {court.seats.map((seat) => (
                   <article key={seat.seatIndex} className="lr-card p-4">
@@ -211,8 +216,8 @@ export function CourtClient({
                     {seat.occupied ? (
                       <dl className="mt-2 space-y-1 text-xs text-[var(--lr-ink-muted)]">
                         <div>
-                          <dt className="inline">Party: </dt>
-                          <dd className="inline"> {seat.party ?? "Independent"}</dd>
+                          <dt className="inline">Political party: </dt>
+                          <dd className="inline">{justicePartyLabel(seat.party)}</dd>
                         </div>
                         <div>
                           <dt className="inline">Appointed: </dt>
@@ -259,9 +264,10 @@ export function CourtClient({
                           Seat {nomination.seatIndex + 1} · confirmation closes{" "}
                           {nomination.closesDate}
                         </p>
-                        <h3 className="mt-1 font-semibold">
-                          {nomination.nomineeName} ({nomination.party})
-                        </h3>
+                        <h3 className="mt-1 font-semibold">{nomination.nomineeName}</h3>
+                        <p className="text-sm text-[var(--lr-ink-muted)]">
+                          {justiceNomineePartyLabel(nomination.party)}
+                        </p>
                         <p className="mt-1 text-xs text-[var(--lr-ink-muted)]">
                           Confirmation requires {required} Assembly seats · For {forSeats} · Against{" "}
                           {againstSeats}

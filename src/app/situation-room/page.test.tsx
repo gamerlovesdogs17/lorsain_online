@@ -108,4 +108,14 @@ describe("SituationRoomPage", () => {
     expect(html).toContain('data-has-character="true"');
     expect(gate.viewer).toHaveBeenCalled();
   });
+
+  it("marks the crisis named by the query parameter", async () => {
+    gate.user = null;
+    gate.board.mockResolvedValue(boardFixture());
+    const html = renderToString(
+      await SituationRoomPage({ searchParams: Promise.resolve({ crisis: "c1" }) })
+    );
+    expect(html).toContain('data-focused="true"');
+    expect(html).toContain("Linked crisis");
+  });
 });
