@@ -1,0 +1,2036 @@
+npm warn Unknown project config "min-release-age". This will stop working in the next major version of npm.
+[living-world] lorsain-2-dev-terena-processing-living-world-final-25y-20261224 start turn 79 -> target 1279
+[Turn System] Started. Next turn at 2026-12-24T13:00:00.000Z 
+[producer-timing] turn=80 {"prepMs":5,"fenceAndLookupMs":3,"verifyOpeningPayablesMs":3,"capacityMs":0,"preparedRebuilds":0,"setupPayablesHouseholdsMs":9,"setupInputOrdersMs":17,"setupGateWideSortMs":4,"setupPlanningTablesMs":2,"economySetupMs":32,"planningTrialMs":28,"planningPasses":7,"planningOtherMs":2,"planningPassMs":[25,2,1,1,0,1,1],"planningPassChangedSites":[9,8,8,8,8,6,0],"billingMs":7,"planningTrialRuns":7,"finalClearingMs":12,"finalClearingTrialRuns":2,"attributionMs":2,"resultsMs":8,"advanceEconomyMs":97,"closeMs":2,"electricityComparisonMs":112,"validateTargetsMs":0,"encodeReceiptMs":37,"verifyPhysicalAndCashMs":2,"stageChunksMs":8,"insertReceiptMs":6,"verifyPhysicalAgainMs":0,"settlePrepMs":0,"settleTransitionMs":104,"publishPayablesMs":2,"sectorBulkWriteMs":12,"publishMs":13,"publishHostStateMs":3}
+[deferredTurnWork] actionRefresh:governmentAccountability finished in 7ms
+[deferredTurnWork] actionRefresh:accountabilityBarrier finished in 0ms
+[deferredTurnWork] actionRefresh:officeHolderAchievements finished in 4ms
+[corporationTurn] settled 14 supply-agreement premium(s) 
+[corp-turn] income split (annualized ₳): domestic=311883 foreign=0
+[Demographic Turnout Turn] No state demographic data found 
+[Turn] Demographic turnout processed: 0 states decayed, 132 party budgets processed
+[nppBillSponsorship] TER (gov): introduced bill 6b2d0a8b9f330ca8228b0c51 - "Healthcare Efficiency and Innovation Act" / "Value-Based Purchasing" (NPP: Filip Jensen) 
+[nppBillSponsorship] TER (opp): introduced bill 6b2d0a8b9f330ca8228b0c52 - "Armed Forces and Defence Readiness Act" / "Modern Armed Forces" (NPP: Daria Varden) 
+[nppBillSponsorship] TER (minor): introduced bill 6b2d0a8b9f330ca8228b0c59 - "Household Income and Wage Growth Act" / "Living Wage Standard" (NPP: Danek Dragan) 
+[Turn] NPP bill sponsorship: 3 bills introduced 
+[Turn] NPP behavior processing started 
+[Turn] Slate persistence sync: 0 races hydrated from prior-cycle assignments { materialized: 0 }
+[Turn] NPP slate responses: 0 accepted, 0 declined { accepted: 0, declined: 0 }
+[Turn] NPP election entry: 0 NPPs entered primaries { entered: 0 }
+[Turn] NPP endorsements: 0 withdrawn, 0 reviewed { withdrawn: 0, reevaluated: 0 }
+[Turn] NPP bill voting: 0 federal votes cast, 0 local votes cast { federalVotesCast: 0, localVotesCast: 0 }
+[Campaign Turn] Processed campaigns { campaignsProcessed: 0 }
+[Turn] Advanced timers for 49 election(s) { count: 49 }
+[Turn] Bucket approval decay: 0 characters, 0 NPPs
+[CentralBankChairSelection] No candidates for TER, leaving vacant 
+[BudgetInvariant] Reconciliation skipped because drift suggests a broken source field {
+  turn: 80,
+  countryId: 'TER',
+  field: 'debtPrincipal',
+  absDelta: 1437757664140,
+  driftThresholdRatio: 0.25,
+  derived: 795635849000,
+  stored: 2233393513140
+}
+[Turn] #80 - 3 chars, $64,752 generated, 0 party actions generated, 0 campaigns ($0 funds, 0 actions), 0 state elections completed 
+[Turn] Completed {
+  turn: 80,
+  durationMs: 16613,
+  mongoRoundTrips: 3779,
+  characters: 3,
+  warnings: 0,
+  fundsGenerated: 64752,
+  campaignsProcessed: 0,
+  electionsCompleted: 0
+}
+[deferredTurnWork] supplyAgreementProjections finished in 63ms
+[deferredTurnWork] supplyAgreementDamageNotifications finished in 0ms
+[deferredTurnWork] marketCapSnapshot finished in 0ms
+[deferredTurnWork] commodityPrices.arbitrageShadow finished in 21ms
+[deferredTurnWork] commodityPrices.corporationOutput finished in 29ms
+[deferredTurnWork] bondTurn.bondHistory finished in 58ms
+[deferredTurnWork] bondTurn.financialLog finished in 2ms
+[deferredTurnWork] bondTurn.frozenInputCleanup finished in 29ms
+[deferredTurnWork] crisisTurn.inboxAlerts finished in 28ms
+[deferredTurnWork] ministerialOrders:warWire finished in 1ms
+[deferredTurnWork] demographicFlows.projectionCleanup finished in 26ms
+[deferredTurnWork] fundTurn.financialLog finished in 70ms
+[deferredTurnWork] indexFunds.snapshots finished in 45ms
+[living-world] turn 80 2029-08-24 ok 16988ms gdpMillions=2868456.16 pop=73025860 approval=28.2 npps=539/0 retired parties=6 storage=42MB health=passing
+[producer-timing] turn=81 {"prepMs":2,"fenceAndLookupMs":2,"verifyOpeningPayablesMs":2,"capacityMs":0,"preparedRebuilds":0,"setupPayablesHouseholdsMs":5,"setupInputOrdersMs":3,"setupGateWideSortMs":4,"setupPlanningTablesMs":1,"economySetupMs":13,"planningTrialMs":9,"planningPasses":7,"planningOtherMs":0,"planningPassMs":[8,0,0,0,0,0,0],"planningPassChangedSites":[9,8,8,8,8,6,0],"billingMs":2,"planningTrialRuns":7,"finalClearingMs":4,"finalClearingTrialRuns":2,"attributionMs":1,"resultsMs":2,"advanceEconomyMs":37,"closeMs":1,"electricityComparisonMs":99,"validateTargetsMs":0,"encodeReceiptMs":47,"verifyPhysicalAndCashMs":1,"stageChunksMs":16,"insertReceiptMs":9,"verifyPhysicalAgainMs":0,"settlePrepMs":0,"settleTransitionMs":165,"publishPayablesMs":1,"sectorBulkWriteMs":29,"publishMs":29,"publishHostStateMs":2}
+[deferredTurnWork] actionRefresh:governmentAccountability finished in 9ms
+[deferredTurnWork] actionRefresh:accountabilityBarrier finished in 0ms
+[deferredTurnWork] actionRefresh:officeHolderAchievements finished in 2ms
+[corporationTurn] settled 14 supply-agreement premium(s) 
+[corp-turn] income split (annualized ₳): domestic=318833 foreign=0
+[Demographic Turnout Turn] No state demographic data found 
+[Turn] Demographic turnout processed: 0 states decayed, 132 party budgets processed
+[nppBillSponsorship] TER (gov): throttled - 1 active >= cap 1 
+[nppBillSponsorship] TER (opp): throttled - 1 active >= cap 1 
+[nppBillSponsorship] TER (minor): introduced bill 6b2d0aa49f330ca8228b1fd4 - "Armed Forces and Defence Readiness Act" / "Total Defence System" (NPP: Leon Branek) 
+[Turn] NPP bill sponsorship: 1 bills introduced 
+[Turn] NPP behavior processing started 
+[Turn] Slate persistence sync: 0 races hydrated from prior-cycle assignments { materialized: 0 }
+[Turn] NPP slate responses: 0 accepted, 0 declined { accepted: 0, declined: 0 }
+[Turn] NPP election entry: 0 NPPs entered primaries { entered: 0 }
+[Turn] NPP endorsements: 0 withdrawn, 7 reviewed { withdrawn: 0, reevaluated: 7 }
+[Turn] NPP bill voting: 1260 federal votes cast, 0 local votes cast { federalVotesCast: 1260, localVotesCast: 0 }
+[Campaign Turn] Processed campaigns { campaignsProcessed: 0 }
+[Turn] Advanced timers for 49 election(s) { count: 49 }
+[Turn] Bucket approval decay: 0 characters, 0 NPPs
+[CentralBankChairSelection] No candidates for TER, leaving vacant 
+[BudgetInvariant] Reconciliation skipped because drift suggests a broken source field {
+  turn: 81,
+  countryId: 'TER',
+  field: 'debtPrincipal',
+  absDelta: 1438568682140,
+  driftThresholdRatio: 0.25,
+  derived: 796852376000,
+  stored: 2235421058140
+}
+[Turn] #81 - 3 chars, $64,748 generated, 0 party actions generated, 0 campaigns ($0 funds, 0 actions), 0 state elections completed 
+[Turn] Completed {
+  turn: 81,
+  durationMs: 15781,
+  mongoRoundTrips: 3328,
+  characters: 3,
+  warnings: 0,
+  fundsGenerated: 64748,
+  campaignsProcessed: 0,
+  electionsCompleted: 0
+}
+[deferredTurnWork] supplyAgreementProjections finished in 33ms
+[deferredTurnWork] supplyAgreementDamageNotifications finished in 0ms
+[deferredTurnWork] marketCapSnapshot finished in 0ms
+[deferredTurnWork] commodityPrices.corporationOutput finished in 8ms
+[deferredTurnWork] bondTurn.financialLog finished in 2ms
+[deferredTurnWork] bondTurn.frozenInputCleanup finished in 10ms
+[deferredTurnWork] crisisTurn.inboxAlerts finished in 3ms
+[deferredTurnWork] ministerialOrders:warWire finished in 1ms
+[deferredTurnWork] demographicFlows.projectionCleanup finished in 8ms
+[deferredTurnWork] fundTurn.financialLog finished in 2ms
+[deferredTurnWork] indexFunds.snapshots finished in 18ms
+[living-world] turn 81 2029-09-01 ok 16068ms gdpMillions=2867994.07 pop=73038997 approval=28.4 npps=539/0 retired parties=6 storage=42MB health=passing
+[producer-timing] turn=82 {"prepMs":3,"fenceAndLookupMs":2,"verifyOpeningPayablesMs":1,"capacityMs":0,"preparedRebuilds":0,"setupPayablesHouseholdsMs":5,"setupInputOrdersMs":3,"setupGateWideSortMs":4,"setupPlanningTablesMs":1,"economySetupMs":14,"planningTrialMs":6,"planningPasses":7,"planningOtherMs":0,"planningPassMs":[6,0,0,0,0,0,0],"planningPassChangedSites":[9,8,8,8,8,5,0],"billingMs":2,"planningTrialRuns":7,"finalClearingMs":4,"finalClearingTrialRuns":2,"attributionMs":1,"resultsMs":2,"advanceEconomyMs":34,"closeMs":1,"electricityComparisonMs":95,"validateTargetsMs":0,"encodeReceiptMs":28,"verifyPhysicalAndCashMs":1,"stageChunksMs":6,"insertReceiptMs":4,"verifyPhysicalAgainMs":0,"settlePrepMs":0,"settleTransitionMs":66,"publishPayablesMs":1,"sectorBulkWriteMs":13,"publishMs":13,"publishHostStateMs":2}
+[deferredTurnWork] actionRefresh:governmentAccountability finished in 6ms
+[deferredTurnWork] actionRefresh:accountabilityBarrier finished in 0ms
+[deferredTurnWork] actionRefresh:officeHolderAchievements finished in 2ms
+[corp-turn] income split (annualized ₳): domestic=326026 foreign=0
+[corporationTurn] settled 15 supply-agreement premium(s) 
+[Demographic Turnout Turn] No state demographic data found 
+[Turn] Demographic turnout processed: 0 states decayed, 132 party budgets processed
+[nppBillSponsorship] TER (gov): throttled - 1 active >= cap 1 
+[nppBillSponsorship] TER (opp): throttled - 1 active >= cap 1 
+[nppBillSponsorship] TER (minor): introduced bill 6b2d0aac9f330ca8228b2bb5 - "Diplomacy and Foreign Service Act" / "Global Mission Network" (NPP: Fedor Warrick) 
+[Turn] NPP bill sponsorship: 1 bills introduced 
+[Turn] NPP behavior processing started 
+[Turn] Slate persistence sync: 0 races hydrated from prior-cycle assignments { materialized: 0 }
+[Turn] NPP slate responses: 0 accepted, 0 declined { accepted: 0, declined: 0 }
+[Turn] NPP election entry: 0 NPPs entered primaries { entered: 0 }
+[Turn] NPP endorsements: 0 withdrawn, 15 reviewed { withdrawn: 0, reevaluated: 15 }
+[Turn] NPP bill voting: 420 federal votes cast, 0 local votes cast { federalVotesCast: 420, localVotesCast: 0 }
+[Campaign Turn] Processed campaigns { campaignsProcessed: 0 }
+[Turn] Advanced timers for 49 election(s) { count: 49 }
+[Turn] Bucket approval decay: 0 characters, 0 NPPs
+[CentralBankChairSelection] No candidates for TER, leaving vacant 
+[BudgetInvariant] Reconciliation skipped because drift suggests a broken source field {
+  turn: 82,
+  countryId: 'TER',
+  field: 'debtPrincipal',
+  absDelta: 1439379700140,
+  driftThresholdRatio: 0.25,
+  derived: 798068903000,
+  stored: 2237448603140
+}
+[Turn] #82 - 3 chars, $64,742 generated, 0 party actions generated, 0 campaigns ($0 funds, 0 actions), 0 state elections completed 
+[Turn] Completed {
+  turn: 82,
+  durationMs: 8096,
+  mongoRoundTrips: 3732,
+  characters: 3,
+  warnings: 0,
+  fundsGenerated: 64742,
+  campaignsProcessed: 0,
+  electionsCompleted: 0
+}
+[deferredTurnWork] supplyAgreementProjections finished in 52ms
+[deferredTurnWork] supplyAgreementDamageNotifications finished in 0ms
+[deferredTurnWork] marketCapSnapshot finished in 0ms
+[deferredTurnWork] commodityPrices.corporationOutput finished in 9ms
+[deferredTurnWork] bondTurn.financialLog finished in 1ms
+[deferredTurnWork] bondTurn.frozenInputCleanup finished in 7ms
+[deferredTurnWork] crisisTurn.inboxAlerts finished in 3ms
+[deferredTurnWork] ministerialOrders:warWire finished in 1ms
+[deferredTurnWork] demographicFlows.projectionCleanup finished in 5ms
+[deferredTurnWork] fundTurn.financialLog finished in 46ms
+[deferredTurnWork] indexFunds.snapshots finished in 16ms
+[living-world] turn 82 2029-09-08 ok 8236ms gdpMillions=2867612.43 pop=73052133 approval=28.9 npps=539/0 retired parties=6 storage=42MB health=passing
+[producer-timing] turn=83 {"prepMs":2,"fenceAndLookupMs":1,"verifyOpeningPayablesMs":1,"capacityMs":0,"preparedRebuilds":0,"setupPayablesHouseholdsMs":6,"setupInputOrdersMs":3,"setupGateWideSortMs":5,"setupPlanningTablesMs":1,"economySetupMs":15,"planningTrialMs":7,"planningPasses":7,"planningOtherMs":0,"planningPassMs":[6,0,0,0,0,0,0],"planningPassChangedSites":[9,8,8,8,8,3,0],"billingMs":3,"planningTrialRuns":7,"finalClearingMs":3,"finalClearingTrialRuns":2,"attributionMs":1,"resultsMs":2,"advanceEconomyMs":35,"closeMs":0,"electricityComparisonMs":106,"validateTargetsMs":0,"encodeReceiptMs":24,"verifyPhysicalAndCashMs":0,"stageChunksMs":7,"insertReceiptMs":7,"verifyPhysicalAgainMs":0,"settlePrepMs":0,"settleTransitionMs":124,"publishPayablesMs":1,"sectorBulkWriteMs":19,"publishMs":19,"publishHostStateMs":2}
+[deferredTurnWork] actionRefresh:governmentAccountability finished in 9ms
+[deferredTurnWork] actionRefresh:accountabilityBarrier finished in 0ms
+[deferredTurnWork] actionRefresh:officeHolderAchievements finished in 3ms
+[corp-turn] income split (annualized ₳): domestic=331739 foreign=0
+[corporationTurn] settled 16 supply-agreement premium(s) 
+[Demographic Turnout Turn] No state demographic data found 
+[Turn] Demographic turnout processed: 0 states decayed, 132 party budgets processed
+[nppBillSponsorship] TER (gov): throttled - 1 active >= cap 1 
+[nppBillSponsorship] TER (opp): throttled - 1 active >= cap 1 
+[nppBillSponsorship] TER (minor): introduced bill 6b2d0ab59f330ca8228b406f - "National Unity and Intergovernmental Authority Act" / "Framework Coordination" (NPP: Aleks Ellan) 
+[Turn] NPP bill sponsorship: 1 bills introduced 
+[Turn] NPP behavior processing started 
+[Turn] Slate persistence sync: 0 races hydrated from prior-cycle assignments { materialized: 0 }
+[Turn] NPP slate responses: 0 accepted, 0 declined { accepted: 0, declined: 0 }
+[Turn] NPP election entry: 0 NPPs entered primaries { entered: 0 }
+[Turn] NPP endorsements: 0 withdrawn, 21 reviewed { withdrawn: 0, reevaluated: 21 }
+[Turn] NPP bill voting: 420 federal votes cast, 0 local votes cast { federalVotesCast: 420, localVotesCast: 0 }
+[Campaign Turn] Processed campaigns { campaignsProcessed: 0 }
+[Turn] Advanced timers for 49 election(s) { count: 49 }
+[Turn] Bucket approval decay: 0 characters, 0 NPPs
+[CentralBankChairSelection] No candidates for TER, leaving vacant 
+[BudgetInvariant] Reconciliation skipped because drift suggests a broken source field {
+  turn: 83,
+  countryId: 'TER',
+  field: 'debtPrincipal',
+  absDelta: 1440190718140,
+  driftThresholdRatio: 0.25,
+  derived: 799285430000,
+  stored: 2239476148140
+}
+[Turn] #83 - 3 chars, $64,742 generated, 0 party actions generated, 0 campaigns ($0 funds, 0 actions), 0 state elections completed 
+[Turn] Completed {
+  turn: 83,
+  durationMs: 7094,
+  mongoRoundTrips: 3289,
+  characters: 3,
+  warnings: 0,
+  fundsGenerated: 64742,
+  campaignsProcessed: 0,
+  electionsCompleted: 0
+}
+[deferredTurnWork] supplyAgreementProjections finished in 29ms
+[deferredTurnWork] supplyAgreementDamageNotifications finished in 0ms
+[deferredTurnWork] marketCapSnapshot finished in 0ms
+[deferredTurnWork] commodityPrices.corporationOutput finished in 8ms
+[deferredTurnWork] bondTurn.financialLog finished in 1ms
+[deferredTurnWork] bondTurn.frozenInputCleanup finished in 5ms
+[deferredTurnWork] crisisTurn.inboxAlerts finished in 4ms
+[deferredTurnWork] ministerialOrders:warWire finished in 1ms
+[deferredTurnWork] demographicFlows.projectionCleanup finished in 7ms
+[deferredTurnWork] fundTurn.financialLog finished in 1ms
+[deferredTurnWork] indexFunds.snapshots finished in 15ms
+[living-world] turn 83 2029-09-16 ok 7165ms gdpMillions=2867312.61 pop=73065262 approval=29 npps=539/0 retired parties=6 storage=43MB health=passing
+[producer-timing] turn=84 {"prepMs":7,"fenceAndLookupMs":1,"verifyOpeningPayablesMs":1,"capacityMs":0,"preparedRebuilds":0,"setupPayablesHouseholdsMs":5,"setupInputOrdersMs":3,"setupGateWideSortMs":4,"setupPlanningTablesMs":1,"economySetupMs":13,"planningTrialMs":9,"planningPasses":7,"planningOtherMs":0,"planningPassMs":[8,0,0,0,0,0,0],"planningPassChangedSites":[9,8,8,8,8,3,0],"billingMs":2,"planningTrialRuns":7,"finalClearingMs":3,"finalClearingTrialRuns":2,"attributionMs":1,"resultsMs":1,"advanceEconomyMs":32,"closeMs":1,"electricityComparisonMs":96,"validateTargetsMs":0,"encodeReceiptMs":46,"verifyPhysicalAndCashMs":1,"stageChunksMs":29,"insertReceiptMs":15,"verifyPhysicalAgainMs":0,"settlePrepMs":0,"settleTransitionMs":148,"publishPayablesMs":1,"sectorBulkWriteMs":39,"publishMs":39,"publishHostStateMs":1}
+[deferredTurnWork] actionRefresh:governmentAccountability finished in 32ms
+[deferredTurnWork] actionRefresh:accountabilityBarrier finished in 0ms
+[deferredTurnWork] actionRefresh:officeHolderAchievements finished in 3ms
+[corp-turn] R&D innovations: 2 breakthrough(s) on turn 84 
+[corp-turn] income split (annualized ₳): domestic=348042 foreign=0
+[corporationTurn] settled 16 supply-agreement premium(s) 
+[Demographic Turnout Turn] No state demographic data found 
+[Turn] Demographic turnout processed: 0 states decayed, 132 party budgets processed
+[nppBillSponsorship] TER (gov): throttled - 1 active >= cap 1 
+[nppBillSponsorship] TER (opp): throttled - 1 active >= cap 1 
+[nppBillSponsorship] TER (minor): throttled - 1 active >= cap 1 
+[Turn] NPP behavior processing started 
+[Turn] Slate persistence sync: 0 races hydrated from prior-cycle assignments { materialized: 0 }
+[Turn] NPP slate responses: 0 accepted, 0 declined { accepted: 0, declined: 0 }
+[Turn] NPP election entry: 0 NPPs entered primaries { entered: 0 }
+[Turn] NPP endorsements: 0 withdrawn, 28 reviewed { withdrawn: 0, reevaluated: 28 }
+[Turn] NPP bill voting: 420 federal votes cast, 0 local votes cast { federalVotesCast: 420, localVotesCast: 0 }
+[Campaign Turn] Processed campaigns { campaignsProcessed: 0 }
+[Turn] Advanced timers for 49 election(s) { count: 49 }
+[Turn] Bucket approval decay: 0 characters, 0 NPPs
+[CentralBankChairSelection] No candidates for TER, leaving vacant 
+[BudgetInvariant] Reconciliation skipped because drift suggests a broken source field {
+  turn: 84,
+  countryId: 'TER',
+  field: 'debtPrincipal',
+  absDelta: 1441001736140,
+  driftThresholdRatio: 0.25,
+  derived: 830654164000,
+  stored: 2271655900140
+}
+[Turn] #84 - 3 chars, $64,736 generated, 0 party actions generated, 0 campaigns ($0 funds, 0 actions), 0 state elections completed 
+[Turn] Completed {
+  turn: 84,
+  durationMs: 10269,
+  mongoRoundTrips: 3831,
+  characters: 3,
+  warnings: 0,
+  fundsGenerated: 64736,
+  campaignsProcessed: 0,
+  electionsCompleted: 0
+}
+[deferredTurnWork] supplyAgreementProjections finished in 60ms
+[deferredTurnWork] supplyAgreementDamageNotifications finished in 0ms
+[deferredTurnWork] marketCapSnapshot finished in 0ms
+[deferredTurnWork] commodityPrices.arbitrageShadow finished in 39ms
+[deferredTurnWork] commodityPrices.corporationOutput finished in 42ms
+[deferredTurnWork] bondTurn.bondHistory finished in 82ms
+[deferredTurnWork] bondTurn.financialLog finished in 1ms
+[deferredTurnWork] bondTurn.frozenInputCleanup finished in 39ms
+[deferredTurnWork] crisisTurn.inboxAlerts finished in 4ms
+[deferredTurnWork] ministerialOrders:warWire finished in 1ms
+[deferredTurnWork] demographicFlows.projectionCleanup finished in 35ms
+[deferredTurnWork] fundTurn.financialLog finished in 69ms
+[deferredTurnWork] indexFunds.snapshots finished in 39ms
+[living-world] turn 84 2029-09-23 ok 10783ms gdpMillions=2867101.9 pop=73078388 approval=29.6 npps=539/0 retired parties=6 storage=45MB health=passing
+[producer-timing] turn=85 {"prepMs":2,"fenceAndLookupMs":1,"verifyOpeningPayablesMs":1,"capacityMs":0,"preparedRebuilds":0,"setupPayablesHouseholdsMs":5,"setupInputOrdersMs":4,"setupGateWideSortMs":6,"setupPlanningTablesMs":1,"economySetupMs":16,"planningTrialMs":7,"planningPasses":8,"planningOtherMs":0,"planningPassMs":[6,0,0,0,0,0,0,0],"planningPassChangedSites":[9,8,8,8,7,3,1,0],"billingMs":2,"planningTrialRuns":8,"finalClearingMs":4,"finalClearingTrialRuns":2,"attributionMs":0,"resultsMs":1,"advanceEconomyMs":34,"closeMs":0,"electricityComparisonMs":94,"validateTargetsMs":0,"encodeReceiptMs":36,"verifyPhysicalAndCashMs":1,"stageChunksMs":11,"insertReceiptMs":37,"verifyPhysicalAgainMs":0,"settlePrepMs":0,"settleTransitionMs":287,"publishPayablesMs":1,"sectorBulkWriteMs":32,"publishMs":32,"publishHostStateMs":1}
+[deferredTurnWork] actionRefresh:governmentAccountability finished in 38ms
+[deferredTurnWork] actionRefresh:accountabilityBarrier finished in 0ms
+[deferredTurnWork] actionRefresh:officeHolderAchievements finished in 3ms
+[corp-turn] income split (annualized ₳): domestic=357689 foreign=0
+[corporationTurn] settled 15 supply-agreement premium(s) 
+[Demographic Turnout Turn] No state demographic data found 
+[Turn] Demographic turnout processed: 0 states decayed, 132 party budgets processed
+[nppBillSponsorship] TER (gov): throttled - 1 active >= cap 1 
+[nppBillSponsorship] TER (opp): throttled - 1 active >= cap 1 
+[nppBillSponsorship] TER (minor): throttled - 1 active >= cap 1 
+[Turn] NPP behavior processing started 
+[Turn] NPP mortality: 1 deaths, 0 retirements, 1 successors seated, 0 birth years assigned { deaths: 1, retirements: 0, replacements: 1, birthYearsAssigned: 0 }
+[Turn] Slate persistence sync: 0 races hydrated from prior-cycle assignments { materialized: 0 }
+[Turn] NPP slate responses: 0 accepted, 0 declined { accepted: 0, declined: 0 }
+[Turn] NPP election entry: 0 NPPs entered primaries { entered: 0 }
+[Turn] NPP endorsements: 0 withdrawn, 35 reviewed { withdrawn: 0, reevaluated: 35 }
+[Turn] NPP bill voting: 8 federal votes cast, 0 local votes cast { federalVotesCast: 8, localVotesCast: 0 }
+[Campaign Turn] Processed campaigns { campaignsProcessed: 0 }
+[Turn] Advanced timers for 49 election(s) { count: 49 }
+[Turn] Bucket approval decay: 0 characters, 0 NPPs
+[CentralBankChairSelection] No candidates for TER, leaving vacant 
+[BudgetInvariant] Reconciliation skipped because drift suggests a broken source field {
+  turn: 85,
+  countryId: 'TER',
+  field: 'debtPrincipal',
+  absDelta: 1441812754140,
+  driftThresholdRatio: 0.25,
+  derived: 831870691000,
+  stored: 2273683445140
+}
+[Turn] #85 - 3 chars, $64,732 generated, 0 party actions generated, 0 campaigns ($0 funds, 0 actions), 0 state elections completed 
+[Turn] Completed {
+  turn: 85,
+  durationMs: 8515,
+  mongoRoundTrips: 3442,
+  characters: 3,
+  warnings: 0,
+  fundsGenerated: 64732,
+  campaignsProcessed: 0,
+  electionsCompleted: 0
+}
+[deferredTurnWork] supplyAgreementProjections finished in 33ms
+[deferredTurnWork] supplyAgreementDamageNotifications finished in 0ms
+[deferredTurnWork] marketCapSnapshot finished in 0ms
+[deferredTurnWork] commodityPrices.corporationOutput finished in 7ms
+[deferredTurnWork] bondTurn.financialLog finished in 1ms
+[deferredTurnWork] bondTurn.frozenInputCleanup finished in 8ms
+[deferredTurnWork] crisisTurn.inboxAlerts finished in 3ms
+[deferredTurnWork] ministerialOrders:warWire finished in 1ms
+[deferredTurnWork] demographicFlows.projectionCleanup finished in 7ms
+[deferredTurnWork] fundTurn.financialLog finished in 1ms
+[deferredTurnWork] indexFunds.snapshots finished in 15ms
+[living-world] turn 85 2029-10-01 ok 8591ms gdpMillions=2866992.17 pop=73091512 approval=29.7 npps=539/1 retired parties=6 storage=46MB health=passing
+[producer-timing] turn=86 {"prepMs":3,"fenceAndLookupMs":1,"verifyOpeningPayablesMs":1,"capacityMs":0,"preparedRebuilds":0,"setupPayablesHouseholdsMs":4,"setupInputOrdersMs":2,"setupGateWideSortMs":3,"setupPlanningTablesMs":0,"economySetupMs":10,"planningTrialMs":6,"planningPasses":8,"planningOtherMs":0,"planningPassMs":[5,0,0,0,0,0,0,0],"planningPassChangedSites":[9,8,8,8,6,1,1,0],"billingMs":2,"planningTrialRuns":8,"finalClearingMs":2,"finalClearingTrialRuns":2,"attributionMs":1,"resultsMs":2,"advanceEconomyMs":26,"closeMs":0,"electricityComparisonMs":101,"validateTargetsMs":0,"encodeReceiptMs":26,"verifyPhysicalAndCashMs":1,"stageChunksMs":7,"insertReceiptMs":8,"verifyPhysicalAgainMs":0,"settlePrepMs":0,"settleTransitionMs":78,"publishPayablesMs":1,"sectorBulkWriteMs":12,"publishMs":12,"publishHostStateMs":1}
+[deferredTurnWork] actionRefresh:governmentAccountability finished in 7ms
+[deferredTurnWork] actionRefresh:accountabilityBarrier finished in 0ms
+[deferredTurnWork] actionRefresh:officeHolderAchievements finished in 2ms
+[corp-turn] income split (annualized ₳): domestic=361515 foreign=0
+[corporationTurn] settled 14 supply-agreement premium(s) 
+[Demographic Turnout Turn] No state demographic data found 
+[Turn] Demographic turnout processed: 0 states decayed, 132 party budgets processed
+[nppBillSponsorship] TER (gov): throttled - 1 active >= cap 1 
+[nppBillSponsorship] TER (opp): throttled - 1 active >= cap 1 
+[nppBillSponsorship] TER (minor): throttled - 1 active >= cap 1 
+[Turn] NPP behavior processing started 
+[Turn] Slate persistence sync: 0 races hydrated from prior-cycle assignments { materialized: 0 }
+[Turn] NPP slate responses: 0 accepted, 0 declined { accepted: 0, declined: 0 }
+[Turn] NPP election entry: 0 NPPs entered primaries { entered: 0 }
+[Turn] NPP endorsements: 0 withdrawn, 43 reviewed { withdrawn: 0, reevaluated: 43 }
+[Turn] NPP bill voting: 0 federal votes cast, 0 local votes cast { federalVotesCast: 0, localVotesCast: 0 }
+[Campaign Turn] Processed campaigns { campaignsProcessed: 0 }
+[Turn] Advanced timers for 49 election(s) { count: 49 }
+[Turn] Bucket approval decay: 0 characters, 0 NPPs
+[CentralBankChairSelection] No candidates for TER, leaving vacant 
+[BudgetInvariant] Reconciliation skipped because drift suggests a broken source field {
+  turn: 86,
+  countryId: 'TER',
+  field: 'debtPrincipal',
+  absDelta: 1442623772140,
+  driftThresholdRatio: 0.25,
+  derived: 833087218000,
+  stored: 2275710990140
+}
+[Turn] #86 - 3 chars, $64,730 generated, 0 party actions generated, 0 campaigns ($0 funds, 0 actions), 0 state elections completed 
+[Turn] Completed {
+  turn: 86,
+  durationMs: 13522,
+  mongoRoundTrips: 3929,
+  characters: 3,
+  warnings: 0,
+  fundsGenerated: 64730,
+  campaignsProcessed: 0,
+  electionsCompleted: 0
+}
+[deferredTurnWork] supplyAgreementProjections finished in 32ms
+[deferredTurnWork] marketCapSnapshot finished in 0ms
+[deferredTurnWork] commodityPrices.corporationOutput finished in 9ms
+[deferredTurnWork] bondTurn.financialLog finished in 2ms
+[deferredTurnWork] bondTurn.frozenInputCleanup finished in 5ms
+[deferredTurnWork] crisisTurn.inboxAlerts finished in 4ms
+[deferredTurnWork] ministerialOrders:warWire finished in 2ms
+[deferredTurnWork] demographicFlows.projectionCleanup finished in 5ms
+[deferredTurnWork] fundTurn.financialLog finished in 39ms
+[deferredTurnWork] indexFunds.snapshots finished in 14ms
+[living-world] turn 86 2029-10-08 ok 13635ms gdpMillions=2866977.13 pop=73104632 approval=29.5 npps=539/1 retired parties=6 storage=48MB health=passing
+[producer-timing] turn=87 {"prepMs":3,"fenceAndLookupMs":2,"verifyOpeningPayablesMs":2,"capacityMs":0,"preparedRebuilds":0,"setupPayablesHouseholdsMs":5,"setupInputOrdersMs":3,"setupGateWideSortMs":4,"setupPlanningTablesMs":1,"economySetupMs":12,"planningTrialMs":7,"planningPasses":8,"planningOtherMs":0,"planningPassMs":[6,0,0,0,0,0,0,0],"planningPassChangedSites":[9,8,8,8,7,3,1,0],"billingMs":2,"planningTrialRuns":8,"finalClearingMs":1,"finalClearingTrialRuns":1,"residualClearingMs":2,"residualTrialRuns":1,"attributionMs":0,"resultsMs":1,"advanceEconomyMs":31,"closeMs":0,"electricityComparisonMs":104,"validateTargetsMs":0,"encodeReceiptMs":25,"verifyPhysicalAndCashMs":0,"stageChunksMs":8,"insertReceiptMs":5,"verifyPhysicalAgainMs":0,"settlePrepMs":0,"settleTransitionMs":67,"publishPayablesMs":1,"sectorBulkWriteMs":16,"publishMs":16,"publishHostStateMs":1}
+[deferredTurnWork] actionRefresh:governmentAccountability finished in 8ms
+[deferredTurnWork] actionRefresh:accountabilityBarrier finished in 0ms
+[deferredTurnWork] actionRefresh:officeHolderAchievements finished in 3ms
+[corp-turn] income split (annualized ₳): domestic=364590 foreign=0
+[corporationTurn] settled 15 supply-agreement premium(s) 
+[Demographic Turnout Turn] No state demographic data found 
+[Turn] Demographic turnout processed: 0 states decayed, 132 party budgets processed
+[nppBillSponsorship] TER (gov): throttled - 1 active >= cap 1 
+[nppBillSponsorship] TER (opp): throttled - 1 active >= cap 1 
+[nppBillSponsorship] TER (minor): throttled - 1 active >= cap 1 
+[Turn] NPP behavior processing started 
+[Turn] Slate persistence sync: 0 races hydrated from prior-cycle assignments { materialized: 0 }
+[Turn] NPP slate responses: 0 accepted, 0 declined { accepted: 0, declined: 0 }
+[Turn] NPP election entry: 0 NPPs entered primaries { entered: 0 }
+[Turn] NPP endorsements: 0 withdrawn, 49 reviewed { withdrawn: 0, reevaluated: 49 }
+[Turn] NPP bill voting: 0 federal votes cast, 0 local votes cast { federalVotesCast: 0, localVotesCast: 0 }
+[Campaign Turn] Processed campaigns { campaignsProcessed: 0 }
+[Turn] Advanced timers for 49 election(s) { count: 49 }
+[Turn] Bucket approval decay: 0 characters, 0 NPPs
+[CentralBankChairSelection] No candidates for TER, leaving vacant 
+[BudgetInvariant] Reconciliation skipped because drift suggests a broken source field {
+  turn: 87,
+  countryId: 'TER',
+  field: 'debtPrincipal',
+  absDelta: 1443434790140,
+  driftThresholdRatio: 0.25,
+  derived: 834303745000,
+  stored: 2277738535140
+}
+[Turn] #87 - 3 chars, $64,724 generated, 0 party actions generated, 0 campaigns ($0 funds, 0 actions), 0 state elections completed 
+[Turn] Completed {
+  turn: 87,
+  durationMs: 7875,
+  mongoRoundTrips: 3300,
+  characters: 3,
+  warnings: 0,
+  fundsGenerated: 64724,
+  campaignsProcessed: 0,
+  electionsCompleted: 0
+}
+[deferredTurnWork] supplyAgreementProjections finished in 60ms
+[deferredTurnWork] marketCapSnapshot finished in 0ms
+[deferredTurnWork] commodityPrices.corporationOutput finished in 14ms
+[deferredTurnWork] bondTurn.financialLog finished in 1ms
+[deferredTurnWork] bondTurn.frozenInputCleanup finished in 11ms
+[deferredTurnWork] crisisTurn.inboxAlerts finished in 5ms
+[deferredTurnWork] ministerialOrders:warWire finished in 1ms
+[deferredTurnWork] demographicFlows.projectionCleanup finished in 8ms
+[deferredTurnWork] fundTurn.financialLog finished in 1ms
+[deferredTurnWork] indexFunds.snapshots finished in 20ms
+[living-world] turn 87 2029-10-16 ok 8321ms gdpMillions=2867073.26 pop=73117745 approval=30.1 npps=539/1 retired parties=6 storage=48MB health=passing
+[Turn] Phase "legislativeSupply" issued 38 Mongo round trips, over its budget of 36. Top collections: electedOfficials:9, bills:8, npps:4, enactedLaws:2, federalBudget:2. See src/simulation/engine/turnPhaseBudgets.ts. {
+  phase: 'legislativeSupply',
+  roundTrips: 38,
+  roundTripBudget: 36,
+  topCollections: 'electedOfficials:9, bills:8, npps:4, enactedLaws:2, federalBudget:2'
+}
+[producer-timing] turn=88 {"prepMs":3,"fenceAndLookupMs":1,"verifyOpeningPayablesMs":1,"capacityMs":0,"preparedRebuilds":0,"setupPayablesHouseholdsMs":7,"setupInputOrdersMs":6,"setupGateWideSortMs":6,"setupPlanningTablesMs":0,"economySetupMs":19,"planningTrialMs":6,"planningPasses":8,"planningOtherMs":0,"planningPassMs":[5,0,0,0,0,0,0,0],"planningPassChangedSites":[9,8,8,8,6,1,1,0],"billingMs":3,"planningTrialRuns":8,"finalClearingMs":2,"finalClearingTrialRuns":2,"attributionMs":0,"resultsMs":1,"advanceEconomyMs":34,"closeMs":0,"electricityComparisonMs":87,"validateTargetsMs":0,"encodeReceiptMs":47,"verifyPhysicalAndCashMs":1,"stageChunksMs":25,"insertReceiptMs":25,"verifyPhysicalAgainMs":0,"settlePrepMs":0,"settleTransitionMs":139,"publishPayablesMs":1,"sectorBulkWriteMs":17,"publishMs":17,"publishHostStateMs":1}
+[deferredTurnWork] actionRefresh:governmentAccountability finished in 10ms
+[deferredTurnWork] actionRefresh:accountabilityBarrier finished in 0ms
+[deferredTurnWork] actionRefresh:officeHolderAchievements finished in 2ms
+[corp-turn] income split (annualized ₳): domestic=369177 foreign=0
+[corporationTurn] settled 15 supply-agreement premium(s) 
+[Demographic Turnout Turn] No state demographic data found 
+[Turn] Demographic turnout processed: 0 states decayed, 132 party budgets processed
+[nppBillSponsorship] TER (gov): throttled - 1 active >= cap 1 
+[nppBillSponsorship] TER (opp): throttled - 1 active >= cap 1 
+[nppBillSponsorship] TER (minor): throttled - 1 active >= cap 1 
+[Turn] NPP behavior processing started 
+[Turn] Slate persistence sync: 0 races hydrated from prior-cycle assignments { materialized: 0 }
+[Turn] NPP slate responses: 0 accepted, 0 declined { accepted: 0, declined: 0 }
+[Turn] NPP election entry: 0 NPPs entered primaries { entered: 0 }
+[Turn] NPP endorsements: 0 withdrawn, 56 reviewed { withdrawn: 0, reevaluated: 56 }
+[Turn] NPP bill voting: 420 federal votes cast, 0 local votes cast { federalVotesCast: 420, localVotesCast: 0 }
+[Campaign Turn] Processed campaigns { campaignsProcessed: 0 }
+[Turn] Advanced timers for 49 election(s) { count: 49 }
+[FiscalYear] TER annual reconciliation: GDP 0.457%, inflation 0.91% (tax bases grow per-turn via fiscalBaseGrowth) 
+[FiscalYear] TER FY2030 processed: Revenue $1061.3B, Spending $1186.2B, Deficit $124.9B, Debt/GDP 73.6% (B) 
+[FiscalYear] Snapshot saved: TER:FY2030 
+[Turn] Bucket approval decay: 0 characters, 0 NPPs
+[CentralBankChairSelection] No candidates for TER, leaving vacant 
+[BudgetInvariant] Reconciliation skipped because drift suggests a broken source field {
+  turn: 88,
+  countryId: 'TER',
+  field: 'debtPrincipal',
+  absDelta: 1444245808140,
+  driftThresholdRatio: 0.25,
+  derived: 835520272000,
+  stored: 2279766080140
+}
+[Turn] #88 - 3 chars, $64,716 generated, 0 party actions generated, 0 campaigns ($0 funds, 0 actions), 0 state elections completed 
+[Turn] Completed {
+  turn: 88,
+  durationMs: 11380,
+  mongoRoundTrips: 3503,
+  characters: 3,
+  warnings: 0,
+  fundsGenerated: 64716,
+  campaignsProcessed: 0,
+  electionsCompleted: 0
+}
+[deferredTurnWork] supplyAgreementProjections finished in 45ms
+[deferredTurnWork] marketCapSnapshot finished in 0ms
+[deferredTurnWork] commodityPrices.arbitrageShadow finished in 18ms
+[deferredTurnWork] commodityPrices.corporationOutput finished in 19ms
+[deferredTurnWork] bondTurn.bondHistory finished in 35ms
+[deferredTurnWork] bondTurn.financialLog finished in 2ms
+[deferredTurnWork] bondTurn.frozenInputCleanup finished in 10ms
+[deferredTurnWork] crisisTurn.inboxAlerts finished in 4ms
+[deferredTurnWork] ministerialOrders:warWire finished in 1ms
+[deferredTurnWork] demographicFlows.projectionCleanup finished in 13ms
+[deferredTurnWork] fundTurn.financialLog finished in 68ms
+[deferredTurnWork] indexFunds.snapshots finished in 26ms
+[living-world] turn 88 2029-10-24 ok 11623ms gdpMillions=2866403.45 pop=73130857 approval=29.7 npps=539/1 retired parties=6 storage=51MB health=passing
+[producer-timing] turn=89 {"prepMs":2,"fenceAndLookupMs":1,"verifyOpeningPayablesMs":1,"capacityMs":0,"preparedRebuilds":0,"setupPayablesHouseholdsMs":5,"setupInputOrdersMs":2,"setupGateWideSortMs":3,"setupPlanningTablesMs":0,"economySetupMs":10,"planningTrialMs":5,"planningPasses":8,"planningOtherMs":0,"planningPassMs":[5,0,0,0,0,0,0,0],"planningPassChangedSites":[9,8,8,8,6,1,1,0],"billingMs":2,"planningTrialRuns":8,"finalClearingMs":2,"finalClearingTrialRuns":2,"attributionMs":1,"resultsMs":1,"advanceEconomyMs":26,"closeMs":0,"electricityComparisonMs":86,"validateTargetsMs":0,"encodeReceiptMs":40,"verifyPhysicalAndCashMs":0,"stageChunksMs":22,"insertReceiptMs":18,"verifyPhysicalAgainMs":0,"settlePrepMs":0,"settleTransitionMs":183,"publishPayablesMs":1,"sectorBulkWriteMs":28,"publishMs":28,"publishHostStateMs":1}
+[deferredTurnWork] actionRefresh:governmentAccountability finished in 10ms
+[deferredTurnWork] actionRefresh:accountabilityBarrier finished in 0ms
+[deferredTurnWork] actionRefresh:officeHolderAchievements finished in 2ms
+[corp-turn] income split (annualized ₳): domestic=372430 foreign=0
+[corporationTurn] settled 14 supply-agreement premium(s) 
+[Demographic Turnout Turn] No state demographic data found 
+[Turn] Demographic turnout processed: 0 states decayed, 132 party budgets processed
+[nppBillSponsorship] TER (gov): throttled - 1 active >= cap 1 
+[nppBillSponsorship] TER (opp): throttled - 1 active >= cap 1 
+[nppBillSponsorship] TER (minor): throttled - 1 active >= cap 1 
+[Turn] NPP behavior processing started 
+[Turn] Slate persistence sync: 0 races hydrated from prior-cycle assignments { materialized: 0 }
+[Turn] NPP slate responses: 0 accepted, 0 declined { accepted: 0, declined: 0 }
+[Turn] NPP election entry: 0 NPPs entered primaries { entered: 0 }
+[Turn] NPP endorsements: 0 withdrawn, 56 reviewed { withdrawn: 0, reevaluated: 56 }
+[Turn] NPP bill voting: 0 federal votes cast, 0 local votes cast { federalVotesCast: 0, localVotesCast: 0 }
+[Campaign Turn] Processed campaigns { campaignsProcessed: 0 }
+[Turn] Advanced timers for 49 election(s) { count: 49 }
+[Turn] Bucket approval decay: 0 characters, 0 NPPs
+[CentralBankChairSelection] No candidates for TER, leaving vacant 
+[BudgetInvariant] Reconciliation skipped because drift suggests a broken source field {
+  turn: 89,
+  countryId: 'TER',
+  field: 'debtPrincipal',
+  absDelta: 1445056826140,
+  driftThresholdRatio: 0.25,
+  derived: 836736799000,
+  stored: 2281793625140
+}
+[Turn] #89 - 3 chars, $64,714 generated, 0 party actions generated, 0 campaigns ($0 funds, 0 actions), 0 state elections completed 
+[Turn] Completed {
+  turn: 89,
+  durationMs: 9144,
+  mongoRoundTrips: 3284,
+  characters: 3,
+  warnings: 0,
+  fundsGenerated: 64714,
+  campaignsProcessed: 0,
+  electionsCompleted: 0
+}
+[deferredTurnWork] supplyAgreementProjections finished in 47ms
+[deferredTurnWork] marketCapSnapshot finished in 0ms
+[deferredTurnWork] commodityPrices.corporationOutput finished in 21ms
+[deferredTurnWork] bondTurn.financialLog finished in 1ms
+[deferredTurnWork] bondTurn.frozenInputCleanup finished in 11ms
+[deferredTurnWork] crisisTurn.inboxAlerts finished in 3ms
+[deferredTurnWork] ministerialOrders:warWire finished in 1ms
+[deferredTurnWork] demographicFlows.projectionCleanup finished in 19ms
+[deferredTurnWork] fundTurn.financialLog finished in 1ms
+[deferredTurnWork] indexFunds.snapshots finished in 16ms
+[living-world] turn 89 2029-11-01 ok 9264ms gdpMillions=2866065.84 pop=73143963 approval=30.2 npps=539/1 retired parties=6 storage=52MB health=passing
+[producer-timing] turn=90 {"prepMs":2,"fenceAndLookupMs":1,"verifyOpeningPayablesMs":1,"capacityMs":0,"preparedRebuilds":0,"setupPayablesHouseholdsMs":5,"setupInputOrdersMs":3,"setupGateWideSortMs":6,"setupPlanningTablesMs":0,"economySetupMs":14,"planningTrialMs":5,"planningPasses":8,"planningOtherMs":0,"planningPassMs":[5,0,0,0,0,0,0,0],"planningPassChangedSites":[9,8,8,8,6,1,1,0],"billingMs":2,"planningTrialRuns":8,"finalClearingMs":1,"finalClearingTrialRuns":1,"residualClearingMs":2,"residualTrialRuns":1,"attributionMs":0,"resultsMs":1,"advanceEconomyMs":30,"closeMs":0,"electricityComparisonMs":99,"validateTargetsMs":0,"encodeReceiptMs":37,"verifyPhysicalAndCashMs":0,"stageChunksMs":15,"insertReceiptMs":10,"verifyPhysicalAgainMs":0,"settlePrepMs":0,"settleTransitionMs":178,"publishPayablesMs":1,"sectorBulkWriteMs":24,"publishMs":24,"publishHostStateMs":1}
+[deferredTurnWork] actionRefresh:governmentAccountability finished in 12ms
+[deferredTurnWork] actionRefresh:accountabilityBarrier finished in 0ms
+[deferredTurnWork] actionRefresh:officeHolderAchievements finished in 2ms
+[corp-turn] R&D innovations: 1 breakthrough(s) on turn 90 
+[corp-turn] income split (annualized ₳): domestic=376557 foreign=0
+[corporationTurn] settled 13 supply-agreement premium(s) 
+[Demographic Turnout Turn] No state demographic data found 
+[Turn] Demographic turnout processed: 0 states decayed, 132 party budgets processed
+[nppBillSponsorship] TER (gov): throttled - 1 active >= cap 1 
+[nppBillSponsorship] TER (opp): throttled - 1 active >= cap 1 
+[nppBillSponsorship] TER (minor): throttled - 1 active >= cap 1 
+[Turn] NPP behavior processing started 
+[Turn] Slate persistence sync: 0 races hydrated from prior-cycle assignments { materialized: 0 }
+[Turn] NPP slate responses: 0 accepted, 0 declined { accepted: 0, declined: 0 }
+[Turn] NPP election entry: 0 NPPs entered primaries { entered: 0 }
+[Turn] NPP endorsements: 0 withdrawn, 56 reviewed { withdrawn: 0, reevaluated: 56 }
+[Turn] NPP bill voting: 0 federal votes cast, 0 local votes cast { federalVotesCast: 0, localVotesCast: 0 }
+[Campaign Turn] Processed campaigns { campaignsProcessed: 0 }
+[Turn] Advanced timers for 49 election(s) { count: 49 }
+[Turn] Bucket approval decay: 0 characters, 0 NPPs
+[CentralBankChairSelection] No candidates for TER, leaving vacant 
+[BudgetInvariant] Reconciliation skipped because drift suggests a broken source field {
+  turn: 90,
+  countryId: 'TER',
+  field: 'debtPrincipal',
+  absDelta: 1445867844140,
+  driftThresholdRatio: 0.25,
+  derived: 837953326000,
+  stored: 2283821170140
+}
+[Turn] #90 - 3 chars, $64,710 generated, 0 party actions generated, 0 campaigns ($0 funds, 0 actions), 0 state elections completed 
+[Turn] Completed {
+  turn: 90,
+  durationMs: 8317,
+  mongoRoundTrips: 3334,
+  characters: 3,
+  warnings: 0,
+  fundsGenerated: 64710,
+  campaignsProcessed: 0,
+  electionsCompleted: 0
+}
+[deferredTurnWork] supplyAgreementProjections finished in 43ms
+[deferredTurnWork] marketCapSnapshot finished in 0ms
+[deferredTurnWork] commodityPrices.corporationOutput finished in 15ms
+[deferredTurnWork] bondTurn.financialLog finished in 2ms
+[deferredTurnWork] bondTurn.frozenInputCleanup finished in 11ms
+[deferredTurnWork] crisisTurn.inboxAlerts finished in 3ms
+[deferredTurnWork] ministerialOrders:warWire finished in 1ms
+[deferredTurnWork] demographicFlows.projectionCleanup finished in 30ms
+[deferredTurnWork] fundTurn.financialLog finished in 59ms
+[deferredTurnWork] indexFunds.snapshots finished in 38ms
+[living-world] turn 90 2029-11-08 ok 8741ms gdpMillions=2866015.76 pop=73157069 approval=30.1 npps=539/1 retired parties=6 storage=52MB health=passing
+[producer-timing] turn=91 {"prepMs":3,"fenceAndLookupMs":2,"verifyOpeningPayablesMs":1,"capacityMs":0,"preparedRebuilds":0,"setupPayablesHouseholdsMs":6,"setupInputOrdersMs":2,"setupGateWideSortMs":3,"setupPlanningTablesMs":0,"economySetupMs":12,"planningTrialMs":6,"planningPasses":8,"planningOtherMs":0,"planningPassMs":[5,0,0,0,0,0,0,0],"planningPassChangedSites":[9,8,8,8,6,1,1,0],"billingMs":4,"planningTrialRuns":8,"finalClearingMs":1,"finalClearingTrialRuns":1,"residualClearingMs":2,"residualTrialRuns":1,"attributionMs":1,"resultsMs":2,"advanceEconomyMs":31,"closeMs":1,"electricityComparisonMs":97,"validateTargetsMs":0,"encodeReceiptMs":33,"verifyPhysicalAndCashMs":0,"stageChunksMs":13,"insertReceiptMs":35,"verifyPhysicalAgainMs":0,"settlePrepMs":0,"settleTransitionMs":161,"publishPayablesMs":1,"sectorBulkWriteMs":13,"publishMs":13,"publishHostStateMs":2}
+[deferredTurnWork] actionRefresh:governmentAccountability finished in 12ms
+[deferredTurnWork] actionRefresh:accountabilityBarrier finished in 0ms
+[deferredTurnWork] actionRefresh:officeHolderAchievements finished in 3ms
+[corp-turn] income split (annualized ₳): domestic=380498 foreign=0
+[corporationTurn] settled 14 supply-agreement premium(s) 
+[Demographic Turnout Turn] No state demographic data found 
+[Turn] Demographic turnout processed: 0 states decayed, 132 party budgets processed
+[nppBillSponsorship] TER (gov): throttled - 1 active >= cap 1 
+[nppBillSponsorship] TER (opp): throttled - 1 active >= cap 1 
+[nppBillSponsorship] TER (minor): throttled - 1 active >= cap 1 
+[Turn] NPP behavior processing started 
+[Turn] Slate persistence sync: 0 races hydrated from prior-cycle assignments { materialized: 0 }
+[Turn] NPP slate responses: 0 accepted, 0 declined { accepted: 0, declined: 0 }
+[Turn] NPP election entry: 0 NPPs entered primaries { entered: 0 }
+[Turn] NPP endorsements: 0 withdrawn, 56 reviewed { withdrawn: 0, reevaluated: 56 }
+[Turn] NPP bill voting: 0 federal votes cast, 0 local votes cast { federalVotesCast: 0, localVotesCast: 0 }
+[Campaign Turn] Processed campaigns { campaignsProcessed: 0 }
+[Turn] Advanced timers for 49 election(s) { count: 49 }
+Fontconfig warning: We will not regenerate the cache because some cache files were generated by a newer version (0x2012004) of Fontconfig. Please regenerate the cache with the latest version of Fontconfig to avoid any unexpected behavior. (current version: 0x2012003)
+[Turn] Bucket approval decay: 0 characters, 0 NPPs
+[CentralBankChairSelection] No candidates for TER, leaving vacant 
+[BudgetInvariant] Reconciliation skipped because drift suggests a broken source field {
+  turn: 91,
+  countryId: 'TER',
+  field: 'debtPrincipal',
+  absDelta: 1446678862140,
+  driftThresholdRatio: 0.25,
+  derived: 839169853000,
+  stored: 2285848715140
+}
+[Turn] #91 - 3 chars, $64,708 generated, 0 party actions generated, 0 campaigns ($0 funds, 0 actions), 0 state elections completed 
+[Turn] Completed {
+  turn: 91,
+  durationMs: 9001,
+  mongoRoundTrips: 3437,
+  characters: 3,
+  warnings: 0,
+  fundsGenerated: 64708,
+  campaignsProcessed: 0,
+  electionsCompleted: 0
+}
+[deferredTurnWork] supplyAgreementProjections finished in 27ms
+[deferredTurnWork] marketCapSnapshot finished in 0ms
+[deferredTurnWork] commodityPrices.corporationOutput finished in 9ms
+[deferredTurnWork] bondTurn.financialLog finished in 1ms
+[deferredTurnWork] bondTurn.frozenInputCleanup finished in 7ms
+[deferredTurnWork] crisisTurn.inboxAlerts finished in 3ms
+[deferredTurnWork] ministerialOrders:warWire finished in 0ms
+[deferredTurnWork] demographicFlows.projectionCleanup finished in 5ms
+[deferredTurnWork] fundTurn.financialLog finished in 1ms
+[deferredTurnWork] indexFunds.snapshots finished in 12ms
+[living-world] turn 91 2029-11-16 ok 9066ms gdpMillions=2866215.01 pop=73170164 approval=30.3 npps=539/1 retired parties=6 storage=54MB health=passing
+[producer-timing] turn=92 {"prepMs":4,"fenceAndLookupMs":2,"verifyOpeningPayablesMs":1,"capacityMs":0,"preparedRebuilds":0,"setupPayablesHouseholdsMs":5,"setupInputOrdersMs":2,"setupGateWideSortMs":4,"setupPlanningTablesMs":0,"economySetupMs":12,"planningTrialMs":6,"planningPasses":8,"planningOtherMs":0,"planningPassMs":[5,0,0,0,0,0,0,0],"planningPassChangedSites":[9,8,8,8,6,1,1,0],"billingMs":2,"planningTrialRuns":8,"finalClearingMs":2,"finalClearingTrialRuns":2,"attributionMs":0,"resultsMs":1,"advanceEconomyMs":26,"closeMs":0,"electricityComparisonMs":75,"validateTargetsMs":0,"encodeReceiptMs":35,"verifyPhysicalAndCashMs":0,"stageChunksMs":17,"insertReceiptMs":14,"verifyPhysicalAgainMs":0,"settlePrepMs":0,"settleTransitionMs":101,"publishPayablesMs":1,"sectorBulkWriteMs":16,"publishMs":16,"publishHostStateMs":1}
+[deferredTurnWork] actionRefresh:governmentAccountability finished in 20ms
+[deferredTurnWork] actionRefresh:accountabilityBarrier finished in 0ms
+[deferredTurnWork] actionRefresh:officeHolderAchievements finished in 1ms
+[corp-turn] income split (annualized ₳): domestic=383825 foreign=0
+[corporationTurn] settled 14 supply-agreement premium(s) 
+[Demographic Turnout Turn] No state demographic data found 
+[Turn] Demographic turnout processed: 0 states decayed, 132 party budgets processed
+[nppBillSponsorship] TER (gov): throttled - 1 active >= cap 1 
+[nppBillSponsorship] TER (opp): throttled - 1 active >= cap 1 
+[nppBillSponsorship] TER (minor): throttled - 1 active >= cap 1 
+[Turn] NPP behavior processing started 
+[Turn] Slate persistence sync: 0 races hydrated from prior-cycle assignments { materialized: 0 }
+[Turn] NPP slate responses: 0 accepted, 0 declined { accepted: 0, declined: 0 }
+[Turn] NPP election entry: 0 NPPs entered primaries { entered: 0 }
+[Turn] NPP endorsements: 0 withdrawn, 56 reviewed { withdrawn: 0, reevaluated: 56 }
+[Turn] NPP bill voting: 0 federal votes cast, 0 local votes cast { federalVotesCast: 0, localVotesCast: 0 }
+[Campaign Turn] Processed campaigns { campaignsProcessed: 0 }
+[Turn] Advanced timers for 49 election(s) { count: 49 }
+[Turn] Bucket approval decay: 0 characters, 0 NPPs
+[CentralBankChairSelection] No candidates for TER, leaving vacant 
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable { fundSlug: 'global_top_50', currencyCode: 'USD', redemptionCount: 1 }
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_financial',
+  currencyCode: 'USD',
+  redemptionCount: 1
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_defense',
+  currencyCode: 'USD',
+  redemptionCount: 1
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_logistics',
+  currencyCode: 'USD',
+  redemptionCount: 1
+}
+[BudgetInvariant] Reconciliation skipped because drift suggests a broken source field {
+  turn: 92,
+  countryId: 'TER',
+  field: 'debtPrincipal',
+  absDelta: 1447489880140,
+  driftThresholdRatio: 0.25,
+  derived: 840386380000,
+  stored: 2287876260140
+}
+[Turn] #92 - 3 chars, $64,704 generated, 0 party actions generated, 0 campaigns ($0 funds, 0 actions), 0 state elections completed 
+[Turn] Completed {
+  turn: 92,
+  durationMs: 17235,
+  mongoRoundTrips: 4466,
+  characters: 3,
+  warnings: 0,
+  fundsGenerated: 64704,
+  campaignsProcessed: 0,
+  electionsCompleted: 0
+}
+[deferredTurnWork] supplyAgreementProjections finished in 46ms
+[deferredTurnWork] marketCapSnapshot finished in 0ms
+[deferredTurnWork] commodityPrices.arbitrageShadow finished in 15ms
+[deferredTurnWork] commodityPrices.corporationOutput finished in 12ms
+[deferredTurnWork] bondTurn.bondHistory finished in 25ms
+[deferredTurnWork] bondTurn.financialLog finished in 2ms
+[deferredTurnWork] bondTurn.frozenInputCleanup finished in 10ms
+[deferredTurnWork] crisisTurn.inboxAlerts finished in 2ms
+[deferredTurnWork] ministerialOrders:warWire finished in 0ms
+[deferredTurnWork] demographicFlows.projectionCleanup finished in 15ms
+[deferredTurnWork] fundTurn.financialLog finished in 49ms
+[deferredTurnWork] indexFunds.snapshots finished in 24ms
+[living-world] turn 92 2029-11-23 ok 17437ms gdpMillions=2866619.38 pop=73183257 approval=30.4 npps=539/1 retired parties=6 storage=56MB health=passing
+[producer-timing] turn=93 {"prepMs":2,"fenceAndLookupMs":1,"verifyOpeningPayablesMs":1,"capacityMs":0,"preparedRebuilds":0,"setupPayablesHouseholdsMs":5,"setupInputOrdersMs":2,"setupGateWideSortMs":4,"setupPlanningTablesMs":1,"economySetupMs":11,"planningTrialMs":6,"planningPasses":8,"planningOtherMs":0,"planningPassMs":[6,0,0,0,0,0,0,0],"planningPassChangedSites":[9,8,8,8,6,1,1,0],"billingMs":3,"planningTrialRuns":8,"finalClearingMs":3,"finalClearingTrialRuns":2,"attributionMs":1,"resultsMs":1,"advanceEconomyMs":27,"closeMs":0,"electricityComparisonMs":85,"validateTargetsMs":0,"encodeReceiptMs":28,"verifyPhysicalAndCashMs":0,"stageChunksMs":12,"insertReceiptMs":14,"verifyPhysicalAgainMs":0,"settlePrepMs":0,"settleTransitionMs":151,"publishPayablesMs":1,"sectorBulkWriteMs":16,"publishMs":16,"publishHostStateMs":1}
+[deferredTurnWork] actionRefresh:governmentAccountability finished in 11ms
+[deferredTurnWork] actionRefresh:accountabilityBarrier finished in 0ms
+[deferredTurnWork] actionRefresh:officeHolderAchievements finished in 2ms
+[corp-turn] income split (annualized ₳): domestic=387148 foreign=0
+[corporationTurn] settled 14 supply-agreement premium(s) 
+[Demographic Turnout Turn] No state demographic data found 
+[Turn] Demographic turnout processed: 0 states decayed, 132 party budgets processed
+[nppBillSponsorship] TER (gov): throttled - 1 active >= cap 1 
+[nppBillSponsorship] TER (opp): throttled - 1 active >= cap 1 
+[nppBillSponsorship] TER (minor): throttled - 1 active >= cap 1 
+[Turn] NPP behavior processing started 
+[Turn] Slate persistence sync: 0 races hydrated from prior-cycle assignments { materialized: 0 }
+[Turn] NPP slate responses: 0 accepted, 0 declined { accepted: 0, declined: 0 }
+[Turn] NPP election entry: 0 NPPs entered primaries { entered: 0 }
+[Turn] NPP endorsements: 0 withdrawn, 56 reviewed { withdrawn: 0, reevaluated: 56 }
+[Turn] NPP bill voting: 0 federal votes cast, 0 local votes cast { federalVotesCast: 0, localVotesCast: 0 }
+[Campaign Turn] Processed campaigns { campaignsProcessed: 0 }
+[Turn] Advanced timers for 49 election(s) { count: 49 }
+[Turn] Bucket approval decay: 0 characters, 0 NPPs
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable { fundSlug: 'global_top_50', currencyCode: 'USD', redemptionCount: 1 }
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_financial',
+  currencyCode: 'USD',
+  redemptionCount: 1
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_defense',
+  currencyCode: 'USD',
+  redemptionCount: 1
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_logistics',
+  currencyCode: 'USD',
+  redemptionCount: 1
+}
+[CentralBankChairSelection] No candidates for TER, leaving vacant 
+[BudgetInvariant] Reconciliation skipped because drift suggests a broken source field {
+  turn: 93,
+  countryId: 'TER',
+  field: 'debtPrincipal',
+  absDelta: 1448300898140,
+  driftThresholdRatio: 0.25,
+  derived: 841602907000,
+  stored: 2289903805140
+}
+[Turn] #93 - 3 chars, $64,702 generated, 0 party actions generated, 0 campaigns ($0 funds, 0 actions), 0 state elections completed 
+[Turn] Completed {
+  turn: 93,
+  durationMs: 7852,
+  mongoRoundTrips: 3312,
+  characters: 3,
+  warnings: 0,
+  fundsGenerated: 64702,
+  campaignsProcessed: 0,
+  electionsCompleted: 0
+}
+[deferredTurnWork] supplyAgreementProjections finished in 59ms
+[deferredTurnWork] marketCapSnapshot finished in 0ms
+[deferredTurnWork] commodityPrices.corporationOutput finished in 8ms
+[deferredTurnWork] bondTurn.financialLog finished in 2ms
+[deferredTurnWork] bondTurn.frozenInputCleanup finished in 16ms
+[deferredTurnWork] crisisTurn.inboxAlerts finished in 3ms
+[deferredTurnWork] ministerialOrders:warWire finished in 1ms
+[deferredTurnWork] demographicFlows.projectionCleanup finished in 12ms
+[deferredTurnWork] fundTurn.financialLog finished in 2ms
+[deferredTurnWork] indexFunds.snapshots finished in 15ms
+[living-world] turn 93 2029-12-01 ok 8192ms gdpMillions=2867214.96 pop=73196351 approval=30.5 npps=539/1 retired parties=6 storage=56MB health=passing
+[producer-timing] turn=94 {"prepMs":2,"fenceAndLookupMs":1,"verifyOpeningPayablesMs":1,"capacityMs":0,"preparedRebuilds":0,"setupPayablesHouseholdsMs":6,"setupInputOrdersMs":3,"setupGateWideSortMs":3,"setupPlanningTablesMs":0,"economySetupMs":12,"planningTrialMs":6,"planningPasses":8,"planningOtherMs":0,"planningPassMs":[5,0,0,0,0,0,0,0],"planningPassChangedSites":[9,8,8,8,6,1,1,0],"billingMs":2,"planningTrialRuns":8,"finalClearingMs":2,"finalClearingTrialRuns":2,"attributionMs":0,"resultsMs":1,"advanceEconomyMs":27,"closeMs":0,"electricityComparisonMs":76,"validateTargetsMs":0,"encodeReceiptMs":15,"verifyPhysicalAndCashMs":0,"stageChunksMs":6,"insertReceiptMs":9,"verifyPhysicalAgainMs":0,"settlePrepMs":0,"settleTransitionMs":135,"publishPayablesMs":1,"sectorBulkWriteMs":15,"publishMs":15,"publishHostStateMs":1}
+[deferredTurnWork] actionRefresh:governmentAccountability finished in 11ms
+[deferredTurnWork] actionRefresh:accountabilityBarrier finished in 0ms
+[deferredTurnWork] actionRefresh:officeHolderAchievements finished in 1ms
+[corp-turn] income split (annualized ₳): domestic=389990 foreign=0
+[corporationTurn] settled 15 supply-agreement premium(s) 
+[Demographic Turnout Turn] No state demographic data found 
+[Turn] Demographic turnout processed: 0 states decayed, 132 party budgets processed
+[nppBillSponsorship] TER (gov): throttled - 1 active >= cap 1 
+[nppBillSponsorship] TER (opp): throttled - 1 active >= cap 1 
+[nppBillSponsorship] TER (minor): throttled - 1 active >= cap 1 
+[Turn] NPP behavior processing started 
+[Turn] Slate persistence sync: 0 races hydrated from prior-cycle assignments { materialized: 0 }
+[Turn] NPP slate responses: 0 accepted, 0 declined { accepted: 0, declined: 0 }
+[Turn] NPP election entry: 0 NPPs entered primaries { entered: 0 }
+[Turn] NPP endorsements: 0 withdrawn, 56 reviewed { withdrawn: 0, reevaluated: 56 }
+[Turn] NPP bill voting: 0 federal votes cast, 0 local votes cast { federalVotesCast: 0, localVotesCast: 0 }
+[Campaign Turn] Processed campaigns { campaignsProcessed: 0 }
+[Turn] Advanced timers for 49 election(s) { count: 49 }
+[Turn] Bucket approval decay: 0 characters, 0 NPPs
+[CentralBankChairSelection] No candidates for TER, leaving vacant 
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable { fundSlug: 'global_top_50', currencyCode: 'USD', redemptionCount: 1 }
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_financial',
+  currencyCode: 'USD',
+  redemptionCount: 1
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_defense',
+  currencyCode: 'USD',
+  redemptionCount: 1
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_logistics',
+  currencyCode: 'USD',
+  redemptionCount: 1
+}
+[BudgetInvariant] Reconciliation skipped because drift suggests a broken source field {
+  turn: 94,
+  countryId: 'TER',
+  field: 'debtPrincipal',
+  absDelta: 1449111916140,
+  driftThresholdRatio: 0.25,
+  derived: 842819434000,
+  stored: 2291931350140
+}
+[Turn] #94 - 3 chars, $64,698 generated, 0 party actions generated, 0 campaigns ($0 funds, 0 actions), 0 state elections completed 
+[Turn] Completed {
+  turn: 94,
+  durationMs: 7830,
+  mongoRoundTrips: 3310,
+  characters: 3,
+  warnings: 0,
+  fundsGenerated: 64698,
+  campaignsProcessed: 0,
+  electionsCompleted: 0
+}
+[deferredTurnWork] supplyAgreementProjections finished in 31ms
+[deferredTurnWork] marketCapSnapshot finished in 0ms
+[deferredTurnWork] commodityPrices.corporationOutput finished in 9ms
+[deferredTurnWork] bondTurn.financialLog finished in 1ms
+[deferredTurnWork] bondTurn.frozenInputCleanup finished in 7ms
+[deferredTurnWork] crisisTurn.inboxAlerts finished in 3ms
+[deferredTurnWork] ministerialOrders:warWire finished in 1ms
+[deferredTurnWork] demographicFlows.projectionCleanup finished in 7ms
+[deferredTurnWork] fundTurn.financialLog finished in 42ms
+[deferredTurnWork] indexFunds.snapshots finished in 16ms
+[living-world] turn 94 2029-12-08 ok 7948ms gdpMillions=2867977.48 pop=73209436 approval=30.3 npps=539/1 retired parties=6 storage=56MB health=passing
+[producer-timing] turn=95 {"prepMs":3,"fenceAndLookupMs":1,"verifyOpeningPayablesMs":1,"capacityMs":0,"preparedRebuilds":0,"setupPayablesHouseholdsMs":5,"setupInputOrdersMs":3,"setupGateWideSortMs":4,"setupPlanningTablesMs":0,"economySetupMs":13,"planningTrialMs":6,"planningPasses":8,"planningOtherMs":0,"planningPassMs":[5,0,0,0,0,0,0,0],"planningPassChangedSites":[9,8,8,8,6,1,1,0],"billingMs":3,"planningTrialRuns":8,"finalClearingMs":2,"finalClearingTrialRuns":2,"attributionMs":0,"resultsMs":1,"advanceEconomyMs":28,"closeMs":0,"electricityComparisonMs":82,"validateTargetsMs":0,"encodeReceiptMs":15,"verifyPhysicalAndCashMs":0,"stageChunksMs":6,"insertReceiptMs":6,"verifyPhysicalAgainMs":0,"settlePrepMs":0,"settleTransitionMs":114,"publishPayablesMs":1,"sectorBulkWriteMs":14,"publishMs":14,"publishHostStateMs":1}
+[deferredTurnWork] actionRefresh:governmentAccountability finished in 22ms
+[deferredTurnWork] actionRefresh:accountabilityBarrier finished in 0ms
+[deferredTurnWork] actionRefresh:officeHolderAchievements finished in 1ms
+[corp-turn] income split (annualized ₳): domestic=393559 foreign=0
+[corporationTurn] settled 15 supply-agreement premium(s) 
+[Demographic Turnout Turn] No state demographic data found 
+[Turn] Demographic turnout processed: 0 states decayed, 132 party budgets processed
+[nppBillSponsorship] TER (gov): throttled - 1 active >= cap 1 
+[nppBillSponsorship] TER (opp): throttled - 1 active >= cap 1 
+[nppBillSponsorship] TER (minor): throttled - 1 active >= cap 1 
+[Turn] NPP behavior processing started 
+[Turn] NPP mortality: 1 deaths, 0 retirements, 1 successors seated, 0 birth years assigned { deaths: 1, retirements: 0, replacements: 1, birthYearsAssigned: 0 }
+[Turn] Slate persistence sync: 0 races hydrated from prior-cycle assignments { materialized: 0 }
+[Turn] NPP slate responses: 0 accepted, 0 declined { accepted: 0, declined: 0 }
+[Turn] NPP election entry: 0 NPPs entered primaries { entered: 0 }
+[Turn] NPP endorsements: 0 withdrawn, 56 reviewed { withdrawn: 0, reevaluated: 56 }
+[Turn] NPP bill voting: 7 federal votes cast, 0 local votes cast { federalVotesCast: 7, localVotesCast: 0 }
+[Campaign Turn] Processed campaigns { campaignsProcessed: 0 }
+[Turn] Advanced timers for 49 election(s) { count: 49 }
+[Turn] Bucket approval decay: 0 characters, 0 NPPs
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable { fundSlug: 'global_top_50', currencyCode: 'USD', redemptionCount: 1 }
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_financial',
+  currencyCode: 'USD',
+  redemptionCount: 1
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_defense',
+  currencyCode: 'USD',
+  redemptionCount: 1
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_logistics',
+  currencyCode: 'USD',
+  redemptionCount: 1
+}
+[CentralBankChairSelection] No candidates for TER, leaving vacant 
+[BudgetInvariant] Reconciliation skipped because drift suggests a broken source field {
+  turn: 95,
+  countryId: 'TER',
+  field: 'debtPrincipal',
+  absDelta: 1449922934140,
+  driftThresholdRatio: 0.25,
+  derived: 844035961000,
+  stored: 2293958895140
+}
+[Turn] #95 - 3 chars, $64,696 generated, 0 party actions generated, 0 campaigns ($0 funds, 0 actions), 0 state elections completed 
+[Turn] Completed {
+  turn: 95,
+  durationMs: 6911,
+  mongoRoundTrips: 3254,
+  characters: 3,
+  warnings: 0,
+  fundsGenerated: 64696,
+  campaignsProcessed: 0,
+  electionsCompleted: 0
+}
+[deferredTurnWork] supplyAgreementProjections finished in 22ms
+[deferredTurnWork] marketCapSnapshot finished in 0ms
+[deferredTurnWork] commodityPrices.corporationOutput finished in 9ms
+[deferredTurnWork] bondTurn.financialLog finished in 2ms
+[deferredTurnWork] bondTurn.frozenInputCleanup finished in 4ms
+[deferredTurnWork] crisisTurn.inboxAlerts finished in 2ms
+[deferredTurnWork] ministerialOrders:warWire finished in 1ms
+[deferredTurnWork] demographicFlows.projectionCleanup finished in 3ms
+[deferredTurnWork] fundTurn.financialLog finished in 1ms
+[deferredTurnWork] indexFunds.snapshots finished in 12ms
+[living-world] turn 95 2029-12-16 ok 6968ms gdpMillions=2868877.4 pop=73222520 approval=30.3 npps=539/2 retired parties=6 storage=57MB health=passing
+[producer-timing] turn=96 {"prepMs":2,"fenceAndLookupMs":1,"verifyOpeningPayablesMs":1,"capacityMs":0,"preparedRebuilds":0,"setupPayablesHouseholdsMs":5,"setupInputOrdersMs":2,"setupGateWideSortMs":3,"setupPlanningTablesMs":1,"economySetupMs":11,"planningTrialMs":6,"planningPasses":8,"planningOtherMs":0,"planningPassMs":[5,0,0,0,0,0,0,0],"planningPassChangedSites":[9,8,8,8,6,1,1,0],"billingMs":2,"planningTrialRuns":8,"finalClearingMs":2,"finalClearingTrialRuns":2,"attributionMs":0,"resultsMs":1,"advanceEconomyMs":26,"closeMs":0,"electricityComparisonMs":94,"validateTargetsMs":0,"encodeReceiptMs":25,"verifyPhysicalAndCashMs":0,"stageChunksMs":8,"insertReceiptMs":5,"verifyPhysicalAgainMs":0,"settlePrepMs":0,"settleTransitionMs":77,"publishPayablesMs":1,"sectorBulkWriteMs":10,"publishMs":10,"publishHostStateMs":1}
+[deferredTurnWork] actionRefresh:governmentAccountability finished in 8ms
+[deferredTurnWork] actionRefresh:accountabilityBarrier finished in 0ms
+[deferredTurnWork] actionRefresh:officeHolderAchievements finished in 1ms
+[corp-turn] R&D innovations: 1 breakthrough(s) on turn 96 
+[corp-turn] income split (annualized ₳): domestic=397331 foreign=0
+[corporationTurn] settled 15 supply-agreement premium(s) 
+[Demographic Turnout Turn] No state demographic data found 
+[Turn] Demographic turnout processed: 0 states decayed, 132 party budgets processed
+[nppBillSponsorship] TER (gov): throttled - 1 active >= cap 1 
+[nppBillSponsorship] TER (opp): throttled - 1 active >= cap 1 
+[nppBillSponsorship] TER (minor): throttled - 1 active >= cap 1 
+[Turn] NPP behavior processing started 
+[Turn] Slate persistence sync: 0 races hydrated from prior-cycle assignments { materialized: 0 }
+[Turn] NPP slate responses: 0 accepted, 0 declined { accepted: 0, declined: 0 }
+[Turn] NPP election entry: 0 NPPs entered primaries { entered: 0 }
+[Turn] NPP endorsements: 0 withdrawn, 56 reviewed { withdrawn: 0, reevaluated: 56 }
+[Turn] NPP bill voting: 0 federal votes cast, 0 local votes cast { federalVotesCast: 0, localVotesCast: 0 }
+[Campaign Turn] Processed campaigns { campaignsProcessed: 0 }
+[Turn] Advanced timers for 49 election(s) { count: 49 }
+[Turn] Bucket approval decay: 0 characters, 0 NPPs
+[CentralBankChairSelection] No candidates for TER, leaving vacant 
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable { fundSlug: 'global_top_50', currencyCode: 'USD', redemptionCount: 2 }
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_financial',
+  currencyCode: 'USD',
+  redemptionCount: 2
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_defense',
+  currencyCode: 'USD',
+  redemptionCount: 2
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_logistics',
+  currencyCode: 'USD',
+  redemptionCount: 2
+}
+[BudgetInvariant] Reconciliation skipped because drift suggests a broken source field {
+  turn: 96,
+  countryId: 'TER',
+  field: 'debtPrincipal',
+  absDelta: 1449922934140,
+  driftThresholdRatio: 0.25,
+  derived: 875487541000,
+  stored: 2325410475140
+}
+[Turn] #96 - 3 chars, $64,692 generated, 0 party actions generated, 0 campaigns ($0 funds, 0 actions), 0 state elections completed 
+[Turn] Completed {
+  turn: 96,
+  durationMs: 9944,
+  mongoRoundTrips: 3562,
+  characters: 3,
+  warnings: 0,
+  fundsGenerated: 64692,
+  campaignsProcessed: 0,
+  electionsCompleted: 0
+}
+[deferredTurnWork] supplyAgreementProjections finished in 65ms
+[deferredTurnWork] marketCapSnapshot finished in 0ms
+[deferredTurnWork] commodityPrices.sourcingRetention finished in 15ms
+[deferredTurnWork] commodityPrices.arbitrageShadow finished in 17ms
+[deferredTurnWork] commodityPrices.corporationOutput finished in 9ms
+[deferredTurnWork] bondTurn.bondHistory finished in 39ms
+[deferredTurnWork] bondTurn.financialLog finished in 48ms
+[deferredTurnWork] bondTurn.frozenInputCleanup finished in 15ms
+[deferredTurnWork] crisisTurn.inboxAlerts finished in 1ms
+[deferredTurnWork] ministerialOrders:warWire finished in 1ms
+[deferredTurnWork] demographicFlows.projectionCleanup finished in 18ms
+[deferredTurnWork] fundTurn.financialLog finished in 83ms
+[deferredTurnWork] indexFunds.snapshots finished in 26ms
+[living-world] turn 96 2029-12-24 ok 10396ms gdpMillions=2869908.79 pop=73235597 approval=30.4 npps=539/2 retired parties=6 storage=59MB health=passing
+[producer-timing] turn=97 {"prepMs":3,"fenceAndLookupMs":2,"verifyOpeningPayablesMs":1,"capacityMs":0,"preparedRebuilds":0,"setupPayablesHouseholdsMs":6,"setupInputOrdersMs":2,"setupGateWideSortMs":4,"setupPlanningTablesMs":1,"economySetupMs":12,"planningTrialMs":7,"planningPasses":9,"planningOtherMs":0,"planningPassMs":[5,0,0,0,0,1,0,0,0],"planningPassChangedSites":[9,8,8,8,5,1,1,1,0],"billingMs":3,"planningTrialRuns":9,"finalClearingMs":2,"finalClearingTrialRuns":2,"attributionMs":1,"resultsMs":1,"advanceEconomyMs":31,"closeMs":1,"electricityComparisonMs":88,"validateTargetsMs":0,"encodeReceiptMs":31,"verifyPhysicalAndCashMs":0,"stageChunksMs":17,"insertReceiptMs":16,"verifyPhysicalAgainMs":0,"settlePrepMs":0,"settleTransitionMs":139,"publishPayablesMs":1,"sectorBulkWriteMs":27,"publishMs":28,"publishHostStateMs":2}
+[deferredTurnWork] actionRefresh:governmentAccountability finished in 19ms
+[deferredTurnWork] actionRefresh:accountabilityBarrier finished in 0ms
+[deferredTurnWork] actionRefresh:officeHolderAchievements finished in 1ms
+[corp-turn] income split (annualized ₳): domestic=401184 foreign=0
+[corporationTurn] settled 16 supply-agreement premium(s) 
+[Demographic Turnout Turn] No state demographic data found 
+[Turn] Demographic turnout processed: 0 states decayed, 132 party budgets processed
+[nppBillSponsorship] TER (gov): throttled - 1 active >= cap 1 
+[nppBillSponsorship] TER (opp): throttled - 1 active >= cap 1 
+[nppBillSponsorship] TER (minor): throttled - 1 active >= cap 1 
+[Turn] NPP behavior processing started 
+[Turn] Slate persistence sync: 0 races hydrated from prior-cycle assignments { materialized: 0 }
+[Turn] NPP slate responses: 0 accepted, 0 declined { accepted: 0, declined: 0 }
+[Turn] NPP election entry: 0 NPPs entered primaries { entered: 0 }
+[Turn] NPP endorsements: 0 withdrawn, 56 reviewed { withdrawn: 0, reevaluated: 56 }
+[Turn] NPP bill voting: 0 federal votes cast, 0 local votes cast { federalVotesCast: 0, localVotesCast: 0 }
+[Campaign Turn] Processed campaigns { campaignsProcessed: 0 }
+[Turn] Advanced timers for 49 election(s) { count: 49 }
+[Turn] Bucket approval decay: 0 characters, 0 NPPs
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable { fundSlug: 'global_top_50', currencyCode: 'USD', redemptionCount: 2 }
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_financial',
+  currencyCode: 'USD',
+  redemptionCount: 2
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_defense',
+  currencyCode: 'USD',
+  redemptionCount: 2
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_logistics',
+  currencyCode: 'USD',
+  redemptionCount: 2
+}
+[CentralBankChairSelection] No candidates for TER, leaving vacant 
+[BudgetInvariant] Reconciliation skipped because drift suggests a broken source field {
+  turn: 97,
+  countryId: 'TER',
+  field: 'debtPrincipal',
+  absDelta: 1449922934140,
+  driftThresholdRatio: 0.25,
+  derived: 875487541000,
+  stored: 2325410475140
+}
+[Turn] #97 - 3 chars, $64,686 generated, 0 party actions generated, 0 campaigns ($0 funds, 0 actions), 0 state elections completed 
+[Turn] Completed {
+  turn: 97,
+  durationMs: 8775,
+  mongoRoundTrips: 3451,
+  characters: 3,
+  warnings: 0,
+  fundsGenerated: 64686,
+  campaignsProcessed: 0,
+  electionsCompleted: 0
+}
+[deferredTurnWork] supplyAgreementProjections finished in 47ms
+[deferredTurnWork] marketCapSnapshot finished in 0ms
+[deferredTurnWork] commodityPrices.corporationOutput finished in 12ms
+[deferredTurnWork] bondTurn.financialLog finished in 2ms
+[deferredTurnWork] bondTurn.frozenInputCleanup finished in 6ms
+[deferredTurnWork] crisisTurn.inboxAlerts finished in 2ms
+[deferredTurnWork] ministerialOrders:warWire finished in 1ms
+[deferredTurnWork] demographicFlows.projectionCleanup finished in 7ms
+[deferredTurnWork] fundTurn.financialLog finished in 1ms
+[deferredTurnWork] indexFunds.snapshots finished in 17ms
+[living-world] turn 97 2030-01-01 ok 8872ms gdpMillions=2871061.16 pop=73248670 approval=30.4 npps=539/2 retired parties=6 storage=60MB health=passing
+[producer-timing] turn=98 {"prepMs":3,"fenceAndLookupMs":2,"verifyOpeningPayablesMs":2,"capacityMs":0,"preparedRebuilds":0,"setupPayablesHouseholdsMs":7,"setupInputOrdersMs":3,"setupGateWideSortMs":4,"setupPlanningTablesMs":1,"economySetupMs":14,"planningTrialMs":11,"planningPasses":9,"planningOtherMs":0,"planningPassMs":[10,0,0,0,0,0,0,0,0],"planningPassChangedSites":[9,8,8,8,5,1,1,1,0],"billingMs":3,"planningTrialRuns":9,"finalClearingMs":2,"finalClearingTrialRuns":2,"attributionMs":0,"resultsMs":1,"advanceEconomyMs":36,"closeMs":0,"electricityComparisonMs":144,"validateTargetsMs":0,"encodeReceiptMs":22,"verifyPhysicalAndCashMs":0,"stageChunksMs":7,"insertReceiptMs":4,"verifyPhysicalAgainMs":0,"settlePrepMs":0,"settleTransitionMs":92,"publishPayablesMs":1,"sectorBulkWriteMs":9,"publishMs":9,"publishHostStateMs":2}
+[deferredTurnWork] actionRefresh:governmentAccountability finished in 8ms
+[deferredTurnWork] actionRefresh:accountabilityBarrier finished in 0ms
+[deferredTurnWork] actionRefresh:officeHolderAchievements finished in 1ms
+[corp-turn] income split (annualized ₳): domestic=402728 foreign=0
+[corporationTurn] settled 16 supply-agreement premium(s) 
+[Demographic Turnout Turn] No state demographic data found 
+[Turn] Demographic turnout processed: 0 states decayed, 132 party budgets processed
+[nppBillSponsorship] TER (gov): throttled - 1 active >= cap 1 
+[nppBillSponsorship] TER (opp): throttled - 1 active >= cap 1 
+[nppBillSponsorship] TER (minor): throttled - 1 active >= cap 1 
+[Turn] NPP behavior processing started 
+[Turn] Slate persistence sync: 0 races hydrated from prior-cycle assignments { materialized: 0 }
+[Turn] NPP slate responses: 0 accepted, 0 declined { accepted: 0, declined: 0 }
+[Turn] NPP election entry: 0 NPPs entered primaries { entered: 0 }
+[Turn] NPP endorsements: 0 withdrawn, 56 reviewed { withdrawn: 0, reevaluated: 56 }
+[Turn] NPP bill voting: 0 federal votes cast, 0 local votes cast { federalVotesCast: 0, localVotesCast: 0 }
+[Campaign Turn] Processed campaigns { campaignsProcessed: 0 }
+[Turn] Advanced timers for 49 election(s) { count: 49 }
+[Turn] Bucket approval decay: 0 characters, 0 NPPs
+[CentralBankChairSelection] No candidates for TER, leaving vacant 
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable { fundSlug: 'global_top_50', currencyCode: 'USD', redemptionCount: 2 }
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_financial',
+  currencyCode: 'USD',
+  redemptionCount: 2
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_defense',
+  currencyCode: 'USD',
+  redemptionCount: 2
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_logistics',
+  currencyCode: 'USD',
+  redemptionCount: 2
+}
+[BudgetInvariant] Reconciliation skipped because drift suggests a broken source field {
+  turn: 98,
+  countryId: 'TER',
+  field: 'debtPrincipal',
+  absDelta: 1449922934140,
+  driftThresholdRatio: 0.25,
+  derived: 875487541000,
+  stored: 2325410475140
+}
+[Turn] #98 - 3 chars, $64,686 generated, 0 party actions generated, 0 campaigns ($0 funds, 0 actions), 0 state elections completed 
+[Turn] Completed {
+  turn: 98,
+  durationMs: 24257,
+  mongoRoundTrips: 4362,
+  characters: 3,
+  warnings: 0,
+  fundsGenerated: 64686,
+  campaignsProcessed: 0,
+  electionsCompleted: 0
+}
+[deferredTurnWork] supplyAgreementProjections finished in 24ms
+[deferredTurnWork] marketCapSnapshot finished in 0ms
+[deferredTurnWork] commodityPrices.corporationOutput finished in 8ms
+[deferredTurnWork] bondTurn.financialLog finished in 2ms
+[deferredTurnWork] bondTurn.frozenInputCleanup finished in 6ms
+[deferredTurnWork] crisisTurn.inboxAlerts finished in 2ms
+[deferredTurnWork] ministerialOrders:warWire finished in 2ms
+[deferredTurnWork] demographicFlows.projectionCleanup finished in 4ms
+[deferredTurnWork] fundTurn.financialLog finished in 84ms
+[deferredTurnWork] indexFunds.snapshots finished in 18ms
+[living-world] turn 98 2030-01-08 ok 24407ms gdpMillions=2872307.18 pop=73261740 approval=30.5 npps=539/2 retired parties=6 storage=61MB health=passing
+[producer-timing] turn=99 {"prepMs":3,"fenceAndLookupMs":2,"verifyOpeningPayablesMs":2,"capacityMs":0,"preparedRebuilds":0,"setupPayablesHouseholdsMs":5,"setupInputOrdersMs":3,"setupGateWideSortMs":6,"setupPlanningTablesMs":1,"economySetupMs":15,"planningTrialMs":7,"planningPasses":9,"planningOtherMs":0,"planningPassMs":[6,0,0,0,0,0,0,0,0],"planningPassChangedSites":[9,8,8,8,5,1,1,1,0],"billingMs":2,"planningTrialRuns":9,"finalClearingMs":2,"finalClearingTrialRuns":2,"attributionMs":0,"resultsMs":1,"advanceEconomyMs":31,"closeMs":1,"electricityComparisonMs":118,"validateTargetsMs":0,"encodeReceiptMs":24,"verifyPhysicalAndCashMs":1,"stageChunksMs":8,"insertReceiptMs":5,"verifyPhysicalAgainMs":0,"settlePrepMs":0,"settleTransitionMs":64,"publishPayablesMs":1,"sectorBulkWriteMs":11,"publishMs":11,"publishHostStateMs":1}
+[deferredTurnWork] actionRefresh:governmentAccountability finished in 6ms
+[deferredTurnWork] actionRefresh:accountabilityBarrier finished in 0ms
+[deferredTurnWork] actionRefresh:officeHolderAchievements finished in 1ms
+[corp-turn] income split (annualized ₳): domestic=406963 foreign=0
+[corporationTurn] settled 17 supply-agreement premium(s) 
+[corporationTurn] merger review: 0 referral(s) resolved on deadline, 10 overdue divestiture(s) fined 
+[Demographic Turnout Turn] No state demographic data found 
+[Turn] Demographic turnout processed: 0 states decayed, 132 party budgets processed
+[nppBillSponsorship] TER (gov): throttled - 1 active >= cap 1 
+[nppBillSponsorship] TER (opp): throttled - 1 active >= cap 1 
+[nppBillSponsorship] TER (minor): throttled - 1 active >= cap 1 
+[Turn] NPP behavior processing started 
+[Turn] NPP mortality: 1 deaths, 0 retirements, 1 successors seated, 0 birth years assigned { deaths: 1, retirements: 0, replacements: 1, birthYearsAssigned: 0 }
+[Turn] Slate persistence sync: 0 races hydrated from prior-cycle assignments { materialized: 0 }
+[Turn] NPP slate responses: 0 accepted, 0 declined { accepted: 0, declined: 0 }
+[Turn] NPP election entry: 0 NPPs entered primaries { entered: 0 }
+[Turn] NPP endorsements: 0 withdrawn, 56 reviewed { withdrawn: 0, reevaluated: 56 }
+[Turn] NPP bill voting: 7 federal votes cast, 0 local votes cast { federalVotesCast: 7, localVotesCast: 0 }
+[Campaign Turn] Processed campaigns { campaignsProcessed: 0 }
+[Turn] Advanced timers for 49 election(s) { count: 49 }
+[Turn] Bucket approval decay: 0 characters, 0 NPPs
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable { fundSlug: 'global_top_50', currencyCode: 'USD', redemptionCount: 2 }
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_financial',
+  currencyCode: 'USD',
+  redemptionCount: 2
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_defense',
+  currencyCode: 'USD',
+  redemptionCount: 2
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_logistics',
+  currencyCode: 'USD',
+  redemptionCount: 2
+}
+[CentralBankChairSelection] No candidates for TER, leaving vacant 
+[BudgetInvariant] Reconciliation skipped because drift suggests a broken source field {
+  turn: 99,
+  countryId: 'TER',
+  field: 'debtPrincipal',
+  absDelta: 1449922934140,
+  driftThresholdRatio: 0.25,
+  derived: 875487541000,
+  stored: 2325410475140
+}
+[Turn] #99 - 3 chars, $64,680 generated, 0 party actions generated, 0 campaigns ($0 funds, 0 actions), 0 state elections completed 
+[Turn] Completed {
+  turn: 99,
+  durationMs: 9550,
+  mongoRoundTrips: 3730,
+  characters: 3,
+  warnings: 0,
+  fundsGenerated: 64680,
+  campaignsProcessed: 0,
+  electionsCompleted: 0
+}
+[deferredTurnWork] supplyAgreementProjections finished in 70ms
+[deferredTurnWork] marketCapSnapshot finished in 0ms
+[deferredTurnWork] commodityPrices.corporationOutput finished in 9ms
+[deferredTurnWork] bondTurn.financialLog finished in 2ms
+[deferredTurnWork] bondTurn.frozenInputCleanup finished in 8ms
+[deferredTurnWork] crisisTurn.inboxAlerts finished in 2ms
+[deferredTurnWork] ministerialOrders:warWire finished in 1ms
+[deferredTurnWork] demographicFlows.projectionCleanup finished in 5ms
+[deferredTurnWork] fundTurn.financialLog finished in 1ms
+[deferredTurnWork] indexFunds.snapshots finished in 15ms
+[living-world] turn 99 2030-01-16 ok 9982ms gdpMillions=2873636.76 pop=73274806 approval=30.5 npps=539/3 retired parties=6 storage=61MB health=passing
+[producer-timing] turn=100 {"prepMs":11,"fenceAndLookupMs":2,"verifyOpeningPayablesMs":2,"capacityMs":0,"preparedRebuilds":0,"setupPayablesHouseholdsMs":8,"setupInputOrdersMs":3,"setupGateWideSortMs":5,"setupPlanningTablesMs":1,"economySetupMs":17,"planningTrialMs":10,"planningPasses":9,"planningOtherMs":0,"planningPassMs":[8,0,0,0,0,0,0,0,0],"planningPassChangedSites":[9,8,8,8,3,1,1,1,0],"billingMs":4,"planningTrialRuns":9,"finalClearingMs":5,"finalClearingTrialRuns":2,"attributionMs":1,"resultsMs":1,"advanceEconomyMs":43,"closeMs":1,"electricityComparisonMs":159,"validateTargetsMs":0,"encodeReceiptMs":26,"verifyPhysicalAndCashMs":0,"stageChunksMs":8,"insertReceiptMs":5,"verifyPhysicalAgainMs":0,"settlePrepMs":0,"settleTransitionMs":101,"publishPayablesMs":1,"sectorBulkWriteMs":15,"publishMs":15,"publishHostStateMs":2}
+[deferredTurnWork] actionRefresh:governmentAccountability finished in 26ms
+[deferredTurnWork] actionRefresh:accountabilityBarrier finished in 0ms
+[deferredTurnWork] actionRefresh:officeHolderAchievements finished in 4ms
+[corp-turn] income split (annualized ₳): domestic=409663 foreign=0
+[corporationTurn] settled 17 supply-agreement premium(s) 
+[corporationTurn] merger review: 0 referral(s) resolved on deadline, 10 overdue divestiture(s) fined 
+[Demographic Turnout Turn] No state demographic data found 
+[Turn] Demographic turnout processed: 0 states decayed, 132 party budgets processed
+[nppBillSponsorship] TER (gov): throttled - 1 active >= cap 1 
+[nppBillSponsorship] TER (opp): throttled - 1 active >= cap 1 
+[nppBillSponsorship] TER (minor): throttled - 1 active >= cap 1 
+[Turn] NPP behavior processing started 
+[Turn] Slate persistence sync: 0 races hydrated from prior-cycle assignments { materialized: 0 }
+[Turn] NPP slate responses: 0 accepted, 0 declined { accepted: 0, declined: 0 }
+[Turn] NPP election entry: 0 NPPs entered primaries { entered: 0 }
+[Turn] NPP endorsements: 0 withdrawn, 56 reviewed { withdrawn: 0, reevaluated: 56 }
+[Turn] NPP bill voting: 0 federal votes cast, 0 local votes cast { federalVotesCast: 0, localVotesCast: 0 }
+[Campaign Turn] Processed campaigns { campaignsProcessed: 0 }
+[Turn] Advanced timers for 49 election(s) { count: 49 }
+[Turn] Bucket approval decay: 0 characters, 0 NPPs
+[CentralBankChairSelection] No candidates for TER, leaving vacant 
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable { fundSlug: 'global_top_50', currencyCode: 'USD', redemptionCount: 3 }
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_financial',
+  currencyCode: 'USD',
+  redemptionCount: 3
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_defense',
+  currencyCode: 'USD',
+  redemptionCount: 3
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_logistics',
+  currencyCode: 'USD',
+  redemptionCount: 3
+}
+[BudgetInvariant] Reconciliation skipped because drift suggests a broken source field {
+  turn: 100,
+  countryId: 'TER',
+  field: 'debtPrincipal',
+  absDelta: 1449922934140,
+  driftThresholdRatio: 0.25,
+  derived: 875487541000,
+  stored: 2325410475140
+}
+[Turn] #100 - 3 chars, $64,680 generated, 0 party actions generated, 0 campaigns ($0 funds, 0 actions), 0 state elections completed 
+[Turn] Completed {
+  turn: 100,
+  durationMs: 15118,
+  mongoRoundTrips: 3828,
+  characters: 3,
+  warnings: 0,
+  fundsGenerated: 64680,
+  campaignsProcessed: 0,
+  electionsCompleted: 0
+}
+[deferredTurnWork] supplyAgreementProjections finished in 28ms
+[deferredTurnWork] marketCapSnapshot finished in 0ms
+[deferredTurnWork] commodityPrices.arbitrageShadow finished in 7ms
+[deferredTurnWork] commodityPrices.corporationOutput finished in 11ms
+[deferredTurnWork] bondTurn.bondHistory finished in 59ms
+[deferredTurnWork] bondTurn.financialLog finished in 2ms
+[deferredTurnWork] bondTurn.frozenInputCleanup finished in 5ms
+[deferredTurnWork] crisisTurn.inboxAlerts finished in 1ms
+[deferredTurnWork] ministerialOrders:warWire finished in 0ms
+[deferredTurnWork] demographicFlows.projectionCleanup finished in 9ms
+[deferredTurnWork] fundTurn.financialLog finished in 41ms
+[deferredTurnWork] indexFunds.snapshots finished in 14ms
+[living-world] turn 100 2030-01-24 ok 15296ms gdpMillions=2875040.66 pop=73287865 approval=30.6 npps=539/3 retired parties=6 storage=61MB health=passing
+[producer-timing] turn=101 {"prepMs":3,"fenceAndLookupMs":1,"verifyOpeningPayablesMs":3,"capacityMs":0,"preparedRebuilds":0,"setupPayablesHouseholdsMs":5,"setupInputOrdersMs":2,"setupGateWideSortMs":4,"setupPlanningTablesMs":0,"economySetupMs":12,"planningTrialMs":6,"planningPasses":9,"planningOtherMs":0,"planningPassMs":[5,0,0,0,0,0,0,0,0],"planningPassChangedSites":[9,8,8,7,3,1,1,1,0],"billingMs":2,"planningTrialRuns":9,"finalClearingMs":2,"finalClearingTrialRuns":2,"attributionMs":1,"resultsMs":1,"advanceEconomyMs":26,"closeMs":0,"electricityComparisonMs":86,"validateTargetsMs":0,"encodeReceiptMs":35,"verifyPhysicalAndCashMs":0,"stageChunksMs":26,"insertReceiptMs":22,"verifyPhysicalAgainMs":0,"settlePrepMs":0,"settleTransitionMs":197,"publishPayablesMs":1,"sectorBulkWriteMs":43,"publishMs":44,"publishHostStateMs":1}
+[deferredTurnWork] actionRefresh:governmentAccountability finished in 9ms
+[deferredTurnWork] actionRefresh:accountabilityBarrier finished in 0ms
+[deferredTurnWork] actionRefresh:officeHolderAchievements finished in 1ms
+[corp-turn] income split (annualized ₳): domestic=413493 foreign=0
+[corporationTurn] settled 18 supply-agreement premium(s) 
+[corporationTurn] merger review: 0 referral(s) resolved on deadline, 10 overdue divestiture(s) fined 
+[Demographic Turnout Turn] No state demographic data found 
+[Turn] Demographic turnout processed: 0 states decayed, 132 party budgets processed
+[nppBillSponsorship] TER (gov): throttled - 1 active >= cap 1 
+[nppBillSponsorship] TER (opp): throttled - 1 active >= cap 1 
+[nppBillSponsorship] TER (minor): throttled - 1 active >= cap 1 
+[Turn] NPP behavior processing started 
+[Turn] Slate persistence sync: 0 races hydrated from prior-cycle assignments { materialized: 0 }
+[Turn] NPP slate responses: 0 accepted, 0 declined { accepted: 0, declined: 0 }
+[Turn] NPP election entry: 0 NPPs entered primaries { entered: 0 }
+[Turn] NPP endorsements: 0 withdrawn, 56 reviewed { withdrawn: 0, reevaluated: 56 }
+[Turn] NPP bill voting: 0 federal votes cast, 0 local votes cast { federalVotesCast: 0, localVotesCast: 0 }
+[Campaign Turn] Processed campaigns { campaignsProcessed: 0 }
+[Turn] Advanced timers for 49 election(s) { count: 49 }
+[Turn] Bucket approval decay: 0 characters, 0 NPPs
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable { fundSlug: 'global_top_50', currencyCode: 'USD', redemptionCount: 3 }
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_financial',
+  currencyCode: 'USD',
+  redemptionCount: 3
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_defense',
+  currencyCode: 'USD',
+  redemptionCount: 3
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_logistics',
+  currencyCode: 'USD',
+  redemptionCount: 3
+}
+[CentralBankChairSelection] No candidates for TER, leaving vacant 
+[BudgetInvariant] Reconciliation skipped because drift suggests a broken source field {
+  turn: 101,
+  countryId: 'TER',
+  field: 'debtPrincipal',
+  absDelta: 1449922934140,
+  driftThresholdRatio: 0.25,
+  derived: 875487541000,
+  stored: 2325410475140
+}
+[Turn] #101 - 3 chars, $64,678 generated, 0 party actions generated, 0 campaigns ($0 funds, 0 actions), 0 state elections completed 
+[Turn] Completed {
+  turn: 101,
+  durationMs: 10682,
+  mongoRoundTrips: 3717,
+  characters: 3,
+  warnings: 0,
+  fundsGenerated: 64678,
+  campaignsProcessed: 0,
+  electionsCompleted: 0
+}
+[deferredTurnWork] supplyAgreementProjections finished in 62ms
+[deferredTurnWork] marketCapSnapshot finished in 0ms
+[deferredTurnWork] commodityPrices.corporationOutput finished in 8ms
+[deferredTurnWork] bondTurn.financialLog finished in 2ms
+[deferredTurnWork] bondTurn.frozenInputCleanup finished in 6ms
+[deferredTurnWork] crisisTurn.inboxAlerts finished in 2ms
+[deferredTurnWork] ministerialOrders:warWire finished in 2ms
+[deferredTurnWork] demographicFlows.projectionCleanup finished in 5ms
+[deferredTurnWork] fundTurn.financialLog finished in 2ms
+[deferredTurnWork] indexFunds.snapshots finished in 10ms
+[living-world] turn 101 2030-02-01 ok 10781ms gdpMillions=2876510.23 pop=73300923 approval=30.8 npps=539/3 retired parties=6 storage=64MB health=passing
+[producer-timing] turn=102 {"prepMs":2,"fenceAndLookupMs":1,"verifyOpeningPayablesMs":1,"capacityMs":0,"preparedRebuilds":0,"setupPayablesHouseholdsMs":5,"setupInputOrdersMs":2,"setupGateWideSortMs":3,"setupPlanningTablesMs":0,"economySetupMs":11,"planningTrialMs":7,"planningPasses":9,"planningOtherMs":0,"planningPassMs":[6,0,0,0,0,0,0,0,0],"planningPassChangedSites":[9,8,8,8,3,1,1,1,0],"billingMs":2,"planningTrialRuns":9,"finalClearingMs":2,"finalClearingTrialRuns":2,"attributionMs":0,"resultsMs":1,"advanceEconomyMs":27,"closeMs":0,"electricityComparisonMs":99,"validateTargetsMs":0,"encodeReceiptMs":32,"verifyPhysicalAndCashMs":1,"stageChunksMs":21,"insertReceiptMs":8,"verifyPhysicalAgainMs":0,"settlePrepMs":0,"settleTransitionMs":100,"publishPayablesMs":1,"sectorBulkWriteMs":12,"publishMs":12,"publishHostStateMs":1}
+[deferredTurnWork] actionRefresh:governmentAccountability finished in 10ms
+[deferredTurnWork] actionRefresh:accountabilityBarrier finished in 0ms
+[deferredTurnWork] actionRefresh:officeHolderAchievements finished in 1ms
+[corp-turn] R&D innovations: 2 breakthrough(s) on turn 102 
+[corp-turn] income split (annualized ₳): domestic=416789 foreign=0
+[corporationTurn] settled 19 supply-agreement premium(s) 
+[corporationTurn] merger review: 0 referral(s) resolved on deadline, 10 overdue divestiture(s) fined 
+[Demographic Turnout Turn] No state demographic data found 
+[Turn] Demographic turnout processed: 0 states decayed, 132 party budgets processed
+[nppBillSponsorship] TER (gov): throttled - 1 active >= cap 1 
+[nppBillSponsorship] TER (opp): throttled - 1 active >= cap 1 
+[nppBillSponsorship] TER (minor): throttled - 1 active >= cap 1 
+[Turn] NPP behavior processing started 
+[Turn] NPP mortality: 1 deaths, 0 retirements, 1 successors seated, 0 birth years assigned { deaths: 1, retirements: 0, replacements: 1, birthYearsAssigned: 0 }
+[Turn] Slate persistence sync: 0 races hydrated from prior-cycle assignments { materialized: 0 }
+[Turn] NPP slate responses: 0 accepted, 0 declined { accepted: 0, declined: 0 }
+[Turn] NPP election entry: 0 NPPs entered primaries { entered: 0 }
+[Turn] NPP endorsements: 0 withdrawn, 56 reviewed { withdrawn: 0, reevaluated: 56 }
+[Turn] NPP bill voting: 7 federal votes cast, 0 local votes cast { federalVotesCast: 7, localVotesCast: 0 }
+[Campaign Turn] Processed campaigns { campaignsProcessed: 0 }
+[Turn] Advanced timers for 49 election(s) { count: 49 }
+[Turn] Bucket approval decay: 0 characters, 0 NPPs
+[CentralBankChairSelection] No candidates for TER, leaving vacant 
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable { fundSlug: 'global_top_50', currencyCode: 'USD', redemptionCount: 3 }
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_financial',
+  currencyCode: 'USD',
+  redemptionCount: 3
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_defense',
+  currencyCode: 'USD',
+  redemptionCount: 3
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_logistics',
+  currencyCode: 'USD',
+  redemptionCount: 3
+}
+[BudgetInvariant] Reconciliation skipped because drift suggests a broken source field {
+  turn: 102,
+  countryId: 'TER',
+  field: 'debtPrincipal',
+  absDelta: 1449922934140,
+  driftThresholdRatio: 0.25,
+  derived: 875487541000,
+  stored: 2325410475140
+}
+[Turn] #102 - 3 chars, $64,674 generated, 0 party actions generated, 0 campaigns ($0 funds, 0 actions), 0 state elections completed 
+[Turn] Completed {
+  turn: 102,
+  durationMs: 9644,
+  mongoRoundTrips: 3809,
+  characters: 3,
+  warnings: 0,
+  fundsGenerated: 64674,
+  campaignsProcessed: 0,
+  electionsCompleted: 0
+}
+[deferredTurnWork] supplyAgreementProjections finished in 76ms
+[deferredTurnWork] marketCapSnapshot finished in 0ms
+[deferredTurnWork] commodityPrices.corporationOutput finished in 10ms
+[deferredTurnWork] bondTurn.financialLog finished in 2ms
+[deferredTurnWork] bondTurn.frozenInputCleanup finished in 5ms
+[deferredTurnWork] crisisTurn.inboxAlerts finished in 2ms
+[deferredTurnWork] ministerialOrders:warWire finished in 2ms
+[deferredTurnWork] demographicFlows.projectionCleanup finished in 4ms
+[deferredTurnWork] fundTurn.financialLog finished in 47ms
+[deferredTurnWork] indexFunds.snapshots finished in 17ms
+[living-world] turn 102 2030-02-08 ok 10023ms gdpMillions=2878048.27 pop=73313974 approval=30.8 npps=539/4 retired parties=6 storage=64MB health=passing
+[producer-timing] turn=103 {"prepMs":2,"fenceAndLookupMs":1,"verifyOpeningPayablesMs":2,"capacityMs":0,"preparedRebuilds":0,"setupPayablesHouseholdsMs":6,"setupInputOrdersMs":2,"setupGateWideSortMs":4,"setupPlanningTablesMs":0,"economySetupMs":13,"planningTrialMs":6,"planningPasses":9,"planningOtherMs":0,"planningPassMs":[5,0,0,0,0,0,0,0,0],"planningPassChangedSites":[9,8,8,6,1,1,1,1,0],"billingMs":2,"planningTrialRuns":9,"finalClearingMs":3,"finalClearingTrialRuns":2,"attributionMs":0,"resultsMs":1,"advanceEconomyMs":29,"closeMs":0,"electricityComparisonMs":81,"validateTargetsMs":0,"encodeReceiptMs":47,"verifyPhysicalAndCashMs":0,"stageChunksMs":36,"insertReceiptMs":46,"verifyPhysicalAgainMs":0,"settlePrepMs":0,"settleTransitionMs":471,"publishPayablesMs":1,"sectorBulkWriteMs":45,"publishMs":45,"publishHostStateMs":2}
+[deferredTurnWork] actionRefresh:governmentAccountability finished in 30ms
+[deferredTurnWork] actionRefresh:accountabilityBarrier finished in 0ms
+[deferredTurnWork] actionRefresh:officeHolderAchievements finished in 0ms
+[corporationTurn] settled 19 supply-agreement premium(s) 
+[corp-turn] income split (annualized ₳): domestic=419323 foreign=0
+[corporationTurn] merger review: 0 referral(s) resolved on deadline, 10 overdue divestiture(s) fined 
+[Demographic Turnout Turn] No state demographic data found 
+[Turn] Demographic turnout processed: 0 states decayed, 132 party budgets processed
+[nppBillSponsorship] TER (gov): throttled - 1 active >= cap 1 
+[nppBillSponsorship] TER (opp): throttled - 1 active >= cap 1 
+[nppBillSponsorship] TER (minor): throttled - 1 active >= cap 1 
+[Turn] NPP behavior processing started 
+[Turn] Slate persistence sync: 0 races hydrated from prior-cycle assignments { materialized: 0 }
+[Turn] NPP slate responses: 0 accepted, 0 declined { accepted: 0, declined: 0 }
+[Turn] NPP election entry: 0 NPPs entered primaries { entered: 0 }
+[Turn] NPP endorsements: 0 withdrawn, 56 reviewed { withdrawn: 0, reevaluated: 56 }
+[Turn] NPP bill voting: 0 federal votes cast, 0 local votes cast { federalVotesCast: 0, localVotesCast: 0 }
+[Campaign Turn] Processed campaigns { campaignsProcessed: 0 }
+[Turn] Advanced timers for 49 election(s) { count: 49 }
+[Turn] Bucket approval decay: 0 characters, 0 NPPs
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable { fundSlug: 'global_top_50', currencyCode: 'USD', redemptionCount: 3 }
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_financial',
+  currencyCode: 'USD',
+  redemptionCount: 3
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_defense',
+  currencyCode: 'USD',
+  redemptionCount: 3
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_logistics',
+  currencyCode: 'USD',
+  redemptionCount: 3
+}
+[CentralBankChairSelection] No candidates for TER, leaving vacant 
+[BudgetInvariant] Reconciliation skipped because drift suggests a broken source field {
+  turn: 103,
+  countryId: 'TER',
+  field: 'debtPrincipal',
+  absDelta: 1449922934140,
+  driftThresholdRatio: 0.25,
+  derived: 875487541000,
+  stored: 2325410475140
+}
+[Turn] #103 - 3 chars, $64,672 generated, 0 party actions generated, 0 campaigns ($0 funds, 0 actions), 0 state elections completed 
+[Turn] Completed {
+  turn: 103,
+  durationMs: 18183,
+  mongoRoundTrips: 3757,
+  characters: 3,
+  warnings: 0,
+  fundsGenerated: 64672,
+  campaignsProcessed: 0,
+  electionsCompleted: 0
+}
+[deferredTurnWork] supplyAgreementProjections finished in 42ms
+[deferredTurnWork] marketCapSnapshot finished in 0ms
+[deferredTurnWork] commodityPrices.corporationOutput finished in 11ms
+[deferredTurnWork] bondTurn.financialLog finished in 2ms
+[deferredTurnWork] bondTurn.frozenInputCleanup finished in 12ms
+[deferredTurnWork] crisisTurn.inboxAlerts finished in 0ms
+[deferredTurnWork] ministerialOrders:warWire finished in 0ms
+[deferredTurnWork] demographicFlows.projectionCleanup finished in 5ms
+[deferredTurnWork] fundTurn.financialLog finished in 2ms
+[deferredTurnWork] indexFunds.snapshots finished in 19ms
+[living-world] turn 103 2030-02-15 ok 18278ms gdpMillions=2879640.4 pop=73327024 approval=30.8 npps=539/4 retired parties=6 storage=65MB health=passing
+[producer-timing] turn=104 {"prepMs":4,"fenceAndLookupMs":2,"verifyOpeningPayablesMs":2,"capacityMs":0,"preparedRebuilds":0,"setupPayablesHouseholdsMs":8,"setupInputOrdersMs":4,"setupGateWideSortMs":6,"setupPlanningTablesMs":1,"economySetupMs":19,"planningTrialMs":10,"planningPasses":9,"planningOtherMs":0,"planningPassMs":[9,0,0,0,0,0,0,0,0],"planningPassChangedSites":[9,8,8,6,3,1,1,1,0],"billingMs":3,"planningTrialRuns":9,"finalClearingMs":2,"finalClearingTrialRuns":2,"attributionMs":0,"resultsMs":1,"advanceEconomyMs":40,"closeMs":0,"electricityComparisonMs":116,"validateTargetsMs":0,"encodeReceiptMs":30,"verifyPhysicalAndCashMs":0,"stageChunksMs":15,"insertReceiptMs":10,"verifyPhysicalAgainMs":0,"settlePrepMs":0,"settleTransitionMs":104,"publishPayablesMs":2,"sectorBulkWriteMs":15,"publishMs":15,"publishHostStateMs":2}
+[deferredTurnWork] actionRefresh:governmentAccountability finished in 8ms
+[deferredTurnWork] actionRefresh:accountabilityBarrier finished in 0ms
+[deferredTurnWork] actionRefresh:officeHolderAchievements finished in 1ms
+[corp-turn] income split (annualized ₳): domestic=418114 foreign=0
+[corporationTurn] settled 18 supply-agreement premium(s) 
+[corporationTurn] merger review: 0 referral(s) resolved on deadline, 10 overdue divestiture(s) fined 
+[Demographic Turnout Turn] No state demographic data found 
+[Turn] Demographic turnout processed: 0 states decayed, 132 party budgets processed
+[nppBillSponsorship] TER (gov): throttled - 1 active >= cap 1 
+[nppBillSponsorship] TER (opp): throttled - 1 active >= cap 1 
+[nppBillSponsorship] TER (minor): throttled - 1 active >= cap 1 
+[Turn] NPP behavior processing started 
+[Turn] Slate persistence sync: 0 races hydrated from prior-cycle assignments { materialized: 0 }
+[Turn] NPP slate responses: 0 accepted, 0 declined { accepted: 0, declined: 0 }
+[Turn] NPP election entry: 0 NPPs entered primaries { entered: 0 }
+[Turn] NPP endorsements: 0 withdrawn, 56 reviewed { withdrawn: 0, reevaluated: 56 }
+[Turn] NPP bill voting: 0 federal votes cast, 0 local votes cast { federalVotesCast: 0, localVotesCast: 0 }
+[Campaign Turn] Processed campaigns { campaignsProcessed: 0 }
+[Turn] Advanced timers for 49 election(s) { count: 49 }
+[Turn] Bucket approval decay: 0 characters, 0 NPPs
+[CentralBankChairSelection] No candidates for TER, leaving vacant 
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable { fundSlug: 'global_top_50', currencyCode: 'USD', redemptionCount: 4 }
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_financial',
+  currencyCode: 'USD',
+  redemptionCount: 4
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_defense',
+  currencyCode: 'USD',
+  redemptionCount: 4
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_logistics',
+  currencyCode: 'USD',
+  redemptionCount: 4
+}
+[BudgetInvariant] Reconciliation skipped because drift suggests a broken source field {
+  turn: 104,
+  countryId: 'TER',
+  field: 'debtPrincipal',
+  absDelta: 1449922934140,
+  driftThresholdRatio: 0.25,
+  derived: 875487541000,
+  stored: 2325410475140
+}
+[Turn] #104 - 3 chars, $64,668 generated, 0 party actions generated, 0 campaigns ($0 funds, 0 actions), 0 state elections completed 
+[Turn] Completed {
+  turn: 104,
+  durationMs: 31448,
+  mongoRoundTrips: 4852,
+  characters: 3,
+  warnings: 0,
+  fundsGenerated: 64668,
+  campaignsProcessed: 0,
+  electionsCompleted: 0
+}
+[deferredTurnWork] supplyAgreementProjections finished in 40ms
+[deferredTurnWork] marketCapSnapshot finished in 0ms
+[deferredTurnWork] commodityPrices.arbitrageShadow finished in 14ms
+[deferredTurnWork] commodityPrices.corporationOutput finished in 17ms
+[deferredTurnWork] bondTurn.bondHistory finished in 33ms
+[deferredTurnWork] bondTurn.financialLog finished in 1ms
+[deferredTurnWork] bondTurn.frozenInputCleanup finished in 10ms
+[deferredTurnWork] crisisTurn.inboxAlerts finished in 1ms
+[deferredTurnWork] ministerialOrders:warWire finished in 1ms
+[deferredTurnWork] demographicFlows.projectionCleanup finished in 15ms
+[deferredTurnWork] fundTurn.financialLog finished in 48ms
+[deferredTurnWork] indexFunds.snapshots finished in 18ms
+[living-world] turn 104 2030-02-22 ok 31646ms gdpMillions=2881278.67 pop=73340069 approval=30.9 npps=539/4 retired parties=6 storage=68MB health=passing
+[producer-timing] turn=105 {"prepMs":3,"fenceAndLookupMs":1,"verifyOpeningPayablesMs":2,"capacityMs":0,"preparedRebuilds":0,"setupPayablesHouseholdsMs":7,"setupInputOrdersMs":4,"setupGateWideSortMs":5,"setupPlanningTablesMs":1,"economySetupMs":16,"planningTrialMs":9,"planningPasses":9,"planningOtherMs":0,"planningPassMs":[8,0,0,0,0,0,0,0,0],"planningPassChangedSites":[9,8,8,7,3,1,1,1,0],"billingMs":3,"planningTrialRuns":9,"finalClearingMs":4,"finalClearingTrialRuns":2,"attributionMs":1,"resultsMs":2,"advanceEconomyMs":40,"closeMs":1,"electricityComparisonMs":133,"validateTargetsMs":0,"encodeReceiptMs":43,"verifyPhysicalAndCashMs":1,"stageChunksMs":24,"insertReceiptMs":11,"verifyPhysicalAgainMs":0,"settlePrepMs":0,"settleTransitionMs":247,"publishPayablesMs":1,"sectorBulkWriteMs":16,"publishMs":16,"publishHostStateMs":1}
+[deferredTurnWork] actionRefresh:governmentAccountability finished in 17ms
+[deferredTurnWork] actionRefresh:accountabilityBarrier finished in 0ms
+[deferredTurnWork] actionRefresh:officeHolderAchievements finished in 2ms
+[corp-turn] income split (annualized ₳): domestic=380903 foreign=0
+[corporationTurn] settled 19 supply-agreement premium(s) 
+[corporationTurn] merger review: 0 referral(s) resolved on deadline, 10 overdue divestiture(s) fined 
+[Demographic Turnout Turn] No state demographic data found 
+[Turn] Demographic turnout processed: 0 states decayed, 132 party budgets processed
+[nppBillSponsorship] TER (gov): throttled - cooldown not elapsed (24 < 36) 
+[nppBillSponsorship] TER (opp): throttled - cooldown not elapsed (24 < 36) 
+[nppBillSponsorship] TER (minor): throttled - 1 active >= cap 1 
+[Turn] NPP behavior processing started 
+[Turn] Slate persistence sync: 0 races hydrated from prior-cycle assignments { materialized: 0 }
+[Turn] NPP slate responses: 0 accepted, 0 declined { accepted: 0, declined: 0 }
+[Turn] NPP election entry: 0 NPPs entered primaries { entered: 0 }
+[Turn] NPP endorsements: 0 withdrawn, 56 reviewed { withdrawn: 0, reevaluated: 56 }
+[Turn] NPP bill voting: 0 federal votes cast, 0 local votes cast { federalVotesCast: 0, localVotesCast: 0 }
+[Campaign Turn] Processed campaigns { campaignsProcessed: 0 }
+[Turn] Advanced timers for 49 election(s) { count: 49 }
+[Turn] Bucket approval decay: 0 characters, 0 NPPs
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable { fundSlug: 'global_top_50', currencyCode: 'USD', redemptionCount: 5 }
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_financial',
+  currencyCode: 'USD',
+  redemptionCount: 4
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_media',
+  currencyCode: 'USD',
+  redemptionCount: 1
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_chemical_industries',
+  currencyCode: 'USD',
+  redemptionCount: 1
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_defense',
+  currencyCode: 'USD',
+  redemptionCount: 4
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_telecommunications',
+  currencyCode: 'USD',
+  redemptionCount: 1
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_logistics',
+  currencyCode: 'USD',
+  redemptionCount: 4
+}
+[CentralBankChairSelection] No candidates for TER, leaving vacant 
+[BudgetInvariant] Reconciliation skipped because drift suggests a broken source field {
+  turn: 105,
+  countryId: 'TER',
+  field: 'debtPrincipal',
+  absDelta: 1449922934140,
+  driftThresholdRatio: 0.25,
+  derived: 875487541000,
+  stored: 2325410475140
+}
+[Turn] #105 - 3 chars, $64,666 generated, 0 party actions generated, 0 campaigns ($0 funds, 0 actions), 0 state elections completed 
+[Turn] Completed {
+  turn: 105,
+  durationMs: 22633,
+  mongoRoundTrips: 3787,
+  characters: 3,
+  warnings: 0,
+  fundsGenerated: 64666,
+  campaignsProcessed: 0,
+  electionsCompleted: 0
+}
+[deferredTurnWork] supplyAgreementProjections finished in 68ms
+[deferredTurnWork] marketCapSnapshot finished in 0ms
+[deferredTurnWork] commodityPrices.corporationOutput finished in 12ms
+[deferredTurnWork] bondTurn.financialLog finished in 2ms
+[deferredTurnWork] bondTurn.frozenInputCleanup finished in 17ms
+[deferredTurnWork] crisisTurn.start finished in 22ms
+[deferredTurnWork] crisisTurn.inboxAlerts finished in 10ms
+[deferredTurnWork] ministerialOrders:warWire finished in 1ms
+[deferredTurnWork] demographicFlows.projectionCleanup finished in 11ms
+[deferredTurnWork] fundTurn.financialLog finished in 2ms
+[deferredTurnWork] indexFunds.snapshots finished in 17ms
+[living-world] turn 105 2030-03-01 ok 23112ms gdpMillions=2881294.6 pop=73353106 approval=29.7 npps=539/4 retired parties=6 storage=68MB health=passing
+[producer-timing] turn=106 {"prepMs":2,"fenceAndLookupMs":4,"verifyOpeningPayablesMs":2,"capacityMs":0,"preparedRebuilds":0,"setupPayablesHouseholdsMs":5,"setupInputOrdersMs":2,"setupGateWideSortMs":4,"setupPlanningTablesMs":0,"economySetupMs":11,"planningTrialMs":7,"planningPasses":9,"planningOtherMs":0,"planningPassMs":[6,0,0,0,0,0,0,0,0],"planningPassChangedSites":[9,8,8,6,1,1,1,1,0],"billingMs":2,"planningTrialRuns":9,"finalClearingMs":2,"finalClearingTrialRuns":2,"attributionMs":1,"resultsMs":1,"advanceEconomyMs":27,"closeMs":1,"electricityComparisonMs":107,"validateTargetsMs":0,"encodeReceiptMs":28,"verifyPhysicalAndCashMs":0,"stageChunksMs":8,"insertReceiptMs":14,"verifyPhysicalAgainMs":0,"settlePrepMs":0,"settleTransitionMs":241,"publishPayablesMs":1,"sectorBulkWriteMs":20,"publishMs":20,"publishHostStateMs":2}
+[deferredTurnWork] actionRefresh:governmentAccountability finished in 52ms
+[deferredTurnWork] actionRefresh:accountabilityBarrier finished in 0ms
+[deferredTurnWork] actionRefresh:officeHolderAchievements finished in 1ms
+[corporationTurn] settled 18 supply-agreement premium(s) 
+[corp-turn] income split (annualized ₳): domestic=381166 foreign=0
+[corporationTurn] merger review: 0 referral(s) resolved on deadline, 10 overdue divestiture(s) fined 
+[Demographic Turnout Turn] No state demographic data found 
+[Turn] Demographic turnout processed: 0 states decayed, 132 party budgets processed
+[nppBillSponsorship] TER (gov): throttled - cooldown not elapsed (25 < 36) 
+[nppBillSponsorship] TER (opp): throttled - cooldown not elapsed (25 < 36) 
+[nppBillSponsorship] TER (minor): throttled - 1 active >= cap 1 
+[Turn] NPP behavior processing started 
+[Turn] Slate persistence sync: 0 races hydrated from prior-cycle assignments { materialized: 0 }
+[Turn] NPP slate responses: 0 accepted, 0 declined { accepted: 0, declined: 0 }
+[Turn] NPP election entry: 0 NPPs entered primaries { entered: 0 }
+[Turn] NPP endorsements: 0 withdrawn, 56 reviewed { withdrawn: 0, reevaluated: 56 }
+[Turn] NPP bill voting: 0 federal votes cast, 0 local votes cast { federalVotesCast: 0, localVotesCast: 0 }
+[Campaign Turn] Processed campaigns { campaignsProcessed: 0 }
+[Turn] Advanced timers for 49 election(s) { count: 49 }
+[Turn] Bucket approval decay: 0 characters, 0 NPPs
+[CentralBankChairSelection] No candidates for TER, leaving vacant 
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_telecommunications',
+  currencyCode: 'USD',
+  redemptionCount: 1
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_logistics',
+  currencyCode: 'USD',
+  redemptionCount: 4
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable { fundSlug: 'global_top_50', currencyCode: 'USD', redemptionCount: 5 }
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_financial',
+  currencyCode: 'USD',
+  redemptionCount: 4
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_media',
+  currencyCode: 'USD',
+  redemptionCount: 1
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_chemical_industries',
+  currencyCode: 'USD',
+  redemptionCount: 1
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_defense',
+  currencyCode: 'USD',
+  redemptionCount: 4
+}
+[BudgetInvariant] Reconciliation skipped because drift suggests a broken source field {
+  turn: 106,
+  countryId: 'TER',
+  field: 'debtPrincipal',
+  absDelta: 1449924384940,
+  driftThresholdRatio: 0.25,
+  derived: 875489717200,
+  stored: 2325414102140
+}
+[Turn] #106 - 3 chars, $64,662 generated, 0 party actions generated, 0 campaigns ($0 funds, 0 actions), 0 state elections completed 
+[Turn] Completed {
+  turn: 106,
+  durationMs: 14512,
+  mongoRoundTrips: 3914,
+  characters: 3,
+  warnings: 0,
+  fundsGenerated: 64662,
+  campaignsProcessed: 0,
+  electionsCompleted: 0
+}
+[deferredTurnWork] supplyAgreementProjections finished in 34ms
+[deferredTurnWork] marketCapSnapshot finished in 0ms
+[deferredTurnWork] commodityPrices.corporationOutput finished in 10ms
+[deferredTurnWork] bondTurn.financialLog finished in 2ms
+[deferredTurnWork] bondTurn.frozenInputCleanup finished in 7ms
+[deferredTurnWork] crisisTurn.inboxAlerts finished in 3ms
+[deferredTurnWork] ministerialOrders:warWire finished in 1ms
+[deferredTurnWork] demographicFlows.projectionCleanup finished in 9ms
+[deferredTurnWork] fundTurn.financialLog finished in 75ms
+[deferredTurnWork] indexFunds.snapshots finished in 50ms
+[living-world] turn 106 2030-03-08 ok 14703ms gdpMillions=2881514.02 pop=73366143 approval=29.7 npps=539/4 retired parties=6 storage=69MB health=passing
+[producer-timing] turn=107 {"prepMs":3,"fenceAndLookupMs":2,"verifyOpeningPayablesMs":2,"capacityMs":0,"preparedRebuilds":0,"setupPayablesHouseholdsMs":7,"setupInputOrdersMs":3,"setupGateWideSortMs":4,"setupPlanningTablesMs":1,"economySetupMs":15,"planningTrialMs":8,"planningPasses":9,"planningOtherMs":0,"planningPassMs":[7,0,0,0,0,0,0,0,0],"planningPassChangedSites":[9,8,8,6,1,1,1,1,0],"billingMs":3,"planningTrialRuns":9,"finalClearingMs":3,"finalClearingTrialRuns":2,"attributionMs":1,"resultsMs":1,"advanceEconomyMs":34,"closeMs":1,"electricityComparisonMs":141,"validateTargetsMs":0,"encodeReceiptMs":30,"verifyPhysicalAndCashMs":0,"stageChunksMs":17,"insertReceiptMs":4,"verifyPhysicalAgainMs":0,"settlePrepMs":0,"settleTransitionMs":106,"publishPayablesMs":1,"sectorBulkWriteMs":13,"publishMs":13,"publishHostStateMs":2}
+[deferredTurnWork] actionRefresh:governmentAccountability finished in 10ms
+[deferredTurnWork] actionRefresh:accountabilityBarrier finished in 0ms
+[deferredTurnWork] actionRefresh:officeHolderAchievements finished in 1ms
+[corp-turn] income split (annualized ₳): domestic=383035 foreign=0
+[corporationTurn] settled 19 supply-agreement premium(s) 
+[corporationTurn] merger review: 0 referral(s) resolved on deadline, 10 overdue divestiture(s) fined 
+[Demographic Turnout Turn] No state demographic data found 
+[Turn] Demographic turnout processed: 0 states decayed, 132 party budgets processed
+[nppBillSponsorship] TER (gov): throttled - cooldown not elapsed (26 < 36) 
+[nppBillSponsorship] TER (opp): throttled - cooldown not elapsed (26 < 36) 
+[nppBillSponsorship] TER (minor): throttled - 1 active >= cap 1 
+[Turn] NPP behavior processing started 
+[Turn] NPP mortality: 1 deaths, 0 retirements, 1 successors seated, 0 birth years assigned { deaths: 1, retirements: 0, replacements: 1, birthYearsAssigned: 0 }
+[Turn] Slate persistence sync: 0 races hydrated from prior-cycle assignments { materialized: 0 }
+[Turn] NPP slate responses: 0 accepted, 0 declined { accepted: 0, declined: 0 }
+[Turn] NPP election entry: 0 NPPs entered primaries { entered: 0 }
+[Turn] NPP endorsements: 0 withdrawn, 56 reviewed { withdrawn: 0, reevaluated: 56 }
+[Turn] NPP bill voting: 1 federal votes cast, 0 local votes cast { federalVotesCast: 1, localVotesCast: 0 }
+[Campaign Turn] Processed campaigns { campaignsProcessed: 0 }
+[Turn] Advanced timers for 49 election(s) { count: 49 }
+[Turn] Bucket approval decay: 0 characters, 0 NPPs
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_chemical_industries',
+  currencyCode: 'USD',
+  redemptionCount: 1
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_defense',
+  currencyCode: 'USD',
+  redemptionCount: 4
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_telecommunications',
+  currencyCode: 'USD',
+  redemptionCount: 1
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_logistics',
+  currencyCode: 'USD',
+  redemptionCount: 4
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable { fundSlug: 'global_top_50', currencyCode: 'USD', redemptionCount: 5 }
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_financial',
+  currencyCode: 'USD',
+  redemptionCount: 4
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_media',
+  currencyCode: 'USD',
+  redemptionCount: 1
+}
+[CentralBankChairSelection] No candidates for TER, leaving vacant 
+[BudgetInvariant] Reconciliation skipped because drift suggests a broken source field {
+  turn: 107,
+  countryId: 'TER',
+  field: 'debtPrincipal',
+  absDelta: 1449964942940,
+  driftThresholdRatio: 0.25,
+  derived: 875550554200,
+  stored: 2325515497140
+}
+[Turn] #107 - 3 chars, $64,660 generated, 0 party actions generated, 0 campaigns ($0 funds, 0 actions), 0 state elections completed 
+[Turn] Completed {
+  turn: 107,
+  durationMs: 10105,
+  mongoRoundTrips: 4000,
+  characters: 3,
+  warnings: 0,
+  fundsGenerated: 64660,
+  campaignsProcessed: 0,
+  electionsCompleted: 0
+}
+[deferredTurnWork] supplyAgreementProjections finished in 44ms
+[deferredTurnWork] marketCapSnapshot finished in 0ms
+[deferredTurnWork] commodityPrices.corporationOutput finished in 10ms
+[deferredTurnWork] bondTurn.financialLog finished in 2ms
+[deferredTurnWork] bondTurn.frozenInputCleanup finished in 6ms
+[deferredTurnWork] crisisTurn.inboxAlerts finished in 3ms
+[deferredTurnWork] ministerialOrders:warWire finished in 1ms
+[deferredTurnWork] demographicFlows.projectionCleanup finished in 4ms
+[deferredTurnWork] fundTurn.financialLog finished in 2ms
+[deferredTurnWork] indexFunds.snapshots finished in 16ms
+[living-world] turn 107 2030-03-16 ok 10195ms gdpMillions=2881912.25 pop=73379172 approval=29.7 npps=539/5 retired parties=6 storage=69MB health=passing
+[producer-timing] turn=108 {"prepMs":4,"fenceAndLookupMs":2,"verifyOpeningPayablesMs":10,"capacityMs":0,"preparedRebuilds":0,"setupPayablesHouseholdsMs":9,"setupInputOrdersMs":4,"setupGateWideSortMs":6,"setupPlanningTablesMs":1,"economySetupMs":20,"planningTrialMs":10,"planningPasses":9,"planningOtherMs":0,"planningPassMs":[9,0,0,0,0,0,0,0,0],"planningPassChangedSites":[9,8,8,6,1,1,1,1,0],"billingMs":4,"planningTrialRuns":9,"finalClearingMs":5,"finalClearingTrialRuns":2,"attributionMs":2,"resultsMs":2,"advanceEconomyMs":50,"closeMs":1,"electricityComparisonMs":144,"validateTargetsMs":0,"encodeReceiptMs":26,"verifyPhysicalAndCashMs":0,"stageChunksMs":7,"insertReceiptMs":7,"verifyPhysicalAgainMs":0,"settlePrepMs":0,"settleTransitionMs":77,"publishPayablesMs":1,"sectorBulkWriteMs":12,"publishMs":12,"publishHostStateMs":2}
+[deferredTurnWork] actionRefresh:governmentAccountability finished in 10ms
+[deferredTurnWork] actionRefresh:accountabilityBarrier finished in 0ms
+[deferredTurnWork] actionRefresh:officeHolderAchievements finished in 2ms
+[corp-turn] R&D innovations: 1 breakthrough(s) on turn 108 
+[corp-turn] income split (annualized ₳): domestic=387016 foreign=0
+[corporationTurn] settled 19 supply-agreement premium(s) 
+[corporationTurn] merger review: 0 referral(s) resolved on deadline, 10 overdue divestiture(s) fined 
+[Demographic Turnout Turn] No state demographic data found 
+[Turn] Demographic turnout processed: 0 states decayed, 132 party budgets processed
+[nppBillSponsorship] TER (gov): throttled - cooldown not elapsed (27 < 36) 
+[nppBillSponsorship] TER (opp): throttled - cooldown not elapsed (27 < 36) 
+[nppBillSponsorship] TER (minor): throttled - cooldown not elapsed (27 < 36) 
+[Turn] NPP behavior processing started 
+[Turn] Slate persistence sync: 0 races hydrated from prior-cycle assignments { materialized: 0 }
+[Turn] NPP slate responses: 0 accepted, 0 declined { accepted: 0, declined: 0 }
+[Turn] NPP election entry: 0 NPPs entered primaries { entered: 0 }
+[Turn] NPP endorsements: 0 withdrawn, 56 reviewed { withdrawn: 0, reevaluated: 56 }
+[Turn] NPP bill voting: 0 federal votes cast, 0 local votes cast { federalVotesCast: 0, localVotesCast: 0 }
+[Campaign Turn] Processed campaigns { campaignsProcessed: 0 }
+[Turn] Advanced timers for 49 election(s) { count: 49 }
+[Turn] Phase "impeachmentLifecycle" failed: operation exceeded time limit MongoWriteConcernError: operation exceeded time limit
+    at throwIfWriteConcernError (C:\Users\zydlo\OneDrive\Desktop\lorsain_online\node_modules\mongodb\src\write_concern.ts:180:13)
+    at Server.command (C:\Users\zydlo\OneDrive\Desktop\lorsain_online\node_modules\mongodb\src\sdam\server.ts:352:33)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async executeOperationWithRetries (C:\Users\zydlo\OneDrive\Desktop\lorsain_online\node_modules\mongodb\src\operations\execute_operation.ts:289:24)
+    at async executeOperation (C:\Users\zydlo\OneDrive\Desktop\lorsain_online\node_modules\mongodb\src\operations\execute_operation.ts:127:12)
+    at async ClientSession.commitTransaction (C:\Users\zydlo\OneDrive\Desktop\lorsain_online\node_modules\mongodb\src\sessions.ts:500:7)
+    at async ClientSession.withTransaction (C:\Users\zydlo\OneDrive\Desktop\lorsain_online\node_modules\mongodb\src\sessions.ts:830:13)
+    at async runRequiredTransaction (C:\Users\zydlo\OneDrive\Desktop\lorsain_online\src\lib\db\runRequiredTransaction.ts:122:14)
+    at async withSessionDb (C:\Users\zydlo\OneDrive\Desktop\lorsain_online\src\lib\db\sessionDb.ts:116:14)
+    at async withSpan (C:\Users\zydlo\OneDrive\Desktop\lorsain_online\src\lib\observability\spans.ts:57:20) {
+  errorLabelSet: Set(1) { 'UnknownTransactionCommitResult' },
+  errorResponse: {
+    code: 50,
+    codeName: 'MaxTimeMSExpired',
+    errmsg: 'operation exceeded time limit',
+    errInfo: { writeConcern: [Object] },
+    writeConcernError: {
+      code: 50,
+      codeName: 'MaxTimeMSExpired',
+      errmsg: 'operation exceeded time limit',
+      errInfo: [Object]
+    },
+    ok: 1,
+    '$clusterTime': {
+      clusterTime: new Timestamp({ t: 1798114317, i: 3 }),
+      signature: [Object]
+    },
+    operationTime: new Timestamp({ t: 1798114306, i: 89 })
+  },
+  code: 50,
+  codeName: 'MaxTimeMSExpired',
+  errInfo: {
+    writeConcern: { w: 'majority', wtimeout: 10000, provenance: 'clientSupplied' }
+  },
+  writeConcernError: {
+    code: 50,
+    codeName: 'MaxTimeMSExpired',
+    errmsg: 'operation exceeded time limit',
+    errInfo: { writeConcern: [Object] }
+  },
+  ok: 1,
+  '$clusterTime': {
+    clusterTime: new Timestamp({ t: 1798114317, i: 3 }),
+    signature: {
+      hash: Binary.createFromBase64('AAAAAAAAAAAAAAAAAAAAAAAAAAA=', 0),
+      keyId: 0
+    }
+  },
+  operationTime: new Timestamp({ t: 1798114306, i: 89 }),
+  result: {
+    writeConcernError: {
+      code: 50,
+      codeName: 'MaxTimeMSExpired',
+      errmsg: 'operation exceeded time limit',
+      errInfo: [Object]
+    },
+    ok: 1,
+    '$clusterTime': {
+      clusterTime: new Timestamp({ t: 1798114317, i: 3 }),
+      signature: [Object]
+    },
+    operationTime: new Timestamp({ t: 1798114306, i: 89 })
+  }
+} { phase: 'impeachmentLifecycle' }
+[Turn] Phase "settlement" failed: operation exceeded time limit MongoWriteConcernError: operation exceeded time limit
+    at throwIfWriteConcernError (C:\Users\zydlo\OneDrive\Desktop\lorsain_online\node_modules\mongodb\src\write_concern.ts:180:13)
+    at Server.command (C:\Users\zydlo\OneDrive\Desktop\lorsain_online\node_modules\mongodb\src\sdam\server.ts:352:33)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async executeOperationWithRetries (C:\Users\zydlo\OneDrive\Desktop\lorsain_online\node_modules\mongodb\src\operations\execute_operation.ts:289:24)
+    at async executeOperation (C:\Users\zydlo\OneDrive\Desktop\lorsain_online\node_modules\mongodb\src\operations\execute_operation.ts:127:12)
+    at async ClientSession.commitTransaction (C:\Users\zydlo\OneDrive\Desktop\lorsain_online\node_modules\mongodb\src\sessions.ts:500:7)
+    at async ClientSession.withTransaction (C:\Users\zydlo\OneDrive\Desktop\lorsain_online\node_modules\mongodb\src\sessions.ts:830:13)
+    at async runRequiredTransaction (C:\Users\zydlo\OneDrive\Desktop\lorsain_online\src\lib\db\runRequiredTransaction.ts:122:14)
+    at async withSessionDb (C:\Users\zydlo\OneDrive\Desktop\lorsain_online\src\lib\db\sessionDb.ts:116:14)
+    at async withSpan (C:\Users\zydlo\OneDrive\Desktop\lorsain_online\src\lib\observability\spans.ts:57:20) {
+  errorLabelSet: Set(1) { 'UnknownTransactionCommitResult' },
+  errorResponse: {
+    code: 50,
+    codeName: 'MaxTimeMSExpired',
+    errmsg: 'operation exceeded time limit',
+    errInfo: { writeConcern: [Object] },
+    writeConcernError: {
+      code: 50,
+      codeName: 'MaxTimeMSExpired',
+      errmsg: 'operation exceeded time limit',
+      errInfo: [Object]
+    },
+    ok: 1,
+    '$clusterTime': {
+      clusterTime: new Timestamp({ t: 1798114317, i: 3 }),
+      signature: [Object]
+    },
+    operationTime: new Timestamp({ t: 1798114306, i: 90 })
+  },
+  code: 50,
+  codeName: 'MaxTimeMSExpired',
+  errInfo: {
+    writeConcern: { w: 'majority', wtimeout: 10000, provenance: 'clientSupplied' }
+  },
+  writeConcernError: {
+    code: 50,
+    codeName: 'MaxTimeMSExpired',
+    errmsg: 'operation exceeded time limit',
+    errInfo: { writeConcern: [Object] }
+  },
+  ok: 1,
+  '$clusterTime': {
+    clusterTime: new Timestamp({ t: 1798114317, i: 3 }),
+    signature: {
+      hash: Binary.createFromBase64('AAAAAAAAAAAAAAAAAAAAAAAAAAA=', 0),
+      keyId: 0
+    }
+  },
+  operationTime: new Timestamp({ t: 1798114306, i: 90 }),
+  result: {
+    writeConcernError: {
+      code: 50,
+      codeName: 'MaxTimeMSExpired',
+      errmsg: 'operation exceeded time limit',
+      errInfo: [Object]
+    },
+    ok: 1,
+    '$clusterTime': {
+      clusterTime: new Timestamp({ t: 1798114317, i: 3 }),
+      signature: [Object]
+    },
+    operationTime: new Timestamp({ t: 1798114306, i: 90 })
+  }
+} { phase: 'settlement' }
+[Turn] Bucket approval decay: 0 characters, 0 NPPs
+[CentralBankChairSelection] No candidates for TER, leaving vacant 
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_financial',
+  currencyCode: 'USD',
+  redemptionCount: 5
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_media',
+  currencyCode: 'USD',
+  redemptionCount: 1
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_chemical_industries',
+  currencyCode: 'USD',
+  redemptionCount: 1
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_defense',
+  currencyCode: 'USD',
+  redemptionCount: 5
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_telecommunications',
+  currencyCode: 'USD',
+  redemptionCount: 1
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_logistics',
+  currencyCode: 'USD',
+  redemptionCount: 5
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable { fundSlug: 'global_top_50', currencyCode: 'USD', redemptionCount: 6 }
+[BudgetInvariant] Reconciliation skipped because drift suggests a broken source field {
+  turn: 108,
+  countryId: 'TER',
+  field: 'debtPrincipal',
+  absDelta: 1449964942940,
+  driftThresholdRatio: 0.25,
+  derived: 910325642200,
+  stored: 2360290585140
+}
+[Turn] #108 - 3 chars, $64,654 generated, 0 party actions generated, 0 campaigns ($0 funds, 0 actions), 0 state elections completed (2 warning(s)) 
+[Turn] Completed {
+  turn: 108,
+  durationMs: 27560,
+  mongoRoundTrips: 3908,
+  characters: 3,
+  warnings: 2,
+  fundsGenerated: 64654,
+  campaignsProcessed: 0,
+  electionsCompleted: 0
+}
+[deferredTurnWork] supplyAgreementProjections finished in 158ms
+[deferredTurnWork] marketCapSnapshot finished in 0ms
+[deferredTurnWork] commodityPrices.arbitrageShadow finished in 58ms
+[deferredTurnWork] commodityPrices.corporationOutput finished in 84ms
+[deferredTurnWork] bondTurn.bondHistory finished in 109ms
+[deferredTurnWork] bondTurn.financialLog finished in 21ms
+[deferredTurnWork] bondTurn.frozenInputCleanup finished in 32ms
+[deferredTurnWork] crisisTurn.inboxAlerts finished in 4ms
+[deferredTurnWork] ministerialOrders:warWire finished in 0ms
+[deferredTurnWork] demographicFlows.projectionCleanup finished in 5ms
+[deferredTurnWork] fundTurn.financialLog finished in 54ms
+[deferredTurnWork] indexFunds.snapshots finished in 15ms
+[living-world] turn 108 warnings: ["impeachmentLifecycle: operation exceeded time limit","settlement: operation exceeded time limit"]
+[living-world] turn 108 2030-03-24 ok 28101ms gdpMillions=2882477.66 pop=73392200 approval=29.9 npps=539/5 retired parties=6 storage=70MB health=non-passing
+[living-world] qualification mode=qualify horizonReached=false qualified=false failures=1 unhealthyTurns=1
+[living-world] report written to .cache/final-25y-phase1.json
+[living-world] compact summary written to .cache/final-25y-phase1.summary.json
+[Turn System] Stopped at { stoppedAt: '2026-12-24T12:12:06.845Z' }

@@ -1,0 +1,29 @@
+npm warn Unknown project config "min-release-age". This will stop working in the next major version of npm.
+[living-world] lorsain-2-dev-terena-processing-living-world-final-10y-20261224 start turn 141 -> target 559
+[Turn System] Started. Next turn at 2026-12-24T07:00:00.000Z 
+[Turn System] Resuming crashed turn 142: skipping 164 phase(s) already applied by the previous holder, which died at phase "longHorizonContext" 
+[BudgetInvariant] Reconciliation skipped because drift suggests a broken source field {
+  turn: 142,
+  countryId: 'TER',
+  field: 'debtPrincipal',
+  absDelta: 1449965108940,
+  driftThresholdRatio: 0.25,
+  derived: 979754189200,
+  stored: 2429719298140
+}
+[Turn] #142 - 3 chars, $? generated, ? party actions generated, ? campaigns ($? funds, ? actions), 0 state elections completed (3 warning(s)) 
+[Turn] Completed {
+  turn: 142,
+  durationMs: 2121,
+  mongoRoundTrips: 583,
+  characters: 3,
+  warnings: 3,
+  fundsGenerated: 0,
+  campaignsProcessed: 0,
+  electionsCompleted: 0
+}
+[living-world] FAILED at expected turn 142: Turn 142 committed INCOMPLETE: indexFunds did not run to completion.
+[living-world] qualification mode=qualify horizonReached=false qualified=false failures=1 unhealthyTurns=1
+[living-world] report written to .cache/final-10y.json
+[living-world] compact summary written to .cache/final-10y.summary.json
+[Turn System] Stopped at { stoppedAt: '2026-12-24T06:03:59.561Z' }

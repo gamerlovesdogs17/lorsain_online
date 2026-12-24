@@ -1,0 +1,492 @@
+{
+  "database": "lorsain-2-dev-terena-processing-living-world-final-5y-20261224",
+  "mode": "qualify",
+  "sourceRevision": "873fd0d494f95fb7abeadba4577013dc8bc3bfcf",
+  "seed": "final-5y-20261224",
+  "startedAt": "2026-12-24T12:05:12.442Z",
+  "finishedAt": "2026-12-24T12:53:14.855Z",
+  "startTurn": 79,
+  "horizonStartTurn": 79,
+  "horizonStartCivilDate": "2029-08-16",
+  "throughTurn": 319,
+  "horizonYearsTarget": 5,
+  "targetCivilDate": "2034-08-16",
+  "horizon": {
+    "requestedThroughTurn": 319,
+    "horizonStartTurn": 79,
+    "horizonStartCivilDate": "2029-08-16",
+    "reachedTurn": 319,
+    "targetCivilDate": "2034-08-16",
+    "finalCivilDate": "2034-08-16",
+    "reached": true,
+    "yearsReached": 5
+  },
+  "processing": {
+    "turnsAttempted": 240,
+    "turnsSucceeded": 240,
+    "unhealthyTurns": 0,
+    "failureEventCount": 0,
+    "deferredFailureCount": 0
+  },
+  "invariants": {
+    "passed": true,
+    "checks": [
+      {
+        "name": "horizon reached",
+        "passed": true,
+        "detail": {
+          "reachedTurn": 319,
+          "requestedThroughTurn": 319
+        }
+      },
+      {
+        "name": "no fatal processing failures",
+        "passed": true
+      },
+      {
+        "name": "turn health passing",
+        "passed": true,
+        "detail": {
+          "unhealthyTurns": 0
+        }
+      },
+      {
+        "name": "president present",
+        "passed": true
+      },
+      {
+        "name": "president party valid",
+        "passed": true,
+        "detail": {
+          "party": "4"
+        }
+      },
+      {
+        "name": "no held presidential election",
+        "passed": true,
+        "detail": {
+          "heldPresidentialElections": 0
+        }
+      },
+      {
+        "name": "assembly seats accounted",
+        "passed": true,
+        "detail": {
+          "filledSeats": 414,
+          "vacantPlaceholderRows": 6
+        }
+      },
+      {
+        "name": "assembly composition excludes vacant placeholders",
+        "passed": true
+      },
+      {
+        "name": "active special elections bounded by vacancies",
+        "passed": true,
+        "detail": {
+          "active": 6,
+          "vacantSeats": 6
+        }
+      },
+      {
+        "name": "demographic cohorts match population",
+        "passed": true,
+        "detail": {
+          "demographicTotal": 76009100.06,
+          "population": 76009100
+        }
+      },
+      {
+        "name": "gdp and per-capita output positive",
+        "passed": true,
+        "detail": {
+          "gdpNominalMillions": 3262247.5,
+          "gdpPerCapitaNominal": 42919.17
+        }
+      },
+      {
+        "name": "monetary prime rate present",
+        "passed": true,
+        "detail": {
+          "primeRate": 4.5
+        }
+      },
+      {
+        "name": "active NPP population",
+        "passed": true,
+        "detail": {
+          "active": 539
+        }
+      },
+      {
+        "name": "civil society organizations active",
+        "passed": true,
+        "detail": {
+          "activeOrganizations": 16
+        }
+      }
+    ]
+  },
+  "qualification": {
+    "mode": "qualify",
+    "passedFullQualification": true,
+    "horizonReached": true,
+    "invariantsPassed": true,
+    "processingFailureCount": 0,
+    "unhealthyTurnCount": 0,
+    "reasons": []
+  },
+  "recovery": {
+    "hadFailures": false,
+    "firstFailureTurn": null,
+    "lastFailureTurn": null,
+    "finalTurnHealthy": true,
+    "recovered": false
+  },
+  "firstSignificantFailure": null,
+  "failureEvents": [],
+  "completed": true,
+  "qualified": true,
+  "turnsProcessed": 240,
+  "turnCount": 240,
+  "failure": null,
+  "finalState": {
+    "currentTurn": 319,
+    "isActive": true,
+    "nppTurnoverEnabled": true,
+    "nppPartyRenewalEnabled": true
+  },
+  "finalCivilDate": "2034-08-16",
+  "finalMetrics": {
+    "turn": 319,
+    "date": "2034-08-16",
+    "currentYear": 2034,
+    "population": 76009100,
+    "currencyCode": "TRN",
+    "gdpNominalMillions": 3262247.5,
+    "gdpNominal": 3262247500404.54,
+    "gdpPerCapitaNominal": 42919.17,
+    "approval": 33.2,
+    "president": {
+      "name": "Mila Orsen",
+      "party": "4",
+      "isNPP": true
+    },
+    "assembly": {
+      "totalSeats": 420,
+      "filledSeats": 414,
+      "vacantSeats": 6,
+      "vacantPlaceholderRows": 6,
+      "specialElectionsActive": 6,
+      "specialElectionsUpcoming": 0,
+      "composition": [
+        {
+          "id": "1",
+          "name": "Labour Party",
+          "seats": 117
+        },
+        {
+          "id": "2",
+          "name": "National Union",
+          "seats": 104
+        },
+        {
+          "id": "3",
+          "name": "Civic Reform Party",
+          "seats": 70
+        },
+        {
+          "id": "6",
+          "name": "People’s Movement",
+          "seats": 40
+        },
+        {
+          "id": "4",
+          "name": "Green Alliance",
+          "seats": 39
+        },
+        {
+          "id": "5",
+          "name": "Regional League",
+          "seats": 39
+        },
+        {
+          "id": "independent",
+          "name": "Independent",
+          "seats": 5
+        }
+      ]
+    },
+    "heldPresidentialElections": 0,
+    "npps": {
+      "total": 565,
+      "retired": 26,
+      "active": 539,
+      "maxSequentialId": 565
+    },
+    "civilSociety": {
+      "organizations": 16,
+      "activeOrganizations": 16,
+      "totalTreasury": 0,
+      "organizationsWithTreasury": 0,
+      "totalConstituents": 12022753,
+      "averageCapacity": 54.21,
+      "events": {
+        "planned": 1,
+        "active": 2,
+        "completed": 296
+      },
+      "advocacyRecords": 1120,
+      "mediaPosts": 6478
+    },
+    "opinion": {
+      "approval": 25.8,
+      "trust": {
+        "courts": 55.4,
+        "assembly": 58.6,
+        "executive": 36.6,
+        "media": 63.4,
+        "unions": 51.6,
+        "civilSociety": 55.4
+      },
+      "uncertainty": 22.1
+    },
+    "monetary": {
+      "currencyCode": "TRN",
+      "externalBroadMoney": 2758171316447.094,
+      "primeRate": 4.5,
+      "policyRate": 4.5,
+      "inflationRate": 2.25,
+      "nominalGdpGrowthRate": -0.464,
+      "policyInterestRate": 4.5
+    },
+    "demographics": {
+      "vectors": 21,
+      "total": 76009100.06,
+      "male": 37893889.7,
+      "female": 38115210.35,
+      "populationFieldTotal": 0
+    },
+    "storage": {
+      "collections": 442,
+      "objects": 1036604,
+      "dataSize": 771653373,
+      "storageSize": 219865088,
+      "indexSize": 216031232,
+      "avgObjSize": 744.4051662930107
+    },
+    "flags": {
+      "nppTurnoverEnabled": true,
+      "nppPartyRenewalEnabled": true,
+      "nppAutonomyLevel": "off"
+    }
+  },
+  "storageByCollection": {
+    "collections": 442,
+    "totalDataSize": 771653373,
+    "totalStorageSize": 219881472,
+    "totalIndexSize": 216031232,
+    "top": [
+      {
+        "collection": "bankMoneyMoves",
+        "documents": 25074,
+        "dataSize": 137580100,
+        "storageSize": 37867520,
+        "indexSize": 5394432,
+        "indexes": 13
+      },
+      {
+        "collection": "producerEconomyTurnChunks",
+        "documents": 1609,
+        "dataSize": 26013536,
+        "storageSize": 25038848,
+        "indexSize": 327680,
+        "indexes": 1
+      },
+      {
+        "collection": "ledgerEntries",
+        "documents": 345716,
+        "dataSize": 154541145,
+        "storageSize": 24276992,
+        "indexSize": 45707264,
+        "indexes": 4
+      },
+      {
+        "collection": "financialTxLog",
+        "documents": 185557,
+        "dataSize": 101575358,
+        "storageSize": 17141760,
+        "indexSize": 63041536,
+        "indexes": 11
+      },
+      {
+        "collection": "actionAuditLog",
+        "documents": 111882,
+        "dataSize": 56276264,
+        "storageSize": 12447744,
+        "indexSize": 47656960,
+        "indexes": 14
+      },
+      {
+        "collection": "producerEconomyTurns",
+        "documents": 318,
+        "dataSize": 15510230,
+        "storageSize": 11546624,
+        "indexSize": 73728,
+        "indexes": 2
+      },
+      {
+        "collection": "economicVitalSigns",
+        "documents": 318,
+        "dataSize": 54033147,
+        "storageSize": 9175040,
+        "indexSize": 73728,
+        "indexes": 2
+      },
+      {
+        "collection": "indexFundTransactions",
+        "documents": 169158,
+        "dataSize": 37332016,
+        "storageSize": 6930432,
+        "indexSize": 15269888,
+        "indexes": 3
+      },
+      {
+        "collection": "turnLogs",
+        "documents": 318,
+        "dataSize": 19624030,
+        "storageSize": 6873088,
+        "indexSize": 180224,
+        "indexes": 4
+      },
+      {
+        "collection": "demographicFlowProjections",
+        "documents": 0,
+        "dataSize": 0,
+        "storageSize": 4792320,
+        "indexSize": 200704,
+        "indexes": 2
+      },
+      {
+        "collection": "producerMarketOutcomes",
+        "documents": 318,
+        "dataSize": 17090872,
+        "storageSize": 4726784,
+        "indexSize": 36864,
+        "indexes": 1
+      },
+      {
+        "collection": "countryGameStates",
+        "documents": 26,
+        "dataSize": 5945850,
+        "storageSize": 4456448,
+        "indexSize": 73728,
+        "indexes": 2
+      },
+      {
+        "collection": "balanceSnapshots",
+        "documents": 319,
+        "dataSize": 8637623,
+        "storageSize": 3960832,
+        "indexSize": 81920,
+        "indexes": 2
+      },
+      {
+        "collection": "balanceSnapshotCheckpoints",
+        "documents": 318,
+        "dataSize": 8612769,
+        "storageSize": 3907584,
+        "indexSize": 81920,
+        "indexes": 2
+      },
+      {
+        "collection": "gameHealthSnapshots",
+        "documents": 318,
+        "dataSize": 14608265,
+        "storageSize": 3805184,
+        "indexSize": 155648,
+        "indexes": 4
+      },
+      {
+        "collection": "commodityPriceHistory",
+        "documents": 6696,
+        "dataSize": 3466656,
+        "storageSize": 2600960,
+        "indexSize": 606208,
+        "indexes": 2
+      },
+      {
+        "collection": "vpnIpLists",
+        "documents": 2,
+        "dataSize": 10284278,
+        "storageSize": 2596864,
+        "indexSize": 20480,
+        "indexes": 1
+      },
+      {
+        "collection": "legislationTypes",
+        "documents": 1904,
+        "dataSize": 4395225,
+        "storageSize": 2560000,
+        "indexSize": 233472,
+        "indexes": 2
+      },
+      {
+        "collection": "npps",
+        "documents": 565,
+        "dataSize": 4320113,
+        "storageSize": 2535424,
+        "indexSize": 552960,
+        "indexes": 10
+      },
+      {
+        "collection": "orgRegLedger",
+        "documents": 64684,
+        "dataSize": 11588043,
+        "storageSize": 2441216,
+        "indexSize": 4087808,
+        "indexes": 2
+      },
+      {
+        "collection": "commodityFlows",
+        "documents": 6696,
+        "dataSize": 3803300,
+        "storageSize": 1871872,
+        "indexSize": 884736,
+        "indexes": 3
+      },
+      {
+        "collection": "macroMetricsHistory",
+        "documents": 22,
+        "dataSize": 1965107,
+        "storageSize": 1777664,
+        "indexSize": 20480,
+        "indexes": 1
+      },
+      {
+        "collection": "nppVotePredictions",
+        "documents": 20126,
+        "dataSize": 6148989,
+        "storageSize": 1437696,
+        "indexSize": 4149248,
+        "indexes": 7
+      },
+      {
+        "collection": "primarySnapshots",
+        "documents": 2902,
+        "dataSize": 4348690,
+        "storageSize": 1318912,
+        "indexSize": 831488,
+        "indexes": 5
+      },
+      {
+        "collection": "newsPosts",
+        "documents": 6478,
+        "dataSize": 4911981,
+        "storageSize": 1249280,
+        "indexSize": 1138688,
+        "indexes": 4
+      }
+    ]
+  }
+}

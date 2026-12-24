@@ -1,0 +1,579 @@
+{
+  "database": "lorsain-2-dev-terena-processing-living-world-final-5y-20261224",
+  "mode": "qualify",
+  "sourceRevision": "eeb54bbec0f79135e97ecbee67dac70bd5fbcc17",
+  "seed": "final-5y-20261224",
+  "startedAt": "2026-12-24T06:03:34.801Z",
+  "finishedAt": "2026-12-24T06:04:02.547Z",
+  "startTurn": 141,
+  "horizonStartTurn": 79,
+  "horizonStartCivilDate": "2029-08-16",
+  "throughTurn": 319,
+  "horizonYearsTarget": 5,
+  "targetCivilDate": "2034-08-16",
+  "horizon": {
+    "requestedThroughTurn": 319,
+    "horizonStartTurn": 79,
+    "horizonStartCivilDate": "2029-08-16",
+    "reachedTurn": 142,
+    "targetCivilDate": "2034-08-16",
+    "finalCivilDate": "2030-12-08",
+    "reached": false,
+    "yearsReached": 1.31
+  },
+  "processing": {
+    "turnsAttempted": 1,
+    "turnsSucceeded": 0,
+    "unhealthyTurns": 1,
+    "failureEventCount": 1,
+    "deferredFailureCount": 0
+  },
+  "invariants": {
+    "passed": false,
+    "checks": [
+      {
+        "name": "horizon reached",
+        "passed": false,
+        "detail": {
+          "reachedTurn": 142,
+          "requestedThroughTurn": 319
+        }
+      },
+      {
+        "name": "no fatal processing failures",
+        "passed": false
+      },
+      {
+        "name": "turn health passing",
+        "passed": false,
+        "detail": {
+          "unhealthyTurns": 1
+        }
+      },
+      {
+        "name": "president present",
+        "passed": true
+      },
+      {
+        "name": "president party valid",
+        "passed": true,
+        "detail": {
+          "party": "5"
+        }
+      },
+      {
+        "name": "no held presidential election",
+        "passed": true,
+        "detail": {
+          "heldPresidentialElections": 0
+        }
+      },
+      {
+        "name": "assembly seats accounted",
+        "passed": true,
+        "detail": {
+          "filledSeats": 416,
+          "vacantPlaceholderRows": 4
+        }
+      },
+      {
+        "name": "assembly composition excludes vacant placeholders",
+        "passed": true
+      },
+      {
+        "name": "active special elections bounded by vacancies",
+        "passed": true,
+        "detail": {
+          "active": 0,
+          "vacantSeats": 4
+        }
+      },
+      {
+        "name": "demographic cohorts match population",
+        "passed": true,
+        "detail": {
+          "demographicTotal": 73832276.91,
+          "population": 73832278
+        }
+      },
+      {
+        "name": "gdp and per-capita output positive",
+        "passed": true,
+        "detail": {
+          "gdpNominalMillions": 2934192.28,
+          "gdpPerCapitaNominal": 39741.32
+        }
+      },
+      {
+        "name": "monetary prime rate present",
+        "passed": true,
+        "detail": {
+          "primeRate": 4.5
+        }
+      },
+      {
+        "name": "active NPP population",
+        "passed": true,
+        "detail": {
+          "active": 539
+        }
+      },
+      {
+        "name": "civil society organizations active",
+        "passed": true,
+        "detail": {
+          "activeOrganizations": 16
+        }
+      }
+    ]
+  },
+  "qualification": {
+    "mode": "qualify",
+    "passedFullQualification": false,
+    "horizonReached": false,
+    "invariantsPassed": false,
+    "processingFailureCount": 1,
+    "unhealthyTurnCount": 1,
+    "reasons": [
+      "Horizon not reached: turn 142 < 319",
+      "1 processing failure event(s) recorded",
+      "1 turn(s) had non-passing health or warnings",
+      "Invariant failed: horizon reached",
+      "Invariant failed: no fatal processing failures",
+      "Invariant failed: turn health passing"
+    ]
+  },
+  "recovery": {
+    "hadFailures": true,
+    "firstFailureTurn": 142,
+    "lastFailureTurn": 142,
+    "finalTurnHealthy": false,
+    "recovered": false
+  },
+  "firstSignificantFailure": {
+    "expectedTurn": 142,
+    "kind": "turn-failure",
+    "turn": 142,
+    "message": "Turn 142 committed INCOMPLETE: countryElections, demographicEffects, frontierRaces, internationalOrganizations, justiceActionReset, leadershipPartyEligibility did not run to completion.",
+    "warnings": [
+      "Resuming crashed turn 142: skipping 115 phase(s) already applied by the previous holder, which died at phase \"leadershipPartyEligibility\"",
+      "turnIncomplete: turn 142 is INCOMPLETE: interrupted steps not rerun: countryElections, demographicEffects, frontierRaces, internationalOrganizations, justiceActionReset, leadershipPartyEligibility",
+      "frontierRaces: interrupted by a crash before it finished; not rerun, so its work for this turn may be missing or partial",
+      "justiceActionReset: interrupted by a crash before it finished; not rerun, so its work for this turn may be missing or partial",
+      "internationalOrganizations: interrupted by a crash before it finished; not rerun, so its work for this turn may be missing or partial",
+      "countryElections: interrupted by a crash before it finished; not rerun, so its work for this turn may be missing or partial",
+      "leadershipPartyEligibility: interrupted by a crash before it finished; not rerun, so its work for this turn may be missing or partial",
+      "demographicEffects: interrupted by a crash before it finished; not rerun, so its work for this turn may be missing or partial"
+    ],
+    "health": {
+      "severity": "error",
+      "warningCount": 8,
+      "errorCount": 6,
+      "processingWarningCount": 8,
+      "processingErrorCount": 6,
+      "integrityWarningCount": 0,
+      "integrityErrorCount": 0,
+      "integrityChecked": true,
+      "qualification": "non-passing"
+    }
+  },
+  "failureEvents": [
+    {
+      "expectedTurn": 142,
+      "kind": "turn-failure",
+      "turn": 142,
+      "message": "Turn 142 committed INCOMPLETE: countryElections, demographicEffects, frontierRaces, internationalOrganizations, justiceActionReset, leadershipPartyEligibility did not run to completion.",
+      "warnings": [
+        "Resuming crashed turn 142: skipping 115 phase(s) already applied by the previous holder, which died at phase \"leadershipPartyEligibility\"",
+        "turnIncomplete: turn 142 is INCOMPLETE: interrupted steps not rerun: countryElections, demographicEffects, frontierRaces, internationalOrganizations, justiceActionReset, leadershipPartyEligibility",
+        "frontierRaces: interrupted by a crash before it finished; not rerun, so its work for this turn may be missing or partial",
+        "justiceActionReset: interrupted by a crash before it finished; not rerun, so its work for this turn may be missing or partial",
+        "internationalOrganizations: interrupted by a crash before it finished; not rerun, so its work for this turn may be missing or partial",
+        "countryElections: interrupted by a crash before it finished; not rerun, so its work for this turn may be missing or partial",
+        "leadershipPartyEligibility: interrupted by a crash before it finished; not rerun, so its work for this turn may be missing or partial",
+        "demographicEffects: interrupted by a crash before it finished; not rerun, so its work for this turn may be missing or partial"
+      ],
+      "health": {
+        "severity": "error",
+        "warningCount": 8,
+        "errorCount": 6,
+        "processingWarningCount": 8,
+        "processingErrorCount": 6,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "non-passing"
+      }
+    }
+  ],
+  "completed": false,
+  "qualified": false,
+  "turnsProcessed": 0,
+  "turnCount": 1,
+  "failure": {
+    "expectedTurn": 142,
+    "kind": "turn-failure",
+    "turn": 142,
+    "message": "Turn 142 committed INCOMPLETE: countryElections, demographicEffects, frontierRaces, internationalOrganizations, justiceActionReset, leadershipPartyEligibility did not run to completion.",
+    "warnings": [
+      "Resuming crashed turn 142: skipping 115 phase(s) already applied by the previous holder, which died at phase \"leadershipPartyEligibility\"",
+      "turnIncomplete: turn 142 is INCOMPLETE: interrupted steps not rerun: countryElections, demographicEffects, frontierRaces, internationalOrganizations, justiceActionReset, leadershipPartyEligibility",
+      "frontierRaces: interrupted by a crash before it finished; not rerun, so its work for this turn may be missing or partial",
+      "justiceActionReset: interrupted by a crash before it finished; not rerun, so its work for this turn may be missing or partial",
+      "internationalOrganizations: interrupted by a crash before it finished; not rerun, so its work for this turn may be missing or partial",
+      "countryElections: interrupted by a crash before it finished; not rerun, so its work for this turn may be missing or partial",
+      "leadershipPartyEligibility: interrupted by a crash before it finished; not rerun, so its work for this turn may be missing or partial",
+      "demographicEffects: interrupted by a crash before it finished; not rerun, so its work for this turn may be missing or partial"
+    ],
+    "health": {
+      "severity": "error",
+      "warningCount": 8,
+      "errorCount": 6,
+      "processingWarningCount": 8,
+      "processingErrorCount": 6,
+      "integrityWarningCount": 0,
+      "integrityErrorCount": 0,
+      "integrityChecked": true,
+      "qualification": "non-passing"
+    }
+  },
+  "finalState": {
+    "currentTurn": 142,
+    "isActive": true,
+    "nppTurnoverEnabled": true,
+    "nppPartyRenewalEnabled": true
+  },
+  "finalCivilDate": "2030-12-08",
+  "finalMetrics": {
+    "turn": 142,
+    "date": "2030-12-08",
+    "currentYear": 2030,
+    "population": 73832278,
+    "currencyCode": "TRN",
+    "gdpNominalMillions": 2934192.28,
+    "gdpNominal": 2934192279488.57,
+    "gdpPerCapitaNominal": 39741.32,
+    "approval": 30.8,
+    "president": {
+      "name": "Sera Talin",
+      "party": "5",
+      "isNPP": true
+    },
+    "assembly": {
+      "totalSeats": 420,
+      "filledSeats": 416,
+      "vacantSeats": 4,
+      "vacantPlaceholderRows": 4,
+      "specialElectionsActive": 0,
+      "specialElectionsUpcoming": 0,
+      "composition": [
+        {
+          "id": "1",
+          "name": "Labour Party",
+          "seats": 120
+        },
+        {
+          "id": "2",
+          "name": "National Union",
+          "seats": 104
+        },
+        {
+          "id": "3",
+          "name": "Civic Reform Party",
+          "seats": 72
+        },
+        {
+          "id": "4",
+          "name": "Green Alliance",
+          "seats": 40
+        },
+        {
+          "id": "5",
+          "name": "Regional League",
+          "seats": 40
+        },
+        {
+          "id": "6",
+          "name": "People’s Movement",
+          "seats": 35
+        },
+        {
+          "id": "independent",
+          "name": "Independent",
+          "seats": 5
+        }
+      ]
+    },
+    "heldPresidentialElections": 0,
+    "npps": {
+      "total": 543,
+      "retired": 4,
+      "active": 539,
+      "maxSequentialId": 543
+    },
+    "civilSociety": {
+      "organizations": 16,
+      "activeOrganizations": 16,
+      "totalTreasury": 0,
+      "organizationsWithTreasury": 0,
+      "totalConstituents": 17879245,
+      "averageCapacity": 54.87,
+      "events": {
+        "planned": 1,
+        "active": 5,
+        "completed": 91
+      },
+      "advocacyRecords": 265,
+      "mediaPosts": 1725
+    },
+    "opinion": {
+      "approval": 25.3,
+      "trust": {
+        "courts": 55.4,
+        "assembly": 58.6,
+        "executive": 36.6,
+        "media": 63.4,
+        "unions": 51.6,
+        "civilSociety": 55.4
+      },
+      "uncertainty": 22.1
+    },
+    "monetary": {
+      "currencyCode": "TRN",
+      "externalBroadMoney": 2823960163889.9556,
+      "primeRate": 4.5,
+      "policyRate": 4.5,
+      "inflationRate": 1.93,
+      "nominalGdpGrowthRate": -0.465,
+      "policyInterestRate": 4.5
+    },
+    "demographics": {
+      "vectors": 21,
+      "total": 73832276.91,
+      "male": 36861101.4,
+      "female": 36971175.51,
+      "populationFieldTotal": 0
+    },
+    "storage": {
+      "collections": 442,
+      "objects": 359130,
+      "dataSize": 306989986,
+      "storageSize": 124448768,
+      "indexSize": 92196864,
+      "avgObjSize": 854.8157658786512
+    },
+    "flags": {
+      "nppTurnoverEnabled": true,
+      "nppPartyRenewalEnabled": true,
+      "nppAutonomyLevel": "off"
+    }
+  },
+  "storageByCollection": {
+    "collections": 442,
+    "totalDataSize": 306989986,
+    "totalStorageSize": 124448768,
+    "totalIndexSize": 92196864,
+    "top": [
+      {
+        "collection": "bankMoneyMoves",
+        "documents": 10464,
+        "dataSize": 57568695,
+        "storageSize": 18059264,
+        "indexSize": 2564096,
+        "indexes": 13
+      },
+      {
+        "collection": "producerEconomyTurnChunks",
+        "documents": 724,
+        "dataSize": 11442358,
+        "storageSize": 17899520,
+        "indexSize": 151552,
+        "indexes": 1
+      },
+      {
+        "collection": "ledgerEntries",
+        "documents": 104529,
+        "dataSize": 48052801,
+        "storageSize": 9461760,
+        "indexSize": 15163392,
+        "indexes": 4
+      },
+      {
+        "collection": "actionAuditLog",
+        "documents": 43922,
+        "dataSize": 21433594,
+        "storageSize": 6746112,
+        "indexSize": 20467712,
+        "indexes": 14
+      },
+      {
+        "collection": "financialTxLog",
+        "documents": 54699,
+        "dataSize": 30862976,
+        "storageSize": 6627328,
+        "indexSize": 21192704,
+        "indexes": 11
+      },
+      {
+        "collection": "vpnIpLists",
+        "documents": 2,
+        "dataSize": 10284278,
+        "storageSize": 5189632,
+        "indexSize": 20480,
+        "indexes": 1
+      },
+      {
+        "collection": "producerEconomyTurns",
+        "documents": 141,
+        "dataSize": 6886980,
+        "storageSize": 5152768,
+        "indexSize": 69632,
+        "indexes": 2
+      },
+      {
+        "collection": "turnLogs",
+        "documents": 141,
+        "dataSize": 8614778,
+        "storageSize": 5001216,
+        "indexSize": 135168,
+        "indexes": 4
+      },
+      {
+        "collection": "producerMarketOutcomes",
+        "documents": 141,
+        "dataSize": 7602982,
+        "storageSize": 4169728,
+        "indexSize": 32768,
+        "indexes": 1
+      },
+      {
+        "collection": "economicVitalSigns",
+        "documents": 141,
+        "dataSize": 24077258,
+        "storageSize": 4128768,
+        "indexSize": 73728,
+        "indexes": 2
+      },
+      {
+        "collection": "indexFundTransactions",
+        "documents": 48175,
+        "dataSize": 10450969,
+        "storageSize": 3690496,
+        "indexSize": 4857856,
+        "indexes": 3
+      },
+      {
+        "collection": "demographicFlowProjections",
+        "documents": 0,
+        "dataSize": 0,
+        "storageSize": 3100672,
+        "indexSize": 24576,
+        "indexes": 2
+      },
+      {
+        "collection": "balanceSnapshotCheckpoints",
+        "documents": 141,
+        "dataSize": 3574641,
+        "storageSize": 3006464,
+        "indexSize": 73728,
+        "indexes": 2
+      },
+      {
+        "collection": "balanceSnapshots",
+        "documents": 142,
+        "dataSize": 3598613,
+        "storageSize": 2998272,
+        "indexSize": 69632,
+        "indexes": 2
+      },
+      {
+        "collection": "legislationTypes",
+        "documents": 1904,
+        "dataSize": 4395225,
+        "storageSize": 2531328,
+        "indexSize": 221184,
+        "indexes": 2
+      },
+      {
+        "collection": "npps",
+        "documents": 543,
+        "dataSize": 2797386,
+        "storageSize": 1789952,
+        "indexSize": 499712,
+        "indexes": 10
+      },
+      {
+        "collection": "gameHealthSnapshots",
+        "documents": 141,
+        "dataSize": 6433195,
+        "storageSize": 1622016,
+        "indexSize": 143360,
+        "indexes": 4
+      },
+      {
+        "collection": "macroMetricsHistory",
+        "documents": 22,
+        "dataSize": 1962455,
+        "storageSize": 1433600,
+        "indexSize": 20480,
+        "indexes": 1
+      },
+      {
+        "collection": "countryGameStates",
+        "documents": 26,
+        "dataSize": 4878591,
+        "storageSize": 1335296,
+        "indexSize": 40960,
+        "indexes": 2
+      },
+      {
+        "collection": "orgRegLedger",
+        "documents": 34948,
+        "dataSize": 6269016,
+        "storageSize": 1273856,
+        "indexSize": 2514944,
+        "indexes": 2
+      },
+      {
+        "collection": "primarySnapshots",
+        "documents": 1469,
+        "dataSize": 2214692,
+        "storageSize": 1269760,
+        "indexSize": 614400,
+        "indexes": 5
+      },
+      {
+        "collection": "corporationHistory",
+        "documents": 1410,
+        "dataSize": 2265308,
+        "storageSize": 1118208,
+        "indexSize": 196608,
+        "indexes": 3
+      },
+      {
+        "collection": "commodityFlows",
+        "documents": 3807,
+        "dataSize": 2169365,
+        "storageSize": 974848,
+        "indexSize": 360448,
+        "indexes": 3
+      },
+      {
+        "collection": "ledgerTurnoverByTurn",
+        "documents": 46,
+        "dataSize": 721958,
+        "storageSize": 876544,
+        "indexSize": 36864,
+        "indexes": 1
+      },
+      {
+        "collection": "commodityPriceHistory",
+        "documents": 3807,
+        "dataSize": 1975953,
+        "storageSize": 847872,
+        "indexSize": 331776,
+        "indexes": 2
+      }
+    ]
+  }
+}

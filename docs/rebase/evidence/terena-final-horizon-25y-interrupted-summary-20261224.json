@@ -1,0 +1,564 @@
+{
+  "database": "lorsain-2-dev-terena-processing-living-world-final-25y-20261224",
+  "mode": "qualify",
+  "sourceRevision": "eeb54bbec0f79135e97ecbee67dac70bd5fbcc17",
+  "seed": "final-25y-20261224",
+  "startedAt": "2026-12-24T06:03:35.753Z",
+  "finishedAt": "2026-12-24T06:04:03.031Z",
+  "startTurn": 139,
+  "horizonStartTurn": 79,
+  "horizonStartCivilDate": "2029-08-16",
+  "throughTurn": 1279,
+  "horizonYearsTarget": 25,
+  "targetCivilDate": "2054-08-16",
+  "horizon": {
+    "requestedThroughTurn": 1279,
+    "horizonStartTurn": 79,
+    "horizonStartCivilDate": "2029-08-16",
+    "reachedTurn": 140,
+    "targetCivilDate": "2054-08-16",
+    "finalCivilDate": "2030-11-23",
+    "reached": false,
+    "yearsReached": 1.27
+  },
+  "processing": {
+    "turnsAttempted": 1,
+    "turnsSucceeded": 0,
+    "unhealthyTurns": 1,
+    "failureEventCount": 1,
+    "deferredFailureCount": 0
+  },
+  "invariants": {
+    "passed": false,
+    "checks": [
+      {
+        "name": "horizon reached",
+        "passed": false,
+        "detail": {
+          "reachedTurn": 140,
+          "requestedThroughTurn": 1279
+        }
+      },
+      {
+        "name": "no fatal processing failures",
+        "passed": false
+      },
+      {
+        "name": "turn health passing",
+        "passed": false,
+        "detail": {
+          "unhealthyTurns": 1
+        }
+      },
+      {
+        "name": "president present",
+        "passed": true
+      },
+      {
+        "name": "president party valid",
+        "passed": true,
+        "detail": {
+          "party": "5"
+        }
+      },
+      {
+        "name": "no held presidential election",
+        "passed": true,
+        "detail": {
+          "heldPresidentialElections": 0
+        }
+      },
+      {
+        "name": "assembly seats accounted",
+        "passed": true,
+        "detail": {
+          "filledSeats": 416,
+          "vacantPlaceholderRows": 4
+        }
+      },
+      {
+        "name": "assembly composition excludes vacant placeholders",
+        "passed": true
+      },
+      {
+        "name": "active special elections bounded by vacancies",
+        "passed": true,
+        "detail": {
+          "active": 0,
+          "vacantSeats": 4
+        }
+      },
+      {
+        "name": "demographic cohorts match population",
+        "passed": true,
+        "detail": {
+          "demographicTotal": 73806549.01,
+          "population": 73806551
+        }
+      },
+      {
+        "name": "gdp and per-capita output positive",
+        "passed": true,
+        "detail": {
+          "gdpNominalMillions": 2930697.97,
+          "gdpPerCapitaNominal": 39707.83
+        }
+      },
+      {
+        "name": "monetary prime rate present",
+        "passed": true,
+        "detail": {
+          "primeRate": 4.5
+        }
+      },
+      {
+        "name": "active NPP population",
+        "passed": true,
+        "detail": {
+          "active": 539
+        }
+      },
+      {
+        "name": "civil society organizations active",
+        "passed": true,
+        "detail": {
+          "activeOrganizations": 16
+        }
+      }
+    ]
+  },
+  "qualification": {
+    "mode": "qualify",
+    "passedFullQualification": false,
+    "horizonReached": false,
+    "invariantsPassed": false,
+    "processingFailureCount": 1,
+    "unhealthyTurnCount": 1,
+    "reasons": [
+      "Horizon not reached: turn 140 < 1279",
+      "1 processing failure event(s) recorded",
+      "1 turn(s) had non-passing health or warnings",
+      "Invariant failed: horizon reached",
+      "Invariant failed: no fatal processing failures",
+      "Invariant failed: turn health passing"
+    ]
+  },
+  "recovery": {
+    "hadFailures": true,
+    "firstFailureTurn": 140,
+    "lastFailureTurn": 140,
+    "finalTurnHealthy": false,
+    "recovered": false
+  },
+  "firstSignificantFailure": {
+    "expectedTurn": 140,
+    "kind": "turn-failure",
+    "turn": 140,
+    "message": "Turn 140 committed INCOMPLETE: countryElections did not run to completion.",
+    "warnings": [
+      "Resuming crashed turn 140: skipping 120 phase(s) already applied by the previous holder, which died at phase \"staleCandidateCleanup\"",
+      "turnIncomplete: turn 140 is INCOMPLETE: interrupted steps not rerun: countryElections",
+      "countryElections: interrupted by a crash before it finished; not rerun, so its work for this turn may be missing or partial"
+    ],
+    "health": {
+      "severity": "error",
+      "warningCount": 3,
+      "errorCount": 1,
+      "processingWarningCount": 3,
+      "processingErrorCount": 1,
+      "integrityWarningCount": 0,
+      "integrityErrorCount": 0,
+      "integrityChecked": true,
+      "qualification": "non-passing"
+    }
+  },
+  "failureEvents": [
+    {
+      "expectedTurn": 140,
+      "kind": "turn-failure",
+      "turn": 140,
+      "message": "Turn 140 committed INCOMPLETE: countryElections did not run to completion.",
+      "warnings": [
+        "Resuming crashed turn 140: skipping 120 phase(s) already applied by the previous holder, which died at phase \"staleCandidateCleanup\"",
+        "turnIncomplete: turn 140 is INCOMPLETE: interrupted steps not rerun: countryElections",
+        "countryElections: interrupted by a crash before it finished; not rerun, so its work for this turn may be missing or partial"
+      ],
+      "health": {
+        "severity": "error",
+        "warningCount": 3,
+        "errorCount": 1,
+        "processingWarningCount": 3,
+        "processingErrorCount": 1,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "non-passing"
+      }
+    }
+  ],
+  "completed": false,
+  "qualified": false,
+  "turnsProcessed": 0,
+  "turnCount": 1,
+  "failure": {
+    "expectedTurn": 140,
+    "kind": "turn-failure",
+    "turn": 140,
+    "message": "Turn 140 committed INCOMPLETE: countryElections did not run to completion.",
+    "warnings": [
+      "Resuming crashed turn 140: skipping 120 phase(s) already applied by the previous holder, which died at phase \"staleCandidateCleanup\"",
+      "turnIncomplete: turn 140 is INCOMPLETE: interrupted steps not rerun: countryElections",
+      "countryElections: interrupted by a crash before it finished; not rerun, so its work for this turn may be missing or partial"
+    ],
+    "health": {
+      "severity": "error",
+      "warningCount": 3,
+      "errorCount": 1,
+      "processingWarningCount": 3,
+      "processingErrorCount": 1,
+      "integrityWarningCount": 0,
+      "integrityErrorCount": 0,
+      "integrityChecked": true,
+      "qualification": "non-passing"
+    }
+  },
+  "finalState": {
+    "currentTurn": 140,
+    "isActive": true,
+    "nppTurnoverEnabled": true,
+    "nppPartyRenewalEnabled": true
+  },
+  "finalCivilDate": "2030-11-23",
+  "finalMetrics": {
+    "turn": 140,
+    "date": "2030-11-23",
+    "currentYear": 2030,
+    "population": 73806551,
+    "currencyCode": "TRN",
+    "gdpNominalMillions": 2930697.97,
+    "gdpNominal": 2930697970327.75,
+    "gdpPerCapitaNominal": 39707.83,
+    "approval": 30.7,
+    "president": {
+      "name": "Sera Talin",
+      "party": "5",
+      "isNPP": true
+    },
+    "assembly": {
+      "totalSeats": 420,
+      "filledSeats": 416,
+      "vacantSeats": 4,
+      "vacantPlaceholderRows": 4,
+      "specialElectionsActive": 0,
+      "specialElectionsUpcoming": 0,
+      "composition": [
+        {
+          "id": "1",
+          "name": "Labour Party",
+          "seats": 118
+        },
+        {
+          "id": "2",
+          "name": "National Union",
+          "seats": 106
+        },
+        {
+          "id": "3",
+          "name": "Civic Reform Party",
+          "seats": 72
+        },
+        {
+          "id": "5",
+          "name": "Regional League",
+          "seats": 40
+        },
+        {
+          "id": "4",
+          "name": "Green Alliance",
+          "seats": 39
+        },
+        {
+          "id": "6",
+          "name": "People’s Movement",
+          "seats": 36
+        },
+        {
+          "id": "independent",
+          "name": "Independent",
+          "seats": 5
+        }
+      ]
+    },
+    "heldPresidentialElections": 0,
+    "npps": {
+      "total": 543,
+      "retired": 4,
+      "active": 539,
+      "maxSequentialId": 543
+    },
+    "civilSociety": {
+      "organizations": 16,
+      "activeOrganizations": 16,
+      "totalTreasury": 0,
+      "organizationsWithTreasury": 0,
+      "totalConstituents": 17898920,
+      "averageCapacity": 53.14,
+      "events": {
+        "planned": 1,
+        "active": 5,
+        "completed": 87
+      },
+      "advocacyRecords": 258,
+      "mediaPosts": 1675
+    },
+    "opinion": {
+      "approval": 25.3,
+      "trust": {
+        "courts": 55.4,
+        "assembly": 58.6,
+        "executive": 36.6,
+        "media": 63.4,
+        "unions": 51.6,
+        "civilSociety": 55.4
+      },
+      "uncertainty": 22.1
+    },
+    "monetary": {
+      "currencyCode": "TRN",
+      "externalBroadMoney": 2827800495561.4995,
+      "primeRate": 4.5,
+      "policyRate": 4.5,
+      "inflationRate": 1.72,
+      "nominalGdpGrowthRate": -0.479,
+      "policyInterestRate": 4.5
+    },
+    "demographics": {
+      "vectors": 21,
+      "total": 73806549.01,
+      "male": 36848912.51,
+      "female": 36957636.5,
+      "populationFieldTotal": 0
+    },
+    "storage": {
+      "collections": 442,
+      "objects": 351272,
+      "dataSize": 301395106,
+      "storageSize": 124653568,
+      "indexSize": 89874432,
+      "avgObjSize": 858.0106185520053
+    },
+    "flags": {
+      "nppTurnoverEnabled": true,
+      "nppPartyRenewalEnabled": true,
+      "nppAutonomyLevel": "off"
+    }
+  },
+  "storageByCollection": {
+    "collections": 442,
+    "totalDataSize": 301395106,
+    "totalStorageSize": 124653568,
+    "totalIndexSize": 89874432,
+    "top": [
+      {
+        "collection": "bankMoneyMoves",
+        "documents": 10296,
+        "dataSize": 56632766,
+        "storageSize": 18804736,
+        "indexSize": 2695168,
+        "indexes": 13
+      },
+      {
+        "collection": "producerEconomyTurnChunks",
+        "documents": 714,
+        "dataSize": 11279823,
+        "storageSize": 17760256,
+        "indexSize": 139264,
+        "indexes": 1
+      },
+      {
+        "collection": "producerEconomyTurns",
+        "documents": 139,
+        "dataSize": 6788942,
+        "storageSize": 10055680,
+        "indexSize": 69632,
+        "indexes": 2
+      },
+      {
+        "collection": "ledgerEntries",
+        "documents": 101749,
+        "dataSize": 46827179,
+        "storageSize": 9338880,
+        "indexSize": 15515648,
+        "indexes": 4
+      },
+      {
+        "collection": "financialTxLog",
+        "documents": 53155,
+        "dataSize": 29919407,
+        "storageSize": 5242880,
+        "indexSize": 19746816,
+        "indexes": 11
+      },
+      {
+        "collection": "actionAuditLog",
+        "documents": 43096,
+        "dataSize": 21002500,
+        "storageSize": 5210112,
+        "indexSize": 20156416,
+        "indexes": 14
+      },
+      {
+        "collection": "vpnIpLists",
+        "documents": 2,
+        "dataSize": 10284278,
+        "storageSize": 5189632,
+        "indexSize": 20480,
+        "indexes": 1
+      },
+      {
+        "collection": "producerMarketOutcomes",
+        "documents": 139,
+        "dataSize": 7495662,
+        "storageSize": 4055040,
+        "indexSize": 36864,
+        "indexes": 1
+      },
+      {
+        "collection": "economicVitalSigns",
+        "documents": 139,
+        "dataSize": 23738156,
+        "storageSize": 4042752,
+        "indexSize": 65536,
+        "indexes": 2
+      },
+      {
+        "collection": "gameHealthSnapshots",
+        "documents": 139,
+        "dataSize": 6338635,
+        "storageSize": 3149824,
+        "indexSize": 131072,
+        "indexes": 4
+      },
+      {
+        "collection": "turnLogs",
+        "documents": 139,
+        "dataSize": 8488872,
+        "storageSize": 3047424,
+        "indexSize": 131072,
+        "indexes": 4
+      },
+      {
+        "collection": "demographicFlowProjections",
+        "documents": 0,
+        "dataSize": 0,
+        "storageSize": 3006464,
+        "indexSize": 24576,
+        "indexes": 2
+      },
+      {
+        "collection": "balanceSnapshots",
+        "documents": 140,
+        "dataSize": 3540237,
+        "storageSize": 2912256,
+        "indexSize": 73728,
+        "indexes": 2
+      },
+      {
+        "collection": "countryGameStates",
+        "documents": 26,
+        "dataSize": 4859130,
+        "storageSize": 2560000,
+        "indexSize": 40960,
+        "indexes": 2
+      },
+      {
+        "collection": "legislationTypes",
+        "documents": 1904,
+        "dataSize": 4395225,
+        "storageSize": 2531328,
+        "indexSize": 221184,
+        "indexes": 2
+      },
+      {
+        "collection": "indexFundTransactions",
+        "documents": 46729,
+        "dataSize": 10132248,
+        "storageSize": 1855488,
+        "indexSize": 4321280,
+        "indexes": 3
+      },
+      {
+        "collection": "npps",
+        "documents": 543,
+        "dataSize": 2798664,
+        "storageSize": 1683456,
+        "indexSize": 532480,
+        "indexes": 10
+      },
+      {
+        "collection": "macroMetricsHistory",
+        "documents": 22,
+        "dataSize": 1962359,
+        "storageSize": 1671168,
+        "indexSize": 20480,
+        "indexes": 1
+      },
+      {
+        "collection": "balanceSnapshotCheckpoints",
+        "documents": 139,
+        "dataSize": 3516265,
+        "storageSize": 1511424,
+        "indexSize": 65536,
+        "indexes": 2
+      },
+      {
+        "collection": "commodityPriceHistory",
+        "documents": 3753,
+        "dataSize": 1948583,
+        "storageSize": 1441792,
+        "indexSize": 274432,
+        "indexes": 2
+      },
+      {
+        "collection": "primarySnapshots",
+        "documents": 1472,
+        "dataSize": 2216083,
+        "storageSize": 1269760,
+        "indexSize": 409600,
+        "indexes": 5
+      },
+      {
+        "collection": "orgRegLedger",
+        "documents": 34612,
+        "dataSize": 6208914,
+        "storageSize": 1269760,
+        "indexSize": 2367488,
+        "indexes": 2
+      },
+      {
+        "collection": "commodityFlows",
+        "documents": 3753,
+        "dataSize": 2138721,
+        "storageSize": 983040,
+        "indexSize": 413696,
+        "indexes": 3
+      },
+      {
+        "collection": "ledgerTurnoverByTurn",
+        "documents": 46,
+        "dataSize": 721686,
+        "storageSize": 851968,
+        "indexSize": 32768,
+        "indexes": 1
+      },
+      {
+        "collection": "corporationHistory",
+        "documents": 1390,
+        "dataSize": 2233314,
+        "storageSize": 729088,
+        "indexSize": 233472,
+        "indexes": 3
+      }
+    ]
+  }
+}

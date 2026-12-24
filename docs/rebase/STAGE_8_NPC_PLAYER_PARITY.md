@@ -175,3 +175,26 @@ This matrix is supported by source inspection and the following existing test/ev
 6. **Provincial/judicial/institutional:** provincial NPCs auto-vote and open standing priorities but do not author broader motions or budgets; NPC Assembly members do not auto-vote court confirmations; central-bank appointment is vacant in Terena; NPC technocrat/cabinet machinery is not qualified in this profile.
 7. **Economy/personal:** NPP personal economic decisions, business activity and party-org economics are intentionally disabled. This is compatible with the no-private-banking/no-unapproved-policy constraint but is not parity.
 8. **Policy gates:** Stage 5 proposals, private banking, broad NPP autonomy levels, NPP economic management and NPP corporate strategy remain off; any expansion is a policy decision, not a parity quick fix.
+
+## 7. Final-development batch reconciliation (2026-12-24, `c43ddb70f`..`4cec758e7`)
+
+This section supersedes the stale gap list above where the two disagree. Items below are supported by source and focused tests; they are not all long-horizon qualified.
+
+Implemented since the matrix above:
+
+- **Bill sponsorship:** governing-party, largest-opposition and a deterministic minor-party lane (`npcLegislativeAgency.ts`, `billSponsorship.ts`), capped and cooled down.
+- **Co-sponsorship and bargaining:** `processNpcBillCoalitions` adds at most one partner party per proposed or active bill per turn. It picks a party chair only when that NPC holds a current Assembly seat, otherwise another seated Assembly NPC of the party, and records the requested committee amendment in `npcBargains`. It does not change bill provisions automatically.
+- **Committee amendments:** `processNpcCommitteeAmendments` fills amendment text only for NPC committee reviews that recommended an amendment. Human reviews are never changed.
+- **Presidential decisions:** the NPC-held presidency signs or vetoes enrolled ordinary bills with a recorded reason, in addition to Terena fiscal renewals.
+- **Party platform:** NPC chairs adjust the party platform toward the leader's ideology and make a bounded lawful investment update.
+- **Whip recommendations:** NPC whips issue or supersede `terenaWhipRecommendations`, which influence Assembly voting in `billVoting.ts`. This lane existed before the final batch and is unchanged by it.
+- **Campaign, relationship and communication lanes:** the bounded lanes listed in the previous matrix remain in place.
+
+Still open (honest gaps):
+
+1. Coalition bargaining agreements are recorded only. They do not yet produce compatible bill amendments or enforceable political commitments, and there is no whip-level coalition coordination.
+2. The NPC presidency does not make appointments, fill cabinet vacancies, reshuffle ministers, designate executive priorities, direct ministerial actions, negotiate treaties or nominate judges. Cabinet appointment and removal interfaces for Terena are still incomplete.
+3. Party recruitment, candidate slates, provincial party chair contests and coalition formation or withdrawal remain incomplete.
+4. Campaign fundraising, targeted advertising, field offices, rallies and polling remain incomplete, and there is no explicit Terena human Assembly ballot command or UI.
+5. Automatic committee selection uses stored policy priorities and committee load only; expertise, seniority and relationships outside those priorities are not scored.
+6. NPC personal economic autonomy, private banking, NPP corporate strategy and unapproved Stage 5 systems remain disabled by policy.

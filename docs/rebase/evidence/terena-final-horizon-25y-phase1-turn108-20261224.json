@@ -1,0 +1,7429 @@
+{
+  "database": "lorsain-2-dev-terena-processing-living-world-final-25y-20261224",
+  "mode": "qualify",
+  "scope": "Stage 7 Living World native long-horizon simulation on an isolated clone with NPP turnover and party renewal enabled",
+  "sourceRevision": "873fd0d494f95fb7abeadba4577013dc8bc3bfcf",
+  "seed": "final-25y-20261224",
+  "throughTurn": 1279,
+  "startedAt": "2026-12-24T12:05:13.416Z",
+  "turns": [
+    {
+      "turn": 80,
+      "expected": 80,
+      "durationMs": 16988,
+      "success": true,
+      "message": "Turn 80 processed successfully. 3 characters received action points.",
+      "warnings": [],
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      }
+    },
+    {
+      "turn": 81,
+      "expected": 81,
+      "durationMs": 16068,
+      "success": true,
+      "message": "Turn 81 processed successfully. 3 characters received action points.",
+      "warnings": [],
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      }
+    },
+    {
+      "turn": 82,
+      "expected": 82,
+      "durationMs": 8236,
+      "success": true,
+      "message": "Turn 82 processed successfully. 3 characters received action points.",
+      "warnings": [],
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      }
+    },
+    {
+      "turn": 83,
+      "expected": 83,
+      "durationMs": 7165,
+      "success": true,
+      "message": "Turn 83 processed successfully. 3 characters received action points.",
+      "warnings": [],
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      }
+    },
+    {
+      "turn": 84,
+      "expected": 84,
+      "durationMs": 10783,
+      "success": true,
+      "message": "Turn 84 processed successfully. 3 characters received action points.",
+      "warnings": [],
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      }
+    },
+    {
+      "turn": 85,
+      "expected": 85,
+      "durationMs": 8591,
+      "success": true,
+      "message": "Turn 85 processed successfully. 3 characters received action points.",
+      "warnings": [],
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      }
+    },
+    {
+      "turn": 86,
+      "expected": 86,
+      "durationMs": 13635,
+      "success": true,
+      "message": "Turn 86 processed successfully. 3 characters received action points.",
+      "warnings": [],
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      }
+    },
+    {
+      "turn": 87,
+      "expected": 87,
+      "durationMs": 8321,
+      "success": true,
+      "message": "Turn 87 processed successfully. 3 characters received action points.",
+      "warnings": [],
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      }
+    },
+    {
+      "turn": 88,
+      "expected": 88,
+      "durationMs": 11623,
+      "success": true,
+      "message": "Turn 88 processed successfully. 3 characters received action points.",
+      "warnings": [],
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      }
+    },
+    {
+      "turn": 89,
+      "expected": 89,
+      "durationMs": 9264,
+      "success": true,
+      "message": "Turn 89 processed successfully. 3 characters received action points.",
+      "warnings": [],
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      }
+    },
+    {
+      "turn": 90,
+      "expected": 90,
+      "durationMs": 8741,
+      "success": true,
+      "message": "Turn 90 processed successfully. 3 characters received action points.",
+      "warnings": [],
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      }
+    },
+    {
+      "turn": 91,
+      "expected": 91,
+      "durationMs": 9066,
+      "success": true,
+      "message": "Turn 91 processed successfully. 3 characters received action points.",
+      "warnings": [],
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      }
+    },
+    {
+      "turn": 92,
+      "expected": 92,
+      "durationMs": 17437,
+      "success": true,
+      "message": "Turn 92 processed successfully. 3 characters received action points.",
+      "warnings": [],
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      }
+    },
+    {
+      "turn": 93,
+      "expected": 93,
+      "durationMs": 8192,
+      "success": true,
+      "message": "Turn 93 processed successfully. 3 characters received action points.",
+      "warnings": [],
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      }
+    },
+    {
+      "turn": 94,
+      "expected": 94,
+      "durationMs": 7948,
+      "success": true,
+      "message": "Turn 94 processed successfully. 3 characters received action points.",
+      "warnings": [],
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      }
+    },
+    {
+      "turn": 95,
+      "expected": 95,
+      "durationMs": 6968,
+      "success": true,
+      "message": "Turn 95 processed successfully. 3 characters received action points.",
+      "warnings": [],
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      }
+    },
+    {
+      "turn": 96,
+      "expected": 96,
+      "durationMs": 10396,
+      "success": true,
+      "message": "Turn 96 processed successfully. 3 characters received action points.",
+      "warnings": [],
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      }
+    },
+    {
+      "turn": 97,
+      "expected": 97,
+      "durationMs": 8872,
+      "success": true,
+      "message": "Turn 97 processed successfully. 3 characters received action points.",
+      "warnings": [],
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      }
+    },
+    {
+      "turn": 98,
+      "expected": 98,
+      "durationMs": 24407,
+      "success": true,
+      "message": "Turn 98 processed successfully. 3 characters received action points.",
+      "warnings": [],
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      }
+    },
+    {
+      "turn": 99,
+      "expected": 99,
+      "durationMs": 9982,
+      "success": true,
+      "message": "Turn 99 processed successfully. 3 characters received action points.",
+      "warnings": [],
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      }
+    },
+    {
+      "turn": 100,
+      "expected": 100,
+      "durationMs": 15296,
+      "success": true,
+      "message": "Turn 100 processed successfully. 3 characters received action points.",
+      "warnings": [],
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      }
+    },
+    {
+      "turn": 101,
+      "expected": 101,
+      "durationMs": 10781,
+      "success": true,
+      "message": "Turn 101 processed successfully. 3 characters received action points.",
+      "warnings": [],
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      }
+    },
+    {
+      "turn": 102,
+      "expected": 102,
+      "durationMs": 10023,
+      "success": true,
+      "message": "Turn 102 processed successfully. 3 characters received action points.",
+      "warnings": [],
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      }
+    },
+    {
+      "turn": 103,
+      "expected": 103,
+      "durationMs": 18278,
+      "success": true,
+      "message": "Turn 103 processed successfully. 3 characters received action points.",
+      "warnings": [],
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      }
+    },
+    {
+      "turn": 104,
+      "expected": 104,
+      "durationMs": 31646,
+      "success": true,
+      "message": "Turn 104 processed successfully. 3 characters received action points.",
+      "warnings": [],
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      }
+    },
+    {
+      "turn": 105,
+      "expected": 105,
+      "durationMs": 23112,
+      "success": true,
+      "message": "Turn 105 processed successfully. 3 characters received action points.",
+      "warnings": [],
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      }
+    },
+    {
+      "turn": 106,
+      "expected": 106,
+      "durationMs": 14703,
+      "success": true,
+      "message": "Turn 106 processed successfully. 3 characters received action points.",
+      "warnings": [],
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      }
+    },
+    {
+      "turn": 107,
+      "expected": 107,
+      "durationMs": 10195,
+      "success": true,
+      "message": "Turn 107 processed successfully. 3 characters received action points.",
+      "warnings": [],
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      }
+    },
+    {
+      "turn": 108,
+      "expected": 108,
+      "durationMs": 28101,
+      "success": true,
+      "message": "Turn 108 processed with 2 warning(s). 3 characters received action points.",
+      "warnings": [
+        "impeachmentLifecycle: operation exceeded time limit",
+        "settlement: operation exceeded time limit"
+      ],
+      "health": {
+        "severity": "error",
+        "warningCount": 2,
+        "errorCount": 2,
+        "processingWarningCount": 2,
+        "processingErrorCount": 2,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "non-passing"
+      }
+    }
+  ],
+  "snapshots": [
+    {
+      "turn": 79,
+      "date": "2029-08-16",
+      "currentYear": 2029,
+      "population": 73012716,
+      "currencyCode": "TRN",
+      "gdpNominalMillions": 2868990.18,
+      "gdpNominal": 2868990184424.67,
+      "gdpPerCapitaNominal": 39294.39,
+      "approval": 28,
+      "president": {
+        "name": "Sera Talin",
+        "party": "5",
+        "isNPP": true
+      },
+      "partyIds": ["1", "2", "3", "4", "5", "6"],
+      "electedByType": {
+        "terAssembly": 420,
+        "president": 1,
+        "speaker": 1,
+        "constitutional_court_justice": 8
+      },
+      "assemblyFilledSeats": 420,
+      "assemblyVacantSeats": 0,
+      "assemblyVacantPlaceholderRows": 0,
+      "assemblySpecialElectionsActive": 0,
+      "assemblySpecialElectionsUpcoming": 0,
+      "assemblyComposition": [
+        {
+          "id": "1",
+          "name": "Labour Party",
+          "seats": 128
+        },
+        {
+          "id": "2",
+          "name": "National Union",
+          "seats": 110
+        },
+        {
+          "id": "3",
+          "name": "Civic Reform Party",
+          "seats": 70
+        },
+        {
+          "id": "4",
+          "name": "Green Alliance",
+          "seats": 41
+        },
+        {
+          "id": "5",
+          "name": "Regional League",
+          "seats": 34
+        },
+        {
+          "id": "6",
+          "name": "People’s Movement",
+          "seats": 29
+        },
+        {
+          "id": "independent",
+          "name": "Independent",
+          "seats": 8
+        }
+      ],
+      "assembly": {
+        "totalSeats": 420,
+        "filledSeats": 420,
+        "vacantSeats": 0,
+        "vacantPlaceholderRows": 0,
+        "specialElectionsActive": 0,
+        "specialElectionsUpcoming": 0,
+        "composition": [
+          {
+            "id": "1",
+            "name": "Labour Party",
+            "seats": 128
+          },
+          {
+            "id": "2",
+            "name": "National Union",
+            "seats": 110
+          },
+          {
+            "id": "3",
+            "name": "Civic Reform Party",
+            "seats": 70
+          },
+          {
+            "id": "4",
+            "name": "Green Alliance",
+            "seats": 41
+          },
+          {
+            "id": "5",
+            "name": "Regional League",
+            "seats": 34
+          },
+          {
+            "id": "6",
+            "name": "People’s Movement",
+            "seats": 29
+          },
+          {
+            "id": "independent",
+            "name": "Independent",
+            "seats": 8
+          }
+        ]
+      },
+      "heldPresidentialElections": 0,
+      "npps": {
+        "total": 539,
+        "retired": 0,
+        "active": 539,
+        "maxSequentialId": 539
+      },
+      "parties": 6,
+      "elections": [
+        {
+          "type": "president",
+          "status": "upcoming",
+          "special": false,
+          "count": 1
+        },
+        {
+          "type": "special_terAssembly",
+          "status": "completed",
+          "special": true,
+          "count": 1
+        },
+        {
+          "type": "terAssembly",
+          "status": "active",
+          "special": false,
+          "count": 48
+        },
+        {
+          "type": "president",
+          "status": "resolved",
+          "special": false,
+          "count": 1
+        }
+      ],
+      "civilSociety": {
+        "organizations": 0,
+        "activeOrganizations": 0,
+        "totalTreasury": 0,
+        "organizationsWithTreasury": 0,
+        "totalConstituents": 0,
+        "averageCapacity": null,
+        "events": {},
+        "advocacyRecords": 0,
+        "mediaPosts": 59
+      },
+      "opinion": null,
+      "budget": {
+        "_id": "TER",
+        "currencyCode": "TRN",
+        "fiscalYear": 2029
+      },
+      "monetary": {
+        "currencyCode": "TRN",
+        "externalBroadMoney": 3018105224630.907,
+        "primeRate": 4.5,
+        "policyRate": 4.5,
+        "inflationRate": 0.16,
+        "nominalGdpGrowthRate": -2.591,
+        "policyInterestRate": 4.5
+      },
+      "demographics": {
+        "vectors": 21,
+        "total": 73012717.26,
+        "male": 36473638.28,
+        "female": 36539078.98,
+        "populationFieldTotal": 0
+      },
+      "bills": {
+        "signed": 5,
+        "active": 2
+      },
+      "judicial": {
+        "cases": 0,
+        "history": 1
+      },
+      "storage": {
+        "collections": 441,
+        "objects": 97933,
+        "dataSize": 127945614,
+        "storageSize": 41070592,
+        "indexSize": 29270016,
+        "avgObjSize": 1306.4606823032072
+      },
+      "turnLogs": 78,
+      "flags": {
+        "nppTurnoverEnabled": true,
+        "nppPartyRenewalEnabled": true,
+        "nppAutonomyLevel": "off"
+      }
+    },
+    {
+      "turn": 80,
+      "date": "2029-08-24",
+      "currentYear": 2029,
+      "population": 73025860,
+      "currencyCode": "TRN",
+      "gdpNominalMillions": 2868456.16,
+      "gdpNominal": 2868456156604.62,
+      "gdpPerCapitaNominal": 39280.01,
+      "approval": 28.2,
+      "president": {
+        "name": "Sera Talin",
+        "party": "5",
+        "isNPP": true
+      },
+      "partyIds": ["1", "2", "3", "4", "5", "6"],
+      "electedByType": {
+        "terAssembly": 420,
+        "president": 1,
+        "speaker": 1,
+        "constitutional_court_justice": 8,
+        "governor": 21
+      },
+      "assemblyFilledSeats": 420,
+      "assemblyVacantSeats": 0,
+      "assemblyVacantPlaceholderRows": 0,
+      "assemblySpecialElectionsActive": 0,
+      "assemblySpecialElectionsUpcoming": 0,
+      "assemblyComposition": [
+        {
+          "id": "1",
+          "name": "Labour Party",
+          "seats": 128
+        },
+        {
+          "id": "2",
+          "name": "National Union",
+          "seats": 110
+        },
+        {
+          "id": "3",
+          "name": "Civic Reform Party",
+          "seats": 70
+        },
+        {
+          "id": "4",
+          "name": "Green Alliance",
+          "seats": 41
+        },
+        {
+          "id": "5",
+          "name": "Regional League",
+          "seats": 34
+        },
+        {
+          "id": "6",
+          "name": "People’s Movement",
+          "seats": 29
+        },
+        {
+          "id": "independent",
+          "name": "Independent",
+          "seats": 8
+        }
+      ],
+      "assembly": {
+        "totalSeats": 420,
+        "filledSeats": 420,
+        "vacantSeats": 0,
+        "vacantPlaceholderRows": 0,
+        "specialElectionsActive": 0,
+        "specialElectionsUpcoming": 0,
+        "composition": [
+          {
+            "id": "1",
+            "name": "Labour Party",
+            "seats": 128
+          },
+          {
+            "id": "2",
+            "name": "National Union",
+            "seats": 110
+          },
+          {
+            "id": "3",
+            "name": "Civic Reform Party",
+            "seats": 70
+          },
+          {
+            "id": "4",
+            "name": "Green Alliance",
+            "seats": 41
+          },
+          {
+            "id": "5",
+            "name": "Regional League",
+            "seats": 34
+          },
+          {
+            "id": "6",
+            "name": "People’s Movement",
+            "seats": 29
+          },
+          {
+            "id": "independent",
+            "name": "Independent",
+            "seats": 8
+          }
+        ]
+      },
+      "heldPresidentialElections": 0,
+      "npps": {
+        "total": 539,
+        "retired": 0,
+        "active": 539,
+        "maxSequentialId": 539
+      },
+      "parties": 6,
+      "elections": [
+        {
+          "type": "special_terAssembly",
+          "status": "completed",
+          "special": true,
+          "count": 1
+        },
+        {
+          "type": "terAssembly",
+          "status": "active",
+          "special": false,
+          "count": 48
+        },
+        {
+          "type": "president",
+          "status": "resolved",
+          "special": false,
+          "count": 1
+        },
+        {
+          "type": "president",
+          "status": "upcoming",
+          "special": false,
+          "count": 1
+        }
+      ],
+      "civilSociety": {
+        "organizations": 16,
+        "activeOrganizations": 16,
+        "totalTreasury": 0,
+        "organizationsWithTreasury": 0,
+        "totalConstituents": 26481324,
+        "averageCapacity": 58.63,
+        "events": {
+          "planned": 2
+        },
+        "advocacyRecords": 4,
+        "mediaPosts": 90
+      },
+      "opinion": {
+        "approval": 28.5,
+        "trust": {
+          "courts": 51,
+          "assembly": 51,
+          "executive": 49,
+          "media": 51,
+          "unions": 49.4,
+          "civilSociety": 50.2
+        },
+        "uncertainty": 22
+      },
+      "budget": {
+        "_id": "TER",
+        "currencyCode": "TRN",
+        "fiscalYear": 2029
+      },
+      "monetary": {
+        "currencyCode": "TRN",
+        "externalBroadMoney": 3013481259671.7935,
+        "primeRate": 4.5,
+        "policyRate": 4.5,
+        "inflationRate": 0.23,
+        "nominalGdpGrowthRate": -2.575,
+        "policyInterestRate": 4.5
+      },
+      "demographics": {
+        "vectors": 21,
+        "total": 73025859.31,
+        "male": 36479834.74,
+        "female": 36546024.58,
+        "populationFieldTotal": 0
+      },
+      "bills": {
+        "active": 5,
+        "signed": 5
+      },
+      "judicial": {
+        "cases": 0,
+        "history": 1
+      },
+      "storage": {
+        "collections": 441,
+        "objects": 103379,
+        "dataSize": 131170379,
+        "storageSize": 43659264,
+        "indexSize": 35012608,
+        "avgObjSize": 1268.830023505741
+      },
+      "turnLogs": 79,
+      "flags": {
+        "nppTurnoverEnabled": true,
+        "nppPartyRenewalEnabled": true,
+        "nppAutonomyLevel": "off"
+      }
+    },
+    {
+      "turn": 81,
+      "date": "2029-09-01",
+      "currentYear": 2029,
+      "population": 73038997,
+      "currencyCode": "TRN",
+      "gdpNominalMillions": 2867994.07,
+      "gdpNominal": 2867994073360.25,
+      "gdpPerCapitaNominal": 39266.61,
+      "approval": 28.4,
+      "president": {
+        "name": "Sera Talin",
+        "party": "5",
+        "isNPP": true
+      },
+      "partyIds": ["1", "2", "3", "4", "5", "6"],
+      "electedByType": {
+        "terAssembly": 420,
+        "president": 1,
+        "speaker": 1,
+        "constitutional_court_justice": 8,
+        "governor": 21
+      },
+      "assemblyFilledSeats": 420,
+      "assemblyVacantSeats": 0,
+      "assemblyVacantPlaceholderRows": 0,
+      "assemblySpecialElectionsActive": 0,
+      "assemblySpecialElectionsUpcoming": 0,
+      "assemblyComposition": [
+        {
+          "id": "1",
+          "name": "Labour Party",
+          "seats": 128
+        },
+        {
+          "id": "2",
+          "name": "National Union",
+          "seats": 110
+        },
+        {
+          "id": "3",
+          "name": "Civic Reform Party",
+          "seats": 70
+        },
+        {
+          "id": "4",
+          "name": "Green Alliance",
+          "seats": 41
+        },
+        {
+          "id": "5",
+          "name": "Regional League",
+          "seats": 34
+        },
+        {
+          "id": "6",
+          "name": "People’s Movement",
+          "seats": 29
+        },
+        {
+          "id": "independent",
+          "name": "Independent",
+          "seats": 8
+        }
+      ],
+      "assembly": {
+        "totalSeats": 420,
+        "filledSeats": 420,
+        "vacantSeats": 0,
+        "vacantPlaceholderRows": 0,
+        "specialElectionsActive": 0,
+        "specialElectionsUpcoming": 0,
+        "composition": [
+          {
+            "id": "1",
+            "name": "Labour Party",
+            "seats": 128
+          },
+          {
+            "id": "2",
+            "name": "National Union",
+            "seats": 110
+          },
+          {
+            "id": "3",
+            "name": "Civic Reform Party",
+            "seats": 70
+          },
+          {
+            "id": "4",
+            "name": "Green Alliance",
+            "seats": 41
+          },
+          {
+            "id": "5",
+            "name": "Regional League",
+            "seats": 34
+          },
+          {
+            "id": "6",
+            "name": "People’s Movement",
+            "seats": 29
+          },
+          {
+            "id": "independent",
+            "name": "Independent",
+            "seats": 8
+          }
+        ]
+      },
+      "heldPresidentialElections": 0,
+      "npps": {
+        "total": 539,
+        "retired": 0,
+        "active": 539,
+        "maxSequentialId": 539
+      },
+      "parties": 6,
+      "elections": [
+        {
+          "type": "president",
+          "status": "upcoming",
+          "special": false,
+          "count": 1
+        },
+        {
+          "type": "president",
+          "status": "resolved",
+          "special": false,
+          "count": 1
+        },
+        {
+          "type": "terAssembly",
+          "status": "active",
+          "special": false,
+          "count": 48
+        },
+        {
+          "type": "special_terAssembly",
+          "status": "completed",
+          "special": true,
+          "count": 1
+        }
+      ],
+      "civilSociety": {
+        "organizations": 16,
+        "activeOrganizations": 16,
+        "totalTreasury": 0,
+        "organizationsWithTreasury": 0,
+        "totalConstituents": 26519479,
+        "averageCapacity": 56.23,
+        "events": {
+          "planned": 4,
+          "active": 2
+        },
+        "advocacyRecords": 6,
+        "mediaPosts": 110
+      },
+      "opinion": {
+        "approval": 28.5,
+        "trust": {
+          "courts": 51.8,
+          "assembly": 52,
+          "executive": 48,
+          "media": 52,
+          "unions": 48.9,
+          "civilSociety": 50.7
+        },
+        "uncertainty": 27
+      },
+      "budget": {
+        "_id": "TER",
+        "currencyCode": "TRN",
+        "fiscalYear": 2029
+      },
+      "monetary": {
+        "currencyCode": "TRN",
+        "externalBroadMoney": 3008907681323.275,
+        "primeRate": 4.5,
+        "policyRate": 4.5,
+        "inflationRate": 0.32,
+        "nominalGdpGrowthRate": -2.544,
+        "policyInterestRate": 4.5
+      },
+      "demographics": {
+        "vectors": 21,
+        "total": 73038997.55,
+        "male": 36486030.06,
+        "female": 36552967.48,
+        "populationFieldTotal": 0
+      },
+      "bills": {
+        "signed": 5,
+        "active": 6
+      },
+      "judicial": {
+        "cases": 0,
+        "history": 1
+      },
+      "storage": {
+        "collections": 441,
+        "objects": 108139,
+        "dataSize": 134107328,
+        "storageSize": 43868160,
+        "indexSize": 35549184,
+        "avgObjSize": 1240.1384144480714
+      },
+      "turnLogs": 80,
+      "flags": {
+        "nppTurnoverEnabled": true,
+        "nppPartyRenewalEnabled": true,
+        "nppAutonomyLevel": "off"
+      }
+    },
+    {
+      "turn": 82,
+      "date": "2029-09-08",
+      "currentYear": 2029,
+      "population": 73052133,
+      "currencyCode": "TRN",
+      "gdpNominalMillions": 2867612.43,
+      "gdpNominal": 2867612426075.47,
+      "gdpPerCapitaNominal": 39254.33,
+      "approval": 28.9,
+      "president": {
+        "name": "Sera Talin",
+        "party": "5",
+        "isNPP": true
+      },
+      "partyIds": ["1", "2", "3", "4", "5", "6"],
+      "electedByType": {
+        "terAssembly": 420,
+        "president": 1,
+        "speaker": 1,
+        "constitutional_court_justice": 8,
+        "governor": 21
+      },
+      "assemblyFilledSeats": 420,
+      "assemblyVacantSeats": 0,
+      "assemblyVacantPlaceholderRows": 0,
+      "assemblySpecialElectionsActive": 0,
+      "assemblySpecialElectionsUpcoming": 0,
+      "assemblyComposition": [
+        {
+          "id": "1",
+          "name": "Labour Party",
+          "seats": 128
+        },
+        {
+          "id": "2",
+          "name": "National Union",
+          "seats": 110
+        },
+        {
+          "id": "3",
+          "name": "Civic Reform Party",
+          "seats": 70
+        },
+        {
+          "id": "4",
+          "name": "Green Alliance",
+          "seats": 41
+        },
+        {
+          "id": "5",
+          "name": "Regional League",
+          "seats": 34
+        },
+        {
+          "id": "6",
+          "name": "People’s Movement",
+          "seats": 29
+        },
+        {
+          "id": "independent",
+          "name": "Independent",
+          "seats": 8
+        }
+      ],
+      "assembly": {
+        "totalSeats": 420,
+        "filledSeats": 420,
+        "vacantSeats": 0,
+        "vacantPlaceholderRows": 0,
+        "specialElectionsActive": 0,
+        "specialElectionsUpcoming": 0,
+        "composition": [
+          {
+            "id": "1",
+            "name": "Labour Party",
+            "seats": 128
+          },
+          {
+            "id": "2",
+            "name": "National Union",
+            "seats": 110
+          },
+          {
+            "id": "3",
+            "name": "Civic Reform Party",
+            "seats": 70
+          },
+          {
+            "id": "4",
+            "name": "Green Alliance",
+            "seats": 41
+          },
+          {
+            "id": "5",
+            "name": "Regional League",
+            "seats": 34
+          },
+          {
+            "id": "6",
+            "name": "People’s Movement",
+            "seats": 29
+          },
+          {
+            "id": "independent",
+            "name": "Independent",
+            "seats": 8
+          }
+        ]
+      },
+      "heldPresidentialElections": 0,
+      "npps": {
+        "total": 539,
+        "retired": 0,
+        "active": 539,
+        "maxSequentialId": 539
+      },
+      "parties": 6,
+      "elections": [
+        {
+          "type": "president",
+          "status": "resolved",
+          "special": false,
+          "count": 1
+        },
+        {
+          "type": "terAssembly",
+          "status": "active",
+          "special": false,
+          "count": 48
+        },
+        {
+          "type": "special_terAssembly",
+          "status": "completed",
+          "special": true,
+          "count": 1
+        },
+        {
+          "type": "president",
+          "status": "upcoming",
+          "special": false,
+          "count": 1
+        }
+      ],
+      "civilSociety": {
+        "organizations": 16,
+        "activeOrganizations": 16,
+        "totalTreasury": 0,
+        "organizationsWithTreasury": 0,
+        "totalConstituents": 26254666,
+        "averageCapacity": 55.79,
+        "events": {
+          "active": 6,
+          "planned": 1
+        },
+        "advocacyRecords": 11,
+        "mediaPosts": 137
+      },
+      "opinion": {
+        "approval": 28.6,
+        "trust": {
+          "courts": 52.5,
+          "assembly": 53,
+          "executive": 47,
+          "media": 53,
+          "unions": 48.4,
+          "civilSociety": 51.7
+        },
+        "uncertainty": 24.1
+      },
+      "budget": {
+        "_id": "TER",
+        "currencyCode": "TRN",
+        "fiscalYear": 2029
+      },
+      "monetary": {
+        "currencyCode": "TRN",
+        "externalBroadMoney": 3004385428823.989,
+        "primeRate": 4.5,
+        "policyRate": 4.5,
+        "inflationRate": 0.41,
+        "nominalGdpGrowthRate": -2.499,
+        "policyInterestRate": 4.5
+      },
+      "demographics": {
+        "vectors": 21,
+        "total": 73052131.94,
+        "male": 36492224.24,
+        "female": 36559907.7,
+        "populationFieldTotal": 0
+      },
+      "bills": {
+        "signed": 5,
+        "active": 7
+      },
+      "judicial": {
+        "cases": 0,
+        "history": 1
+      },
+      "storage": {
+        "collections": 441,
+        "objects": 114355,
+        "dataSize": 137698414,
+        "storageSize": 44208128,
+        "indexSize": 35684352,
+        "avgObjSize": 1204.1311180097066
+      },
+      "turnLogs": 81,
+      "flags": {
+        "nppTurnoverEnabled": true,
+        "nppPartyRenewalEnabled": true,
+        "nppAutonomyLevel": "off"
+      }
+    },
+    {
+      "turn": 83,
+      "date": "2029-09-16",
+      "currentYear": 2029,
+      "population": 73065262,
+      "currencyCode": "TRN",
+      "gdpNominalMillions": 2867312.61,
+      "gdpNominal": 2867312614782.56,
+      "gdpPerCapitaNominal": 39243.17,
+      "approval": 29,
+      "president": {
+        "name": "Sera Talin",
+        "party": "5",
+        "isNPP": true
+      },
+      "partyIds": ["1", "2", "3", "4", "5", "6"],
+      "electedByType": {
+        "terAssembly": 420,
+        "president": 1,
+        "speaker": 1,
+        "constitutional_court_justice": 8,
+        "governor": 21
+      },
+      "assemblyFilledSeats": 420,
+      "assemblyVacantSeats": 0,
+      "assemblyVacantPlaceholderRows": 0,
+      "assemblySpecialElectionsActive": 0,
+      "assemblySpecialElectionsUpcoming": 0,
+      "assemblyComposition": [
+        {
+          "id": "1",
+          "name": "Labour Party",
+          "seats": 128
+        },
+        {
+          "id": "2",
+          "name": "National Union",
+          "seats": 110
+        },
+        {
+          "id": "3",
+          "name": "Civic Reform Party",
+          "seats": 70
+        },
+        {
+          "id": "4",
+          "name": "Green Alliance",
+          "seats": 41
+        },
+        {
+          "id": "5",
+          "name": "Regional League",
+          "seats": 34
+        },
+        {
+          "id": "6",
+          "name": "People’s Movement",
+          "seats": 29
+        },
+        {
+          "id": "independent",
+          "name": "Independent",
+          "seats": 8
+        }
+      ],
+      "assembly": {
+        "totalSeats": 420,
+        "filledSeats": 420,
+        "vacantSeats": 0,
+        "vacantPlaceholderRows": 0,
+        "specialElectionsActive": 0,
+        "specialElectionsUpcoming": 0,
+        "composition": [
+          {
+            "id": "1",
+            "name": "Labour Party",
+            "seats": 128
+          },
+          {
+            "id": "2",
+            "name": "National Union",
+            "seats": 110
+          },
+          {
+            "id": "3",
+            "name": "Civic Reform Party",
+            "seats": 70
+          },
+          {
+            "id": "4",
+            "name": "Green Alliance",
+            "seats": 41
+          },
+          {
+            "id": "5",
+            "name": "Regional League",
+            "seats": 34
+          },
+          {
+            "id": "6",
+            "name": "People’s Movement",
+            "seats": 29
+          },
+          {
+            "id": "independent",
+            "name": "Independent",
+            "seats": 8
+          }
+        ]
+      },
+      "heldPresidentialElections": 0,
+      "npps": {
+        "total": 539,
+        "retired": 0,
+        "active": 539,
+        "maxSequentialId": 539
+      },
+      "parties": 6,
+      "elections": [
+        {
+          "type": "president",
+          "status": "resolved",
+          "special": false,
+          "count": 1
+        },
+        {
+          "type": "terAssembly",
+          "status": "active",
+          "special": false,
+          "count": 48
+        },
+        {
+          "type": "special_terAssembly",
+          "status": "completed",
+          "special": true,
+          "count": 1
+        },
+        {
+          "type": "president",
+          "status": "upcoming",
+          "special": false,
+          "count": 1
+        }
+      ],
+      "civilSociety": {
+        "organizations": 16,
+        "activeOrganizations": 16,
+        "totalTreasury": 0,
+        "organizationsWithTreasury": 0,
+        "totalConstituents": 26064831,
+        "averageCapacity": 55.14,
+        "events": {
+          "planned": 2,
+          "active": 6,
+          "completed": 1
+        },
+        "advocacyRecords": 15,
+        "mediaPosts": 160
+      },
+      "opinion": {
+        "approval": 28.8,
+        "trust": {
+          "courts": 53.1,
+          "assembly": 53.9,
+          "executive": 46,
+          "media": 54,
+          "unions": 47.9,
+          "civilSociety": 52.7
+        },
+        "uncertainty": 24.1
+      },
+      "budget": {
+        "_id": "TER",
+        "currencyCode": "TRN",
+        "fiscalYear": 2029
+      },
+      "monetary": {
+        "currencyCode": "TRN",
+        "externalBroadMoney": 2999915088689.606,
+        "primeRate": 4.5,
+        "policyRate": 4.5,
+        "inflationRate": 0.49,
+        "nominalGdpGrowthRate": -2.442,
+        "policyInterestRate": 4.5
+      },
+      "demographics": {
+        "vectors": 21,
+        "total": 73065262.46,
+        "male": 36498417.24,
+        "female": 36566845.21,
+        "populationFieldTotal": 0
+      },
+      "bills": {
+        "active": 8,
+        "signed": 5
+      },
+      "judicial": {
+        "cases": 0,
+        "history": 1
+      },
+      "storage": {
+        "collections": 441,
+        "objects": 118681,
+        "dataSize": 140301827,
+        "storageSize": 45420544,
+        "indexSize": 38031360,
+        "avgObjSize": 1182.175975935491
+      },
+      "turnLogs": 82,
+      "flags": {
+        "nppTurnoverEnabled": true,
+        "nppPartyRenewalEnabled": true,
+        "nppAutonomyLevel": "off"
+      }
+    },
+    {
+      "turn": 84,
+      "date": "2029-09-23",
+      "currentYear": 2029,
+      "population": 73078388,
+      "currencyCode": "TRN",
+      "gdpNominalMillions": 2867101.9,
+      "gdpNominal": 2867101899104.72,
+      "gdpPerCapitaNominal": 39233.24,
+      "approval": 29.6,
+      "president": {
+        "name": "Sera Talin",
+        "party": "5",
+        "isNPP": true
+      },
+      "partyIds": ["1", "2", "3", "4", "5", "6"],
+      "electedByType": {
+        "terAssembly": 420,
+        "president": 1,
+        "speaker": 1,
+        "constitutional_court_justice": 8,
+        "governor": 21
+      },
+      "assemblyFilledSeats": 420,
+      "assemblyVacantSeats": 0,
+      "assemblyVacantPlaceholderRows": 0,
+      "assemblySpecialElectionsActive": 0,
+      "assemblySpecialElectionsUpcoming": 0,
+      "assemblyComposition": [
+        {
+          "id": "1",
+          "name": "Labour Party",
+          "seats": 128
+        },
+        {
+          "id": "2",
+          "name": "National Union",
+          "seats": 110
+        },
+        {
+          "id": "3",
+          "name": "Civic Reform Party",
+          "seats": 70
+        },
+        {
+          "id": "4",
+          "name": "Green Alliance",
+          "seats": 41
+        },
+        {
+          "id": "5",
+          "name": "Regional League",
+          "seats": 34
+        },
+        {
+          "id": "6",
+          "name": "People’s Movement",
+          "seats": 29
+        },
+        {
+          "id": "independent",
+          "name": "Independent",
+          "seats": 8
+        }
+      ],
+      "assembly": {
+        "totalSeats": 420,
+        "filledSeats": 420,
+        "vacantSeats": 0,
+        "vacantPlaceholderRows": 0,
+        "specialElectionsActive": 0,
+        "specialElectionsUpcoming": 0,
+        "composition": [
+          {
+            "id": "1",
+            "name": "Labour Party",
+            "seats": 128
+          },
+          {
+            "id": "2",
+            "name": "National Union",
+            "seats": 110
+          },
+          {
+            "id": "3",
+            "name": "Civic Reform Party",
+            "seats": 70
+          },
+          {
+            "id": "4",
+            "name": "Green Alliance",
+            "seats": 41
+          },
+          {
+            "id": "5",
+            "name": "Regional League",
+            "seats": 34
+          },
+          {
+            "id": "6",
+            "name": "People’s Movement",
+            "seats": 29
+          },
+          {
+            "id": "independent",
+            "name": "Independent",
+            "seats": 8
+          }
+        ]
+      },
+      "heldPresidentialElections": 0,
+      "npps": {
+        "total": 539,
+        "retired": 0,
+        "active": 539,
+        "maxSequentialId": 539
+      },
+      "parties": 6,
+      "elections": [
+        {
+          "type": "president",
+          "status": "resolved",
+          "special": false,
+          "count": 1
+        },
+        {
+          "type": "terAssembly",
+          "status": "active",
+          "special": false,
+          "count": 48
+        },
+        {
+          "type": "special_terAssembly",
+          "status": "completed",
+          "special": true,
+          "count": 1
+        },
+        {
+          "type": "president",
+          "status": "upcoming",
+          "special": false,
+          "count": 1
+        }
+      ],
+      "civilSociety": {
+        "organizations": 16,
+        "activeOrganizations": 16,
+        "totalTreasury": 0,
+        "organizationsWithTreasury": 0,
+        "totalConstituents": 25865972,
+        "averageCapacity": 57.09,
+        "events": {
+          "active": 4,
+          "completed": 5
+        },
+        "advocacyRecords": 20,
+        "mediaPosts": 192
+      },
+      "opinion": {
+        "approval": 29.3,
+        "trust": {
+          "courts": 53.6,
+          "assembly": 54.6,
+          "executive": 45,
+          "media": 55,
+          "unions": 47.5,
+          "civilSociety": 53.7
+        },
+        "uncertainty": 20.4
+      },
+      "budget": {
+        "_id": "TER",
+        "currencyCode": "TRN",
+        "fiscalYear": 2029
+      },
+      "monetary": {
+        "currencyCode": "TRN",
+        "externalBroadMoney": 2995496970683.956,
+        "primeRate": 4.5,
+        "policyRate": 4.5,
+        "inflationRate": 0.57,
+        "nominalGdpGrowthRate": -2.373,
+        "policyInterestRate": 4.5
+      },
+      "demographics": {
+        "vectors": 21,
+        "total": 73078389.08,
+        "male": 36504609.06,
+        "female": 36573780.03,
+        "populationFieldTotal": 0
+      },
+      "bills": {
+        "signed": 5,
+        "active": 8
+      },
+      "judicial": {
+        "cases": 0,
+        "history": 1
+      },
+      "storage": {
+        "collections": 442,
+        "objects": 124345,
+        "dataSize": 143930020,
+        "storageSize": 47136768,
+        "indexSize": 40931328,
+        "avgObjSize": 1157.5054887611082
+      },
+      "turnLogs": 83,
+      "flags": {
+        "nppTurnoverEnabled": true,
+        "nppPartyRenewalEnabled": true,
+        "nppAutonomyLevel": "off"
+      }
+    },
+    {
+      "turn": 85,
+      "date": "2029-10-01",
+      "currentYear": 2029,
+      "population": 73091512,
+      "currencyCode": "TRN",
+      "gdpNominalMillions": 2866992.17,
+      "gdpNominal": 2866992173167.87,
+      "gdpPerCapitaNominal": 39224.69,
+      "approval": 29.7,
+      "president": {
+        "name": "Sera Talin",
+        "party": "5",
+        "isNPP": true
+      },
+      "partyIds": ["1", "2", "3", "4", "5", "6"],
+      "electedByType": {
+        "terAssembly": 420,
+        "president": 1,
+        "speaker": 1,
+        "constitutional_court_justice": 8,
+        "governor": 21
+      },
+      "assemblyFilledSeats": 420,
+      "assemblyVacantSeats": 0,
+      "assemblyVacantPlaceholderRows": 0,
+      "assemblySpecialElectionsActive": 0,
+      "assemblySpecialElectionsUpcoming": 0,
+      "assemblyComposition": [
+        {
+          "id": "1",
+          "name": "Labour Party",
+          "seats": 128
+        },
+        {
+          "id": "2",
+          "name": "National Union",
+          "seats": 110
+        },
+        {
+          "id": "3",
+          "name": "Civic Reform Party",
+          "seats": 70
+        },
+        {
+          "id": "4",
+          "name": "Green Alliance",
+          "seats": 41
+        },
+        {
+          "id": "5",
+          "name": "Regional League",
+          "seats": 34
+        },
+        {
+          "id": "6",
+          "name": "People’s Movement",
+          "seats": 29
+        },
+        {
+          "id": "independent",
+          "name": "Independent",
+          "seats": 8
+        }
+      ],
+      "assembly": {
+        "totalSeats": 420,
+        "filledSeats": 420,
+        "vacantSeats": 0,
+        "vacantPlaceholderRows": 0,
+        "specialElectionsActive": 0,
+        "specialElectionsUpcoming": 0,
+        "composition": [
+          {
+            "id": "1",
+            "name": "Labour Party",
+            "seats": 128
+          },
+          {
+            "id": "2",
+            "name": "National Union",
+            "seats": 110
+          },
+          {
+            "id": "3",
+            "name": "Civic Reform Party",
+            "seats": 70
+          },
+          {
+            "id": "4",
+            "name": "Green Alliance",
+            "seats": 41
+          },
+          {
+            "id": "5",
+            "name": "Regional League",
+            "seats": 34
+          },
+          {
+            "id": "6",
+            "name": "People’s Movement",
+            "seats": 29
+          },
+          {
+            "id": "independent",
+            "name": "Independent",
+            "seats": 8
+          }
+        ]
+      },
+      "heldPresidentialElections": 0,
+      "npps": {
+        "total": 540,
+        "retired": 1,
+        "active": 539,
+        "maxSequentialId": 540
+      },
+      "parties": 6,
+      "elections": [
+        {
+          "type": "president",
+          "status": "upcoming",
+          "special": false,
+          "count": 1
+        },
+        {
+          "type": "president",
+          "status": "resolved",
+          "special": false,
+          "count": 1
+        },
+        {
+          "type": "terAssembly",
+          "status": "active",
+          "special": false,
+          "count": 48
+        },
+        {
+          "type": "special_terAssembly",
+          "status": "completed",
+          "special": true,
+          "count": 1
+        }
+      ],
+      "civilSociety": {
+        "organizations": 16,
+        "activeOrganizations": 16,
+        "totalTreasury": 0,
+        "organizationsWithTreasury": 0,
+        "totalConstituents": 25685449,
+        "averageCapacity": 54.72,
+        "events": {
+          "planned": 2,
+          "active": 3,
+          "completed": 6
+        },
+        "advocacyRecords": 24,
+        "mediaPosts": 213
+      },
+      "opinion": {
+        "approval": 29.4,
+        "trust": {
+          "courts": 54,
+          "assembly": 55.2,
+          "executive": 44,
+          "media": 56,
+          "unions": 47.8,
+          "civilSociety": 54.5
+        },
+        "uncertainty": 21.7
+      },
+      "budget": {
+        "_id": "TER",
+        "currencyCode": "TRN",
+        "fiscalYear": 2029
+      },
+      "monetary": {
+        "currencyCode": "TRN",
+        "externalBroadMoney": 2991131193783.965,
+        "primeRate": 4.5,
+        "policyRate": 4.5,
+        "inflationRate": 0.66,
+        "nominalGdpGrowthRate": -2.294,
+        "policyInterestRate": 4.5
+      },
+      "demographics": {
+        "vectors": 21,
+        "total": 73091511.79,
+        "male": 36510799.66,
+        "female": 36580712.13,
+        "populationFieldTotal": 0
+      },
+      "bills": {
+        "active": 8,
+        "signed": 5
+      },
+      "judicial": {
+        "cases": 0,
+        "history": 1
+      },
+      "storage": {
+        "collections": 442,
+        "objects": 127298,
+        "dataSize": 146210117,
+        "storageSize": 48295936,
+        "indexSize": 42487808,
+        "avgObjSize": 1148.5657040959009
+      },
+      "turnLogs": 84,
+      "flags": {
+        "nppTurnoverEnabled": true,
+        "nppPartyRenewalEnabled": true,
+        "nppAutonomyLevel": "off"
+      }
+    },
+    {
+      "turn": 86,
+      "date": "2029-10-08",
+      "currentYear": 2029,
+      "population": 73104632,
+      "currencyCode": "TRN",
+      "gdpNominalMillions": 2866977.13,
+      "gdpNominal": 2866977133061.71,
+      "gdpPerCapitaNominal": 39217.45,
+      "approval": 29.5,
+      "president": {
+        "name": "Sera Talin",
+        "party": "5",
+        "isNPP": true
+      },
+      "partyIds": ["1", "2", "3", "4", "5", "6"],
+      "electedByType": {
+        "terAssembly": 420,
+        "president": 1,
+        "speaker": 1,
+        "constitutional_court_justice": 8,
+        "governor": 21
+      },
+      "assemblyFilledSeats": 420,
+      "assemblyVacantSeats": 0,
+      "assemblyVacantPlaceholderRows": 0,
+      "assemblySpecialElectionsActive": 0,
+      "assemblySpecialElectionsUpcoming": 0,
+      "assemblyComposition": [
+        {
+          "id": "1",
+          "name": "Labour Party",
+          "seats": 128
+        },
+        {
+          "id": "2",
+          "name": "National Union",
+          "seats": 110
+        },
+        {
+          "id": "3",
+          "name": "Civic Reform Party",
+          "seats": 70
+        },
+        {
+          "id": "4",
+          "name": "Green Alliance",
+          "seats": 41
+        },
+        {
+          "id": "5",
+          "name": "Regional League",
+          "seats": 34
+        },
+        {
+          "id": "6",
+          "name": "People’s Movement",
+          "seats": 29
+        },
+        {
+          "id": "independent",
+          "name": "Independent",
+          "seats": 8
+        }
+      ],
+      "assembly": {
+        "totalSeats": 420,
+        "filledSeats": 420,
+        "vacantSeats": 0,
+        "vacantPlaceholderRows": 0,
+        "specialElectionsActive": 0,
+        "specialElectionsUpcoming": 0,
+        "composition": [
+          {
+            "id": "1",
+            "name": "Labour Party",
+            "seats": 128
+          },
+          {
+            "id": "2",
+            "name": "National Union",
+            "seats": 110
+          },
+          {
+            "id": "3",
+            "name": "Civic Reform Party",
+            "seats": 70
+          },
+          {
+            "id": "4",
+            "name": "Green Alliance",
+            "seats": 41
+          },
+          {
+            "id": "5",
+            "name": "Regional League",
+            "seats": 34
+          },
+          {
+            "id": "6",
+            "name": "People’s Movement",
+            "seats": 29
+          },
+          {
+            "id": "independent",
+            "name": "Independent",
+            "seats": 8
+          }
+        ]
+      },
+      "heldPresidentialElections": 0,
+      "npps": {
+        "total": 540,
+        "retired": 1,
+        "active": 539,
+        "maxSequentialId": 540
+      },
+      "parties": 6,
+      "elections": [
+        {
+          "type": "special_terAssembly",
+          "status": "completed",
+          "special": true,
+          "count": 1
+        },
+        {
+          "type": "terAssembly",
+          "status": "active",
+          "special": false,
+          "count": 48
+        },
+        {
+          "type": "president",
+          "status": "resolved",
+          "special": false,
+          "count": 1
+        },
+        {
+          "type": "president",
+          "status": "upcoming",
+          "special": false,
+          "count": 1
+        }
+      ],
+      "civilSociety": {
+        "organizations": 16,
+        "activeOrganizations": 16,
+        "totalTreasury": 0,
+        "organizationsWithTreasury": 0,
+        "totalConstituents": 25438813,
+        "averageCapacity": 53.19,
+        "events": {
+          "completed": 8,
+          "active": 3,
+          "planned": 2
+        },
+        "advocacyRecords": 28,
+        "mediaPosts": 235
+      },
+      "opinion": {
+        "approval": 29.4,
+        "trust": {
+          "courts": 54.3,
+          "assembly": 55.7,
+          "executive": 43,
+          "media": 57,
+          "unions": 48,
+          "civilSociety": 55
+        },
+        "uncertainty": 22.2
+      },
+      "budget": {
+        "_id": "TER",
+        "currencyCode": "TRN",
+        "fiscalYear": 2029
+      },
+      "monetary": {
+        "currencyCode": "TRN",
+        "externalBroadMoney": 2986817740217.2153,
+        "primeRate": 4.5,
+        "policyRate": 4.5,
+        "inflationRate": 0.73,
+        "nominalGdpGrowthRate": -2.206,
+        "policyInterestRate": 4.5
+      },
+      "demographics": {
+        "vectors": 21,
+        "total": 73104630.56,
+        "male": 36516989.04,
+        "female": 36587641.52,
+        "populationFieldTotal": 0
+      },
+      "bills": {
+        "active": 8,
+        "signed": 5
+      },
+      "judicial": {
+        "cases": 0,
+        "history": 1
+      },
+      "storage": {
+        "collections": 442,
+        "objects": 131739,
+        "dataSize": 149086370,
+        "storageSize": 49856512,
+        "indexSize": 44580864,
+        "avgObjSize": 1131.679836646703
+      },
+      "turnLogs": 85,
+      "flags": {
+        "nppTurnoverEnabled": true,
+        "nppPartyRenewalEnabled": true,
+        "nppAutonomyLevel": "off"
+      }
+    },
+    {
+      "turn": 87,
+      "date": "2029-10-16",
+      "currentYear": 2029,
+      "population": 73117745,
+      "currencyCode": "TRN",
+      "gdpNominalMillions": 2867073.26,
+      "gdpNominal": 2867073258944.04,
+      "gdpPerCapitaNominal": 39211.73,
+      "approval": 30.1,
+      "president": {
+        "name": "Sera Talin",
+        "party": "5",
+        "isNPP": true
+      },
+      "partyIds": ["1", "2", "3", "4", "5", "6"],
+      "electedByType": {
+        "terAssembly": 420,
+        "president": 1,
+        "speaker": 1,
+        "constitutional_court_justice": 8,
+        "governor": 21
+      },
+      "assemblyFilledSeats": 420,
+      "assemblyVacantSeats": 0,
+      "assemblyVacantPlaceholderRows": 0,
+      "assemblySpecialElectionsActive": 0,
+      "assemblySpecialElectionsUpcoming": 0,
+      "assemblyComposition": [
+        {
+          "id": "1",
+          "name": "Labour Party",
+          "seats": 128
+        },
+        {
+          "id": "2",
+          "name": "National Union",
+          "seats": 110
+        },
+        {
+          "id": "3",
+          "name": "Civic Reform Party",
+          "seats": 70
+        },
+        {
+          "id": "4",
+          "name": "Green Alliance",
+          "seats": 41
+        },
+        {
+          "id": "5",
+          "name": "Regional League",
+          "seats": 34
+        },
+        {
+          "id": "6",
+          "name": "People’s Movement",
+          "seats": 29
+        },
+        {
+          "id": "independent",
+          "name": "Independent",
+          "seats": 8
+        }
+      ],
+      "assembly": {
+        "totalSeats": 420,
+        "filledSeats": 420,
+        "vacantSeats": 0,
+        "vacantPlaceholderRows": 0,
+        "specialElectionsActive": 0,
+        "specialElectionsUpcoming": 0,
+        "composition": [
+          {
+            "id": "1",
+            "name": "Labour Party",
+            "seats": 128
+          },
+          {
+            "id": "2",
+            "name": "National Union",
+            "seats": 110
+          },
+          {
+            "id": "3",
+            "name": "Civic Reform Party",
+            "seats": 70
+          },
+          {
+            "id": "4",
+            "name": "Green Alliance",
+            "seats": 41
+          },
+          {
+            "id": "5",
+            "name": "Regional League",
+            "seats": 34
+          },
+          {
+            "id": "6",
+            "name": "People’s Movement",
+            "seats": 29
+          },
+          {
+            "id": "independent",
+            "name": "Independent",
+            "seats": 8
+          }
+        ]
+      },
+      "heldPresidentialElections": 0,
+      "npps": {
+        "total": 540,
+        "retired": 1,
+        "active": 539,
+        "maxSequentialId": 540
+      },
+      "parties": 6,
+      "elections": [
+        {
+          "type": "president",
+          "status": "upcoming",
+          "special": false,
+          "count": 1
+        },
+        {
+          "type": "president",
+          "status": "resolved",
+          "special": false,
+          "count": 1
+        },
+        {
+          "type": "terAssembly",
+          "status": "active",
+          "special": false,
+          "count": 48
+        },
+        {
+          "type": "special_terAssembly",
+          "status": "completed",
+          "special": true,
+          "count": 1
+        }
+      ],
+      "civilSociety": {
+        "organizations": 16,
+        "activeOrganizations": 16,
+        "totalTreasury": 0,
+        "organizationsWithTreasury": 0,
+        "totalConstituents": 25258477,
+        "averageCapacity": 53.8,
+        "events": {
+          "completed": 9,
+          "active": 4,
+          "planned": 1
+        },
+        "advocacyRecords": 33,
+        "mediaPosts": 251
+      },
+      "opinion": {
+        "approval": 29.3,
+        "trust": {
+          "courts": 54.5,
+          "assembly": 56.1,
+          "executive": 42,
+          "media": 58,
+          "unions": 49,
+          "civilSociety": 55.3
+        },
+        "uncertainty": 22.2
+      },
+      "budget": {
+        "_id": "TER",
+        "currencyCode": "TRN",
+        "fiscalYear": 2029
+      },
+      "monetary": {
+        "currencyCode": "TRN",
+        "externalBroadMoney": 2982556473452.8574,
+        "primeRate": 4.5,
+        "policyRate": 4.5,
+        "inflationRate": 0.82,
+        "nominalGdpGrowthRate": -2.11,
+        "policyInterestRate": 4.5
+      },
+      "demographics": {
+        "vectors": 21,
+        "total": 73117745.37,
+        "male": 36523177.18,
+        "female": 36594568.19,
+        "populationFieldTotal": 0
+      },
+      "bills": {
+        "active": 8,
+        "signed": 5
+      },
+      "judicial": {
+        "cases": 0,
+        "history": 1
+      },
+      "storage": {
+        "collections": 442,
+        "objects": 135078,
+        "dataSize": 151678261,
+        "storageSize": 50016256,
+        "indexSize": 44695552,
+        "avgObjSize": 1122.8938909370881
+      },
+      "turnLogs": 86,
+      "flags": {
+        "nppTurnoverEnabled": true,
+        "nppPartyRenewalEnabled": true,
+        "nppAutonomyLevel": "off"
+      }
+    },
+    {
+      "turn": 88,
+      "date": "2029-10-24",
+      "currentYear": 2029,
+      "population": 73130857,
+      "currencyCode": "TRN",
+      "gdpNominalMillions": 2866403.45,
+      "gdpNominal": 2866403449730.45,
+      "gdpPerCapitaNominal": 39195.54,
+      "approval": 29.7,
+      "president": {
+        "name": "Sera Talin",
+        "party": "5",
+        "isNPP": true
+      },
+      "partyIds": ["1", "2", "3", "4", "5", "6"],
+      "electedByType": {
+        "terAssembly": 420,
+        "president": 1,
+        "speaker": 1,
+        "constitutional_court_justice": 8,
+        "governor": 21
+      },
+      "assemblyFilledSeats": 420,
+      "assemblyVacantSeats": 0,
+      "assemblyVacantPlaceholderRows": 0,
+      "assemblySpecialElectionsActive": 0,
+      "assemblySpecialElectionsUpcoming": 0,
+      "assemblyComposition": [
+        {
+          "id": "1",
+          "name": "Labour Party",
+          "seats": 128
+        },
+        {
+          "id": "2",
+          "name": "National Union",
+          "seats": 110
+        },
+        {
+          "id": "3",
+          "name": "Civic Reform Party",
+          "seats": 70
+        },
+        {
+          "id": "4",
+          "name": "Green Alliance",
+          "seats": 41
+        },
+        {
+          "id": "5",
+          "name": "Regional League",
+          "seats": 34
+        },
+        {
+          "id": "6",
+          "name": "People’s Movement",
+          "seats": 29
+        },
+        {
+          "id": "independent",
+          "name": "Independent",
+          "seats": 8
+        }
+      ],
+      "assembly": {
+        "totalSeats": 420,
+        "filledSeats": 420,
+        "vacantSeats": 0,
+        "vacantPlaceholderRows": 0,
+        "specialElectionsActive": 0,
+        "specialElectionsUpcoming": 0,
+        "composition": [
+          {
+            "id": "1",
+            "name": "Labour Party",
+            "seats": 128
+          },
+          {
+            "id": "2",
+            "name": "National Union",
+            "seats": 110
+          },
+          {
+            "id": "3",
+            "name": "Civic Reform Party",
+            "seats": 70
+          },
+          {
+            "id": "4",
+            "name": "Green Alliance",
+            "seats": 41
+          },
+          {
+            "id": "5",
+            "name": "Regional League",
+            "seats": 34
+          },
+          {
+            "id": "6",
+            "name": "People’s Movement",
+            "seats": 29
+          },
+          {
+            "id": "independent",
+            "name": "Independent",
+            "seats": 8
+          }
+        ]
+      },
+      "heldPresidentialElections": 0,
+      "npps": {
+        "total": 540,
+        "retired": 1,
+        "active": 539,
+        "maxSequentialId": 540
+      },
+      "parties": 6,
+      "elections": [
+        {
+          "type": "president",
+          "status": "upcoming",
+          "special": false,
+          "count": 1
+        },
+        {
+          "type": "president",
+          "status": "resolved",
+          "special": false,
+          "count": 1
+        },
+        {
+          "type": "terAssembly",
+          "status": "active",
+          "special": false,
+          "count": 48
+        },
+        {
+          "type": "special_terAssembly",
+          "status": "completed",
+          "special": true,
+          "count": 1
+        }
+      ],
+      "civilSociety": {
+        "organizations": 16,
+        "activeOrganizations": 16,
+        "totalTreasury": 0,
+        "organizationsWithTreasury": 0,
+        "totalConstituents": 25003043,
+        "averageCapacity": 55.83,
+        "events": {
+          "completed": 9,
+          "active": 5,
+          "planned": 1
+        },
+        "advocacyRecords": 37,
+        "mediaPosts": 297
+      },
+      "opinion": {
+        "approval": 29.3,
+        "trust": {
+          "courts": 54.7,
+          "assembly": 56.4,
+          "executive": 41,
+          "media": 59,
+          "unions": 49.9,
+          "civilSociety": 55.7
+        },
+        "uncertainty": 22.2
+      },
+      "budget": {
+        "_id": "TER",
+        "currencyCode": "TRN",
+        "fiscalYear": 2030
+      },
+      "monetary": {
+        "currencyCode": "TRN",
+        "externalBroadMoney": 2978561272851.2026,
+        "primeRate": 4.5,
+        "policyRate": 4.5,
+        "inflationRate": -0.59,
+        "nominalGdpGrowthRate": -2.007,
+        "policyInterestRate": 4.5
+      },
+      "demographics": {
+        "vectors": 21,
+        "total": 73130856.19,
+        "male": 36529364.06,
+        "female": 36601492.13,
+        "populationFieldTotal": 0
+      },
+      "bills": {
+        "signed": 5,
+        "active": 9
+      },
+      "judicial": {
+        "cases": 0,
+        "history": 1
+      },
+      "storage": {
+        "collections": 442,
+        "objects": 139915,
+        "dataSize": 155333648,
+        "storageSize": 53006336,
+        "indexSize": 48746496,
+        "avgObjSize": 1110.2001072079477
+      },
+      "turnLogs": 87,
+      "flags": {
+        "nppTurnoverEnabled": true,
+        "nppPartyRenewalEnabled": true,
+        "nppAutonomyLevel": "off"
+      }
+    },
+    {
+      "turn": 89,
+      "date": "2029-11-01",
+      "currentYear": 2029,
+      "population": 73143963,
+      "currencyCode": "TRN",
+      "gdpNominalMillions": 2866065.84,
+      "gdpNominal": 2866065836100.57,
+      "gdpPerCapitaNominal": 39183.9,
+      "approval": 30.2,
+      "president": {
+        "name": "Sera Talin",
+        "party": "5",
+        "isNPP": true
+      },
+      "partyIds": ["1", "2", "3", "4", "5", "6"],
+      "electedByType": {
+        "terAssembly": 420,
+        "president": 1,
+        "speaker": 1,
+        "constitutional_court_justice": 8,
+        "governor": 21
+      },
+      "assemblyFilledSeats": 420,
+      "assemblyVacantSeats": 0,
+      "assemblyVacantPlaceholderRows": 0,
+      "assemblySpecialElectionsActive": 0,
+      "assemblySpecialElectionsUpcoming": 0,
+      "assemblyComposition": [
+        {
+          "id": "1",
+          "name": "Labour Party",
+          "seats": 128
+        },
+        {
+          "id": "2",
+          "name": "National Union",
+          "seats": 110
+        },
+        {
+          "id": "3",
+          "name": "Civic Reform Party",
+          "seats": 70
+        },
+        {
+          "id": "4",
+          "name": "Green Alliance",
+          "seats": 41
+        },
+        {
+          "id": "5",
+          "name": "Regional League",
+          "seats": 34
+        },
+        {
+          "id": "6",
+          "name": "People’s Movement",
+          "seats": 29
+        },
+        {
+          "id": "independent",
+          "name": "Independent",
+          "seats": 8
+        }
+      ],
+      "assembly": {
+        "totalSeats": 420,
+        "filledSeats": 420,
+        "vacantSeats": 0,
+        "vacantPlaceholderRows": 0,
+        "specialElectionsActive": 0,
+        "specialElectionsUpcoming": 0,
+        "composition": [
+          {
+            "id": "1",
+            "name": "Labour Party",
+            "seats": 128
+          },
+          {
+            "id": "2",
+            "name": "National Union",
+            "seats": 110
+          },
+          {
+            "id": "3",
+            "name": "Civic Reform Party",
+            "seats": 70
+          },
+          {
+            "id": "4",
+            "name": "Green Alliance",
+            "seats": 41
+          },
+          {
+            "id": "5",
+            "name": "Regional League",
+            "seats": 34
+          },
+          {
+            "id": "6",
+            "name": "People’s Movement",
+            "seats": 29
+          },
+          {
+            "id": "independent",
+            "name": "Independent",
+            "seats": 8
+          }
+        ]
+      },
+      "heldPresidentialElections": 0,
+      "npps": {
+        "total": 540,
+        "retired": 1,
+        "active": 539,
+        "maxSequentialId": 540
+      },
+      "parties": 6,
+      "elections": [
+        {
+          "type": "special_terAssembly",
+          "status": "completed",
+          "special": true,
+          "count": 1
+        },
+        {
+          "type": "terAssembly",
+          "status": "active",
+          "special": false,
+          "count": 48
+        },
+        {
+          "type": "president",
+          "status": "resolved",
+          "special": false,
+          "count": 1
+        },
+        {
+          "type": "president",
+          "status": "upcoming",
+          "special": false,
+          "count": 1
+        }
+      ],
+      "civilSociety": {
+        "organizations": 16,
+        "activeOrganizations": 16,
+        "totalTreasury": 0,
+        "organizationsWithTreasury": 0,
+        "totalConstituents": 24816240,
+        "averageCapacity": 53.89,
+        "events": {
+          "completed": 11,
+          "active": 4,
+          "planned": 2
+        },
+        "advocacyRecords": 41,
+        "mediaPosts": 320
+      },
+      "opinion": {
+        "approval": 28.7,
+        "trust": {
+          "courts": 54.9,
+          "assembly": 56.7,
+          "executive": 40,
+          "media": 59.9,
+          "unions": 50.6,
+          "civilSociety": 55.1
+        },
+        "uncertainty": 22.2
+      },
+      "budget": {
+        "_id": "TER",
+        "currencyCode": "TRN",
+        "fiscalYear": 2030
+      },
+      "monetary": {
+        "currencyCode": "TRN",
+        "externalBroadMoney": 2974603424735.7554,
+        "primeRate": 4.5,
+        "policyRate": 4.5,
+        "inflationRate": -0.14,
+        "nominalGdpGrowthRate": -1.898,
+        "policyInterestRate": 4.5
+      },
+      "demographics": {
+        "vectors": 21,
+        "total": 73143963,
+        "male": 36535549.65,
+        "female": 36608413.35,
+        "populationFieldTotal": 0
+      },
+      "bills": {
+        "signed": 5,
+        "active": 9
+      },
+      "judicial": {
+        "cases": 0,
+        "history": 1
+      },
+      "storage": {
+        "collections": 442,
+        "objects": 142856,
+        "dataSize": 157533131,
+        "storageSize": 54808576,
+        "indexSize": 53833728,
+        "avgObjSize": 1102.7407389259115
+      },
+      "turnLogs": 88,
+      "flags": {
+        "nppTurnoverEnabled": true,
+        "nppPartyRenewalEnabled": true,
+        "nppAutonomyLevel": "off"
+      }
+    },
+    {
+      "turn": 90,
+      "date": "2029-11-08",
+      "currentYear": 2029,
+      "population": 73157069,
+      "currencyCode": "TRN",
+      "gdpNominalMillions": 2866015.76,
+      "gdpNominal": 2866015761260.3,
+      "gdpPerCapitaNominal": 39176.2,
+      "approval": 30.1,
+      "president": {
+        "name": "Sera Talin",
+        "party": "5",
+        "isNPP": true
+      },
+      "partyIds": ["1", "2", "3", "4", "5", "6"],
+      "electedByType": {
+        "terAssembly": 420,
+        "president": 1,
+        "speaker": 1,
+        "constitutional_court_justice": 8,
+        "governor": 21
+      },
+      "assemblyFilledSeats": 420,
+      "assemblyVacantSeats": 0,
+      "assemblyVacantPlaceholderRows": 0,
+      "assemblySpecialElectionsActive": 0,
+      "assemblySpecialElectionsUpcoming": 0,
+      "assemblyComposition": [
+        {
+          "id": "1",
+          "name": "Labour Party",
+          "seats": 128
+        },
+        {
+          "id": "2",
+          "name": "National Union",
+          "seats": 110
+        },
+        {
+          "id": "3",
+          "name": "Civic Reform Party",
+          "seats": 70
+        },
+        {
+          "id": "4",
+          "name": "Green Alliance",
+          "seats": 41
+        },
+        {
+          "id": "5",
+          "name": "Regional League",
+          "seats": 34
+        },
+        {
+          "id": "6",
+          "name": "People’s Movement",
+          "seats": 29
+        },
+        {
+          "id": "independent",
+          "name": "Independent",
+          "seats": 8
+        }
+      ],
+      "assembly": {
+        "totalSeats": 420,
+        "filledSeats": 420,
+        "vacantSeats": 0,
+        "vacantPlaceholderRows": 0,
+        "specialElectionsActive": 0,
+        "specialElectionsUpcoming": 0,
+        "composition": [
+          {
+            "id": "1",
+            "name": "Labour Party",
+            "seats": 128
+          },
+          {
+            "id": "2",
+            "name": "National Union",
+            "seats": 110
+          },
+          {
+            "id": "3",
+            "name": "Civic Reform Party",
+            "seats": 70
+          },
+          {
+            "id": "4",
+            "name": "Green Alliance",
+            "seats": 41
+          },
+          {
+            "id": "5",
+            "name": "Regional League",
+            "seats": 34
+          },
+          {
+            "id": "6",
+            "name": "People’s Movement",
+            "seats": 29
+          },
+          {
+            "id": "independent",
+            "name": "Independent",
+            "seats": 8
+          }
+        ]
+      },
+      "heldPresidentialElections": 0,
+      "npps": {
+        "total": 540,
+        "retired": 1,
+        "active": 539,
+        "maxSequentialId": 540
+      },
+      "parties": 6,
+      "elections": [
+        {
+          "type": "special_terAssembly",
+          "status": "completed",
+          "special": true,
+          "count": 1
+        },
+        {
+          "type": "terAssembly",
+          "status": "active",
+          "special": false,
+          "count": 48
+        },
+        {
+          "type": "president",
+          "status": "resolved",
+          "special": false,
+          "count": 1
+        },
+        {
+          "type": "president",
+          "status": "upcoming",
+          "special": false,
+          "count": 1
+        }
+      ],
+      "civilSociety": {
+        "organizations": 16,
+        "activeOrganizations": 16,
+        "totalTreasury": 0,
+        "organizationsWithTreasury": 0,
+        "totalConstituents": 24621252,
+        "averageCapacity": 52.63,
+        "events": {
+          "completed": 13,
+          "active": 4,
+          "planned": 2
+        },
+        "advocacyRecords": 45,
+        "mediaPosts": 339
+      },
+      "opinion": {
+        "approval": 28.1,
+        "trust": {
+          "courts": 55,
+          "assembly": 56.9,
+          "executive": 39.3,
+          "media": 60.6,
+          "unions": 51.1,
+          "civilSociety": 54.4
+        },
+        "uncertainty": 21.5
+      },
+      "budget": {
+        "_id": "TER",
+        "currencyCode": "TRN",
+        "fiscalYear": 2030
+      },
+      "monetary": {
+        "currencyCode": "TRN",
+        "externalBroadMoney": 2970685753423.442,
+        "primeRate": 4.5,
+        "policyRate": 4.5,
+        "inflationRate": 0.23,
+        "nominalGdpGrowthRate": -1.783,
+        "policyInterestRate": 4.5
+      },
+      "demographics": {
+        "vectors": 21,
+        "total": 73157065.78,
+        "male": 36541733.95,
+        "female": 36615331.82,
+        "populationFieldTotal": 0
+      },
+      "bills": {
+        "active": 9,
+        "signed": 5
+      },
+      "judicial": {
+        "cases": 0,
+        "history": 1
+      },
+      "storage": {
+        "collections": 442,
+        "objects": 147940,
+        "dataSize": 160795595,
+        "storageSize": 54878208,
+        "indexSize": 53956608,
+        "avgObjSize": 1086.8973570366365
+      },
+      "turnLogs": 89,
+      "flags": {
+        "nppTurnoverEnabled": true,
+        "nppPartyRenewalEnabled": true,
+        "nppAutonomyLevel": "off"
+      }
+    },
+    {
+      "turn": 91,
+      "date": "2029-11-16",
+      "currentYear": 2029,
+      "population": 73170164,
+      "currencyCode": "TRN",
+      "gdpNominalMillions": 2866215.01,
+      "gdpNominal": 2866215014941.23,
+      "gdpPerCapitaNominal": 39171.91,
+      "approval": 30.3,
+      "president": {
+        "name": "Sera Talin",
+        "party": "5",
+        "isNPP": true
+      },
+      "partyIds": ["1", "2", "3", "4", "5", "6"],
+      "electedByType": {
+        "terAssembly": 420,
+        "president": 1,
+        "speaker": 1,
+        "constitutional_court_justice": 8,
+        "governor": 21
+      },
+      "assemblyFilledSeats": 420,
+      "assemblyVacantSeats": 0,
+      "assemblyVacantPlaceholderRows": 0,
+      "assemblySpecialElectionsActive": 0,
+      "assemblySpecialElectionsUpcoming": 0,
+      "assemblyComposition": [
+        {
+          "id": "1",
+          "name": "Labour Party",
+          "seats": 128
+        },
+        {
+          "id": "2",
+          "name": "National Union",
+          "seats": 110
+        },
+        {
+          "id": "3",
+          "name": "Civic Reform Party",
+          "seats": 70
+        },
+        {
+          "id": "4",
+          "name": "Green Alliance",
+          "seats": 41
+        },
+        {
+          "id": "5",
+          "name": "Regional League",
+          "seats": 34
+        },
+        {
+          "id": "6",
+          "name": "People’s Movement",
+          "seats": 29
+        },
+        {
+          "id": "independent",
+          "name": "Independent",
+          "seats": 8
+        }
+      ],
+      "assembly": {
+        "totalSeats": 420,
+        "filledSeats": 420,
+        "vacantSeats": 0,
+        "vacantPlaceholderRows": 0,
+        "specialElectionsActive": 0,
+        "specialElectionsUpcoming": 0,
+        "composition": [
+          {
+            "id": "1",
+            "name": "Labour Party",
+            "seats": 128
+          },
+          {
+            "id": "2",
+            "name": "National Union",
+            "seats": 110
+          },
+          {
+            "id": "3",
+            "name": "Civic Reform Party",
+            "seats": 70
+          },
+          {
+            "id": "4",
+            "name": "Green Alliance",
+            "seats": 41
+          },
+          {
+            "id": "5",
+            "name": "Regional League",
+            "seats": 34
+          },
+          {
+            "id": "6",
+            "name": "People’s Movement",
+            "seats": 29
+          },
+          {
+            "id": "independent",
+            "name": "Independent",
+            "seats": 8
+          }
+        ]
+      },
+      "heldPresidentialElections": 0,
+      "npps": {
+        "total": 540,
+        "retired": 1,
+        "active": 539,
+        "maxSequentialId": 540
+      },
+      "parties": 6,
+      "elections": [
+        {
+          "type": "president",
+          "status": "resolved",
+          "special": false,
+          "count": 1
+        },
+        {
+          "type": "terAssembly",
+          "status": "active",
+          "special": false,
+          "count": 48
+        },
+        {
+          "type": "special_terAssembly",
+          "status": "completed",
+          "special": true,
+          "count": 1
+        },
+        {
+          "type": "president",
+          "status": "upcoming",
+          "special": false,
+          "count": 1
+        }
+      ],
+      "civilSociety": {
+        "organizations": 16,
+        "activeOrganizations": 16,
+        "totalTreasury": 0,
+        "organizationsWithTreasury": 0,
+        "totalConstituents": 24442540,
+        "averageCapacity": 55.05,
+        "events": {
+          "planned": 1,
+          "active": 4,
+          "completed": 15
+        },
+        "advocacyRecords": 49,
+        "mediaPosts": 365
+      },
+      "opinion": {
+        "approval": 27.6,
+        "trust": {
+          "courts": 55.1,
+          "assembly": 57.1,
+          "executive": 38.7,
+          "media": 61.2,
+          "unions": 51.5,
+          "civilSociety": 53.9
+        },
+        "uncertainty": 22.1
+      },
+      "budget": {
+        "_id": "TER",
+        "currencyCode": "TRN",
+        "fiscalYear": 2030
+      },
+      "monetary": {
+        "currencyCode": "TRN",
+        "externalBroadMoney": 2966811278086.1606,
+        "primeRate": 4.5,
+        "policyRate": 4.5,
+        "inflationRate": 0.53,
+        "nominalGdpGrowthRate": -1.662,
+        "policyInterestRate": 4.5
+      },
+      "demographics": {
+        "vectors": 21,
+        "total": 73170164.49,
+        "male": 36547916.94,
+        "female": 36622247.56,
+        "populationFieldTotal": 0
+      },
+      "bills": {
+        "signed": 7,
+        "active": 7
+      },
+      "judicial": {
+        "cases": 0,
+        "history": 1
+      },
+      "storage": {
+        "collections": 442,
+        "objects": 151257,
+        "dataSize": 163212975,
+        "storageSize": 56594432,
+        "indexSize": 54403072,
+        "avgObjSize": 1079.0441103552232
+      },
+      "turnLogs": 90,
+      "flags": {
+        "nppTurnoverEnabled": true,
+        "nppPartyRenewalEnabled": true,
+        "nppAutonomyLevel": "off"
+      }
+    },
+    {
+      "turn": 92,
+      "date": "2029-11-23",
+      "currentYear": 2029,
+      "population": 73183257,
+      "currencyCode": "TRN",
+      "gdpNominalMillions": 2866619.38,
+      "gdpNominal": 2866619380733.43,
+      "gdpPerCapitaNominal": 39170.43,
+      "approval": 30.4,
+      "president": {
+        "name": "Sera Talin",
+        "party": "5",
+        "isNPP": true
+      },
+      "partyIds": ["1", "2", "3", "4", "5", "6"],
+      "electedByType": {
+        "terAssembly": 420,
+        "president": 1,
+        "speaker": 1,
+        "constitutional_court_justice": 8,
+        "governor": 21
+      },
+      "assemblyFilledSeats": 420,
+      "assemblyVacantSeats": 0,
+      "assemblyVacantPlaceholderRows": 0,
+      "assemblySpecialElectionsActive": 0,
+      "assemblySpecialElectionsUpcoming": 0,
+      "assemblyComposition": [
+        {
+          "id": "1",
+          "name": "Labour Party",
+          "seats": 128
+        },
+        {
+          "id": "2",
+          "name": "National Union",
+          "seats": 110
+        },
+        {
+          "id": "3",
+          "name": "Civic Reform Party",
+          "seats": 70
+        },
+        {
+          "id": "4",
+          "name": "Green Alliance",
+          "seats": 41
+        },
+        {
+          "id": "5",
+          "name": "Regional League",
+          "seats": 34
+        },
+        {
+          "id": "6",
+          "name": "People’s Movement",
+          "seats": 29
+        },
+        {
+          "id": "independent",
+          "name": "Independent",
+          "seats": 8
+        }
+      ],
+      "assembly": {
+        "totalSeats": 420,
+        "filledSeats": 420,
+        "vacantSeats": 0,
+        "vacantPlaceholderRows": 0,
+        "specialElectionsActive": 0,
+        "specialElectionsUpcoming": 0,
+        "composition": [
+          {
+            "id": "1",
+            "name": "Labour Party",
+            "seats": 128
+          },
+          {
+            "id": "2",
+            "name": "National Union",
+            "seats": 110
+          },
+          {
+            "id": "3",
+            "name": "Civic Reform Party",
+            "seats": 70
+          },
+          {
+            "id": "4",
+            "name": "Green Alliance",
+            "seats": 41
+          },
+          {
+            "id": "5",
+            "name": "Regional League",
+            "seats": 34
+          },
+          {
+            "id": "6",
+            "name": "People’s Movement",
+            "seats": 29
+          },
+          {
+            "id": "independent",
+            "name": "Independent",
+            "seats": 8
+          }
+        ]
+      },
+      "heldPresidentialElections": 0,
+      "npps": {
+        "total": 540,
+        "retired": 1,
+        "active": 539,
+        "maxSequentialId": 540
+      },
+      "parties": 6,
+      "elections": [
+        {
+          "type": "president",
+          "status": "upcoming",
+          "special": false,
+          "count": 1
+        },
+        {
+          "type": "president",
+          "status": "resolved",
+          "special": false,
+          "count": 1
+        },
+        {
+          "type": "terAssembly",
+          "status": "active",
+          "special": false,
+          "count": 48
+        },
+        {
+          "type": "special_terAssembly",
+          "status": "completed",
+          "special": true,
+          "count": 1
+        }
+      ],
+      "civilSociety": {
+        "organizations": 16,
+        "activeOrganizations": 16,
+        "totalTreasury": 0,
+        "organizationsWithTreasury": 0,
+        "totalConstituents": 24199489,
+        "averageCapacity": 54.99,
+        "events": {
+          "completed": 15,
+          "active": 5,
+          "planned": 1
+        },
+        "advocacyRecords": 53,
+        "mediaPosts": 405
+      },
+      "opinion": {
+        "approval": 27.2,
+        "trust": {
+          "courts": 55.2,
+          "assembly": 57.4,
+          "executive": 38.2,
+          "media": 61.7,
+          "unions": 51.8,
+          "civilSociety": 53.8
+        },
+        "uncertainty": 22.1
+      },
+      "budget": {
+        "_id": "TER",
+        "currencyCode": "TRN",
+        "fiscalYear": 2030
+      },
+      "monetary": {
+        "currencyCode": "TRN",
+        "externalBroadMoney": 2962982101718.3696,
+        "primeRate": 4.5,
+        "policyRate": 4.5,
+        "inflationRate": 0.75,
+        "nominalGdpGrowthRate": -1.536,
+        "policyInterestRate": 4.5
+      },
+      "demographics": {
+        "vectors": 21,
+        "total": 73183259.13,
+        "male": 36554098.59,
+        "female": 36629160.54,
+        "populationFieldTotal": 0
+      },
+      "bills": {
+        "active": 7,
+        "signed": 7
+      },
+      "judicial": {
+        "cases": 0,
+        "history": 1
+      },
+      "storage": {
+        "collections": 442,
+        "objects": 155745,
+        "dataSize": 166703991,
+        "storageSize": 58601472,
+        "indexSize": 55660544,
+        "avgObjSize": 1070.3649619570451
+      },
+      "turnLogs": 91,
+      "flags": {
+        "nppTurnoverEnabled": true,
+        "nppPartyRenewalEnabled": true,
+        "nppAutonomyLevel": "off"
+      }
+    },
+    {
+      "turn": 93,
+      "date": "2029-12-01",
+      "currentYear": 2029,
+      "population": 73196351,
+      "currencyCode": "TRN",
+      "gdpNominalMillions": 2867214.96,
+      "gdpNominal": 2867214962254.11,
+      "gdpPerCapitaNominal": 39171.56,
+      "approval": 30.5,
+      "president": {
+        "name": "Sera Talin",
+        "party": "5",
+        "isNPP": true
+      },
+      "partyIds": ["1", "2", "3", "4", "5", "6"],
+      "electedByType": {
+        "terAssembly": 420,
+        "president": 1,
+        "speaker": 1,
+        "constitutional_court_justice": 8,
+        "governor": 21
+      },
+      "assemblyFilledSeats": 420,
+      "assemblyVacantSeats": 0,
+      "assemblyVacantPlaceholderRows": 0,
+      "assemblySpecialElectionsActive": 0,
+      "assemblySpecialElectionsUpcoming": 0,
+      "assemblyComposition": [
+        {
+          "id": "1",
+          "name": "Labour Party",
+          "seats": 128
+        },
+        {
+          "id": "2",
+          "name": "National Union",
+          "seats": 110
+        },
+        {
+          "id": "3",
+          "name": "Civic Reform Party",
+          "seats": 70
+        },
+        {
+          "id": "4",
+          "name": "Green Alliance",
+          "seats": 41
+        },
+        {
+          "id": "5",
+          "name": "Regional League",
+          "seats": 34
+        },
+        {
+          "id": "6",
+          "name": "People’s Movement",
+          "seats": 29
+        },
+        {
+          "id": "independent",
+          "name": "Independent",
+          "seats": 8
+        }
+      ],
+      "assembly": {
+        "totalSeats": 420,
+        "filledSeats": 420,
+        "vacantSeats": 0,
+        "vacantPlaceholderRows": 0,
+        "specialElectionsActive": 0,
+        "specialElectionsUpcoming": 0,
+        "composition": [
+          {
+            "id": "1",
+            "name": "Labour Party",
+            "seats": 128
+          },
+          {
+            "id": "2",
+            "name": "National Union",
+            "seats": 110
+          },
+          {
+            "id": "3",
+            "name": "Civic Reform Party",
+            "seats": 70
+          },
+          {
+            "id": "4",
+            "name": "Green Alliance",
+            "seats": 41
+          },
+          {
+            "id": "5",
+            "name": "Regional League",
+            "seats": 34
+          },
+          {
+            "id": "6",
+            "name": "People’s Movement",
+            "seats": 29
+          },
+          {
+            "id": "independent",
+            "name": "Independent",
+            "seats": 8
+          }
+        ]
+      },
+      "heldPresidentialElections": 0,
+      "npps": {
+        "total": 540,
+        "retired": 1,
+        "active": 539,
+        "maxSequentialId": 540
+      },
+      "parties": 6,
+      "elections": [
+        {
+          "type": "president",
+          "status": "resolved",
+          "special": false,
+          "count": 1
+        },
+        {
+          "type": "terAssembly",
+          "status": "active",
+          "special": false,
+          "count": 48
+        },
+        {
+          "type": "special_terAssembly",
+          "status": "completed",
+          "special": true,
+          "count": 1
+        },
+        {
+          "type": "president",
+          "status": "upcoming",
+          "special": false,
+          "count": 1
+        }
+      ],
+      "civilSociety": {
+        "organizations": 16,
+        "activeOrganizations": 16,
+        "totalTreasury": 0,
+        "organizationsWithTreasury": 0,
+        "totalConstituents": 23971780,
+        "averageCapacity": 54.46,
+        "events": {
+          "completed": 17,
+          "active": 4,
+          "planned": 1
+        },
+        "advocacyRecords": 58,
+        "mediaPosts": 424
+      },
+      "opinion": {
+        "approval": 26.5,
+        "trust": {
+          "courts": 55.3,
+          "assembly": 57.7,
+          "executive": 37.8,
+          "media": 62.1,
+          "unions": 52,
+          "civilSociety": 53.5
+        },
+        "uncertainty": 22.1
+      },
+      "budget": {
+        "_id": "TER",
+        "currencyCode": "TRN",
+        "fiscalYear": 2030
+      },
+      "monetary": {
+        "currencyCode": "TRN",
+        "externalBroadMoney": 2959199679770.7983,
+        "primeRate": 4.5,
+        "policyRate": 4.5,
+        "inflationRate": 0.96,
+        "nominalGdpGrowthRate": -1.423,
+        "policyInterestRate": 4.5
+      },
+      "demographics": {
+        "vectors": 21,
+        "total": 73196349.66,
+        "male": 36560278.89,
+        "female": 36636070.77,
+        "populationFieldTotal": 0
+      },
+      "bills": {
+        "signed": 7,
+        "active": 7
+      },
+      "judicial": {
+        "cases": 0,
+        "history": 1
+      },
+      "storage": {
+        "collections": 442,
+        "objects": 158676,
+        "dataSize": 169096207,
+        "storageSize": 58871808,
+        "indexSize": 55738368,
+        "avgObjSize": 1065.6697106052586
+      },
+      "turnLogs": 92,
+      "flags": {
+        "nppTurnoverEnabled": true,
+        "nppPartyRenewalEnabled": true,
+        "nppAutonomyLevel": "off"
+      }
+    },
+    {
+      "turn": 94,
+      "date": "2029-12-08",
+      "currentYear": 2029,
+      "population": 73209436,
+      "currencyCode": "TRN",
+      "gdpNominalMillions": 2867977.48,
+      "gdpNominal": 2867977476376.67,
+      "gdpPerCapitaNominal": 39174.97,
+      "approval": 30.3,
+      "president": {
+        "name": "Sera Talin",
+        "party": "5",
+        "isNPP": true
+      },
+      "partyIds": ["1", "2", "3", "4", "5", "6"],
+      "electedByType": {
+        "terAssembly": 420,
+        "president": 1,
+        "speaker": 1,
+        "constitutional_court_justice": 8,
+        "governor": 21
+      },
+      "assemblyFilledSeats": 420,
+      "assemblyVacantSeats": 0,
+      "assemblyVacantPlaceholderRows": 0,
+      "assemblySpecialElectionsActive": 0,
+      "assemblySpecialElectionsUpcoming": 0,
+      "assemblyComposition": [
+        {
+          "id": "1",
+          "name": "Labour Party",
+          "seats": 128
+        },
+        {
+          "id": "2",
+          "name": "National Union",
+          "seats": 110
+        },
+        {
+          "id": "3",
+          "name": "Civic Reform Party",
+          "seats": 70
+        },
+        {
+          "id": "4",
+          "name": "Green Alliance",
+          "seats": 41
+        },
+        {
+          "id": "5",
+          "name": "Regional League",
+          "seats": 34
+        },
+        {
+          "id": "6",
+          "name": "People’s Movement",
+          "seats": 29
+        },
+        {
+          "id": "independent",
+          "name": "Independent",
+          "seats": 8
+        }
+      ],
+      "assembly": {
+        "totalSeats": 420,
+        "filledSeats": 420,
+        "vacantSeats": 0,
+        "vacantPlaceholderRows": 0,
+        "specialElectionsActive": 0,
+        "specialElectionsUpcoming": 0,
+        "composition": [
+          {
+            "id": "1",
+            "name": "Labour Party",
+            "seats": 128
+          },
+          {
+            "id": "2",
+            "name": "National Union",
+            "seats": 110
+          },
+          {
+            "id": "3",
+            "name": "Civic Reform Party",
+            "seats": 70
+          },
+          {
+            "id": "4",
+            "name": "Green Alliance",
+            "seats": 41
+          },
+          {
+            "id": "5",
+            "name": "Regional League",
+            "seats": 34
+          },
+          {
+            "id": "6",
+            "name": "People’s Movement",
+            "seats": 29
+          },
+          {
+            "id": "independent",
+            "name": "Independent",
+            "seats": 8
+          }
+        ]
+      },
+      "heldPresidentialElections": 0,
+      "npps": {
+        "total": 540,
+        "retired": 1,
+        "active": 539,
+        "maxSequentialId": 540
+      },
+      "parties": 6,
+      "elections": [
+        {
+          "type": "special_terAssembly",
+          "status": "completed",
+          "special": true,
+          "count": 1
+        },
+        {
+          "type": "terAssembly",
+          "status": "active",
+          "special": false,
+          "count": 48
+        },
+        {
+          "type": "president",
+          "status": "resolved",
+          "special": false,
+          "count": 1
+        },
+        {
+          "type": "president",
+          "status": "upcoming",
+          "special": false,
+          "count": 1
+        }
+      ],
+      "civilSociety": {
+        "organizations": 16,
+        "activeOrganizations": 16,
+        "totalTreasury": 0,
+        "organizationsWithTreasury": 0,
+        "totalConstituents": 23651786,
+        "averageCapacity": 54.11,
+        "events": {
+          "planned": 1,
+          "active": 2,
+          "completed": 20
+        },
+        "advocacyRecords": 63,
+        "mediaPosts": 444
+      },
+      "opinion": {
+        "approval": 25.9,
+        "trust": {
+          "courts": 55.4,
+          "assembly": 57.9,
+          "executive": 37.5,
+          "media": 62.4,
+          "unions": 52.1,
+          "civilSociety": 53.6
+        },
+        "uncertainty": 21.5
+      },
+      "budget": {
+        "_id": "TER",
+        "currencyCode": "TRN",
+        "fiscalYear": 2030
+      },
+      "monetary": {
+        "currencyCode": "TRN",
+        "externalBroadMoney": 2955465137105.103,
+        "primeRate": 4.5,
+        "policyRate": 4.5,
+        "inflationRate": 1.14,
+        "nominalGdpGrowthRate": -1.321,
+        "policyInterestRate": 4.5
+      },
+      "demographics": {
+        "vectors": 21,
+        "total": 73209436.06,
+        "male": 36566457.82,
+        "female": 36642978.25,
+        "populationFieldTotal": 0
+      },
+      "bills": {
+        "signed": 7,
+        "active": 7
+      },
+      "judicial": {
+        "cases": 0,
+        "history": 1
+      },
+      "storage": {
+        "collections": 442,
+        "objects": 163393,
+        "dataSize": 172061181,
+        "storageSize": 58888192,
+        "indexSize": 56152064,
+        "avgObjSize": 1053.051116020882
+      },
+      "turnLogs": 93,
+      "flags": {
+        "nppTurnoverEnabled": true,
+        "nppPartyRenewalEnabled": true,
+        "nppAutonomyLevel": "off"
+      }
+    },
+    {
+      "turn": 95,
+      "date": "2029-12-16",
+      "currentYear": 2029,
+      "population": 73222520,
+      "currencyCode": "TRN",
+      "gdpNominalMillions": 2868877.4,
+      "gdpNominal": 2868877400003.54,
+      "gdpPerCapitaNominal": 39180.26,
+      "approval": 30.3,
+      "president": {
+        "name": "Sera Talin",
+        "party": "5",
+        "isNPP": true
+      },
+      "partyIds": ["1", "2", "3", "4", "5", "6"],
+      "electedByType": {
+        "terAssembly": 420,
+        "president": 1,
+        "speaker": 1,
+        "constitutional_court_justice": 8,
+        "governor": 21
+      },
+      "assemblyFilledSeats": 420,
+      "assemblyVacantSeats": 0,
+      "assemblyVacantPlaceholderRows": 0,
+      "assemblySpecialElectionsActive": 0,
+      "assemblySpecialElectionsUpcoming": 0,
+      "assemblyComposition": [
+        {
+          "id": "1",
+          "name": "Labour Party",
+          "seats": 128
+        },
+        {
+          "id": "2",
+          "name": "National Union",
+          "seats": 110
+        },
+        {
+          "id": "3",
+          "name": "Civic Reform Party",
+          "seats": 70
+        },
+        {
+          "id": "4",
+          "name": "Green Alliance",
+          "seats": 41
+        },
+        {
+          "id": "5",
+          "name": "Regional League",
+          "seats": 34
+        },
+        {
+          "id": "6",
+          "name": "People’s Movement",
+          "seats": 29
+        },
+        {
+          "id": "independent",
+          "name": "Independent",
+          "seats": 8
+        }
+      ],
+      "assembly": {
+        "totalSeats": 420,
+        "filledSeats": 420,
+        "vacantSeats": 0,
+        "vacantPlaceholderRows": 0,
+        "specialElectionsActive": 0,
+        "specialElectionsUpcoming": 0,
+        "composition": [
+          {
+            "id": "1",
+            "name": "Labour Party",
+            "seats": 128
+          },
+          {
+            "id": "2",
+            "name": "National Union",
+            "seats": 110
+          },
+          {
+            "id": "3",
+            "name": "Civic Reform Party",
+            "seats": 70
+          },
+          {
+            "id": "4",
+            "name": "Green Alliance",
+            "seats": 41
+          },
+          {
+            "id": "5",
+            "name": "Regional League",
+            "seats": 34
+          },
+          {
+            "id": "6",
+            "name": "People’s Movement",
+            "seats": 29
+          },
+          {
+            "id": "independent",
+            "name": "Independent",
+            "seats": 8
+          }
+        ]
+      },
+      "heldPresidentialElections": 0,
+      "npps": {
+        "total": 541,
+        "retired": 2,
+        "active": 539,
+        "maxSequentialId": 541
+      },
+      "parties": 6,
+      "elections": [
+        {
+          "type": "president",
+          "status": "resolved",
+          "special": false,
+          "count": 1
+        },
+        {
+          "type": "terAssembly",
+          "status": "active",
+          "special": false,
+          "count": 48
+        },
+        {
+          "type": "special_terAssembly",
+          "status": "completed",
+          "special": true,
+          "count": 1
+        },
+        {
+          "type": "president",
+          "status": "upcoming",
+          "special": false,
+          "count": 1
+        }
+      ],
+      "civilSociety": {
+        "organizations": 16,
+        "activeOrganizations": 16,
+        "totalTreasury": 0,
+        "organizationsWithTreasury": 0,
+        "totalConstituents": 23394197,
+        "averageCapacity": 55.63,
+        "events": {
+          "completed": 20,
+          "active": 3,
+          "planned": 1
+        },
+        "advocacyRecords": 67,
+        "mediaPosts": 470
+      },
+      "opinion": {
+        "approval": 25.6,
+        "trust": {
+          "courts": 55.4,
+          "assembly": 58.1,
+          "executive": 37.2,
+          "media": 62.7,
+          "unions": 52.1,
+          "civilSociety": 54
+        },
+        "uncertainty": 21.5
+      },
+      "budget": {
+        "_id": "TER",
+        "currencyCode": "TRN",
+        "fiscalYear": 2030
+      },
+      "monetary": {
+        "currencyCode": "TRN",
+        "externalBroadMoney": 2951779990157.212,
+        "primeRate": 4.5,
+        "policyRate": 4.5,
+        "inflationRate": 1.28,
+        "nominalGdpGrowthRate": -1.229,
+        "policyInterestRate": 4.5
+      },
+      "demographics": {
+        "vectors": 21,
+        "total": 73222518.31,
+        "male": 36572635.36,
+        "female": 36649882.95,
+        "populationFieldTotal": 0
+      },
+      "bills": {
+        "active": 7,
+        "signed": 7
+      },
+      "judicial": {
+        "cases": 0,
+        "history": 1
+      },
+      "storage": {
+        "collections": 442,
+        "objects": 166729,
+        "dataSize": 174466323,
+        "storageSize": 59322368,
+        "indexSize": 56397824,
+        "avgObjSize": 1046.406581938355
+      },
+      "turnLogs": 94,
+      "flags": {
+        "nppTurnoverEnabled": true,
+        "nppPartyRenewalEnabled": true,
+        "nppAutonomyLevel": "off"
+      }
+    },
+    {
+      "turn": 96,
+      "date": "2029-12-24",
+      "currentYear": 2029,
+      "population": 73235597,
+      "currencyCode": "TRN",
+      "gdpNominalMillions": 2869908.79,
+      "gdpNominal": 2869908792254.09,
+      "gdpPerCapitaNominal": 39187.35,
+      "approval": 30.4,
+      "president": {
+        "name": "Sera Talin",
+        "party": "5",
+        "isNPP": true
+      },
+      "partyIds": ["1", "2", "3", "4", "5", "6"],
+      "electedByType": {
+        "terAssembly": 420,
+        "president": 1,
+        "speaker": 1,
+        "constitutional_court_justice": 8,
+        "governor": 21
+      },
+      "assemblyFilledSeats": 420,
+      "assemblyVacantSeats": 0,
+      "assemblyVacantPlaceholderRows": 0,
+      "assemblySpecialElectionsActive": 0,
+      "assemblySpecialElectionsUpcoming": 0,
+      "assemblyComposition": [
+        {
+          "id": "1",
+          "name": "Labour Party",
+          "seats": 128
+        },
+        {
+          "id": "2",
+          "name": "National Union",
+          "seats": 110
+        },
+        {
+          "id": "3",
+          "name": "Civic Reform Party",
+          "seats": 70
+        },
+        {
+          "id": "4",
+          "name": "Green Alliance",
+          "seats": 41
+        },
+        {
+          "id": "5",
+          "name": "Regional League",
+          "seats": 34
+        },
+        {
+          "id": "6",
+          "name": "People’s Movement",
+          "seats": 29
+        },
+        {
+          "id": "independent",
+          "name": "Independent",
+          "seats": 8
+        }
+      ],
+      "assembly": {
+        "totalSeats": 420,
+        "filledSeats": 420,
+        "vacantSeats": 0,
+        "vacantPlaceholderRows": 0,
+        "specialElectionsActive": 0,
+        "specialElectionsUpcoming": 0,
+        "composition": [
+          {
+            "id": "1",
+            "name": "Labour Party",
+            "seats": 128
+          },
+          {
+            "id": "2",
+            "name": "National Union",
+            "seats": 110
+          },
+          {
+            "id": "3",
+            "name": "Civic Reform Party",
+            "seats": 70
+          },
+          {
+            "id": "4",
+            "name": "Green Alliance",
+            "seats": 41
+          },
+          {
+            "id": "5",
+            "name": "Regional League",
+            "seats": 34
+          },
+          {
+            "id": "6",
+            "name": "People’s Movement",
+            "seats": 29
+          },
+          {
+            "id": "independent",
+            "name": "Independent",
+            "seats": 8
+          }
+        ]
+      },
+      "heldPresidentialElections": 0,
+      "npps": {
+        "total": 541,
+        "retired": 2,
+        "active": 539,
+        "maxSequentialId": 541
+      },
+      "parties": 6,
+      "elections": [
+        {
+          "type": "president",
+          "status": "upcoming",
+          "special": false,
+          "count": 1
+        },
+        {
+          "type": "special_terAssembly",
+          "status": "completed",
+          "special": true,
+          "count": 1
+        },
+        {
+          "type": "terAssembly",
+          "status": "active",
+          "special": false,
+          "count": 48
+        },
+        {
+          "type": "president",
+          "status": "resolved",
+          "special": false,
+          "count": 1
+        }
+      ],
+      "civilSociety": {
+        "organizations": 16,
+        "activeOrganizations": 16,
+        "totalTreasury": 0,
+        "organizationsWithTreasury": 0,
+        "totalConstituents": 23129246,
+        "averageCapacity": 52.11,
+        "events": {
+          "completed": 21,
+          "active": 3,
+          "planned": 3
+        },
+        "advocacyRecords": 70,
+        "mediaPosts": 512
+      },
+      "opinion": {
+        "approval": 25.2,
+        "trust": {
+          "courts": 55.4,
+          "assembly": 58.3,
+          "executive": 37,
+          "media": 62.9,
+          "unions": 52,
+          "civilSociety": 53.9
+        },
+        "uncertainty": 22.7
+      },
+      "budget": {
+        "_id": "TER",
+        "currencyCode": "TRN",
+        "fiscalYear": 2030
+      },
+      "monetary": {
+        "currencyCode": "TRN",
+        "externalBroadMoney": 2948145267929.548,
+        "primeRate": 4.5,
+        "policyRate": 4.5,
+        "inflationRate": 1.42,
+        "nominalGdpGrowthRate": -1.146,
+        "policyInterestRate": 4.5
+      },
+      "demographics": {
+        "vectors": 21,
+        "total": 73235596.39,
+        "male": 36578811.5,
+        "female": 36656784.89,
+        "populationFieldTotal": 0
+      },
+      "bills": {
+        "active": 7,
+        "signed": 7
+      },
+      "judicial": {
+        "cases": 0,
+        "history": 1
+      },
+      "storage": {
+        "collections": 442,
+        "objects": 171047,
+        "dataSize": 177627201,
+        "storageSize": 62111744,
+        "indexSize": 58941440,
+        "avgObjSize": 1038.4701339397943
+      },
+      "turnLogs": 95,
+      "flags": {
+        "nppTurnoverEnabled": true,
+        "nppPartyRenewalEnabled": true,
+        "nppAutonomyLevel": "off"
+      }
+    },
+    {
+      "turn": 97,
+      "date": "2030-01-01",
+      "currentYear": 2030,
+      "population": 73248670,
+      "currencyCode": "TRN",
+      "gdpNominalMillions": 2871061.16,
+      "gdpNominal": 2871061160834.39,
+      "gdpPerCapitaNominal": 39196.09,
+      "approval": 30.4,
+      "president": {
+        "name": "Sera Talin",
+        "party": "5",
+        "isNPP": true
+      },
+      "partyIds": ["1", "2", "3", "4", "5", "6"],
+      "electedByType": {
+        "terAssembly": 420,
+        "president": 1,
+        "speaker": 1,
+        "constitutional_court_justice": 8,
+        "governor": 21
+      },
+      "assemblyFilledSeats": 420,
+      "assemblyVacantSeats": 0,
+      "assemblyVacantPlaceholderRows": 0,
+      "assemblySpecialElectionsActive": 0,
+      "assemblySpecialElectionsUpcoming": 0,
+      "assemblyComposition": [
+        {
+          "id": "1",
+          "name": "Labour Party",
+          "seats": 128
+        },
+        {
+          "id": "2",
+          "name": "National Union",
+          "seats": 110
+        },
+        {
+          "id": "3",
+          "name": "Civic Reform Party",
+          "seats": 70
+        },
+        {
+          "id": "4",
+          "name": "Green Alliance",
+          "seats": 41
+        },
+        {
+          "id": "5",
+          "name": "Regional League",
+          "seats": 34
+        },
+        {
+          "id": "6",
+          "name": "People’s Movement",
+          "seats": 29
+        },
+        {
+          "id": "independent",
+          "name": "Independent",
+          "seats": 8
+        }
+      ],
+      "assembly": {
+        "totalSeats": 420,
+        "filledSeats": 420,
+        "vacantSeats": 0,
+        "vacantPlaceholderRows": 0,
+        "specialElectionsActive": 0,
+        "specialElectionsUpcoming": 0,
+        "composition": [
+          {
+            "id": "1",
+            "name": "Labour Party",
+            "seats": 128
+          },
+          {
+            "id": "2",
+            "name": "National Union",
+            "seats": 110
+          },
+          {
+            "id": "3",
+            "name": "Civic Reform Party",
+            "seats": 70
+          },
+          {
+            "id": "4",
+            "name": "Green Alliance",
+            "seats": 41
+          },
+          {
+            "id": "5",
+            "name": "Regional League",
+            "seats": 34
+          },
+          {
+            "id": "6",
+            "name": "People’s Movement",
+            "seats": 29
+          },
+          {
+            "id": "independent",
+            "name": "Independent",
+            "seats": 8
+          }
+        ]
+      },
+      "heldPresidentialElections": 0,
+      "npps": {
+        "total": 541,
+        "retired": 2,
+        "active": 539,
+        "maxSequentialId": 541
+      },
+      "parties": 6,
+      "elections": [
+        {
+          "type": "special_terAssembly",
+          "status": "completed",
+          "special": true,
+          "count": 1
+        },
+        {
+          "type": "terAssembly",
+          "status": "active",
+          "special": false,
+          "count": 48
+        },
+        {
+          "type": "president",
+          "status": "resolved",
+          "special": false,
+          "count": 1
+        },
+        {
+          "type": "president",
+          "status": "upcoming",
+          "special": false,
+          "count": 1
+        }
+      ],
+      "civilSociety": {
+        "organizations": 16,
+        "activeOrganizations": 16,
+        "totalTreasury": 0,
+        "organizationsWithTreasury": 0,
+        "totalConstituents": 22878547,
+        "averageCapacity": 53.94,
+        "events": {
+          "completed": 22,
+          "active": 5,
+          "planned": 2
+        },
+        "advocacyRecords": 74,
+        "mediaPosts": 537
+      },
+      "opinion": {
+        "approval": 25,
+        "trust": {
+          "courts": 55.4,
+          "assembly": 58.4,
+          "executive": 36.8,
+          "media": 63.1,
+          "unions": 51.9,
+          "civilSociety": 54
+        },
+        "uncertainty": 23.2
+      },
+      "budget": {
+        "_id": "TER",
+        "currencyCode": "TRN",
+        "fiscalYear": 2030
+      },
+      "monetary": {
+        "currencyCode": "TRN",
+        "externalBroadMoney": 2944554758772.103,
+        "primeRate": 4.5,
+        "policyRate": 4.5,
+        "inflationRate": 1.55,
+        "nominalGdpGrowthRate": -1.072,
+        "policyInterestRate": 4.5
+      },
+      "demographics": {
+        "vectors": 21,
+        "total": 73248670.27,
+        "male": 36584986.22,
+        "female": 36663684.05,
+        "populationFieldTotal": 0
+      },
+      "bills": {
+        "active": 7,
+        "signed": 7
+      },
+      "judicial": {
+        "cases": 0,
+        "history": 1
+      },
+      "storage": {
+        "collections": 442,
+        "objects": 173952,
+        "dataSize": 179816546,
+        "storageSize": 62943232,
+        "indexSize": 61169664,
+        "avgObjSize": 1033.713587656365
+      },
+      "turnLogs": 96,
+      "flags": {
+        "nppTurnoverEnabled": true,
+        "nppPartyRenewalEnabled": true,
+        "nppAutonomyLevel": "off"
+      }
+    },
+    {
+      "turn": 98,
+      "date": "2030-01-08",
+      "currentYear": 2030,
+      "population": 73261740,
+      "currencyCode": "TRN",
+      "gdpNominalMillions": 2872307.18,
+      "gdpNominal": 2872307180727.74,
+      "gdpPerCapitaNominal": 39206.1,
+      "approval": 30.5,
+      "president": {
+        "name": "Sera Talin",
+        "party": "5",
+        "isNPP": true
+      },
+      "partyIds": ["1", "2", "3", "4", "5", "6"],
+      "electedByType": {
+        "terAssembly": 420,
+        "president": 1,
+        "speaker": 1,
+        "constitutional_court_justice": 8,
+        "governor": 21
+      },
+      "assemblyFilledSeats": 420,
+      "assemblyVacantSeats": 0,
+      "assemblyVacantPlaceholderRows": 0,
+      "assemblySpecialElectionsActive": 0,
+      "assemblySpecialElectionsUpcoming": 0,
+      "assemblyComposition": [
+        {
+          "id": "1",
+          "name": "Labour Party",
+          "seats": 128
+        },
+        {
+          "id": "2",
+          "name": "National Union",
+          "seats": 110
+        },
+        {
+          "id": "3",
+          "name": "Civic Reform Party",
+          "seats": 70
+        },
+        {
+          "id": "4",
+          "name": "Green Alliance",
+          "seats": 41
+        },
+        {
+          "id": "5",
+          "name": "Regional League",
+          "seats": 34
+        },
+        {
+          "id": "6",
+          "name": "People’s Movement",
+          "seats": 29
+        },
+        {
+          "id": "independent",
+          "name": "Independent",
+          "seats": 8
+        }
+      ],
+      "assembly": {
+        "totalSeats": 420,
+        "filledSeats": 420,
+        "vacantSeats": 0,
+        "vacantPlaceholderRows": 0,
+        "specialElectionsActive": 0,
+        "specialElectionsUpcoming": 0,
+        "composition": [
+          {
+            "id": "1",
+            "name": "Labour Party",
+            "seats": 128
+          },
+          {
+            "id": "2",
+            "name": "National Union",
+            "seats": 110
+          },
+          {
+            "id": "3",
+            "name": "Civic Reform Party",
+            "seats": 70
+          },
+          {
+            "id": "4",
+            "name": "Green Alliance",
+            "seats": 41
+          },
+          {
+            "id": "5",
+            "name": "Regional League",
+            "seats": 34
+          },
+          {
+            "id": "6",
+            "name": "People’s Movement",
+            "seats": 29
+          },
+          {
+            "id": "independent",
+            "name": "Independent",
+            "seats": 8
+          }
+        ]
+      },
+      "heldPresidentialElections": 0,
+      "npps": {
+        "total": 541,
+        "retired": 2,
+        "active": 539,
+        "maxSequentialId": 541
+      },
+      "parties": 6,
+      "elections": [
+        {
+          "type": "president",
+          "status": "resolved",
+          "special": false,
+          "count": 1
+        },
+        {
+          "type": "terAssembly",
+          "status": "active",
+          "special": false,
+          "count": 48
+        },
+        {
+          "type": "special_terAssembly",
+          "status": "completed",
+          "special": true,
+          "count": 1
+        },
+        {
+          "type": "president",
+          "status": "upcoming",
+          "special": false,
+          "count": 1
+        }
+      ],
+      "civilSociety": {
+        "organizations": 16,
+        "activeOrganizations": 16,
+        "totalTreasury": 0,
+        "organizationsWithTreasury": 0,
+        "totalConstituents": 22569444,
+        "averageCapacity": 55.51,
+        "events": {
+          "completed": 24,
+          "active": 5,
+          "planned": 1
+        },
+        "advocacyRecords": 79,
+        "mediaPosts": 557
+      },
+      "opinion": {
+        "approval": 25.2,
+        "trust": {
+          "courts": 55.4,
+          "assembly": 58.5,
+          "executive": 36.7,
+          "media": 63.3,
+          "unions": 51.8,
+          "civilSociety": 54.8
+        },
+        "uncertainty": 22.7
+      },
+      "budget": {
+        "_id": "TER",
+        "currencyCode": "TRN",
+        "fiscalYear": 2030
+      },
+      "monetary": {
+        "currencyCode": "TRN",
+        "externalBroadMoney": 2941007967899.397,
+        "primeRate": 4.5,
+        "policyRate": 4.5,
+        "inflationRate": 1.64,
+        "nominalGdpGrowthRate": -1.004,
+        "policyInterestRate": 4.5
+      },
+      "demographics": {
+        "vectors": 21,
+        "total": 73261739.92,
+        "male": 36591159.5,
+        "female": 36670580.42,
+        "populationFieldTotal": 0
+      },
+      "bills": {
+        "signed": 7,
+        "active": 7
+      },
+      "judicial": {
+        "cases": 0,
+        "history": 1
+      },
+      "storage": {
+        "collections": 442,
+        "objects": 178897,
+        "dataSize": 182957371,
+        "storageSize": 63803392,
+        "indexSize": 62771200,
+        "avgObjSize": 1022.6966969820623
+      },
+      "turnLogs": 97,
+      "flags": {
+        "nppTurnoverEnabled": true,
+        "nppPartyRenewalEnabled": true,
+        "nppAutonomyLevel": "off"
+      }
+    },
+    {
+      "turn": 99,
+      "date": "2030-01-16",
+      "currentYear": 2030,
+      "population": 73274806,
+      "currencyCode": "TRN",
+      "gdpNominalMillions": 2873636.76,
+      "gdpNominal": 2873636763593.57,
+      "gdpPerCapitaNominal": 39217.26,
+      "approval": 30.5,
+      "president": {
+        "name": "Sera Talin",
+        "party": "5",
+        "isNPP": true
+      },
+      "partyIds": ["1", "2", "3", "4", "5", "6"],
+      "electedByType": {
+        "terAssembly": 420,
+        "president": 1,
+        "speaker": 1,
+        "constitutional_court_justice": 8,
+        "governor": 21
+      },
+      "assemblyFilledSeats": 420,
+      "assemblyVacantSeats": 0,
+      "assemblyVacantPlaceholderRows": 0,
+      "assemblySpecialElectionsActive": 0,
+      "assemblySpecialElectionsUpcoming": 0,
+      "assemblyComposition": [
+        {
+          "id": "1",
+          "name": "Labour Party",
+          "seats": 128
+        },
+        {
+          "id": "2",
+          "name": "National Union",
+          "seats": 110
+        },
+        {
+          "id": "3",
+          "name": "Civic Reform Party",
+          "seats": 70
+        },
+        {
+          "id": "4",
+          "name": "Green Alliance",
+          "seats": 41
+        },
+        {
+          "id": "5",
+          "name": "Regional League",
+          "seats": 34
+        },
+        {
+          "id": "6",
+          "name": "People’s Movement",
+          "seats": 29
+        },
+        {
+          "id": "independent",
+          "name": "Independent",
+          "seats": 8
+        }
+      ],
+      "assembly": {
+        "totalSeats": 420,
+        "filledSeats": 420,
+        "vacantSeats": 0,
+        "vacantPlaceholderRows": 0,
+        "specialElectionsActive": 0,
+        "specialElectionsUpcoming": 0,
+        "composition": [
+          {
+            "id": "1",
+            "name": "Labour Party",
+            "seats": 128
+          },
+          {
+            "id": "2",
+            "name": "National Union",
+            "seats": 110
+          },
+          {
+            "id": "3",
+            "name": "Civic Reform Party",
+            "seats": 70
+          },
+          {
+            "id": "4",
+            "name": "Green Alliance",
+            "seats": 41
+          },
+          {
+            "id": "5",
+            "name": "Regional League",
+            "seats": 34
+          },
+          {
+            "id": "6",
+            "name": "People’s Movement",
+            "seats": 29
+          },
+          {
+            "id": "independent",
+            "name": "Independent",
+            "seats": 8
+          }
+        ]
+      },
+      "heldPresidentialElections": 0,
+      "npps": {
+        "total": 542,
+        "retired": 3,
+        "active": 539,
+        "maxSequentialId": 542
+      },
+      "parties": 6,
+      "elections": [
+        {
+          "type": "president",
+          "status": "upcoming",
+          "special": false,
+          "count": 1
+        },
+        {
+          "type": "president",
+          "status": "resolved",
+          "special": false,
+          "count": 1
+        },
+        {
+          "type": "terAssembly",
+          "status": "active",
+          "special": false,
+          "count": 48
+        },
+        {
+          "type": "special_terAssembly",
+          "status": "completed",
+          "special": true,
+          "count": 1
+        }
+      ],
+      "civilSociety": {
+        "organizations": 16,
+        "activeOrganizations": 16,
+        "totalTreasury": 0,
+        "organizationsWithTreasury": 0,
+        "totalConstituents": 22319669,
+        "averageCapacity": 55.65,
+        "events": {
+          "planned": 1,
+          "active": 6,
+          "completed": 24
+        },
+        "advocacyRecords": 83,
+        "mediaPosts": 582
+      },
+      "opinion": {
+        "approval": 25.3,
+        "trust": {
+          "courts": 55.4,
+          "assembly": 58.6,
+          "executive": 36.6,
+          "media": 63.4,
+          "unions": 51.6,
+          "civilSociety": 55.4
+        },
+        "uncertainty": 22.1
+      },
+      "budget": {
+        "_id": "TER",
+        "currencyCode": "TRN",
+        "fiscalYear": 2030
+      },
+      "monetary": {
+        "currencyCode": "TRN",
+        "externalBroadMoney": 2937504954363.761,
+        "primeRate": 4.5,
+        "policyRate": 4.5,
+        "inflationRate": 1.72,
+        "nominalGdpGrowthRate": -0.943,
+        "policyInterestRate": 4.5
+      },
+      "demographics": {
+        "vectors": 21,
+        "total": 73274805.33,
+        "male": 36597331.32,
+        "female": 36677474.01,
+        "populationFieldTotal": 0
+      },
+      "bills": {
+        "active": 7,
+        "signed": 7
+      },
+      "judicial": {
+        "cases": 0,
+        "history": 1
+      },
+      "storage": {
+        "collections": 442,
+        "objects": 182211,
+        "dataSize": 185571845,
+        "storageSize": 63803392,
+        "indexSize": 62771200,
+        "avgObjSize": 1018.4447975149689
+      },
+      "turnLogs": 98,
+      "flags": {
+        "nppTurnoverEnabled": true,
+        "nppPartyRenewalEnabled": true,
+        "nppAutonomyLevel": "off"
+      }
+    },
+    {
+      "turn": 100,
+      "date": "2030-01-24",
+      "currentYear": 2030,
+      "population": 73287865,
+      "currencyCode": "TRN",
+      "gdpNominalMillions": 2875040.66,
+      "gdpNominal": 2875040661806.52,
+      "gdpPerCapitaNominal": 39229.42,
+      "approval": 30.6,
+      "president": {
+        "name": "Sera Talin",
+        "party": "5",
+        "isNPP": true
+      },
+      "partyIds": ["1", "2", "3", "4", "5", "6"],
+      "electedByType": {
+        "terAssembly": 420,
+        "president": 1,
+        "speaker": 1,
+        "constitutional_court_justice": 8,
+        "governor": 21
+      },
+      "assemblyFilledSeats": 420,
+      "assemblyVacantSeats": 0,
+      "assemblyVacantPlaceholderRows": 0,
+      "assemblySpecialElectionsActive": 0,
+      "assemblySpecialElectionsUpcoming": 0,
+      "assemblyComposition": [
+        {
+          "id": "1",
+          "name": "Labour Party",
+          "seats": 128
+        },
+        {
+          "id": "2",
+          "name": "National Union",
+          "seats": 110
+        },
+        {
+          "id": "3",
+          "name": "Civic Reform Party",
+          "seats": 70
+        },
+        {
+          "id": "4",
+          "name": "Green Alliance",
+          "seats": 41
+        },
+        {
+          "id": "5",
+          "name": "Regional League",
+          "seats": 34
+        },
+        {
+          "id": "6",
+          "name": "People’s Movement",
+          "seats": 29
+        },
+        {
+          "id": "independent",
+          "name": "Independent",
+          "seats": 8
+        }
+      ],
+      "assembly": {
+        "totalSeats": 420,
+        "filledSeats": 420,
+        "vacantSeats": 0,
+        "vacantPlaceholderRows": 0,
+        "specialElectionsActive": 0,
+        "specialElectionsUpcoming": 0,
+        "composition": [
+          {
+            "id": "1",
+            "name": "Labour Party",
+            "seats": 128
+          },
+          {
+            "id": "2",
+            "name": "National Union",
+            "seats": 110
+          },
+          {
+            "id": "3",
+            "name": "Civic Reform Party",
+            "seats": 70
+          },
+          {
+            "id": "4",
+            "name": "Green Alliance",
+            "seats": 41
+          },
+          {
+            "id": "5",
+            "name": "Regional League",
+            "seats": 34
+          },
+          {
+            "id": "6",
+            "name": "People’s Movement",
+            "seats": 29
+          },
+          {
+            "id": "independent",
+            "name": "Independent",
+            "seats": 8
+          }
+        ]
+      },
+      "heldPresidentialElections": 0,
+      "npps": {
+        "total": 542,
+        "retired": 3,
+        "active": 539,
+        "maxSequentialId": 542
+      },
+      "parties": 6,
+      "elections": [
+        {
+          "type": "president",
+          "status": "upcoming",
+          "special": false,
+          "count": 1
+        },
+        {
+          "type": "president",
+          "status": "resolved",
+          "special": false,
+          "count": 1
+        },
+        {
+          "type": "terAssembly",
+          "status": "active",
+          "special": false,
+          "count": 48
+        },
+        {
+          "type": "special_terAssembly",
+          "status": "completed",
+          "special": true,
+          "count": 1
+        }
+      ],
+      "civilSociety": {
+        "organizations": 16,
+        "activeOrganizations": 16,
+        "totalTreasury": 0,
+        "organizationsWithTreasury": 0,
+        "totalConstituents": 22009470,
+        "averageCapacity": 57.36,
+        "events": {
+          "completed": 29,
+          "active": 2
+        },
+        "advocacyRecords": 88,
+        "mediaPosts": 620
+      },
+      "opinion": {
+        "approval": 25.3,
+        "trust": {
+          "courts": 55.4,
+          "assembly": 58.6,
+          "executive": 36.6,
+          "media": 63.4,
+          "unions": 51.6,
+          "civilSociety": 55.4
+        },
+        "uncertainty": 22.1
+      },
+      "budget": {
+        "_id": "TER",
+        "currencyCode": "TRN",
+        "fiscalYear": 2030
+      },
+      "monetary": {
+        "currencyCode": "TRN",
+        "externalBroadMoney": 2934045619496.691,
+        "primeRate": 4.5,
+        "policyRate": 4.5,
+        "inflationRate": 1.79,
+        "nominalGdpGrowthRate": -0.889,
+        "policyInterestRate": 4.5
+      },
+      "demographics": {
+        "vectors": 21,
+        "total": 73287866.47,
+        "male": 36603501.66,
+        "female": 36684364.81,
+        "populationFieldTotal": 0
+      },
+      "bills": {
+        "signed": 7,
+        "active": 7
+      },
+      "judicial": {
+        "cases": 0,
+        "history": 1
+      },
+      "storage": {
+        "collections": 442,
+        "objects": 186433,
+        "dataSize": 188942865,
+        "storageSize": 64249856,
+        "indexSize": 63123456,
+        "avgObjSize": 1013.4625575944173
+      },
+      "turnLogs": 99,
+      "flags": {
+        "nppTurnoverEnabled": true,
+        "nppPartyRenewalEnabled": true,
+        "nppAutonomyLevel": "off"
+      }
+    },
+    {
+      "turn": 101,
+      "date": "2030-02-01",
+      "currentYear": 2030,
+      "population": 73300923,
+      "currencyCode": "TRN",
+      "gdpNominalMillions": 2876510.23,
+      "gdpNominal": 2876510226006.48,
+      "gdpPerCapitaNominal": 39242.48,
+      "approval": 30.8,
+      "president": {
+        "name": "Sera Talin",
+        "party": "5",
+        "isNPP": true
+      },
+      "partyIds": ["1", "2", "3", "4", "5", "6"],
+      "electedByType": {
+        "terAssembly": 420,
+        "president": 1,
+        "speaker": 1,
+        "constitutional_court_justice": 8,
+        "governor": 21
+      },
+      "assemblyFilledSeats": 420,
+      "assemblyVacantSeats": 0,
+      "assemblyVacantPlaceholderRows": 0,
+      "assemblySpecialElectionsActive": 0,
+      "assemblySpecialElectionsUpcoming": 0,
+      "assemblyComposition": [
+        {
+          "id": "1",
+          "name": "Labour Party",
+          "seats": 128
+        },
+        {
+          "id": "2",
+          "name": "National Union",
+          "seats": 110
+        },
+        {
+          "id": "3",
+          "name": "Civic Reform Party",
+          "seats": 70
+        },
+        {
+          "id": "4",
+          "name": "Green Alliance",
+          "seats": 41
+        },
+        {
+          "id": "5",
+          "name": "Regional League",
+          "seats": 34
+        },
+        {
+          "id": "6",
+          "name": "People’s Movement",
+          "seats": 29
+        },
+        {
+          "id": "independent",
+          "name": "Independent",
+          "seats": 8
+        }
+      ],
+      "assembly": {
+        "totalSeats": 420,
+        "filledSeats": 420,
+        "vacantSeats": 0,
+        "vacantPlaceholderRows": 0,
+        "specialElectionsActive": 0,
+        "specialElectionsUpcoming": 0,
+        "composition": [
+          {
+            "id": "1",
+            "name": "Labour Party",
+            "seats": 128
+          },
+          {
+            "id": "2",
+            "name": "National Union",
+            "seats": 110
+          },
+          {
+            "id": "3",
+            "name": "Civic Reform Party",
+            "seats": 70
+          },
+          {
+            "id": "4",
+            "name": "Green Alliance",
+            "seats": 41
+          },
+          {
+            "id": "5",
+            "name": "Regional League",
+            "seats": 34
+          },
+          {
+            "id": "6",
+            "name": "People’s Movement",
+            "seats": 29
+          },
+          {
+            "id": "independent",
+            "name": "Independent",
+            "seats": 8
+          }
+        ]
+      },
+      "heldPresidentialElections": 0,
+      "npps": {
+        "total": 542,
+        "retired": 3,
+        "active": 539,
+        "maxSequentialId": 542
+      },
+      "parties": 6,
+      "elections": [
+        {
+          "type": "special_terAssembly",
+          "status": "completed",
+          "special": true,
+          "count": 1
+        },
+        {
+          "type": "terAssembly",
+          "status": "active",
+          "special": false,
+          "count": 48
+        },
+        {
+          "type": "president",
+          "status": "resolved",
+          "special": false,
+          "count": 1
+        },
+        {
+          "type": "president",
+          "status": "upcoming",
+          "special": false,
+          "count": 1
+        }
+      ],
+      "civilSociety": {
+        "organizations": 16,
+        "activeOrganizations": 16,
+        "totalTreasury": 0,
+        "organizationsWithTreasury": 0,
+        "totalConstituents": 21755567,
+        "averageCapacity": 56.1,
+        "events": {
+          "completed": 30,
+          "active": 1,
+          "planned": 2
+        },
+        "advocacyRecords": 92,
+        "mediaPosts": 634
+      },
+      "opinion": {
+        "approval": 25.3,
+        "trust": {
+          "courts": 55.4,
+          "assembly": 58.6,
+          "executive": 36.6,
+          "media": 63.4,
+          "unions": 51.6,
+          "civilSociety": 55.4
+        },
+        "uncertainty": 22.1
+      },
+      "budget": {
+        "_id": "TER",
+        "currencyCode": "TRN",
+        "fiscalYear": 2030
+      },
+      "monetary": {
+        "currencyCode": "TRN",
+        "externalBroadMoney": 2930629803496.299,
+        "primeRate": 4.5,
+        "policyRate": 4.5,
+        "inflationRate": 1.85,
+        "nominalGdpGrowthRate": -0.839,
+        "policyInterestRate": 4.5
+      },
+      "demographics": {
+        "vectors": 21,
+        "total": 73300923.32,
+        "male": 36609670.52,
+        "female": 36691252.8,
+        "populationFieldTotal": 0
+      },
+      "bills": {
+        "active": 7,
+        "signed": 7
+      },
+      "judicial": {
+        "cases": 0,
+        "history": 1
+      },
+      "storage": {
+        "collections": 442,
+        "objects": 189297,
+        "dataSize": 191121872,
+        "storageSize": 67231744,
+        "indexSize": 64794624,
+        "avgObjSize": 1009.6402584298747
+      },
+      "turnLogs": 100,
+      "flags": {
+        "nppTurnoverEnabled": true,
+        "nppPartyRenewalEnabled": true,
+        "nppAutonomyLevel": "off"
+      }
+    },
+    {
+      "turn": 102,
+      "date": "2030-02-08",
+      "currentYear": 2030,
+      "population": 73313974,
+      "currencyCode": "TRN",
+      "gdpNominalMillions": 2878048.27,
+      "gdpNominal": 2878048268425.57,
+      "gdpPerCapitaNominal": 39256.48,
+      "approval": 30.8,
+      "president": {
+        "name": "Sera Talin",
+        "party": "5",
+        "isNPP": true
+      },
+      "partyIds": ["1", "2", "3", "4", "5", "6"],
+      "electedByType": {
+        "terAssembly": 420,
+        "president": 1,
+        "speaker": 1,
+        "constitutional_court_justice": 8,
+        "governor": 21
+      },
+      "assemblyFilledSeats": 420,
+      "assemblyVacantSeats": 0,
+      "assemblyVacantPlaceholderRows": 0,
+      "assemblySpecialElectionsActive": 0,
+      "assemblySpecialElectionsUpcoming": 0,
+      "assemblyComposition": [
+        {
+          "id": "1",
+          "name": "Labour Party",
+          "seats": 128
+        },
+        {
+          "id": "2",
+          "name": "National Union",
+          "seats": 110
+        },
+        {
+          "id": "3",
+          "name": "Civic Reform Party",
+          "seats": 70
+        },
+        {
+          "id": "4",
+          "name": "Green Alliance",
+          "seats": 41
+        },
+        {
+          "id": "5",
+          "name": "Regional League",
+          "seats": 34
+        },
+        {
+          "id": "6",
+          "name": "People’s Movement",
+          "seats": 29
+        },
+        {
+          "id": "independent",
+          "name": "Independent",
+          "seats": 8
+        }
+      ],
+      "assembly": {
+        "totalSeats": 420,
+        "filledSeats": 420,
+        "vacantSeats": 0,
+        "vacantPlaceholderRows": 0,
+        "specialElectionsActive": 0,
+        "specialElectionsUpcoming": 0,
+        "composition": [
+          {
+            "id": "1",
+            "name": "Labour Party",
+            "seats": 128
+          },
+          {
+            "id": "2",
+            "name": "National Union",
+            "seats": 110
+          },
+          {
+            "id": "3",
+            "name": "Civic Reform Party",
+            "seats": 70
+          },
+          {
+            "id": "4",
+            "name": "Green Alliance",
+            "seats": 41
+          },
+          {
+            "id": "5",
+            "name": "Regional League",
+            "seats": 34
+          },
+          {
+            "id": "6",
+            "name": "People’s Movement",
+            "seats": 29
+          },
+          {
+            "id": "independent",
+            "name": "Independent",
+            "seats": 8
+          }
+        ]
+      },
+      "heldPresidentialElections": 0,
+      "npps": {
+        "total": 543,
+        "retired": 4,
+        "active": 539,
+        "maxSequentialId": 543
+      },
+      "parties": 6,
+      "elections": [
+        {
+          "type": "special_terAssembly",
+          "status": "completed",
+          "special": true,
+          "count": 1
+        },
+        {
+          "type": "terAssembly",
+          "status": "active",
+          "special": false,
+          "count": 48
+        },
+        {
+          "type": "president",
+          "status": "resolved",
+          "special": false,
+          "count": 1
+        },
+        {
+          "type": "president",
+          "status": "upcoming",
+          "special": false,
+          "count": 1
+        }
+      ],
+      "civilSociety": {
+        "organizations": 16,
+        "activeOrganizations": 16,
+        "totalTreasury": 0,
+        "organizationsWithTreasury": 0,
+        "totalConstituents": 21495109,
+        "averageCapacity": 52.39,
+        "events": {
+          "planned": 3,
+          "active": 3,
+          "completed": 30
+        },
+        "advocacyRecords": 95,
+        "mediaPosts": 657
+      },
+      "opinion": {
+        "approval": 25.3,
+        "trust": {
+          "courts": 55.4,
+          "assembly": 58.6,
+          "executive": 36.6,
+          "media": 63.4,
+          "unions": 51.6,
+          "civilSociety": 55.4
+        },
+        "uncertainty": 22.1
+      },
+      "budget": {
+        "_id": "TER",
+        "currencyCode": "TRN",
+        "fiscalYear": 2030
+      },
+      "monetary": {
+        "currencyCode": "TRN",
+        "externalBroadMoney": 2927257280184.0986,
+        "primeRate": 4.5,
+        "policyRate": 4.5,
+        "inflationRate": 1.92,
+        "nominalGdpGrowthRate": -0.794,
+        "policyInterestRate": 4.5
+      },
+      "demographics": {
+        "vectors": 21,
+        "total": 73313975.85,
+        "male": 36615837.86,
+        "female": 36698137.99,
+        "populationFieldTotal": 0
+      },
+      "bills": {
+        "signed": 7,
+        "active": 7
+      },
+      "judicial": {
+        "cases": 0,
+        "history": 1
+      },
+      "storage": {
+        "collections": 442,
+        "objects": 193808,
+        "dataSize": 194229769,
+        "storageSize": 67428352,
+        "indexSize": 64901120,
+        "avgObjSize": 1002.1762207958392
+      },
+      "turnLogs": 101,
+      "flags": {
+        "nppTurnoverEnabled": true,
+        "nppPartyRenewalEnabled": true,
+        "nppAutonomyLevel": "off"
+      }
+    },
+    {
+      "turn": 103,
+      "date": "2030-02-15",
+      "currentYear": 2030,
+      "population": 73327024,
+      "currencyCode": "TRN",
+      "gdpNominalMillions": 2879640.4,
+      "gdpNominal": 2879640404900.92,
+      "gdpPerCapitaNominal": 39271.2,
+      "approval": 30.8,
+      "president": {
+        "name": "Sera Talin",
+        "party": "5",
+        "isNPP": true
+      },
+      "partyIds": ["1", "2", "3", "4", "5", "6"],
+      "electedByType": {
+        "terAssembly": 420,
+        "president": 1,
+        "speaker": 1,
+        "constitutional_court_justice": 8,
+        "governor": 21
+      },
+      "assemblyFilledSeats": 420,
+      "assemblyVacantSeats": 0,
+      "assemblyVacantPlaceholderRows": 0,
+      "assemblySpecialElectionsActive": 0,
+      "assemblySpecialElectionsUpcoming": 0,
+      "assemblyComposition": [
+        {
+          "id": "1",
+          "name": "Labour Party",
+          "seats": 128
+        },
+        {
+          "id": "2",
+          "name": "National Union",
+          "seats": 110
+        },
+        {
+          "id": "3",
+          "name": "Civic Reform Party",
+          "seats": 70
+        },
+        {
+          "id": "4",
+          "name": "Green Alliance",
+          "seats": 41
+        },
+        {
+          "id": "5",
+          "name": "Regional League",
+          "seats": 34
+        },
+        {
+          "id": "6",
+          "name": "People’s Movement",
+          "seats": 29
+        },
+        {
+          "id": "independent",
+          "name": "Independent",
+          "seats": 8
+        }
+      ],
+      "assembly": {
+        "totalSeats": 420,
+        "filledSeats": 420,
+        "vacantSeats": 0,
+        "vacantPlaceholderRows": 0,
+        "specialElectionsActive": 0,
+        "specialElectionsUpcoming": 0,
+        "composition": [
+          {
+            "id": "1",
+            "name": "Labour Party",
+            "seats": 128
+          },
+          {
+            "id": "2",
+            "name": "National Union",
+            "seats": 110
+          },
+          {
+            "id": "3",
+            "name": "Civic Reform Party",
+            "seats": 70
+          },
+          {
+            "id": "4",
+            "name": "Green Alliance",
+            "seats": 41
+          },
+          {
+            "id": "5",
+            "name": "Regional League",
+            "seats": 34
+          },
+          {
+            "id": "6",
+            "name": "People’s Movement",
+            "seats": 29
+          },
+          {
+            "id": "independent",
+            "name": "Independent",
+            "seats": 8
+          }
+        ]
+      },
+      "heldPresidentialElections": 0,
+      "npps": {
+        "total": 543,
+        "retired": 4,
+        "active": 539,
+        "maxSequentialId": 543
+      },
+      "parties": 6,
+      "elections": [
+        {
+          "type": "president",
+          "status": "upcoming",
+          "special": false,
+          "count": 1
+        },
+        {
+          "type": "president",
+          "status": "resolved",
+          "special": false,
+          "count": 1
+        },
+        {
+          "type": "terAssembly",
+          "status": "active",
+          "special": false,
+          "count": 48
+        },
+        {
+          "type": "special_terAssembly",
+          "status": "completed",
+          "special": true,
+          "count": 1
+        }
+      ],
+      "civilSociety": {
+        "organizations": 16,
+        "activeOrganizations": 16,
+        "totalTreasury": 0,
+        "organizationsWithTreasury": 0,
+        "totalConstituents": 21246923,
+        "averageCapacity": 52.86,
+        "events": {
+          "completed": 31,
+          "active": 5,
+          "planned": 2
+        },
+        "advocacyRecords": 99,
+        "mediaPosts": 683
+      },
+      "opinion": {
+        "approval": 25.3,
+        "trust": {
+          "courts": 55.4,
+          "assembly": 58.6,
+          "executive": 36.6,
+          "media": 63.4,
+          "unions": 51.6,
+          "civilSociety": 55.4
+        },
+        "uncertainty": 22.1
+      },
+      "budget": {
+        "_id": "TER",
+        "currencyCode": "TRN",
+        "fiscalYear": 2030
+      },
+      "monetary": {
+        "currencyCode": "TRN",
+        "externalBroadMoney": 2923927763609.425,
+        "primeRate": 4.5,
+        "policyRate": 4.5,
+        "inflationRate": 1.97,
+        "nominalGdpGrowthRate": -0.754,
+        "policyInterestRate": 4.5
+      },
+      "demographics": {
+        "vectors": 21,
+        "total": 73327024.05,
+        "male": 36622003.68,
+        "female": 36705020.37,
+        "populationFieldTotal": 0
+      },
+      "bills": {
+        "signed": 7,
+        "active": 7
+      },
+      "judicial": {
+        "cases": 0,
+        "history": 1
+      },
+      "storage": {
+        "collections": 442,
+        "objects": 197081,
+        "dataSize": 196575253,
+        "storageSize": 67747840,
+        "indexSize": 65654784,
+        "avgObjSize": 997.4338114785292
+      },
+      "turnLogs": 102,
+      "flags": {
+        "nppTurnoverEnabled": true,
+        "nppPartyRenewalEnabled": true,
+        "nppAutonomyLevel": "off"
+      }
+    },
+    {
+      "turn": 104,
+      "date": "2030-02-22",
+      "currentYear": 2030,
+      "population": 73340069,
+      "currencyCode": "TRN",
+      "gdpNominalMillions": 2881278.67,
+      "gdpNominal": 2881278668473.35,
+      "gdpPerCapitaNominal": 39286.56,
+      "approval": 30.9,
+      "president": {
+        "name": "Sera Talin",
+        "party": "5",
+        "isNPP": true
+      },
+      "partyIds": ["1", "2", "3", "4", "5", "6"],
+      "electedByType": {
+        "terAssembly": 420,
+        "president": 1,
+        "speaker": 1,
+        "constitutional_court_justice": 8,
+        "governor": 21
+      },
+      "assemblyFilledSeats": 420,
+      "assemblyVacantSeats": 0,
+      "assemblyVacantPlaceholderRows": 0,
+      "assemblySpecialElectionsActive": 0,
+      "assemblySpecialElectionsUpcoming": 0,
+      "assemblyComposition": [
+        {
+          "id": "1",
+          "name": "Labour Party",
+          "seats": 128
+        },
+        {
+          "id": "2",
+          "name": "National Union",
+          "seats": 110
+        },
+        {
+          "id": "3",
+          "name": "Civic Reform Party",
+          "seats": 70
+        },
+        {
+          "id": "4",
+          "name": "Green Alliance",
+          "seats": 41
+        },
+        {
+          "id": "5",
+          "name": "Regional League",
+          "seats": 34
+        },
+        {
+          "id": "6",
+          "name": "People’s Movement",
+          "seats": 29
+        },
+        {
+          "id": "independent",
+          "name": "Independent",
+          "seats": 8
+        }
+      ],
+      "assembly": {
+        "totalSeats": 420,
+        "filledSeats": 420,
+        "vacantSeats": 0,
+        "vacantPlaceholderRows": 0,
+        "specialElectionsActive": 0,
+        "specialElectionsUpcoming": 0,
+        "composition": [
+          {
+            "id": "1",
+            "name": "Labour Party",
+            "seats": 128
+          },
+          {
+            "id": "2",
+            "name": "National Union",
+            "seats": 110
+          },
+          {
+            "id": "3",
+            "name": "Civic Reform Party",
+            "seats": 70
+          },
+          {
+            "id": "4",
+            "name": "Green Alliance",
+            "seats": 41
+          },
+          {
+            "id": "5",
+            "name": "Regional League",
+            "seats": 34
+          },
+          {
+            "id": "6",
+            "name": "People’s Movement",
+            "seats": 29
+          },
+          {
+            "id": "independent",
+            "name": "Independent",
+            "seats": 8
+          }
+        ]
+      },
+      "heldPresidentialElections": 0,
+      "npps": {
+        "total": 543,
+        "retired": 4,
+        "active": 539,
+        "maxSequentialId": 543
+      },
+      "parties": 6,
+      "elections": [
+        {
+          "type": "special_terAssembly",
+          "status": "completed",
+          "special": true,
+          "count": 1
+        },
+        {
+          "type": "terAssembly",
+          "status": "active",
+          "special": false,
+          "count": 48
+        },
+        {
+          "type": "president",
+          "status": "resolved",
+          "special": false,
+          "count": 1
+        },
+        {
+          "type": "president",
+          "status": "upcoming",
+          "special": false,
+          "count": 1
+        }
+      ],
+      "civilSociety": {
+        "organizations": 16,
+        "activeOrganizations": 16,
+        "totalTreasury": 0,
+        "organizationsWithTreasury": 0,
+        "totalConstituents": 20946395,
+        "averageCapacity": 55.53,
+        "events": {
+          "completed": 32,
+          "active": 6
+        },
+        "advocacyRecords": 104,
+        "mediaPosts": 725
+      },
+      "opinion": {
+        "approval": 25.3,
+        "trust": {
+          "courts": 55.4,
+          "assembly": 58.6,
+          "executive": 36.6,
+          "media": 63.4,
+          "unions": 51.6,
+          "civilSociety": 55.4
+        },
+        "uncertainty": 22.1
+      },
+      "budget": {
+        "_id": "TER",
+        "currencyCode": "TRN",
+        "fiscalYear": 2030
+      },
+      "monetary": {
+        "currencyCode": "TRN",
+        "externalBroadMoney": 2920640938522.283,
+        "primeRate": 4.5,
+        "policyRate": 4.5,
+        "inflationRate": 2.01,
+        "nominalGdpGrowthRate": -0.717,
+        "policyInterestRate": 4.5
+      },
+      "demographics": {
+        "vectors": 21,
+        "total": 73340067.88,
+        "male": 36628167.96,
+        "female": 36711899.93,
+        "populationFieldTotal": 0
+      },
+      "bills": {
+        "signed": 8,
+        "active": 4,
+        "failed": 2
+      },
+      "judicial": {
+        "cases": 0,
+        "history": 1
+      },
+      "storage": {
+        "collections": 442,
+        "objects": 201734,
+        "dataSize": 200238769,
+        "storageSize": 71143424,
+        "indexSize": 66379776,
+        "avgObjSize": 992.5881061199401
+      },
+      "turnLogs": 103,
+      "flags": {
+        "nppTurnoverEnabled": true,
+        "nppPartyRenewalEnabled": true,
+        "nppAutonomyLevel": "off"
+      }
+    },
+    {
+      "turn": 105,
+      "date": "2030-03-01",
+      "currentYear": 2030,
+      "population": 73353106,
+      "currencyCode": "TRN",
+      "gdpNominalMillions": 2881294.6,
+      "gdpNominal": 2881294595829.45,
+      "gdpPerCapitaNominal": 39279.79,
+      "approval": 29.7,
+      "president": {
+        "name": "Sera Talin",
+        "party": "5",
+        "isNPP": true
+      },
+      "partyIds": ["1", "2", "3", "4", "5", "6"],
+      "electedByType": {
+        "terAssembly": 420,
+        "president": 1,
+        "speaker": 1,
+        "constitutional_court_justice": 8,
+        "governor": 21
+      },
+      "assemblyFilledSeats": 420,
+      "assemblyVacantSeats": 0,
+      "assemblyVacantPlaceholderRows": 0,
+      "assemblySpecialElectionsActive": 0,
+      "assemblySpecialElectionsUpcoming": 0,
+      "assemblyComposition": [
+        {
+          "id": "1",
+          "name": "Labour Party",
+          "seats": 128
+        },
+        {
+          "id": "2",
+          "name": "National Union",
+          "seats": 110
+        },
+        {
+          "id": "3",
+          "name": "Civic Reform Party",
+          "seats": 70
+        },
+        {
+          "id": "4",
+          "name": "Green Alliance",
+          "seats": 41
+        },
+        {
+          "id": "5",
+          "name": "Regional League",
+          "seats": 34
+        },
+        {
+          "id": "6",
+          "name": "People’s Movement",
+          "seats": 29
+        },
+        {
+          "id": "independent",
+          "name": "Independent",
+          "seats": 8
+        }
+      ],
+      "assembly": {
+        "totalSeats": 420,
+        "filledSeats": 420,
+        "vacantSeats": 0,
+        "vacantPlaceholderRows": 0,
+        "specialElectionsActive": 0,
+        "specialElectionsUpcoming": 0,
+        "composition": [
+          {
+            "id": "1",
+            "name": "Labour Party",
+            "seats": 128
+          },
+          {
+            "id": "2",
+            "name": "National Union",
+            "seats": 110
+          },
+          {
+            "id": "3",
+            "name": "Civic Reform Party",
+            "seats": 70
+          },
+          {
+            "id": "4",
+            "name": "Green Alliance",
+            "seats": 41
+          },
+          {
+            "id": "5",
+            "name": "Regional League",
+            "seats": 34
+          },
+          {
+            "id": "6",
+            "name": "People’s Movement",
+            "seats": 29
+          },
+          {
+            "id": "independent",
+            "name": "Independent",
+            "seats": 8
+          }
+        ]
+      },
+      "heldPresidentialElections": 0,
+      "npps": {
+        "total": 543,
+        "retired": 4,
+        "active": 539,
+        "maxSequentialId": 543
+      },
+      "parties": 6,
+      "elections": [
+        {
+          "type": "president",
+          "status": "resolved",
+          "special": false,
+          "count": 1
+        },
+        {
+          "type": "terAssembly",
+          "status": "active",
+          "special": false,
+          "count": 48
+        },
+        {
+          "type": "special_terAssembly",
+          "status": "completed",
+          "special": true,
+          "count": 1
+        },
+        {
+          "type": "president",
+          "status": "upcoming",
+          "special": false,
+          "count": 1
+        }
+      ],
+      "civilSociety": {
+        "organizations": 16,
+        "activeOrganizations": 16,
+        "totalTreasury": 0,
+        "organizationsWithTreasury": 0,
+        "totalConstituents": 20699121,
+        "averageCapacity": 55.38,
+        "events": {
+          "completed": 33,
+          "active": 5,
+          "planned": 1
+        },
+        "advocacyRecords": 108,
+        "mediaPosts": 745
+      },
+      "opinion": {
+        "approval": 25.3,
+        "trust": {
+          "courts": 55.4,
+          "assembly": 58.6,
+          "executive": 36.6,
+          "media": 63.4,
+          "unions": 51.6,
+          "civilSociety": 55.4
+        },
+        "uncertainty": 22.1
+      },
+      "budget": {
+        "_id": "TER",
+        "currencyCode": "TRN",
+        "fiscalYear": 2030
+      },
+      "monetary": {
+        "currencyCode": "TRN",
+        "externalBroadMoney": 2917396481962.1787,
+        "primeRate": 4.5,
+        "policyRate": 4.5,
+        "inflationRate": 2.03,
+        "nominalGdpGrowthRate": -3.384,
+        "policyInterestRate": 4.5
+      },
+      "demographics": {
+        "vectors": 21,
+        "total": 73353107.33,
+        "male": 36634330.67,
+        "female": 36718776.66,
+        "populationFieldTotal": 0
+      },
+      "bills": {
+        "signed": 8,
+        "active": 3,
+        "failed": 3
+      },
+      "judicial": {
+        "cases": 0,
+        "history": 1
+      },
+      "storage": {
+        "collections": 442,
+        "objects": 204616,
+        "dataSize": 202663100,
+        "storageSize": 71602176,
+        "indexSize": 66809856,
+        "avgObjSize": 990.4557805841185
+      },
+      "turnLogs": 104,
+      "flags": {
+        "nppTurnoverEnabled": true,
+        "nppPartyRenewalEnabled": true,
+        "nppAutonomyLevel": "off"
+      }
+    },
+    {
+      "turn": 106,
+      "date": "2030-03-08",
+      "currentYear": 2030,
+      "population": 73366143,
+      "currencyCode": "TRN",
+      "gdpNominalMillions": 2881514.02,
+      "gdpNominal": 2881514020210.51,
+      "gdpPerCapitaNominal": 39275.8,
+      "approval": 29.7,
+      "president": {
+        "name": "Sera Talin",
+        "party": "5",
+        "isNPP": true
+      },
+      "partyIds": ["1", "2", "3", "4", "5", "6"],
+      "electedByType": {
+        "terAssembly": 420,
+        "president": 1,
+        "speaker": 1,
+        "constitutional_court_justice": 8,
+        "governor": 21
+      },
+      "assemblyFilledSeats": 420,
+      "assemblyVacantSeats": 0,
+      "assemblyVacantPlaceholderRows": 0,
+      "assemblySpecialElectionsActive": 0,
+      "assemblySpecialElectionsUpcoming": 0,
+      "assemblyComposition": [
+        {
+          "id": "1",
+          "name": "Labour Party",
+          "seats": 128
+        },
+        {
+          "id": "2",
+          "name": "National Union",
+          "seats": 110
+        },
+        {
+          "id": "3",
+          "name": "Civic Reform Party",
+          "seats": 70
+        },
+        {
+          "id": "4",
+          "name": "Green Alliance",
+          "seats": 41
+        },
+        {
+          "id": "5",
+          "name": "Regional League",
+          "seats": 34
+        },
+        {
+          "id": "6",
+          "name": "People’s Movement",
+          "seats": 29
+        },
+        {
+          "id": "independent",
+          "name": "Independent",
+          "seats": 8
+        }
+      ],
+      "assembly": {
+        "totalSeats": 420,
+        "filledSeats": 420,
+        "vacantSeats": 0,
+        "vacantPlaceholderRows": 0,
+        "specialElectionsActive": 0,
+        "specialElectionsUpcoming": 0,
+        "composition": [
+          {
+            "id": "1",
+            "name": "Labour Party",
+            "seats": 128
+          },
+          {
+            "id": "2",
+            "name": "National Union",
+            "seats": 110
+          },
+          {
+            "id": "3",
+            "name": "Civic Reform Party",
+            "seats": 70
+          },
+          {
+            "id": "4",
+            "name": "Green Alliance",
+            "seats": 41
+          },
+          {
+            "id": "5",
+            "name": "Regional League",
+            "seats": 34
+          },
+          {
+            "id": "6",
+            "name": "People’s Movement",
+            "seats": 29
+          },
+          {
+            "id": "independent",
+            "name": "Independent",
+            "seats": 8
+          }
+        ]
+      },
+      "heldPresidentialElections": 0,
+      "npps": {
+        "total": 543,
+        "retired": 4,
+        "active": 539,
+        "maxSequentialId": 543
+      },
+      "parties": 6,
+      "elections": [
+        {
+          "type": "special_terAssembly",
+          "status": "completed",
+          "special": true,
+          "count": 1
+        },
+        {
+          "type": "terAssembly",
+          "status": "active",
+          "special": false,
+          "count": 48
+        },
+        {
+          "type": "president",
+          "status": "resolved",
+          "special": false,
+          "count": 1
+        },
+        {
+          "type": "president",
+          "status": "upcoming",
+          "special": false,
+          "count": 1
+        }
+      ],
+      "civilSociety": {
+        "organizations": 16,
+        "activeOrganizations": 16,
+        "totalTreasury": 0,
+        "organizationsWithTreasury": 0,
+        "totalConstituents": 20398554,
+        "averageCapacity": 54.65,
+        "events": {
+          "completed": 37,
+          "active": 2,
+          "planned": 2
+        },
+        "advocacyRecords": 112,
+        "mediaPosts": 773
+      },
+      "opinion": {
+        "approval": 25.3,
+        "trust": {
+          "courts": 55.4,
+          "assembly": 58.6,
+          "executive": 36.6,
+          "media": 63.4,
+          "unions": 51.6,
+          "civilSociety": 55.4
+        },
+        "uncertainty": 22.1
+      },
+      "budget": {
+        "_id": "TER",
+        "currencyCode": "TRN",
+        "fiscalYear": 2030
+      },
+      "monetary": {
+        "currencyCode": "TRN",
+        "externalBroadMoney": 2914198544246.876,
+        "primeRate": 4.5,
+        "policyRate": 4.5,
+        "inflationRate": 2.06,
+        "nominalGdpGrowthRate": -3.084,
+        "policyInterestRate": 4.5
+      },
+      "demographics": {
+        "vectors": 21,
+        "total": 73366142.37,
+        "male": 36640491.81,
+        "female": 36725650.57,
+        "populationFieldTotal": 0
+      },
+      "bills": {
+        "signed": 9,
+        "active": 2,
+        "failed": 3
+      },
+      "judicial": {
+        "cases": 0,
+        "history": 1
+      },
+      "storage": {
+        "collections": 442,
+        "objects": 209184,
+        "dataSize": 205637431,
+        "storageSize": 71974912,
+        "indexSize": 67260416,
+        "avgObjSize": 983.0456966115955
+      },
+      "turnLogs": 105,
+      "flags": {
+        "nppTurnoverEnabled": true,
+        "nppPartyRenewalEnabled": true,
+        "nppAutonomyLevel": "off"
+      }
+    },
+    {
+      "turn": 107,
+      "date": "2030-03-16",
+      "currentYear": 2030,
+      "population": 73379172,
+      "currencyCode": "TRN",
+      "gdpNominalMillions": 2881912.25,
+      "gdpNominal": 2881912247947.63,
+      "gdpPerCapitaNominal": 39274.25,
+      "approval": 29.7,
+      "president": {
+        "name": "Sera Talin",
+        "party": "5",
+        "isNPP": true
+      },
+      "partyIds": ["1", "2", "3", "4", "5", "6"],
+      "electedByType": {
+        "terAssembly": 420,
+        "president": 1,
+        "speaker": 1,
+        "constitutional_court_justice": 8,
+        "governor": 21
+      },
+      "assemblyFilledSeats": 420,
+      "assemblyVacantSeats": 0,
+      "assemblyVacantPlaceholderRows": 0,
+      "assemblySpecialElectionsActive": 0,
+      "assemblySpecialElectionsUpcoming": 0,
+      "assemblyComposition": [
+        {
+          "id": "1",
+          "name": "Labour Party",
+          "seats": 128
+        },
+        {
+          "id": "2",
+          "name": "National Union",
+          "seats": 110
+        },
+        {
+          "id": "3",
+          "name": "Civic Reform Party",
+          "seats": 70
+        },
+        {
+          "id": "4",
+          "name": "Green Alliance",
+          "seats": 41
+        },
+        {
+          "id": "5",
+          "name": "Regional League",
+          "seats": 34
+        },
+        {
+          "id": "6",
+          "name": "People’s Movement",
+          "seats": 29
+        },
+        {
+          "id": "independent",
+          "name": "Independent",
+          "seats": 8
+        }
+      ],
+      "assembly": {
+        "totalSeats": 420,
+        "filledSeats": 420,
+        "vacantSeats": 0,
+        "vacantPlaceholderRows": 0,
+        "specialElectionsActive": 0,
+        "specialElectionsUpcoming": 0,
+        "composition": [
+          {
+            "id": "1",
+            "name": "Labour Party",
+            "seats": 128
+          },
+          {
+            "id": "2",
+            "name": "National Union",
+            "seats": 110
+          },
+          {
+            "id": "3",
+            "name": "Civic Reform Party",
+            "seats": 70
+          },
+          {
+            "id": "4",
+            "name": "Green Alliance",
+            "seats": 41
+          },
+          {
+            "id": "5",
+            "name": "Regional League",
+            "seats": 34
+          },
+          {
+            "id": "6",
+            "name": "People’s Movement",
+            "seats": 29
+          },
+          {
+            "id": "independent",
+            "name": "Independent",
+            "seats": 8
+          }
+        ]
+      },
+      "heldPresidentialElections": 0,
+      "npps": {
+        "total": 544,
+        "retired": 5,
+        "active": 539,
+        "maxSequentialId": 544
+      },
+      "parties": 6,
+      "elections": [
+        {
+          "type": "president",
+          "status": "upcoming",
+          "special": false,
+          "count": 1
+        },
+        {
+          "type": "special_terAssembly",
+          "status": "completed",
+          "special": true,
+          "count": 1
+        },
+        {
+          "type": "terAssembly",
+          "status": "active",
+          "special": false,
+          "count": 48
+        },
+        {
+          "type": "president",
+          "status": "resolved",
+          "special": false,
+          "count": 1
+        }
+      ],
+      "civilSociety": {
+        "organizations": 16,
+        "activeOrganizations": 16,
+        "totalTreasury": 0,
+        "organizationsWithTreasury": 0,
+        "totalConstituents": 20158947,
+        "averageCapacity": 55.69,
+        "events": {
+          "planned": 1,
+          "active": 3,
+          "completed": 38
+        },
+        "advocacyRecords": 117,
+        "mediaPosts": 797
+      },
+      "opinion": {
+        "approval": 25.3,
+        "trust": {
+          "courts": 55.4,
+          "assembly": 58.6,
+          "executive": 36.6,
+          "media": 63.4,
+          "unions": 51.6,
+          "civilSociety": 55.4
+        },
+        "uncertainty": 22.1
+      },
+      "budget": {
+        "_id": "TER",
+        "currencyCode": "TRN",
+        "fiscalYear": 2030
+      },
+      "monetary": {
+        "currencyCode": "TRN",
+        "externalBroadMoney": 2911045289990.6704,
+        "primeRate": 4.5,
+        "policyRate": 4.5,
+        "inflationRate": 2.08,
+        "nominalGdpGrowthRate": -2.814,
+        "policyInterestRate": 4.5
+      },
+      "demographics": {
+        "vectors": 21,
+        "total": 73379172.98,
+        "male": 36646651.35,
+        "female": 36732521.64,
+        "populationFieldTotal": 0
+      },
+      "bills": {
+        "failed": 3,
+        "active": 1,
+        "signed": 10
+      },
+      "judicial": {
+        "cases": 0,
+        "history": 1
+      },
+      "storage": {
+        "collections": 442,
+        "objects": 212451,
+        "dataSize": 208129083,
+        "storageSize": 72306688,
+        "indexSize": 67629056,
+        "avgObjSize": 979.6568761738001
+      },
+      "turnLogs": 106,
+      "flags": {
+        "nppTurnoverEnabled": true,
+        "nppPartyRenewalEnabled": true,
+        "nppAutonomyLevel": "off"
+      }
+    },
+    {
+      "turn": 108,
+      "date": "2030-03-24",
+      "currentYear": 2030,
+      "population": 73392200,
+      "currencyCode": "TRN",
+      "gdpNominalMillions": 2882477.66,
+      "gdpNominal": 2882477660249.14,
+      "gdpPerCapitaNominal": 39274.99,
+      "approval": 29.9,
+      "president": {
+        "name": "Sera Talin",
+        "party": "5",
+        "isNPP": true
+      },
+      "partyIds": ["1", "2", "3", "4", "5", "6"],
+      "electedByType": {
+        "terAssembly": 420,
+        "president": 1,
+        "speaker": 1,
+        "constitutional_court_justice": 8,
+        "governor": 21
+      },
+      "assemblyFilledSeats": 420,
+      "assemblyVacantSeats": 0,
+      "assemblyVacantPlaceholderRows": 0,
+      "assemblySpecialElectionsActive": 0,
+      "assemblySpecialElectionsUpcoming": 0,
+      "assemblyComposition": [
+        {
+          "id": "1",
+          "name": "Labour Party",
+          "seats": 128
+        },
+        {
+          "id": "2",
+          "name": "National Union",
+          "seats": 110
+        },
+        {
+          "id": "3",
+          "name": "Civic Reform Party",
+          "seats": 70
+        },
+        {
+          "id": "4",
+          "name": "Green Alliance",
+          "seats": 41
+        },
+        {
+          "id": "5",
+          "name": "Regional League",
+          "seats": 34
+        },
+        {
+          "id": "6",
+          "name": "People’s Movement",
+          "seats": 29
+        },
+        {
+          "id": "independent",
+          "name": "Independent",
+          "seats": 8
+        }
+      ],
+      "assembly": {
+        "totalSeats": 420,
+        "filledSeats": 420,
+        "vacantSeats": 0,
+        "vacantPlaceholderRows": 0,
+        "specialElectionsActive": 0,
+        "specialElectionsUpcoming": 0,
+        "composition": [
+          {
+            "id": "1",
+            "name": "Labour Party",
+            "seats": 128
+          },
+          {
+            "id": "2",
+            "name": "National Union",
+            "seats": 110
+          },
+          {
+            "id": "3",
+            "name": "Civic Reform Party",
+            "seats": 70
+          },
+          {
+            "id": "4",
+            "name": "Green Alliance",
+            "seats": 41
+          },
+          {
+            "id": "5",
+            "name": "Regional League",
+            "seats": 34
+          },
+          {
+            "id": "6",
+            "name": "People’s Movement",
+            "seats": 29
+          },
+          {
+            "id": "independent",
+            "name": "Independent",
+            "seats": 8
+          }
+        ]
+      },
+      "heldPresidentialElections": 0,
+      "npps": {
+        "total": 544,
+        "retired": 5,
+        "active": 539,
+        "maxSequentialId": 544
+      },
+      "parties": 6,
+      "elections": [
+        {
+          "type": "president",
+          "status": "upcoming",
+          "special": false,
+          "count": 1
+        },
+        {
+          "type": "special_terAssembly",
+          "status": "completed",
+          "special": true,
+          "count": 1
+        },
+        {
+          "type": "terAssembly",
+          "status": "active",
+          "special": false,
+          "count": 48
+        },
+        {
+          "type": "president",
+          "status": "resolved",
+          "special": false,
+          "count": 1
+        }
+      ],
+      "civilSociety": {
+        "organizations": 16,
+        "activeOrganizations": 16,
+        "totalTreasury": 0,
+        "organizationsWithTreasury": 0,
+        "totalConstituents": 19913574,
+        "averageCapacity": 54.72,
+        "events": {
+          "completed": 38,
+          "active": 4,
+          "planned": 2
+        },
+        "advocacyRecords": 121,
+        "mediaPosts": 839
+      },
+      "opinion": {
+        "approval": 25.3,
+        "trust": {
+          "courts": 55.4,
+          "assembly": 58.6,
+          "executive": 36.6,
+          "media": 63.4,
+          "unions": 51.6,
+          "civilSociety": 55.4
+        },
+        "uncertainty": 22.1
+      },
+      "budget": {
+        "_id": "TER",
+        "currencyCode": "TRN",
+        "fiscalYear": 2030
+      },
+      "monetary": {
+        "currencyCode": "TRN",
+        "externalBroadMoney": 2907902015175.82,
+        "primeRate": 4.5,
+        "policyRate": 4.5,
+        "inflationRate": 2.11,
+        "nominalGdpGrowthRate": -2.571,
+        "policyInterestRate": 4.5
+      },
+      "demographics": {
+        "vectors": 21,
+        "total": 73392199.14,
+        "male": 36652809.27,
+        "female": 36739389.87,
+        "populationFieldTotal": 0
+      },
+      "bills": {
+        "signed": 10,
+        "active": 1,
+        "failed": 3
+      },
+      "judicial": {
+        "cases": 0,
+        "history": 1
+      },
+      "storage": {
+        "collections": 442,
+        "objects": 216702,
+        "dataSize": 211634860,
+        "storageSize": 73392128,
+        "indexSize": 68308992,
+        "avgObjSize": 976.6170132255355
+      },
+      "turnLogs": 107,
+      "flags": {
+        "nppTurnoverEnabled": true,
+        "nppPartyRenewalEnabled": true,
+        "nppAutonomyLevel": "off"
+      }
+    }
+  ],
+  "failure": {
+    "expectedTurn": 108,
+    "kind": "turn-health",
+    "turn": 108,
+    "message": "Turn 108 processed with 2 warning(s). 3 characters received action points.",
+    "warnings": [
+      "impeachmentLifecycle: operation exceeded time limit",
+      "settlement: operation exceeded time limit"
+    ],
+    "health": {
+      "severity": "error",
+      "warningCount": 2,
+      "errorCount": 2,
+      "processingWarningCount": 2,
+      "processingErrorCount": 2,
+      "integrityWarningCount": 0,
+      "integrityErrorCount": 0,
+      "integrityChecked": true,
+      "qualification": "non-passing"
+    }
+  },
+  "firstSignificantFailure": {
+    "expectedTurn": 108,
+    "kind": "turn-health",
+    "turn": 108,
+    "message": "Turn 108 processed with 2 warning(s). 3 characters received action points.",
+    "warnings": [
+      "impeachmentLifecycle: operation exceeded time limit",
+      "settlement: operation exceeded time limit"
+    ],
+    "health": {
+      "severity": "error",
+      "warningCount": 2,
+      "errorCount": 2,
+      "processingWarningCount": 2,
+      "processingErrorCount": 2,
+      "integrityWarningCount": 0,
+      "integrityErrorCount": 0,
+      "integrityChecked": true,
+      "qualification": "non-passing"
+    }
+  },
+  "failureEvents": [
+    {
+      "expectedTurn": 108,
+      "kind": "turn-health",
+      "turn": 108,
+      "message": "Turn 108 processed with 2 warning(s). 3 characters received action points.",
+      "warnings": [
+        "impeachmentLifecycle: operation exceeded time limit",
+        "settlement: operation exceeded time limit"
+      ],
+      "health": {
+        "severity": "error",
+        "warningCount": 2,
+        "errorCount": 2,
+        "processingWarningCount": 2,
+        "processingErrorCount": 2,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "non-passing"
+      }
+    }
+  ],
+  "horizon": {
+    "requestedThroughTurn": 1279,
+    "horizonStartTurn": 79,
+    "horizonStartCivilDate": "2029-08-16",
+    "reachedTurn": 108,
+    "targetCivilDate": "2054-08-16",
+    "finalCivilDate": "2030-03-24",
+    "reached": false,
+    "yearsReached": 0.6
+  },
+  "processing": {
+    "turnsAttempted": 29,
+    "turnsSucceeded": 29,
+    "unhealthyTurns": 1,
+    "failureEventCount": 1,
+    "deferredFailureCount": 0
+  },
+  "invariants": {
+    "passed": false,
+    "checks": [
+      {
+        "name": "horizon reached",
+        "passed": false,
+        "detail": {
+          "reachedTurn": 108,
+          "requestedThroughTurn": 1279
+        }
+      },
+      {
+        "name": "no fatal processing failures",
+        "passed": true
+      },
+      {
+        "name": "turn health passing",
+        "passed": false,
+        "detail": {
+          "unhealthyTurns": 1
+        }
+      },
+      {
+        "name": "president present",
+        "passed": true
+      },
+      {
+        "name": "president party valid",
+        "passed": true,
+        "detail": {
+          "party": "5"
+        }
+      },
+      {
+        "name": "no held presidential election",
+        "passed": true,
+        "detail": {
+          "heldPresidentialElections": 0
+        }
+      },
+      {
+        "name": "assembly seats accounted",
+        "passed": true,
+        "detail": {
+          "filledSeats": 420,
+          "vacantPlaceholderRows": 0
+        }
+      },
+      {
+        "name": "assembly composition excludes vacant placeholders",
+        "passed": true
+      },
+      {
+        "name": "active special elections bounded by vacancies",
+        "passed": true,
+        "detail": {
+          "active": 0,
+          "vacantSeats": 0
+        }
+      },
+      {
+        "name": "demographic cohorts match population",
+        "passed": true,
+        "detail": {
+          "demographicTotal": 73392199.14,
+          "population": 73392200
+        }
+      },
+      {
+        "name": "gdp and per-capita output positive",
+        "passed": true,
+        "detail": {
+          "gdpNominalMillions": 2882477.66,
+          "gdpPerCapitaNominal": 39274.99
+        }
+      },
+      {
+        "name": "monetary prime rate present",
+        "passed": true,
+        "detail": {
+          "primeRate": 4.5
+        }
+      },
+      {
+        "name": "active NPP population",
+        "passed": true,
+        "detail": {
+          "active": 539
+        }
+      },
+      {
+        "name": "civil society organizations active",
+        "passed": true,
+        "detail": {
+          "activeOrganizations": 16
+        }
+      }
+    ]
+  },
+  "qualification": {
+    "mode": "qualify",
+    "passedFullQualification": false,
+    "horizonReached": false,
+    "invariantsPassed": false,
+    "processingFailureCount": 1,
+    "unhealthyTurnCount": 1,
+    "reasons": [
+      "Horizon not reached: turn 108 < 1279",
+      "1 processing failure event(s) recorded",
+      "1 turn(s) had non-passing health or warnings",
+      "Invariant failed: horizon reached",
+      "Invariant failed: turn health passing"
+    ]
+  },
+  "recovery": {
+    "hadFailures": true,
+    "firstFailureTurn": 108,
+    "lastFailureTurn": 108,
+    "finalTurnHealthy": false,
+    "recovered": false
+  },
+  "completed": false,
+  "qualified": false,
+  "startTurn": 79,
+  "horizonStartTurn": 79,
+  "startingYear": 2028,
+  "startingYearAtTurn": "2029-08-16",
+  "horizonStartCivilDate": "2029-08-16",
+  "horizonYearsTarget": 25,
+  "targetCivilDate": "2054-08-16",
+  "finalState": {
+    "currentTurn": 108,
+    "isActive": true,
+    "nppTurnoverEnabled": true,
+    "nppPartyRenewalEnabled": true
+  },
+  "finalCivilDate": "2030-03-24",
+  "turnsProcessed": 29,
+  "horizonYearsReached": 0.6,
+  "storageByCollection": {
+    "collections": 442,
+    "totalDataSize": 211634860,
+    "totalStorageSize": 73678848,
+    "totalIndexSize": 68710400,
+    "top": [
+      {
+        "collection": "bankMoneyMoves",
+        "documents": 7637,
+        "dataSize": 42205373,
+        "storageSize": 11329536,
+        "indexSize": 2703360,
+        "indexes": 13
+      },
+      {
+        "collection": "producerEconomyTurnChunks",
+        "documents": 554,
+        "dataSize": 8661452,
+        "storageSize": 8421376,
+        "indexSize": 159744,
+        "indexes": 1
+      },
+      {
+        "collection": "ledgerEntries",
+        "documents": 55517,
+        "dataSize": 26507058,
+        "storageSize": 4456448,
+        "indexSize": 9048064,
+        "indexes": 4
+      },
+      {
+        "collection": "producerEconomyTurns",
+        "documents": 107,
+        "dataSize": 5228082,
+        "storageSize": 3878912,
+        "indexSize": 73728,
+        "indexes": 2
+      },
+      {
+        "collection": "countryGameStates",
+        "documents": 26,
+        "dataSize": 4532771,
+        "storageSize": 3735552,
+        "indexSize": 40960,
+        "indexes": 2
+      },
+      {
+        "collection": "economicVitalSigns",
+        "documents": 107,
+        "dataSize": 18308258,
+        "storageSize": 3112960,
+        "indexSize": 77824,
+        "indexes": 2
+      },
+      {
+        "collection": "actionAuditLog",
+        "documents": 27980,
+        "dataSize": 13051697,
+        "storageSize": 2973696,
+        "indexSize": 13750272,
+        "indexes": 14
+      },
+      {
+        "collection": "financialTxLog",
+        "documents": 26693,
+        "dataSize": 15341404,
+        "storageSize": 2854912,
+        "indexSize": 11001856,
+        "indexes": 11
+      },
+      {
+        "collection": "vpnIpLists",
+        "documents": 2,
+        "dataSize": 10284278,
+        "storageSize": 2596864,
+        "indexSize": 20480,
+        "indexes": 1
+      },
+      {
+        "collection": "turnLogs",
+        "documents": 107,
+        "dataSize": 6505780,
+        "storageSize": 2273280,
+        "indexSize": 147456,
+        "indexes": 4
+      },
+      {
+        "collection": "macroMetricsHistory",
+        "documents": 22,
+        "dataSize": 1946451,
+        "storageSize": 1675264,
+        "indexSize": 20480,
+        "indexes": 1
+      },
+      {
+        "collection": "producerMarketOutcomes",
+        "documents": 107,
+        "dataSize": 5780456,
+        "storageSize": 1667072,
+        "indexSize": 36864,
+        "indexes": 1
+      },
+      {
+        "collection": "demographicFlowProjections",
+        "documents": 0,
+        "dataSize": 0,
+        "storageSize": 1589248,
+        "indexSize": 163840,
+        "indexes": 2
+      },
+      {
+        "collection": "npps",
+        "documents": 544,
+        "dataSize": 2876455,
+        "storageSize": 1523712,
+        "indexSize": 516096,
+        "indexes": 10
+      },
+      {
+        "collection": "legislationTypes",
+        "documents": 1904,
+        "dataSize": 4395225,
+        "storageSize": 1306624,
+        "indexSize": 221184,
+        "indexes": 2
+      },
+      {
+        "collection": "gameHealthSnapshots",
+        "documents": 107,
+        "dataSize": 4860137,
+        "storageSize": 1286144,
+        "indexSize": 147456,
+        "indexes": 4
+      },
+      {
+        "collection": "balanceSnapshots",
+        "documents": 108,
+        "dataSize": 2644471,
+        "storageSize": 1204224,
+        "indexSize": 77824,
+        "indexes": 2
+      },
+      {
+        "collection": "balanceSnapshotCheckpoints",
+        "documents": 107,
+        "dataSize": 2620499,
+        "storageSize": 1175552,
+        "indexSize": 81920,
+        "indexes": 2
+      },
+      {
+        "collection": "orgRegLedger",
+        "documents": 29128,
+        "dataSize": 5227266,
+        "storageSize": 1101824,
+        "indexSize": 3465216,
+        "indexes": 2
+      },
+      {
+        "collection": "indexFundTransactions",
+        "documents": 21910,
+        "dataSize": 4759913,
+        "storageSize": 974848,
+        "indexSize": 2297856,
+        "indexes": 3
+      },
+      {
+        "collection": "primarySnapshots",
+        "documents": 1418,
+        "dataSize": 2195709,
+        "storageSize": 716800,
+        "indexSize": 647168,
+        "indexes": 5
+      },
+      {
+        "collection": "ledgerTurnoverByTurn",
+        "documents": 46,
+        "dataSize": 689842,
+        "storageSize": 643072,
+        "indexSize": 36864,
+        "indexes": 1
+      },
+      {
+        "collection": "commodityPriceHistory",
+        "documents": 2889,
+        "dataSize": 1501219,
+        "storageSize": 622592,
+        "indexSize": 282624,
+        "indexes": 2
+      },
+      {
+        "collection": "corporationHistory",
+        "documents": 1070,
+        "dataSize": 1722247,
+        "storageSize": 491520,
+        "indexSize": 204800,
+        "indexes": 3
+      },
+      {
+        "collection": "commodityFlows",
+        "documents": 2889,
+        "dataSize": 1647737,
+        "storageSize": 446464,
+        "indexSize": 450560,
+        "indexes": 3
+      }
+    ]
+  },
+  "finishedAt": "2026-12-24T12:12:06.822Z"
+}

@@ -1,0 +1,95 @@
+{
+  "5y": {
+    "database": "lorsain-2-dev-terena-processing-living-world-final-5y-20261224",
+    "currentTurn": 142,
+    "isActive": false,
+    "isProcessing": false,
+    "processingPhase": null,
+    "processingTargetTurn": null,
+    "incomplete": null,
+    "incompleteKeys": [
+      "processingKind",
+      "processingStartedAt",
+      "processingTargetTurn",
+      "processingHeartbeatAt",
+      "processingPhase",
+      "processingPhaseStatuses",
+      "processingPhaseResults",
+      "isProcessing",
+      "processingAbandonedAt",
+      "processingHolderId",
+      "processingEngine",
+      "processingEngineVersion"
+    ],
+    "telemetryRows": 0,
+    "collections": 442,
+    "counts": {
+      "bills": 21,
+      "elections": 117,
+      "enactedLaws": 108,
+      "news": 0
+    }
+  },
+  "10y": {
+    "database": "lorsain-2-dev-terena-processing-living-world-final-10y-20261224",
+    "currentTurn": 142,
+    "isActive": false,
+    "isProcessing": false,
+    "processingPhase": null,
+    "processingTargetTurn": null,
+    "incomplete": null,
+    "incompleteKeys": [
+      "processingKind",
+      "processingStartedAt",
+      "processingTargetTurn",
+      "processingHeartbeatAt",
+      "processingPhase",
+      "processingPhaseStatuses",
+      "processingPhaseResults",
+      "isProcessing",
+      "processingAbandonedAt",
+      "processingHolderId",
+      "processingEngine",
+      "processingEngineVersion"
+    ],
+    "telemetryRows": 0,
+    "collections": 442,
+    "counts": {
+      "bills": 21,
+      "elections": 117,
+      "enactedLaws": 108,
+      "news": 0
+    }
+  },
+  "25y": {
+    "database": "lorsain-2-dev-terena-processing-living-world-final-25y-20261224",
+    "currentTurn": 140,
+    "isActive": false,
+    "isProcessing": false,
+    "processingPhase": null,
+    "processingTargetTurn": null,
+    "incomplete": null,
+    "incompleteKeys": [
+      "processingKind",
+      "processingStartedAt",
+      "processingTargetTurn",
+      "processingHeartbeatAt",
+      "processingPhase",
+      "processingPhaseStatuses",
+      "processingPhaseResults",
+      "isProcessing",
+      "processingAbandonedAt",
+      "processingHolderId",
+      "processingEngine",
+      "processingEngineVersion"
+    ],
+    "telemetryRows": 0,
+    "collections": 442,
+    "counts": {
+      "bills": 21,
+      "elections": 118,
+      "enactedLaws": 107,
+      "news": 0
+    }
+  }
+}

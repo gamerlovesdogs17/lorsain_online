@@ -1,0 +1,52 @@
+npm warn Unknown project config "min-release-age". This will stop working in the next major version of npm.
+[living-world] lorsain-2-dev-terena-processing-living-world-final-5y-20261224 start turn 141 -> target 319
+[Turn System] Started. Next turn at 2026-12-24T07:00:00.000Z 
+[Turn System] Resuming crashed turn 142: skipping 115 phase(s) already applied by the previous holder, which died at phase "leadershipPartyEligibility" 
+[Turn] Bucket approval decay: 0 characters, 0 NPPs
+[CentralBankChairSelection] No candidates for TER, leaving vacant 
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable { fundSlug: 'global_top_50', currencyCode: 'USD', redemptionCount: 13 }
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_media',
+  currencyCode: 'USD',
+  redemptionCount: 11
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_chemical_industries',
+  currencyCode: 'USD',
+  redemptionCount: 13
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_telecommunications',
+  currencyCode: 'USD',
+  redemptionCount: 13
+}
+[BudgetInvariant] Reconciliation skipped because drift suggests a broken source field {
+  turn: 142,
+  countryId: 'TER',
+  field: 'debtPrincipal',
+  absDelta: 1449965148140,
+  driftThresholdRatio: 0.25,
+  derived: 979755609000,
+  stored: 2429720757140
+}
+[Turn] #142 - 3 chars, $? generated, ? party actions generated, ? campaigns ($? funds, ? actions), 0 state elections completed (8 warning(s)) 
+[Turn] Completed {
+  turn: 142,
+  durationMs: 6502,
+  mongoRoundTrips: 1675,
+  characters: 3,
+  warnings: 8,
+  fundsGenerated: 0,
+  campaignsProcessed: 0,
+  electionsCompleted: 0
+}
+[deferredTurnWork] crisisTurn.inboxAlerts finished in 1ms
+[deferredTurnWork] ministerialOrders:warWire finished in 1ms
+[deferredTurnWork] demographicFlows.projectionCleanup finished in 4ms
+[deferredTurnWork] fundTurn.financialLog finished in 98ms
+[deferredTurnWork] indexFunds.snapshots finished in 54ms
+[living-world] FAILED at expected turn 142: Turn 142 committed INCOMPLETE: countryElections, demographicEffects, frontierRaces, internationalOrganizations, justiceActionReset, leadershipPartyEligibility did not run to completion.
+[living-world] qualification mode=qualify horizonReached=false qualified=false failures=1 unhealthyTurns=1
+[living-world] report written to .cache/final-5y.json
+[living-world] compact summary written to .cache/final-5y.summary.json
+[Turn System] Stopped at { stoppedAt: '2026-12-24T06:04:02.561Z' }

@@ -1,6 +1,6 @@
 # Terena photographic NPC portraits
 
-Status: catalogue schema, service, importer and repair tooling implemented. The bundled catalogue holds 8 generated fictional pilot portraits (TER-P-0001 to TER-P-0008) and still needs a larger batch to reach the target of about 600.
+Status: catalogue schema, service, importer and CLI repair tooling implemented. The bundled catalogue holds 8 generated fictional pilot portraits (TER-P-0001 to TER-P-0008). The closed-alpha requirement is real photographs of public officials from sources that permit reuse, not generated portraits. That work is not complete. No administrator portrait UI exists; diagnostic, assignment and replacement commands are CLI only.
 
 ## Current state
 
@@ -38,13 +38,23 @@ Status: catalogue schema, service, importer and repair tooling implemented. The 
 
 Maintenance commands only connect to a local `rs0` primary and require a disposable `lorsain-2-dev-terena-*` database name.
 
-## Reaching about 600 portraits
+## Closed-alpha real photograph strategy (not complete)
 
-The current session used the Freebuff `generate_image` tool, which returns one 880 x 1184 image per call. Producing 600 images would need 600 calls and is not practical in one execution session. No batch generator, licensed photo archive or paid service with authorised access was available in the workspace. The 8-file pilot proves the schema, generated provenance, WebP compression and import path; it is not a complete 600-portrait pool.
+Inspection of the inherited AHD portrait infrastructure shows:
 
-To reach about 600:
+- `src/data/npp-politician-images.json` contains 1,550 entries across 17 countries (US 255, UK 179, DE 165, JP 163, FR/ES/SE/IE/FI/NG/BR/AT/GR/IT/RU/TR 60 each, CN 68). There are no Terena entries.
+- `selectPoliticianImage` returns no portrait for Terena because the catalogue has no TER country entries. New Terena NPPs instead use the 8-image generated pilot through `selectGeneratedPortraitForCountry`, and opening figures keep illustrated atlas art unless a photographic entry is pinned.
+- AHD's image route fetches upstream Wikimedia images. Reusing that proxy would add an external runtime dependency and does not, by itself, prove that each image's licence and attribution conditions are met.
+- The current bundled catalogue keeps the 8 generated pilot images in active Terena selection. The existing illustrated atlas (`public/portraits/terena`, 200 Notionists files, CC0) also remains active where no photographic entry exists.
 
-1. **Generated batch:** run an approved image generator under an account whose terms allow use of the output in this repository. Generate diverse fictional headshots with varied ages, genders and backgrounds, store them in a temporary folder outside the repository, write a manifest with `provenance: "generated-fictional"`, `licence: "generated-fictional-work"`, `subjectRelease: false`, the true generator name and date, and omit `sourceUrl`. Import with the command above; the importer compresses to the 15 to 40 KB target. Review every face for accidental resemblance to a real person before approval.
-2. **Licensed photographs:** collect model-released photographs or public-domain archive portraits with confirmed consent for fictional political use. Record the photographer, licence, licence URL and source URL, and set `subjectRelease: true` only when a real release exists. Import with the same command.
+Remaining work for the required strategy:
 
-Both paths produce the same catalogue format. A script can drive either generator or downloader to produce the manifest, then run the importer once per batch of about 50 images. Do not claim the pool is complete until `validate` passes and the catalogue has the required count.
+1. Source real photographs of politicians and public officials with verified reuse rights, preferring less recognisable figures. Record creator, licence, licence URL, source URL and attribution for every entry. AHD inclusion alone is not evidence of sufficient rights.
+2. Store optimised local WebP files (480 x 600, 15 to 40 KB) with proven attribution and an explicit illustrative-likeness notice. Do not store image binaries in MongoDB.
+3. Add Terena catalogue entries and assignment rules for the President, ministers, Justices, Speaker, Floor Leaders, Whips, committee chairs, governors, party and faction leaders and major candidates, plus a bounded ordinary-member selection.
+4. Trigger assignment on qualifying office transitions rather than scanning the NPC population each turn, preserve portraits through later career changes and retirement, avoid excessive reuse and never overwrite human portraits.
+5. Add a guarded, idempotent migration that removes generated and illustrated Terena assignments, assigns verified photographs and is verified on the disposable owner-testing world.
+6. Add administrator-facing coverage diagnosis, missing-leader repair, preview, replacement and provenance inspection in the existing control panel.
+7. Remove the 8 generated pilot images and the illustrated Terena avatar fallback from active selection once the real catalogue is usable.
+
+The importer commands above remain the supported path for a licensed set; the generated-pilot provenance family is kept only for the existing pilot records and must not be used for new images.
