@@ -1,0 +1,93 @@
+export type SectionNavItem = { href: string; label: string; match?: string[]; exact?: boolean };
+
+/** Hub directory shown only on the Politics overview page. */
+export const POLITICS_NAV: SectionNavItem[] = [
+  { href: "/politics", label: "Overview", exact: true },
+  { href: "/assembly", label: "National Assembly" },
+  { href: "/government", label: "Presidency" },
+  { href: "/situation-room", label: "Situation Room" },
+  { href: "/provinces", label: "Provinces" },
+  { href: "/court", label: "Constitutional Court" },
+  { href: "/constitution", label: "Constitution" },
+  { href: "/parties", label: "Parties" },
+  { href: "/politicians", label: "Politicians" },
+];
+
+/** Contextual navigation for the National Assembly page family. */
+export const ASSEMBLY_NAV: SectionNavItem[] = [
+  { href: "/assembly", label: "Overview", exact: true },
+  {
+    href: "/assembly/legislation",
+    label: "Legislation",
+    match: ["/assembly/legislation", "/congress/bills"],
+  },
+  { href: "/assembly/code", label: "Terena Code", exact: true },
+  { href: "/assembly/committees", label: "Committees", exact: true },
+  { href: "/assembly/leadership", label: "Leadership", match: ["/assembly/leadership"] },
+  { href: "/assembly/office", label: "My office", exact: true },
+  {
+    href: "/assembly/accountability",
+    label: "Accountability",
+    match: ["/assembly/accountability", "/assembly/censure"],
+  },
+];
+
+/** Contextual navigation for executive pages. */
+export const GOVERNMENT_NAV: SectionNavItem[] = [
+  { href: "/government", label: "Presidency", exact: true },
+  { href: "/government/executive", label: "Cabinet and ministries", exact: true },
+  {
+    href: "/assembly/accountability#censure",
+    label: "Ministerial censure",
+    match: ["/assembly/accountability"],
+  },
+];
+
+/** Provincial institution navigation. */
+export const PROVINCES_NAV: SectionNavItem[] = [
+  { href: "/provinces", label: "Provincial Assemblies", exact: true },
+  { href: "/provinces/governors", label: "Provincial Governors", exact: true },
+];
+
+export const PARTIES_NAV: SectionNavItem[] = [
+  { href: "/parties", label: "Political parties" },
+  { href: "/factions", label: "Factions" },
+  { href: "/politicians", label: "Politicians" },
+];
+
+export const FACTIONS_NAV: SectionNavItem[] = [
+  { href: "/factions", label: "Factions" },
+  { href: "/parties", label: "Political parties" },
+  { href: "/politicians", label: "Politicians" },
+];
+
+export const ELECTIONS_NAV: SectionNavItem[] = [
+  { href: "/elections", label: "Races" },
+  { href: "/campaign-manager", label: "Campaign manager" },
+  { href: "/campaign", label: "Campaign actions" },
+  { href: "/political-operations", label: "Political operations" },
+  { href: "/history#elections", label: "Results archive" },
+];
+
+export const ECONOMY_NAV: SectionNavItem[] = [
+  { href: "/economy", label: "Overview", exact: true },
+  { href: "/country/ter/economy", label: "National accounts" },
+  { href: "/budget", label: "Government finances" },
+  { href: "/country/ter/central-bank", label: "Central bank and banking" },
+  { href: "/corporations", label: "Businesses" },
+  { href: "/country/ter/stockmarket", label: "Markets" },
+  { href: "/sectors", label: "Industries and sectors" },
+];
+
+export const CIVIL_SOCIETY_NAV: SectionNavItem[] = [
+  { href: "/civil-society", label: "Organizations" },
+  { href: "/unions", label: "Labour unions", match: ["/unions"] },
+  { href: "/civil-society/opinion", label: "Public opinion" },
+  { href: "/civil-society/events", label: "Civic events" },
+  { href: "/civil-society/media", label: "Media" },
+];
+
+export const WORLD_NAV: SectionNavItem[] = [
+  { href: "/atlas", label: "Atlas" },
+  { href: "/history", label: "History and archive" },
+];

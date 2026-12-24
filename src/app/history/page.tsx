@@ -3,7 +3,7 @@ import Link from "next/link";
 import { getDb } from "@/lib/mongodb";
 import { sitePageTitle } from "@/lib/siteBrand";
 import { readTerenaHistory, type HistoryParty } from "@/lib/countries/ter/historyRead";
-import { WORLD_NAV } from "@/components/lorsain/SectionNav";
+import { WORLD_NAV } from "@/components/lorsain/sectionNavItems";
 import { InstitutionalHeader } from "@/components/lorsain/InstitutionalHeader";
 import { formatLorsainMillions, formatLorsainPercent } from "@/lib/currency/lorsainCurrency";
 

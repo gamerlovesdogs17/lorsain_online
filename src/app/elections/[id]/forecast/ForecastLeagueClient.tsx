@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { useToast } from "@/contexts/ToastContext";
 import { apiErrorText } from "@/lib/errors/catalog";
 import { formatScore } from "@/lib/ui/numbers";
@@ -33,19 +34,39 @@ export function ForecastLeagueClient({ electionId }: { electionId: string }) {
   const [state, setState] = useState<ForecastState | null>(null);
   const [values, setValues] = useState<Record<string, number>>({});
   const [busy, setBusy] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
-    const response = await fetch(`/api/elections/${electionId}/forecast`, { cache: "no-store" });
-    if (!response.ok) return;
-    const json = (await response.json()) as ForecastState;
-    setState(json);
-    setValues(json.myForecast ?? {});
+    setLoadError(null);
+    try {
+      const response = await fetch(`/api/elections/${electionId}/forecast`, { cache: "no-store" });
+      if (!response.ok) {
+        setLoadError("The forecast league could not be loaded. Try again.");
+        return;
+      }
+      const json = (await response.json()) as ForecastState;
+      setState(json);
+      setValues(json.myForecast ?? {});
+    } catch {
+      setLoadError("The forecast league could not be loaded. Check your connection and try again.");
+    }
   }, [electionId]);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- initial league load
     void load();
   }, [load]);
+
+  const totalWeight = useMemo(
+    () =>
+      state ? state.candidates.reduce((sum, candidate) => sum + (values[candidate.id] ?? 0), 0) : 0,
+    [state, values]
+  );
+  const positivePicks = useMemo(
+    () =>
+      state ? state.candidates.filter((candidate) => (values[candidate.id] ?? 0) > 0).length : 0,
+    [state, values]
+  );
 
   async function submit() {
     setBusy(true);
@@ -64,96 +85,211 @@ export function ForecastLeagueClient({ electionId }: { electionId: string }) {
       await load();
       showToast("Forecast submitted", "success");
     } catch {
-      showToast("Network error - please try again", "error");
+      showToast("Network error. Try again.", "error");
     } finally {
       setBusy(false);
     }
   }
 
-  if (!state) {
-    return <p className="text-body-sm text-muted">Loading the forecast league...</p>;
+  if (loadError && !state) {
+    return (
+      <section className="lr-card lr-card-pad" role="alert">
+        <h2 className="lr-section-title">Forecast league unavailable</h2>
+        <p className="lr-meta mt-2">{loadError}</p>
+        <button type="button" className="lr-btn lr-btn-sm mt-4" onClick={() => void load()}>
+          Try again
+        </button>
+      </section>
+    );
   }
+
+  if (!state) {
+    return (
+      <section className="lr-card lr-card-pad" aria-busy="true">
+        <div className="lr-skeleton h-5 w-48" />
+        <div className="lr-skeleton mt-4 h-10 w-full" />
+        <div className="lr-skeleton mt-2 h-10 w-full" />
+        <p className="lr-meta mt-3">Loading the forecast league...</p>
+      </section>
+    );
+  }
+
+  const hasForecast = state.myForecast !== null;
+  const canSubmit = !state.locked && positivePicks >= 2;
 
   return (
     <div className="space-y-5">
-      <section className="rounded-xl border border-card-border bg-card p-4">
-        <h2 className="text-body-lg font-semibold text-foreground">Forecast league</h2>
-        <p className="mt-1 text-body-sm text-muted">
-          Name a chance for each candidate. Scores use a multi-class Brier over the full field, so
-          the whole distribution matters, not just the name you put first. Free to enter and it
-          never changes the result. The results feed on this page is a simulated call model, not a
-          raw vote count.
-        </p>
-        <div className="mt-4 space-y-2">
-          {state.candidates.map((candidate) => (
-            <label key={candidate.id} className="flex items-center gap-3 text-body-sm">
-              <span className="min-w-0 flex-1 truncate text-foreground">
-                {candidate.name} <span className="text-muted">({candidate.party})</span>
-              </span>
-              <input
-                type="number"
-                min={0}
-                max={100}
-                step={1}
-                disabled={state.locked}
-                value={Math.round((values[candidate.id] ?? 0) * 100)}
-                onChange={(event) =>
-                  setValues((current) => ({
-                    ...current,
-                    [candidate.id]:
-                      Math.max(0, Math.min(100, Number(event.target.value) || 0)) / 100,
-                  }))
-                }
-                className="w-20 rounded border border-card-border bg-background px-2 py-1 text-right text-foreground"
-                aria-label={`${candidate.name} chance`}
-              />
-              <span className="text-muted">%</span>
-            </label>
-          ))}
-        </div>
-        <div className="mt-3 flex items-center gap-3">
-          <button
-            type="button"
-            disabled={busy || state.locked}
-            onClick={() => void submit()}
-            className="rounded-md bg-primary px-3 py-1.5 text-body-sm text-primary-foreground disabled:opacity-50"
-          >
-            {state.myForecast ? "Update forecast" : "Submit forecast"}
-          </button>
-          <span className="text-body-sm text-muted">
-            {state.locked
-              ? "Forecasts are locked."
-              : `${state.entries} ${state.entries === 1 ? "entry" : "entries"} so far.`}
+      <section className="lr-card lr-card-pad" aria-labelledby="forecast-entry-title">
+        <div className="lr-row-wrap !items-start !justify-between">
+          <div>
+            <h2 id="forecast-entry-title" className="lr-section-title">
+              Your forecast
+            </h2>
+            <p className="lr-meta mt-1 max-w-2xl">
+              Give each candidate a weight. Weights are scaled across the field when saved, then
+              scored with a multi-class Brier score once the race is certified. Lower scores are
+              better. Entry is free and never changes a vote or a result.
+            </p>
+          </div>
+          <span className="lr-status">
+            {state.locked ? "Locked" : hasForecast ? "Submitted" : "Not submitted"}
           </span>
         </div>
+
+        {state.candidates.length === 0 ? (
+          <div className="lr-empty mt-4">
+            <p className="lr-empty-strong">No candidates are on the ballot yet.</p>
+            <p className="mt-1">The forecast opens when candidates enter this race.</p>
+          </div>
+        ) : (
+          <>
+            <div className="mt-4 overflow-hidden rounded border border-[var(--lr-card-border)]">
+              <div className="hidden grid-cols-[minmax(0,1fr)_8rem] gap-4 bg-[var(--lr-surface-muted)] px-3 py-2 text-xs font-semibold uppercase tracking-wide text-[var(--lr-muted)] sm:grid">
+                <span>Candidate</span>
+                <span className="text-right">Weight (%)</span>
+              </div>
+              <ul className="divide-y divide-[var(--lr-divider)]">
+                {state.candidates.map((candidate) => (
+                  <li
+                    key={candidate.id}
+                    className="grid grid-cols-[minmax(0,1fr)_7rem] items-center gap-3 px-3 py-2 sm:grid-cols-[minmax(0,1fr)_8rem] sm:gap-4"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-medium text-[var(--lr-ink)]">
+                        {candidate.name}
+                      </p>
+                      <p className="lr-meta truncate">{candidate.party}</p>
+                    </div>
+                    <label className="flex items-center justify-end gap-1">
+                      <span className="sr-only">{candidate.name} weight</span>
+                      <input
+                        type="number"
+                        min={0}
+                        max={100}
+                        step={1}
+                        inputMode="numeric"
+                        disabled={state.locked}
+                        value={Math.round((values[candidate.id] ?? 0) * 100)}
+                        onChange={(event) =>
+                          setValues((current) => ({
+                            ...current,
+                            [candidate.id]:
+                              Math.max(0, Math.min(100, Number(event.target.value) || 0)) / 100,
+                          }))
+                        }
+                        className="w-20 rounded border border-[var(--lr-card-border)] bg-[var(--lr-card-bg)] px-2 py-1 text-right text-sm tabular-nums text-[var(--lr-ink)] disabled:opacity-60"
+                      />
+                      <span className="text-xs text-[var(--lr-muted)]">%</span>
+                    </label>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+              <p className="lr-meta">
+                {totalWeight > 0
+                  ? `Your weights total ${Math.round(totalWeight * 100)}%. They are scaled to the field when saved.`
+                  : "Enter a weight above zero for at least two candidates."}
+              </p>
+              <div className="flex flex-wrap items-center gap-3">
+                {hasForecast && !state.locked ? (
+                  <button
+                    type="button"
+                    className="lr-link text-sm font-semibold"
+                    onClick={() => setValues(state.myForecast ?? {})}
+                  >
+                    Reset to submitted
+                  </button>
+                ) : null}
+                <button
+                  type="button"
+                  disabled={busy || !canSubmit}
+                  onClick={() => void submit()}
+                  className="lr-btn lr-btn-sm lr-btn-primary"
+                >
+                  {busy ? "Saving..." : hasForecast ? "Update forecast" : "Submit forecast"}
+                </button>
+              </div>
+            </div>
+            <p className="lr-meta mt-3">
+              {state.locked
+                ? "Forecasts are locked because this race has closed."
+                : `${state.entries} ${state.entries === 1 ? "entry" : "entries"} submitted so far.`}
+            </p>
+          </>
+        )}
       </section>
 
-      <section className="rounded-xl border border-card-border bg-card p-4">
-        <h3 className="text-body-lg font-semibold text-foreground">League table</h3>
-        {state.winnerId ? (
-          <p className="text-body-sm text-muted">Scored against the certified result.</p>
-        ) : (
-          <p className="text-body-sm text-muted">
-            The table is scored once the race result is certified. Lower is better.
-          </p>
-        )}
+      <section className="lr-card lr-card-pad" aria-labelledby="forecast-table-title">
+        <div className="lr-row-wrap !items-start !justify-between">
+          <div>
+            <h2 id="forecast-table-title" className="lr-section-title">
+              League table
+            </h2>
+            <p className="lr-meta mt-1">
+              {state.winnerId
+                ? "Scored against the certified result of this race and every completed race with entries."
+                : "The table is scored once a race result is certified. Lower is better."}
+            </p>
+          </div>
+          <span className="lr-meta">Average Brier score</span>
+        </div>
+
         {state.leaderboard.length === 0 ? (
-          <p className="mt-3 text-body-sm text-muted">No scored forecasts yet.</p>
+          <div className="lr-empty mt-4">
+            <p className="lr-empty-strong">No scored forecasts yet.</p>
+            <p className="mt-1">Enter this race to appear once the result is certified.</p>
+          </div>
         ) : (
-          <ol className="mt-3 divide-y divide-card-border">
-            {state.leaderboard.map((row, index) => (
-              <li key={row.characterId} className="flex items-center justify-between gap-3 py-2">
-                <span className="text-body-sm text-foreground">
-                  {index + 1}. {row.name}
-                </span>
-                <span className="tabular text-body-sm text-muted">
-                  {formatScore(row.averageBrier, 3)} avg · {row.races}{" "}
-                  {row.races === 1 ? "race" : "races"}
-                </span>
-              </li>
-            ))}
-          </ol>
+          <div className="mt-4 overflow-x-auto rounded border border-[var(--lr-card-border)]">
+            <table className="min-w-full text-left text-sm">
+              <thead className="bg-[var(--lr-surface-muted)] text-xs uppercase tracking-wide text-[var(--lr-muted)]">
+                <tr>
+                  <th scope="col" className="w-12 px-3 py-2 text-right">
+                    Rank
+                  </th>
+                  <th scope="col" className="px-3 py-2">
+                    Forecaster
+                  </th>
+                  <th scope="col" className="px-3 py-2 text-right">
+                    Average
+                  </th>
+                  <th scope="col" className="px-3 py-2 text-right">
+                    Best
+                  </th>
+                  <th scope="col" className="px-3 py-2 text-right">
+                    Races
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[var(--lr-divider)]">
+                {state.leaderboard.map((row, index) => (
+                  <tr key={row.characterId}>
+                    <td className="px-3 py-2 text-right tabular-nums text-[var(--lr-muted)]">
+                      {index + 1}
+                    </td>
+                    <td className="px-3 py-2 font-medium text-[var(--lr-ink)]">{row.name}</td>
+                    <td className="px-3 py-2 text-right tabular-nums">
+                      {formatScore(row.averageBrier, 3)}
+                    </td>
+                    <td className="px-3 py-2 text-right tabular-nums text-[var(--lr-muted)]">
+                      {formatScore(row.bestBrier, 3)}
+                    </td>
+                    <td className="px-3 py-2 text-right tabular-nums">{row.races}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
+        <p className="lr-meta mt-3">
+          Want to see the race itself?{" "}
+          <Link href={`/elections/${electionId}`} className="lr-link font-semibold">
+            Open the election
+          </Link>
+          .
+        </p>
       </section>
     </div>
   );

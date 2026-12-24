@@ -295,7 +295,7 @@ export const LORSAIN_NAV_GROUPS: LorsainNavGroup[] = [
     label: "World",
     href: "/atlas",
     tagline: "The land, regions and long record of the Republic of Terena.",
-    match: ["/atlas", "/map", "/world", "/international", "/history", "/situation-room"],
+    match: ["/atlas", "/map", "/world", "/international", "/history"],
     columns: [
       {
         heading: "Terena",

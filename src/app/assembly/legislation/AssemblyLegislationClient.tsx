@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Search } from "lucide-react";
 import { BillsList } from "@/components/bills/BillsList";
 import { ProposeLegislationModal } from "@/components/legislation/ProposeLegislationModal";
-import { ASSEMBLY_NAV } from "@/components/lorsain/SectionNav";
+import { ASSEMBLY_NAV } from "@/components/lorsain/sectionNavItems";
 import { InstitutionalHeader } from "@/components/lorsain/InstitutionalHeader";
 import { useLegislatureData } from "@/components/legislature/useLegislatureData";
 

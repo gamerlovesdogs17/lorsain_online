@@ -103,12 +103,13 @@ function CommitteeCard({
 
   return (
     <section
-      className="lr-card lr-card-pad space-y-5"
-      aria-labelledby={`committee-${committee.id}`}
+      id={`committee-${committee.id}`}
+      className="lr-card lr-card-pad scroll-mt-24 space-y-5"
+      aria-labelledby={`committee-${committee.id}-title`}
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 id={`committee-${committee.id}`} className="lr-section-title">
+          <h2 id={`committee-${committee.id}-title`} className="lr-section-title">
             {committee.name}
           </h2>
           <p className="mt-1 max-w-3xl text-sm text-[var(--lr-ink-soft)]">
@@ -688,6 +689,98 @@ export function CommitteesClient({ initial }: { initial: TerenaCommitteesReadMod
           act when signed in.
         </p>
       )}
+      <section className="lr-card overflow-hidden" aria-label="Committee directory">
+        <div className="border-b border-[var(--lr-divider)] p-4">
+          <div className="lr-row-wrap !items-end !justify-between">
+            <div>
+              <h2 className="lr-section-title">Committee directory</h2>
+              <p className="lr-meta mt-1">
+                Select a committee to open its members, bill reviews and oversight record.
+              </p>
+            </div>
+            <p className="lr-meta">
+              {model.committees.filter((committee) => committee.chair).length} of{" "}
+              {model.committees.length} chairs seated
+            </p>
+          </div>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="min-w-full text-left text-sm">
+            <thead className="bg-[var(--lr-surface-muted)] text-xs uppercase tracking-wide text-[var(--lr-muted)]">
+              <tr>
+                <th scope="col" className="px-3 py-2">
+                  Committee
+                </th>
+                <th scope="col" className="px-3 py-2">
+                  Chair
+                </th>
+                <th scope="col" className="px-3 py-2 text-right">
+                  Members
+                </th>
+                <th scope="col" className="px-3 py-2 text-right">
+                  Reviews
+                </th>
+                <th scope="col" className="px-3 py-2 text-right">
+                  Oversight
+                </th>
+                <th scope="col" className="px-3 py-2 text-right">
+                  Open bills
+                </th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[var(--lr-divider)]">
+              {model.committees.map((committee) => {
+                const openBills = model.openBills.filter(
+                  (bill) => bill.committeeId === committee.id || bill.committeeId === null
+                ).length;
+                return (
+                  <tr key={committee.id} className="hover:bg-[var(--lr-surface-subtle)]">
+                    <th scope="row" className="px-3 py-2 font-medium">
+                      <Link href={`#committee-${committee.id}`} className="lr-link">
+                        {committee.name}
+                      </Link>
+                      <span className="mt-0.5 block text-xs font-normal text-[var(--lr-muted)]">
+                        {committee.shortName}
+                      </span>
+                    </th>
+                    <td className="px-3 py-2">
+                      {committee.chair ? (
+                        <>
+                          <span className="block">{committee.chair.name}</span>
+                          <span className="lr-meta block">{committee.chair.partyName}</span>
+                        </>
+                      ) : (
+                        <span className="lr-meta">
+                          {committee.chairElection?.status === "open" ? "Election open" : "Vacant"}
+                        </span>
+                      )}
+                    </td>
+                    <td className="px-3 py-2 text-right tabular-nums">
+                      {committee.members.length}
+                    </td>
+                    <td className="px-3 py-2 text-right tabular-nums">
+                      {committee.reviews.length}
+                    </td>
+                    <td className="px-3 py-2 text-right tabular-nums">
+                      {committee.oversight.length}
+                    </td>
+                    <td className="px-3 py-2 text-right tabular-nums">
+                      {openBills > 0 ? (
+                        <Link href="/assembly/legislation" className="lr-link">
+                          {openBills}
+                        </Link>
+                      ) : (
+                        0
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
       {model.committees.map((committee) => (
         <CommitteeCard
           key={committee.id}

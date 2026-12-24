@@ -7,7 +7,7 @@ import { SeatHemicycle, type HemicycleParty } from "@/components/lorsain/SeatHem
 import type { TerenaAssemblyReadModel } from "@/lib/countries/ter/assemblyRead";
 import { AssemblyDirectory } from "./AssemblyDirectory";
 import { SpeakerElectionPanel } from "./SpeakerElectionPanel";
-import { ASSEMBLY_NAV } from "@/components/lorsain/SectionNav";
+import { ASSEMBLY_NAV } from "@/components/lorsain/sectionNavItems";
 import { InstitutionalHeader } from "@/components/lorsain/InstitutionalHeader";
 
 type Leader = {
@@ -390,8 +390,56 @@ export function AssemblyClient({
           </div>
 
           <aside className="space-y-5">
-            <section className="lr-card lr-card-pad">
-              <h2 className="lr-section-title">Institutional leadership</h2>
+            <section className="lr-card lr-card-pad" aria-label="Assembly leadership">
+              <div className="lr-row-wrap !items-start !justify-between">
+                <h2 className="lr-section-title">Assembly leadership</h2>
+                <span className="lr-status">Elected by the Assembly</span>
+              </div>
+              <dl className="mt-3 text-sm">
+                {leaders.status === "loading" ? (
+                  <div className="lr-kv">
+                    <dt>Speaker</dt>
+                    <dd>
+                      <span className="lr-skeleton inline-block h-4 w-28 align-middle" />
+                    </dd>
+                  </div>
+                ) : leaders.status === "error" ? (
+                  <div className="lr-kv">
+                    <dt>Speaker</dt>
+                    <dd className="font-normal text-[var(--lr-muted)]">Unavailable</dd>
+                  </div>
+                ) : (
+                  <LeaderRow
+                    office="Speaker"
+                    holder={leadersData?.speaker}
+                    fallback="Vacant. The Assembly must elect a Speaker."
+                  />
+                )}
+              </dl>
+              <p className="lr-meta mt-3">
+                The Speaker presides over the chamber, sets its business and refers bills to
+                committees. Each seated party also elects a Floor Leader and a Whip.
+              </p>
+              <div className="mt-4 grid gap-2">
+                <Link
+                  href="/assembly/leadership"
+                  className="lr-btn lr-btn-primary lr-btn-sm w-full"
+                >
+                  Leadership and elections
+                </Link>
+                <div className="grid grid-cols-2 gap-2">
+                  <Link href="/assembly/committees" className="lr-btn lr-btn-sm w-full">
+                    Committees
+                  </Link>
+                  <Link href="/assembly/legislation" className="lr-btn lr-btn-sm w-full">
+                    Bills
+                  </Link>
+                </div>
+              </div>
+            </section>
+
+            <section className="lr-card lr-card-pad" aria-label="Head of state">
+              <h2 className="lr-section-title">Head of state</h2>
               <dl className="mt-3 text-sm">
                 <div className="lr-kv !items-start">
                   <dt>President of Terena</dt>
@@ -421,27 +469,8 @@ export function AssemblyClient({
                     )}
                   </dd>
                 </div>
-                {leaders.status === "loading" ? (
-                  <div className="lr-kv">
-                    <dt>Speaker</dt>
-                    <dd>
-                      <span className="lr-skeleton inline-block h-4 w-28 align-middle" />
-                    </dd>
-                  </div>
-                ) : leaders.status === "error" ? (
-                  <div className="lr-kv">
-                    <dt>Speaker</dt>
-                    <dd className="font-normal text-[var(--lr-muted)]">Unavailable</dd>
-                  </div>
-                ) : (
-                  <LeaderRow
-                    office="Speaker"
-                    holder={leadersData?.speaker}
-                    fallback="Vacant — the Assembly must elect a Speaker"
-                  />
-                )}
               </dl>
-              <Link href="/government" className="lr-btn lr-btn-sm mt-4 w-full">
+              <Link href="/government" className="lr-link mt-3 inline-block text-sm font-semibold">
                 Open the Government
               </Link>
             </section>

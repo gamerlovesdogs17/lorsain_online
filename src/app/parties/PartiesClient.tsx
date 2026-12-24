@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { formatLorsainCompact } from "@/lib/currency/lorsainCurrency";
-import { PARTIES_NAV } from "@/components/lorsain/SectionNav";
+import { PARTIES_NAV } from "@/components/lorsain/sectionNavItems";
 import { InstitutionalHeader } from "@/components/lorsain/InstitutionalHeader";
 
 type Party = {

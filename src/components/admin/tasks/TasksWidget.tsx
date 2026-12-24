@@ -71,7 +71,7 @@ export function TasksWidget() {
   const [showForm, setShowForm] = useState(false);
 
   const loadSummary = useCallback(() => {
-    fetch("/api/control/overview/tasks/summary")
+    fetch("/api/admin/tasks/summary")
       .then((r) => (r.ok ? r.json() : Promise.reject("Failed to load")))
       .then((json: SummaryData) => setData(json))
       .catch(() => setData(null))

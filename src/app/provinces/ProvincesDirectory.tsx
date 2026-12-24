@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { formatLorsainNumber } from "@/lib/currency/lorsainCurrency";
 import type { ProvincialDisplayData } from "@/lib/countries/ter/provincialAssemblyRead";
-import { PROVINCES_NAV } from "@/components/lorsain/SectionNav";
+import { PROVINCES_NAV } from "@/components/lorsain/sectionNavItems";
 import { InstitutionalHeader } from "@/components/lorsain/InstitutionalHeader";
 
 function WeightBar({

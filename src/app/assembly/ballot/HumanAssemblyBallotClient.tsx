@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ASSEMBLY_NAV } from "@/components/lorsain/SectionNav";
+import { ASSEMBLY_NAV } from "@/components/lorsain/sectionNavItems";
 import { InstitutionalHeader } from "@/components/lorsain/InstitutionalHeader";
 
 export interface AssemblyBallotCandidateView {

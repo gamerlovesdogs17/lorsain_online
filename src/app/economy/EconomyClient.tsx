@@ -9,7 +9,7 @@ import {
   formatLorsainNumber,
   formatLorsainPercent,
 } from "@/lib/currency/lorsainCurrency";
-import { ECONOMY_NAV } from "@/components/lorsain/SectionNav";
+import { ECONOMY_NAV } from "@/components/lorsain/sectionNavItems";
 import { InstitutionalHeader } from "@/components/lorsain/InstitutionalHeader";
 
 type HistoryPoint = { turn: number; value?: number; rate?: number };

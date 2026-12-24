@@ -14,7 +14,7 @@ import {
 } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
-import { ELECTIONS_NAV } from "@/components/lorsain/SectionNav";
+import { ELECTIONS_NAV } from "@/components/lorsain/sectionNavItems";
 import { InstitutionalHeader } from "@/components/lorsain/InstitutionalHeader";
 import { isTerenaCountry } from "@/lib/countries/ter/countryId";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";

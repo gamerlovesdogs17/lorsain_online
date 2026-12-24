@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { sitePageTitle } from "@/lib/siteBrand";
 import { getDb } from "@/lib/mongodb";
 import { readTerenaCommittees } from "@/lib/countries/ter/legislature/committees/read";
-import { ASSEMBLY_NAV } from "@/components/lorsain/SectionNav";
+import { ASSEMBLY_NAV } from "@/components/lorsain/sectionNavItems";
 import { InstitutionalHeader } from "@/components/lorsain/InstitutionalHeader";
 import { CommitteesClient } from "./CommitteesClient";
 

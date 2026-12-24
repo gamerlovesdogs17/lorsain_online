@@ -6,7 +6,7 @@ import { getAuthUserWithCharacter } from "@/lib/auth";
 import { readTerenaGovernorDisplayData } from "@/lib/countries/ter/governorRead";
 import { isTerenaCountryId } from "@/lib/countries/ter/countryScope";
 import { formatLorsainNumber } from "@/lib/currency/lorsainCurrency";
-import { PROVINCES_NAV } from "@/components/lorsain/SectionNav";
+import { PROVINCES_NAV } from "@/components/lorsain/sectionNavItems";
 import { InstitutionalHeader } from "@/components/lorsain/InstitutionalHeader";
 import { GovernorActions } from "./GovernorActions";
 

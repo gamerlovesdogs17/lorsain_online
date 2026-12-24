@@ -151,7 +151,7 @@ export default async function ChroniclePage({
                 <span key={post._id}>
                   {index > 0 ? <span className="px-2">·</span> : null}
                   <Link
-                    href={`/news/${post._id}`}
+                    href={`/news/post/${post._id}`}
                     className="text-[var(--lr-ink)] hover:text-[var(--lr-accent-ink)] hover:underline"
                   >
                     {post.title ?? excerpt(post.content, 90)}
@@ -241,7 +241,10 @@ export default async function ChroniclePage({
                   Lead story · Published {formatPublished(lead.createdAt)}
                 </p>
                 <h2 className="lr-article-title mt-2 text-[1.9rem] font-bold leading-[1.12] md:text-[2.5rem]">
-                  <Link href={`/news/${lead._id}`} className="hover:text-[var(--lr-accent-ink)]">
+                  <Link
+                    href={`/news/post/${lead._id}`}
+                    className="hover:text-[var(--lr-accent-ink)]"
+                  >
                     {lead.title ?? "Dispatch from Terena"}
                   </Link>
                 </h2>
@@ -260,7 +263,7 @@ export default async function ChroniclePage({
                   <span>
                     {(lead.reactions.agree ?? 0) + (lead.reactions.disagree ?? 0)} reactions
                   </span>
-                  <Link href={`/news/${lead._id}`} className="lr-link ml-auto font-semibold">
+                  <Link href={`/news/post/${lead._id}`} className="lr-link ml-auto font-semibold">
                     Read the full story
                   </Link>
                 </p>
@@ -275,7 +278,7 @@ export default async function ChroniclePage({
                       </p>
                       <h3 className="lr-article-title mt-1.5 text-[1.2rem] font-bold leading-snug">
                         <Link
-                          href={`/news/${post._id}`}
+                          href={`/news/post/${post._id}`}
                           className="hover:text-[var(--lr-accent-ink)]"
                         >
                           {post.title ?? "Dispatch from Terena"}
@@ -313,7 +316,7 @@ export default async function ChroniclePage({
                         <div>
                           <h3 className="lr-article-title text-[1.02rem] font-semibold leading-snug">
                             <Link
-                              href={`/news/${post._id}`}
+                              href={`/news/post/${post._id}`}
                               className="hover:text-[var(--lr-accent-ink)]"
                             >
                               {post.title ?? "Dispatch from Terena"}
@@ -354,7 +357,7 @@ export default async function ChroniclePage({
                           Filed {formatPublished(post.createdAt)}
                         </p>
                         <Link
-                          href={`/news/${post._id}`}
+                          href={`/news/post/${post._id}`}
                           className="lr-article-title mt-0.5 block text-[0.95rem] font-semibold leading-snug hover:text-[var(--lr-accent-ink)]"
                         >
                           {post.title ?? excerpt(post.content, 110)}
@@ -428,7 +431,10 @@ export default async function ChroniclePage({
                     ) : null}
                   </div>
                   <h3 className="lr-article-title mt-2 text-[1.1rem] font-bold leading-snug">
-                    <Link href={`/news/${post.id}`} className="hover:text-[var(--lr-accent-ink)]">
+                    <Link
+                      href={`/news/post/${post.id}`}
+                      className="hover:text-[var(--lr-accent-ink)]"
+                    >
                       {post.title}
                     </Link>
                   </h3>

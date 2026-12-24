@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { PhaseTag, electionPageTitle } from "./ElectionDetailHelpers";
 import type { ElectionDetail } from "./ElectionDetailTypes";
+import { isTerenaPresidentialElection } from "@/lib/countries/ter/electionPresentation";
 
 interface ElectionHeaderProps {
   election: ElectionDetail;
@@ -31,12 +32,30 @@ export function ElectionHeader({
   onWithdraw,
 }: ElectionHeaderProps) {
   const titleText = electionPageTitle(election, electionYear);
+  const isTerenaPresidential = isTerenaPresidentialElection(election);
 
   return (
-    <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-      <div>
+    <header
+      className={
+        isTerenaPresidential
+          ? "lr-card lr-card-pad mb-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between"
+          : "mb-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between"
+      }
+    >
+      <div className="min-w-0">
+        {isTerenaPresidential ? (
+          <p className="lr-inst-kicker mb-1">Terena Presidential Election</p>
+        ) : null}
         <div className="flex items-center flex-wrap gap-3 mb-1">
-          <h1 className="text-heading font-bold sm:text-display">{titleText}</h1>
+          <h1
+            className={
+              isTerenaPresidential
+                ? "lr-section-title text-2xl font-bold sm:text-3xl"
+                : "text-heading font-bold sm:text-display"
+            }
+          >
+            {titleText}
+          </h1>
           <PhaseTag
             inPrimary={localInPrimary}
             isEnded={localIsEnded}
@@ -51,19 +70,32 @@ export function ElectionHeader({
           </p>
         )}
         {election.electionType === "president" && (
-          <p className="text-body text-muted">
+          <p className={`${isTerenaPresidential ? "lr-meta" : "text-body text-muted"}`}>
             <Link
               href="/wiki/reference-offices"
-              className="text-primary underline-offset-2 hover:underline"
+              className={
+                isTerenaPresidential ? "lr-link" : "text-primary underline-offset-2 hover:underline"
+              }
             >
               What the presidency can do
             </Link>
             {" · "}
             <Link
               href="/guides/running-for-office"
-              className="text-primary underline-offset-2 hover:underline"
+              className={
+                isTerenaPresidential ? "lr-link" : "text-primary underline-offset-2 hover:underline"
+              }
             >
               How to run for president
+            </Link>
+            {" · "}
+            <Link
+              href={`/elections/${election.id}/forecast`}
+              className={
+                isTerenaPresidential ? "lr-link" : "text-primary underline-offset-2 hover:underline"
+              }
+            >
+              Forecast League
             </Link>
           </p>
         )}
@@ -74,7 +106,11 @@ export function ElectionHeader({
             <button
               onClick={onEnter}
               disabled={actionLoading}
-              className="rounded-lg bg-primary px-5 py-2.5 text-body font-semibold text-primary-foreground transition-colors hover:bg-primary/90 disabled:bg-card-border disabled:text-muted disabled:hover:bg-card-border"
+              className={
+                isTerenaPresidential
+                  ? "lr-btn lr-btn-primary"
+                  : "rounded-lg bg-primary px-5 py-2.5 text-body font-semibold text-primary-foreground transition-colors hover:bg-primary/90 disabled:bg-card-border disabled:text-muted disabled:hover:bg-card-border"
+              }
             >
               {actionLoading ? "…" : "Enter race"}
             </button>
@@ -83,13 +119,17 @@ export function ElectionHeader({
             <button
               onClick={onWithdraw}
               disabled={actionLoading}
-              className="rounded-lg border border-error/50 bg-error/10 px-5 py-2.5 text-body font-semibold text-error transition-colors hover:bg-error/20 disabled:opacity-50"
+              className={
+                isTerenaPresidential
+                  ? "lr-btn lr-btn-sm"
+                  : "rounded-lg border border-error/50 bg-error/10 px-5 py-2.5 text-body font-semibold text-error transition-colors hover:bg-error/20 disabled:opacity-50"
+              }
             >
               {actionLoading ? "…" : "Withdraw"}
             </button>
           )}
         </div>
       )}
-    </div>
+    </header>
   );
 }

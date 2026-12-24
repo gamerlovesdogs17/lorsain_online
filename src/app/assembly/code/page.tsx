@@ -3,7 +3,7 @@ import { sitePageTitle } from "@/lib/siteBrand";
 import { getDb } from "@/lib/mongodb";
 import { getGameState } from "@/lib/gameState";
 import { readTerenaCode } from "@/lib/countries/ter/legislation/codeRead";
-import { ASSEMBLY_NAV } from "@/components/lorsain/SectionNav";
+import { ASSEMBLY_NAV } from "@/components/lorsain/sectionNavItems";
 import { InstitutionalHeader } from "@/components/lorsain/InstitutionalHeader";
 import { TerenaCodeClient } from "./TerenaCodeClient";
 

@@ -78,7 +78,7 @@ export function TasksPageClient() {
   const [priorityFilter, setPriorityFilter] = useState<TaskPriority | "all">("all");
 
   useEffect(() => {
-    fetch("/api/control/overview/tasks")
+    fetch("/api/admin/tasks")
       .then((r) => (r.ok ? r.json() : Promise.reject("Failed")))
       .then((json: { tasks: Task[] }) => setTasks(json.tasks))
       .catch(() => setTasks([]))
@@ -86,7 +86,7 @@ export function TasksPageClient() {
   }, []);
 
   async function updateStatus(task: Task, newStatus: TaskStatus) {
-    const res = await fetch(`/api/control/overview/tasks/${task._id.toString()}`, {
+    const res = await fetch(`/api/admin/tasks/${task._id.toString()}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ status: newStatus }),
@@ -101,7 +101,7 @@ export function TasksPageClient() {
 
   async function deleteTask(id: string) {
     if (!confirm("Are you sure you want to delete this task?")) return;
-    const res = await fetch(`/api/control/overview/tasks/${id}`, { method: "DELETE" });
+    const res = await fetch(`/api/admin/tasks/${id}`, { method: "DELETE" });
     if (res.ok) {
       setTasks((prev) => prev.filter((t) => t._id.toString() !== id));
     }
@@ -311,7 +311,7 @@ function LessonCard({
   async function saveTags() {
     const tags = parseTags(tagsInput);
     setSaving(true);
-    const res = await fetch(`/api/control/overview/tasks/lessons/${lesson._id}`, {
+    const res = await fetch(`/api/admin/tasks/lessons/${lesson._id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ tags }),
@@ -325,7 +325,7 @@ function LessonCard({
   }
 
   async function saveCategory(category: LessonCategory) {
-    const res = await fetch(`/api/control/overview/tasks/lessons/${lesson._id}`, {
+    const res = await fetch(`/api/admin/tasks/lessons/${lesson._id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ category }),
@@ -435,7 +435,7 @@ function LessonsTab() {
   const [categoryFilter, setCategoryFilter] = useState<LessonCategory | "all">("all");
 
   useEffect(() => {
-    fetch("/api/control/overview/tasks/lessons")
+    fetch("/api/admin/tasks/lessons")
       .then((r) => (r.ok ? r.json() : Promise.reject("Failed")))
       .then((json: { lessons: LessonWithTask[] }) => setLessons(json.lessons))
       .catch(() => setLessons([]))

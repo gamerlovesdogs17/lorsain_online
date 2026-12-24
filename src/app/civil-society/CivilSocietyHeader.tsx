@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CIVIL_SOCIETY_NAV } from "@/components/lorsain/SectionNav";
+import { CIVIL_SOCIETY_NAV } from "@/components/lorsain/sectionNavItems";
 import { InstitutionalHeader } from "@/components/lorsain/InstitutionalHeader";
 
 export function CivilSocietyHeader({

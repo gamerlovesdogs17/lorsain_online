@@ -9,7 +9,7 @@ import type {
   TerenaConstitutionalState,
 } from "@/lib/countries/ter/rules/constitutionalAmendments";
 import type { ConstitutionalOrderState } from "@/lib/countries/ter/rules/constitutionalOrder";
-import { POLITICS_NAV } from "@/components/lorsain/SectionNav";
+import { POLITICS_NAV } from "@/components/lorsain/sectionNavItems";
 import { InstitutionalHeader } from "@/components/lorsain/InstitutionalHeader";
 
 type Clause = { id: string; number: string; text: string; amendment_difficulty?: string };

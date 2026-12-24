@@ -11,7 +11,7 @@ import { fictionalMonthYear } from "@/lib/time/lorsainCalendar";
 import { formatLorsain, formatLorsainNumber } from "@/lib/currency/lorsainCurrency";
 import { HemicycleWithLegend } from "@/components/lorsain/HemicycleWithLegend";
 import type { HemicycleParty } from "@/components/lorsain/SeatHemicycle";
-import { POLITICS_NAV } from "@/components/lorsain/SectionNav";
+import { POLITICS_NAV } from "@/components/lorsain/sectionNavItems";
 import { InstitutionalHeader } from "@/components/lorsain/InstitutionalHeader";
 import { readTerenaPresidentName } from "@/lib/countries/ter/executive/presidentName";
 

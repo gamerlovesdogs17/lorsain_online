@@ -5,7 +5,7 @@ import { getAuthUser } from "@/lib/auth";
 import { getCharacterByUserId } from "@/lib/db/characterLookup";
 import { getGameState } from "@/lib/gameState";
 import { readTerenaExecutivePage } from "@/lib/countries/ter/executive/read";
-import { GOVERNMENT_NAV } from "@/components/lorsain/SectionNav";
+import { GOVERNMENT_NAV } from "@/components/lorsain/sectionNavItems";
 import { InstitutionalHeader } from "@/components/lorsain/InstitutionalHeader";
 import { ExecutiveClient } from "./ExecutiveClient";
 

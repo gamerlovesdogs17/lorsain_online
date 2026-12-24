@@ -3,7 +3,8 @@ import Link from "next/link";
 import { getDb } from "@/lib/mongodb";
 import { sitePageTitle } from "@/lib/siteBrand";
 import { loadTerenaFactions } from "@/lib/countries/ter/politics/factions";
-import { FACTIONS_NAV, SectionNav } from "@/components/lorsain/SectionNav";
+import { FACTIONS_NAV } from "@/components/lorsain/sectionNavItems";
+import { SectionNav } from "@/components/lorsain/SectionNav";
 
 export const dynamic = "force-dynamic";
 

@@ -6,7 +6,7 @@ import { getAuthUserWithCharacter } from "@/lib/auth";
 import { getGameState } from "@/lib/gameState";
 import { isTerenaCountryId } from "@/lib/countries/ter/countryScope";
 import { readTerenaAssemblyOffice } from "@/lib/countries/ter/legislature/officeRead";
-import { ASSEMBLY_NAV } from "@/components/lorsain/SectionNav";
+import { ASSEMBLY_NAV } from "@/components/lorsain/sectionNavItems";
 import { InstitutionalHeader } from "@/components/lorsain/InstitutionalHeader";
 
 export const dynamic = "force-dynamic";

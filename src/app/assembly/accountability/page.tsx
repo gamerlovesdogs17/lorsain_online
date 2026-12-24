@@ -7,7 +7,7 @@ import { getCharacterByUserId } from "@/lib/db/characterLookup";
 import { getGameState } from "@/lib/gameState";
 import { readTerenaAccountability } from "@/lib/countries/ter/executive/accountability/read";
 import { readTerenaCensure } from "@/lib/countries/ter/executive/censure/read";
-import { ASSEMBLY_NAV } from "@/components/lorsain/SectionNav";
+import { ASSEMBLY_NAV } from "@/components/lorsain/sectionNavItems";
 import { InstitutionalHeader } from "@/components/lorsain/InstitutionalHeader";
 import { AccountabilityClient } from "./AccountabilityClient";
 import { CensureClient } from "../censure/CensureClient";
